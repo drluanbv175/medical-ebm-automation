@@ -1,0 +1,101 @@
+{
+  "ghi_chu": "24/12/2026 — khoảng tuổi của từ điển khớp tiêu chí ở G1 (V9), tiêu chí chọn theo thông tin sau mốc (G1-HUMAN-03), mục Kết cục phụ có số (G7-AUTO-08), bảng đo lặp ghi tên nhóm, nhãn SHR.",
+  "dot_bien": [
+    {
+      "ma": "TC24-01",
+      "chot": "khoảng tuổi rộng hơn tiêu chí nhận phải bị báo",
+      "tep": "tools/doi_chieu_bien_de_cuong.py",
+      "cu": "if lo is not None and td_lo is not None and td_lo not in (lo, lo + 1):",
+      "moi": "if False:",
+      "test": "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py::test_khoang_tuoi_rong_hon_tieu_chi_la_lech"
+    },
+    {
+      "ma": "TC24-02",
+      "chot": "tuổi lúc chẩn đoán không phải tuổi lúc vào nghiên cứu",
+      "tep": "tools/doi_chieu_bien_de_cuong.py",
+      "cu": "nhan, re.I)) or _TUOI_KHAC.search(nhan):",
+      "moi": "nhan, re.I)):",
+      "test": "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py::test_khoang_tuoi_khong_bao_nham"
+    },
+    {
+      "ma": "TC24-03",
+      "chot": "luật khoảng tuổi phải được doi_chieu gọi",
+      "tep": "tools/doi_chieu_bien_de_cuong.py",
+      "cu": "for ten_tuoi, vi_sao in lech_khoang_tuoi(td, _g1_da_chot(d)):",
+      "moi": "for ten_tuoi, vi_sao in []:",
+      "test": "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py::test_v9_chay_trong_doi_chieu"
+    },
+    {
+      "ma": "TC24-04",
+      "chot": "tiêu chí loại theo thông tin sau mốc phải bị báo",
+      "tep": "tools/g1_quality_gate.py",
+      "cu": "for ds, mau in ((nhan, _NHAN_SAU_MOC), (loai, _LOAI_SAU_MOC)):",
+      "moi": "for ds, mau in ((nhan, _NHAN_SAU_MOC),):",
+      "test": "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py::test_loai_theo_thong_tin_sau_moc"
+    },
+    {
+      "ma": "TC24-05",
+      "chot": "điều biết được tại mốc không bị báo nhầm",
+      "tep": "tools/g1_quality_gate.py",
+      "cu": "if chu and mau.search(chu) and not _BIET_TAI_MOC.search(chu):",
+      "moi": "if chu and mau.search(chu):",
+      "test": "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py::test_biet_tai_moc_thi_khong_bao"
+    },
+    {
+      "ma": "TC24-06",
+      "chot": "cổng G1 phải hạ tiêu chí khung chọn mẫu khi có tiêu chí sau mốc",
+      "tep": "tools/g1_quality_gate.py",
+      "cu": "        if sau_moc:\n            frame_ok = False",
+      "moi": "        if sau_moc:\n            frame_ok = frame_ok",
+      "test": "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py::test_cong_g1_hoi_tieu_chi_sau_moc"
+    },
+    {
+      "ma": "TC24-07",
+      "chot": "mô phỏng rút số trong phần giao hai khoảng",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "                    lo = max(lo, lo_khai)\n",
+      "moi": "                    pass\n",
+      "test": "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py::test_mo_phong_khong_don_cuc_o_can"
+    },
+    {
+      "ma": "TC24-08",
+      "chot": "kết cục phụ chỉ nói cách báo phải bị hỏi",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "    if rong:\n        return {\"status\": \"REVIEW\", \"evidence\": (\n            \"mục Kết cục phụ chỉ nói",
+      "moi": "    if False:\n        return {\"status\": \"REVIEW\", \"evidence\": (\n            \"mục Kết cục phụ chỉ nói",
+      "test": "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py::test_ket_cuc_phu_chi_noi_cach_bao"
+    },
+    {
+      "ma": "TC24-09",
+      "chot": "luật kết cục phụ phải nối vào cổng G7",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "                        doi_chieu_ket_cuc_phu_co_so(manuscript_text))",
+      "moi": "                        None)",
+      "test": "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py::test_luat_ket_cuc_phu_noi_vao_cong_g7"
+    },
+    {
+      "ma": "TC24-10",
+      "chot": "bảng đo lặp ghi tên nhóm",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "'Nhóm `' + _mot_dong(m.get('nhom'), 40) + '`' if m.get('nhom') not in (None, '')",
+      "moi": "_mot_dong(m.get('nhom'), 40) if m.get('nhom') not in (None, '')",
+      "test": "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py::test_bang_do_lap_ghi_ten_nhom_va_moc_nguyen"
+    },
+    {
+      "ma": "TC24-11",
+      "chot": "mốc thời gian nguyên không in phần lẻ",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    le = 0 if v.is_integer() else len(repr(v).partition(\".\")[2])",
+      "moi": "    le = len(repr(v).partition(\".\")[2])",
+      "test": "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py::test_moc_g6_giu_so_nguyen_van_trong_ban_nhap"
+    },
+    {
+      "ma": "TC24-12",
+      "chot": "công thức nói SHR thì câu tham số nói SHR",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "        nhan_effect = \"SHR\"",
+      "moi": "        nhan_effect = \"HR\"",
+      "test": "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py::test_nhan_shr_theo_cong_thuc"
+    }
+  ]
+}

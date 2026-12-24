@@ -1437,6 +1437,12 @@ def sinh_du_lieu(thiet_ke: str, bien_so: Mapping[str, Any], g3: Mapping[str, Any
                 hi_khai = float(hi_kb) if str(hi_kb).strip() else None
                 lo, hi = (lo, hi) if lo is not None else (lo_khai if lo_khai is not None else 0,
                                                           hi_khai if hi_khai is not None else 100)
+                # 24/12/2026: khoảng khai hẹp hơn khoảng lâm sàng ⇒ rút trong phần GIAO; chỉ ép sau khi rút thì dồn cục
+                # ở cận (tuổi 40–85 ép vào ≥ 60 ⇒ 44% người đúng 60 tuổi)
+                if lo_khai is not None and lo_khai < hi:
+                    lo = max(lo, lo_khai)
+                if hi_khai is not None and hi_khai > lo:
+                    hi = min(hi, hi_khai)
                 x = rng.uniform(lo, hi)
                 x = max(x, lo_khai) if lo_khai is not None else x
                 x = min(x, hi_khai) if hi_khai is not None else x
@@ -4156,6 +4162,14 @@ class TronVong:
                 u = (cuoi.get("quan_tam") or {}).get("uoc")
                 if u is not None:
                     gt[f"ct_cif{g}_cuoi"] = self._so_vn(100 * u, 1)
+                moc = ((dt.get("cif") or {}).get("nhom") or {}).get(g) or []
+                gt[f"ct_cif{g}_moc"] = "; ".join(
+                    self._so_vn(100 * (x.get("quan_tam") or {}).get("uoc", 0), 1) + "%" for x in moc)
+            # 24/12/2026: kết cục phụ «tử vong trước gãy xương» phải có số ở mục Kết cục phụ
+            tv = ((dt.get("nguyen_nhan") or {}).get("canh_tranh") or {}).get("nhom") or {}
+            if tv.get("hr") is not None and tv.get("hr_ci_95"):
+                gt.update({"ct_hr_tv": self._so_vn(tv["hr"], 2), "ct_hr_tv_duoi": self._so_vn(tv["hr_ci_95"][0], 2),
+                           "ct_hr_tv_tren": self._so_vn(tv["hr_ci_95"][1], 2)})
         if tom.get("loai_dac_thu") == "sccs":
             # 17/12/2026 (loại 10/23): số ca, ca mang thông tin, cửa sổ, số biến cố và người–ngày theo khoảng — đọc
             # thẳng khoá engine ghi

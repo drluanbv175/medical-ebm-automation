@@ -238,8 +238,8 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
                "hypothesis_h1": "Nguy cơ tức thời gãy xương ở nhóm dùng PPI kéo dài khác nhóm không dùng (HR ≠ 1)"})
     g1.update({"primary_outcome": dict(kc_sc),
                "bias_controls": _sai_lech(g1, mat=(
-                   "Loại người theo dõi dưới 6 tháng; người chuyển nơi khám được kiểm duyệt tại lần khám cuối; phân "
-                   "tích độ nhạy loại người theo dõi dưới 12 tháng")),
+                   "Không loại ai theo thời gian theo dõi; người chuyển nơi khám được kiểm duyệt tại lần khám cuối; "
+                   "phân tích độ nhạy loại người theo dõi dưới 12 tháng")),
                "objectives": ["So sánh thời gian đến gãy xương giữa người từ 60 tuổi dùng thuốc ức chế bơm proton kéo "
                               "dài và người không dùng"],
                "research_question": ("Ở người từ 60 tuổi điều trị ngoại trú, dùng PPI ≥ 12 tháng có làm tăng nguy cơ "
@@ -1361,7 +1361,7 @@ def _bat_cheo(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[st
                                              "{md_hieu_chinh} mmHg (KTC 95% {md_hieu_chinh_duoi} đến "
                                              "{md_hieu_chinh_tren}).")),
         (r"khong chua ket cuc phu", ("Huyết áp tâm thu được phân tích như định nghĩa thay thế ở phân tích độ nhạy "
-                                     "(SAP §9); biến cố bất lợi theo giai đoạn báo cáo mô tả theo SAP §15")),
+                                     "(SAP §9); biến cố bất lợi theo giai đoạn trình bày ở khối Tác hại theo nhóm")),
         (r"giai thich sinh hoc", ("Cơ chế giả định là uống thuốc buổi tối đưa nồng độ thuốc cao vào giai đoạn huyết "
                                   "áp tăng buổi sáng sớm; nghiên cứu này không đo huyết áp 24 giờ")),
         (r"phan tich so sanh khi co ket qua", ("Đối chiếu chi tiết ở đoạn so sánh với tổng quan Cochrane 2024 (PMID "
@@ -1737,8 +1737,9 @@ def _giai_thua(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
                                             "hiệu huyết áp tâm thu tháng 6 {gt_a} mmHg (KTC 95% {gt_a_duoi} đến "
                                             "{gt_a_tren}) và tự đo huyết áp tại nhà có hỗ trợ cho {gt_b} mmHg (KTC "
                                             "95% {gt_b_duoi} đến {gt_b_tren})."),
-        r"khong chua ket cuc phu": ("Tương tác giữa hai can thiệp được ước lượng kèm KTC 95% (thăm dò); biến cố bất "
-                                    "lợi báo cáo mô tả theo từng so sánh chính và theo bốn nhóm điều trị (SAP §15)"),
+        r"khong chua ket cuc phu": ("Tương tác giữa hai can thiệp kèm KTC 95% (thăm dò) trình bày ở phần Kết cục "
+                                    "chính; biến cố bất lợi theo từng so sánh chính và theo bốn nhóm điều trị trình "
+                                    "bày ở khối Tác hại theo nhóm"),
         r"giai thich sinh hoc": ("Cơ chế giả định: tin nhắn giảm quên liều, tự đo huyết áp có hỗ trợ giúp phát hiện "
                                  "sớm trị số cao để điều chỉnh điều trị; nghiên cứu này không đo tuân thủ khách quan"),
         r"phan tich so sanh khi co ket qua": ("Đối chiếu chi tiết ở đoạn so sánh với TEXT4BP (PMID 35342691) và phân "
@@ -3825,8 +3826,9 @@ def _do_lap(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  #
                                             "chăm sóc thường quy cho hiệu độ dốc huyết áp tâm thu {dl_hieu_doc} mmHg "
                                             "mỗi tháng (KTC 95% {dl_hieu_doc_duoi} đến {dl_hieu_doc_tren}) trong 6 "
                                             "tháng."),
-        r"khong chua ket cuc phu": ("Huyết áp tâm thu ở từng thời điểm được mô tả theo nhóm (trung bình ± độ lệch "
-                                    "chuẩn ở mỗi mốc đo); biến cố bất lợi báo cáo mô tả theo SAP §15"),
+        r"khong chua ket cuc phu": ("Huyết áp tâm thu ở từng thời điểm theo nhóm (trung bình, độ lệch chuẩn, KTC 95%) "
+                                    "trình bày ở bảng theo thời điểm đo của phần Kết cục chính; biến cố bất lợi trình "
+                                    "bày ở khối Tác hại theo nhóm"),
         r"khong chay gan da tri": ("Không gán đa trị — mô hình hỗn hợp dùng mọi lần đo sẵn có (likelihood đầy đủ, "
                                    "giả định MAR), khớp SAP §6"),
         r"giai thich sinh hoc": ("Cơ chế giả định là tin nhắn giảm quên liều, tăng tuân thủ dùng thuốc nên huyết áp "
@@ -3937,8 +3939,8 @@ def _canh_tranh(sc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
         "bias_controls": _sai_lech(
             g1, nhieu=("Hiệu chỉnh đa biến theo DAG (tuổi, corticoid toàn thân, loãng xương trước đó) trong mô hình "
                        "Fine–Gray; phân tích độ nhạy SHR thô, không hiệu chỉnh"),
-            mat=("Loại người theo dõi dưới 6 tháng; người chuyển nơi khám được kiểm duyệt tại lần khám cuối; tử vong "
-                 "tính là biến cố cạnh tranh, không tính là kiểm duyệt")),
+            mat=("Không loại ai theo thời gian theo dõi; người chuyển nơi khám được kiểm duyệt tại lần khám cuối; "
+                 "tử vong tính là biến cố cạnh tranh, không tính là kiểm duyệt")),
         "objectives": ["So sánh tỷ lệ mắc tích luỹ gãy xương trong 36 tháng giữa người từ 60 tuổi dùng thuốc ức chế "
                        "bơm proton kéo dài và người không dùng, khi tử vong là biến cố cạnh tranh"],
         "research_question": ("Ở người từ 60 tuổi điều trị ngoại trú, dùng PPI ≥ 12 tháng có làm tăng nguy cơ tuyệt "
@@ -4042,11 +4044,15 @@ def _canh_tranh(sc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
         r"khong dien truoc khi phan tich": ("Trong {n} người ({ct_bien_co} ca gãy xương, {ct_canh_tranh} ca tử vong "
                                             "trước gãy xương), dùng PPI kéo dài đi kèm hazard dưới phân phối của gãy "
                                             "xương cao hơn: SHR hiệu chỉnh {ct_shr} (KTC 95% {ct_shr_duoi}–"
-                                            "{ct_shr_tren})."),
+                                            "{ct_shr_tren}). Tỷ lệ mắc tích luỹ gãy xương ở tháng 36 là "
+                                            "{ct_cif1_cuoi}% ở nhóm dùng PPI kéo dài và {ct_cif0_cuoi}% ở nhóm không "
+                                            "dùng."),
         r"^conclusions?$|2.3 cau tom tat": ("Ở người từ 60 tuổi khám ngoại trú, dùng PPI kéo dài liên quan với nguy cơ "
                                             "tuyệt đối gãy xương cao hơn khi đã tính tử vong cạnh tranh."),
-        r"khong chua ket cuc phu": ("Tử vong trước gãy xương báo bằng HR theo nguyên nhân; tỷ lệ mắc tích luỹ gãy "
-                                    "xương ở tháng 12, 24, 36 mô tả theo nhóm"),
+        r"khong chua ket cuc phu": ("Tử vong trước gãy xương: HR theo nguyên nhân {ct_hr_tv} (KTC 95% "
+                                    "{ct_hr_tv_duoi}–{ct_hr_tv_tren}). Tỷ lệ mắc tích luỹ gãy xương ở tháng 12, 24 và "
+                                    "36 lần lượt là {ct_cif0_moc} ở nhóm không dùng và {ct_cif1_moc} ở nhóm dùng PPI "
+                                    "kéo dài"),
         r"mesh terms": "Proton Pump Inhibitors; Fractures, Bone; Aged; Risk Assessment; Proportional Hazards Models"})
     hs["tra_loi_G7"] = list(tl.items())
     hs["phan_bien_G8"] = {
@@ -4328,8 +4334,8 @@ def _diem_xu_huong(coh: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, A
         "bias_controls": _sai_lech(
             g1, nhieu=("Cân bằng tuổi, corticoid toàn thân và loãng xương trước đó bằng trọng số nghịch đảo xác suất "
                        "điều trị, kiểm hiệu chuẩn hoá trước khi xem kết cục; phân tích độ nhạy ước lượng ATT"),
-            mat=("Loại người theo dõi dưới 6 tháng; báo số người thiếu kết cục theo từng nhóm và so đặc điểm nền của "
-                 "họ với người còn lại"))})
+            mat=("Không loại ai theo thời gian theo dõi; báo số người thiếu kết cục theo từng nhóm và so đặc điểm "
+                 "nền của họ với người còn lại"))})
     g1["estimand"] = {**g1["estimand"],
                       "population_summary_measure": ("Hiệu nguy cơ biên gãy xương 3 năm có trọng số IPTW (ATE — cả "
                                                      "quần thể nghiên cứu), kèm tỷ số nguy cơ có trọng số")}
@@ -5480,8 +5486,7 @@ def _nhi_thuc_am(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any
         r"^conclusions?$|2.3 cau tom tat": ("Ở người tăng huyết áp điều trị ngoại trú, tin nhắn nhắc uống thuốc so với "
                                             "chăm sóc thường quy cho tỷ số tỷ suất liều thuốc bỏ lỡ {nb_irr} (KTC 95% "
                                             "{nb_irr_duoi}–{nb_irr_tren}) trong 6 tháng."),
-        r"khong chua ket cuc phu": ("Tỷ lệ người không bỏ liều nào được mô tả theo nhóm; biến cố bất lợi báo cáo mô tả "
-                                    "theo SAP §15"),
+        r"khong chua ket cuc phu": "Biến cố bất lợi trình bày ở khối Tác hại theo nhóm",
         r"khong chay gan da tri": ("Không gán đa trị — người ngừng theo dõi sớm đóng góp số liều bỏ lỡ và số ngày đã "
                                    "theo dõi qua offset log, khớp SAP §6"),
         r"giai thich sinh hoc": ("Cơ chế giả định là tin nhắn đúng giờ uống thuốc giảm quên liều; nghiên cứu này không "
@@ -9625,7 +9630,7 @@ def _n_cua_1(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[str
                                              "N-of-1 so sánh uống thuốc hạ áp buổi tối với buổi sáng cho hiệu trung "
                                              "bình quần thể của huyết áp tâm trương phòng khám {n1_gop} mmHg (KTC 95% "
                                              "{n1_gop_duoi} đến {n1_gop_tren}).")),
-        (r"khong chua ket cuc phu", ("Biến cố bất lợi theo từng điều kiện báo cáo mô tả theo SAP §15")),
+        (r"khong chua ket cuc phu", "Biến cố bất lợi theo từng điều kiện trình bày ở khối Tác hại theo nhóm"),
         (r"giai thich sinh hoc", ("Cơ chế giả định là uống thuốc buổi tối đưa nồng độ thuốc cao vào giai đoạn huyết "
                                   "áp tăng buổi sáng sớm; nghiên cứu này không đo huyết áp 24 giờ")),
         (r"phan tich so sanh khi co ket qua", ("Đối chiếu chi tiết ở đoạn so sánh với tổng quan Cochrane 2024 (PMID "

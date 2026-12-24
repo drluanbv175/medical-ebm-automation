@@ -1140,7 +1140,8 @@ def doi_chieu_phan_tich_sap_g6(out_dir: Path, manuscript_text: str) -> Optional[
                         doi_chieu_phan_tich_khac_g6(out_dir, manuscript_text),
                         doi_chieu_so_sanh_phan_nhom_g6(out_dir, manuscript_text),
                         doi_chieu_quan_the_itt(out_dir, manuscript_text),
-                        doi_chieu_ket_cuc_phu_bo(out_dir, manuscript_text))
+                        doi_chieu_ket_cuc_phu_bo(out_dir, manuscript_text),
+                        doi_chieu_ket_cuc_phu_co_so(manuscript_text))
 
 
 _NEU_KHONG_PT = re.compile(r"khong (?:duoc |the )?phan tich|chua phan tich|not (?:be |been )?analy[sz]ed")
@@ -1170,6 +1171,41 @@ def doi_chieu_ket_cuc_phu_bo(out_dir: Path, manuscript_text: str) -> Optional[Di
             f"SAP §2 khai không phân tích {'; '.join(im)} mà bản thảo chưa có câu nào nói rõ — nêu tên kết cục và lý "
             "do ở Phương pháp hoặc Kết quả (kết cục định trước vắng mặt là dấu hiệu báo cáo chọn lọc)")}
     return {"status": "PASS", "evidence": f"bản thảo nói rõ {len(ds)} kết cục phụ không phân tích"}
+
+
+_CACH_BAO = re.compile(r"(?<!đã )(?:được|sẽ) (?:mô tả|báo cáo|ước lượng|phân tích|tính|trình bày)|báo bằng|"
+                       r"báo cáo mô tả|mô tả theo|"
+                       r"(?:was|were|will be|are) (?:described|reported|analy[sz]ed|estimated)", re.IGNORECASE)
+_CHI_CHO_CO_SO = re.compile(r"(?:ở|tại|trong) (?:các )?(?:phần|mục|bảng|hình|khối|dòng|cột|phân tích độ nhạy)|"
+                            r"\b(?:Bảng|Hình|Table|Figure) \d|ngay (?:dưới|sau)", re.IGNORECASE)
+_SO_KET_QUA = re.compile(r"\d+[.,]\d+|\d+/\d+|\d+\s*%")
+
+
+def doi_chieu_ket_cuc_phu_co_so(manuscript_text: str) -> Optional[Dict[str, str]]:
+    """Mục «Kết cục phụ» của phần Kết quả phải cho SỐ hoặc chỉ tới bảng/hình/khối chứa số (24/12/2026). Đọc 60 bài giả
+    lập: năm thử nghiệm và một thuần tập chỉ viết CÁCH báo cáo («tỷ lệ mắc tích luỹ mô tả theo nhóm»), câu đó thuộc phần
+    Phương pháp; người đọc không biết kết quả ra sao, có được phân tích không (báo cáo chọn lọc — STROBE 16a, CONSORT
+    2025 mục 26). Mỗi vế nói cách báo mà không có số lẫn chỗ chứa số ⇒ REVIEW; không có mục này ⇒ None."""
+    kq = _section(manuscript_text or "", "III. KẾT QUẢ", "IV. BÀN LUẬN")
+    m = re.search(r"^\*\*(?:§4 )?Kết cục phụ[^\n]*\*\*[^\n]*\n(.*?)(?=^\*\*|^---|^##\s|\Z)", kq,
+                  re.MULTILINE | re.DOTALL)
+    if m is None:
+        return None
+    dong = [d.strip() for d in m.group(1).splitlines()
+            if d.strip() and not d.lstrip().startswith(("|", "*", "[CẦN"))]
+    rong = []
+    for d in dong:
+        for ve in re.split(r"(?<!\d)[.;]\s+|;\s+", re.sub(r"(?:KTC|CI)\s*95\s*%|95\s*%\s*(?:KTC|CI)", "KTC", d)):
+            if (_CACH_BAO.search(ve) and not _SO_KET_QUA.search(ve) and not _CHI_CHO_CO_SO.search(ve)
+                    and not re.search(r"không (?:được |thể )?phân tích|chưa phân tích", ve, re.IGNORECASE)
+                    and "[CẦN" not in ve):
+                rong.append(re.sub(r"\s+", " ", ve).strip(" .")[:140])
+    if rong:
+        return {"status": "REVIEW", "evidence": (
+            "mục Kết cục phụ chỉ nói cách báo cáo, không có số và không chỉ tới bảng chứa số: "
+            + "; ".join(f"«{x}»" for x in rong[:4])
+            + " — viết kết quả (ước lượng, KTC 95%, số người) hoặc nêu rõ số nằm ở bảng nào")}
+    return {"status": "PASS", "evidence": "mục Kết cục phụ có số hoặc chỉ rõ chỗ chứa số"}
 
 
 _NEU_ITT = re.compile(r"ý định điều trị|(?<!\w)ITT(?!\w)|intention[- ]to[- ]treat", re.IGNORECASE)

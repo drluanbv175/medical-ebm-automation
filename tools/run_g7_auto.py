@@ -4372,6 +4372,16 @@ def _khoi_nhi_thuc_am_g6(kq: dict, nguon: str, vai: str) -> list[str]:
     return ra
 
 
+def _moc_g6(v: Any) -> str:
+    """Thời điểm của lịch đo: số nguyên in không có phần lẻ («6», không «6.0» — 24/12/2026: bảng theo thời điểm đo từng
+    in «0.0», cột nhóm in mã «0»/«1»); mốc lẻ giữ đủ chữ số («1,5»). Bản nháp vẫn giữ số nguyên văn của tệp G6 kèm dấu
+    in."""
+    if not isinstance(v, float) or not math.isfinite(v):
+        return _so_g6(v)
+    le = 0 if v.is_integer() else len(repr(v).partition(".")[2])
+    return _so_g6(v) + (f"⟦{le}⟧" if le <= 3 else "")
+
+
 def _khoi_do_lap_g6(kq: dict, nguon: str, vai: str) -> list[str]:
     """Đo lặp — mô hình hỗn hợp/GEE (`phan_tich_thiet_ke_dac_thu.do_lap` = `mo_hinh_do_lap.phan_tich`) — 06/12/2026 (G6
     phương án b, trọn vòng rct_do_lap): G7 không đọc loại này nên §3 kết cục chính của bản thảo chỉ là ô chờ dù G6 đã
@@ -4389,7 +4399,7 @@ def _khoi_do_lap_g6(kq: dict, nguon: str, vai: str) -> list[str]:
     ra = [f"Đo lặp (G6, `{nguon}`): {_so_g6(kq.get('n_nguoi'))} người, {_so_g6(kq.get('n_quan_sat'))} lần đo"
           + (f" (nhóm 0: {_so_g6(nn.get('0'))} người; nhóm 1: {_so_g6(nn.get('1'))} người)" if nn else "")
           + f"; {_phuong_phap_g6(kq)} {N}  ",
-          f"Thời gian theo dõi: thời điểm đo từ {_so_g6(kh[0])} đến {_so_g6(kh[1])} (đơn vị của lịch đo trong đề "
+          f"Thời gian theo dõi: thời điểm đo từ {_moc_g6(kh[0])} đến {_moc_g6(kh[1])} (đơn vị của lịch đo trong đề "
           f"cương); số lần đo mỗi người từ {_so_g6(sl.get('it_nhat'))} đến {_so_g6(sl.get('nhieu_nhat'))}, trung vị "
           f"{_so_g6(sl.get('trung_vi'))}; {_so_g6(sl.get('so_nguoi_mot_lan'))} người chỉ có một lần đo — mọi lần đo sẵn "
           f"có đều vào mô hình, không điền khuyết {N}  ", ""]
@@ -4397,8 +4407,8 @@ def _khoi_do_lap_g6(kq: dict, nguon: str, vai: str) -> list[str]:
     if moc:
         ra += ["*Kết cục theo thời điểm đo ở mỗi nhóm (mô tả — không thay ước lượng của mô hình):*  ", "",
                "| Thời điểm | Nhóm | n | Trung bình | SD | 95% CI |", "|---|---|---|---|---|---|"]
-        ra += [f"| {_so_g6(m.get('thoi_diem'))} | "
-               f"{_mot_dong(m.get('nhom'), 40) if m.get('nhom') not in (None, '') else 'toàn mẫu'} | "
+        ra += [f"| {_moc_g6(m.get('thoi_diem'))} | "
+               f"{'Nhóm `' + _mot_dong(m.get('nhom'), 40) + '`' if m.get('nhom') not in (None, '') else 'toàn mẫu'} | "
                f"{_so_g6(m.get('n'))} | {_so_g6(m.get('tb'))} | {_so_g6(m.get('sd'))} | {_ci_g6(m.get('ci_95'))} |"
                for m in moc]
         ra.append("")
@@ -11392,6 +11402,8 @@ def generate_manuscript(
         nhan_effect = "tỷ lệ ước tính"  # 22/12/2026 (L27): bản thảo từng in «với PREVALENCE = 0,5» — mọi thiết kế
     if str(effect_type).upper() in ("NI_PROPORTION", "P_TEST"):
         nhan_effect = "tỷ lệ kỳ vọng ở nhóm can thiệp"  # 24/12/2026: bài không kém hơn in «với NI_PROPORTION = 0,6»
+    if str(effect_type).upper() == "HR" and re.search(r"\bSHR\b|dưới phân phối|Fine\s*[–-]\s*Gray", str(formula_used)):
+        nhan_effect = "SHR"  # 24/12/2026: công thức Latouche nói «phát hiện SHR 1,33» rồi câu sau nói «với HR = 1,33»
     effect_text = (
         (f"với {nhan_effect} = {so_viet(effect_val)} "
          + (f"(theo {nguon_effect})" if str(nguon_effect).upper().startswith(("PMID", "DOI"))

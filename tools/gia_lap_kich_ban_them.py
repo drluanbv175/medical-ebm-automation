@@ -57,8 +57,8 @@ SAI_LECH_PI: Dict[str, List[Dict[str, str]]] = {
          "bien_phap": "Kiểm 10% hồ sơ biến cố bằng phim X-quang",
          "chieu": "Ghi mã thiếu như nhau ở hai nhóm làm nguy cơ tương đối được ước lượng thấp hơn thực tế"},
         {"sai_lech": "Sai lệch do mất theo dõi khi người bệnh chuyển nơi khám",
-         "bien_phap": "Loại người theo dõi dưới 6 tháng; gán đa trị kết cục thiếu; phân tích độ nhạy loại người theo "
-                      "dõi dưới 12 tháng",
+         "bien_phap": "Không loại ai theo thời gian theo dõi; gán đa trị kết cục thiếu; phân tích độ nhạy loại "
+                      "người theo dõi dưới 12 tháng",
          "chieu": ("Chiều lệch không xác định trước; nếu người mất theo dõi có nguy cơ gãy xương cao hơn, ước "
                    "lượng thấp hơn thực tế")},
     ],
@@ -202,7 +202,8 @@ def kich_ban_them(vi: Callable[[str], str], tien_to: str, hom_nay: str = "<HOM_N
                 "inclusion_criteria": ["Tuổi ≥ 60 tại ngày bắt đầu theo dõi",
                                        "Có ≥ 2 lần khám ngoại trú trong 12 tháng trước ngày bắt đầu theo dõi"],
                 "exclusion_criteria": ["Gãy xương trong 12 tháng trước ngày bắt đầu theo dõi",
-                                       "Ung thư di căn xương hoặc đa u tuỷy", "Theo dõi < 6 tháng"],
+                                       "Ung thư di căn xương hoặc đa u tuỷy",
+                                       "Đang lọc máu chu kỳ tại ngày bắt đầu theo dõi"],
                 "setting": "Phòng khám ngoại trú bệnh viện",
                 "study_period": "Dữ liệu 2020-01 đến 2025-12; phân tích 2027-03 đến 2027-09",
                 "intervention_or_exposure": ("Dùng thuốc ức chế bơm proton liên tục ≥ 12 tháng (≥ 80% số ngày có thuốc "
@@ -1249,14 +1250,24 @@ KHOANG_HOP_LE: Dict[str, Tuple[str, str]] = {
 }
 
 
+#: Khoảng của MỘT kịch bản khi tiêu chí nhận hẹp hơn khoảng chung: thuần tập và bệnh–chứng chỉ nhận người từ 60 tuổi
+#: (24/12/2026: từ điển để 18–110 nên Bảng 1 có tứ phân vị dưới của tuổi 51 ở bài «Tuổi ≥ 60» — luật V9).
+KHOANG_THEO_KICH_BAN: Dict[str, Dict[str, Tuple[str, str]]] = {
+    "thuan_tap_phoi_nhiem": {"tuoi": ("60", "110")},
+    "benh_chung": {"tuoi": ("60", "110")},
+}
+
+
 def bien_so_them() -> Dict[str, Dict[str, list]]:
     """Bộ biến + ma trận của 6 kịch bản mới theo khuôn `bien_so` của canary.
 
     Mỗi biến: (tên, loại, nhãn, lựa chọn, kiểm, min, max) — trường số lấy (min, max) ở `KHOANG_HOP_LE`."""
-    def _khoang(ten: str, kiem: str) -> Tuple[str, str]:
-        return KHOANG_HOP_LE.get(ten, ("", "")) if kiem in ("integer", "number") else ("", "")
+    def _khoang(ma: str, ten: str, kiem: str) -> Tuple[str, str]:
+        if kiem not in ("integer", "number"):
+            return "", ""
+        return KHOANG_THEO_KICH_BAN.get(ma, {}).get(ten) or KHOANG_HOP_LE.get(ten, ("", ""))
 
-    return {ma: {"bo_bien": [(t, k, n, lc, v, *_khoang(t, v)) for t, k, n, lc, v, _muc in hs["bo_bien"]],
+    return {ma: {"bo_bien": [(t, k, n, lc, v, *_khoang(ma, t, v)) for t, k, n, lc, v, _muc in hs["bo_bien"]],
                  "ma_tran": list(hs["ma_tran"]),
                  # 22/11/2026: logic nhánh của phiếu (vd «chẩn đoán khác» chỉ hỏi ở người không có bệnh đích)
                  **({"meta_bien": dict(hs["meta_bien"])} if hs.get("meta_bien") else {})}

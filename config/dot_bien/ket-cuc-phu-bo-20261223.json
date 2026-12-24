@@ -61,8 +61,8 @@
       "ma": "KCP-CONG-NOI-DAY",
       "chot": "[Kết cục phụ bỏ phân tích 23/12] phép đo không nối vào G7-AUTO-08",
       "tep": "tools/g7_quality_gate.py",
-      "cu": "                        doi_chieu_ket_cuc_phu_bo(out_dir, manuscript_text))",
-      "moi": "                        None)",
+      "cu": "                        doi_chieu_ket_cuc_phu_bo(out_dir, manuscript_text),",
+      "moi": "                        None,",
       "test": "tests/test_ket_cuc_phu_khong_phan_tich_20261223.py::test_cong_g7_hoi_ket_cuc_phu_bi_bo"
     },
     {
