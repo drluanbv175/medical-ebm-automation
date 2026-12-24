@@ -482,9 +482,11 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
             ("Mô hình bốn yếu tố dự báo có C-statistic trong mẫu {c_statistic} (KTC 95% {c_statistic_duoi}–"
              "{c_statistic_tren}) và Brier {brier}, với {epv} biến cố trên mỗi yếu tố dự báo. Sau hiệu chỉnh lạc quan "
              "bằng bootstrap {boot_b} lần (khớp lại mô hình trên từng mẫu), C-statistic là {c_hieu_chinh}, độ dốc hiệu "
-             "chuẩn {do_doc_hieu_chinh} và calibration-in-the-large {citl_hieu_chinh}; {boot_doi_chieu_r}. Không kiểm "
-             "định giả thuyết; ý nghĩa lâm sàng nằm ở khả năng phân biệt mức vừa — đủ để phân tầng nguy cơ sơ bộ, chưa "
-             "đủ để quyết định cá nhân khi chưa kiểm định ngoài."),
+             "chuẩn {do_doc_hieu_chinh} và calibration-in-the-large {citl_hieu_chinh}; {boot_doi_chieu_r}. Về tính "
+             "công bằng, C-statistic của cùng mô hình là {c_nu} (KTC 95% {c_nu_duoi}–{c_nu_tren}) ở nữ và {c_nam} (KTC "
+             "95% {c_nam_duoi}–{c_nam_tren}) ở nam; đây là phân tích thăm dò, chưa đủ để kết luận mô hình phân biệt "
+             "ngang nhau ở hai giới. Không kiểm định giả thuyết; ý nghĩa lâm sàng nằm ở khả năng phân biệt mức vừa — "
+             "đủ để phân tầng nguy cơ sơ bộ, chưa đủ để quyết định cá nhân khi chưa kiểm định ngoài."),
             ("C-statistic tương đương mức trung bình của các mô hình dự báo nhập viện vì suy tim trong tổng quan 117 "
              "mô hình của Ouwerkerk và cộng sự (2014): C-statistic trung bình 0,68 (PMID 25194294). Giá trị đem so "
              "là C-statistic sau hiệu chỉnh lạc quan {c_hieu_chinh}; tác giả " + _KC_TRUNG + "."),

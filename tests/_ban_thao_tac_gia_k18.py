@@ -43,7 +43,9 @@ _KHAI_BAO_CHUNG = (_TAI_TRO, _DLCN, _CHIA_SE, _DE_CUONG, _PPI)
 # STROBE 2007 — dùng chung cho thuần tập / bệnh–chứng / cắt ngang (mục 13b, 16a, 18–21).
 _STROBE_KET_QUA = (
     "Người được sàng lọc mà bị loại chủ yếu vì không đủ tiêu chí nhận; người từ chối tham gia do không sắp xếp được "
-    "lịch hẹn. Số người và lý do ở từng giai đoạn trình bày trong sơ đồ luồng.")
+    "lịch hẹn. Số người và lý do ở từng giai đoạn trình bày trong sơ đồ luồng.\n\n"
+    # 25/12/2026 (K18 đòi đúng câu): mục 14b phải nêu SỐ thiếu của từng biến, không chỉ nhắc cách xử lý ở Phương pháp
+    "Không có người nào thiếu dữ liệu ở tuổi, điểm Y nền hay kết cục chính.")
 _STROBE_HAN_CHE = (
     "Hạn chế: nghiên cứu có thể có sai lệch chọn do tuyển tại một phòng khám và nhiễu chưa đo lường; các sai lệch này "
     "có thể làm ước lượng cao hơn thực tế, còn sai lệch phân loại không phân biệt kéo ước lượng về phía giá trị không.")
@@ -79,8 +81,8 @@ def _strobe(ten_tk: str, do: str, uoc: str, so_ket_cuc: str, rieng_pp: str, them
 _NOI_DUNG: Dict[str, Dict[str, str]] = {
     "cohort": _strobe(
         "thuần tập tiến cứu", "RR hiệu chỉnh", "0,72 (KTC 95% 0,58–0,89)",
-        "Thời gian theo dõi của từng người tóm tắt ở Bảng 1 (trung vị và khoảng tứ phân vị). Số biến cố kết cục chính "
-        "theo từng nhóm phơi nhiễm trình bày ở Bảng 2.",
+        "Thời gian theo dõi trung vị là 12 tuần (khoảng tứ phân vị 12–12), tổng cộng 72 người–tuần. Số biến cố kết cục "
+        "chính theo từng nhóm phơi nhiễm trình bày ở Bảng 2.",
         "Đây là nghiên cứu thuần tập tiến cứu. Người mất theo dõi được xử lý bằng gán đa trị theo SAP; thời gian theo "
         "dõi của họ được kiểm duyệt (censor) ở lần liên lạc cuối."),
     "case_control": _strobe(
@@ -106,6 +108,9 @@ _NOI_DUNG: Dict[str, Dict[str, str]] = {
         "phuong_phap": "\n\n".join((
             "Thiết kế: thử nghiệm ngẫu nhiên song song hai nhánh, tỷ lệ phân bổ 1:1, khung so sánh vượt trội.",
             "Kết cục chính là thay đổi điểm số Y, đánh giá tại tuần 12; đề cương không định trước kết cục phụ.",
+            "Trình tự phân bổ ngẫu nhiên do một thống kê viên không tham gia tuyển người bệnh tạo bằng phần mềm máy "
+            "tính, "
+            "theo khối.",
             "Người đánh giá kết cục được làm mù với nhánh phân bổ; tách riêng vai trò người phân bổ và người đánh giá.",
             "Phân tích chính theo nguyên tắc ý định điều trị (ITT): mọi người được phân bổ ngẫu nhiên được phân tích "
             "trong nhóm đã phân bổ.",
@@ -117,7 +122,10 @@ _NOI_DUNG: Dict[str, Dict[str, str]] = {
             "Không có người nào mất theo dõi hoặc rút khỏi nghiên cứu ở cả hai nhóm.",
             "Can thiệp được thực hiện đúng đề cương; tuân thủ can thiệp được ghi nhận ở mọi lần tái khám. Cả hai nhóm "
             "tiếp tục nhận chăm sóc thường quy của phòng khám.",
-            "Đặc điểm nền của hai nhóm trình bày theo từng nhóm ở Bảng 1.",
+            "Đặc điểm nền của hai nhóm trình bày ở Bảng 1.",
+            "*Bảng 1. Đặc điểm nền của người tham gia theo nhóm phân bổ*\n\n"
+            "| Đặc điểm | Can thiệp X (n = 3) | Chăm sóc chuẩn (n = 3) |\n|---|---|---|\n"
+            "| Nữ, n (%) | 1 (33,3) | 2 (66,7) |\n| Điểm Y nền từ 10 trở lên, n (%) | 2 (66,7) | 2 (66,7) |",
             "Kết cục chính phân tích trên 6 người (n = 3 mỗi nhóm): MD -2,40 (KTC 95% -3,90 đến -0,90).",
             "Biến cố bất lợi: không ghi nhận biến cố bất lợi nào ở cả hai nhóm (0/3 người mỗi nhóm).",
             "Các phân tích độ nhạy đều được định trước trong SAP; không có phân tích hậu kiểm.")),
@@ -156,6 +164,7 @@ _NOI_DUNG: Dict[str, Dict[str, str]] = {
             "khi tuyển người tham gia.")),
         "ket_qua": "\n\n".join((
             "Sơ đồ luồng người tham gia trình bày số người ở từng bước.",
+            "Mức độ bệnh ở người có bệnh Z: mức nhẹ 2 người, mức nặng 1 người.",
             "Bảng chéo 2×2 kết quả xét nghiệm đánh giá theo tiêu chuẩn tham chiếu (dương tính thật, dương tính giả, "
             "âm tính giả, âm tính thật) trình bày ở Bảng 2.",
             "AUC 0,82 (KTC 95% 0,74–0,90).")),
@@ -185,6 +194,8 @@ _NOI_DUNG: Dict[str, Dict[str, str]] = {
             "Người đánh giá kết cục không biết giá trị các yếu tố dự báo.",
             "Yếu tố dự báo ứng viên được chọn định trước dựa trên y văn và mô hình đã có. Mọi yếu tố dự báo được đo "
             "bằng quy trình chuẩn và ghi nhận tại thời điểm tuyển.",
+            "Tuổi và điểm Y nền giữ dạng liên tục trong mô hình; quan hệ phi tuyến được kiểm bằng spline bậc ba giới "
+            "hạn.",
             "Mô hình hồi quy logistic với các biến định trước (không chọn biến theo dữ liệu), hệ số co rút theo "
             "bootstrap; kiểm định nội bằng bootstrap 500 lần.",
             "Tính công bằng của mô hình được đánh giá bằng hiệu năng theo nhóm giới và tuổi.")),
@@ -195,6 +206,8 @@ _NOI_DUNG: Dict[str, Dict[str, str]] = {
         "ban_luan": "\n\n".join((
             "Trong nghiên cứu này, chỉ số C của mô hình là 0,78 (KTC 95% 0,70–0,86), tương tự các mô hình đã công "
             "bố [2,3].",
+            "Về tính công bằng, cỡ mẫu của từng nhóm giới và nhóm tuổi quá nhỏ để kết luận hiệu năng có khác nhau hay "
+            "không.",
             "Người dùng chỉ cần nhập hai biến sẵn có tại phòng khám, không cần kỹ năng lập trình.",
             "Hạn chế gồm cỡ mẫu nhỏ nên ước lượng hiệu năng thiếu chính xác và nguy cơ quá khớp; khả năng suy rộng "
             "còn hạn chế. Nghiên cứu tiếp theo cần kiểm định ngoại trên quần thể khác.")),
@@ -208,7 +221,10 @@ _NOI_DUNG: Dict[str, Dict[str, str]] = {
                        "0,68–0,94). Hạn chế: số thử nghiệm ít."),
         "tai_tro_tt": "Không nhận tài trợ.",
         "dang_ky": f"PROSPERO {_PROSPERO}.",
-        "gioi_thieu": _GIOI_THIEU_CHUNG + " Tổng quan này cập nhật bằng chứng đến năm 2026.",
+        "gioi_thieu": "\n\n".join((
+            _GIOI_THIEU_CHUNG + " Tổng quan này cập nhật bằng chứng đến năm 2026.",
+            "Mục tiêu: đánh giá hiệu quả của can thiệp X so với chăm sóc chuẩn trên điểm số Y ở người từ 18 tuổi mắc "
+            "bệnh Z.")),
         "phuong_phap": "\n\n".join((
             "Tiêu chí nhận: thử nghiệm ngẫu nhiên ở người từ 18 tuổi có bệnh Z; tiêu chí loại: nghiên cứu không có "
             "nhóm chứng. Không giới hạn ngôn ngữ hay năm công bố, gồm cả nghiên cứu chưa công bố; các thử nghiệm được "

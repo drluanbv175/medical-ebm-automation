@@ -1093,23 +1093,32 @@ def _co_dong_bang(ma: str, co_dong: set, moi_ma: set) -> bool:
 def _cau_ngoai_bang(khoi: List[List[str]], co_dong: Optional[set], bo_qua: Tuple[str, ...] = ()) -> List[str]:
     """Câu kể các phân tích định trước không có dòng trong bảng tổng hợp. 24/12/2026: 35 trên 60 bài có định nghĩa thay
     thế, phân tích theo đề cương hoặc một phân nhóm chỉ nằm ở phần bổ sung mà phần chính không nhắc; người đọc tưởng
-    bảng đã đủ. Phân tích trùng đúng phân tích chính không kể."""
+    bảng đã đủ. Phân tích trùng đúng phân tích chính không kể.
+
+    25/12/2026 (đọc bài cắt ngang): kế hoạch khai «nhóm nhỏ: nam» và độ nhạy «theo giới — nam», cùng một phép tính. Bảng
+    có dòng của khối đầu mà câu này vẫn kể khối sau là «không nằm trong bảng» ⇒ khối cùng kết quả với khối đã có dòng
+    thì không kể."""
     if co_dong is None:
         return []
     ten: List[str] = []
     moi_ma = {m[1] for k in khoi for d in k for m in [_MA_KHOI.match(d)] if m}
+    phan_tich = []
     for k in khoi:
         if not (k and MUC_PHU.match(k[0])):
             continue
         dau = [i for i, d in enumerate(k) if d.startswith("**`")]
         for i, j in zip(dau, dau[1:] + [len(k)]):
             m, t = _MA_KHOI.match(k[i]), _TIEU_DE_PT.match(k[i])
-            if not m or not t or _co_dong_bang(m[1], co_dong, moi_ma) or m[1] in bo_qua \
-                    or _TRUNG_CHINH.search(" ".join(k[i:j])):
-                continue
-            chu = _LY_DO_SAU_TEN.sub(r"\1", re.sub(r" — _[^_]+_$", "", t[2])).rstrip(" .;")
-            chu = re.sub(r"^Nhóm nhỏ tiền định: ", "nhóm nhỏ ", chu)
-            ten.append(chu[:1].lower() + chu[1:] if chu[1:2].islower() else chu)
+            if m and t:
+                phan_tich.append((m[1], t[2], k[i], "\n".join(d.strip() for d in k[i + 1:j] if d.strip())))
+    da_co = {so for ma, _t, _d, so in phan_tich if so and _co_dong_bang(ma, co_dong, moi_ma)}
+    for ma, tieu_de, dau_khoi, so in phan_tich:
+        if _co_dong_bang(ma, co_dong, moi_ma) or so in da_co or ma in bo_qua \
+                or _TRUNG_CHINH.search(f"{dau_khoi} {so}"):
+            continue
+        chu = _LY_DO_SAU_TEN.sub(r"\1", re.sub(r" — _[^_]+_$", "", tieu_de)).rstrip(" .;")
+        chu = re.sub(r"^Nhóm nhỏ tiền định: ", "nhóm nhỏ ", chu)
+        ten.append(chu[:1].lower() + chu[1:] if chu[1:2].islower() else chu)
     if not ten:
         return []
     return [f"Phân tích định trước không nằm trong bảng trên, số ở phần Kết quả bổ sung: {'; '.join(ten)}.  ", ""]
@@ -1154,20 +1163,22 @@ def _rut_ket_qua(dong: List[str], bang: List[str], dinh_tinh: bool = False,
     da_bang = False
     import run_g7_auto as G7  # noqa: PLC0415 — mô-đun lớn, chỉ nạp khi cần
 
+    # 24/12/2026: độ nhạy khác phía với phân tích chính phải ở phần chính, không nằm riêng ở phần bổ sung. 25/12/2026
+    # (đọc bài ngẫu nhiên theo cụm): câu đứng ở chỗ khối độ nhạy nên nằm lẫn cuối khối «Tác hại», và bộ gọn khối tác hại
+    # theo cụm bỏ mất câu trái chiều ⇒ câu đi liền dưới bảng tổng hợp
+    doi_chieu = [d for k in khoi if k and MUC_PHU.match(k[0]) for d in k if d.startswith(G7.DAU_DOI_CHIEU_DO_NHAY)]
     for k in khoi:
         k, chi_tiet = _tach_don_bien(k, G7.DAU_GOP_DON_BIEN)
         phu += chi_tiet
         if (bang or dinh_tinh) and k and MUC_PHU.match(k[0]):
-            # 24/12/2026: độ nhạy khác phía với phân tích chính phải ở phần chính, không nằm riêng ở phần bổ sung
-            dc = [d for d in k if d.startswith(G7.DAU_DOI_CHIEU_DO_NHAY)]
-            phu += [d for d in k if d not in dc]
+            phu += [d for d in k if d not in doi_chieu]
             if not da_bang:
                 chinh += _DINH_TINH_PHU if dinh_tinh else [
                           *_dau_muc_phu(khoi), "",
                           "*Ước lượng của kết cục chính đặt cạnh các ước lượng định trước khác*  ", "", *bang, "",
                           *_cau_ngoai_bang(khoi, co_dong, ("DN_theo_de_cuong",) if khung_bien else ())]
+                chinh += [*doi_chieu, ""] if doi_chieu else []
                 da_bang = True
-            chinh += [*dc, ""] if dc else []
             chinh += _khoi_theo_de_cuong(k, khung_bien.get("margin")) if khung_bien else []
             continue
         if k and any(x.startswith("![") for x in k):

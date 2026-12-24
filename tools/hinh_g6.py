@@ -149,6 +149,53 @@ def _nhan_de_tai(d: Path, study: str) -> Dict[str, Dict[str, Any]]:
     return ra
 
 
+#: đại lượng hình tự tính, không có trong từ điển: tên cột → (tiếng Việt, tiếng Anh)
+NHAN_TU_TINH = {
+    "diem_xu_huong": ("Điểm xu hướng", "Propensity score"),
+    "ngay_bien_co_tu_phoi_nhiem": ("Số ngày từ lúc bắt đầu phơi nhiễm đến biến cố",
+                                   "Days from exposure start to event"),
+    "smr_khu_vuc": ("Tỷ số chuẩn hoá O/E của khu vực", "Standardized ratio (O/E) of the area"),
+}
+_DON_VI_TRONG_TEN = {"thang": ("tháng", "months"), "tuan": ("tuần", "weeks"), "ngay": ("ngày", "days"),
+                     "gio": ("giờ", "hours"), "phut": ("phút", "minutes"), "nam": ("năm", "years")}
+_CHU_CHI_MOC = frozenset("lúc tháng tuần ngày năm giờ phút sau tại lần ở vào trước đo thứ".split())
+
+
+def ten_chung_lan_do(nhan: Sequence[str]) -> str:
+    """Tên chung của một đại lượng đo nhiều lần: phần đầu giống nhau của các nhãn, bỏ chữ chỉ mốc ở cuối, kèm đơn vị
+    trong ngoặc khi mọi nhãn ghi cùng đơn vị. Các nhãn không cùng phần đầu ⇒ ''."""
+    tach = [re.match(r"^(.*?)\s*(\([^()]*\))?\s*$", str(x)) for x in nhan]
+    if not tach or any(m is None for m in tach):
+        return ""
+    chung: List[str] = []
+    for bo in zip(*(m[1].split() for m in tach)):
+        if len(set(bo)) > 1:
+            break
+        chung.append(bo[0])
+    while chung and chung[-1].strip("—–-:,").casefold() in _CHU_CHI_MOC | {""}:
+        chung.pop()
+    don_vi = {m[2] for m in tach}
+    return (" ".join(chung).rstrip(" —–-:,") + (f" {tach[0][2]}" if len(don_vi) == 1 and tach[0][2] else "")) if (
+        chung) else ""
+
+
+def nhan_tren_hinh(study: str, d: Path, ts: Dict[str, Any], ngon_ngu: str = "vi") -> Dict[str, str]:
+    """{tên cột: nhãn} cho chữ trên hình của một phân tích: từ điển và biến phái sinh, biến giả của hiệp biến phân loại,
+    đại lượng hình tự tính, và hai cột của dạng dài mà đo lặp dựng ra."""
+    td, k = _nhan_de_tai(Path(d), study), 0 if ngon_ngu == "vi" else 1
+    ra = {c: str(v.get("nhan") or c) for c, v in td.items()}
+    for c in map(str, ts.get("hiep_bien_phan_loai") or []):
+        ra.update({f"{c}_{ma}": f"{ra.get(c, c)}: {muc}" for ma, muc in ((td.get(c) or {}).get("ma") or {}).items()})
+    ra.update({c: v[k] for c, v in NHAN_TU_TINH.items() if c not in td})
+    if ts.get("loai_dac_thu") == "do_lap" and ts.get("cot_lan_do"):
+        tt = str(ts.get("thoi_diem") or "")
+        dv = next((v[k] for tu, v in _DON_VI_TRONG_TEN.items() if tu in tt.split("_")), "")
+        ra[tt] = ("Thời điểm đo", "Time of measurement")[k] + (f" ({dv})" if dv else "")
+        ra[str(ts.get("outcome") or "")] = ten_chung_lan_do([ra.get(str(c), "") for c in ts["cot_lan_do"]]) or (
+            "Kết cục đo lặp", "Repeated outcome")[k]
+    return ra
+
+
 def _hinh_rob(study: str, df_day, df, cot_ten: str, kq_f: Dict[str, Any], thu_muc: Path, them: Callable,
               ra: List[Dict[str, Any]], ngon_ngu: str) -> None:
     """Biểu đồ nguy cơ sai lệch (traffic light + thanh tổng hợp có trọng số = trọng số forest) khi bộ dữ liệu tổng
@@ -203,7 +250,18 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
     """Sinh mọi hình của MỘT phân tích; trả danh sách {tep, loai, mo_ta} (ném lỗi nếu không vẽ được). `thiet_ke`
     bệnh–chứng ⇒ cột là tỷ lệ PHƠI NHIỄM ở nhóm ca và nhóm chứng (24/12/2026: tỷ lệ ca theo phơi nhiễm do cách chọn mẫu
     ấn định, không phải kết quả); `tu_doi_chung` (`bien_the_thiet_ke.tu_doi_chung`) ⇒ hai cột là cửa sổ nguy cơ và cửa
-    sổ đối chứng của cùng những người bệnh, không có nhóm chứng."""
+    sổ đối chứng của cùng những người bệnh, không có nhóm chứng. Chữ trên hình và chú thích dùng nhãn của biến, không
+    dùng tên cột (`nhan_tren_hinh`)."""
+    import bieu_do_chung as BC  # noqa: PLC0415
+
+    with BC.dung_nhan_bien(nhan_tren_hinh(study, Path(thu_muc).parent, pt.get("tham_so") or {}, ngon_ngu)):
+        return [{**h, "mo_ta": BC.thay_ten_cot(h["mo_ta"])} if h.get("mo_ta") else h
+                for h in _ve_phan_tich(study, pt, thu_muc, nap, ngon_ngu, thiet_ke, tu_doi_chung)]
+
+
+def _ve_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Callable, ngon_ngu: str,
+                  thiet_ke: Optional[str], tu_doi_chung: Optional[Dict[str, str]]) -> List[Dict]:
+    """Thân của `hinh_cua_phan_tich`: chọn và vẽ hình theo loại phân tích."""
     import numpy as np  # noqa: PLC0415
 
     ts = pt.get("tham_so") or {}
@@ -357,22 +415,25 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             nhi_phan = (ts.get("kieu_ket_cuc") or "lien_tuc") == "nhi_phan"
             vi = ngon_ngu == "vi"
             moc = ("Lúc vào", "Lần đo sau") if vi else ("Baseline", "Follow-up")
+            nhan_c = _nhan_de_tai(thu_muc.parent, study)
+            ten_do = ten_chung_lan_do([str((nhan_c.get(c) or {}).get("nhan") or c) for c in (tr, sa)]) or sa
             dai = [{"lan_do": m, "gia_tri": (str(int(float(r[c]))) if nhi_phan else repr(float(r[c])))}
                    for r in df.to_dict("records") for m, c in zip(moc, (tr, sa))]
-            ten = (f"{sa} ở hai lần đo trên cùng người (n = {len(df)} người đủ hai lần đo), KTC 95% của từng lần đo; "
-                   "hiệu sau − trước và KTC của nó ở bảng G6") if vi else (
-                f"{sa} at both measurements in the same people (n = {len(df)} with both), 95% CI per measurement; "
+            ten = (f"{ten_do} ở hai lần đo trên cùng người (n = {len(df)} người đủ hai lần đo), KTC 95% của từng lần "
+                   "đo; hiệu sau − trước và KTC của nó ở bảng G6") if vi else (
+                f"{ten_do} at both measurements in the same people (n = {len(df)} with both), 95% CI per measurement; "
                 "paired difference and its CI in the G6 table")
             if nhi_phan:
                 MT.ve_cot_ktc(dai, "gia_tri", _them("cot-ktc", ten), muc="1", cot_nhom="lan_do", ktc="wilson",
                               ngon_ngu=ngon_ngu, nhan_bien="Tỷ lệ có kết cục" if vi else "Proportion with outcome")
             else:
                 MT.ve_cot_ktc(dai, "gia_tri", _them("cot-ktc", ten), cot_nhom="lan_do", trung_binh=True,
-                              ngon_ngu=ngon_ngu, nhan_bien="Trung bình" if vi else "Mean")
+                              ngon_ngu=ngon_ngu, nhan_bien=ten_do)
         elif dac_thu == "do_lap":
             # 06/12/2026 (G6 phương án b — M1 trọn vòng rct_do_lap): CÙNG quần thể của lượt G6 (người có mã + nhóm và
             # ≥ 1 lần đo, giữ mọi lần đo sẵn có — `PT.dai_tu_df_rong` dùng chung với G6). Trung bình kết cục + KTC 95%
             # (t) của TỪNG thời điểm ở mỗi nhóm — mô tả quỹ đạo; hiệu độ dốc nhóm × thời gian và KTC của nó ở bảng G6.
+            import bieu_do_chung as BC  # noqa: PLC0415
             import bieu_do_mo_ta as MT  # noqa: PLC0415
 
             mn, nh, y, t = ts["ma_nguoi"], ts.get("nhom") or None, ts["outcome"], ts["thoi_diem"]
@@ -386,11 +447,11 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             dai = [{t: format(float(r[t]), "g"), y: repr(float(r[y])),
                     **({"nhom": ma_nhan.get(PT._ma_nhom(r[nh]), PT._ma_nhom(r[nh]))} if nh else {})} for r in hang]
             n_nguoi = len({str(r[mn]) for r in hang})
-            ten = (f"{y} theo thời điểm đo ở mỗi nhóm (n = {n_nguoi} người, mọi lần đo sẵn có), trung bình và KTC 95% "
-                   "của từng thời điểm; hiệu độ dốc nhóm × thời gian và KTC của nó ở bảng G6"
-                   ) if ngon_ngu == "vi" else (
-                f"{y} by measurement time in each group (n = {n_nguoi} people, all available measurements), mean and "
-                "95% CI per time point; group × time slope difference and its CI in the G6 table")
+            ten = BC.thay_ten_cot(y) + ((
+                f" theo thời điểm đo ở mỗi nhóm (n = {n_nguoi} người, mọi lần đo sẵn có), trung bình và KTC 95% của "
+                "từng thời điểm; hiệu độ dốc nhóm × thời gian và KTC của nó ở bảng G6") if ngon_ngu == "vi" else (
+                f" by measurement time in each group (n = {n_nguoi} people, all available measurements), mean and 95% "
+                "CI per time point; group × time slope difference and its CI in the G6 table"))
             MT.ve_theo_thoi_gian(dai, t, y, _them("theo-thoi-gian", ten), cot_nhom="nhom" if nh else None,
                                  ngon_ngu=ngon_ngu)
         elif dac_thu == "canh_tranh":

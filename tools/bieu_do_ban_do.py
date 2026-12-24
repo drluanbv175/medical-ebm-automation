@@ -52,7 +52,7 @@ def ve_nhom(kq: Dict[str, Any], dich: Path, ngon_ngu: str = "vi") -> Dict[str, A
     lo = [100 * float(g["ci_95_wilson"][0]) for g in nhom]
     hi = [100 * float(g["ci_95_wilson"][1]) for g in nhom]
     ax.barh(y, u, height=0.58, color=_MAU_THANH, alpha=0.82, edgecolor="#222222", lw=0.6)
-    ax.errorbar(u, y, xerr=[[a - b for a, b in zip(u, lo)], [c - a for a, c in zip(u, hi)]], fmt="none",
+    ax.errorbar(u, y, xerr=BC.do_dai_ktc(u, lo, hi), fmt="none",
                 ecolor="#222222", elinewidth=0.9, capsize=3)
     for yy, g, h in zip(y, nhom, hi):
         ax.text(h + 1.5, yy, f"{g['n']}/{n_tong}", va="center", fontsize=8.5)

@@ -2472,7 +2472,7 @@ def _ho_so_its(coh: Dict[str, Any], cc_dac_thu: Dict[str, Any], sd_khong_ap_dung
         "routine_code_validation": ("Đối chiếu mã ICD-10 I10 với chẩn đoán ghi trong hồ sơ của 100 lần khám chọn ngẫu "
                                     "nhiên ở đợt thử truy vấn"),
         "routine_database_access": ("Nhóm nghiên cứu được đơn vị cấp quyền truy vấn hồ sơ điện tử ngoại trú giai đoạn "
-                                    "2023–2026; quản lý dữ liệu chạy truy vấn tổng hợp, người phân tích chỉ nhận chuỗi "
+                                    "2022–2025; quản lý dữ liệu chạy truy vấn tổng hợp, người phân tích chỉ nhận chuỗi "
                                     "tổng hợp theo tháng")}
     return hs
 
@@ -2567,9 +2567,10 @@ def _ho_so_cai_tien_chat_luong(goc: Dict[str, Any]) -> Dict[str, Any]:
                    "điều dưỡng, đổi phần mềm hồ sơ). Can thiệp cải tiến đi cùng thay đổi của tỷ lệ kiểm soát ngay từ"
                    " tháng bắt đầu, đúng mục tiêu của sáng kiến, nhưng thiết kế không có chuỗi đối chứng nên chưa "
                    "tách được phần do sự kiện khác cùng lúc. Tác động lên nhân viên và quy trình: điều dưỡng nhận "
-                   "thêm việc đo lại, sổ quản lý thành một bước cố định của buổi khám. Hàm ý cho thực hành: nếu thay"
-                   " đổi mức vững ở định nghĩa thay thế và độ nhạy, sáng kiến hữu ích cho phòng khám và có căn cứ "
-                   "duy trì; tính bền vững phụ thuộc nhân lực điều dưỡng; chưa đủ để kết luận về biến cố tim mạch. "
+                   "thêm việc đo lại, sổ quản lý thành một bước cố định của buổi khám. Hàm ý cho thực hành: huyết "
+                   "áp tâm thu trung bình cũng giảm ngay sau mốc và thay đổi mức gần như không đổi khi bỏ 6 tháng "
+                   "cuối, nên sáng kiến hữu ích cho phòng khám và có căn cứ duy trì; tính bền vững phụ thuộc nhân "
+                   "lực điều dưỡng; chưa đủ để kết luận về biến cố tim mạch. "
                    "Khả năng nhân rộng sang phòng khám khác cần đánh giá bối cảnh tương tự. Bước tiếp theo: nghiên "
                    "cứu tiếp bằng chuỗi có đối chứng ở phòng khám chưa triển khai và đánh giá chi phí.")
     hs["phan_bien_G8"] = {

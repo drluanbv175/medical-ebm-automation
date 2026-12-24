@@ -190,7 +190,7 @@ def test_hat_giong_khong_bi_doc_nhu_cot_du_lieu(monkeypatch):
     """hat_giong là tham số, không phải tên cột — lọt vào danh sách cột thì đọc dữ liệu khoá sẽ hỏng."""
     can: dict = {}
 
-    def _doc(study, cot, loc):
+    def _doc(study, cot, loc, cot_kem=()):
         can["cot"] = list(cot)
         raise RuntimeError("dừng sau khi bắt danh sách cột")
 

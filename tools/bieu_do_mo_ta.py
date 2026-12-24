@@ -159,7 +159,7 @@ def ve_cot_ktc(dong, bien: str, dich: Path, muc: Optional[str] = None, cot_nhom:
     lo = [he * kq["nhom"][k]["duoi"] for k in nhom_ds]
     hi = [he * kq["nhom"][k]["tren"] for k in nhom_ds]
     ax.bar(x, u, width=0.58, color=[MAU[i % len(MAU)] for i in x], alpha=0.85, edgecolor="#222222", lw=0.6)
-    ax.errorbar(x, u, yerr=[[a - b for a, b in zip(u, lo)], [c - a for a, c in zip(u, hi)]], fmt="none",
+    ax.errorbar(x, u, yerr=BC.do_dai_ktc(u, lo, hi), fmt="none",
                 ecolor="#111111", capsize=4, lw=0.9)
     for i, k in enumerate(nhom_ds):
         v = kq["nhom"][k]
@@ -521,8 +521,7 @@ def ve_theo_thoi_gian(dong, cot_tg: str, bien: str, dich: Path, cot_nhom: Option
         kq["nhom"][k] = hang
         xs = [h["moc"] + (i - (len(nhom_ds) - 1) / 2) * lech for h in hang]
         ys = [h["trung_binh"] for h in hang]
-        ax.errorbar(xs, ys, yerr=[[h["trung_binh"] - h["duoi"] for h in hang], [h["tren"] - h["trung_binh"]
-                                                                                  for h in hang]],
+        ax.errorbar(xs, ys, yerr=BC.do_dai_ktc(ys, [h["duoi"] for h in hang], [h["tren"] for h in hang]),
                     color=MAU[i % len(MAU)], marker="o", ms=4, capsize=3, lw=1.3,
                     label=k or ("Toàn mẫu" if ngon_ngu == "vi" else "All"))
     ax.set_xticks(moc)

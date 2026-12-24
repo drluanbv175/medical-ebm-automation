@@ -85,7 +85,7 @@
       "ma": "BTH-TRUNG-CHINH",
       "chot": "[Đọc bản sạch như phản biện 24/12] phân tích trùng đúng phân tích chính không kể là phân tích riêng",
       "tep": "tools/ban_nop_g7.py",
-      "cu": " or _TRUNG_CHINH.search(\" \".join(k[i:j])):",
+      "cu": " \\\n                or _TRUNG_CHINH.search(f\"{dau_khoi} {so}\"):",
       "moi": ":",
       "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_phan_chinh_ke_phan_tich_dinh_truoc_khong_co_dong_trong_bang"
     },
@@ -93,8 +93,8 @@
       "ma": "BTH-DA-CO-DONG",
       "chot": "[Đọc bản sạch như phản biện 24/12] phân tích đã có dòng trong bảng thì không kể lại",
       "tep": "tools/ban_nop_g7.py",
-      "cu": " or _co_dong_bang(m[1], co_dong, moi_ma) or m[1] in bo_qua",
-      "moi": " or m[1] in bo_qua",
+      "cu": "if _co_dong_bang(ma, co_dong, moi_ma) or so in da_co or ma in bo_qua",
+      "moi": "if ma in bo_qua",
       "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_phan_chinh_ke_phan_tich_dinh_truoc_khong_co_dong_trong_bang"
     },
     {
@@ -256,6 +256,14 @@
       "cu": "if nguon != \"G6_analysis_summary.json\" and kc.get(\"trang_thai\") == \"KHOP\":",
       "moi": "if nguon != \"G6_analysis_summary.json\":",
       "test": "tests/test_pls_sem_20261123.py::test_cau_kiem_cheo_csem_mot_lan_khong_chu_noi_bo"
+    },
+    {
+      "ma": "CNB-CUNG-KET-QUA",
+      "chot": "[Bản nộp 25/12] phân tích cùng kết quả với dòng đã có trong bảng vẫn bị kể là «không nằm trong bảng»",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "or so in da_co or ma in bo_qua",
+      "moi": "or ma in bo_qua",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_cung_ket_qua_voi_dong_da_co_trong_bang_thi_khong_ke_la_ngoai_bang"
     }
   ]
 }

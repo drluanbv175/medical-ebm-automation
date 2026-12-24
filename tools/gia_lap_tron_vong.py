@@ -4407,6 +4407,11 @@ class TronVong:
             gt["pct_thieu"] = self._so_vn(float(mi["pct_missing_rows"]), 1)
         gt.update(self._gia_tri_kinh_te())
         gt.update(self._gia_tri_bootstrap())
+        for ten, muc in (("c_nu", "0"), ("c_nam", "1")):  # 25/12/2026 (TRIPOD+AI 25): hiệu năng theo giới ở Bàn luận
+            u = self._uoc_luong(f"c_statistic:gioi={muc}", "G6_NC_gioi")
+            if u:
+                gt.update({ten: self._so_vn(u["uoc"], u["so_le"]), f"{ten}_duoi": self._so_vn(u["ci"][0], u["so_le"]),
+                           f"{ten}_tren": self._so_vn(u["ci"][1], u["so_le"])})
         gt["cau_ton_hai"] = self._cau_ton_hai()
         gt["kc_phu_khong_phan_tich"] = self._kc_phu_khong_phan_tich()
         if pc.get("group_1"):

@@ -430,8 +430,7 @@ def ve_hieu_chuan(y, p, dich: Path, ten: str = "", so_nhom: int = 10, ngon_ngu: 
             label="Đường lowess" if ngon_ngu == "vi" else "Lowess calibration")
     gx = [n["du_bao_tb"] for n in h["nhom"]]
     gy = [n["quan_sat"] for n in h["nhom"]]
-    ax.errorbar(gx, gy, yerr=[[a - n["ktc"][0] for a, n in zip(gy, h["nhom"])],
-                              [n["ktc"][1] - a for a, n in zip(gy, h["nhom"])]],
+    ax.errorbar(gx, gy, yerr=BC.do_dai_ktc(gy, *zip(*(n["ktc"] for n in h["nhom"]), strict=True)),
                 fmt="s", ms=4, color="#a23b2a", ecolor="#a23b2a", elinewidth=0.8, capsize=2.5,
                 label=(f"{len(h['nhom'])} nhóm theo nguy cơ dự báo (KTC 95%)" if ngon_ngu == "vi" else
                        f"{len(h['nhom'])} risk groups (95% CI)"))
@@ -520,8 +519,7 @@ def ve_hieu_chuan_theo_nhom(y, p, nhom, dich: Path, ten_nhom: Optional[Dict[str,
                       + f"; O/E = {v(1 / h['e_tren_o'])}")
         if diem:
             gx, gy = [n["du_bao_tb"] for n in h["nhom"]], [n["quan_sat"] for n in h["nhom"]]
-            ax.errorbar(gx, gy, yerr=[[a - n["ktc"][0] for a, n in zip(gy, h["nhom"])],
-                                      [n["ktc"][1] - a for a, n in zip(gy, h["nhom"])]],
+            ax.errorbar(gx, gy, yerr=BC.do_dai_ktc(gy, *zip(*(n["ktc"] for n in h["nhom"]), strict=True)),
                         fmt="so^"[i], ms=4, color=MAU[i], ecolor=MAU[i], elinewidth=0.8, capsize=2.5, alpha=0.9)
     ax.set_xlim(0, hi)
     ax.set_ylim(0, hi)

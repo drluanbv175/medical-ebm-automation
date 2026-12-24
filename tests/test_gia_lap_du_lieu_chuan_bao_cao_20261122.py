@@ -140,9 +140,9 @@ def test_stard_21b_dat_khi_pi_khai_bien_va_g6_co_dong(tmp_path, monkeypatch):
                                  "label": "Chẩn đoán ở người không có xơ hoá tiến triển"}],
                    khoi_chan_doan_du_bao=G7._khoi_chan_doan_du_bao_g7(d, "diagnostic"))
     assert _tt(md, "diagnostic", "STARD 2015")["21b"] == "dat"
-    # 24/12/2026: biến đã có nhãn từ điển thì bài chỉ in nhãn, không in tên cột
+    # 24/12/2026: biến đã có nhãn từ điển thì bài chỉ in nhãn, không in tên cột; số và tỷ lệ cách nhau một dấu cách
     assert ("*Chẩn đoán khác ở người không có bệnh đích (Chẩn đoán ở người không có xơ hoá tiến triển):* Không có hoặc "
-            "xơ hoá nhẹ (F0–F1): 25(69%)") in md
+            "xơ hoá nhẹ (F0–F1): 25 (69%)") in md
     assert "(n = 36)" in md
 
 

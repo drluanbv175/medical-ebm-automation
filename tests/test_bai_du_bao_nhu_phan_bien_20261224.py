@@ -241,7 +241,9 @@ def test_khong_ai_thieu_du_lieu_thi_noi_khong_can_gan(loai):
 
 def test_co_nguoi_bi_loai_ma_sap_dinh_gan_thi_cho_thong_ke_vien():
     van = "\n".join(G7._dong_thieu_dac_thu(_tom_thieu(37), MI_SAP))
-    assert "vì thiếu dữ liệu: 37" in van and "`egfr` (37 người)" in van and "`tuoi`" not in van
+    # 25/12/2026 (STROBE 14b đòi số thiếu của TỪNG biến): biến đủ dữ liệu được nói là không thiếu, không bị kể là thiếu
+    assert "vì thiếu dữ liệu: 37" in van and "`egfr` (37 người)" in van
+    assert "`tuoi` không thiếu" in van and "`tuoi` (" not in van
     assert "[CẦN THỐNG KÊ VIÊN" in van
     assert "[CẦN THỐNG KÊ" not in "\n".join(G7._dong_thieu_dac_thu(_tom_thieu(37), {"du_lieu_thieu": "Ca đầy đủ"}))
     assert G7._dong_thieu_dac_thu(_tom_thieu(37, "gop"), MI_SAP) == []  # loại hình khác có câu riêng

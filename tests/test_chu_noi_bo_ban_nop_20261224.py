@@ -148,6 +148,19 @@ def test_phan_chinh_ke_phan_tich_dinh_truoc_khong_co_dong_trong_bang():
         assert "không nằm trong bảng trên" not in _phan_chinh(khong_can)
 
 
+def test_cung_ket_qua_voi_dong_da_co_trong_bang_thi_khong_ke_la_ngoai_bang():
+    """25/12/2026: bài cắt ngang có dòng «Nhóm nhỏ: nam», «Nhóm nhỏ: nữ» trong bảng mà câu ngay dưới vẫn kể «tỷ lệ kiểm
+    soát theo từng giới — nam; … — nữ» là không nằm trong bảng, vì kế hoạch khai cùng phép tính ở hai mục."""
+    khoi = KHOI_PT[:-2] + ["**`DN_theo_gioi_nam`** — Theo từng giới — nam — `G6_DN_theo_gioi_nam_ket_qua`, n = 40",
+                           "", "  OR nam.  ", "",
+                           "**`DN_theo_gioi_nu`** — Theo từng giới — nữ — `G6_DN_theo_gioi_nu_ket_qua`",
+                           "OR nữ khác.", ""]
+    van = "\n".join(BN._rut_ket_qua(khoi, list(BANG_PT), co_dong={"NC_nam_ket_qua"})[0])
+    cau = next(d for d in van.splitlines() if d.startswith("Phân tích định trước không nằm trong bảng trên"))
+    assert "theo từng giới — nam" not in cau  # cùng kết quả với NC_nam đã có dòng
+    assert "theo từng giới — nữ" in cau and "nhóm nhỏ nữ" in cau  # khác kết quả thì vẫn phải kể
+
+
 def test_ma_phan_tich_trong_bang_doc_tu_cot_nguon(tmp_path):
     p = tmp_path / f"G6_DIEN_GIAI_{MA}.md"
     assert BN._phan_tich_trong_bang(tmp_path, MA) is None

@@ -230,6 +230,23 @@ def test_ban_nop_giu_cau_doi_chieu_o_phan_chinh():
     assert cau in chinh and cau not in phu and "Chi tiết dài.  " in phu
 
 
+def test_cau_doi_chieu_khong_roi_khi_khoi_dung_truoc_la_tac_hai_theo_cum():
+    """25/12/2026 (đọc bài thử nghiệm theo cụm): phân nhóm đứng trước, độ nhạy đứng sau khối tác hại, nên câu trái chiều
+    rơi vào cuối khối tác hại; bộ gọn khối ấy chỉ giữ dòng của mình ⇒ bài nộp mất hẳn câu «1/3 phân tích độ nhạy…»."""
+    cau = G7.DAU_DOI_CHIEU_DO_NHAY + "1/3 phân tích độ nhạy có khoảng tin cậy chứa giá trị không có liên quan.  "
+    dong = ["**§3 Kết cục chính — Bảng 2:**  ", "RD = 0,130.  ", "**§3b Phân nhóm tiền định (SAP):**  ",
+            "Chi tiết nhóm.  ", "**§4b Tác hại theo nhóm — biến cố bất lợi (CONSORT 2025 mục 27):**  ",
+            "**`TH_bcbl`** (SAP §15) — Tác hại: người có biến cố bất lợi, theo nhóm  ",
+            "Nhóm chứng: 7/160 (4,4%); nhóm can thiệp: 14/160 (8,8%)  ",
+            "Hiệu chỉnh cụm (nhóm can thiệp − nhóm chứng): RD = 0,0438 (KTC 95% -0,0131 đến 0,1006), p = 0,1280  ",
+            "**§5 Phân tích nhạy cảm:**  ", cau, "**`DN_tho`** (SAP §9) — So sánh thô  ", "Chi tiết độ nhạy.  "]
+    chinh, phu = BN._rut_ket_qua(dong, ["| Phân tích | RD |", "|---|---|"])
+    gon = BN._gon_so_sanh_tho(chinh, True)
+    assert gon.count(cau) == 1 and cau not in phu and "Chi tiết độ nhạy.  " in phu
+    vi_tri = [next(i for i, d in enumerate(gon) if d.startswith(x)) for x in ("| Phân tích", cau, "**§4b Tác hại")]
+    assert vi_tri == sorted(vi_tri)
+
+
 def test_sap_khong_neu_phep_so_sanh_thi_phuong_phap_noi_khong_kiem_dinh():
     hd = {"noi_dung": {"muc": {"7": {"tieu_de": "PHÂN TÍCH NHÓM NHỎ", "dong": ["- **Nhóm nhỏ tiền định:** Giới"]}}}}
     assert "không kiểm định tương tác" in SPN.cau_phuong_phap(hd, co_hieu_qua=False)
