@@ -64,6 +64,8 @@ HO = {
     "mi_poisson": (lambda d, c: _mi(d, c, loai="poisson_pr"), "y", True),
     "mi_tuyen_tinh": (lambda d, c: _mi(d, c, "lt", "continuous"), None, True),
     "mi_ghep": (lambda d, c: _mi(d, c, bo_ghep="bo", bien_ghep=["gio"]), "y", True),
+    # 24/12/2026: nhánh Cox của gán đa trị có lời gọi kiểm mã 0/1 riêng
+    "mi_cox": (lambda d, c: _mi(d, c, "bc", "cox", cox={"thoi_gian": "tg", "trung_thoi_diem": "efron"}), "bc", True),
 }
 NHI_PHAN = [h for h, (_g, cot, _t) in HO.items() if cot]
 SONG_CON = ("cox", "cox_breslow", "rmst")
