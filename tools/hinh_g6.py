@@ -1128,6 +1128,22 @@ def _n_phan_tich_chinh(chi_muc: Optional[Dict[str, Any]]) -> Optional[int]:
     return None
 
 
+def _n_du_du_lieu_chinh(d: Path, chi_muc: Optional[Dict[str, Any]]) -> Optional[int]:
+    """Số người có đủ các biến của phân tích chính, khi lượt đó chạy trên ca đủ dữ liệu; None khi đã gán đa trị (mọi
+    người đều được phân tích) hoặc tóm tắt không ghi. 24/12/2026: `n_total` là số người của quần thể, nên sơ đồ ghi
+    đúng «thiếu kết cục chính: 5» và số thật sự được phân tích (CONSORT 2025 mục 22) lại bị báo lệch, còn sơ đồ ghi 0
+    người thiếu thì qua."""
+    x = next((x for x in (chi_muc or {}).get("phan_tich") or [] if x.get("vai") == "chinh"), None)
+    if not x:
+        return None
+    try:
+        tt = json.loads((Path(d) / f"{x.get('gate') or 'G6'}_analysis_summary.json").read_text(encoding="utf-8"))
+        n = tt["missing_data"]["bien_phan_tich"]["n_complete_cases"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return n if type(n) is int and not (tt.get("multiple_imputation") or {}).get("results") else None
+
+
 def _n_cuoi_luong(nhanh: Dict[str, List[Dict[str, Any]]]) -> int:
     """n đưa vào phân tích = hộp chính CUỐI của từng nhánh có tên (CONSORT/case–control); không nhánh ⇒ trục chung."""
     co_ten = {k: v for k, v in nhanh.items() if k}
@@ -1185,8 +1201,10 @@ def _so_do_luong(study: str, d: Path, thu_muc: Path, chi_muc: Optional[Dict[str,
         if k["loi"]:
             raise BB.LoiBieuDo("số học không khớp — " + " | ".join(k["loi"]))
         n_g6, n_luong = _n_phan_tich_chinh(chi_muc), _n_cuoi_luong(k["nhanh"])
-        if n_g6 is not None and n_luong != n_g6:
-            raise BB.LoiBieuDo(f"hộp «đưa vào phân tích» = {n_luong} nhưng phân tích chính G6 dùng N = {n_g6}")
+        n_du = _n_du_du_lieu_chinh(d, chi_muc)
+        if n_g6 is not None and n_luong not in (n_g6, n_du):
+            raise BB.LoiBieuDo(f"hộp «đưa vào phân tích» = {n_luong} nhưng phân tích chính G6 dùng N = {n_g6}"
+                               + (f" ({n_du} người đủ dữ liệu)" if n_du not in (None, n_g6) else ""))
         BB.ve_so_do_luong(dong, thu_muc / "g6-so-do-luong", (VB.DANH_MUC.get(tk) or {}).get("chuan", ""), ngon_ngu)
         ket.append({**goc, "tep": f"{THU_MUC}/g6-so-do-luong.png", "trang_thai": "DA_VE",
                     "mo_ta": "Sơ đồ luồng người tham gia/nghiên cứu (số từ "

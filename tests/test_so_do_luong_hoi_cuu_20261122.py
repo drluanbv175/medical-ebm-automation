@@ -150,3 +150,26 @@ def test_mau_hoi_cuu_co_cho_ly_do_theo_strobe_13b_record_13_1():
     d[3]["ly_do"] = "Có tiêu chí loại trừ của đề tài: 45; Hồ sơ trùng lặp: 5"
     cau = " ".join(G7.khoi_tuyen_chon_g7(BB.kiem_so_hoc_luong(d), "cohort"))
     assert "Không đủ tiêu chuẩn lựa chọn: 100 người, vì" in cau and "thiếu dữ liệu" in cau
+
+
+# ── 24/12/2026: thiếu kết cục, phân tích trên ca đủ dữ liệu ─────────────────────────────────────────────────────
+@pytest.mark.parametrize("n_phan_tich,gan_da_tri,ve", [(213, False, True), (218, False, True), (213, True, False),
+                                                      (210, False, False)])
+def test_hop_cuoi_nhan_so_nguoi_du_du_lieu(tmp_path, monkeypatch, n_phan_tich, gan_da_tri, ve):
+    """218 người trong quần thể, năm người thiếu kết cục, không gán đa trị ⇒ sơ đồ ghi 213 người được phân tích là
+    ĐÚNG (từng bị báo lệch với N = 218, trong khi sơ đồ ghi 0 người thiếu thì qua). Đã gán đa trị thì mọi người đều
+    được phân tích ⇒ 213 là lệch."""
+    (tmp_path / "SO_DO_LUONG_S.csv").write_text(
+        "buoc,n,loai,nhanh,ly_do\nHồ sơ đủ tiêu chuẩn,218,chinh,,\n"
+        f"Loại khỏi phân tích,{218 - n_phan_tich},loai,,Thiếu kết cục chính: {218 - n_phan_tich}\n"
+        f"Đưa vào phân tích,{n_phan_tich},chinh,,\n", encoding="utf-8", newline="\n")
+    tom = {"n_total": 218, "missing_data": {"n_complete_cases": 0, "bien_phan_tich": {"n_complete_cases": 213}}}
+    if gan_da_tri:
+        tom["multiple_imputation"] = {"results": [{"variable": "nhom"}]}
+    (tmp_path / "G6_analysis_summary.json").write_text(json.dumps(tom), encoding="utf-8", newline="\n")
+    monkeypatch.setattr(BB, "ve_so_do_luong", lambda *a, **k: None)
+    ket: list = []
+    HG._so_do_luong("S", tmp_path, tmp_path, {"phan_tich": [{"vai": "chinh", "gate": "G6", "uoc_luong": {
+        "n_total": 218}}]}, "cohort", ket, "vi")
+    assert ket[0]["trang_thai"] == ("DA_VE" if ve else "LOI"), ket
+    assert ve or "N = 218" in ket[0]["ly_do"]

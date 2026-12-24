@@ -1,5 +1,5 @@
 {
-  "ghi_chu": "24/12/2026 — hồi quy Cox theo cụm: phương sai sandwich, Kaplan–Meier theo cụm, hình, đặc tả, SPSS, bản thảo và script R.",
+  "ghi_chu": "24/12/2026 — hồi quy Cox theo cụm: phương sai sandwich, Kaplan–Meier theo cụm, hình, đặc tả, SPSS, bản thảo và script R; sơ đồ luồng nhận số người đủ dữ liệu.",
   "dot_bien": [
     {
       "ma": "COXCUM-V",
@@ -88,6 +88,22 @@
       "cu": "    ties += \", cluster = cum_pt\" if cot_cum else ",
       "moi": "    ties += \"\" if cot_cum else ",
       "test": "tests/test_cox_theo_cum_20261224.py::test_script_r_tai_lap_cung_cach_tinh"
+    },
+    {
+      "ma": "LUONG-DU-DL",
+      "chot": "[Sơ đồ luồng 24/12] số người đủ dữ liệu của phân tích chính là số hợp lệ ở hộp cuối",
+      "tep": "tools/hinh_g6.py",
+      "cu": "        if n_g6 is not None and n_luong not in (n_g6, n_du):",
+      "moi": "        if n_g6 is not None and n_luong != n_g6:",
+      "test": "tests/test_so_do_luong_hoi_cuu_20261122.py::test_hop_cuoi_nhan_so_nguoi_du_du_lieu"
+    },
+    {
+      "ma": "LUONG-DU-DL-MI",
+      "chot": "[Sơ đồ luồng 24/12] đã gán đa trị thì mọi người đều được phân tích",
+      "tep": "tools/hinh_g6.py",
+      "cu": "    return n if type(n) is int and not (tt.get(\"multiple_imputation\") or {}).get(\"results\") else None",
+      "moi": "    return n if type(n) is int else None",
+      "test": "tests/test_so_do_luong_hoi_cuu_20261122.py::test_hop_cuoi_nhan_so_nguoi_du_du_lieu"
     }
   ]
 }
