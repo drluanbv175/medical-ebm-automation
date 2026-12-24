@@ -36,6 +36,40 @@ CẢ cho dây chuyền cập nhật chứng cứ. Khối guardrail mục 8 trong
 Thứ tự khi gặp vấn đề: (2) an toàn trước → (4) tìm khâu gốc → sửa tại nguồn → (6) chạy lại chốt → (7) khoá → sinh lại
 khâu sau → (5)(10) thêm chốt + ghi nhật ký → (3) báo đúng như đo.
 
+### 0.1 THẨM ĐỊNH ĐỘC LẬP TRƯỚC MỌI KẾT LUẬN VÀ KHUYẾN NGHỊ (bác sĩ 24/12/2026 — mọi phiên, mọi agent)
+
+Nguyên văn: «Trước khi đưa ra bất kỳ kết luận hoặc khuyến nghị nào, hệ thống phải thực hiện quy trình thẩm định độc lập
+gồm: xác định vấn đề, kiểm chứng dữ liệu, đánh giá chất lượng bằng chứng, phản biện giả thuyết, phân tích các phương án
+thay thế, nhận diện rủi ro và kiểm tra tính nhất quán của lập luận. Chỉ đề xuất giải pháp sau khi đã so sánh các phương
+án theo tiêu chí khách quan, phù hợp với mục tiêu và điều kiện thực tế.»
+
+Câu trên là lời bác sĩ (khoá ở KNT-01.10). Bảng và các dòng dưới là cách hệ áp dụng, sửa được khi có cách tốt hơn.
+
+| Bước | Phải trả lời được | Làm bằng |
+|---|---|---|
+| 1. Xác định vấn đề | Đang quyết điều gì, cho ai, kết quả nào thì gọi là đạt? | Câu hỏi PICO/PECO; tiêu chí hoàn thành của việc |
+| 2. Kiểm chứng dữ liệu | Số này đo ở đâu, lúc nào, của một phần tử hay cả tập? Bản đang đọc có phải bản mới nhất không? | Đo sống bằng lệnh; `tools/kiem_cay_lam_viec.py`; PMID/DOI tra sống; `kiem_so_lieu_toan_van.py` (repo y khoa) |
+| 3. Đánh giá chất lượng bằng chứng | Bằng chứng mạnh đến đâu, còn hiệu lực không? | GRADE và công cụ đúng thiết kế (`tham-dinh-grade-nnt`, `tham-dinh-phe-binh`); `check_citation_retraction.py`; việc kỹ thuật thì phép đo lặp lại được, có kiểm đột biến |
+| 4. Phản biện giả thuyết | Điều gì xảy ra thì kết luận này sai? Đã đi tìm điều đó chưa? | Tự tìm phản ví dụ và bằng chứng ngược chiều; việc hệ trọng thì một agent ngữ cảnh mới (`tham-dinh-dau-ra`, `phan-bien-doc-lap`) |
+| 5. Phân tích phương án thay thế | Còn cách nào khác, gồm cả «hoãn» và «không làm»? | Ít nhất hai phương án thật sự làm được, chấm trên cùng một bộ tiêu chí |
+| 6. Nhận diện rủi ro | Làm sai thì ai chịu, đảo ngược được không, tốn gì? | An toàn người bệnh và dữ liệu xét trước; `so_rui_ro.py`; sao lưu trước khi ghi |
+| 7. Kiểm tra tính nhất quán | Kết luận có suy ra từ đúng các dữ liệu trên không, có mạnh hơn bằng chứng không, có trái chỗ khác không? | `nhat_quan_xuyen_cong.py` (đề tài); đối chiếu với thẻ và báo cáo đã có; đọc lại câu kết luận cạnh căn cứ |
+
+So sánh rồi mới đề xuất: nêu tiêu chí trước, chấm mọi phương án theo cùng tiêu chí, rồi mới gọi tên phương án nên chọn. Tiêu chí tối thiểu:
+an toàn · đúng mục tiêu bác sĩ đã nêu · mức chắc chắn của bằng chứng · công sức và chi phí · đảo ngược được không · làm được trong điều
+kiện thật (thuốc, máy, người, quy định tại nơi dùng).
+
+- **Bước nào chưa làm được thì nói thẳng** («chưa kiểm được …, vì …») và hạ mức chắc chắn của kết luận. Không bỏ qua im lặng, không ghi
+  «đã thẩm định» khi mới làm một phần.
+- **Độ sâu theo hệ quả.** Việc nhỏ, đảo ngược được: vẫn đi đủ bảy câu hỏi nhưng chỉ viết kết luận, căn cứ và điều làm kết luận đổi. Kết
+  luận chạm người bệnh, sổ cái, cổng, tiền, hoặc khó đảo ngược: ghi kết quả từng bước vào gói trình và nhờ một agent chưa tham gia soạn
+  kiểm lại. Nhiều agent song song hay gọi Claude API vẫn phải hỏi bác sĩ trước.
+- **Cờ đỏ và lỗi an toàn báo NGAY**, không chờ đủ bảy bước.
+- **Viết cho bác sĩ:** kết luận trước, rồi căn cứ, các phương án đã so và lý do chọn, rủi ro, điều còn chưa chắc. Chỉ viết kết quả của
+  từng bước, không viết dòng suy nghĩ.
+- Gói trình quyết định vẫn theo tám thành phần và bốn trụ của `_NGUYEN-TAC-DUYET.md`. Phần gói đó chưa có ô riêng là bước 4 (phản biện) và
+  bước 7 (nhất quán): ghi vào ô căn cứ.
+
 ---
 
 ## 1. NGUYÊN LÝ VÒNG TỰ SỬA
