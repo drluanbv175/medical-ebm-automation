@@ -38,6 +38,7 @@ Cần bác sĩ kiểm chứng.
 """
 from __future__ import annotations
 
+import calendar
 import csv
 import io
 import json
@@ -633,7 +634,8 @@ def _sinh_buoc_thang(rows: List[Dict[str, Any]], bt: Mapping[str, Any], kc: str,
             r["ha_tt_t6"] = (rng.randint(112, 139) if r[kc] else rng.randint(140, 172)) - (3 if r[pn] else 0)
             r["ha_tt_t6"] = min(r["ha_tt_t6"], 139) if r[kc] else max(r["ha_tt_t6"], 140)
         if "ngay_ngau_nhien" in r:
-            r["ngay_ngau_nhien"] = (date(2027, 3, 1) + timedelta(days=182 * j + rng.randint(0, 150))).isoformat()
+            r["ngay_ngau_nhien"] = (date.fromisoformat(bt.get("bat_dau") or "2027-03-01")
+                                    + timedelta(days=182 * j + rng.randint(0, 150))).isoformat()
 
 
 def _sinh_bat_cheo(rows: List[Dict[str, Any]], bc: Mapping[str, Any], pn: str, rng: random.Random) -> None:
@@ -1153,7 +1155,7 @@ def _sinh_ban_thuc_nghiem(rows: List[Dict[str, Any]], bt: Mapping[str, Any], rng
     b = float(bt["he_so_nen"])
     so_tuan = int(bt["so_tuan"])
     mat = set(rng.sample(range(len(rows)), min(int(round(len(rows) * float(bt.get("bo_cuoc") or 0))), len(rows))))
-    bat_dau = date(2027, 4, 5)
+    bat_dau = date.fromisoformat(bt.get("bat_dau") or "2027-04-05")
     for i, r in enumerate(rows):
         tuan = rng.randint(1, so_tuan)
         nhom = tuan % 2
@@ -1356,8 +1358,10 @@ def _sinh_gop_mang_luoi(spec: Mapping[str, Any]) -> List[Dict[str, Any]]:
 
 
 def sinh_du_lieu(thiet_ke: str, bien_so: Mapping[str, Any], g3: Mapping[str, Any], n: int,
-                 seed: int = 20261115, bien_the: Optional[Mapping[str, Any]] = None) -> List[Dict[str, Any]]:
-    """Dữ liệu MÔ PHỎNG theo bộ biến + giả định G3 (đúng hướng hiệu ứng đã khai). Không dùng lâm sàng."""
+                 seed: int = 20261115, bien_the: Optional[Mapping[str, Any]] = None,
+                 ky: Tuple[date, date] = (date(2027, 3, 1), date(2027, 12, 26))) -> List[Dict[str, Any]]:
+    """Dữ liệu MÔ PHỎNG theo bộ biến + giả định G3 (đúng hướng hiệu ứng đã khai). Không dùng lâm sàng. `ky`: (ngày bắt
+    đầu, ngày muộn nhất) của cột ngày — đổi kỳ không đổi số ngẫu nhiên đã rút, tức không đổi số liệu nào khác."""
     rng = random.Random(seed)
     ma_tran = bien_so["ma_tran"]
     vai = {d[3]: d[2] for d in ma_tran}
@@ -1419,7 +1423,7 @@ def sinh_du_lieu(thiet_ke: str, bien_so: Mapping[str, Any], g3: Mapping[str, Any
                 # thứ tự đo là danh sách ngẫu nhiên hai chuỗi bằng nhau ⇒ 1:1, không phải 26% như một biến nền
                 r[ten] = so[_bern(rng, 0.5 if ten == "thu_tu_do" else 0.3)] if len(so) == 2 else rng.choice(so)
             elif str(val).startswith("date"):
-                r[ten] = (date(2027, 3, 1) + timedelta(days=rng.randint(0, 300))).isoformat()
+                r[ten] = (ky[0] + timedelta(days=rng.randint(0, 300) * (ky[1] - ky[0]).days // 300)).isoformat()
             elif kieu == "calc":
                 r[ten] = None
             elif kieu == "notes":
@@ -1783,6 +1787,84 @@ def _luong_du_lieu_that(dong: Sequence[Mapping[str, Any]], n: int) -> List[Dict[
     return ra
 
 
+#: mốc từ năm này trở đi trong kịch bản là KẾ HOẠCH của đề tài giả lập (kịch bản viết cuối năm 2026)
+NAM_KE_HOACH = 2027
+_MOC_LICH = re.compile(r"(?<![\d/.,])(?:(?P<n1>20\d\d)-(?P<t1>0[1-9]|1[0-2])(?:-(?P<d1>[0-3]\d))?"
+                       r"|(?:(?P<d2>[0-3]?\d)/)?(?P<t2>0?[1-9]|1[0-2])/(?P<n2>20\d\d)|(?P<n3>20\d\d))(?![\d/])")
+
+
+def _lui_ngay(d: date, thang: int) -> date:
+    """Lùi `thang` tháng; ngày cuối tháng vẫn là ngày cuối tháng."""
+    nam, t = divmod(d.year * 12 + d.month - 1 - thang, 12)
+    cuoi = calendar.monthrange(nam, t + 1)[1]
+    return date(nam, t + 1, cuoi if d.day == calendar.monthrange(d.year, d.month)[1] else min(d.day, cuoi))
+
+
+def _moc_ke_hoach(chuoi: str, lui: int = 0) -> List[Tuple[date, date]]:
+    """[(ngày đầu, ngày cuối) của từng mốc kế hoạch trong chuỗi, đã lùi `lui` tháng] — mốc tháng là cả tháng; năm đứng
+    lẻ là cả năm, lùi rồi thì chỉ còn phần nằm trong năm được in ra (`_chuoi` lấy năm của ngày cuối)."""
+    ra = []
+    for m in _MOC_LICH.finditer(chuoi):
+        nam = int(m["n1"] or m["n2"] or m["n3"])
+        if nam < NAM_KE_HOACH:
+            continue
+        thang, ngay = int(m["t1"] or m["t2"] or 0), int(m["d1"] or m["d2"] or 0)
+        dau, cuoi = (_lui_ngay(date(nam, thang or 1, ngay or 1), lui),
+                     _lui_ngay(date(nam, thang or 12, ngay or calendar.monthrange(nam, thang or 12)[1]), lui))
+        ra.append((dau if thang else max(dau, date(cuoi.year, 1, 1)), cuoi))
+    return ra
+
+
+def lich_da_dien_ra(kb: Mapping[str, Any], hom_nay: date) -> Tuple[Dict[str, Any], Dict[str, date]]:
+    """(bản sao kịch bản đã lùi lịch, {"tu", "den", "tuyen_den"}): đề tài giả lập chạy tới khoá dữ liệu trong MỘT buổi,
+    nên kế hoạch của nó phải đã diễn ra xong vào hôm nay. `tu`–`den` là kỳ thu thập, `tuyen_den` là ngày muộn nhất vào
+    nghiên cứu (vế «Tuyển … đến …»; thiết kế có theo dõi mà không nêu thì nửa đầu của kỳ, để người cuối đủ theo dõi).
+
+    24/12/2026 (đọc bài thử nghiệm giả lập như phản biện): dữ liệu khoá ngày chạy mà kỳ thu thập bắt đầu tháng 3/2027;
+    mọi bài in một kỳ thu thập chưa diễn ra và ngày Hội đồng chấp thuận trùng ngày khoá dữ liệu. Mọi mốc kế hoạch (từ
+    NAM_KE_HOACH) trong kịch bản lùi cùng một số tháng sao cho kỳ nghiên cứu kết thúc ở tháng trước ngày chạy; cửa sổ dữ
+    liệu có sẵn (trước 2027) giữ nguyên. Khi kế hoạch tự nó đã ở quá khứ thì không lùi."""
+    ve = [v.strip() for v in str(((kb.get("pi") or {}).get("G1") or {}).get("study_period") or "").split(";")]
+    moc = [x for v in ve for x in _moc_ke_hoach(v)]
+    cuoi = max((b for _, b in moc), default=hom_nay)
+    lui = max(0, (cuoi.year * 12 + cuoi.month) - (hom_nay.year * 12 + hom_nay.month - 1)) if moc else 0
+
+    def _chuoi(m: "re.Match[str]") -> str:
+        nam = int(m["n1"] or m["n2"] or m["n3"])
+        if nam < NAM_KE_HOACH or not lui:
+            return m[0]
+        thang, ngay = m["t1"] or m["t2"], m["d1"] or m["d2"]
+        d = _lui_ngay(date(nam, int(thang or 12), int(ngay or 1)), lui)
+        t = f"{d.month:0{len(thang)}d}" if thang else ""
+        n = f"{d.day:0{len(ngay)}d}" if ngay else ""
+        if m["n1"]:
+            return f"{d.year}-{t}" + (f"-{n}" if n else "")
+        return (f"{n}/" if n else "") + f"{t}/{d.year}" if m["n2"] else str(d.year)
+
+    def _duyet(x: Any) -> Any:
+        if isinstance(x, str):
+            return _MOC_LICH.sub(_chuoi, x)
+        if isinstance(x, Mapping):
+            return {k: _duyet(v) for k, v in x.items()}
+        return type(x)(_duyet(v) for v in x) if isinstance(x, (list, tuple)) else x
+
+    hom_qua = hom_nay - timedelta(days=1)
+    # kỳ thu thập: vế phân tích chỉ tính khi không có vế nào khác (dữ liệu có sẵn: trích số liệu trong kỳ ấy)
+    ky = ([x for v in ve if not v.lower().startswith("phân tích") for x in _moc_ke_hoach(v, lui)]
+          or [x for v in ve for x in _moc_ke_hoach(v, lui)])
+    if not ky:
+        return _duyet(kb), {"tu": hom_nay - timedelta(days=60), "den": hom_qua, "tuyen_den": hom_qua}
+    tu, den = min(a for a, _ in ky), min(max(b for _, b in ky), hom_qua)
+    tuyen = [b for v in ve if v.lower().startswith("tuyển") for _, b in _moc_ke_hoach(v, lui)]
+    tuyen_den = max(tuyen) if tuyen else (
+        tu + (den - tu) // 2 if kb.get("thiet_ke") in ("rct", "cohort", "prediction") else den)
+    moi = _duyet(kb)
+    for ten, ngay in (("buoc_thang", tu), ("ban_thuc_nghiem", tu + timedelta(days=-tu.weekday() % 7))):
+        if (moi.get("bien_the") or {}).get(ten):  # bộ sinh riêng của hai loại này tự rải ngày theo bước hoặc theo tuần
+            moi["bien_the"][ten]["bat_dau"] = ngay.isoformat()
+    return moi, {"tu": tu, "den": den, "tuyen_den": min(tuyen_den, den)}
+
+
 class TronVong:
     """Một đề tài trên bản sao tạm `repo` (đã có tools/app/config/templates). `chay` tiêm được để test khung."""
 
@@ -1794,6 +1876,7 @@ class TronVong:
         self.out = self.repo / "exports" / self.study
         self.thiet_ke = self.kb["thiet_ke"]
         self.hom_nay = hom_nay or date.today()
+        self.kb, self.lich = lich_da_dien_ra(self.kb, self.hom_nay)
         self.chay_lenh = chay
         self.env = moi_truong_ky()
         self.nen_g0_dir = Path(nen_g0_dir)
@@ -1807,10 +1890,14 @@ class TronVong:
 
     # ── tiện ích
     def _ngay(self, v: Any) -> str:
-        """«<HOM_NAY>» → ngày chạy; «<+N>» → ngày chạy + N ngày; giá trị khác giữ nguyên."""
-        t = str(v)
+        """«<HOM_NAY>» → ngày chạy; «<+N>» → ngày chạy + N ngày; «<BAT_DAU>», «<BAT_DAU-N>» → ngày bắt đầu thu thập của
+        đề tài giả lập, trừ N ngày; «<NAM_CHAP_THUAN>» → năm của quyết định Hội đồng (21 ngày trước khi bắt đầu)."""
+        t = str(v).replace("<NAM_CHAP_THUAN>", str((self.lich["tu"] - timedelta(days=21)).year))
         if t == "<HOM_NAY>":
             return self.hom_nay.isoformat()
+        m = re.fullmatch(r"<BAT_DAU(?:-(\d+))?>", t)
+        if m:
+            return (self.lich["tu"] - timedelta(days=int(m.group(1) or 0))).isoformat()
         m = re.fullmatch(r"<\+(\d+)>", t)
         return (self.hom_nay + timedelta(days=int(m.group(1)))).isoformat() if m else t
 
@@ -2267,7 +2354,9 @@ class TronVong:
             hang = SR.sinh(SR.doc_tu_dien(tu_dien_g5), tran, hm, dung_khi=dk)
         else:
             hang = sinh_du_lieu(self.thiet_ke, self.kb["bien_so"], _gp(self._meta(), "G3"), n,
-                                bien_the=self.kb.get("bien_the"))
+                                bien_the=self.kb.get("bien_the"),
+                                ky=(self.lich["tu"], self.lich["tuyen_den"]))
+        self._khai_thoi_gian_thu_thap(hang)
         nl = self.repo.parent / "nhap_lieu"
         nl.mkdir(parents=True, exist_ok=True)
         self._khai_nguong_sai_nhap_lieu(hs)
@@ -2693,6 +2782,15 @@ class TronVong:
         tl2 = tom2.get("ty_le_lech")
         if not isinstance(tl2, (int, float)) or tl2 > nguong:
             self.dung = self.dung or "G5:sai_nhap_lieu_van_vuot_nguong_sau_nhap_lai"
+
+    def _khai_thoi_gian_thu_thap(self, hang: Sequence[Mapping[str, Any]]) -> None:
+        """Chủ nhiệm khai ngày bắt đầu, kết thúc thu thập THẬT trước khi khoá dữ liệu (24/12/2026); thử nghiệm khai thêm
+        ngày phân bổ người cuối cùng, đọc từ chính dữ liệu mô phỏng."""
+        khai = {k: self.lich[k].isoformat() for k in ("tu", "den")}
+        phan_bo = [str(r["ngay_ngau_nhien"]) for r in hang if r.get("ngay_ngau_nhien")]
+        if self.thiet_ke == "rct" and phan_bo:
+            khai["tuyen_den"] = max(phan_bo)
+        self._vao_meta("G5", {"thoi_gian_thu_thap": khai})
 
     def _khai_nguong_sai_nhap_lieu(self, hs: Mapping[str, Any]) -> None:
         """Quản lý dữ liệu khai ngưỡng sai số nhập liệu theo DMP TRƯỚC lượt nhập đầu (G5-AUTO-14, NTC-G5-6 — bác sĩ

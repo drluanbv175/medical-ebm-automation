@@ -365,11 +365,30 @@ class NguCanh:
         try:
             tu, den = (date.fromisoformat(str((khai or {}).get(k))) for k in ("tu", "den"))
             if tu <= den:
-                return []
+                return self._thoi_gian_thu_thap_sai_thu_tu(tu, den)
         except (AttributeError, ValueError):
             pass
         return ['ngày bắt đầu và kết thúc thu thập thật: study_meta.json → gate_params.G5.thoi_gian_thu_thap = '
-                '{"tu": "<YYYY-MM-DD>", "den": "<YYYY-MM-DD>"} (bản thảo dùng ở mục Phương pháp)']
+                '{"tu": "<YYYY-MM-DD>", "den": "<YYYY-MM-DD>"}; thử nghiệm và nghiên cứu có theo dõi thêm "tuyen_den" '
+                '(ngày tuyển người cuối cùng) — bản thảo dùng ở mục Phương pháp']
+
+    def _thoi_gian_thu_thap_sai_thu_tu(self, tu: date, den: date) -> List[str]:
+        """Kỳ thu thập đã khai có nằm sau ngày Hội đồng Đạo đức chấp thuận và không quá hôm nay không (24/12/2026) —
+        cùng phép so mà cổng G7 dùng, báo trước khi khoá dữ liệu."""
+        import g2_quality_gate as G2Q  # noqa: PLC0415
+
+        g2 = _doc_json(self.out / "G2_checkpoint.json")
+        duyet = G2Q._parse_iso_date(g2.get("g2_approval_date")) if g2.get("g2_status") == "LOCKED" else None
+        g2_khai = (_doc_json(self.out / "study_meta.json").get("gate_params") or {}).get("G2") or {}
+        ra = []
+        if den > date.today():
+            ra.append(f"ngày kết thúc thu thập {den:%d/%m/%Y} còn ở tương lai: chưa thu thập xong thì chưa khoá "
+                      "dữ liệu")
+        if G2Q.tuyen_truoc_chap_thuan(tu, duyet, g2_khai):
+            ra.append(f"thu thập từ {tu:%d/%m/%Y}, trước ngày Hội đồng Đạo đức chấp thuận {duyet:%d/%m/%Y} (đề cương "
+                      "được chấp thuận lại sau sửa đổi: khai gate_params.G2.ngay_chap_thuan_lan_dau; "
+                      f"{G2Q.GOI_Y_NGAY_TRICH})")
+        return ra
 
     def so_dong_mau(self) -> int:
         """Số hàng có kiểm tra nhập của mẫu Excel: đủ cỡ mẫu G3 cộng một nửa (người từ chối, phiếu hỏng), tròn trăm."""

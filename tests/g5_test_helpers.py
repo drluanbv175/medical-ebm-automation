@@ -606,6 +606,19 @@ def khai_nguong_sai_nhap_lieu(out_dir: Path, nguong: Optional[dict] = None) -> N
     p.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
 
 
+def khai_thoi_gian_thu_thap(out_dir: Path) -> None:
+    """Ghi gate_params.G5.thoi_gian_thu_thap như chủ nhiệm khai trước khi khoá dữ liệu (24/12/2026): kỳ thu thập THẬT
+    nằm sau ngày Hội đồng duyệt ở `ky_g2_hien_dai` và trước ngày khoá; thử nghiệm khai thêm ngày tuyển người cuối.
+    Khoảng dự kiến của đề cương fixture (2027–2028) không được in như kỳ đã diễn ra. Đã khai thì giữ nguyên."""
+    p = Path(out_dir) / "study_meta.json"
+    meta, hom_nay = _doc_json(p), date.today()
+    khai = {"tu": (hom_nay - timedelta(days=20)).isoformat(), "den": (hom_nay - timedelta(days=1)).isoformat()}
+    if _doc_json(Path(out_dir) / "G2_checkpoint.json").get("g2_registration") == DANG_KY_THU_RCT["registration_id"]:
+        khai = {**khai, "tu": DANG_KY_THU_RCT["first_enrolment_date"], "tuyen_den": "2026-05-31"}
+    meta.setdefault("gate_params", {}).setdefault("G5", {}).setdefault("thoi_gian_thu_thap", khai)
+    p.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
+
+
 #: Phán xét ROB-ME 2023 mẫu của nhóm tổng quan cho phép gộp chính (G6-AUTO-18, 15/12/2026) — fixture hợp lệ của
 #: tổng quan có gộp phải khai, như thống kê viên bật mô hình chính; máy không tự gán mức.
 ROB_ME_FIXTURE = [{
@@ -754,6 +767,7 @@ def prepare_locked_g5_study(
         query_resolutions_path=query_resolutions_path,
     )
     out_dir = ctx["out_dir"]
+    khai_thoi_gian_thu_thap(out_dir)
     if truoc_khi_khoa is not None:
         truoc_khi_khoa(out_dir)
     manifest = lock_g5_fixture(study, ctx, exports_root=exports_root, repo_root=repo_root)

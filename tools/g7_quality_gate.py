@@ -60,7 +60,7 @@ import sys
 import sys as _sys_r4
 import unicodedata
 from collections import Counter
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
@@ -1141,7 +1141,85 @@ def doi_chieu_phan_tich_sap_g6(out_dir: Path, manuscript_text: str) -> Optional[
                         doi_chieu_so_sanh_phan_nhom_g6(out_dir, manuscript_text),
                         doi_chieu_quan_the_itt(out_dir, manuscript_text),
                         doi_chieu_ket_cuc_phu_bo(out_dir, manuscript_text),
-                        doi_chieu_ket_cuc_phu_co_so(manuscript_text))
+                        doi_chieu_ket_cuc_phu_co_so(manuscript_text),
+                        doi_chieu_thoi_gian_thu_thap(out_dir, manuscript_text))
+
+
+_NEU_DANG_KY_MUON = re.compile(r"đăng ký hồi cứu|đăng ký (?:muộn|sau khi)|retrospectively registered", re.IGNORECASE)
+
+
+def _ngay_iso(v: Any) -> Optional[date]:
+    try:
+        return date.fromisoformat(str(v or "").strip())
+    except ValueError:
+        return None
+
+
+def doi_chieu_thoi_gian_thu_thap(out_dir: Path, manuscript_text: str) -> Optional[Dict[str, str]]:
+    """Ngày thu thập THẬT (`gate_params.G5.thoi_gian_thu_thap`) phải xếp đúng thứ tự với quyết định của Hội đồng Đạo
+    đức, ngày đăng ký, ngày khoá dữ liệu, và đúng ngày ấy có trong bản thảo (24/12/2026 — đọc bài thử nghiệm giả lập:
+    bài in kỳ thu thập bắt đầu sau ngày khoá dữ liệu mà không cổng nào bắt).
+
+    Thu thập trước ngày Hội đồng chấp thuận hoặc sau ngày khoá dữ liệu ⇒ CHẶN. Đề cương được chấp thuận lại sau khi
+    sửa đổi thì ngày của quyết định hiện hành muộn hơn: chủ nhiệm khai `gate_params.G2.ngay_chap_thuan_lan_dau` ⇒
+    REVIEW, người ký đối chiếu hai quyết định. Thử nghiệm đăng ký sau khi đã tuyển (ICMJE đòi đăng ký trước) ⇒ CHẶN
+    tới khi bài nói thẳng. Chưa khai ngày thật ⇒ None (bản thảo đã mang ô chờ)."""
+    import g2_quality_gate as G2Q  # noqa: PLC0415
+    import run_g7_auto as G7  # noqa: PLC0415 — import lười (run_g7_auto nhập module này)
+
+    out_dir = Path(out_dir)
+    moc, _ = G7.thoi_gian_that_g7(out_dir)
+    if moc is None:
+        return None
+    tu, den = moc["tu"], moc["den"]
+    g2 = _read_json(out_dir / "G2_checkpoint.json")
+    gp = _read_json(out_dir / "study_meta.json").get("gate_params")
+    g2_khai = gp.get("G2") if isinstance(gp, dict) and isinstance(gp.get("G2"), dict) else {}
+    loi, xem = [], []
+    dang_ky, thu_nghiem = _dang_ky_g2(out_dir)
+    khoa = _ngay_iso(_read_json(out_dir / "DATA_LOCK_manifest.json").get("lock_date"))
+    if khoa and den > khoa:
+        loi.append(f"khai thu thập tới {den:%d/%m/%Y}, sau ngày khoá dữ liệu {khoa:%d/%m/%Y}")
+    duyet = _ngay_iso(g2.get("g2_approval_date")) if g2.get("g2_status") == "LOCKED" else None
+    if duyet and tu < duyet:
+        lan_dau = _ngay_iso(g2_khai.get("ngay_chap_thuan_lan_dau"))
+        if lan_dau and lan_dau <= tu:
+            xem.append(f"thu thập từ {tu:%d/%m/%Y}, sau lần chấp thuận đầu {lan_dau:%d/%m/%Y} do chủ nhiệm khai và "
+                       f"trước quyết định hiện hành {duyet:%d/%m/%Y} — đối chiếu hai quyết định của Hội đồng Đạo đức")
+        else:
+            loi.append(f"thu thập từ {tu:%d/%m/%Y}, trước ngày Hội đồng Đạo đức chấp thuận {duyet:%d/%m/%Y}"
+                       + ("" if thu_nghiem else f" ({G2Q.GOI_Y_NGAY_TRICH})"))
+    if dang_ky and thu_nghiem and dang_ky > tu and not _NEU_DANG_KY_MUON.search(manuscript_text or ""):
+        loi.append(f"đăng ký thử nghiệm {dang_ky:%d/%m/%Y}, sau ngày bắt đầu tuyển {tu:%d/%m/%Y}: bài phải nói rõ là "
+                   "đăng ký sau khi đã tuyển")
+    if loi:
+        return {"status": "BLOCK",
+                "evidence": "thời gian thu thập (gate_params.G5.thoi_gian_thu_thap): " + "; ".join(loi)}
+    vang = [f"{n:%d/%m/%Y}" for n in (tu, den)
+            if not re.search(rf"\b0?{n.day}/0?{n.month}/{n.year}\b|"
+                             rf"(?:tháng |(?<![\d/]))0?{n.month}(?:/| năm ){n.year}\b", manuscript_text or "")]
+    if vang:
+        xem.append(f"bản thảo không nêu ngày thu thập đã khai ({', '.join(vang)}) — STROBE 5, CONSORT 2025 mục 23a")
+    if xem:
+        return {"status": "REVIEW", "evidence": "thời gian thu thập: " + "; ".join(xem)}
+    return {"status": "PASS", "evidence": f"thời gian thu thập {tu:%d/%m/%Y}–{den:%d/%m/%Y} xếp đúng thứ tự với chấp "
+                                          "thuận đạo đức, đăng ký, khoá dữ liệu và có trong bản thảo"}
+
+
+def _dang_ky_g2(out_dir: Path) -> tuple[Optional[date], bool]:
+    """(ngày đăng ký theo quyết định đã ký ở G2, có phải thử nghiệm phân bổ tiến cứu theo ICMJE không)."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+    import g2_quality_gate as G2Q  # noqa: PLC0415
+
+    goi = out_dir / f"G2_A3_ETHICS_PACKAGE_{out_dir.name}.md"
+    try:
+        ky = G2Q.extract_attestation(goi.read_text(encoding="utf-8")) or {}
+    except (OSError, UnicodeDecodeError):
+        ky = {}
+    dk = ky.get("registration") if isinstance(ky.get("registration"), dict) else {}
+    la, _ = BTTK.phan_loai_de_tai(_read_json(out_dir / "study_meta.json"),
+                                  GC.resolve_design_code(out_dir, default="")[0])
+    return _ngay_iso(dk.get("registration_date")), la is True
 
 
 _NEU_KHONG_PT = re.compile(r"khong (?:duoc |the )?phan tich|chua phan tich|not (?:be |been )?analy[sz]ed")

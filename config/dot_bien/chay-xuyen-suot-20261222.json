@@ -269,8 +269,8 @@
    "ma": "CXS-THOI-GIAN",
    "chot": "[xuyên suốt] ngày thu thập phải hợp lệ trước khi khoá G5",
    "tep": "tools/chay_xuyen_suot.py",
-   "cu": "            if tu <= den:\n                return []",
-   "moi": "            if tu:\n                return []",
+   "cu": "            if tu <= den:\n                return self._thoi_gian_thu_thap_sai_thu_tu(tu, den)",
+   "moi": "            if tu:\n                return self._thoi_gian_thu_thap_sai_thu_tu(tu, den)",
    "test": "tests/test_chay_xuyen_suot_20261222.py"
   },
   {

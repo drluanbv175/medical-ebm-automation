@@ -289,8 +289,8 @@ def test_so_dong_mau(ctx, g3, n):
 
 
 @pytest.mark.parametrize("khai,thieu", [
-    (None, True), ({"tu": "2027-01-01", "den": "2027-02-01"}, False), ({"tu": "2027-02-01", "den": "2027-01-01"}, True),
-    ({"tu": "01/2027", "den": "02/2027"}, True), ("2027", True)])
+    (None, True), ({"tu": "2026-01-01", "den": "2026-02-01"}, False), ({"tu": "2026-02-01", "den": "2026-01-01"}, True),
+    ({"tu": "01/2026", "den": "02/2026"}, True), ("2026", True)])
 def test_thoi_gian_thu_thap_doi_truoc_khi_khoa(ctx, khai, thieu):
     ctx.ghi("study_meta.json", {"gate_params": {"G5": {"thoi_gian_thu_thap": khai}}})
     assert bool(ctx.thieu_thoi_gian_thu_thap()) is thieu

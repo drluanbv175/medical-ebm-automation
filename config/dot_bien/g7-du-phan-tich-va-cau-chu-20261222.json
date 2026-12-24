@@ -293,16 +293,16 @@
    "ma": "G7C-TG-DU-KIEN",
    "chot": "[bản thảo G7] thời gian dự kiến không in như việc đã làm",
    "tep": "tools/run_g7_auto.py",
-   "cu": "    if not any(la_ke_hoach.search(c) for c in cau):\n        return van",
-   "moi": "    if True:\n        return van",
+   "cu": "        if not chua:\n            return None",
+   "moi": "        if True:\n            return None",
    "test": "tests/test_g7_cau_chu_20261222.py"
   },
   {
    "ma": "G7C-TG-NGUOC",
    "chot": "[bản thảo G7] ngày kết thúc trước ngày bắt đầu thì thành ô chờ",
    "tep": "tools/run_g7_auto.py",
-   "cu": "        if den < tu:\n            raise ValueError(\"ngày kết thúc",
-   "moi": "        if False:\n            raise ValueError(\"ngày kết thúc",
+   "cu": "    if not moc[\"tu\"] <= moc.get(\"tuyen_den\", moc[\"den\"]) <= moc[\"den\"]:",
+   "moi": "    if False:",
    "test": "tests/test_g7_cau_chu_20261222.py"
   },
   {

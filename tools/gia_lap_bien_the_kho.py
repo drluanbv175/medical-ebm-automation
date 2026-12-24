@@ -2246,7 +2246,7 @@ def _chuoi_thoi_gian(coh: Dict[str, Any], vi: Callable[[str], str], tt: str) -> 
                                "Người tăng huyết áp từ 18 tuổi có ít nhất một lần đo huyết áp trong tháng"],
         "exclusion_criteria": ["Lần khám không ghi trị số huyết áp", "Người đang mang thai (mã ICD-10 O10–O16)"],
         "setting": "Phòng khám ngoại trú bệnh viện",
-        "study_period": "Dữ liệu 2023-01 đến 2026-12 (chương trình bắt đầu 2025-01); phân tích 2027-03 đến 2027-06",
+        "study_period": "Dữ liệu 2022-01 đến 2025-12 (chương trình bắt đầu 2024-01); phân tích 2027-03 đến 2027-06",
         "intervention_or_exposure": can_thiep,
         "comparator": "Xu hướng của 24 tháng trước chương trình kéo dài sang 24 tháng sau (phản thực)",
         "recruitment_strategy": "Trích toàn bộ lần khám của người tăng huyết áp từ hồ sơ điện tử, tổng hợp theo tháng",
@@ -2294,7 +2294,7 @@ def _chuoi_thoi_gian(coh: Dict[str, Any], vi: Callable[[str], str], tt: str) -> 
                       "cho phép tách tác động của chương trình khỏi xu hướng nền"),
             "chuoi_du_lieu": (f"Hồ sơ điện tử ngoại trú, tổng hợp theo tháng — {n} tháng liên tiếp, mỗi tháng một tỷ "
                               "lệ kiểm soát huyết áp"),
-            "thoi_diem_can_thiep": ("Chương trình bắt đầu tháng 25 (01/2025); không khai giai đoạn chuyển tiếp — tháng "
+            "thoi_diem_can_thiep": ("Chương trình bắt đầu tháng 25 (01/2024); không khai giai đoạn chuyển tiếp — tháng "
                                     "25 là điểm sau đầu tiên"),
             "mo_hinh": ("Hồi quy phân đoạn: Y = β0 + β1·tháng + β2·giai đoạn sau + β3·(tháng − 25)·giai đoạn sau; β2 "
                         "là thay đổi mức ngay sau chương trình, β3 là thay đổi độ dốc mỗi tháng (Bernal 2017)"),
@@ -2502,7 +2502,7 @@ def _cai_tien_chat_luong(its: Dict[str, Any], vi: Callable[[str], str]) -> Dict[
     k = g1["bien_the_thiet_ke"]
     k.update({
         "ma": "quality_improvement",
-        "ly_do": ("Sáng kiến cải tiến do tổ cải tiến của phòng khám triển khai cho toàn phòng khám từ 01/2025; chuỗi "
+        "ly_do": ("Sáng kiến cải tiến do tổ cải tiến của phòng khám triển khai cho toàn phòng khám từ 01/2024; chuỗi "
                   "tháng dài trước và sau cho phép tách tác động của sáng kiến khỏi xu hướng nền; báo cáo theo SQUIRE "
                   "2.0"),
         "van_de_tai_cho": ("Tại phòng khám ngoại trú, rà soát của tổ cải tiến cho thấy chưa đến một nửa người tăng "
@@ -2627,7 +2627,7 @@ def _trien_khai(its: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]
     k = g1["bien_the_thiet_ke"]
     k.update({
         "ma": "implementation",
-        "ly_do": ("Chiến lược triển khai áp cho toàn phòng khám từ 01/2025; chuỗi tháng dài trước và sau cho phép tách "
+        "ly_do": ("Chiến lược triển khai áp cho toàn phòng khám từ 01/2024; chuỗi tháng dài trước và sau cho phép tách "
                   "tác động của việc triển khai khỏi xu hướng nền; báo cáo theo StaRI 2017"),
         "khung_trien_khai": ("Khung CFIR (đặc điểm can thiệp, bối cảnh bên trong, cá nhân, quá trình triển khai) định "
                              "hướng chọn chiến lược, RE-AIM định hướng kết cục triển khai; cơ chế kỳ vọng: nhắc việc "
@@ -6945,7 +6945,7 @@ def _chuoi_ca(cn: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  
             "dinh_nghia_ca": ("Người ≥ 18 tuổi mới chẩn đoán tăng huyết áp (ICD-10 I10; huyết áp phòng khám "
                               "≥ 140/90 mmHg ở ít nhất hai lần khám) và khởi trị thuốc hạ áp lần đầu tại phòng khám"),
             "tuyen_lien_tiep": ("Tuyển liên tiếp và đầy đủ mọi ca thoả định nghĩa trong giai đoạn tuyển 6 tháng "
-                                "(03–08/2027) theo sổ khởi trị; không chọn lọc; ghi người từ chối và lý do"),
+                                "(03/2027–08/2027) theo sổ khởi trị; không chọn lọc; ghi người từ chối và lý do"),
             "thong_tin_ca": ("Mỗi ca ghi tuổi, giới, huyết áp tâm thu lúc chẩn đoán, số thuốc hạ áp khởi trị và thuốc "
                              "khác đang dùng"),
             "theo_doi": ("Kết cục là kiểm soát huyết áp (< 140/90 mmHg, trung bình 2 lần đo chuẩn hoá) ở lần tái khám "

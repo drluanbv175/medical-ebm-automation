@@ -1050,12 +1050,14 @@ def _ho_so_bien_6() -> Dict[str, Dict[str, list]]:
 
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════ hồ sơ trọn vòng
-# Hồ sơ của từng vai sau G3 (G2 trở đi) — dùng bởi `gia_lap_tron_vong.py`. Ngày tương đối «<HOM_NAY>»/«<+30>» thay lúc
-# chạy. Tham số ký của Hội đồng là ô CHỈ CÓ SAU phê duyệt (số, ngày) — giá trị giả lập.
+# Hồ sơ của từng vai sau G3 (G2 trở đi) — dùng bởi `gia_lap_tron_vong.py`. Ngày tương đối «<HOM_NAY>», «<+30>»,
+# «<BAT_DAU-21>» (ngày bắt đầu thu thập của đề tài giả lập trừ 21 ngày) thay lúc chạy. Tham số ký của Hội đồng là ô
+# CHỈ CÓ SAU phê duyệt (số, ngày) — giá trị giả lập.
 def _ky_g2(che_do: str, dang_ky: str, *, mien_icf: bool = False, quyet_dinh: str = "APPROVED",
            registry: str = "", ma_dk: str = "") -> Dict[str, Any]:
-    ky: Dict[str, Any] = {"--g2-ethics-committee-ref": "GIA-LAP-HOI-DONG", "--g2-approval-number": "GL-001/2026",
-                          "--g2-approval-date": "<HOM_NAY>", "--g2-valid-until": "<+730>",
+    ky: Dict[str, Any] = {"--g2-ethics-committee-ref": "GIA-LAP-HOI-DONG",
+                          "--g2-approval-number": "GL-001/<NAM_CHAP_THUAN>",
+                          "--g2-approval-date": "<BAT_DAU-21>", "--g2-valid-until": "<+730>",
                           "--g2-protocol-version": "1.0", "--g2-ethics-decision": quyet_dinh,
                           "--g2-recruitment-mode": che_do, "--g2-registration-status": dang_ky,
                           "--g2-approval-scope": "Toàn bộ đề cương v1.0"}
@@ -1064,9 +1066,9 @@ def _ky_g2(che_do: str, dang_ky: str, *, mien_icf: bool = False, quyet_dinh: str
     else:
         ky["--g2-icf-version"] = "1.0"
     if dang_ky == "REGISTERED":
-        ky.update({"--g2-registry": registry, "--g2-registration-id": ma_dk, "--g2-registration-date": "<HOM_NAY>"})
+        ky.update({"--g2-registry": registry, "--g2-registration-id": ma_dk, "--g2-registration-date": "<BAT_DAU-14>"})
     if che_do == "PROSPECTIVE_NEW_PARTICIPANTS":
-        ky["--g2-first-enrolment-date"] = "<+30>"
+        ky["--g2-first-enrolment-date"] = "<BAT_DAU>"
     return ky
 
 
@@ -1175,7 +1177,7 @@ def ho_so_tron_vong() -> Dict[str, Dict[str, Any]]:
                    "registration_registry": "PROSPERO", "icf_waiver_requested": True},
             "ky_G2": {**_ky_g2("NOT_APPLICABLE", "REGISTERED", mien_icf=True,
                                quyet_dinh="EXEMPT", registry="PROSPERO", ma_dk="CRD42099999999"),
-                      "--g2-first-search-date": "<+15>"},
+                      "--g2-first-search-date": "<BAT_DAU>"},
             # 15/12/2026 (ROB-ME 2023, PMID 37984978 — G6-AUTO-18): nhóm tổng quan khai phán xét nguy cơ sai lệch do
             # thiếu bằng chứng cho phép gộp chính, đủ hai vế (kết quả đã biết vắng · chưa biết vắng) + mức + lý do.
             # Văn bản mô tả QUY TRÌNH của đề tài giả lập, không khẳng định gì về thử nghiệm thật.

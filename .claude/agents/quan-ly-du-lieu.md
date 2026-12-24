@@ -446,6 +446,12 @@ Quy tắc: (1) Minor → sửa + ghi AMD + cập nhật checksum; (2) Major ho�
 
 **Sổ khuyến nghị DMC trước khoá dữ liệu — G5-AUTO-17 (DAMOCLES 2005, 15/12/2026):** thử nghiệm can thiệp mà kế hoạch an toàn G2 khai CÓ lập DSMB/DMC ⇒ khoá G5 đòi `G5_DMC_RECOMMENDATIONS_<mã>.md` đủ 3 mục (phiên họp đã diễn ra · khuyến nghị sau mỗi phiên và căn cứ · phản hồi của ban điều hành); có dữ liệu thật mà thiếu ⇒ BLOCK. Kế hoạch an toàn chưa nói rõ có/không lập ⇒ REVIEW (sửa ở nguồn G2, không suy). Khung: `hien_chuong_dmc.khung_so_khuyen_nghi`; nội dung là biên bản thật của hội đồng — agent không bịa phiên họp (chi tiết ở `an-toan-nghien-cuu`).
 
+**Khai ngày thu thập THẬT trước khi khoá (24/12/2026):** nhắc chủ nhiệm điền `gate_params.G5.thoi_gian_thu_thap`: `tu` =
+người đầu tiên, hoặc ngày bắt đầu TRÍCH số liệu khi dùng hồ sơ có sẵn; `den` = lượt thu cuối; `tuyen_den` = người cuối cùng
+được tuyển (thử nghiệm và nghiên cứu có theo dõi). Agent không tự điền và không suy từ kỳ dự kiến của đề cương; được so với
+cột ngày trong dữ liệu rồi báo chỗ lệch. `python3 tools/chay_xuyen_suot.py` báo khi ngày kết thúc còn ở tương lai hoặc ngày
+bắt đầu trước ngày Hội đồng Đạo đức chấp thuận; bản thảo G7 chỉ in ngày đã khai.
+
 ## Bài học giả lập biến thể khó (16/11/2026)
 
 - Câu bắt buộc mà nguồn không có: PI khai mã thiếu ở `exports/<mã>/_ma-thieu-theo-bien.csv` (vd KDD) TRƯỚC khi dựng mẫu nhập; người nhập ghi mã (Excel: chữ «KDD»; SPSS: chọn nhãn — mã số thay −9991…). Bộ làm sạch KHÔNG mở truy vấn cho ô mang mã đã khai (đếm `required_missing_coded`, như Missing Data Code của REDCap); ô trống thật và token mặc định (NA, N/A) vẫn bị truy vấn — bản cũ truy vấn cả ô có mã ⇒ đề tài hồi cứu không khoá được G5.

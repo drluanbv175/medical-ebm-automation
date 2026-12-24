@@ -7090,35 +7090,105 @@ def ha_chu_nhan_manh_g7(van: str) -> str:
     return _NHAN_MANH_RE.sub(_ha, van)
 
 
-def thoi_gian_thu_thap_g7(van: str, out_dir: Path) -> str:
-    """Thời gian thu thập THẬT thay cho câu dự kiến của đề cương khi đã có kết quả G6 (22/12/2026: bản thảo diễn tập in «Dự kiến
-    từ tháng 12/2026 đến tháng 12/2028» — kế hoạch viết như việc đã làm; STROBE 2007 mục 5 đòi ngày thật).
+#: mốc thời gian trong lời khai: 2027-03 · 2027-03-15 · 15/03/2027 · 3/2027 · «tháng 3 năm 2027» · năm đứng lẻ
+_MOC_THOI_GIAN = re.compile(r"(?<![\d/.,])(?:(?P<n1>20\d\d)-(?P<t1>0[1-9]|1[0-2])(?:-[0-3]\d)?"
+                            r"|(?:[0-3]?\d/)?(?P<t2>0?[1-9]|1[0-2])(?:/|\s+năm\s+)(?P<n2>20\d\d)|(?P<n3>20\d\d))(?![\d/])")
+_NOI_KE_HOACH = re.compile(r"dự kiến|chỉ bắt đầu sau|\bsẽ\b", re.I)
+#: vế nói về dữ liệu ĐÃ CÓ (cửa sổ hồ sơ hồi cứu, đợt thu thập gốc): khoảng thời gian của dữ liệu, không phải của việc thu thập
+_NOI_DU_LIEU_CO_SAN = re.compile(r"dữ liệu|hồ sơ|bệnh án|thu thập gốc|sổ đăng ký", re.I)
+_DONG_TU_THU_THAP = {"RETROSPECTIVE_SECONDARY_DATA": "Trích số liệu", "NOT_APPLICABLE": "Thực hiện nghiên cứu"}
 
-    Nguồn: `gate_params.G5.thoi_gian_thu_thap = {"tu": "YYYY-MM-DD", "den": "YYYY-MM-DD"}`. Chưa khai ⇒ ô chờ nêu đúng khoá.
-    Câu của đề cương không nói dự kiến (cửa sổ dữ liệu hồi cứu) được giữ."""
+
+def _thang_cuoi_g7(ve: str) -> tuple[int, int]:
+    """(năm, tháng) muộn nhất nêu trong một vế; năm đứng lẻ tính là tháng 1; không có mốc ⇒ (0, 0)."""
+    return max(((int(m["n1"] or m["n2"] or m["n3"]), int(m["t1"] or m["t2"] or 1)) for m in _MOC_THOI_GIAN.finditer(ve)),
+               default=(0, 0))
+
+
+def thoi_gian_that_g7(out_dir: Path) -> tuple[Optional[dict], str]:
+    """Ngày thu thập THẬT chủ nhiệm khai ở `gate_params.G5.thoi_gian_thu_thap`: ({"tu", "den"[, "tuyen_den"]} kiểu ngày, "")
+    hoặc (None, lý do). `tuyen_den` (tuỳ chọn) là ngày tuyển người cuối cùng."""
+    gp = _doc_meta_g7(Path(out_dir)).get("gate_params")
+    g5 = gp.get("G5") if isinstance(gp, dict) and isinstance(gp.get("G5"), dict) else {}
+    khai = g5.get("thoi_gian_thu_thap")
+    if not isinstance(khai, dict) or not khai:
+        return None, "chưa khai"
+    try:
+        moc = {k: datetime.strptime(str(khai.get(k)), "%Y-%m-%d").date()
+               for k in ("tu", "den", *(("tuyen_den",) if khai.get("tuyen_den") else ()))}
+    except ValueError:
+        return None, "ngày phải ghi YYYY-MM-DD"
+    if not moc["tu"] <= moc.get("tuyen_den", moc["den"]) <= moc["den"]:
+        return None, "ngày kết thúc trước ngày bắt đầu"
+    return moc, ""
+
+
+def cau_thoi_gian_g7(out_dir: Path) -> Optional[str]:
+    """Câu thời gian của bản thảo khi đã có kết quả G6, hoặc None = lời đề cương dùng được nguyên văn.
+
+    22/12/2026: bản thảo diễn tập in «Dự kiến từ tháng 12/2026 đến tháng 12/2028» — kế hoạch viết như việc đã làm (STROBE
+    2007 mục 5 đòi ngày thật). 24/12/2026: chỉ dò chữ «dự kiến» thì khoảng trơn «2027-03 đến 2028-03» vẫn lọt ở mọi bài giả
+    lập, dù dữ liệu đã khoá từ trước ngày bắt đầu; ngày thật đã khai cũng bị bỏ qua. Nay: đã khai ngày thật ⇒ luôn dùng; chưa
+    khai mà lời đề cương nói dự kiến hoặc nêu mốc muộn hơn tháng khoá dữ liệu ⇒ ô chờ nêu đúng khoá. Vế nói về dữ liệu có sẵn
+    (cửa sổ hồ sơ hồi cứu) được giữ và đứng trước."""
     out_dir = Path(out_dir)
     if not (out_dir / "G6_analysis_summary.json").exists():
-        return van
+        return None
     meta = _doc_meta_g7(out_dir)
     gp = meta.get("gate_params") if isinstance(meta.get("gate_params"), dict) else {}
-    g1, g5 = (gp.get(g) if isinstance(gp.get(g), dict) else {} for g in ("G1", "G5"))
-    ke_hoach = str(meta.get("study_period") or g1.get("study_period") or "").strip()
-    cau = [c.strip() for c in re.split(r"(?<=[.])\s+(?=[A-ZÀ-ỸĐ])", ke_hoach) if c.strip()]
-    la_ke_hoach = re.compile(r"dự kiến|chỉ bắt đầu sau|\bsẽ\b", re.I)
-    if not any(la_ke_hoach.search(c) for c in cau):
-        return van
-    khai = g5.get("thoi_gian_thu_thap") if isinstance(g5.get("thoi_gian_thu_thap"), dict) else {}
-    try:
-        tu, den = (datetime.strptime(str(khai.get(k)), "%Y-%m-%d") for k in ("tu", "den"))
-        if den < tu:
-            raise ValueError("ngày kết thúc trước ngày bắt đầu")
-        that = f"Thu thập số liệu từ ngày {tu:%d/%m/%Y} đến ngày {den:%d/%m/%Y}."
-    except ValueError:
+    g1, g2 = (gp.get(g) if isinstance(gp.get(g), dict) else {} for g in ("G1", "G2"))
+    ve = [c.strip() for c in re.split(r"(?<=[.])\s+(?=[A-ZÀ-ỸĐ])|;\s+",
+                                      str(meta.get("study_period") or g1.get("study_period") or "")) if c.strip()]
+    co_san = [c for c in ve if _NOI_DU_LIEU_CO_SAN.search(c) and not _NOI_KE_HOACH.search(c)]
+    moc, _ = thoi_gian_that_g7(out_dir)
+    if moc is None:
+        try:
+            khoa = datetime.strptime(str(G7Q._read_json(out_dir / "DATA_LOCK_manifest.json").get("lock_date")), "%Y-%m-%d")
+        except ValueError:
+            khoa = datetime.now()
+        chua = [c for c in ve if _NOI_KE_HOACH.search(c) or _thang_cuoi_g7(c) > (khoa.year, khoa.month)]
+        if not chua:
+            return None
+        co_san, giu = [c for c in co_san if c not in chua], [c for c in ve if c not in chua and c not in co_san]
         that = ("[CẦN — thời gian thu thập THỰC TẾ, từ ngày đến ngày: khai gate_params.G5.thoi_gian_thu_thap; đề cương mới chỉ "
                 "ghi thời gian dự kiến]")
-    moi = " ".join([that, *(c for c in cau if not la_ke_hoach.search(c))])
+    else:
+        giu = [c for c in ve if c not in co_san and not _NOI_KE_HOACH.search(c) and _thang_cuoi_g7(c) == (0, 0)]
+        dong_tu = _DONG_TU_THU_THAP.get(str(g2.get("recruitment_mode") or "").upper(),
+                                        "Trích số liệu" if co_san else "Thu thập số liệu")
+        that = (f"{dong_tu} từ ngày {moc['tu']:%d/%m/%Y} đến ngày {moc['den']:%d/%m/%Y}"
+                + (f", tuyển người tham gia đến ngày {moc['tuyen_den']:%d/%m/%Y}" if "tuyen_den" in moc else "") + ".")
+    if co_san:
+        that = "; ".join([*(c.rstrip(".") for c in co_san), that if that.startswith("[") else _ha_dau(that)])
+    return " ".join([that, *giu])
+
+
+def thoi_gian_thu_thap_g7(van: str, out_dir: Path) -> str:
+    """Thay lời thời gian của đề cương còn nằm trong bản thảo bằng câu của `cau_thoi_gian_g7` (22/12/2026). Lời đề cương quá
+    ngắn («2027») không thay theo chữ: sẽ sửa nhầm năm của tài liệu tham khảo; ô thời gian đã lấy câu đúng ngay từ nguồn
+    (`lap_o_da_chot_g7`)."""
+    moi = cau_thoi_gian_g7(out_dir)
+    if moi is None:
+        return van
+    meta = _doc_meta_g7(Path(out_dir))
+    gp = meta.get("gate_params") if isinstance(meta.get("gate_params"), dict) else {}
+    ke_hoach = str(meta.get("study_period") or (gp.get("G1") or {}).get("study_period") or "").strip()
+    # câu mới có thể mang nguyên một vế của lời cũ (cửa sổ dữ liệu) ⇒ che câu đã đặt để không thay chồng
+    giu = {f"\x00{i}\x00": x for i, x in enumerate(dict.fromkeys((moi, moi.rstrip("."), _ha_dau(moi), _ha_dau(moi).rstrip("."))))}
+    for dau, x in giu.items():
+        van = van.replace(x, dau)
+
+    def _dat(m: "re.Match[str]") -> str:
+        """Câu mới theo chỗ đứng: sau đó còn dấu câu hay còn vế thì không mang dấu chấm riêng; đứng giữa câu thì hạ chữ đầu."""
+        truoc, sau = m.string[:m.start()].rstrip(" "), m.string[m.end():]
+        cau = moi if not sau.strip() or (sau[0].isspace() and not sau.lstrip()[:1].islower()) else moi.rstrip(".")
+        return cau if not truoc or truoc[-1] in ".:*(\n" else _ha_dau(cau)
+
     for cu in dict.fromkeys((ke_hoach, ke_hoach.rstrip("."), _gop_mot_dong(ke_hoach), _gop_mot_dong(ke_hoach).rstrip("."))):
-        van = van.replace(cu, moi)
+        if len(cu) >= 12:
+            van = re.sub(re.escape(cu), _dat, van)
+    for dau, x in giu.items():
+        van = van.replace(dau, x)
     return van.replace(":* Thu thập số liệu từ ngày", ":* Từ ngày")
 
 
@@ -7330,7 +7400,7 @@ def lap_o_da_chot_g7(van: str, out_dir: Path, study: str) -> tuple[str, list[str
     po = g1.get("primary_outcome") if isinstance(g1.get("primary_outcome"), dict) else {}
     muc_tieu = _ghep_muc_tieu(g1.get("objectives"))
     co_so = ds(g1.get("setting"))
-    thoi_gian = ds(g1.get("study_period"))
+    thoi_gian = cau_thoi_gian_g7(Path(out_dir)) or ds(g1.get("study_period"))
     phoi = ds(g1.get("intervention_or_exposure")) or "; ".join(
         f"{r.get('khai_niem')} (`{r.get('bien')}`)" for r in mt if r.get("vai_tro") == "phoi_nhiem")
     kc_sap = HD.nhan(hd, 2, "Kết cục chính")
@@ -7361,7 +7431,7 @@ def lap_o_da_chot_g7(van: str, out_dir: Path, study: str) -> tuple[str, list[str
          ds(g1.get("background_problem")).rstrip(". ")),
         ("muc_tieu", "[CẦN — câu hỏi PICO chính một câu]", muc_tieu),
         ("co_so", "[CẦN — đơn vị/bệnh viện, tỉnh/thành, thời gian nghiên cứu]",
-         "; ".join(x for x in (co_so, thoi_gian) if x)),
+         "; ".join(x for x in (co_so, _ha_dau(thoi_gian) if co_so else thoi_gian) if x)),
         ("tieu_chi_nhan", "[CẦN tiêu chí nhận: …]",
          f"tiêu chí nhận: {ds(g1.get('inclusion_criteria'))}" if ds(g1.get("inclusion_criteria")) else ""),
         ("tieu_chi_loai", "[CẦN tiêu chí loại: …]",
@@ -8652,14 +8722,26 @@ def khoi_consort_bo_sung_g7(out_dir: Path, study: str, design_code: str) -> dict
                       "gia thế nào, hoặc nêu không có") + "  ", ""]
     kq: list[str] = []
     if rct:
-        thoi_gian = "; ".join(x for x in (
-            _gia_tri_chot(g1.get("study_period")),
-            f"ngày tuyển người tham gia đầu tiên: {_gia_tri_chot(g2.get('first_enrolment_date'))}"
-            if _gia_tri_chot(g2.get("first_enrolment_date")) else "",
-            f"lịch đánh giá: {_ha_dau(_gia_tri_chot(g1.get('follow_up_schedule')))}"
-            if _gia_tri_chot(g1.get("follow_up_schedule")) else "") if x)
-        if thoi_gian:
-            kq.append(f"*Thời gian tuyển chọn và theo dõi theo đề cương:* {thoi_gian}.  ")
+        lich = _ha_dau(_gia_tri_chot(g1.get("follow_up_schedule")))
+        moc, _ = thoi_gian_that_g7(out_dir)
+        if moc:  # CONSORT 2025 mục 23a: ngày THẬT của kỳ tuyển và kỳ theo dõi
+            thoi_gian = (f"tuyển người tham gia từ ngày {moc['tu']:%d/%m/%Y}"
+                         + (f" đến ngày {moc['tuyen_den']:%d/%m/%Y}" if "tuyen_den" in moc else "")
+                         + f", theo dõi đến ngày {moc['den']:%d/%m/%Y}" + (f"; lịch đánh giá: {lich}" if lich else ""))
+            kq.append(f"*Thời gian tuyển chọn và theo dõi:* {thoi_gian}.  ")
+        elif cau_thoi_gian_g7(out_dir) is not None:  # đã có kết quả mà mới chỉ có kế hoạch
+            thoi_gian = "chờ khai"
+            kq.append(_dong_khai("Thời gian tuyển chọn và theo dõi", "",
+                                 "ngày tuyển người đầu tiên, ngày tuyển người cuối, ngày theo dõi cuối THỰC TẾ: khai "
+                                 "gate_params.G5.thoi_gian_thu_thap (tu, tuyen_den, den); đề cương mới chỉ ghi dự kiến"))
+        else:
+            thoi_gian = "; ".join(x for x in (
+                _gia_tri_chot(g1.get("study_period")),
+                f"ngày tuyển người tham gia đầu tiên: {_gia_tri_chot(g2.get('first_enrolment_date'))}"
+                if _gia_tri_chot(g2.get("first_enrolment_date")) else "",
+                f"lịch đánh giá: {lich}" if lich else "") if x)
+            if thoi_gian:
+                kq.append(f"*Thời gian tuyển chọn và theo dõi theo đề cương:* {thoi_gian}.  ")
         dong_thoi = _khai_pi_g7(meta, "concomitant_care_policy", "concomitant_care")
         if dong_thoi:
             kq.append(f"*Chăm sóc đồng thời theo quy định của đề cương:* {dong_thoi}.  ")
