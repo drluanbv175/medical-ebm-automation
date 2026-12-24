@@ -149,8 +149,8 @@
       "ma": "BLG-THI-DIEM",
       "chot": "[Bàn luận giả lập, bệnh đích 24/12] lời bàn luận mẫu mất một mục CONSORT Pilot",
       "tep": "tools/gia_lap_bien_the_kho.py",
-      "cu": "áp dụng lại được cho thử nghiệm xác định",
-      "moi": "dùng cho thử nghiệm sau",
+      "cu": "\"dụng lại được cho thử nghiệm xác định",
+      "moi": "\"dụng cho thử nghiệm sau",
       "test": "tests/test_ban_luan_gia_lap_du_muc_20261224.py::test_moi_kich_ban_du_muc_chuan_o_ban_luan_va_ket_luan"
     },
     {

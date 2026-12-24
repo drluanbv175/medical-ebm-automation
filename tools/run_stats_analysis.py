@@ -392,6 +392,20 @@ def _compare_continuous(a: pd.Series, b: pd.Series) -> dict:
     return r
 
 
+def kc_hieu_trung_binh_welch(a: pd.Series, b: pd.Series) -> tuple | None:
+    """KTC 95% Welch của hiệu số trung bình a − b (24/12/2026). Khi phép kiểm là Mann–Whitney, kết quả chỉ có hiệu
+    số trung bình trần: bài báo in một ước lượng không kèm độ chính xác (SAMPL, CONSORT 26). None khi không tính được
+    (nhóm < 2 người, hai nhóm không dao động, thiếu scipy)."""
+    if not HAS_SCIPY or len(a) < 2 or len(b) < 2:
+        return None
+    v1, v2 = a.std() ** 2 / len(a), b.std() ** 2 / len(b)
+    if not v1 + v2 > 0:
+        return None
+    df_ws = (v1 + v2) ** 2 / (v1 ** 2 / (len(a) - 1) + v2 ** 2 / (len(b) - 1))
+    md, rong = a.mean() - b.mean(), sp_stats.t.ppf(0.975, df_ws) * np.sqrt(v1 + v2)
+    return round(float(md - rong), 3), round(float(md + rong), 3)
+
+
 def _compare_categorical(col: pd.Series, grp: pd.Series) -> dict:
     """Chi-square hoặc Fisher's exact cho biến phân loại."""
     if not HAS_SCIPY:
@@ -496,7 +510,9 @@ def table1_descriptive(df: pd.DataFrame, group_col: str, vars_: list, kiem_dinh_
                     if s.empty:  # thẩm định #277 (V2): nhóm thiếu toàn bộ biến này — ghi rõ như nhánh nhị phân/liên tục
                         row[f"grp_{g}"] = "N/A (0 quan sát)"
                         continue
-                    counts = s.value_counts()
+                    # 24/12/2026 (đọc bài dự báo): mức xếp theo số người nên NYHA in «III; IV; II; I», và mức không có
+                    # người ở một nhóm biến mất khỏi ô ⇒ mọi nhóm cùng đủ mức, cùng thứ tự của mức
+                    counts = s.value_counts().reindex(_thu_tu_muc(df[var]), fill_value=0)
                     row[f"grp_{g}"] = "; ".join(f"{k}: {v}({v/len(s)*100:.0f}%)" for k, v in counts.items())
             if not kiem_dinh_nen:
                 row["test"] = KHONG_KIEM_DINH_NEN_RCT
@@ -511,6 +527,15 @@ def table1_descriptive(df: pd.DataFrame, group_col: str, vars_: list, kiem_dinh_
     # Tổng số mỗi nhóm
     n_per_group = {g: int((df[group_col] == g).sum()) for g in groups}
     return {"groups": [str(g) for g in groups], "n_per_group": n_per_group, "rows": rows}
+
+
+def _thu_tu_muc(cot: pd.Series) -> list:
+    """Các mức có người của một biến phân loại theo thứ tự tự nhiên: số tăng dần, chữ theo thứ tự chữ cái; biến kiểu
+    Categorical có thứ tự khai trước thì theo thứ tự đó."""
+    co = list(cot.dropna().unique())
+    if isinstance(cot.dtype, pd.CategoricalDtype):
+        return [k for k in cot.cat.categories if k in set(co)]
+    return sorted(co, key=lambda k: (0, float(k), "") if isinstance(k, (int, float, np.number)) else (1, 0.0, str(k)))
 
 
 # ════════════════════════════════════════════════════════════════════════════
@@ -1334,6 +1359,9 @@ def compare_primary_outcome(df: pd.DataFrame, outcome_col: str,
         result["group_0"] = {"n": len(s0f), "mean": round(s0f.mean(), 3), "sd": round(s0f.std(), 3)}
         result["group_1"] = {"n": len(s1f), "mean": round(s1f.mean(), 3), "sd": round(s1f.std(), 3)}
         result["md_crude"] = round(s1f.mean() - s0f.mean(), 3)
+        kc_md = kc_hieu_trung_binh_welch(s1f, s0f)
+        if kc_md:
+            result["md_crude_ci_95"] = kc_md
         result["effect"] = comp["effect"]
         result["p_value"] = comp["p"]
         result["test"] = comp["test"]
@@ -2592,6 +2620,10 @@ def _mi_tu_lap(df: pd.DataFrame, outcome_col: str, predictors: list, outcome_typ
         else:
             results.append({"variable": ten_goc(t), "beta": round(est, 4), "CI_95": [round(lo, 4), round(hi, 4)],
                             "p": p, **mc})
+    # bộ dựng công thức đưa biến phân loại lên trước ⇒ xếp lại theo thứ tự khai: biến nhóm đứng đầu bảng mô hình
+    cot_thu = {f"v{i + 1}": i for i in range(len(predictors))}  # `cot_at`: v0 là kết cục, v1… theo thứ tự `predictors`
+    vi_tri = {ten_goc(t): cot_thu[re.search(r"v\d+", t)[0]] for t in ten_tham_so if t != "Intercept"}
+    results.sort(key=lambda r: vi_tri[r["variable"]])
     tho, kd_nhom_tho = [], None
     if poisson:  # 23/12/2026: PR thô trên CÙNG các bộ gán với PR hiệu chỉnh (cùng tập người, so được với nhau)
         for c in predictors:
@@ -3963,7 +3995,15 @@ def format_outcome_text(res: dict, outcome_col: str, hypothesis_interp: dict = N
     else:
         lines.append(f"  Nhóm {g[0]}: Mean={n0.get('mean','?')} ± SD={n0.get('sd','?')}")
         lines.append(f"  Nhóm {g[1]}: Mean={n1.get('mean','?')} ± SD={n1.get('sd','?')}")
-        lines.append(f"  {res.get('effect', 'N/A')}")
+        # 24/12/2026: phép kiểm tính nhóm đầu trừ nhóm sau, `md_crude` tính ngược lại; bảng cũ chỉ in «MD=4.278» còn tóm
+        # tắt ghi −4.278 mà không nói lấy nhóm nào trừ nhóm nào.
+        nguoc = ""
+        if res.get("md_crude") is not None:
+            kc = res.get("md_crude_ci_95")
+            lines.append(f"  MD thô (nhóm {g[1]} − nhóm {g[0]}) = {res['md_crude']}"
+                         + (f" (95%CI {kc[0]} đến {kc[1]})" if kc else ""))
+            nguoc = f"Ước lượng của phép kiểm, chiều ngược lại (nhóm {g[0]} − nhóm {g[1]}): "
+        lines.append(f"  {nguoc}{res.get('effect', 'N/A')}")
     if "p_value" in res:
         doc_lap = " — giả định quan sát ĐỘC LẬP" if res.get("cum") else ""
         lines.append(f"  {p_lien_dong(res['p_value'])} ({res.get('test','')}){doc_lap}")

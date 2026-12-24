@@ -510,3 +510,19 @@ def test_moc_chuan_ghi_dung_phan_mem_cua_so_in():
     so_in = json.loads(PLS.TEP_SO_IN.read_text(encoding="utf-8"))
     assert "SEMinR" in so_in["phan_mem_cua_so_in"] and "KHÔNG phải số SmartPLS" in so_in["phan_mem_cua_so_in"]
     assert "CC BY 4.0" in so_in["giay_phep"] and len(so_in["so_in"]) >= 50
+
+
+def test_cau_kiem_cheo_csem_mot_lan_khong_chu_noi_bo():
+    """24/12/2026 (đọc bản nộp): câu cSEM từng dẫn «tệp kiểm chéo» và lặp nguyên văn dưới từng nhóm nhỏ, độ nhạy."""
+    import ban_nop_g7 as BN  # noqa: PLC0415
+
+    tt = _tt_pls_that()
+    cau = [x for x in tt["pls_sem"]["trinh_bay_md"] if x.startswith(PLS.DAU_CAU_KIEM_CHEO)]
+    assert cau == ["Kiểm chéo độc lập bằng gói cSEM: 12 đại lượng khớp, 0 lệch."]
+    co_ly_do = PLS.trinh_bay_ket_qua(tt["pls_sem"]["danh_gia"], None, {"dem": {"KHOP": 9, "KHONG_SO": 2}})[-1]
+    assert "2 đại lượng không so được vì" in co_ly_do and BN.chu_cua_he_con_lai(co_ly_do) == []
+    assert cau[0] in G7._khoi_pls_sem_g6(tt, "G6_analysis_summary.json", "phân tích chính theo SAP")
+    assert cau[0] not in G7._khoi_pls_sem_g6(tt, "G6_NC_nu_analysis_summary.json")
+    tt["kiem_cheo"]["trang_thai"] = "LECH"
+    lech = G7._khoi_pls_sem_g6(tt, "G6_NC_nu_analysis_summary.json")
+    assert cau[0] in lech and any("[CẦN THỐNG KÊ VIÊN — kiểm chéo" in x for x in lech)

@@ -56,6 +56,29 @@ _PHAN_MEM_SR = ("Python 3 qua công cụ phân tích của hệ thống (`tools/
                 "ngẫu nhiên và cố định, kiểm định bất đối xứng và phân nhóm; R ≥ 4.3 (metafor) chạy lại độc lập cùng "
                 "phép tính để kiểm tra chéo trước khi báo cáo; phiên bản thực chạy ghi trong nhật ký phân tích")
 
+#: 24/12/2026: mô hình gộp thống kê viên định trước (`gate_params.G4.cach_gop`) → câu §5 của SAP. Khoá trùng giá trị
+#: `cach_gop` của đặc tả G6 (`hop_dong_sap.CACH_TINH`): câu in ra phải được `cach_tinh_sap` đọc lại đúng khoá đó, để
+#: G6 chạy đúng mô hình SAP hứa. Vắng ⇒ DerSimonian–Laird như mọi SAP đã lập.
+_MO_HINH_GOP = {
+    "nghich_dao": "hiệu ứng ngẫu nhiên (phương sai giữa các nghiên cứu theo DerSimonian–Laird) là chính; hiệu ứng cố "
+                  "định ở độ nhạy",
+    "mantel_haenszel": "hiệu ứng ngẫu nhiên (phương sai giữa các nghiên cứu theo DerSimonian–Laird; Q, I² và τ² tính "
+                       "quanh ước lượng Mantel–Haenszel) là chính; hiệu ứng cố định ở độ nhạy",
+    "reml": "hiệu ứng ngẫu nhiên (phương sai giữa các nghiên cứu theo REML) là chính; hiệu ứng cố định ở độ nhạy",
+    "reml_hk": "hiệu ứng ngẫu nhiên (phương sai giữa các nghiên cứu theo REML, khoảng tin cậy Hartung–Knapp) là chính; "
+               "hiệu ứng cố định ở độ nhạy",
+    "dl_hk": "hiệu ứng ngẫu nhiên (phương sai giữa các nghiên cứu theo DerSimonian–Laird, khoảng tin cậy "
+             "Hartung–Knapp) là chính; hiệu ứng cố định ở độ nhạy",
+}
+
+
+def _mo_hinh_gop(meta) -> str:
+    """Câu «Mô hình gộp» của §5 theo lựa chọn khai trước; giá trị lạ ⇒ ô [CẦN], không lặng lẽ về mặc định."""
+    g4 = ((meta.get("gate_params") or {}).get("G4") or {}) if isinstance(meta, dict) else {}
+    khai = str(g4.get("cach_gop") or "nghich_dao").strip()
+    return _MO_HINH_GOP.get(khai) or (f"[CẦN THỐNG KÊ VIÊN — gate_params.G4.cach_gop ghi «{khai}», chỉ nhận: "
+                                      f"{' · '.join(_MO_HINH_GOP)}]")
+
 
 def chuoi_muc_bat_buoc(design_code) -> str:
     """Chuỗi mục bắt buộc in ở PHẦN 6 và checkpoint — cùng tập với approve_gate._g4_muc_bat_buoc (RCT thêm §13–§15;
@@ -749,8 +772,11 @@ def generate(study, topic, design_code, design_primary, reporting_std,
         design_effect = round(float(design_effect), 4)
     co_cum = icc is not None and cluster_size is not None
     if co_cum:
+        # 24/12/2026 (đọc bài bậc thang như phản biện): bộ tính Hussey–Hughes không qua hiệu ứng thiết kế ⇒ G3 không có
+        # DE; ô «DE = [CẦN từ G3]» nằm TRƯỚC ô chọn phương pháp nên câu trả lời của thống kê viên rơi nhầm vào đó
+        de = f"DE = {_so(design_effect)}, " if design_effect not in (None, "") else ""
         dong_muc4.append(
-            f"- **Hiệu chỉnh cụm:** phân tích chính phải tính cấu trúc cụm (DE = {_so(design_effect)}, ICC = {_so(icc)}, "
+            f"- **Hiệu chỉnh cụm:** phân tích chính phải tính cấu trúc cụm ({de}ICC = {_so(icc)}, "
             f"m = {_so(cluster_size)}) — [CẦN THỐNG KÊ VIÊN chọn phương pháp, vd mô hình hiệu ứng hỗn hợp hoặc GEE]  ")
     if hypothesis_type in ("non_inferiority", "equivalence"):
         # 22/11/2026 (CONSORT mở rộng NI mục 12a — khoảng tin cậy một phía hay hai phía): G3 tính cỡ mẫu với α MỘT
@@ -830,8 +856,7 @@ def generate(study, topic, design_code, design_primary, reporting_std,
             *(BT.sap_g4(hon_hop, "tong_hop_sr") or [
                 "- **Thước đo hiệu ứng:** [CẦN THỐNG KÊ VIÊN — RR/OR/HR cho kết cục nhị phân/sống còn; MD/SMD cho liên "
                 "tục]  ",
-                "- **Mô hình gộp:** hiệu ứng ngẫu nhiên (phương sai giữa các nghiên cứu theo DerSimonian–Laird) là chính; "
-                "hiệu ứng cố định ở độ nhạy  ",
+                f"- **Mô hình gộp:** {_mo_hinh_gop(hon_hop)}  ",
                 "- **Không đồng nhất:** I², τ², kiểm định Q và khoảng dự báo 95%  ",
                 "- **Sai lệch công bố / hiệu ứng nghiên cứu nhỏ:** biểu đồ phễu + kiểm định Egger khi ≥ 10 nghiên cứu  ",
                 "- **Mức chắc chắn:** GRADE cho từng kết cục (bảng tóm tắt phát hiện)  ",

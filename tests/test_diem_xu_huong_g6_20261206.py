@@ -220,7 +220,7 @@ def test_gia_dinh_can_bang_va_chong_lan():
     kq = P.tinh(L, _sinh(400, 1), TS)
     k = GD._dac_thu(L, kq, {})
     assert [(x["kiem"], x["ket_qua"]) for x in k] == [("can_bang", "dat"), ("chong_lan", "thong_tin")]
-    assert "trên 3 hiệp biến" in k[0]["gia_tri"] and "người ngoài khoảng chung" in k[1]["gia_tri"]
+    assert "trên 3 hiệp biến" in k[0]["gia_tri"] and "ngoài khoảng chung" in k[1]["gia_tri"]
     assert GD.phan_quyet(k, None) == (True, [])
     kq = P.tinh(L, _sinh(40, 6), TS)  # x3 còn lệch sau trọng số ⇒ vi phạm, không có cách xử lý tự động ⇒ chặn
     k = GD._dac_thu(L, kq, {})

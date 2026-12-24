@@ -1,0 +1,93 @@
+{
+  "ghi_chu": "24/12/2026 — hình tổng hợp ước lượng G6 (thước đo, mép trục, mũi tên, nhãn thô), Tóm tắt bài hỗn hợp và lời nhắc đọc toàn văn ở bản nộp.",
+  "dot_bien": [
+    {
+      "ma": "HTH-LOAI",
+      "chot": "[Hình tổng hợp, bài hỗn hợp 24/12] tỷ số khác loại chung một tên trục",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "    if len({h[4] for h in hang}) > 1:",
+      "moi": "    if False:",
+      "test": "tests/test_hinh_uoc_luong_va_bai_hon_hop_20261224.py::test_nhieu_loai_ty_so_thi_moi_dong_neu_thuoc_do"
+    },
+    {
+      "ma": "HTH-BETA",
+      "chot": "[Hình tổng hợp, bài hỗn hợp 24/12] hệ số β lên trục tỷ số",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "if not str(h[4]).startswith(\"β\") and min(h[1:4]) > 0]",
+      "moi": "if h[1:4]]",
+      "test": "tests/test_hinh_uoc_luong_va_bai_hon_hop_20261224.py::test_he_so_beta_khong_len_truc_ty_so"
+    },
+    {
+      "ma": "HTH-LAP",
+      "chot": "[Hình tổng hợp, bài hỗn hợp 24/12] tên vai lặp hai lần",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "            lap = vai and mo_ta.lower().startswith(vai.lower())",
+      "moi": "            lap = False",
+      "test": "tests/test_hinh_uoc_luong_va_bai_hon_hop_20261224.py::test_ten_vai_khong_lap"
+    },
+    {
+      "ma": "HTH-THO",
+      "chot": "[Hình tổng hợp, bài hỗn hợp 24/12] mô hình chỉ có biến nhóm gọi là hiệu chỉnh",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "if mv.get(\"nhom_bien\") and set(mv[\"nhom_bien\"]) == {nhom}:",
+      "moi": "if False:",
+      "test": "tests/test_hinh_uoc_luong_va_bai_hon_hop_20261224.py::test_mo_hinh_chi_co_bien_nhom_goi_la_tho"
+    },
+    {
+      "ma": "HTH-THO-NHAM",
+      "chot": "[Hình tổng hợp, bài hỗn hợp 24/12] mô hình có hiệp biến gọi là thô",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "set(mv[\"nhom_bien\"]) == {nhom}:",
+      "moi": "nhom in mv[\"nhom_bien\"]:",
+      "test": "tests/test_hinh_uoc_luong_va_bai_hon_hop_20261224.py::test_mo_hinh_chi_co_bien_nhom_goi_la_tho"
+    },
+    {
+      "ma": "HTH-BETA-THO",
+      "chot": "[Hình tổng hợp, bài hỗn hợp 24/12] β thô in là hiệu chỉnh",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "return f\"β{muc}\", x.get(\"beta\")",
+      "moi": "return \"β hiệu chỉnh\", x.get(\"beta\")",
+      "test": "tests/test_hinh_uoc_luong_va_bai_hon_hop_20261224.py::test_beta_tho"
+    },
+    {
+      "ma": "HTH-NOI",
+      "chot": "[Hình tổng hợp, bài hỗn hợp 24/12] trục không nới khi điểm nằm ngoài",
+      "tep": "tools/khung_bieu_bang.py",
+      "cu": "    if all(bac[0][0] <= v <= bac[0][1] for v in diem + khoang):",
+      "moi": "    if True:",
+      "test": "tests/test_hinh_uoc_luong_va_bai_hon_hop_20261224.py::test_diem_uoc_luong_luon_nam_trong_truc"
+    },
+    {
+      "ma": "HTH-MUI-TEN",
+      "chot": "[Hình tổng hợp, bài hỗn hợp 24/12] khoảng vượt mép không có mũi tên",
+      "tep": "tools/khung_bieu_bang.py",
+      "cu": "                    if vuot:",
+      "moi": "                    if False:",
+      "test": "tests/test_hinh_uoc_luong_va_bai_hon_hop_20261224.py::test_khoang_vuot_mep_co_mui_ten"
+    },
+    {
+      "ma": "HTH-MUI-THUA",
+      "chot": "[Hình tổng hợp, bài hỗn hợp 24/12] mũi tên ở mọi khoảng",
+      "tep": "tools/khung_bieu_bang.py",
+      "cu": "                    if vuot:",
+      "moi": "                    if True:",
+      "test": "tests/test_hinh_uoc_luong_va_bai_hon_hop_20261224.py::test_khoang_trong_truc_khong_co_mui_ten"
+    },
+    {
+      "ma": "HTH-TOM-TAT",
+      "chot": "[Hình tổng hợp, bài hỗn hợp 24/12] kết quả định tính đứng trước Results",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "        *(_kt.get(\"tom_tat\") or []),\n        \"**Conclusions:**",
+      "moi": "        \"**Conclusions:**",
+      "test": "tests/test_hinh_uoc_luong_va_bai_hon_hop_20261224.py::test_tom_tat_dinh_tinh_dung_sau_results"
+    },
+    {
+      "ma": "HTH-CHUA-DOC",
+      "chot": "[Hình tổng hợp, bài hỗn hợp 24/12] bản nộp không nhắc nguồn chưa đọc",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "    for x in kq.get(\"nguon_chua_doc\") or []:",
+      "moi": "    for x in []:",
+      "test": "tests/test_hinh_uoc_luong_va_bai_hon_hop_20261224.py::test_ban_nop_nhac_nguon_chua_doc"
+    }
+  ]
+}

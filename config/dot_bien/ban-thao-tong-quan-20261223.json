@@ -13,8 +13,8 @@
       "ma": "TQ-BAN-SACH-NGUOI",
       "chot": "[Bài tổng quan 23/12] bản nộp để «Tuyển chọn người tham gia» cho nguồn tài liệu",
       "tep": "tools/ban_nop_g7.py",
-      "cu": "in _TONG_QUAN if thiet_ke == \"sr_ma\" else ():",
-      "moi": "in ():",
+      "cu": "in _TONG_QUAN if thiet_ke == \"sr_ma\" else _DON_VI_KHAC_NGUOI",
+      "moi": "in () if thiet_ke == \"sr_ma\" else _DON_VI_KHAC_NGUOI",
       "test": "tests/test_ban_thao_tong_quan_20261223.py::test_ban_sach_goi_dung_don_vi_cua_tong_quan"
     },
     {

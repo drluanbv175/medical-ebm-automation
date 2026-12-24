@@ -217,7 +217,14 @@ NGUON_CHUAN_THEM: Dict[str, str] = {
 }
 
 # ═════════════════════════════════════ SPIRIT 2025 (rct) ═════════════════════════════════════
-LAM_MU = r"mù (đơn|đôi|ba)|được làm mù|làm mù (người|đối tượng|nhân viên|thống kê|bác sĩ)|che giấu nhánh"
+#: 24/12/2026 (đọc bài bắt chéo): «Người đo huyết áp và thống kê viên không biết người tham gia đang ở điều kiện nào» là
+#: làm mù người đánh giá nhưng không có chữ «làm mù» ⇒ mục cách làm mù từng bị xếp «không áp dụng». Chủ ngữ phải là
+#: người đo, người đánh giá hoặc người phân tích: «người tuyển không biết trình tự kế tiếp» là giấu phân bổ, không phải
+#: làm mù. «Không làm mù người tham gia và người thực hiện can thiệp» (nhãn mở hoàn toàn) không phải là có làm mù.
+LAM_MU = (r"mù (đơn|đôi|ba)|được làm mù|(?<!không )(?<!chưa )làm mù (người|đối tượng|nhân viên|thống kê|bác sĩ)|"
+          r"che giấu nhánh|"
+          r"(người (đo|đánh giá|phân tích|đọc)|thống kê viên)[^.;\n]{0,80}không biết[^.;\n]{0,60}(nhóm|nhánh|điều kiện|"
+          r"giai đoạn|can thiệp)(?![^.;\n]{0,20}(kế tiếp|tiếp theo))")
 _SPIRIT: Dict[str, tuple] = {
     "1a": (("dau",), "bat_buoc", "Tiêu đề nêu thiết kế, quần thể, can thiệp.",
            (_y("thiết kế trong tiêu đề", r"ngẫu nhiên|thử nghiệm", de_muc=True),)),
@@ -1587,7 +1594,9 @@ _TREND: Dict[str, tuple] = {
           # sai lệch thật mà mục vẫn đạt (xanh giả). Chỉ nhận câu nêu đơn vị/cách/cơ chế phân bổ, phân nhóm THEO một
           # quy tắc, hoặc biện pháp giảm sai lệch có thật (không đứng sau «không/chưa»).
           (_y("đơn vị/cách phân bổ",
-              r"(đơn vị|cách|cơ chế)[^.;:]{0,30}(phân bổ|phân nhóm)\s*[:(]|phân (bổ|nhóm) (không ngẫu nhiên )?"
+              # 24/12/2026: nhãn đứng trước «không áp dụng» hoặc ô trống không phải là câu nêu cách phân bổ
+              r"(đơn vị|cách|cơ chế)[^.;:]{0,30}(phân bổ|phân nhóm)\s*[:(](?![\s*]*(không áp dụng|…|⟨))|"
+              r"phân (bổ|nhóm) (không ngẫu nhiên )?"
               r"(theo|xen kẽ)|đơn vị (can thiệp|phân bổ|phân nhóm) là"),
            _y("giảm sai lệch",
               r"ghép cặp|(?<!không )(?<!chưa )hiệu chỉnh|điểm xu hướng|propensity|(?<!không )phân tầng"

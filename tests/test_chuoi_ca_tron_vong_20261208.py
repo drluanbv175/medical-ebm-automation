@@ -106,7 +106,8 @@ def test_bien_phap_can_phan_tich_co_cum_neo_sap():
     assert [b["sai_lech"] for b in can] == ["Sai lệch do mất theo dõi trước tuần 12"]
     for b in can:
         cach = [c for cum, c in TV.TronVong._NEO_PHAN_TICH if cum.casefold() in b["bien_phap"].casefold()]
-        assert cach and any("Multiple Imputation" in c for c in cach), b["bien_phap"]
+        # 24/12/2026: SAP §6 của chuỗi ca là ca đầy đủ, không gán đa trị (biến thể `case_series` khai `du_lieu_thieu`)
+        assert ("ca đầy đủ",) in cach and "ca đầy đủ" in BTTK.BIEN_THE["case_series"]["sap_g4"]["du_lieu_thieu"][0]
         assert "SAP §6" in b["bien_phap"]
 
 

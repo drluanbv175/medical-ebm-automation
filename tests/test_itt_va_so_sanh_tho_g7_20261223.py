@@ -159,7 +159,7 @@ def test_gia_lap_dem_luong_tu_du_lieu_da_khoa(tmp_path, n_cuoi, mong):
         "nhom,kc,tuoi,du\n1,1,50,1\n1,,60,1\n1,0,,1\n0,1,55,1\n0,0,58,1\n0,,61,1\n1,1,70,0\n", encoding="utf-8",
         newline="\n")
     tv = GL.TronVong.__new__(GL.TronVong)
-    tv.out = tmp_path
+    tv.out, tv.study = tmp_path, MA
     dt = {"phan_tich": [{"vai": "chinh", "tham_so": {"outcome": "kc", "group": "nhom", "covariates": ["tuoi"],
                                                      "loc": "du == 1"}}]}
     assert tv._dem_nhanh_rct(["Can thiệp", "Chứng"], n_cuoi, dt) == mong

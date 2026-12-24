@@ -1,0 +1,21 @@
+{
+ "ma": "TD-20261224-v2-102",
+ "phien_ban": 2,
+ "luc": "2026-12-24T05:04:20Z",
+ "ly_do": "Hình tổng hợp ước lượng đúng thước đo, khoảng vượt trục có mũi tên; bài gộp REML không mất phần Kết quả",
+ "tep": [
+  "config/dot_bien/hinh-tong-hop-hon-hop-20261224.json",
+  "tests/test_hinh_uoc_luong_va_bai_hon_hop_20261224.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "acc5f539"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

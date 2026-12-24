@@ -1,0 +1,20 @@
+{
+ "ma": "TD-20261224-v2-108",
+ "phien_ban": 2,
+ "luc": "2026-12-24T05:04:21Z",
+ "ly_do": "Số bản nộp theo quy ước tạp chí, tên nhóm của từng phân tích, thứ tự mức ở Bảng 1",
+ "tep": [
+  "tests/test_so_va_ten_nhom_ban_nop_20261224.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "07df6865"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

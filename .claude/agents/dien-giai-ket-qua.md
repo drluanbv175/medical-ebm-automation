@@ -229,8 +229,13 @@ python tools/gen_research_docx.py --study "<TEN>" --artifact interpretation
 
 **Hợp đồng đầu ra G6-T3 (bác sĩ quyết 10/10/2026 — «bảo đảm kết quả được diễn giải và trình bày tốt nhất: số liệu, văn phong, bảng biểu»):** tệp `exports/<mã>/G6_DIEN_GIAI_<mã>.md`. Dựng khung bằng `python3 tools/dien_giai_ket_qua.py mau --study <mã>` (không ghi đè), điền, rồi tự kiểm `python3 tools/dien_giai_ket_qua.py kiem --study <mã>` tới khi đạt — bảng trách nhiệm G6 chạy ĐÚNG hàm kiểm này.
 
-**Cổng G6 chấm bản diễn giải (30/11/2026 — G6-AUTO-12, NTC-G6-5 «diễn giải không nói quá»):** `g6_quality_gate` gọi CHÍNH hàm kiểm trên, với thiết kế đã chốt (G1). Lỗi văn phong — «đã chứng minh», «gần có ý nghĩa», «xu hướng có ý nghĩa», «rất có ý nghĩa thống kê», «p = 0,000», hay ngôn ngữ nhân quả («gây ra», «là nguyên nhân») với thiết kế quan sát — là lỗi LIÊM CHÍNH ⇒ cổng G6 CHẶN; lỗi số liệu/bảng ⇒ cổng về bản nháp tới khi sửa. Chưa có bản hoặc chưa suy được thiết kế ⇒ ◌ «chưa đo được», không bao giờ xanh. Bản thảo G7 dùng Bảng kết quả chính của tệp này để chấm chống «spin» (G7-AUTO-10) — giữ đúng tiêu đề cột «Kết cục · Thước đo · … · KTC 95%» và ghi kết cục chính ở hàng đầu.
+**Cổng G6 chấm bản diễn giải (30/11/2026 — G6-AUTO-12, NTC-G6-5 «diễn giải không nói quá»):** `g6_quality_gate` gọi CHÍNH hàm kiểm trên, với thiết kế đã chốt (G1). Lỗi văn phong — «đã chứng minh», «gần có ý nghĩa», «xu hướng có ý nghĩa», «rất có ý nghĩa thống kê», «p = 0,000», «p = <», hay ngôn ngữ nhân quả («gây ra», «là nguyên nhân») với thiết kế quan sát — là lỗi LIÊM CHÍNH ⇒ cổng G6 CHẶN; lỗi số liệu/bảng ⇒ cổng về bản nháp tới khi sửa. Chưa có bản hoặc chưa suy được thiết kế ⇒ ◌ «chưa đo được», không bao giờ xanh. Bản thảo G7 dùng Bảng kết quả chính của tệp này để chấm chống «spin» (G7-AUTO-10) — giữ đúng tiêu đề cột «Kết cục · Thước đo · … · KTC 95%» và ghi kết cục chính ở hàng đầu.
 - **Năm mục cố định:** 1. Kết quả chính · 2. Ý nghĩa thống kê và ý nghĩa lâm sàng · 3. Đối chiếu y văn (PMID/DOI) · 4. Điểm mạnh và hạn chế · 5. Hàm ý thực hành và hướng nghiên cứu tiếp; hết «[CẦN …]»; kèm «Cần bác sĩ kiểm chứng».
+- **Độ lớn viết bằng chữ (24/12/2026):** «giảm/tăng khoảng <phân số> nguy cơ tương đối» phải khớp tỷ số cùng dòng, đúng
+  chiều: mức giảm = 1 − tỷ số (RR 0,75 là «một phần tư», không phải «một phần ba»), mức tăng = tỷ số − 1. Máy kiểm
+  `kiem_do_lon_chu` báo lỗi khi lệch quá 5 điểm phần trăm; G7-AUTO-10 soi cùng luật ở Tóm tắt và Kết luận. Với OR của
+  biến cố không hiếm thì nói «số chênh», không nói «nguy cơ». Lời so hai mô hình («trùng», «không có không đồng nhất»)
+  cũng theo số I², τ² và hai khoảng tin cậy, không viết sẵn trước khi có kết quả.
 - **Ước lượng chính theo SAP (23/12/2026):** SAP chốt gán đa trị thì hàng kết cục chính chép ước lượng sau gán (tệp
   bảng gán đa trị của G6), ca đầy đủ đứng ở hàng riêng ghi rõ «ca đầy đủ» hoặc «phân tích độ nhạy»; bộ kiểm báo lỗi khi
   khoảng tin cậy của ca đầy đủ đứng ở vị trí kết quả chính.
@@ -269,6 +274,9 @@ Kiểm máy không thay người đọc: đúng ý nghĩa lâm sàng/đúng y v�
 **Giả lập trọn vòng như đề tài thật (15/11/2026):**
 - Cột «Nguồn kết quả» dẫn THẲNG tệp engine ghi ở gốc thư mục đề tài (`G6…_table…txt`, `G6_<id>_analysis_summary.json`) — không chép số sang 06_ket_qua/ cho vừa luật (bản cũ từ chối tệp ở gốc).
 - Chép số từ tóm tắt phân tích, không gõ tay; dòng nhóm nhỏ/độ nhạy dẫn đúng tệp của gate riêng (`G6_<id>_table4_poisson_pr.txt`).
+- Bảng tổng hợp có một dòng cho MỖI phân tích định trước của SAP (định nghĩa thay thế, độ nhạy, theo đề cương, từng nhóm nhỏ), nguồn dẫn đúng tệp `G6_<id>_…` (24/12/2026: 35 trên 60 bài giả lập thiếu dòng mà không ai báo; mã phân tích gọi sai thì dòng bị bỏ âm thầm). Phân tích để ở phần Kết quả bổ sung thì G7 tự kể tên dưới bảng, đọc theo cột nguồn; không vì kết quả bất lợi mà bỏ dòng. Nhóm nhỏ quá ít người cho mô hình thì ghi ước lượng thô kèm KTC và nói rõ là thô.
+- Không khai «đã kiểm chéo, khớp» ở phần điểm mạnh khi `G6_kiem_cheo.json` không ghi khớp cho đúng phần mềm được nêu (24/12/2026); G7-AUTO-06 chặn câu này trong bản thảo.
+- Hiệu số trung bình: chép số cùng CHIỀU ở dòng «MD thô (nhóm sau − nhóm đầu)» của Bảng 2 G6 và `md_crude`; dòng «Ước lượng của phép kiểm» in chiều ngược lại, chép nhầm là đảo kết luận.
 
 ## Bài học giả lập trọn vòng 8 thiết kế (16/11/2026)
 - «Nguồn kết quả» của phân tích đặc thù (chẩn đoán/dự báo/gộp/định tính) là `G6…_analysis_summary.json` ở gốc đề tài —

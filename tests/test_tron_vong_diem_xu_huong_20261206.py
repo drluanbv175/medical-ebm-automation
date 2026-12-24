@@ -647,8 +647,8 @@ def test_ket_cuc_tho_iptw_dung_dem_tay_va_toi_g7_strobe_15():
     t0, t1 = kq["ket_cuc_tho"]["0"], kq["ket_cuc_tho"]["1"]
     assert f"- Kết cục thô (chưa trọng số): nhóm 0 {t0['bien_co']}/{t0['n']} (" in md
     van = "\n".join(G7._khoi_dac_thu_g6("diem_xu_huong", kq, "G6_analysis_summary.json", chinh="diem_xu_huong"))
-    assert (f"Số biến cố quan sát (thô, chưa trọng số): nhóm 0: {t0['bien_co']}/{t0['n']} ({G7._so_g6(t0['ty_le'])}); "
-            f"nhóm 1: {t1['bien_co']}/{t1['n']} ({G7._so_g6(t1['ty_le'])})") in van
+    assert (f"Số biến cố quan sát (thô, chưa trọng số): nhóm 0: {t0['bien_co']}/{t0['n']} ({G7._pt_g6(t0['ty_le'])}); "
+            f"nhóm 1: {t1['bien_co']}/{t1['n']} ({G7._pt_g6(t1['ty_le'])})") in van
     yt = {y.ten: y.mau for y in K18._GHI_DE[("STROBE 2007", "15", "thuan_tap")]["yeu_to"]}
     assert re.search(yt["số biến cố/chỉ số theo thời gian"], van, re.I)
     tt = {"loai_dac_thu": "diem_xu_huong", "dac_thu": kq, "n_total": kq["n"]}

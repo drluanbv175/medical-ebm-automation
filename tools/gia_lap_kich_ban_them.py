@@ -1323,12 +1323,12 @@ _DIEN_GIAI_THUAN_TAP: Dict[str, Any] = {
     "muc_3": ("Ước lượng tương đồng với phân tích gộp các nghiên cứu quan sát của Zhou và cộng sự (2016): gãy xương "
               "mọi vị trí RR 1,33 (KTC 95% 1,15–1,54) ở người dùng PPI (PMID 26462494). Phân tích gộp đó có "
               "không đồng nhất đáng kể giữa các nghiên cứu, nên mức tương đồng chỉ là đối chiếu chiều và độ lớn."),
-    "muc_4": ("Điểm mạnh: cỡ mẫu {n} người với {bien_co} biến cố, phân tích theo SAP đã khoá, kiểm chéo SPSS và R "
-              "khớp. Hạn chế: thiết kế hồi cứu có thể còn nhiễu tồn dư (chỉ định PPI, thể trạng, té ngã), phân loại "
-              "phơi nhiễm từ đơn thuốc cấp phát, kết cục dựa trên mã chẩn đoán và phim X-quang trong hồ sơ, và kết quả "
-              "chỉ khái quát cho người từ 60 tuổi khám ngoại trú. Phân loại sai phơi nhiễm từ đơn cấp phát nhiều khả "
-              "năng không phụ thuộc kết cục, nên có thể kéo ước lượng về phía giá trị không; ngược lại, nhiễu do chỉ "
-              "định (người nhiều bệnh nền được kê PPI hơn) có thể làm ước lượng cao hơn thực."),
+    "muc_4": ("Điểm mạnh: cỡ mẫu {n} người với {bien_co} biến cố, phân tích theo SAP đã khoá. Hạn chế: thiết kế hồi "
+              "cứu có thể còn nhiễu tồn dư (chỉ định PPI, thể trạng, té ngã), phân loại phơi nhiễm từ đơn thuốc cấp "
+              "phát, kết cục dựa trên mã chẩn đoán và phim X-quang trong hồ sơ, và kết quả chỉ khái quát cho người từ "
+              "60 tuổi khám ngoại trú. Phân loại sai phơi nhiễm từ đơn cấp phát nhiều khả năng không phụ thuộc kết "
+              "cục, nên có thể kéo ước lượng về phía giá trị không; ngược lại, nhiễu do chỉ định (người nhiều bệnh "
+              "nền được kê PPI hơn) có thể làm ước lượng cao hơn thực."),
     "muc_5": ("Hàm ý cho thực hành giới hạn ở mức liên quan, không phải quan hệ nhân quả: rà lại chỉ định khi kê PPI "
               "kéo dài cho người cao tuổi có nguy cơ gãy xương. Hướng tiếp: nghiên cứu có đo liều và thời gian dùng "
               "PPI theo tháng, và phân tích thời gian đến gãy xương."),
@@ -1378,7 +1378,7 @@ _TRA_LOI_G7_THUAN_TAP: List[Tuple[str, str]] = [
     (r"dien sau khi co section iii|tom tat phat hien chinh", "{muc_2}"),
     (r"giai thich sinh hoc", "Một giả thuyết được nêu trong y văn là PPI làm giảm hấp thu canxi; nghiên cứu này không "
      "đánh giá cơ chế"),
-    (r"diem manh khac", "Kết quả được kiểm chéo độc lập bằng SPSS và R, khớp với engine phân tích chính"),
+    (r"diem manh khac", "Phân tích theo đúng kế hoạch đã khoá trước khi có kết quả"),
     (r"liet ke han che", "{muc_4}"),
     (r"tac dong voi thuc hanh|khuyen cao", "{muc_5}"),
     (r"phan tich so sanh khi co ket qua", "Đối chiếu chi tiết ở đoạn so sánh với phân tích gộp Zhou 2016 (PMID "
@@ -1395,8 +1395,8 @@ _TRA_LOI_G7_THUAN_TAP: List[Tuple[str, str]] = [
 # Bản nhận xét của người phản biện ĐỘC LẬP mô phỏng (G8) — góp ý là điều đo được thật trên bản thảo đề tài này.
 _PHAN_BIEN_THUAN_TAP: Dict[str, Any] = {
     "ten_bai": "PPI kéo dài và gãy xương ở người từ 60 tuổi", "thiet_ke": "Thuần tập hồi cứu",
-    "ly_do": ("Thiết kế, cỡ mẫu và phân tích theo SAP đã khoá; RR hiệu chỉnh {rr} (KTC 95% {rr_duoi}–{rr_tren}) được "
-              "kiểm chéo SPSS/R khớp. Còn vài điểm trình bày và hai phân tích độ nhạy chờ làm tay."),
+    "ly_do": ("Thiết kế, cỡ mẫu và phân tích theo SAP đã khoá; RR hiệu chỉnh {rr} (KTC 95% {rr_duoi}–{rr_tren}) đúng "
+              "như tệp kết quả. Còn vài điểm trình bày và hai phân tích độ nhạy chờ làm tay."),
     "gop_y_nho": [
         ("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ MeSH"),
         ("Phương pháp — phơi nhiễm", "Mô tả cách xác định dùng PPI liên tục ≥ 12 tháng từ đơn cấp phát (STROBE "
@@ -1451,7 +1451,8 @@ def sap_g6_tron_vong() -> Dict[str, Dict[str, Any]]:
         "cat_ngang_mo_ta": {
             "tra_loi_G4": _tra_loi_sap(
                 "Không áp dụng — nghiên cứu cắt ngang mô tả, không có can thiệp", "Không áp dụng — mục tiêu mô tả tỷ "
-                "lệ, không ước lượng hiệu ứng nhân quả", "Tỷ lệ theo khoảng tin cậy Wilson", nhom_gioi,
+                "lệ, không ước lượng hiệu ứng nhân quả", "không có mô hình hồi quy; khoảng tin cậy Wilson giả định các "
+                "quan sát độc lập", nhom_gioi,
                 "Tỷ lệ kiểm soát theo từng giới"),
             "g6": [{"id": "MT1_ty_le", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
                     "mo_ta": "Tỷ lệ kiểm soát huyết áp + KTC 95%", "tham_so": {"ty_le": ["kiem_soat_ha"]}},

@@ -291,7 +291,9 @@ def doi_chieu_do_nhay(ds: List[Any], ket: List[Any]) -> Dict[str, Any]:
 
     24/12/2026 (đọc bài bệnh–chứng như phản biện): phân tích chính OR 1,66 (1,08–2,54), còn ở định nghĩa phơi nhiễm khác
     OR 1,11 (0,93–1,31); cả Kết quả lẫn Bàn luận đều không nhắc, đó là báo cáo chọn lọc. Trả {tong, khac: [{id, mo_ta,
-    chinh, do_nhay}]}; phân tích không có đúng một ước lượng so được (nhiều mức, tỷ lệ…) không tính vào tổng."""
+    chinh, do_nhay}]}; phân tích không có đúng một ước lượng so được (nhiều mức, tỷ lệ…) không tính vào tổng. Phân tích
+    cho đúng ước lượng và khoảng tin cậy của phân tích chính (phân tích chính vốn đã dùng ca đầy đủ) là một phép tính in
+    hai lần, không phải bằng chứng về độ vững ⇒ cũng không tính."""
     ts = {str(p.get("id")): p.get("tham_so") or {} for p in ds or [] if isinstance(p, dict)}
 
     def _kc(ma: str) -> str:
@@ -309,7 +311,7 @@ def doi_chieu_do_nhay(ds: List[Any], ket: List[Any]) -> Dict[str, Any]:
     for x in co:
         r = _mot(x) if x.get("vai") == "do_nhay" else None
         c = [m for p, m in chinh if m and (len(chinh) == 1 or _kc(str(p.get("id"))) == _kc(str(x.get("id"))))]
-        if r is None or len(c) != 1:
+        if r is None or len(c) != 1 or all(r[k] == c[0][k] for k in ("thuoc_do", "uoc_luong", "ci_95")):
             continue
         ra["tong"] += 1
         if _phia(r) != _phia(c[0]):
@@ -359,7 +361,7 @@ def khoi(cach: Optional[str], ds: List[Any], ket: List[Any]) -> Dict[str, Any]:
             vang = [i for i in ids if cap not in lay[i]]
             if vang:
                 le.append(_khong_so(h["bien"], ids, "du_lieu", f"không có ước lượng {chon[0]} "
-                                    f"{chon[1][:1].lower() + chon[1][1:]} ở phân nhóm "
+                                    f"{HD._ha_chu_dau(chon[1])} ở phân nhóm "
                                     f"{', '.join(ten[i] for i in vang)}"))
                 continue
             muc = [{"id": m["id"], "ten": ten_muc(m), "dieu_kien": m["dieu_kien"],
@@ -471,7 +473,7 @@ def cau_phuong_phap(hd: Optional[Dict[str, Any]], co_hieu_qua: bool = True, gop:
     if not ten or "[CẦN" in ten.upper() or re.match(r"không\b", ten, re.IGNORECASE):
         return ""
     if gop:
-        return (f"Phân tích phân nhóm định trước theo {ten[:1].lower() + ten[1:]}: mỗi phân nhóm được gộp riêng bằng "
+        return (f"Phân tích phân nhóm định trước theo {HD._ha_chu_dau(ten)}: mỗi phân nhóm được gộp riêng bằng "
                 "cùng mô hình, khác biệt giữa các phân nhóm được kiểm định bằng Q giữa nhóm (một giá trị p), không kết "
                 "luận từ giá trị p riêng của từng phân nhóm. ")
     cach = cach_sap7(hd) if co_hieu_qua else None
@@ -481,7 +483,7 @@ def cau_phuong_phap(hd: Optional[Dict[str, Any]], co_hieu_qua: bool = True, gop:
                          "từng phân nhóm",
            CACH_SO_HANG: "; tương tác được kiểm định bằng số hạng tương tác trong mô hình",
            CACH_KHONG: "; chỉ mô tả ước lượng của từng phân nhóm, không kiểm định tương tác"}.get(cach or CACH_KHONG)
-    return f"Phân tích phân nhóm định trước theo {ten[:1].lower() + ten[1:]}{sau}. "
+    return f"Phân tích phân nhóm định trước theo {HD._ha_chu_dau(ten)}{sau}. "
 
 
 def chu_p(p: float) -> str:
@@ -489,10 +491,14 @@ def chu_p(p: float) -> str:
     return "< 0,001" if p < 0.001 else f"= {p:.3f}".replace(".", ",")
 
 
+def khac_nhau(s: Dict[str, Any], alpha: Any = None) -> bool:
+    """Phép so sánh có p dưới mức ý nghĩa của SAP (mặc định 0,05)."""
+    return s["p"] < (float(alpha) if isinstance(alpha, float) and 0 < alpha < 1 else 0.05)
+
+
 def cau_dien_giai(s: Dict[str, Any], alpha: Any = None) -> str:
     """Diễn giải thăm dò của MỘT phép so sánh: không coi p lớn là bằng chứng hai phân nhóm như nhau."""
-    a = float(alpha) if isinstance(alpha, float) and 0 < alpha < 1 else 0.05
-    if s["p"] < a:
+    if khac_nhau(s, alpha):
         return ("ước lượng có thể khác nhau giữa các phân nhóm; kết quả thăm dò, cần nghiên cứu khác xác nhận trước "
                 "khi áp dụng khác nhau cho từng phân nhóm")
     return ("chưa thấy bằng chứng ước lượng khác nhau giữa các phân nhóm; phép so sánh có lực thấp nên không chứng "

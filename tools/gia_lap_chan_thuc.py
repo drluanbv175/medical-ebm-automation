@@ -568,6 +568,14 @@ def _du_bao(goc: Dict[str, Any]) -> Dict[str, Any]:
     ])
     kb["du_lieu_redcap"] = {"hinh_mau": HINH_MAU_DU_BAO, "so_ho_so_he_so": 1.6, "dung_khi": [DU, "N_G3"]}
     _ap_loc(kb, "du_tieu_chuan == 1")
+    # 24/12/2026: kế hoạch phân tích định gán đa trị, phân tích mô hình chỉ dùng người có kết cục ⇒ người viết phải khai
+    # thay đổi; ô này từng rơi về «chưa có thông tin» cạnh câu «Không có thay đổi nào so với đề cương»
+    hs = kb["ho_so_tron_vong"]
+    doi_sap = ("người thiếu kết cục nhập viện được loại khỏi phân tích thay cho gán đa trị như kế hoạch phân tích, vì "
+               "C-statistic, độ hiệu chuẩn và lợi ích ròng đều cần kết cục quan sát được")
+    hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "protocol_changes_statement": (
+        "Một thay đổi so với kế hoạch phân tích đã khoá: " + doi_sap)}
+    hs["tra_loi_G7"] = [(r"sap dinh gan da tri", doi_sap[0].upper() + doi_sap[1:] + "."), *hs.get("tra_loi_G7", [])]
     return kb
 
 
@@ -639,7 +647,26 @@ def _tong_quan(goc: Dict[str, Any]) -> Dict[str, Any]:
     hm = dict(HINH_MAU_TONG_QUAN, rob2_tong={"cong_thuc": rob_tong})
     kb["du_lieu_redcap"] = {"hinh_mau": hm, "so_ho_so": 80, "dung_khi": [DU, 12]}
     _ap_loc(kb, "du_tieu_chuan == 1")
+    _gop_reml_hartung_knapp(kb)
     return kb
+
+
+def _gop_reml_hartung_knapp(kb: Dict[str, Any]) -> None:
+    """Thống kê viên chọn REML + khoảng tin cậy Hartung–Knapp ở G4 (24/12/2026): kịch bản này đi trọn đường SAP → hợp
+    đồng → đặc tả G6 → bản thảo bằng cách tính KHÁC mặc định; kịch bản gốc vẫn giữ DerSimonian–Laird."""
+    def doi(x: Any) -> Any:
+        if isinstance(x, dict):
+            return {k: doi(v) for k, v in x.items()}
+        if isinstance(x, (list, tuple)):
+            return type(x)(doi(v) for v in x)
+        return x.replace("DerSimonian–Laird", "REML, khoảng tin cậy Hartung–Knapp") if isinstance(x, str) else x
+
+    hs = kb["ho_so_tron_vong"] = doi(kb["ho_so_tron_vong"])
+    kb["pi"] = doi(kb["pi"])
+    hs["cach_gop"] = "reml_hk"
+    chinh = next(p for p in hs["g6"] if p.get("vai") == "chinh")
+    chinh["tham_so"]["cach_gop"] = "reml_hk"
+    chinh["mo_ta"] = "RR gộp nhập viện vì suy tim (ngẫu nhiên REML, Hartung–Knapp) + RR cố định, τ², I²"
 
 
 # 12 thử nghiệm đưa vào; nguy cơ nền nhánh chứng ≈ 3%/thử nghiệm (dao động log SD 0,4); RR thật 0,70 (giảm ~30%

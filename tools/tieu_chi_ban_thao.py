@@ -375,7 +375,9 @@ MUC_TIEU_CU_THE_BT = (r"(nhằm|mục tiêu)[^.]{0,60}(mô tả|xác định|ph�
 #: TREND 2004 mục 1, 20, 22 trên bài báo (06/12/2026) — mẫu theo gạch đầu dòng của Bảng 1 bản gốc. Mức trung thành
 #: và rào cản triển khai cần cụm cụ thể: chữ «triển khai» trơn («phòng khám chưa triển khai») không phải bàn việc triển
 #: khai can thiệp
-TREND_PHAN_BO = r"phân bổ|ngẫu nhiên ho[áa]|allocat|randomi[sz]"
+# 24/12/2026: nhãn «Phân bổ ngẫu nhiên:» đứng trước tên khoa phòng từng làm mục này đạt — chỉ nhận câu nêu CÁCH phân bổ
+TREND_PHAN_BO = (r"không (được )?phân bổ|phân (bổ|nhóm) (không ngẫu nhiên )?(theo|xen kẽ|bằng|dựa)|không ngẫu nhiên|"
+                 r"ngẫu nhiên ho[áa]|allocated|assigned|(non-?|un)?randomi[sz]ed")
 TREND_CO_CHE = (r"cơ chế|con đường (nhân quả|tác động)|giải thích (khác|thay thế)|lời giải thích khác|mechanis|"
                 r"causal pathway")
 TREND_TRIEN_KHAI = (r"trung thành|fidelity|rào cản|(thuận lợi|khó khăn|thành công) (khi|trong|của việc) triển khai|"

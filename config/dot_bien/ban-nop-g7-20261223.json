@@ -21,8 +21,8 @@
    "ma": "BN-SO-MAT",
    "chot": "[Bản sạch G7 23/12] số rơi khỏi bản Word mà không báo",
    "tep": "tools/ban_nop_g7.py",
-   "cu": "    return sorted(_tap_so(lay) - _tap_so(sach))",
-   "moi": "    return []",
+   "cu": "    return sorted(mat)\n",
+   "moi": "    return []\n",
    "test": "tests/test_ban_nop_g7_20261223.py::test_so_bi_roi_khoi_ban_sach_thi_bao_va_ma_thoat_1"
   },
   {
@@ -93,7 +93,7 @@
    "ma": "BN-CONG-WORD",
    "chot": "[Bản sạch G7 23/12] cổng G7 không báo Word lạc hậu",
    "tep": "tools/g7_quality_gate.py",
-   "cu": "    if not text.strip() or BN.word_khop(out_dir, study) is not False:",
+   "cu": "    if khop is None:",
    "moi": "    if True:",
    "test": "tests/test_ban_nop_g7_20261223.py::test_word_biet_minh_dung_tu_ban_md_nao"
   },

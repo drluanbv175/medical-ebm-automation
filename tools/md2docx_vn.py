@@ -216,7 +216,7 @@ def _set_active_profile(profile: Optional[Dict]) -> None:
 # đoạn của Word artifact hai đề tài thật còn «`»). Mã in phông `FONT_MA` (khớp `chuan_trinh_bay.FONT_MA_NGUON`) để bộ
 # làm sạch chữ (`_la_run_ma`) để nguyên tên tệp/khoá/lệnh — TRỪ mũi tên: luật chung «→» thành «đến» (bác sĩ 17/10/2026)
 # áp cả trong mã (`chuan_trinh_bay.doi_mui_ten`, 07/12/2026).
-_INLINE_RE = re.compile(r"(`[^`\n]+`|\*\*\*.+?\*\*\*|\*\*.+?\*\*|\*[^*].*?\*|\[[^\]]+\])")
+_INLINE_RE = re.compile(r"(`[^`\n]+`|\*\*\*.+?\*\*\*|\*\*.+?\*\*|(?<!\w)\*[^*].*?\*(?!\w)|\[[^\]]+\])")
 FONT_MA = "Consolas"
 # Nhãn cần tô nổi bật (đầu chuỗi trong ngoặc vuông).
 _HIGHLIGHT_PREFIXES = ("CẦN", "ĐÃ", "DỰ THẢO", "CHƯA", "KHOÁ", "KHÓA")

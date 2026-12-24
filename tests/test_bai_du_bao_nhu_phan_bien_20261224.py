@@ -93,9 +93,8 @@ GOP = [{"id": "MT1", "vai": "chinh", "tham_so": {"loai_dac_thu": "gop"}}]
 
 
 @pytest.mark.parametrize("mo_hinh, chu", [
-    ("hiệu ứng ngẫu nhiên (REML) là chính", "REML"),
     ("hiệu ứng ngẫu nhiên, Paule–Mandel", "Paule–Mandel"),
-    ("hiệu ứng ngẫu nhiên (DerSimonian–Laird), KTC Hartung–Knapp", "Hartung–Knapp"),
+    ("hiệu ứng ngẫu nhiên, phương sai theo Sidik–Jonkman", "Sidik–Jonkman"),
 ])
 def test_sap_hua_cach_gop_may_khong_chay_thi_loi(mo_hinh, chu):
     loi = CS6.kiem_cach_tinh_sap(GOP, _sap_gop("Phân tích gộp", mo_hinh))
@@ -103,7 +102,8 @@ def test_sap_hua_cach_gop_may_khong_chay_thi_loi(mo_hinh, chu):
 
 
 def test_sap_gop_dung_cach_may_chay_thi_khong_bao():
-    for mo_hinh in ("hiệu ứng ngẫu nhiên (REML hoặc DerSimonian–Laird) là chính", "DerSimonian–Laird là chính", ""):
+    for mo_hinh in ("hiệu ứng ngẫu nhiên, REML và khoảng tin cậy Hartung–Knapp–Sidik–Jonkman là chính",
+                    "DerSimonian–Laird là chính", ""):
         assert CS6.kiem_cach_tinh_sap(GOP, _sap_gop("Phân tích gộp", mo_hinh)) == []
     khac = [{"id": "MT1", "vai": "chinh", "tham_so": {"outcome": "y", "group": "g"}}]
     assert CS6.kiem_cach_tinh_sap(khac, _sap_gop("Mô hình hỗn hợp, REML", "")) == []

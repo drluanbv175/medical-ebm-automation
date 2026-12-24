@@ -5805,8 +5805,8 @@
    "ma": "K18TR-G7-PHAN-BO-TOM-TAT",
    "chot": "[K18 TREND] mục 1 — tóm tắt chép câu phân bổ của sổ biến thể",
    "tep": "tools/run_g7_auto.py",
-   "cu": "ra[\"tom_tat\"] += [_dong_khai(\"Allocation\", phan_bo,",
-   "moi": "ra[\"tom_tat\"] += [_dong_khai(\"Allocation\", \"\",",
+   "cu": "_dong_khai(\"Allocation\", phan_bo.split(\";\")[0].strip(),",
+   "moi": "_dong_khai(\"Allocation\", \"\",",
    "test": "tests/test_trend_ban_thao_20261206.py"
   },
   {
@@ -5877,8 +5877,8 @@
    "ma": "K18TR-KB-BAT-LOI",
    "chot": "[K18 TREND] kịch bản trước–sau khai biến cố bất lợi trước G7",
    "tep": "tools/gia_lap_bien_the_kho.py",
-   "cu": "hs[\"tac_gia_G7\"] = {**(hs.get(\"tac_gia_G7\") or {}), \"adverse_events_actual\": (",
-   "moi": "hs[\"tac_gia_G7\"] = {**(hs.get(\"tac_gia_G7\") or {}), \"adverse_events_actualx\": (",
+   "cu": "\"adverse_events_actual\": (\n        \"Trong 6 tháng, sổ biến cố của nghiên cứu ghi nhận 3",
+   "moi": "\"adverse_events_actualx\": (\n        \"Trong 6 tháng, sổ biến cố của nghiên cứu ghi nhận 3",
    "test": "tests/test_trend_ban_thao_20261206.py"
   },
   {

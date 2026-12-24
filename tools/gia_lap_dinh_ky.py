@@ -712,7 +712,6 @@ _KHAI_KET_CUC_PHU: Tuple[Tuple[str, Tuple[str, ...], str, str], ...] = (
     ("Tử vong trước gãy xương", ("ket_cuc_theo_doi",), "HR theo nguyên nhân của biến cố cạnh tranh", ""),
     ("Tỷ lệ mắc tích luỹ gãy xương", ("thoi_gian_den_bien_co", "ket_cuc_theo_doi"),
      "hàm tỷ lệ mắc tích luỹ ở các mốc định trước", ""),
-    ("Tỷ số nguy cơ và tỷ số chênh có trọng số", ("gay_xuong_3nam",), "cùng trọng số IPTW của §4", ""),
     ("Tỷ lệ người không bỏ liều nào", (), "", "phiếu ghi số liều bỏ lỡ, đã phân tích trọn ở kết cục chính"),
     ("Hệ số tương quan nội lớp", ("ha_tt_co_tay", "ha_tt_bap_tay"), "ICC(A,1) hai chiều kèm KTC 95%", ""),
     ("Chệch tỷ lệ theo mức huyết áp", ("ha_tt_co_tay", "ha_tt_bap_tay"),

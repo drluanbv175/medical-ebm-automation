@@ -101,7 +101,7 @@ def test_ban_sach_het_dau_vet_may_va_giu_moi_con_so(out):
     for vet in ("G6", "SAP §", "§2", "DN_ca_day_du", "ha_nen", "`", "PMID 11111111).", "Background", "95% CI"):
         assert vet not in sach, vet
     assert "tuổi, huyết áp ban đầu" in sach and "Nhóm can thiệp" in sach
-    assert "-0,31 đến -0,01" in sach, "khoảng có số âm viết bằng chữ «đến»"
+    assert "−0,31 đến −0,01" in sach, "khoảng có số âm viết bằng chữ «đến»"
     assert BN.so_mat(VAN, sach) == []
     assert sach.startswith("# Can thiệp nhắc thuốc") and "Khung bản thảo" not in sach
     assert thua == ["[2] Tran B. Bài hai không ai dẫn. PMID 22222222."]

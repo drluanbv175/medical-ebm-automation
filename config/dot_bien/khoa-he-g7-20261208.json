@@ -317,8 +317,8 @@
    "ma": "G7M-ALPHA-THAN",
    "chot": "[khoá hệ G7] α trong TLTK/Phụ lục không bị đối chiếu",
    "tep": "tools/g7_quality_gate.py",
-   "cu": "    than = re.split(r\"^##\\s+(?:TÀI LIỆU THAM KHẢO|PHỤ LỤC)\", text or \"\", maxsplit=1, flags=re.MULTILINE)[0]",
-   "moi": "    than = text or \"\"",
+   "cu": "    than = _than_bai(text)\n",
+   "moi": "    than = text or \"\"\n",
    "test": "tests/test_g7_khoa_he_dot_bien_20261208.py"
   },
   {
@@ -581,8 +581,8 @@
    "ma": "G7M-AUTO06-ALPHA",
    "chot": "[khoá hệ G7] AUTO-06 α trái SAP ⇒ BLOCK",
    "tep": "tools/g7_quality_gate.py",
-   "cu": "    claims = find_unsupported_claims(text, signals) + [f\"α/số phía trái SAP đã chốt: {x}\" for x in (lech_alpha or [])]",
-   "moi": "    claims = find_unsupported_claims(text, signals)",
+   "cu": "              + [f\"α/số phía trái SAP đã chốt: {x}\" for x in (lech_alpha or [])]\n",
+   "moi": "              + []\n",
    "test": "tests/test_g7_khoa_he_dot_bien_20261208.py"
   },
   {

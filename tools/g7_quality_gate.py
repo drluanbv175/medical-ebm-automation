@@ -776,6 +776,10 @@ def doi_chieu_ket_qua_g6(study: str, out_dir: Path, manuscript_text: str,
     nn = doi_chieu_so_ngau_nhien(out_dir, study, manuscript_text)
     if nn is not None:
         ket.append(nn)
+    # 24/12/2026: số người phân tích của TỪNG nhóm ở sơ đồ tuyển chọn phải là số của bảng kết quả
+    ln = doi_chieu_luong_theo_nhom(out_dir, study)
+    if ln is not None:
+        ket.append(ln)
     for muc in ("BLOCK", "REVIEW"):
         xau = [k["evidence"] for k in ket if k["status"] == muc]
         if xau:
@@ -810,6 +814,43 @@ def doi_chieu_so_ngau_nhien(out_dir: Path, study: str, manuscript_text: str) -> 
             f"bản thảo viết {', '.join(lech)} người được ngẫu nhiên hoá, sổ sàng lọc ghi {so['tong']} "
             f"({' + '.join(str(x) for x in so['nhanh'])}) — số được phân tích phải viết là «được phân tích»")}
     return {"status": "PASS", "evidence": f"số người ngẫu nhiên hoá khớp sổ sàng lọc ({so['tong']})"}
+
+
+#: nhánh của sơ đồ không phải nhóm so sánh của Bảng 1 (trình tự, bước, tổ hợp yếu tố, phần mẫu)
+_NHANH_KHAC_NHOM = frozenset({"crossover", "stepped_wedge", "n_of_1", "factorial_rct", "case_cohort"})
+
+
+def doi_chieu_luong_theo_nhom(out_dir: Path, study: str) -> Optional[Dict[str, str]]:
+    """Số người được phân tích của từng nhánh ở sổ sàng lọc phải là số của từng nhóm trong tóm tắt G6 (bệnh–chứng: ca
+    và chứng; thử nghiệm ngẫu nhiên: các nhóm phân bổ). None khi không có sổ theo nhánh, không có số theo nhóm, hoặc
+    tổng hai bên khác nhau (dữ liệu thiếu, đã có phép so N).
+
+    24/12/2026 (đọc bài liên quan di truyền như phản biện): sơ đồ ghi 480 ca và 480 chứng, Bảng 1 và mọi ước lượng tính
+    trên 320 ca và 640 chứng; tổng cùng là 960 nên phép so N vẫn xanh."""
+    import run_g7_auto as G7  # noqa: PLC0415 — import lười, tránh vòng import
+
+    out_dir = Path(out_dir)
+    ma, _ = G7.GC.resolve_design_code(out_dir)
+    if ma not in ("case_control", "rct") or G7.bien_the_g7(out_dir) in _NHANH_KHAC_NHOM:
+        return None
+    so = G7._so_do_luong_goc_g7(out_dir, study)
+    nhanh = [[b["n"] for b in ds if b["loai"] == "chinh"] for t, ds in ((so or {}).get("nhanh") or {}).items() if t]
+    g6 = _read_json(out_dir / "G6_analysis_summary.json")
+    dt = g6.get("dac_thu") if isinstance(g6.get("dac_thu"), dict) else {}
+    bang = g6.get("theo_benh") if ma == "case_control" else g6
+    bang = (bang.get("table1") or {}).get("n_per_group") if isinstance(bang, dict) else None
+    nhom = ([dt["n_ca"], dt["n_chung"]] if ma == "case_control" and {"n_ca", "n_chung"} <= set(dt) else
+            list(bang.values()) if isinstance(bang, dict) else [])
+    if len(nhanh) < 2 or len(nhanh) != len(nhom) or not all(type(x) is int for x in nhom):
+        return None
+    cung_tong = [list(x) for x in zip(*nhanh) if sum(x) == sum(nhom)]
+    if not cung_tong:
+        return None
+    if any(sorted(x) == sorted(nhom) for x in cung_tong):
+        return {"status": "PASS", "evidence": "số người theo nhóm ở sơ đồ tuyển chọn khớp kết quả phân tích"}
+    return {"status": "BLOCK", "evidence": (
+        f"sơ đồ tuyển chọn ghi {' + '.join(map(str, cung_tong[-1]))} người được phân tích theo nhóm, kết quả phân tích "
+        f"dùng {' + '.join(map(str, nhom))}: cùng tổng nhưng khác từng nhóm; kiểm lại sổ sàng lọc hoặc biến nhóm")}
 
 
 # ── Đa so sánh SAP §8 sang bản thảo (08/12/2026 — G6 phương án b, phần «nhãn thăm dò + p hiệu chỉnh sang G7») ─────
@@ -1245,6 +1286,45 @@ def o_cho_co_du_kien(out_dir: Path, study: str, text: str, design_code: Optional
                      if co and dau_hieu in (text or "")]
 
 
+def _than_bai(text: str) -> str:
+    """Phần trước Tài liệu tham khảo và Phụ lục."""
+    return re.split(r"^##\s+(?:TÀI LIỆU THAM KHẢO|PHỤ LỤC)", text or "", maxsplit=1, flags=re.MULTILINE)[0]
+
+
+# 24/12/2026 (đọc bài mô hình dự báo): bản thảo viết «kiểm chéo SPSS–R khớp» trong khi tệp kiểm chéo ghi KHONG_DO_DUOC.
+_KHAI_KIEM_CHEO = re.compile(r"kiểm chéo|(?:tính|chạy|phân tích) lại độc lập", re.IGNORECASE)
+_PHU_DINH_KIEM_CHEO = re.compile(
+    r"(?:chưa|không|sẽ|dự kiến)\s+(?:\w+\s+){0,2}(?:kiểm chéo|(?:tính|chạy|phân tích) lại)|"
+    r"kiểm chéo\s+(?:\S+\s+){0,3}(?:chưa|không)\s", re.IGNORECASE)
+_PHAN_MEM_KIEM_CHEO = {"r": re.compile(r"(?<![\w.])R(?![\w²^])|\bmetafor\b"), "spss": re.compile(r"\bSPSS\b"),
+                       "cSEM": re.compile(r"\bcSEM\b")}
+# 24/12/2026 (CI, bài PLS-SEM): «kiểm chéo bằng gói cSEM của R» có tệp chứng ghi tên cSEM, chữ R chỉ là ngôn ngữ của gói
+_GOI_PLS_CUA_R = re.compile(r"gói\s+(?:R\s+)?(?:cSEM|seminr)(?:\s+(?:của|trong)\s+R)?(?!\w)")
+
+
+def khai_kiem_cheo_khong_chung(out_dir: Path, text: str) -> List[str]:
+    """Câu bản thảo khai đã kiểm chéo kết quả bằng phần mềm thứ hai mà tệp kiểm chéo của G6 không ghi KHỚP cho phần mềm
+    đó (chưa chạy, không đo được, lệch, hoặc kết quả đã đổi sau lượt kiểm chéo). Chưa có kết quả G6 ⇒ [] (G7-AUTO-03
+    lo); câu nói rõ chưa kiểm chéo, hay chỉ nêu phần mềm hệ không đo được (Stata, SAS) thì không báo."""
+    import kiem_cheo_g6 as KC  # noqa: PLC0415 — import lười
+
+    d = Path(out_dir)
+    cong = sorted(p.name[:-len("_analysis_summary.json")] for p in d.glob("G6*_analysis_summary.json"))
+    if not cong:
+        return []
+    dat = {pm for g in cong for pm, tt in (KC.trang_thai(d, g).get("phan_mem") or {}).items() if tt == KC.KHOP}
+    loi: List[str] = []
+    for cau in re.split(r"(?<=[.;!?])\s+|\n", strip_placeholder_blocks(_than_bai(text))):
+        if not _KHAI_KIEM_CHEO.search(cau) or _PHU_DINH_KIEM_CHEO.search(cau):
+            continue
+        thieu = [pm for pm, mau in _PHAN_MEM_KIEM_CHEO.items()
+                 if mau.search(_GOI_PLS_CUA_R.sub(" ", cau) if pm == "r" else cau) and pm not in dat]
+        if thieu:
+            loi.append(f"«{' '.join(cau.split())[:160]}» — tệp kiểm chéo của G6 không ghi khớp với "
+                       f"{', '.join('R' if x == 'r' else 'SPSS' if x == 'spss' else x for x in thieu)}")
+    return list(dict.fromkeys(loi))
+
+
 def lech_alpha_g7(out_dir: Path, study: str, text: str) -> List[str]:
     """α và số phía trong bản thảo khớp α ĐÃ CHỐT (SAP §12, vắng thì G3) — 23/11/2026: bản thảo thử nghiệm không kém
     hơn ghi «α = 0.025 (two-sided)» trong khi SAP §12 khoá kiểm định MỘT phía, số viết dấu chấm thập phân. Quét thân
@@ -1262,7 +1342,7 @@ def lech_alpha_g7(out_dir: Path, study: str, text: str) -> List[str]:
                                            str(g3.get("hypothesis_type") or ""))
     if not isinstance(a, (int, float)) or isinstance(a, bool):
         return []
-    than = re.split(r"^##\s+(?:TÀI LIỆU THAM KHẢO|PHỤ LỤC)", text or "", maxsplit=1, flags=re.MULTILINE)[0]
+    than = _than_bai(text)
     loi: List[str] = []
     for m in re.finditer(r"(?:α|\balpha)\s*=\s*(\d+(?:[.,]\d+)?)(?:\s*\(([^)]*)\))?", than):
         so, ngoac = m.group(1), m.group(2) or ""
@@ -1427,6 +1507,10 @@ def cham_chong_spin(text: str, out_dir: Path, study: str, meta: Mapping[str, Any
     loi += [f"trình ước lượng ca đầy đủ như kết quả chính trong khi SAP chốt gán đa trị "
             f"({DG._chu_uoc_luong(ul['chinh'])}): «{c[:110]}»"
             for c in DG.cau_dung_nham_ca_day_du(hai_muc + "\n" + ban_luan, ul)]
+    # 24/12/2026: Kết luận «giảm khoảng một phần ba» trong khi RR gộp là 0,75 — độ lớn viết bằng chữ so với bảng G6.5
+    ty_so = DG.ty_so_bang_chinh(study, Path(out_dir))
+    if ty_so:
+        loi += [f"độ lớn viết bằng chữ sai: {x}" for x in DG.do_lon_viet_sai(hai_muc + "\n" + ban_luan, ty_so)]
     xem: List[str] = []
     ten = ket_cuc_chinh_da_chot(meta)
     if design_code == "qualitative":
@@ -1477,6 +1561,7 @@ def evaluate_g7_quality(
     do_nhay_g6: Optional[Mapping[str, str]] = None,
     o_cho_du_kien: Optional[List[str]] = None,
     lech_alpha: Optional[List[str]] = None,
+    khai_kiem_cheo: Optional[List[str]] = None,
     dien_sai_kieu: Optional[List[str]] = None,
     chong_spin: Optional[Mapping[str, str]] = None,
     k18_nop: Optional[Mapping[str, Any]] = None,
@@ -1501,8 +1586,10 @@ def evaluate_g7_quality(
     (tiêu chí không áp dụng). `o_cho_du_kien` (23/11/2026): ô chờ ở chỗ bộ sinh đã có dữ kiện để viết (o_cho_co_du_kien,
     gộp bản thảo hiện tại với bản bộ sinh vừa sinh — ghi ở G7_checkpoint) — có ⇒ G7-AUTO-05 CHẶN. `lech_alpha`
     (23/11/2026, lech_alpha_g7): α/số phía ghi trong bản thảo trái α SAP §12/G3 đã chốt — khẳng định trái cổng trước
-    ⇒ G7-AUTO-06 CHẶN. `dien_sai_kieu` (23/11/2026): lỗi của chốt chung `quet_dien_sai_kieu.quet` trên bản thảo — có
-    tham số ⇒ thêm G7-AUTO-09 (còn lỗi ⇒ CHẶN); None ⇒ người gọi không quét (kiểm đơn vị), tiêu chí không có dòng.
+    ⇒ G7-AUTO-06 CHẶN. `khai_kiem_cheo` (24/12/2026, khai_kiem_cheo_khong_chung): câu khai đã kiểm chéo bằng R/SPSS/cSEM
+    mà tệp kiểm chéo của G6 không ghi khớp ⇒ G7-AUTO-06 CHẶN. `dien_sai_kieu` (23/11/2026): lỗi của chốt chung
+    `quet_dien_sai_kieu.quet` trên bản thảo — có tham số ⇒ thêm G7-AUTO-09 (còn lỗi ⇒ CHẶN); None ⇒ người gọi không quét
+    (kiểm đơn vị), tiêu chí không có dòng.
     """
     artifact_paths = artifact_paths or {}
     automatic: List[Dict[str, str]] = []
@@ -1657,7 +1744,9 @@ def evaluate_g7_quality(
         "db_locked": td["G5"]["status"] == "PASS",
         "consent": g2_ok and not mien_dong_thuan,
     }
-    claims = find_unsupported_claims(text, signals) + [f"α/số phía trái SAP đã chốt: {x}" for x in (lech_alpha or [])]
+    claims = (find_unsupported_claims(text, signals)
+              + [f"α/số phía trái SAP đã chốt: {x}" for x in (lech_alpha or [])]
+              + [f"khai kiểm chéo chưa có tệp chứng: {x}" for x in (khai_kiem_cheo or [])])
     automatic.append(_criterion(
         "G7-AUTO-06", "Không khẳng định việc chưa có bằng chứng ở cổng trước",
         "BLOCK" if claims else "PASS",
@@ -1986,6 +2075,7 @@ def evaluate_study(study: str, out_dir: Path, *, write: bool = True,
         ban_word=_word_lac_hau(out_dir, study, text),
         la_gia_lap=GC.is_synthetic_test_study(study, root),
         lech_alpha=lech_alpha_g7(out_dir, study, text),
+        khai_kiem_cheo=khai_kiem_cheo_khong_chung(out_dir, text),
         dien_sai_kieu=_quet_dien_sai_kieu(text),
         chong_spin=cham_chong_spin(text, out_dir, study, meta, _dc_live),
         o_cho_du_kien=o_cho_co_du_kien(out_dir, study, text)
@@ -1999,12 +2089,20 @@ def evaluate_study(study: str, out_dir: Path, *, write: bool = True,
 
 
 def _word_lac_hau(out_dir: Path, study: str, text: str) -> str:
-    """Lời báo khi tệp Word gửi tạp chí không dựng từ bản thảo hiện tại, hoặc bản dựng làm rơi số; "" khi khớp, khi chưa
-    có tệp Word, hoặc khi bản thảo còn là khung (23/12/2026: Word chỉ dựng lúc sinh khung nên giữ nguyên ô chờ)."""
+    """Lời báo khi tệp Word gửi tạp chí không dựng từ bản thảo hiện tại, hoặc bản dựng còn chữ nội bộ của hệ; "" khi
+    khớp và sạch, khi chưa có tệp Word, hoặc khi bản thảo còn là khung (23/12/2026: Word chỉ dựng lúc sinh khung nên
+    giữ nguyên ô chờ). 24/12/2026: hàm quét chữ nội bộ có sẵn mà không cổng nào gọi, 28 bản nộp giả lập còn «G6»,
+    «K18»."""
     import ban_nop_g7 as BN  # noqa: PLC0415 — import lười
 
-    if not text.strip() or BN.word_khop(out_dir, study) is not False:
+    khop = BN.word_khop(out_dir, study) if text.strip() else None
+    if khop is None:
         return ""
+    if khop:
+        con = BN.chu_cua_he_ban_nop(out_dir, study)
+        if con is None:
+            return "chưa soát được chữ nội bộ của hệ trong bản nộp (dựng bản sạch lỗi)"
+        return f"bản nộp còn chữ nội bộ của hệ ở {len(con)} dòng, dòng đầu: «{con[0][:120]}»" if con else ""
     w = BN.tep_word(out_dir, study)
     if BN.da_sua_tay(w):
         return f"tệp Word {w.name} có chỗ sửa thẳng trong Word, chưa đưa vào bản thảo .md (`ban_nop_g7.py --so-word`)"

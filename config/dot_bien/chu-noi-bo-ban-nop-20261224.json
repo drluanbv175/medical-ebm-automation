@@ -1,0 +1,261 @@
+{
+  "ghi_chu": "24/12/2026: chữ nội bộ của hệ trong bản nộp tạp chí; câu phân nhóm theo phân tích có thật; cơ chế thiếu dữ liệu của chuỗi ca; phân tích định trước vắng trong bảng tổng hợp; chiều của hiệu số trung bình ở Bảng 2",
+  "dot_bien": [
+    {
+      "ma": "NB-DOI-CHU",
+      "chot": "[Đọc bản sạch như phản biện 24/12] chữ của hệ đổi sang chữ của bài báo",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "        d = mau.sub(chu, d)\n    m = ",
+      "moi": "        d = d if chu else d\n    m = ",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_doi_chu_cua_he_sang_chu_bai_bao"
+    },
+    {
+      "ma": "NB-QUET-HOP",
+      "chot": "[Đọc bản sạch như phản biện 24/12] quét cả «hộp «…»», «bộ tính», «PI»",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "|hộp «|\\bphạm vi bộ máy\\b|\\bbộ tính\\b|\\bPI\\b(?! \\d)|\"",
+      "moi": "|\"",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_quet_bat_moi_kieu_chu_cua_he"
+    },
+    {
+      "ma": "NB-PHU-LUC",
+      "chot": "[Đọc bản sạch như phản biện 24/12] phụ lục bảng kiểm sau danh mục tài liệu cũng soi",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "            bo = d.startswith(TIEU_DE_TLTK)",
+      "moi": "            bo = bo or d.startswith(TIEU_DE_TLTK)",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_quet_khong_bao_nham"
+    },
+    {
+      "ma": "NB-CONG-G7",
+      "chot": "[Đọc bản sạch như phản biện 24/12] cổng G7 báo bản nộp còn chữ nội bộ",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "        con = BN.chu_cua_he_ban_nop(out_dir, study)\n",
+      "moi": "        con = []\n",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_cong_g7_bao_chu_noi_bo_trong_ban_nop"
+    },
+    {
+      "ma": "NB-CONG-G7-KHONG-DO",
+      "chot": "[Đọc bản sạch như phản biện 24/12] không soát được thì không coi là sạch",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "            return \"chưa soát được chữ nội bộ của hệ trong bản nộp (dựng bản sạch lỗi)\"",
+      "moi": "            return \"\"",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_cong_g7_bao_chu_noi_bo_trong_ban_nop"
+    },
+    {
+      "ma": "NB-PHAN-GIA-LAP",
+      "chot": "[Đọc bản sạch như phản biện 24/12] bộ phán giả lập đỏ khi bản nộp còn chữ nội bộ",
+      "tep": "tools/kiem_gia_lap_16.py",
+      "cu": "    if cnb:",
+      "moi": "    if cnb is None:",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_bo_phan_gia_lap_do_khi_ban_nop_con_chu_noi_bo"
+    },
+    {
+      "ma": "NB-BAO-CAO-GIA-LAP",
+      "chot": "[Đọc bản sạch như phản biện 24/12] báo cáo giả lập soát bản nộp",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "        return [\"không dựng được bản nộp để soát\"] if con is None else con[:50]",
+      "moi": "        return con and con[:0]",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_bao_cao_gia_lap_soat_ban_nop"
+    },
+    {
+      "ma": "PN-TIEU-DE",
+      "chot": "[Đọc bản sạch như phản biện 24/12] bài không có phân nhóm không in câu phân nhóm",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "    nhom, nhay = any(\"Phân nhóm\" in t for t in ten), any(",
+      "moi": "    nhom, nhay = True, any(",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_tieu_de_va_cau_phan_nhom_theo_phan_tich_co_that"
+    },
+    {
+      "ma": "CC-CO-CHE-THIEU",
+      "chot": "[Đọc bản sạch như phản biện 24/12] chuỗi ca nêu cơ chế thiếu dữ liệu mà cổng G4 đòi",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "(\"MCAR — thiếu hoàn toàn ngẫu nhiên, không liên quan kết cục. ",
+      "moi": "(\"thiếu không liên quan kết cục. ",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_moi_bien_the_neu_co_che_thieu_ma_cong_g4_doi"
+    },
+    {
+      "ma": "BTH-KE-NGOAI-BANG",
+      "chot": "[Đọc bản sạch như phản biện 24/12] phần chính kể phân tích định trước không có dòng trong bảng tổng hợp",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "                                   _phan_tich_trong_bang(Path(out_dir), study))",
+      "moi": "                                   None)",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_ban_sach_noi_day_cau_ke_phan_tich_ngoai_bang"
+    },
+    {
+      "ma": "BTH-TRUNG-CHINH",
+      "chot": "[Đọc bản sạch như phản biện 24/12] phân tích trùng đúng phân tích chính không kể là phân tích riêng",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": " or _TRUNG_CHINH.search(\" \".join(k[i:j])):",
+      "moi": ":",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_phan_chinh_ke_phan_tich_dinh_truoc_khong_co_dong_trong_bang"
+    },
+    {
+      "ma": "BTH-DA-CO-DONG",
+      "chot": "[Đọc bản sạch như phản biện 24/12] phân tích đã có dòng trong bảng thì không kể lại",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": " or _co_dong_bang(m[1], co_dong, moi_ma) or m[1] in bo_qua",
+      "moi": " or m[1] in bo_qua",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_phan_chinh_ke_phan_tich_dinh_truoc_khong_co_dong_trong_bang"
+    },
+    {
+      "ma": "BTH-THEO-DE-CUONG",
+      "chot": "[Đọc bản sạch như phản biện 24/12] bài theo biên đã đưa số theo đề cương vào phần chính thì không kể lại",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "(\"DN_theo_de_cuong\",) if khung_bien else ()",
+      "moi": "()",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_phan_chinh_ke_phan_tich_dinh_truoc_khong_co_dong_trong_bang"
+    },
+    {
+      "ma": "BTH-KHONG-NGUON",
+      "chot": "[Đọc bản sạch như phản biện 24/12] bảng không ghi nguồn thì không biết, không kể bừa",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": " if \"`G6_\" in bang else None",
+      "moi": " if bang else None",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_ma_phan_tich_trong_bang_doc_tu_cot_nguon"
+    },
+    {
+      "ma": "BTH-CHI-BANG-DAU",
+      "chot": "[Đọc bản sạch như phản biện 24/12] mã phân tích đọc từ bảng tổng hợp đầu tiên, không từ lời văn hay bảng khác",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "        elif khoi:\n            break\n    return khoi\n",
+      "moi": "    return khoi\n",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_ma_phan_tich_trong_bang_doc_tu_cot_nguon"
+    },
+    {
+      "ma": "BTH-GIA-LAP-MAT-DONG",
+      "chot": "[Đọc bản sạch như phản biện 24/12] kịch bản đỏ khi bảng diễn giải mất dòng vì gọi sai mã phân tích",
+      "tep": "tools/kiem_gia_lap_16.py",
+      "cu": "    if thieu:\n        loi.append(f\"bảng diễn giải mất",
+      "moi": "    if False:\n        loi.append(f\"bảng diễn giải mất",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_bo_phan_gia_lap_do_khi_bang_dien_giai_mat_dong"
+    },
+    {
+      "ma": "B2-CHIEU-MD",
+      "chot": "[Đọc bản sạch như phản biện 24/12] Bảng 2 in hiệu trung bình cùng chiều với tóm tắt và nêu nhóm nào trừ nhóm nào",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "        if res.get(\"md_crude\") is not None:\n            kc = ",
+      "moi": "        if False:\n            kc = ",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_bang_hai_in_hieu_trung_binh_cung_chieu_voi_tom_tat"
+    },
+    {
+      "ma": "B2-MD-THO-GIA-LAP",
+      "chot": "[Đọc bản sạch như phản biện 24/12] nhóm nhỏ quá ít người thì bộ giả lập chép hiệu trung bình thô kèm khoảng tin cậy",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "            return kq(pc.get(\"md_crude\"), pc.get(\"md_crude_ci_95\"),",
+      "moi": "            return kq(pc.get(\"md_crude\"), None,",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_bang_hai_in_hieu_trung_binh_cung_chieu_voi_tom_tat"
+    },
+    {
+      "ma": "BTH-MA-DAI-HON",
+      "chot": "[Đọc bản sạch như phản biện 24/12] mã phân tích ngắn không nhận nhầm tệp của mã dài hơn",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": " and not any(t.startswith(f\"{x}_\") for x in dai_hon)",
+      "moi": " and True",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_ma_ngan_khong_nhan_nham_tep_cua_ma_dai_hon"
+    },
+    {
+      "ma": "BTH-MOI-DUOI-TEP",
+      "chot": "[Đọc bản sạch như phản biện 24/12] tệp nguồn đuôi nào cũng nhận là có dòng",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "`G6_((?:DN|NC)_\\w+)\\.\\w+`",
+      "moi": "`G6_((?:DN|NC)_\\w+)\\.json`",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_ma_phan_tich_trong_bang_doc_tu_cot_nguon"
+    },
+    {
+      "ma": "KKC-CHAN-G7-06",
+      "chot": "[Đọc bản sạch như phản biện 24/12] khai kiểm chéo không có tệp chứng thì G7-AUTO-06 chặn",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "for x in (khai_kiem_cheo or [])])",
+      "moi": "for x in ()])",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_loi_khai_kiem_cheo_chan_o_g7_auto_06"
+    },
+    {
+      "ma": "KKC-CHI-NHAN-KHOP",
+      "chot": "[Đọc bản sạch như phản biện 24/12] chỉ trạng thái KHỚP mới là chứng cứ kiểm chéo",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "if tt == KC.KHOP}",
+      "moi": "if tt}",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_khai_kiem_cheo_ma_khong_do_duoc_thi_bao"
+    },
+    {
+      "ma": "KKC-TUNG-PHAN-MEM",
+      "chot": "[Đọc bản sạch như phản biện 24/12] khai hai phần mềm thì từng phần mềm phải có chứng cứ",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "else cau) and pm not in dat]",
+      "moi": "else cau) and not dat]",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_khai_kiem_cheo_co_chung_hay_noi_that_thi_khong_bao"
+    },
+    {
+      "ma": "KKC-NOI-THAT",
+      "chot": "[Đọc bản sạch như phản biện 24/12] câu nói rõ chưa kiểm chéo thì không báo",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "if not _KHAI_KIEM_CHEO.search(cau) or _PHU_DINH_KIEM_CHEO.search(cau):",
+      "moi": "if not _KHAI_KIEM_CHEO.search(cau):",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_khai_kiem_cheo_co_chung_hay_noi_that_thi_khong_bao"
+    },
+    {
+      "ma": "KKC-NOI-DAY",
+      "chot": "[Đọc bản sạch như phản biện 24/12] chấm sống G7 có gọi phép kiểm lời khai kiểm chéo",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "        khai_kiem_cheo=khai_kiem_cheo_khong_chung(out_dir, text),\n",
+      "moi": "        khai_kiem_cheo=[],\n",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_cham_song_g7_goi_phep_kiem_kiem_cheo"
+    },
+    {
+      "ma": "cnb-ke-hoach-kiem-cheo",
+      "chot": "bản thảo không chép kế hoạch kiểm chéo của SAP như việc đã làm",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "for v in ve if v and not G7Q._KHAI_KIEM_CHEO.search(v))",
+      "moi": "for v in ve if v)",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_ban_thao_khong_chep_ke_hoach_kiem_cheo_cua_sap"
+    },
+    {
+      "ma": "cnb-p-bang-nho-hon",
+      "chot": "diễn giải viết «p = < 0,001» bị báo",
+      "tep": "tools/dien_giai_ket_qua.py",
+      "cu": "(re.compile(r\"\\bp\\s*=\\s*[<>]\", re.I),",
+      "moi": "(re.compile(r\"\\bp\\s*==\\s*[<>]\", re.I),",
+      "test": "tests/test_dien_giai_so_trang_thai_20261010.py"
+    },
+    {
+      "ma": "KKC-GOI-CSEM",
+      "chot": "«gói cSEM của R» không bị đọc thành lượt kiểm chéo R",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "if mau.search(_GOI_PLS_CUA_R.sub(\" \", cau) if pm == \"r\" else cau) and pm not in dat]",
+      "moi": "if mau.search(cau) and pm not in dat]",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_goi_csem_cua_r_la_mot_phan_mem"
+    },
+    {
+      "ma": "KKC-CSEM-VAN-BAO",
+      "chot": "bỏ chữ của gói chỉ khi tìm R; câu khai cSEM chưa khớp vẫn bị báo",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "cau) if pm == \"r\" else cau)",
+      "moi": "cau))",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_goi_csem_cua_r_la_mot_phan_mem"
+    },
+    {
+      "ma": "cnb-csem-ly-do",
+      "chot": "câu kiểm chéo cSEM nói lý do không so được, không dẫn tệp của hệ",
+      "tep": "tools/pls_sem.py",
+      "cu": "; {dem['KHONG_SO']} đại lượng không so được vì hai gói",
+      "moi": "; {dem['KHONG_SO']} đại lượng (tệp kiểm chéo) vì hai gói",
+      "test": "tests/test_pls_sem_20261123.py::test_cau_kiem_cheo_csem_mot_lan_khong_chu_noi_bo"
+    },
+    {
+      "ma": "cnb-csem-lap",
+      "chot": "câu kiểm chéo cSEM khớp chỉ in ở phân tích chính",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "if nguon != \"G6_analysis_summary.json\" and kc.get(\"trang_thai\") == \"KHOP\":",
+      "moi": "if False:",
+      "test": "tests/test_pls_sem_20261123.py::test_cau_kiem_cheo_csem_mot_lan_khong_chu_noi_bo"
+    },
+    {
+      "ma": "cnb-csem-lech-giu",
+      "chot": "cSEM không khớp thì câu số khớp, số lệch vẫn in ở mọi phân tích",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "if nguon != \"G6_analysis_summary.json\" and kc.get(\"trang_thai\") == \"KHOP\":",
+      "moi": "if nguon != \"G6_analysis_summary.json\":",
+      "test": "tests/test_pls_sem_20261123.py::test_cau_kiem_cheo_csem_mot_lan_khong_chu_noi_bo"
+    }
+  ]
+}

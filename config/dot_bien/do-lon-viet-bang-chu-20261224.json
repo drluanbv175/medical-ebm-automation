@@ -1,0 +1,69 @@
+{
+  "ghi_chu": "24/12/2026 — độ lớn viết bằng chữ («giảm khoảng một phần ba») phải khớp tỷ số ở G6.5 và ở Tóm tắt, Kết luận của G7.",
+  "dot_bien": [
+    {
+      "ma": "DLC-SAI-SO",
+      "chot": "[Độ lớn viết bằng chữ 24/12] sai số nới tới 0,1 thì «một phần ba» lọt với RR 0,75",
+      "tep": "tools/dien_giai_ket_qua.py",
+      "cu": "SAI_SO_DO_LON_CHU = 0.05",
+      "moi": "SAI_SO_DO_LON_CHU = 0.10",
+      "test": "tests/test_do_lon_viet_bang_chu_20261224.py::test_sai_do_lon_hoac_sai_chieu_bi_bat"
+    },
+    {
+      "ma": "DLC-CHIEU",
+      "chot": "[Độ lớn viết bằng chữ 24/12] bỏ xét chiều giảm hay tăng",
+      "tep": "tools/dien_giai_ket_qua.py",
+      "cu": "        if not any(abs(dau * (t - 1) - phan) <= SAI_SO_DO_LON_CHU for t in ty_so):",
+      "moi": "        if not any(abs(abs(t - 1) - phan) <= SAI_SO_DO_LON_CHU for t in ty_so):",
+      "test": "tests/test_do_lon_viet_bang_chu_20261224.py::test_sai_do_lon_hoac_sai_chieu_bi_bat"
+    },
+    {
+      "ma": "DLC-TUYET-DOI",
+      "chot": "[Độ lớn viết bằng chữ 24/12] nguy cơ tuyệt đối, liều thuốc bị so nhầm với tỷ số",
+      "tep": "tools/dien_giai_ket_qua.py",
+      "cu": "        if _KHONG_TUONG_DOI.search(cum):",
+      "moi": "        if False:",
+      "test": "tests/test_do_lon_viet_bang_chu_20261224.py::test_dung_do_lon_hoac_khong_noi_ve_ty_so_thi_im"
+    },
+    {
+      "ma": "DLC-G65",
+      "chot": "[Độ lớn viết bằng chữ 24/12] G6.5 không gọi phép kiểm độ lớn",
+      "tep": "tools/dien_giai_ket_qua.py",
+      "cu": "        ra += kiem_do_lon_chu(van, bang_chinh[0])",
+      "moi": "        ra += []",
+      "test": "tests/test_do_lon_viet_bang_chu_20261224.py::test_bang_ket_qua_chinh_ghi_sai_phan_so"
+    },
+    {
+      "ma": "DLC-MUC2",
+      "chot": "[Độ lớn viết bằng chữ 24/12] mục 2 không được soi",
+      "tep": "tools/dien_giai_ket_qua.py",
+      "cu": "               for x in do_lon_viet_sai(_muc(van, MUC[1]), [t for _k, t, _o in dong])]",
+      "moi": "               for x in do_lon_viet_sai(\"\", [t for _k, t, _o in dong])]",
+      "test": "tests/test_do_lon_viet_bang_chu_20261224.py::test_muc_2_ghi_sai_phan_so"
+    },
+    {
+      "ma": "DLC-G7",
+      "chot": "[Độ lớn viết bằng chữ 24/12] Tóm tắt, Kết luận bản thảo không được soi",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "    ty_so = DG.ty_so_bang_chinh(study, Path(out_dir))",
+      "moi": "    ty_so = []",
+      "test": "tests/test_do_lon_viet_bang_chu_20261224.py::test_ket_luan_ban_thao_ghi_sai_phan_so_la_block"
+    },
+    {
+      "ma": "DLC-GAN",
+      "chot": "[Độ lớn viết bằng chữ 24/12] lời văn giả lập lấy phân số xa nhất",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "    return min(ds, key=lambda d: abs(d[0] - x))[1]",
+      "moi": "    return max(ds, key=lambda d: abs(d[0] - x))[1]",
+      "test": "tests/test_do_lon_viet_bang_chu_20261224.py::test_phan_so_gan_nhat"
+    },
+    {
+      "ma": "DLC-BENH-CHUNG",
+      "chot": "[Độ lớn viết bằng chữ 24/12] lời bài bệnh chứng viết sẵn phân số trong khi OR đổi theo kịch bản",
+      "tep": "tools/gia_lap_ho_so_sau_g6.py",
+      "cu": "xấp xỉ nguy cơ tương đối nên mức chênh này là đáng kể ở người cao tuổi.",
+      "moi": "xấp xỉ nguy cơ tương đối nên mức tăng khoảng hai phần ba là đáng kể ở người cao tuổi.",
+      "test": "tests/test_do_lon_viet_bang_chu_20261224.py::test_ho_so_benh_chung_khong_viet_san_do_lon_khi_or_doi_theo_kich_ban"
+    }
+  ]
+}

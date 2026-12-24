@@ -13,7 +13,8 @@ máy kiểm được — KHÔNG thay người đọc: đúng ý nghĩa lâm sàn
 Ba trục kiểm:
   SỐ LIỆU   — ước lượng điểm và hai cận KTC 95% đọc được, cận dưới ≤ ước lượng ≤ cận trên; p đúng định dạng (không
               «0,000», không > 1; dưới 0,001 ghi «< 0,001»); mỗi số khớp (theo số chữ số thập phân đã báo) một số
-              trong tệp kết quả được dẫn ở cột «Nguồn kết quả»; một dấu thập phân thống nhất trong bảng.
+              trong tệp kết quả được dẫn ở cột «Nguồn kết quả»; một dấu thập phân thống nhất trong bảng; độ lớn viết
+              bằng chữ («giảm khoảng một phần ba nguy cơ tương đối») khớp tỷ số cùng dòng, đúng chiều (24/12/2026).
   VĂN PHONG — không cụm diễn giải quá mức: «đã chứng minh», «chứng minh rằng», «khẳng định chắc chắn», «xu hướng có ý
               nghĩa», «gần có ý nghĩa», «rất có ý nghĩa thống kê», «p = 0,000»; thiết kế KHÔNG can thiệp (cắt ngang,
               bệnh–chứng, thuần tập, chẩn đoán, dự báo, định tính) không dùng ngôn ngữ nhân quả «gây ra»/«là nguyên
@@ -82,6 +83,7 @@ _CUM_QUA_MUC = (
     (re.compile(r"\brất\s+có\s+ý\s+nghĩa\s+thống\s+kê\b", re.I),
      "«rất có ý nghĩa thống kê» — p không đo độ lớn hiệu ứng"),
     (re.compile(r"\bp\s*=\s*0[.,]0+\b(?![.,]?\d*[1-9])", re.I), "«p = 0,000» — ghi «p < 0,001»"),
+    (re.compile(r"\bp\s*=\s*[<>]", re.I), "«p = <» — ghi «p < 0,001»"),
 )
 _CUM_NHAN_QUA = (
     (re.compile(r"\bgây\s+ra\b", re.I), "«gây ra»"),
@@ -531,6 +533,76 @@ def _chu_uoc_luong(ds: Sequence[Tuple[float, float, float]]) -> str:
     return "; ".join("{:.2f} (KTC 95% {:.2f}–{:.2f})".format(*u).replace(".", ",") for u in ds)
 
 
+#: 24/12/2026 — độ lớn viết bằng CHỮ («giảm khoảng một phần ba nguy cơ tương đối») phải khớp tỷ số cùng dòng: bài tổng
+#: quan gộp giả lập ghi «một phần ba» cho RR 0,75 (là một phần tư) mà G6.5, G7 và G8 đều xanh, vì mọi chốt cũ chỉ đối
+#: chiếu CHỮ SỐ.
+_SO_CHU = {"một": 1, "hai": 2, "ba": 3, "bốn": 4, "tư": 4, "năm": 5, "sáu": 6, "bảy": 7, "tám": 8, "chín": 9,
+           "mười": 10}
+_PHAN = (r"(?:(?P<tu>một|hai|ba|bốn|năm|sáu|bảy|tám|chín)\s+phần\s+(?P<mau>hai|ba|tư|bốn|năm|sáu|bảy|tám|chín|mười)"
+         r"|(?P<nua>(?:một\s+)?nửa))")
+#: «giảm … một phần ba» rồi tới «người/ca/số…» là nói tỷ lệ NGƯỜI, không phải mức giảm của tỷ số
+_DO_LON_CHU = re.compile(r"\b(?P<chieu>giảm|tăng|thấp\s+hơn|cao\s+hơn)\b(?P<giua>[^|.;:()%]{0,60}?)\b" + _PHAN
+                         + r"\b(?!\s+(?:số|người|bệnh\s+nhân|trường\s+hợp|ca|mẫu|đối\s+tượng)\b)", re.I)
+#: nguy cơ TUYỆT ĐỐI, một so sánh khác («so với…»), tỷ lệ người («ở một nửa…»), liều thuốc ⇒ không so với tỷ số
+_KHONG_TUONG_DOI = re.compile(r"tuyệt\s+đối|điểm\s+phần\s+trăm|so\s+với|\bở\b|\bliều\b", re.I)
+_THUOC_DO_TY_SO = re.compile(r"\b[as]?(?:RR|OR|HR|PR|IRR)\b|tỷ\s+số\s+(?:nguy\s+cơ|chênh|tỷ\s+lệ|tỷ\s+suất)|"
+                             r"nguy\s+cơ\s+tương\s+đối", re.I)
+#: hai phân số quen dùng cạnh nhau (một phần tư · một phần ba) cách nhau 0,083 ⇒ lệch quá 0,05 là gọi sai tên phân số
+SAI_SO_DO_LON_CHU = 0.05
+
+
+def do_lon_viet_sai(van: str, ty_so: Sequence[float]) -> List[str]:
+    """Cụm «giảm/tăng khoảng <phân số>» trong `van` không khớp tỷ số NÀO của `ty_so` (sai chiều, hoặc độ lớn lệch quá
+    `SAI_SO_DO_LON_CHU`). Mức giảm = 1 − tỷ số, mức tăng = tỷ số − 1."""
+    ra: List[str] = []
+    for m in _DO_LON_CHU.finditer(van):
+        cum = " ".join(m.group(0).split())
+        if _KHONG_TUONG_DOI.search(cum):
+            continue
+        phan = 0.5 if m.group("nua") else _SO_CHU[m.group("tu").casefold()] / _SO_CHU[m.group("mau").casefold()]
+        dau = -1 if m.group("chieu").casefold().split()[0] in ("giảm", "thấp") else 1
+        if not any(abs(dau * (t - 1) - phan) <= SAI_SO_DO_LON_CHU for t in ty_so):
+            ra.append(f"«{cum}» không khớp " + " · ".join(
+                f"tỷ số {t:g} ({'giảm' if t < 1 else 'tăng'} khoảng {abs(1 - t) * 100:.0f}% tương đối)" for t in ty_so))
+    return ra
+
+
+def _dong_ty_so(bang: List[List[str]]) -> List[Tuple[int, float, str]]:
+    """(số dòng, tỷ số, ô «Ý nghĩa lâm sàng») của các dòng có thước đo là tỷ số trong Bảng kết quả chính."""
+    if not bang or any(c not in bang[0] for c in COT_BANG_CHINH):
+        return []
+    vi = {c: bang[0].index(c) for c in COT_BANG_CHINH}
+    ra = []
+    for k, h in enumerate(bang[1:], 1):
+        if len(h) == len(bang[0]) and _THUOC_DO_TY_SO.search(h[vi["Thước đo"]]):
+            diem = _so(h[vi["Ước lượng điểm"]])
+            if diem is not None and diem > 0:
+                ra.append((k, diem, h[vi["Ý nghĩa lâm sàng"]]))
+    return ra
+
+
+def kiem_do_lon_chu(van: str, bang: List[List[str]]) -> List[str]:
+    """Độ lớn viết bằng chữ: ô «Ý nghĩa lâm sàng» so với tỷ số CÙNG DÒNG; mục 2 so với mọi tỷ số của bảng (mục 2 có thể
+    nói về một dòng phụ nên khớp một dòng là đủ). Bảng không có dòng tỷ số ⇒ không có gì để so."""
+    dong = _dong_ty_so(bang)
+    ra = [f"Bảng kết quả chính, dòng {k}: độ lớn viết bằng chữ sai — {x}"
+          for k, t, o in dong for x in do_lon_viet_sai(o, [t])]
+    if dong:
+        ra += [f"mục 2: độ lớn viết bằng chữ sai — {x}"
+               for x in do_lon_viet_sai(_muc(van, MUC[1]), [t for _k, t, _o in dong])]
+    return ra
+
+
+def ty_so_bang_chinh(study: str, out_dir: Path) -> List[float]:
+    """Các tỷ số của Bảng kết quả chính trong bản diễn giải (vắng tệp/bảng ⇒ []) — G7 dùng để đọc Tóm tắt, Kết luận."""
+    try:
+        van = duong_dan(study, out_dir).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return []
+    bang = next((h for _d, _c, h in cac_bang(van) if all(c in h[0] for c in COT_BANG_CHINH)), [])
+    return [t for _k, t, _o in _dong_ty_so(bang)]
+
+
 def _kiem_bang_chinh(out_dir: Path, bang: List[List[str]], ra: List[str]) -> None:
     tieu_de = bang[0]
     thieu = [c for c in COT_BANG_CHINH if c not in tieu_de]
@@ -645,6 +717,7 @@ def kiem(study: str, out_dir: Path, ma_thiet_ke: Optional[str] = None) -> List[s
         ra.append("mục 1 không có Bảng kết quả chính")
     else:
         _kiem_bang_chinh(out_dir, bang_chinh[0], ra)
+        ra += kiem_do_lon_chu(van, bang_chinh[0])
         # 23/12/2026: thử nghiệm giả lập chốt gán đa trị (1,46) mà bảng diễn giải, Tóm tắt và Bàn luận nêu ước lượng
         # ca đầy đủ (1,42) như kết quả chính — mọi cổng vẫn xanh
         ul = uoc_luong_gan_da_tri(study, out_dir)

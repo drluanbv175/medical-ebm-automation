@@ -390,7 +390,9 @@ def test_g7_khoi_ket_qua_tam_phan_vi_va_nguy_bien():
     kq = M.phan_tich(_mau_tham_chieu(), "so_ca", "ky_vong", "pt", 10, ["hb"])
     ra = "\n".join(G7._khoi_sinh_thai_g6(kq, "sap.R", ""))
     assert "120 khu vực phân tích, 3 tham số hồi quy" in ra
-    assert "| 1 | 1.0–19.4 | 40 | 2247 | 2864.9 |" in ra
+    # 24/12/2026: số ca kỳ vọng mang dấu in một chữ số lẻ — bảng từng trộn «2864,9» với «2499,76»
+    assert "| 1 | 1.0–19.4 | 40 | 2247 | 2864.9⟦1⟧ |" in ra
+    assert "| 2.911 | 2.499,8 |" in G7.hien_so_g6(ra) or "| 2911 | 2499,8 |" in G7.hien_so_g6(ra)
     assert "Phân tích bổ sung quasi-Poisson" in ra and "ngụy biện sinh thái" in ra
     assert "α" not in ra.replace("α của", "")
     # STROBE 2007 mục 16a: biến đã hiệu chỉnh nêu ở dòng ước lượng chính, ước lượng thô đặt cạnh (K18 bản thảo)

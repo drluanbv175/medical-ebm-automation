@@ -660,7 +660,8 @@ def _diem_xu_huong(dt: dict) -> List[Dict[str, Any]]:
     ngoai = dxh.get("ngoai_khoang")
     if isinstance(ngoai, int) and not isinstance(ngoai, bool):
         ra.append(_kiem("diem_xu_huong", "chong_lan", "Chồng lấn điểm xu hướng (tính dương) và cỡ mẫu hiệu dụng",
-                        "thong_tin", f"{ngoai} người ngoài khoảng chung; cỡ mẫu hiệu dụng nhóm 1 "
+                        "thong_tin", (f"{ngoai} người" if ngoai else "không người nào")
+                        + f" ngoài khoảng chung; cỡ mẫu hiệu dụng nhóm 1 "
                         f"{_so(_p(ess.get('1')), 1)}, nhóm 0 {_so(_p(ess.get('0')), 1)}; trọng số lớn nhất "
                         f"{_so(_p(tsw.get('max')), 2)}",
                         ghi_chu="người ngoài vùng chồng lấn có trọng số dựa vào ngoại suy — đọc cùng cảnh báo của "

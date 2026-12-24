@@ -78,6 +78,13 @@ Tuân thủ `.claude/agents/_HIEN-PHAP-LIEM-CHINH.md` **và** `_NGUYEN-TAC-TRUNG
 
 **Bước 6 — Xếp mức + đề xuất:** mỗi phát hiện ghi: vị trí (tệp:dòng/mục/bảng) · vấn đề · căn cứ (mục CHAMP/SAMPL/chuẩn + PMID/DOI) · mức (**Lớn** = có thể đổi kết luận hoặc làm mất hiệu lực · **Nhỏ** = cần sửa nhưng không đổi kết luận · **Gợi ý**) · đề xuất sửa · agent chịu trách nhiệm sửa (`co-mau-nghien-cuu` / `thiet-ke-nghien-cuu` / `phan-tich-thong-ke` / `viet-ban-thao`).
 
+**Sáu chỗ bản thảo hay sai mà bảng kiểm vẫn xanh (24/12/2026, rút ra khi đọc trọn các bài giả lập):** (1) Phương pháp ghi
+«gán đa trị, m = …» trong khi lượt chính chạy ca đủ dữ liệu; (2) biện pháp sai lệch hoặc Điểm mạnh hứa phân tích không có
+trong SAP; (3) số người từng nhóm ở sơ đồ tuyển chọn lệch bảng phân tích, hoặc lý do «thiếu dữ liệu» lệch số bị loại;
+(4) giả định của phân tích chính bị bác bỏ, hoặc p tương tác phân nhóm nhỏ, mà Bàn luận im lặng; (5) khoảng tin cậy 90%
+(không kém hơn, một nhánh) đặt dưới cột 95%; (6) kết cục «trong N năm» tính có/không khi phần lớn người theo dõi dưới N
+năm. Mỗi chỗ soát bằng số, dẫn dòng của bản thảo và khoá của tóm tắt G6.
+
 ## 3A. Phần MÁY của tiêu chí người — chữ ký chỉ còn là chữ ký
 Hệ đang chuyển tiêu chí người sang máy. Mỗi tiêu chí `HUMAN` của vai thống kê viên tách hai phần: **dữ kiện** máy kiểm được, và **xác nhận** chỉ người có thẩm quyền làm (ICH E9; bác sĩ 13/12/2026: «PI và thống kê viên ký SAP (ICH E9)»). Agent làm trọn phần dữ kiện TRƯỚC khi gói ký tới tay người, để người ký chỉ đọc bằng chứng và ký — không phải tự rà lại từ đầu.
 

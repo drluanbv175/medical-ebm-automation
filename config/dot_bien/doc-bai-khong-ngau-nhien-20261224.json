@@ -1,0 +1,53 @@
+{
+  "ghi_chu": "Đọc bài can thiệp có nhóm chứng không ngẫu nhiên như phản biện (24/12/2026)",
+  "dot_bien": [
+    {
+      "ma": "KNN-NHAN",
+      "chot": "[Đọc bản sạch như phản biện 24/12] Tóm tắt không gọi thiết kế không ngẫu nhiên là phân bổ ngẫu nhiên",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "\"Allocation\": \"Cách phân bổ\"",
+      "moi": "\"Allocation\": \"Phân bổ ngẫu nhiên\"",
+      "test": "tests/test_doc_bai_can_thiep_khong_ngau_nhien_20261224.py::test_tom_tat_khong_goi_thiet_ke_khong_ngau_nhien_la_phan_bo_ngau_nhien"
+    },
+    {
+      "ma": "KNN-LOI-KHAI",
+      "chot": "[Đọc bản sạch như phản biện 24/12] cơ chế phân nhóm lấy lời khai G1 khi sổ biến thể không có câu cấu trúc",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "BTTK.de_cuong_nop(meta, \"phan_bo\") or bt_khai.get(\"phan_nhom\"))",
+      "moi": "BTTK.de_cuong_nop(meta, \"phan_bo\"))",
+      "test": "tests/test_doc_bai_can_thiep_khong_ngau_nhien_20261224.py::test_cach_phan_nhom_khong_ngau_nhien_lay_loi_khai_g1"
+    },
+    {
+      "ma": "KNN-GIAM-LECH",
+      "chot": "[Đọc bản sạch như phản biện 24/12] nêu biện pháp giảm sai lệch do không phân bổ ngẫu nhiên",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "giam_lech, \"\")] if giam_lech else []),",
+      "moi": "giam_lech, \"\")] if False else []),",
+      "test": "tests/test_doc_bai_can_thiep_khong_ngau_nhien_20261224.py::test_cach_phan_nhom_khong_ngau_nhien_lay_loi_khai_g1"
+    },
+    {
+      "ma": "KNN-TREND-1",
+      "chot": "[Đọc bản sạch như phản biện 24/12] TREND 1 không nhận nhãn suông",
+      "tep": "tools/tieu_chi_ban_thao.py",
+      "cu": "TREND_PHAN_BO = (r\"không (được )?phân bổ|",
+      "moi": "TREND_PHAN_BO = (r\"phân bổ|không (được )?phân bổ|",
+      "test": "tests/test_doc_bai_can_thiep_khong_ngau_nhien_20261224.py::test_trend_1_chi_nhan_cau_neu_cach_phan_bo"
+    },
+    {
+      "ma": "KNN-TREND-8",
+      "chot": "[Đọc bản sạch như phản biện 24/12] TREND 8 không nhận «không áp dụng»",
+      "tep": "tools/tieu_chi_chuan_de_cuong.py",
+      "cu": "\\s*[:(](?![\\s*]*(không áp dụng|…|⟨))|\"",
+      "moi": "\\s*[:(]|\"",
+      "test": "tests/test_doc_bai_can_thiep_khong_ngau_nhien_20261224.py::test_trend_8_khong_nhan_nhan_suong"
+    },
+    {
+      "ma": "KNN-MI-THU-TU",
+      "chot": "[Đọc bản sạch như phản biện 24/12] bảng gán đa trị xếp biến nhóm đầu tiên",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "    results.sort(key=lambda r: vi_tri[r[\"variable\"]])\n",
+      "moi": "    results = list(results)\n",
+      "test": "tests/test_doc_bai_can_thiep_khong_ngau_nhien_20261224.py::test_bang_gan_da_tri_xep_bien_nhom_dau_tien"
+    }
+  ]
+}

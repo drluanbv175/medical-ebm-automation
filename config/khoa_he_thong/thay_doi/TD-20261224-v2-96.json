@@ -1,0 +1,21 @@
+{
+ "ma": "TD-20261224-v2-96",
+ "phien_ban": 2,
+ "luc": "2026-12-24T05:04:19Z",
+ "ly_do": "Độ lớn viết bằng chữ phải khớp tỷ số; lời bài bệnh chứng không viết sẵn phân số",
+ "tep": [
+  "config/dot_bien/do-lon-viet-bang-chu-20261224.json",
+  "tests/test_do_lon_viet_bang_chu_20261224.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "2bd95bed"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

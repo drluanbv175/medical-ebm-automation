@@ -140,7 +140,8 @@ def test_ban_nop_khong_con_chu_cua_he_va_bao_khi_con():
     assert "sai số chuẩn vững theo cụm «Mã phòng khám», 40 cụm, n = 320" in sach
     assert BN.chu_cua_he_con_lai(sach) == []
     con = "Kết quả do engine tính\n## PHỤ LỤC — BẢNG KIỂM\nG7 điền\n## THẢO LUẬN\nTheo G6 thì đạt\nThang G8% và IgG4"
-    assert BN.chu_cua_he_con_lai(con) == ["Kết quả do engine tính", "Theo G6 thì đạt"]
+    # 24/12/2026: phụ lục bảng kiểm gửi kèm bài nên cũng soi (trước đó bỏ qua, 28 bài còn «K18» ở phụ lục)
+    assert BN.chu_cua_he_con_lai(con) == ["Kết quả do engine tính", "G7 điền", "Theo G6 thì đạt"]
 
 
 def test_ghi_word_tra_ve_va_in_canh_bao_chu_cua_he(tmp_path, monkeypatch, capsys):

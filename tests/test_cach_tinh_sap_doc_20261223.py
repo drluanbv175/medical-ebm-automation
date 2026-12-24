@@ -165,7 +165,7 @@ def test_hinh_g6_truyen_cach_tinh_tu_dac_ta():
     dong = [d.split("#")[0] for d in (ROOT / "tools" / "hinh_g6.py").read_text(encoding="utf-8").splitlines()]
     ma = "\n".join(dong)
     assert re.search(r'SC\.ve_km\(t, e, nhom,[^)]*\),[^)]*trung_thoi_diem=ts\.get\("trung_thoi_diem"\)', ma)
-    assert 'ts.get("cach_gop") == "mantel_haenszel"' in ma
+    assert 'CACH_GOP_HINH[ts.get("cach_gop") or "nghich_dao"]' in ma
 
 
 def test_goi_ky_g4_neu_cach_tinh_va_sap_mo_ho(tmp_path):

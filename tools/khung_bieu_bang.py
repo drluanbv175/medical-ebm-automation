@@ -2071,7 +2071,8 @@ def _khung_nhom_nho_do_nhay(nc: NguCanh) -> List[Khung]:
     # KHÔNG tự khẳng định «kèm kiểm định tương tác»: câu cứng đó từng mâu thuẫn SAP của cả BTM («mô tả, không kiểm định
     # tương tác») lẫn C1a («không có số hạng tương tác định trước») — phản biện máy BTM 20/11/2026. Cách kiểm định nhóm
     # nhỏ (nếu có) do SAP quy định, bảng chỉ nói phần chung đúng cho mọi SAP.
-    ghi = ["Các phân tích đã định trước trong kế hoạch phân tích; phân tích nhóm nhỏ chỉ mang tính thăm dò."]
+    ghi = ["Các phân tích đã định trước trong kế hoạch phân tích"
+           + ("; phân tích nhóm nhỏ chỉ mang tính thăm dò." if rieng_nn else ".")]
     if dong_thuan:
         ghi.append("Mỗi dòng ước lượng lại độ chệch (hiệu trung bình A − B) kèm KTC 95% và hai giới hạn đồng thuận 95% "
                    "trên người thuộc nhóm hoặc thoả điều kiện của phân tích, đối chiếu với phân tích chính.")
@@ -2326,6 +2327,18 @@ def _vi_tri_hang_forest(nhan: Sequence[str]) -> Tuple[List[float], float]:
     return y, tong
 
 
+def _pham_vi_forest_log(du_lieu: Dict[str, Any]) -> Tuple[float, float, List[float]]:
+    """(mép trái, mép phải, vạch chia) của trục tỷ số thang log. Mặc định 0,2–5; mọi điểm ước lượng phải nằm trong
+    trục, còn khoảng tin cậy thì nới tới 0,1–10, quá nữa vẽ mũi tên (một khoảng rất dài không ép các hàng khác lại)."""
+    diem = [v for v in du_lieu.get("uoc_luong") or [] if v and v > 0]
+    khoang = [v for k in ("duoi", "tren") for v in du_lieu.get(k) or [] if v and v > 0]
+    bac = [(0.2, 5, [0.25, 0.5, 1, 2, 4]), (0.1, 10, [0.1, 0.25, 0.5, 1, 2, 4, 10]),
+           (0.01, 100, [0.01, 0.1, 1, 10, 100]), (0.0001, 10000, [0.0001, 0.01, 1, 100, 10000])]
+    if all(bac[0][0] <= v <= bac[0][1] for v in diem + khoang):
+        return bac[0]
+    return next((b for b in bac[1:] if all(b[0] < v < b[1] for v in diem)), bac[-1])
+
+
 def _truc_so_viet(ax, truc: str) -> None:
     """Nhãn vạch trục dấu phẩy thập phân (K11) — dùng lại `bieu_do_chung.dinh_dang_truc` của bảy họ biểu đồ G6.
     22/11/2026: trục tung Biểu đồ 3.1 C1a in «0.2», «0.4»."""
@@ -2389,8 +2402,13 @@ def ve_hinh(kh: Khung, dich: Path, du_lieu: Optional[Dict[str, Any]] = None) -> 
             from matplotlib.ticker import FixedLocator, NullLocator  # noqa: PLC0415
 
             ax.set_xscale("log")
-            ax.set_xlim(0.2, 5)
-            vach = [0.25, 0.5, 1, 2, 4]
+            trai, phai, vach = _pham_vi_forest_log(du_lieu or {})
+            ax.set_xlim(trai, phai)
+            for yi, b, c in zip(y, (du_lieu or {}).get("duoi") or [], (du_lieu or {}).get("tren") or []):
+                # khoảng vượt mép trục: mũi tên cho biết còn kéo dài (trước 24/12/2026 bị cắt cụt không dấu hiệu)
+                for vuot, x0, dau in ((b < trai, trai, "<"), (c > phai, phai, ">")):
+                    if vuot:
+                        ax.plot([x0], [yi], marker=dau, color="#222222", ms=6, clip_on=False)
             ax.xaxis.set_major_locator(FixedLocator(vach))
             ax.xaxis.set_minor_locator(NullLocator())
             ax.set_xticklabels([str(v).replace(".", ",") for v in vach])

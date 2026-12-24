@@ -77,8 +77,8 @@
       "ma": "MIH-FOREST-CAT",
       "chot": "[L14] forest chỉ mục cắt 42 ký tự",
       "tep": "tools/chay_sap_g6.py",
-      "cu": "            mo_ta = re.sub(r\"\\s+\", \" \", str(x.get(\"mo_ta\") or \"\")).split(\" — \")[-1].strip()\n            ten =",
-      "moi": "            mo_ta = re.sub(r\"\\s+\", \" \", str(x.get(\"mo_ta\") or \"\")).split(\" — \")[-1].strip()[:42]\n            ten =",
+      "cu": "            mo_ta = re.sub(r\"\\s+\", \" \", str(x.get(\"mo_ta\") or \"\")).split(\" — \")[-1].strip()\n            lap =",
+      "moi": "            mo_ta = re.sub(r\"\\s+\", \" \", str(x.get(\"mo_ta\") or \"\")).split(\" — \")[-1].strip()[:42]\n            lap =",
       "test": "tests/test_g6_gan_da_tri_va_hinh_20261222.py"
     },
     {

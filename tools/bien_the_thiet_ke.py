@@ -251,6 +251,8 @@ _SIMON = ("Simon 1989 (thiết kế hai giai đoạn)", "Simon R. Control Clin T
 #: ước lượng không chệch trung vị) — bộ máy G6 `mo_hinh_mot_nhanh.py`; xác minh PubMed 08/12/2026 (DOI 10.1002/sim.3123)
 _KOYAMA = ("Koyama & Chen 2008 (suy luận sau thiết kế Simon)", "Koyama T, Chen H. Stat Med 2008;27(16):3145-54",
            "17960777")
+#: phân tích thử nghiệm bắt chéo 2 × 2 (đối chiếu PubMed 24/12/2026)
+_HILLS_ARMITAGE = ("Hills–Armitage 1979", "Hills M, Armitage P. Br J Clin Pharmacol 1979;8(1):7-20", "552299")
 _CONSORT_BAT_CHEO = ("CONSORT crossover 2019", "Dwan K và cs. BMJ 2019;366:l4378", "31366597")
 _JULIOUS = ("Julious 2004 (cỡ mẫu song song và bắt chéo, dữ liệu chuẩn)", "Julious SA. Stat Med 2004;23(12):1921-86",
             "15195324")
@@ -389,6 +391,19 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         # người theo từng trình tự và từng giai đoạn (mục 13a, 13b) — mẫu riêng ở `ve_bieu_do.MAU_SO_DO_LUONG_BIEN_THE`.
         "nhan_thiet_ke": "Thử nghiệm ngẫu nhiên bắt chéo (Randomised crossover trial)",
         "mau_so_do_luong": "crossover",
+        # 24/12/2026 (đọc bản sạch rct_bat_cheo như phản biện): §4 theo effect_type in «t-test hoặc Mann-Whitney;
+        # ANCOVA… hiệu chỉnh giá trị nền» — phép so sánh HAI NHÓM ĐỘC LẬP của RCT song song, trong khi G6 chạy so
+        # sánh trong người (Hills–Armitage). Kết cục không liên tục: bộ máy chưa có mô hình ⇒ ô chờ thống kê viên,
+        # không in phương pháp của hai nhóm độc lập.
+        "nguon_phuong_phap": (_HILLS_ARMITAGE,),
+        "phuong_phap_sap4": {
+            "MD": ("Hồi quy tuyến tính của nửa hiệu số giữa hai giai đoạn (giai đoạn 1 − giai đoạn 2) theo trình tự "
+                   "được phân bổ (Hills 1979, PMID 552299): so sánh trong người, hệ số của trình tự là hiệu can thiệp "
+                   "đã loại hiệu ứng giai đoạn, kèm KTC 95%; nửa hiệu số chỉ tính được ở người có kết cục của cả hai "
+                   "giai đoạn; không dùng kiểm định hiệu ứng mang sang để chọn mô hình"),
+            "khac": ("[CẦN THỐNG KÊ VIÊN CHỐT mô hình so sánh TRONG người cho kết cục không liên tục của thử nghiệm "
+                     "bắt chéo — không dùng phép so sánh hai nhóm độc lập]"),
+        },
         "ban_thao_g7": {"nhan_nhanh_luong": "trình tự"},
     },
     "n_of_1": {
@@ -984,7 +999,7 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         # nhiễm vs không phơi nhiễm» — can thiệp có nhóm chứng không ngẫu nhiên có hai nhóm can thiệp/chứng, đơn vị phân
         # tích là từng người (PI khai ở mục «phan_nhom», SAP §18)
         "sap_g4": {
-            "quan_the_chinh": ("Người đủ tiêu chuẩn của hai nhóm đồng thời — nhóm nhận can thiệp và nhóm chứng — phân "
+            "quan_the_chinh": ("Người đủ tiêu chuẩn của hai nhóm đồng thời (nhóm nhận can thiệp và nhóm chứng), phân "
                                "nhóm không ngẫu nhiên theo cơ chế khai ở SAP §18; đơn vị phân tích là từng người tham "
                                "gia"),
         },
@@ -1131,8 +1146,8 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         # hiệu quả). Họ «proportion» của hop_dong_sap — bộ máy G6 tham số `ty_le` (KTC score Wilson). KHÔNG viết
         # «Newcombe», «hiệu nguy cơ», «độ nhạy», «logistic», «binomial», «t-test» ở §4 (khoá của họ khác).
         "phuong_phap_sap4": ("Thử nghiệm ngẫu nhiên thí điểm/khả thi (CONSORT Pilot 2016, PMID 27777223): phân tích "
-                             "chính là ước lượng tỷ lệ của từng chỉ số khả thi — giữ chân, tuân thủ can thiệp, đủ dữ "
-                             "liệu kết cục — kèm KTC 95% score Wilson, mẫu số khai riêng cho từng chỉ số; mỗi ước "
+                             "chính là ước lượng tỷ lệ của từng chỉ số khả thi (giữ chân, tuân thủ can thiệp, đủ dữ "
+                             "liệu kết cục) kèm KTC 95% score Wilson, mẫu số khai riêng cho từng chỉ số; mỗi ước "
                              "lượng được đặt cạnh tiêu chí chuyển tiếp ba mức ấn định trước (tiến hành · tiến hành có"
                              " sửa đổi · không tiến hành; Avery 2017, PMID 28213598). Kết cục lâm sàng chỉ được mô tả"
                              " theo từng nhóm phân bổ bằng tỷ lệ kèm KTC 95% Wilson để ước lượng tham số cho thử "
@@ -1141,9 +1156,9 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         "sap_g4": {
             # §4 «Quần thể»: mỗi chỉ số khả thi có mẫu số riêng (CONSORT Pilot mục 16 — số người trong mẫu số của
             # từng phân tích theo mục tiêu)
-            "quan_the": ("Theo từng chỉ số khả thi: giữ chân — mọi người được ngẫu nhiên hoá (theo nhóm phân bổ); "
-                         "tuân thủ can thiệp — người nhóm can thiệp còn ở lại; đủ dữ liệu kết cục — người còn ở lại; "
-                         "kết cục lâm sàng mô tả trên người đủ dữ liệu, theo nhóm phân bổ"),
+            "quan_the": ("Mẫu số theo từng chỉ số khả thi: giữ chân tính trên mọi người được ngẫu nhiên hoá (theo nhóm "
+                         "phân bổ); tuân thủ can thiệp tính trên người nhóm can thiệp còn ở lại; đủ dữ liệu kết cục "
+                         "tính trên người còn ở lại; kết cục lâm sàng mô tả trên người đủ dữ liệu, theo nhóm phân bổ"),
             # «phân tích chính là complete case» — hop_dong_sap._du_lieu_thieu đọc câu này
             "du_lieu_thieu": (
                 ("phân tích chính là complete case (ca đầy đủ) cho dữ liệu thiếu — người rút khỏi nghiên cứu hoặc mất "
@@ -1200,6 +1215,14 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                 ("theo_doi", "Kết cục, thời gian theo dõi và cách xác định")),
         "co_mau": "rieng", "nguon_co_mau": (_ROTHMAN_2018, _NEWCOMBE_1998),
         "nguon_phuong_phap": (_JBI_CASE_SERIES,),
+        # 24/12/2026 (SL-10): khuôn chung in «Multiple Imputation (MI, m=20)» cho một tỷ lệ đơn mà G6 tính trên ca có
+        # kết cục; bài báo viết «gán đa trị» trong khi không lượt nào gán. Câu chiến lược giữ «phân tích chính là
+        # complete case» (`hop_dong_sap._du_lieu_thieu` đọc câu này)
+        "sap_g4": {"du_lieu_thieu": (
+            ("phân tích chính là complete case (ca đầy đủ) cho dữ liệu thiếu. Mỗi tỷ lệ tính trên ca có kết cục, không "
+             "điền khuyết; báo cáo số ca thiếu kết cục, lý do và so đặc điểm lúc vào chuỗi của họ với ca còn lại"),
+            ("MCAR — thiếu hoàn toàn ngẫu nhiên, không liên quan kết cục. Giả định này không kiểm chứng được từ dữ "
+             "liệu; ca bỏ tái khám khác ca còn lại thì tỷ lệ có sai lệch, bàn ở phần hạn chế"))},
     },
     "mendelian_randomization": {
         "ten": "ngẫu nhiên Mendel (Mendelian randomization)",
@@ -1240,7 +1263,7 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                              "hoà giữa hai GWAS; tỷ số Wald của từng SNP là β SNP–kết cục chia β SNP–phơi nhiễm. Phân "
                              "tích chính là ước lượng nghịch đảo phương sai (IVW) với sai số chuẩn tác động ngẫu nhiên "
                              "nhân tính (Burgess 2013, PMID 24114802). Phân tích bổ sung dưới giả định khác về đa hiệu "
-                             "là hồi quy MR-Egger và ước lượng trung vị có trọng số, cùng chạy trong bộ máy của phân "
+                             "là hồi quy MR-Egger và ước lượng trung vị có trọng số, chạy cùng phần mềm với phân "
                              "tích chính: MR-Egger (Bowden 2015, PMID 26050253) lấy hệ số chặn đánh giá đa hiệu có "
                              "hướng, KTC theo t với J − 2 bậc tự do; trung vị có trọng số (Bowden 2016, PMID 27061298) "
                              "có sai số chuẩn bootstrap tham số; giả định NOME của MR-Egger đánh giá bằng I²GX "
@@ -1248,7 +1271,7 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                              "(Burgess & Thompson 2011, PMID 21414999); không đồng nhất giữa các tỷ số Wald bằng Q "
                              "Cochran. Hai GWAS có thể khác bộ đồng biến hiệu chỉnh giữa hai mẫu: bộ đồng biến của mẫu "
                              "phơi nhiễm và của mẫu kết cục ghi theo bài gốc, đặt cạnh nhau ở bảng mô tả hai GWAS. "
-                             "Thiết lập của bộ máy: bootstrap tham số với số lần lặp và hạt giống khai ở đặc tả phân "
+                             "Thiết lập phần mềm: bootstrap tham số với số lần lặp và hạt giống khai ở đặc tả phân "
                              "tích, alen hiệu ứng là alen tăng phơi nhiễm; tham số khác theo mặc định đã khoá cùng mã "
                              "phân tích. Ước lượng nhân quả trình bày trên mỗi độ lệch chuẩn phơi nhiễm, kèm KTC 95%"),
         "sap_g4": {
@@ -1313,6 +1336,11 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         "ban_thao_g7": {
             # §1 Tuyển chọn của bản thảo G7 đếm SNP (hộp sơ đồ luồng chọn SNP), không đếm người (lượt 7)
             "don_vi_luong": "SNP",
+            # N của G3 (Brion 2013) là cỡ mẫu của GWAS kết cục, không phải số người nghiên cứu này tuyển
+            "don_vi_co_mau": "người trong GWAS kết cục",
+            "thay_bang1": ("Đơn vị phân tích là SNP nên không có bảng đặc điểm người tham gia; quần thể, tổ tiên và cỡ "
+                           "mẫu của hai GWAS nêu ở phần Hai mẫu GWAS, liên quan của từng SNP với phơi nhiễm và kết cục "
+                           "trình bày ở hình"),
             "mat_theo_doi": ("không áp dụng — dữ liệu là thống kê tóm tắt GWAS, không theo dõi người; SNP không có "
                              "trong GWAS kết cục hoặc không hài hoà được alen được báo cáo ở luồng chọn SNP kèm lý do"),
             "thoi_gian_theo_doi": "không áp dụng — thống kê tóm tắt GWAS, không có thời gian theo dõi người tham gia",
@@ -2506,6 +2534,17 @@ BIEN_THE["case_report"] = {
         ("bai_hoc_chinh", "Bài học chính rút ra từ ca (CARE 2013 mục 11d, 3c)", "ban_luan_ap_dung")),
     # cỡ mẫu: n = 1 theo định nghĩa — bộ tính `co_mau_bien_the._tinh_bao_cao_ca` kiểm n và lịch mốc theo dõi
     "co_mau": "rieng", "nguon_co_mau": (_CARE,),
+    # 24/12/2026 (đọc báo cáo ca như phản biện): bài in «Cần 1 người tham gia … lực mẫu 80%», «α = 0,05 … kèm KTC 95%»,
+    # Bảng 1 so hai nhóm để trống và khối RECORD, trong khi thiết kế là một người bệnh, không kiểm định
+    "khong_chuan_du_lieu_thuong_quy": True,
+    "ban_thao_g7": {
+        "ly_do_khong_co_mau": ("báo cáo ca — báo cáo một người bệnh theo định nghĩa của thiết kế (CARE 2013), không "
+                               "kiểm định giả thuyết và không ước lượng cho quần thể"),
+        "cau_gia_thuyet": "Báo cáo mô tả một người bệnh, không đặt giả thuyết thống kê.",
+        "khong_kiem_dinh": "Không kiểm định giả thuyết, không tính khoảng tin cậy vì số liệu chỉ mô tả một người bệnh",
+        "thay_bang1": ("Đặc điểm của người bệnh (tuổi, giới, bệnh sử, bệnh kèm, điều trị trước) trình bày bằng lời ở "
+                       "phần Trình bày ca"),
+    },
     "thiet_ke_hinh": "mo_ta_ca",
     "nguon_phuong_phap": (_CARE, _RILEY_2017, _MURAD_2018),
     # §4: KHÔNG viết «độ nhạy», «Cox», «hazard», «logistic có điều kiện» (khoá họ khác phá nhánh độc quyền), không
@@ -2521,8 +2560,8 @@ BIEN_THE["case_report"] = {
         "quan_the": ("Một người bệnh là đối tượng của báo cáo ca; mọi lần đo chỉ số lâm sàng của người bệnh ở các mốc "
                      "theo dõi định trước"),
         "du_lieu_thieu": (
-            ("phân tích chính là complete case (ca đầy đủ): chỉ số chính phải có số đo ở mọi mốc định trước — bộ máy "
-             "G6 từ chối ô trống; lần đo lệch lịch ghi đúng ngày thật trên dòng thời gian, không điền khuyết"),
+            ("phân tích chính là complete case (ca đầy đủ): chỉ số chính phải có số đo ở mọi mốc định trước, "
+             "không nhận ô trống; lần đo lệch lịch ghi đúng ngày thật trên dòng thời gian, không điền khuyết"),
             ("MCAR — mốc lỡ hẹn vì lý do không liên quan diễn tiến bệnh; bàn ở phần hạn chế"),
         ),
         "quan_the_phan_tich": "Người bệnh của báo cáo ca (n = 1); không có quần thể phân tích theo nhóm",
@@ -2620,8 +2659,8 @@ BIEN_THE["consensus_delphi"] = {
     "phuong_phap_sap4": ("Nghiên cứu đồng thuận chuyên gia theo kỹ thuật Delphi cải biên (ACCORD 2024, Gattrell 2024, "
                          "PMID 38261576): hội đồng chuyên gia chấm từng mục trên thang 1–9 qua các vòng định trước, có "
                          "phản hồi nhóm giữa các vòng; đơn vị phân tích là mục. Phân tích chính: với từng mục ở từng "
-                         "vòng — số điểm, trung vị, tứ phân vị 1 và 3, phần trăm chấm 7–9 và phần trăm chấm 1–3; phân "
-                         "loại theo định nghĩa đồng thuận định trước: phần trăm chấm 7–9 đạt ngưỡng thì đưa vào, phần "
+                         "vòng, tính số điểm, trung vị, tứ phân vị 1 và 3, phần trăm chấm 7–9 và 1–3; phân loại "
+                         "theo định nghĩa đồng thuận định trước: phần trăm chấm 7–9 đạt ngưỡng thì đưa vào, phần "
                          "trăm chấm 1–3 đạt ngưỡng thì loại, còn lại chưa đồng thuận (Diamond 2014, PMID 24581294); "
                          "phân loại cuối theo vòng cuối. Số thành viên phản hồi và phần trăm phản hồi từng vòng so với "
                          "số được mời (ACCORD mục R3). Bình luận tự do của thành viên được hai người phân tích nội "
@@ -2632,9 +2671,9 @@ BIEN_THE["consensus_delphi"] = {
                      "từng vòng"),
         "du_lieu_thieu": (
             ("không điền khuyết: thành viên không phản hồi một vòng bị bỏ khỏi mẫu số của các mục ở vòng đó; phần trăm "
-             "phản hồi từng vòng báo so với số được mời — bộ máy G6 từ chối mục không có điểm nào ở một vòng"),
-            ("MAR theo vòng — bỏ cuộc giữa các vòng có thể liên quan ý kiến (thành viên bất đồng rời hội đồng); bàn ở "
-             "phần hạn chế và báo đặc điểm người phản hồi từng vòng"),
+             "phản hồi từng vòng báo so với số được mời; mục không có điểm nào ở một vòng thì không phân tích"),
+            ("giả định MAR theo vòng — bỏ cuộc giữa các vòng có thể liên quan ý kiến (thành viên bất đồng rời hội "
+             "đồng); bàn ở phần hạn chế và báo đặc điểm người phản hồi từng vòng"),
         ),
         "quan_the_phan_tich": "Thành viên hội đồng phản hồi ở từng vòng; mẫu số của mỗi mục là số điểm của vòng đó",
         "quan_the_chinh": ("Các mục được chấm ở vòng cuối; mỗi mục phân loại theo định nghĩa đồng thuận định trước"),
@@ -2644,6 +2683,15 @@ BIEN_THE["consensus_delphi"] = {
         "mo_ta": ("Mô tả đặc điểm thành viên hội đồng (chuyên ngành, số năm kinh nghiệm, nơi công tác) theo từng vòng "
                   "bằng số lượng và phần trăm; không có nhóm so sánh"),
         "da_bien": "không có mô hình đa biến — tổng hợp mô tả điểm chấm theo mục, không hiệu chỉnh, không chọn biến",
+    },
+    # 24/12/2026 (đọc trọn bài Delphi): bài in «Cần 36 người tham gia», «ước lượng các chỉ số theo độ chính xác định
+    # trước» và ngưỡng α kèm KTC 95% cho một hội đồng chọn có chủ đích
+    "ban_thao_g7": {
+        "don_vi_luong": "chuyên gia", "don_vi_co_mau": "chuyên gia",
+        "cau_gia_thuyet": ("Nghiên cứu mô tả ý kiến của một hội đồng chuyên gia theo định nghĩa đồng thuận định trước, "
+                           "không đặt giả thuyết thống kê."),
+        "khong_kiem_dinh": ("Không kiểm định giả thuyết, không tính khoảng tin cậy vì hội đồng chuyên gia được chọn có "
+                            "chủ đích"),
     },
     "tuong_tac_sap7": ("Không áp dụng — nghiên cứu đồng thuận tổng hợp mô tả điểm chấm từng mục, không có mô hình đa "
                        "biến nên không có số hạng tương tác; đặc điểm thành viên chỉ mô tả theo vòng"),
@@ -3074,8 +3122,13 @@ def phuong_phap_sap4(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
     chuỗi (04/12/2026 — ITS: hồi quy phân đoạn); None khi không khai biến thể hoặc biến thể dùng phương pháp của mã
     chuỗi. `run_g4_auto` dùng dòng này thay dòng theo effect_type, nên họ mô hình SAP (hop_dong_sap.ho_mo_hinh) khớp
     phân tích G6 thật. Mục sổ là dict (05/12/2026 — trước–sau) ⇒ chọn theo `co_mau.tham_so.ket_cuc` (vắng ⇒
-    «lien_tuc», như bộ tính G3); khối khai KHÔNG ghép cặp ⇒ None (hai mẫu độc lập — dòng của mã chuỗi đúng)."""
+    «lien_tuc», như bộ tính G3); khối khai KHÔNG ghép cặp ⇒ None (hai mẫu độc lập — dòng của mã chuỗi đúng). Dict có
+    khoá «khac» (24/12/2026 — bắt chéo) ⇒ chọn theo thước đo hiệu ứng ở G3 (vắng ⇒ MD, kết cục liên tục của bộ tính
+    Julious)."""
     v = tra(meta).get("phuong_phap_sap4")
+    if isinstance(v, Mapping) and "khac" in v:
+        g3 = ((meta or {}).get("gate_params") or {}).get("G3") or {}
+        return str(v.get(str(g3.get("effect_type") or "MD").strip().upper()) or v["khac"])
     if isinstance(v, Mapping):
         if not truoc_sau_ghep_cap(meta):
             return None

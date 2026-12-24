@@ -1029,6 +1029,16 @@ def chuan_chinh_theo_bien_the(design_code: Optional[str], g1: Optional[Mapping[s
     return ""
 
 
+def _bien_the_khong_record(g1: Mapping[str, Any]) -> bool:
+    """Biến thể mà RECORD không áp dụng dù số liệu lấy từ hồ sơ có sẵn (24/12/2026 — báo cáo ca: trích bệnh án của một
+    người không phải nghiên cứu quan sát trên dữ liệu thu thập thường quy; bài từng in khối RECORD toàn ô trống)."""
+    try:
+        import bien_the_thiet_ke as BTTK  # noqa: PLC0415 — nạp trễ, tránh vòng nạp
+    except ImportError:  # pragma: no cover — bản sao thiếu mô-đun sổ biến thể
+        return False
+    return BTTK.tra({"gate_params": {"G1": dict(g1)}}).get("khong_chuan_du_lieu_thuong_quy") is True
+
+
 def chuan_bao_cao_de_tai(design_code: Optional[str], g1: Optional[Mapping[str, Any]]) -> Dict[str, Any]:
     """Chuẩn báo cáo CỦA ĐỀ TÀI = chuẩn chính theo thiết kế + chuẩn mở rộng theo nguồn dữ liệu.
 
@@ -1058,7 +1068,7 @@ def chuan_bao_cao_de_tai(design_code: Optional[str], g1: Optional[Mapping[str, A
         if code == "cross_sectional" and nd["khao_sat"]:
             mo_rong.append("CROSS")
             nguon["CROSS"] = "thu mới bằng phiếu/bộ câu hỏi (nghiên cứu khảo sát)"
-        if quan_sat and nd["thuong_quy"]:
+        if quan_sat and nd["thuong_quy"] and not _bien_the_khong_record(g1):
             if nd["thu_moi"]:
                 can_xem.append(("RECORD", "vừa thu mới vừa ghép dữ liệu thường quy có sẵn (HIS/bệnh án) — PI quyết có "
                                           "áp RECORD cho phần dữ liệu thường quy (mã/thuật toán phân loại, liên kết dữ "

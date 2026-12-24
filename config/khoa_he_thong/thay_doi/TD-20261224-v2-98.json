@@ -1,0 +1,21 @@
+{
+ "ma": "TD-20261224-v2-98",
+ "phien_ban": 2,
+ "luc": "2026-12-24T05:04:19Z",
+ "ly_do": "Giả định bị bác bỏ và khác biệt giữa phân nhóm phải vào mục Hạn chế; bảng gọi đúng nhóm, đúng SHR",
+ "tep": [
+  "config/dot_bien/doc-bai-dac-thu-20261224.json",
+  "tests/test_doc_bai_dac_thu_20261224.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "142132ce"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

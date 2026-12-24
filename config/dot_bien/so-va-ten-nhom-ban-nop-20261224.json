@@ -1,0 +1,109 @@
+{
+  "ghi_chu": "Số, tên nhóm và mức phân loại của bản nộp (24/12/2026)",
+  "dot_bien": [
+    {
+      "ma": "SBN-CHAM-MOT",
+      "chot": "[Đọc bản sạch như phản biện 24/12] cận khoảng tin cậy không được làm tròn cho chạm 0 hoặc 1",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "for k in x[1:] for m in (Decimal(0), Decimal(1))):",
+      "moi": "for k in x[1:] for m in ()):",
+      "test": "tests/test_so_va_ten_nhom_ban_nop_20261224.py::test_lam_tron_so_trong_cau"
+    },
+    {
+      "ma": "SBN-HIEU-TY-LE",
+      "chot": "[Đọc bản sạch như phản biện 24/12] hiệu số tỷ lệ giữ ba chữ số lẻ",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "3 if ty_le and max(map(abs, x)) <= 1 else 0)",
+      "moi": "0)",
+      "test": "tests/test_so_va_ten_nhom_ban_nop_20261224.py::test_bang_thuoc_do_la_hieu_so_ty_le_giu_ba_chu_so_le"
+    },
+    {
+      "ma": "SBN-CHUNG-SO-LE",
+      "chot": "[Đọc bản sạch như phản biện 24/12] cận khoảng tin cậy cùng số chữ số lẻ với ước lượng",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "r[ktc] = f\" {_in_so(m['a'], k)}{m['n']}{_in_so(m['b'], k)} \"",
+      "moi": "r[ktc] = f\" {m['a']}{m['n']}{_in_so(m['b'], k)} \"",
+      "test": "tests/test_so_va_ten_nhom_ban_nop_20261224.py::test_bang_uoc_luong_va_khoang_tin_cay_cung_so_chu_so_le"
+    },
+    {
+      "ma": "SBN-MOC",
+      "chot": "[Đọc bản sạch như phản biện 24/12] giá trị p và mốc định trước không bị làm tròn",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "if _so_le(m[0]) < le_tu or _KHONG_TRON.search(d[:m.start()][-60:])",
+      "moi": "if _so_le(m[0]) < le_tu",
+      "test": "tests/test_so_va_ten_nhom_ban_nop_20261224.py::test_lam_tron_so_trong_cau"
+    },
+    {
+      "ma": "SBN-TLTK",
+      "chot": "[Đọc bản sạch như phản biện 24/12] danh mục tài liệu và phụ lục giữ nguyên số",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "if not d.startswith((\"![\", \"#\")) and not muc.startswith((TIEU_DE_TLTK, \"## PHỤ LỤC\")):",
+      "moi": "if not d.startswith((\"![\", \"#\")):",
+      "test": "tests/test_so_va_ten_nhom_ban_nop_20261224.py::test_phan_khac_chi_rut_so_dai_tu_bon_chu_so_le"
+    },
+    {
+      "ma": "SBN-HE-SO",
+      "chot": "[Đọc bản sạch như phản biện 24/12] bài mô hình dự báo giữ đủ chữ số của hệ số",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "d = d if bang_he_so and \"hằng số = \" in d else _tron_cau(d, 3 if kq else 4)",
+      "moi": "d = _tron_cau(d, 3 if kq else 4)",
+      "test": "tests/test_so_va_ten_nhom_ban_nop_20261224.py::test_bai_mo_hinh_du_bao_giu_du_chu_so_cua_he_so"
+    },
+    {
+      "ma": "SBN-SO-ROI",
+      "chot": "[Đọc bản sạch như phản biện 24/12] kiểm rơi số vẫn bắt số bị đổi",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": " if x not in con and y not in con}",
+      "moi": " if x not in con and y not in con and x == y}",
+      "test": "tests/test_so_va_ten_nhom_ban_nop_20261224.py::test_so_mat_nhan_so_da_lam_tron_nhung_van_bat_so_roi"
+    },
+    {
+      "ma": "SBN-TRUNG-VI",
+      "chot": "[Đọc bản sạch như phản biện 24/12] trung vị nguyên in không chữ số lẻ",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "    k2 = 0 if nguyen or lon >= 1000 else 1 if lon >= 10 else 2\n",
+      "moi": "    k2 = 0 if lon >= 1000 else 1 if lon >= 10 else 2\n",
+      "test": "tests/test_so_va_ten_nhom_ban_nop_20261224.py::test_bang_mot_hai_nhom_cung_so_chu_so_le"
+    },
+    {
+      "ma": "SBN-TEN-TEP",
+      "chot": "[Đọc bản sạch như phản biện 24/12] tên tệp máy không lọt vào bản nộp",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "    re.compile(r\" \\(G\\d+_[\\w.]+\\)\"),\n",
+      "moi": "    re.compile(r\"(?!)\"),\n",
+      "test": "tests/test_so_va_ten_nhom_ban_nop_20261224.py::test_ban_nop_bo_ten_tep_may_va_tham_so_khong_dung_toi"
+    },
+    {
+      "ma": "TNR-GAN-RIENG",
+      "chot": "[Đọc bản sạch như phản biện 24/12] phân tích có biến nhóm riêng mang tên nhóm của biến ấy",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    if not bien or bien == bien_chinh:\n        return khoi\n    muc = nhan.get(bien)",
+      "moi": "    if bien != \"\\0\":\n        return khoi\n    muc = nhan.get(bien)",
+      "test": "tests/test_so_va_ten_nhom_ban_nop_20261224.py::test_phan_tich_co_bien_nhom_rieng_mang_ten_nhom_cua_no"
+    },
+    {
+      "ma": "TNR-CO-KHONG",
+      "chot": "[Đọc bản sạch như phản biện 24/12] nhóm Có/Không mang tên biến ở Bảng 1",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    lua_chon = ten_muc_co_khong(nhan_bien, lua_chon)\n",
+      "moi": "    lua_chon = dict(lua_chon)\n",
+      "test": "tests/test_so_va_ten_nhom_ban_nop_20261224.py::test_nhom_co_khong_mang_ten_bien_o_bang_mot"
+    },
+    {
+      "ma": "B1M-DU-MUC",
+      "chot": "[Đọc bản sạch như phản biện 24/12] mức không có người vẫn hiện ở mọi nhóm",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "counts = s.value_counts().reindex(_thu_tu_muc(df[var]), fill_value=0)",
+      "moi": "counts = s.value_counts()",
+      "test": "tests/test_so_va_ten_nhom_ban_nop_20261224.py::test_muc_phan_loai_theo_thu_tu_muc_va_du_o_moi_nhom"
+    },
+    {
+      "ma": "B1M-KHAI-TRUOC",
+      "chot": "[Đọc bản sạch như phản biện 24/12] mức có thứ tự khai trước giữ thứ tự khai",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "    if isinstance(cot.dtype, pd.CategoricalDtype):\n        return [k for k in cot.cat.categories if k in set(co)]\n",
+      "moi": "    if False:\n        return []\n",
+      "test": "tests/test_so_va_ten_nhom_ban_nop_20261224.py::test_thu_tu_muc_khai_truoc_cua_bien_categorical"
+    }
+  ]
+}

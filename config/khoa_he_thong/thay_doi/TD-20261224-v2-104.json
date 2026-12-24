@@ -1,0 +1,21 @@
+{
+ "ma": "TD-20261224-v2-104",
+ "phien_ban": 2,
+ "luc": "2026-12-24T05:04:20Z",
+ "ly_do": "Số người phân tích nói một lần; độ nhạy trùng phân tích chính không tính là vững; bài chuỗi ca và dự báo",
+ "tep": [
+  "config/dot_bien/thi-diem-kha-thi-20261215.json",
+  "tests/test_chuan_khau_9_10_20261122.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "f2a43efd"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
