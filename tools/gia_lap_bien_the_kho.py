@@ -3428,9 +3428,9 @@ def _ho_so_ban_thuc_nghiem(coh: Dict[str, Any]) -> Dict[str, Any]:
         "muc_2": ("Sau hiệu chỉnh huyết áp lúc vào, tuổi, giới, số thuốc nền và đái tháo đường, người vào chương trình "
                   "có tỷ lệ kiểm soát huyết áp tâm thu tháng 6 cao hơn nhóm chăm sóc thường quy (RR hiệu chỉnh {rr}; "
                   "KTC 95% {rr_duoi}–{rr_tren}). Về ý nghĩa lâm sàng, hiệu số nguy cơ thô khoảng {rd_phan_tram} điểm "
-                  "phần trăm ({pct1}% so với {pct0}%), tức cứ khoảng {nnh} người vào chương trình thì thêm một người "
-                  "đạt kiểm soát. Huyết áp tâm thu tháng 6 (kết cục phụ) chênh {md_hieu_chinh} mmHg giữa nhóm chương "
-                  "trình và nhóm chăm sóc thường quy sau hiệu chỉnh (KTC 95% {md_hieu_chinh_duoi} đến "
+                  "phần trăm ({pct1}% so với {pct0}%), khoảng tin cậy của hiệu số thô chứa 0 nên không quy ra số "
+                  "người cần can thiệp. Huyết áp tâm thu tháng 6 (kết cục phụ) chênh {md_hieu_chinh} mmHg giữa nhóm "
+                  "chương trình và nhóm chăm sóc thường quy sau hiệu chỉnh (KTC 95% {md_hieu_chinh_duoi} đến "
                   "{md_hieu_chinh_tren}). Đây là ước lượng của thiết kế không ngẫu nhiên: hiệu chỉnh chỉ loại được "
                   "nhiễu đã đo, nên chưa phải tác động nhân quả chắc chắn của chương trình. Hai trục được báo tách "
                   "riêng: ý nghĩa thống kê không đồng nghĩa với độ lớn lâm sàng."),
@@ -3446,6 +3446,13 @@ def _ho_so_ban_thuc_nghiem(coh: Dict[str, Any]) -> Dict[str, Any]:
         "muc_5": ("Hàm ý cho thực hành: kết quả cùng chiều ở mô hình hiệu chỉnh và độ nhạy là tín hiệu ủng hộ mở rộng "
                   "chương trình, nhưng chưa đủ thay cho thử nghiệm ngẫu nhiên. Hướng tiếp: thử nghiệm ngẫu nhiên theo "
                   "cụm phòng khám hoặc bậc thang khi mở rộng chương trình.")}
+    # 24/12/2026 (TREND 2004 mục 19): lời khai tác giả tổng hợp từ sổ biến cố, theo từng nhóm và đúng các loại biến cố
+    # kế hoạch an toàn nêu; hồ sơ chưa khai nên ô này từng bị mẫu «tac gia» điền tên người
+    hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "adverse_events_actual": (
+        "Trong 6 tháng, sổ biến cố ghi nhận 4 người nhập viện ở nhóm chương trình và 5 người ở nhóm chăm sóc thường "
+        "quy, 1 người ngất khi đứng dậy ở nhóm chương trình, không người nào té ngã có chấn thương; 6 người (3 người "
+        "mỗi nhóm) có huyết áp ≥ 180/110 mmHg ở lần đo tháng 6 được chuyển ngay bác sĩ điều trị; bác sĩ điều trị đánh "
+        "giá ca ngất có thể liên quan tăng liều thuốc theo phác đồ")}
     tl = dict(hs["tra_loi_G7"])
     tl.update({
         r"khong dien truoc khi phan tich": ("Trong {n} người được phân tích, nhóm chương trình có tỷ lệ kiểm soát "

@@ -226,10 +226,13 @@ KQ = MDP.phan_tich(HANG, COT, 2, 0.75, 6)
 
 def test_g7_khoi_g6_delphi_chep_phan_hoi_va_tung_muc_khong_ktc():
     van = "\n".join(G7._khoi_delphi_g6(KQ, "G6_tom_tat.json", ""))
-    # số chép NGUYÊN VĂN tóm tắt G6 (tỷ lệ thang 0–1 như tệp — bộ tự kiểm `kiem_so_trich_g6` đòi khớp chuỗi)
-    assert "| 2 | 4 | 0.6666666666666666 | 4 |" in van
-    assert "| 1 | `a` | 4 | 8.5 | 7.75–9.0 | 1.0 | 0.0 | đồng thuận đưa vào | 2 |" in van
-    assert "| 2 | `b` | 4 | 2.5 | 1.75–3.25 | 0.0 | 0.75 | đồng thuận loại | 2 |" in van
+    # số chép NGUYÊN VĂN tóm tắt G6 kèm dấu in (bộ tự kiểm `kiem_so_trich_g6` đòi khớp chuỗi); bản đọc in phần
+    # trăm và một chữ số lẻ (24/12/2026)
+    assert "| 2 | 4 | 0.6666666666666666⟦%⟧ | 4 |" in van
+    assert ("| 1 | `a` | 4 | 8.5⟦1⟧ | 7.75⟦1⟧–9.0⟦1⟧ | 1.0⟦%⟧ | 0.0⟦%⟧ | đồng thuận đưa vào | 2 |") in van
+    assert ("| 2 | `b` | 4 | 2.5⟦1⟧ | 1.75⟦1⟧–3.25⟦1⟧ | 0.0⟦%⟧ | 0.75⟦%⟧ | đồng thuận loại | 2 |") in van
+    doc = G7.hien_so_g6(van)
+    assert "| 2 | 4 | 66,7% | 4 |" in doc and "ngưỡng đồng thuận 75,0%" in doc and "(tỷ lệ)" not in doc
     assert "95%" not in van and "p =" not in van
     assert G7._khoi_dac_thu_g6("delphi", KQ, "G6_tom_tat.json")  # nhánh định tuyến họ «delphi»
 

@@ -71,6 +71,13 @@ _TONG_QUAN = (
     (re.compile(r"^Số người được phân tích(?=: )", re.M), "Số {dv} được phân tích"),
     (re.compile(r"\bSơ đồ luồng người tham gia/nghiên cứu\b"), "Sơ đồ luồng chọn {dv}"),
 )
+#: 24/12/2026: bài mà đơn vị đếm là khu vực, SNP hoặc điểm thời gian (`run_g7_auto.don_vi_dem_g7`): các câu khuôn nói
+#: «người» trong khi số là số khu vực («Số người được phân tích: 290» cho 290 khu vực)
+_DON_VI_KHAC_NGUOI = (*_TONG_QUAN,
+                      (re.compile(r"\bĐặc điểm nền người tham gia(?= \(N = )"), "Đặc điểm {dv}"),
+                      (re.compile(r"\bsố người \(phần trăm\) của mức nêu"), "số {dv} (phần trăm) của mức nêu"),
+                      (re.compile(r"\bphần trăm tính trên số người có dữ liệu"),
+                       "phần trăm tính trên số {dv} có dữ liệu"))
 #: tên mô hình của tóm tắt G6 → cách gọi trong bài báo
 TEN_MO_HINH = {
     "logistic": "hồi quy logistic", "logistic_mi": "hồi quy logistic sau gán đa trị",
@@ -86,7 +93,8 @@ TEN_MO_HINH = {
     "firth_dk": "hồi quy logistic có điều kiện với phạt Firth",
 }
 _CHEP_TU = re.compile(r"^\*[^*]*\b[Cc]hép (?:nguyên văn )?từ (?:chỉ mục|tóm tắt|sổ)[^*]*\*\s*$")
-_DONG_MAY = re.compile(r"^\*(?:Số liệu đã vẽ:|Bảng 1 gồm đúng các biến nền G6|Bảng kiểm chấm lại tự động)|"
+_DONG_MAY = re.compile(r"^\*(?:Số liệu đã vẽ:|Bảng 1 gồm đúng các biến nền G6|Bảng 1 có \d+ biến — tự sinh|"
+                       r"Bảng kiểm chấm lại tự động)|"
                        r"^Định dạng theo hướng dẫn tác giả:|^Cần bác sĩ kiểm chứng\.?\s*$")
 _TIEU_DE_PT = re.compile(r"^\*\*`([A-Za-z0-9_]+)`\*\*(?: \(SAP §[^)]*\))? — (.+?) — `G6_[^`]+`(?:, n = ([\d.]+))?\s*$")
 #: 24/12/2026: dòng kiểm quy trình định tính mở bằng mã phân tích, không có tên tệp bảng ở cuối
@@ -316,7 +324,7 @@ _THUAT_NGU = (
 #: thử nghiệm và thuần tập có tỷ số nguy cơ là ước lượng chính: tỷ số chênh thô của bảng 2×2 không phải thước đo SAP
 #: chốt, đứng cạnh RR làm người đọc nhầm (RR thô đã có ở bảng riêng)
 _OR_THO = re.compile(r"^Ước lượng thô(?:[^:(]*)\([^)]*\): OR = ")
-_MD_THO = re.compile(r"^(Hiệu số trung bình thô([^:]*): MD = -?[\d.]+(?:,\d+)?)\s*$")
+_MD_THO = re.compile(r"^(Hiệu số trung bình thô([^:]*): MD = -?[\d.]+(?:,\d+)?(?: \((?:95% CI|KTC 95%) [^()]*\))?)\s*$")
 _PHEP_KIEM = re.compile(r"^Ước lượng của phép kiểm \([^:]*ngược chiều MD thô ở trên\): (.*?)\s*$", re.I)
 _MD_KTC = re.compile(r"^MD\s*=\s*(-?[\d.]+(?:,\d+)?) \((?:95% ?CI|KTC 95%) (-?[\d.]+(?:,\d+)?)\s*(?:–|đến)\s*"
                      r"(-?[\d.]+(?:,\d+)?)\)$")
@@ -345,6 +353,15 @@ def _thiet_ke(out_dir: Path) -> str:
     return str(g1.get("design") or meta.get("design_code") or "")
 
 
+def _don_vi_bai(out_dir: Path) -> str:
+    """Đơn vị đếm trong bản nộp: tổng quan theo `_don_vi_tong_quan`, loại khác theo `run_g7_auto.don_vi_dem_g7`."""
+    if _thiet_ke(Path(out_dir)) == "sr_ma":
+        return _don_vi_tong_quan(out_dir)
+    import run_g7_auto as G7  # noqa: PLC0415
+
+    return G7.don_vi_dem_g7(Path(out_dir))
+
+
 def _don_vi_tong_quan(out_dir: Path) -> str:
     """Đơn vị đếm trong bản nộp của tổng quan: «nguồn bằng chứng» khi không gộp, «nghiên cứu» khi có gộp."""
     import bien_the_thiet_ke as BTTK  # noqa: PLC0415
@@ -356,7 +373,7 @@ def _don_vi_tong_quan(out_dir: Path) -> str:
     return "nguồn bằng chứng" if isinstance(meta, dict) and BTTK.khong_gop_dinh_luong(meta) else "nghiên cứu"
 
 
-def _chuan_thuat_ngu(van: str, thiet_ke: str, dv_tong_quan: str = "nghiên cứu") -> str:
+def _chuan_thuat_ngu(van: str, thiet_ke: str, don_vi: str = "") -> str:
     """Chữ nội bộ, cụm tiếng Anh → chữ của bài báo; thiết kế đo nguy cơ tích luỹ thì mô hình Poisson vững cho tỷ số
     nguy cơ (RR), không phải tỷ số tỷ lệ hiện mắc (PR). Danh mục tài liệu giữ nguyên chữ của nguồn."""
     from dien_giai_ket_qua import THIET_KE_HIEU_SO_NGUY_CO  # noqa: PLC0415
@@ -369,8 +386,11 @@ def _chuan_thuat_ngu(van: str, thiet_ke: str, dv_tong_quan: str = "nghiên cứu
     def _doi(t: str) -> str:
         for mau, thay in _THUAT_NGU:
             t = mau.sub(thay, t)
-        for mau, thay in _TONG_QUAN if thiet_ke == "sr_ma" else ():
-            t = mau.sub(thay.format(dv=dv_tong_quan), t)
+        # đơn vị của tổng quan không áp cho nghiên cứu trên người và ngược lại
+        dv = don_vi or ("nghiên cứu" if thiet_ke == "sr_ma" else "người")
+        khac_nguoi = dv not in ("người", "nghiên cứu", "nguồn bằng chứng")
+        for mau, thay in _TONG_QUAN if thiet_ke == "sr_ma" else _DON_VI_KHAC_NGUOI if khac_nguoi else ():
+            t = mau.sub(thay.format(dv=dv), t)
         t = t.replace("Sơ đồ luồng người tham gia/nghiên cứu", "Sơ đồ luồng người tham gia")
         if thiet_ke in THIET_KE_HIEU_SO_NGUY_CO:
             t = re.sub(r"\bPR\b", "RR", re.sub(r"\b([Tt])ỷ số tỷ lệ hiện mắc(?: \(PR\))?", r"\1ỷ số nguy cơ (RR)", t))
@@ -955,7 +975,7 @@ def ban_sach(van: str, out_dir: Path, study: str) -> Tuple[str, List[str]]:
     if G7.mat_na_g7(Path(out_dir), study)["quy_tac"]["trang_thai"] == G7.CON.CO:
         moi, _ = G7.che_o_nho_g7(moi, Path(out_dir), study)  # bảng của bản diễn giải G6 chưa qua quy tắc ô nhỏ
     moi = _chuan_thuat_ngu(re.sub(r"[ \t]+([.,;:)])", r"\1", moi), _thiet_ke(Path(out_dir)),
-                           _don_vi_tong_quan(Path(out_dir)))
+                           _don_vi_bai(Path(out_dir)))
     # 24/12/2026: lời người viết trả lời ô chờ vào SAU bước hạ chữ hoa của bộ sinh («— CHƯA chứng minh được…»)
     moi = _HOA_NHAN_MANH.sub(_ha_nhan_manh, G7.ha_chu_nhan_manh_g7(moi))
     return re.sub(r"\n{3,}", "\n\n", _CO_CHE_BO.sub("", _gop_trich_dan(moi))).strip() + "\n", thua

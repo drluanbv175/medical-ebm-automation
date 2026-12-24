@@ -390,6 +390,20 @@ def _compare_continuous(a: pd.Series, b: pd.Series) -> dict:
     return r
 
 
+def kc_hieu_trung_binh_welch(a: pd.Series, b: pd.Series) -> tuple | None:
+    """KTC 95% Welch của hiệu số trung bình a − b (24/12/2026). Khi phép kiểm là Mann–Whitney, kết quả chỉ có hiệu
+    số trung bình trần: bài báo in một ước lượng không kèm độ chính xác (SAMPL, CONSORT 26). None khi không tính được
+    (nhóm < 2 người, hai nhóm không dao động, thiếu scipy)."""
+    if not HAS_SCIPY or len(a) < 2 or len(b) < 2:
+        return None
+    v1, v2 = a.std() ** 2 / len(a), b.std() ** 2 / len(b)
+    if not v1 + v2 > 0:
+        return None
+    df_ws = (v1 + v2) ** 2 / (v1 ** 2 / (len(a) - 1) + v2 ** 2 / (len(b) - 1))
+    md, rong = a.mean() - b.mean(), sp_stats.t.ppf(0.975, df_ws) * np.sqrt(v1 + v2)
+    return round(float(md - rong), 3), round(float(md + rong), 3)
+
+
 def _compare_categorical(col: pd.Series, grp: pd.Series) -> dict:
     """Chi-square hoặc Fisher's exact cho biến phân loại."""
     if not HAS_SCIPY:
@@ -1333,6 +1347,9 @@ def compare_primary_outcome(df: pd.DataFrame, outcome_col: str,
         result["group_0"] = {"n": len(s0f), "mean": round(s0f.mean(), 3), "sd": round(s0f.std(), 3)}
         result["group_1"] = {"n": len(s1f), "mean": round(s1f.mean(), 3), "sd": round(s1f.std(), 3)}
         result["md_crude"] = round(s1f.mean() - s0f.mean(), 3)
+        kc_md = kc_hieu_trung_binh_welch(s1f, s0f)
+        if kc_md:
+            result["md_crude_ci_95"] = kc_md
         result["effect"] = comp["effect"]
         result["p_value"] = comp["p"]
         result["test"] = comp["test"]

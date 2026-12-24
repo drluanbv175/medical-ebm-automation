@@ -2678,6 +2678,13 @@
     "pubmed"
    ],
    "source": "pubmed"
+  },
+  "552299": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
   }
  },
  "metadata": {
@@ -10424,6 +10431,24 @@
    "issue": "9",
    "pages": "e1002389",
    "pmcid": "PMC5604965"
+  },
+  "552299": {
+   "status": "resolved",
+   "title": "The two-period cross-over clinical trial.",
+   "authors": "Hills M, Armitage P",
+   "journal": "British journal of clinical pharmacology",
+   "year": "1979",
+   "doi": "10.1111/j.1365-2125.1979.tb05903.x",
+   "n_authors": 2,
+   "authors_6": [
+    "Hills M",
+    "Armitage P"
+   ],
+   "journal_abbr": "Br J Clin Pharmacol",
+   "volume": "8",
+   "issue": "1",
+   "pages": "7-20",
+   "pmcid": "PMC1429717"
   }
  }
 }

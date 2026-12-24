@@ -316,3 +316,224 @@ def test_so_muc_bang_kiem_khong_bi_coi_la_so_lieu_mat():
     van = "## III. KẾT QUẢ\n\n**Chọn quần thể (RECORD 2015 mục 13.1):** 25,7 người\n"
     assert BN.so_mat(van, "## III. KẾT QUẢ\n\n**Chọn quần thể:** 25,7 người\n") == []
     assert BN.so_mat(van, "## III. KẾT QUẢ\n\n**Chọn quần thể:** người\n") == ["25,7"]
+
+
+# ───────────────────────────── can thiệp có nhóm chứng không ngẫu nhiên ─────────────────────────────
+def test_hieu_so_trung_binh_tho_co_ktc_welch_khi_kiem_dinh_mann_whitney():
+    """Kết cục liên tục lệch: bài in «MD = -2,30» trần, không khoảng tin cậy (SAMPL, CONSORT mục 26)."""
+    import pandas as pd
+    import run_stats_analysis as RSA
+    from scipy import stats
+
+    a = pd.Series([1.0, 1, 1, 2, 2, 3, 4, 9, 15, 30] * 6)
+    b = pd.Series([1.0, 1, 2, 2, 3, 3, 6, 12, 22, 41] * 6)
+    po = RSA.compare_primary_outcome(pd.DataFrame({"y": pd.concat([a, b], ignore_index=True),
+                                                   "nhom": [0] * len(a) + [1] * len(b)}), "y", "nhom")
+    assert po["test"] == "Mann-Whitney"
+    kc = stats.ttest_ind(b, a, equal_var=False).confidence_interval(0.95)
+    assert po["md_crude_ci_95"] == (round(kc.low, 3), round(kc.high, 3))
+    po = json.loads(json.dumps(po, default=float))  # bản thảo đọc số từ tệp JSON của G6
+    van = "\n".join(G7._khoi_ket_cuc_chinh_g6(po))
+    assert "theo Welch)" in van and G7._ci_g6(po["md_crude_ci_95"]) in van
+    tho = [d.replace(G7.NHAN_DOI_CHIEU_G6, "").replace(" (G6; chiều", " (chiều").rstrip() for d in van.split("\n")]
+    sach = "\n".join(BN._gon_so_sanh_tho(["**Kết cục phụ**", *tho], False))
+    assert "Hiệu số trung vị thô" in sach and "ngược chiều" not in sach.lower()
+    # một người mỗi nhóm hoặc không dao động ⇒ không có khoảng tin cậy, không bịa
+    assert RSA.kc_hieu_trung_binh_welch(pd.Series([1.0]), pd.Series([1.0, 2.0])) is None
+    assert RSA.kc_hieu_trung_binh_welch(pd.Series([1.0, 1.0]), pd.Series([1.0, 1.0])) is None
+
+
+@pytest.mark.parametrize("ci, p, noi", [((-5.0, 1.0), 0.03, True), ((0.4, 6.0), 0.2, True), ((-5.0, 1.0), 0.4, False),
+                                        ((0.4, 6.0), 0.01, False)])
+def test_ktc_welch_va_p_mann_whitney_khac_phia_thi_noi_ro(ci, p, noi):
+    dong = G7._ktc_va_p_khac_cach({"md_crude": 1.0, "md_crude_ci_95": ci, "p_value": p, "test": "Mann-Whitney"})
+    assert bool(dong) is noi and (not noi or "Welch" in dong[0])
+
+
+def test_o_bien_co_bat_loi_khong_nhan_ten_nguoi():
+    """TREND mục 19 ở bản thảo giả lập từng in «ThS. …»: mẫu «tac gia» khớp chữ «tác giả tổng hợp từ sổ biến cố»."""
+    import re
+
+    import gia_lap_bien_the_kho as BTK
+    import gia_lap_tron_vong as TV
+
+    def dien(nhan: str) -> str:
+        return next((v for m, v in TV.TRA_LOI_CHUNG if re.search(m, nhan)), "")
+
+    ten = dien("ten tac gia")
+    assert ten and dien("ten dong tac gia") == ten and dien("tac gia thu hai") == ten
+    assert dien("bien co bat loi va tac dung ngoai y muon quan trong ghi nhan — tac gia tong hop tu so") != ten
+    khai = BTK.kich_ban_kho()["thuan_tap_ban_thuc_nghiem"]["ho_so_tron_vong"]["tac_gia_G7"]["adverse_events_actual"]
+    assert "nhóm chương trình" in khai and "nhóm chăm sóc thường quy" in khai  # TREND 19: theo từng điều kiện
+
+
+def test_dien_giai_khong_viet_nnt_khi_engine_khong_tinh():
+    import gia_lap_tron_vong as TV
+
+    vong = TV.TronVong.__new__(TV.TronVong)
+    vong.thiet_ke = "cohort"
+    with pytest.raises(ValueError, match="NNT/NNH"):
+        vong._muc_dien_giai({"muc_2": "cứ {nnh} người thì thêm một người"}, 2, {"nnh": "—"})
+    assert vong._muc_dien_giai({"muc_2": "cứ {nnh} người"}, 2, {"nnh": 14}) == "cứ 14 người"
+
+
+# ───────────────────────────── đơn vị đếm, Bảng 1, cỡ mẫu của loại không đếm người ─────────────────────────────
+def _ghi_meta(d: Path, bien_the: str, g3_meta: dict | None = None, g3_cp: dict | None = None,
+              ma: str = "cross_sectional") -> Path:
+    g1 = {"design": ma, **({"bien_the_thiet_ke": {"ma": bien_the}} if bien_the else {})}
+    for ten, nd in (("study_meta.json", {"design_code": ma, "gate_params": {"G1": g1, "G3": g3_meta or {}}}),
+                    ("G3_checkpoint.json", g3_cp or {})):
+        (d / ten).write_text(json.dumps(nd, ensure_ascii=False), encoding="utf-8", newline="\n")
+    return d
+
+
+@pytest.mark.parametrize("bien_the, g3, ma, dem, ke_hoach", [
+    ("ecological", {"bien_the_co_mau": {"don_vi": "khu_vuc"}}, "cross_sectional", "khu vực", "khu vực"),
+    ("mendelian_randomization", {}, "cross_sectional", "SNP", "người trong GWAS kết cục"),
+    ("", {}, "cohort", "người", "người tham gia")])
+def test_don_vi_dem_theo_loai_nghien_cuu(tmp_path, bien_the, g3, ma, dem, ke_hoach):
+    _ghi_meta(tmp_path, bien_the, g3_cp=g3, ma=ma)
+    assert G7.don_vi_dem_g7(tmp_path) == dem == BN._don_vi_bai(tmp_path)
+    assert G7.don_vi_co_mau_g7(tmp_path, g3) == ke_hoach
+    dong = G7._dong_co_mau_ke_hoach(287, ma, None, ke_hoach)
+    assert dong == ("Cỡ mẫu kế hoạch (G3): N = 287.  " if ke_hoach == "người tham gia" else
+                    f"Cỡ mẫu kế hoạch (G3): N = 287 {ke_hoach}.  ")
+
+
+def test_ban_nop_doi_don_vi_dem_cua_bai_khu_vuc():
+    van = ("**Tuyển chọn người tham gia:**  \nSố người được phân tích: 290   \n*Bảng 1. Đặc điểm nền người tham gia "
+           "(N = 290)*\nGiá trị là số người (phần trăm) của mức nêu; phần trăm tính trên số người có dữ liệu.\n")
+    sach = BN._chuan_thuat_ngu(van, "cross_sectional", "khu vực")
+    assert "người" not in sach and "Số khu vực được phân tích: 290" in sach
+    assert "Đặc điểm khu vực (N = 290)" in sach and "phần trăm tính trên số khu vực có dữ liệu" in sach
+    assert BN._chuan_thuat_ngu(van, "cross_sectional", "người") == van
+
+
+@pytest.mark.parametrize("nguon, dung", [
+    ("Không áp dụng — số liệu gộp theo khu vực lấy từ hệ thống báo cáo", True),
+    ("không áp dụng: một người bệnh, lịch hẹn định trước", True),
+    ("Không áp dụng", False), ("Không áp dụng — [CẦN lý do của chủ nhiệm]", False), ("", False)])
+def test_ly_do_khong_bu_that_lac(tmp_path, nguon, dung):
+    _ghi_meta(tmp_path, "", {"dropout": 0, "dropout_source": nguon})
+    assert G7.khong_bu_that_lac_g3(tmp_path) is dung
+
+
+def test_ty_le_bu_in_dung_ty_le_g3_khai(tmp_path):
+    _ghi_meta(tmp_path, "", {"dropout": 0.1})
+    assert G7.ty_le_bu_g3(tmp_path) == 0.1
+    assert G7.chu_bu_that_lac_g7(31, 35, 0.1) == "10%"          # làm tròn lên từng nhóm: tính ngược ra 11%
+    assert G7.chu_bu_that_lac_g7(31, 35, None) == "11%"
+    assert G7.chu_bu_that_lac_g7(1000, 1250, 0.1) == "20%"      # N không phải kết quả của 10% ⇒ không in 10%
+    assert G7.chu_bu_that_lac_g7(1000, 1143, 0.125) == "12,5%"
+
+
+def test_cau_n_phan_tich_khong_lap_n_ke_hoach():
+    cau = "tính theo Brion 2013; NCP 7,85. N phân tích được 42.420 người (trước bù bỏ cuộc). Công thức khác"
+    assert G7.gon_n_phan_tich_g7(cau, 42420) == "tính theo Brion 2013; NCP 7,85. Công thức khác"
+    assert "Số người cần có dữ liệu để phân tích: 42.420." in G7.gon_n_phan_tich_g7(cau, 47134)
+
+
+def test_ten_thiet_ke_giu_ten_rieng():
+    assert G7.ha_chu_ten_thiet_ke_g7("Ngẫu nhiên Mendel hai mẫu") == "ngẫu nhiên Mendel hai mẫu"
+    assert G7.ha_chu_ten_thiet_ke_g7("đồng thuận chuyên gia — kỹ thuật Delphi").endswith("kỹ thuật Delphi")
+    assert G7.ha_chu_ten_thiet_ke_g7("Loạt thử nghiệm N-of-1") == "loạt thử nghiệm N-of-1"
+    assert G7.ha_chu_ten_thiet_ke_g7("Cắt ngang Mô tả có phân tích") == "cắt ngang mô tả có phân tích"
+
+
+def _ban_thao(**them) -> str:
+    from test_its_gia_lap_20261204 import _kw_ban_thao  # noqa: PLC0415
+
+    return G7.generate_manuscript(**_kw_ban_thao(**{"design_code": "cross_sectional", **them}))
+
+
+def test_bao_cao_ca_khong_luc_khong_alpha_khong_bang_mot(tmp_path):
+    _ghi_meta(tmp_path, "case_report")
+    kq = {"da_dung": True, "nguon": "G6", "n_total_txt": "1", "s1": ["x"], "s2": ["Bảng nền rỗng"], "s3": ["y"],
+          "s5": [], "tom_tat_g6": {}}
+    cau = {k: G7._cau_bien_the_g7(tmp_path, k) for k in ("thay_bang1", "khong_kiem_dinh")}
+    assert all(cau.values())
+    ly_do = G7._ly_do_kcm_g7(tmp_path)
+    assert "một người bệnh" in ly_do and "không đặt giả thuyết thống kê" in G7._cau_gia_thuyet_g7(tmp_path)
+    m = _ban_thao(ket_qua_g6=kq, ly_do_khong_co_mau=ly_do, n_adjusted=1, n_total=1, **cau)
+    assert "Không tính cỡ mẫu: báo cáo một người bệnh" in m and "Cỡ mẫu kế hoạch" not in m
+    assert "Ngưỡng ý nghĩa thống kê" not in m and "Không kiểm định giả thuyết, không tính khoảng tin cậy" in m
+    assert "phần Trình bày ca" in m and "Bảng nền rỗng" not in m and "Đặc điểm nền người tham gia" not in m
+    assert "cỡ mẫu được tính trước" not in m
+    # cùng bản thảo, G6 có bảng đặc điểm thật ⇒ vẫn in bảng
+    assert "Bảng nền rỗng" in _ban_thao(ket_qua_g6={**kq, "bien_bang1": ["tuoi"]}, **cau)
+    assert "Ngưỡng ý nghĩa thống kê" in _ban_thao(ket_qua_g6=kq)
+
+
+def test_bao_cao_ca_khong_bi_gan_chuan_du_lieu_thuong_quy():
+    import skill_standards as SS  # noqa: PLC0415
+
+    g1 = {"data_collection_method": "Trích từ hồ sơ bệnh án điện tử và kết quả xét nghiệm có sẵn"}
+    ca = {**g1, "bien_the_thiet_ke": {"ma": "case_report"}}
+    assert "RECORD" in SS.chuan_bao_cao_de_tai("cross_sectional", g1)["mo_rong"]
+    assert "RECORD" not in SS.chuan_bao_cao_de_tai("cross_sectional", ca)["mo_rong"]
+    # PI khai thì theo PI
+    assert "RECORD" in SS.chuan_bao_cao_de_tai("cross_sectional", {**ca, "reporting_extensions": ["RECORD"]})["mo_rong"]
+
+
+def test_bai_sinh_thai_goi_dung_ten_bien_trong_vif_va_khong_lot_ten_ham():
+    import mo_hinh_sinh_thai as M  # noqa: PLC0415
+    from test_bien_the_sinh_thai_20261217 import _mau_tham_chieu  # noqa: PLC0415
+
+    ra = "\n".join(G7._khoi_sinh_thai_g6(M.phan_tich(_mau_tham_chieu(), "so_ca", "ky_vong", "pt", 10, ["hb"]), "s", ""))
+    vif = next(x for x in ra.splitlines() if x.startswith("Hệ số phóng đại phương sai"))
+    assert "`pt`" in vif and "`phoi_nhiem`" not in vif
+    assert G7._phuong_phap_g6({"phuong_phap": "hồi quy nhị thức âm NB2 (= MASS::glm.nb) trên số ca (O)"}) == (
+        "hồi quy nhị thức âm NB2 trên số ca (O)")
+
+
+def test_ban_nop_bo_dong_may_cua_bang_mot():
+    assert BN._DONG_MAY.search("*Bảng 1 có 4 biến — tự sinh từ từ điển dữ liệu G5*")
+    assert not BN._DONG_MAY.search("Bảng 1 có 4 biến nền.")
+
+
+# ═══════════════════════════════════ bài đồng thuận Delphi (24/12/2026, đọc trọn bài)
+def test_bang_delphi_in_noi_dung_tieu_chi_khong_in_ma_cot():
+    nhan = {f"m01_v{r}": {"nhan": f"Tiêu chí 1 (kháng trị, dùng đủ ba thuốc) — điểm vòng {r}, thang 1–9"}
+            for r in (1, 2, 3)}
+    nhan["m02_v1"] = {"nhan": "Đau ngực: điểm chấm ở vòng 1"}
+    tom = {"dac_thu": {"muc": [{"ten": "m01", "cot": ["m01_v1", "m01_v2", "m01_v3"]}, {"ten": "m02", "cot": ["m02_v1"]},
+                               {"ten": "m03", "cot": ["m03_v1"]}]}}
+    ra = G7.nhan_muc_delphi_g7(tom, nhan)
+    assert ra == {"m01": {"nhan": "Tiêu chí 1 (kháng trị, dùng đủ ba thuốc)"}, "m02": {"nhan": "Đau ngực"}}
+    bang = G7.gan_ten_bien(["| 1 | `m01` | 25 |", "| 3 | `m03` | 25 |"], {**nhan, **ra})
+    assert bang == ["| 1 | Tiêu chí 1 (kháng trị, dùng đủ ba thuốc) | 25 |", "| 3 | `m03` | 25 |"]
+    # tên mục trùng tên một biến của từ điển, hoặc tóm tắt không phải Delphi ⇒ không đổi gì
+    assert G7.nhan_muc_delphi_g7(tom, {**nhan, "m01": {"nhan": "Biến khác"}}) == {"m02": {"nhan": "Đau ngực"}}
+    assert G7.nhan_muc_delphi_g7({"dac_thu": {"muc": 3}}, nhan) == {} == G7.nhan_muc_delphi_g7(None, nhan)
+
+
+def test_co_mau_khong_tinh_theo_luc_khong_in_alpha_va_luc():
+    a = G7.chi_tiet_co_mau_g7(36, "35,2%", "α = 0,05 (hai phía)", 0.8,
+                              cong_thuc="Mời 36 chuyên gia — không tính theo lực")
+    assert a == "N = 36 (bao gồm bù thất lạc 35,2%)"
+    b = G7.chi_tiet_co_mau_g7(36, "35,2%", "α = 0,05 (hai phía)", 0.8, cong_thuc="so hai tỷ lệ")
+    assert b.endswith("α = 0,05 (hai phía), lực mẫu (power) 80%")
+
+
+def test_bai_delphi_goi_dung_don_vi_va_khong_dat_gia_thuyet(tmp_path):
+    (tmp_path / "study_meta.json").write_text(json.dumps(
+        {"gate_params": {"G1": {"bien_the_thiet_ke": {"ma": "consensus_delphi"}}}}), encoding="utf-8", newline="\n")
+    assert G7.don_vi_dem_g7(tmp_path) == "chuyên gia" == G7.don_vi_co_mau_g7(tmp_path, {})
+    assert "không đặt giả thuyết thống kê" in G7._cau_gia_thuyet_g7(tmp_path)
+    assert "có chủ đích" in G7._cau_bien_the_g7(tmp_path, "khong_kiem_dinh")
+
+
+@pytest.mark.parametrize("ma,khoa", [
+    ("consensus_delphi", "phuong_phap_sap4"), ("pilot_feasibility", "phuong_phap_sap4"),
+    ("pilot_feasibility", "quan_the"), ("quasi_experimental", "quan_the_chinh")])
+def test_cau_phuong_phap_khong_bi_cat_cut_khi_doi_gach_dai(ma, khoa):
+    """Bộ văn phong đổi « — » thành «. » khi vế sau dài — câu Phương pháp Delphi từng thành «với từng mục ở từng vòng.
+    Số điểm, trung vị…»."""
+    import bien_the_thiet_ke as BTTK
+    import vn_prose_style as VPS
+
+    bt = BTTK.BIEN_THE[ma]
+    cau = bt.get(khoa) or bt["sap_g4"][khoa]
+    ra = VPS.clean_generated_prose(cau)
+    for cut in ("ở từng vòng.", "chỉ số khả thi.", "giữ chân.", "hai nhóm đồng thời.", "nhóm chứng."):
+        assert cut not in ra, ra

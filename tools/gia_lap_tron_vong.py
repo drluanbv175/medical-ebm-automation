@@ -3808,6 +3808,10 @@ class TronVong:
         """Mục i của bản diễn giải đã điền số; mục 2 (ý nghĩa lâm sàng) của RCT nối câu cân đối lợi ích–tác hại khi có
         phân tích tổn hại (CONSORT 2025 mục 29) — dùng chung cho G6.5 và phần bàn luận G7, mọi biến thể RCT."""
         mau = str(dg.get(f"muc_{i}", ""))
+        if "{nnh}" in mau and str(gt.get("nnh")) == "—":
+            # 24/12/2026: engine không tính NNT khi KTC của hiệu số chứa 0; câu «tức cứ khoảng — người» lọt vào bản thảo
+            raise ValueError(f"mục {i} của bản diễn giải viết NNT/NNH trong khi G6 không tính (KTC của hiệu số chứa 0, "
+                             "hoặc giả thuyết so với biên) — sửa lời văn của hồ sơ giả lập")
         van = mau.format(**gt)
         if i == 2 and self.thiet_ke == "rct" and gt.get("cau_ton_hai") and "{cau_ton_hai}" not in mau:
             van = f"{van} {gt['cau_ton_hai']}"
@@ -5637,7 +5641,9 @@ TRA_LOI_CHUNG: Tuple[Tuple[str, str], ...] = (
     # 23/11/2026: neo vào CÂU HỎI (thời gian lưu, số năm, xoá/ẩn danh) — không khớp mọi nhãn chỉ vì đuôi bị cắt ở
     # «… năm»/«Việt Nam» (nhãn dài bị cắt 80 ký tự)
     (r"thoi gian luu|(?:so|bao nhieu)\s+nam\]?$|xoa/an danh", "2"),
-    (r"ten tac gia|tac gia", "ThS. Trần Thị B"),
+    # 24/12/2026: mẫu «tac gia» trần khớp cả ô «biến cố bất lợi … — tác giả tổng hợp từ sổ biến cố» ⇒ bản thảo in tên
+    # người ở mục biến cố bất lợi (TREND 2004 mục 19) mà bảng kiểm vẫn xanh. Chỉ khớp ô hỏi TÊN tác giả.
+    (r"ten (?:dong |cac )?tac gia|^(?:dong |cac )?tac gia\b", "ThS. Trần Thị B"),
     (r"phan mem", "R 4.6 (phân tích chính); kiểm chéo SPSS 31"),
     (r"packages", "stats, sandwich, lmtest, mice"),
     (r"random seed|seed", "20261115"),
