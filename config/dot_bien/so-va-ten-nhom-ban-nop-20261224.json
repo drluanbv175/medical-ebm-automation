@@ -53,8 +53,8 @@
       "ma": "SBN-SO-ROI",
       "chot": "[Đọc bản sạch như phản biện 24/12] kiểm rơi số vẫn bắt số bị đổi",
       "tep": "tools/ban_nop_g7.py",
-      "cu": "           if x not in con and y not in con}",
-      "moi": "           if x not in con and y not in con and x == y}",
+      "cu": " if x not in con and y not in con}",
+      "moi": " if x not in con and y not in con and x == y}",
       "test": "tests/test_so_va_ten_nhom_ban_nop_20261224.py::test_so_mat_nhan_so_da_lam_tron_nhung_van_bat_so_roi"
     },
     {

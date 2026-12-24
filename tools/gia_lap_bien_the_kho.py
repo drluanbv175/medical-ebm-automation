@@ -6606,11 +6606,11 @@ def _ho_so_mot_nhanh(goc: Dict[str, Any]) -> Dict[str, Any]:
                  "tham_so": {"loai_dac_thu": "mot_nhanh", "outcome": "dap_ung", "p0": p["p0"],
                              "loc": "tai_kham_t6 == 1"}}]
     hs["dien_giai"] = {
-        "bang": [_dong("Đáp ứng huyết áp tâm thu < 140 mmHg", "Tỷ lệ đáp ứng (ước lượng không chệch trung vị), %",
+        "bang": [_dong("Đáp ứng huyết áp tâm thu < 140 mmHg", "Tỷ lệ đáp ứng (không chệch trung vị; KTC mức 90%), %",
                        "mn_ty_le", "G6", "So với p0 = 30%: {mn_ket_luan_ngan}"),
                  _dong("Huyết áp tâm thu", "Hiệu trung bình (tháng 6 − lúc vào), mmHg", "ts_hieu_tb", "G6_MT1_ha_tt",
                        "Âm là huyết áp giảm; chỉ trên người đo được tháng 6"),
-                 _dong("Độ nhạy: chỉ người đánh giá được kết cục", "Tỷ lệ đáp ứng (nhị thức một giai đoạn), %",
+                 _dong("Độ nhạy: chỉ người đánh giá được kết cục", "Tỷ lệ đáp ứng (nhị thức; KTC mức 90%), %",
                        "mn_ty_le", "G6_DN_danh_gia_duoc",
                        "Bỏ người mất dấu thay vì tính là không đáp ứng — tỷ lệ cao hơn nếu quy ước ITT làm thấp đi")],
         "muc_2": ("Trong {mn_n} người tuyển theo thiết kế Simon, giai đoạn 1 có {mn_x1}/{mn_n1} người đáp ứng (vượt "
@@ -6620,9 +6620,9 @@ def _ho_so_mot_nhanh(goc: Dict[str, Any]) -> Dict[str, Any]:
                   "{mn_ket_luan}. Huyết áp tâm thu trung bình của người đo được tháng 6 thay đổi {ts_hieu_tb} mmHg (KTC"
                   " 95% {ts_hieu_tb_duoi} đến {ts_hieu_tb_tren}). Đây là tỷ lệ đáp ứng so với ngưỡng định trước, không "
                   "phải tác động nhân quả của chương trình: không có nhóm chứng nên xu hướng chung và hồi quy về trung "
-                  "bình chưa được tách. Về ý nghĩa lâm sàng: cứ 100 người chưa kiểm soát vào chương trình thì khoảng "
-                  "{mn_ty_le} người đạt huyết áp tâm thu < 140 mmHg ở tháng 6, so với mức 30 người chủ nhiệm coi là "
-                  "không đáng triển khai."),
+                  "bình chưa được tách. Về ý nghĩa lâm sàng: khoảng {mn_ty_le}% số người chưa kiểm soát vào chương "
+                  "trình đạt huyết áp tâm thu < 140 mmHg ở tháng 6, so với mức 30% mà nhóm nghiên cứu coi là không "
+                  "đáng triển khai."),
         "muc_3": ("Chương trình của Jaffe và cộng sự (2013) ở Kaiser Permanente Bắc California nâng tỷ lệ kiểm soát "
                   "huyết áp từ 43,6% lên 80,4% trong 2001–2009 (PMID 23989679). Nghiên cứu đó mô tả tỷ lệ kiểm soát "
                   "của toàn bộ người tăng huyết áp trong một hệ thống y tế lớn theo năm, còn ở đây là tỷ lệ đáp ứng "

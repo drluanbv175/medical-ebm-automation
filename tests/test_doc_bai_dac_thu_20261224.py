@@ -570,3 +570,72 @@ def test_muc_tuyen_chon_khong_noi_mot_so_ba_lan(dong, giu):
 def test_cau_du_du_lieu_khong_con_chu_tieng_anh():
     assert BN._gon_so_nguoi_phan_tich(["Đủ dữ liệu mọi biến phân tích (complete case): 540/600 (90,0%)   "]) == [
         "Đủ dữ liệu ở mọi biến phân tích: 540/600 người (90,0%).  "]
+
+
+# ───────────────────────────── làm tròn hai lần, dấu trừ, biến không ai thiếu ─────────────────────────────
+def _tom_tat_g6(out: Path, **so) -> Path:
+    (out / "G6_analysis_summary.json").write_text(json.dumps({"dac_thu": so}), encoding="utf-8", newline="\n")
+    return out
+
+
+@pytest.mark.parametrize("goc,van,ra", [
+    ({"ty_le": 25 / 46}, "Tỷ lệ đáp ứng: 0,5435 so với ngưỡng", "0,543"),            # 0,54348 ⇒ xuống
+    ({"ty_le": 0.54353}, "Tỷ lệ đáp ứng: 0,5435 so với ngưỡng", "0,544"),            # số gốc lớn hơn ⇒ lên
+    ({"a": 0.54348, "b": 0.54353}, "Tỷ lệ đáp ứng: 0,5435 so với ngưỡng", "0,544"),  # hai số gốc trái nhau ⇒ như thường
+    ({"khac": 0.9}, "Tỷ lệ đáp ứng: 0,5435 so với ngưỡng", "0,544"),                 # không có số gốc ⇒ như thường
+    ({"hr": 1.06497, "ci": [-0.51, 2.0]}, "HR = 1,065 (KTC 95% 0,512–2,004)", "HR = 1,06 (KTC 95% 0,51–2,00)"),
+])
+def test_ban_nop_lam_tron_tu_so_goc_cua_g6(tmp_path, goc, van, ra):
+    """Bản .md đã làm tròn một lần: 25/46 = 0,54348 ⇒ «0,5435» ⇒ «0,544», trong khi Bàn luận in 54,3%."""
+    with BN._theo_so_goc(_tom_tat_g6(tmp_path, **goc)):
+        assert ra in BN._tron_so(["## III. KẾT QUẢ", van])[1]
+    assert BN._SO_GOC == []
+
+
+def test_gia_tri_p_lam_tron_tu_so_goc(tmp_path):
+    with BN._theo_so_goc(_tom_tat_g6(tmp_path, p=0.04648)):
+        assert BN._p_ba_so("0,0465") == "0,046"
+    assert BN._p_ba_so("0,0465") == "0,047"
+
+
+def test_ban_sach_va_kiem_roi_so_dung_cung_so_goc(tmp_path):
+    out = _tom_tat_g6(tmp_path, ty_le=25 / 46)
+    (out / "study_meta.json").write_text("{}", encoding="utf-8", newline="\n")
+    van = "## TIÊU ĐỀ\nBài thử\n\n## III. KẾT QUẢ\n\nTỷ lệ đáp ứng là 0,5435, hiệu -2,5 mmHg (từ -3,1 đến 10-12).  \n"
+    sach, _ = BN.ban_sach(van, out, "THU")
+    assert "0,543," in sach and "hiệu −2,5 mmHg (từ −3,1 đến 10-12)" in sach
+    assert BN.so_mat(van, sach, out) == [] and BN.so_mat(van, sach) == ["0,5435"]
+
+
+@pytest.mark.parametrize("d", ["![Hình 1. Lệch -2](bieu-bang/g6-mt1-3.png)", "[3] Bland JM. Lancet. 1986;1(8476):-310.",
+                               "ICD-10, 96-106, S0140-6736(98)12-4, 2026-12-24"])
+def test_gach_khong_phai_dau_tru_giu_nguyen(d):
+    assert BN._dau_tru(d) == d
+
+
+@pytest.mark.parametrize("vao,ra", [
+    ("Dữ liệu thiếu theo từng biến phân tích (đếm trước khi loại): Đáp ứng thiếu ở 0 người · Giai đoạn thiếu ở 0 "
+     "người; 0 người thiếu bị loại khỏi phân tích  ",
+     "Dữ liệu thiếu: không người nào thiếu «Đáp ứng» hoặc «Giai đoạn».  "),
+    ("Dữ liệu thiếu theo từng biến phân tích (đếm trước khi loại, G6): `a` thiếu ở 0 SNP",
+     "Dữ liệu thiếu: không SNP nào thiếu «a».  "),
+    ("Dữ liệu thiếu theo từng biến lập bản đồ: A thiếu ở 0 nguồn  ", "Dữ liệu thiếu: không nguồn nào thiếu «A».  "),
+    ("Dữ liệu thiếu theo từng phép đo (đếm trước khi loại): A thiếu ở 3 người · B thiếu ở 0 người; 3 người bị loại",
+     None)])
+def test_khong_ai_thieu_thi_noi_mot_cau(vao, ra):
+    assert BN._khong_ai_thieu(vao) == (ra or vao)
+
+
+def test_ty_le_dap_ung_mot_nhanh_in_phan_tram():
+    kq = {"thiet_ke": "hai_giai_doan_simon", "n": 46, "x": 25, "ty_le": 25 / 46, "p0": 0.3, "muc_ktc_chinh": 0.9,
+          "uoc_luong_trung_vi": 0.53444, "ci_chinh": [0.41369, 0.65437], "ci_95_clopper_pearson": [0.39013, 0.69102],
+          "p_thu_tu_giai_doan": 0.00047, "p_quy_uoc": 0.00049, "bac_bo_h0": True}
+    van = G7.hien_so_g6("\n".join(G7._khoi_mot_nhanh_g6(kq, "G6", "")))
+    assert "Tỷ lệ đáp ứng: 54,3% so với p0 = 30,0%; ước lượng không chệch trung vị 53,4%" in van
+    assert "(mức tin cậy 90,0%): 41,4–65,4%" in van and "Clopper–Pearson 39,0–69,1%" in van
+
+
+def test_chu_nhiem_an_dinh_la_nhom_nghien_cuu():
+    assert BN._chuan_thuat_ngu("ngưỡng chủ nhiệm ấn định trước (giả định của chủ nhiệm đề tài)", "rct") == (
+        "ngưỡng nhóm nghiên cứu ấn định trước (giả định của nhóm nghiên cứu)")
+    assert BN._chuan_thuat_ngu("chỉ chủ nhiệm giữ bảng nối mã", "rct") == "chỉ chủ nhiệm giữ bảng nối mã"

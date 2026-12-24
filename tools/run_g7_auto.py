@@ -4059,7 +4059,7 @@ def _khoi_dong_thuan_g6(kq: dict, nguon: str, vai: str, tom: Optional[dict] = No
     a_, b_ = str(cot.get("phuong_phap_a") or "phương pháp A"), str(cot.get("phuong_phap_b") or "phương pháp B")
     chieu = _mot_dong(kq.get("chieu_hieu") or f"{a_} − {b_}", 120)
     ra = [f"Đồng thuận hai phương pháp đo (G6, `{nguon}`): {_so_g6(kq.get('n'))} người đủ cả hai phép đo; "
-          f"{_phuong_phap_g6(kq)} {N}  "]
+          f"{re.sub('^đồng thuận hai phương pháp đo — ', '', _phuong_phap_g6(kq))} {N}  "]
     # 07/12/2026 (lượt trọn vòng l7): STROBE 2007 mục 14b — số người thiếu dữ liệu cho MỖI biến quan tâm (ở đây là
     # từng phép đo). Chép nguyên văn `thieu_theo_bien` + `n_loai_thieu` của tóm tắt G6; tóm tắt cũ không có số theo cột
     # thì không in (không suy từ n tổng — số không có nguyên văn trong tóm tắt bị bộ tự kiểm coi là bịa)
@@ -4092,8 +4092,8 @@ def _khoi_dong_thuan_g6(kq: dict, nguon: str, vai: str, tom: Optional[dict] = No
             ra.append(f"| {ten} | {_so_g6(v.get('uoc'))} | {_ci_g6(v.get('ci_95'))} |")
     ng = kq.get("ngoai_gioi_han") if isinstance(kq.get("ngoai_gioi_han"), dict) else {}
     if ng.get("so") is not None:
-        ra.append(f"Số người có hiệu nằm ngoài giới hạn đồng thuận: {_so_g6(ng.get('so'))} (tỷ lệ "
-                  f"{_so_g6(ng.get('ty_le'))}) {N}  ")
+        ra.append(f"Số người có hiệu nằm ngoài giới hạn đồng thuận: {_so_g6(ng.get('so'))} "
+                  f"({_pt_g6(ng.get('ty_le'))}) {N}  ")
     nl = kq.get("nguong_lam_sang") if isinstance(kq.get("nguong_lam_sang"), dict) else {}
     if nl.get("delta") is not None:
         d = _so_g6(nl.get("delta"))
@@ -4658,8 +4658,8 @@ def _khoi_gop_mang_luoi_g6(kq: dict, nguon: str, vai: str, tom: Optional[dict] =
 def _khoi_mot_nhanh_g6(kq: dict, nguon: str, vai: str, tom: Optional[dict] = None) -> list[str]:
     """Thử nghiệm MỘT NHÁNH (`phan_tich_thiet_ke_dac_thu.mot_nhanh` = `mo_hinh_mot_nhanh.phan_tich`) — 08/12/2026 (việc
     3, lượt trọn vòng single_arm): G7 không đọc loại này nên §3 kết cục chính và §5 độ nhạy của bản thảo in «chưa có
-    thông tin» dù G6 đã tính đủ. Chép số nguyên văn (bộ tự kiểm `kiem_so_trich_g6`), không tự đổi sang phần trăm hay
-    in mức KTC bằng chữ số không có trong tóm tắt (mức lấy đúng `muc_ktc_chinh`). Hai giai đoạn Simon: bảng tham số
+    thông tin» dù G6 đã tính đủ. Chép số nguyên văn (bộ tự kiểm `kiem_so_trich_g6`), tỷ lệ in phần trăm bằng dấu in;
+    mức KTC lấy đúng `muc_ktc_chinh`. Hai giai đoạn Simon: bảng tham số
     thiết kế (n1, r1, n, r khoá ở G3) cạnh diễn biến thật (x1, dừng sau giai đoạn đầu), rồi suy luận theo thứ tự giai
     đoạn (Koyama & Chen 2008, PMID 17960777): ước lượng không chệch trung vị, KTC chính, p một phía; kèm tỷ lệ thô với
     KTC 95% Clopper–Pearson. Một giai đoạn (vd phân tích độ nhạy trên người đánh giá được): nhị thức chính xác một
@@ -4689,16 +4689,16 @@ def _khoi_mot_nhanh_g6(kq: dict, nguon: str, vai: str, tom: Optional[dict] = Non
                                                else "[CẦN KẾT QUẢ THẬT — G6 không ghi]") + " |", ""]
         # «giai đoạn» ĐỨNG NGAY TRƯỚC một số bị `quet_dien_sai_kieu` coi là số hiệu tham chiếu («giai đoạn 2») ⇒ không
         # đổi sang quy ước tiếng Việt (đo trên lượt trọn vòng 08/12/2026) — đặt số sau dấu «:»/«là», không sau chữ đó
-        suy_luan = (f"ước lượng không chệch trung vị {_so_g6(kq.get('uoc_luong_trung_vi'))}; KTC hai phía theo thứ tự "
-                    f"giai đoạn (mức tin cậy {_so_g6(kq.get('muc_ktc_chinh'))}): {_ci_g6(kq.get('ci_chinh'))}; p một "
+        suy_luan = (f"ước lượng không chệch trung vị {_pt_g6(kq.get('uoc_luong_trung_vi'))}; KTC hai phía theo thứ tự "
+                    f"giai đoạn (mức tin cậy {_pt_g6(kq.get('muc_ktc_chinh'))}): {_ci_pt_g6(kq.get('ci_chinh'))}; p một "
                     f"phía theo thứ tự giai đoạn là {_p_g6(kq.get('p_thu_tu_giai_doan'))} (p quy ước, coi như một giai "
                     f"đoạn: {_p_g6(kq.get('p_quy_uoc'))})")
     else:
-        suy_luan = (f"KTC chính xác hai phía (mức tin cậy {_so_g6(kq.get('muc_ktc_chinh'))}): "
-                    f"{_ci_g6(kq.get('ci_chinh'))}; p một phía (nhị thức chính xác) = {_p_g6(kq.get('p_mot_phia'))}")
+        suy_luan = (f"KTC chính xác hai phía (mức tin cậy {_pt_g6(kq.get('muc_ktc_chinh'))}): "
+                    f"{_ci_pt_g6(kq.get('ci_chinh'))}; p một phía (nhị thức chính xác) = {_p_g6(kq.get('p_mot_phia'))}")
     bac_bo = kq.get("bac_bo_h0")
-    ra += [f"Tỷ lệ đáp ứng{vai}: {_so_g6(kq.get('ty_le'))} so với p0 = {_so_g6(kq.get('p0'))}; {suy_luan}; tỷ lệ thô "
-           f"kèm 95% CI Clopper–Pearson {_ci_g6(kq.get('ci_95_clopper_pearson'))} {N}  ",
+    ra += [f"Tỷ lệ đáp ứng{vai}: {_pt_g6(kq.get('ty_le'))} so với p0 = {_pt_g6(kq.get('p0'))}; {suy_luan}; tỷ lệ thô "
+           f"kèm 95% CI Clopper–Pearson {_ci_pt_g6(kq.get('ci_95_clopper_pearson'))} {N}  ",
            # một giai đoạn (vd độ nhạy) không có quy tắc x > r của thiết kế Simon — kết luận của phép thử một phía
            ("Kết luận theo quy tắc định trước của thiết kế (bác bỏ khi tổng số đáp ứng > r): " if hai_gd
             else "Kết luận của phép thử nhị thức chính xác một phía: ")
@@ -9907,7 +9907,8 @@ def _khoi_trend_g7(out_dir: Path, study: str, meta: dict, g1: dict, design_code:
         nn = _gia_tri_chot(HD.nhan_tho(hd, 7, "Nhóm nhỏ tiền định"))
         dinh_truoc = ("mọi ước lượng trình bày đến từ phân tích định trước trong đặc tả của kế hoạch phân tích thống kê "
                       "đã khoá (G6_DAC_TA_SAP.json): " + ", ".join(f"{n} {t}" for t, n in dem.items())
-                      + (f"; SAP §8 — {_ha_dau(dc)}" if dc else "") + (f"; SAP §7 — {_ha_dau(nn)}" if nn else ""))
+                      + (f"; về so sánh bội (SAP §8): {_ha_dau(dc)}" if dc else "")
+                      + (f"; về phân nhóm (SAP §7): {_ha_dau(nn)}" if nn else ""))
     ra["ket_qua"].append(_dong_khai("Phân tích định trước và thăm dò", dinh_truoc,
                                     "phân tích nào định trước trong SAP, phân tích nào là thăm dò (đặc tả SAP G6 "
                                     "khớp SAP đã khoá)"))

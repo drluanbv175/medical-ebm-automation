@@ -600,6 +600,94 @@
       "cu": "or all(r[k] == c[0][k] for k in (\"thuoc_do\", \"uoc_luong\", \"ci_95\")):",
       "moi": "or False:",
       "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_do_nhay_trung_phan_tich_chinh_khong_tinh_vao_so_cung_phia"
+    },
+    {
+      "ma": "DT-TRON-SO-GOC",
+      "chot": "[Đọc bản sạch như phản biện 24/12] bản nộp làm tròn từ số gốc của tệp G6, không từ số đã tròn",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "huong = ROUND_DOWN if goc and all(y < a for y in goc) else huong",
+      "moi": "huong = huong",
+      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_nop_lam_tron_tu_so_goc_cua_g6"
+    },
+    {
+      "ma": "DT-TRON-SO-TRAI",
+      "chot": "[Đọc bản sạch như phản biện 24/12] số gốc trái nhau thì làm tròn như thường",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "if goc and all(y < a for y in goc)",
+      "moi": "if goc and any(y < a for y in goc)",
+      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_nop_lam_tron_tu_so_goc_cua_g6"
+    },
+    {
+      "ma": "DT-TRON-P",
+      "chot": "[Đọc bản sạch như phản biện 24/12] giá trị p cũng làm tròn từ số gốc",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "    tron = _lam_tron(t, 3)\n",
+      "moi": "    tron = v.quantize(Decimal(\"0.001\"), rounding=ROUND_HALF_UP)\n",
+      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_gia_tri_p_lam_tron_tu_so_goc"
+    },
+    {
+      "ma": "DT-TRON-NOI",
+      "chot": "[Đọc bản sạch như phản biện 24/12] bản sạch nạp số gốc trước khi làm tròn",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "    with _theo_so_goc(Path(out_dir)):\n        ra = _tron_so(",
+      "moi": "    with _theo_so_goc(None):\n        ra = _tron_so(",
+      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_sach_va_kiem_roi_so_dung_cung_so_goc"
+    },
+    {
+      "ma": "DT-TRON-KIEM-ROI",
+      "chot": "[Đọc bản sạch như phản biện 24/12] phép kiểm rơi số dùng cùng số gốc với bản sạch",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "    with _theo_so_goc(out_dir):\n",
+      "moi": "    with _theo_so_goc(None):\n",
+      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_sach_va_kiem_roi_so_dung_cung_so_goc"
+    },
+    {
+      "ma": "DT-DAU-TRU",
+      "chot": "[Đọc bản sạch như phản biện 24/12] dấu trừ của số in một kiểu ở cả bài",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "    return _dau_tru(moi), thua",
+      "moi": "    return moi, thua",
+      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_sach_va_kiem_roi_so_dung_cung_so_goc"
+    },
+    {
+      "ma": "DT-DAU-TRU-GIU",
+      "chot": "[Đọc bản sạch như phản biện 24/12] gạch trong mã, trang, ngày không thành dấu trừ",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "(?<![\\w–−\\-/.,)\\]])-(?=\\d)",
+      "moi": "-(?=\\d)",
+      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_gach_khong_phai_dau_tru_giu_nguyen"
+    },
+    {
+      "ma": "DT-KHONG-AI-THIEU",
+      "chot": "[Đọc bản sạch như phản biện 24/12] không ai thiếu biến nào thì nói một câu",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "    if not all(muc) or re.search(r\"\\d\", duoi):",
+      "moi": "    if True:",
+      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_khong_ai_thieu_thi_noi_mot_cau"
+    },
+    {
+      "ma": "DT-THIEU-THAT-GIU",
+      "chot": "[Đọc bản sạch như phản biện 24/12] có biến thiếu thật thì giữ bảng kê từng biến",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "    muc = [_THIEU_0.match(x.strip()) for x in bien.split(\" · \")]",
+      "moi": "    muc = [m for x in bien.split(\" · \") for m in [_THIEU_0.match(x.strip())] if m]",
+      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_khong_ai_thieu_thi_noi_mot_cau"
+    },
+    {
+      "ma": "DT-MOT-NHANH-PT",
+      "chot": "[Đọc bản sạch như phản biện 24/12] tỷ lệ đáp ứng một nhánh in phần trăm như phần Bàn luận",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "{vai}: {_pt_g6(kq.get('ty_le'))} so với p0",
+      "moi": "{vai}: {_so_g6(kq.get('ty_le'))} so với p0",
+      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ty_le_dap_ung_mot_nhanh_in_phan_tram"
+    },
+    {
+      "ma": "DT-CHU-NHIEM",
+      "chot": "[Đọc bản sạch như phản biện 24/12] «chủ nhiệm ấn định» thành «nhóm nghiên cứu ấn định» trong bài",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "\"(?: đề tài)?\"), \"nhóm nghiên cứu\"),",
+      "moi": "\"(?: đề tài)?\"), \"chủ nhiệm\"),",
+      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_chu_nhiem_an_dinh_la_nhom_nghien_cuu"
     }
   ]
 }

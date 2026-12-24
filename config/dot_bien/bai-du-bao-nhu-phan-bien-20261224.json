@@ -245,7 +245,7 @@
       "ma": "DBB-P-BA-SO",
       "chot": "[Đọc bài dự báo như phản biện 24/12] giá trị p của bản nộp có ba chữ số lẻ",
       "tep": "tools/ban_nop_g7.py",
-      "cu": "    tron = v.quantize(Decimal(\"0.001\"), rounding=ROUND_HALF_UP)",
+      "cu": "    tron = _lam_tron(t, 3)",
       "moi": "    tron = v",
       "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_gia_tri_p_ba_chu_so_le"
     },

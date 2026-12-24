@@ -36,10 +36,12 @@ import sys
 import tempfile
 import unicodedata
 import zipfile
+from bisect import bisect_left, bisect_right
+from contextlib import contextmanager
 from datetime import datetime
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Tuple
+from typing import Any, Dict, Iterator, List, Mapping, Optional, Tuple
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -308,6 +310,9 @@ _THUAT_NGU = (
     (re.compile(r"\bsai số robust\b"), "sai số chuẩn vững"),
     (re.compile(r"\bd_z\b"), "dz của Cohen"),
     (re.compile(r"\b95% ?CI\b"), "KTC 95%"),
+    # 24/12/2026 (bài một nhánh, bài đồng thuận): «chủ nhiệm ấn định trước» là chữ của hồ sơ đề tài
+    (re.compile(r"\bchủ nhiệm(?: đề tài)?(?= (?:ấn định|định trước|chọn|coi|giả định))|(?<=giả định của )chủ nhiệm"
+                r"(?: đề tài)?"), "nhóm nghiên cứu"),
     (re.compile(r"\s*(?:[—–;,-]\s*máy tự tính(?=\))|\(máy tự tính\))"), ""),
     (re.compile(r"(?<=chỉ thay biến) \(khai ở bộ biến số, trước khi xem dữ liệu\)"), ", định trước khi xem dữ liệu"),
     # 24/12/2026 (bài bậc thang, bắt chéo): «chỉ người có «Tuân thủ đề cương (≥ 80%…)» = 1» là câu điều kiện lọc của máy
@@ -525,7 +530,7 @@ def _p_ba_so(o: str) -> str:
     v = Decimal(t.replace(",", "."))
     if v < Decimal("0.001"):
         return "< 0,001"
-    tron = v.quantize(Decimal("0.001"), rounding=ROUND_HALF_UP)
+    tron = _lam_tron(t, 3)
     return t if v != tron == Decimal("0.05") else str(tron).replace(".", ",")
 
 
@@ -577,9 +582,59 @@ def _so_le(x: str) -> int:
     return len(x.partition(",")[2])
 
 
+#: trị tuyệt đối của mọi số trong tệp kết quả G6 của bài đang dựng, tăng dần (kèm bản nhân 100 của số từ 0 tới 1)
+_SO_GOC: List[float] = []
+
+
+def _so_goc_g6(out_dir: Path) -> List[float]:
+    """Mọi số thực trong các tệp tóm tắt G6 của đề tài; không đọc được tệp nào ⇒ []."""
+    ra: set = set()
+
+    def _di(x: Any) -> None:
+        if isinstance(x, float) and x == x and abs(x) != float("inf"):
+            ra.add(abs(x))
+            if abs(x) <= 1:
+                ra.add(round(abs(x) * 100, 9))
+        elif isinstance(x, (dict, list)):
+            for y in x.values() if isinstance(x, dict) else x:
+                _di(y)
+
+    for p in [*Path(out_dir).glob("G6*_analysis_summary.json"), Path(out_dir) / "G6_SAP_ket_qua.json"]:
+        try:
+            _di(json.loads(p.read_text(encoding="utf-8")))
+        except (OSError, ValueError):
+            continue
+    return sorted(ra)
+
+
+@contextmanager
+def _theo_so_goc(out_dir: Optional[Path]) -> Iterator[None]:
+    """Trong khối này `_lam_tron` hỏi lại số gốc của tệp G6; `out_dir` None ⇒ không hỏi."""
+    cu = list(_SO_GOC)
+    _SO_GOC[:] = _so_goc_g6(out_dir) if out_dir is not None else []
+    try:
+        yield
+    finally:
+        _SO_GOC[:] = cu
+
+
+def _lam_tron(x: str, d: int) -> Decimal:
+    """Số `x` (kiểu Việt) làm tròn còn d chữ số lẻ. Bản .md đã làm tròn một lần từ tệp G6, nên số kết thúc bằng đúng 5
+    ở chỗ cắt có thể làm tròn sai hướng: 0,54348 ⇒ «0,5435» ⇒ «0,544», đúng ra là 0,543 (24/12/2026, bài một nhánh in
+    54,3% ở Bàn luận và 0,544 ở Kết quả). Gặp số như vậy thì nhìn số gốc: mọi số gốc in ra thành `x` đều nhỏ hơn `x` ⇒
+    làm tròn xuống; không tìm được hoặc không thống nhất ⇒ làm tròn lên như thường."""
+    v, le = _so(x), _so_le(x)
+    huong = ROUND_HALF_UP
+    if _SO_GOC and re.fullmatch(r"50*", x.partition(",")[2][d:]):
+        a, nua = abs(float(v)), 0.5 * 10 ** -le
+        goc = _SO_GOC[bisect_left(_SO_GOC, a - nua):bisect_right(_SO_GOC, a + nua)]
+        huong = ROUND_DOWN if goc and all(y < a for y in goc) else huong
+    return v.quantize(Decimal(1).scaleb(-d), rounding=huong)
+
+
 def _in_so(x: str, d: int) -> str:
     """Số `x` (kiểu Việt) làm tròn còn d chữ số lẻ, giữ dấu chấm ngăn nghìn và ký tự dấu trừ đang dùng."""
-    v = _so(x).quantize(Decimal(1).scaleb(-d), rounding=ROUND_HALF_UP)
+    v = _lam_tron(x, d)
     t = f"{abs(v):,.{d}f}" if "." in x else f"{abs(v):.{d}f}"
     return (x[0] if v < 0 else "") + t.replace(",", "·").replace(".", ",").replace("·", ".")
 
@@ -767,6 +822,25 @@ def _bo_so_nguoi_lap(dong: List[str]) -> List[str]:
 _CAU_CHOT_LUONG = re.compile(r"^([\d.]+) ([^\d(.]+?) (?:được đưa vào phân tích|ở bước cuối(?: \([^()]*\))?)\.\s*$")
 _SO_DUOC_PT = re.compile(r"^Số [^:\d]{2,24} được phân tích: ([\d.]+)\.?\s*$")
 _DU_DU_LIEU = re.compile(r"^Đủ dữ liệu mọi biến phân tích \(complete case\): ([\d.]+/[\d.]+) (\([\d.,]+%\))\.?\s*$")
+
+
+_THIEU_THEO_BIEN = re.compile(r"^Dữ liệu thiếu theo từng [^():]+(?:\(đếm trước khi loại[^)]*\))?: (.+)$")
+_THIEU_0 = re.compile(r"^(.+) thiếu ở 0 (người|SNP|nguồn|thử nghiệm)$")
+
+
+def _khong_ai_thieu(d: str) -> str:
+    """«A thiếu ở 0 người · B thiếu ở 0 người; 0 người thiếu bị loại» ⇒ «không người nào thiếu A hoặc B» (24/12/2026).
+    Có một biến thiếu thật thì giữ nguyên bảng kê theo từng biến."""
+    m = _THIEU_THEO_BIEN.match(d.rstrip())
+    if not m:
+        return d
+    bien, _, duoi = m[1].partition("; 0 ")
+    muc = [_THIEU_0.match(x.strip()) for x in bien.split(" · ")]
+    if not all(muc) or re.search(r"\d", duoi):
+        return d
+    ten = [f"«{x[1].strip('`')}»" for x in muc]
+    noi = " hoặc ".join(filter(None, [", ".join(ten[:-1]), ten[-1]]))
+    return f"Dữ liệu thiếu: không {muc[0][2]} nào thiếu {noi}.  "
 
 
 def _gon_so_nguoi_phan_tich(dong: List[str], don_vi: str = "người") -> List[str]:
@@ -983,17 +1057,18 @@ def ban_sach(van: str, out_dir: Path, study: str) -> Tuple[str, List[str]]:
             ds, phu = _rut_ket_qua(_bang_mot_nhom(ds), bang, _thiet_ke(Path(out_dir)) == "qualitative",
                                    hi if isinstance(hi, dict) else None)
             bo_sung += phu
-        ho = [x for d in ds for x in [_lam_sach_dong(d, nhan, nhom)] if x is not None]
+        ho = [_khong_ai_thieu(x) for d in ds for x in [_lam_sach_dong(d, nhan, nhom)] if x is not None]
         if h:
             ra.append(_lam_sach_dong(h, nhan, nhom) or h)
         ra += (_gon_so_sanh_tho(_gon_so_nguoi_phan_tich(ho, _don_vi_bai(Path(out_dir))), rr_chinh)
                if h.startswith("## III.") else ho)
     if any(x.strip() for x in bo_sung):
-        them = _gon_so_sanh_tho([x for d in bo_sung for x in [_lam_sach_dong(d, nhan, nhom)] if x is not None],
-                                rr_chinh)
+        them = _gon_so_sanh_tho([_khong_ai_thieu(x) for d in bo_sung for x in [_lam_sach_dong(d, nhan, nhom)]
+                                 if x is not None], rr_chinh)
         vi = next((i for i, d in enumerate(ra) if d.startswith("## PHỤ LỤC")), len(ra))
         ra[vi:vi] = [TIEU_DE_BO_SUNG, "", *them, "", "---", ""]
-    ra = _tron_so(_p_cua_ban_nop(ra), _thiet_ke(Path(out_dir)).startswith("prediction"))
+    with _theo_so_goc(Path(out_dir)):
+        ra = _tron_so(_p_cua_ban_nop(ra), _thiet_ke(Path(out_dir)).startswith("prediction"))
     ra = _bo_luu_y_lap(_ten_hinh_gon(_bo_so_nguoi_lap(ra)))
     moi, thua = _danh_so_lai("\n".join(_danh_so_bang(ra)))
     moi = _danh_so_hinh(moi)
@@ -1003,7 +1078,19 @@ def ban_sach(van: str, out_dir: Path, study: str) -> Tuple[str, List[str]]:
                            _don_vi_bai(Path(out_dir)))
     # 24/12/2026: lời người viết trả lời ô chờ vào SAU bước hạ chữ hoa của bộ sinh («— CHƯA chứng minh được…»)
     moi = _HOA_NHAN_MANH.sub(_ha_nhan_manh, G7.ha_chu_nhan_manh_g7(moi))
-    return re.sub(r"\n{3,}", "\n\n", _CO_CHE_BO.sub("", _gop_trich_dan(moi))).strip() + "\n", thua
+    moi = re.sub(r"\n{3,}", "\n\n", _CO_CHE_BO.sub("", _gop_trich_dan(moi))).strip() + "\n"
+    return _dau_tru(moi), thua
+
+
+#: gạch nối đứng làm dấu trừ của một con số; gạch trong mã, khoảng trang, đường dẫn thì có chữ hoặc số đứng trước
+_GACH_LA_DAU_TRU = re.compile(r"(?<![\w–−\-/.,)\]])-(?=\d)")
+
+
+def _dau_tru(van: str) -> str:
+    """Dấu trừ của số in bằng «−» ở cả bài: bộ máy in gạch nối «-6,43», người viết gõ «−6,43», một bài có hai kiểu
+    (24/12/2026, bài đồng thuận hai phép đo). Danh mục tài liệu và dòng hình giữ nguyên."""
+    return "\n".join(d if d.startswith("![") or _TLTK_DONG.match(d) else _GACH_LA_DAU_TRU.sub("−", d)
+                     for d in van.split("\n"))
 
 
 #: từ nhấn mạnh viết hoa đứng giữa câu trong ô bảng (bộ hạ chữ chung bỏ qua dòng bảng); hai bên phải là chữ thường
@@ -1104,20 +1191,21 @@ def _day_so(van: str) -> List[str]:
     return [x.strip(".,") for x in _SO.findall(t)]
 
 
-def so_mat(van: str, sach: str) -> List[str]:
+def so_mat(van: str, sach: str, out_dir: Optional[Path] = None) -> List[str]:
     """Số ở Tóm tắt, Kết quả, Kết luận của bản .md không còn trong bản sạch — phải rỗng. Không tính các dòng
     `_gon_so_sanh_tho` chủ ý gộp hoặc bỏ (tỷ số chênh thô, chuỗi phép kiểm ngược chiều, mô hình của phân tích tác
-    hại)."""
+    hại). `out_dir`: thư mục đề tài, để làm tròn theo số gốc đúng như `ban_sach` đã làm."""
     def _giu(ds: List[str]) -> List[str]:
-        return [d for d in _gon_so_sanh_tho(ds, True) if not (_CHEP_TU.match(d) or _DONG_MAY.match(d))]
+        return [_khong_ai_thieu(d) for d in _gon_so_sanh_tho(ds, True) if not (_CHEP_TU.match(d) or _DONG_MAY.match(d))]
 
     lay = "\n".join("\n".join(_giu(ds))
                     for h, ds in _tach_phan(van) if h.startswith(("## TÓM TẮT", "## III.", "## V."))
                     for ds in [[h, *ds]])
     lay = re.sub(rf"{_TEN_CHUAN} mục {_SO_MUC}", "", lay)  # số mục của bảng kiểm không phải số liệu của bài
     con, goc = _tap_so(sach), lay.split("\n")
-    mat = {x for d, t in zip(goc, _tron_so(_p_cua_ban_nop(goc))) for x, y in _cap_so(d, t)
-           if x not in con and y not in con}
+    with _theo_so_goc(out_dir):
+        tron = _tron_so(_p_cua_ban_nop(goc))
+    mat = {x for d, t in zip(goc, tron) for x, y in _cap_so(d, t) if x not in con and y not in con}
     return sorted(mat)
 
 
@@ -1239,7 +1327,7 @@ def ghi_word(out_dir: Path, study: str, tap_chi: str = "") -> Dict[str, Any]:
     luu = giu_ban_sua_tay(p)
     van, sach, thua = _dung_word(out_dir, study, p, tap_chi)
     dong_dau(p, dau_ban_md(van))
-    return {"tep": p, "tltk_khong_dan": thua, "so_mat": so_mat(van, sach), "ban_luu": luu,
+    return {"tep": p, "tltk_khong_dan": thua, "so_mat": so_mat(van, sach, out_dir), "ban_luu": luu,
             "chu_cua_he": chu_cua_he_con_lai(sach), "nguon_chua_doc": nguon_chua_doc(sach)}
 
 
