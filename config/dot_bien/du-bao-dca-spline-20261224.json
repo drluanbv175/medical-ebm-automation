@@ -77,8 +77,8 @@
       "ma": "DCA-NGUONG-TANG",
       "chot": "[Dự báo 24/12] dải ngưỡng phải tăng ngặt",
       "tep": "tools/chay_sap_g6.py",
-      "cu": "                or any(b <= a for a, b in zip(v, v[1:])):\n",
-      "moi": "                or False:\n",
+      "cu": "                or any(b <= a for a, b in zip(v, v[1:])):\n            return [f\"{ten}: cần danh sách 2–60",
+      "moi": "                or False:\n            return [f\"{ten}: cần danh sách 2–60",
       "test": "tests/test_du_bao_duong_cong_quyet_dinh_20261224.py::test_kieu_cua_nguong_quyet_dinh"
     },
     {
