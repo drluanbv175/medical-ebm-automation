@@ -306,7 +306,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
             ("Dùng NSAID trong 30 ngày trước đi kèm odds xuất huyết tiêu hoá trên cao hơn có ý nghĩa thống kê (OR "
              "hiệu chỉnh {or_hieu_chinh}; KTC 95% {or_hieu_chinh_duoi}–{or_hieu_chinh_tren}; p = {or_hieu_chinh_p}). "
              "Về ý nghĩa lâm sàng, thiết kế bệnh–chứng không ước lượng được nguy cơ tuyệt đối; với biến cố hiếm, OR "
-             "xấp xỉ nguy cơ tương đối nên mức tăng khoảng hai phần ba là đáng kể ở người cao tuổi."),
+             "xấp xỉ nguy cơ tương đối nên mức chênh này là đáng kể ở người cao tuổi."),
             ("Chiều liên quan phù hợp với phân tích chuỗi ca tự đối chứng trên 7 cơ sở dữ liệu châu Âu của Masclee và "
              "cộng sự (2014): NSAID không chọn lọc đơn trị đi kèm tỷ suất xuất huyết tiêu hoá trên 4,3 lần (PMID "
              "24937265). Thiết kế và định nghĩa phơi nhiễm khác nhau nên độ lớn không so trực tiếp được; tác giả "

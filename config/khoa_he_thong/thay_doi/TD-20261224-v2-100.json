@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261224-v2-100",
+ "phien_ban": 2,
+ "luc": "2026-12-24T05:04:19Z",
+ "ly_do": "Can thiệp không ngẫu nhiên nêu đúng cách phân nhóm; sổ đột biến cho số và tên nhóm bản nộp",
+ "tep": [
+  "config/dot_bien/doc-bai-khong-ngau-nhien-20261224.json",
+  "config/dot_bien/so-va-ten-nhom-ban-nop-20261224.json",
+  "tests/test_doc_bai_can_thiep_khong_ngau_nhien_20261224.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "8e7f6aef"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

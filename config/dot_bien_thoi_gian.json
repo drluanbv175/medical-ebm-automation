@@ -289,6 +289,7 @@
   "tests/test_do_lap_g6_20261206.py": 4.0,
   "tests/test_do_lon_viet_bang_chu_20261224.py::test_bang_ket_qua_chinh_ghi_sai_phan_so": 3.0,
   "tests/test_do_lon_viet_bang_chu_20261224.py::test_dung_do_lon_hoac_khong_noi_ve_ty_so_thi_im": 3.0,
+  "tests/test_do_lon_viet_bang_chu_20261224.py::test_ho_so_benh_chung_khong_viet_san_do_lon_khi_or_doi_theo_kich_ban": 2.5,
   "tests/test_do_lon_viet_bang_chu_20261224.py::test_ket_luan_ban_thao_ghi_sai_phan_so_la_block": 3.0,
   "tests/test_do_lon_viet_bang_chu_20261224.py::test_muc_2_ghi_sai_phan_so": 3.0,
   "tests/test_do_lon_viet_bang_chu_20261224.py::test_phan_so_gan_nhat": 3.0,

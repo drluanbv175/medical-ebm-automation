@@ -1,0 +1,20 @@
+{
+ "ma": "TD-20261224-v2-106",
+ "phien_ban": 2,
+ "luc": "2026-12-24T05:04:21Z",
+ "ly_do": "Bản thảo không chép kế hoạch kiểm chéo của SAP như việc đã làm; không viết «p = <»",
+ "tep": [
+  "tests/test_dien_giai_so_trang_thai_20261010.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "01257f3c"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

@@ -99,3 +99,10 @@ def test_kich_ban_tong_quan_gop_khong_viet_san_do_lon():
     for van in ma_nguon:
         assert "do không có không đồng nhất" not in van
     assert ma_nguon[0].count("{rr_gop_muc}") == 3 and ma_nguon[1].count("{rr_gop_muc}") == 3
+
+
+def test_ho_so_benh_chung_khong_viet_san_do_lon_khi_or_doi_theo_kich_ban():
+    """60 kịch bản, 24/12/2026: bài ghép cặp (OR 2,45) dùng lại lời của bài gốc (OR 1,68) nên kể «tăng hai phần ba»."""
+    van = HS.ho_so_sau_g6()["benh_chung"]["dien_giai"]["muc_2"]
+    assert "{or_hieu_chinh}" in van
+    assert not DG._DO_LON_CHU.search(van)

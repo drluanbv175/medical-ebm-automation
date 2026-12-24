@@ -1,0 +1,21 @@
+{
+ "ma": "TD-20261224-v2-97",
+ "phien_ban": 2,
+ "luc": "2026-12-24T05:04:19Z",
+ "ly_do": "Bài bắt chéo và bậc thang nói đúng phương pháp, người tuân thủ, lực mẫu",
+ "tep": [
+  "config/dot_bien/doc-bai-bat-cheo-bac-thang-20261224.json",
+  "tests/test_doc_bai_bat_cheo_bac_thang_20261224.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "28c69624"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

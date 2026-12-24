@@ -1,0 +1,21 @@
+{
+ "ma": "TD-20261224-v2-105",
+ "phien_ban": 2,
+ "luc": "2026-12-24T05:04:21Z",
+ "ly_do": "Đơn vị đếm, báo cáo ca, can thiệp không ngẫu nhiên và bài Delphi đọc được như bài báo",
+ "tep": [
+  "tests/test_bien_the_delphi_20261216.py",
+  "tests/test_bien_the_sinh_thai_20261217.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "49bf6966"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

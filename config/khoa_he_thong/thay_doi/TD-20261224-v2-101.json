@@ -1,0 +1,20 @@
+{
+ "ma": "TD-20261224-v2-101",
+ "phien_ban": 2,
+ "luc": "2026-12-24T05:04:20Z",
+ "ly_do": "Sổ đột biến cho gộp REML và khoảng tin cậy Hartung–Knapp",
+ "tep": [
+  "config/dot_bien/gop-reml-hartung-knapp-20261224.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "c49998e2"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
