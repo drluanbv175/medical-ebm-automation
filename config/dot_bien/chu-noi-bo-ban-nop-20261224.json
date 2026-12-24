@@ -13,8 +13,8 @@
       "ma": "NB-QUET-HOP",
       "chot": "[Đọc bản sạch như phản biện 24/12] quét cả «hộp «…»», «bộ tính», «PI»",
       "tep": "tools/ban_nop_g7.py",
-      "cu": "|hộp «|\\bphạm vi bộ máy\\b|\\bbộ tính\\b|\\bPI\\b(?! \\d)\")",
-      "moi": "\")",
+      "cu": "|hộp «|\\bphạm vi bộ máy\\b|\\bbộ tính\\b|\\bPI\\b(?! \\d)|\"",
+      "moi": "|\"",
       "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_quet_bat_moi_kieu_chu_cua_he"
     },
     {

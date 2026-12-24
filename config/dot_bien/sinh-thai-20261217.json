@@ -293,8 +293,8 @@
       "ma": "ST-KB-HAI-HUONG",
       "chot": "[Sinh thái] Hạn chế nêu chiều sai lệch phơi nhiễm gộp (STROBE 19)",
       "tep": "tools/gia_lap_bien_the_kho.py",
-      "cu": "\"vực, với dữ liệu gộp sai lệch có thể lệch theo cả hai hướng; nhiễu",
-      "moi": "\"vực; nhiễu",
+      "cu": "với dữ liệu gộp sai lệch có \"\n                  \"thể lệch theo cả hai hướng; nhiễu",
+      "moi": "với dữ liệu gộp; \"\n                  \"nhiễu",
       "test": "tests/test_bien_the_sinh_thai_20261217.py"
     },
     {

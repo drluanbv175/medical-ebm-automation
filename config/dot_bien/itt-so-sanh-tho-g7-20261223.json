@@ -205,7 +205,7 @@
    "ma": "BL-KICH-BAN",
    "chot": "[Bản thảo G7 23/12] tác giả giả lập bỏ câu độ chính xác thì phép quét bắt",
    "tep": "tools/gia_lap_ho_so_sau_g6.py",
-   "cu": "độ chính xác có hạn — KTC 95% của RR trải \"",
+   "cu": "độ chính xác có hạn — KTC 95% của RR trải từ {rr_duoi} đến \"",
    "moi": "\"",
    "test": "tests/test_ban_luan_doi_chieu_han_che_20261223.py::test_moi_kich_ban_gia_lap_co_ban_luan_du_noi_dung"
   }

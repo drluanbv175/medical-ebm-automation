@@ -517,8 +517,8 @@
    "ma": "NMA-HAN-CHE-NHAT-QUAN",
    "chot": "[Kịch bản] PRISMA-NMA 25: Bàn luận nêu giả định nhất quán",
    "tep": "tools/gia_lap_bien_the_kho.py",
-   "cu": "             \"tin cậy; giả định bắc cầu và giả định nhất quán chỉ kiểm được ở các vòng khép kín của mạng lưới — \"\n             \"không phát hiện không nhất quán không chứng minh mạng lưới nhất quán.\"),",
-   "moi": "             \"tin cậy.\"),",
+   "cu": "khoảng tin cậy; giả định bắc cầu và giả \"\n             \"định nhất quán chỉ kiểm được ở các vòng khép kín của mạng lưới — không phát hiện không nhất quán không \"\n             \"chứng minh mạng lưới nhất quán.\"),",
+   "moi": "khoảng tin cậy.\"),",
    "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
   },
   {

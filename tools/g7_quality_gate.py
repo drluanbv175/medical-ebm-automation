@@ -1286,6 +1286,11 @@ def o_cho_co_du_kien(out_dir: Path, study: str, text: str, design_code: Optional
                      if co and dau_hieu in (text or "")]
 
 
+def _than_bai(text: str) -> str:
+    """Phần trước Tài liệu tham khảo và Phụ lục."""
+    return re.split(r"^##\s+(?:TÀI LIỆU THAM KHẢO|PHỤ LỤC)", text or "", maxsplit=1, flags=re.MULTILINE)[0]
+
+
 # 24/12/2026 (đọc bài mô hình dự báo): bản thảo viết «kiểm chéo SPSS–R khớp» trong khi tệp kiểm chéo ghi KHONG_DO_DUOC.
 _KHAI_KIEM_CHEO = re.compile(r"kiểm chéo|(?:tính|chạy|phân tích) lại độc lập", re.IGNORECASE)
 _PHU_DINH_KIEM_CHEO = re.compile(
@@ -1306,9 +1311,8 @@ def khai_kiem_cheo_khong_chung(out_dir: Path, text: str) -> List[str]:
     if not cong:
         return []
     dat = {pm for g in cong for pm, tt in (KC.trang_thai(d, g).get("phan_mem") or {}).items() if tt == KC.KHOP}
-    than = re.split(r"^##\s+(?:TÀI LIỆU THAM KHẢO|PHỤ LỤC)", text or "", maxsplit=1, flags=re.MULTILINE)[0]
     loi: List[str] = []
-    for cau in re.split(r"(?<=[.;!?])\s+|\n", strip_placeholder_blocks(than)):
+    for cau in re.split(r"(?<=[.;!?])\s+|\n", strip_placeholder_blocks(_than_bai(text))):
         if not _KHAI_KIEM_CHEO.search(cau) or _PHU_DINH_KIEM_CHEO.search(cau):
             continue
         thieu = [pm for pm, mau in _PHAN_MEM_KIEM_CHEO.items() if mau.search(cau) and pm not in dat]
@@ -1335,7 +1339,7 @@ def lech_alpha_g7(out_dir: Path, study: str, text: str) -> List[str]:
                                            str(g3.get("hypothesis_type") or ""))
     if not isinstance(a, (int, float)) or isinstance(a, bool):
         return []
-    than = re.split(r"^##\s+(?:TÀI LIỆU THAM KHẢO|PHỤ LỤC)", text or "", maxsplit=1, flags=re.MULTILINE)[0]
+    than = _than_bai(text)
     loi: List[str] = []
     for m in re.finditer(r"(?:α|\balpha)\s*=\s*(\d+(?:[.,]\d+)?)(?:\s*\(([^)]*)\))?", than):
         so, ngoac = m.group(1), m.group(2) or ""
