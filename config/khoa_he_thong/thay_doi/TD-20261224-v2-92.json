@@ -1,0 +1,26 @@
+{
+ "ma": "TD-20261224-v2-92",
+ "phien_ban": 2,
+ "luc": "2026-12-24T04:25:56Z",
+ "ly_do": "Lời bác sĩ 24/12/2026: thẩm định độc lập bảy bước trước mọi kết luận và khuyến nghị (KNT-01.10). Gương hai tệp agent từ repo gốc sau khi PR gốc 928 đã gộp; chỉ thêm luật, không đổi mã chạy, cổng hay thước đo nào.",
+ "tep": [
+  ".claude/agents/_TU-CHINH-SUA-PROTOCOL.md",
+  ".claude/agents/tham-dinh-dau-ra.md",
+  "runtime/manifests/agent_source_manifest.csv"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "6dee26710e4a9e91befe9bff92f6c4bbb0f5233e"
+  },
+  {
+   "loai": "pr",
+   "gia_tri": "drluanbv175/EBM-drluanbv175#928"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
