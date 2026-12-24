@@ -144,6 +144,46 @@
    "cu": "        *(BT.sap_g4(hon_hop, \"bang_gia\") or\n",
    "moi": "        *(None or\n",
    "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_ke_hoach_phan_tich_in_khung_bang1_cua_bien_the"
+  },
+  {
+   "ma": "B1N-SO-DO-KC",
+   "chot": "[Bảng 1 đúng biến nền 25/12] số đo ở mốc theo dõi dùng để tính kết cục lọt vào bảng nền",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "        elif not v and c in do_kc and _NHAN_MOC_SAU.search(bo_dau(truong.get(\"Field Label\"))):\n",
+   "moi": "        elif False:\n",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_so_do_o_moc_theo_doi_dung_de_tinh_ket_cuc_khong_vao_bang"
+  },
+  {
+   "ma": "B1N-SO-DO-NHAN",
+   "chot": "[Bảng 1 đúng biến nền 25/12] bỏ nhầm số đo lúc vào chỉ vì kết cục có dùng tới nó",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "        elif not v and c in do_kc and _NHAN_MOC_SAU.search(bo_dau(truong.get(\"Field Label\"))):\n",
+   "moi": "        elif not v and c in do_kc:\n",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_so_do_o_moc_theo_doi_dung_de_tinh_ket_cuc_khong_vao_bang"
+  },
+  {
+   "ma": "B1N-SO-DO-VAI",
+   "chot": "[Bảng 1 đúng biến nền 25/12] bỏ nhầm biến đã có vai ở ma trận",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "        elif not v and c in do_kc and _NHAN_MOC_SAU.search(bo_dau(truong.get(\"Field Label\"))):\n",
+   "moi": "        elif c in do_kc and _NHAN_MOC_SAU.search(bo_dau(truong.get(\"Field Label\"))):\n",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_so_do_o_moc_theo_doi_dung_de_tinh_ket_cuc_khong_vao_bang"
+  },
+  {
+   "ma": "B1N-SO-DO-CONG-THUC",
+   "chot": "[Bảng 1 đúng biến nền 25/12] bỏ theo nhãn dù không kết cục nào tính từ cột đó",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "        elif not v and c in do_kc and _NHAN_MOC_SAU.search(bo_dau(truong.get(\"Field Label\"))):\n",
+   "moi": "        elif not v and _NHAN_MOC_SAU.search(bo_dau(truong.get(\"Field Label\"))) and do_kc.setdefault(c, \"?\"):\n",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_so_do_o_moc_theo_doi_dung_de_tinh_ket_cuc_khong_vao_bang"
+  },
+  {
+   "ma": "B1N-SO-DO-PHAI-SINH",
+   "chot": "[Bảng 1 đúng biến nền 25/12] không đọc biến nguồn ở bảng biến phái sinh",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "    tinh = {**bo_bien, **doc_phai_sinh(Path(out_dir))}\n",
+   "moi": "    tinh = {**bo_bien}\n",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_so_do_o_moc_theo_doi_dung_de_tinh_ket_cuc_khong_vao_bang"
   }
  ]
 }

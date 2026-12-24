@@ -37,15 +37,17 @@ TRUONG = {"ha_t1": ("kham_dau", "Huyết áp"), "dong_y": ("Sàng lọc", "Đồ
           "benh": ("kham_dau", "Bệnh kèm")}
 
 
-def _de_tai(d: Path, ma_tran=MA_TRAN) -> Path:
+def _de_tai(d: Path, ma_tran=MA_TRAN, them=()) -> Path:
     with (d / MT.TEP_MA_TRAN).open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, MT.COT)
         w.writeheader()
         w.writerows([{**dict.fromkeys(MT.COT, ""), **dict(zip(MT.COT_BAT_BUOC, r))} for r in ma_tran])
     with (d / MT.TEP_BO_BIEN).open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["Variable / Field Name", "Form Name", "Field Type", "Field Label"])
-        w.writerows([[b, phieu, "text", nhan] for b, (phieu, nhan) in TRUONG.items()])
+        w.writerow(["Variable / Field Name", "Form Name", "Field Type", "Field Label",
+                    "Choices, Calculations, OR Slider Labels"])
+        w.writerows([[b, phieu, "text", nhan, ""] for b, (phieu, nhan) in TRUONG.items()])
+        w.writerows(them)
     return d
 
 
@@ -68,6 +70,32 @@ def test_o_chon_nhieu_xet_theo_truong_goc_va_khong_co_ma_tran_thi_khong_doan(tmp
     trong = tmp_path / "trong"
     trong.mkdir()
     assert MT.bien_ngoai_bang1(trong, ["ha_t3", "ket_cuc_chinh"], ["ha_t3"]) == {}
+
+
+def test_so_do_o_moc_theo_doi_dung_de_tinh_ket_cuc_khong_vao_bang(tmp_path):
+    """Bài chuỗi ca in «Huyết áp tâm thu tuần 12» ở bảng đặc điểm nền: cột không có ở ma trận, phiếu nhập không nói gì,
+    nhưng kết cục được tính từ chính nó. Phải có CẢ công thức lẫn nhãn nói mốc theo dõi thì mới bỏ."""
+    ma = [*MA_TRAN, ("1", "HbA1c", "hiep_bien", "hba1c", "lien_tuc")]
+    them = [["ha_dat", "phieu", "calc", "Đạt đích ở tuần 12", "if([ha_tho] < 130, 1, 0)"],
+            ["bien_co", "phieu", "calc", "Tụt huyết áp", "if([ha_vao] - [ha_cuoi] > 40 and [nv] = '1' and "
+                                                         "[hba1c] > 7, 1, 0)"],
+            ["ha_tho", "phieu", "text", "Huyết áp tâm thu tuần 12 (mmHg)", ""],
+            ["ha_cuoi", "phieu", "text", "Huyết áp tháng thứ 6 (mmHg)", ""],
+            ["ha_vao", "phieu", "text", "Huyết áp tâm thu lúc chẩn đoán (mmHg)", ""],
+            ["nv", "phieu", "radio", "Nhập viện trong 12 tháng trước", "1, Có | 0, Không"],
+            ["hba1c", "phieu", "text", "HbA1c tuần 12 (%)", ""],
+            ["can_nang", "phieu", "text", "Cân nặng tuần 12 thai kỳ (kg)", ""]]
+    d = _de_tai(tmp_path, ma, them)
+    bo = MT.bien_ngoai_bang1(d, [x[0] for x in them[2:]])
+    assert bo == {"ha_tho": "số đo ở mốc theo dõi dùng để tính kết cục «ha_dat»",
+                  "ha_cuoi": "số đo ở mốc theo dõi dùng để tính kết cục «bien_co»"}
+    # công thức nằm ở bảng biến phái sinh thay cho ô calc
+    d2 = tmp_path / "phai_sinh"
+    d2.mkdir()
+    _de_tai(d2, MA_TRAN, [x for x in them if x[0] != "ha_dat"])
+    (d2 / MT.TEP_PHAI_SINH).write_text("ten_bien,nhan,bien_nguon\nha_dat,Đạt đích,ha_tho\n", encoding="utf-8",
+                                       newline="\n")
+    assert "ha_dat" in MT.bien_ngoai_bang1(d2, ["ha_tho"])["ha_tho"]
 
 
 def test_bien_phan_bo_chi_khi_dung_mot_bien_phoi_nhiem(tmp_path):

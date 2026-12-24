@@ -917,16 +917,26 @@ _PHIEU_SANG_LOC = re.compile(r"(?:^|_)(?:sang_loc|tuyen_chon|tieu_chuan|dong_y|d
 _PHIEU_KET_CUC = re.compile(r"(?:^|_)(?:theo_doi|ket_cuc|bien_co|ton_hai|follow|outcome|adverse)")
 #: STROBE mục 14c: thời gian theo dõi được tóm tắt cùng đặc điểm người tham gia dù nằm ở phiếu theo dõi
 _NHAN_TG_THEO_DOI = re.compile(r"thoi gian theo doi|follow-?up (?:time|duration)|duration of follow")
+#: nhãn nói phép đo ở một mốc sau khi vào («tuần 12», «tháng 6»); «trong 12 tháng trước» có số đứng trước nên không khớp
+_NHAN_MOC_SAU = re.compile(r"\b(?:tuan|thang) (?:thu )?[1-9]\d*\b")
+
+
+def _nguon_cong_thuc(r: Mapping[str, str]) -> List[str]:
+    """Biến nguồn của một biến tính: ô calc của bộ biến («if([ha] < 130, 1, 0)») hoặc cột bien_nguon của bảng biến phái
+    sinh."""
+    calc = r.get("Choices, Calculations, OR Slider Labels") if _chuan_thuoc_tinh(
+        "Field Type", r.get("Field Type")) == "calc" else ""
+    return re.findall(r"\[(\w+)", str(calc or "")) + [x for x in re.split(r"[,;\s]+", r.get("bien_nguon") or "") if x]
 
 
 def bien_ngoai_bang1(out_dir: Path, cot: Iterable[str], hang_so: Iterable[str] = ()) -> Dict[str, str]:
     """{cột: lý do} của các cột KHÔNG vào Bảng 1 khi đặc tả không tự khai biến của bảng.
 
     Theo thứ tự: vai ở ma trận (kết cục, tổn hại, cờ quần thể, trọng số…; định nghĩa thay thế của một kết cục; lần đo
-    lặp sau lần đầu), rồi phiếu nhập liệu của cột mà ma trận không nhắc tới (phiếu sàng lọc, phiếu theo dõi hoặc kết
-    cục, trừ thời gian theo dõi), rồi cột chỉ có một giá trị (`hang_so`, nơi gọi đếm trên quần thể phân tích). Biến khai
-    `mo_ta` luôn được giữ. Ô chọn nhiều «x___1» xét theo trường gốc «x». Không đọc được ma trận ⇒ {} — không đoán theo
-    tên."""
+    lặp sau lần đầu), rồi cột mà ma trận không nhắc tới: số đo ở mốc theo dõi mà một kết cục được tính từ đó (cần cả
+    công thức lẫn nhãn nói mốc), phiếu nhập liệu (phiếu sàng lọc, phiếu theo dõi hoặc kết cục, trừ thời gian theo dõi);
+    rồi cột chỉ có một giá trị (`hang_so`, nơi gọi đếm trên quần thể phân tích). Biến khai `mo_ta` luôn được giữ. Ô chọn
+    nhiều «x___1» xét theo trường gốc «x». Không đọc được ma trận ⇒ {} — không đoán theo tên."""
     import dinh_nghia_thay_the as DTT  # noqa: PLC0415
 
     dong = doc_ma_tran(Path(out_dir))[0]
@@ -940,6 +950,9 @@ def bien_ngoai_bang1(out_dir: Path, cot: Iterable[str], hang_so: Iterable[str] =
             vai.setdefault(b, set()).add(str(r.get("vai_tro") or "").strip())
     thay = {d["bien"]: d for d in DTT.ghep(dong)[0]}
     lan_sau = {c for ds in cap_lan_do(dong)[0].values() for c in ds[1:]}
+    tinh = {**bo_bien, **doc_phai_sinh(Path(out_dir))}
+    do_kc = {x: b for b in (*vai, *thay) if vai.get(b, set()) & VAI_NGOAI_BANG1
+             or b in thay and thay[b]["vai_thay"] in VAI_NGOAI_BANG1 for x in _nguon_cong_thuc(tinh.get(b) or {})}
     hang_so, ra = set(hang_so), {}
     for c in cot:
         goc = str(c).split("___")[0]
@@ -954,6 +967,8 @@ def bien_ngoai_bang1(out_dir: Path, cot: Iterable[str], hang_so: Iterable[str] =
             ra[c] = f"định nghĩa thay thế của kết cục «{thay[c]['thay']}»"
         elif c in lan_sau:
             ra[c] = "lần đo lặp sau lần đo đầu"
+        elif not v and c in do_kc and _NHAN_MOC_SAU.search(bo_dau(truong.get("Field Label"))):
+            ra[c] = f"số đo ở mốc theo dõi dùng để tính kết cục «{do_kc[c]}»"
         elif not v and _PHIEU_SANG_LOC.search(phieu):
             ra[c] = f"phiếu sàng lọc «{truong.get('Form Name')}»"
         elif not v and _PHIEU_KET_CUC.search(phieu) and not _NHAN_TG_THEO_DOI.search(bo_dau(truong.get("Field Label"))):
