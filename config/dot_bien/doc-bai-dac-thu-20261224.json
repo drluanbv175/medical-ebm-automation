@@ -693,8 +693,24 @@
       "ma": "DT-LOC-QUAN-THE",
       "chot": "[Bệnh–chứng chân thực 24/12] sổ sàng lọc giả lập chỉ đếm người thuộc quần thể phân tích",
       "tep": "tools/gia_lap_tron_vong.py",
-      "cu": "                    if v and _trong_quan_the(r, ts.get(\"loc\")):\n",
-      "moi": "                    if v:\n",
+      "cu": "            hang = [r for r in hang_quan_the(tep, ts.get(\"loc\"), self.out, self.study) if r.get(bien)]\n",
+      "moi": "            hang = [r for r in hang_quan_the(tep, \"\", self.out, self.study) if r.get(bien)]\n",
+      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_so_do_gia_lap_chi_dem_nguoi_thuoc_quan_the_phan_tich"
+    },
+    {
+      "ma": "DT-LOC-PHAI-SINH",
+      "chot": "[Bệnh–chứng chân thực 24/12] cột lọc là biến phái sinh thì tính bằng công thức đã duyệt",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "    if m[1] not in hang[0]:\n        import bien_phai_sinh as BPS",
+      "moi": "    if m[1] not in hang[0]:\n        return []\n        import bien_phai_sinh as BPS",
+      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_so_do_gia_lap_loc_theo_bien_phai_sinh"
+    },
+    {
+      "ma": "DT-LOC-CA-DU",
+      "chot": "[Bệnh–chứng chân thực 24/12] sơ đồ đếm người đủ biến của từng nhóm, không chia theo tỷ lệ",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "            hang = du if len(du) == n_cuoi else hang\n",
+      "moi": "            hang = hang if len(du) == n_cuoi else hang\n",
       "test": "tests/test_doc_bai_dac_thu_20261224.py::test_so_do_gia_lap_chi_dem_nguoi_thuoc_quan_the_phan_tich"
     }
   ]

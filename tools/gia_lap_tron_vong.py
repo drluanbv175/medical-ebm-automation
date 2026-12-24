@@ -114,10 +114,29 @@ def _text(v: Any) -> str:
     return re.sub(r"\s*\(GIẢ LẬP CANARY[^)]*\)", "", _nfc(v)).strip()
 
 
-def _trong_quan_the(hang: Mapping[str, Any], loc: Any) -> bool:
-    """Hàng dữ liệu có thuộc quần thể phân tích `loc` («cột == giá trị») không; không khai lọc ⇒ mọi hàng."""
+def hang_quan_the(tep: Path, loc: Any, out_dir: Path, study: str) -> List[Dict[str, str]]:
+    """Hàng của tệp dữ liệu khoá thuộc quần thể phân tích `loc` («cột == giá trị»); không khai lọc ⇒ mọi hàng. Cột lọc
+    là biến phái sinh (tệp khoá không có) ⇒ tính bằng đúng công thức đã duyệt mà G6 dùng."""
+    with tep.open(encoding="utf-8", newline="") as f:
+        hang = [{k: str(v or "").strip() for k, v in r.items() if k} for r in csv.DictReader(f)]
     m = re.fullmatch(r"\s*(\w+)\s*==\s*(\S+)\s*", str(loc or ""))
-    return not m or str(hang.get(m[1]) or "").strip().removesuffix(".0") == m[2].removesuffix(".0")
+    if not m or not hang:
+        return hang
+    if m[1] not in hang[0]:
+        import bien_phai_sinh as BPS  # noqa: PLC0415
+        import pandas as pd  # noqa: PLC0415
+
+        df, _ = BPS.ap_dung_cho_phan_tich(pd.read_csv(tep), Path(out_dir), study, [m[1]])
+        for r, v in zip(hang, df[m[1]]):
+            r[m[1]] = "" if v != v else f"{v:g}"
+    return [r for r in hang if r[m[1]].removesuffix(".0") == m[2].removesuffix(".0")]
+
+
+def hang_du_bien(hang: List[Dict[str, str]], ts: Mapping[str, Any]) -> List[Dict[str, str]]:
+    """Các hàng có đủ mọi cột mà tham số phân tích `ts` nhắc tới (phân tích ca đầy đủ)."""
+    cot = {x for v in ts.values() for x in (v if isinstance(v, list) else [v])
+           if isinstance(x, str) and x in (hang[0] if hang else {})}
+    return [r for r in hang if all(r[c] for c in cot)]
 
 
 def moi_truong_ky() -> Dict[str, str]:
@@ -3136,20 +3155,17 @@ class TronVong:
                   {})
         nhom, kc = ts.get("group") or ts.get("nhom"), ts.get("outcome")
         for tep in sorted((self.out / "05_clean_locked").glob("*.csv")) if nhom else []:
-            with tep.open(encoding="utf-8", newline="") as f:
-                hang = [{k: str(v or "").strip() for k, v in r.items() if k} for r in csv.DictReader(f)]
+            hang = hang_quan_the(tep, ts.get("loc"), self.out, self.study)
             if not hang or nhom not in hang[0]:
                 return {}
-            hang = [r for r in hang if r[nhom] and _trong_quan_the(r, ts.get("loc"))]
-            cot = {x for v in ts.values() for x in (v if isinstance(v, list) else [v])
-                   if isinstance(x, str) and x in (hang[0] if hang else {})}
-            du = hang if n_cuoi == len(hang) else [r for r in hang if all(r[c] for c in cot)]
+            hang = [r for r in hang if r[nhom]]
+            du = hang if n_cuoi == len(hang) else hang_du_bien(hang, ts)
             if len(du) != n_cuoi:
                 return {}
             theo = {t: (lambda r, a=a: (r[nhom].removesuffix(".0") == "1") is a)
                     for t, a in zip(ten_nhanh, (True, False))}
             return {t: {"phan_tich": sum(map(la, du)), "loai": sum(map(la, hang)) - sum(map(la, du)),
-                        "mat": sum(1 for r in hang if la(r) and not r[kc]) if kc in cot else None}
+                        "mat": sum(1 for r in hang if la(r) and not r[kc]) if kc and kc in hang[0] else None}
                     for t, la in theo.items()}
         return {}
 
@@ -3286,14 +3302,12 @@ class TronVong:
             return self._chia_nhanh_giai_thua(ten_nhanh, n_cuoi, ts)
         dem1 = dem = 0
         for tep in sorted((self.out / "05_clean_locked").glob("*.csv")) if bien else []:
-            with tep.open(encoding="utf-8", newline="") as f:
-                for r in csv.DictReader(f):
-                    v = str(r.get(bien) or "").strip()
-                    # 24/12/2026 (bệnh–chứng chân thực): đếm cả người không đủ tiêu chuẩn thì sơ đồ ghi 203 ca,
-                    # 374 chứng trong khi phân tích có 195 ca, 382 chứng
-                    if v and _trong_quan_the(r, ts.get("loc")):
-                        dem += 1
-                        dem1 += v in ("1", "1.0")
+            # 24/12/2026 (bệnh–chứng chân thực): đếm cả người không đủ tiêu chuẩn hoặc thiếu hiệp biến thì sơ đồ ghi
+            # 203 ca, 374 chứng trong khi phân tích có 195 ca, 382 chứng
+            hang = [r for r in hang_quan_the(tep, ts.get("loc"), self.out, self.study) if r.get(bien)]
+            du = hang_du_bien(hang, ts)
+            hang = du if len(du) == n_cuoi else hang
+            dem, dem1 = len(hang), sum(r[bien] in ("1", "1.0") for r in hang)
             break
         n1 = round(n_cuoi * dem1 / dem) if dem and len(ten_nhanh) == 2 else n_cuoi // len(ten_nhanh)
         ra = {t: (n1 if i == 0 else 0) for i, t in enumerate(ten_nhanh)}
