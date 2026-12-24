@@ -56,6 +56,14 @@
       "cu": "    return min(ds, key=lambda d: abs(d[0] - x))[1]",
       "moi": "    return max(ds, key=lambda d: abs(d[0] - x))[1]",
       "test": "tests/test_do_lon_viet_bang_chu_20261224.py::test_phan_so_gan_nhat"
+    },
+    {
+      "ma": "DLC-BENH-CHUNG",
+      "chot": "[Độ lớn viết bằng chữ 24/12] lời bài bệnh chứng viết sẵn phân số trong khi OR đổi theo kịch bản",
+      "tep": "tools/gia_lap_ho_so_sau_g6.py",
+      "cu": "xấp xỉ nguy cơ tương đối nên mức chênh này là đáng kể ở người cao tuổi.",
+      "moi": "xấp xỉ nguy cơ tương đối nên mức tăng khoảng hai phần ba là đáng kể ở người cao tuổi.",
+      "test": "tests/test_do_lon_viet_bang_chu_20261224.py::test_ho_so_benh_chung_khong_viet_san_do_lon_khi_or_doi_theo_kich_ban"
     }
   ]
 }
