@@ -102,3 +102,41 @@ def test_ho_so_co_mau_thuan_tap_co_bang_nhom_lech_con_thu_nghiem_thi_khong(tmp_p
     assert "cần tuyển **4300 người tham gia** (tính theo hai nhóm bằng nhau, 2150 mỗi nhóm" in van
     rct = _chay_g3(tmp_path, monkeypatch, "rct", "--effect-size", "0.70", "--effect-type", "HR", "--p-event", "0.30")
     assert "Khi hai nhóm không bằng nhau" not in rct and "(chia đều " in rct
+
+
+GAP = "thiếu thuần tập trên người cao tuổi ngoại trú Việt Nam"
+
+
+@pytest.mark.parametrize("boi_canh,khoang_trong,con", [
+    ("Các phân tích gộp báo nguy cơ tăng vừa phải; chưa có thuần tập trên người cao tuổi ngoại trú Việt Nam.", GAP,
+     "Các phân tích gộp báo nguy cơ tăng vừa phải"),
+    # vế thêm thông tin (chuỗi thời gian ngắt quãng) thì giữ
+    ("Chương trình ở nước khác đạt 80%; chưa có đánh giá chuỗi thời gian ngắt quãng tại Việt Nam",
+     "thiếu đánh giá có kiểm soát xu hướng nền tại Việt Nam",
+     "Chương trình ở nước khác đạt 80%; chưa có đánh giá chuỗi thời gian ngắt quãng tại Việt Nam"),
+    # vế lặp chữ nhưng không phải lời nêu khoảng trống thì không đụng
+    ("Đã có thuần tập trên người cao tuổi ngoại trú Việt Nam", GAP,
+     "Đã có thuần tập trên người cao tuổi ngoại trú Việt Nam"),
+    ("Chưa có thuần tập trên người cao tuổi ngoại trú Việt Nam.", GAP, ""),
+])
+def test_khong_noi_khoang_trong_hai_lan(boi_canh, khoang_trong, con):
+    assert G7._bo_ve_khoang_trong_lap(boi_canh, khoang_trong) == con
+
+
+def test_diem_hieu_chinh_o_mep_khung_khong_bi_cat(tmp_path, monkeypatch):
+    """Ngưỡng đầu và cuối của SAP nằm đúng mép trục: điểm vẽ phải tắt cắt khung, nếu không chỉ còn nửa vòng tròn."""
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("matplotlib")
+    import bieu_do_chan_doan as CD
+    import bieu_do_chung as BC
+    giu = {}
+    monkeypatch.setattr(BC, "luu", lambda fig, dich, so_lieu=None: giu.update(fig=fig))
+    rng = np.random.default_rng(5)
+    x = rng.normal(size=400)
+    p = 1 / (1 + np.exp(1.2 - x))
+    y = (rng.random(400) < p).astype(int)
+    ng = [0.05, 0.10, 0.20]
+    CD.ve_dca(y, {"Mô hình": p}, ng, tmp_path / "dca.png", "vi", diem=(ng, CD.loi_ich_rong(y, p, ng)))
+    diem = [ln for ln in giu["fig"].axes[0].lines if ln.get_marker() == "o"]
+    assert len(diem) == 1 and diem[0].get_clip_on() is False
+    assert list(diem[0].get_xdata()) == ng

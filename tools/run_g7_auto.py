@@ -8088,6 +8088,25 @@ def _boi_canh_vn(out_dir: Path) -> Optional[str]:
     return v if v and "[CẦN" not in v.upper() else None
 
 
+#: vế nêu khoảng trống mở bằng một trong các từ này; so ý lặp thì bỏ chúng và các từ nối không mang nghĩa riêng
+_TU_MO_KHOANG_TRONG = re.compile(r"^(?:tuy nhiên,?\s+|nhưng\s+)?(?:hiện\s+)?(?:còn\s+)?(?:chưa có|chưa biết|thiếu)\b", re.I)
+_TU_KHONG_NGHIA = frozenset("chưa có thiếu còn hiện tại ở trên cho với của về và trong những các nào này".split())
+
+
+def _bo_ve_khoang_trong_lap(boi_canh: str, khoang_trong: str) -> str:
+    """Bỏ khỏi câu bối cảnh vế «chưa có …» nói lại đúng khoảng trống vừa nêu ở câu ngay trước (24/12/2026).
+
+    Khoảng trống lấy từ G1, bối cảnh lấy từ biện minh tính mới ở G0; hai chỗ thường cùng kết bằng một ý nên bài in «thiếu
+    thuần tập trên người cao tuổi ngoại trú Việt Nam. … ; chưa có thuần tập trên người cao tuổi ngoại trú Việt Nam».
+    Chỉ bỏ vế mà MỌI từ mang nghĩa đã có ở câu trước; vế thêm dù một thông tin thì giữ nguyên."""
+    def tu(x: str) -> set:
+        return {t for t in re.findall(r"[^\W_]+", str(x).lower()) if t not in _TU_KHONG_NGHIA}
+    da_noi = tu(khoang_trong)
+    ve = re.split(r";\s+", str(boi_canh or "").strip().rstrip("."))
+    con = [v for v in ve if not (_TU_MO_KHOANG_TRONG.match(v.strip()) and tu(v) <= da_noi)]
+    return "; ".join(con)
+
+
 def _ha_dau(x: str) -> str:
     """Hạ chữ hoa đầu câu khi ghép vào giữa câu — trừ từ viết tắt/tên riêng có chữ hoa SAU ký tự đầu («RoB 2»,
     «PubMed», «McNemar»: 11/12/2026, lượt trọn vòng NMA in «roB 2 hai người độc lập» ở bảng kiểm soát sai lệch)."""
@@ -11731,7 +11750,7 @@ def generate_manuscript(
         "**§2 Khoảng trống nghiên cứu:**  ",
         f"Mặc dù có bằng chứng đáng kể trên thế giới{cite_intro_2}, "
         f"{_ha_dau(gaps_text)}. "
-        + (f"{boi_canh_vn.rstrip('.')}.  " if boi_canh_vn else
+        + ((f"{_bc}.  " if (_bc := _bo_ve_khoang_trong_lap(boi_canh_vn, gaps_text)) else "  ") if boi_canh_vn else
            "[CẦN bổ sung: lý do cụ thể vì sao cần nghiên cứu thêm tại bối cảnh này "
            "(quần thể Việt Nam, hệ thống y tế, gene/lối sống đặc thù…)].  "),
         "",

@@ -494,7 +494,9 @@ def ve_dca(y, ps: Dict[str, Any], nguong: Sequence[float], dich: Path, ngon_ngu:
     for i, (k, nb) in enumerate(d["mo_hinh"].items()):
         ax.plot(nguong, nb, color=MAU[i % len(MAU)], ls=NET[i % len(NET)], lw=1.5, label=k)
     if diem:
+        # điểm ở ngưỡng đầu và ngưỡng cuối nằm đúng mép khung: không tắt cắt khung thì chỉ còn nửa vòng tròn
         ax.plot(diem[0], diem[1], ls="none", marker="o", ms=4.5, mfc="white", mec=MAU[0], mew=1.2,
+                clip_on=False, zorder=5,
                 label="Mô hình, sau hiệu chỉnh lạc quan" if ngon_ngu == "vi" else "Model, optimism-corrected")
         d["sau_hieu_chinh"] = {"nguong": list(diem[0]), "loi_ich_rong": list(diem[1])}
     prev = d["ty_le_hien_mac"]

@@ -1,5 +1,5 @@
 {
- "ghi_chu": "24/12/2026 — công thức cỡ mẫu in ra phải tự tính lại được; số mỗi nhóm cùng mốc với tổng; thuần tập có bảng nhóm lệch.",
+ "ghi_chu": "24/12/2026 — công thức cỡ mẫu in ra phải tự tính lại được; số mỗi nhóm cùng mốc với tổng; thuần tập có bảng nhóm lệch. Kèm hai lỗi đọc bài cùng lượt: khoảng trống nói hai lần, điểm hiệu chỉnh ở mép khung bị cắt.",
  "dot_bien": [
   {
    "ma": "CM-HE-SO-4",
@@ -48,6 +48,30 @@
    "cu": "if not 0 < ty_le_nhom < 1:",
    "moi": "if not -9 < ty_le_nhom < 9:",
    "test": "tests/test_cong_thuc_co_mau_doc_lai_duoc_20261224.py::test_ty_le_nhom_ngoai_mien_thi_bao_loi"
+  },
+  {
+   "ma": "KT-LAP-VE",
+   "chot": "[Đọc bài 24/12] khoảng trống nói hai lần",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "and tu(v) <= da_noi)]",
+   "moi": "and tu(v) < set())]",
+   "test": "tests/test_cong_thuc_co_mau_doc_lai_duoc_20261224.py::test_khong_noi_khoang_trong_hai_lan"
+  },
+  {
+   "ma": "KT-GIU-THONG-TIN-MOI",
+   "chot": "[Đọc bài 24/12] bỏ nhầm vế có thông tin mới",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "tu(v) <= da_noi)]",
+   "moi": "tu(v) & da_noi)]",
+   "test": "tests/test_cong_thuc_co_mau_doc_lai_duoc_20261224.py::test_khong_noi_khoang_trong_hai_lan"
+  },
+  {
+   "ma": "DCA-MEP-KHUNG",
+   "chot": "[Đọc hình 24/12] điểm hiệu chỉnh ở mép khung bị cắt nửa",
+   "tep": "tools/bieu_do_chan_doan.py",
+   "cu": "clip_on=False, zorder=5,",
+   "moi": "clip_on=True, zorder=5,",
+   "test": "tests/test_cong_thuc_co_mau_doc_lai_duoc_20261224.py::test_diem_hieu_chinh_o_mep_khung_khong_bi_cat"
   }
  ]
 }
