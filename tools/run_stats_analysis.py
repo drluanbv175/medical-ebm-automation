@@ -2569,12 +2569,18 @@ def _mi_tu_lap(df: pd.DataFrame, outcome_col: str, predictors: list, outcome_typ
                 cot.append(x if m is None else (x == m).astype(float))
                 ten.append(cot_at[c] if m is None else f"C({cot_at[c]})[T.{m}]")
         try:
-            kq = CT.khop(thoi_gian, d[cot_at[outcome_col]].to_numpy(), np.column_stack(cot), cox["trung_thoi_diem"])
+            kq = CT.khop(thoi_gian, d[cot_at[outcome_col]].to_numpy(), np.column_stack(cot), cox["trung_thoi_diem"],
+                         cum=cum_cox)
         except CT.KhongHoiTu as exc:
             raise LoiGanDaTri(f"mô hình Cox không hội tụ ở một bộ gán: {exc}") from exc
         return ten, kq["beta"], kq["V"]
 
     thoi_gian = so[cox["thoi_gian"]].to_numpy(float) if cox else None
+    cum_cox = None  # 24/12/2026: phương sai trong từng bộ theo cụm (hoặc cấp người bệnh), như mô hình ca đầy đủ
+    if cox and cluster_col:
+        cum_cox = data[cluster_col].map(nhan_cum).to_numpy(dtype=str)
+    elif cox and cox.get("vung_ca_nhan"):
+        cum_cox = np.arange(len(data))
 
     def khop(d: pd.DataFrame, cong_thuc: str):
         if poisson:
@@ -2611,9 +2617,9 @@ def _mi_tu_lap(df: pd.DataFrame, outcome_col: str, predictors: list, outcome_typ
             hiep_ps.append(v_r * he_so_phuong_sai_cum(so_cum, so_cum_ps)
                            if dem_cum_co_ma and cluster_col and not khong_ktc else v_r)
         q_bar, se, lam = _gop_rubin(he_so, hiep_ps)
-        if cluster_col:
+        if cluster_col and not cox:
             ci, pvals = _suy_luan_t_cum(q_bar, se, so_cum)
-        else:
+        else:  # Cox theo cụm suy luận bằng phân phối chuẩn như mô hình ca đầy đủ và như R coxph
             z = float(sp_stats.norm.ppf(0.975))
             ci = np.column_stack([q_bar - z * se, q_bar + z * se])
             pvals = 2 * sp_stats.norm.sf(np.abs(q_bar / se))
@@ -2627,7 +2633,7 @@ def _mi_tu_lap(df: pd.DataFrame, outcome_col: str, predictors: list, outcome_typ
         if nhom_gia and predictors[0] in ds_bien:
             j = [i for i, t in enumerate(ten_tham_so) if ten_goc(t) in nhom_gia["ten"]]
             kd = ({"khong_ktc": khong_ktc} if khong_ktc else {"loi": DONG_KHONG_HOI_TU} if ly_do
-                  else _kiem_chung_mi(he_so, hiep_ps, j, so_cum - 1 if cluster_col else None))
+                  else _kiem_chung_mi(he_so, hiep_ps, j, so_cum - 1 if cluster_col and not cox else None))
             if cox and not ly_do:  # như mô hình chung ca đầy đủ: HR của MỌI cặp nhóm, không chỉ so với nhóm tham chiếu
                 cap_cox[tuple(ds_bien)] = cap_nhom_cox(he_so, hiep_ps, j)
         return ten_tham_so, q_bar, se, lam, ci, pvals, ly_do, kd
@@ -2805,8 +2811,8 @@ def multiple_imputation_model(df: pd.DataFrame, outcome_col: str, group_col: str
     predictors = [group_col] + available_covs
     loai_thieu_tg = 0
     if cox:
-        if cluster_col or bo_ghep:
-            return {"error": "gán đa trị cho mô hình Cox chưa hỗ trợ phân tích theo cụm hoặc theo bộ ghép",
+        if bo_ghep:
+            return {"error": "gán đa trị cho mô hình Cox chưa hỗ trợ phân tích theo bộ ghép",
                     "note": "[CẦN THỐNG KÊ VIÊN]"}
         DV.kiem_01(df[outcome_col], outcome_col, "gán đa trị — biến cố", song_con=True)
         tg = pd.to_numeric(df[cox["thoi_gian"]], errors="coerce")
@@ -2816,6 +2822,8 @@ def multiple_imputation_model(df: pd.DataFrame, outcome_col: str, group_col: str
         if not len(df) or not (df[outcome_col] == 1).any():
             return {"error": "không có biến cố nào ở người có đủ thời gian theo dõi"}
         df[COT_NGUY_CO_TICH_LUY] = nguy_co_tich_luy(tg[du], df[outcome_col])
+        if cluster_col and len(set(df[cluster_col].dropna().map(nhan_cum))) < 2:
+            return {"error": f"cột cụm «{cluster_col}» có dưới 2 cụm", "note": "[CẦN THỐNG KÊ VIÊN]"}
     if poisson or bo_ghep or outcome_type == "binary":
         DV.kiem_01(df[outcome_col], outcome_col, "gán đa trị — kết cục")
     analysis_cols = [outcome_col] + predictors
@@ -2925,7 +2933,7 @@ def multiple_imputation_model(df: pd.DataFrame, outcome_col: str, group_col: str
     if cluster_col:
         g = dem["so_cum"]
         out_tl.update(cov_type="cluster", cluster={"cot": cluster_col, **(dem if dem_cum_co_ma else {"so_cum": g})},
-                      canh_bao=[_ghi_chu_so_cum(g)])
+                      canh_bao=([canh_bao_it_cum_cox(g)] if g < SO_CUM_IT_COX else []) if cox else [_ghi_chu_so_cum(g)])
         if loai_thieu_cum:
             out_tl["loai_thieu_ma_cum"] = loai_thieu_cum
     return out_tl
@@ -2943,7 +2951,8 @@ def multiple_imputation_model(df: pd.DataFrame, outcome_col: str, group_col: str
 def survival_model(df: pd.DataFrame, time_col: str, event_col: str,
                     group_col: str, covariates: list, xu_ly_ph: bool = False,
                     rmst_tau: float | None = None, trung_thoi_diem: str = "efron",
-                    cox_nhieu_nhanh: str | None = None, *, nhom_phan_loai: bool = False) -> dict:
+                    cox_nhieu_nhanh: str | None = None, *, nhom_phan_loai: bool = False,
+                    cluster_col: str | None = None, vung_ca_nhan: bool = False) -> dict:
     """Cox proportional-hazards THẬT (lifelines.CoxPHFitter) — mô hình thô (chỉ
     group_col) rồi hiệu chỉnh (thêm covariates nếu có). EPV (Events-Per-Variable,
     Peduzzi 1995 — SỬA 2026-07-24, vòng lặp kiểm tra-hoàn thiện vòng 22, phát hiện
@@ -2957,7 +2966,11 @@ def survival_model(df: pd.DataFrame, time_col: str, event_col: str,
     23/12/2026 — hai lựa chọn SAP §4 định trước (cox_cach_tinh, kiểm chéo R survival): `trung_thoi_diem="breslow"` và
     `cox_nhieu_nhanh="chung"` (biến nhóm từ ba mức: MỘT mô hình, HR từng cặp ở khoá `cap`). Không khai ⇒ đường mặc định
     lifelines Efron, kết quả giữ nguyên từng khoá. `nhom_phan_loai` (đặc tả `kieu_nhom` = phan_loai) ⇒ cùng mô hình
-    chung đó, nhận cả biến nhóm hai mức."""
+    chung đó, nhận cả biến nhóm hai mức.
+
+    24/12/2026 — `cluster_col` (SAP phân tích theo cụm) ⇒ HR giữ nguyên, KTC và p theo phương sai sandwich Lin–Wei cộng
+    trong cụm, như R `coxph(…, cluster = )`. `vung_ca_nhan` (quy tắc ít cụm của SAP chuyển về cấp người bệnh) ⇒ cùng
+    công thức, mỗi người một cụm. Khoá `cum` ghi cột, số cụm, cỡ cụm."""
     if not HAS_LIFELINES:
         return {
             "error": "lifelines chưa cài. Chạy: pip install lifelines",
@@ -2966,7 +2979,8 @@ def survival_model(df: pd.DataFrame, time_col: str, event_col: str,
     from lifelines import CoxPHFitter
 
     avail_covs = DV.hiep_bien_co(covariates, df.columns)
-    essential = [time_col, event_col, group_col] + avail_covs
+    essential = list(dict.fromkeys([time_col, event_col, group_col] + avail_covs
+                                   + ([cluster_col] if cluster_col else [])))
     DV.kiem_01(df[event_col], event_col, "Cox — biến cố", song_con=True)
     data = df[essential].dropna()
     data = data.assign(**{event_col: DV.ve_so_01(data[event_col])})
@@ -2981,9 +2995,18 @@ def survival_model(df: pd.DataFrame, time_col: str, event_col: str,
             f"Số biến cố {n_events} có thể không đủ EPV cho {n_predictors} biến dự "
             f"báo (cần ≥ 10 biến cố/biến — Peduzzi 1995, J Clin Epidemiol 1995;48(12):1503-1510)."
         )
-    if trung_thoi_diem != "efron" or cox_nhieu_nhanh or nhom_phan_loai:
+    cum = data[cluster_col].map(nhan_cum).to_numpy(dtype=str) if cluster_col else np.arange(n) if vung_ca_nhan else None
+    if cluster_col:
+        co = pd.Series(cum).value_counts()
+        result["cum"] = {"cot": cluster_col, "so_cum": int(co.size), "co_nho_nhat": int(co.min()),
+                         "co_lon_nhat": int(co.max()), "phuong_sai": "sandwich Lin–Wei theo cụm"}
+        if co.size < SO_CUM_IT_COX:
+            result["canh_bao_cum"] = canh_bao_it_cum_cox(int(co.size))
+    elif vung_ca_nhan:
+        result["cum"] = {"cot": None, "so_cum": n, "phuong_sai": "sandwich Lin–Wei cấp người bệnh"}
+    if trung_thoi_diem != "efron" or cox_nhieu_nhanh or nhom_phan_loai or cum is not None:
         return _cox_cach_tinh_sap(result, data, time_col, event_col, group_col, avail_covs, trung_thoi_diem,
-                                  cox_nhieu_nhanh, xu_ly_ph, rmst_tau, nhom_phan_loai=nhom_phan_loai)
+                                  cox_nhieu_nhanh, xu_ly_ph, rmst_tau, nhom_phan_loai=nhom_phan_loai, cum=cum)
 
     def _schoenfeld(cph, cols: list) -> dict:
         """Kiểm định phần dư Schoenfeld (Grambsch & Therneau 1994, Biometrika 81:515–526) cho giả định nguy cơ tỷ lệ —
@@ -3043,7 +3066,7 @@ def survival_model(df: pd.DataFrame, time_col: str, event_col: str,
 
 def _cox_cach_tinh_sap(result: dict, data: pd.DataFrame, time_col: str, event_col: str, group_col: str, covs: list,
                        trung_thoi_diem: str, cox_nhieu_nhanh: str | None, xu_ly_ph: bool,
-                       rmst_tau: float | None, *, nhom_phan_loai: bool = False) -> dict:
+                       rmst_tau: float | None, *, nhom_phan_loai: bool = False, cum: np.ndarray | None = None) -> dict:
     """Cox theo cách tính SAP §4 định trước (23/12/2026). Cùng khuôn khoá với đường mặc định; mô hình chung thay `HR`
     đơn bằng `cap` (HR từng cặp nhóm) + `wald_chung`, và luôn ghi `cach_tinh` để bảng, cổng G6 và bản thảo in đúng cách
     đã dùng. Không hội tụ ⇒ `crude_error`/`adjusted_error`, không trả số dở dang."""
@@ -3053,7 +3076,9 @@ def _cox_cach_tinh_sap(result: dict, data: pd.DataFrame, time_col: str, event_co
     if trung_thoi_diem not in CT.CACH or cox_nhieu_nhanh not in (None, "", "chung"):
         raise ValueError(f"cách tính Cox không hợp lệ: {trung_thoi_diem!r}, {cox_nhieu_nhanh!r}")
     chung_nhom = bool(cox_nhieu_nhanh or nhom_phan_loai)  # hai cách khai, MỘT mô hình
-    result.update({"trung_thoi_diem": trung_thoi_diem, "cach_tinh": CT.mo_ta(trung_thoi_diem, chung_nhom)})
+    ps = "" if cum is None else ("sai số chuẩn sandwich theo cụm" if (result.get("cum") or {}).get("cot") else
+                                 "sai số chuẩn sandwich cấp người bệnh")
+    result.update({"trung_thoi_diem": trung_thoi_diem, "cach_tinh": CT.mo_ta(trung_thoi_diem, chung_nhom, ps)})
     muc = sorted(float(x) for x in data[group_col].unique())
     if nhom_phan_loai:
         result["kieu_nhom"] = "phan_loai"
@@ -3101,7 +3126,7 @@ def _cox_cach_tinh_sap(result: dict, data: pd.DataFrame, time_col: str, event_co
         ten_cot = [f"{group_col}_{m:g}" for m in muc[1:]] if chung_nhom else [group_col]
         if loi := DV.loi_thieu_hang(pd.DataFrame(X, columns=ten_cot + hiep_bien)):
             raise DV.LoiDauVao(loi)
-        kq = CT.khop(t, e, X, trung_thoi_diem)
+        kq = CT.khop(t, e, X, trung_thoi_diem, cum=cum)
         b, se = kq["beta"], np.sqrt(np.diag(kq["V"]))
         ly_do = []
         for i in range(len(b)):
@@ -3158,6 +3183,9 @@ def chay_xu_ly_ph(result: dict, data: pd.DataFrame, time_col: str, event_col: st
     if p >= 0.05:
         return {"khong_can": True, "ly_do": f"Schoenfeld biến nhóm p = {p} ≥ 0,05 (mô hình {loai}) — giả định nguy cơ "
                                             "tỷ lệ giữ, HR của mô hình chính là kết quả"}
+    if result.get("cum"):  # Cox theo log t và RMST của bộ máy chưa có phương sai theo cụm
+        return {"error": f"Schoenfeld biến nhóm {p_lien_dong(p)} (dưới 0,05) trong mô hình Cox theo cụm — bộ máy chưa "
+                         "có cách xử lý vi phạm nguy cơ tỷ lệ kèm phương sai theo cụm"}
     phan_loai = bool(result.get("cox_nhieu_nhanh") or result.get("kieu_nhom") == "phan_loai")
     if phan_loai and data[group_col].nunique() > 2:  # hai cách xử lý dưới đây chỉ định nghĩa cho biến nhóm HAI mức
         return {"error": f"Schoenfeld biến nhóm {p_lien_dong(p)} (dưới 0,05) trong mô hình Cox chung nhiều nhóm — bộ "
@@ -3178,6 +3206,15 @@ def chay_xu_ly_ph(result: dict, data: pd.DataFrame, time_col: str, event_col: st
     except Exception as exc:  # noqa: BLE001
         ra["rmst"] = {"error": f"{type(exc).__name__}: {exc}"}
     return ra
+
+
+#: dưới chừng này cụm, phương sai sandwich của Cox (không có hệ số chỉnh, như R) thiên thấp rõ ⇒ kèm cảnh báo
+SO_CUM_IT_COX = 40
+
+
+def canh_bao_it_cum_cox(so_cum: int) -> str:
+    return (f"chỉ có {so_cum} cụm (dưới {SO_CUM_IT_COX}): phương sai sandwich thiên thấp khi ít cụm, khoảng tin cậy có "
+            "thể hẹp hơn thực tế")
 
 
 #: biến định lượng có nhiều hơn chừng này giá trị khác nhau không phải là «nhóm» của Kaplan–Meier
@@ -3202,39 +3239,51 @@ def moc_nguy_co_tich_luy(thoi_gian: list) -> float | None:
 def nguy_co_tai_moc(nhom: dict, time_col: str) -> dict | None:
     """Nguy cơ tuyệt đối đi kèm HR (STROBE 2007 mục 14c, 15, 16c; 24/12/2026): ở mốc `moc_nguy_co_tich_luy`, mỗi nhóm có
     1 − Kaplan–Meier với KTC 95% log-log, số người còn theo dõi, tổng thời gian theo dõi; hai nhóm thì thêm hiệu số nguy
-    cơ (phương sai Greenwood). Số THÔ, chưa hiệu chỉnh. Trước ngày này bài sống còn chỉ có HR và «chưa đạt trung vị»."""
+    cơ (phương sai Greenwood). Số THÔ, chưa hiệu chỉnh. Trước ngày này bài sống còn chỉ có HR và «chưa đạt trung vị».
+    Phần tử thứ ba của mỗi nhóm (mã cụm) có mặt ⇒ phương sai infinitesimal jackknife theo cụm; hiệu số cộng ảnh hưởng
+    của hai nhóm trong từng cụm, vì một cụm có thể có người ở cả hai nhóm."""
     import bieu_do_song_con as SC  # noqa: PLC0415 — cùng phép Kaplan–Meier với hình của bài
 
-    moc = moc_nguy_co_tich_luy([t for t, _e in nhom.values()])
+    moc = moc_nguy_co_tich_luy([x[0] for x in nhom.values()])
     if moc is None:
         return None
-    ra, ps = {}, []
-    for g, (t, e) in nhom.items():
+    theo_cum = all(len(x) > 2 for x in nhom.values())
+    ra, ps, ah = {}, [], []
+    for g, (t, e, *cum) in nhom.items():
         t, e = np.asarray(t, dtype=float), np.asarray(e, dtype=int)
-        km = SC.kaplan_meier(t, e)
+        km = SC.kaplan_meier(t, e, cum=cum[0] if theo_cum else None)
         d = SC.tai_moc(km, t, [moc])[0]
         s = d["S"]
         green = sum(b / (n * (n - b)) for u, n, b in zip(km["t"], km["n_nguy_co"], km["so_bien_co"])
                     if u <= moc and n > b)
         ps.append((1 - s, s * s * float(green)))
+        if theo_cum:
+            i = int(np.searchsorted(km["t"], moc, side="right")) - 1
+            ah.append({} if i < 0 else dict(zip(km["ma_cum"].tolist(), (s * km["anh_huong_H"][i]).tolist())))
         ci = None if np.isnan(d["lo"]) else [round(1 - d["hi"], 5), round(1 - d["lo"], 5)]
         ra[str(g)] = {"nguy_co": round(1 - s, 5), "CI_95": ci, "n_con_theo_doi": d["n_nguy_co"],
                       "tong_thoi_gian": round(float(t.sum()), 1)}
     kq = {"moc": int(moc) if moc == int(moc) else moc, "cot_thoi_gian": time_col, "groups": ra,
           "quy_tac": "mốc muộn nhất mà mỗi nhóm còn ít nhất 10% số người (không dưới 10 người) đang được theo dõi",
-          "phuong_phap": "1 − Kaplan–Meier, KTC 95% log-log; hiệu số theo phương sai Greenwood; chưa hiệu chỉnh"}
+          "phuong_phap": "1 − Kaplan–Meier, KTC 95% log-log; "
+                         + ("phương sai infinitesimal jackknife theo cụm; chưa hiệu chỉnh" if theo_cum else
+                            "hiệu số theo phương sai Greenwood; chưa hiệu chỉnh")}
     if len(ps) == 2:
         (r0, v0), (r1, v1) = ps
         h, se = r1 - r0, float(np.sqrt(v0 + v1))
+        if theo_cum:
+            se = float(np.sqrt(sum((ah[1].get(c, 0.0) - ah[0].get(c, 0.0)) ** 2 for c in {*ah[0], *ah[1]})))
         kq["hieu"] = {"uoc_luong": round(h, 5), "CI_95": [round(h - 1.959964 * se, 5), round(h + 1.959964 * se, 5)]}
     return kq
 
 
 def kaplan_meier_summary(df: pd.DataFrame, time_col: str, event_col: str,
-                          group_col: str, out_path: Path = None) -> dict:
+                          group_col: str, out_path: Path = None, cluster_col: str | None = None) -> dict:
     """Kaplan-Meier median survival theo nhóm + log-rank test THẬT (lifelines) —
     cùng phép tính run_g6_auto.py::plot_km. Vẽ đường cong (PNG) nếu matplotlib có
-    sẵn và out_path được cấp — KHÔNG bắt buộc, script vẫn trả số liệu nếu thiếu."""
+    sẵn và out_path được cấp — KHÔNG bắt buộc, script vẫn trả số liệu nếu thiếu.
+    `cluster_col` (24/12/2026) ⇒ nguy cơ tại mốc có KTC theo cụm; log-rank không tính vì coi mọi người độc lập, so hai
+    nhóm đọc ở mô hình Cox thô với sai số theo cụm."""
     if not HAS_LIFELINES:
         return {"error": "lifelines chưa cài. Chạy: pip install lifelines"}
     from lifelines import KaplanMeierFitter
@@ -3252,7 +3301,7 @@ def kaplan_meier_summary(df: pd.DataFrame, time_col: str, event_col: str,
     du_lieu_nhom: dict = {}
     warnings_km: list[str] = []
     for g in groups:
-        sub = df[df[group_col] == g][[time_col, event_col]].dropna()
+        sub = df[df[group_col] == g][[time_col, event_col] + ([cluster_col] if cluster_col else [])].dropna()
         if sub.empty:
             # SỬA 2026-09-03 (Workflow đối kháng đa-agent vòng 2, phát hiện MEDIUM):
             # trước đây `continue` lặng lẽ bỏ qua nhóm này — format_survival_text()
@@ -3277,7 +3326,8 @@ def kaplan_meier_summary(df: pd.DataFrame, time_col: str, event_col: str,
                 None if pd.isna(median) or np.isinf(median) else round(float(median), 2)
             ),
         }
-        du_lieu_nhom[str(g)] = (sub[time_col].tolist(), sub[event_col].tolist())
+        du_lieu_nhom[str(g)] = (sub[time_col].tolist(), sub[event_col].tolist(),
+                                *([sub[cluster_col].map(nhan_cum).to_numpy(dtype=str)] if cluster_col else []))
 
     result = {"groups": per_group}
     if warnings_km:
@@ -3285,7 +3335,10 @@ def kaplan_meier_summary(df: pd.DataFrame, time_col: str, event_col: str,
     nc = nguy_co_tai_moc(du_lieu_nhom, time_col) if len(du_lieu_nhom) == len(groups) else None
     if nc:
         result["nguy_co_tich_luy"] = nc
-    if len(groups) == 2:
+    if cluster_col:
+        result["logrank_khong_tinh"] = ("log-rank coi mọi người độc lập nên không tính khi phân tích theo cụm; so hai "
+                                        "nhóm đọc ở mô hình Cox thô")
+    elif len(groups) == 2:
         g0, g1 = groups
         s0 = df[df[group_col] == g0][[time_col, event_col]].dropna()
         s1 = df[df[group_col] == g1][[time_col, event_col]].dropna()
@@ -3304,7 +3357,7 @@ def kaplan_meier_summary(df: pd.DataFrame, time_col: str, event_col: str,
             fig, ax = plt.subplots(figsize=(7, 4.6))
             colors = ["#2E9FDF", "#E7B800", "#66C2A5", "#FC8D62"]
             for (g, kmf), color in zip(fitted.items(), colors):
-                kmf.plot_survival_function(ax=ax, color=color, ci_show=True)
+                kmf.plot_survival_function(ax=ax, color=color, ci_show=not cluster_col)  # dải Greenwood bỏ qua cụm
             if "logrank_p" in result:
                 ax.text(0.65, 0.08, f"Log-rank: {BDC.p_chu(result['logrank_p'])}",
                         transform=ax.transAxes,
@@ -4453,6 +4506,11 @@ def format_survival_text(res: dict, km: dict = None, hypothesis_interp: dict = N
     lines.append(f"  n = {res.get('n', '?')} | Biến cố = {res.get('n_events', '?')}")
     lines.append("  Cách tính: " + (f"{res['cach_tinh']} (SAP định trước)" if res.get("cach_tinh") else
                                     "Cox, trùng thời điểm theo Efron (mặc định của bộ máy)"))
+    if isinstance(res.get("cum"), dict) and res["cum"].get("cot"):
+        k = res["cum"]
+        lines.append(f"  Cụm «{k['cot']}»: {k['so_cum']} cụm, cỡ {k['co_nho_nhat']}–{k['co_lon_nhat']} người")
+    if res.get("canh_bao_cum"):
+        lines.append(f"  ⚠ {res['canh_bao_cum'][:1].upper()}{res['canh_bao_cum'][1:]} [CẦN BIOSTATISTICIAN XÁC NHẬN]")
     if res.get("pham_vi_gan_da_tri"):
         lines.append(f"  Dữ liệu thiếu: {res['pham_vi_gan_da_tri']}")
     if res.get("epv_warning"):
@@ -4498,6 +4556,8 @@ def format_survival_text(res: dict, km: dict = None, hypothesis_interp: dict = N
                 lines.append(f"      Hiệu số nguy cơ: {h['uoc_luong']} (KTC95% {h['CI_95'][0]} đến {h['CI_95'][1]})")
         if "logrank_p" in km:
             lines.append(f"    Log-rank: {p_lien_dong(km['logrank_p'])}")
+        elif km.get("logrank_khong_tinh"):
+            lines.append(f"    Log-rank: {km['logrank_khong_tinh']}")
         if km.get("plot_path"):
             lines.append(f"    Đường cong: {km['plot_path']}")
         for w in km.get("warnings", []):
@@ -4521,7 +4581,8 @@ def format_survival_text(res: dict, km: dict = None, hypothesis_interp: dict = N
 def _generate_r_script_survival(study: str, gate: str, time_col: str, event_col: str,
                                  group_col: str, covariates: list, trung_thoi_diem: str = "efron",
                                  cox_nhieu_nhanh: str | None = None, phan_loai: list | None = None,
-                                 gan_da_tri: dict | None = None) -> str:
+                                 gan_da_tri: dict | None = None, cot_cum: str | None = None,
+                                 cap_nguoi: bool = False, cum_rieng: bool = False) -> str:
     """Script R tái lặp cho thiết kế sống còn (coxph, package `survival`) — KHÔNG
     comment sẵn như bản Cox trong run_g6_auto.py's template (nơi Cox bị # vì chờ
     dữ liệu thật/G4 SAP locked); script NÀY mô tả một phân tích ĐÃ CHẠY THẬT trên
@@ -4534,6 +4595,14 @@ def _generate_r_script_survival(study: str, gate: str, time_col: str, event_col:
     formula = " + ".join([nhom] + hiep_bien)
     # 23/12/2026: script tái lặp PHẢI khai cùng cách xử lý trùng thời điểm với lượt G6 (R mặc định Efron)
     ties = f', ties = "{trung_thoi_diem}"' if trung_thoi_diem != "efron" else ""
+    # 24/12/2026: phương sai sandwich Lin–Wei theo cụm (hoặc cấp người bệnh khi quy tắc ít cụm của SAP chuyển về đó)
+    ties += ", cluster = cum_pt" if cot_cum else ", robust = TRUE" if cap_nguoi else ""
+    khoi_cum = (f"# 1b. Mã cụm của phương sai theo cụm\ndata$cum_pt <- as.character(data${cot_cum})\n"
+                + ("data$cum_pt[is.na(data$cum_pt)] <- paste0(\"thieu_\", which(is.na(data$cum_pt)))  # SAP: mỗi người "
+                   "thiếu mã là một cụm\n" if cum_rieng else
+                   "data <- data[!is.na(data$cum_pt), ]  # người thiếu mã cụm không vào phân tích\n")
+                + "data$cum_pt <- as.integer(factor(data$cum_pt))\n\n"
+                if cot_cum else "")
     cap = ("# HR từng cặp nhóm: đổi mức chuẩn rồi khớp lại CÙNG mô hình chung\n"
            f"for (m in levels(factor(data${group_col}))) {{\n"
            f"  data$nhom_chuan <- relevel(factor(data${group_col}), ref = m)\n"
@@ -4544,7 +4613,8 @@ def _generate_r_script_survival(study: str, gate: str, time_col: str, event_col:
     khoi_mi = ""
     if (gan_da_tri or {}).get("results"):  # 24/12/2026: lượt G6 đã gán đa trị cho mô hình Cox ⇒ script tái lặp phải có
         cot = ", ".join(f'"{c}"' for c in dict.fromkeys(
-            [event_col, group_col, *covariates, *(gan_da_tri.get("bien_phu_tro") or [])]))
+            [event_col, group_col, *covariates, *(gan_da_tri.get("bien_phu_tro") or []),
+             *(["cum_pt"] if cot_cum else [])]))
         khoi_mi = (
             "# 4b. Gán đa trị rồi Cox trên từng bộ, gộp theo luật Rubin. Mô hình gán gồm chỉ báo biến cố và nguy cơ\n"
             "# tích luỹ Nelson-Aalen của từng người (White & Royston 2009, PMID 19452569), không phải thời gian thô.\n"
@@ -4555,6 +4625,7 @@ def _generate_r_script_survival(study: str, gate: str, time_col: str, event_col:
             f"d_mi$nguy_co_tich_luy <- na_mi$cumhaz[findInterval(d_mi${time_col} * (1 + 1e-9), na_mi$time)]\n"
             "pred_mi <- make.predictorMatrix(d_mi)\n"
             f"pred_mi[, \"{time_col}\"] <- 0\n"
+            + ("pred_mi[, \"cum_pt\"] <- 0  # mã cụm không phải biến dự báo\n" if cot_cum else "") +
             f"imp_mi <- mice(d_mi, m = {int(gan_da_tri['n_imputations'])}, method = \"pmm\", "
             "predictorMatrix = pred_mi, seed = 42, printFlag = FALSE)\n"
             f"fit_mi <- with(imp_mi, coxph(Surv({time_col}, {event_col}) ~ {formula}{ties}))\n"
@@ -4570,19 +4641,23 @@ def _generate_r_script_survival(study: str, gate: str, time_col: str, event_col:
         "library(survival); library(survminer); library(tableone); library(dplyr)\n\n"
         "# 1. Đọc dữ liệu (thay đường dẫn)\n"
         'data <- read.csv("data.csv")  # hoặc read.xlsx\n\n'
+        + khoi_cum +
         "# 2. Bảng 1\n"
         f'vars_all <- setdiff(names(data), c("{group_col}", "{event_col}", "{time_col}"))\n'
         '# Bỏ cột MÃ và biến HẰNG (vd giới sau lọc nhóm con): CreateTableOne treo với mã nhiều mức (16/11/2026)\n'
         'vars_all <- setdiff(vars_all, c("record_id", "study_id", "ma_nguoi_tham_gia", "participant_id",'
-        ' "transcript_id"))\n'
+        ' "transcript_id", "cum_pt"))\n'
         'vars_all <- vars_all[vapply(data[vars_all], function(x) length(unique(stats::na.omit(x))) > 1,'
         ' logical(1))]\n'
         f'tab1 <- CreateTableOne(vars = vars_all, strata = "{group_col}", data = data)\n'
         "print(tab1, showAllLevels = TRUE, smd = TRUE)\n\n"
-        f'# 3. Kaplan-Meier + log-rank\n'
-        f'fit_km <- survfit(Surv({time_col}, {event_col}) ~ {group_col}, data = data)\n'
-        f'survdiff(Surv({time_col}, {event_col}) ~ {group_col}, data = data)  # log-rank p\n'
-        'ggsurvplot(fit_km, data = data, pval = TRUE, conf.int = TRUE, risk.table = TRUE)\n\n'
+        + (f'# 3. Kaplan-Meier, khoảng tin cậy theo cụm. Log-rank coi mọi người độc lập nên không tính\n'
+           f'fit_km <- survfit(Surv({time_col}, {event_col}) ~ {group_col}, data = data, cluster = cum_pt)\n'
+           'ggsurvplot(fit_km, data = data, pval = FALSE, conf.int = TRUE, risk.table = TRUE)\n\n' if cot_cum else
+           f'# 3. Kaplan-Meier + log-rank\n'
+           f'fit_km <- survfit(Surv({time_col}, {event_col}) ~ {group_col}, data = data)\n'
+           f'survdiff(Surv({time_col}, {event_col}) ~ {group_col}, data = data)  # log-rank p\n'
+           'ggsurvplot(fit_km, data = data, pval = TRUE, conf.int = TRUE, risk.table = TRUE)\n\n') +
         f"# 4. Cox proportional-hazards\n"
         f"model_crude <- coxph(Surv({time_col}, {event_col}) ~ {nhom}, data = data{ties})\n"
         f"model_adj   <- coxph(Surv({time_col}, {event_col}) ~ {formula}, data = data{ties})\n\n"
@@ -5588,16 +5663,21 @@ def main():
     if cot_cum and quy_tac_cum:  # 22/12/2026: quyết định MỘT lần trên quần thể phân tích, trước khi bỏ ca thiếu
         df, cot_cum, nk_cum = PSB.ap_quy_tac_cum(df, cot_cum, quy_tac_cum)
         summary["quy_tac_cum"] = nk_cum
+        if args.time and args.event and nk_cum["kich_hoat"]:
+            nk_cum["sai_so_chuan"] = "sandwich ở cấp người bệnh (Lin–Wei)"
         # cầu nối SPSS/R chạy ĐÚNG cột cụm hiệu lực và cho người thiếu mã một cụm riêng y hệt
         summary["dac_ta_phan_tich"]["cot_cum"] = cot_cum
         if cot_cum and nk_cum["so_thieu_ma"] and quy_tac_cum.get("thieu_ma"):
             summary["dac_ta_phan_tich"]["cum_thieu_ma"] = quy_tac_cum["thieu_ma"]
         print(f"{'⚠' if nk_cum['kich_hoat'] else '✓'} {PSB.dong_quy_tac_cum(nk_cum)}")
-    if cot_cum and args.time and args.event:
-        # 24/12/2026: trước đây cột cụm bị bỏ qua, KTC của HR in như thể quan sát độc lập
-        print(f"✗ DỪNG: mô hình Cox chưa tính sai số chuẩn theo cụm «{cot_cum}» — không chạy như thể quan sát độc lập "
-              "[CẦN THỐNG KÊ VIÊN: survival::coxph(…, cluster = …)]")
+    if args.time and args.event and cot_cum and quy_tac_cum and PSB.la_quy_tac_moi_so_cum(quy_tac_cum):
+        # quy tắc «luôn theo cụm» đổi hệ số chỉnh và phân phối t theo số cụm; Cox theo Lin–Wei không có phần đó
+        print("✗ DỪNG: quy tắc cụm «luôn theo cụm» của SAP chưa có cách tính cho mô hình Cox [CẦN THỐNG KÊ VIÊN]")
         sys.exit(1)
+    # SAP: ít cụm ⇒ sai số vững ở cấp người bệnh; ghi lại để cầu nối SPSS/R chạy đúng phương sai đó
+    vung_ca_nhan_cox = bool(args.time and args.event and cot_cum_khai and not cot_cum)
+    if vung_ca_nhan_cox:
+        summary["dac_ta_phan_tich"]["cox_cap_nguoi"] = True
     if cot_cum_khai and args.outcome and args.outcome in df.columns:
         # 23/12/2026: người thiếu mã (mỗi người một cụm khi tính phương sai) không phải cụm thật ⇒ không vào ICC
         that = ~df[cot_cum_khai].astype(str).str.startswith(PSB.TIEN_TO_THIEU_MA) if dem_co_ma else slice(None)
@@ -5821,9 +5901,10 @@ def main():
         surv = survival_model(df, args.time, args.event, args.group, covariates_mh,
                               xu_ly_ph="cox_thoi_gian" in xu_ly_gia_dinh_cli(args.xu_ly_gia_dinh),
                               rmst_tau=args.rmst_tau, trung_thoi_diem=args.trung_thoi_diem,
-                              cox_nhieu_nhanh=args.cox_nhieu_nhanh, nhom_phan_loai=args.kieu_nhom == "phan_loai")
+                              cox_nhieu_nhanh=args.cox_nhieu_nhanh, nhom_phan_loai=args.kieu_nhom == "phan_loai",
+                              cluster_col=cot_cum, vung_ca_nhan=vung_ca_nhan_cox)
         km_path = prefix.parent / f"{args.gate}_km_curve.png"
-        km = kaplan_meier_summary(df, args.time, args.event, args.group, out_path=km_path)
+        km = kaplan_meier_summary(df, args.time, args.event, args.group, out_path=km_path, cluster_col=cot_cum)
         # THÊM 2026-07-24 (vòng lặp kiểm tra-hoàn thiện vòng 22, phát hiện HIGH):
         # trước đây hypothesis_type/margin (G3) chỉ được diễn giải cho nhánh
         # kết cục nhị phân/liên tục (--outcome) — nhánh sống còn (--time/--event,
@@ -5850,7 +5931,8 @@ def main():
                 gan_thu_dong, bo_ghep=bo_ghep, bien_ghep=bien_ghep, hat_giong=args.hat_giong, bien_phu_tro=bien_phu_tro,
                 bien_phu_tro_phan_loai=phu_tro_pl, theo_ty_le_thieu=args.n_imputations_theo_thieu,
                 dich_mnar=dich_mnar or None, mat_theo_doi=mat_theo_doi,
-                cox={"thoi_gian": args.time, "trung_thoi_diem": args.trung_thoi_diem})
+                cox={"thoi_gian": args.time, "trung_thoi_diem": args.trung_thoi_diem,
+                     "vung_ca_nhan": vung_ca_nhan_cox})
             if ly_do_khong_nhanh and not mi.get("skipped"):
                 mi.setdefault("canh_bao", []).append(ly_do_khong_nhanh)
             summary["multiple_imputation"] = mi
@@ -5880,7 +5962,8 @@ def main():
 
         r_script_surv = _generate_r_script_survival(
             args.study, args.gate, args.time, args.event, args.group, covariates, args.trung_thoi_diem,
-            args.cox_nhieu_nhanh, list(bien_gia_mh), summary.get("multiple_imputation"))
+            args.cox_nhieu_nhanh, list(bien_gia_mh), summary.get("multiple_imputation"), cot_cum=cot_cum_khai
+            if cot_cum else None, cap_nguoi=vung_ca_nhan_cox, cum_rieng=bool(cot_cum and dem_co_ma))
         (prefix.parent / f"{args.gate}_survival_syntax.R").write_text(r_script_surv, encoding="utf-8", newline="\n")
         print("✓ Script R (sống còn) tái lặp đã tạo")
 

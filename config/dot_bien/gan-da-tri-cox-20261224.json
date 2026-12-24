@@ -1,5 +1,5 @@
 {
-  "ghi_chu": "24/12/2026 — gán đa trị cho mô hình Cox: nguy cơ tích luỹ Nelson–Aalen trong mô hình gán, số gộp là ước lượng chính, cụm thì dừng.",
+  "ghi_chu": "24/12/2026 — gán đa trị cho mô hình Cox: nguy cơ tích luỹ Nelson–Aalen trong mô hình gán, số gộp là ước lượng chính, có cụm thì sai số theo cụm.",
   "dot_bien": [
     {
       "ma": "COXMI-NA-CO-NGUY",
@@ -26,12 +26,12 @@
       "test": "tests/test_gan_da_tri_cox_20261224.py::test_mo_hinh_gan_co_bien_co_va_nguy_co_tich_luy"
     },
     {
-      "ma": "COXMI-CUM-DUNG",
-      "chot": "[Gán đa trị Cox 24/12] gán đa trị cho Cox theo cụm báo lỗi, không bỏ qua cụm",
+      "ma": "COXMI-CUM-SAI-SO",
+      "chot": "[Gán đa trị Cox 24/12] gán đa trị cho Cox theo cụm tính sai số theo cụm trong từng bộ, không bỏ qua cụm",
       "tep": "tools/run_stats_analysis.py",
-      "cu": "        if cluster_col or bo_ghep:\n            return {\"error\": \"gán đa trị cho mô hình Cox",
-      "moi": "        if bo_ghep:\n            return {\"error\": \"gán đa trị cho mô hình Cox",
-      "test": "tests/test_gan_da_tri_cox_20261224.py::test_theo_cum_thi_bao_loi"
+      "cu": "                         cum=cum_cox)",
+      "moi": "                         cum=None)",
+      "test": "tests/test_gan_da_tri_cox_20261224.py::test_theo_cum_thi_sai_so_trong_tung_bo_theo_cum"
     },
     {
       "ma": "COXMI-DEM-THIEU-TG",
@@ -83,11 +83,11 @@
     },
     {
       "ma": "COXMI-CLI-CUM",
-      "chot": "[Gán đa trị Cox 24/12] mô hình Cox kèm cột cụm thì dừng, không bỏ qua cụm",
+      "chot": "[Cox theo cụm 24/12] mô hình Cox kèm cột cụm thì tính sai số theo cụm, không bỏ qua cụm",
       "tep": "tools/run_stats_analysis.py",
-      "cu": "    if cot_cum and args.time and args.event:",
-      "moi": "    if False and args.time and args.event:",
-      "test": "tests/test_gan_da_tri_cox_20261224.py::test_cli_cox_kem_cot_cum_thi_dung"
+      "cu": "                              cluster_col=cot_cum, vung_ca_nhan=vung_ca_nhan_cox)",
+      "moi": "                              cluster_col=None, vung_ca_nhan=vung_ca_nhan_cox)",
+      "test": "tests/test_gan_da_tri_cox_20261224.py::test_cli_cox_kem_cot_cum_thi_tinh_theo_cum"
     },
     {
       "ma": "COXMI-PHAM-VI",

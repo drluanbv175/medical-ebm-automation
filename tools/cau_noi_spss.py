@@ -2297,6 +2297,7 @@ def dac_ta(args) -> dict:
     dt["bien_ghep"] = list(tom.get("bien_ghep") or []) or None  # biến dùng để ghép (mô hình gán đa trị)
     # 22/12/2026: SAP cho người thiếu mã cụm một cụm riêng ⇒ SPSS/R cho mỗi người một mã, như Python
     dt["cum_thieu_ma"] = tom.get("cum_thieu_ma") if dt.get("cot_cum") else None
+    dt["cox_cap_nguoi"] = bool(tom.get("cox_cap_nguoi")) and not dt.get("cot_cum")  # 24/12/2026: Cox vững cấp người
     # 23/12/2026: quy tắc cụm `luon_theo_cum` ⇒ hệ số mẫu nhỏ và bậc tự do chỉ đếm cụm có mã
     dt["cum_dem_co_ma"] = bool(dt.get("cot_cum")) and (
         ((tom_day_du.get("quy_tac_cum") or {}).get("quy_tac") or {}).get("kieu") == "luon_theo_cum")
@@ -3690,6 +3691,15 @@ def doi_chieu(tom: dict, kq: dict) -> list[dict]:
     nhom = (tom.get("dac_ta_phan_tich") or {}).get("group")
     if sv.get("error"):
         dong.append(_khong_so("Cox", f"Python lỗi: {sv['error']}"))
+    # 24/12/2026: COXREG không có phương sai sandwich ⇒ phân tích theo cụm chỉ so HR; KTC và p đã so ở R (coxph cluster)
+    cox_vung = bool(sv.get("cum"))
+    ghi_vung = "SPSS COXREG không có phương sai theo cụm: chỉ so HR, KTC và p so ở R" if cox_vung else ""
+
+    def _sp_cox(x: dict) -> dict:
+        return {"uoc_luong": x["uoc_luong"], "ci": None if cox_vung else x["ci"], "p": None if cox_vung else x["p"]}
+
+    def _them_ghi(d: dict) -> dict:
+        return {**d, "ghi_chu": " · ".join(x for x in (d["ghi_chu"], ghi_vung) if x)}
     for khoa_py, khoa_sp, nhan in (("crude", "song_con_tho", "thô"), ("adjusted", "song_con_hieu_chinh", "hiệu chỉnh")):
         r = sv.get(khoa_py) or {}
         # 23/12/2026: SAP định trước Breslow ⇒ hai phần mềm CÙNG cách xử lý trùng thời điểm, lệch là lệch thật
@@ -3698,9 +3708,9 @@ def doi_chieu(tom: dict, kq: dict) -> list[dict]:
             ten_cap = f"Cox chung — HR {nhan} ({nhom}: {c['nhom']} so với {c['chuan']})"
             sp = next((x for x in (kq.get(khoa_sp) or {}).get("cap") or []
                        if (x["nhom"], x["chuan"]) == (c["nhom"], c["chuan"])), None)
-            dong.append(so_mot(ten_cap, {"uoc_luong": c.get("HR"), "ci": c.get("CI_95"), "p": c.get("p")},
-                               {k: sp[k] for k in ("uoc_luong", "ci", "p")}, phuong_phap_khac=khac, ty_so=True,
-                               lam_tron=LAM_TRON["ty_so"]) if sp else
+            dong.append(_them_ghi(so_mot(
+                ten_cap, {"uoc_luong": c.get("HR"), "ci": c.get("CI_95"), "p": c.get("p")}, _sp_cox(sp),
+                phuong_phap_khac=khac, ty_so=True, lam_tron=LAM_TRON["ty_so"])) if sp else
                         _khong_so(ten_cap, "SPSS thiếu HR của cặp này", py={"uoc_luong": c.get("HR")}))
         sp = ((kq.get(khoa_sp) or {}).get("he_so") or {}).get(nhom) if nhom else None
         if r.get("HR") is None:
@@ -3708,16 +3718,9 @@ def doi_chieu(tom: dict, kq: dict) -> list[dict]:
         if not sp:
             dong.append(_khong_so(f"Cox — HR {nhan} ({nhom})", "SPSS thiếu bảng Cox", py={"uoc_luong": r.get("HR")}))
             continue
-        dong.append(
-            so_mot(
-                f"Cox — HR {nhan} ({nhom})",
-                {"uoc_luong": r.get("HR"), "ci": r.get("CI_95"), "p": r.get("p")},
-                {"uoc_luong": sp["uoc_luong"], "ci": sp["ci"], "p": sp["p"]},
-                phuong_phap_khac=khac,
-                ty_so=True,
-                lam_tron=LAM_TRON["ty_so"],
-            )
-        )
+        dong.append(_them_ghi(so_mot(
+            f"Cox — HR {nhan} ({nhom})", {"uoc_luong": r.get("HR"), "ci": r.get("CI_95"), "p": r.get("p")},
+            _sp_cox(sp), phuong_phap_khac=khac, ty_so=True, lam_tron=LAM_TRON["ty_so"])))
     dong += doi_chieu_ty_le(tom, kq)
     return dong
 

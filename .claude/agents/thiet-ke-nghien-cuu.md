@@ -533,8 +533,9 @@ python tools/gen_research_docx.py --study "<TEN>" --artifact sap
   vào phần Điểm mạnh. Hứa gán đa trị mà không phân tích nào gán, hoặc hứa nhiều độ nhạy hơn số đặc tả có ⇒ lỗi.
 - **Gán đa trị khi kết cục là thời gian đến biến cố (24/12/2026):** SAP §6 nêu mô hình gán gồm biến cố và nguy cơ tích
   luỹ Nelson–Aalen (White & Royston 2009), không liệt kê thời gian thô vào biến gán; nêu cách xử lý người thiếu thời gian
-  hoặc biến cố (loại và báo số). Đề tài sống còn có cụm (khoa, cơ sở) ⇒ nêu cách tính sai số theo cụm và báo thống kê
-  viên sớm, vì bộ máy G6 chưa tính Cox theo cụm và sẽ dừng.
+  hoặc biến cố (loại và báo số). Đề tài sống còn có cụm (khoa, cơ sở) ⇒ SAP §4 nêu tên cột cụm và «sai số chuẩn sandwich
+  theo cụm (Lin và Wei 1989)»; dự kiến dưới 40 cụm thì nêu trước cách xử lý ít cụm. G6 tính được từ 24/12/2026; riêng quy
+  tắc «luôn theo cụm» chưa có cách tính cho Cox.
 - **Kết cục «trong N năm» (24/12/2026):** nhiều người theo dõi chưa đủ N năm thì chọn thời gian đến biến cố (Cox, nguy cơ
   cạnh tranh), không tính tỷ lệ có/không trên mọi người; giữ kết cục có/không thì chỉ nhận người có đủ thời gian theo dõi.
 - **Kết cục phụ là kết cục KHÁC, không phải thước đo khác (24/12/2026):** tỷ số nguy cơ, tỷ số chênh, hiệu nguy cơ của

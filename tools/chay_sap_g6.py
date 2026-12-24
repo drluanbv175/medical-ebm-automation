@@ -891,8 +891,8 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None, xet_neo: bool
             loi.append(f"{pid}: bien_phu_tro_gan không có nghĩa khi n_imputations = 0 (không gán đa trị)")
         loi += [f"{pid}: {x}" for x in _kiem_tham_so_di_cung(ts)]
         if ts.get("time") and ts.get("event") and not any(ts.get(k) for k in KHOA_DAC_BIET):
-            if ts.get("cot_cum"):  # 24/12/2026: trước đây cột cụm bị bỏ qua mà không báo
-                loi.append(f"{pid}: {COX_CHUA_THEO_CUM}")
+            if (ts.get("quy_tac_cum") or {}).get("kieu") == "luon_theo_cum":
+                loi.append(f"{pid}: {COX_LUON_THEO_CUM}")
             if ts.get("outcome") and _la_so_duong(ts.get("n_imputations")):
                 loi.append(f"{pid}: một lượt gán đa trị cho MỘT mô hình — tách kết cục `{ts['outcome']}` và phân tích "
                            "sống còn thành hai phân tích")
@@ -1718,8 +1718,10 @@ def cum_sap(sap) -> dict:
     return {"cot": cot, "quy_tac": qt}
 
 
-COX_CHUA_THEO_CUM = ("mô hình Cox của bộ máy chưa tính sai số chuẩn theo cụm; không chạy như thể quan sát độc lập — "
-                     "khai `chua_tu_dong` (làm bằng survival::coxph(…, cluster = …)), hoặc sửa SAP trước khi khoá")
+#: 24/12/2026: Cox theo cụm tính được (sandwich Lin–Wei); riêng quy tắc «luôn theo cụm» đổi hệ số chỉnh và phân phối t
+#: theo số cụm có mã, phần đó chưa có cách tính cho Cox
+COX_LUON_THEO_CUM = ("quy tắc cụm «luôn theo cụm» (hệ số chỉnh và phân phối t đếm theo số cụm có mã) chưa có cách tính "
+                     "cho mô hình Cox — khai `chua_tu_dong`, hoặc sửa SAP trước khi khoá")
 
 
 def _cum_phan_tich_chinh(ds: list) -> str:
@@ -1756,9 +1758,7 @@ def kiem_cum_sap(ds: list, sap) -> list[str]:
                 ts.get(k) for k in ("loai_bo_sung", "loai_dac_thu", "pls_sem", "phan_tich_nhan_to", "bang_chung")):
             noi, cot, qt = "cot_cum", ts.get("cot_cum"), ts.get("quy_tac_cum")
         elif ts.get("time") and ts.get("event") and not any(ts.get(k) for k in KHOA_DAC_BIET):
-            if (khai or cum_chinh) and not any(_KHONG_CUM_RE.search(n.casefold()) for n in neo_cua(pt)):
-                loi.append(f"{pt.get('id')}: SAP tính cụm `{khai['cot'] if khai else cum_chinh}` — {COX_CHUA_THEO_CUM}")
-            continue
+            noi, cot, qt = "cot_cum", ts.get("cot_cum"), ts.get("quy_tac_cum")
         else:
             continue
         pid = pt.get("id")

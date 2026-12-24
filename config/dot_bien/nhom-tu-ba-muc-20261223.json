@@ -197,8 +197,8 @@
       "ma": "NBM-DL-COX",
       "chot": "[biến mã số nhiều mức 23/12] dòng lệnh không đưa khai báo phân loại vào Cox ⇒ đỏ",
       "tep": "tools/run_stats_analysis.py",
-      "cu": ", nhom_phan_loai=args.kieu_nhom == \"phan_loai\")",
-      "moi": ")",
+      "cu": ", nhom_phan_loai=args.kieu_nhom == \"phan_loai\",\n                              cluster_col=",
+      "moi": ",\n                              cluster_col=",
       "test": "tests/test_nhom_ba_muc_20261223.py::test_khai_phan_loai_qua_dong_lenh_vao_tom_tat_bang_in_va_script_r"
     },
     {

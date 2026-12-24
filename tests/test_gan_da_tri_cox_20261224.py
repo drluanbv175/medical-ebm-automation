@@ -2,7 +2,7 @@
 """Gán đa trị cho mô hình Cox (24/12/2026). SAP mẫu hứa gán đa trị khi thiếu dữ liệu, nhưng khi phân tích chính là hồi
 quy Cox thì G6 chỉ chạy ca đủ dữ liệu; cột cụm khai kèm mô hình Cox bị bỏ qua mà không báo. Khoá: nguy cơ tích luỹ
 Nelson–Aalen đúng đáp án tính tay; mô hình gán có biến cố và nguy cơ tích luỹ (White & Royston 2009, PMID 19452569);
-hệ số cài sẵn tìm lại được; số gộp là ước lượng chính ở mọi nơi đọc; cụm thì dừng. Dữ liệu mô phỏng, không PII."""
+hệ số cài sẵn tìm lại được; số gộp là ước lượng chính ở mọi nơi đọc; có cụm thì sai số theo cụm. Dữ liệu mô phỏng."""
 from __future__ import annotations
 
 import contextlib
@@ -101,9 +101,17 @@ def test_khong_ai_thieu_thi_khong_gan():
     assert not mi.get("results") and mi.get("skipped"), mi
 
 
-def test_theo_cum_thi_bao_loi():
-    d = _du_lieu(400).assign(c=lambda x: np.arange(len(x)) % 20)
-    assert "cụm" in _mi(d, 5, cluster_col="c")["error"]
+def test_theo_cum_thi_sai_so_trong_tung_bo_theo_cum():
+    """Mỗi người chép làm ba, ba bản cùng cụm: hệ số không đổi, sai số theo cụm phải rộng hơn hẳn sai số thường."""
+    goc = _du_lieu(400).assign(c=lambda x: np.arange(len(x)))
+    d = pd.concat([goc] * 3, ignore_index=True)
+    thuong, cum = _mi(d, 5), _mi(d, 5, cluster_col="c")
+    a, b = thuong["results"][0], cum["results"][0]
+    assert a["HR"] == b["HR"] and cum["cluster"] == {"cot": "c", "so_cum": 400} and "cluster" not in thuong
+    rong = [np.log(x["CI_95"][1] / x["CI_95"][0]) for x in (a, b)]
+    assert rong[1] > 1.4 * rong[0], rong
+    it = _mi(d.assign(c=np.arange(len(d)) % 20), 5, cluster_col="c")
+    assert "chỉ có 20 cụm" in it["canh_bao"][0] and not cum["canh_bao"]
 
 
 # ───────────────────────────── dòng lệnh ─────────────────────────────
@@ -151,10 +159,28 @@ def test_cli_khai_so_bo_gan_thi_cox_duoc_gan(tmp_path, monkeypatch):
     assert "nguy_co_tich_luy <- na_mi$cumhaz" in r and 'pred_mi[, "t"] <- 0' in r and "pool(fit_mi)" in r
 
 
-def test_cli_cox_kem_cot_cum_thi_dung(tmp_path, monkeypatch):
+def test_cli_cox_kem_cot_cum_thi_tinh_theo_cum(tmp_path, monkeypatch):
     df = _du_lieu(400).assign(c=lambda x: np.arange(len(x)) % 20)
-    kq, d, chu = _chay(tmp_path, monkeypatch, df, *SC, "--cot-cum", "c")
-    assert kq.get("ma") and "cụm" in chu and not (d / "G6_analysis_summary.json").exists()
+    kq, d, _ = _chay(tmp_path / "a", monkeypatch, df, *SC, "--cot-cum", "c")
+    khong, _d, _ = _chay(tmp_path / "b", monkeypatch, df, *SC)
+    sv = kq["survival"]
+    assert sv["cum"]["cot"] == "c" and sv["cum"]["so_cum"] == 20 and "chỉ có 20 cụm" in sv["canh_bao_cum"]
+    assert sv["adjusted"]["HR"] == khong["survival"]["adjusted"]["HR"]
+    assert sv["adjusted"]["CI_95"] != khong["survival"]["adjusted"]["CI_95"]
+    assert "logrank_p" not in kq["kaplan_meier"] and "logrank_p" in khong["kaplan_meier"]
+    r = (d / "G6_survival_syntax.R").read_text(encoding="utf-8")
+    assert r.count("cluster = cum_pt") >= 3 and "survdiff" not in r and "is.na(data$cum_pt)" in r
+    assert "cụm" in (d / "G6_table3_survival.txt").read_text(encoding="utf-8")
+
+
+def test_cli_quy_tac_luon_theo_cum_thi_dung(tmp_path, monkeypatch):
+    """Quy tắc «luôn theo cụm» đổi hệ số chỉnh và phân phối t theo số cụm có mã: Cox chưa có cách tính đó thì dừng."""
+    df = _du_lieu(400).assign(c=lambda x: np.arange(len(x)) % 20, y=lambda x: x["e"])
+    kq, d, chu = _chay(tmp_path, monkeypatch, df, *SC, "--outcome", "y", "--outcome-type", "poisson_pr",
+                       "--n-imputations", "0", "--cot-cum", "c", "--quy-tac-cum",
+                       json.dumps({"kieu": "luon_theo_cum", "thieu_ma": "cum_mot_nguoi", "g_toi_thieu_dien_giai": 10,
+                                   "ty_le_lon_nhat": 0.5, "bien_gan_cum": []}))
+    assert kq.get("ma") and "luôn theo cụm" in chu and not (d / "G6_analysis_summary.json").exists()
 
 
 def test_cli_hai_ket_cuc_noi_ro_gan_cho_mo_hinh_nao(tmp_path, monkeypatch):

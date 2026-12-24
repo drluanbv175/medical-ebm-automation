@@ -252,8 +252,12 @@ Rubin. Chỉ gán hiệp biến và nhóm: người thiếu thời gian hoặc b
   nhất mà mỗi nhóm còn ít nhất 10% số người (không dưới 10 người), nguy cơ tích luỹ (KTC 95% log-log), số còn theo dõi,
   tổng thời gian theo dõi, hiệu số nguy cơ; số THÔ, chưa hiệu chỉnh. R tự tính lại cả mốc. Biến cố cạnh tranh chiếm phần
   đáng kể thì đọc tỷ lệ mắc tích luỹ Aalen–Johansen, không đọc 1 − Kaplan–Meier.
-- Cox kèm `--cot-cum` ⇒ bộ máy DỪNG: sai số theo cụm của Cox chưa có. Trước ngày này cột cụm bị bỏ qua im lặng, và bản
-  R cũng bỏ qua nên hai phần mềm vẫn «khớp». SAP có cụm thì chuyển thống kê viên, không bỏ cột cụm để chạy cho xong.
+- Cox kèm `--cot-cum` (24/12/2026) ⇒ phương sai sandwich Lin–Wei theo cụm cho HR, kiểm định chung, gán đa trị và khoảng
+  tin cậy Kaplan–Meier; hệ số không đổi, suy luận z như R `coxph(…, cluster = )`. Không tính log-rank vì phép kiểm này coi
+  mọi người độc lập: đọc HR thô theo cụm. SPSS COXREG không có phương sai theo cụm nên chỉ so HR; KTC và p so ở R. Dưới 40
+  cụm có cảnh báo, số cụm không nhiều hơn số hệ số thì báo lỗi; quy tắc «luôn theo cụm» và Cox theo log t/RMST kèm cụm thì
+  dừng. Trước ngày này cột cụm bị bỏ qua im lặng ở CẢ Python lẫn R nên hai phần mềm vẫn «khớp»: «khớp» không chứng minh
+  hai phía đã làm đúng SAP.
 - Tỷ lệ đơn vẫn chỉ dùng ca đủ dữ liệu. SAP định gán cho tỷ lệ đơn mà có người thiếu ⇒ báo thống kê viên trước khi chạy.
 - Không viết «gán đa trị, m = …» cho lượt không có khối `multiple_imputation`.
 

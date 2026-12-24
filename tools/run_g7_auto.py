@@ -5261,6 +5261,9 @@ def _dong_mi_cox_g7(tt: dict, mi: dict) -> list[str]:
     if mi.get("loai_thieu_thoi_gian"):
         dong.append(f"{_so_g6(mi['loai_thieu_thoi_gian'])} hàng thiếu thời gian theo dõi hoặc biến cố không được gán và bị "
                     f"loại trước đó {N}  ")
+    if isinstance(mi.get("cluster"), dict):  # 24/12/2026: Cox theo cụm
+        dong.append(f"Phương sai trong từng bộ gán tính theo cụm `{_mot_dong(mi['cluster'].get('cot'), 60)}` "
+                    f"({_so_g6(mi['cluster'].get('so_cum'))} cụm) {N}  ")
     if len(mi.get("cap") or []) > 1:
         dong += [f"HR nhóm {_mot_dong(x.get('nhom'))} so với nhóm {_mot_dong(x.get('chuan'))} = {_so_g6(x.get('HR'))} "
                  f"(95% CI {_ci_g6(x.get('CI_95'))}), p = {_p_g6(x.get('p'))} {N}  " for x in mi["cap"]]
@@ -6492,11 +6495,22 @@ def _khoi_cox_g6(sv: Any, vai_chinh: str = "", xu_ly_ph: bool = True) -> list[st
                   f"{_p_g6(c.get('p'))} {N}  ")
     if sv.get("cach_tinh"):  # chỉ có khi SAP định trước cách khác mặc định
         s3.append(f"Cách tính (SAP định trước): {_mot_dong(sv['cach_tinh'])}  ")
+    s3 += _dong_cum_cox_g7(sv.get("cum")) + _dong_canh_bao_g6(sv.get("canh_bao_cum"), nhan="G6 cảnh báo số cụm")
     s3 += _dong_canh_bao_g6(sv.get("epv_warning"), nhan="G6 cảnh báo EPV của mô hình Cox ở trên")
     if xu_ly_ph:
         s3 += _khoi_xu_ly_ph_g7(sv.get("xu_ly_ph"), N)
     s3.append("")
     return s3
+
+
+def _dong_cum_cox_g7(cum: Any) -> list[str]:
+    """Số cụm và cỡ cụm đứng sau sai số chuẩn của mô hình Cox (24/12/2026): người đọc phải biết khoảng tin cậy tính trên
+    bao nhiêu cụm (SAMPL, STROBE 2007 mục 12c). Phương sai cấp người bệnh ⇒ câu cách tính đã nói đủ."""
+    if not isinstance(cum, dict) or not cum.get("cot"):
+        return []
+    return [f"Khoảng tin cậy và p của mô hình Cox tính theo cụm `{_mot_dong(cum['cot'], 60)}`: {_so_g6(cum.get('so_cum'))} "
+            f"cụm, cụm nhỏ nhất {_so_g6(cum.get('co_nho_nhat'))} người, cụm lớn nhất {_so_g6(cum.get('co_lon_nhat'))} "
+            f"người {NHAN_DOI_CHIEU_G6}  "]
 
 
 def _dong_nguy_co_ty_le_g7(sv: Any, tren_ca_du: bool = False) -> list[str]:
@@ -6548,6 +6562,9 @@ def _khoi_kaplan_meier_g6(km: Any, tien_to: str = "G6") -> list[str]:
                    f"{_so_g6(nc.get('moc'))} {dv} là {_mot_dong(nc.get('quy_tac', ''), 200)} {N}  ", ""]
         if "logrank_p" in km:
             s3 += [f"Log-rank: p = {_p_g6(km['logrank_p'])} {N}  ", ""]
+        elif km.get("logrank_khong_tinh"):  # 24/12/2026: phân tích theo cụm
+            s3 += ["Khoảng tin cậy của nguy cơ tích luỹ tính theo cụm. Không tính phép kiểm log-rank vì phép kiểm này coi "
+                   "mọi người độc lập với nhau; so sánh các nhóm đọc ở mô hình Cox.  ", ""]
     return s3
 
 

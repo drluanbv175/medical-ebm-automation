@@ -1,0 +1,93 @@
+{
+  "ghi_chu": "24/12/2026 — hồi quy Cox theo cụm: phương sai sandwich, Kaplan–Meier theo cụm, hình, đặc tả, SPSS, bản thảo và script R.",
+  "dot_bien": [
+    {
+      "ma": "COXCUM-V",
+      "chot": "[Cox theo cụm 24/12] phương sai cộng ảnh hưởng trong cụm",
+      "tep": "tools/cox_cach_tinh.py",
+      "cu": "        kq.update(V=anh_huong.T @ anh_huong / don_vi, so_cum=so_cum)",
+      "moi": "        kq.update(so_cum=so_cum)",
+      "test": "tests/test_cox_theo_cum_20261224.py::test_sai_so_theo_cum_khop_r"
+    },
+    {
+      "ma": "COXCUM-IT",
+      "chot": "[Cox theo cụm 24/12] số cụm không nhiều hơn số hệ số thì báo lỗi",
+      "tep": "tools/cox_cach_tinh.py",
+      "cu": "        if so_cum <= b.size:",
+      "moi": "        if False:",
+      "test": "tests/test_cox_theo_cum_20261224.py::test_so_cum_khong_nhieu_hon_so_he_so_thi_bao_loi"
+    },
+    {
+      "ma": "COXCUM-KM",
+      "chot": "[Cox theo cụm 24/12] sai số Kaplan–Meier theo cụm",
+      "tep": "tools/bieu_do_song_con.py",
+      "cu": "        V = np.where(np.isfinite(V), (tich ** 2).sum(axis=1), np.inf)",
+      "moi": "        V = np.where(np.isfinite(V), V, np.inf)",
+      "test": "tests/test_cox_theo_cum_20261224.py::test_kaplan_meier_theo_cum_khop_r"
+    },
+    {
+      "ma": "COXCUM-CANH-BAO",
+      "chot": "[Cox theo cụm 24/12] dưới 40 cụm thì cảnh báo",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "            result[\"canh_bao_cum\"] = canh_bao_it_cum_cox(int(co.size))",
+      "moi": "            pass",
+      "test": "tests/test_cox_theo_cum_20261224.py::test_bang_cox_theo_cum"
+    },
+    {
+      "ma": "COXCUM-LOGRANK",
+      "chot": "[Cox theo cụm 24/12] không tính log-rank khi phân tích theo cụm",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "    if cluster_col:\n        result[\"logrank_khong_tinh\"]",
+      "moi": "    if cluster_col and len(groups) != 2:\n        result[\"logrank_khong_tinh\"]",
+      "test": "tests/test_cox_theo_cum_20261224.py::test_kaplan_meier_cua_bang_theo_cum_khong_co_log_rank"
+    },
+    {
+      "ma": "COXCUM-HINH-HR",
+      "chot": "[Cox theo cụm 24/12] hình in khoảng tin cậy theo cụm như bảng",
+      "tep": "tools/bieu_do_song_con.py",
+      "cu": "        cov = CT.khop(t, e, X, trung_thoi_diem, cum=cum)[\"V\"]",
+      "moi": "        cov = CT.khop(t, e, X, trung_thoi_diem)[\"V\"]",
+      "test": "tests/test_cox_theo_cum_20261224.py::test_hinh_cung_khoang_tin_cay_voi_bang"
+    },
+    {
+      "ma": "COXCUM-HINH-NGUOI",
+      "chot": "[Cox theo cụm 24/12] người thiếu mã cụm vẫn ở trong hình khi tính cấp người bệnh",
+      "tep": "tools/hinh_g6.py",
+      "cu": "        df = (df if cum or not ts.get(\"cot_cum\") else df.drop(columns=[ts[\"cot_cum\"]])).dropna()",
+      "moi": "        df = df.dropna()",
+      "test": "tests/test_cox_theo_cum_20261224.py::test_hinh_dung_cot_cum_hieu_luc_nhu_bang"
+    },
+    {
+      "ma": "COXCUM-LUON",
+      "chot": "[Cox theo cụm 24/12] quy tắc «luôn theo cụm» chưa có cách tính cho Cox thì chặn ở đặc tả",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "                loi.append(f\"{pid}: {COX_LUON_THEO_CUM}\")",
+      "moi": "                pass",
+      "test": "tests/test_cox_theo_cum_20261224.py::test_dac_ta_cox_co_cum_duoc_chay"
+    },
+    {
+      "ma": "COXCUM-SPSS",
+      "chot": "[Cox theo cụm 24/12] SPSS không có phương sai theo cụm thì chỉ so tỷ số nguy cơ",
+      "tep": "tools/cau_noi_spss.py",
+      "cu": "    cox_vung = bool(sv.get(\"cum\"))",
+      "moi": "    cox_vung = False",
+      "test": "tests/test_cox_theo_cum_20261224.py::test_spss_chi_so_ty_so_nguy_co_khi_theo_cum"
+    },
+    {
+      "ma": "COXCUM-G7",
+      "chot": "[Cox theo cụm 24/12] bản thảo nêu số cụm của mô hình Cox",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    s3 += _dong_cum_cox_g7(sv.get(\"cum\")) + _dong_canh_bao_g6(",
+      "moi": "    s3 += _dong_canh_bao_g6(",
+      "test": "tests/test_cox_theo_cum_20261224.py::test_ban_thao_noi_so_cum_va_vi_sao_khong_co_log_rank"
+    },
+    {
+      "ma": "COXCUM-SCRIPT-R",
+      "chot": "[Cox theo cụm 24/12] script R tái lập tính sai số theo cụm",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "    ties += \", cluster = cum_pt\" if cot_cum else ",
+      "moi": "    ties += \"\" if cot_cum else ",
+      "test": "tests/test_cox_theo_cum_20261224.py::test_script_r_tai_lap_cung_cach_tinh"
+    }
+  ]
+}

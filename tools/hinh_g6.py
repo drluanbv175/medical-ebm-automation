@@ -801,13 +801,28 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
         import bieu_do_song_con as SC  # noqa: PLC0415
 
         g = ts.get("group")
-        cot = [ts["time"], ts["event"], *([g] if g else [])]
-        df = nap(study, cot, loc)[cot].dropna()
+        # 24/12/2026: SAP phân tích theo cụm ⇒ dải tin cậy và KTC của HR trên hình theo cụm, đúng cột cụm hiệu lực mà
+        # quy tắc ít cụm của SAP chọn cho bảng G6
+        cum = ts.get("cot_cum")
+        cot = [ts["time"], ts["event"], *([g] if g else []), *([cum] if cum else [])]
+        df = nap(study, cot, loc)[cot]
+        if cum and ts.get("quy_tac_cum"):
+            import phan_tich_sap_bo_sung as PSB  # noqa: PLC0415
+
+            df, cum, _nk = PSB.ap_quy_tac_cum(df, cum, ts["quy_tac_cum"])
+        # ít cụm ⇒ phương sai cấp người bệnh: người thiếu mã cụm vẫn ở trong phân tích, như bảng G6
+        df = (df if cum or not ts.get("cot_cum") else df.drop(columns=[ts["cot_cum"]])).dropna()
+        ma_cum = np.arange(len(df)) if ts.get("cot_cum") else None
+        if cum:
+            from run_stats_analysis import nhan_cum  # noqa: PLC0415
+
+            ma_cum = df[cum].map(nhan_cum).to_numpy(dtype=str)
         nhom = df[g].astype(str).to_numpy(dtype=object) if g and loai_bien(df[g]) != "lien_tuc" else \
             np.array([""] * len(df), dtype=object)
         t, e = df[ts["time"]].astype(float).to_numpy(), df[ts["event"]].astype(int).to_numpy()
         SC.ve_km(t, e, nhom, _them("km", "Kaplan–Meier"), ngon_ngu=ngon_ngu,
-                 trung_thoi_diem=ts.get("trung_thoi_diem") or "efron")
+                 trung_thoi_diem=ts.get("trung_thoi_diem") or "efron",
+                 cum=ma_cum)
         if vai == "chinh" and len(set(nhom.tolist())) > 1:
             SC.ve_loglog(t, e, nhom, _them("loglog", "log(−log S) — giả định nguy cơ tỷ lệ"), ngon_ngu=ngon_ngu)
         return ra

@@ -104,8 +104,11 @@ def doc_du_lieu(p: Path, cot_tg: str, cot_bc: str, cot_nhom: Optional[str] = Non
 # ════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 # 2. KAPLAN–MEIER (như survival::survfit) · TRUNG VỊ · LOG-RANK · COX
 # ════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-def kaplan_meier(t, e, ktc: str = "log-log") -> Dict[str, Any]:
-    """Ước lượng KM tại mỗi thời điểm có biến cố; phương sai Greenwood; KTC 95% theo `ktc` (log-log · log · plain)."""
+def kaplan_meier(t, e, ktc: str = "log-log", cum=None) -> Dict[str, Any]:
+    """Ước lượng KM tại mỗi thời điểm có biến cố; phương sai Greenwood; KTC 95% theo `ktc` (log-log · log · plain).
+
+    `cum` (mã cụm từng người, 24/12/2026) ⇒ phương sai infinitesimal jackknife theo cụm: ảnh hưởng của từng người lên
+    log S(u) cộng trong cụm rồi bình phương, như R `survfit(…, cluster = )`. Mỗi người một cụm thì ra đúng Greenwood."""
     import numpy as np  # noqa: PLC0415
 
     if ktc not in ("log-log", "log", "plain"):
@@ -122,6 +125,19 @@ def kaplan_meier(t, e, ktc: str = "log-log") -> Dict[str, Any]:
         n_ds.append(n)
         d_ds.append(d)
     S, V = np.array(S), np.array(V)
+    them: Dict[str, Any] = {}
+    if cum is not None:
+        nhan, ma = np.unique(np.asarray(cum), return_inverse=True)
+        ma = ma.ravel()
+        n_u, d_u = np.array(n_ds, float), np.array(d_ds, float)
+        nc = np.array([np.bincount(ma, weights=t >= u, minlength=ma.max() + 1) for u in tg])
+        dc = np.array([np.bincount(ma, weights=(t == u) & (e == 1), minlength=ma.max() + 1) for u in tg])
+        con = n_u > d_u                                # S = 0 từ đây: phương sai của log S không xác định
+        tung = np.zeros_like(nc)
+        tung[con] = (dc - nc * (d_u / n_u)[:, None])[con] / (n_u - d_u)[con, None]
+        tich = np.cumsum(tung, axis=0)
+        V = np.where(np.isfinite(V), (tich ** 2).sum(axis=1), np.inf)
+        them = {"ma_cum": nhan, "anh_huong_H": tich}   # thời điểm × cụm: ảnh hưởng lên −log S(u)
     lo, hi = np.full(len(S), np.nan), np.full(len(S), np.nan)
     for i, (s, v) in enumerate(zip(S, V)):
         if s <= 0 or not math.isfinite(v):
@@ -138,7 +154,7 @@ def kaplan_meier(t, e, ktc: str = "log-log") -> Dict[str, Any]:
             lo[i] = hi[i] = 1.0
     kiem_duyet = np.sort(t[e == 0])
     return {"t": tg, "S": S, "lo": lo, "hi": hi, "n_nguy_co": np.array(n_ds), "so_bien_co": np.array(d_ds),
-            "kiem_duyet": kiem_duyet, "n": int(len(t)), "tong_bien_co": int(e.sum()), "ktc": ktc}
+            "kiem_duyet": kiem_duyet, "n": int(len(t)), "tong_bien_co": int(e.sum()), "ktc": ktc, "V_log_S": V, **them}
 
 
 def tai_moc(km: Dict[str, Any], t_goc, moc: Sequence[float]) -> List[Dict[str, Any]]:
@@ -198,10 +214,11 @@ def log_rank(t, e, g) -> Dict[str, Any]:
             "p": float(stats.chi2.sf(chi2, G - 1))}
 
 
-def cox_nhom(t, e, g, tham_chieu: Optional[str] = None, trung_thoi_diem: str = "efron") -> Dict[str, Any]:
+def cox_nhom(t, e, g, tham_chieu: Optional[str] = None, trung_thoi_diem: str = "efron", cum=None) -> Dict[str, Any]:
     """Cox một biến phân nhóm (xử lý trùng Efron, như coxph mặc định) — HR mỗi nhóm so với nhóm tham chiếu.
 
-    `trung_thoi_diem="breslow"` (23/12/2026): SAP định trước Breslow ⇒ HR in trên hình trùng HR ở bảng G6."""
+    `trung_thoi_diem="breslow"` (23/12/2026): SAP định trước Breslow ⇒ HR in trên hình trùng HR ở bảng G6.
+    `cum` (24/12/2026): KTC và p theo phương sai sandwich theo cụm, cùng bộ tính với bảng G6 (cox_cach_tinh)."""
     import numpy as np  # noqa: PLC0415
     from scipy import stats  # noqa: PLC0415
 
@@ -239,6 +256,10 @@ def cox_nhom(t, e, g, tham_chieu: Optional[str] = None, trung_thoi_diem: str = "
         if np.max(np.abs(buoc)) < 1e-10:
             break
     cov = np.linalg.inv(info)
+    if cum is not None:
+        import cox_cach_tinh as CT  # noqa: PLC0415
+
+        cov = CT.khop(t, e, X, trung_thoi_diem, cum=cum)["V"]
     ra = {"tham_chieu": ref, "hr": {}}
     for i, k in enumerate(khac):
         se = math.sqrt(cov[i, i])
@@ -303,10 +324,14 @@ def _bac_thang(t, S, t0: float = 0.0, y0: float = 1.0):
 
 def ve_km(t, e, g, dich: Path, ktc: str = "log-log", moc: Optional[Sequence[float]] = None, don_vi: str = "",
           tham_chieu: Optional[str] = None, dao: bool = False, ngon_ngu: str = "vi",
-          so_loai: int = 0, trung_thoi_diem: str = "efron") -> Dict[str, Any]:
+          so_loai: int = 0, trung_thoi_diem: str = "efron", cum=None) -> Dict[str, Any]:
+    """Đường Kaplan–Meier kèm bảng số nguy cơ, log-rank, HR. `cum` (24/12/2026, SAP phân tích theo cụm): dải tin cậy và
+    KTC của HR tính theo cụm; không in log-rank vì phép kiểm này coi mọi người độc lập."""
     import numpy as np  # noqa: PLC0415
 
     BC.kiem_ngon_ngu(ngon_ngu)
+    cum = None if cum is None else np.asarray(cum)
+    tung_nguoi = cum is not None and len(np.unique(cum)) == len(cum)  # vững cấp người ⇒ mọi người vẫn độc lập
     plt = BC.plt_chuan()
     vi = ngon_ngu == "vi"
     nhom = list(dict.fromkeys(g.tolist()))
@@ -320,7 +345,7 @@ def ve_km(t, e, g, dich: Path, ktc: str = "log-log", moc: Optional[Sequence[floa
                           "so_dong_loai_vi_thieu": so_loai}
     for i, k in enumerate(nhom):
         m = g == k
-        km = kaplan_meier(t[m], e[m], ktc)
+        km = kaplan_meier(t[m], e[m], ktc, None if cum is None else cum[m])
         tv = trung_vi(km)
         mau, net = MAU[i % len(MAU)], NET[i % len(NET)]
         x, yv = _bac_thang(km["t"], km["S"])
@@ -346,10 +371,11 @@ def ve_km(t, e, g, dich: Path, ktc: str = "log-log", moc: Optional[Sequence[floa
                                    "hi": km["hi"].tolist()}}
     chu = []
     if co_nhom:
-        lr = log_rank(t, e, g)
-        kq["log_rank"] = lr
-        chu.append(f"Log-rank: χ² = {so(lr['chi2'], 2, ngon_ngu)} (df = {lr['df']}), {BC.p_chu(lr['p'], ngon_ngu)}")
-        cx = cox_nhom(t, e, g, tham_chieu, trung_thoi_diem)
+        if cum is None or tung_nguoi:
+            lr = log_rank(t, e, g)
+            kq["log_rank"] = lr
+            chu.append(f"Log-rank: χ² = {so(lr['chi2'], 2, ngon_ngu)} (df = {lr['df']}), {BC.p_chu(lr['p'], ngon_ngu)}")
+        cx = cox_nhom(t, e, g, tham_chieu, trung_thoi_diem, cum)
         kq["cox"] = cx
         for k, h in cx["hr"].items():
             chu.append(f"HR {k} vs {cx['tham_chieu']}: {so(h['hr'], 2, ngon_ngu)} ({so(h['ktc'][0], 2, ngon_ngu)}–"
@@ -390,7 +416,9 @@ def ve_km(t, e, g, dich: Path, ktc: str = "log-log", moc: Optional[Sequence[floa
                      color=MAU[i % len(MAU)])
         axb.get_yticklabels()[yb].set_color(MAU[i % len(MAU)])
     axb.set_title("Số đối tượng còn nguy cơ" if vi else "Number at risk", fontsize=8.5, loc="left")
-    kq["ghi_chu"] = (f"KM, phương sai Greenwood, KTC 95% kiểu {ktc}; HR từ Cox ({trung_thoi_diem.capitalize()}); "
+    ps = ("Greenwood" if cum is None else "Greenwood (HR: sandwich cấp người bệnh)" if tung_nguoi else
+          "infinitesimal jackknife theo cụm (HR: sandwich theo cụm)")
+    kq["ghi_chu"] = (f"KM, phương sai {ps}, KTC 95% kiểu {ktc}; HR từ Cox ({trung_thoi_diem.capitalize()}); "
                      f"trung vị đọc tại S = 0,5. "
                      "Cần bác sĩ kiểm chứng.")
     BC.luu(fig, dich, so_lieu=kq)
