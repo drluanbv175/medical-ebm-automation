@@ -964,10 +964,18 @@ _TRUNG_CHINH = re.compile(r"trùng phân tích chính|bằng đúng phân tích 
 
 
 def _phan_tich_trong_bang(out_dir: Path, study: str) -> Optional[set]:
-    """Mã phân tích định trước đã có dòng trong bảng tổng hợp (đọc cột nguồn của `G6_DIEN_GIAI`); None khi bảng vắng
-    hoặc không ghi nguồn, tức không biết."""
+    """Tên tệp nguồn (bỏ `G6_` và đuôi) của các phân tích định trước có dòng trong bảng tổng hợp; None khi bảng vắng
+    hoặc không ghi nguồn, tức không biết. Đuôi tệp mỗi loại phân tích một kiểu (`_table4_poisson_pr`, `_ket_qua`,
+    `_analysis_summary`) nên giữ cả tên, để `_co_dong_bang` so theo mã phân tích có thật."""
     bang = "\n".join(_bang_dau_dien_giai(out_dir, study))
-    return set(re.findall(r"`G6_((?:DN|NC)_\w+?)_(?:analysis_summary|table\d)", bang)) if "`G6_" in bang else None
+    return set(re.findall(r"`G6_((?:DN|NC)_\w+)\.\w+`", bang)) if "`G6_" in bang else None
+
+
+def _co_dong_bang(ma: str, co_dong: set, moi_ma: set) -> bool:
+    """Phân tích `ma` có dòng trong bảng: tên tệp mở bằng mã đó và không thuộc mã dài hơn (`DN_a` không nhận nhầm tệp
+    của `DN_a_b`)."""
+    dai_hon = [x for x in moi_ma if x != ma and x.startswith(f"{ma}_")]
+    return any(t.startswith(f"{ma}_") and not any(t.startswith(f"{x}_") for x in dai_hon) for t in co_dong)
 
 
 def _cau_ngoai_bang(khoi: List[List[str]], co_dong: Optional[set], bo_qua: Tuple[str, ...] = ()) -> List[str]:
@@ -977,13 +985,15 @@ def _cau_ngoai_bang(khoi: List[List[str]], co_dong: Optional[set], bo_qua: Tuple
     if co_dong is None:
         return []
     ten: List[str] = []
+    moi_ma = {m[1] for k in khoi for d in k for m in [_MA_KHOI.match(d)] if m}
     for k in khoi:
         if not (k and MUC_PHU.match(k[0])):
             continue
         dau = [i for i, d in enumerate(k) if d.startswith("**`")]
         for i, j in zip(dau, dau[1:] + [len(k)]):
             m, t = _MA_KHOI.match(k[i]), _TIEU_DE_PT.match(k[i])
-            if not m or not t or m[1] in co_dong or m[1] in bo_qua or _TRUNG_CHINH.search(" ".join(k[i:j])):
+            if not m or not t or _co_dong_bang(m[1], co_dong, moi_ma) or m[1] in bo_qua \
+                    or _TRUNG_CHINH.search(" ".join(k[i:j])):
                 continue
             chu = _LY_DO_SAU_TEN.sub(r"\1", re.sub(r" — _[^_]+_$", "", t[2])).rstrip(" .;")
             chu = re.sub(r"^Nhóm nhỏ tiền định: ", "nhóm nhỏ ", chu)
@@ -1292,7 +1302,8 @@ def _cap_so(d: str, t: str) -> List[Tuple[str, str]]:
 
 #: chữ của hệ không được có trong bài gửi tạp chí: mã khâu, tên công cụ, dấu mã
 _CHU_CUA_HE = re.compile(r"(?<![\w./-])G(?:10|[0-9])(?![\w%])|(?<![\w./-])G\d+_\w+|\bengine\b|"
-                         r"\bSE sandwich\b|\bK18\b|\bcheckpoint\b|`|hộp «|\bphạm vi bộ máy\b|\bbộ tính\b|\bPI\b(?! \d)")
+                         r"\bSE sandwich\b|\bK18\b|\bcheckpoint\b|`|hộp «|\bphạm vi bộ máy\b|\bbộ tính\b|\bPI\b(?! \d)|"
+                         r"\btệp kiểm chéo\b")
 
 
 def chu_cua_he_con_lai(sach: str) -> List[str]:

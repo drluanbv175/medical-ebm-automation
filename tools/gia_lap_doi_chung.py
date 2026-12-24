@@ -292,13 +292,13 @@ def _ho_so_sau_g6() -> Dict[str, Any]:
             ("Số người dương tính và KTC 95% trùng " + nguon + ". Tỷ lệ thấp hơn mức 65% ở người tiếp xúc hộ gia đình "
              f"tại Kampala (PMID {_PMID_BIRARO}); nghiên cứu đó dùng QuantiFERON-TB Gold In-Tube và gồm cả trẻ em nên "
              "hai con số không so trực tiếp được."),
-            ("Điểm mạnh: dữ liệu thật đã công bố, kiểm dấu SHA-256, phân tích theo SAP đã khoá và kiểm chéo SPSS–R. "
-             "Hạn chế: mô hình đa biến 13 biến chỉ có 6,7 biến cố/biến nên hệ dùng hồi quy Firth thay cho hồi quy "
-             "logistic thường của bài gốc; tệp nộp kho là bản sửa, bảng đếm của nơi tiếp xúc và sống cùng nhà khác bài "
-             "gốc; thiết kế cắt ngang không cho biết chiều thời gian. Loại kết quả QuantiFERON không xác định (hay gặp "
-             "ở người suy giảm miễn dịch) gây sai lệch phân loại có thể làm tỷ lệ được ước lượng cao hơn thực tế; sai "
-             "lệch chọn của bộ dữ liệu gốc (người tiếp xúc đến được phòng khám lao) có chiều không xác định trước. Kết "
-             "quả khái quát cho người tiếp xúc gần đến phòng khám lao ở bối cảnh gánh nặng lao cao."),
+            ("Điểm mạnh: dữ liệu thật đã công bố, kiểm dấu SHA-256, phân tích theo SAP đã khoá. Hạn chế: mô hình đa "
+             "biến 13 biến chỉ có 6,7 biến cố/biến nên hệ dùng hồi quy Firth thay cho hồi quy logistic thường của bài "
+             "gốc; tệp nộp kho là bản sửa, bảng đếm của nơi tiếp xúc và sống cùng nhà khác bài gốc; thiết kế cắt "
+             "ngang không cho biết chiều thời gian. Loại kết quả QuantiFERON không xác định (hay gặp ở người suy giảm "
+             "miễn dịch) gây sai lệch phân loại có thể làm tỷ lệ được ước lượng cao hơn thực tế; sai lệch chọn của bộ "
+             "dữ liệu gốc (người tiếp xúc đến được phòng khám lao) có chiều không xác định trước. Kết quả khái quát "
+             "cho người tiếp xúc gần đến phòng khám lao ở bối cảnh gánh nặng lao cao."),
             ("Hàm ý cho thực hành: người tiếp xúc gần, nhất là sống cùng nhà và có quan hệ gia đình với ca nguồn, nên "
              "được xét nghiệm nhiễm lao tiềm ẩn. Hướng tiếp: nghiên cứu theo dõi dọc chuyển sang lao hoạt động ở người "
              "dương tính."),
@@ -319,12 +319,12 @@ def _ho_so_sau_g6() -> Dict[str, Any]:
             giai_thich=("Tiếp xúc gần và kéo dài đi kèm mức phơi nhiễm cao hơn với vi khuẩn lao lây qua đường hô hấp "
                         "— cơ chế hợp lý cho mối liên quan quan sát được; thiết kế cắt ngang không cho phép kết luận "
                         "nhân quả"),
-            diem_manh="Kết quả được kiểm chéo độc lập bằng SPSS và R, khớp với engine phân tích chính",
+            diem_manh="Phân tích theo đúng kế hoạch đã khoá trước khi có kết quả",
             so_sanh=f"Đối chiếu với bài gốc (PMID {_PMID_BAI}) và nghiên cứu tại Kampala (PMID {_PMID_BIRARO})",
             mesh="Latent Tuberculosis; Interferon-gamma Release Tests; Contact Tracing; Cross-Sectional Studies",
         ),
-        ly_do=("Tái lập đúng tỷ lệ {ty_le}% (KTC 95% {ty_le_duoi}–{ty_le_tren}%) của bài gốc trên dữ liệu thật; kiểm "
-               "chéo SPSS/R khớp. Cần nêu rõ khác phương pháp ở mô hình đa biến (Firth do EPV thấp)."),
+        ly_do=("Tái lập đúng tỷ lệ {ty_le}% (KTC 95% {ty_le_duoi}–{ty_le_tren}%) của bài gốc trên dữ liệu thật. Cần "
+               "nêu rõ khác phương pháp ở mô hình đa biến (Firth do EPV thấp)."),
         gop_y=[("Phương pháp — mô hình đa biến", "Nêu số biến cố/biến và lý do dùng Firth (Peduzzi 1996)"),
                ("Kết quả — dữ liệu sửa", "Ghi bảng đếm khác bài gốc của nơi tiếp xúc và sống cùng nhà")],
         cau_hoi=["Cách nhóm cường độ tiếp xúc (mã «không hằng ngày») có theo đúng bài gốc không?",

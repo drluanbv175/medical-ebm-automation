@@ -1286,6 +1286,38 @@ def o_cho_co_du_kien(out_dir: Path, study: str, text: str, design_code: Optional
                      if co and dau_hieu in (text or "")]
 
 
+# 24/12/2026 (đọc bài mô hình dự báo): bản thảo viết «kiểm chéo SPSS–R khớp» trong khi tệp kiểm chéo ghi KHONG_DO_DUOC.
+_KHAI_KIEM_CHEO = re.compile(r"kiểm chéo|(?:tính|chạy|phân tích) lại độc lập", re.IGNORECASE)
+_PHU_DINH_KIEM_CHEO = re.compile(
+    r"(?:chưa|không|sẽ|dự kiến)\s+(?:\w+\s+){0,2}(?:kiểm chéo|(?:tính|chạy|phân tích) lại)|"
+    r"kiểm chéo\s+(?:\S+\s+){0,3}(?:chưa|không)\s", re.IGNORECASE)
+_PHAN_MEM_KIEM_CHEO = {"r": re.compile(r"(?<![\w.])R(?![\w²^])|\bmetafor\b"), "spss": re.compile(r"\bSPSS\b"),
+                       "cSEM": re.compile(r"\bcSEM\b")}
+
+
+def khai_kiem_cheo_khong_chung(out_dir: Path, text: str) -> List[str]:
+    """Câu bản thảo khai đã kiểm chéo kết quả bằng phần mềm thứ hai mà tệp kiểm chéo của G6 không ghi KHỚP cho phần mềm
+    đó (chưa chạy, không đo được, lệch, hoặc kết quả đã đổi sau lượt kiểm chéo). Chưa có kết quả G6 ⇒ [] (G7-AUTO-03
+    lo); câu nói rõ chưa kiểm chéo, hay chỉ nêu phần mềm hệ không đo được (Stata, SAS) thì không báo."""
+    import kiem_cheo_g6 as KC  # noqa: PLC0415 — import lười
+
+    d = Path(out_dir)
+    cong = sorted(p.name[:-len("_analysis_summary.json")] for p in d.glob("G6*_analysis_summary.json"))
+    if not cong:
+        return []
+    dat = {pm for g in cong for pm, tt in (KC.trang_thai(d, g).get("phan_mem") or {}).items() if tt == KC.KHOP}
+    than = re.split(r"^##\s+(?:TÀI LIỆU THAM KHẢO|PHỤ LỤC)", text or "", maxsplit=1, flags=re.MULTILINE)[0]
+    loi: List[str] = []
+    for cau in re.split(r"(?<=[.;!?])\s+|\n", strip_placeholder_blocks(than)):
+        if not _KHAI_KIEM_CHEO.search(cau) or _PHU_DINH_KIEM_CHEO.search(cau):
+            continue
+        thieu = [pm for pm, mau in _PHAN_MEM_KIEM_CHEO.items() if mau.search(cau) and pm not in dat]
+        if thieu:
+            loi.append(f"«{' '.join(cau.split())[:160]}» — tệp kiểm chéo của G6 không ghi khớp với "
+                       f"{', '.join('R' if x == 'r' else 'SPSS' if x == 'spss' else x for x in thieu)}")
+    return list(dict.fromkeys(loi))
+
+
 def lech_alpha_g7(out_dir: Path, study: str, text: str) -> List[str]:
     """α và số phía trong bản thảo khớp α ĐÃ CHỐT (SAP §12, vắng thì G3) — 23/11/2026: bản thảo thử nghiệm không kém
     hơn ghi «α = 0.025 (two-sided)» trong khi SAP §12 khoá kiểm định MỘT phía, số viết dấu chấm thập phân. Quét thân
@@ -1522,6 +1554,7 @@ def evaluate_g7_quality(
     do_nhay_g6: Optional[Mapping[str, str]] = None,
     o_cho_du_kien: Optional[List[str]] = None,
     lech_alpha: Optional[List[str]] = None,
+    khai_kiem_cheo: Optional[List[str]] = None,
     dien_sai_kieu: Optional[List[str]] = None,
     chong_spin: Optional[Mapping[str, str]] = None,
     k18_nop: Optional[Mapping[str, Any]] = None,
@@ -1546,8 +1579,10 @@ def evaluate_g7_quality(
     (tiêu chí không áp dụng). `o_cho_du_kien` (23/11/2026): ô chờ ở chỗ bộ sinh đã có dữ kiện để viết (o_cho_co_du_kien,
     gộp bản thảo hiện tại với bản bộ sinh vừa sinh — ghi ở G7_checkpoint) — có ⇒ G7-AUTO-05 CHẶN. `lech_alpha`
     (23/11/2026, lech_alpha_g7): α/số phía ghi trong bản thảo trái α SAP §12/G3 đã chốt — khẳng định trái cổng trước
-    ⇒ G7-AUTO-06 CHẶN. `dien_sai_kieu` (23/11/2026): lỗi của chốt chung `quet_dien_sai_kieu.quet` trên bản thảo — có
-    tham số ⇒ thêm G7-AUTO-09 (còn lỗi ⇒ CHẶN); None ⇒ người gọi không quét (kiểm đơn vị), tiêu chí không có dòng.
+    ⇒ G7-AUTO-06 CHẶN. `khai_kiem_cheo` (24/12/2026, khai_kiem_cheo_khong_chung): câu khai đã kiểm chéo bằng R/SPSS/cSEM
+    mà tệp kiểm chéo của G6 không ghi khớp ⇒ G7-AUTO-06 CHẶN. `dien_sai_kieu` (23/11/2026): lỗi của chốt chung
+    `quet_dien_sai_kieu.quet` trên bản thảo — có tham số ⇒ thêm G7-AUTO-09 (còn lỗi ⇒ CHẶN); None ⇒ người gọi không quét
+    (kiểm đơn vị), tiêu chí không có dòng.
     """
     artifact_paths = artifact_paths or {}
     automatic: List[Dict[str, str]] = []
@@ -1702,7 +1737,9 @@ def evaluate_g7_quality(
         "db_locked": td["G5"]["status"] == "PASS",
         "consent": g2_ok and not mien_dong_thuan,
     }
-    claims = find_unsupported_claims(text, signals) + [f"α/số phía trái SAP đã chốt: {x}" for x in (lech_alpha or [])]
+    claims = (find_unsupported_claims(text, signals)
+              + [f"α/số phía trái SAP đã chốt: {x}" for x in (lech_alpha or [])]
+              + [f"khai kiểm chéo chưa có tệp chứng: {x}" for x in (khai_kiem_cheo or [])])
     automatic.append(_criterion(
         "G7-AUTO-06", "Không khẳng định việc chưa có bằng chứng ở cổng trước",
         "BLOCK" if claims else "PASS",
@@ -2031,6 +2068,7 @@ def evaluate_study(study: str, out_dir: Path, *, write: bool = True,
         ban_word=_word_lac_hau(out_dir, study, text),
         la_gia_lap=GC.is_synthetic_test_study(study, root),
         lech_alpha=lech_alpha_g7(out_dir, study, text),
+        khai_kiem_cheo=khai_kiem_cheo_khong_chung(out_dir, text),
         dien_sai_kieu=_quet_dien_sai_kieu(text),
         chong_spin=cham_chong_spin(text, out_dir, study, meta, _dc_live),
         o_cho_du_kien=o_cho_co_du_kien(out_dir, study, text)

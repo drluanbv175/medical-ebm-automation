@@ -19,6 +19,7 @@ import ban_nop_g7 as BN  # noqa: E402
 import bien_the_thiet_ke as BT  # noqa: E402
 import dien_giai_ket_qua as DG  # noqa: E402
 import g7_quality_gate as G7Q  # noqa: E402
+import gia_lap_bien_the_kho as GLK  # noqa: E402
 import gia_lap_tron_vong as GL  # noqa: E402
 import kiem_gia_lap_16 as KGL  # noqa: E402
 import run_stats_analysis as RSA  # noqa: E402
@@ -135,13 +136,14 @@ def _phan_chinh(co_dong, khung_bien=None) -> str:
 
 
 def test_phan_chinh_ke_phan_tich_dinh_truoc_khong_co_dong_trong_bang():
-    van = _phan_chinh({"NC_nam"})
+    van = _phan_chinh({"NC_nam_ket_qua"})
     cau = next(d for d in van.splitlines() if d.startswith("Phân tích định trước không nằm trong bảng trên"))
     assert "nhóm nhỏ nữ; định nghĩa thay thế: ngưỡng 130; phân tích theo đề cương." in cau
     assert "nam" not in cau and "đủ dữ liệu" not in cau and "_" not in cau, "đã có dòng hoặc trùng phân tích chính"
-    assert "theo đề cương" not in next(d for d in _phan_chinh({"NC_nam"}, {"loai": "khong_kem"}).splitlines()
+    assert "theo đề cương" not in next(d for d in _phan_chinh({"NC_nam_ket_qua"}, {"loai": "khong_kem"}).splitlines()
                                        if d.startswith("Phân tích định trước")), "số theo đề cương đã ở phần chính"
-    for khong_can in (None, {"NC_nam", "NC_nu", "DN_dinh_nghia", "DN_theo_de_cuong"}):
+    for khong_can in (None, {"NC_nam_ket_qua", "NC_nu_table3_survival", "DN_dinh_nghia_analysis_summary",
+                             "DN_theo_de_cuong_table4_poisson_pr"}):
         assert "không nằm trong bảng trên" not in _phan_chinh(khong_can)
 
 
@@ -154,7 +156,17 @@ def test_ma_phan_tich_trong_bang_doc_tu_cot_nguon(tmp_path):
                  "| A | `G6_table2_main_outcome.txt` |\n| B | `G6_NC_nam_table4_multivariate.txt` |\n"
                  "| C | `G6_DN_dinh_nghia_ha_tt_analysis_summary.json` |\n\nBảng sau.\n"
                  "| Khác | `G6_DN_ca_day_du_table4_multivariate.txt` |\n", encoding="utf-8", newline="\n")
-    assert BN._phan_tich_trong_bang(tmp_path, MA) == {"NC_nam", "DN_dinh_nghia_ha_tt"}, "chỉ bảng tổng hợp đầu tiên"
+    assert BN._phan_tich_trong_bang(tmp_path, MA) == {
+        "NC_nam_table4_multivariate", "DN_dinh_nghia_ha_tt_analysis_summary"}, "chỉ bảng tổng hợp đầu tiên"
+
+
+def test_ma_ngan_khong_nhan_nham_tep_cua_ma_dai_hon():
+    """Bài IPTW dẫn nguồn `G6_NC_nu_ket_qua.md`; bản đầu của luật chỉ nhận hai kiểu đuôi nên kể nhầm phân nhóm đã có
+    dòng trong bảng là «không nằm trong bảng»."""
+    co = {"NC_nu_ket_qua", "DN_a_b_table1b_proportions"}
+    assert BN._co_dong_bang("NC_nu", co, {"NC_nu", "DN_a", "DN_a_b"})
+    assert BN._co_dong_bang("DN_a_b", co, {"NC_nu", "DN_a", "DN_a_b"})
+    assert not BN._co_dong_bang("DN_a", co, {"NC_nu", "DN_a", "DN_a_b"})
 
 
 def test_ban_sach_noi_day_cau_ke_phan_tich_ngoai_bang(out):  # noqa: F811
@@ -192,6 +204,15 @@ def test_bang_hai_in_hieu_trung_binh_cung_chieu_voi_tom_tat(tmp_path):
     assert all(DG._co_trong_nguon(round(x, 2), 2, chu) for x in (u["uoc"], *u["ci"])), "số chép phải có ở tệp nguồn"
 
 
+def test_bai_nguoi_dung_moi_khong_con_ten_phoi_nhiem_cua_bai_goc():
+    """Hai bài phái sinh so người mới khởi trị mà bảng và Bàn luận còn nói «dùng PPI kéo dài» của bài gốc."""
+    ds = {k["id_test"]: json.dumps(k["ho_so_tron_vong"], ensure_ascii=False, default=str)
+          for k in GLK.kich_ban_kho().values()}
+    assert "PPI kéo dài" in ds["cohort_iptw"], "tiền đề: bài gốc nói đúng phơi nhiễm của nó"
+    for ma in ("cohort_mo_phong_thu_nghiem_dich", "cohort_duoc_dich_te_rwd"):
+        assert "PPI kéo dài" not in ds[ma] and "khởi trị PPI" in ds[ma], ma
+
+
 # ───────────────────────────── kế hoạch phân tích của biến thể ─────────────────────────────
 def _cau_thieu(x) -> list:
     if isinstance(x, dict):
@@ -206,3 +227,71 @@ def test_moi_bien_the_neu_co_che_thieu_ma_cong_g4_doi():
     thieu = [k for k, v in ca_the.items() for c in _cau_thieu((v.get("sap_g4") or {}).get("du_lieu_thieu"))
              if not re.search(r"\b(MCAR|MAR|MNAR)\b", c)]
     assert len(ca_the) > 20 and thieu == []
+
+
+# ───────────────────────────── lời khai kiểm chéo phải có tệp chứng ─────────────────────────────
+def _ghi_kiem_cheo(d, phan_mem, *, cu=False):
+    import kiem_cheo_g6 as KC  # noqa: PLC0415
+
+    (d / "G6_analysis_summary.json").write_text(json.dumps({"n": 10}), encoding="utf-8", newline="\n")
+    vt = KC.van_tay(d, "G6")
+    assert vt, "tiền đề: có dấu vân tay của kết quả G6"
+    (d / "G6_kiem_cheo.json").write_text(json.dumps({
+        "trang_thai": KC.tong_hop({k: {"trang_thai": v} for k, v in phan_mem.items()}), "van_tay": "cu" if cu else vt,
+        "phan_mem": {k: {"trang_thai": v} for k, v in phan_mem.items()}}), encoding="utf-8", newline="\n")
+
+
+@pytest.mark.parametrize("cau", [
+    "Điểm mạnh: phân tích theo SAP đã khoá và kiểm chéo SPSS–R khớp.",
+    "Kết quả được kiểm chéo độc lập bằng SPSS và R, khớp với phân tích chính.",
+    "Ước lượng của phân tích chính được tính lại độc lập bằng R 4.6 và cho kết quả khớp.",
+])
+def test_khai_kiem_cheo_ma_khong_do_duoc_thi_bao(tmp_path, cau):
+    _ghi_kiem_cheo(tmp_path, {"r": "KHONG_DO_DUOC", "spss": "KHONG_DO_DUOC"})
+    assert len(G7Q.khai_kiem_cheo_khong_chung(tmp_path, f"## BÀN LUẬN\n\n{cau}\n")) == 1
+
+
+def test_khai_kiem_cheo_co_chung_hay_noi_that_thi_khong_bao(tmp_path):
+    cau = "Kết quả được kiểm chéo độc lập bằng SPSS và R, khớp với phân tích chính."
+    assert G7Q.khai_kiem_cheo_khong_chung(tmp_path, cau) == [], "chưa có kết quả G6 thì tiêu chí khác lo"
+    _ghi_kiem_cheo(tmp_path, {"r": "KHOP", "spss": "KHOP"})
+    assert G7Q.khai_kiem_cheo_khong_chung(tmp_path, cau) == []
+    _ghi_kiem_cheo(tmp_path, {"r": "KHOP", "spss": "KHONG_DO_DUOC"})
+    assert "SPSS" in G7Q.khai_kiem_cheo_khong_chung(tmp_path, cau)[0]
+    for that in ("Kết quả chưa được kiểm chéo bằng R.", "Phân tích không tính lại độc lập được bằng SPSS.",
+                 "Hai điều tra viên kiểm chéo phiếu nhập.", "[CẦN NGƯỜI — kiểm chéo SPSS và R rồi mới viết câu này]"):
+        assert G7Q.khai_kiem_cheo_khong_chung(tmp_path, that) == [], that
+
+
+def test_khai_kiem_cheo_cu_thi_bao(tmp_path):
+    """Kết quả đổi sau lượt kiểm chéo thì tệp khớp cũ không còn là chứng cứ."""
+    _ghi_kiem_cheo(tmp_path, {"r": "KHOP"}, cu=True)
+    assert G7Q.khai_kiem_cheo_khong_chung(tmp_path, "Ước lượng được kiểm chéo R khớp.")
+
+
+def test_loi_khai_kiem_cheo_chan_o_g7_auto_06():
+    chung = dict(manuscript_text="## BÀN LUẬN\n\nBài.\n", checkpoints={}, meta={})
+    muc = {k: next(x for x in G7Q.evaluate_g7_quality(**chung, khai_kiem_cheo=v)["automatic_criteria"]
+                   if x["id"] == "G7-AUTO-06") for k, v in (("co", ["«kiểm chéo R khớp»"]), ("khong", []))}
+    assert muc["co"]["status"] == "BLOCK" and "kiểm chéo" in muc["co"]["evidence"]
+    assert muc["khong"]["status"] == "PASS"
+
+
+def test_ho_so_mau_khong_khai_kiem_cheo_thay_may():
+    """Bộ máy tự viết câu phần mềm khi tệp kiểm chéo ghi khớp; hồ sơ mẫu tự khai «khớp» là khai trước chứng cứ."""
+    ds = {**GL.GL.KICH_BAN, **GLK.kich_ban_kho()}
+    loi = [ma for ma, kb in ds.items()
+           if re.search(r"kiểm chéo[^.;]{0,40}\b(?:R|SPSS|metafor)\b[^.;]{0,40}khớp",
+                        json.dumps(kb.get("ho_so_tron_vong") or {}, ensure_ascii=False, default=str))]
+    assert len(ds) > 20 and loi == []
+
+
+def test_cham_song_g7_goi_phep_kiem_kiem_cheo(tmp_path):
+    d = tmp_path / "exports" / "ZZ_KKC"
+    d.mkdir(parents=True)
+    _ghi_kiem_cheo(d, {"r": "KHONG_DO_DUOC"})
+    (d / "G7_A8_MANUSCRIPT_ZZ_KKC.md").write_text("## BÀN LUẬN\n\nKết quả được kiểm chéo bằng R và khớp.\n",
+                                                 encoding="utf-8", newline="\n")
+    muc = next(x for x in G7Q.evaluate_study("ZZ_KKC", d, write=False)["automatic_criteria"]
+               if x["id"] == "G7-AUTO-06")
+    assert muc["status"] == "BLOCK" and "khai kiểm chéo chưa có tệp chứng" in muc["evidence"]

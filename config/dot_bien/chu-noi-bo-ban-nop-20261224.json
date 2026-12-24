@@ -93,7 +93,7 @@
       "ma": "BTH-DA-CO-DONG",
       "chot": "[Đọc bản sạch như phản biện 24/12] phân tích đã có dòng trong bảng thì không kể lại",
       "tep": "tools/ban_nop_g7.py",
-      "cu": " or m[1] in co_dong or m[1] in bo_qua",
+      "cu": " or _co_dong_bang(m[1], co_dong, moi_ma) or m[1] in bo_qua",
       "moi": " or m[1] in bo_qua",
       "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_phan_chinh_ke_phan_tich_dinh_truoc_khong_co_dong_trong_bang"
     },
@@ -144,6 +144,62 @@
       "cu": "            return kq(pc.get(\"md_crude\"), pc.get(\"md_crude_ci_95\"),",
       "moi": "            return kq(pc.get(\"md_crude\"), None,",
       "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_bang_hai_in_hieu_trung_binh_cung_chieu_voi_tom_tat"
+    },
+    {
+      "ma": "BTH-MA-DAI-HON",
+      "chot": "[Đọc bản sạch như phản biện 24/12] mã phân tích ngắn không nhận nhầm tệp của mã dài hơn",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": " and not any(t.startswith(f\"{x}_\") for x in dai_hon)",
+      "moi": " and True",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_ma_ngan_khong_nhan_nham_tep_cua_ma_dai_hon"
+    },
+    {
+      "ma": "BTH-MOI-DUOI-TEP",
+      "chot": "[Đọc bản sạch như phản biện 24/12] tệp nguồn đuôi nào cũng nhận là có dòng",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "`G6_((?:DN|NC)_\\w+)\\.\\w+`",
+      "moi": "`G6_((?:DN|NC)_\\w+)\\.json`",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_ma_phan_tich_trong_bang_doc_tu_cot_nguon"
+    },
+    {
+      "ma": "KKC-CHAN-G7-06",
+      "chot": "[Đọc bản sạch như phản biện 24/12] khai kiểm chéo không có tệp chứng thì G7-AUTO-06 chặn",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "for x in (khai_kiem_cheo or [])])",
+      "moi": "for x in ()])",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_loi_khai_kiem_cheo_chan_o_g7_auto_06"
+    },
+    {
+      "ma": "KKC-CHI-NHAN-KHOP",
+      "chot": "[Đọc bản sạch như phản biện 24/12] chỉ trạng thái KHỚP mới là chứng cứ kiểm chéo",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "if tt == KC.KHOP}",
+      "moi": "if tt}",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_khai_kiem_cheo_ma_khong_do_duoc_thi_bao"
+    },
+    {
+      "ma": "KKC-TUNG-PHAN-MEM",
+      "chot": "[Đọc bản sạch như phản biện 24/12] khai hai phần mềm thì từng phần mềm phải có chứng cứ",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "if mau.search(cau) and pm not in dat]",
+      "moi": "if mau.search(cau) and not dat]",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_khai_kiem_cheo_co_chung_hay_noi_that_thi_khong_bao"
+    },
+    {
+      "ma": "KKC-NOI-THAT",
+      "chot": "[Đọc bản sạch như phản biện 24/12] câu nói rõ chưa kiểm chéo thì không báo",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "if not _KHAI_KIEM_CHEO.search(cau) or _PHU_DINH_KIEM_CHEO.search(cau):",
+      "moi": "if not _KHAI_KIEM_CHEO.search(cau):",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_khai_kiem_cheo_co_chung_hay_noi_that_thi_khong_bao"
+    },
+    {
+      "ma": "KKC-NOI-DAY",
+      "chot": "[Đọc bản sạch như phản biện 24/12] chấm sống G7 có gọi phép kiểm lời khai kiểm chéo",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "        khai_kiem_cheo=khai_kiem_cheo_khong_chung(out_dir, text),\n",
+      "moi": "        khai_kiem_cheo=[],\n",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_cham_song_g7_goi_phep_kiem_kiem_cheo"
     }
   ]
 }
