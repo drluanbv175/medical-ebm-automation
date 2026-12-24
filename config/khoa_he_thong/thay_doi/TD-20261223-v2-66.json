@@ -1,0 +1,21 @@
+{
+ "ma": "TD-20261223-v2-66",
+ "phien_ban": 2,
+ "luc": "2026-12-23T13:07:24Z",
+ "ly_do": "21 đột biến của chuỗi chuẩn cổng và cỡ mẫu ITS trỏ thẳng vào phép thử nhanh đã đo là bắt được chúng, để sổ đột biến CI còn chỗ dưới trần 51 phút; nối đầu mới của nhánh hiệp biến đặc thù",
+ "tep": [
+  "config/dot_bien_dinh_ky.json",
+  "config/dot_bien_thoi_gian.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "cb76177ce550bb30eeefbd5ca4db6563fb8f3f6b"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

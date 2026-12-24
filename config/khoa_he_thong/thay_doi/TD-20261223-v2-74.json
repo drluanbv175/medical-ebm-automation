@@ -1,0 +1,23 @@
+{
+ "ma": "TD-20261223-v2-74",
+ "phien_ban": 2,
+ "luc": "2026-12-23T15:30:50Z",
+ "ly_do": "kịch bản ca bắt chéo để định nghĩa thay thế của phơi nhiễm lệch khái niệm nên G6 lấy số ngày dùng thuốc làm kết cục; sửa hồ sơ kịch bản, thêm phép thử và đột biến khoá lỗi, đồ gá biến cố hiếm dùng mã 0/1",
+ "tep": [
+  "config/dot_bien/ca-bat-cheo-20261217.json",
+  "tests/test_bien_the_ca_bat_cheo_20261217.py",
+  "tests/test_g6_mi0_bien_co_hiem_20261123.py",
+  "tools/gia_lap_bien_the_kho.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "1ee44feeb563a1228b4f1f7609673e626be22b6b"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

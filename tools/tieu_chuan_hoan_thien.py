@@ -26,6 +26,8 @@ AGENT (mọi tệp `.claude/agents/<tên>.md`):
   D2 Bảng phân công phủ ĐÚNG tập tiêu chí của `tools/gN_quality_gate.py` (đọc AST — không đọc chú thích).
   D3 Mọi nhiệm vụ của cổng có kiểm máy (A4 ở cấp cổng).
 NHẠC TRƯỞNG LÂM SÀNG `dieu-phoi-lam-sang`: L1 mọi agent lâm sàng có bước + hạng mục tự-rà.
+ĐIỀU PHỐI CHỨNG CỨ `dieu-phoi-chung-cu` (24/12/2026, lượt chứng cứ theo kỳ; không phải bước của một ca bệnh nên không
+nằm ở L1): E1 đủ năm chức năng F-01…F-05 kèm đúng lệnh; E2 đủ năm agent được giao việc, mỗi agent mang khối dạy.
 ĐIỀU PHỐI TỔNG `dieu-phoi-nghien-cuu`: N1 dạy `trach-nhiem --study <mã> --gate ALL`; N2 dạy sổ trạng thái riêng.
 CÔNG CỤ CÓ CHỦ (22/11/2026, bác sĩ: «Tất cả vấn đề đều có nền sẵn nhưng chưa xây dựng nguyên tắc và phân công đúng»)
 — đo sổ `config/phan_cong_cong_cu.json` (mỗi tệp `tools/*.py|*.sh` cấp đầu: nghiên cứu ⇒ đúng một agent chủ gắn cổng,
@@ -74,6 +76,13 @@ import hoi_dong_cong as HD  # noqa: E402
 import sinh_tai_lieu_trach_nhiem as SG  # noqa: E402
 
 AGENTS = BASE / ".claude" / "agents"
+# 24/12/2026 — lượt điều phối chứng cứ theo kỳ (hiến chương + công cụ ở repo gốc: sync/hien-chuong-chung-cu.json,
+# tools/dieu_phoi_chung_cu.py). Bảng dưới là hợp đồng tối thiểu tài liệu agent phải dạy.
+DIEU_PHOI_CHUNG_CU = "dieu-phoi-chung-cu"
+CHUC_NANG_CHUNG_CU = {"F-01": ("lap-luot",), "F-02": ("cho-giao",), "F-03": ("ghi-ket-qua",),
+                      "F-04": ("lap-kiem", "cham-kiem"), "F-05": ("dong-luot",)}
+AGENT_CHUNG_CU = ("ke-don-an-toan", "cap-nhat-guideline", "trich-xuat-y-van", "huong-dan-lam-sang", "tham-dinh-dau-ra")
+KHOI_DAY_CHUNG_CU = "<!-- DIEU-PHOI-CHUNG-CU:BAT-DAU"
 VAI_HOI_DONG = frozenset({HD.GIAM_KHAO, HD.PHAN_BIEN, HD.TRONG_TAI, "dieu-phoi-nghien-cuu"}
                          | {HD.dieu_phoi_cong(g) for g in HD.CONG})
 TEN_HANG_MUC = {
@@ -82,7 +91,8 @@ TEN_HANG_MUC = {
     "A7": "giao nhiệm vụ + tiêu chí kết quả",
     "D1": "bảng §3 khớp danh mục", "D2": "phân công phủ đủ tiêu chí bộ chấm", "D3": "mọi nhiệm vụ của cổng có kiểm máy",
     "L1": "mọi agent lâm sàng có bước + tự-rà", "N1": "dạy bảng trách nhiệm toàn đề tài",
-    "N2": "dạy sổ trạng thái riêng",
+    "N2": "dạy sổ trạng thái riêng", "E1": "năm chức năng chứng cứ kèm đúng lệnh",
+    "E2": "năm agent được giao việc chứng cứ mang khối dạy",
     "C1": "sổ phủ đủ công cụ", "C2": "mỗi công cụ đúng một chủ", "C3": "chủ nhắc công cụ + chốt kiểm",
     "C4": "người kiểm nhắc công cụ", "C5": "tiêu chí cổng có công cụ đo", "C6": "nguyên tắc có lý do",
 }
@@ -417,6 +427,20 @@ _DAU_RA_JSON = re.compile(r"^##\s+[\d.]*\s*Đầu ra — đúng MỘT đối tư
 _LENH_GHI = "hoi_dong_cong.py ghi"
 
 
+def do_dieu_phoi_chung_cu(van: Dict[str, str]) -> Dict[str, str]:
+    """E1/E2 của `dieu-phoi-chung-cu`: hàng bảng chức năng kèm đúng lệnh; năm agent có tên trong bảng giao việc và mang
+    khối dạy. Thiếu tệp agent ⇒ không đạt (không bao giờ xanh vì vắng)."""
+    v = van.get(DIEU_PHOI_CHUNG_CU, "")
+    hang = {ma: next((d for d in v.splitlines() if d.startswith(f"| {ma} |")), "") for ma in CHUC_NANG_CHUNG_CU}
+    thieu_cn = [ma for ma, lenh in CHUC_NANG_CHUNG_CU.items()
+                if not all(f"`dieu_phoi_chung_cu.py {x}`" in hang[ma] for x in lenh)]
+    bang = [d for d in v.splitlines() if d.startswith("|")]
+    thieu_ag = [a for a in AGENT_CHUNG_CU
+                if not any(d.rstrip().endswith(f"| `{a}` |") for d in bang) or KHOI_DAY_CHUNG_CU not in van.get(a, "")]
+    return {"E1": "✅" if not thieu_cn else "thiếu chức năng hoặc sai lệnh: " + ", ".join(thieu_cn),
+            "E2": "✅" if not thieu_ag else "chưa giao việc hoặc chưa mang khối dạy: " + ", ".join(thieu_ag)}
+
+
 def giao_viec(ten: str, van: str, vai_nc: Dict[str, Dict[str, list]], vai_ls: Dict[str, dict]) -> Dict[str, object]:
     """A7 — vai này được giao NHIỆM VỤ gì, TIÊU CHÍ KẾT QUẢ nào phải đạt, AI kiểm (đo từ đúng nguồn máy đọc)."""
     g = next((c for c in HD.CONG if HD.dieu_phoi_cong(c) == ten), None)
@@ -444,6 +468,14 @@ def giao_viec(ten: str, van: str, vai_nc: Dict[str, Dict[str, list]], vai_ls: Di
         return {"loai_vai": "nhạc trưởng lâm sàng", "nhiem_vu": buoc,
                 "tieu_chi": [f"{len(ma_tu_ra)} mã tự-rà ({', '.join(ma_tu_ra[:6])}…) — thiếu ⇒ DANH SÁCH 🔴 chặn «đủ»",
                              "dừng ở Cổng A (áp dụng cho bệnh nhân) + Cổng B (sổ cái)"],
+                "nguoi_kiem": "tham-dinh-dau-ra + bác sĩ", "dat": not thieu, "ly_do": "; ".join(thieu)}
+    if ten == DIEU_PHOI_CHUNG_CU:
+        do_rieng = do_dieu_phoi_chung_cu({ten: van, **{a: KHOI_DAY_CHUNG_CU for a in AGENT_CHUNG_CU}})
+        thieu = [f"{m} {x}" for m, x in do_rieng.items() if x != "✅"]
+        thieu += [f"chưa nêu {x}" for x in ("Cổng máy", "trường cấm") if x not in van]
+        return {"loai_vai": "điều phối chứng cứ", "nhiem_vu": list(CHUC_NANG_CHUNG_CU),
+                "tieu_chi": ["mỗi câu căn cứ kèm đoạn trích nguyên văn, qua cổng máy trước khi vào gói",
+                             "người chấm độc lập bắt đủ câu sai cài sẵn", "trường cấm bị đổi bằng 0; token trong trần"],
                 "nguoi_kiem": "tham-dinh-dau-ra + bác sĩ", "dat": not thieu, "ly_do": "; ".join(thieu)}
     if ten in (HD.GIAM_KHAO, HD.PHAN_BIEN, HD.TRONG_TAI):
         thieu = ([] if _DAU_RA_JSON.search(van) else ["thiếu mục «Đầu ra — đúng MỘT đối tượng JSON»"]) + (
@@ -512,7 +544,7 @@ def do(thu_muc: Path = AGENTS, codex: object = None, so_cong_cu: Optional[Dict[s
     for ten in tep:
         hm: Dict[str, str] = {}
         hm["A1"] = "✅" if ten not in loi_a1 else "thiếu " + ", ".join(sorted(set(loi_a1[ten])))
-        if ten in VAI_HOI_DONG or ten == SG.NHAC_TRUONG_LS:
+        if ten in VAI_HOI_DONG or ten in (SG.NHAC_TRUONG_LS, DIEU_PHOI_CHUNG_CU):
             hm["A2"] = "—"
         elif ten in vai_nc or ten in vai_ls:
             ls = vai_ls.get(ten)
@@ -554,10 +586,12 @@ def do(thu_muc: Path = AGENTS, codex: object = None, so_cong_cu: Optional[Dict[s
         k = [nv["ma"] for nv in HD.NHIEM_VU[g] if not kiem_may_cua(g, nv["ma"])]
         hm["D3"] = "✅" if not k else "nhiệm vụ chỉ dựa đánh giá chéo: " + ", ".join(k)
         dieu_phoi[ten] = {"dat": all(x == "✅" for x in hm.values()), "hang_muc": hm}
-    ls_thieu = sorted(a for a in AGG.EXPECTED_CLINICAL_AGENTS - {SG.NHAC_TRUONG_LS}
+    ls_thieu = sorted(a for a in AGG.EXPECTED_CLINICAL_AGENTS - {SG.NHAC_TRUONG_LS, DIEU_PHOI_CHUNG_CU}
                       if not (vai_ls.get(a) and vai_ls[a]["buoc"] and vai_ls[a]["tu_ra"]))
     dieu_phoi[SG.NHAC_TRUONG_LS] = {"dat": not ls_thieu, "hang_muc": {
         "L1": "✅" if not ls_thieu else "thiếu bước/tự-rà: " + ", ".join(ls_thieu)}}
+    hm = do_dieu_phoi_chung_cu(van)
+    dieu_phoi[DIEU_PHOI_CHUNG_CU] = {"dat": all(x == "✅" for x in hm.values()), "hang_muc": hm}
     nc = van.get("dieu-phoi-nghien-cuu", "")
     hm = {"N1": "✅" if "trach-nhiem --study <mã> --gate ALL" in nc else "chưa dạy `trach-nhiem --gate ALL`",
           "N2": "✅" if "SO_TRANG_THAI_<mã>.md" in nc else "chưa dạy sổ trạng thái riêng mỗi đề tài"}

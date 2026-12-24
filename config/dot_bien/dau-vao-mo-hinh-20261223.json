@@ -1,0 +1,277 @@
+{
+ "ghi_chu": "Mảnh của PR luật đầu vào mô hình G6 (23/12/2026): biến cố và kết cục nhị phân chỉ nhận mã 0/1, hiệp biến sai tên và ma trận thiếu hạng thì dừng và nêu tên, kiểm đặc tả đối chiếu từ điển biến, trị số p dưới 0,001 không in thành 0.0. Đa số đột biến trỏ vào tệp phép thử không nạp bộ máy hồi quy.",
+ "dot_bien": [
+  {
+   "ma": "DVM-MA01",
+   "chot": "[đầu vào mô hình G6] biến cố, kết cục nhị phân chỉ nhận 0/1",
+   "tep": "tools/dau_vao_mo_hinh.py",
+   "cu": "        PTD.ma_01(muc, ten, vai)\n",
+   "moi": "        pass\n",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
+  },
+  {
+   "ma": "DVM-CANH-TRANH-VAI",
+   "chot": "[đầu vào mô hình G6] gợi ý nguy cơ cạnh tranh chỉ ở biến cố sống còn",
+   "tep": "tools/dau_vao_mo_hinh.py",
+   "cu": "if song_con and {0.0, 1.0, 2.0} <= so",
+   "moi": "if {0.0, 1.0, 2.0} <= so",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
+  },
+  {
+   "ma": "DVM-CANH-TRANH-MA",
+   "chot": "[đầu vào mô hình G6] gợi ý chỉ khi có cả 0, 1 và 2",
+   "tep": "tools/dau_vao_mo_hinh.py",
+   "cu": "{0.0, 1.0, 2.0} <= so else",
+   "moi": "2.0 in so else",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
+  },
+  {
+   "ma": "DVM-VE-SO-TRONG",
+   "chot": "[đầu vào mô hình G6] ô trống của cột biến cố vẫn trống khi đổi kiểu",
+   "tep": "tools/dau_vao_mo_hinh.py",
+   "cu": "    return so if so.isna().any() else so.astype(int)",
+   "moi": "    return so.fillna(0).astype(int)",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
+  },
+  {
+   "ma": "DVM-HB-VANG",
+   "chot": "[đầu vào mô hình G6] hiệp biến vắng trong dữ liệu thì dừng",
+   "tep": "tools/dau_vao_mo_hinh.py",
+   "cu": "    if vang:\n        raise LoiDauVao(",
+   "moi": "    if False:\n        raise LoiDauVao(",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
+  },
+  {
+   "ma": "DVM-NGUONG",
+   "chot": "[đầu vào mô hình G6] gần cộng tuyến nhưng còn ước lượng được thì không chặn",
+   "tep": "tools/dau_vao_mo_hinh.py",
+   "cu": "NGUONG_PHU_THUOC = 1e-7",
+   "moi": "NGUONG_PHU_THUOC = 1e-3",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
+  },
+  {
+   "ma": "DVM-TRU-TB",
+   "chot": "[đầu vào mô hình G6] xét hạng cùng hằng số của mô hình",
+   "tep": "tools/dau_vao_mo_hinh.py",
+   "cu": "        M = M - M.mean(axis=0)\n",
+   "moi": "        M = M * 1.0\n",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
+  },
+  {
+   "ma": "DVM-TRONG-BO",
+   "chot": "[đầu vào mô hình G6] ghép cặp xét hạng trong bộ",
+   "tep": "tools/dau_vao_mo_hinh.py",
+   "cu": "    if bo_ghep is None:\n",
+   "moi": "    if True:\n",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
+  },
+  {
+   "ma": "DVM-COT-HANG",
+   "chot": "[đầu vào mô hình G6] cột hằng được nêu tên",
+   "tep": "tools/dau_vao_mo_hinh.py",
+   "cu": "            ra.append([ten[j]])\n            continue",
+   "moi": "            continue",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
+  },
+  {
+   "ma": "DVM-TEN-DU",
+   "chot": "[đầu vào mô hình G6] nêu đủ tên các biến phụ thuộc dù khác thang đo",
+   "tep": "tools/dau_vao_mo_hinh.py",
+   "cu": "if abs(h) > NGUONG_PHU_THUOC)])",
+   "moi": "if abs(h) > 1e-3)])",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
+  },
+  {
+   "ma": "DVM-DL-CA-DU",
+   "chot": "[đầu vào mô hình G6] quan hệ chỉ do bỏ người thiếu số liệu thì không dừng cả lượt",
+   "tep": "tools/dau_vao_mo_hinh.py",
+   "cu": "            if any(set(m) <= set(n) for m in cot_phu_thuoc(ma_tran(d2, lien), d2[bo_ghep] if trong_bo else None)):\n",
+   "moi": "            if True:\n",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
+  },
+  {
+   "ma": "DVM-DL-BAO",
+   "chot": "[đầu vào mô hình G6] thiếu hạng ngay trong dữ liệu thì báo",
+   "tep": "tools/dau_vao_mo_hinh.py",
+   "cu": "    return cau_thieu_hang(that) if that else \"\"",
+   "moi": "    return \"\"",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
+  },
+  {
+   "ma": "DVM-DL-TRONG-BO",
+   "chot": "[đầu vào mô hình G6] quan hệ trong bộ ghép báo trước khi gán đa trị",
+   "tep": "tools/dau_vao_mo_hinh.py",
+   "cu": "([False, True] if bo_ghep else [False])",
+   "moi": "([False])",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
+  },
+  {
+   "ma": "DVM-BIEN-GIA",
+   "chot": "[đầu vào mô hình G6] cột chữ vào ma trận như mô hình dựng",
+   "tep": "tools/dau_vao_mo_hinh.py",
+   "cu": "drop_first=True).astype(float)",
+   "moi": "drop_first=False).astype(float)",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
+  },
+  {
+   "ma": "DVM-KDT-CHUA-TD",
+   "chot": "[đầu vào mô hình G6] chưa có từ điển thì không kết luận tên sai",
+   "tep": "tools/dau_vao_mo_hinh.py",
+   "cu": "    if not da_khai:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
+  },
+  {
+   "ma": "DVM-KDT-CAU-HINH",
+   "chot": "[đầu vào mô hình G6] hiệp biến ở cau_hinh cũng kiểm",
+   "tep": "tools/dau_vao_mo_hinh.py",
+   "cu": "for noi in (ts, ch) if",
+   "moi": "for noi in (ts,) if",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
+  },
+  {
+   "ma": "DVM-KDT-EPV",
+   "chot": "[đầu vào mô hình G6] biến thay thế của quy tắc EPV cũng kiểm",
+   "tep": "tools/dau_vao_mo_hinh.py",
+   "cu": "dict.fromkeys([*cov, *thay])",
+   "moi": "dict.fromkeys([*cov])",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
+  },
+  {
+   "ma": "DVM-KDT-HOA-THUONG",
+   "chot": "[đầu vào mô hình G6] tên biến không phân biệt hoa thường",
+   "tep": "tools/dau_vao_mo_hinh.py",
+   "cu": "if str(c).casefold() not in da_khai]",
+   "moi": "if str(c) not in da_khai]",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
+  },
+  {
+   "ma": "DVM-KIEM-GOI",
+   "chot": "[đầu vào mô hình G6] chay_sap_g6 kiem báo hiệp biến sai tên trước khi chạy",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "    loi += DV.kiem_dac_ta(ds, _ten_bien_du_lieu(d))\n",
+   "moi": "    DV.kiem_dac_ta(ds, _ten_bien_du_lieu(d))\n",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py::test_kiem_cua_chay_sap_g6_bao_truoc_khi_chay"
+  },
+  {
+   "ma": "DVM-KIEM-O-CHON",
+   "chot": "[đầu vào mô hình G6] cột ô chọn ten___mã là tên hợp lệ",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "    return _bien_da_khai(d) | set(NM.loai_bien_tu_dien(d, d.name))",
+   "moi": "    return _bien_da_khai(d)",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py::test_kiem_cua_chay_sap_g6_bao_truoc_khi_chay"
+  },
+  {
+   "ma": "DVM-KIEM-CHUA-TD",
+   "chot": "[đầu vào mô hình G6] thiếu từ điển lẫn bộ biến riêng thì tập tên rỗng",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "for t in (f\"G5_REDCap_dictionary_{d.name}.csv\", \"_bo-bien-rieng.csv\")):\n        return set()",
+   "moi": "for t in (f\"G5_REDCap_dictionary_{d.name}.csv\", \"_bo-bien-rieng.csv\")):\n        pass",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py::test_kiem_cua_chay_sap_g6_bao_truoc_khi_chay"
+  },
+  {
+   "ma": "DVM-P-KHONG",
+   "chot": "[đầu vào mô hình G6] p làm tròn về 0 in là «< 0,001»",
+   "tep": "tools/bieu_do_chung.py",
+   "cu": "and 0 <= p < 0.001:",
+   "moi": "and 0 < p < 0.001:",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
+  },
+  {
+   "ma": "DVM-P-DONG",
+   "chot": "[đầu vào mô hình G6] p giữa dòng chữ không in «p = < 0,001»",
+   "tep": "tools/bieu_do_chung.py",
+   "cu": "    return f\"p {chu}\" if chu.startswith(\"<\") else f\"p = {chu}\"",
+   "moi": "    return f\"p = {chu}\"",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
+  },
+  {
+   "ma": "DVM-COX-HB",
+   "chot": "[đầu vào mô hình G6] Cox không tự bỏ hiệp biến vắng",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "    avail_covs = DV.hiep_bien_co(covariates, df.columns)",
+   "moi": "    avail_covs = [c for c in covariates if c in df.columns]",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
+  },
+  {
+   "ma": "DVM-LOGIT-01",
+   "chot": "[đầu vào mô hình G6] logistic kiểm kết cục 0/1",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "        DV.kiem_01(df[outcome_col], outcome_col, \"logistic — kết cục\")",
+   "moi": "        pass",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
+  },
+  {
+   "ma": "DVM-COX-01",
+   "chot": "[đầu vào mô hình G6] Cox kiểm biến cố 0/1",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "    DV.kiem_01(df[event_col], event_col, \"Cox — biến cố\", song_con=True)\n",
+   "moi": "    pass\n",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
+  },
+  {
+   "ma": "DVM-KM-01",
+   "chot": "[đầu vào mô hình G6] Kaplan–Meier kiểm biến cố 0/1",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "    DV.kiem_01(df[event_col], event_col, \"Kaplan–Meier — biến cố\", song_con=True)\n",
+   "moi": "    pass\n",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
+  },
+  {
+   "ma": "DVM-MI-01",
+   "chot": "[đầu vào mô hình G6] gán đa trị kiểm kết cục 0/1",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "        DV.kiem_01(df[outcome_col], outcome_col, \"gán đa trị — kết cục\")",
+   "moi": "        pass",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
+  },
+  {
+   "ma": "DVM-OLS-HANG",
+   "chot": "[đầu vào mô hình G6] mô hình đa biến dừng khi ma trận thiếu hạng",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "    if loi := DV.loi_thieu_hang(X):  # 23/12/2026: OLS",
+   "moi": "    if (loi := DV.loi_thieu_hang(X)) and False:  # 23/12/2026: OLS",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
+  },
+  {
+   "ma": "DVM-COX-HANG",
+   "chot": "[đầu vào mô hình G6] Cox dừng khi ma trận thiếu hạng",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "        if loi := DV.loi_thieu_hang(data[cols[2:]]):\n            raise DV.LoiDauVao(loi)\n",
+   "moi": "        if DV.loi_thieu_hang(data[cols[2:]]):\n            pass\n",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
+  },
+  {
+   "ma": "DVM-IN-LOGRANK",
+   "chot": "[đầu vào mô hình G6] log-rank in p qua hàm chữ chung",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "Log-rank: {p_lien_dong(km['logrank_p'])}",
+   "moi": "Log-rank: p = {km['logrank_p']}",
+   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
+  },
+  {
+   "ma": "DVM-DK-TRONG-BO",
+   "chot": "[đầu vào mô hình G6] hồi quy có điều kiện xét hạng trong bộ",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "DV.loi_thieu_hang(X_i, bo_i)",
+   "moi": "DV.loi_thieu_hang(X_i)",
+   "test": "tests/test_dau_vao_mo_hinh_tung_ho_20261223.py::test_ghep_cap_bien_chi_lech_nhau_mot_hang_so_cua_bo_thi_dung"
+  },
+  {
+   "ma": "DVM-MAIN-DUNG",
+   "chot": "[đầu vào mô hình G6] main dừng trước khi ghi kết quả khi đầu vào trái luật",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "        if loi_dv:\n            sys.exit(1)\n",
+   "moi": "        if loi_dv:\n            pass\n",
+   "test": "tests/test_dau_vao_mo_hinh_tung_ho_20261223.py::test_main_dung_truoc_khi_ghi_ket_qua"
+  },
+  {
+   "ma": "DVM-MAIN-TEN",
+   "chot": "[đầu vào mô hình G6] main dừng có câu lỗi khi hiệp biến sai tên",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "        covariates = DV.hiep_bien_co(covariates, df.columns)\n",
+   "moi": "        pass\n",
+   "test": "tests/test_dau_vao_mo_hinh_tung_ho_20261223.py::test_main_dung_truoc_khi_ghi_ket_qua"
+  }
+ ]
+}
