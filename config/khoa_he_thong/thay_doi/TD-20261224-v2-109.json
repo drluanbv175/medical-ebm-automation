@@ -1,0 +1,25 @@
+{
+ "ma": "TD-20261224-v2-109",
+ "phien_ban": 2,
+ "luc": "2026-12-24T06:59:16Z",
+ "ly_do": "PR 778 đỏ ở bài PLS-SEM: luật lời khai kiểm chéo đọc «gói cSEM của R» thành lượt kiểm chéo R; câu cSEM còn chữ của hệ và lặp ở nhóm nhỏ, độ nhạy",
+ "tep": [
+  "tools/g7_quality_gate.py",
+  "tools/pls_sem.py",
+  "tools/run_g7_auto.py",
+  "tests/test_chu_noi_bo_ban_nop_20261224.py",
+  "tests/test_pls_sem_20261123.py",
+  "config/dot_bien/chu-noi-bo-ban-nop-20261224.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "4580e312"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
