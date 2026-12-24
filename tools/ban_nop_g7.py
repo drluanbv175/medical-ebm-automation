@@ -511,8 +511,8 @@ def _danh_so_lai(van: str) -> Tuple[str, List[str]]:
     return than + f"{TIEU_DE_TLTK}\n\n{ds}\n" + sau, bo
 
 
-def _bang_dien_giai(out_dir: Path, study: str) -> List[str]:
-    """Bảng tổng hợp ước lượng (bảng đầu của `G6_DIEN_GIAI`), bỏ cột nguồn tệp; không có ⇒ []."""
+def _bang_dau_dien_giai(out_dir: Path, study: str) -> List[str]:
+    """Các dòng của bảng đầu trong `G6_DIEN_GIAI` (bảng tổng hợp ước lượng), còn nguyên cột nguồn; không có ⇒ []."""
     try:
         van = (Path(out_dir) / f"G6_DIEN_GIAI_{study}.md").read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError):
@@ -523,6 +523,12 @@ def _bang_dien_giai(out_dir: Path, study: str) -> List[str]:
             khoi.append(d)
         elif khoi:
             break
+    return khoi
+
+
+def _bang_dien_giai(out_dir: Path, study: str) -> List[str]:
+    """Bảng tổng hợp ước lượng (bảng đầu của `G6_DIEN_GIAI`), bỏ cột nguồn tệp; không có ⇒ []."""
+    khoi = _bang_dau_dien_giai(out_dir, study)
     if len(khoi) < 3:
         return []
     cot = [c.strip().casefold() for c in khoi[0].strip().strip("|").split("|")]
@@ -953,12 +959,47 @@ def _dau_muc_phu(khoi: List[List[str]]) -> List[str]:
             + ("; ước lượng phân nhóm chỉ mang tính thăm dò.  " if nhom else ".  ")]
 
 
+_MA_KHOI = re.compile(r"^\*\*`((?:DN|NC)_[A-Za-z0-9_]+)`\*\*")
+_TRUNG_CHINH = re.compile(r"trùng phân tích chính|bằng đúng phân tích chính")
+
+
+def _phan_tich_trong_bang(out_dir: Path, study: str) -> Optional[set]:
+    """Mã phân tích định trước đã có dòng trong bảng tổng hợp (đọc cột nguồn của `G6_DIEN_GIAI`); None khi bảng vắng
+    hoặc không ghi nguồn, tức không biết."""
+    bang = "\n".join(_bang_dau_dien_giai(out_dir, study))
+    return set(re.findall(r"`G6_((?:DN|NC)_\w+?)_(?:analysis_summary|table\d)", bang)) if "`G6_" in bang else None
+
+
+def _cau_ngoai_bang(khoi: List[List[str]], co_dong: Optional[set], bo_qua: Tuple[str, ...] = ()) -> List[str]:
+    """Câu kể các phân tích định trước không có dòng trong bảng tổng hợp. 24/12/2026: 35 trên 60 bài có định nghĩa thay
+    thế, phân tích theo đề cương hoặc một phân nhóm chỉ nằm ở phần bổ sung mà phần chính không nhắc; người đọc tưởng
+    bảng đã đủ. Phân tích trùng đúng phân tích chính không kể."""
+    if co_dong is None:
+        return []
+    ten: List[str] = []
+    for k in khoi:
+        if not (k and MUC_PHU.match(k[0])):
+            continue
+        dau = [i for i, d in enumerate(k) if d.startswith("**`")]
+        for i, j in zip(dau, dau[1:] + [len(k)]):
+            m, t = _MA_KHOI.match(k[i]), _TIEU_DE_PT.match(k[i])
+            if not m or not t or m[1] in co_dong or m[1] in bo_qua or _TRUNG_CHINH.search(" ".join(k[i:j])):
+                continue
+            chu = _LY_DO_SAU_TEN.sub(r"\1", re.sub(r" — _[^_]+_$", "", t[2])).rstrip(" .;")
+            chu = re.sub(r"^Nhóm nhỏ tiền định: ", "nhóm nhỏ ", chu)
+            ten.append(chu[:1].lower() + chu[1:] if chu[1:2].islower() else chu)
+    if not ten:
+        return []
+    return [f"Phân tích định trước không nằm trong bảng trên, số ở phần Kết quả bổ sung: {'; '.join(ten)}.  ", ""]
+
+
 def _rut_ket_qua(dong: List[str], bang: List[str], dinh_tinh: bool = False,
-                 khung_bien: Optional[Mapping[str, Any]] = None) -> Tuple[List[str], List[str]]:
+                 khung_bien: Optional[Mapping[str, Any]] = None,
+                 co_dong: Optional[set] = None) -> Tuple[List[str], List[str]]:
     """(phần Kết quả gọn, phần chuyển sang Kết quả bổ sung): chi tiết phân nhóm và độ nhạy, hình từ thứ ba.
 
     `khung_bien`: khối diễn giải theo biên của G6 (bài không kém hơn, tương đương) — có thì giữ số theo đề cương ở phần
-    chính."""
+    chính. `co_dong`: mã phân tích đã có dòng trong bảng tổng hợp; None là không biết."""
     chinh: List[str] = []
     phu: List[str] = []
     khoi: List[List[str]] = [[]]
@@ -980,7 +1021,8 @@ def _rut_ket_qua(dong: List[str], bang: List[str], dinh_tinh: bool = False,
             if not da_bang:
                 chinh += _DINH_TINH_PHU if dinh_tinh else [
                           *_dau_muc_phu(khoi), "",
-                          "*Ước lượng của kết cục chính đặt cạnh các ước lượng định trước khác*  ", "", *bang, ""]
+                          "*Ước lượng của kết cục chính đặt cạnh các ước lượng định trước khác*  ", "", *bang, "",
+                          *_cau_ngoai_bang(khoi, co_dong, ("DN_theo_de_cuong",) if khung_bien else ())]
                 da_bang = True
             chinh += [*dc, ""] if dc else []
             chinh += _khoi_theo_de_cuong(k, khung_bien.get("margin")) if khung_bien else []
@@ -1087,7 +1129,8 @@ def ban_sach(van: str, out_dir: Path, study: str) -> Tuple[str, List[str]]:
         if h.startswith("## III."):
             hi = tom.get("hypothesis_interpretation") if isinstance(tom, dict) else None
             ds, phu = _rut_ket_qua(_bang_mot_nhom(ds), bang, _thiet_ke(Path(out_dir)) == "qualitative",
-                                   hi if isinstance(hi, dict) else None)
+                                   hi if isinstance(hi, dict) else None,
+                                   _phan_tich_trong_bang(Path(out_dir), study))
             bo_sung += phu
         ho = [_khong_ai_thieu(x) for d in ds for x in [_lam_sach_dong(d, nhan, nhom)] if x is not None]
         if h:

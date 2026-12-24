@@ -1,5 +1,5 @@
 {
-  "ghi_chu": "24/12/2026: chữ nội bộ của hệ trong bản nộp tạp chí; câu phân nhóm theo phân tích có thật; cơ chế thiếu dữ liệu của chuỗi ca",
+  "ghi_chu": "24/12/2026: chữ nội bộ của hệ trong bản nộp tạp chí; câu phân nhóm theo phân tích có thật; cơ chế thiếu dữ liệu của chuỗi ca; phân tích định trước vắng trong bảng tổng hợp; chiều của hiệu số trung bình ở Bảng 2",
   "dot_bien": [
     {
       "ma": "NB-DOI-CHU",
@@ -72,6 +72,78 @@
       "cu": "(\"MCAR — thiếu hoàn toàn ngẫu nhiên, không liên quan kết cục. ",
       "moi": "(\"thiếu không liên quan kết cục. ",
       "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_moi_bien_the_neu_co_che_thieu_ma_cong_g4_doi"
+    },
+    {
+      "ma": "BTH-KE-NGOAI-BANG",
+      "chot": "[Đọc bản sạch như phản biện 24/12] phần chính kể phân tích định trước không có dòng trong bảng tổng hợp",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "                                   _phan_tich_trong_bang(Path(out_dir), study))",
+      "moi": "                                   None)",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_ban_sach_noi_day_cau_ke_phan_tich_ngoai_bang"
+    },
+    {
+      "ma": "BTH-TRUNG-CHINH",
+      "chot": "[Đọc bản sạch như phản biện 24/12] phân tích trùng đúng phân tích chính không kể là phân tích riêng",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": " or _TRUNG_CHINH.search(\" \".join(k[i:j])):",
+      "moi": ":",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_phan_chinh_ke_phan_tich_dinh_truoc_khong_co_dong_trong_bang"
+    },
+    {
+      "ma": "BTH-DA-CO-DONG",
+      "chot": "[Đọc bản sạch như phản biện 24/12] phân tích đã có dòng trong bảng thì không kể lại",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": " or m[1] in co_dong or m[1] in bo_qua",
+      "moi": " or m[1] in bo_qua",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_phan_chinh_ke_phan_tich_dinh_truoc_khong_co_dong_trong_bang"
+    },
+    {
+      "ma": "BTH-THEO-DE-CUONG",
+      "chot": "[Đọc bản sạch như phản biện 24/12] bài theo biên đã đưa số theo đề cương vào phần chính thì không kể lại",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "(\"DN_theo_de_cuong\",) if khung_bien else ()",
+      "moi": "()",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_phan_chinh_ke_phan_tich_dinh_truoc_khong_co_dong_trong_bang"
+    },
+    {
+      "ma": "BTH-KHONG-NGUON",
+      "chot": "[Đọc bản sạch như phản biện 24/12] bảng không ghi nguồn thì không biết, không kể bừa",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": " if \"`G6_\" in bang else None",
+      "moi": " if bang else None",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_ma_phan_tich_trong_bang_doc_tu_cot_nguon"
+    },
+    {
+      "ma": "BTH-CHI-BANG-DAU",
+      "chot": "[Đọc bản sạch như phản biện 24/12] mã phân tích đọc từ bảng tổng hợp đầu tiên, không từ lời văn hay bảng khác",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "        elif khoi:\n            break\n    return khoi\n",
+      "moi": "    return khoi\n",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_ma_phan_tich_trong_bang_doc_tu_cot_nguon"
+    },
+    {
+      "ma": "BTH-GIA-LAP-MAT-DONG",
+      "chot": "[Đọc bản sạch như phản biện 24/12] kịch bản đỏ khi bảng diễn giải mất dòng vì gọi sai mã phân tích",
+      "tep": "tools/kiem_gia_lap_16.py",
+      "cu": "    if thieu:\n        loi.append(f\"bảng diễn giải mất",
+      "moi": "    if False:\n        loi.append(f\"bảng diễn giải mất",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_bo_phan_gia_lap_do_khi_bang_dien_giai_mat_dong"
+    },
+    {
+      "ma": "B2-CHIEU-MD",
+      "chot": "[Đọc bản sạch như phản biện 24/12] Bảng 2 in hiệu trung bình cùng chiều với tóm tắt và nêu nhóm nào trừ nhóm nào",
+      "tep": "tools/run_stats_analysis.py",
+      "cu": "        if res.get(\"md_crude\") is not None:\n            kc = ",
+      "moi": "        if False:\n            kc = ",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_bang_hai_in_hieu_trung_binh_cung_chieu_voi_tom_tat"
+    },
+    {
+      "ma": "B2-MD-THO-GIA-LAP",
+      "chot": "[Đọc bản sạch như phản biện 24/12] nhóm nhỏ quá ít người thì bộ giả lập chép hiệu trung bình thô kèm khoảng tin cậy",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "            return kq(pc.get(\"md_crude\"), pc.get(\"md_crude_ci_95\"),",
+      "moi": "            return kq(pc.get(\"md_crude\"), None,",
+      "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_bang_hai_in_hieu_trung_binh_cung_chieu_voi_tom_tat"
     }
   ]
 }

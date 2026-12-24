@@ -274,6 +274,8 @@ Kiểm máy không thay người đọc: đúng ý nghĩa lâm sàng/đúng y v�
 **Giả lập trọn vòng như đề tài thật (15/11/2026):**
 - Cột «Nguồn kết quả» dẫn THẲNG tệp engine ghi ở gốc thư mục đề tài (`G6…_table…txt`, `G6_<id>_analysis_summary.json`) — không chép số sang 06_ket_qua/ cho vừa luật (bản cũ từ chối tệp ở gốc).
 - Chép số từ tóm tắt phân tích, không gõ tay; dòng nhóm nhỏ/độ nhạy dẫn đúng tệp của gate riêng (`G6_<id>_table4_poisson_pr.txt`).
+- Bảng tổng hợp có một dòng cho MỖI phân tích định trước của SAP (định nghĩa thay thế, độ nhạy, theo đề cương, từng nhóm nhỏ), nguồn dẫn đúng tệp `G6_<id>_…` (24/12/2026: 35 trên 60 bài giả lập thiếu dòng mà không ai báo; mã phân tích gọi sai thì dòng bị bỏ âm thầm). Phân tích để ở phần Kết quả bổ sung thì G7 tự kể tên dưới bảng, đọc theo cột nguồn; không vì kết quả bất lợi mà bỏ dòng. Nhóm nhỏ quá ít người cho mô hình thì ghi ước lượng thô kèm KTC và nói rõ là thô.
+- Hiệu số trung bình: chép số cùng CHIỀU ở dòng «MD thô (nhóm sau − nhóm đầu)» của Bảng 2 G6 và `md_crude`; dòng «Ước lượng của phép kiểm» in chiều ngược lại, chép nhầm là đảo kết luận.
 
 ## Bài học giả lập trọn vòng 8 thiết kế (16/11/2026)
 - «Nguồn kết quả» của phân tích đặc thù (chẩn đoán/dự báo/gộp/định tính) là `G6…_analysis_summary.json` ở gốc đề tài —

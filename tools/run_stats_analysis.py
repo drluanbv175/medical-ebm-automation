@@ -3929,7 +3929,15 @@ def format_outcome_text(res: dict, outcome_col: str, hypothesis_interp: dict = N
     else:
         lines.append(f"  Nhóm {g[0]}: Mean={n0.get('mean','?')} ± SD={n0.get('sd','?')}")
         lines.append(f"  Nhóm {g[1]}: Mean={n1.get('mean','?')} ± SD={n1.get('sd','?')}")
-        lines.append(f"  {res.get('effect', 'N/A')}")
+        # 24/12/2026: phép kiểm tính nhóm đầu trừ nhóm sau, `md_crude` tính ngược lại; bảng cũ chỉ in «MD=4.278» còn tóm
+        # tắt ghi −4.278 mà không nói lấy nhóm nào trừ nhóm nào.
+        nguoc = ""
+        if res.get("md_crude") is not None:
+            kc = res.get("md_crude_ci_95")
+            lines.append(f"  MD thô (nhóm {g[1]} − nhóm {g[0]}) = {res['md_crude']}"
+                         + (f" (95%CI {kc[0]} đến {kc[1]})" if kc else ""))
+            nguoc = f"Ước lượng của phép kiểm, chiều ngược lại (nhóm {g[0]} − nhóm {g[1]}): "
+        lines.append(f"  {nguoc}{res.get('effect', 'N/A')}")
     if "p_value" in res:
         doc_lap = " — giả định quan sát ĐỘC LẬP" if res.get("cum") else ""
         lines.append(f"  p = {res['p_value']} ({res.get('test','')}){doc_lap}")

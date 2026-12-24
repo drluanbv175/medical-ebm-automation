@@ -1305,7 +1305,8 @@ def _bat_cheo(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[st
     hs["dien_giai"] = {
         "bang": [_dong(ket_cuc + " cuối giai đoạn", "Hiệu trung bình trong người (tối − sáng), mmHg", md, "G6",
                        "Ước lượng từ so sánh trong người, đã loại hiệu ứng giai đoạn"),
-                 _dong("Nhóm nhỏ: nữ", "Hiệu trung bình (tối − sáng), mmHg", md, "G6_NC_nu", "Thăm dò"),
+                 _dong("Nhóm nhỏ: nữ", "Hiệu trung bình thô (tối − sáng), mmHg", "md_tho", "G6_NC_nu",
+                       "Thăm dò; quá ít người để hiệu chỉnh hiệp biến"),
                  _dong("Nhóm nhỏ: nam", "Hiệu trung bình (tối − sáng), mmHg", md, "G6_NC_nam", "Thăm dò"),
                  _dong("Độ nhạy: không hiệu chỉnh hiệp biến", "Hiệu trung bình (tối − sáng), mmHg", md, "G6_DN_tho",
                        "Ước lượng thô gần ước lượng hiệu chỉnh — so sánh trong người không phụ thuộc tuổi, giới")],
@@ -2355,7 +2356,7 @@ def _ho_so_its(coh: Dict[str, Any], cc_dac_thu: Dict[str, Any], sd_khong_ap_dung
                  _dong("Độ nhạy: 18 tháng đầu sau chương trình", "Thay đổi mức (β2), điểm %", "its_muc",
                        "G6_DN_18_thang", "Thay đổi mức khi bỏ 6 tháng cuối của chuỗi"),
                  _dong("Định nghĩa thay thế: huyết áp tâm thu trung bình", "Thay đổi mức (β2), mmHg", "its_muc",
-                       "G6_DN_dinh_nghia", "Cùng chiều với tỷ lệ kiểm soát nếu huyết áp giảm")],
+                       "G6_DN_dinh_nghia_ha_tt_trung_binh", "Huyết áp giảm là cùng chiều với tỷ lệ kiểm soát tăng")],
         "muc_2": ("Ngay sau khi bắt đầu chương trình, tỷ lệ kiểm soát huyết áp hằng tháng thay đổi {its_muc} điểm % "
                   "(KTC 95% {its_muc_duoi} đến {its_muc_tren}; p = {its_muc_p}) so với xu hướng trước kéo dài; độ dốc "
                   "thay đổi {its_doc} điểm % mỗi tháng (KTC 95% {its_doc_duoi} đến {its_doc_tren}). Về ý nghĩa lâm "
@@ -2374,9 +2375,11 @@ def _ho_so_its(coh: Dict[str, Any], cc_dac_thu: Dict[str, Any], sd_khong_ap_dung
                   "chương trình cao hơn thực tế (phóng đại thay đổi mức); ρ ước lượng từ chính chuỗi {n} điểm nên "
                   "khoảng tin cậy kém chính xác hơn khi chuỗi ngắn; kết quả chỉ khái quát cho phòng khám có cách tổ "
                   "chức tương tự."),
-        "muc_5": ("Hàm ý cho thực hành: nếu thay đổi mức vững ở định nghĩa thay thế và độ nhạy, phòng khám có căn cứ "
-                  "duy trì chương trình; chưa đủ để kết luận về biến cố tim mạch. Hướng tiếp: chuỗi có đối chứng ở "
-                  "phòng khám chưa triển khai và đánh giá chi phí.")}
+        # 24/12/2026: kết quả độ nhạy đã có thì nói kết quả, không viết «nếu … vững»
+        "muc_5": ("Hàm ý cho thực hành: huyết áp tâm thu trung bình cũng giảm ngay sau mốc và ước lượng gần như không "
+                  "đổi khi bỏ 6 tháng cuối, nên phòng khám có căn cứ duy trì chương trình; định nghĩa thay thế vẫn "
+                  "dùng trị số của lần đo lại nên chưa loại hết sai lệch đo lường, và chưa đủ để kết luận về biến cố "
+                  "tim mạch. Hướng tiếp: chuỗi có đối chứng ở phòng khám chưa triển khai và đánh giá chi phí.")}
     tl = dict(hs["tra_loi_G7"])
     tl.update({
         r"khong dien truoc khi phan tich": ("Trong chuỗi {n} tháng, ngay sau khi bắt đầu chương trình tỷ lệ kiểm soát "
@@ -2665,11 +2668,12 @@ def _ho_so_trien_khai(goc: Dict[str, Any]) -> Dict[str, Any]:
                                       "chuỗi {n} tháng")
     dg["muc_5"] = ("Thay đổi mức quan sát được ({its_muc} điểm %) được đặt cạnh mức kỳ vọng 10 điểm % dùng khi tính số "
                    "điểm thời gian; đọc cùng trung thành với các thành phần cốt lõi và thay đổi bối cảnh (nhân lực "
-                   "điều dưỡng, đổi phần mềm hồ sơ). Hàm ý cho chính sách và thực hành: nếu thay đổi mức vững ở định "
-                   "nghĩa thay thế và độ nhạy, chiến lược triển khai có căn cứ mở rộng quy mô sang các phòng khám khác "
-                   "của bệnh viện; tính bền vững của can thiệp phụ thuộc duy trì kiểm toán–phản hồi và nhân lực điều "
-                   "dưỡng; chưa đủ để kết luận về biến cố tim mạch. Nghiên cứu tiếp: chuỗi có đối chứng ở phòng khám "
-                   "chưa triển khai và đánh giá chi phí của chiến lược.")
+                   "điều dưỡng, đổi phần mềm hồ sơ). Hàm ý cho chính sách và thực hành: huyết áp tâm thu trung "
+                   "bình cũng giảm ngay sau mốc và ước lượng gần như không đổi khi bỏ 6 tháng cuối, nên chiến lược "
+                   "triển khai có căn cứ thử ở các phòng khám khác của bệnh viện; định nghĩa thay thế vẫn dùng trị số "
+                   "của lần đo lại nên chưa loại hết sai lệch đo lường; tính bền vững của can thiệp phụ thuộc duy trì "
+                   "kiểm toán–phản hồi và nhân lực điều dưỡng; chưa đủ để kết luận về biến cố tim mạch. Nghiên cứu "
+                   "tiếp: chuỗi có đối chứng ở phòng khám chưa triển khai và đánh giá chi phí của chiến lược.")
     hs["phan_bien_G8"] = {
         **hs["phan_bien_G8"],
         "ten_bai": "Triển khai phác đồ kiểm soát tăng huyết áp: nghiên cứu triển khai, chuỗi thời gian ngắt quãng",

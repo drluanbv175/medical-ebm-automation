@@ -3457,7 +3457,7 @@ class TronVong:
                 "hr_tho", "pr_mi", "or_tho_dk", "or_firth", "pls_beta", "md_hieu_chinh", "its_muc", "its_doc",
                 "its_doc_truoc", "ts_hieu_ty_le", "ts_hieu_tb", "dl_hieu_doc", "ct_shr", "ct_hr_nn", "dx_rd", "dx_rr",
                 "nb_irr", "dt_chech", "dt_loa_duoi", "dt_loa_tren", "dt_icc", "mn_ty_le", "mr_ivw", "mr_egger",
-                "mr_trung_vi", "n1_gop", "ctt_hr", "ctt_hr_phu", "sccs_irr", "sccs_irr_truoc", "st_rr",
+                "md_tho", "mr_trung_vi", "n1_gop", "ctt_hr", "ctt_hr_phu", "sccs_irr", "sccs_irr_truoc", "st_rr",
                 "st_rr_qp", "dtr_or", "dtr_or_tho", "dtr_or_troi", "gt_a", "gt_b", "gt_tt", "gt_a_tho", "gt_b_tho")
 
     def _chinh_gan_da_tri(self) -> bool:
@@ -3527,6 +3527,10 @@ class TronVong:
             khoi = tom.get("multivariate") or {}
             r = theo_bien(khoi.get("results"), "beta") if khoi.get("model") == "linear" else None
             return r and kq(r["beta"], r.get("CI_95"), r.get("p"), f"{gate}_table4_multivariate.txt", 2)
+        if lay == "md_tho":  # 24/12/2026: nhóm nhỏ quá ít người cho mô hình ⇒ chép hiệu trung bình thô, không bỏ dòng
+            pc = tom.get("primary_outcome") or {}
+            return kq(pc.get("md_crude"), pc.get("md_crude_ci_95"), pc.get("p_value"),
+                      f"{gate}_table2_main_outcome.txt", 2)
         if lay == "or_firth":  # 23/11/2026: OR Firth (có điều kiện hoặc không) thay mô hình bị rào EPV chặn
             r = theo_bien((tom.get("bien_co_hiem") or {}).get("results"), "OR_adj")
             return r and kq(r["OR_adj"], r.get("CI_95"), r.get("p"), f"{gate}_table4b_bien_co_hiem.txt", 2)
