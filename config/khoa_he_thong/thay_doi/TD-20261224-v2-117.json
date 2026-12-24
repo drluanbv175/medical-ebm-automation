@@ -1,0 +1,33 @@
+{
+ "ma": "TD-20261224-v2-117",
+ "phien_ban": 2,
+ "luc": "2026-12-24T09:39:26Z",
+ "ly_do": "Công thức Schoenfeld in đủ hệ số 4, số mỗi nhóm cùng mốc với tổng; khoảng trống nghiên cứu chỉ nói một lần",
+ "tep": [
+  ".claude/agents/co-mau-nghien-cuu.md",
+  "config/dot_bien/co-mau-doc-lai-20261224.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_bai_song_con_nhu_phan_bien_20261224.py",
+  "tests/test_cong_thuc_co_mau_doc_lai_duoc_20261224.py",
+  "tools/run_g3_auto.py",
+  "tools/sinh_de_cuong_nop_hoi_dong.py",
+  ".claude/agents/viet-ban-thao.md",
+  "tools/bieu_do_chan_doan.py",
+  "tools/run_g7_auto.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "e006e283"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "d85d352d"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

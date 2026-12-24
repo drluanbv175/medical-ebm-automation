@@ -1,0 +1,23 @@
+{
+ "ma": "TD-20261224-v2-121",
+ "phien_ban": 2,
+ "luc": "2026-12-24T09:39:27Z",
+ "ly_do": "Không loại ai là đã báo cáo đủ STROBE 13b; bài dữ liệu công khai nói rõ phần nghiên cứu gốc không kèm",
+ "tep": [
+  "config/dot_bien/tieu-chi-chon-ket-cuc-phu-20261224.json",
+  "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py",
+  "tools/gia_lap_doi_chung.py",
+  "tools/tieu_chi_ban_thao.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "01d22d55"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

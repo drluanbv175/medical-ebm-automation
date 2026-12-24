@@ -212,3 +212,60 @@ def test_nhan_shr_theo_cong_thuc():
     ct = _sinh(effect_type="HR", effect_val=1.33, formula_used="Latouche: phát hiện SHR 1,33 (Fine–Gray)")
     assert "SHR = 1,33" in ct and "với HR = 1,33" not in ct
     assert "HR = 1,33" in _sinh(effect_type="HR", effect_val=1.33, formula_used="Schoenfeld: phát hiện HR 1,33")
+
+
+# ── 6. Bộ sinh dữ liệu giả và kế hoạch mất theo dõi ─────────────────────────────────────────────────────────────────
+def _moi_kich_ban():
+    import gia_lap_chan_thuc as CT
+
+    return {**GL.GL.KICH_BAN, **GL._kich_ban_kho(), **CT.kich_ban_chan_thuc()}
+
+
+def test_du_lieu_gia_cua_moi_kich_ban_nam_trong_khoang_khai():
+    """Chứng ghép với ca 60 tuổi từng ra 58 tuổi trong khi từ điển chỉ nhận từ 60 ⇒ tiếp nhận dữ liệu từ chối cả tệp.
+    Cột đếm tháng, cụm phụ thuộc số dòng của từng thiết kế nên không xét ở cỡ chung này."""
+    xau = []
+    for ma, kb in _moi_kich_ban().items():
+        bo = kb["bien_so"]["bo_bien"]
+        khoang = {b[0]: (b[5], b[6]) for b in bo if b[4] in ("integer", "number")
+                  and b[0] not in ("thang_thu", "ma_phong_kham")}
+        for r in GL.sinh_du_lieu(kb["thiet_ke"], kb["bien_so"], kb["pi"].get("G3") or {}, 450, 7, kb.get("bien_the")):
+            xau += [(ma, c, r[c]) for c, (a, b) in khoang.items() if isinstance(r.get(c), (int, float))
+                    and ((str(a).strip() and r[c] < float(a)) or (str(b).strip() and r[c] > float(b)))]
+    assert not xau, xau[:5]
+
+
+def test_chung_ghep_van_trong_khoang_ghep():
+    kb = GL._kich_ban_kho()["benh_chung_ghep_cap"]
+    gc = kb["bien_the"]["ghep_cap"]
+    hang = GL.sinh_du_lieu(kb["thiet_ke"], kb["bien_so"], kb["pi"]["G3"], 600, 7, kb["bien_the"])
+    k = gc["so_chung"] + 1
+    lech = [r["tuoi"] - hang[i - i % k]["tuoi"] for i, r in enumerate(hang)]
+    assert max(map(abs, lech)) == gc["lech"]["tuoi"] and any(x < 0 for x in lech) and any(x > 0 for x in lech)
+
+
+@pytest.mark.parametrize("ma", ["propensity_weighting", "target_trial_emulation", "pharmacoepi_rwd"])
+def test_bai_trong_so_noi_cach_xu_ly_mat_theo_doi(ma):
+    """STROBE 12d: bỏ tiêu chí loại «theo dõi dưới 6 tháng» thì kế hoạch dữ liệu thiếu phải nói người mất theo dõi."""
+    import bien_the_thiet_ke as BT
+
+    kh = " ".join(BT.BIEN_THE[ma]["sap_g4"]["du_lieu_thieu"])
+    # biến thể dược dịch tễ nói bằng định nghĩa mất dấu riêng của dữ liệu thường quy
+    cau = "người mất dấu" if ma == "pharmacoepi_rwd" else "mất theo dõi trước khi xác định được kết cục"
+    assert cau in kh and "thiếu kết cục" in kh and "nhóm" in kh
+
+
+@pytest.mark.parametrize("dong, dat", [
+    ("Không đủ tiêu chuẩn lựa chọn: không có người nào. Hồ sơ đủ tiêu chuẩn: 202 người. Thuộc tiêu chuẩn loại trừ: "
+     "không có người nào. Đưa vào phân tích: 202 người.", True),
+    ("Không đủ tiêu chuẩn lựa chọn: 12 người, vì chưa đủ 18 tuổi (12). Đưa vào phân tích: 190 người.", True),
+    ("Không đủ tiêu chuẩn lựa chọn: 12 người. Thuộc tiêu chuẩn loại trừ: không có người nào.", False),
+    ("Thuộc tiêu chuẩn loại trừ: không có người nào. Từ chối tham gia: 9 người.", False),
+    ("Đưa vào phân tích: 202 người.", False)], ids=["khong-ai", "co-ly-do", "thieu-truoc", "thieu-sau", "khong-noi"])
+def test_khong_ai_bi_loai_thi_khong_doi_ly_do(dong, dat):
+    """STROBE 13b: không loại ai là đã báo cáo đủ; loại 12 người mà không nói vì sao thì vẫn thiếu."""
+    import kiem_chuan_de_cuong_theo_muc as KC
+    import tieu_chi_ban_thao as TB
+
+    yt = TB._GHI_DE[("STROBE 2007", "13b")]["yeu_to"][0]
+    assert bool(KC._tim(yt.mau, [(1, dong)], yt.nhan)) is dat

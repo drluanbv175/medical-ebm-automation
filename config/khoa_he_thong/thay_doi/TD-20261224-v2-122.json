@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261224-v2-122",
+ "phien_ban": 2,
+ "luc": "2026-12-24T10:49:50Z",
+ "ly_do": "Đột biến ở hai lời gọi kiểm mã 0/1 của gán đa trị (mô hình logistic và Cox) trỏ sang phép thử hành vi, vì phép thử dò chữ không bắt được khi hàm gọi luật hai lần",
+ "tep": [
+  "config/dot_bien/dau-vao-mo-hinh-20261223.json",
+  "config/dot_bien_thoi_gian.json",
+  "tests/test_dau_vao_mo_hinh_tung_ho_20261223.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "e22fc72a"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

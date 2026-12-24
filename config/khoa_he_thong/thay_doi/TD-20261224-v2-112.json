@@ -1,0 +1,42 @@
+{
+ "ma": "TD-20261224-v2-112",
+ "phien_ban": 2,
+ "luc": "2026-12-24T09:39:24Z",
+ "ly_do": "Bài dự báo: đường cong quyết định theo dải ngưỡng của SAP có hiệu chỉnh lạc quan, kiểm quan hệ không tuyến tính bằng spline",
+ "tep": [
+  ".claude/agents/mo-hinh-tien-luong.md",
+  ".claude/agents/phan-tich-thong-ke.md",
+  ".claude/agents/thiet-ke-nghien-cuu.md",
+  "config/dot_bien/bai-du-bao-nhu-phan-bien-20261224.json",
+  "config/dot_bien/du-bao-dca-spline-20261224.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_du_bao_duong_cong_quyet_dinh_20261224.py",
+  "tests/test_hinh_g6_20261121.py",
+  "tools/bieu_do_chan_doan.py",
+  "tools/chay_sap_g6.py",
+  "tools/dinh_nghia_thay_the.py",
+  "tools/gia_dinh_mo_hinh.py",
+  "tools/gia_lap_kich_ban_them.py",
+  "tools/hinh_g6.py",
+  "tools/hop_dong_sap.py",
+  "tools/phan_tich_thiet_ke_dac_thu.py",
+  "tools/run_g4_auto.py",
+  "tools/run_g6_auto.py",
+  "tools/run_g7_auto.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "b9b3c752"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "424157a0"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

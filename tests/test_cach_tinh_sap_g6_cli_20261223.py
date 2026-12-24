@@ -43,7 +43,7 @@ def test_cli_cox_chung_breslow_qua_cong_khoa_du_lieu(tmp_path, monkeypatch):
         bang = pd.DataFrame({"record_id": [f"S{i:03d}" for i in n],
                              "follow_time": [(i * 7) % 23 + 1 + (i % 3 == 0) * 4 for i in n],
                              "event_flag": [int((i * 5) % 7 > 1) for i in n], "outcome_score": [i % 3 for i in n],
-                             "age": [(i * 11) % 17 for i in n]})
+                             "age": [40 + (i * 11) % 17 for i in n]})  # tịnh tiến: HR không đổi, tuổi đúng tiêu chí
         clean = _csv(tmp_path / f"{study}_df_clean.csv", bang.to_csv(index=False))
         locked, _ = prepare_locked_g5_study(study, clean, exports_root=ROOT / "exports", repo_root=ROOT)
         cox = ["--study", study, "--data", str(locked), "--time", "follow_time", "--event", "event_flag",

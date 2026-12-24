@@ -223,7 +223,15 @@
    "tep": "tools/run_stats_analysis.py",
    "cu": "        DV.kiem_01(df[outcome_col], outcome_col, \"gán đa trị — kết cục\")",
    "moi": "        pass",
-   "test": "tests/test_dau_vao_mo_hinh_quy_tac_20261223.py"
+   "test": "tests/test_dau_vao_mo_hinh_tung_ho_20261223.py::test_ma_khac_0_1_thi_dung_o_moi_ho"
+  },
+  {
+   "ma": "DVM-MI-COX",
+   "chot": "[đầu vào mô hình G6] gán đa trị cho Cox kiểm biến cố 0/1",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "        DV.kiem_01(df[outcome_col], outcome_col, \"gán đa trị — biến cố\", song_con=True)",
+   "moi": "        pass",
+   "test": "tests/test_dau_vao_mo_hinh_tung_ho_20261223.py::test_ma_khac_0_1_thi_dung_o_moi_ho"
   },
   {
    "ma": "DVM-OLS-HANG",

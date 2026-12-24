@@ -649,6 +649,25 @@ class PubMedClient(SourceClient):
             ))
         return records
 
+    # -- Dò bản đăng song song đang mang tín hiệu rút/quan ngại (24/12/2026) ---
+    def tim_ban_co_tin_hieu(self, cau_tim: str) -> Optional[List[str]]:
+        """Một câu esearch cho `app/sources/ban_song_song.py`. None = KHÔNG hỏi được hay danh sách bị cắt; nơi gọi coi
+        là «chưa dò», không phải «không thấy». Tắt cache như mọi phép kiểm rút bài."""
+        if self.use_mock or not settings.ncbi_email:
+            return None
+        params = {"db": "pubmed", "term": cau_tim, "retmax": 200, "retmode": "json", "email": settings.ncbi_email}
+        if settings.ncbi_api_key:
+            params["api_key"] = settings.ncbi_api_key
+        try:
+            kq = self.http.get_json(ESEARCH, params=params, use_cache=False).get("esearchresult")
+            ids = [str(x) for x in kq["idlist"]]
+            if kq.get("ERROR") or int(kq["count"]) > len(ids):
+                raise ValueError(kq.get("ERROR") or f"{kq['count']} bài khớp, chỉ nhận {len(ids)}")
+            return ids
+        except Exception as exc:
+            logger.warning("[pubmed] không dò được bản đăng song song: %s", exc)
+            return None
+
     # -- Kiểm rút bài CHỦ ĐỘNG (vá 2026-07-15) ---------------------------
     def check_retraction_status(self, pmids: List[str]) -> Dict[str, dict]:
         """Tra cứu CHỦ ĐỘNG trạng thái rút bài/expression-of-concern THẬT từ
@@ -752,6 +771,7 @@ class PubMedClient(SourceClient):
             retraction_notice = None
             retraction_notices = []  # TẤT CẢ thông báo (thêm 20/09/2026: dấu vân tay sổ miễn trừ phải phủ đủ)
             eoc_notice = None
+            dang_lai = []  # bản đã sửa và đăng lại (24/12/2026): bản ấy không mang cảnh báo của bản bị rút
             for cc in art.findall(".//CommentsCorrectionsList/CommentsCorrections"):
                 ref_type = cc.get("RefType", "")
                 notice = {"pmid": cc.findtext("PMID"), "citation": cc.findtext("RefSource")}
@@ -760,9 +780,12 @@ class PubMedClient(SourceClient):
                     retraction_notices.append(notice)
                 elif ref_type == "ExpressionOfConcernIn":
                     eoc_notice = notice
+                elif ref_type == "RetractedandRepublishedIn" and notice["pmid"]:
+                    dang_lai.append(notice["pmid"])
             if "Retracted Publication" in pubtypes or retraction_notice:
                 results[pmid] = {"status": "retracted", "retraction_notice": retraction_notice,
-                                 "retraction_notices": retraction_notices}
+                                 "retraction_notices": retraction_notices,
+                                 **({"dang_lai_o": dang_lai} if dang_lai else {})}
             elif "Expression of Concern" in pubtypes or eoc_notice:
                 results[pmid] = {"status": "expression_of_concern",
                                   "expression_of_concern_notice": eoc_notice}

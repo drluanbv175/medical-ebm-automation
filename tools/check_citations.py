@@ -59,16 +59,22 @@ from app.sources.retraction_chain import RetractionChain  # noqa: E402
 
 class _TangNcbiDungLai:
     """Tầng NCBI của `RetractionChain` dùng lại kết quả rút bài của lời efetch gộp — không gọi PubMed lần hai.
-    `fetch_metadata` (tiêu đề thông báo rút bài — chuỗi chỉ gọi khi đã có tín hiệu rút) chuyển cho client thật."""
+    Tiêu đề, metadata và lượt dò bản đăng song song chuyển cho client thật."""
 
     def __init__(self, client: PubMedClient, ket_qua: dict) -> None:
         self._client, self._kq = client, ket_qua if isinstance(ket_qua, dict) else {}
 
     def check_retraction_status(self, pmids: list) -> dict:
-        return {p: self._kq[p] for p in pmids if p in self._kq}
+        co = {p: self._kq[p] for p in pmids if p in self._kq}
+        # Bản nghi song song không nằm trong lô đã gộp ⇒ phải hỏi thật; thiếu bước này thì tín hiệu của nó mất im lặng.
+        thieu = [p for p in pmids if p not in co]
+        return {**co, **(self._client.check_retraction_status(thieu) if thieu else {})}
 
     def fetch_metadata(self, pmids: list) -> dict:
         return self._client.fetch_metadata(pmids)
+
+    def tim_ban_co_tin_hieu(self, cau_tim: str) -> list | None:
+        return self._client.tim_ban_co_tin_hieu(cau_tim)
 
 
 def main() -> int:
@@ -126,6 +132,8 @@ def main() -> int:
         nguon = r.get("source") or "—"
         print(f"      Rút bài:  {r_label} (nguồn kết luận: {nguon}; đã hỏi: "
               f"{', '.join(r.get('sources_tried') or []) or '—'})")
+        for dong in CCR.dong_ban_song_song(r):
+            print(f"          {dong}")
         print(f"      Metadata: {m_label}")
         if m.get("status") == "resolved":
             print(f"          → {m.get('authors') or '[?]'} — {m.get('title') or '[?]'} — "

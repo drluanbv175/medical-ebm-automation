@@ -130,6 +130,20 @@ def _sanitize_study(study_raw: str) -> str:
     return re.sub(r"[^\w\-]", "_", study_raw.strip().replace(" ", "-"))
 
 
+def dong_ban_song_song(info: dict) -> List[str]:
+    """Điều phải nói về bản cùng văn bản đăng ở tạp chí khác; rỗng khi đã dò mà không thấy (hoặc kết quả cũ chưa dò)."""
+    bss = info.get("ban_song_song")
+    if not isinstance(bss, dict):
+        return []
+    if info.get("source") == "ban_song_song":
+        return [f"⚠ {info.get('ghi_chu')}"]
+    if bss.get("ghi_chu"):
+        return [f"⚠ {bss['ghi_chu']}"]
+    if info.get("status") == "ok" and bss.get("ket_luan") == "chua_do_duoc":
+        return [f"⚪ chưa dò được bản đăng song song ở tạp chí khác ({bss.get('ly_do')})"]
+    return []
+
+
 def write_retraction_receipt(study_raw: str, pmids: List[str], results: Dict[str, dict]) -> Path:
     """Ghi receipt máy-kiểm `exports/<study>/A12_RETRACTION_RECEIPT.json` — bằng
     chứng CHẠY THẬT của tool này, độc lập với chuỗi text agent tự gõ vào artifact
@@ -245,8 +259,9 @@ def main() -> int:
                          f" / doi:{info.get('notice_doi') or '—'}")
         if info.get("source"):
             line += f"\n      (nguồn kết luận: {info['source']})"
-        if info.get("ghi_chu"):
+        if info.get("ghi_chu") and info.get("source") != "ban_song_song":
             line += f"\n      ⚠ {info['ghi_chu']}"
+        line += "".join(f"\n      {dong}" for dong in dong_ban_song_song(info))
         print(line)
 
     print()
