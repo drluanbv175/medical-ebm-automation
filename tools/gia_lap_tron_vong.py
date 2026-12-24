@@ -1530,6 +1530,33 @@ LOI_KE_CHU_DE: Dict[str, str] = {
 }
 
 
+#: 24/12/2026: lời diễn giải nội dung chủ đề của nhóm phân tích giả lập — chỉ nói lại điều lời kể mô phỏng có nói
+MO_TA_CHU_DE: Dict[str, str] = {
+    "Sợ kim tiêm; lo phải tiêm suốt đời": (
+        "Người tham gia gắn mũi tiêm với hai nỗi lo: đau khi tiêm và ý nghĩ đã bắt đầu thì phải tiêm cả đời. "
+        "Hai nỗi lo này khiến họ chần chừ sau khi đã được chỉ định"),
+    "Ngại hạ đường huyết khi đi làm": (
+        "Người đi làm ca lo bị hạ đường huyết ở nơi làm việc mà người xung quanh không biết để giúp. Điều họ "
+        "ngại là tình huống không có ai hỗ trợ, không phải bản thân mũi tiêm"),
+    "Gia đình hỗ trợ học cách tiêm": (
+        "Người thân cùng học cách tiêm và nhắc giờ tiêm làm người bệnh yên tâm hơn. Đây là chủ đề duy nhất "
+        "nói về điều giúp bắt đầu insulin, các chủ đề còn lại là rào cản"),
+    "Chi phí và việc bảo quản bút tiêm": (
+        "Người ở xa lo tiền thuốc hằng tháng và không chắc cách cất giữ bút tiêm. Hai băn khoăn này thuộc về "
+        "điều kiện sinh hoạt, chưa được giải đáp khi khám"),
+    "Tin nhắn đến đúng giờ giúp hình thành thói quen uống thuốc": (
+        "Tin nhắn trùng giờ uống thuốc buổi sáng nên việc uống thuốc dần thành thói quen"),
+    "Người nhà cùng đọc tin nhắn và nhắc thêm": (
+        "Tin nhắn được người nhà đọc cùng, nên hôm người bệnh quên vẫn có người nhắc trực tiếp"),
+    "Quên thuốc khi đi làm xa hoặc đổi ca": (
+        "Tin nhắn đến lúc đang lái xe hoặc đang làm ca, không làm theo ngay được nên sau đó quên"),
+    "Tự giảm thuốc vì lo tác dụng phụ": (
+        "Người bệnh thấy mệt nên tự bớt thuốc. Tin nhắn nhắc giờ uống không giải đáp nỗi lo tác dụng phụ"),
+    "Tin nhắn đến lúc không tiện đọc": (
+        "Tin nhắn đến giữa giờ làm nên bị bỏ qua, dù người bệnh không phản đối việc được nhắc"),
+}
+
+
 def _loi_ke(chu_de: str) -> str:
     """Lời kể mô phỏng của MỘT chủ đề — bản gỡ băng và tệp trích lời của nhóm mã hoá cùng dùng."""
     return LOI_KE_CHU_DE.get(chu_de) or f"Điều tôi nghĩ nhiều nhất lúc đó là chuyện {chu_de[:1].lower() + chu_de[1:]}."
@@ -4595,6 +4622,11 @@ class TronVong:
             if phu:
                 g7["minor_themes_diverse_cases"] = phu
                 ghi["gate_params.G7.minor_themes_diverse_cases"] = "nhóm phân tích định tính"
+        if not g7.get("theme_descriptions"):  # 24/12/2026 (SRQR 2014 S16): nhóm phân tích diễn giải từng chủ đề
+            mt = self._mo_ta_chu_de_tac_gia(meta)
+            if mt:
+                g7["theme_descriptions"] = mt
+                ghi["gate_params.G7.theme_descriptions"] = "nhóm phân tích định tính"
         if not g7.get("saturation_result"):  # 24/12/2026 (COREQ 2007 mục 22)
             bh = self._bao_hoa_tac_gia(meta)
             if bh:
@@ -4638,6 +4670,17 @@ class TronVong:
                     f"{len(theo)} cuộc đã làm")
         return (f"Chủ đề mới cuối cùng xuất hiện ở cuộc phỏng vấn thứ {cuoi}; tiêu chí dừng đạt ở cuộc thứ {dat}; nhóm "
                 f"phỏng vấn đủ {len(theo)} cuộc để giữ các tiêu chí đa dạng đã định")
+
+    def _mo_ta_chu_de_tac_gia(self, meta: Mapping[str, Any]) -> Dict[str, str]:
+        """Vai nhóm phân tích định tính giả lập (24/12/2026): lời diễn giải của đúng các chủ đề có trong kết quả
+        (`MO_TA_CHU_DE`); chủ đề chưa có lời ⇒ bỏ qua để bộ sinh G7 in ô [CẦN] nêu tên."""
+        import hon_hop as HH  # noqa: PLC0415
+        import run_g7_auto as G7A  # noqa: PLC0415
+
+        if not HH.nguon_dinh_tinh(meta):
+            return {}
+        kq = G7A._ket_qua_dinh_tinh_hon_hop(self.out) if HH.khoi(meta) else G7A._ket_qua_dinh_tinh_de_tai(self.out)
+        return {c: MO_TA_CHU_DE[c] for c, _n in kq.get("chu_de") or [] if c in MO_TA_CHU_DE}
 
     def _chu_de_phu_tac_gia(self, meta: Mapping[str, Any]) -> str:
         """Vai nhóm phân tích định tính giả lập (06/12/2026, COREQ 2007 mục 32): xếp chủ đề phụ theo quy tắc ĐỊNH

@@ -142,6 +142,10 @@ def _dien_ban_thao(text: str, n: int) -> str:
     # 23/12/2026: câu so sánh giữa các phân nhóm (§3c) cũng mang nhãn đó ở giữa dòng — đối chiếu rồi gỡ, giữ câu
     text = re.sub(r"^(Theo [^\n]*?p tương tác [^\n]*?) " + re.escape(G7A.NHAN_DOI_CHIEU_G6), r"\1", text,
                   flags=re.MULTILINE)
+    # 24/12/2026 (TRIPOD+AI mục 15): ô này hỏi nội dung cụ thể — trước đó mục 15 «đủ» chỉ nhờ hai chữ «nhằm» và «ngưỡng»
+    # tình cờ đứng gần nhau ở câu Phương pháp
+    text = re.sub(r"(\*Đầu ra của mô hình và ngưỡng phân loại:\*) \[CẦN[^\]\n]*\]",
+                  r"\1 xác suất dự báo của từng người; không đặt ngưỡng phân loại", text)
     chu_thich = G8Q._G7_TEMPLATE_PATTERNS[1][1]
     giu = []
     for dong in text.splitlines():

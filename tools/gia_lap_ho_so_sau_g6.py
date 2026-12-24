@@ -688,11 +688,11 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
                   "So sánh mô tả theo tiêu chí đa dạng"),
         ],
         muc=(
-            ("Phân tích {n_ban_go_bang} bản gỡ băng cho {so_chu_de} chủ đề; phổ biến nhất là «{chu_de_1_ten}» "
-             "({chu_de_1_n}/{n_ban_go_bang} bản), tiếp theo là «{chu_de_2_ten}» ({chu_de_2_n}/{n_ban_go_bang} bản); "
-             "một bản có thể mang nhiều chủ đề. Nghiên cứu định tính không kiểm định ý nghĩa thống kê; tần suất chỉ mô "
-             "tả độ phổ biến. Ý nghĩa lâm sàng: hai chủ đề này là điểm bác sĩ có thể chủ động trao đổi khi đề xuất "
-             "insulin."),
+            ("Phân tích {n_ban_go_bang} bản gỡ băng cho {so_chu_de} chủ đề; hai chủ đề gặp nhiều nhất là "
+             "«{chu_de_1_ten}» ({chu_de_1_n}/{n_ban_go_bang} bản) và «{chu_de_2_ten}» ({chu_de_2_n}/{n_ban_go_bang} "
+             "bản); một bản có thể mang nhiều chủ đề. Nghiên cứu định tính không kiểm định ý nghĩa thống kê; tần "
+             "suất chỉ mô tả độ phổ biến. Ý nghĩa lâm sàng: hai chủ đề này là điểm bác sĩ có thể chủ động trao đổi "
+             "khi đề xuất insulin."),
             ("Phù hợp với khảo sát 1.400 người đái tháo đường típ 2 chưa dùng insulin ở 8 nước của Polonsky và cộng sự "
              "(2011): 17,2% không sẵn sàng và 34,7% phân vân khi được đề nghị insulin (PMID 21469914); nghiên cứu "
              "quốc tế sau đó ghi nhận người bệnh đánh giá việc được hướng dẫn cách tiêm là hữu ích (PMID 30709604). "
@@ -707,8 +707,9 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
              "đường huyết khi đi làm. Hướng tiếp: xây dựng và thử nghiệm can thiệp giáo dục có người nhà tham gia."),
         ),
         tra_loi_g7=_tra_loi_g7(
-            ket_qua=("Từ {n_ban_go_bang} bản gỡ băng, {so_chu_de} chủ đề được xác định; phổ biến nhất là "
-                     "«{chu_de_1_ten}» ({chu_de_1_n}/{n_ban_go_bang} bản) và «{chu_de_2_ten}»."),
+            ket_qua=("Từ {n_ban_go_bang} bản gỡ băng, {so_chu_de} chủ đề được xác định; gặp nhiều nhất là "
+                     "«{chu_de_1_ten}» ({chu_de_1_n}/{n_ban_go_bang} bản) và «{chu_de_2_ten}» "
+                     "({chu_de_2_n}/{n_ban_go_bang} bản)."),
             ket_luan=("Trải nghiệm bắt đầu insulin của người đái tháo đường típ 2 ngoại trú nổi bật ở hai chủ đề: "
                       "«{chu_de_1_ten}» và «{chu_de_2_ten}»."),
             ket_cuc_phu="Không áp dụng — nghiên cứu định tính không có kết cục phụ định lượng",
@@ -770,6 +771,6 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
         r"ho tro ky thuat", "Cảm ơn thư viện đơn vị chủ trì đã hỗ trợ truy cập toàn văn; nghiên cứu không nhận tài trợ "
                             "bên ngoài")]
     hs["tong_quan_gop"]["tac_gia_G7"] = {**hs["tong_quan_gop"]["tac_gia_G7"], "data_sharing_statement": (
-        "Bảng dữ liệu trích từ các thử nghiệm đã công bố, mã phân tích (kịch bản R) và từ điển dữ liệu được cung cấp "
+        "Bảng dữ liệu trích từ các thử nghiệm đã công bố, mã phân tích và từ điển dữ liệu được cung cấp "
         "theo yêu cầu gửi tác giả liên lạc")}
     return hs

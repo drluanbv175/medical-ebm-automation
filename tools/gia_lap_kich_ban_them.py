@@ -1347,7 +1347,7 @@ _TAC_GIA_G7: Dict[str, Any] = {
     # liệu (bản cũ «kịch bản phân tích kèm gói phát hành» không nói người đọc lấy bằng cách nào); phiếu G9 chép đúng
     # câu này.
     "data_sharing_statement": ("Dữ liệu cá thể không chia sẻ công khai theo cam kết bảo mật với người tham gia; mã "
-                               "phân tích (kịch bản R) và từ điển dữ liệu được cung cấp theo yêu cầu gửi tác giả "
+                               "phân tích và từ điển dữ liệu được cung cấp theo yêu cầu gửi tác giả "
                                "liên lạc"),
     # 22/11/2026 (chiều, K18 CONSORT 3/10, STARD 29, TRIPOD+AI 18c, PRISMA 24b/24c): tác giả khai nơi truy cập đề cương
     # và thay đổi so với đề cương — khớp phiếu G9 (`results_match_locked_analysis`, `analysis_deviations_disclosed`)

@@ -439,6 +439,9 @@ def dien_sap_g4(text: str) -> str:
                   lambda m: f"{m.group(1)} tuổi, điểm Y nền là yếu tố tiên lượng — EPV=15 cho 8 biến, VIF<5", text)
     phan_mem = "NVivo v14" if dinh_tinh else "R v4.3.1"
     text = re.sub(r"(- \*\*Phần mềm:\*\*) \[CẦN[^\]]*\]", lambda m: f"{m.group(1)} {phan_mem}", text)
+    # 24/12/2026: đề tài dự báo chốt dải ngưỡng của đường cong quyết định trước khi xem dữ liệu — khớp đặc tả của đồ gá
+    # (`_g6_luot_chay_tron.NGUONG_DCA_DO_GA`)
+    text = re.sub(r"(- \*\*Dải ngưỡng quyết định \(DCA\):\*\*) \[CẦN[^\]]*\]", r"\1 10–40%, bước 10%", text)
     if "### §13" in text:
         text = dien_phan_rct(text)
     dau, cuoi = text.index("## PHẦN 2"), text.index("## PHẦN 4")

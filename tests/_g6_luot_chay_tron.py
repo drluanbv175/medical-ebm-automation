@@ -308,6 +308,10 @@ def phan_tich_chuoi_that(outcome: str = "primary_outcome", group: str = "exposur
              "sap_neo": "Đã xác định trong đề cương", "tham_so": dict(b)}]
 
 
+#: 24/12/2026: dải ngưỡng quyết định của đề tài dự báo thử — khớp câu `_chuoi_da_chot.dien_sap_g4` điền vào SAP §4
+NGUONG_DCA_DO_GA = [0.1, 0.2, 0.3, 0.4]
+
+
 def phan_tich_theo_thiet_ke(thiet_ke: str) -> list:
     """Đặc tả phủ ĐỦ SAP khuôn run_g4_auto cho chuỗi thử G0→G5 (cột record_id · age · sex · exposure_var ·
     primary_outcome; định tính thêm transcript_id) — theo khuôn hồ sơ g6 của giả lập trọn vòng (gia_lap_dinh_ky)."""
@@ -325,7 +329,8 @@ def phan_tich_theo_thiet_ke(thiet_ke: str) -> list:
     if thiet_ke in ("diagnostic", "prediction"):
         ts = ({"loai_dac_thu": "chan_doan", "tham_chieu": "primary_outcome", "chi_so": "exposure_var", "nguong": 1}
               if thiet_ke == "diagnostic" else {"loai_dac_thu": "du_bao", "outcome": "primary_outcome",
-                                                "covariates": ["exposure_var", "age"]})
+                                                "covariates": ["exposure_var", "age"],
+                                                "nguong_quyet_dinh": NGUONG_DCA_DO_GA})
         chinh = {"id": "chinh", "vai": "chinh", "sap_muc": "§4", "mo_ta": "phân tích chính theo SAP §4", "tham_so": ts}
         return _ke_thua(chinh, [{"id": i, "vai": "do_nhay", "sap_muc": "§9", "mo_ta": neo, "sap_neo": neo,
                                  "tham_so": dict(ts)} for i, neo in [*neo_9, ("cc_vs_mi", "Complete case vs MI")]])

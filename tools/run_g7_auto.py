@@ -7436,8 +7436,12 @@ def khung_theo_thiet_ke_g7(design_code: str, ket_cuc_phu_g1: Optional[list],
 
     def muc_phan_tich(sap_lock_text: str, method_line: str, cau_them: str, nguong_alpha: str,
                       khong_kiem_dinh: str = "") -> list[str]:
-        phan_mem = ((sap.get("phan_mem_da_chay") if not dinh_tinh else None)
+        chay = sap.get("phan_mem_da_chay")
+        phan_mem = ((chay if not dinh_tinh else None)
                     or bo_kiem_cheo_du_kien(sap.get("phan_mem")) or "[CẦN — R/Stata/SPSS phiên bản]")
+        if dinh_tinh:  # 24/12/2026: bản thảo từng chép «phần định lượng nếu kế hoạch có (vd …)» của khuôn SAP
+            phan_mem = (re.sub(r"\s*;\s*phần định lượng nếu kế hoạch có\b.*$", "", phan_mem, flags=re.DOTALL)
+                        + (f"; bảng mô tả người tham gia và độ thống nhất mã hoá tính bằng {chay}" if chay else ""))
         if dinh_tinh:
             return ["**§6 Phân tích dữ liệu định tính:**  ",
                     f"Phân tích theo {sap_lock_text}. Phần mềm: {phan_mem}. "
@@ -8044,6 +8048,9 @@ KHOA_TAC_GIA_BAN_THAO = ("data_sharing_statement", "funding_declared", "protocol
                          "minor_themes_diverse_cases",
                          # 24/12/2026 (COREQ 2007 mục 22): bão hoà đạt ở cuộc phỏng vấn thứ mấy — nhóm mã hoá ghi khi làm
                          "saturation_result",
+                         # 24/12/2026 (SRQR 2014 mục S16, COREQ 2007 mục 31): {tên chủ đề: nội dung} — chủ đề nói gì, khác
+                         # nhau ra sao giữa người tham gia; đọc bài thấy chủ đề chỉ có tên và số đếm
+                         "theme_descriptions",
                          # 07/12/2026 (GRRAS 2011 mục 11, 12): số người đo THỰC TẾ, đặc điểm của họ và số lần đo đã
                          # thực hiện — chỉ nhóm thực hiện biết, theo nhật ký đo; đề cương chỉ có số đã định (khối biến
                          # thể G1 `nguoi_do_lap_lai`)
@@ -9478,6 +9485,14 @@ def khoi_dinh_tinh_g7(out_dir: Path, meta: dict, nguon: dict) -> dict:
                     + ".  ")
     else:
         dong.append("*Chủ đề chính:* " + _o_can("các chủ đề rút ra từ phân tích và số bản gỡ băng có chủ đề") + "  ")
+    # 24/12/2026: diễn giải nội dung chủ đề là việc của nhóm phân tích — máy chép lời khai, chủ đề nào chưa có thì in ô
+    g7 = gp.get("G7") if isinstance(gp.get("G7"), dict) else {}
+    mo_ta = g7.get("theme_descriptions") if isinstance(g7.get("theme_descriptions"), dict) else {}
+    if kq.get("chu_de"):
+        dong += ["*Nội dung từng chủ đề:*  "] + [
+            f"- «{c}»: " + (_gia_tri_chot(mo_ta.get(c)).rstrip(".") + "." if _gia_tri_chot(mo_ta.get(c)) else
+                            _o_can(f"hai đến bốn câu diễn giải chủ đề «{c}»: người tham gia nói gì, vì sao, ai nói khác "
+                                   "(gate_params.G7.theme_descriptions)")) + "  " for c, _n in kq["chu_de"]] + [""]
     if kq.get("trich"):
         dong.append("*Trích lời minh hoạ (mã người tham gia):* " + "; ".join(
             f"«{loi.rstrip('.')}» ({ma}, chủ đề «{c}»)" for loi, ma, c in kq["trich"]) + "."
@@ -9490,7 +9505,6 @@ def khoi_dinh_tinh_g7(out_dir: Path, meta: dict, nguon: dict) -> dict:
             + (f": {kq['loi_trich']}" if kq.get("loi_trich") else "")) + "  ")
     # 06/12/2026 (COREQ 2007 mục 32): chủ đề phụ/trường hợp khác biệt là NHẬN ĐỊNH của nhóm phân tích — chép lời khai
     # `gate_params.G7.minor_themes_diverse_cases`; máy không tự xếp chủ đề ít gặp thành «phụ»
-    g7 = gp.get("G7") if isinstance(gp.get("G7"), dict) else {}
     dong.append(_dong_khai("Chủ đề phụ và trường hợp khác biệt", _gia_tri_chot(g7.get("minor_themes_diverse_cases"))
                            .rstrip("."), "chủ đề phụ hoặc trường hợp khác biệt nhóm phân tích ghi nhận (kèm số bản gỡ "
                            "băng), hoặc nêu không có"))
@@ -11164,7 +11178,9 @@ def generate_manuscript(
     if design_code == "prediction" and _sap.get("dai_nguong"):
         _cau_da_bien += f"Lợi ích ròng tính tại các ngưỡng xác suất {_sap['dai_nguong']}, định trước trong SAP. "
     sap_lock_text = (
-        f"kế hoạch phân tích thống kê (SAP) đã khoá, ký ngày {g4_lock_date}"
+        # 24/12/2026: đề tài định tính không có «kế hoạch phân tích thống kê»
+        (f"kế hoạch phân tích đã khoá, ký ngày {g4_lock_date}" if design_code == "qualitative" else
+         f"kế hoạch phân tích thống kê (SAP) đã khoá, ký ngày {g4_lock_date}")
         if g4_lock_date and g4_status == "LOCKED"
         else "SAP [CẦN NGÀY KÝ G4 — SAP chưa khoá thật (chữ ký sổ cái + PASS_G4_SAP_LOCKED)]"
     )
@@ -11635,7 +11651,8 @@ def generate_manuscript(
         # branching đúng theo n_adjusted. Một đề tài G4 còn PENDING (chưa
         # khóa SAP) vẫn tự nhận đã kiểm soát sai lệch phân tích sau dữ liệu.
         (
-            f"*(1)* Thiết kế {_ha_dau_giua_cau(design_primary)} với SAP khóa trước khi xem dữ liệu "
+            f"*(1)* Thiết kế {_ha_dau_giua_cau(design_primary)} với "
+            f"{'kế hoạch phân tích' if design_code == 'qualitative' else 'SAP'} khóa trước khi xem dữ liệu "
             f"(G4, khóa {g4_lock_date}) giảm thiểu sai lệch phân tích sau dữ liệu.  "
             if g4_status == "LOCKED" and g4_lock_date
             else f"*(1)* [CẦN — SAP CHƯA khóa (G4 hiện {g4_status}); KHÔNG viết "
