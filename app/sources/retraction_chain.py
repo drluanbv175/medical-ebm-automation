@@ -27,6 +27,10 @@ Giữ NGUYÊN 6 trạng thái của hợp đồng gốc `PubMedClient.check_retr
 để mọi nơi tiêu thụ (`so_xac_minh_nguon.py`, receipt A12, `run_g10_assemble.py`)
 không phải đổi cách đọc. Chỉ THÊM khoá mô tả xuất xứ (`source`, `sources_tried`),
 là bổ sung thuần nên không phá ai.
+
+BẢN ĐĂNG SONG SONG (24/12/2026): PMID đã «ok» được hỏi thêm một lượt «có bản cùng văn bản ở tạp chí khác đang bị rút hay
+quan ngại không» (`app/sources/ban_song_song.py`). Có ⇒ 'expression_of_concern' với `source='ban_song_song'`; không hỏi
+được ⇒ vẫn «ok» kèm `ban_song_song.ket_luan='chua_do_duoc'`.
 """
 from __future__ import annotations
 
@@ -45,6 +49,7 @@ try:
     from app.sources.pubmed import PubMedClient
 except ModuleNotFoundError:
     PubMedClient = None  # type: ignore[assignment, misc]
+from app.sources.ban_song_song import CHUA_DO_DUOC, CO_TIN_HIEU, do_ban_song_song
 from app.sources.retraction_watch import RetractionWatchIndex
 from app.utils.logging_config import get_logger
 
@@ -202,9 +207,38 @@ class RetractionChain:
             if con_thieu_tieu_de and self.europepmc is not None:
                 notice_titles.update(self.europepmc.fetch_notice_titles(con_thieu_tieu_de))
 
-        return {p: self._gop(p, rw_verdict.get(p), pm.get(p), ep.get(p), _nguon_da_thu(p),
-                             notice_titles)
-                for p in pmids}
+        ra = {p: self._gop(p, rw_verdict.get(p), pm.get(p), ep.get(p), _nguon_da_thu(p),
+                           notice_titles)
+              for p in pmids}
+        self._them_ban_song_song(ra)
+        return ra
+
+    # ------------------------------------------------------------------
+    def _them_ban_song_song(self, ra: Dict[str, dict]) -> None:
+        """Hỏi thêm bản đăng song song cho các PMID «ok» (sửa `ra` tại chỗ). Chỉ THÊM tín hiệu dương, không gỡ."""
+        sach = [p for p, kq in ra.items() if kq.get("status") == "ok"]
+
+        def ly_do_rut(pmid: str) -> str:
+            return str((self.rw.tra(pmid) or {}).get("reason") or "") if self.rw.san_sang() else ""
+
+        try:
+            song_song = do_ban_song_song(sach, self.pubmed, ly_do_rut)
+        except Exception as exc:  # noqa: BLE001 — bước thêm hỏng không được làm mất phán quyết đã có, và phải nói ra
+            logger.warning("[retraction_chain] lượt dò bản đăng song song lỗi: %s", exc)
+            song_song = {p: {"ket_luan": CHUA_DO_DUOC, "ly_do": f"lỗi khi dò: {type(exc).__name__}"} for p in sach}
+        for p, bss in song_song.items():
+            kq = ra[p]
+            kq["ban_song_song"] = bss
+            if bss["ket_luan"] != CHUA_DO_DUOC:
+                kq["sources_tried"] = [*kq.get("sources_tried", []), "ban_song_song"]
+            if bss["ket_luan"] == CO_TIN_HIEU:
+                rut = bss["trang_thai"] == "retracted"
+                kq.update({
+                    "status": "expression_of_concern", "source": "ban_song_song",
+                    "expression_of_concern_notice": bss["thong_bao"] or None,
+                    "ghi_chu": (f"cùng văn bản với PMID {bss['pmid']} ({bss.get('journal') or 'tạp chí khác'}), bản đó "
+                                + ("ĐÃ BỊ RÚT" if rut else "đang có thông báo quan ngại")
+                                + " — đọc thông báo trước khi dùng bản này")})
 
     # ------------------------------------------------------------------
     @staticmethod

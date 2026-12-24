@@ -1,0 +1,25 @@
+{
+ "ma": "TD-20261224-v2-110",
+ "phien_ban": 2,
+ "luc": "2026-12-24T07:55:42Z",
+ "ly_do": "Kiểm rút bài bỏ sót cảnh báo gắn ở bản đăng song song: hướng dẫn cơ tim phì đại 2026 có quan ngại 43233291 trên bản Circulation 43186068, bản JACC 43191139 vẫn ra «OK». Thêm app/sources/ban_song_song.py dò bản cùng tiêu đề, cùng tác giả đang mang tín hiệu; bản đã sửa và đăng lại (RetractedandRepublishedIn) không bị báo; không dò được thì nói rõ. Đo 6.659 PMID đang ok: 2 bài bị báo, 1 trong đó là báo động giả đã sửa. Không đổi mã cổng, không đổi tệp đề tài.",
+ "tep": [
+  "app/sources/ban_song_song.py",
+  "app/sources/pubmed.py",
+  "app/sources/retraction_chain.py",
+  "tools/check_citation_retraction.py",
+  "tools/check_citations.py",
+  "tests/test_ban_song_song_20261224.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "3e88975f"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
