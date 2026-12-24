@@ -22,6 +22,11 @@ import tieu_chi_chuan_de_cuong as TC  # noqa: E402
 
 NCT = "NCT99999999"
 CAU = {
+    (TC, "CO_MAU_CUOI"): (
+        ["Cỡ mẫu kế hoạch (G3): N = 104 ca bệnh.", "Cỡ mẫu kế hoạch (G3): N = 188 ca có biến cố.",
+         "Cần tuyển 93 ca, bù 10% hồ sơ thiếu.", "Cần 4.396 người tham gia.", "Cần 40 điểm thời gian."],
+        ["Đo ở 3 ca trực liên tiếp trong ngày.", "Người lớn cao từ 150 cao trở lên.",
+         "Dữ liệu thu theo 3 ca làm việc."]),
     (TC, "NGUOI_TAO_TRINH_TU"): (
         ["Thống kê viên độc lập sinh và giữ trình tự; người tuyển chỉ mở phong bì kế tiếp.",
          "Danh sách ngẫu nhiên do một nghiên cứu viên không tham gia tuyển tạo bằng phần mềm R.",

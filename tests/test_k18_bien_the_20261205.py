@@ -579,7 +579,11 @@ def _muc_24a(md: str, bien_the) -> object:
                 if r.chuan == "CONSORT 2025" and r.ma == "24a")
 
 
-@pytest.mark.parametrize("cau", [_MAU_SO_24A, _MAU_SO_24A.replace("không lọc theo tuân thủ", "bất kể tuân thủ")])
+@pytest.mark.parametrize("cau", [
+    _MAU_SO_24A, _MAU_SO_24A.replace("không lọc theo tuân thủ", "bất kể tuân thủ"),
+    # 25/12/2026: mẫu 24a đòi có SỐ đi sau «tuân thủ» ⇒ hai câu trên không còn thử được chỗ chặn; câu có số mới thử được
+    _MAU_SO_24A.replace("không lọc theo tuân thủ.", "không lọc theo tuân thủ (1.200 người)."),
+    _MAU_SO_24A.replace("không lọc theo tuân thủ.", "bất kể tuân thủ: 1.200 người.")])
 def test_24a_cau_mau_so_khong_lam_bang_chung(cau):
     """«tuân thủ» sau «lọc theo»/«bất kể» là câu MẪU SỐ của phân tích (mục 16), không nói can thiệp đã thực hiện ra
     sao ⇒ 24a thiếu."""

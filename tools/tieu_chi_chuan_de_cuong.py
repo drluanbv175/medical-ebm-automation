@@ -112,7 +112,9 @@ PP_THONG_KE = (r"hồi quy|kiểm định|chi bình phương|χ²|Mann|Wilcoxon|
                r"|phân tích gộp|hiệu ứng ngẫu nhiên")
 CONG_THUC_CO_MAU = r"công thức|Cochran|lực mẫu|độ chính xác|\bpower\b|Riley|\bEPV\b|n\s*=|toàn bộ|bão hoà|bão hòa"
 #: «điểm thời gian» (04/12/2026): cỡ mẫu của chuỗi thời gian ngắt quãng đếm điểm của chuỗi, không đếm người
-CO_MAU_CUOI = r"\d[\d.,]*\s*(người|bệnh nhân|đối tượng|hồ sơ|lượt|trường hợp|nghiên cứu|phỏng vấn|cặp|điểm thời gian)"
+#: 25/12/2026: chuỗi ca đếm theo CA («N = 104 ca bệnh», «188 ca có biến cố»); «3 ca trực» không phải cỡ mẫu
+CO_MAU_CUOI = (r"\d[\d.,]*\s*(ca\b(?!\s+(?:trực|làm việc|mổ|kíp)\b)|"
+               r"người|bệnh nhân|đối tượng|hồ sơ|lượt|trường hợp|nghiên cứu|phỏng vấn|cặp|điểm thời gian)")
 #: 25/12/2026: «nghiên cứu thử nghiệm», «nghiên cứu của chúng tôi» không phải nguồn của một tham số
 THAM_SO_NGUON = (r"\[\d+|tham khảo|nghiên cứu (?:trước|thí điểm|thử(?!\s+nghiệm)|"
                  r"của (?!chúng tôi|này|nhóm|đề tài))|PMID\s*:?\s*\d{6,9}|doi\s*:?\s*10\.")

@@ -2661,8 +2661,8 @@
    "ma": "KC-ITS-K17-CO-MAU-CUOI",
    "chot": "[K17·tiêu chí] CO_MAU_CUOI đếm «điểm thời gian»",
    "tep": "tools/tieu_chi_chuan_de_cuong.py",
-   "cu": "CO_MAU_CUOI = r\"\\d[\\d.,]*\\s*(người|bệnh nhân|đối tượng|hồ sơ|lượt|trường hợp|nghiên cứu|phỏng vấn|cặp|điểm thời gian)\"",
-   "moi": "CO_MAU_CUOI = r\"\\d[\\d.,]*\\s*(người|bệnh nhân|đối tượng|hồ sơ|lượt|trường hợp|nghiên cứu|phỏng vấn|cặp)\"",
+   "cu": "nghiên cứu|phỏng vấn|cặp|điểm thời gian)\")\n",
+   "moi": "nghiên cứu|phỏng vấn|cặp)\")\n",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {

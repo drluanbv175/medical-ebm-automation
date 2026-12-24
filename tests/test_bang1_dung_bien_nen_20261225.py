@@ -22,6 +22,7 @@ pd = pytest.importorskip("pandas")
 import bien_the_thiet_ke as BTTK  # noqa: E402
 import ma_tran_muc_tieu_bien as MT  # noqa: E402
 import phan_tich_thiet_ke_dac_thu as P  # noqa: E402
+import run_g4_auto as G4  # noqa: E402
 import run_g7_auto as G7  # noqa: E402
 import run_stats_analysis as RSA  # noqa: E402
 
@@ -220,6 +221,21 @@ def test_bien_the_co_khung_bang1_dung_cot_cua_thiet_ke(ma, cot, noi_thieu):
     b1 = chu[chu.index("Bảng 1 —"):chu.index("Bảng 2 —")]
     assert cot in b1 and "Không có cột p" in b1 and "Số thiếu" not in b1 and "Nhóm chứng" not in b1
     assert ("ghi ở chú thích bảng" in b1) is noi_thieu
+
+
+def test_ke_hoach_phan_tich_in_khung_bang1_cua_bien_the():
+    """Khung khai trong sổ biến thể phải IN ra kế hoạch phân tích; không nối dây thì §11 lại là khung hai cột của mã
+    chuỗi và thống kê viên duyệt nhầm khuôn bảng."""
+    def _bang_1(meta):
+        sap = G4.generate("S", "Chủ đề", "cohort", "cohort", "STROBE", 300, 0.05, 0.8, 1.5, "OR", "2026-12-25",
+                          hon_hop=meta)
+        s = sap[sap.index("### §11 DUMMY TABLES"):]
+        return s[s.index("Bảng 1"):s.index("Bảng 2")]
+
+    g1 = {"design": "cohort", BTTK.KHOA_G1: {"ma": "self_controlled_case_series"}}
+    b1 = _bang_1({"gate_params": {"G1": g1}})
+    assert "| Toàn bộ ca |" in b1 and "Nhóm chứng" not in b1
+    assert "| Toàn bộ ca |" not in _bang_1({"gate_params": {"G1": {"design": "cohort"}}})
 
 
 def test_truoc_sau_hai_mau_doc_lap_thi_khung_so_hai_thoi_ky_va_giu_cot_p():

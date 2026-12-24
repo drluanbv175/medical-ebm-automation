@@ -200,6 +200,22 @@
    "cu": "\nPHAN_NHOM_LIEN_TUC = (",
    "moi": "\nPHAN_NHOM_LIEN_TUC = r\"Phân nhóm|tứ phân vị|\" + (",
    "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py::test_mau_chi_nhan_cau_mang_noi_dung[PHAN_NHOM_LIEN_TUC]"
+  },
+  {
+   "ma": "DCB-CO-MAU-CA",
+   "chot": "[Chuẩn đúng câu 25/12] cỡ mẫu đếm theo ca bệnh cũng là cỡ mẫu cuối cùng",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "CO_MAU_CUOI = (r\"\\d[\\d.,]*\\s*(ca\\b(?!\\s+(?:trực|làm việc|mổ|kíp)\\b)|\"",
+   "moi": "CO_MAU_CUOI = (r\"\\d[\\d.,]*\\s*(\"",
+   "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py"
+  },
+  {
+   "ma": "DCB-CO-MAU-CA-TRUC",
+   "chot": "[Chuẩn đúng câu 25/12] ca trực, ca làm việc không phải cỡ mẫu",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "CO_MAU_CUOI = (r\"\\d[\\d.,]*\\s*(ca\\b(?!\\s+(?:trực|làm việc|mổ|kíp)\\b)|\"",
+   "moi": "CO_MAU_CUOI = (r\"\\d[\\d.,]*\\s*(ca\\b|\"",
+   "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py"
   }
  ]
 }
