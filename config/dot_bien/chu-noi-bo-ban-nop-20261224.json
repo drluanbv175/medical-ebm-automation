@@ -181,8 +181,8 @@
       "ma": "KKC-TUNG-PHAN-MEM",
       "chot": "[Đọc bản sạch như phản biện 24/12] khai hai phần mềm thì từng phần mềm phải có chứng cứ",
       "tep": "tools/g7_quality_gate.py",
-      "cu": "if mau.search(cau) and pm not in dat]",
-      "moi": "if mau.search(cau) and not dat]",
+      "cu": "else cau) and pm not in dat]",
+      "moi": "else cau) and not dat]",
       "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_khai_kiem_cheo_co_chung_hay_noi_that_thi_khong_bao"
     },
     {
