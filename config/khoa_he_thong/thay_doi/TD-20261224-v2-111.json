@@ -1,0 +1,20 @@
+{
+ "ma": "TD-20261224-v2-111",
+ "phien_ban": 2,
+ "luc": "2026-12-24T07:59:25Z",
+ "ly_do": "Khai năm đột biến cho chốt kiểm rút bài ở bản đăng song song (BSS-CHUOI, BSS-DANG-LAI, BSS-REFTYPE, BSS-CUNG-VAN-BAN, BSS-KHONG-TRA-LOI); cả năm đều bị bắt trên HEAD",
+ "tep": [
+  "config/dot_bien/ban-song-song-20261224.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "940737d9"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

@@ -1,0 +1,45 @@
+{
+ "ghi_chu": "24/12/2026 — kiểm rút bài thấy cảnh báo gắn ở bản đăng song song (ca thật 43191139/43186068, đăng lại 42832803/41911553).",
+ "dot_bien": [
+  {
+   "ma": "BSS-CHUOI",
+   "chot": "[bản song song 24/12] bỏ bước dò bản song song khỏi chuỗi kiểm rút bài ⇒ bản JACC lại ra OK",
+   "tep": "app/sources/retraction_chain.py",
+   "cu": "        self._them_ban_song_song(ra)",
+   "moi": "        pass",
+   "test": "tests/test_ban_song_song_20261224.py"
+  },
+  {
+   "ma": "BSS-DANG-LAI",
+   "chot": "[bản song song 24/12] không đọc quan hệ «đã sửa và đăng lại» ⇒ báo nhầm bản đã sửa",
+   "tep": "app/sources/ban_song_song.py",
+   "cu": "if p in (uv_tt[u].get(\"dang_lai_o\") or ()):",
+   "moi": "if False:",
+   "test": "tests/test_ban_song_song_20261224.py"
+  },
+  {
+   "ma": "BSS-REFTYPE",
+   "chot": "[bản song song 24/12] PubMed ghi RetractedandRepublishedIn mà bộ đọc bỏ qua",
+   "tep": "app/sources/pubmed.py",
+   "cu": "ref_type == \"RetractedandRepublishedIn\" and",
+   "moi": "ref_type == \"KhongCo\" and",
+   "test": "tests/test_ban_song_song_20261224.py"
+  },
+  {
+   "ma": "BSS-CUNG-VAN-BAN",
+   "chot": "[bản song song 24/12] bỏ phép so cùng văn bản ⇒ bài khác tên cũng bị báo",
+   "tep": "app/sources/ban_song_song.py",
+   "cu": "or not cung_van_ban(md[p], uv_md[u])",
+   "moi": "or False",
+   "test": "tests/test_ban_song_song_20261224.py"
+  },
+  {
+   "ma": "BSS-KHONG-TRA-LOI",
+   "chot": "[bản song song 24/12] PubMed không trả lời câu dò mà không ghi đúng lý do",
+   "tep": "app/sources/ban_song_song.py",
+   "cu": "        if ids is None:",
+   "moi": "        if False:",
+   "test": "tests/test_ban_song_song_20261224.py"
+  }
+ ]
+}
