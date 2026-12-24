@@ -2852,9 +2852,9 @@ class TronVong:
             if vt0.get("bien_ghep"):
                 ts_chinh.setdefault("bien_ghep", list(vt0["bien_ghep"]))
         # 23/12/2026: SAP §6 chốt gán đa trị là phân tích CHÍNH ⇒ đặc tả khai đúng số bộ gán; để trống thì ca đầy đủ
-        # đứng ở chỗ kết quả chính của bản thảo
-        if (HD.truong(hd, "du_lieu_thieu", "phan_tich_chinh") == "mi" and ts_chinh.get("outcome")
-                and not ts_chinh.get("loai_dac_thu")):
+        # đứng ở chỗ kết quả chính của bản thảo. 24/12/2026: mô hình Cox (`time` + `event`) cũng vậy.
+        if (HD.truong(hd, "du_lieu_thieu", "phan_tich_chinh") == "mi" and not ts_chinh.get("loai_dac_thu")
+                and (ts_chinh.get("outcome") or (ts_chinh.get("time") and ts_chinh.get("event")))):
             ts_chinh.setdefault("n_imputations", HD.truong(hd, "du_lieu_thieu", "m") or 20)
         ds: List[Dict[str, Any]] = []
         for x in mau:
@@ -3501,19 +3501,20 @@ class TronVong:
     # engine ghi và dẫn ĐÚNG tệp kết quả chứa số đó (bản diễn giải đối chiếu số với tệp nguồn).
     THUOC_DO = ("pr_hieu_chinh", "pr_tho", "hieu_so_nguy_co", "or_hieu_chinh", "or_tho", "ty_le", "auc", "do_nhay",
                 "do_dac_hieu", "ppv", "npv", "c_statistic", "rr_gop", "rr_gop_co_dinh", "chu_de_1", "hr_hieu_chinh",
-                "hr_tho", "pr_mi", "or_tho_dk", "or_firth", "pls_beta", "md_hieu_chinh", "its_muc", "its_doc",
+                "hr_tho", "hr_mi", "pr_mi", "or_tho_dk", "or_firth", "pls_beta", "md_hieu_chinh", "its_muc", "its_doc",
                 "its_doc_truoc", "ts_hieu_ty_le", "ts_hieu_tb", "dl_hieu_doc", "ct_shr", "ct_hr_nn", "dx_rd", "dx_rr",
                 "nb_irr", "dt_chech", "dt_loa_duoi", "dt_loa_tren", "dt_icc", "mn_ty_le", "mr_ivw", "mr_egger",
                 "md_tho", "mr_trung_vi", "n1_gop", "ctt_hr", "ctt_hr_phu", "sccs_irr", "sccs_irr_truoc", "st_rr",
                 "st_rr_qp", "dtr_or", "dtr_or_tho", "dtr_or_troi", "gt_a", "gt_b", "gt_tt", "gt_a_tho", "gt_b_tho")
 
     def _chinh_gan_da_tri(self) -> bool:
-        """Phân tích chính của hồ sơ là gán đa trị mà lời văn không tự gọi tên ước lượng sau gán (`pr_mi`)."""
+        """Phân tích chính của hồ sơ là gán đa trị mà lời văn không tự gọi tên ước lượng sau gán (`pr_mi`, `hr_mi`)."""
         # 23/12/2026: đọc ĐẶC TẢ G6 đã sinh (hồ sơ kịch bản chân thực không ghi số bộ gán — số đó do hợp đồng SAP đặt)
         ds = _doc_json(self.out / "G6_DAC_TA_SAP.json").get("phan_tich") or []
         hs = self.kb.get("ho_so_tron_vong") or {}
         chinh = next((p for p in ds or hs.get("g6") or [] if p.get("vai") == "chinh"), {})
-        return bool((chinh.get("tham_so") or {}).get("n_imputations")) and "pr_mi" not in str(hs)
+        return (bool((chinh.get("tham_so") or {}).get("n_imputations"))
+                and not any(x in str(hs) for x in ("pr_mi", "hr_mi")))
 
     def _uoc_luong(self, lay: str, gate: str) -> Optional[Dict[str, Any]]:
         tom = _doc_json(self.out / f"{gate}_analysis_summary.json")
@@ -3529,11 +3530,11 @@ class TronVong:
         def theo_bien(ds: Any, khoa: str) -> Optional[Dict[str, Any]]:
             return next((x for x in ds or [] if x.get("variable") == nhom and x.get(khoa) is not None), None)
 
-        if lay in ("pr_hieu_chinh", "or_hieu_chinh", "md_hieu_chinh") and self._chinh_gan_da_tri():
+        if lay in ("pr_hieu_chinh", "or_hieu_chinh", "md_hieu_chinh", "hr_hieu_chinh") and self._chinh_gan_da_tri():
             # 23/12/2026: SAP chốt gán đa trị thì người diễn giải chép ước lượng SAU GÁN, không phải ca đầy đủ
             r = next((x for x in (tom.get("multiple_imputation") or {}).get("results") or []
                       if x.get("variable") == nhom), None) or {}
-            uoc = r.get({"pr": "PR_adj", "or": "OR_adj", "md": "beta"}[lay[:2]])
+            uoc = r.get({"pr": "PR_adj", "or": "OR_adj", "md": "beta", "hr": "HR"}[lay[:2]])
             if uoc is not None:
                 return kq(uoc, r.get("CI_95"), r.get("p"), f"{gate}_table5_multiple_imputation.txt", 2)
         if lay in ("pr_hieu_chinh", "pr_tho"):
@@ -3545,10 +3546,10 @@ class TronVong:
         if lay in ("hr_hieu_chinh", "hr_tho"):
             t = (tom.get("survival") or {}).get("adjusted" if lay == "hr_hieu_chinh" else "crude") or {}
             return kq(t.get("HR"), t.get("CI_95"), t.get("p"), f"{gate}_table3_survival.txt", 2)
-        if lay == "pr_mi":
+        if lay in ("pr_mi", "hr_mi"):
             khoi = tom.get("multiple_imputation") or {}
             r = next((x for x in khoi.get("results") or [] if x.get("variable") == nhom), None) or {}
-            return kq(r.get("PR_adj", r.get("OR_adj")), r.get("CI_95"), r.get("p"),
+            return kq(r.get("HR") if lay == "hr_mi" else r.get("PR_adj", r.get("OR_adj")), r.get("CI_95"), r.get("p"),
                       f"{gate}_table5_multiple_imputation.txt", 2)
         if lay == "hieu_so_nguy_co":
             pc = tom.get("primary_outcome") or {}

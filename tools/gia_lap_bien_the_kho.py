@@ -211,10 +211,16 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
                         "mất dấu hoặc hết 36 tháng",
              "timepoint": "Theo dõi tối đa 36 tháng", "type": "thời gian đến sự kiện"}
     sc = _sao(coh, study=f"{tt}SONG-CON", id_test="cohort_cox", goc="thuan_tap_phoi_nhiem",
-              mo_ta="Thuần tập hồi cứu, thời gian đến biến cố (Cox, HR)",
+              mo_ta="Thuần tập hồi cứu, thời gian đến biến cố, hiệp biến thiếu 15% (Cox sau gán đa trị, HR)",
               topic=("Sử dụng thuốc ức chế bơm proton kéo dài và thời gian đến gãy xương ở người từ 60 tuổi điều trị "
                      "ngoại trú: nghiên cứu thuần tập hồi cứu phân tích sống còn"),
-              bien_the={"song_con": {"thoi_gian": "thoi_gian_den_gay", "bien_co": "gay_xuong", "toi_da": 36}})
+              bien_the={"song_con": {"thoi_gian": "thoi_gian_den_gay", "bien_co": "gay_xuong", "toi_da": 36},
+                        # 24/12/2026: SAP hứa gán đa trị mà dữ liệu mẫu không thiếu ô nào ⇒ chưa thử được
+                        "thieu": {"cot": ["corticoid", "loang_xuong"], "ty_le": 0.15, "phu_thuoc": "tuoi",
+                                  "ma": "KDD", "nhan": "Không có dữ liệu — hồ sơ hồi cứu không ghi"}})
+    sc["pi"]["G1"].update({"critical_to_quality": vi("Hồ sơ hồi cứu thiếu ghi chép corticoid/loãng xương ~15% — kế "
+                                                     "hoạch gán đa trị định trước ở SAP §6"),
+                           "monitoring_plan": vi("Báo cáo tỷ lệ thiếu từng biến sau mỗi 500 hồ sơ")})
     bs = sc["bien_so"]
     bs["bo_bien"] = [d for d in bs["bo_bien"] if d[0] not in ("gay_xuong_3nam", "thoi_gian_theo_doi")] + [
         ("gay_xuong", "radio", "Gãy xương mới trong thời gian theo dõi (BIẾN CỐ)", "0, Không | 1, Có", "", "", ""),
@@ -6028,52 +6034,61 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
         "trên DAG)", "Giả định nguy cơ tương xứng kiểm bằng phần dư Schoenfeld (cox.zph)", nhom_gioi,
         "Loại người theo dõi dưới 12 tháng")
     hs["g6"] = [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
-                 "mo_ta": "Thời gian đến gãy xương: HR hiệu chỉnh (Cox)",
+                 "mo_ta": "Thời gian đến gãy xương: HR hiệu chỉnh sau gán đa trị (Cox, MI m=20)",
                  "tham_so": {"time": "thoi_gian_den_gay", "event": "gay_xuong", "group": "ppi_dai_han",
-                             "covariates": ["tuoi", "corticoid", "loang_xuong"]}},
+                             "covariates": ["tuoi", "corticoid", "loang_xuong"], "n_imputations": 20}},
                 *_nhom_gioi(1, 0),
                 {"id": "DN_ca_day_du", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": "Complete case vs MI",
-                 "mo_ta": "Phân tích ca đầy đủ", "ke_thua": True, "tham_so": {"n_imputations": 0}},
+                 "mo_ta": "Phân tích ca đầy đủ (không gán đa trị) đối chiếu MI", "ke_thua": True,
+                 "tham_so": {"n_imputations": 0}},
                 _sd_khong_ap_dung("phơi nhiễm nhị phân — định nghĩa thay thế chưa khai cụ thể"),
                 {"id": "DN_theo_doi_12t", "vai": "do_nhay", "sap_muc": "§9",
                  "sap_neo": "Loại người theo dõi dưới 12 tháng", "mo_ta": "Chỉ người theo dõi ≥ 12 tháng",
                  "ke_thua": True, "tham_so": {"loc": "thoi_gian_den_gay >= 12"}}]
     hs["dien_giai"] = copy.deepcopy(hs["dien_giai"])
     hs["dien_giai"]["bang"] = [
-        _dong("Thời gian đến gãy xương", "HR hiệu chỉnh (Cox)", "hr_hieu_chinh", "G6",
-              "Tăng nguy cơ tức thời; đọc cùng tỷ lệ biến cố"),
+        _dong("Thời gian đến gãy xương", "HR hiệu chỉnh sau gán đa trị (Cox, MI m=20)", "hr_mi", "G6",
+              "Phân tích chính theo SAP §6 ({pct_thieu}% số dòng thiếu ≥ 1 biến); đọc cùng tỷ lệ biến cố"),
+        _dong("Thời gian đến gãy xương", "HR hiệu chỉnh, ca đầy đủ (Cox)", "hr_hieu_chinh", "G6",
+              "Đối chiếu: ca đầy đủ có thể lệch nếu thiếu không hoàn toàn ngẫu nhiên"),
         _dong("Thời gian đến gãy xương", "HR thô (Cox)", "hr_tho", "G6", "Gần HR hiệu chỉnh"),
-        _dong("Nhóm nhỏ: nữ", "HR hiệu chỉnh", "hr_hieu_chinh", "G6_NC_nu", "Thăm dò"),
-        _dong("Nhóm nhỏ: nam", "HR hiệu chỉnh", "hr_hieu_chinh", "G6_NC_nam", "Thăm dò"),
-        _dong("Độ nhạy: theo dõi ≥ 12 tháng", "HR hiệu chỉnh", "hr_hieu_chinh", "G6_DN_theo_doi_12t",
+        _dong("Nhóm nhỏ: nữ", "HR hiệu chỉnh sau gán đa trị", "hr_mi", "G6_NC_nu", "Thăm dò"),
+        _dong("Nhóm nhỏ: nam", "HR hiệu chỉnh sau gán đa trị", "hr_mi", "G6_NC_nam", "Thăm dò"),
+        _dong("Độ nhạy: theo dõi ≥ 12 tháng", "HR hiệu chỉnh sau gán đa trị", "hr_mi", "G6_DN_theo_doi_12t",
               "Không đổi chiều khi loại người theo dõi ngắn")]
     hs["dien_giai"]["muc_2"] = (
-        "Dùng PPI kéo dài đi kèm nguy cơ tức thời gãy xương cao hơn (HR hiệu chỉnh {hr_hieu_chinh}; KTC 95% "
-        "{hr_hieu_chinh_duoi}–{hr_hieu_chinh_tren}; p = {hr_hieu_chinh_p}), với {bien_co_sc} biến cố trong {n} "
-        "người. Về ý nghĩa lâm sàng, HR là tỷ số nguy cơ tức thời — cần đọc cùng nguy cơ tuyệt đối theo thời gian "
-        "(đường Kaplan–Meier); hai trục được báo tách riêng.")
+        "Sau gán đa trị 20 bộ dữ liệu cho hiệp biến thiếu ({pct_thieu}% số dòng thiếu ít nhất một biến), dùng PPI "
+        "kéo dài đi kèm nguy cơ tức thời gãy xương cao hơn: HR hiệu chỉnh {hr_mi} (KTC 95% {hr_mi_duoi}–{hr_mi_tren}; "
+        "p = {hr_mi_p}), với {bien_co_sc} biến cố trong {n} người; phân tích ca đầy đủ cho HR {hr_hieu_chinh} "
+        "({hr_hieu_chinh_duoi}–{hr_hieu_chinh_tren}). Về ý nghĩa lâm sàng, HR là tỷ số nguy cơ tức thời — cần đọc cùng "
+        "nguy cơ tuyệt đối theo thời gian (đường Kaplan–Meier); hai trục được báo tách riêng.")
     hs["dien_giai"]["muc_3"] = (
         "Ước lượng cùng chiều với phân tích gộp quan sát của Zhou và cộng sự (2016): gãy xương mọi vị trí RR 1,33 (KTC "
         "95% 1,15–1,54) ở người dùng PPI (PMID 26462494). Thước đo khác (RR so với HR) nên chỉ đối chiếu chiều và độ "
         "lớn; tác giả chưa đọc toàn văn bài này.")
     hs["dien_giai"]["muc_4"] = (
-        "Điểm mạnh: dùng trọn thông tin thời gian và kiểm duyệt, cỡ mẫu {n} người. Hạn chế: giả định nguy cơ tương "
-        "xứng cần kiểm bằng phần dư Schoenfeld, tử vong là biến cố cạnh tranh chưa mô hình hoá, nhiễu tồn dư của "
-        "thiết kế hồi cứu. Tử vong cạnh tranh chưa mô hình hoá có thể làm ước tính cao nguy cơ tích luỹ gãy xương "
-        "theo Kaplan–Meier, còn nhiễu do chỉ định có thể làm HR cao hơn thực; kết quả chỉ khái quát cho người từ 60 "
-        "tuổi khám ngoại trú.")
+        "Điểm mạnh: dùng trọn thông tin thời gian và kiểm duyệt, gán đa trị định trước ở SAP §6 và báo song song ca "
+        "đầy đủ, cỡ mẫu {n} người. Hạn chế: gán đa trị chỉ đúng khi dữ liệu thiếu ngẫu nhiên có điều kiện (MAR), điều "
+        "không kiểm chứng được từ dữ liệu; giả định nguy cơ tương xứng cần kiểm bằng phần dư Schoenfeld, tử vong là "
+        "biến cố cạnh tranh chưa mô hình hoá, nhiễu tồn dư của thiết kế hồi cứu. Tử vong cạnh tranh chưa mô hình hoá "
+        "có thể làm ước tính cao nguy cơ tích luỹ gãy xương theo Kaplan–Meier, còn nhiễu do chỉ định có thể làm HR "
+        "cao hơn thực; kết quả chỉ khái quát cho người từ 60 tuổi khám ngoại trú.")
     tl = dict(hs["tra_loi_G7"])
-    tl.update({r"khong dien truoc khi phan tich": ("Trong {n} người ({bien_co_sc} biến cố), dùng PPI kéo dài đi kèm "
-                                                   "nguy cơ tức thời gãy xương cao hơn: HR hiệu chỉnh {hr_hieu_chinh} "
-                                                   "(KTC 95% {hr_hieu_chinh_duoi}–{hr_hieu_chinh_tren})."),
+    tl.update({r"khong dien truoc khi phan tich": ("Trong {n} người ({bien_co_sc} biến cố; {pct_thieu}% số dòng thiếu "
+                                                   "≥ 1 hiệp biến), sau gán đa trị (m = 20) dùng PPI kéo dài đi kèm "
+                                                   "nguy cơ tức thời gãy xương cao hơn: HR hiệu chỉnh {hr_mi} (KTC 95% "
+                                                   "{hr_mi_duoi}–{hr_mi_tren})."),
+               r"khong chay gan da tri": ("Hiệp biến thiếu được gán đa trị m = 20 (MICE, giả định MAR; mô hình gán có "
+                                          "chỉ báo biến cố và nguy cơ tích luỹ Nelson–Aalen); phân tích ca đầy đủ báo "
+                                          "song song (SAP §6)"),
                r"^conclusions?$|2.3 cau tom tat": ("Ở người từ 60 tuổi khám ngoại trú, dùng PPI kéo dài liên quan với "
                                                    "nguy cơ tức thời gãy xương cao hơn."),
                r"khong chua ket cuc phu": "{kc_phu_khong_phan_tich}"})
     hs["tra_loi_G7"] = list(tl.items())
     hs["phan_bien_G8"].update({"ten_bai": "PPI kéo dài và thời gian đến gãy xương",
-                               "ly_do": ("Phân tích sống còn theo SAP, HR hiệu chỉnh {hr_hieu_chinh} (KTC 95% "
-                                         "{hr_hieu_chinh_duoi}–{hr_hieu_chinh_tren}); cần báo kiểm định nguy cơ tương "
-                                         "xứng và biến cố cạnh tranh."),
+                               "ly_do": ("Phân tích sống còn theo SAP, HR hiệu chỉnh sau gán đa trị {hr_mi} (KTC 95% "
+                                         "{hr_mi_duoi}–{hr_mi_tren}), ca đầy đủ báo song song; cần báo kiểm định nguy "
+                                         "cơ tương xứng và biến cố cạnh tranh."),
                                "gop_y_nho": [("Từ khoá (trang đầu)", "Thay bằng thuật ngữ MeSH"),
                                              ("Kết quả — Kaplan–Meier", "Thêm đường Kaplan–Meier và số người còn nguy "
                                                                         "cơ theo mốc"),

@@ -87,6 +87,7 @@ TEN_MO_HINH = {
     "poisson_hc0_mi": "hồi quy Poisson với sai số chuẩn vững sau gán đa trị",
     "poisson_cluster_mi": "hồi quy Poisson với sai số chuẩn vững theo cụm sau gán đa trị",
     "linear": "hồi quy tuyến tính", "linear_mi": "hồi quy tuyến tính sau gán đa trị", "cox": "hồi quy Cox",
+    "cox_mi": "hồi quy Cox sau gán đa trị",
     "poisson_robust_cluster": "hồi quy Poisson với sai số chuẩn vững theo cụm",
     "logistic_dk": "hồi quy logistic có điều kiện", "logistic_dk_mi": "hồi quy logistic có điều kiện sau gán đa trị",
     "ordinal_logit_po": "hồi quy logistic thứ tự (tỷ số chênh tỷ lệ)",

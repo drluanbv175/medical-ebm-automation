@@ -1012,10 +1012,18 @@ def _bang_tho_hieu_chinh(chi_muc: Dict[str, Any]) -> Dict[str, List[Dict[str, st
                 _them("β", ten, x.get("vai") or "", h["beta"], h.get("CI_95"), h.get("p"), mh)
         hr = u.get("hr_hieu_chinh") or {}
         if isinstance(hr, dict) and not hr.get("loi"):
-            _them("HR", ten, x.get("vai") or "", hr.get("HR"), hr.get("CI_95"), hr.get("p"), "Hiệu chỉnh (Cox)")
-        for c in (u.get("hr_cap") or {}).get("cap") or []:  # 23/12/2026: Cox chung nhiều nhóm — mỗi cặp một dòng
-            _them("HR", f"{ten}: {c['nhom']} so với {c['chuan']}", x.get("vai") or "", c.get("HR"), c.get("CI_95"),
-                  c.get("p"), "Hiệu chỉnh (Cox)" if u["hr_cap"].get("mo_hinh") == "hiệu chỉnh" else "Thô (Cox)")
+            gdt = ", gán đa trị" if hr.get("gan_da_tri") else ""
+            _them("HR", ten, x.get("vai") or "", hr.get("HR"), hr.get("CI_95"), hr.get("p"), f"Hiệu chỉnh (Cox{gdt})")
+            cdd = hr.get("ca_day_du") or {}  # 24/12/2026: SAP lấy số gán đa trị làm chính ⇒ ca đầy đủ một dòng riêng
+            _them("HR", ten, x.get("vai") or "", cdd.get("HR"), cdd.get("CI_95"), cdd.get("p"),
+                  "Hiệu chỉnh (Cox, ca đầy đủ)")
+        hc_cap = u.get("hr_cap") or {}  # 23/12/2026: Cox chung nhiều nhóm — mỗi cặp một dòng
+        kieu_cap = "Hiệu chỉnh" if hc_cap.get("mo_hinh") == "hiệu chỉnh" else "Thô"
+        for khoi, duoi in ((hc_cap, ", gán đa trị" if hc_cap.get("gan_da_tri") else ""),
+                           (hc_cap.get("ca_day_du") or {}, ", ca đầy đủ")):
+            for c in khoi.get("cap") or []:
+                _them("HR", f"{ten}: {c['nhom']} so với {c['chuan']}", x.get("vai") or "", c.get("HR"), c.get("CI_95"),
+                      c.get("p"), f"{kieu_cap} (Cox{duoi})")
         nc = u.get("nhom_cap") or {}  # 23/12/2026: biến nhóm phân loại — mỗi nhóm so với nhóm tham chiếu một dòng
         for khoi, mh in ((nc, "Hiệu chỉnh (gán đa trị)" if nc.get("gan_da_tri") else "Hiệu chỉnh"),
                          (nc.get("ca_day_du") or {}, "Hiệu chỉnh (ca đầy đủ)")):

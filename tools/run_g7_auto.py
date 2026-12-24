@@ -2146,8 +2146,9 @@ def _bang_mo_hinh_g6(tieu_de: str, mh: Any, chua_hieu_chinh: bool = False) -> li
         return []
     co_or = any("OR_adj" in r or "OR_adj" in (r.get("so_tho_khong_tin_cay") or {}) for r in kq)
     co_pr = any("PR_adj" in r or "PR_adj" in (r.get("so_tho_khong_tin_cay") or {}) for r in kq)  # Poisson robust
+    co_hr = any("HR" in r or "HR" in (r.get("so_tho_khong_tin_cay") or {}) for r in kq)  # Cox gán đa trị (24/12/2026)
     khoa, cot = (("OR_adj", "OR hiệu chỉnh") if co_or else ("PR_adj", "PR hiệu chỉnh") if co_pr
-                 else ("beta", "β"))
+                 else ("HR", "HR hiệu chỉnh") if co_hr else ("beta", "β"))
     if chua_hieu_chinh:
         cot = cot.removesuffix(" hiệu chỉnh")
     n = mh.get("n", mh.get("n_total"))
@@ -5161,16 +5162,36 @@ def _khoi_mi_g6(tt: dict, tien_to_tieu_de: str = "", tien_to: str = "G6") -> lis
     mi = tt.get("multiple_imputation")
     if not isinstance(mi, dict):
         return []
+    if mi.get("khong_co_o_thieu"):  # 24/12/2026: không có gì để gán thì không phải ô chờ
+        return ["Không người nào thiếu dữ liệu ở các biến của mô hình, nên phép gán đa trị định trước không cần dùng.  "]
     if mi.get("skipped"):
         return [f"[CẦN KẾT QUẢ THẬT — G6 không chạy gán đa trị (MI): {_trong_o(mi.get('reason'))}]  "]
     if mi.get("error"):
         return [f"Gán đa trị (MI): [CẦN THỐNG KÊ VIÊN — G6 báo lỗi: {_trong_o(mi['error'])}]  "]
     return ([f"Gán đa trị (G6): m = {_so_g6(mi.get('n_imputations'))}; {_so_g6(mi.get('n_missing_rows'))}/"
-             f"{_so_g6(mi.get('n_total'))} hàng có dữ liệu thiếu được gán {N}  ", ""]
+             f"{_so_g6(mi.get('n_total'))} hàng có dữ liệu thiếu được gán {N}  ", ""] + _dong_mi_cox_g7(tt, mi)
             + _dong_dich_mnar_g7(mi.get("dich_mnar"))
             + _bang_mo_hinh_g6(f"{tien_to_tieu_de}Gán đa trị (G6, `{tien_to}_table5_multiple_imputation.txt`)", mi,
                                chua_hieu_chinh=_khong_hiep_bien_g6(tt))
             + _bang_pr_tho_mi_g7(mi) + _ghi_chu_hang_nhom_g6(tt, mi))
+
+
+def _dong_mi_cox_g7(tt: dict, mi: dict) -> list[str]:
+    """Phần riêng của gán đa trị cho mô hình Cox (24/12/2026): biến hiệu chỉnh, số biến cố, mô hình gán dùng nguy cơ tích
+    luỹ Nelson–Aalen, người bị loại trước khi gán. HR từng cặp nhóm khi biến nhóm có từ ba mức."""
+    if mi.get("model") != "cox_mi":
+        return []
+    N, hb = NHAN_DOI_CHIEU_G6, (tt.get("dac_ta_phan_tich") or {}).get("covariates") or []
+    dong = [f"Mô hình Cox{' hiệu chỉnh theo các hiệp biến ' + _mot_dong(', '.join(map(str, hb)), 400) if hb else ''}, "
+            f"{_so_g6(mi.get('n_events'))} biến cố; mô hình gán có chỉ báo biến cố và nguy cơ tích luỹ Nelson–Aalen tại "
+            f"thời điểm theo dõi của từng người {N}  "]
+    if mi.get("loai_thieu_thoi_gian"):
+        dong.append(f"{_so_g6(mi['loai_thieu_thoi_gian'])} hàng thiếu thời gian theo dõi hoặc biến cố không được gán và bị "
+                    f"loại trước đó {N}  ")
+    if len(mi.get("cap") or []) > 1:
+        dong += [f"HR nhóm {_mot_dong(x.get('nhom'))} so với nhóm {_mot_dong(x.get('chuan'))} = {_so_g6(x.get('HR'))} "
+                 f"(95% CI {_ci_g6(x.get('CI_95'))}), p = {_p_g6(x.get('p'))} {N}  " for x in mi["cap"]]
+    return [*dong, ""]
 
 
 def _dong_dich_mnar_g7(dm: Any) -> list[str]:
@@ -5183,18 +5204,19 @@ def _dong_dich_mnar_g7(dm: Any) -> list[str]:
 
 
 def _bang_pr_tho_mi_g7(mi: dict) -> list[str]:
-    """PR THÔ tính trên cùng các bộ gán với PR hiệu chỉnh (SAP: hai cột đứng cạnh nhau phải cùng tập người)."""
+    """PR (Cox: HR) THÔ tính trên cùng các bộ gán với ước lượng hiệu chỉnh (hai cột đứng cạnh nhau phải cùng tập người)."""
     kq = [r for r in mi.get("tho") or [] if isinstance(r, dict)]
     if not kq:
         return []
-    dong = [f"*PR thô (từng biến một) trên cùng các bộ gán đa trị* {NHAN_DOI_CHIEU_G6}  ", "",
-            "| Biến | PR thô | 95% CI | p |", "|---|---|---|---|"]
+    do = "HR" if mi.get("model") == "cox_mi" else "PR"
+    dong = [f"*{do} thô (từng biến một) trên cùng các bộ gán đa trị* {NHAN_DOI_CHIEU_G6}  ", "",
+            f"| Biến | {do} thô | 95% CI | p |", "|---|---|---|---|"]
     for r in kq:
         ten = _mot_dong(r.get("variable", "?"))
-        if r.get("khong_hoi_tu") or "PR" not in r:
+        if r.get("khong_hoi_tu") or do not in r:
             dong.append(f"| `{ten}` | [CẦN THỐNG KÊ VIÊN — G6 gắn cờ không hội tụ, không dùng số này] | — | — |")
             continue
-        dong.append(f"| `{ten}` | {_so_g6(r['PR'])} | " + ("không báo | không báo |" if r.get("khong_ktc") else
+        dong.append(f"| `{ten}` | {_so_g6(r[do])} | " + ("không báo | không báo |" if r.get("khong_ktc") else
                                                           f"{_ci_g6(r.get('CI_95'))} | {_p_g6(r.get('p'))} |"))
     return [*dong, "", *_dong_nhom_phan_loai_g7(mi.get("nhom_phan_loai_tho"), tho=True)]
 
@@ -5203,11 +5225,13 @@ def _khoi_theo_vai_g6(tt: dict, nguon: str, tien_to: str, chinh: Optional[str], 
                       nhan: tuple = NHAN_UOC_LUONG_CHINH) -> tuple:
     """(khối ước lượng của lượt — §3 cho lượt chính, khối của từng phân tích ở §5; khối ca đầy đủ đi kèm) theo ước
     lượng `chinh` của lượt. Gán đa trị (`chinh` = «mi») ⇒ ước lượng thô + bảng gán đa trị mang nhãn; mô hình ca đầy đủ
-    cùng loại (Poisson/đa biến — `ts.outcome_type`) tách ra khối thứ hai. Còn lại ⇒ `_khoi_uoc_luong_g6`."""
+    cùng loại (Poisson/đa biến — `ts.outcome_type`; Cox khi đặc tả khai time) tách ra khối thứ hai. Còn lại ⇒
+    `_khoi_uoc_luong_g6`."""
     phu = nhan[0] != NHAN_UOC_LUONG_CHINH[0]
     if chinh != "mi":
         return _khoi_uoc_luong_g6(tt, nguon, tien_to, chinh=chinh, nhan=nhan, vai_phu=phu), []
-    khoa_cdd = "poisson_pr" if (ts or {}).get("outcome_type") == "poisson_pr" else "multivariate"
+    khoa_cdd = ("survival" if (ts or {}).get("time") else
+                "poisson_pr" if (ts or {}).get("outcome_type") == "poisson_pr" else "multivariate")
     tt_loc = {k: v for k, v in tt.items() if k != khoa_cdd}
     khoi = (_khoi_uoc_luong_g6(tt_loc, nguon, tien_to, vai_phu=phu)
             if any(k in tt_loc for k in _KHOA_UOC_LUONG_G6) else [])
@@ -5215,6 +5239,14 @@ def _khoi_theo_vai_g6(tt: dict, nguon: str, tien_to: str, chinh: Optional[str], 
         khoi.append("")
     khoi += _khoi_mi_g6(tt, f"{nhan[0][:1].upper()}{nhan[0][1:]} — ", tien_to)
     cdd = "Phân tích ca đầy đủ (không gán đa trị) — độ nhạy so với gán đa trị theo SAP: "
+    if khoa_cdd == "survival":  # Kaplan–Meier và cách xử lý nguy cơ không tỷ lệ thuộc phân tích chính, không phải độ nhạy
+        sv = tt.get("survival") if isinstance(tt.get("survival"), dict) else {}
+        km = [] if "kaplan_meier" in tt_loc and any(k in tt_loc for k in _KHOA_UOC_LUONG_G6) else \
+            _khoi_kaplan_meier_g6(tt.get("kaplan_meier"), tien_to)
+        ph = _khoi_xu_ly_ph_g7(sv.get("xu_ly_ph"), NHAN_DOI_CHIEU_G6)
+        khoi += ([""] if khoi and khoi[-1] else []) + (["Tính trên ca đủ dữ liệu:  "] + ph if ph else []) + km
+        c = _khoi_cox_g6(sv, xu_ly_ph=False)
+        return khoi, [cdd.rstrip() + "  ", *c] if c else []
     if khoa_cdd == "poisson_pr":
         return khoi, _khoi_poisson_g6(tt, tien_to, cdd)
     if isinstance(tt.get("multivariate"), dict):
@@ -5265,6 +5297,8 @@ def _ho_mo_hinh_khop_sap(model: Any, phuong_phap: Any) -> bool:
         return bool(re.search(r"conditional|clogit|logistic_dk", m))
     if re.search(r"poisson|log-binomial", pp):
         return bool(re.search(r"poisson|binomial", m))
+    if re.search(r"\bcox\b|proportional hazards", pp):  # 24/12/2026: gán đa trị cho mô hình Cox (`cox_mi`)
+        return "cox" in m
     if "logistic" in pp:
         return bool(re.search(r"logistic|logit", m)) and "logistic_dk" not in m
     if re.search(r"tuyến tính|linear|ancova", pp):
@@ -6326,42 +6360,66 @@ def _khoi_uoc_luong_g6(tt: dict, nguon: str, tien_to: str = "G6", chinh: Optiona
         if cb_br:
             s3 += cb_br + [""]
         s3 += _khoi_po_tung_phan_g7(tt["ordinal"].get("po_tung_phan"), N)
-    sv = tt.get("survival")
-    if isinstance(sv, dict):
-        if sv.get("error"):
-            s3.append(f"Sống còn: [CẦN THỐNG KÊ VIÊN — G6 báo lỗi: {_trong_o(sv['error'])}]  ")
-        for khoa, ten in (("crude", "Cox thô"), ("adjusted", "Cox hiệu chỉnh")):
-            c = sv.get(khoa)
-            if not isinstance(c, dict):
-                loi = sv.get(khoa + "_error")
-                if loi:
-                    s3.append(f"{ten}: [CẦN THỐNG KÊ VIÊN — G6 báo lỗi: {_trong_o(loi)}]  ")
-                continue
-            if c.get("khong_hoi_tu") or ("HR" not in c and not c.get("cap")):
-                s3.append(f"{ten}: [CẦN THỐNG KÊ VIÊN — G6 gắn cờ không hội tụ, không dùng số này]  ")
-                continue
-            # 22/11/2026 (giả lập thuần tập sống còn): «Cox hiệu chỉnh (hiệp biến: …)» là nhãn cụt, không nói rõ ước
-            # lượng đã hiệu chỉnh THEO những biến nào (STROBE 2007 16a — K18 báo thiếu «biến được hiệu chỉnh»).
-            hb = (f" theo các hiệp biến {_mot_dong(', '.join(map(str, sv.get('adjusted_covariates') or [])))}"
-                  if khoa == "adjusted" and sv.get("adjusted_covariates") else "")
-            khoa_chinh = "adjusted" if isinstance(sv.get("adjusted"), dict) else "crude"
-            vai = f" — {nhan[0]}" if chinh == "cox" and khoa == khoa_chinh else ""
-            if c.get("cap"):  # 23/12/2026: mô hình Cox chung nhiều nhóm — HR từng cặp
-                s3 += [f"{ten}{hb}{vai}: HR nhóm {_mot_dong(x.get('nhom'))} so với nhóm {_mot_dong(x.get('chuan'))} = "
-                       f"{_so_g6(x.get('HR'))} (95% CI {_ci_g6(x.get('CI_95'))}), p = {_p_g6(x.get('p'))} {N}  "
-                       for x in c["cap"]]
-                w = c.get("wald_chung") or {}
-                s3.append(f"{ten}: kiểm định chung mọi nhóm (Wald) χ² = {_so_g6(w.get('chi2'))}, df = "
-                          f"{_so_g6(w.get('bac_tu_do'))}, p = {_p_g6(w.get('p'))} {N}  ")
-                continue
-            s3.append(f"{ten}{hb}{vai}: HR = {_so_g6(c['HR'])} (95% CI {_ci_g6(c.get('CI_95'))}), p = "
-                      f"{_p_g6(c.get('p'))} {N}  ")
-        if sv.get("cach_tinh"):  # chỉ có khi SAP định trước cách khác mặc định
-            s3.append(f"Cách tính (SAP định trước): {_mot_dong(sv['cach_tinh'])}  ")
-        s3 += _dong_canh_bao_g6(sv.get("epv_warning"), nhan="G6 cảnh báo EPV của mô hình Cox ở trên")
+    s3 += _khoi_cox_g6(tt.get("survival"), nhan[0] if chinh == "cox" else "")
+    s3 += _khoi_kaplan_meier_g6(tt.get("kaplan_meier"), tien_to)
+    if isinstance(tt.get("multivariate"), dict):
+        s3 += _bang_da_bien_g6(tt, tien_to, hoa if chinh == "multivariate" else "")
+    s3 += _bang_bien_co_hiem_g6(tt.get("bien_co_hiem"), tien_to)
+    s3 += _khoi_dac_thu_g6(tt.get("loai_dac_thu"), tt.get("dac_thu"), nguon, chinh=chinh, nhan=nhan, tom=tt)
+    if isinstance(tt.get("pls_sem"), dict):
+        s3 += _khoi_pls_sem_g6(tt, nguon, nhan[0] if chinh == "pls_sem" else None)
+    if not any(k in tt for k in _KHOA_UOC_LUONG_G6):
+        s3 = [f"[CẦN KẾT QUẢ THẬT — tóm tắt G6 ({nguon}) chỉ ghi N phân tích; ước lượng nằm ở bảng đầu ra của "
+              "lượt phân tích (đường R: 06_phan_tich_R/output/) — chép số từ đó]  "]
+    return s3
+
+
+def _khoi_cox_g6(sv: Any, vai_chinh: str = "", xu_ly_ph: bool = True) -> list[str]:
+    """HR thô và hiệu chỉnh của khối `survival` (ca đầy đủ), cách tính, cảnh báo EPV và cách xử lý nguy cơ không tỷ lệ.
+    `vai_chinh`: nhãn gắn cho HR chính khi Cox ca đầy đủ là ước lượng của lượt."""
+    if not isinstance(sv, dict):
+        return []
+    s3, N = [], NHAN_DOI_CHIEU_G6
+    if sv.get("error"):
+        s3.append(f"Sống còn: [CẦN THỐNG KÊ VIÊN — G6 báo lỗi: {_trong_o(sv['error'])}]  ")
+    for khoa, ten in (("crude", "Cox thô"), ("adjusted", "Cox hiệu chỉnh")):
+        c = sv.get(khoa)
+        if not isinstance(c, dict):
+            loi = sv.get(khoa + "_error")
+            if loi:
+                s3.append(f"{ten}: [CẦN THỐNG KÊ VIÊN — G6 báo lỗi: {_trong_o(loi)}]  ")
+            continue
+        if c.get("khong_hoi_tu") or ("HR" not in c and not c.get("cap")):
+            s3.append(f"{ten}: [CẦN THỐNG KÊ VIÊN — G6 gắn cờ không hội tụ, không dùng số này]  ")
+            continue
+        # 22/11/2026 (giả lập thuần tập sống còn): «Cox hiệu chỉnh (hiệp biến: …)» là nhãn cụt, không nói rõ ước
+        # lượng đã hiệu chỉnh THEO những biến nào (STROBE 2007 16a — K18 báo thiếu «biến được hiệu chỉnh»).
+        hb = (f" theo các hiệp biến {_mot_dong(', '.join(map(str, sv.get('adjusted_covariates') or [])))}"
+              if khoa == "adjusted" and sv.get("adjusted_covariates") else "")
+        khoa_chinh = "adjusted" if isinstance(sv.get("adjusted"), dict) else "crude"
+        vai = f" — {vai_chinh}" if vai_chinh and khoa == khoa_chinh else ""
+        if c.get("cap"):  # 23/12/2026: mô hình Cox chung nhiều nhóm — HR từng cặp
+            s3 += [f"{ten}{hb}{vai}: HR nhóm {_mot_dong(x.get('nhom'))} so với nhóm {_mot_dong(x.get('chuan'))} = "
+                   f"{_so_g6(x.get('HR'))} (95% CI {_ci_g6(x.get('CI_95'))}), p = {_p_g6(x.get('p'))} {N}  "
+                   for x in c["cap"]]
+            w = c.get("wald_chung") or {}
+            s3.append(f"{ten}: kiểm định chung mọi nhóm (Wald) χ² = {_so_g6(w.get('chi2'))}, df = "
+                      f"{_so_g6(w.get('bac_tu_do'))}, p = {_p_g6(w.get('p'))} {N}  ")
+            continue
+        s3.append(f"{ten}{hb}{vai}: HR = {_so_g6(c['HR'])} (95% CI {_ci_g6(c.get('CI_95'))}), p = "
+                  f"{_p_g6(c.get('p'))} {N}  ")
+    if sv.get("cach_tinh"):  # chỉ có khi SAP định trước cách khác mặc định
+        s3.append(f"Cách tính (SAP định trước): {_mot_dong(sv['cach_tinh'])}  ")
+    s3 += _dong_canh_bao_g6(sv.get("epv_warning"), nhan="G6 cảnh báo EPV của mô hình Cox ở trên")
+    if xu_ly_ph:
         s3 += _khoi_xu_ly_ph_g7(sv.get("xu_ly_ph"), N)
-        s3.append("")
-    km = tt.get("kaplan_meier")
+    s3.append("")
+    return s3
+
+
+def _khoi_kaplan_meier_g6(km: Any, tien_to: str = "G6") -> list[str]:
+    """Bảng trung vị sống còn theo nhóm và phép kiểm log-rank."""
+    s3, N = [], NHAN_DOI_CHIEU_G6
     if isinstance(km, dict) and isinstance(km.get("groups"), dict) and km["groups"]:
         s3 += [f"*Kaplan–Meier (G6, `{tien_to}_table3_survival.txt`)* {N}  ", "",
                "| Nhóm | n | Số biến cố | Trung vị sống còn |",
@@ -6374,15 +6432,6 @@ def _khoi_uoc_luong_g6(tt: dict, nguon: str, tien_to: str = "G6", chinh: Optiona
         s3.append("")
         if "logrank_p" in km:
             s3 += [f"Log-rank: p = {_p_g6(km['logrank_p'])} {N}  ", ""]
-    if isinstance(tt.get("multivariate"), dict):
-        s3 += _bang_da_bien_g6(tt, tien_to, hoa if chinh == "multivariate" else "")
-    s3 += _bang_bien_co_hiem_g6(tt.get("bien_co_hiem"), tien_to)
-    s3 += _khoi_dac_thu_g6(tt.get("loai_dac_thu"), tt.get("dac_thu"), nguon, chinh=chinh, nhan=nhan, tom=tt)
-    if isinstance(tt.get("pls_sem"), dict):
-        s3 += _khoi_pls_sem_g6(tt, nguon, nhan[0] if chinh == "pls_sem" else None)
-    if not any(k in tt for k in _KHOA_UOC_LUONG_G6):
-        s3 = [f"[CẦN KẾT QUẢ THẬT — tóm tắt G6 ({nguon}) chỉ ghi N phân tích; ước lượng nằm ở bảng đầu ra của "
-              "lượt phân tích (đường R: 06_phan_tich_R/output/) — chép số từ đó]  "]
     return s3
 
 

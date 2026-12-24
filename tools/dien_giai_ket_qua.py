@@ -499,8 +499,17 @@ def uoc_luong_gan_da_tri(study: str, out_dir: Path) -> Optional[dict]:
                 ra.append((float(uoc), float(ci[0]), float(ci[1])))
         return ra
 
-    chinh = lay(tom.get("multiple_imputation"))
+    def lay_cox(c: Any) -> List[Tuple[float, float, float]]:  # HR của biến nhóm, hoặc của từng cặp nhóm
+        return [(float(x["HR"]), float(x["CI_95"][0]), float(x["CI_95"][1]))
+                for x in ((c.get("cap") or [c]) if isinstance(c, dict) else [])
+                if x.get("HR") is not None and len(x.get("CI_95") or []) == 2]
+
+    mi = tom.get("multiple_imputation") or {}
+    chinh = lay_cox({"cap": mi["cap"]}) if mi.get("cap") else lay(mi)
+    sv = tom.get("survival") or {}
     ca = [u for k in ("poisson_pr", "multivariate") for u in lay(tom.get(k))]
+    if mi.get("model") == "cox_mi":  # 24/12/2026: số ca đầy đủ của mô hình Cox nằm ở khối sống còn
+        ca = lay_cox(sv.get("adjusted") or sv.get("crude"))
     return {"chinh": chinh, "ca_day_du": ca} if chinh else None
 
 

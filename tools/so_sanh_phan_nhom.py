@@ -260,7 +260,8 @@ def _hang(x: Dict[str, Any]) -> List[Dict[str, Any]]:
         for r in dong:
             if "tương tác" in r["bien"]:
                 continue  # giai thừa: tương tác A × B của chính phân nhóm, không phải hiệu quả cần so
-            ra.append({"thuoc_do": do, "mo_hinh": r["mo_hinh"].replace(" (gán đa trị)", ""), "co_p": bool(r["p"]),
+            ra.append({"thuoc_do": do, "co_p": bool(r["p"]),
+                       "mo_hinh": r["mo_hinh"].replace(" (gán đa trị)", "").replace(", gán đa trị", ""),
                        "cap": r["bien"][len(ma):].strip(" :—"), "uoc_luong": float(r["uoc_luong"]),
                        "ci_95": [float(r["duoi"]), float(r["tren"])]})
     dl = (x.get("uoc_luong") or {}).get("do_lap") or {}

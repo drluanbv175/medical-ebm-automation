@@ -235,7 +235,9 @@ def _po_tung_phan_da_chay(od: dict, canh: str) -> Tuple[Optional[str], str]:
     return "partial_po", noi(f"tỷ lệ odds từng phần — thả ràng buộc: {', '.join(map(str, pp.get('bien_tha') or []))}")
 
 
-def _cox(sv: dict) -> List[Dict[str, Any]]:
+def _cox(sv: dict, gan_da_tri: bool = False) -> List[Dict[str, Any]]:
+    """`gan_da_tri` (24/12/2026): phép kiểm Schoenfeld luôn chạy trên ca đủ dữ liệu, kể cả khi số chính là số gộp của
+    các bộ gán ⇒ nói rõ ở cột trị số, không để người đọc hiểu là đã kiểm trên các bộ gán."""
     mh = sv.get("adjusted") if isinstance(sv.get("adjusted"), dict) else sv.get("crude")
     ten = "Nguy cơ tỷ lệ (Schoenfeld, biến nhóm)"
     if not isinstance(mh, dict):
@@ -247,7 +249,7 @@ def _cox(sv: dict) -> List[Dict[str, Any]]:
     p = _p(sc.get("p_nhom"))
     if p is None:
         return [_kiem("cox", "nguy_co_ty_le", ten, "chua_do", ghi_chu=str(sc.get("loi") or "không có p biến nhóm"))]
-    loai = "hiệu chỉnh" if mh is sv.get("adjusted") else "thô"
+    loai = ("hiệu chỉnh" if mh is sv.get("adjusted") else "thô") + (", ca đủ dữ liệu" if gan_da_tri else "")
     if p >= NGUONG_P:
         return [_kiem("cox", "nguy_co_ty_le", ten, "dat", f"p = {_so(p)} (mô hình {loai})")]
     cach, ghi = _cox_xu_ly_da_chay(sv)
@@ -1067,7 +1069,8 @@ def chan_doan(tom: Optional[dict]) -> List[Dict[str, Any]]:
     if "ordinal" in ho:
         ra += _thu_bac(tom["ordinal"])
     if "cox" in ho:
-        ra += _cox(tom["survival"])
+        mi = tom.get("multiple_imputation") or {}
+        ra += _cox(tom["survival"], mi.get("model") == "cox_mi" and bool(mi.get("results")))
     loai = str(tom.get("loai_dac_thu") or "")
     if loai and isinstance(tom.get("dac_thu"), dict):
         ra += _dac_thu(loai, tom["dac_thu"], tom)
