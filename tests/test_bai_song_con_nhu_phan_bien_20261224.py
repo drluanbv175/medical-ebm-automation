@@ -150,7 +150,7 @@ def test_ban_dien_giai_chan_cap_so_sai(tmp_path):
 
 
 # ───────────────────────────── số biến cố so với kế hoạch ─────────────────────────────
-CT = "Schoenfeld log-rank: d = (zα/2+zβ)²/ln(HR)² = 387 biến cố → N=3870"
+CT = "Schoenfeld log-rank, hai nhóm bằng nhau: d = 4(zα/2+zβ)²/ln(HR)² = 387 biến cố → N=3870"
 
 
 def test_noi_so_bien_co_it_hon_ke_hoach(tmp_path):

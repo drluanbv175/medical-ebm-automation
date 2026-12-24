@@ -1756,8 +1756,8 @@ def doan_co_mau(n: Nguon) -> List[str]:
             f"Cỡ mẫu được tính theo phương pháp Schoenfeld cho kiểm định log-rank, với α = {an} (hai phía), lực mẫu "
             f"{luc}, tỷ số rủi ro kỳ vọng HR = {_so(c.get('effect_val'))}"
             + (f" dựa trên {_hq()}" if _hq() else "")
-            + f" và tỷ lệ biến cố dự kiến trong thời gian theo dõi là {_pt(c.get('p_event'))}. "
-            + f"Cỡ mẫu tính được là {_n(c.get('n_total'))} người.")
+            + f" và tỷ lệ biến cố dự kiến trong thời gian theo dõi là {_pt(c.get('p_event'))}, tính theo hai nhóm bằng "
+            + f"nhau. Cỡ mẫu tính được là {_n(c.get('n_total'))} người.")
     elif loai in ("PREVALENCE", "PROPORTION") or c.get("precision"):
         p = c.get("prevalence") or c.get("effect_val") or 0.5
         # 24/11/2026 (đề tài đối chứng công khai): p ≠ 0,5 lấy từ y văn ⇒ in nguồn đã chốt ở G3 (prevalence_source) như

@@ -389,6 +389,48 @@ def n_log_rank(hr, alpha=0.05, power=0.80, p_event=0.30):
     n_total = math.ceil(n_events / p_event)
     return n_total, n_events
 
+def _chia_nhom_sau_du_phong(design_code, n_per_group, n_total, n_adjusted, dropout):
+    """Phần trong ngoặc của câu kết luận cỡ mẫu: số người MỖI NHÓM đi với N đã bù mất theo dõi.
+
+    24/12/2026: câu cũ ghi «cần tuyển 4300 người (chia đều 1935 mỗi nhóm)» — 2 × 1935 = 3870, vì số mỗi nhóm lấy trước
+    bù còn tổng lấy sau bù. Ghép cặp cá thể 1:M không «chia đều» mà là số ca kèm số chứng; một nhóm thì không chia."""
+    du_phong = f", đã gồm {int(round(dropout * 100))}% dự phòng mất theo dõi" if dropout else ""
+    so_nhom = round(n_total / n_per_group) if n_per_group else 1
+    if so_nhom == 2:
+        moi_nhom = math.ceil(n_adjusted / 2)
+        dau = "tính theo hai nhóm bằng nhau, " if design_code == "cohort" else "chia đều "
+        return f" ({dau}{moi_nhom} mỗi nhóm{du_phong})"
+    if design_code == "case_control" and so_nhom > 2:
+        return f" ({math.ceil(n_adjusted / so_nhom)} ca, mỗi ca {so_nhom - 1} chứng{du_phong})"
+    return f" ({du_phong[2:]})" if du_phong else ""
+
+
+def he_so_nhom_lech(ty_le_nhom):
+    """Số lần phải nhân số biến cố Schoenfeld khi nhóm phơi nhiễm chiếm tỷ lệ ψ khác một nửa: 1/[4ψ(1 − ψ)]."""
+    if not 0 < ty_le_nhom < 1:
+        raise InvalidEffectSizeError(f"Tỷ lệ nhóm phơi nhiễm phải trong (0; 1), nhận được {ty_le_nhom}")
+    return 1 / (4 * ty_le_nhom * (1 - ty_le_nhom))
+
+
+def dong_nhom_lech(hr, alpha, power, p_event, **cum):
+    """24/12/2026 — thuần tập không phân bổ hai nhóm bằng nhau như thử nghiệm, mà N ở trên giả định hai nhóm bằng nhau.
+    In thẳng số biến cố và N phải có khi nhóm phơi nhiễm ít hơn, để chủ nhiệm chọn theo tỷ lệ phơi nhiễm dự kiến."""
+    ev = hr if hr < 1.0 else 1 / hr
+    lam = (z(alpha / 2) + z(1 - power)) ** 2 / math.log(ev) ** 2
+    dong = ["", "**Khi hai nhóm không bằng nhau.** N ở trên giả định một nửa số người có phơi nhiễm. Trong thuần tập, tỷ lệ "
+            "này do quần thể quyết định; càng lệch thì càng cần nhiều biến cố, theo d = (zα/2+zβ)²/[ψ(1−ψ)·ln(HR)²] với ψ "
+            "là tỷ lệ người có phơi nhiễm:", "",
+            "| Tỷ lệ người có phơi nhiễm (ψ) | Số biến cố cần có | N trước bù mất dấu | So với hai nhóm bằng nhau |",
+            "|---|---|---|---|"]
+    for psi in (0.5, 0.4, 0.3, 0.2, 0.1):
+        # làm tròn đúng như tinh_n_loi (chẵn cho hai nhóm) và cùng FPC/cụm ⇒ dòng 50% bằng N chính
+        d = math.ceil(4 * lam * he_so_nhom_lech(psi) - 1e-9)
+        n = ap_fpc_cum(2 * math.ceil(math.ceil(d / p_event - 1e-9) / 2), "cohort", **cum)[0]
+        dong.append(f"| {_v(psi * 100, 0)}% | {d} | {n} | × {_v(he_so_nhom_lech(psi), 2)} |")
+    return dong + ["", "Nếu tỷ lệ phơi nhiễm dự kiến dưới 40%, chốt N theo dòng tương ứng (`gate_params.G3.confirmed_n`) và "
+                   "ghi nguồn của tỷ lệ đó."]
+
+
 def n_prevalence(p, e=0.05, alpha=0.05):
     """Cỡ mẫu ước lượng tỷ lệ: n = zα/2² × p(1-p) / e².
 
@@ -594,8 +636,10 @@ def tinh_n_loi(design_code, effect_type, effect_val, alpha, power, *, p0=0.30, p
         n_total_raw, n_events = n_log_rank(ev, alpha, power, p_event)
         n = math.ceil(n_total_raw / 2)
         kq.update(n_per_group=n, n_total=n * 2)
-        kq["formula"] = (f"Schoenfeld log-rank: d = (zα/2+zβ)²/ln(HR)² = {n_events} biến cố → N={n * 2}"
-                         if design_code == "cohort" else f"Schoenfeld log-rank: d={n_events} biến cố")
+        # 24/12/2026: câu in ra từng ghi «(zα/2+zβ)²/ln(HR)²», thiếu hệ số 4 mà n_log_rank có nhân: người đọc thay số vào
+        # chỉ được một phần tư số biến cố đã nêu. Hệ số 4 = 1/[ψ(1−ψ)] khi ψ = 0,5 ⇒ nói luôn giả định hai nhóm bằng nhau.
+        kq["formula"] = (f"Schoenfeld log-rank, hai nhóm bằng nhau: d = 4(zα/2+zβ)²/ln(HR)² = {n_events} biến cố "
+                         f"→ N={n * 2}")
     elif design_code in ("cohort", "rct") and effect_type in ("OR", "RR"):
         if effect_type == "OR":
             odds1 = effect_val * (p0 / (1 - p0))
@@ -1347,8 +1391,12 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
             f"| N tổng (không dropout) | **{n_total}** |",
             f"| N điều chỉnh (dropout {int(dropout*100)}%) | **{n_adjusted}** |",
             "",
-            f"**KẾT LUẬN:** Nghiên cứu cần tuyển **{n_adjusted} người tham gia** (chia đều {n_per_group} mỗi nhóm).",
+            f"**KẾT LUẬN:** Nghiên cứu cần tuyển **{n_adjusted} người tham gia**"
+            f"{_chia_nhom_sau_du_phong(design_code, n_per_group, n_total, n_adjusted, dropout)}.",
         ]
+        if design_code == "cohort" and effect_type == "HR" and not bien_the:
+            lines += dong_nhom_lech(effect_val, alpha, power, p_event, population_n=population_n, icc=icc,
+                                    cluster_size=cluster_size, cluster_cv=cluster_cv)
         if design_ambiguous:
             lines += [
                 "",

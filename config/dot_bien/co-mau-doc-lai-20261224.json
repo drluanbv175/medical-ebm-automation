@@ -1,0 +1,53 @@
+{
+ "ghi_chu": "24/12/2026 — công thức cỡ mẫu in ra phải tự tính lại được; số mỗi nhóm cùng mốc với tổng; thuần tập có bảng nhóm lệch.",
+ "dot_bien": [
+  {
+   "ma": "CM-HE-SO-4",
+   "chot": "[Cỡ mẫu đọc lại được 24/12] công thức in thiếu hệ số 4",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "hai nhóm bằng nhau: d = 4(zα/2+zβ)²/ln(HR)²",
+   "moi": "hai nhóm bằng nhau: d = (zα/2+zβ)²/ln(HR)²",
+   "test": "tests/test_cong_thuc_co_mau_doc_lai_duoc_20261224.py::test_thay_so_vao_cong_thuc_in_ra_thi_duoc_dung_so_bien_co"
+  },
+  {
+   "ma": "CM-NHOM-LECH-HE-SO",
+   "chot": "[Cỡ mẫu đọc lại được 24/12] hệ số nhóm lệch bỏ 1 − ψ",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "return 1 / (4 * ty_le_nhom * (1 - ty_le_nhom))",
+   "moi": "return 1 / (4 * ty_le_nhom)",
+   "test": "tests/test_cong_thuc_co_mau_doc_lai_duoc_20261224.py::test_bang_nhom_lech_khop_cong_thuc_va_dong_bang_nhau_bang_n_chinh"
+  },
+  {
+   "ma": "CM-NHOM-LECH-CUM",
+   "chot": "[Cỡ mẫu đọc lại được 24/12] bảng nhóm lệch bỏ hệ số cụm",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "math.ceil(math.ceil(d / p_event - 1e-9) / 2), \"cohort\", **cum)[0]",
+   "moi": "math.ceil(math.ceil(d / p_event - 1e-9) / 2), \"cohort\")[0]",
+   "test": "tests/test_cong_thuc_co_mau_doc_lai_duoc_20261224.py::test_bang_nhom_lech_ap_cung_he_so_cum"
+  },
+  {
+   "ma": "CM-NHOM-LECH-IN",
+   "chot": "[Cỡ mẫu đọc lại được 24/12] A4 thuần tập không in bảng nhóm lệch",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "if design_code == \"cohort\" and effect_type == \"HR\" and not bien_the:",
+   "moi": "if False and effect_type == \"HR\" and not bien_the:",
+   "test": "tests/test_cong_thuc_co_mau_doc_lai_duoc_20261224.py::test_ho_so_co_mau_thuan_tap_co_bang_nhom_lech_con_thu_nghiem_thi_khong"
+  },
+  {
+   "ma": "CM-MOI-NHOM-SAU-BU",
+   "chot": "[Cỡ mẫu đọc lại được 24/12] số mỗi nhóm lấy trước bù, tổng lấy sau bù",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "moi_nhom = math.ceil(n_adjusted / 2)",
+   "moi": "moi_nhom = n_per_group",
+   "test": "tests/test_cong_thuc_co_mau_doc_lai_duoc_20261224.py::test_so_moi_nhom_cung_moc_voi_tong"
+  },
+  {
+   "ma": "CM-MIEN-TY-LE",
+   "chot": "[Cỡ mẫu đọc lại được 24/12] tỷ lệ nhóm ngoài miền không báo lỗi",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "if not 0 < ty_le_nhom < 1:",
+   "moi": "if not -9 < ty_le_nhom < 9:",
+   "test": "tests/test_cong_thuc_co_mau_doc_lai_duoc_20261224.py::test_ty_le_nhom_ngoai_mien_thi_bao_loi"
+  }
+ ]
+}
