@@ -164,12 +164,14 @@ def test_ban_sach_doc_bien_tu_tom_tat_g6(tmp_path, monkeypatch):
     out = _de_tai(tmp_path)
     (out / "study_meta.json").write_text(json.dumps({"study_type": "rct"}), encoding="utf-8", newline="\n")
     _ghi_tom_tat(out, _tom_tat_nhi_phan(hypothesis_interpretation=NI, ty_le=None))
-    van = "\n".join(["## TIÊU ĐỀ", "Bài thử", "", "## III. KẾT QUẢ", "", *KHOI, "", "## IV. BÀN LUẬN", "",
+    van = "\n".join(["## TIÊU ĐỀ", "Bài thử", "", "## III. KẾT QUẢ", "", "Đưa vào phân tích: 90 người.  ",
+                     "90 người được đưa vào phân tích.  ", *KHOI, "", "## IV. BÀN LUẬN", "",
                      "**Tóm tắt:** cận dưới chạm biên — CHƯA chứng minh được không kém hơn.  ", ""])
     sach, _ = BN.ban_sach(van, out, "THU")
     kq = sach.split("KẾT QUẢ BỔ SUNG")[0] if "KẾT QUẢ BỔ SUNG" in sach else sach
     assert "đọc cùng phân tích chính" in kq and "RD = -0,025" in kq
     assert "— chưa chứng minh được" in sach and "CHƯA" not in sach
+    assert "Đưa vào phân tích: 90 người." in sach and "90 người được đưa vào phân tích" not in sach
 
 
 # ───────────────────────────── tên lặp và chữ hoa nhấn mạnh ─────────────────────────────

@@ -200,6 +200,12 @@ def test_doi_chieu_do_nhay_dem_dung_phan_tich_khac_phia():
     assert SPN.doi_chieu_do_nhay(DAC_TA, [CHINH, {**KHAC, "vai": "phu"}]) == {"tong": 0, "khac": []}
 
 
+def test_do_nhay_trung_phan_tich_chinh_khong_tinh_vao_so_cung_phia():
+    """Phân tích chính đã dùng ca đầy đủ ⇒ độ nhạy «ca đầy đủ» là cùng một phép tính, không nói gì về độ vững."""
+    trung = {**CHINH, "id": CUNG["id"], "vai": "do_nhay"}
+    assert SPN.doi_chieu_do_nhay(DAC_TA, [CHINH, trung]) == {"tong": 0, "khac": []}
+
+
 def test_ket_qua_va_han_che_noi_ro_do_nhay_khac_phia(tmp_path, monkeypatch):
     d = _dt(tmp_path, monkeypatch, CHINH, KHAC, CUNG)
     cau = "".join(G7.cau_doi_chieu_do_nhay_g7(d, DE_TAI, {}))

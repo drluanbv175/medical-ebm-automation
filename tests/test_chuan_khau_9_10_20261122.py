@@ -196,6 +196,15 @@ def test_khau9_cat_ngang_loai_khoi_phan_tich_bang_dung_so_thieu_cua_du_lieu(tmp_
     assert n["Tham gia nghiên cứu"] == 400 and n["Loại khỏi phân tích"] == 9 and n["Đưa vào phân tích"] == 391
 
 
+def test_khau9_du_bao_ly_do_thieu_ket_cuc_khop_so_nguoi_g6_loai(tmp_path):
+    """24/12/2026: sơ đồ của bài dự báo ghi «thiếu kết cục (27)» trong khi G6 loại 37 người vì thiếu kết cục."""
+    tv = _tv(tmp_path, "mo_hinh_du_bao", 600, 563)
+    (tv.out / "G6_analysis_summary.json").write_text(json.dumps({"n_loai_thieu": 37}), encoding="utf-8", newline="\n")
+    tv._dien_so_do_luong(DT)
+    loai = next(r for r in _doc(tv) if r["loai"] == "loai")
+    assert loai["ly_do"].endswith("; Thiếu kết cục: 37") and BB.kiem_so_hoc_luong(_doc(tv))["loi"] == []
+
+
 def test_khau9_khong_co_mau_thi_khong_dien(tmp_path):
     tv = TV.TronVong("rct_nhi_phan", tmp_path / "repo")
     tv.out.mkdir(parents=True)

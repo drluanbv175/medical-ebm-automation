@@ -763,6 +763,30 @@ def _bo_so_nguoi_lap(dong: List[str]) -> List[str]:
     return ra
 
 
+#: câu chốt số người phân tích của sổ sàng lọc («104 người được đưa vào phân tích.», «97 SNP ở bước cuối (…).»)
+_CAU_CHOT_LUONG = re.compile(r"^([\d.]+) ([^\d(.]+?) (?:được đưa vào phân tích|ở bước cuối(?: \([^()]*\))?)\.\s*$")
+_SO_DUOC_PT = re.compile(r"^Số [^:\d]{2,24} được phân tích: ([\d.]+)\.?\s*$")
+_DU_DU_LIEU = re.compile(r"^Đủ dữ liệu mọi biến phân tích \(complete case\): ([\d.]+/[\d.]+) (\([\d.,]+%\))\.?\s*$")
+
+
+def _gon_so_nguoi_phan_tich(dong: List[str], don_vi: str = "người") -> List[str]:
+    """Mục Tuyển chọn từng nói một con số ba dòng liền («Đưa vào phân tích: 104 người. / 104 người được đưa vào phân
+    tích. / Số người được phân tích: 104», 24/12/2026). Câu ở dòng ngay trên đã kết bằng đúng số đó ⇒ bỏ câu lặp;
+    số theo từng nhóm, số khác, hoặc sổ sàng lọc trống thì giữ."""
+    ra: List[str] = []
+    for d in dong:
+        truoc = next((x for x in reversed(ra) if x.strip()), "")
+        m = _CAU_CHOT_LUONG.match(d)
+        if m and re.search(rf": {re.escape(m[1])} {re.escape(m[2])}\.\s*$", truoc):
+            continue
+        m = _SO_DUOC_PT.match(d)
+        if m and re.search(rf"(?:: |^){re.escape(m[1])} [^\d]*?(?:\.|phân tích \([^()]*\)\.)\s*$", truoc):
+            continue
+        m = _DU_DU_LIEU.match(d)
+        ra.append(f"Đủ dữ liệu ở mọi biến phân tích: {m[1]} {don_vi} {m[2]}.  " if m else d)
+    return ra
+
+
 _DAU_MOT_NHOM = re.compile(r"^\| Biến \| Nhóm `?([^`|]+?)`? \(N=([\d.]+)\) \| p / kiểm định \|\s*$")
 
 
@@ -962,7 +986,8 @@ def ban_sach(van: str, out_dir: Path, study: str) -> Tuple[str, List[str]]:
         ho = [x for d in ds for x in [_lam_sach_dong(d, nhan, nhom)] if x is not None]
         if h:
             ra.append(_lam_sach_dong(h, nhan, nhom) or h)
-        ra += _gon_so_sanh_tho(ho, rr_chinh) if h.startswith("## III.") else ho
+        ra += (_gon_so_sanh_tho(_gon_so_nguoi_phan_tich(ho, _don_vi_bai(Path(out_dir))), rr_chinh)
+               if h.startswith("## III.") else ho)
     if any(x.strip() for x in bo_sung):
         them = _gon_so_sanh_tho([x for d in bo_sung for x in [_lam_sach_dong(d, nhan, nhom)] if x is not None],
                                 rr_chinh)

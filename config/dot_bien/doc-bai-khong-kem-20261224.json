@@ -5,8 +5,8 @@
       "ma": "KKH-BIEN-KET-CUC-PHU",
       "chot": "kết luận theo biên của kết cục chính không in dưới kết cục phụ, tác hại",
       "tep": "tools/run_g7_auto.py",
-      "cu": "        tt = {k: v for k, v in tt.items() if k != \"hypothesis_interpretation\"}\n        khoi = (khoi_fn_dt(",
-      "moi": "        khoi = (khoi_fn_dt(",
+      "cu": "        tt = {k: v for k, v in tt.items() if k != \"hypothesis_interpretation\"}\n        # 24/12/2026 (đọc bài liên quan di truyền)",
+      "moi": "        # 24/12/2026 (đọc bài liên quan di truyền)",
       "test": "tests/test_doc_bai_khong_kem_20261224.py::test_ket_luan_theo_bien_khong_in_duoi_ket_cuc_khac"
     },
     {

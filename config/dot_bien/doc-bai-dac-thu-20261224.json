@@ -501,7 +501,7 @@
       "ma": "DT-DELPHI-LUC",
       "chot": "[Đọc bản sạch như phản biện 24/12] cỡ mẫu không tính theo lực thì không in α và lực",
       "tep": "tools/run_g7_auto.py",
-      "cu": "    if \"không tính theo lực\" in (cong_thuc or \"\"):",
+      "cu": "    if _KHONG_THEO_LUC.search(cong_thuc or \"\"):",
       "moi": "    if False:",
       "test": "tests/test_doc_bai_dac_thu_20261224.py::test_co_mau_khong_tinh_theo_luc_khong_in_alpha_va_luc"
     },
@@ -536,6 +536,70 @@
       "cu": "ngưỡng đồng thuận {_pt_g6(",
       "moi": "ngưỡng đồng thuận {_so_g6(",
       "test": "tests/test_bien_the_delphi_20261216.py::test_g7_khoi_g6_delphi_chep_phan_hoi_va_tung_muc_khong_ktc"
+    },
+    {
+      "ma": "DT-LUC-THAY-CHO",
+      "chot": "[Đọc bản sạch như phản biện 24/12] cỡ mẫu theo độ chính xác («thay cho lực mẫu») cũng không in α và lực",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "không (?:tính )?theo lực|thay cho lực",
+      "moi": "không (?:tính )?theo lực",
+      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_co_mau_khong_tinh_theo_luc_khong_in_alpha_va_luc"
+    },
+    {
+      "ma": "DT-TY-LE-MUC-1",
+      "chot": "[Đọc bản sạch như phản biện 24/12] tỷ lệ của biến nhị phân không nhãn mã không in «mức 1»",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "            r\": mức 1$\", \"\"",
+      "moi": "            r\": mức 9$\", \"\"",
+      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ty_le_cua_bien_nhi_phan_khong_nhan_ma_khong_in_muc_1"
+    },
+    {
+      "ma": "DT-TUYEN-CHON-CAU-CHOT",
+      "chot": "[Đọc bản sạch như phản biện 24/12] câu chốt số người phân tích lặp số dòng trên thì bỏ",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "        if m and re.search(rf\": {re.escape(m[1])} {re.escape(m[2])}",
+      "moi": "        if m and False and re.search(rf\": {re.escape(m[1])} {re.escape(m[2])}",
+      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_muc_tuyen_chon_khong_noi_mot_so_ba_lan"
+    },
+    {
+      "ma": "DT-TUYEN-CHON-SO-PT",
+      "chot": "[Đọc bản sạch như phản biện 24/12] «Số người được phân tích» chỉ bỏ khi câu trên đã kết bằng đúng số đó",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "        if m and re.search(rf\"(?:: |^){re.escape(m[1])} ",
+      "moi": "        if m and truoc or m and re.search(rf\"(?:: |^){re.escape(m[1])} ",
+      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_muc_tuyen_chon_khong_noi_mot_so_ba_lan"
+    },
+    {
+      "ma": "DT-DU-DU-LIEU",
+      "chot": "[Đọc bản sạch như phản biện 24/12] câu đủ dữ liệu không còn chữ tiếng Anh, có đơn vị đếm",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "        m = _DU_DU_LIEU.match(d)",
+      "moi": "        m = None",
+      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_cau_du_du_lieu_khong_con_chu_tieng_anh"
+    },
+    {
+      "ma": "DT-TUYEN-CHON-NOI",
+      "chot": "[Đọc bản sạch như phản biện 24/12] bản sạch gọi bộ gọn số người phân tích ở phần Kết quả",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "_gon_so_sanh_tho(_gon_so_nguoi_phan_tich(ho, _don_vi_bai(Path(out_dir))), rr_chinh)",
+      "moi": "_gon_so_sanh_tho(ho, rr_chinh)",
+      "test": "tests/test_doc_bai_khong_kem_20261224.py::test_ban_sach_doc_bien_tu_tom_tat_g6"
+    },
+    {
+      "ma": "DT-LUONG-THIEU-DU-BAO",
+      "chot": "[Đọc bản sạch như phản biện 24/12] bộ giả lập: lý do «thiếu kết cục» của sơ đồ bằng số người G6 loại",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "isinstance(n_thieu, int) and 0 < n_thieu < k",
+      "moi": "isinstance(n_thieu, int) and 0 < n_thieu < 0",
+      "test": "tests/test_chuan_khau_9_10_20261122.py::test_khau9_du_bao_ly_do_thieu_ket_cuc_khop_so_nguoi_g6_loai"
+    },
+    {
+      "ma": "DT-DO-NHAY-TRUNG",
+      "chot": "[Đọc bản sạch như phản biện 24/12] độ nhạy trùng đúng phân tích chính không tính là bằng chứng độ vững",
+      "tep": "tools/so_sanh_phan_nhom.py",
+      "cu": "or all(r[k] == c[0][k] for k in (\"thuoc_do\", \"uoc_luong\", \"ci_95\")):",
+      "moi": "or False:",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_do_nhay_trung_phan_tich_chinh_khong_tinh_vao_so_cung_phia"
     }
   ]
 }

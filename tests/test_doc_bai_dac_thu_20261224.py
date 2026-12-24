@@ -458,7 +458,7 @@ def test_bao_cao_ca_khong_luc_khong_alpha_khong_bang_mot(tmp_path):
     assert "Không tính cỡ mẫu: báo cáo một người bệnh" in m and "Cỡ mẫu kế hoạch" not in m
     assert "Ngưỡng ý nghĩa thống kê" not in m and "Không kiểm định giả thuyết, không tính khoảng tin cậy" in m
     assert "phần Trình bày ca" in m and "Bảng nền rỗng" not in m and "Đặc điểm nền người tham gia" not in m
-    assert "cỡ mẫu được tính trước" not in m
+    assert "cỡ mẫu được tính trước" not in m.lower()
     # cùng bản thảo, G6 có bảng đặc điểm thật ⇒ vẫn in bảng
     assert "Bảng nền rỗng" in _ban_thao(ket_qua_g6={**kq, "bien_bang1": ["tuoi"]}, **cau)
     assert "Ngưỡng ý nghĩa thống kê" in _ban_thao(ket_qua_g6=kq)
@@ -511,6 +511,9 @@ def test_co_mau_khong_tinh_theo_luc_khong_in_alpha_va_luc():
     a = G7.chi_tiet_co_mau_g7(36, "35,2%", "α = 0,05 (hai phía)", 0.8,
                               cong_thuc="Mời 36 chuyên gia — không tính theo lực")
     assert a == "N = 36 (bao gồm bù thất lạc 35,2%)"
+    chinh_xac = "tính theo công thức độ chính xác (Rothman & Greenland 2018) thay cho lực mẫu — chuỗi ca"
+    assert G7.chi_tiet_co_mau_g7(104, "11%", "α = 0,05 (hai phía)", 0.8, cong_thuc=chinh_xac) == (
+        "N = 104 (bao gồm bù thất lạc 11%)")
     b = G7.chi_tiet_co_mau_g7(36, "35,2%", "α = 0,05 (hai phía)", 0.8, cong_thuc="so hai tỷ lệ")
     assert b.endswith("α = 0,05 (hai phía), lực mẫu (power) 80%")
 
@@ -537,3 +540,33 @@ def test_cau_phuong_phap_khong_bi_cat_cut_khi_doi_gach_dai(ma, khoa):
     ra = VPS.clean_generated_prose(cau)
     for cut in ("ở từng vòng.", "chỉ số khả thi.", "giữ chân.", "hai nhóm đồng thời.", "nhóm chứng."):
         assert cut not in ra, ra
+
+
+# ═══════════════════════════════════ bài chuỗi ca và mục Tuyển chọn (24/12/2026)
+def test_ty_le_cua_bien_nhi_phan_khong_nhan_ma_khong_in_muc_1():
+    nhan = {"dat130": {"nhan": "Đạt đích huyết áp tâm thu < 130 mmHg", "ma": {}},
+            "dat140": {"nhan": "Đạt kiểm soát huyết áp", "ma": {"1": "Có"}}, "nyha": {"nhan": "Phân độ NYHA", "ma": {}}}
+    ra = G7.gan_ten_bien(["Tỷ lệ dat130 = 1: 34/104", "Tỷ lệ dat140 = 1: 50/104", "Tỷ lệ nyha = 2: 9/104"], nhan)
+    assert ra == ["Tỷ lệ «Đạt đích huyết áp tâm thu < 130 mmHg»: 34/104", "Tỷ lệ «Đạt kiểm soát huyết áp: Có»: 50/104",
+                  "Tỷ lệ «Phân độ NYHA: mức 2»: 9/104"]
+
+
+@pytest.mark.parametrize("dong,giu", [
+    (["Tham gia: 104 người. Đưa vào phân tích: 104 người.  ", "104 người được đưa vào phân tích.  ",
+      "Số người được phân tích: 104   ", "Cỡ mẫu kế hoạch: 104.  "], (0, 3)),
+    (["*Nhánh Ca:* Đưa vào phân tích: 193 người.  ", "*Nhánh Chứng:* Đưa vào phân tích: 384 người.  ",
+      "577 người được đưa vào phân tích (193 người ở nhóm ca bệnh, 384 người ở nhóm chứng).  ",
+      "Số người được phân tích: 577   "], (0, 1, 2)),
+    (["Khu vực đưa vào phân tích: 290 khu vực.  ", "290 khu vực ở bước cuối (khu vực đưa vào phân tích).  ",
+      "Số người được phân tích: 290   "], (0,)),
+    # số khác nhau, hoặc không có sổ sàng lọc ⇒ giữ đủ
+    (["Đưa vào phân tích: 120 người.  ", "Số người được phân tích: 118   "], (0, 1)),
+    (["Số người được phân tích: 104   ", "Cỡ mẫu kế hoạch: 104.  "], (0, 1)),
+])
+def test_muc_tuyen_chon_khong_noi_mot_so_ba_lan(dong, giu):
+    assert BN._gon_so_nguoi_phan_tich(dong) == [dong[i] for i in giu]
+
+
+def test_cau_du_du_lieu_khong_con_chu_tieng_anh():
+    assert BN._gon_so_nguoi_phan_tich(["Đủ dữ liệu mọi biến phân tích (complete case): 540/600 (90,0%)   "]) == [
+        "Đủ dữ liệu ở mọi biến phân tích: 540/600 người (90,0%).  "]

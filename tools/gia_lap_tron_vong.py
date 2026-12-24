@@ -3000,6 +3000,8 @@ class TronVong:
         kq = _doc_json(self.out / "G6_SAP_ket_qua.json")
         n_ds = int(self.du_lieu.get("n") or 0)
         n_cuoi = HG6._n_phan_tich_chinh(kq) or n_ds
+        # 24/12/2026 (bài dự báo): sơ đồ ghi «thiếu kết cục (27)» trong khi G6 loại 37 người vì thiếu kết cục
+        n_thieu = _doc_json(self.out / "G6_analysis_summary.json").get("n_loai_thieu")
         if n_cuoi <= 0:
             return False
         rng = random.Random(int(hashlib.sha256(self.ma.encode("utf-8")).hexdigest()[:8], 16))
@@ -3082,6 +3084,9 @@ class TronVong:
                 elif ly and r["loai"] == "loai" and nhanh in dem_rct and ten == VB.LOAI_PHAN_TICH_RCT.casefold():
                     thieu = min(k, dem_rct[nhanh]["mat"] or 0)   # lý do đầu của khuôn: thiếu kết cục chính
                     r["ly_do"] = "; ".join(f"{a}: {b}" for a, b in zip(ly, [thieu, k - thieu]))
+                elif (ly and hop is truc and r["loai"] == "loai" and isinstance(n_thieu, int) and 0 < n_thieu < k
+                      and len(ly) == 2 and ly[1].casefold().startswith("thiếu")):
+                    r["ly_do"] = f"{ly[0]}: {k - n_thieu}; {ly[1]}: {n_thieu}"
                 elif ly:
                     w = [rng.uniform(0.2, 1.0) * (0.55 ** i) for i in range(len(ly))]
                     so = [int(k * x / sum(w)) for x in w]

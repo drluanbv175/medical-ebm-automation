@@ -45,8 +45,8 @@
       "ma": "CUM-CHUAN-KEM",
       "chot": "[Bài theo cụm 23/12] bản thảo không khai phần mở rộng CONSORT cho cụm",
       "tep": "tools/run_g7_auto.py",
-      "cu": "    return f\" và {BTTK.RCT_THEO_CUM['chuan_kem']}\" if BTTK.ngau_nhien_theo_cum(_doc_meta_g7(out_dir)) else \"\"",
-      "moi": "    return \"\" if BTTK.ngau_nhien_theo_cum(_doc_meta_g7(out_dir)) else \"\"",
+      "cu": "    ten = [BTTK.RCT_THEO_CUM[\"chuan_kem\"]] if _theo_cum_g7(out_dir) else []",
+      "moi": "    ten = []",
       "test": "tests/test_thu_nghiem_theo_cum_20261223.py::test_ban_thao_goi_dung_ten_chuan_va_don_vi_phan_bo"
     },
     {

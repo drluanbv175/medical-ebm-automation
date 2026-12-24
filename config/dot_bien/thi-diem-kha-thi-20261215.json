@@ -213,8 +213,8 @@
    "ma": "TD-SAP4-MOT-HO",
    "chot": "[Thí điểm] SAP §4 chỉ một họ ước lượng tỷ lệ (không kéo hiệu nguy cơ)",
    "tep": "tools/bien_the_thiet_ke.py",
-   "cu": "\"chính là ước lượng tỷ lệ của từng chỉ số khả thi — giữ chân",
-   "moi": "\"chính là ước lượng tỷ lệ và hiệu tỷ lệ Newcombe của từng chỉ số khả thi — giữ chân",
+   "cu": "\"chính là ước lượng tỷ lệ của từng chỉ số khả thi (giữ chân",
+   "moi": "\"chính là ước lượng tỷ lệ và hiệu tỷ lệ Newcombe của từng chỉ số khả thi (giữ chân",
    "test": "tests/test_bien_the_thi_diem_20261215.py"
   },
   {

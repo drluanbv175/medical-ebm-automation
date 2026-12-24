@@ -2565,8 +2565,9 @@ def gan_ten_bien(dong: Optional[list], nhan: dict, bang1: Optional[dict] = None)
             d = f"| {dau}{so_voi} |{sau}"
         d = re.sub(r"«(\w+)»", lambda k: f"«{_nhan_gon(nhan[k.group(1)].get('nhan'))}»" if k.group(1) in nhan
                    else k.group(0), d)
-        return re.sub(r"^Tỷ lệ (\w+ (?:=|≥|≤|>|<) [^\s:]+):", lambda k: "Tỷ lệ «" + (
-            _ten_bien_doc_duoc(k.group(1), nhan) or k.group(1)) + "»:", d)
+        # biến nhị phân phái sinh không có nhãn mã: tên biến đã gọi tên biến cố, «: mức 1» là chữ của máy (24/12/2026)
+        return re.sub(r"^Tỷ lệ (\w+ (?:=|≥|≤|>|<) [^\s:]+):", lambda k: "Tỷ lệ «" + re.sub(
+            r": mức 1$", "", _ten_bien_doc_duoc(k.group(1), nhan) or k.group(1)) + "»:", d)
 
     return [_mot(d, k) if isinstance(d, str) else d for k, d in enumerate(dong)]
 
@@ -7077,6 +7078,11 @@ KHONG_BU_THAT_LAC = "không bù thất lạc"
 _LUC_DAT_DUOC = re.compile(r"\blực (?:đạt(?: được)? )?\d{2}(?:[.,]\d+)?\s?%")
 
 
+#: cỡ mẫu theo độ chính xác hoặc theo số thành viên cần giữ lại: bộ tính đã nói «thay cho lực mẫu», «không tính theo lực»
+#: mà câu sau vẫn in «α = 0,05 (hai phía), lực mẫu (power) 80%» (24/12/2026 — bài chuỗi ca, bài Delphi)
+_KHONG_THEO_LUC = re.compile(r"không (?:tính )?theo lực|thay cho lực", re.IGNORECASE)
+
+
 def chi_tiet_co_mau_g7(n_adjusted: int, dropout_display: Optional[str], alpha_txt: str, power: Optional[float],
                        don_vi_diem: bool = False, cong_thuc: str = "") -> str:
     """Chi tiết N của câu cỡ mẫu §5. 05/12/2026 (lượt trọn vòng 5): ITS đếm điểm thời gian của chuỗi tổng hợp — câu cũ
@@ -7088,7 +7094,7 @@ def chi_tiet_co_mau_g7(n_adjusted: int, dropout_display: Optional[str], alpha_tx
     bu = ("điểm thời gian (không bù bỏ cuộc — đơn vị là điểm của chuỗi tổng hợp)" if don_vi_diem
           else f"({KHONG_BU_THAT_LAC})" if dropout_display == KHONG_BU_THAT_LAC
           else f"(bao gồm bù thất lạc {dropout_display})")
-    if "không tính theo lực" in (cong_thuc or ""):  # Delphi: «không tính theo lực… α = 0,05, lực mẫu (power) 80%»
+    if _KHONG_THEO_LUC.search(cong_thuc or ""):
         return f"N = {n_viet(n_adjusted)} {bu}"
     dat = "đặt trước " if _LUC_DAT_DUOC.search(cong_thuc or "") else ""
     return f"N = {n_viet(n_adjusted)} {bu}, {alpha_txt}" + ("" if power is None else

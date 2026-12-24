@@ -291,7 +291,9 @@ def doi_chieu_do_nhay(ds: List[Any], ket: List[Any]) -> Dict[str, Any]:
 
     24/12/2026 (đọc bài bệnh–chứng như phản biện): phân tích chính OR 1,66 (1,08–2,54), còn ở định nghĩa phơi nhiễm khác
     OR 1,11 (0,93–1,31); cả Kết quả lẫn Bàn luận đều không nhắc, đó là báo cáo chọn lọc. Trả {tong, khac: [{id, mo_ta,
-    chinh, do_nhay}]}; phân tích không có đúng một ước lượng so được (nhiều mức, tỷ lệ…) không tính vào tổng."""
+    chinh, do_nhay}]}; phân tích không có đúng một ước lượng so được (nhiều mức, tỷ lệ…) không tính vào tổng. Phân tích
+    cho đúng ước lượng và khoảng tin cậy của phân tích chính (phân tích chính vốn đã dùng ca đầy đủ) là một phép tính in
+    hai lần, không phải bằng chứng về độ vững ⇒ cũng không tính."""
     ts = {str(p.get("id")): p.get("tham_so") or {} for p in ds or [] if isinstance(p, dict)}
 
     def _kc(ma: str) -> str:
@@ -309,7 +311,7 @@ def doi_chieu_do_nhay(ds: List[Any], ket: List[Any]) -> Dict[str, Any]:
     for x in co:
         r = _mot(x) if x.get("vai") == "do_nhay" else None
         c = [m for p, m in chinh if m and (len(chinh) == 1 or _kc(str(p.get("id"))) == _kc(str(x.get("id"))))]
-        if r is None or len(c) != 1:
+        if r is None or len(c) != 1 or all(r[k] == c[0][k] for k in ("thuoc_do", "uoc_luong", "ci_95")):
             continue
         ra["tong"] += 1
         if _phia(r) != _phia(c[0]):

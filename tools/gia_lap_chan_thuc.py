@@ -568,6 +568,14 @@ def _du_bao(goc: Dict[str, Any]) -> Dict[str, Any]:
     ])
     kb["du_lieu_redcap"] = {"hinh_mau": HINH_MAU_DU_BAO, "so_ho_so_he_so": 1.6, "dung_khi": [DU, "N_G3"]}
     _ap_loc(kb, "du_tieu_chuan == 1")
+    # 24/12/2026: kế hoạch phân tích định gán đa trị, phân tích mô hình chỉ dùng người có kết cục ⇒ người viết phải khai
+    # thay đổi; ô này từng rơi về «chưa có thông tin» cạnh câu «Không có thay đổi nào so với đề cương»
+    hs = kb["ho_so_tron_vong"]
+    doi_sap = ("người thiếu kết cục nhập viện được loại khỏi phân tích thay cho gán đa trị như kế hoạch phân tích, vì "
+               "C-statistic, độ hiệu chuẩn và lợi ích ròng đều cần kết cục quan sát được")
+    hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "protocol_changes_statement": (
+        "Một thay đổi so với kế hoạch phân tích đã khoá: " + doi_sap)}
+    hs["tra_loi_G7"] = [(r"sap dinh gan da tri", doi_sap[0].upper() + doi_sap[1:] + "."), *hs.get("tra_loi_G7", [])]
     return kb
 
 

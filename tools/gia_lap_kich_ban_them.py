@@ -1451,7 +1451,8 @@ def sap_g6_tron_vong() -> Dict[str, Dict[str, Any]]:
         "cat_ngang_mo_ta": {
             "tra_loi_G4": _tra_loi_sap(
                 "Không áp dụng — nghiên cứu cắt ngang mô tả, không có can thiệp", "Không áp dụng — mục tiêu mô tả tỷ "
-                "lệ, không ước lượng hiệu ứng nhân quả", "Tỷ lệ theo khoảng tin cậy Wilson", nhom_gioi,
+                "lệ, không ước lượng hiệu ứng nhân quả", "không có mô hình hồi quy; khoảng tin cậy Wilson giả định các "
+                "quan sát độc lập", nhom_gioi,
                 "Tỷ lệ kiểm soát theo từng giới"),
             "g6": [{"id": "MT1_ty_le", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
                     "mo_ta": "Tỷ lệ kiểm soát huyết áp + KTC 95%", "tham_so": {"ty_le": ["kiem_soat_ha"]}},
