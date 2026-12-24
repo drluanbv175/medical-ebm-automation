@@ -3957,8 +3957,8 @@
    "ma": "KC-ITS-G7-CHAM-CUOI-5",
    "chot": "[G7·§5] câu cỡ mẫu dùng bo_cham_cuoi_g7",
    "tep": "tools/run_g7_auto.py",
-   "cu": "f\"Cỡ mẫu được tính theo {bo_cham_cuoi_g7(formula_used)}, {sample_size_detail}, {effect_text}. \"",
-   "moi": "f\"Cỡ mẫu được tính theo {formula_used}, {sample_size_detail}, {effect_text}. \"",
+   "cu": "    ct = bo_cham_cuoi_g7(cong_thuc)\n",
+   "moi": "    ct = str(cong_thuc)\n",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {

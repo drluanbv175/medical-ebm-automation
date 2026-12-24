@@ -166,6 +166,38 @@ def test_hinh_nhom_nhieu_muc_khong_hiep_bien_ghi_tho():
     assert _hang_or(CS6._tom_tat_uoc_luong(tom)) == [("Thô", "1.4"), ("Thô", "2.6")]
 
 
+def _lien_tuc(**them) -> dict:
+    """Phơi nhiễm liên tục của bài ghép cặp: không có hai nhóm nên `primary_outcome` bị bỏ qua."""
+    tom = _tom("firth_dk", primary_outcome={"skipped": True}, **them)
+    tom["dac_ta_phan_tich"]["bo_ghep"] = "ma_bo"
+    tom["bien_co_hiem"]["crude"] = [{"variable": "nhom", "OR_adj": 1.42, "CI_95": [1.01, 2.0], "p": 0.04}]
+    return tom
+
+
+def test_phoi_nhiem_lien_tuc_cua_bai_ghep_cap_co_so_tho_va_don_vi():
+    u = CS6._tom_tat_uoc_luong(_lien_tuc(don_vi_phoi_nhiem_ap={"cot": "nhom", "don_vi": 6.91516}))
+    assert u["or_tho"] == {"uoc_luong": 1.42, "ci_95": [1.01, 2.0], "p": 0.04, "co_dieu_kien": True}
+    assert u["don_vi_phoi_nhiem"] == 6.91516
+    assert "don_vi_phoi_nhiem" not in CS6._tom_tat_uoc_luong(_lien_tuc())
+    thu_tu = {"n_total": 9, "dac_ta_phan_tich": {"group": "cho"}, "ordinal": {"don_vi_phoi_nhiem": {"don_vi": 15}}}
+    assert CS6._tom_tat_uoc_luong(thu_tu)["don_vi_phoi_nhiem"] == 15
+
+
+def test_hinh_noi_uoc_luong_tinh_tren_moi_bao_nhieu_don_vi(tmp_path, monkeypatch):
+    """Hình đặt OR mỗi độ lệch chuẩn cạnh OR của phơi nhiễm có/không: thiếu đơn vị thì người đọc so hai số khác
+    thang."""
+    import bieu_do_hoi_quy as HQ
+
+    ve = []
+    monkeypatch.setattr(HQ, "ve_forest_uoc_luong", lambda bang, *a, **k: ve.extend(d["bien"] for d in bang))
+    u = CS6._tom_tat_uoc_luong(_lien_tuc(don_vi_phoi_nhiem_ap={"don_vi": 6.91516}))
+    H6.sinh("S", tmp_path, [], {"phan_tich": [
+        {"id": "A", "vai": "chinh", "mo_ta": "Có hay không", "uoc_luong": CS6._tom_tat_uoc_luong(_tom("firth"))},
+        {"id": "B", "vai": "do_nhay", "mo_ta": "Mỗi SD", "uoc_luong": u, "don_vi_1sd": {"sd": 6.91516}},
+        {"id": "C", "vai": "do_nhay", "mo_ta": "Mỗi quý giờ", "uoc_luong": {**u, "don_vi_phoi_nhiem": 15}}]})
+    assert set(ve) == {"Có hay không", "Mỗi SD (mỗi 1 độ lệch chuẩn, 6,92 đơn vị)", "Mỗi quý giờ (mỗi 15 đơn vị)"}
+
+
 # ── câu đối chiếu độ nhạy ───────────────────────────────────────────────────────────────────────────────────────────
 def _luot(ma: str, vai: str, tom: dict) -> dict:
     return {"id": ma, "vai": vai, "mo_ta": ma, "trang_thai": "DA_CHAY", "uoc_luong": CS6._tom_tat_uoc_luong(tom)}

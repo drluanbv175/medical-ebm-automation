@@ -7656,21 +7656,56 @@ _KHONG_THEO_LUC = re.compile(r"không (?:tính )?theo lực|thay cho lực", re.
 
 
 def chi_tiet_co_mau_g7(n_adjusted: int, dropout_display: Optional[str], alpha_txt: str, power: Optional[float],
-                       don_vi_diem: bool = False, cong_thuc: str = "") -> str:
+                       don_vi_diem: bool = False, cong_thuc: str = "", don_vi: str = "") -> str:
     """Chi tiết N của câu cỡ mẫu §5. 05/12/2026 (lượt trọn vòng 5): ITS đếm điểm thời gian của chuỗi tổng hợp — câu cũ
     in «N = 40 (bao gồm bù thất lạc [CẦN — tỷ lệ bù thất lạc từ G3])» (ô rơi về «chưa có thông tin») trong khi G3 đã
     chốt «không bù bỏ cuộc». 24/12/2026: `cong_thuc` đã nêu lực đạt được thì lực ở đây ghi rõ là mức đặt trước — bài bậc
-    thang in «lực 82,5%» rồi «lực mẫu (power) 80%» trong cùng một đoạn, người đọc không biết số nào đúng."""
+    thang in «lực 82,5%» rồi «lực mẫu (power) 80%» trong cùng một đoạn, người đọc không biết số nào đúng. 25/12/2026:
+    `don_vi` đứng ngay sau N («N = 298 người bệnh (bao gồm…)»), thay câu «Cần 298 người bệnh» lặp lại N ở cuối đoạn."""
     if n_adjusted <= 0:
         return "N = [CẦN — từ G3]"
     bu = ("điểm thời gian (không bù bỏ cuộc — đơn vị là điểm của chuỗi tổng hợp)" if don_vi_diem
           else f"({KHONG_BU_THAT_LAC})" if dropout_display == KHONG_BU_THAT_LAC
           else f"(bao gồm bù thất lạc {dropout_display})")
+    if don_vi and not don_vi_diem:
+        bu = f"{don_vi} {bu}"
     if _KHONG_THEO_LUC.search(cong_thuc or ""):
         return f"N = {n_viet(n_adjusted)} {bu}"
     dat = "đặt trước " if _LUC_DAT_DUOC.search(cong_thuc or "") else ""
     return f"N = {n_viet(n_adjusted)} {bu}, {alpha_txt}" + ("" if power is None else
                                                             f", lực mẫu (power) {dat}{int(round(power * 100))}%")
+
+
+def hieu_qua_co_mau_g7(nhan: str, gia_tri: Any, nguon: Any, cong_thuc: str) -> str:
+    """Vế «với <hiệu quả> = <số> (theo <nguồn>)» của đoạn cỡ mẫu. 25/12/2026 (đọc đoạn này ở 59 bài thử): câu công thức đã
+    nêu «RR = 1,46» mà vế này nêu lại «RR = 1,4583» — hai cách làm tròn của một số; nguồn «PMID … (Zhou 2016,
+    Osteoporos Int)» đổi sang số trích dẫn thành hai ngoặc lồng nhau, tên bài đã có ở danh mục tham khảo."""
+    nguon = str(nguon or "").strip()
+    co_ma = nguon.upper().startswith(("PMID", "DOI"))
+    if co_ma:
+        nguon = re.sub(r"^((?:PMID|DOI)\s*:?\s*\S+)\s*\([^()]*\)\s*$", r"\1", nguon, flags=re.IGNORECASE)
+    # «OR có điều kiện (cặp lệch p10/p01)=4,30» của bộ tính ghép cặp cũng là đã nêu
+    m = re.search(rf"(?<!\w){re.escape(str(nhan))}(?: có điều kiện \([^()]*\))?\s*=\s*(\d+(?:[.,](\d+))?)", str(cong_thuc or ""))
+    try:
+        da_neu = bool(m) and round(float(gia_tri), len(m[2] or "")) == float(m[1].replace(",", "."))
+    except (TypeError, ValueError):
+        da_neu = False
+    if da_neu and co_ma:
+        return f"với giá trị {nhan} lấy theo {nguon}"
+    return f"với {nhan} = {so_viet(gia_tri)} " + (f"(theo {nguon})" if co_ma else f"({_ha_dau(nguon)})")
+
+
+#: câu đứng riêng trong lời công thức của G3: hiệu chỉnh, làm tròn, số cần phân tích, đối chiếu công thức khác
+_CAU_RIENG_CO_MAU = re.compile(r"\.\s+(?:Đã áp|Làm tròn|N phân tích được|Tổng \d|Công thức (?:của mã|gốc))")
+
+
+def cau_co_mau_g7(cong_thuc: Any, chi_tiet: str, hieu_qua: str) -> str:
+    """Câu mở đoạn cỡ mẫu §5. 25/12/2026 (đọc đoạn này ở 59 bài thử): lời công thức của G3 có khi đã hết câu («… ở nhóm
+    chứng. Đã áp hiệu chỉnh liên tục Fleiss (…)») mà bản thảo nối tiếp bằng dấu phẩy «, N = 218…» — câu què ở 11 bài.
+    Lời công thức có câu đứng riêng thì N mở câu mới."""
+    ct = bo_cham_cuoi_g7(cong_thuc)
+    noi = ". Cỡ mẫu chốt: " if _CAU_RIENG_CO_MAU.search(ct) else ", "
+    return f"Cỡ mẫu được tính theo {ct}{noi}{chi_tiet}, {hieu_qua}.  "
 
 
 # Câu mô tả cỡ mẫu đã chốt cho thiết kế không dùng công thức lực (G3 ghi confirmed_n, formula_used là lời hướng dẫn)
@@ -11708,7 +11743,8 @@ def generate_manuscript(
     nguong_alpha = f"α = {so_viet(_a)} ({_phia}" + (f", khung {_khung_gt}" if _khung_gt else "") + ")"
     do_chinh_xac = "theo độ chính xác" in str(formula_used or "")  # không có kiểm định nên không có lực thống kê
     sample_size_detail = chi_tiet_co_mau_g7(n_adjusted, dropout_display, f"α = {so_viet(_a)} ({_phia})",
-                                            None if do_chinh_xac else power, don_vi_diem, formula_used)
+                                            None if do_chinh_xac else power, don_vi_diem, formula_used,
+                                            don_vi_co_mau or don_vi_n_g7(don_vi_diem))
 
     # 23/11/2026 (chốt «điền sai kiểu» Q4): tham số G3 in dấu phẩy thập phân («RR = 0,7»)
     # 23/11/2026 (PLS-SEM): mã nội bộ «PLS_PATH = 0.2» không vào bản thảo ⇒ tên đại lượng + số kiểu Việt hai chữ số
@@ -11726,10 +11762,7 @@ def generate_manuscript(
     if str(effect_type).upper() == "HR" and re.search(r"\bSHR\b|dưới phân phối|Fine\s*[–-]\s*Gray", str(formula_used)):
         nhan_effect = "SHR"  # 24/12/2026: công thức Latouche nói «phát hiện SHR 1,33» rồi câu sau nói «với HR = 1,33»
     effect_text = (
-        (f"với {nhan_effect} = {so_viet(effect_val)} "
-         + (f"(theo {nguon_effect})" if str(nguon_effect).upper().startswith(("PMID", "DOI"))
-            else f"({_ha_dau(nguon_effect)})"))
-        if (effect_val and nguon_effect)
+        hieu_qua_co_mau_g7(nhan_effect, effect_val, nguon_effect, formula_used) if (effect_val and nguon_effect)
         else f"với {nhan_effect} = {so_viet(effect_val)} [CẦN — nguồn tham số (PMID/DOI hoặc lý do giả định) đã chốt ở G3]"
         if effect_val else "[CẦN EFFECT SIZE — từ y văn/pilot data]"
     )
@@ -12147,9 +12180,7 @@ def generate_manuscript(
         # việc chưa làm, vừa in ra con số 0 như thể đó là kết quả tính toán.
         (
             f"Không tính cỡ mẫu: {_ha_dau(ly_do_khong_co_mau.split('—', 1)[-1].strip())}.  " if ly_do_khong_co_mau
-            else f"Cỡ mẫu được tính theo {bo_cham_cuoi_g7(formula_used)}, {sample_size_detail}, {effect_text}. "
-            f"Cần {_n_nghin(n_adjusted)} {don_vi_co_mau or don_vi_n_g7(don_vi_diem)} (chi tiết xem Bảng S1 — G3 "
-            "checkpoint).  "
+            else cau_co_mau_g7(formula_used, sample_size_detail, effect_text)
             if (formula_used and n_adjusted)
             # 16/11/2026: thiết kế KHÔNG tính N theo lực (tổng quan–gộp, định tính, dự báo) có N PI đã chốt ở G3.
             # 22/11/2026: N kèm ĐƠN VỊ «người» — K18 (TRIPOD+AI 10 «cỡ mẫu cuối cùng») đòi số kèm đơn vị; trước đó mục

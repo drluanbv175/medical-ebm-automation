@@ -209,7 +209,8 @@ def test_uoc_luong_tho_lay_tu_mo_hinh_phat_khi_bien_co_hiem_va_giu_so_2x2_khi_kh
     assert CS._tom_tat_uoc_luong(hiem)["or_tho"]["uoc_luong"] == 3.1
     # không có mô hình có điều kiện nào: thà không có số thô còn hơn in số bỏ qua bộ ghép
     assert "or_tho" not in CS._tom_tat_uoc_luong({**tt, "multivariate": {}, "bien_co_hiem": {}})
-    khong_ghep = {**tt, "primary_outcome": {k: v for k, v in tt["primary_outcome"].items() if k != "ghep_ca_the"}}
+    khong_ghep = {**tt, "primary_outcome": {k: v for k, v in tt["primary_outcome"].items() if k != "ghep_ca_the"},
+                  "dac_ta_phan_tich": {k: v for k, v in tt["dac_ta_phan_tich"].items() if k != "bo_ghep"}}
     assert CS._tom_tat_uoc_luong(khong_ghep)["or_tho"]["uoc_luong"] == tt["primary_outcome"]["or_crude"]
 
 
@@ -272,6 +273,9 @@ def test_ghep_cap_thuong_bao_or_tho_co_dieu_kien_theo_bo_ghep(ghep_cap):
                                                    ("2x2", tt["primary_outcome"]["or_crude"]))}
     assert f"| `nsaid` | {so['dk']} |" in s3 and so["dk"] != so["2x2"]
     assert "Ước lượng thô" not in s3 and so["2x2"] not in s3
+    # p của phép kiểm hai mẫu độc lập (G6 vẫn tính, tệp G6 vẫn giữ) không đi cùng: ca và chứng của một bộ không độc lập
+    assert tt["primary_outcome"]["p_value"] is not None
+    assert not any(ten in s3 for ten in G7.TEN_PHEP_KIEM.values())
 
 
 def test_bang_or_tho_cua_mo_hinh_phat_va_loi_khong_in_so_gia():
@@ -382,6 +386,10 @@ def test_bang_gia_sap_ba_kieu_benh_chung():
     tu = "\n".join(G4._bang_gia("case_control", None, True, TEN))
     assert "| Tuổi (năm) | ___ ± ___ | ___ ± ___ | ___ |" in thuong and "Không có cột p" not in thuong
     assert "| Tuổi (năm) | ___ ± ___ | ___ ± ___ |\n" in ghep and "Không có cột p" in ghep
+    # dòng đầu, dòng kẻ và mọi hàng cùng số cột, nếu không bảng vỡ trên Word
+    for van, so_cot in ((thuong, 4), (ghep, 3)):
+        bang_1 = [d for d in van.split("**Bảng 2")[0].splitlines() if d.startswith("|")]
+        assert len(bang_1) == 5 and {d.count("|") - 1 for d in bang_1} == {so_cot}
     assert "| Biến | Người bệnh |" in tu and "Cửa sổ nguy cơ | Cửa sổ đối chứng" in tu
     assert "nhóm chứng" not in tu.casefold() and "nhóm bệnh" not in tu.casefold()
     for v in (thuong, ghep):  # kết quả của bệnh–chứng là phơi nhiễm trong từng nhóm
@@ -398,16 +406,17 @@ def test_hop_dong_sap_doc_duoc_moi_nhan_p0(nhan):
     assert m and doc(m[1]) == 0.25
 
 
-def _nc(bien_the: str = "") -> KBB.NguCanh:
+def _nc(bien_the: str = "", them_hiep_bien: tuple = ()) -> KBB.NguCanh:
     td = {"ca": ("Loại dòng", "0, Chứng | 1, Ca"), "nsaid": ("Dùng NSAID", "0, Không | 1, Có"), "tuoi": ("Tuổi", ""),
           "gioi": ("Giới", "0, Nam | 1, Nữ"), "loet": ("Tiền sử loét", "0, Không | 1, Có"),
           "chong_dong": ("Thuốc chống đông", "0, Không | 1, Có"), "thu_tu": ("Thứ tự cửa sổ", "0, A | 1, B | 2, C"),
-          "ma_bo": ("Mã bộ ghép", "")}
+          "ma_bo": ("Mã bộ ghép", ""), **{k: (k.upper(), "0, Không | 1, Có") for k in them_hiep_bien}}
     bien = {k: KBB.Bien(k, nhan, "nhi_phan" if lc.count("|") == 1 else "danh_dinh" if lc else "lien_tuc",
                         [tuple(x.strip() for x in m.split(",", 1)) for m in lc.split("|") if m.strip()])
             for k, (nhan, lc) in td.items()}
     vai = {"ca": "ket_cuc_chinh", "nsaid": "phoi_nhiem", "tuoi": "bien_ghep", "gioi": "bien_ghep", "loet": "mo_ta",
-           "chong_dong": "hiep_bien", "thu_tu": "phan_tang", "ma_bo": "bo_ghep"}
+           "chong_dong": "hiep_bien", "thu_tu": "phan_tang", "ma_bo": "bo_ghep",
+           **dict.fromkeys(them_hiep_bien, "hiep_bien")}
     ma_tran = [{"muc_tieu": "1", "vai_tro": v, "bien": k, "khai_niem": bien[k].nhan, "kieu": bien[k].kieu}
                for k, v in vai.items()]
     pt = [{"id": "MT1_chinh", "vai": "chinh", "mo_ta": "Chính", "tham_so": {
@@ -422,6 +431,11 @@ def test_khung_bang_de_cuong_benh_chung_chia_cot_theo_benh_va_co_bien_ghep():
     assert b1.cot[1:3] == ["Ca (n = …)", "Chứng (n = …)"]  # cột từng là hai mức PHƠI NHIỄM «Không | Có»
     dong = json.dumps(b1.dong, ensure_ascii=False)
     assert "Tuổi" in dong and "Giới" in dong and "Mã bộ ghép" not in dong
+    # đủ bốn hiệp biến thì bảng không còn mượn hàng ở vai khác: biến dùng để ghép vẫn phải có mặt (STROBE 14a)
+    du = next(k for m in KBB.dung_khung(_nc(them_hiep_bien=("hb1", "hb2", "hb3", "hb4"))) for k in m.khung
+              if "Đặc điểm của nhóm bệnh và nhóm chứng" in k.ten)
+    dong_du = json.dumps(du.dong, ensure_ascii=False)
+    assert "HB4" in dong_du and "Tuổi" in dong_du and "Giới" in dong_du
     dv = next(k for k in kh if k.ten.startswith("Phân tích đơn biến"))
     assert "theo cột" in " ".join(dv.ghi_chu) and "theo hàng" not in " ".join(dv.ghi_chu)
 

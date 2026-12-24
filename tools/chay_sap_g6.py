@@ -2362,9 +2362,13 @@ def _tom_tat_uoc_luong(tom: dict, ts: dict | None = None) -> dict:
                                                           "khong_ktc")}
     if (tom.get("tu_doi_chung") or {}).get("n_nguoi"):  # 24/12/2026: mỗi người nhiều dòng — cỡ mẫu là số NGƯỜI
         ra["n_nguoi"] = tom["tu_doi_chung"]["n_nguoi"]
-    pc = tom.get("primary_outcome") or {}
-    nhom = (tom.get("dac_ta_phan_tich") or {}).get("group")
-    if pc.get("ghep_ca_the"):
+    pc, dt = tom.get("primary_outcome") or {}, tom.get("dac_ta_phan_tich") or {}
+    nhom = dt.get("group")
+    dv = (tom.get("don_vi_phoi_nhiem_ap") or (tom.get("ordinal") or {}).get("don_vi_phoi_nhiem") or {}).get("don_vi")
+    if isinstance(dv, (int, float)):  # 25/12/2026: ước lượng «cho mỗi k đơn vị» — hình phải nói k
+        ra["don_vi_phoi_nhiem"] = dv
+    # phơi nhiễm liên tục thì `primary_outcome` bị bỏ qua (không có hai nhóm) ⇒ nhận bài ghép cặp qua mã bộ ghép
+    if pc.get("ghep_ca_the") or dt.get("bo_ghep"):
         # 24/12/2026: OR của bảng 2 × 2 gộp coi ca và chứng ghép cặp (hay các cửa sổ của cùng một người) là người độc
         # lập, mà hình rừng vẽ nó cạnh OR có điều kiện dưới nhãn «Thô» ⇒ ước lượng thô là mô hình CÓ ĐIỀU KIỆN chỉ gồm
         # phơi nhiễm; mô hình vốn chỉ có phơi nhiễm thì số của mô hình đã là số thô (`chi_bien_nhom`)

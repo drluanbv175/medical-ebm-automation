@@ -83,9 +83,9 @@
     },
     {
       "ma": "NC-KB-OR-TY-SO-NGUY-CO",
-      "chot": "[Bệnh–chứng lồng] Diễn giải OR là tỷ số nguy cơ tương đối của thuần tập nguồn",
+      "chot": "[Bệnh–chứng lồng] Diễn giải OR là tỷ số nguy cơ tức thời của thuần tập nguồn",
       "tep": "tools/gia_lap_bien_the_kho.py",
-      "cu": "\"số nguy cơ tương đối của thuần tập nguồn. Về ý nghĩa lâm sàng, nguy cơ tuyệt đối và số người dùng \"",
+      "cu": "\"số nguy cơ tức thời của thuần tập nguồn. Về ý nghĩa lâm sàng, nguy cơ tuyệt đối và số người dùng \"",
       "moi": "\"số chênh của biến cố hiếm. Về ý nghĩa lâm sàng, nguy cơ tuyệt đối và số người dùng \"",
       "test": "tests/test_bien_the_benh_chung_long_20261217.py"
     },

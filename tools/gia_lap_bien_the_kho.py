@@ -4953,13 +4953,13 @@ def _benh_chung_long(gc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, 
                                                "điểm, trích từ đơn thuốc ghi trước biến cố bằng cùng phiếu trích cho "
                                                "ca và 2 chứng của ca"),
             "phan_tich_tap_nguy_co": ("Hồi quy logistic có điều kiện theo mã bộ ghép; vì chứng lấy theo tập nguy cơ, "
-                                      "tỷ số chênh có điều kiện ước lượng tỷ số nguy cơ tương đối của thuần tập nguồn "
-                                      "theo mô hình hazard tỷ lệ (Lubin & Gail 1984)")}})
+                                      "tỷ số chênh có điều kiện ước lượng tỷ số nguy cơ tức thời của thuần tập nguồn "
+                                      "theo mô hình nguy cơ tỷ lệ (Lubin & Gail 1984)")}})
     g1["estimand"] = {**g1["estimand"], "population": "Thuần tập người từ 60 tuổi quản lý ngoại trú tại cơ sở",
                       "intercurrent_events_strategy": ("Không áp dụng (phơi nhiễm đo một lần trong cửa sổ 30 ngày "
                                                        "trước ngày chỉ điểm)"),
                       "population_summary_measure": ("Tỷ số chênh có điều kiện hiệu chỉnh — ước lượng tỷ số nguy cơ "
-                                                     "tương đối của thuần tập nguồn")}
+                                                     "tức thời của thuần tập nguồn")}
     hs = nc["ho_so_tron_vong"]
     hs["G2"] = {**hs["G2"], "public_title": "NSAID và xuất huyết tiêu hoá trên ở người cao tuổi (bệnh–chứng lồng)"}
     hs["ky_G2"] = {**hs["ky_G2"], "--g2-registration-id": "NCT99999984"}
@@ -4967,7 +4967,7 @@ def _benh_chung_long(gc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, 
     dg["muc_2"] = ("Dùng NSAID trong 30 ngày trước đi kèm odds xuất huyết tiêu hoá trên cao hơn có ý nghĩa thống kê "
                    "(OR có điều kiện hiệu chỉnh {or_hieu_chinh}; KTC 95% {or_hieu_chinh_duoi}–{or_hieu_chinh_tren}; p "
                    "= {or_hieu_chinh_p}). Vì chứng lấy theo tập nguy cơ trong thuần tập, tỷ số chênh này ước lượng tỷ "
-                   "số nguy cơ tương đối của thuần tập nguồn. Về ý nghĩa lâm sàng, nguy cơ tuyệt đối và số người dùng "
+                   "số nguy cơ tức thời của thuần tập nguồn. Về ý nghĩa lâm sàng, nguy cơ tuyệt đối và số người dùng "
                    "NSAID thêm cho một ca xuất huyết cần tỷ lệ biến cố của toàn thuần tập, không suy ra từ riêng ca và "
                    "chứng.")
     dg["muc_4"] = ("Điểm mạnh: ca xác định bằng nội soi trong một thuần tập đã xác định, chứng lấy theo tập nguy cơ, "

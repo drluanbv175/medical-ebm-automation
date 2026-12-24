@@ -148,3 +148,4 @@ def test_khai_du_nguon_chua_xac_nhan_khong_bi_guardrail_chan(tmp_path, monkeypat
     van, cp = _chay_g3(tmp_path, monkeypatch, "cohort", g3, "--effect-size", str(g3["effect_size"]), "--effect-type",
                        "MD", "--sd", str(g3["sd"]), g1={BTTK.KHOA_G1: KB["pi"]["G1"]["bien_the_thiet_ke"]})
     assert van.count("[CẦN") == 2 and cp["dropout"] is None
+    assert "PASS" in cp["guardrail"] and "FAIL" not in cp["guardrail"]  # đúng chỗ từng chặn oan

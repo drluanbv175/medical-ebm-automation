@@ -56,13 +56,15 @@ def test_bai_lam_sang_cua_kho_gia_lap_khong_bi_coi_la_phuong_phap():
 
 def test_bang_bang_chung_bo_tai_lieu_phuong_phap_theo_pmid_va_theo_ten():
     n = _n({"27733354": "ROBINS-I: a tool for assessing risk of bias in non-randomised studies of interventions",
+            "10884952": "Should we use a case-crossover design?",  # tên không tự nói là phương pháp ⇒ nhận theo PMID
             "11111111": "Guidelines for the content of statistical analysis plans in clinical trials",
             "22222222": "A mobile messaging intervention to improve adherence: the TARGET randomised trial",
             "33333333": "Effect of text messages on blood pressure: a systematic review and meta-analysis"},
-           {"27733354": "rct", "11111111": "guideline", "22222222": "rct", "33333333": "sr_ma"})
+           {"27733354": "rct", "10884952": "rct", "11111111": "guideline", "22222222": "rct", "33333333": "sr_ma"})
     loai = [x[1] for x in SD._LOAI_BAI]
     assert SD.tai_lieu_bang_31(n, loai) == ["22222222", "33333333"]
-    assert [p for p in n.ung_vien if SD.la_tai_lieu_phuong_phap(n, p)] == ["27733354", "11111111"]
+    assert [p for p in n.ung_vien if SD.la_tai_lieu_phuong_phap(n, p)] == ["27733354", "10884952", "11111111"]
+    assert not SD._TIEU_DE_PHUONG_PHAP.search(n.td.md["10884952"]["title"])
 
 
 @pytest.mark.parametrize("ten", [

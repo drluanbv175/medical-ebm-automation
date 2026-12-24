@@ -14,7 +14,7 @@ khoá một hành vi:
   · mục in ĐÚNG phần STROBE chấm — xác định ca, chọn chứng theo tập nguy cơ, tiêu chí ghép ở 4.x.1 (6a/6b), đo phơi
     nhiễm ở mục phơi nhiễm; dòng in ra đủ yếu tố STROBE 6a, 6b, 12d;
   · kịch bản: chứng theo tập nguy cơ (giữ người về sau thành ca), phơi nhiễm từ đơn thuốc ghi TRƯỚC biến cố — không
-    còn phỏng vấn hồi tưởng ở G1, ma trận biến, G10; OR diễn giải là tỷ số nguy cơ tương đối của thuần tập nguồn, không
+    còn phỏng vấn hồi tưởng ở G1, ma trận biến, G10; OR diễn giải là tỷ số nguy cơ tức thời của thuần tập nguồn, không
     dựa giả định bệnh hiếm;
   · kịch bản gốc bệnh–chứng ghép cặp không bị đổi; sổ phạm vi đo loại này trọn vòng.
 """
@@ -165,9 +165,9 @@ def test_kich_ban_phoi_nhiem_ghi_truoc_bien_co_khong_con_phong_van():
 
 def test_kich_ban_or_la_ty_so_nguy_co_tuong_doi_khong_dua_gia_dinh_benh_hiem():
     khoi = KB_NC["pi"]["G1"][BT.KHOA_G1]
-    assert "tỷ số nguy cơ tương đối của thuần tập nguồn" in khoi["phan_tich_tap_nguy_co"]
+    assert "tỷ số nguy cơ tức thời của thuần tập nguồn" in khoi["phan_tich_tap_nguy_co"]
     dg = KB_NC["ho_so_tron_vong"]["dien_giai"]["muc_2"]
-    assert "tỷ số nguy cơ tương đối của thuần tập nguồn" in dg and "biến cố hiếm" not in dg
+    assert "tỷ số nguy cơ tức thời của thuần tập nguồn" in dg and "biến cố hiếm" not in dg
     assert "biến cố hiếm" in KB_GC["ho_so_tron_vong"]["dien_giai"]["muc_2"]  # bệnh–chứng thường giữ câu cũ
 
 

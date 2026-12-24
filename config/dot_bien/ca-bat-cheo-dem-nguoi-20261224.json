@@ -93,7 +93,7 @@
    "ma": "CBC-THO-CO-DK",
    "chot": "[Ca bắt chéo 24/12] số thô của bài ghép cặp lấy từ bảng 2 × 2",
    "tep": "tools/chay_sap_g6.py",
-   "cu": "    if pc.get(\"ghep_ca_the\"):\n        # 24/12/2026: OR của bảng 2 × 2 gộp",
+   "cu": "    if pc.get(\"ghep_ca_the\") or dt.get(\"bo_ghep\"):\n        # 24/12/2026: OR của bảng 2 × 2 gộp",
    "moi": "    if False:\n        # 24/12/2026: OR của bảng 2 × 2 gộp",
    "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_uoc_luong_tho_cua_bai_ghep_cap_la_mo_hinh_co_dieu_kien"
   },

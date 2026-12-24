@@ -978,6 +978,18 @@ def _ten_phan_tich(mo_ta: str, nhan: Dict[str, Dict[str, Any]]) -> str:
     return re.sub(r"^(Định nghĩa thay thế: «[^»]*» thay «[^»]*») — .*$", r"\1", s, flags=re.S)
 
 
+def _moi_don_vi(x: Dict[str, Any]) -> str:
+    """« (mỗi 1 độ lệch chuẩn, 6,92 đơn vị)» sau tên phân tích có phơi nhiễm đo bằng số (25/12/2026: hình rừng đặt OR
+    mỗi độ lệch chuẩn cạnh OR của phơi nhiễm có/không mà không nói, người đọc so hai số khác thang)."""
+    from quet_dien_sai_kieu import viet_so  # noqa: PLC0415
+
+    sd = (x.get("don_vi_1sd") or {}).get("sd")
+    k = (x.get("uoc_luong") or {}).get("don_vi_phoi_nhiem")
+    if sd:
+        return f" (mỗi 1 độ lệch chuẩn, {viet_so(sd, 2)} đơn vị)"
+    return f" (mỗi {viet_so(k)} đơn vị)" if k else ""
+
+
 def _bo_or_tho_thua(bang: Dict[str, List[Dict[str, str]]]) -> Dict[str, List[Dict[str, str]]]:
     """Thử nghiệm và thuần tập báo RR (Poisson vững): dòng «OR thô» của phân tích đã có RR bị bỏ khỏi hình. Hai thước đo
     của cùng một so sánh đứng ở hai hình dễ bị đọc nhầm OR thành RR."""
@@ -1295,7 +1307,7 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
                         "ly_do": f"{type(e).__name__}: {str(e)[:300]}"})
     nhan_bien = _nhan_de_tai(Path(d), study)
     bang_do = _bang_tho_hieu_chinh({"phan_tich": [
-        {**x, "mo_ta": _ten_phan_tich(x.get("mo_ta") or x.get("id") or "", nhan_bien)}
+        {**x, "mo_ta": _ten_phan_tich(x.get("mo_ta") or x.get("id") or "", nhan_bien) + _moi_don_vi(x)}
         for x in (chi_muc or {}).get("phan_tich") or [] if isinstance(x, dict)]})
     if thiet_ke in THIET_KE_HIEU_SO_NGUY_CO:
         bang_do = _bo_or_tho_thua(bang_do)

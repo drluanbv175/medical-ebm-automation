@@ -269,6 +269,60 @@ def test_cau_co_mau_la_cau_van():
     assert G7.chi_tiet_co_mau_g7(120, "5%", "α = 0,05", 0.8).endswith("lực mẫu (power) 80%")
 
 
+@pytest.mark.parametrize("nhan, so, nguon, cong_thuc, dung", [
+    # công thức đã nêu 1,46 ⇒ không nêu lại 1,4583; tên bài trong ngoặc đã có ở danh mục tham khảo
+    ("RR", 1.4583, "PMID: 35342691 (TEXT4BP)", "so sánh hai tỷ lệ (RR = 1,46; tỷ lệ biến cố khoảng 0,70)",
+     "với giá trị RR lấy theo PMID: 35342691"),
+    ("HR", 1.33, "PMID: 26462494 (Zhou 2016, Osteoporos Int)", "Schoenfeld log-rank: d = 387 biến cố",
+     "với HR = 1,33 (theo PMID: 26462494)"),
+    ("OR", 1.84, "PMID: 23137151", "so sánh hai tỷ lệ (OR = 2,10)", "với OR = 1,84 (theo PMID: 23137151)"),
+    ("HR", 1.33, "PMID: 26462494", "phát hiện SHR = 1,33", "với HR = 1,33 (theo PMID: 26462494)"),
+    # giả định không có mã nguồn: giữ nguyên lý do
+    ("tỷ lệ ước tính", 0.5, "Giả định p = 0,5 khi chưa có ước tính", "tỷ lệ ước tính = 0,50",
+     "với tỷ lệ ước tính = 0,5 (giả định p = 0,5 khi chưa có ước tính)"),
+    ("hệ số đường dẫn |β|", "0,20", "PMID: 28821002", "căn bậc hai nghịch đảo",
+     "với hệ số đường dẫn |β| = 0,20 (theo PMID: 28821002)"),
+    # bộ tính ghép cặp gọi đủ tên «OR có điều kiện (…)»; số khác nhau thì vẫn phải nêu
+    ("OR", 4.3, "PMID: 17099194", "OR có điều kiện (cặp lệch p10/p01)=4,30, p0=0,15",
+     "với giá trị OR lấy theo PMID: 17099194"),
+    ("OR", 4.3, "PMID: 17099194", "OR có điều kiện (cặp lệch p10/p01)=3,40, p0=0,15",
+     "với OR = 4,3 (theo PMID: 17099194)"),
+])
+def test_hieu_qua_co_mau_khong_neu_hai_cach_lam_tron(nhan, so, nguon, cong_thuc, dung):
+    assert G7.hieu_qua_co_mau_g7(nhan, so, nguon, cong_thuc) == dung
+
+
+@pytest.mark.parametrize("cong_thuc, giua", [
+    ("so sánh hai tỷ lệ (RR = 1,46). Đã áp hiệu chỉnh liên tục Fleiss (cỡ mẫu nhỏ)", ". Cỡ mẫu chốt: N = 218"),
+    ("Austin 2021: 5653 người. N phân tích được 5653. Công thức của mã thiết kế chuỗi x — chỉ để đối chiếu.",
+     ". Cỡ mẫu chốt: N = 218"),
+    ("n×DE = 235 (~30 cụm). Làm tròn 235 lên 236 cho chia đều 2 nhóm.", ". Cỡ mẫu chốt: N = 218"),
+    # dấu chấm trong tên bài báo không phải hết câu của công thức
+    ("Dupont WD. Power calculations for matched case-control studies. Biometrics 1988;44:1157–68 (OR = 2,1)",
+     ", N = 218"),
+    ("công thức log-rank", ", N = 218"),
+])
+def test_cong_thuc_da_het_cau_thi_n_mo_cau_moi(cong_thuc, giua):
+    cau = G7.cau_co_mau_g7(cong_thuc, "N = 218 người tham gia, α = 0,05", "với RR = 1,46 (theo PMID: 35342691)")
+    assert cau.startswith("Cỡ mẫu được tính theo ") and cau.endswith("(theo PMID: 35342691).  ")
+    assert cong_thuc.rstrip(".") + giua in cau and cau.count("N = 218") == 1
+
+
+def test_doan_co_mau_neu_n_mot_lan_kem_don_vi():
+    """Đoạn này từng viết «N = 298 (bao gồm…) … Cần 298 người bệnh»: một con số hai lần, lần đầu không có đơn vị."""
+    from tests.test_g7_ordinal_hint_20260901 import _kwargs
+
+    m = G7.generate_manuscript(**_kwargs(
+        effect_type="OR", effect_val=1.84, nguon_effect="PMID: 23137151 (Castellsague 2012, Drug Saf)",
+        formula_used="so sánh hai tỷ lệ (OR = 1,84; tỷ lệ phơi nhiễm 0,25 và 0,15)", don_vi_co_mau="người bệnh"))
+    doan = m.split("**§5 Cỡ mẫu:**")[1].split("**§6")[0]
+    assert "N = 1000 người bệnh (bao gồm bù thất lạc" in doan and doan.count("1000") == 1
+    assert "với giá trị OR lấy theo PMID: 23137151." in doan and "Castellsague" not in doan
+    # điểm thời gian: đơn vị đã nằm trong lời khai «không bù bỏ cuộc», không thêm lần nữa
+    its = G7.chi_tiet_co_mau_g7(48, None, "α = 0,05", 0.8, True, don_vi="điểm thời gian")
+    assert its.count("điểm thời gian") == 1
+
+
 def test_ten_bien_co_loi_giai_nghia_mang_ngoac_rieng():
     ra = BN._doi_khoi_ten_may("Hiệu chỉnh cho gioi (Giới (biến ghép theo tần suất)) và tuoi (Tuổi).", NHAN, {})
     assert ra == "Hiệu chỉnh cho Giới (biến ghép theo tần suất) và Tuổi."
