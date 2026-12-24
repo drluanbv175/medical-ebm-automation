@@ -96,6 +96,22 @@
       "cu": "        nhan_effect = \"SHR\"",
       "moi": "        nhan_effect = \"HR\"",
       "test": "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py::test_nhan_shr_theo_cong_thuc"
+    },
+    {
+      "ma": "TC24-13",
+      "chot": "chứng ghép không ra ngoài khoảng tuổi được nhận",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "                    r[b] = ca[b] + (-d if ra_ngoai else d)",
+      "moi": "                    r[b] = ca[b] + d",
+      "test": "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py::test_du_lieu_gia_cua_moi_kich_ban_nam_trong_khoang_khai"
+    },
+    {
+      "ma": "TC24-14",
+      "chot": "bài dùng trọng số nói cách xử lý mất theo dõi",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "\"mất theo dõi trước khi xác định được kết cục tính là thiếu kết cục và báo số người theo nhóm; báo \"",
+      "moi": "\"báo \"",
+      "test": "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py::test_bai_trong_so_noi_cach_xu_ly_mat_theo_doi[propensity_weighting]"
     }
   ]
 }

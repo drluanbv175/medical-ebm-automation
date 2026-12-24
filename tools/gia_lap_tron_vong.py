@@ -454,7 +454,8 @@ def _bern(rng: random.Random, p: float) -> int:
 
 
 def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Optional[str], pn: Optional[str],
-                 g3: Mapping[str, Any], rng: random.Random) -> None:
+                 g3: Mapping[str, Any], rng: random.Random,
+                 khoang: Optional[Mapping[str, Tuple[Optional[float], Optional[float]]]] = None) -> None:
     """Dữ liệu ĐẶC THÙ của kịch bản biến thể khó (`gia_lap_bien_the_kho`, 16/11/2026) — sửa tại chỗ.
 
     khong_kem: p_test = effect_size, p_control = p0 (không kém hơn). cum: mã cụm theo khối co_cum người, phân bổ THEO
@@ -589,7 +590,12 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
                 r[b] = ca.get(b)
             for b, lech in (gc.get("lech") or {}).items():
                 if isinstance(ca.get(b), (int, float)):
-                    r[b] = ca[b] + rng.randint(-int(lech), int(lech))
+                    d = rng.randint(-int(lech), int(lech))
+                    # 24/12/2026: chứng cũng phải đạt tiêu chí nhận; ca 60 tuổi không ghép được với chứng 58 tuổi khi
+                    # chỉ nhận từ 60 ⇒ lấy phía bên kia của ca, vẫn trong khoảng ghép
+                    thap, cao = (khoang or {}).get(b) or (None, None)
+                    ra_ngoai = (thap is not None and ca[b] + d < thap) or (cao is not None and ca[b] + d > cao)
+                    r[b] = ca[b] + (-d if ra_ngoai else d)
     if bien_the.get("pls_sem"):
         _sinh_pls_sem(rows, bien_the["pls_sem"], rng)
     th = bien_the.get("thieu")
@@ -1481,7 +1487,9 @@ def sinh_du_lieu(thiet_ke: str, bien_so: Mapping[str, Any], g3: Mapping[str, Any
     _sinh_ton_hai(rows, bien_so, thiet_ke, pn, seed)
     _sinh_chan_doan_khac(rows, bien_so, thiet_ke, kc, seed)
     if bien_the:
-        _ap_bien_the(rows, bien_the, kc, pn, g3, rng)
+        so = {b[0]: tuple(float(x) if str(x).strip() else None for x in b[5:7])
+              for b in bien_so["bo_bien"] if b[4] in ("integer", "number")}
+        _ap_bien_the(rows, bien_the, kc, pn, g3, rng, so)
     _sinh_bien_rieng(rows, bien_so, thiet_ke, pn, seed)
     return rows
 

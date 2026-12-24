@@ -1469,7 +1469,8 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                 "tính được khi đủ biến gây nhiễu); người thiếu mô tả riêng theo SAP §6")}},
             "du_lieu_thieu": (
                 ("phân tích chính là complete case (ca đầy đủ) cho dữ liệu thiếu — mô hình điểm xu hướng và mô hình "
-                 "kết cục có trọng số chạy trên người đủ kết cục, nhóm và các biến gây nhiễu, không điền khuyết; báo "
+                 "kết cục có trọng số chạy trên người đủ kết cục, nhóm và các biến gây nhiễu, không điền khuyết; người "
+                 "mất theo dõi trước khi xác định được kết cục tính là thiếu kết cục và báo số người theo nhóm; báo "
                  "cáo số người thiếu từng biến và so đặc điểm lúc vào của người thiếu với người đủ dữ liệu"),
                 ("MAR theo hiệp biến — thiếu chỉ phụ thuộc nhóm và các biến của mô hình điểm xu hướng, không phụ thuộc "
                  "kết cục; khi đó ước lượng ca đầy đủ không lệch nếu hiệu ứng không đổi theo các biến đó, ngược lại "

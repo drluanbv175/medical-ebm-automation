@@ -138,10 +138,18 @@ def test_du_lieu_mo_phong_nam_trong_khoang_da_khai(ma):
 @pytest.mark.parametrize("ma", sorted(_THIET_KE))
 def test_khoang_da_khai_khong_ep_cat_du_lieu_mo_phong(ma):
     """Bộ sinh ÉP giá trị vào khoảng đã khai — khoảng hẹp hơn dải mô phỏng sẽ âm thầm cắt dữ liệu (dồn ở biên) mà phép
-    kiểm «nằm trong khoảng» vẫn xanh. Cùng hạt giống: có khoảng và không khoảng phải ra ĐÚNG cùng dữ liệu."""
+    kiểm «nằm trong khoảng» vẫn xanh. Cùng hạt giống: có khoảng và không khoảng phải ra ĐÚNG cùng dữ liệu.
+    24/12/2026: bài «Tuổi ≥ 60» khai khoảng tuổi hẹp hơn dải mô phỏng một cách CÓ CHỦ Ý; bộ sinh rút trong phần giao.
+    Cột đó được khác bản không khoảng, nhưng không được dồn ở cận; mọi cột còn lại vẫn phải trùng từng ô."""
     bs = KBT.bien_so_them()[ma]
     tran = {**bs, "bo_bien": [(t, k, n, lc, v, "", "") for t, k, n, lc, v, _lo, _hi in bs["bo_bien"]]}
-    assert TV.sinh_du_lieu(_THIET_KE[ma], bs, _G3, 300) == TV.sinh_du_lieu(_THIET_KE[ma], tran, _G3, 300)
+    hep = set(KBT.KHOANG_THEO_KICH_BAN.get(ma, {}))
+    co, khong = (TV.sinh_du_lieu(_THIET_KE[ma], x, _G3, 300) for x in (bs, tran))
+    bo = [[{c: v for c, v in r.items() if c not in hep} for r in x] for x in (co, khong)]
+    assert bo[0] == bo[1]
+    for cot in hep:
+        v = [r[cot] for r in co]
+        assert max(v.count(min(v)), v.count(max(v))) <= 0.05 * len(v), (cot, v.count(min(v)), v.count(max(v)))
 
 
 # ── G9-T1. tên checklist báo cáo đúng tên hội đồng đòi ─────────────────────────────────────────────────────────

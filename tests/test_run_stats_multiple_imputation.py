@@ -183,8 +183,13 @@ class TestMultipleImputationUnit:
 # End-to-end — CLI thật qua cổng data-lock/G2/G4/G5
 # ════════════════════════════════════════════════════════════════════════════
 
+#: Bản đi qua cổng khoá dữ liệu: người S55 (17,3 tuổi) nằm ngoài tiêu chí «từ 18 tuổi» của G1 mẫu nên làm sạch mở truy
+#: vấn, đúng việc (luật V9, 24/12/2026). Bản `_MI_CSV` giữ nguyên vì số đối chiếu R ghim trên đó.
+_MI_CSV_QUA_CONG = _MI_CSV.replace("S55,17.3,", "S55,18.3,")
+
+
 def _lock_mi_study(study: str, tmp_path: Path) -> Path:
-    clean = _csv(tmp_path / f"{study}_df_clean.csv", _MI_CSV)
+    clean = _csv(tmp_path / f"{study}_df_clean.csv", _MI_CSV_QUA_CONG)
     locked_path, _ = prepare_locked_g5_study(
         study, clean, exports_root=REPO_ROOT / "exports",
         repo_root=REPO_ROOT,
@@ -229,7 +234,7 @@ def test_mi_cli_skips_cleanly_when_no_missing_data(tmp_path, monkeypatch):
     try:
         _configure_test_signing_key(tmp_path, monkeypatch)
         complete_csv = "\n".join(
-            line for line in _MI_CSV.strip().splitlines()
+            line for line in _MI_CSV_QUA_CONG.strip().splitlines()
             if line.split(",")[1] != ""  # loại các hàng thiếu age
         )
         locked_path = _lock_mi_study_from_text(study, tmp_path, complete_csv)

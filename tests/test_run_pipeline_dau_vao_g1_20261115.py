@@ -146,7 +146,7 @@ def test_g1_check_only_bao_dau_vao_g1_ma_thoat_1(tmp_path, monkeypatch, capsys):
 def _g1_that(tmp_path: Path, out: Path) -> dict:
     import run_g1_auto as R1  # noqa: PLC0415
 
-    argv_cu = sys.argv[:]
+    argv_cu, goc_cu = sys.argv[:], R1._REPO_ROOT  # `--repo-root` ghi đè mốc của mô-đun ⇒ trả lại cho phép thử sau
     sys.argv = ["run_g1_auto.py", "--study", out.name, "--repo-root", str(tmp_path), "--khong-tra-pubmed",
                 *RP._recover_params("G1", out, RP._load_meta(out))]
     try:
@@ -155,7 +155,7 @@ def _g1_that(tmp_path: Path, out: Path) -> dict:
     except SystemExit as e:
         assert e.code in (None, 0, GC.EXIT_OK, GC.EXIT_BLOCKED), f"run_g1_auto mã {e.code}"
     finally:
-        sys.argv = argv_cu
+        sys.argv, R1._REPO_ROOT = argv_cu, goc_cu
     return _doc(out / "G1_checkpoint.json")
 
 
