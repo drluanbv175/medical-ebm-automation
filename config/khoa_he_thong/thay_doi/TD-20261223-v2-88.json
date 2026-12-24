@@ -1,0 +1,23 @@
+{
+ "ma": "TD-20261223-v2-88",
+ "phien_ban": 2,
+ "luc": "2026-12-23T23:47:12Z",
+ "ly_do": "Phân nhóm quá nhỏ để chạy mô hình từng để ô trống nên cổng G7 chặn bài bắt chéo (kịch bản rct_bat_cheo); nay ghi rõ phân nhóm nào không ước lượng được và vì sao",
+ "tep": [
+  "tools/run_g7_auto.py",
+  "tools/so_sanh_phan_nhom.py",
+  "tests/test_phan_nhom_nho_20261224.py",
+  "config/dot_bien/phan-nhom-nho-20261224.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "fc2d9fa1"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

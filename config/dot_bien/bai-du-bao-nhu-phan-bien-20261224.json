@@ -312,6 +312,22 @@
       "cu": "        ra[\"ban_luan_han_che\"] += han_che_thieu_ket_cuc_g7(out_dir, study, da_ban.get(\"han_che\"))",
       "moi": "        ra[\"ban_luan_han_che\"] += []",
       "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_cau_thieu_ket_cuc_vao_ban_thao_theo_thiet_ke"
+    },
+    {
+      "ma": "DBB-THIEU-CTT",
+      "chot": "[STROBE 14b ở thiết kế quan sát đặc thù 24/12] bài ca–thuần tập và chuỗi ca tự đối chứng phải kể dữ liệu thiếu",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "\"chan_doan\": \"người\", \"ca_thuan_tap\": \"người\", \"sccs\": \"người\",\n",
+      "moi": "\"chan_doan\": \"người\",\n",
+      "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_thiet_ke_quan_sat_dac_thu_ke_du_lieu_thieu_theo_don_vi"
+    },
+    {
+      "ma": "DBB-THIEU-DVI",
+      "chot": "[STROBE 14b ở thiết kế quan sát đặc thù 24/12] đơn vị trong câu theo hàng dữ liệu của phân tích",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    dv = _LOAI_KE_THIEU[tt[\"loai_dac_thu\"]]\n",
+      "moi": "    dv = \"người\"\n",
+      "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_thiet_ke_quan_sat_dac_thu_ke_du_lieu_thieu_theo_don_vi"
     }
   ]
 }
