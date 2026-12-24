@@ -85,8 +85,8 @@
    "ma": "ITT-GL-DEM",
    "chot": "[Bản thảo G7 23/12] giả lập đếm luồng cả người ngoài tiêu chuẩn",
    "tep": "tools/gia_lap_tron_vong.py",
-   "cu": "            hang = [r for r in hang if r[nhom] and (not loc or",
-   "moi": "            hang = [r for r in hang if r[nhom] and (True or not loc or",
+   "cu": "            hang = [r for r in hang if r[nhom] and _trong_quan_the(r",
+   "moi": "            hang = [r for r in hang if r[nhom] or _trong_quan_the(r",
    "test": "tests/test_itt_va_so_sanh_tho_g7_20261223.py::test_gia_lap_dem_luong_tu_du_lieu_da_khoa"
   },
   {

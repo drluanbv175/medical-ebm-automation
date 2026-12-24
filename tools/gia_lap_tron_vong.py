@@ -114,6 +114,12 @@ def _text(v: Any) -> str:
     return re.sub(r"\s*\(GIẢ LẬP CANARY[^)]*\)", "", _nfc(v)).strip()
 
 
+def _trong_quan_the(hang: Mapping[str, Any], loc: Any) -> bool:
+    """Hàng dữ liệu có thuộc quần thể phân tích `loc` («cột == giá trị») không; không khai lọc ⇒ mọi hàng."""
+    m = re.fullmatch(r"\s*(\w+)\s*==\s*(\S+)\s*", str(loc or ""))
+    return not m or str(hang.get(m[1]) or "").strip().removesuffix(".0") == m[2].removesuffix(".0")
+
+
 def moi_truong_ky() -> Dict[str, str]:
     """Môi trường tiến trình con của PHẦN B/C: như canary (UTF-8, nguồn giả lập) NHƯNG GIỮ `PYTEST_CURRENT_TEST` và
     `EBM_GATE_KEY_PATH`. `GL.moi_truong` bỏ mọi biến PYTEST_* (canary chạy như phiên thường) — dùng nguyên nó thì
@@ -3129,14 +3135,12 @@ class TronVong:
         ts = next((x.get("tham_so") or {} for x in ((dt or {}).get("phan_tich") or []) if x.get("vai") == "chinh"),
                   {})
         nhom, kc = ts.get("group") or ts.get("nhom"), ts.get("outcome")
-        loc = re.fullmatch(r"\s*(\w+)\s*==\s*(\S+)\s*", str(ts.get("loc") or ""))
         for tep in sorted((self.out / "05_clean_locked").glob("*.csv")) if nhom else []:
             with tep.open(encoding="utf-8", newline="") as f:
                 hang = [{k: str(v or "").strip() for k, v in r.items() if k} for r in csv.DictReader(f)]
             if not hang or nhom not in hang[0]:
                 return {}
-            hang = [r for r in hang if r[nhom] and (not loc or r.get(loc.group(1), "").removesuffix(".0")
-                                                    == loc.group(2).removesuffix(".0"))]
+            hang = [r for r in hang if r[nhom] and _trong_quan_the(r, ts.get("loc"))]
             cot = {x for v in ts.values() for x in (v if isinstance(v, list) else [v])
                    if isinstance(x, str) and x in (hang[0] if hang else {})}
             du = hang if n_cuoi == len(hang) else [r for r in hang if all(r[c] for c in cot)]
@@ -3285,7 +3289,9 @@ class TronVong:
             with tep.open(encoding="utf-8", newline="") as f:
                 for r in csv.DictReader(f):
                     v = str(r.get(bien) or "").strip()
-                    if v:
+                    # 24/12/2026 (bệnh–chứng chân thực): đếm cả người không đủ tiêu chuẩn thì sơ đồ ghi 203 ca,
+                    # 374 chứng trong khi phân tích có 195 ca, 382 chứng
+                    if v and _trong_quan_the(r, ts.get("loc")):
                         dem += 1
                         dem1 += v in ("1", "1.0")
             break

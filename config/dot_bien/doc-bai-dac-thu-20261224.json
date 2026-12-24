@@ -688,6 +688,14 @@
       "cu": "\"(?: đề tài)?\"), \"nhóm nghiên cứu\"),",
       "moi": "\"(?: đề tài)?\"), \"chủ nhiệm\"),",
       "test": "tests/test_doc_bai_dac_thu_20261224.py::test_chu_nhiem_an_dinh_la_nhom_nghien_cuu"
+    },
+    {
+      "ma": "DT-LOC-QUAN-THE",
+      "chot": "[Bệnh–chứng chân thực 24/12] sổ sàng lọc giả lập chỉ đếm người thuộc quần thể phân tích",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "                    if v and _trong_quan_the(r, ts.get(\"loc\")):\n",
+      "moi": "                    if v:\n",
+      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_so_do_gia_lap_chi_dem_nguoi_thuoc_quan_the_phan_tich"
     }
   ]
 }

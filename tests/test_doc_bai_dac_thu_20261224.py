@@ -223,6 +223,19 @@ def test_so_do_gia_lap_chia_nhanh_theo_cot_ca_chung(tmp_path):
     assert m._chia_nhanh_luong(["Ca bệnh", "Chứng"], 960, dt) == {"Ca bệnh": 320, "Chứng": 640}
 
 
+def test_so_do_gia_lap_chi_dem_nguoi_thuoc_quan_the_phan_tich(tmp_path):
+    """Bộ dữ liệu ghi cả người bị loại ở sàng lọc: đếm ca, chứng phải theo bộ lọc của phân tích chính."""
+    import gia_lap_tron_vong as GL
+
+    m = object.__new__(GL.TronVong)
+    m.thiet_ke, m.kb, m.out = "case_control", {}, tmp_path
+    (tmp_path / "05_clean_locked").mkdir()
+    (tmp_path / "05_clean_locked" / "a.csv").write_text(
+        "nhom_ca,du\n" + "1,1.0\n" * 2 + "1,0\n" * 4 + "0,1\n" * 6, encoding="utf-8", newline="\n")
+    dt = {"phan_tich": [{"vai": "chinh", "tham_so": {"outcome": "nhom_ca", "loc": "du == 1"}}]}
+    assert m._chia_nhanh_luong(["Ca bệnh", "Chứng"], 8, dt) == {"Ca bệnh": 2, "Chứng": 6}
+
+
 def test_cau_phuong_phap_tron_menh_de():
     dai = "Hồi quy logistic " + "a" * 500 + "; mô hình trội"
     assert G7._phuong_phap_g6({"phuong_phap": dai}).endswith("; mô hình trội")
