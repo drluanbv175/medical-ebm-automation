@@ -8518,7 +8518,7 @@ def _ho_so_sau_g6_tong_quan_pham_vi(hs: Dict[str, Any]) -> None:
     # đồ đã điền, danh sách nguồn và mã phân tích (PRISMA-ScR — tính minh bạch; JBI 2020)
     hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "data_sharing_statement": (
         "Tổng quan chỉ dùng dữ liệu đã công bố, không có dữ liệu cá thể người tham gia; biểu mẫu lập bản đồ đã điền "
-        "cho từng nguồn, danh sách nguồn đưa vào và kịch bản phân tích R được công bố kèm bài trên OSF")}
+        "cho từng nguồn, danh sách nguồn đưa vào và mã phân tích được công bố kèm bài trên OSF")}
 
 
 # ══ GỘP MẠNG LƯỚI (11/12/2026 — YC-06) ═══════════════════════════════════════════════════════════════════════════════
@@ -8877,7 +8877,7 @@ def _ho_so_sau_g6_gop_mang_luoi(hs: Dict[str, Any]) -> None:
         hs[k] = moi[k]
     hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "data_sharing_statement": (
         "Tổng quan chỉ dùng dữ liệu đã công bố, không có dữ liệu cá thể người tham gia; bảng trích xuất log HR và RoB "
-        "2 của từng thử nghiệm, danh sách thử nghiệm đưa vào và kịch bản phân tích R được công bố kèm bài trên OSF")}
+        "2 của từng thử nghiệm, danh sách thử nghiệm đưa vào và mã phân tích được công bố kèm bài trên OSF")}
 
 
 # ══ NGẪU NHIÊN MENDEL HAI MẪU (10/12/2026 — YC-06) ═══════════════════════════════════════════════════════════════════
@@ -9217,7 +9217,7 @@ def _ho_so_mr(goc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
                                                  "hoạch phân tích, phân tích số liệu, duyệt bản thảo (CRediT)"),
                         "data_sharing_statement": ("Thống kê tóm tắt GWAS dùng trong nghiên cứu đã công bố công khai "
                                                    "(GIANT 2015; UK Biobank); bảng SNP sau hài hoà alen, mã phân tích "
-                                                   "R và từ điển dữ liệu được cung cấp theo yêu cầu gửi tác giả liên "
+                                                   "và từ điển dữ liệu được cung cấp theo yêu cầu gửi tác giả liên "
                                                    "lạc")}
     hs["phan_bien_G8"] = {
         **hs["phan_bien_G8"],
@@ -10386,7 +10386,7 @@ def _ho_so_sinh_thai(goc: Dict[str, Any], vi: Callable[[str], str], ky_g2: Calla
                                                  "giả 2: kế hoạch phân tích, phân tích số liệu, duyệt bản thảo "
                                                  "(CRediT)"),
                         "data_sharing_statement": ("Bảng số liệu gộp theo khu vực (đã thay mã hành chính bằng mã "
-                                                   "nghiên cứu), mã phân tích R và từ điển dữ liệu được cung cấp theo "
+                                                   "nghiên cứu), mã phân tích và từ điển dữ liệu được cung cấp theo "
                                                    "yêu cầu gửi tác giả liên lạc; không có dữ liệu cá thể")}
     hs["phan_bien_G8"] = {
         **hs["phan_bien_G8"],
@@ -10876,7 +10876,7 @@ def _ho_so_di_truyen(goc: Dict[str, Any], vi: Callable[[str], str], ky_g2: Calla
     hs["tra_loi_G7"] = list(tl.items())
     hs["tac_gia_G7"] = {**hs["tac_gia_G7"],
                         "data_sharing_statement": ("Bảng dữ liệu đã khử định danh (kiểu gen, nhóm, tuổi, giới) và mã "
-                                                   "phân tích R được cung cấp theo yêu cầu gửi tác giả liên lạc, sau "
+                                                   "phân tích được cung cấp theo yêu cầu gửi tác giả liên lạc, sau "
                                                    "khi có thoả thuận sử dụng dữ liệu; không chia sẻ mẫu sinh học và "
                                                    "không công bố dữ liệu di truyền ở mức cá nhân")}
     hs["phan_bien_G8"] = {

@@ -235,7 +235,10 @@ def _meta_g7(loi: dict | None) -> dict:
 
 
 def test_g7_gioi_thieu_tom_tat_ket_qua_ban_luan_co_dung_muc():
-    loi = KB_TT["ho_so_tron_vong"]["tac_gia_G7"]["bien_the_bao_cao"]
+    # 24/12/2026: bộ giả lập điền hai ô số từ dữ liệu đã khoá (`TronVong._dem_theo_doi`) trước khi dựng bản thảo
+    loi = {k: v.replace("{THEO_DOI}", "nhóm khởi trị: 12 người mất dấu, 7 người tử vong; nhóm không dùng: 20 người mất "
+                        "dấu, 9 người tử vong").replace("{THIEU}", "không người nào thiếu ở cả hai nhóm")
+           for k, v in KB_TT["ho_so_tron_vong"]["tac_gia_G7"]["bien_the_bao_cao"].items()}
     ra = G7._khoi_bien_the_ke_thua_g7(_meta_g7(loi), "cohort")
     gt, pp, kq, bl = ("\n".join(ra[k]) for k in ("gioi_thieu", "phuong_phap_3", "ket_qua", "ban_luan_ap_dung"))
     assert gt.startswith("Lý do mô phỏng thử nghiệm đích") and "Câu hỏi nhân quả theo đề cương" in gt
@@ -260,8 +263,8 @@ def test_g7_thieu_loi_khai_thi_ba_o_can():
      "Nghiên cứu thuần tập hồi cứu về khởi trị thuốc ức chế bơm proton."),
     ("1b", {"tom_tat"}, "**Nguồn dữ liệu:** hồ sơ bệnh án điện tử ngoại trú 2020–2025.",
      "Người từ 60 tuổi khám ngoại trú."),
-    ("10", {"ket_qua"}, "Thời gian theo dõi trung vị 2,9 năm; người mất dấu và tử vong được ghi riêng.",
-     "Nguy cơ gãy xương cao hơn ở nhóm khởi trị."),
+    ("10", {"ket_qua"}, "Thời gian theo dõi trung vị 2,9 năm; 32 người mất dấu, 16 người tử vong.",
+     "Thời gian theo dõi trung vị 2,9 năm; người mất dấu và tử vong được ghi riêng."),
     ("15", {"ban_luan", "ket_luan"}, "Kết quả chỉ có nghĩa nhân quả dưới giả định không nhiễu không đo được.",
      "Kết quả gợi ý thận trọng khi kê thuốc kéo dài."),
 ])

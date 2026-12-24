@@ -6944,6 +6944,40 @@ def _cite_gioi_thieu_2(pmids: list[str]) -> str:
     return " [CẦN PMID]"
 
 
+def nhom_bai_g0(pubmed_raw: dict[str, Any]) -> dict[str, set[str]]:
+    """{PMID → các nhóm của lượt tìm G0 có bài đó} — chỉ ba nhóm mà câu đếm số nguồn nói tới."""
+    ra: dict[str, set[str]] = {}
+    for nhom in ("sr_ma", "rct", "guideline"):
+        for bai in pubmed_raw.get(nhom) or []:
+            pid = str(bai.get("pmid") or "").strip() if isinstance(bai, dict) else ""
+            if pid:
+                ra.setdefault(pid, set()).add(nhom)
+    return ra
+
+
+def trich_dan_gioi_thieu_g7(pmids: list[str], nhom_bai: Optional[dict[str, set[str]]],
+                            dem: dict[str, int]) -> tuple[str, str]:
+    """(trích dẫn của câu đếm số nguồn, trích dẫn của câu «bằng chứng trên thế giới») ở Giới thiệu.
+
+    24/12/2026 (đọc bài thử nghiệm như phản biện): câu «ghi nhận 27 tổng quan hệ thống … và 70 thử nghiệm» dẫn ba PMID
+    đứng đầu danh sách bất kể loại bài; 53/59 bản thảo giả lập dẫn một khảo sát cắt ngang hay một bài mô tả thiết kế
+    cho câu nói về tổng quan và thử nghiệm. Nay câu đếm chỉ dẫn bài thuộc nhóm nó đếm: mỗi nhóm có số lớn hơn 0 lấy bài
+    đứng đầu, rồi thêm theo thứ tự cho đủ ba; không bài nào đúng nhóm ⇒ không dẫn. Bài còn lại dẫn ở câu sau. Không có
+    nhóm bài (gọi tay, hồ sơ cũ) ⇒ như trước."""
+    if not nhom_bai:
+        return _cite(pmids, 3), _cite_gioi_thieu_2(pmids)
+    can = [n for n in ("sr_ma", "rct", "guideline") if dem.get(n, 0) > 0]
+    dung = [i for i, p in enumerate(pmids, 1) if nhom_bai.get(str(p), set()) & set(can)]
+    dau = [next((i for i in dung if n in nhom_bai[str(pmids[i - 1])]), 0) for n in can]
+    chon: list[int] = []
+    for i in dau + dung:
+        if i and i not in chon and len(chon) < 3:
+            chon.append(i)
+    chon.sort()
+    con_lai = [i for i in range(1, len(pmids) + 1) if i not in chon][:2] or chon
+    return ("".join(f"[{i}]" for i in chon), "".join(f"[{i}]" for i in con_lai) or " [CẦN PMID]")
+
+
 def cau_so_nguon_g7(n_sr: int, n_rct: int, n_guideline: int = 0, chu_de: str = "", design_code: str = "") -> str:
     """Câu số nguồn bằng chứng của lượt tìm G0 (22/12/2026, L29: bản thảo từng in «Hiện có 0 tổng quan hệ thống/phân tích gộp
     và 1 thử nghiệm»). Loại có số bằng 0 nói là chưa ghi nhận TRONG lượt tìm đó, không nói «không có»."""
@@ -11399,6 +11433,7 @@ def generate_manuscript(
     don_vi_dem: str = "người",  # 24/12/2026: đơn vị đếm của bài (`don_vi_dem_g7`)
     ty_le_bu: Optional[float] = None,  # 24/12/2026: tỷ lệ bù thất lạc G3 đã khai (`ty_le_bu_g3`)
     cau_gia_thuyet: Optional[str] = None,  # 11/12/2026: thiết kế mô tả không đặt giả thuyết thống kê (sổ biến thể)
+    nhom_bai: Optional[dict[str, set[str]]] = None,  # 24/12/2026: nhóm bài của lượt tìm G0 (`nhom_bai_g0`)
 ) -> str:
     """
     Sinh toàn bộ bản thảo IMRAD skeleton A8.
@@ -11485,8 +11520,8 @@ def generate_manuscript(
     ref_block = "\n".join(ref_lines)
 
     # ── Chuẩn bị snippet cho Introduction §1 ──
-    cite_intro_1 = _cite(pmids_used, 3)
-    cite_intro_2 = _cite_gioi_thieu_2(pmids_used)
+    cite_intro_1, cite_intro_2 = trich_dan_gioi_thieu_g7(pmids_used, nhom_bai,
+                                                         {"sr_ma": n_sr, "rct": n_rct, "guideline": n_guideline})
     gaps_text    = research_gaps[0] if research_gaps else "[CẦN mô tả khoảng trống từ G0 research_gaps]"
 
     # ── Chuẩn bị snippet cho Methods §5 ──
@@ -11842,7 +11877,8 @@ def generate_manuscript(
         "",
         # 23/12/2026: bỏ câu khuôn «… là vấn đề lâm sàng quan trọng» — phản biện coi là câu không có thông tin
         f"**Background:** "
-        f"{cau_so_nguon_g7(n_sr, n_rct, chu_de=_chu_de_lam_sang_g7(topic), design_code=design_code)}{cite_intro_1}. "
+        # 24/12/2026: Tóm tắt không dẫn tài liệu (`ban_nop_g7._bo_trich_dan_tom_tat`); câu này dẫn đủ ở Giới thiệu
+        f"{cau_so_nguon_g7(n_sr, n_rct, chu_de=_chu_de_lam_sang_g7(topic), design_code=design_code)}. "
         f"Tuy nhiên, {_ha_dau_giua_cau(gaps_text)}.  ",
         "",
         "**Objective:** [CẦN — câu hỏi PICO chính một câu]  ",
@@ -13186,6 +13222,7 @@ def main() -> None:
         n_guideline=n_guideline,
         research_gaps=research_gaps,
         pmids=pmids,
+        nhom_bai=nhom_bai_g0(pubmed_raw),
         pmid_meta=pmid_meta,
         design_code=design_code,
         design_primary=design_primary,

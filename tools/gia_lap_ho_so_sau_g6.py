@@ -104,7 +104,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
         thiet_ke="Thử nghiệm ngẫu nhiên có đối chứng, hai nhánh song song",
         bang=[
             _dong("Kiểm soát huyết áp tháng 6", "RR hiệu chỉnh (Poisson, sai số robust)", "pr_hieu_chinh", "G6",
-                  "Khả năng đạt kiểm soát cao hơn khoảng {pct1}% so với {pct0}% ở nhóm chứng"),
+                  "{pct1}% đạt kiểm soát so với {pct0}% ở nhóm chứng"),
             _dong("Kiểm soát huyết áp tháng 6", "Hiệu số nguy cơ thô", "hieu_so_nguy_co", "G6",
                   "Nhắn tin cho {nnh} người thì thêm 1 người đạt kiểm soát (NNT {nnh})"),
             _dong(_GIOI.format(gioi="nữ"), "RR hiệu chỉnh", "pr_hieu_chinh", "G6_NC_nu", "Thăm dò; cùng chiều chính"),

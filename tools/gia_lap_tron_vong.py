@@ -51,6 +51,7 @@ import statistics
 import sys
 import unicodedata
 from datetime import date, datetime, timedelta, timezone
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
@@ -3882,13 +3883,18 @@ class TronVong:
         if not (ng and ng["mcid"]) or not isinstance(diem, (int, float)) or not isinstance(ktc, (list, tuple)) \
                 or len(ktc) != 2 or not all(isinstance(x, (int, float)) for x in ktc):
             return None
-        nhan = DG.phan_loai_mcid(round(float(diem), so_le), round(float(ktc[0]), so_le), round(float(ktc[1]), so_le),
-                                 ng["gia_tri"], ng["loai"] in DG.THANG_TY_SO)
+        in_ra = [float(self._so_vn(x, so_le).replace(",", ".")) for x in (diem, *ktc)]
+        nhan = DG.phan_loai_mcid(*in_ra, ng["gia_tri"], ng["loai"] in DG.THANG_TY_SO)
         return DG.NHAN_PHAN_LOAI.get(nhan) if nhan else None
 
     @staticmethod
     def _so_vn(x: float, le: int) -> str:
-        return f"{x:.{le}f}".replace(".", ",")
+        """Số kiểu Việt, làm tròn nửa lên trên chữ số thập phân mà tệp G6 ghi — cùng cách với bản nộp.
+
+        24/12/2026: `f"{0.0115:.3f}"` ra 0,011 (số nhị phân nằm ngay dưới 0,0115) trong khi bản nộp in 0,012, nên cùng
+        một hiệu số nguy cơ mà bảng tổng hợp và câu Kết quả lệch nhau."""
+        so = Decimal(repr(float(x))).quantize(Decimal(1).scaleb(-le), rounding=ROUND_HALF_UP)
+        return f"{so:f}".replace(".", ",")
 
     def _muc_dien_giai(self, dg: Mapping[str, Any], i: int, gt: Mapping[str, Any]) -> str:
         """Mục i của bản diễn giải đã điền số; mục 2 (ý nghĩa lâm sàng) của RCT nối câu cân đối lợi ích–tác hại khi có

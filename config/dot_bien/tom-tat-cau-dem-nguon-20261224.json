@@ -1,0 +1,77 @@
+{
+  "ghi_chu": "24/12/2026 — đọc bài thử nghiệm giả lập như phản biện: Tóm tắt không dẫn tài liệu, câu đếm số nguồn dẫn đúng loại bài, một ước lượng một cách làm tròn.",
+  "dot_bien": [
+    {
+      "ma": "TLD-NHOM",
+      "chot": "[G7 Giới thiệu] câu đếm số nguồn chỉ dẫn bài thuộc nhóm nó đếm",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "if nhom_bai.get(str(p), set()) & set(can)]",
+      "moi": "if True]",
+      "test": "tests/test_trich_dan_gioi_thieu_tom_tat_20261224.py::test_cau_dem_chi_dan_bai_dung_nhom"
+    },
+    {
+      "ma": "TLD-DAU-NHOM",
+      "chot": "[G7 Giới thiệu] mỗi nhóm có số lớn hơn 0 được một bài trước khi lấy thêm",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    for i in dau + dung:\n",
+      "moi": "    for i in dung:\n",
+      "test": "tests/test_trich_dan_gioi_thieu_tom_tat_20261224.py::test_cau_dem_chi_dan_bai_dung_nhom"
+    },
+    {
+      "ma": "TLD-BA-NHOM",
+      "chot": "[G7 Giới thiệu] nhóm bài chỉ lấy ba nhóm của câu đếm, không lấy nhóm quan sát hay mới nhất",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "for nhom in (\"sr_ma\", \"rct\", \"guideline\"):\n        for bai in pubmed_raw.get(nhom) or []:",
+      "moi": "for nhom in [k for k in pubmed_raw if k != \"true_counts\"]:\n        for bai in pubmed_raw.get(nhom) or []:",
+      "test": "tests/test_trich_dan_gioi_thieu_tom_tat_20261224.py::test_nhom_bai_chi_lay_ba_nhom_cau_dem_noi_toi"
+    },
+    {
+      "ma": "TLD-G7-GOI",
+      "chot": "[G7 Giới thiệu] main đưa nhóm bài của lượt tìm G0 vào bộ sinh",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "        nhom_bai=nhom_bai_g0(pubmed_raw),\n",
+      "moi": "        nhom_bai=None,\n",
+      "test": "tests/test_trich_dan_gioi_thieu_tom_tat_20261224.py::test_main_dua_nhom_bai_cua_luot_tim_g0_vao_ban_thao"
+    },
+    {
+      "ma": "TLD-TOM-TAT-NOP",
+      "chot": "[Bản nộp] phần Tóm tắt được gỡ trích dẫn",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "            ds = _bo_trich_dan_tom_tat(ds)\n",
+      "moi": "            ds = list(ds)\n",
+      "test": "tests/test_ban_nop_g7_20261223.py::test_trich_dan_danh_so_theo_thu_tu_xuat_hien"
+    },
+    {
+      "ma": "TLD-TOM-TAT-NHAP",
+      "chot": "[G7 Tóm tắt nháp] câu đếm số nguồn ở Tóm tắt không kèm trích dẫn",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "f\"{cau_so_nguon_g7(n_sr, n_rct, chu_de=_chu_de_lam_sang_g7(topic), design_code=design_code)}. \"",
+      "moi": "f\"{cau_so_nguon_g7(n_sr, n_rct, chu_de=_chu_de_lam_sang_g7(topic), design_code=design_code)}{cite_intro_1}. \"",
+      "test": "tests/test_trich_dan_gioi_thieu_tom_tat_20261224.py::test_ban_thao_dan_dung_loai_o_gioi_thieu_va_khong_dan_o_tom_tat"
+    },
+    {
+      "ma": "TLD-KB-MA-R",
+      "chot": "[bộ giả lập] lời khai chia sẻ mã gọi đúng phần mềm đã chạy",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "2 của từng thử nghiệm, danh sách thử nghiệm đưa vào và mã phân tích được công bố kèm bài trên OSF",
+      "moi": "2 của từng thử nghiệm, danh sách thử nghiệm đưa vào và mã phân tích R được công bố kèm bài trên OSF",
+      "test": "tests/test_trich_dan_gioi_thieu_tom_tat_20261224.py::test_kich_ban_khong_khai_ma_r_khi_phan_mem_la_python"
+    },
+    {
+      "ma": "TLD-KHOANG",
+      "chot": "[Bản nộp] khoảng số trong ngoặc vuông không bị coi là trích dẫn",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "        for m in reversed(CTD.tim_dau_trich(_TRICH, d)):\n",
+      "moi": "        for m in reversed(list(_TRICH.finditer(d))):\n",
+      "test": "tests/test_trich_dan_gioi_thieu_tom_tat_20261224.py::test_tom_tat_ban_nop_bo_trich_dan_giu_khoang_so"
+    },
+    {
+      "ma": "LTR-NUA-LEN",
+      "chot": "[Bộ giả lập] làm tròn nửa lên như bản nộp",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "so = Decimal(repr(float(x))).quantize(Decimal(1).scaleb(-le), rounding=ROUND_HALF_UP)",
+      "moi": "so = Decimal(repr(float(x))).quantize(Decimal(1).scaleb(-le), rounding=\"ROUND_HALF_DOWN\")",
+      "test": "tests/test_trich_dan_gioi_thieu_tom_tat_20261224.py::test_bo_gia_lap_lam_tron_nhu_ban_nop"
+    }
+  ]
+}

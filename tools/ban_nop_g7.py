@@ -943,6 +943,23 @@ def _bang_mot_nhom(dong: List[str]) -> List[str]:
     return [*dau, f"| Biến | {m[1]} (N = {m[2]}) |", "|---|---|", *(f"| {o[0]} | {o[1]} |" for o in than), *dong[het:]]
 
 
+def _bo_trich_dan_tom_tat(dong: List[str]) -> List[str]:
+    """Tóm tắt của bản nộp không dẫn tài liệu (24/12/2026, đọc bài như phản biện: mọi bản thảo giả lập có «[1–3]» trong
+    Tóm tắt). Cơ sở dữ liệu in Tóm tắt không kèm danh mục nên số ấy không trỏ tới đâu; hướng dẫn tác giả của
+    SpringerOpen và Frontiers ghi «do not cite references in the abstract». Tài liệu vẫn dẫn ở Giới thiệu; bài chỉ được
+    dẫn trong Tóm tắt hiện ở danh sách «thân bài không dẫn». Khoảng số trong ngoặc vuông («trung vị 5 [3–9]») giữ
+    nguyên."""
+    import cap_trich_dan as CTD  # noqa: PLC0415
+
+    ra: List[str] = []
+    for d in dong:
+        d = _PMID_LE.sub("", _PMID_NGOAC.sub("", d))
+        for m in reversed(CTD.tim_dau_trich(_TRICH, d)):
+            d = d[:m.start()].rstrip(" ") + d[m.end():]
+        ra.append(d)
+    return ra
+
+
 def _tach_phan(van: str) -> List[Tuple[str, List[str]]]:
     """[(tiêu đề «## …», các dòng)] — phần đầu trước «##» mang tiêu đề ''."""
     ra: List[Tuple[str, List[str]]] = [("", [])]
@@ -1193,6 +1210,8 @@ def ban_sach(van: str, out_dir: Path, study: str) -> Tuple[str, List[str]]:
     for h, ds in phan:
         if (h == "" and co_tieu_de) or h.startswith("## TIÊU ĐỀ"):
             continue
+        if h.startswith("## TÓM TẮT"):
+            ds = _bo_trich_dan_tom_tat(ds)
         if h.startswith("## III."):
             hi = tom.get("hypothesis_interpretation") if isinstance(tom, dict) else None
             ds, phu = _rut_ket_qua(_bang_mot_nhom(ds), bang, _thiet_ke(Path(out_dir)) == "qualitative",
