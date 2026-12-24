@@ -1038,6 +1038,25 @@ def _cau_ngoai_bang(khoi: List[List[str]], co_dong: Optional[set], bo_qua: Tuple
     return [f"Phân tích định trước không nằm trong bảng trên, số ở phần Kết quả bổ sung: {'; '.join(ten)}.  ", ""]
 
 
+def _tach_don_bien(k: List[str], dau_gop: str) -> Tuple[List[str], List[str]]:
+    """(phần giữ, phần dời) của mục Kết cục phụ có bảng gộp đơn biến: chi tiết từng yếu tố đã có dòng trong bảng gộp thì
+    dời sang Kết quả bổ sung. 24/12/2026: bài mười hai yếu tố có 28 bảng trong thân bài."""
+    ma = {x for d in k if d.startswith(dau_gop) for x in re.findall(r"`([^`]+)`", d)}
+    if not ma:
+        return k, []
+    giu: List[str] = []
+    doi: List[str] = []
+    dang_doi = False
+    for d in k:
+        m = re.match(r"^\*\*`([^`]+)`\*\*", d)
+        if m or d.startswith("**"):
+            dang_doi = bool(m and m[1] in ma)
+        (doi if dang_doi else giu).append(
+            "*Chi tiết từng yếu tố (số nhóm, hiệu số nguy cơ, gán đa trị) ở phần Kết quả bổ sung.*  "
+            if d.startswith(dau_gop) else d)
+    return giu, ["**Phân tích đơn biến, chi tiết từng yếu tố:**  ", "", *doi] if doi else []
+
+
 def _rut_ket_qua(dong: List[str], bang: List[str], dinh_tinh: bool = False,
                  khung_bien: Optional[Mapping[str, Any]] = None,
                  co_dong: Optional[set] = None) -> Tuple[List[str], List[str]]:
@@ -1056,10 +1075,12 @@ def _rut_ket_qua(dong: List[str], bang: List[str], dinh_tinh: bool = False,
                 khoi.append([])
         khoi[-1].append(d)
     da_bang = False
-    for k in khoi:
-        if (bang or dinh_tinh) and k and MUC_PHU.match(k[0]):
-            import run_g7_auto as G7  # noqa: PLC0415 — mô-đun lớn, chỉ nạp khi cần
+    import run_g7_auto as G7  # noqa: PLC0415 — mô-đun lớn, chỉ nạp khi cần
 
+    for k in khoi:
+        k, chi_tiet = _tach_don_bien(k, G7.DAU_GOP_DON_BIEN)
+        phu += chi_tiet
+        if (bang or dinh_tinh) and k and MUC_PHU.match(k[0]):
             # 24/12/2026: độ nhạy khác phía với phân tích chính phải ở phần chính, không nằm riêng ở phần bổ sung
             dc = [d for d in k if d.startswith(G7.DAU_DOI_CHIEU_DO_NHAY)]
             phu += [d for d in k if d not in dc]

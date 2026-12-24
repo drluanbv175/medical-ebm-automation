@@ -1421,6 +1421,64 @@ CAU_TRUNG_CHINH_G7 = ("Ước lượng của phân tích này được tính cù
                       "không in lại.  ")
 
 
+#: dòng đánh dấu dưới bảng gộp đơn biến: bản nộp (`ban_nop_g7`) đọc mã ở đây để dời chi tiết sang Kết quả bổ sung
+DAU_GOP_DON_BIEN = "*Chi tiết từng yếu tố (số nhóm, hiệu số nguy cơ, gán đa trị) ở các mục của từng phân tích: "
+
+
+def _hang_don_bien_g7(tt: dict) -> Optional[tuple]:
+    """(thước đo, hàng số) của một phân tích chỉ có MỘT yếu tố, kết cục nhị phân, một hệ số; khác thế ⇒ None. Hàng số:
+    tên biến, có kết cục/số người của nhóm mã sau và nhóm mã trước, ước lượng, KTC 95%, p của CÙNG mô hình đó."""
+    dt = tt.get("dac_ta_phan_tich") if isinstance(tt.get("dac_ta_phan_tich"), dict) else {}
+    if not dt.get("group") or not dt.get("outcome") or dt.get("covariates") or dt.get("bo_ghep"):
+        return None
+    for khoa, cot, ten in (("multivariate", "OR_adj", "OR"), ("poisson_pr", "PR_adj", "PR")):
+        kq = (tt.get(khoa) or {}).get("results") if isinstance(tt.get(khoa), dict) else None
+        if not isinstance(kq, list) or len(kq) != 1 or not isinstance(kq[0], dict):
+            continue
+        r = kq[0]
+        if r.get("khong_hoi_tu") or not isinstance(r.get(cot), (int, float)) or r.get("CI_95") in (None, []):
+            return None
+        po = tt.get("primary_outcome") if isinstance(tt.get("primary_outcome"), dict) else {}
+        o = ["—", "—"]
+        if len(po.get("groups") or []) == 2:
+            nhom = [po.get("group_0"), po.get("group_1")]  # theo THỨ TỰ nhóm, không theo mã («0.0», «1.0»)
+            if all(isinstance(x, dict) and x.get("events") is not None for x in nhom):
+                o = [f"{_so_g6(x.get('events'))}/{_so_g6(x.get('n'))} ({_so_g6(x.get('pct'))}%)" for x in nhom]
+        return ten, (f"| `{_mot_dong(r.get('variable', '?'))}` | {o[1]} | {o[0]} | {_so_g6(r[cot])} | "
+                     f"{_ci_g6(r['CI_95'])} | {_p_g6(r.get('p'))} |")
+    return None
+
+
+def bang_gop_don_bien_g7(ds: list, nhan_bien: dict, tham_do: Any = ()) -> list[str]:
+    """Từ ba phân tích một yếu tố trở lên trên cùng kết cục, cùng tập người ⇒ MỘT bảng, mỗi yếu tố một hàng.
+
+    24/12/2026 (đọc bài «tỷ lệ và một số yếu tố liên quan»): mười hai yếu tố ra mười hai mục và hai mươi tư bảng, bài có
+    28 bảng; tạp chí nhận một bảng OR thô (STROBE 2007 mục 16a, 17). `ds`: [(mã phân tích, tóm tắt G6, chữ tệp)] của
+    các phân tích ĐÃ qua mọi bước kiểm; số chép nguyên văn, tự kiểm lại trên chữ của chính các tệp đó."""
+    gom: dict = {}
+    for ma, tt, chu in ds:
+        h = _hang_don_bien_g7(tt)
+        if h:
+            dt = tt["dac_ta_phan_tich"]
+            gom.setdefault((dt["outcome"], str(dt.get("loc") or ""), h[0]), []).append((ma, h[1], chu))
+    ra: list[str] = []
+    for (kc, _loc, ten), hang in gom.items():
+        if len(hang) < 3:
+            continue
+        khoi = [x[1] for x in hang]
+        if kiem_so_trich_g6("\n".join(khoi), "\n".join(x[2] for x in hang)):
+            continue  # số không có nguyên văn trong tệp G6 ⇒ không dựng bảng gộp, từng mục bên dưới vẫn đủ
+        nhan_kc = (nhan_bien.get(kc) or {}).get("nhan") if isinstance(nhan_bien.get(kc), dict) else None
+        do = f" — _{G7Q.NHAN_THAM_DO_G6}_" if any(x[0] in tham_do for x in hang) else ""
+        ra += [f"**Phân tích đơn biến từng yếu tố ({ten} thô)**{do} {NHAN_DOI_CHIEU_G6}  ", "",
+               f"*Từng yếu tố với «{_nhan_gon(nhan_kc or kc, 120)}» — {ten} thô, mô hình chỉ có một yếu tố*  ", "",
+               f"| Biến | Mức nêu trước: có kết cục/số người | Mức nêu sau: có kết cục/số người | {ten} | 95% CI | p |",
+               "|---|---|---|---|---|---|", *hien_so_g6(khoi), "",
+               "*Yếu tố là số đo liên tục tính cho mỗi đơn vị đã khai, không có số nhóm.*  ",
+               f"{DAU_GOP_DON_BIEN}{', '.join(f'`{x[0]}`' for x in hang)}.*  ", ""]
+    return ra
+
+
 def dung_ket_cuc_phu_g6(out_dir: Path, vai: str = "phu", chon: Optional[Callable[[dict], bool]] = None,
                         tieu_de_khoi: Optional[str] = None, ten_loai: str = "kết cục phụ",
                         khoi_fn: Optional[Callable[[dict, str, str], list[str]]] = None,
@@ -1495,6 +1553,7 @@ def dung_ket_cuc_phu_g6(out_dir: Path, vai: str = "phu", chon: Optional[Callable
     luot_chinh = _doc_json_g7(out_dir / "G6_analysis_summary.json")
     bien_chinh = _bien_nhom(luot_chinh)
     nhan_bien = nhan_bien_g7(out_dir, out_dir.name)
+    vi_tri_dau, qua_kiem = len(dong), []
     for x in phu:
         tieu_de = f"**`{_mot_dong(x.get('id'), 60)}`** (SAP {_mot_dong(x.get('sap_muc') or '—', 20)})"
         if x.get("mo_ta"):
@@ -1588,6 +1647,9 @@ def dung_ket_cuc_phu_g6(out_dir: Path, vai: str = "phu", chon: Optional[Callable
         # dòng trống giữa tiêu đề, khối và mục kế: bảng Markdown dính vào đoạn văn thì không dựng thành bảng
         dong += _gon_dong_trong([f"{tieu_de} — `{ten}`, n = {_so_g6(tt['n_total'])} {NHAN_DOI_CHIEU_G6}  ", "",
                                  *gan_ten_nhom_rieng(hien_so_g6(khoi), tt, bien_chinh, nhan_bien), ""])
+        qua_kiem.append((str(x.get("id")), tt, van_ban))
+    if vai == "phu" and not ton_hai and khoi_fn is None and khoi_fn_dt is None:
+        dong[vi_tri_dau:vi_tri_dau] = bang_gop_don_bien_g7(qua_kiem, nhan_bien, tham_do)
     da_co = {str(x.get("id")) for x in phu}
     for id_ in [i for i in phu_dac_ta if i not in da_co]:
         pt = phu_dac_ta[id_]
@@ -2615,7 +2677,8 @@ def _o_muc_bang1(o: str, ma: dict) -> str:
                      for m in xep)
 
 
-_BANG_HE_SO_RE = re.compile(r"^\| Biến \| (?:(?:OR|PR|HR|RR|IRR|SHR)\b|β)")
+_BANG_HE_SO_RE = re.compile(r"^\| Biến \| (?:Mức nêu trước[^|]*\| Mức nêu sau[^|]*\| )?"
+                            r"(?:(?:OR|PR|HR|RR|IRR|SHR)\b|β)")
 
 
 def _muc_so_voi(bien: str, nhan: dict) -> str:
@@ -7214,7 +7277,7 @@ def lap_o_da_chot_g7(van: str, out_dir: Path, study: str) -> tuple[str, list[str
         return str(v).strip() if QD.co_noi_dung(v) else ""
 
     po = g1.get("primary_outcome") if isinstance(g1.get("primary_outcome"), dict) else {}
-    muc_tieu = ds(g1.get("objectives"))
+    muc_tieu = _ghep_muc_tieu(g1.get("objectives"))
     co_so = ds(g1.get("setting"))
     thoi_gian = ds(g1.get("study_period"))
     phoi = ds(g1.get("intervention_or_exposure")) or "; ".join(
@@ -8145,6 +8208,18 @@ def _ha_dau_giua_cau(x: str) -> str:
     tu = x.split(maxsplit=2)
     # chữ thứ hai là từ viết tắt («Thiếu RCT tại Việt Nam…») thì chữ đầu vẫn là từ thường
     return x if len(tu) > 1 and tu[1][:1].isupper() and not tu[1].isupper() else _ha_dau(x)
+
+
+def _ghep_muc_tieu(v: Any) -> str:
+    """Các mục tiêu đã chốt ở G1 thành một câu: từ mục tiêu thứ hai hạ chữ hoa đầu, bỏ dấu chấm thừa trước «;»
+    (24/12/2026: bài hai mục tiêu in «nhằm xác định tỷ lệ…; Xác định một số yếu tố…»)."""
+    import quyet_dinh_da_chot as QD  # noqa: PLC0415
+
+    if not isinstance(v, (list, tuple)):
+        return str(v).strip() if QD.co_noi_dung(v) else ""
+    ds = [str(x).strip() for x in v if QD.co_noi_dung(x)]
+    ds = [x if i == len(ds) - 1 else x.rstrip(". ") for i, x in enumerate(ds)]
+    return "; ".join(ds[:1] + [_ha_dau_giua_cau(x) for x in ds[1:]])
 
 
 _CHU_HOA_GIUA_CAU_RE = re.compile(r"(?<=giả thuyết rằng )(?=[A-ZÀ-ỸĐ])[^\n]+|(?<=\bTuy nhiên, )(?=[A-ZÀ-ỸĐ])[^\n]+")

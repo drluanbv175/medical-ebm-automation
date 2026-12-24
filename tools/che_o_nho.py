@@ -748,8 +748,11 @@ class Bang:
         return nk, con
 
     def _la_ty_le_cua_hang(self, i: int, j: int) -> bool:
-        """Ô số đơn (vd cột «Ước lượng») chính là tử/mẫu của hàng: ô đếm đã che thì con số này trả lại đúng ô đó."""
+        """Ô số đơn (vd cột «Ước lượng») chính là tử/mẫu của hàng, hoặc là tỷ số thô của hai nhóm in cùng hàng: ô đếm đã
+        che thì con số này trả lại đúng ô đó."""
         x = _so_don(self.hang[i][j]) if self.loai[j] == "khac" else None
+        if self.loai[j] == "khac" and _khop_ty_so_tho(self.chuan_cot[j], self.hang[i][j], self._hai_nhom(i), self.k):
+            return True
         if x is None:
             return False
         for (i2, j2, phan), (_, tu) in self.o.items():
@@ -757,6 +760,12 @@ class Bang:
             if i2 == i and phan == "tu" and tu is not None and mau and abs(x[0] - tu / mau) <= x[1]:
                 return True
         return False
+
+    def _hai_nhom(self, i: int) -> List[Tuple[Tuple[str, Optional[int]], Tuple[str, Optional[int]]]]:
+        """[(tử, mẫu)] của hàng khi hàng in đúng hai ô «có kết cục/số người»; khác thế ⇒ []."""
+        cap = [(self.o[o], self.o[(i, o[1], "mau")]) for o in sorted(self.o, key=str)
+               if o[0] == i and o[2] == "tu" and (i, o[1], "mau") in self.o]
+        return cap if len(cap) == 2 else []
 
     def _viet_o(self, i: int, j: int, che: Mapping[tuple, str]) -> str:
         def chu(phan: str) -> Optional[str]:
@@ -804,6 +813,41 @@ def _tra_lai_o(x: Tuple[float, float], tu: Tuple[str, Optional[int]], mau: Tuple
         return n > 0 and mau[0] != "so" and abs(n - round(n)) <= n * sai / p
     ds_mau = [mau[1]] if mau[0] == "so" and mau[1] else range(1, k) if mau[0] == "nho" else []
     return any(abs(a / b - p) <= sai for b in ds_mau for a in range(1, k) if a <= b)
+
+
+_COT_TY_SO_THO = re.compile(r"\b(or|pr|rr|rd)\b")
+
+
+def _khop_ty_so_tho(cot: str, o: str, cap: Sequence[Tuple[Tuple[str, Optional[int]], Tuple[str, Optional[int]]]],
+                    k: int) -> bool:
+    """Ô OR, PR, RR, RD có đúng là tỷ số thô của hai nhóm in cùng hàng không. Ô còn số thì so thẳng; ô đã ghi «< k» thì
+    thử mọi số người từ 1 tới k − 1: có giá trị khớp tức là người đọc tính ngược được (24/12/2026: bảng đơn biến gộp
+    che «< 5/40» mà để nguyên OR cạnh «30/60»)."""
+    m = _COT_TY_SO_THO.search(cot)
+    x = _so_don(o.strip().lstrip("-−–"))
+    if not m or x is None or len(cap) != 2 or all(z[0] == "an" for c in cap for z in c):
+        return False
+    v = -x[0] if o.strip()[:1] in "-−–" else x[0]
+
+    def kha_di(z: Tuple[str, Optional[int]]) -> Sequence[int]:
+        return [z[1]] if z[0] == "so" and z[1] is not None else range(1, k) if z[0] == "nho" else []
+
+    for (a, n), (b, l0) in (cap, cap[::-1]):
+        for a1 in kha_di(a):
+            for n1 in kha_di(n):
+                for b1 in kha_di(b):
+                    for l1 in kha_di(l0):
+                        if not (0 < a1 <= n1 and 0 < b1 <= l1):
+                            continue
+                        if m[1] == "or":
+                            if a1 == n1 or b1 == l1:
+                                continue
+                            t = a1 * (l1 - b1) / (b1 * (n1 - a1))
+                        else:
+                            t = a1 / n1 - b1 / l1 if m[1] == "rd" else (a1 / n1) / (b1 / l1)
+                        if abs(t - v) <= x[1]:
+                            return True
+    return False
 
 
 _LA_KHAC = re.compile(r"khác\b")
@@ -1344,7 +1388,8 @@ def _kiem_bang(t: Sequence[str], k: int, truoc: str, da_in: Mapping[str, int],
         cap = [(b.o[o], b.o[(i, o[1], "mau")]) for o in b.o if o[0] == i and o[2] == "tu" and (i, o[1], "mau") in b.o]
         for j, lo in enumerate(b.loai):
             x = _so_don(b.hang[i][j]) if lo == "khac" and _COT_TY_LE_DON.search(b.chuan_cot[j]) else None
-            if x and any(_tra_lai_o(x, tu, mau, k) for tu, mau in cap):
+            if (x and any(_tra_lai_o(x, tu, mau, k) for tu, mau in cap)) or (
+                    lo == "khac" and _khop_ty_so_tho(b.chuan_cot[j], b.hang[i][j], b._hai_nhom(i), k)):
                 loi.append(f"{ten} — hàng «{b.hang[i][0]}»: ô đã che mà «{b.dau[j]}» {b.hang[i][j]} cho tính ngược")
     return loi, [f"{ten} — {c}" for c in b.chua_do], len(b.o), bool(che)
 

@@ -1771,6 +1771,17 @@ def loai_kc_tu_sap(hd: Dict[str, Any]) -> str:
 
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════ chạy trọn vòng
+def _luong_du_lieu_that(dong: Sequence[Mapping[str, Any]], n: int) -> List[Dict[str, Any]]:
+    """Sổ sàng lọc của kịch bản dùng bộ dữ liệu CÔNG KHAI thật: kho chỉ gửi những người đã tuyển nên mọi hộp chính bằng
+    số người của bộ dữ liệu, mọi hộp loại và từng lý do bằng 0 (24/12/2026: máy từng bịa «309 hồ sơ, loại 107» cho bộ
+    dữ liệu 202 người). Số người thiếu kết cục báo ở phần dữ liệu thiếu, không tính là bị loại."""
+    ra = []
+    for r in dong:
+        ly = [x.split(":")[0].strip() for x in str(r.get("ly_do") or "").split(";") if x.strip()]
+        ra.append({**r, "n": str(n if r["loai"] == "chinh" else 0), "ly_do": "; ".join(f"{a}: 0" for a in ly)})
+    return ra
+
+
 class TronVong:
     """Một đề tài trên bản sao tạm `repo` (đã có tools/app/config/templates). `chay` tiêm được để test khung."""
 
@@ -3067,6 +3078,8 @@ class TronVong:
         if n_cuoi <= 0:
             return False
         rng = random.Random(int(hashlib.sha256(self.ma.encode("utf-8")).hexdigest()[:8], 16))
+        if (self.kb.get("bien_the") or {}).get("du_lieu_that"):
+            return self._ghi_so_do_luong(p, _luong_du_lieu_that(dong, n_cuoi), n_cuoi)
         ten_nhanh = [k for k in dict.fromkeys(r.get("nhanh") or "" for r in dong) if k]
         # 05/12/2026: ITS — điểm thời gian đưa vào phân tích và điểm bị loại của TỪNG giai đoạn đếm từ dữ liệu khoá
         its = self._dem_giai_doan_its(ten_nhanh, n_cuoi, dt)
@@ -3164,6 +3177,10 @@ class TronVong:
         dau = {t: _dien([r for r in dong if r.get("nhanh") == t], cuoi[t], t) for t in ten_nhanh}
         if truc:
             _dien(truc, sum(dau.values()) if ten_nhanh else n_cuoi)
+        return self._ghi_so_do_luong(p, dong, n_cuoi)
+
+    def _ghi_so_do_luong(self, p: Path, dong: Sequence[Mapping[str, Any]], n_cuoi: int) -> bool:
+        """Ghi sổ sàng lọc đã điền (thay cả tệp một lần) và để lại một dòng ở nhật ký các bước."""
         b = io.StringIO()
         w = csv.DictWriter(b, fieldnames=["buoc", "n", "loai", "nhanh", "ly_do"], lineterminator="\n",
                            extrasaction="ignore")

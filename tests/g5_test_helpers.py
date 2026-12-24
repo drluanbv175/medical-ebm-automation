@@ -191,7 +191,7 @@ def write_g5_toolkit(
     rows = [
         ("record_id", "text", "", "", "", ""),
         ("study_subject_id", "text", "", "", "", ""),
-        ("age", "text", "", "number", "0", "120"),
+        ("age", "text", "", "number", "18", "120"),  # 24/12/2026 (V9): khớp tiêu chí «từ 18 tuổi» của G1 mẫu
         ("sex", "radio", "F, Nữ | M, Nam", "", "", ""),
         ("group", "radio", "0, Chứng | 1, Phơi nhiễm", "", "", ""),
         ("exposure", "radio", "0, Chứng | 1, Phơi nhiễm", "", "", ""),
