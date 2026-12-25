@@ -148,7 +148,8 @@ def test_bang_kiem_ban_gui_mot_bang_moi_chuan_co_noi_bao_cao(out):
     sach = BN.ban_sach(BAI, out, MA)[0]
     phu = sach.split("## PHỤ LỤC — BẢNG KIỂM CHUẨN BÁO CÁO", 1)[1]
     assert re.findall(r"(?m)^### (.+)$", phu) == ["STROBE 2007"], "mỗi chuẩn đúng một bảng, không có nhóm «Việt Nam»"
-    assert "Báo cáo theo chuẩn STROBE 2007." in sach and "báo cáo theo chuẩn STROBE 2007." in sach
+    assert "báo cáo theo chuẩn STROBE 2007 [2]." in sach and "theo chuẩn STROBE" not in sach.split("## I. ")[0], \
+        "chuẩn báo cáo nêu ở Phương pháp, không chiếm chỗ của Tóm tắt"
     hang = {d.split("|")[1].strip(): d.split("|")[3].strip() for d in phu.split("\n") if d.startswith("| ")}
     assert hang["10"] == "Phương pháp (Cỡ mẫu)", "dấu «còn thiếu» của bản làm việc không được chép sang"
     assert hang["22"] == "Khai báo (Tài trợ)"
@@ -163,6 +164,7 @@ def test_khong_ro_thiet_ke_thi_giu_nguyen_phu_luc(out):
     (out / "G1_checkpoint.json").unlink()
     sach = BN.ban_sach(BAI, out, MA)[0]
     assert "BẢNG KIỂM CHUẨN BÁO CÁO" not in sach and "| 10 | Cỡ mẫu |" in sach
+    assert "von Elm" not in sach.split("## TÀI LIỆU THAM KHẢO")[1].split("\n## ")[0], "chưa rõ thì không dẫn"
 
 
 @pytest.mark.parametrize("chuan, cho", [
@@ -400,8 +402,8 @@ def test_thu_tieng_viet_noi_dung_mot_dieu_voi_bai(out):
     assert dong[0] == "Ngày 25 tháng 12 năm 2026" and "[CẦN" not in thu, thu
     for chu in ("48,5% (KTC 95% 41,4–55,6%)", "theo chuẩn STROBE 2007; bảng kiểm từng mục gửi kèm",
                 "phê duyệt (số: HD-01)", "không đăng ký, không bắt buộc với nghiên cứu này",
-                "Dùng Công cụ X phiên bản 1 để soạn nháp"[1:], "1 bảng, 1 hình và 1 tài liệu tham khảo",
-                "Thay mặt các tác giả: Người Viết A¹, Người Viết B¹"):
+                "Dùng Công cụ X phiên bản 1 để soạn nháp"[1:], "1 bảng, 1 hình và 2 tài liệu tham khảo",
+                "Thay mặt các tác giả: Người Viết A, Người Viết B"):
         assert chu in thu, chu
     assert thu.count("48,5%") == 1, "câu kết luận chỉ lặp lại số đã nêu thì bỏ"
     assert not re.search(r"\bG\d|PMID|\[1\]|SAP|cohort|Editor", thu), "không có chữ nội bộ, không trộn tiếng Anh"

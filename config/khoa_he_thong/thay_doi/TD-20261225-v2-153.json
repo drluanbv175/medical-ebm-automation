@@ -1,0 +1,52 @@
+{
+ "ma": "TD-20261225-v2-153",
+ "phien_ban": 2,
+ "luc": "2026-12-25T18:09:44Z",
+ "ly_do": "Bảng 1 không kiểm định đặc điểm nền khi SAP đã khoá không định cột p (STROBE, bản giải thích, mục 14a, PMID 17941715; CONSORT 2025 mục 25).",
+ "tep": [
+  ".claude/agents/dieu-phoi-g7.md",
+  ".claude/agents/phan-tich-thong-ke.md",
+  ".claude/agents/thiet-ke-nghien-cuu.md",
+  ".claude/agents/thong-ke-vien-phan-bien.md",
+  ".claude/agents/viet-ban-thao.md",
+  "config/dot_bien/bang1-khong-kiem-dinh-20261226.json",
+  "config/dot_bien/ca-bat-cheo-dem-nguoi-20261224.json",
+  "config/dot_bien/doc-bai-nhu-phan-bien-20261224.json",
+  "config/dot_bien/the-le-tap-chi-20261225.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_bang1_dac_thu_20261117.py",
+  "tests/test_bang1_dung_bien_nen_20261225.py",
+  "tests/test_bang1_khong_kiem_dinh_20261226.py",
+  "tests/test_ca_bat_cheo_dem_nguoi_20261224.py",
+  "tests/test_chu_noi_bo_ban_nop_20261224.py",
+  "tests/test_de_cuong_nop_doc_tay_20261224.py",
+  "tests/test_g4_quality_gate.py",
+  "tests/test_g6_table1_axis_and_design_resolver_20260729.py",
+  "tests/test_g7_hoan_thien_20261004.py",
+  "tests/test_so_do_thiet_ke_va_ten_nhom_20261224.py",
+  "tests/test_the_le_tap_chi_20261225.py",
+  "tests/test_truoc_sau_tron_vong_20261205.py",
+  "tools/ban_nop_g7.py",
+  "tools/bien_the_thiet_ke.py",
+  "tools/phan_tich_thiet_ke_dac_thu.py",
+  "tools/run_g4_auto.py",
+  "tools/run_g6_auto.py",
+  "tools/run_stats_analysis.py",
+  "tools/thu_dau_cuoi_cong_nghien_cuu.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "4282b2f4f42b6ce8763680fbb8541b3a158baec9"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "93a5dc0d0046e4b4fc2a6423e1582ecee1cebd76"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

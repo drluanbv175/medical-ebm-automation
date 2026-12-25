@@ -1,0 +1,285 @@
+{
+ "ghi_chu": "Đoạn Cỡ mẫu tính lại được (26/12/2026): đủ hiệu cần phát hiện, độ lệch chuẩn, ICC kèm đơn vị; bài nói vì sao số người phân bổ khác kế hoạch; tên nhóm, danh sách và giá trị p viết một kiểu ở bản gửi đi.",
+ "dot_bien": [
+  {
+   "ma": "CMD-CHI-LIEN-TUC",
+   "chot": "[Đoạn Cỡ mẫu 26/12] đơn vị chỉ dành cho kết cục liên tục",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "dv = \"\" if m is None or \"liên tục\" not in str(kc.get(\"type\") or \"\").lower() else m[1]",
+   "moi": "dv = \"\" if m is None else m[1]",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_don_vi_doc_tu_loi_khai"
+  },
+  {
+   "ma": "CMD-DIEM-PHAN-TRAM",
+   "chot": "[Đoạn Cỡ mẫu 26/12] kết cục là tỷ lệ thì hiệu số tính bằng điểm phần trăm",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "return \"điểm phần trăm\" if dv == \"%\" else dv, tg[1].lower() if tg else \"\"",
+   "moi": "return dv, tg[1].lower() if tg else \"\"",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_don_vi_doc_tu_loi_khai"
+  },
+  {
+   "ma": "CMD-MOI-NGAY",
+   "chot": "[Đoạn Cỡ mẫu 26/12] tỷ suất lấy đơn vị thời gian ở cách đo",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "tg = moi or _THOI_GIAN_KHAI",
+   "moi": "tg = _THOI_GIAN_KHAI",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_don_vi_doc_tu_loi_khai"
+  },
+  {
+   "ma": "CMD-CHU-NGOAC",
+   "chot": "[Đoạn Cỡ mẫu 26/12] ngoặc không phải đơn vị thì không nhận",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "_DON_VI_KHAI = re.compile(r\"\\((%|điểm",
+   "moi": "_DON_VI_KHAI = re.compile(r\"\\(([^()]+|%|điểm",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_don_vi_doc_tu_loi_khai"
+  },
+  {
+   "ma": "CMD-HAI-LAN",
+   "chot": "[Đoạn Cỡ mẫu 26/12] chạy lại không thêm đơn vị lần hai",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "m[0] if cu.startswith(f\" {dv}\", m.end()) else f\"{m[0]} {dv}\"",
+   "moi": "f\"{m[0]} {dv}\"",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_don_vi_khong_them_hai_lan_va_khong_doan"
+  },
+  {
+   "ma": "CMD-SO-LE",
+   "chot": "[Đoạn Cỡ mẫu 26/12] độ lệch chuẩn có phần thập phân giữ nguyên số",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "([−-]?\\d+(?:,\\d+)?)(?!\\d|,\\d| ?%",
+   "moi": "([−-]?\\d+)(?!\\d| ?%",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_don_vi_khong_them_hai_lan_va_khong_doan"
+  },
+  {
+   "ma": "CMD-NHI-PHAN",
+   "chot": "[Đoạn Cỡ mẫu 26/12] kết cục nhị phân nói rõ hiệu số tỷ lệ",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "if isinstance(ket_cuc, Mapping) and \"nhị phân\" in str(ket_cuc.get(\"type\") or \"\").lower():",
+   "moi": "if False:",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_loi_cong_thuc_du_tham_so_va_don_vi"
+  },
+  {
+   "ma": "CMD-THOI-GIAN",
+   "chot": "[Đoạn Cỡ mẫu 26/12] «mỗi đơn vị thời gian» đổi ra đơn vị thật",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "mo_ta = mo_ta.replace(\"mỗi đơn vị thời gian\", f\"mỗi {tg}\")",
+   "moi": "pass",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_loi_cong_thuc_du_tham_so_va_don_vi"
+  },
+  {
+   "ma": "CMD-LICH-DO",
+   "chot": "[Đoạn Cỡ mẫu 26/12] lịch đo lặp kèm đơn vị",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "rf\"\\1 ({tg})\", mo_ta)",
+   "moi": "r\"\\1\", mo_ta)",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_loi_cong_thuc_du_tham_so_va_don_vi"
+  },
+  {
+   "ma": "CMD-THEO-DOI",
+   "chot": "[Đoạn Cỡ mẫu 26/12] thời gian theo dõi kèm đơn vị",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "                       rf\"\\1 {tg}\", mo_ta)",
+   "moi": "                       r\"\\1\", mo_ta)",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_loi_cong_thuc_du_tham_so_va_don_vi"
+  },
+  {
+   "ma": "CMD-DO-DOC",
+   "chot": "[Đoạn Cỡ mẫu 26/12] thay đổi độ dốc tính trên mỗi đơn vị thời gian",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "rf\"\\1 mỗi {tg}\", mo_ta)",
+   "moi": "r\"\\1\", mo_ta)",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_chuoi_thoi_gian_mang_diem_phan_tram"
+  },
+  {
+   "ma": "CMD-BAC-THANG",
+   "chot": "[Đoạn Cỡ mẫu 26/12] bậc thang nêu ICC và độ lệch chuẩn",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "f\"{_vs(so['sd'])} và ICC {_vs(so['icc'])} (Hussey",
+   "moi": "f\"{_vs(so['sd'])} (Hussey",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_loi_cong_thuc_du_tham_so_va_don_vi"
+  },
+  {
+   "ma": "CMD-CUM-KY",
+   "chot": "[Đoạn Cỡ mẫu 26/12] bậc thang nêu số người mỗi cụm mỗi giai đoạn",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "f\"{_vs(so['n_moi_cum_ky'])} người mỗi cụm mỗi giai đoạn, {kq['tong_nguoi']} người; \"",
+   "moi": "f\"{kq['tong_nguoi']} người; \"",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_loi_cong_thuc_du_tham_so_va_don_vi"
+  },
+  {
+   "ma": "CMD-BAT-CHEO",
+   "chot": "[Đoạn Cỡ mẫu 26/12] bắt chéo nêu độ lệch chuẩn trong người",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "f\"{_vs(so['sd_trong'])} (Julious 2004",
+   "moi": "f\"{_vs(so['hieu_ung'])} (Julious 2004",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_loi_cong_thuc_du_tham_so_va_don_vi"
+  },
+  {
+   "ma": "CMD-TRI-TUYET-DOI",
+   "chot": "[Đoạn Cỡ mẫu 26/12] hiệu cần phát hiện in trị tuyệt đối",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "f\"số {_vs(abs(so['hieu_ung']))} giữa hai can thiệp",
+   "moi": "f\"số {_vs(so['hieu_ung'])} giữa hai can thiệp",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_loi_cong_thuc_du_tham_so_va_don_vi"
+  },
+  {
+   "ma": "CMD-N-CUA-1",
+   "chot": "[Đoạn Cỡ mẫu 26/12] n-của-1 nêu hai độ lệch chuẩn thành phần",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "f\"{_vs(psi)} (ψ), phương sai",
+   "moi": "f\"(ψ), phương sai",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_loi_cong_thuc_du_tham_so_va_don_vi"
+  },
+  {
+   "ma": "CMD-G3-NOI",
+   "chot": "[Đoạn Cỡ mẫu 26/12] G3 nhận lời công thức đã kèm đơn vị",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "        kq[\"mo_ta\"] = CMB.them_don_vi(kq[\"mo_ta\"], _ket_cuc_chinh(meta))\n",
+   "moi": "        pass\n",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_loi_cong_thuc_du_tham_so_va_don_vi"
+  },
+  {
+   "ma": "CMD-DE-CUONG-NOI",
+   "chot": "[Đoạn Cỡ mẫu 26/12] đề cương nhận lời công thức đã kèm đơn vị",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "return CMB.them_don_vi(kq[\"mo_ta\"], _ket_cuc_chinh(meta)) if",
+   "moi": "return kq[\"mo_ta\"] if",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_loi_cong_thuc_du_tham_so_va_don_vi"
+  },
+  {
+   "ma": "CMD-HIEU-MOT-LAN",
+   "chot": "[Đoạn Cỡ mẫu 26/12] hiệu cần phát hiện nêu một lần trong đoạn Cỡ mẫu",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if str(nhan).strip().upper() == \"MD\" else None",
+   "moi": "if str(nhan).strip().upper() == \"SMD\" else None",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_hieu_can_phat_hien_neu_mot_lan"
+  },
+  {
+   "ma": "CMD-HIEU-KHAC-SO",
+   "chot": "[Đoạn Cỡ mẫu 26/12] số lệch với lời công thức thì vẫn in",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if hieu and float(hieu[1].replace(\",\", \".\")) == abs(float(gia_tri)):",
+   "moi": "if hieu:",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_hieu_can_phat_hien_neu_mot_lan"
+  },
+  {
+   "ma": "CMD-HIEU-MOI-THUOC-DO",
+   "chot": "[Đoạn Cỡ mẫu 26/12] chỉ hiệu số mới bỏ lần nêu thứ hai",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "hieu = _HIEU_DA_NEU.search(str(cong_thuc or \"\")) if str(nhan).strip().upper() == \"MD\" else None",
+   "moi": "hieu = _HIEU_DA_NEU.search(str(cong_thuc or \"\"))",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_hieu_can_phat_hien_neu_mot_lan"
+  },
+  {
+   "ma": "CMD-DIEM-MOT-LAN",
+   "chot": "[Đoạn Cỡ mẫu 26/12] đơn vị điểm thời gian nói một lần",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if \"đơn vị là điểm của chuỗi tổng hợp\" in (cong_thuc or \"\") else",
+   "moi": "if False else",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_don_vi_diem_thoi_gian_noi_mot_lan"
+  },
+  {
+   "ma": "CMD-LECH-BANG",
+   "chot": "[Đoạn Cỡ mẫu 26/12] phân bổ đúng kế hoạch thì không nói gì",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "or n <= 0 or pb[\"tong\"] == n:",
+   "moi": "or n <= 0:",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_khong_lech_hoac_khong_do_duoc_thi_im"
+  },
+  {
+   "ma": "CMD-LECH-CHIEU",
+   "chot": "[Đoạn Cỡ mẫu 26/12] nói đúng nhiều hơn hay ít hơn",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "{'nhiều' if hon > 0 else 'ít'} hơn cỡ mẫu kế hoạch",
+   "moi": "nhiều hơn cỡ mẫu kế hoạch",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_tuyen_khac_ke_hoach_phai_noi_vi_sao"
+  },
+  {
+   "ma": "CMD-LECH-O-CHO",
+   "chot": "[Đoạn Cỡ mẫu 26/12] chưa khai lý do thì là ô chờ",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    ly_do = f\"vì {_ha_dau(re.sub(r'^[Vv]ì ', '', khai))}.\" if khai else _o_can(",
+   "moi": "    ly_do = f\"vì {_ha_dau(re.sub(r'^[Vv]ì ', '', khai))}.\" if True else _o_can(",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_chua_khai_ly_do_thi_la_o_cho"
+  },
+  {
+   "ma": "CMD-LECH-HAI-VI",
+   "chot": "[Đoạn Cỡ mẫu 26/12] lời khai mở bằng «Vì» không thành «vì vì»",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "re.sub(r'^[Vv]ì ', '', khai)",
+   "moi": "khai",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_tuyen_khac_ke_hoach_phai_noi_vi_sao"
+  },
+  {
+   "ma": "CMD-LECH-VAO-BAI",
+   "chot": "[Đoạn Cỡ mẫu 26/12] câu lệch cỡ mẫu vào phần Kết quả của bản thảo",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "(cau_lech_phan_bo(n_ke_hoach) if cau_lech_phan_bo else \"\")",
+   "moi": "(\"\")",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_ban_thao_in_cau_lech_ngay_sau_co_mau_ke_hoach"
+  },
+  {
+   "ma": "CMD-LECH-MAIN",
+   "chot": "[Đoạn Cỡ mẫu 26/12] lượt chạy thật đo chỗ lệch ở thử nghiệm ngẫu nhiên",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "cau_lech_phan_bo=((lambda n: cau_lech_so_phan_bo_g7(out_dir, study, n)) if design_code == \"rct\" else None),",
+   "moi": "cau_lech_phan_bo=None,",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_main_do_lech_o_thu_nghiem_ngau_nhien"
+  },
+  {
+   "ma": "CMD-LIET-KE",
+   "chot": "[Đoạn Cỡ mẫu 26/12] mục liệt kê sau dấu chấm phẩy viết thường",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "return CTB.ten_chan_doan(_liet_ke_giua_cau(chu))",
+   "moi": "return CTB.ten_chan_doan(chu)",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_muc_sau_dau_cham_phay_viet_thuong"
+  },
+  {
+   "ma": "CMD-LIET-KE-PHU",
+   "chot": "[Đoạn Cỡ mẫu 26/12] danh sách kết cục phụ cũng viết thường",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "|\\*Kết cục phụ:\\* *\\n)([^\\n]+)\"",
+   "moi": ")([^\\n]+)\"",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_muc_sau_dau_cham_phay_viet_thuong"
+  },
+  {
+   "ma": "CMD-NHOM-CA-BENH",
+   "chot": "[Đoạn Cỡ mẫu 26/12] nhóm bệnh và nhóm ca bệnh một cách gọi",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "r\"\\1hóm ca bệnh\"),",
+   "moi": "r\"\\1hóm bệnh\"),",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_ten_nhom_mot_cach_goi"
+  },
+  {
+   "ma": "CMD-NHOM-BENH-KHAC",
+   "chot": "[Đoạn Cỡ mẫu 26/12] nhóm bệnh tim mạch không phải nhóm ca bệnh",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "hóm bệnh(?= (?:và|so với|(?:cao|thấp|lớn|nhỏ|nhiều|ít) hơn(?: so với)?) nhóm chứng\\b| *\\|)",
+   "moi": "hóm bệnh(?![–])",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_ten_nhom_mot_cach_goi"
+  },
+  {
+   "ma": "CMD-NHOM-CHI",
+   "chot": "[Đoạn Cỡ mẫu 26/12] tên nhóm giữa câu viết thường",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "lambda m: m[1] + m[2].lower()),\n    (re.compile(r\"\\bmất theo dõi",
+   "moi": "lambda m: m[0]),\n    (re.compile(r\"\\bmất theo dõi",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_ten_nhom_mot_cach_goi"
+  },
+  {
+   "ma": "CMD-P-MOT",
+   "chot": "[Đoạn Cỡ mẫu 26/12] p bằng 1 in ba chữ số lẻ như mọi giá trị p khác",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "(\\d,\\d{4,}|1,0)(?![\\d%])",
+   "moi": "(\\d,\\d{4,})(?![\\d%])",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_p_bang_mot_co_ba_chu_so_le"
+  },
+  {
+   "ma": "CMD-NHOM-HON",
+   "chot": "[Đoạn Cỡ mẫu 26/12] «nhóm bệnh cao hơn nhóm chứng» cũng gọi là nhóm ca bệnh",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "|(?:cao|thấp|lớn|nhỏ|nhiều|ít) hơn(?: so với)?) nhóm chứng",
+   "moi": ") nhóm chứng",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_ten_nhom_mot_cach_goi"
+  }
+ ]
+}

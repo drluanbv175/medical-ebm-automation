@@ -235,6 +235,32 @@ def test_chu_giai_khong_lap_ten_khi_hang_da_mang_nhan():
     assert "`tuoi` = Tuổi" in G7.chu_giai_bang1_g6(TU_DIEN, ["tuoi", "la"], da_gan_nhan={"tuoi"})
 
 
+# ── hàng đo sau khi vào nghiên cứu ───────────────────────────────────────────
+@pytest.mark.parametrize("nhan, sau", [
+    ("Thời gian theo dõi (tháng)", True), ("Lý do kết thúc theo dõi", True), ("Tình trạng theo dõi", True),
+    ("Số tháng được cấp PPI sau mốc 0 (mô tả)", True), ("Số tháng có thuốc PPI tính từ mốc 0", True),
+    ("Đo lại huyết áp ở tháng 6", True), ("Follow-up time (months)", True),
+    ("Tuổi tại ngày bắt đầu theo dõi (năm)", False), ("Số tháng dùng PPI trước ngày bắt đầu theo dõi", False),
+    ("Huyết áp lúc vào — tháng 0, trước ngẫu nhiên hoá (mmHg)", False), ("Số lần khám trong 12 tháng trước", False),
+    ("Thời gian theo dõi bệnh trước khi vào nghiên cứu (năm)", False)])
+def test_nhan_biet_bien_do_sau_khi_vao(nhan, sau):
+    assert MT.nhan_do_sau_khi_vao([nhan]) == ([nhan] if sau else [])
+
+
+def test_chu_thich_neu_hang_do_sau_khi_vao():
+    """Bảng mang tên «Đặc điểm nền» mà 10 trong 59 bài có hàng đo sau khi vào; đề tài khai «mô tả» nên bảng giữ."""
+    nhan = {"tuoi": {"nhan": "Tuổi (năm)"}, "tg": {"nhan": "Thời gian theo dõi (tháng)"},
+            "ly_do": {"nhan": "Lý do kết thúc theo dõi"}}
+    bien = ["tuoi", "tg", "ly_do___1", "ly_do___2"]
+    khoi = G7.chu_giai_bang1_de_tai_g7({"bien_bang1": bien}, TU_DIEN, nhan, "cohort").split("\n")
+    assert khoi[0].startswith("*Số ở mỗi hàng"), "chú thích đứng liền các chú thích khác của bảng"
+    assert khoi[1] == ("*Hàng «Thời gian theo dõi (tháng)», «Lý do kết thúc theo dõi»: đo sau khi vào nghiên cứu, "
+                       "không phải đặc điểm nền.*  ")
+    assert "đo sau khi vào" not in G7.chu_giai_bang1_de_tai_g7({"bien_bang1": ["tuoi"]}, TU_DIEN, nhan, "cohort")
+    # nghiên cứu cắt ngang: «thời gian theo dõi bệnh» là đặc điểm lúc vào
+    assert "đo sau khi vào" not in G7.chu_giai_bang1_de_tai_g7({"bien_bang1": bien}, TU_DIEN, nhan, "cross_sectional")
+
+
 # ── khung bảng của kế hoạch phân tích ────────────────────────────────────────
 @pytest.mark.parametrize("ma, cot, noi_thieu", [
     ("before_after", "| Toàn bộ người tham gia | Đủ hai lần đo | Thiếu lần đo sau |", True),
@@ -266,7 +292,7 @@ def test_ke_hoach_phan_tich_in_khung_bang1_cua_bien_the():
     assert "| Toàn bộ ca |" not in _bang_1({"gate_params": {"G1": {"design": "cohort"}}})
 
 
-def test_truoc_sau_hai_mau_doc_lap_thi_khung_so_hai_thoi_ky_va_giu_cot_p():
+def test_truoc_sau_hai_mau_doc_lap_thi_khung_so_hai_thoi_ky():
     chu = "\n".join(BTTK.BIEN_THE["before_after"]["sap_g4"]["bang_gia"]["khong_ghep_cap"])
     b1 = chu[chu.index("Bảng 1 —"):chu.index("Bảng 2 —")]
-    assert "| Thời kỳ trước | Thời kỳ sau | p |" in b1 and "Thiếu lần đo sau" not in b1
+    assert "| Thời kỳ trước | Thời kỳ sau |" in b1 and "Thiếu lần đo sau" not in b1  # cột p bỏ từ 26/12/2026

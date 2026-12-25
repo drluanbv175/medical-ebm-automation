@@ -329,7 +329,7 @@ PHAN_TICH_GIOI = (r"(?:phân tích|so sánh|khác biệt|phân tầng|tương t�
 SU_THAM_GIA_NGUOI_BENH = (r"(?:sự )?tham gia của (?:người bệnh|bệnh nhân|cộng đồng|công chúng|người dân|đại diện người "
                           r"bệnh)[^.;:\n|]{0,40}?(?:thiết kế|xây dựng|triển khai|diễn giải|phổ biến|giám sát) "
                           r"(?:nghiên cứu|đề cương|đề tài|kết quả)|patient and public involvement|"
-                          r"(?<![\w-])PPI(?![\w-])|nhóm (?:tư vấn|cố vấn) (?:người bệnh|bệnh nhân|cộng đồng)")
+                          r"nhóm (?:tư vấn|cố vấn) (?:người bệnh|bệnh nhân|cộng đồng)")
 #: Chatbot tư vấn sức khoẻ (CHART) — cần CẢ chatbot lẫn ngữ cảnh tư vấn/trả lời câu hỏi sức khoẻ.
 CHATBOT = (r"(?<![\w-])chat ?bots?(?![\w-])|trợ lý ảo|tác tử hội thoại|conversational agents?|"
            r"(?<![\w-])chat ?gpt(?![\w-])")
@@ -993,7 +993,7 @@ CHUAN_DIEU_KIEN_THIET_KE: Tuple[Tuple[str, Optional[frozenset], Tuple[str, ...],
     ("SPIRIT-PRO 2018", frozenset({"rct"}), (KET_CUC_PRO,), "thử nghiệm có kết cục do người bệnh báo cáo (PRO)"),
     ("CONSORT Pilot 2016", frozenset({"rct"}), (THI_DIEM_KHA_THI,), "thử nghiệm ngẫu nhiên thí điểm/khả thi"),
     ("SAGER 2016", None, (PHAN_TICH_GIOI,), "phân tích hoặc so sánh theo giới tính/giới"),
-    ("GRIPP2 2017", None, (SU_THAM_GIA_NGUOI_BENH,),
+    ("GRIPP2 2017", None, ("§su_tham_gia_nguoi_benh",),
      "người bệnh/công chúng tham gia vào nghiên cứu (patient and public involvement)"),
     ("CHART 2025", None, (CHATBOT, TU_VAN_SUC_KHOE), "đánh giá chatbot AI tư vấn sức khoẻ"),
 )
@@ -1269,6 +1269,16 @@ _PHU_DINH_SAU = re.compile(r"^[^.;|]{0,160}(không áp dụng|ngoài phạm vi|k
 #: chính xét nghiệm đánh giá hay chuẩn tham chiếu của nghiên cứu là thủ thuật xâm lấn, không phải khi văn bản nhắc
 #: «sinh thiết» như một lựa chọn đã bỏ. Hàm đăng ký ở mô-đun tiêu chí (`tieu_chi_chuan_de_cuong`).
 DIEU_KIEN_HAM: Dict[str, Callable[[str], bool]] = {}
+
+
+def _su_tham_gia_nguoi_benh(md: str) -> bool:
+    """Người bệnh, công chúng tham gia vào nghiên cứu. «PPI» đứng một mình chỉ tính khi văn bản không nói về thuốc ức
+    chế bơm proton (26/12/2026: 10 bài thuần tập về thuốc này bị gắn GRIPP2)."""
+    return co_dieu_kien(SU_THAM_GIA_NGUOI_BENH, md) or (
+        not re.search(r"bơm proton|proton[- ]pump", md, re.I) and co_dieu_kien(r"(?<![\w-])PPI(?![\w-])", md))
+
+
+DIEU_KIEN_HAM["su_tham_gia_nguoi_benh"] = _su_tham_gia_nguoi_benh
 
 
 def _ham_dieu_kien(ten: str) -> Callable[[str], bool]:

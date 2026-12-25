@@ -950,9 +950,10 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                     "| [CẦN KẾT QUẢ THẬT] | | | | |"),
                 "khong_ghep_cap": (
                     "**Bảng 1 — Đặc điểm người tham gia của hai thời kỳ:**",
-                    "| Biến | Thời kỳ trước | Thời kỳ sau | p |", "|---|---|---|---|",
-                    "| Tuổi (năm) | ___ ± ___ | ___ ± ___ | ___ |", "| Giới nữ, n (%) | ___ (_) | ___ (_) | ___ |",
-                    "| [CẦN thêm biến] | | | |", "",
+                    "| Biến | Thời kỳ trước | Thời kỳ sau |", "|---|---|---|",
+                    "| Tuổi (năm) | ___ ± ___ | ___ ± ___ |", "| Giới nữ, n (%) | ___ (_) | ___ (_) |",
+                    "| [CẦN thêm biến] | | |", "",
+                    "> Không có cột p: bảng mô tả người tham gia của hai thời kỳ, không kiểm định ý nghĩa.", "",
                     "**Bảng 2 — Kết cục chính:**",
                     "| Kết cục | Thời kỳ trước | Thời kỳ sau | Hiệu ứng (95%CI) | p |", "|---|---|---|---|---|",
                     "| [CẦN KẾT QUẢ THẬT] | | | | |"),
@@ -1255,9 +1256,12 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
             # dòng «Quần thể phân tích CHÍNH» (§4) — 15/12/2026 (giả lập rct_thi_diem: ô [CẦN] hỏi lại estimand
             # G1 đã chốt): khuôn RCT chỉ suy «ITT» từ chiến lược treatment-policy; thí điểm coi rút lui/mất liên lạc
             # là sự kiện của chính chỉ số giữ chân ⇒ quần thể theo TỪNG chỉ số khả thi (CONSORT Pilot 2016 mục 12a, 16)
-            "quan_the_phan_tich": ("Mọi người được ngẫu nhiên hoá, theo nhóm được phân bổ — mẫu số chung của các "
-                                   "chỉ số khả thi (giữ chân, đủ dữ liệu); chỉ số chỉ đo ở nhóm can thiệp (tuân thủ "
-                                   "can thiệp) tính trên người được phân bổ nhóm đó; rút khỏi nghiên cứu hoặc mất "
+            # 26/12/2026 (đọc bài giả lập): câu cũ lấy mọi người được ngẫu nhiên hoá làm mẫu số chung, trái với
+            # «quan_the» ngay trên (tuân thủ, đủ dữ liệu tính trên người còn ở lại) ⇒ SAP nói một mẫu số, bảng kết quả
+            # dùng mẫu số khác
+            "quan_the_phan_tich": ("Mọi người được ngẫu nhiên hoá, theo nhóm được phân bổ, là mẫu số của tỷ lệ giữ "
+                                   "chân; tuân thủ can thiệp tính trên người nhóm can thiệp còn ở lại, đủ dữ liệu kết "
+                                   "cục tính trên người còn ở lại; rút khỏi nghiên cứu hoặc mất "
                                    "liên lạc trước mốc cuối là sự kiện của chính chỉ số giữ chân, không điền khuyết; "
                                    "không có phân tích theo đề cương vì thí điểm không ước lượng hiệu quả"),
             "quan_the_chinh": ("Người được ngẫu nhiên hoá 1:1 vào nhóm can thiệp hoặc nhóm chứng; đơn vị phân tích là"
@@ -1424,7 +1428,7 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
             "don_vi_co_mau": "người trong GWAS kết cục", "dong_tu_co_mau": "dữ liệu của",
             "thay_bang1": ("Đơn vị phân tích là SNP nên không có bảng đặc điểm người tham gia; quần thể, tổ tiên và cỡ "
                            "mẫu của hai GWAS nêu ở phần Hai mẫu GWAS, liên quan của từng SNP với phơi nhiễm và kết cục "
-                           "trình bày ở hình"),
+                           "trình bày cùng kết cục chính"),
             "mat_theo_doi": ("không áp dụng — dữ liệu là thống kê tóm tắt GWAS, không theo dõi người; SNP không có "
                              "trong GWAS kết cục hoặc không hài hoà được alen được báo cáo ở luồng chọn SNP kèm lý do"),
             "thoi_gian_theo_doi": "không áp dụng — thống kê tóm tắt GWAS, không có thời gian theo dõi người tham gia",
@@ -3241,7 +3245,13 @@ def mo_ta_bo_tinh(meta: Optional[Mapping[str, Any]]) -> str:
     if k.get("ma") not in CMB.BIEN_THE_CO_BO_TINH or not isinstance(cm.get("tham_so"), Mapping):
         return ""
     kq = CMB.tinh(str(k["ma"]), _tham_so_bo_tinh(str(k["ma"]), k, cm["tham_so"])[0])
-    return kq["mo_ta"] if kq["ket_qua"] is not None or kq.get("chua_do") else ""
+    return CMB.them_don_vi(kq["mo_ta"], _ket_cuc_chinh(meta)) if kq["ket_qua"] is not None or kq.get("chua_do") else ""
+
+
+def _ket_cuc_chinh(meta: Optional[Mapping[str, Any]]) -> Any:
+    """Kết cục chính khai ở G1 (`gate_params.G1.primary_outcome`); chưa khai thì None."""
+    g1 = ((meta or {}).get("gate_params") or {}).get("G1")
+    return g1.get("primary_outcome") if isinstance(g1, Mapping) else None
 
 
 
@@ -3276,7 +3286,10 @@ def co_mau_cho_g3(meta: Optional[Mapping[str, Any]], he_so: float = 1.0, luc: Op
     cm = k.get("co_mau") if isinstance(k.get("co_mau"), Mapping) else {}
     if ma not in CMB.BIEN_THE_CO_BO_TINH or not isinstance(cm.get("tham_so"), Mapping):
         return None
-    return CMB.n_toi_thieu(ma, _tham_so_bo_tinh(ma, k, cm["tham_so"])[0], he_so=he_so, luc=luc, alpha=alpha)
+    kq = CMB.n_toi_thieu(ma, _tham_so_bo_tinh(ma, k, cm["tham_so"])[0], he_so=he_so, luc=luc, alpha=alpha)
+    if isinstance(kq, dict) and kq.get("mo_ta"):  # đề cương, SAP và bài báo cùng chép câu này: kèm đơn vị từ đây
+        kq["mo_ta"] = CMB.them_don_vi(kq["mo_ta"], _ket_cuc_chinh(meta))
+    return kq
 
 
 def phuong_phap_sap4(meta: Optional[Mapping[str, Any]]) -> Optional[str]:

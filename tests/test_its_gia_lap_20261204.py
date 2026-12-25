@@ -599,6 +599,7 @@ def test_hinh_2_g10_cua_its_la_chuoi_thoi_gian():
 import nhat_quan_xuyen_cong as NQ  # noqa: E402
 import run_g1_auto as G1A  # noqa: E402
 import run_g7_auto as G7  # noqa: E402
+import run_stats_analysis as RSA  # noqa: E402
 
 _NHAN_COHORT = "Nghiên cứu Đoàn hệ (Cohort)"
 
@@ -724,6 +725,8 @@ def _df_chuoi():
 def test_bang1_g6_its_theo_giai_doan_khong_kiem_dinh(tmp_path, monkeypatch):
     monkeypatch.setattr(P, "_doc_df_khoa", lambda study, can, loc=None: (_df_chuoi(), tmp_path / "x.csv", {}))
     monkeypatch.setattr(P, "thu_muc_de_tai", lambda study: tmp_path / "dt")
+    # 26/12/2026: kể cả khi khung Bảng 1 ở SAP có cột p, hai giai đoạn của một chuỗi vẫn không kiểm định
+    monkeypatch.setattr(RSA, "sap_dinh_kiem_nen", lambda study: True)
     t1 = P.bang1_dac_thu("ZZTEST-ITS", "chuoi_thoi_gian", dict(_TS_CHUOI))
     assert t1 is not None and not t1.get("error"), t1
     assert [int(g) for g in t1["groups"]] == [0, 1]

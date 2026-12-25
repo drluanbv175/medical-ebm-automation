@@ -1,0 +1,47 @@
+{
+ "ma": "TD-20261225-v2-156",
+ "phien_ban": 2,
+ "luc": "2026-12-25T19:24:31Z",
+ "ly_do": "Bản gửi tạp chí gọi mỗi thước đo một tên, viết ký hiệu bằng chữ, đưa nguồn chỉ có DOI vào danh mục; số ở Bàn luận cùng số chữ số lẻ với Kết quả; TARGET 6f, 7d, 10 đòi đúng nội dung.",
+ "tep": [
+  "config/dot_bien/viet-tat-ban-nop-20261226.json",
+  "tests/test_ban_nop_g7_20261223.py",
+  "tests/test_hinh_bai_bao_nhu_phan_bien_20261224.py",
+  "tests/test_ten_bang_ban_nop_20261224.py",
+  "tests/test_viet_tat_ban_nop_20261226.py",
+  "tools/ban_nop_g7.py",
+  "tools/bieu_do_hoi_quy.py",
+  "tools/hinh_g6.py",
+  "tools/pls_sem.py",
+  "tools/tieu_chi_ban_thao.py",
+  "tools/tieu_chi_chuan_de_cuong.py",
+  "tools/viet_tat_ban_nop.py",
+  "config/dot_bien/doc-bai-dac-thu-20261224.json",
+  "config/dot_bien/ten-bang-ban-nop-20261224.json",
+  ".claude/agents/viet-ban-thao.md",
+  "runtime/manifests/agent_source_manifest.csv"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "20d9868d57e5f122cb0313eee2a569f9a8fdb018"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "aacb0d8ca81c3b5b3b3aea97529ef92ca1f1215b"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "c6e824b1d2809c8a3b83a20f7a548a3614246cd6"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "2fa054666a5706d44b128d17dedffcabe6a0c993"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

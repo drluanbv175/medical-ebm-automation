@@ -1,0 +1,28 @@
+{
+ "ma": "TD-20261225-v2-164",
+ "phien_ban": 2,
+ "luc": "2026-12-25T21:54:36Z",
+ "ly_do": "Bảng của bản gửi đi có đơn vị thời gian, Bảng 1 luôn được nhắc trong lời văn, bỏ câu nói về bộ máy (26/12/2026)",
+ "tep": [
+  "config/dot_bien/doc-bai-dac-thu-20261224.json",
+  "tests/test_bang_hinh_ban_nop_20261225.py",
+  "tests/test_doc_bai_dac_thu_20261224.py",
+  "tools/ban_nop_g7.py",
+  "tools/bang_hinh_ban_nop.py",
+  "tools/co_mau_bien_the.py",
+  "tools/gia_lap_bien_the_kho.py",
+  "tools/mo_hinh_gop_mang_luoi.py",
+  "tools/run_g7_auto.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "d37f0bc9cbaea92ae23d4699984a6b38204ff134"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

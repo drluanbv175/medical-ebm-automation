@@ -1,0 +1,32 @@
+{
+ "ma": "TD-20261225-v2-157",
+ "phien_ban": 2,
+ "luc": "2026-12-25T19:24:31Z",
+ "ly_do": "Chú thích dưới Bảng 1 nêu hàng đo sau khi vào nghiên cứu, vì bảng mang tên «Đặc điểm nền» (STROBE mục 14a, 14c); cột hiệu chuẩn hoá cùng số lẻ.",
+ "tep": [
+  "config/dot_bien/bang-1-dung-bien-nen-20261225.json",
+  "config/dot_bien/viet-tat-ban-nop-20261226.json",
+  "tests/test_bang1_dung_bien_nen_20261225.py",
+  "tests/test_doc_bai_khong_kem_20261224.py",
+  "tests/test_viet_tat_ban_nop_20261226.py",
+  "tools/ban_nop_g7.py",
+  "tools/ma_tran_muc_tieu_bien.py",
+  "tools/run_g7_auto.py",
+  "config/dot_bien/the-le-tap-chi-20261225.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "bd6da526ddc06858daedb077dffb2837f5b49c9b"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "9834fa851761399dfa07e58cab4df185b27a405d"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

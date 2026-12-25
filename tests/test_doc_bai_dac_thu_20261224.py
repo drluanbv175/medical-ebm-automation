@@ -156,6 +156,25 @@ def test_bang_fine_gray_ghi_shr_va_bang_theo_nguyen_nhan_ghi_hr():
     assert dau == ["| Biến | SHR | 95% CI | p |", "| Biến | HR | 95% CI | p |"]
 
 
+@pytest.mark.parametrize("nhan, ra", [
+    ("thời gian đến gãy xương hoặc kiểm duyệt (tháng)", "| Nhóm | Mốc (tháng) | Số người còn nguy cơ |"),
+    ("số ngày theo dõi", "| Nhóm | Mốc (đơn vị của biến số ngày theo dõi) | Số người còn nguy cơ |")])
+def test_cot_moc_cua_bang_ty_le_mac_tich_luy_noi_don_vi(nhan, ra):
+    """26/12/2026 (đọc bài đoàn hệ nguy cơ cạnh tranh): cột «Mốc» in 12, 24, 36 mà không nói là tháng hay năm."""
+    m = {"moc": 12.0, "n_rui_ro": 3532, "quan_tam": {"uoc": 0.037, "ci_95": [0.032, 0.043]}}
+    kq = {"n": 6000, "cif": {"nhom": {"0": [m], "1": [m]}}, "cot": {"thoi_gian": "tg_gay"}}
+    dong = G7._khoi_canh_tranh_g6(kq, "x", "")
+    dau = next(d for d in dong if d.startswith("| Nhóm | Mốc"))
+    assert dau.startswith("| Nhóm | Mốc (đơn vị của biến `tg_gay`) | Số người còn nguy cơ |")
+    than = next(d for d in dong if d.startswith("| Nhóm 0"))
+    van = BN._tron_so([BN._doi_khoi_ten_may(d, {}, {}) for d in (
+        "## III. KẾT QUẢ", dau.replace("`tg_gay`", nhan), "|" + "---|" * 7, than.replace("12.0", "12,0"))])
+    assert van[1].startswith(ra), van[1]
+    assert van[3].startswith("| Nhóm 0 | 12 |"), "mốc là số nguyên thì in 12, không in 12,0"
+    khong = G7._khoi_canh_tranh_g6({**kq, "cot": {}}, "x", "")
+    assert any(d.startswith("| Nhóm | Mốc | Số người") for d in khong)
+
+
 def test_ten_bien_o_cuoi_tieu_de_bang_thanh_nhan():
     nhan = {"tuoi": {"nhan": "Tuổi (năm)"}, "corticoid": {"nhan": "Dùng corticoid"}, "loang": {"nhan": "Loãng xương"}}
     dong = BN._doi_khoi_ten_may("*Mô hình hiệu chỉnh theo các hiệp biến định trước tuoi, corticoid, loang:*", nhan, {})
@@ -686,9 +705,29 @@ def test_gach_khong_phai_dau_tru_giu_nguyen(d):
      "Dữ liệu thiếu: không SNP nào thiếu «a».  "),
     ("Dữ liệu thiếu theo từng biến lập bản đồ: A thiếu ở 0 nguồn  ", "Dữ liệu thiếu: không nguồn nào thiếu «A».  "),
     ("Dữ liệu thiếu theo từng phép đo (đếm trước khi loại): A thiếu ở 3 người · B thiếu ở 0 người; 3 người bị loại",
-     None)])
+     None),
+    # 26/12/2026: mã bản ghi không phải số liệu; từ ba biến thì nói gộp (bài gộp mạng lưới từng kể đủ chín tên cột)
+    ("Dữ liệu thiếu theo từng biến lập bản đồ: Khu vực thiếu ở 0 nguồn · Mã nguồn (tác giả–năm) thiếu ở 0 nguồn",
+     "Dữ liệu thiếu: không nguồn nào thiếu «Khu vực».  "),
+    ("Dữ liệu thiếu theo từng biến lập bản đồ: Mã nguồn thiếu ở 0 nguồn",
+     "Dữ liệu thiếu: không nguồn nào thiếu «Mã nguồn».  "),
+    ("Dữ liệu thiếu theo từng biến phân tích (đếm trước khi loại): A thiếu ở 0 thử nghiệm · B thiếu ở 0 thử nghiệm · "
+     "C thiếu ở 0 thử nghiệm", "Dữ liệu thiếu: không thử nghiệm nào thiếu dữ liệu ở các biến của phân tích này.  ")])
 def test_khong_ai_thieu_thi_noi_mot_cau(vao, ra):
     assert BN._khong_ai_thieu(vao) == (ra or vao)
+
+
+def test_o_bang_khong_lap_chu_ktc_cua_tieu_de_cot():
+    """26/12/2026 (bài gộp mạng lưới): cột «HR gộp (KTC 95%)» mà mỗi ô lại in «0,92 (KTC 95% 0,81–1,05)»."""
+    van = BN._tron_so(["## III. KẾT QUẢ", "| So sánh | HR gộp (KTC 95%) | Ghi chú |", "|---|---|---|",
+                       "| A so với B | 0,92 (KTC 95% 0,81–1,05) | HR 0,9 (KTC 95% 0,8–1,1) |"])
+    assert van[3] == "| A so với B | 0,92 (0,81–1,05) | HR 0,9 (KTC 95% 0,8–1,1) |"
+
+
+def test_ghi_chu_gop_mang_luoi_khong_noi_chuyen_bo_may():
+    van = (ROOT / "tools" / "mo_hinh_gop_mang_luoi.py").read_text(encoding="utf-8")
+    ghi_chu = van[van.index('"ghi_chu": ('):van.index('"nguon": list(NGUON)')]
+    assert "bộ máy" not in ghi_chu and "do người thẩm định đánh " in ghi_chu
 
 
 def test_ty_le_dap_ung_mot_nhanh_in_phan_tram():

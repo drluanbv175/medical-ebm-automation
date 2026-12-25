@@ -91,6 +91,8 @@ def _dien_nhu_nguoi_that(text: str) -> str:
     return re.sub(r"_{3,}", "đã điền", text)
 
 
+#: đúng tạp chí mà bài ở G7 viết cho (25/12/2026: bài, thư và hồ sơ thẩm định phải cùng một tạp chí)
+TAP_CHI = "Tạp chí Y học Việt Nam"
 _METADATA_THU = {"title": "Nguồn thử nghiệm tổng hợp", "authors": ["Tác giả A", "Tác giả B"],
                  "journal": "Tạp chí thử nghiệm", "year": "2018"}
 
@@ -104,7 +106,7 @@ def _de_tai_g9_that(tmp_path: Path, monkeypatch, thiet_ke: str = "cohort",
     study, out, goc = _de_tai_g8_that(tmp_path, monkeypatch, thiet_ke)
     _ky_g8(study, out, goc)
     assert _cham8(study, out, goc)["status"] == G8Q.STATUS_REVIEWED
-    ma, _in = _chay_g9(goc, study, monkeypatch, "--n-authors", "2", "--target-journal", "Journal of Test Medicine")
+    ma, _in = _chay_g9(goc, study, monkeypatch, "--n-authors", "2", "--target-journal", TAP_CHI)
     assert ma == 0
     for ten in (f"G9_A10_AUTHOR_INTEGRITY_{study}.md", f"G9_COVER_LETTER_{study}.md"):
         p = out / ten
@@ -127,6 +129,7 @@ def _de_tai_g9_that(tmp_path: Path, monkeypatch, thiet_ke: str = "cohort",
     CCR.write_retraction_receipt(study, list(pmid_a12), {p: {"status": "ok"} for p in pmid_a12})
     CCM.write_metadata_receipt(study, list(pmid_a12), {p: {"status": "resolved", **_METADATA_THU} for p in pmid_a12})
     readiness = _complete_readiness(study, 2)
+    readiness["venue_due_diligence"]["target_journal"] = TAP_CHI
     readiness["ai_disclosure"].update({"ai_used": True, "tools": ["Claude (Anthropic)"],
                                        "purposes": ["hỗ trợ soạn khung bản thảo"]})  # khớp gate_params.G8 (G8-08)
     if thiet_ke == "rct":

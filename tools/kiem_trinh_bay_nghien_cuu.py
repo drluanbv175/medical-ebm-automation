@@ -447,12 +447,20 @@ def loc_theo_cua_ra(chu: str) -> str:
     """Bỏ khỏi phép đo (thay bằng khoảng trắng cùng độ dài, giữ số dòng) đúng những vùng CỬA RA cố ý giữ nguyên — để bộ
     đo và cửa ra theo MỘT quy tắc, không có «đỏ vĩnh viễn» do hai bên hiểu khác nhau:
       · lời trích trong “…” (nguyên văn của nguồn/biên bản);
-      · đoạn/ô tiếng nước ngoài đủ dài (`chuan_trinh_bay.la_doan_tieng_nuoc_ngoai`);
+      · đoạn/ô tiếng nước ngoài đủ dài (`chuan_trinh_bay.la_doan_tieng_nuoc_ngoai`), cả mục tóm tắt tiếng Anh;
       · gán giá trị kiểu mã («cov_type="HC0"») và ô chuỗi tìm kiếm có toán tử Boole (giữ ngoặc thẳng của cú pháp)."""
     import chuan_trinh_bay as CTB  # noqa: PLC0415
 
     ra: List[str] = []
+    trong_abstract = False
     for d in chu.split("\n"):
+        if CTB.DE_MUC_TOM_TAT_ANH_RE.fullmatch(d.strip()):
+            trong_abstract = True
+        elif d.startswith("#"):
+            trong_abstract = False
+        if trong_abstract:
+            ra.append(" " * len(d))
+            continue
         if d.lstrip().startswith("|") and not re.match(r"^\|[-\s|:]+\|$", d.strip()):
             o = d.split("|")
             o = [(" " * len(x) if (0 < i < len(o) - 1 and (CTB.la_doan_tieng_nuoc_ngoai(x)

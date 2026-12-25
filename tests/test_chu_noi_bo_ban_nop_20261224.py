@@ -190,7 +190,7 @@ def test_ban_sach_noi_day_cau_ke_phan_tich_ngoai_bang(out):  # noqa: F811
         encoding="utf-8", newline="\n")
     van = VAN.replace("**`DN_ca_day_du`**", "**§5 Phân tích nhạy cảm:**\n\n**`DN_ca_day_du`**")
     sach = BN.ban_sach(van, out, MA)[0]
-    assert "Phân tích định trước không nằm trong bảng trên, số ở phần Kết quả bổ sung: phân tích ca đầy đủ." in sach
+    assert "Phân tích định trước không nằm trong Bảng 2, số ở phần Kết quả bổ sung: phân tích ca đầy đủ." in sach
 
 
 def test_bo_phan_gia_lap_do_khi_bang_dien_giai_mat_dong(tmp_path):

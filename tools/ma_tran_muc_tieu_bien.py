@@ -919,6 +919,18 @@ _PHIEU_KET_CUC = re.compile(r"(?:^|_)(?:theo_doi|ket_cuc|bien_co|ton_hai|follow|
 _NHAN_TG_THEO_DOI = re.compile(r"thoi gian theo doi|follow-?up (?:time|duration)|duration of follow")
 #: nhãn nói phép đo ở một mốc sau khi vào («tuần 12», «tháng 6»); «trong 12 tháng trước» có số đứng trước nên không khớp
 _NHAN_MOC_SAU = re.compile(r"\b(?:tuan|thang) (?:thu )?[1-9]\d*\b")
+#: 26/12/2026: 10 trong 59 bài có hàng đo SAU khi vào ở bảng mang tên «Đặc điểm nền» (thời gian theo dõi, lý do kết thúc
+#: theo dõi, số tháng dùng thuốc sau mốc 0). Đề tài khai «mô tả» nên bảng giữ hàng đó, chú thích phải nói rõ
+_NHAN_DO_SAU = re.compile(r"\b(?:thoi gian|ly do ket thuc|ly do ngung|tinh trang) theo doi\b|\bmat (?:theo doi|dau)\b|"
+                          r"\b(?:sau|tinh tu|ke tu) moc (?:0|khoi dau)\b|\bfollow-?up (?:time|duration)\b|"
+                          r"\b(?:o|tai|sau) (?:tuan|thang) (?:thu )?[1-9]\d*\b")
+
+
+def nhan_do_sau_khi_vao(nhan: Iterable[str]) -> List[str]:
+    """Nhãn của biến đo sau khi vào nghiên cứu. Nơi gọi chỉ dùng cho thiết kế có theo dõi: ở nghiên cứu cắt ngang, «thời
+    gian theo dõi bệnh» là đặc điểm lúc vào."""
+    return [n for n in nhan if _NHAN_DO_SAU.search(bo_dau(n))
+            and not re.search(r"\btruoc (?:khi|ngay|moc|luc)\b", bo_dau(n))]
 
 
 def _nguon_cong_thuc(r: Mapping[str, str]) -> List[str]:

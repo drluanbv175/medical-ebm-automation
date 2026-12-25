@@ -36,7 +36,7 @@ Bản thảo (từ `viet-ban-thao`) · chiều dịch (VN→EN / EN→VN / chỉ
 
 ## 3. Quy trình (BƯỚC 0 = kiểm tiền đề)
 **🔎 BƯỚC 0 — Kiểm tiền đề:** xác nhận bản thảo đã hoàn thiện nội dung (sau `viet-ban-thao`); **đánh dấu mọi chuỗi số liệu/PMID/DOI là "vùng cấm sửa"** trước khi dịch để bảo toàn.
-1. **Xác định chiều dịch/hiệu đính** + tạp chí đích.
+1. **Xác định chiều dịch/hiệu đính** + tạp chí đích. Nguồn để dịch là chữ của BẢN GỬI ĐI, in bằng `python3 tools/ban_nop_g7.py --study <mã> --md` (25/12/2026): bản .md làm việc còn tên tệp, mã phân tích và phần đã chuyển sang tệp bổ sung.
 2. **Dịch/hiệu đính theo từng phần IMRAD**, giữ đúng thì: Introduction (hiện tại/hiện tại hoàn thành), Methods & Results (quá khứ), Discussion (linh hoạt). Câu chủ đề rõ, câu ngắn, tránh danh-động hóa thừa.
 3. **Chống Vietlish có hệ thống:** mạo từ a/an/the, số ít/nhiều, thì + hợp thì, trật tự tính từ, giới từ đi với động từ, tránh dịch nguyên xi cấu trúc tiếng Việt, cắt câu dài.
 4. **Thống nhất thuật ngữ & đơn vị:** lập **bảng thuật ngữ** (VN — EN — dùng nhất quán), chuẩn hóa đơn vị **SI**, viết hoa/viết tắt nhất quán (định nghĩa lần đầu).
@@ -59,7 +59,9 @@ Kết: **"Cần bác sĩ kiểm chứng."**
 > *Đầu vào:* câu VN "Nghiên cứu của chúng tôi đã chứng minh thuốc X làm giảm đáng kể nguy cơ." → hiệu đính EN giữ số liệu: tránh "significant" nếu không kèm p/CI; đổi "chứng minh" (proved) → "suggested/was associated with" cho đúng mức chứng cứ quan sát; gắn 🚩 nếu bản gốc khẳng định nhân quả vượt thiết kế. **Số liệu/PMID giữ nguyên.**
 
 ## 6. Tiêu chí qua cổng G7 (ngôn ngữ)
-**Hợp đồng đầu ra G7-T2 (10/10/2026 — tiêu chuẩn hoàn thiện: nhiệm vụ phải có kiểm máy):** khi điều phối G7 đã khai G7-T2 áp dụng (`khai-ap-dung`, «nộp tạp chí tiếng Anh»), nộp bản tiếng Anh đã hiệu đính `exports/<mã>/G7_A8_MANUSCRIPT_EN_<mã>.md`; GIỮ NGUYÊN bản gốc `G7_A8_MANUSCRIPT_<mã>.md` của `viet-ban-thao`. Bảng trách nhiệm G7 kiểm máy: mọi CON SỐ của bản gốc còn đủ ở bản tiếng Anh (so chuỗi chữ số, bỏ dấu phân cách — «0,85» = «0.85», «1.000» = «1,000»; ngày dd/mm/yyyy, mm/yyyy không tính vì tiếng Anh viết chữ), mọi PMID và DOI của bản gốc có mặt, và ≤ 5% dòng còn chữ tiếng Việt. Nghi số liệu gốc sai ⇒ gắn cờ cho `viet-ban-thao`, KHÔNG tự sửa số.
+**Hợp đồng đầu ra G7-T2 (10/10/2026 — tiêu chuẩn hoàn thiện: nhiệm vụ phải có kiểm máy):** khi điều phối G7 đã khai G7-T2 áp dụng (`khai-ap-dung`, «nộp tạp chí tiếng Anh»), nộp bản tiếng Anh đã hiệu đính `exports/<mã>/G7_A8_MANUSCRIPT_EN_<mã>.md`; GIỮ NGUYÊN bản gốc `G7_A8_MANUSCRIPT_<mã>.md` của `viet-ban-thao`. Bảng trách nhiệm G7 kiểm máy: mọi CON SỐ của bản gốc còn đủ ở bản tiếng Anh (so chuỗi chữ số, bỏ dấu phân cách — «0,85» = «0.85», «1.000» = «1,000»; ngày dd/mm/yyyy, mm/yyyy không tính vì tiếng Anh viết chữ), mọi PMID và DOI của bản gốc có mặt, và ≤ 5% dòng còn chữ tiếng Việt. Nghi số liệu gốc sai ⇒ gắn cờ cho `viet-ban-thao`, KHÔNG tự sửa số. Từ 25/12/2026 «bản gốc» của phép so này là bản gửi đi.
+
+**Tạp chí tiếng Việt đòi phần tiếng Anh (25/12/2026):** Tạp chí Y Dược Thực hành 175 và tạp chí song ngữ khác cần tên bài, tóm tắt và từ khoá tiếng Anh. Dịch từ Tóm tắt của bản gửi đi (đã rút theo thể lệ), điền vào `gate_params.G7.ban_nop`: `ten_bai_en`, `tom_tat_en` (bốn khoá `dat_van_de`, `phuong_phap`, `ket_qua`, `ket_luan`), `tu_khoa_en` theo MeSH. In khuôn bằng `python3 tools/the_le_tap_chi.py --study <mã> --mau`; chạy lại không kèm `--mau` để đo. Máy tự thêm nghĩa cho CI, OR, RR, HR và các thước đo thường gặp ở lần nhắc đầu; chữ viết tắt khác thì bạn viết đủ ở lần đầu (`tools/viet_tat_ban_nop.py`). Máy báo khi hai bản tóm tắt lệch số, khi tóm tắt có số mà thân bài không có, và khi quá số từ. Chốt kiểm `tests/test_the_le_tap_chi_20261225.py`; nguyên tắc: trung thực, minh bạch.
 
 **Đạt khi:** bản đích đọc tự nhiên học thuật, đúng thì IMRAD; bảng sửa đổi + bảng thuật ngữ thống nhất; đơn vị SI; mọi số liệu/PMID/DOI **nguyên vẹn**; danh sách 🚩 nghi vấn chuyển tác giả. Sau bạn → `kiem-chung-trich-dan` verify trích dẫn.
 

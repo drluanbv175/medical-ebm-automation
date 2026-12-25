@@ -1413,10 +1413,21 @@ def dung_tep_nop_kem(out_dir: Path, study: str, tap_chi: str, readiness_path: Pa
     except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         return bam
     goi, ten = hs.get("final_package"), f"REPORTING_CHECKLIST_{study}.md"
-    if isinstance(goi, dict) and (out_dir / ten).is_file() and not str(goi.get("reporting_checklist_path") or "").strip():
+    if not isinstance(goi, dict):
+        return bam
+    doi = []
+    if (out_dir / ten).is_file() and not str(goi.get("reporting_checklist_path") or "").strip():
         goi["reporting_checklist_path"] = ten
+        doi.append(f"reporting_checklist_path tới {ten}")
+    # phần bổ sung ở tệp riêng (thể lệ tạp chí đích): có tệp thì gói nộp phải kê, hết dùng thì gỡ khỏi gói
+    phu, ds = BN.tep_word_bo_sung(out_dir, study), goi.get("supplements_paths")
+    ds = ds if isinstance(ds, list) else []
+    if phu.is_file() != (phu.name in ds):
+        goi["supplements_paths"] = [*ds, phu.name] if phu.is_file() else [x for x in ds if x != phu.name]
+        doi.append(f"supplements_paths {'thêm' if phu.is_file() else 'gỡ'} {phu.name}")
+    if doi:
         readiness_path.write_text(json.dumps(hs, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-        print(f"  -> Đã trỏ final_package.reporting_checklist_path tới {ten}")
+        print(f"  -> Đã ghi final_package: {'; '.join(doi)}")
     return bam
 
 

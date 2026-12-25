@@ -707,12 +707,13 @@ def test_dau_cuoi_g7_doc_tu_dien_g5_that_va_dung_nhap_tu_g6(tmp_path, monkeypatc
     # 05/12/2026: tóm tắt mang nguồn gốc đúng bộ khoá (sha256 manifest + sha256 ĐO trên tệp khoá lúc chạy) như bộ máy
     # thật ghi — thiếu sha đo lúc chạy là G6-AUTO-14 chặn đúng; sửa đồ gá, không nới cổng.
     from tests import _g6_luot_chay_tron as _G6LT  # noqa: PLC0415
-    _ghi_tom_tat(out, _G6LT.co_nguon_goc(_tom_tat_nhi_phan(
+    tom = _G6LT.co_nguon_goc(_tom_tat_nhi_phan(
         study=study, n_total=6, missing_data={"n_total": 6, "n_complete_cases": 6, "pct_complete": 100.0},
         table1={"n_per_group": {"0": 3, "1": 3}},
         # 24/12/2026: SAP §4 của thuần tập nay chốt ĐÚNG MỘT phương pháp (Poisson sai số vững, không còn «Poisson hoặc
         # logistic») ⇒ tóm tắt của lượt chạy phải có khối Poisson, thiếu là G6-AUTO-09 chặn đúng; sửa đồ gá
-        poisson_pr=dict(_G6LT._HO_THU)["poisson"]["poisson_pr"]), out))
+        poisson_pr=dict(_G6LT._HO_THU)["poisson"]["poisson_pr"]), out)
+    _ghi_tom_tat(out, tom)
     _G6LT.cap_nhat_gia_dinh(out)  # 05/12/2026 (G6-AUTO-15): lượt chạy ghi tóm tắt + khối giả định của chỉ mục cùng lúc
     assert _chay_g7(goc, study, monkeypatch) == GC.EXIT_BLOCKED, \
         "có nháp Kết quả: guardrail không chặn (mã 3), vẫn DỪNG chờ bác sĩ đối chiếu (mã 2)"
@@ -726,3 +727,12 @@ def test_dau_cuoi_g7_doc_tu_dien_g5_that_va_dung_nhap_tu_g6(tmp_path, monkeypatc
     assert _ck(bao, "G7-AUTO-06")["status"] == "PASS", "nháp không sinh khẳng định trần"
     assert "khớp bản thảo" in _ck(bao, "G7-AUTO-03")["evidence"]
     assert _ck(bao, "G7-AUTO-03")["status"] == "REVIEW", "results_final chưa đặt ⇒ chưa phải kết quả đã chốt"
+    # 25/12/2026: Bảng 1 in cột p thì bài nói kiểm định nào đã chạy, theo đúng tóm tắt G6 của lượt đó
+    assert "Giá trị p:" not in text, "Bảng 1 không có hàng nào mang p"
+    tom["table1"]["rows"] = [{"variable": "age", "type": "continuous", "p": 0.8, "test": "Welch's t-test",
+                              "gia_tri": {"0": "60.0 ± 5.0", "1": "61.0 ± 4.0"}}]
+    _ghi_tom_tat(out, tom)
+    _chay_g7(goc, study, monkeypatch)
+    text = (out / f"G7_A8_MANUSCRIPT_{study}.md").read_text(encoding="utf-8")
+    assert "| Tuổi (năm) | 60,0 ± 5,0 | 61,0 ± 4,0 | 0,8 |" in text and \
+        "*Giá trị p: biến định lượng dùng kiểm định t Welch; không hiệu chỉnh cho nhiều phép so sánh.*" in text

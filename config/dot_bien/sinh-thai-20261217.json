@@ -333,16 +333,16 @@
       "ma": "ST-G7-DLCN",
       "chot": "[Sinh thái] Bản thảo nêu dữ liệu ẩn danh (K18 Việt Nam DLCN)",
       "tep": "tools/run_g7_auto.py",
-      "cu": "mức phơi nhiễm của khu vực) — dữ liệu ẩn danh, không gắn với người nào; nhóm",
-      "moi": "mức phơi nhiễm của khu vực) — không gắn với người nào; nhóm",
+      "cu": "mức phơi nhiễm của khu vực), đã ẩn danh, không gắn với người nào.",
+      "moi": "mức phơi nhiễm của khu vực), không gắn với người nào.",
       "test": "tests/test_bien_the_sinh_thai_20261217.py"
     },
     {
       "ma": "ST-G7-KHOI-BIEN-THE",
       "chot": "[Sinh thái] Khối G7 riêng chỉ cho biến thể ecological",
       "tep": "tools/run_g7_auto.py",
-      "cu": "    if BTTK.ma_bien_the(meta) != \"ecological\":\n        return ra\n    ra[\"phuong_phap_3\"] += [\"Bảo vệ dữ liệu",
-      "moi": "    if BTTK.ma_bien_the(meta) != \"ecological_tat\":\n        return ra\n    ra[\"phuong_phap_3\"] += [\"Bảo vệ dữ liệu",
+      "cu": "    if BTTK.ma_bien_the(meta) != \"ecological\":\n        return ra\n    # 26/12/2026: không in sẵn",
+      "moi": "    if BTTK.ma_bien_the(meta) != \"ecological_tat\":\n        return ra\n    # 26/12/2026: không in sẵn",
       "test": "tests/test_bien_the_sinh_thai_20261217.py"
     },
     {

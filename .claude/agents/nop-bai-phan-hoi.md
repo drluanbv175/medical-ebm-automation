@@ -316,6 +316,7 @@ Trân trọng, [Tên tác giả liên hệ]
 
 - Bài đổi sau khi dựng ⇒ G9-AUTO-05 báo tệp cũ. Chạy `python3 tools/run_g9_auto.py --study <mã> --chi-tep-nop-kem`: chỉ dựng lại hai tệp này, giữ nguyên gói A10 tác giả đã điền.
 - Tệp `.md` tác giả đã sửa thì máy giữ, chỉ dựng lại bản Word từ đó.
+- Bài gửi đi cũng xét ở G9-AUTO-05 (25/12/2026): chưa đúng thể lệ của tạp chí đích (`python3 tools/the_le_tap_chi.py --study <mã>`), Word cũ hơn bài, hoặc `final_package.supplements_paths` thiếu tệp phần bổ sung ⇒ chưa đạt. Đổi tạp chí thì chạy `run_g9_auto.py --target-journal "<tên>"` rồi `python3 tools/ban_nop_g7.py --study <mã> --ghi`; hồ sơ thẩm định `venue_due_diligence.target_journal` phải cùng tên. Số từ, bảng, hình trong thư đếm trên đúng bài đã áp thể lệ.
 - Chốt kiểm `tests/test_tep_nop_kem_20261225.py`; nguyên tắc: trung thực (chưa khai thì để ô chờ) · kiểm soát chất lượng (số từ, bảng, hình, tài liệu đếm trên bản gửi đi).
 
 ## CƠ CHẾ MỞ KHÓA G9

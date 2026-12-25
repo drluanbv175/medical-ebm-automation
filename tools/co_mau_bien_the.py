@@ -255,7 +255,7 @@ import math
 import re
 import sys
 from statistics import NormalDist
-from typing import Any, Dict, List, Mapping, Optional, Sequence
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -1732,8 +1732,8 @@ def _tinh_giai_thua(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
              f"lực mẫu {_pt(kq['luc_a'])} phát hiện hiệu số {_vs(abs(da))} của yếu tố A và {_pt(kq['luc_b'])} "
              f"phát hiện hiệu số {_vs(abs(db))} của yếu tố B trong phân tích giai thừa (hiệu chỉnh yếu tố kia), "
              f"độ lệch chuẩn {_vs(sd)}{ancova}; công thức N = 4(z₁₋α/₂ + z₁₋β)²σ²(1 − ρ²)/Δ² cho mỗi yếu tố, lấy "
-             f"N lớn hơn (Montgomery 2003), α hai phía {_vs(alpha)} cho mỗi so sánh chính; GIẢ ĐỊNH KHÔNG TƯƠNG "
-             f"TÁC giữa hai yếu tố — phát hiện tương tác cùng độ lớn cần khoảng 4 lần cỡ mẫu{tuong_tac}")
+             f"N lớn hơn (Montgomery 2003), α hai phía {_vs(alpha)} cho mỗi so sánh chính; giả định không tương "
+             f"tác giữa hai yếu tố — phát hiện tương tác cùng độ lớn cần khoảng 4 lần cỡ mẫu{tuong_tac}")
     return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [_nghin(kq["n"]) + " người"]}
 
 
@@ -1930,8 +1930,8 @@ def _tinh_iptw(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
         return {"loi": [f"bộ tính không chạy được: {exc}"], "ket_qua": None, "mo_ta": "", "can_co": []}
     hieu = (f"tỷ lệ kết cục {_vs(ts['p1'])} so với {_vs(ts['p0'])}" if ket_cuc == "nhi_phan"
             else f"hiệu trung bình {_vs(ts['hieu_ung'])} (độ lệch chuẩn {_vs(ts['sd'])})")
-    b1 = f"; Bảng 1 của bài cho {_vn(kq['vif_bang_1'], 3)}" if kq["vif_bang_1"] is not None else \
-        "; ngoài miền Bảng 1 của bài"
+    b1 = f"; bảng tra của bài đó cho {_vn(kq['vif_bang_1'], 3)}" if kq["vif_bang_1"] is not None else \
+        "; ngoài miền bảng tra của bài đó"
     canh = (" — cảnh báo: VIF ≥ 2, cỡ mẫu hiệu dụng còn dưới một nửa (Austin 2021 Hình 2)" if kq["vif"] >= 2 else "")
     mo_ta = (f"{_nghin(kq['n'])} người (khoảng {_nghin(kq['n_dieu_tri'])} người điều trị), tính theo Austin 2021: cỡ "
              f"mẫu thử nghiệm ngẫu nhiên hai nhóm cùng tỷ lệ điều trị {_vs(so['ty_le_dieu_tri'])} là "
@@ -2564,8 +2564,10 @@ def _tinh_n_cua_1(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
         return {"loi": [f"bộ tính không chạy được: {exc}"], "ket_qua": None, "mo_ta": "", "can_co": []}
     mo_ta = (f"{_nghin(kq['n'])} người, mỗi người {kq['so_chu_ky']} chu kỳ (cặp giai đoạn A/B thứ tự ngẫu nhiên); "
              f"tính theo mô hình hiệu trong chu kỳ của Jiang 2025 với thành phần tương tác điều trị × người của Senn "
-             f"2019: phương sai hiệu từng người ψ² + 2σ²/k = {_vn(kq['phuong_sai_nguoi'], 2)}, kiểm định t một mẫu "
-             f"bậc tự do n − 1, α hai phía {_vs(alpha)}; lực mẫu {_pt(kq['luc'])}")
+             f"2019: độ lệch chuẩn trong người mỗi giai đoạn {_vs(sd)} (σ), độ lệch chuẩn của đáp ứng giữa người "
+             f"{_vs(psi)} (ψ), phương sai hiệu từng người ψ² + 2σ²/k = {_vn(kq['phuong_sai_nguoi'], 2)}, kiểm định t "
+             f"một mẫu bậc tự do n − 1, α hai phía {_vs(alpha)}; lực mẫu {_pt(kq['luc'])} phát hiện hiệu số "
+             f"{_vs(abs(d))}")
     return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{_nghin(kq['n'])} người"]}
 
 
@@ -2579,6 +2581,51 @@ def _nap_hqpd():
 
 def _ten_he_so(he_so: str) -> str:
     return "mức" if he_so == "muc" else "độ dốc"
+
+
+# ─────────────────────────────────────────────────────────────────────────── đơn vị trong lời công thức (26/12/2026)
+#: đơn vị khai trong ngoặc ở cách đo kết cục («huyết áp tâm thu phòng khám (mmHg)»); chỉ nhận chữ là đơn vị thật
+_DON_VI_KHAI = re.compile(r"\((%|điểm|ngày|giờ|phút|giây|mmHg|kPa|cm|mm|m|kg|g|mg|kg/m²|"
+                          r"(?:[µumnp]?(?:mol|g|L|U|IU|Eq)|mL|U|IU)/[^\s()]{1,14}(?: m²)?)\)")
+_THOI_GIAN_KHAI = re.compile(r"\b(ngày|tuần|tháng|năm|giờ)\b", re.IGNORECASE)
+#: con số cần đơn vị: hiệu cần phát hiện và độ lệch chuẩn của kết cục
+_SO_CAN_DON_VI = re.compile(
+    r"((?:phát hiện (?:hiệu số|hiệu độ dốc|thay đổi (?:mức|độ dốc|trung bình))|hiệu trung bình"
+    r"|độ lệch chuẩn(?: của hiệu| của kết cục| trong người(?: mỗi giai đoạn)?| của đáp ứng giữa người)?) )"
+    r"([−-]?\d+(?:,\d+)?)(?!\d|,\d| ?%| (?:điểm|mỗi (?:ngày|tuần|tháng|năm|giờ)))")
+
+
+def don_vi_ket_cuc(ket_cuc: Any) -> Tuple[str, str]:
+    """(đơn vị của kết cục liên tục, đơn vị thời gian) theo lời khai ở G1; điều chưa khai thì để rỗng, không đoán."""
+    kc = ket_cuc if isinstance(ket_cuc, Mapping) else {}
+    do = str(kc.get("measure") or "")
+    m = _DON_VI_KHAI.search(do) or _DON_VI_KHAI.search(str(kc.get("name") or ""))
+    dv = "" if m is None or "liên tục" not in str(kc.get("type") or "").lower() else m[1]
+    moi = re.search(r"\bmỗi (ngày|tuần|tháng|năm|giờ)\b", do)  # tỷ suất: «liều bỏ lỡ mỗi ngày theo dõi»
+    tg = moi or _THOI_GIAN_KHAI.search(str(kc.get("timepoint") or ""))
+    return "điểm phần trăm" if dv == "%" else dv, tg[1].lower() if tg else ""
+
+
+def them_don_vi(mo_ta: str, ket_cuc: Any) -> str:
+    """Lời công thức mang đơn vị của kết cục và của thời gian.
+
+    26/12/2026 (đọc đoạn Cỡ mẫu của 59 bài thử): bảy bài in «phát hiện hiệu số 5 … độ lệch chuẩn 22», «hiệu độ dốc 1 mỗi
+    đơn vị thời gian», «0,1 mỗi đơn vị thời gian, thời gian theo dõi trung bình 170» — thiếu đơn vị thì không tính lại
+    được và không biết hiệu số đó lớn hay nhỏ."""
+    dv, tg = don_vi_ket_cuc(ket_cuc)
+    if isinstance(ket_cuc, Mapping) and "nhị phân" in str(ket_cuc.get("type") or "").lower():
+        mo_ta = re.sub(r"(phát hiện hiệu số )(?=0,\d)", r"\1tỷ lệ ", mo_ta)
+    if dv:
+        cu = mo_ta
+        mo_ta = _SO_CAN_DON_VI.sub(lambda m: m[0] if cu.startswith(f" {dv}", m.end()) else f"{m[0]} {dv}", cu)
+    if tg:
+        mo_ta = mo_ta.replace("mỗi đơn vị thời gian", f"mỗi {tg}")
+        mo_ta = re.sub(r"(ở các thời điểm \d+(?:,\d+)?(?:; \d+(?:,\d+)?)+)(?=;)", rf"\1 ({tg})", mo_ta)
+        mo_ta = re.sub(r"(thời gian theo dõi trung bình \d+(?:,\d+)?)(?!\d|,\d| (?:ngày|tuần|tháng|năm|giờ))",
+                       rf"\1 {tg}", mo_ta)
+        if dv:
+            mo_ta = re.sub(rf"(thay đổi độ dốc [−-]?\d+(?:,\d+)? {re.escape(dv)})(?! mỗi)", rf"\1 mỗi {tg}", mo_ta)
+    return mo_ta
 
 
 # ───────────────────────────────────────────────────────────────────────────── kiểm khối co_mau.tham_so
@@ -2688,8 +2735,12 @@ def tinh(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
                                f"2007) — cần ≥ {kq['so_cum']} cụm")
                 kq = {**kq, "so_cum": int(so_cum), "luc": luc_khai,
                       "tong_nguoi": round(int(so_cum) * (buoc + 1) * so["n_moi_cum_ky"])}
-            mo_ta = (f"{kq['so_cum']} cụm × {buoc} bước ({kq['so_giai_doan']} giai đoạn), {kq['tong_nguoi']} người; "
-                     f"lực {_pt(kq['luc'])} (Hussey & Hughes 2007, α hai phía {_vs(alpha)})")
+            # 26/12/2026: bài bậc thang và bài bắt chéo chỉ nêu lực, không nêu ICC hay độ lệch chuẩn nên người đọc không
+            # tính lại được cỡ mẫu (CONSORT 2025 mục 16a; bản mở rộng cho thiết kế bậc thang mục 7a)
+            mo_ta = (f"{kq['so_cum']} cụm × {buoc} bước ({kq['so_giai_doan']} giai đoạn), "
+                     f"{_vs(so['n_moi_cum_ky'])} người mỗi cụm mỗi giai đoạn, {kq['tong_nguoi']} người; "
+                     f"lực {_pt(kq['luc'])} phát hiện hiệu số {_vs(abs(so['hieu_ung']))} với độ lệch chuẩn của kết cục "
+                     f"{_vs(so['sd'])} và ICC {_vs(so['icc'])} (Hussey & Hughes 2007, α hai phía {_vs(alpha)})")
             return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{kq['so_cum']} cụm"]}
         if ma == "single_arm":
             beta = _so(tham_so.get("beta")) or 0.20
@@ -2746,9 +2797,10 @@ def tinh(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
                 return {"loi": [], "ket_qua": None, "chua_do": True, "can_co": [],
                         "mo_ta": "⚪ bộ tính bắt chéo cần scipy (t không trung tâm) — môi trường này thiếu; con số ở "
                                  "co_mau do thống kê viên tính và khai nguồn"}
-            mo_ta = (f"{kq['n']} người ({kq['moi_trinh_tu']} mỗi trình tự AB/BA); lực {_pt(kq['luc'])} (Julious 2004 — "
-                     f"so sánh trong người; công thức lực chính xác theo phân phối t không trung tâm, bậc tự do "
-                     f"n − 2, α hai phía {_vs(alpha)})")
+            mo_ta = (f"{kq['n']} người ({kq['moi_trinh_tu']} mỗi trình tự AB/BA); lực {_pt(kq['luc'])} phát hiện hiệu "
+                     f"số {_vs(abs(so['hieu_ung']))} giữa hai can thiệp với độ lệch chuẩn trong người "
+                     f"{_vs(so['sd_trong'])} (Julious 2004 — so sánh trong người; công thức lực chính xác theo phân "
+                     f"phối t không trung tâm, bậc tự do n − 2, α hai phía {_vs(alpha)})")
             return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{kq['n']} người"]}
         if ma == "interrupted_time_series":
             return _tinh_its(so, tham_so, alpha, loi)

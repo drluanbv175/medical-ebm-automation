@@ -1,0 +1,20 @@
+{
+ "ma": "TD-20261225-v2-160",
+ "phien_ban": 2,
+ "luc": "2026-12-25T19:54:50Z",
+ "ly_do": "Mã đột biến KN-CAN-MANH-DOT-BIEN có đủ khoá theo khuôn của sổ.",
+ "tep": [
+  "config/dot_bien/kiem-nhanh-truoc-day-20261216.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "df8ba2d88e43542ce25e27babadb1dbeb94ab361"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

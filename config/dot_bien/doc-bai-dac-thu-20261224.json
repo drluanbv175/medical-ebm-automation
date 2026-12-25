@@ -1,733 +1,805 @@
 {
-  "ghi_chu": "Đọc bài ca–thuần tập và chuỗi ca tự đối chứng như phản biện (24/12/2026)",
-  "dot_bien": [
-    {
-      "ma": "DT-SCCS-CHIEU",
-      "chot": "[Đọc bản sạch như phản biện 24/12] phơi nhiễm phụ thuộc biến cố phải nói đúng chiều lệch",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "thap = kt[\"irr\"] < 1",
-      "moi": "thap = kt[\"irr\"] > 1",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_phoi_nhiem_phu_thuoc_bien_co_phai_noi_chieu_lech"
-    },
-    {
-      "ma": "DT-SCCS-MO-HINH",
-      "chot": "[Đọc bản sạch như phản biện 24/12] mô hình chính đã tách khoảng trước phơi nhiễm thì không nói lệch",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "        if kt.get(\"mo_hinh\") == \"phu\":\n            cau +=",
-      "moi": "        if kt:\n            cau +=",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_phoi_nhiem_phu_thuoc_bien_co_phai_noi_chieu_lech"
-    },
-    {
-      "ma": "DT-GIA-DINH-NGUONG",
-      "chot": "[Đọc bản sạch như phản biện 24/12] giả định giữ thì không nói bị bác bỏ",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "not isinstance(p, bool) and p < 0.05\n\n    kt =",
-      "moi": "not isinstance(p, bool) and p < 0.5\n\n    kt =",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_gia_dinh_giu_hoac_khong_do_duoc_thi_khong_noi"
-    },
-    {
-      "ma": "DT-GIA-DINH-MO-HINH",
-      "chot": "[Đọc bản sạch như phản biện 24/12] xét giả định ở mô hình hiệu chỉnh trước mô hình thô",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "for k in (\"adjusted\", \"crude\") if isinstance(sv.get(k), dict)), {})\n    sc =",
-      "moi": "for k in (\"crude\", \"adjusted\") if isinstance(sv.get(k), dict)), {})\n    sc =",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_gia_dinh_giu_hoac_khong_do_duoc_thi_khong_noi"
-    },
-    {
-      "ma": "DT-GIA-DINH-DAC-THU",
-      "chot": "[Đọc bản sạch như phản biện 24/12] hazard không tỷ lệ ở cạnh tranh và ca–thuần tập",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "in (\"canh_tranh\", \"ca_thuan_tap\") and _bac(tl.get(\"p\"))",
-      "moi": "in () and _bac(tl.get(\"p\"))",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_hazard_khong_ty_le_thi_noi_hr_la_trung_binh"
-    },
-    {
-      "ma": "DT-GIA-DINH-DA-BAN",
-      "chot": "[Đọc bản sạch như phản biện 24/12] tác giả đã bàn về giả định thì không thêm câu",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "if not bb or re.search(_DA_BAN_GIA_DINH[bb[0]], str(da_viet or \"\"), re.IGNORECASE):",
-      "moi": "if not bb:",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_han_che_chi_them_khi_tac_gia_chua_ban"
-    },
-    {
-      "ma": "DT-GIA-DINH-NOI",
-      "chot": "[Đọc bản sạch như phản biện 24/12] câu giả định bị bác bỏ có mặt ở Hạn chế",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "han_che_do_nhay_g7(out_dir, study, da_viet) + han_che_gia_dinh_g7(out_dir, da_viet)\n",
-      "moi": "han_che_do_nhay_g7(out_dir, study, da_viet)\n",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_thao_goi_cau_gia_dinh"
-    },
-    {
-      "ma": "DT-TRON-HAI-LAN",
-      "chot": "[Đọc bản sạch như phản biện 24/12] câu đối chiếu độ nhạy chép số gốc",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "_so_g6(round(x, 4)).replace(\".\", \",\")",
-      "moi": "f\"{x:.3f}\".replace(\".\", \",\")",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_cau_doi_chieu_do_nhay_khong_lam_tron_hai_lan"
-    },
-    {
-      "ma": "DT-TIEN-TO-DO-NHAY",
-      "chot": "[Đọc bản sạch như phản biện 24/12] tên phân tích không lặp chữ «độ nhạy»",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "t = re.sub(r\"^(?:phân tích )?độ nhạy",
-      "moi": "t = re.sub(r\"^(?:phân tích )độ nhạy",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_cau_doi_chieu_do_nhay_khong_lam_tron_hai_lan"
-    },
-    {
-      "ma": "DT-NHOM-TY-SUAT",
-      "chot": "[Đọc bản sạch như phản biện 24/12] bảng tỷ suất ca–thuần tập gọi nhóm bằng tên",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "else f'Nhóm {g}'}",
-      "moi": "else g}",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bang_ty_suat_ca_thuan_tap_goi_nhom_bang_ten"
-    },
-    {
-      "ma": "DT-NHOM-MOC",
-      "chot": "[Đọc bản sạch như phản biện 24/12] bảng mốc thời gian gọi nhóm bằng tên",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "f\"| Nhóm {g} | {_so_g6(m.get('moc'))}",
-      "moi": "f\"| {g} | {_so_g6(m.get('moc'))}",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bang_moc_nguy_co_canh_tranh_goi_nhom_bang_ten"
-    },
-    {
-      "ma": "DT-MOC-NGUYEN",
-      "chot": "[Đọc bản sạch như phản biện 24/12] mốc thời gian nguyên không kèm «,0»",
-      "tep": "tools/ban_nop_g7.py",
-      "cu": "r[j] = r[j].replace(\",0 \", \" \")",
-      "moi": "r[j] = r[j].replace(\",0 \", \",0 \")",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_nop_khong_in_so_nguyen_kem_phay_khong"
-    },
-    {
-      "ma": "DT-MOC-LE",
-      "chot": "[Đọc bản sạch như phản biện 24/12] cột mốc có phần lẻ thật thì giữ nguyên",
-      "tep": "tools/ban_nop_g7.py",
-      "cu": "and all(re.search(r\"\\d,0 $\", r[j]) for r in than)]",
-      "moi": "and any(re.search(r\"\\d,0 $\", r[j]) for r in than)]",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_nop_khong_in_so_nguyen_kem_phay_khong"
-    },
-    {
-      "ma": "DT-MOI-DON-VI",
-      "chot": "[Đọc bản sạch như phản biện 24/12] «mỗi 1000 đơn vị» không kèm «,0»",
-      "tep": "tools/ban_nop_g7.py",
-      "cu": "d = _MOI_N_DON_VI.sub(r\"\\1\", d)",
-      "moi": "d = _MOI_N_DON_VI.sub(r\"\\g<0>\", d)",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_nop_khong_in_so_nguyen_kem_phay_khong"
-    },
-    {
-      "ma": "DT-RECORD-131",
-      "chot": "[Đọc bản sạch như phản biện 24/12] mục lọc hồ sơ đọc số người thiếu dữ liệu của phân tích đặc thù",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "elif tt.get(\"loai_dac_thu\") in _LOAI_KE_THIEU and isinstance(tt.get(\"n_loai_thieu\"), int):",
-      "moi": "elif False:",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_loc_ho_so_cua_phan_tich_dac_thu"
-    },
-    {
-      "ma": "DT-PHAN-NHOM-NOI",
-      "chot": "[Đọc bản sạch như phản biện 24/12] ước lượng khác nhau giữa phân nhóm có mặt ở Hạn chế",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "        + han_che_phan_nhom_g7(out_dir, da_viet))",
-      "moi": "        )",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_thao_goi_cau_gia_dinh"
-    },
-    {
-      "ma": "DT-PHAN-NHOM-DA-BAN",
-      "chot": "[Đọc bản sạch như phản biện 24/12] tác giả đã bàn về phân nhóm thì không thêm câu",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "if not khac or _DA_BAN_PHAN_NHOM.search(str(da_viet or \"\")):",
-      "moi": "if not khac:",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_uoc_luong_khac_nhau_giua_phan_nhom_phai_vao_han_che"
-    },
-    {
-      "ma": "DT-PHAN-NHOM-NGUONG",
-      "chot": "[Đọc bản sạch như phản biện 24/12] ngưỡng khác nhau giữa phân nhóm theo SAP",
-      "tep": "tools/so_sanh_phan_nhom.py",
-      "cu": "return s[\"p\"] < (float(alpha) if isinstance(alpha, float) and 0 < alpha < 1 else 0.05)",
-      "moi": "return s[\"p\"] < 0.05",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_uoc_luong_khac_nhau_giua_phan_nhom_phai_vao_han_che"
-    },
-    {
-      "ma": "DT-SHR",
-      "chot": "[Đọc bản sạch như phản biện 24/12] bảng Fine–Gray ghi SHR",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "ra += _bang_hr_canh_tranh_g6(fg, cot_nhom, vai, \"SHR\")",
-      "moi": "ra += _bang_hr_canh_tranh_g6(fg, cot_nhom, vai)",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bang_fine_gray_ghi_shr_va_bang_theo_nguyen_nhan_ghi_hr"
-    },
-    {
-      "ma": "DT-TEN-CUOI-TIEU-DE",
-      "chot": "[Đọc bản sạch như phản biện 24/12] tên biến ở cuối tiêu đề bảng đổi thành nhãn",
-      "tep": "tools/ban_nop_g7.py",
-      "cu": "(?:[.;,:*()|=−–—]|$)|",
-      "moi": "(?:[.;,*()|=−–—]|$)|",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ten_bien_o_cuoi_tieu_de_bang_thanh_nhan"
-    },
-    {
-      "ma": "DT-LUONG-NHOM-GOI",
-      "chot": "[Đọc bản sạch như phản biện 24/12] cổng G7 gọi phép so số người từng nhóm",
-      "tep": "tools/g7_quality_gate.py",
-      "cu": "    if ln is not None:\n        ket.append(ln)\n",
-      "moi": "    if ln is not None:\n        pass\n",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_cong_g7_goi_doi_chieu_theo_nhom"
-    },
-    {
-      "ma": "DT-LUONG-NHOM-LECH",
-      "chot": "[Đọc bản sạch như phản biện 24/12] sơ đồ cùng tổng khác từng nhóm thì chặn",
-      "tep": "tools/g7_quality_gate.py",
-      "cu": "if any(sorted(x) == sorted(nhom) for x in cung_tong):",
-      "moi": "if cung_tong:",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_so_do_cung_tong_nhung_khac_tung_nhom_thi_chan"
-    },
-    {
-      "ma": "DT-LUONG-NHOM-BIEN-THE",
-      "chot": "[Đọc bản sạch như phản biện 24/12] nhánh trình tự/tổ hợp không phải nhóm so sánh",
-      "tep": "tools/g7_quality_gate.py",
-      "cu": "or G7.bien_the_g7(out_dir) in _NHANH_KHAC_NHOM:",
-      "moi": ":",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_khong_phai_nhom_so_sanh_hoac_khac_tong_thi_khong_doi_chieu"
-    },
-    {
-      "ma": "DT-LUONG-NHOM-TONG",
-      "chot": "[Đọc bản sạch như phản biện 24/12] khác tổng thì không phán",
-      "tep": "tools/g7_quality_gate.py",
-      "cu": "zip(*nhanh) if sum(x) == sum(nhom)]",
-      "moi": "zip(*nhanh)]",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_khong_phai_nhom_so_sanh_hoac_khac_tong_thi_khong_doi_chieu"
-    },
-    {
-      "ma": "DT-LUONG-GIA-LAP",
-      "chot": "[Đọc bản sạch như phản biện 24/12] sơ đồ giả lập chia theo cột ca/chứng của bài di truyền",
-      "tep": "tools/gia_lap_tron_vong.py",
-      "cu": "((ts.get(\"outcome\") or ts.get(\"nhom\")) if self.thiet_ke == \"case_control\" else",
-      "moi": "(ts.get(\"outcome\") if self.thiet_ke == \"case_control\" else",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_so_do_gia_lap_chia_nhanh_theo_cot_ca_chung"
-    },
-    {
-      "ma": "DT-PP-TRON-CAU",
-      "chot": "[Đọc bản sạch như phản biện 24/12] câu phương pháp không cắt giữa mệnh đề",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "_loi_van(kq.get(\"phuong_phap\"))",
-      "moi": "_mot_dong(kq.get(\"phuong_phap\"), 300)",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_cau_phuong_phap_tron_menh_de"
-    },
-    {
-      "ma": "DT-PP-TEN-RIENG",
-      "chot": "[Đọc bản sạch như phản biện 24/12] giữ chữ hoa của tên riêng đầu câu phương pháp",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "    return _ha_chu_dau(t)\n",
-      "moi": "    return t[:1].lower() + t[1:]\n",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_cau_phuong_phap_tron_menh_de"
-    },
-    {
-      "ma": "DT-SAO-CHU-THICH",
-      "chot": "[Đọc bản sạch như phản biện 24/12] giữ dấu sao của tên alen ở chú thích hình",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "re.compile(r\"\\*{2,}|(?<!\\w)\\*|\\*(?!\\w)\")",
-      "moi": "re.compile(r\"\\*\")",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_chu_thich_hinh_giu_dau_sao_cua_ten_alen"
-    },
-    {
-      "ma": "DT-SAO-WORD",
-      "chot": "[Đọc bản sạch như phản biện 24/12] bản Word không in nghiêng giữa hai tên alen",
-      "tep": "tools/md2docx_vn.py",
-      "cu": "(?<!\\w)\\*[^*].*?\\*(?!\\w)",
-      "moi": "\\*[^*].*?\\*",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_word_khong_in_nghieng_giua_hai_ten_alen"
-    },
-    {
-      "ma": "DT-TRUNG-CHINH",
-      "chot": "[Đọc bản sạch như phản biện 24/12] phân tích phụ trùng lượt chính không in lại bảng",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "([CAU_TRUNG_CHINH_G7] if trung_chinh else",
-      "moi": "([CAU_TRUNG_CHINH_G7] if False else",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_phan_tich_phu_trung_luot_chinh_khong_in_lai_bang"
-    },
-    {
-      "ma": "DT-CHUAN-KEM-BT",
-      "chot": "[Đọc bản sạch như phản biện 24/12] khai chuẩn báo cáo riêng của biến thể",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "if c[0] != chuan_chinh and not c[0].startswith(\"SPENT\")]",
-      "moi": "if False]",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_khai_du_chuan_bao_cao_cua_bien_the"
-    },
-    {
-      "ma": "DT-CHUAN-KEM-TRUNG",
-      "chot": "[Đọc bản sạch như phản biện 24/12] không khai lặp chuẩn chính",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "if c[0] != chuan_chinh and not",
-      "moi": "if not",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_khai_du_chuan_bao_cao_cua_bien_the"
-    },
-    {
-      "ma": "DT-CHUAN-KEM-NI",
-      "chot": "[Đọc bản sạch như phản biện 24/12] khai phần mở rộng CONSORT cho không kém hơn",
-      "tep": "tools/run_g7_auto.py",
-      "cu": ".get(\"hypothesis_type\") or \"\") in _KHUNG_GIA_THUYET_VI:\n        ten.append(",
-      "moi": ".get(\"hypothesis_type\") or \"\") in ():\n        ten.append(",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_khai_du_chuan_bao_cao_cua_bien_the"
-    },
-    {
-      "ma": "DT-HWE",
-      "chot": "[Đọc bản sạch như phản biện 24/12] lệch Hardy–Weinberg vào hạn chế",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "if _la_so(p_hwe) and p_hwe < MLDT.HWE_CANH_BAO:",
-      "moi": "if False:",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_o_kieu_gen_nho_va_lech_hardy_weinberg_phai_vao_han_che"
-    },
-    {
-      "ma": "DT-O-KIEU-GEN",
-      "chot": "[Đọc bản sạch như phản biện 24/12] ô kiểu gen dưới 5 người vào hạn chế",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "if any(_la_so(v) and v < 5 for v in dem):",
-      "moi": "if any(_la_so(v) and v < 1 for v in dem):",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_o_kieu_gen_nho_va_lech_hardy_weinberg_phai_vao_han_che"
-    },
-    {
-      "ma": "DT-HIEU-CHINH-TEN",
-      "chot": "[Đọc bản sạch như phản biện 24/12] «hiệu chỉnh tuoi, gioi» đổi thành nhãn",
-      "tep": "tools/ban_nop_g7.py",
-      "cu": "|[Đđ]ịnh trước|[Hh]iệu chỉnh(?: theo| cho)?):? )\"",
-      "moi": "|[Đđ]ịnh trước):? )\"",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_nop_khong_con_chu_cua_he_va_so_muc_bang_kiem"
-    },
-    {
-      "ma": "DT-CHU-G6",
-      "chot": "[Đọc bản sạch như phản biện 24/12] bản nộp không còn «của G6»",
-      "tep": "tools/ban_nop_g7.py",
-      "cu": ".replace(\"Cảnh báo của G6: \", \"Lưu ý: \")",
-      "moi": ".replace(\"\", \"\")",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_nop_khong_con_chu_cua_he_va_so_muc_bang_kiem"
-    },
-    {
-      "ma": "DT-SO-MUC-CAU",
-      "chot": "[Đọc bản sạch như phản biện 24/12] bản nộp bỏ số mục bảng kiểm giữa câu",
-      "tep": "tools/ban_nop_g7.py",
-      "cu": "        for mau in _MUC_CHUAN_CAU:\n            d = mau.sub(\"\", d)\n",
-      "moi": "        for mau in ():\n            d = mau.sub(\"\", d)\n",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_nop_khong_con_chu_cua_he_va_so_muc_bang_kiem"
-    },
-    {
-      "ma": "DT-SO-MUC-BANG",
-      "chot": "[Đọc bản sạch như phản biện 24/12] bảng kiểm kèm bài giữ số mục",
-      "tep": "tools/ban_nop_g7.py",
-      "cu": "    if not d.startswith(\"|\"):  # bảng kiểm kèm bài giữ số mục\n",
-      "moi": "    if d:  # bảng kiểm kèm bài giữ số mục\n",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_nop_khong_con_chu_cua_he_va_so_muc_bang_kiem"
-    },
-    {
-      "ma": "DT-CO-MAU-BO-TINH",
-      "chot": "[Đọc bản sạch như phản biện 24/12] câu cỡ mẫu nêu nguồn, không nêu bộ tính của hệ",
-      "tep": "tools/ban_nop_g7.py",
-      "cu": "d = _CO_MAU_BIEN_THE.sub(r\"\\1theo \", d)",
-      "moi": "d = str(d)",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_nop_khong_con_chu_cua_he_va_so_muc_bang_kiem"
-    },
-    {
-      "ma": "DT-LUU-Y-LAP",
-      "chot": "[Đọc bản sạch như phản biện 24/12] câu lưu ý giống nhau chỉ in một lần",
-      "tep": "tools/ban_nop_g7.py",
-      "cu": "            if d.strip() in da:\n",
-      "moi": "            if d.strip() in ():\n",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_luu_y_giong_nhau_chi_in_mot_lan"
-    },
-    {
-      "ma": "DT-SO-MUC-SO-MAT",
-      "chot": "[Đọc bản sạch như phản biện 24/12] số mục bảng kiểm không phải số liệu mất",
-      "tep": "tools/ban_nop_g7.py",
-      "cu": "lay = re.sub(rf\"{_TEN_CHUAN} mục {_SO_MUC}\", \"\", lay)",
-      "moi": "lay = str(lay)",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_so_muc_bang_kiem_khong_bi_coi_la_so_lieu_mat"
-    },
-    {
-      "ma": "DT-MD-WELCH",
-      "chot": "[Đọc bản sạch như phản biện 24/12] hiệu số trung bình thô kèm KTC Welch khi kiểm định Mann–Whitney",
-      "tep": "tools/run_stats_analysis.py",
-      "cu": "            result[\"md_crude_ci_95\"] = kc_md\n",
-      "moi": "            pass\n",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_hieu_so_trung_binh_tho_co_ktc_welch_khi_kiem_dinh_mann_whitney"
-    },
-    {
-      "ma": "DT-MD-WELCH-T",
-      "chot": "[Đọc bản sạch như phản biện 24/12] KTC Welch dùng phân vị t hai phía 95%",
-      "tep": "tools/run_stats_analysis.py",
-      "cu": "a.mean() - b.mean(), sp_stats.t.ppf(0.975, df_ws)",
-      "moi": "a.mean() - b.mean(), sp_stats.t.ppf(0.95, df_ws)",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_hieu_so_trung_binh_tho_co_ktc_welch_khi_kiem_dinh_mann_whitney"
-    },
-    {
-      "ma": "DT-KTC-P-WELCH",
-      "chot": "[Đọc bản sạch như phản biện 24/12] KTC Welch và p Mann–Whitney khác phía phải nói rõ",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "    moc = 0 if lien_tuc else 1\n",
-      "moi": "    moc = 1\n",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ktc_welch_va_p_mann_whitney_khac_phia_thi_noi_ro"
-    },
-    {
-      "ma": "DT-AE-TEN-NGUOI",
-      "chot": "[Đọc bản sạch như phản biện 24/12] ô biến cố bất lợi không nhận tên người của bộ giả lập",
-      "tep": "tools/gia_lap_tron_vong.py",
-      "cu": "(r\"ten (?:dong |cac )?tac gia|^(?:dong |cac )?tac gia\\b\", \"ThS. Trần Thị B\")",
-      "moi": "(r\"ten tac gia|tac gia\", \"ThS. Trần Thị B\")",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_o_bien_co_bat_loi_khong_nhan_ten_nguoi"
-    },
-    {
-      "ma": "DT-NNT-TRONG",
-      "chot": "[Đọc bản sạch như phản biện 24/12] diễn giải không viết NNT khi engine không tính",
-      "tep": "tools/gia_lap_tron_vong.py",
-      "cu": "if \"{nnh}\" in mau and str(gt.get(\"nnh\")) == \"—\":",
-      "moi": "if False:",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_dien_giai_khong_viet_nnt_khi_engine_khong_tinh"
-    },
-    {
-      "ma": "DT-DV-KHU-VUC",
-      "chot": "[Đọc bản sạch như phản biện 24/12] N kế hoạch của bài sinh thái đếm khu vực",
-      "tep": "tools/bien_the_thiet_ke.py",
-      "cu": "\"don_vi_luong\": \"khu vực\", \"don_vi_co_mau\": \"khu vực\",",
-      "moi": "\"don_vi_luong\": \"khu vực\",",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_don_vi_dem_theo_loai_nghien_cuu"
-    },
-    {
-      "ma": "DT-DV-BAN-NOP",
-      "chot": "[Đọc bản sạch như phản biện 24/12] bản nộp đổi câu khuôn «người» theo đơn vị đếm",
-      "tep": "tools/ban_nop_g7.py",
-      "cu": "_DON_VI_KHAC_NGUOI if khac_nguoi else ():",
-      "moi": "():",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_nop_doi_don_vi_dem_cua_bai_khu_vuc"
-    },
-    {
-      "ma": "DT-KHONG-BU-LY-DO",
-      "chot": "[Đọc bản sạch như phản biện 24/12] lý do «Không áp dụng — …» của G3 được nhận là đã chốt",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "        ly or _gia_tri_chot(nguon))\n",
-      "moi": "        _gia_tri_chot(nguon))\n",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ly_do_khong_bu_that_lac"
-    },
-    {
-      "ma": "DT-TY-LE-BU",
-      "chot": "[Đọc bản sạch như phản biện 24/12] tỷ lệ bù in đúng tỷ lệ G3 khai",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "    if ty_le and abs(n_total / (1 - ty_le) - n_adjusted)",
-      "moi": "    if False and abs(n_total / (1 - ty_le) - n_adjusted)",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ty_le_bu_in_dung_ty_le_g3_khai"
-    },
-    {
-      "ma": "DT-N-LAP",
-      "chot": "[Đọc bản sạch như phản biện 24/12] N phân tích trùng N kế hoạch thì không lặp",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "return (\"\" if m[1].replace(\".\", \"\") == str(int(n_adjusted or 0)) else",
-      "moi": "return (\"\" if False else",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_cau_n_phan_tich_khong_lap_n_ke_hoach"
-    },
-    {
-      "ma": "DT-TEN-RIENG-TK",
-      "chot": "[Đọc bản sạch như phản biện 24/12] tên thiết kế giữ tên riêng",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "        ra = re.sub(rf\"(?<!\\w){re.escape(rieng.lower())}(?!\\w)\", rieng, ra)\n",
-      "moi": "        ra = str(ra)\n",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ten_thiet_ke_giu_ten_rieng"
-    },
-    {
-      "ma": "DT-KHONG-KIEM-DINH",
-      "chot": "[Đọc bản sạch như phản biện 24/12] báo cáo ca không in ngưỡng α và KTC 95%",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "(f\"{khong_kiem_dinh}.  \" if khong_kiem_dinh else",
-      "moi": "(f\"{khong_kiem_dinh}.  \" if False else",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bao_cao_ca_khong_luc_khong_alpha_khong_bang_mot"
-    },
-    {
-      "ma": "DT-THAY-BANG1",
-      "chot": "[Đọc bản sạch như phản biện 24/12] bài không có người tham gia để mô tả thì không in khung Bảng 1",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "    bo_bang1 = bool(thay_bang1 and kq6",
-      "moi": "    bo_bang1 = bool(False and kq6",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bao_cao_ca_khong_luc_khong_alpha_khong_bang_mot"
-    },
-    {
-      "ma": "DT-DIEM-MANH-1CA",
-      "chot": "[Đọc bản sạch như phản biện 24/12] báo cáo ca không kể cỡ mẫu làm điểm mạnh",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "    if khong_tinh_co_mau and design_code != \"sr_ma\":\n",
-      "moi": "    if False:\n",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bao_cao_ca_khong_luc_khong_alpha_khong_bang_mot"
-    },
-    {
-      "ma": "DT-CA-RECORD",
-      "chot": "[Đọc bản sạch như phản biện 24/12] báo cáo ca không bị gắn RECORD",
-      "tep": "tools/skill_standards.py",
-      "cu": "if quan_sat and nd[\"thuong_quy\"] and not _bien_the_khong_record(g1):",
-      "moi": "if quan_sat and nd[\"thuong_quy\"]:",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bao_cao_ca_khong_bi_gan_chuan_du_lieu_thuong_quy"
-    },
-    {
-      "ma": "DT-VIF-TEN",
-      "chot": "[Đọc bản sạch như phản biện 24/12] VIF của bài sinh thái gọi đúng tên biến đã khai",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "        ten = {\"phoi_nhiem\": cot.get(\"phoi_nhiem\") or \"phoi_nhiem\"}\n",
-      "moi": "        ten = {}\n",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bai_sinh_thai_goi_dung_ten_bien_trong_vif_va_khong_lot_ten_ham"
-    },
-    {
-      "ma": "DT-TEN-HAM",
-      "chot": "[Đọc bản sạch như phản biện 24/12] tên hàm phần mềm không lọt vào câu phương pháp",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "re.sub(r\" ?\\(= [A-Za-z][\\w.]*::[^()]*\\)\", \"\", _loi_van(kq.get(\"phuong_phap\")))",
-      "moi": "_loi_van(kq.get(\"phuong_phap\"))",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bai_sinh_thai_goi_dung_ten_bien_trong_vif_va_khong_lot_ten_ham"
-    },
-    {
-      "ma": "DT-DONG-BANG1",
-      "chot": "[Đọc bản sạch như phản biện 24/12] dòng «Bảng 1 có N biến — tự sinh» không vào bản nộp",
-      "tep": "tools/ban_nop_g7.py",
-      "cu": "Bảng 1 có \\d+ biến — tự sinh|\"",
-      "moi": "Bảng 1 KHONG-CO|\"",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_nop_bo_dong_may_cua_bang_mot"
-    },
-    {
-      "ma": "DT-DELPHI-NOI-DUNG",
-      "chot": "[Đọc bản sạch như phản biện 24/12] bảng Delphi in nội dung tiêu chí, không in mã cột",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "            ra[str(m.get(\"ten\"))] = {\"nhan\": chung}\n",
-      "moi": "            pass\n",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bang_delphi_in_noi_dung_tieu_chi_khong_in_ma_cot"
-    },
-    {
-      "ma": "DT-DELPHI-TRUNG-TEN",
-      "chot": "[Đọc bản sạch như phản biện 24/12] tên mục trùng tên biến của từ điển thì giữ nhãn từ điển",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "if not ds or not all(ds) or m.get(\"ten\") in nhan:",
-      "moi": "if not ds or not all(ds):",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bang_delphi_in_noi_dung_tieu_chi_khong_in_ma_cot"
-    },
-    {
-      "ma": "DT-DELPHI-LUC",
-      "chot": "[Đọc bản sạch như phản biện 24/12] cỡ mẫu không tính theo lực thì không in α và lực",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "    if _KHONG_THEO_LUC.search(cong_thuc or \"\"):",
-      "moi": "    if False:",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_co_mau_khong_tinh_theo_luc_khong_in_alpha_va_luc"
-    },
-    {
-      "ma": "DT-DELPHI-DON-VI",
-      "chot": "[Đọc bản sạch như phản biện 24/12] bài Delphi đếm chuyên gia",
-      "tep": "tools/bien_the_thiet_ke.py",
-      "cu": "\"don_vi_luong\": \"chuyên gia\", \"don_vi_co_mau\": \"chuyên gia\",",
-      "moi": "\"don_vi_luong\": \"người\", \"don_vi_co_mau\": \"người\",",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bai_delphi_goi_dung_don_vi_va_khong_dat_gia_thuyet"
-    },
-    {
-      "ma": "DT-DELPHI-CAU-CUT",
-      "chot": "[Đọc bản sạch như phản biện 24/12] câu Phương pháp Delphi không bị cắt cụt khi đổi gạch dài",
-      "tep": "tools/bien_the_thiet_ke.py",
-      "cu": "\"vòng, tính số điểm, trung vị,",
-      "moi": "\"vòng — số điểm, trung vị,",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_cau_phuong_phap_khong_bi_cat_cut_khi_doi_gach_dai"
-    },
-    {
-      "ma": "DT-DELPHI-PT",
-      "chot": "[Đọc bản sạch như phản biện 24/12] tỷ lệ phản hồi Delphi in phần trăm",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "(f\"{_pt_g6(v.get('ty_le_phan_hoi'))} | \"",
-      "moi": "(f\"{_so_g6(v.get('ty_le_phan_hoi'))} | \"",
-      "test": "tests/test_bien_the_delphi_20261216.py::test_g7_khoi_g6_delphi_chep_phan_hoi_va_tung_muc_khong_ktc"
-    },
-    {
-      "ma": "DT-DELPHI-NGUONG",
-      "chot": "[Đọc bản sạch như phản biện 24/12] ngưỡng đồng thuận in phần trăm",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "ngưỡng đồng thuận {_pt_g6(",
-      "moi": "ngưỡng đồng thuận {_so_g6(",
-      "test": "tests/test_bien_the_delphi_20261216.py::test_g7_khoi_g6_delphi_chep_phan_hoi_va_tung_muc_khong_ktc"
-    },
-    {
-      "ma": "DT-LUC-THAY-CHO",
-      "chot": "[Đọc bản sạch như phản biện 24/12] cỡ mẫu theo độ chính xác («thay cho lực mẫu») cũng không in α và lực",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "không (?:tính )?theo lực|thay cho lực",
-      "moi": "không (?:tính )?theo lực",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_co_mau_khong_tinh_theo_luc_khong_in_alpha_va_luc"
-    },
-    {
-      "ma": "DT-TY-LE-MUC-1",
-      "chot": "[Đọc bản sạch như phản biện 24/12] tỷ lệ của biến nhị phân không nhãn mã không in «mức 1»",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "            r\": mức 1$\", \"\"",
-      "moi": "            r\": mức 9$\", \"\"",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ty_le_cua_bien_nhi_phan_khong_nhan_ma_khong_in_muc_1"
-    },
-    {
-      "ma": "DT-TUYEN-CHON-CAU-CHOT",
-      "chot": "[Đọc bản sạch như phản biện 24/12] câu chốt số người phân tích lặp số dòng trên thì bỏ",
-      "tep": "tools/ban_nop_g7.py",
-      "cu": "        if m and re.search(rf\": {re.escape(m[1])} {re.escape(m[2])}",
-      "moi": "        if m and False and re.search(rf\": {re.escape(m[1])} {re.escape(m[2])}",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_muc_tuyen_chon_khong_noi_mot_so_ba_lan"
-    },
-    {
-      "ma": "DT-TUYEN-CHON-SO-PT",
-      "chot": "[Đọc bản sạch như phản biện 24/12] «Số người được phân tích» chỉ bỏ khi câu trên đã kết bằng đúng số đó",
-      "tep": "tools/ban_nop_g7.py",
-      "cu": "        if m and re.search(rf\"(?:: |^){re.escape(m[1])} ",
-      "moi": "        if m and truoc or m and re.search(rf\"(?:: |^){re.escape(m[1])} ",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_muc_tuyen_chon_khong_noi_mot_so_ba_lan"
-    },
-    {
-      "ma": "DT-DU-DU-LIEU",
-      "chot": "[Đọc bản sạch như phản biện 24/12] câu đủ dữ liệu không còn chữ tiếng Anh, có đơn vị đếm",
-      "tep": "tools/ban_nop_g7.py",
-      "cu": "        m = _DU_DU_LIEU.match(d)",
-      "moi": "        m = None",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_cau_du_du_lieu_khong_con_chu_tieng_anh"
-    },
-    {
-      "ma": "DT-TUYEN-CHON-NOI",
-      "chot": "[Đọc bản sạch như phản biện 24/12] bản sạch gọi bộ gọn số người phân tích ở phần Kết quả",
-      "tep": "tools/ban_nop_g7.py",
-      "cu": "_gon_so_sanh_tho(_gon_so_nguoi_phan_tich(ho, _don_vi_bai(Path(out_dir))), rr_chinh)",
-      "moi": "_gon_so_sanh_tho(ho, rr_chinh)",
-      "test": "tests/test_doc_bai_khong_kem_20261224.py::test_ban_sach_doc_bien_tu_tom_tat_g6"
-    },
-    {
-      "ma": "DT-LUONG-THIEU-DU-BAO",
-      "chot": "[Đọc bản sạch như phản biện 24/12] bộ giả lập: lý do «thiếu kết cục» của sơ đồ bằng số người G6 loại",
-      "tep": "tools/gia_lap_tron_vong.py",
-      "cu": "isinstance(n_thieu, int) and 0 < n_thieu < k",
-      "moi": "isinstance(n_thieu, int) and 0 < n_thieu < 0",
-      "test": "tests/test_chuan_khau_9_10_20261122.py::test_khau9_du_bao_ly_do_thieu_ket_cuc_khop_so_nguoi_g6_loai"
-    },
-    {
-      "ma": "DT-DO-NHAY-TRUNG",
-      "chot": "[Đọc bản sạch như phản biện 24/12] độ nhạy trùng đúng phân tích chính không tính là bằng chứng độ vững",
-      "tep": "tools/so_sanh_phan_nhom.py",
-      "cu": "any(a[k] != b[k] for k in (\"thuoc_do\", \"uoc_luong\", \"ci_95\"))",
-      "moi": "(a is not b)",
-      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_do_nhay_trung_phan_tich_chinh_khong_tinh_vao_so_cung_phia"
-    },
-    {
-      "ma": "DT-TRON-SO-GOC",
-      "chot": "[Đọc bản sạch như phản biện 24/12] bản nộp làm tròn từ số gốc của tệp G6, không từ số đã tròn",
-      "tep": "tools/ban_nop_g7.py",
-      "cu": "huong = ROUND_DOWN if goc and all(y < a for y in goc) else huong",
-      "moi": "huong = huong",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_nop_lam_tron_tu_so_goc_cua_g6"
-    },
-    {
-      "ma": "DT-TRON-SO-TRAI",
-      "chot": "[Đọc bản sạch như phản biện 24/12] số gốc trái nhau thì làm tròn như thường",
-      "tep": "tools/ban_nop_g7.py",
-      "cu": "if goc and all(y < a for y in goc)",
-      "moi": "if goc and any(y < a for y in goc)",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_nop_lam_tron_tu_so_goc_cua_g6"
-    },
-    {
-      "ma": "DT-TRON-P",
-      "chot": "[Đọc bản sạch như phản biện 24/12] giá trị p cũng làm tròn từ số gốc",
-      "tep": "tools/ban_nop_g7.py",
-      "cu": "    tron = _lam_tron(t, 3)\n",
-      "moi": "    tron = v.quantize(Decimal(\"0.001\"), rounding=ROUND_HALF_UP)\n",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_gia_tri_p_lam_tron_tu_so_goc"
-    },
-    {
-      "ma": "DT-TRON-NOI",
-      "chot": "[Đọc bản sạch như phản biện 24/12] bản sạch nạp số gốc trước khi làm tròn",
-      "tep": "tools/ban_nop_g7.py",
-      "cu": "    with _theo_so_goc(Path(out_dir)):\n        ra = _tron_so(",
-      "moi": "    with _theo_so_goc(None):\n        ra = _tron_so(",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_sach_va_kiem_roi_so_dung_cung_so_goc"
-    },
-    {
-      "ma": "DT-TRON-KIEM-ROI",
-      "chot": "[Đọc bản sạch như phản biện 24/12] phép kiểm rơi số dùng cùng số gốc với bản sạch",
-      "tep": "tools/ban_nop_g7.py",
-      "cu": "    with _theo_so_goc(out_dir):\n",
-      "moi": "    with _theo_so_goc(None):\n",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_sach_va_kiem_roi_so_dung_cung_so_goc"
-    },
-    {
-      "ma": "DT-DAU-TRU",
-      "chot": "[Đọc bản sạch như phản biện 24/12] dấu trừ của số in một kiểu ở cả bài",
-      "tep": "tools/ban_nop_g7.py",
-      "cu": "    return _dong_bo_chuan_bao_cao(_dau_tru(moi), Path(out_dir)), thua",
-      "moi": "    return _dong_bo_chuan_bao_cao(moi, Path(out_dir)), thua",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_sach_va_kiem_roi_so_dung_cung_so_goc"
-    },
-    {
-      "ma": "DT-DAU-TRU-GIU",
-      "chot": "[Đọc bản sạch như phản biện 24/12] gạch trong mã, trang, ngày không thành dấu trừ",
-      "tep": "tools/ban_nop_g7.py",
-      "cu": "(?<![\\w–−\\-/.,)\\]])-(?=\\d)",
-      "moi": "-(?=\\d)",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_gach_khong_phai_dau_tru_giu_nguyen"
-    },
-    {
-      "ma": "DT-KHONG-AI-THIEU",
-      "chot": "[Đọc bản sạch như phản biện 24/12] không ai thiếu biến nào thì nói một câu",
-      "tep": "tools/ban_nop_g7.py",
-      "cu": "    if not all(muc) or re.search(r\"\\d\", duoi):",
-      "moi": "    if True:",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_khong_ai_thieu_thi_noi_mot_cau"
-    },
-    {
-      "ma": "DT-THIEU-THAT-GIU",
-      "chot": "[Đọc bản sạch như phản biện 24/12] có biến thiếu thật thì giữ bảng kê từng biến",
-      "tep": "tools/ban_nop_g7.py",
-      "cu": "    muc = [_THIEU_0.match(x.strip()) for x in bien.split(\" · \")]",
-      "moi": "    muc = [m for x in bien.split(\" · \") for m in [_THIEU_0.match(x.strip())] if m]",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_khong_ai_thieu_thi_noi_mot_cau"
-    },
-    {
-      "ma": "DT-MOT-NHANH-PT",
-      "chot": "[Đọc bản sạch như phản biện 24/12] tỷ lệ đáp ứng một nhánh in phần trăm như phần Bàn luận",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "{vai}: {_pt_g6(kq.get('ty_le'))} so với p0",
-      "moi": "{vai}: {_so_g6(kq.get('ty_le'))} so với p0",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ty_le_dap_ung_mot_nhanh_in_phan_tram"
-    },
-    {
-      "ma": "DT-CHU-NHIEM",
-      "chot": "[Đọc bản sạch như phản biện 24/12] «chủ nhiệm ấn định» thành «nhóm nghiên cứu ấn định» trong bài",
-      "tep": "tools/ban_nop_g7.py",
-      "cu": "\"(?: đề tài)?\"), \"nhóm nghiên cứu\"),",
-      "moi": "\"(?: đề tài)?\"), \"chủ nhiệm\"),",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_chu_nhiem_an_dinh_la_nhom_nghien_cuu"
-    },
-    {
-      "ma": "DT-LOC-QUAN-THE",
-      "chot": "[Bệnh–chứng chân thực 24/12] sổ sàng lọc giả lập chỉ đếm người thuộc quần thể phân tích",
-      "tep": "tools/gia_lap_tron_vong.py",
-      "cu": "            hang = [r for r in hang_quan_the(tep, ts.get(\"loc\"), self.out, self.study) if r.get(bien)]\n",
-      "moi": "            hang = [r for r in hang_quan_the(tep, \"\", self.out, self.study) if r.get(bien)]\n",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_so_do_gia_lap_chi_dem_nguoi_thuoc_quan_the_phan_tich"
-    },
-    {
-      "ma": "DT-LOC-PHAI-SINH",
-      "chot": "[Bệnh–chứng chân thực 24/12] cột lọc là biến phái sinh thì tính bằng công thức đã duyệt",
-      "tep": "tools/gia_lap_tron_vong.py",
-      "cu": "    if m[1] not in hang[0]:\n        import bien_phai_sinh as BPS",
-      "moi": "    if m[1] not in hang[0]:\n        return []\n        import bien_phai_sinh as BPS",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_so_do_gia_lap_loc_theo_bien_phai_sinh"
-    },
-    {
-      "ma": "DT-LOC-CA-DU",
-      "chot": "[Bệnh–chứng chân thực 24/12] sơ đồ đếm người đủ biến của từng nhóm, không chia theo tỷ lệ",
-      "tep": "tools/gia_lap_tron_vong.py",
-      "cu": "            hang = du if len(du) == n_cuoi else hang\n",
-      "moi": "            hang = hang if len(du) == n_cuoi else hang\n",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_so_do_gia_lap_chi_dem_nguoi_thuoc_quan_the_phan_tich"
-    },
-    {
-      "ma": "DT-DA-BAN-DIEM-MANH",
-      "chot": "[Đọc bản sạch như phản biện 25/12] Điểm mạnh nhắc phép kiểm bị coi là đã bàn giả định bị bác bỏ",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "for k in (\"phat_hien\", \"han_che\", \"ham_y\") if da_ban.get(k))",
-      "moi": "for k in da_ban if da_ban.get(k))",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_diem_manh_noi_co_kiem_khong_phai_la_da_ban_gia_dinh_bi_bac_bo"
-    },
-    {
-      "ma": "DT-N1-CHIEU-HIEU",
-      "chot": "[Đọc bản sạch như phản biện 25/12] bài n-của-1 in «Hiệu B − A» mà không nói lấy theo chiều nào",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "    if tck and tck[0].get(\"cot\"):  # 25/12/2026",
-      "moi": "    if False:  # 25/12/2026",
-      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bai_n_cua_1_noi_hieu_lay_theo_chieu_nao"
-    }
-  ]
+ "ghi_chu": "Đọc bài ca–thuần tập và chuỗi ca tự đối chứng như phản biện (24/12/2026)",
+ "dot_bien": [
+  {
+   "ma": "DT-SCCS-CHIEU",
+   "chot": "[Đọc bản sạch như phản biện 24/12] phơi nhiễm phụ thuộc biến cố phải nói đúng chiều lệch",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "thap = kt[\"irr\"] < 1",
+   "moi": "thap = kt[\"irr\"] > 1",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_phoi_nhiem_phu_thuoc_bien_co_phai_noi_chieu_lech"
+  },
+  {
+   "ma": "DT-SCCS-MO-HINH",
+   "chot": "[Đọc bản sạch như phản biện 24/12] mô hình chính đã tách khoảng trước phơi nhiễm thì không nói lệch",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if kt.get(\"mo_hinh\") == \"phu\":\n            cau +=",
+   "moi": "        if kt:\n            cau +=",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_phoi_nhiem_phu_thuoc_bien_co_phai_noi_chieu_lech"
+  },
+  {
+   "ma": "DT-GIA-DINH-NGUONG",
+   "chot": "[Đọc bản sạch như phản biện 24/12] giả định giữ thì không nói bị bác bỏ",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "not isinstance(p, bool) and p < 0.05\n\n    kt =",
+   "moi": "not isinstance(p, bool) and p < 0.5\n\n    kt =",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_gia_dinh_giu_hoac_khong_do_duoc_thi_khong_noi"
+  },
+  {
+   "ma": "DT-GIA-DINH-MO-HINH",
+   "chot": "[Đọc bản sạch như phản biện 24/12] xét giả định ở mô hình hiệu chỉnh trước mô hình thô",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "for k in (\"adjusted\", \"crude\") if isinstance(sv.get(k), dict)), {})\n    sc =",
+   "moi": "for k in (\"crude\", \"adjusted\") if isinstance(sv.get(k), dict)), {})\n    sc =",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_gia_dinh_giu_hoac_khong_do_duoc_thi_khong_noi"
+  },
+  {
+   "ma": "DT-GIA-DINH-DAC-THU",
+   "chot": "[Đọc bản sạch như phản biện 24/12] hazard không tỷ lệ ở cạnh tranh và ca–thuần tập",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "in (\"canh_tranh\", \"ca_thuan_tap\") and _bac(tl.get(\"p\"))",
+   "moi": "in () and _bac(tl.get(\"p\"))",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_hazard_khong_ty_le_thi_noi_hr_la_trung_binh"
+  },
+  {
+   "ma": "DT-GIA-DINH-DA-BAN",
+   "chot": "[Đọc bản sạch như phản biện 24/12] tác giả đã bàn về giả định thì không thêm câu",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if not bb or re.search(_DA_BAN_GIA_DINH[bb[0]], str(da_viet or \"\"), re.IGNORECASE):",
+   "moi": "if not bb:",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_han_che_chi_them_khi_tac_gia_chua_ban"
+  },
+  {
+   "ma": "DT-GIA-DINH-NOI",
+   "chot": "[Đọc bản sạch như phản biện 24/12] câu giả định bị bác bỏ có mặt ở Hạn chế",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "han_che_do_nhay_g7(out_dir, study, da_viet) + han_che_gia_dinh_g7(out_dir, da_viet)\n",
+   "moi": "han_che_do_nhay_g7(out_dir, study, da_viet)\n",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_thao_goi_cau_gia_dinh"
+  },
+  {
+   "ma": "DT-TRON-HAI-LAN",
+   "chot": "[Đọc bản sạch như phản biện 24/12] câu đối chiếu độ nhạy chép số gốc",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "_so_g6(round(x, 4)).replace(\".\", \",\")",
+   "moi": "f\"{x:.3f}\".replace(\".\", \",\")",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_cau_doi_chieu_do_nhay_khong_lam_tron_hai_lan"
+  },
+  {
+   "ma": "DT-TIEN-TO-DO-NHAY",
+   "chot": "[Đọc bản sạch như phản biện 24/12] tên phân tích không lặp chữ «độ nhạy»",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "t = re.sub(r\"^(?:phân tích )?độ nhạy",
+   "moi": "t = re.sub(r\"^(?:phân tích )độ nhạy",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_cau_doi_chieu_do_nhay_khong_lam_tron_hai_lan"
+  },
+  {
+   "ma": "DT-NHOM-TY-SUAT",
+   "chot": "[Đọc bản sạch như phản biện 24/12] bảng tỷ suất ca–thuần tập gọi nhóm bằng tên",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "else f'Nhóm {g}'}",
+   "moi": "else g}",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bang_ty_suat_ca_thuan_tap_goi_nhom_bang_ten"
+  },
+  {
+   "ma": "DT-NHOM-MOC",
+   "chot": "[Đọc bản sạch như phản biện 24/12] bảng mốc thời gian gọi nhóm bằng tên",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "f\"| Nhóm {g} | {_so_g6(m.get('moc'))}",
+   "moi": "f\"| {g} | {_so_g6(m.get('moc'))}",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bang_moc_nguy_co_canh_tranh_goi_nhom_bang_ten"
+  },
+  {
+   "ma": "DT-MOC-NGUYEN",
+   "chot": "[Đọc bản sạch như phản biện 24/12] mốc thời gian nguyên không kèm «,0»",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "r[j] = r[j].replace(\",0 \", \" \")",
+   "moi": "r[j] = r[j].replace(\",0 \", \",0 \")",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_nop_khong_in_so_nguyen_kem_phay_khong"
+  },
+  {
+   "ma": "DT-MOC-LE",
+   "chot": "[Đọc bản sạch như phản biện 24/12] cột mốc có phần lẻ thật thì giữ nguyên",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "and all(re.search(r\"\\d,0 $\", r[j]) for r in than)]",
+   "moi": "and any(re.search(r\"\\d,0 $\", r[j]) for r in than)]",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_nop_khong_in_so_nguyen_kem_phay_khong"
+  },
+  {
+   "ma": "DT-MOI-DON-VI",
+   "chot": "[Đọc bản sạch như phản biện 24/12] «mỗi 1000 đơn vị» không kèm «,0»",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "d = _MOI_N_DON_VI.sub(r\"\\1\", d)",
+   "moi": "d = _MOI_N_DON_VI.sub(r\"\\g<0>\", d)",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_nop_khong_in_so_nguyen_kem_phay_khong"
+  },
+  {
+   "ma": "DT-RECORD-131",
+   "chot": "[Đọc bản sạch như phản biện 24/12] mục lọc hồ sơ đọc số người thiếu dữ liệu của phân tích đặc thù",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "elif tt.get(\"loai_dac_thu\") in _LOAI_KE_THIEU and isinstance(tt.get(\"n_loai_thieu\"), int):",
+   "moi": "elif False:",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_loc_ho_so_cua_phan_tich_dac_thu"
+  },
+  {
+   "ma": "DT-PHAN-NHOM-NOI",
+   "chot": "[Đọc bản sạch như phản biện 24/12] ước lượng khác nhau giữa phân nhóm có mặt ở Hạn chế",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        + han_che_phan_nhom_g7(out_dir, da_viet))",
+   "moi": "        )",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_thao_goi_cau_gia_dinh"
+  },
+  {
+   "ma": "DT-PHAN-NHOM-DA-BAN",
+   "chot": "[Đọc bản sạch như phản biện 24/12] tác giả đã bàn về phân nhóm thì không thêm câu",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if not khac or _DA_BAN_PHAN_NHOM.search(str(da_viet or \"\")):",
+   "moi": "if not khac:",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_uoc_luong_khac_nhau_giua_phan_nhom_phai_vao_han_che"
+  },
+  {
+   "ma": "DT-PHAN-NHOM-NGUONG",
+   "chot": "[Đọc bản sạch như phản biện 24/12] ngưỡng khác nhau giữa phân nhóm theo SAP",
+   "tep": "tools/so_sanh_phan_nhom.py",
+   "cu": "return s[\"p\"] < (float(alpha) if isinstance(alpha, float) and 0 < alpha < 1 else 0.05)",
+   "moi": "return s[\"p\"] < 0.05",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_uoc_luong_khac_nhau_giua_phan_nhom_phai_vao_han_che"
+  },
+  {
+   "ma": "DT-SHR",
+   "chot": "[Đọc bản sạch như phản biện 24/12] bảng Fine–Gray ghi SHR",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "ra += _bang_hr_canh_tranh_g6(fg, cot_nhom, vai, \"SHR\")",
+   "moi": "ra += _bang_hr_canh_tranh_g6(fg, cot_nhom, vai)",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bang_fine_gray_ghi_shr_va_bang_theo_nguyen_nhan_ghi_hr"
+  },
+  {
+   "ma": "DT-TEN-CUOI-TIEU-DE",
+   "chot": "[Đọc bản sạch như phản biện 24/12] tên biến ở cuối tiêu đề bảng đổi thành nhãn",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "(?:[.;,:*()|=−–—]|$)|",
+   "moi": "(?:[.;,*()|=−–—]|$)|",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ten_bien_o_cuoi_tieu_de_bang_thanh_nhan"
+  },
+  {
+   "ma": "DT-LUONG-NHOM-GOI",
+   "chot": "[Đọc bản sạch như phản biện 24/12] cổng G7 gọi phép so số người từng nhóm",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    if ln is not None:\n        ket.append(ln)\n",
+   "moi": "    if ln is not None:\n        pass\n",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_cong_g7_goi_doi_chieu_theo_nhom"
+  },
+  {
+   "ma": "DT-LUONG-NHOM-LECH",
+   "chot": "[Đọc bản sạch như phản biện 24/12] sơ đồ cùng tổng khác từng nhóm thì chặn",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "if any(sorted(x) == sorted(nhom) for x in cung_tong):",
+   "moi": "if cung_tong:",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_so_do_cung_tong_nhung_khac_tung_nhom_thi_chan"
+  },
+  {
+   "ma": "DT-LUONG-NHOM-BIEN-THE",
+   "chot": "[Đọc bản sạch như phản biện 24/12] nhánh trình tự/tổ hợp không phải nhóm so sánh",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "or G7.bien_the_g7(out_dir) in _NHANH_KHAC_NHOM:",
+   "moi": ":",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_khong_phai_nhom_so_sanh_hoac_khac_tong_thi_khong_doi_chieu"
+  },
+  {
+   "ma": "DT-LUONG-NHOM-TONG",
+   "chot": "[Đọc bản sạch như phản biện 24/12] khác tổng thì không phán",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "zip(*nhanh) if sum(x) == sum(nhom)]",
+   "moi": "zip(*nhanh)]",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_khong_phai_nhom_so_sanh_hoac_khac_tong_thi_khong_doi_chieu"
+  },
+  {
+   "ma": "DT-LUONG-GIA-LAP",
+   "chot": "[Đọc bản sạch như phản biện 24/12] sơ đồ giả lập chia theo cột ca/chứng của bài di truyền",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "((ts.get(\"outcome\") or ts.get(\"nhom\")) if self.thiet_ke == \"case_control\" else",
+   "moi": "(ts.get(\"outcome\") if self.thiet_ke == \"case_control\" else",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_so_do_gia_lap_chia_nhanh_theo_cot_ca_chung"
+  },
+  {
+   "ma": "DT-PP-TRON-CAU",
+   "chot": "[Đọc bản sạch như phản biện 24/12] câu phương pháp không cắt giữa mệnh đề",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "_loi_van(kq.get(\"phuong_phap\"))",
+   "moi": "_mot_dong(kq.get(\"phuong_phap\"), 300)",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_cau_phuong_phap_tron_menh_de"
+  },
+  {
+   "ma": "DT-PP-TEN-RIENG",
+   "chot": "[Đọc bản sạch như phản biện 24/12] giữ chữ hoa của tên riêng đầu câu phương pháp",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    return _ha_chu_dau(t)\n",
+   "moi": "    return t[:1].lower() + t[1:]\n",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_cau_phuong_phap_tron_menh_de"
+  },
+  {
+   "ma": "DT-SAO-CHU-THICH",
+   "chot": "[Đọc bản sạch như phản biện 24/12] giữ dấu sao của tên alen ở chú thích hình",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "re.compile(r\"\\*{2,}|(?<!\\w)\\*|\\*(?!\\w)\")",
+   "moi": "re.compile(r\"\\*\")",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_chu_thich_hinh_giu_dau_sao_cua_ten_alen"
+  },
+  {
+   "ma": "DT-SAO-WORD",
+   "chot": "[Đọc bản sạch như phản biện 24/12] bản Word không in nghiêng giữa hai tên alen",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "(?<!\\w)\\*[^*].*?\\*(?!\\w)",
+   "moi": "\\*[^*].*?\\*",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_word_khong_in_nghieng_giua_hai_ten_alen"
+  },
+  {
+   "ma": "DT-TRUNG-CHINH",
+   "chot": "[Đọc bản sạch như phản biện 24/12] phân tích phụ trùng lượt chính không in lại bảng",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "([CAU_TRUNG_CHINH_G7] if trung_chinh else",
+   "moi": "([CAU_TRUNG_CHINH_G7] if False else",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_phan_tich_phu_trung_luot_chinh_khong_in_lai_bang"
+  },
+  {
+   "ma": "DT-CHUAN-KEM-BT",
+   "chot": "[Đọc bản sạch như phản biện 24/12] khai chuẩn báo cáo riêng của biến thể",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if c[0] != chuan_chinh and not c[0].startswith(\"SPENT\")]",
+   "moi": "if False]",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_khai_du_chuan_bao_cao_cua_bien_the"
+  },
+  {
+   "ma": "DT-CHUAN-KEM-TRUNG",
+   "chot": "[Đọc bản sạch như phản biện 24/12] không khai lặp chuẩn chính",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if c[0] != chuan_chinh and not",
+   "moi": "if not",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_khai_du_chuan_bao_cao_cua_bien_the"
+  },
+  {
+   "ma": "DT-CHUAN-KEM-NI",
+   "chot": "[Đọc bản sạch như phản biện 24/12] khai phần mở rộng CONSORT cho không kém hơn",
+   "tep": "tools/run_g7_auto.py",
+   "cu": ".get(\"hypothesis_type\") or \"\") in _KHUNG_GIA_THUYET_VI:\n        ten.append(",
+   "moi": ".get(\"hypothesis_type\") or \"\") in ():\n        ten.append(",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_khai_du_chuan_bao_cao_cua_bien_the"
+  },
+  {
+   "ma": "DT-HWE",
+   "chot": "[Đọc bản sạch như phản biện 24/12] lệch Hardy–Weinberg vào hạn chế",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if _la_so(p_hwe) and p_hwe < MLDT.HWE_CANH_BAO:",
+   "moi": "if False:",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_o_kieu_gen_nho_va_lech_hardy_weinberg_phai_vao_han_che"
+  },
+  {
+   "ma": "DT-O-KIEU-GEN",
+   "chot": "[Đọc bản sạch như phản biện 24/12] ô kiểu gen dưới 5 người vào hạn chế",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if any(_la_so(v) and v < 5 for v in dem):",
+   "moi": "if any(_la_so(v) and v < 1 for v in dem):",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_o_kieu_gen_nho_va_lech_hardy_weinberg_phai_vao_han_che"
+  },
+  {
+   "ma": "DT-HIEU-CHINH-TEN",
+   "chot": "[Đọc bản sạch như phản biện 24/12] «hiệu chỉnh tuoi, gioi» đổi thành nhãn",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "|[Đđ]ịnh trước|[Hh]iệu chỉnh(?: theo| cho)?):? )\"",
+   "moi": "|[Đđ]ịnh trước):? )\"",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_nop_khong_con_chu_cua_he_va_so_muc_bang_kiem"
+  },
+  {
+   "ma": "DT-CHU-G6",
+   "chot": "[Đọc bản sạch như phản biện 24/12] bản nộp không còn «của G6»",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": ".replace(\"Cảnh báo của G6: \", \"Lưu ý: \")",
+   "moi": ".replace(\"\", \"\")",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_nop_khong_con_chu_cua_he_va_so_muc_bang_kiem"
+  },
+  {
+   "ma": "DT-SO-MUC-CAU",
+   "chot": "[Đọc bản sạch như phản biện 24/12] bản nộp bỏ số mục bảng kiểm giữa câu",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    for mau in _MUC_CHUAN_CAU:\n        d = mau.sub(\"\", d)\n",
+   "moi": "    for mau in ():\n        d = mau.sub(\"\", d)\n",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_nop_khong_con_chu_cua_he_va_so_muc_bang_kiem"
+  },
+  {
+   "ma": "DT-SO-MUC-BANG",
+   "chot": "[Đọc bản sạch như phản biện 24/12] bảng kiểm kèm bài giữ số mục",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    if not d.startswith(\"|\"):  # bảng kiểm kèm bài giữ số mục\n",
+   "moi": "    if d:  # bảng kiểm kèm bài giữ số mục\n",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_nop_khong_con_chu_cua_he_va_so_muc_bang_kiem"
+  },
+  {
+   "ma": "DT-CO-MAU-BO-TINH",
+   "chot": "[Đọc bản sạch như phản biện 24/12] câu cỡ mẫu nêu nguồn, không nêu bộ tính của hệ",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "d = _CO_MAU_BIEN_THE.sub(r\"\\1theo \", d)",
+   "moi": "d = str(d)",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_nop_khong_con_chu_cua_he_va_so_muc_bang_kiem"
+  },
+  {
+   "ma": "DT-LUU-Y-LAP",
+   "chot": "[Đọc bản sạch như phản biện 24/12] câu lưu ý giống nhau chỉ in một lần",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "            if d.strip() in da or (co_o_ban_luan",
+   "moi": "            if d.strip() in () or (co_o_ban_luan",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_luu_y_giong_nhau_chi_in_mot_lan"
+  },
+  {
+   "ma": "DT-SO-MUC-SO-MAT",
+   "chot": "[Đọc bản sạch như phản biện 24/12] số mục bảng kiểm không phải số liệu mất",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "lay = re.sub(rf\"{_TEN_CHUAN} mục {_SO_MUC}\", \"\", lay)",
+   "moi": "lay = str(lay)",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_so_muc_bang_kiem_khong_bi_coi_la_so_lieu_mat"
+  },
+  {
+   "ma": "DT-MD-WELCH",
+   "chot": "[Đọc bản sạch như phản biện 24/12] hiệu số trung bình thô kèm KTC Welch khi kiểm định Mann–Whitney",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "            result[\"md_crude_ci_95\"] = kc_md\n",
+   "moi": "            pass\n",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_hieu_so_trung_binh_tho_co_ktc_welch_khi_kiem_dinh_mann_whitney"
+  },
+  {
+   "ma": "DT-MD-WELCH-T",
+   "chot": "[Đọc bản sạch như phản biện 24/12] KTC Welch dùng phân vị t hai phía 95%",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "a.mean() - b.mean(), sp_stats.t.ppf(0.975, df_ws)",
+   "moi": "a.mean() - b.mean(), sp_stats.t.ppf(0.95, df_ws)",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_hieu_so_trung_binh_tho_co_ktc_welch_khi_kiem_dinh_mann_whitney"
+  },
+  {
+   "ma": "DT-KTC-P-WELCH",
+   "chot": "[Đọc bản sạch như phản biện 24/12] KTC Welch và p Mann–Whitney khác phía phải nói rõ",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    moc = 0 if lien_tuc else 1\n",
+   "moi": "    moc = 1\n",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ktc_welch_va_p_mann_whitney_khac_phia_thi_noi_ro"
+  },
+  {
+   "ma": "DT-AE-TEN-NGUOI",
+   "chot": "[Đọc bản sạch như phản biện 24/12] ô biến cố bất lợi không nhận tên người của bộ giả lập",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "(r\"ten (?:dong |cac )?tac gia|^(?:dong |cac )?tac gia\\b\", \"ThS. Trần Thị B\")",
+   "moi": "(r\"ten tac gia|tac gia\", \"ThS. Trần Thị B\")",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_o_bien_co_bat_loi_khong_nhan_ten_nguoi"
+  },
+  {
+   "ma": "DT-NNT-TRONG",
+   "chot": "[Đọc bản sạch như phản biện 24/12] diễn giải không viết NNT khi engine không tính",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "if \"{nnh}\" in mau and str(gt.get(\"nnh\")) == \"—\":",
+   "moi": "if False:",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_dien_giai_khong_viet_nnt_khi_engine_khong_tinh"
+  },
+  {
+   "ma": "DT-DV-KHU-VUC",
+   "chot": "[Đọc bản sạch như phản biện 24/12] N kế hoạch của bài sinh thái đếm khu vực",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "\"don_vi_luong\": \"khu vực\", \"don_vi_co_mau\": \"khu vực\",",
+   "moi": "\"don_vi_luong\": \"khu vực\",",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_don_vi_dem_theo_loai_nghien_cuu"
+  },
+  {
+   "ma": "DT-DV-BAN-NOP",
+   "chot": "[Đọc bản sạch như phản biện 24/12] bản nộp đổi câu khuôn «người» theo đơn vị đếm",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "_DON_VI_KHAC_NGUOI if khac_nguoi else ():",
+   "moi": "():",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_nop_doi_don_vi_dem_cua_bai_khu_vuc"
+  },
+  {
+   "ma": "DT-KHONG-BU-LY-DO",
+   "chot": "[Đọc bản sạch như phản biện 24/12] lý do «Không áp dụng — …» của G3 được nhận là đã chốt",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        ly or _gia_tri_chot(nguon))\n",
+   "moi": "        _gia_tri_chot(nguon))\n",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ly_do_khong_bu_that_lac"
+  },
+  {
+   "ma": "DT-TY-LE-BU",
+   "chot": "[Đọc bản sạch như phản biện 24/12] tỷ lệ bù in đúng tỷ lệ G3 khai",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if ty_le and abs(n_total / (1 - ty_le) - n_adjusted)",
+   "moi": "    if False and abs(n_total / (1 - ty_le) - n_adjusted)",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ty_le_bu_in_dung_ty_le_g3_khai"
+  },
+  {
+   "ma": "DT-N-LAP",
+   "chot": "[Đọc bản sạch như phản biện 24/12] N phân tích trùng N kế hoạch thì không lặp",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "return (\"\" if m[1].replace(\".\", \"\") == str(int(n_adjusted or 0)) else",
+   "moi": "return (\"\" if False else",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_cau_n_phan_tich_khong_lap_n_ke_hoach"
+  },
+  {
+   "ma": "DT-TEN-RIENG-TK",
+   "chot": "[Đọc bản sạch như phản biện 24/12] tên thiết kế giữ tên riêng",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        ra = re.sub(rf\"(?<!\\w){re.escape(rieng.lower())}(?!\\w)\", rieng, ra)\n",
+   "moi": "        ra = str(ra)\n",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ten_thiet_ke_giu_ten_rieng"
+  },
+  {
+   "ma": "DT-KHONG-KIEM-DINH",
+   "chot": "[Đọc bản sạch như phản biện 24/12] báo cáo ca không in ngưỡng α và KTC 95%",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "(f\"{khong_kiem_dinh}.  \" if khong_kiem_dinh else",
+   "moi": "(f\"{khong_kiem_dinh}.  \" if False else",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bao_cao_ca_khong_luc_khong_alpha_khong_bang_mot"
+  },
+  {
+   "ma": "DT-THAY-BANG1",
+   "chot": "[Đọc bản sạch như phản biện 24/12] bài không có người tham gia để mô tả thì không in khung Bảng 1",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    bo_bang1 = bool(thay_bang1 and kq6",
+   "moi": "    bo_bang1 = bool(False and kq6",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bao_cao_ca_khong_luc_khong_alpha_khong_bang_mot"
+  },
+  {
+   "ma": "DT-DIEM-MANH-1CA",
+   "chot": "[Đọc bản sạch như phản biện 24/12] báo cáo ca không kể cỡ mẫu làm điểm mạnh",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if khong_tinh_co_mau and design_code != \"sr_ma\":\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bao_cao_ca_khong_luc_khong_alpha_khong_bang_mot"
+  },
+  {
+   "ma": "DT-CA-RECORD",
+   "chot": "[Đọc bản sạch như phản biện 24/12] báo cáo ca không bị gắn RECORD",
+   "tep": "tools/skill_standards.py",
+   "cu": "if quan_sat and nd[\"thuong_quy\"] and not _bien_the_khong_record(g1):",
+   "moi": "if quan_sat and nd[\"thuong_quy\"]:",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bao_cao_ca_khong_bi_gan_chuan_du_lieu_thuong_quy"
+  },
+  {
+   "ma": "DT-VIF-TEN",
+   "chot": "[Đọc bản sạch như phản biện 24/12] VIF của bài sinh thái gọi đúng tên biến đã khai",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        ten = {\"phoi_nhiem\": cot.get(\"phoi_nhiem\") or \"phoi_nhiem\"}\n",
+   "moi": "        ten = {}\n",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bai_sinh_thai_goi_dung_ten_bien_trong_vif_va_khong_lot_ten_ham"
+  },
+  {
+   "ma": "DT-TEN-HAM",
+   "chot": "[Đọc bản sạch như phản biện 24/12] tên hàm phần mềm không lọt vào câu phương pháp",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "re.sub(r\" ?\\(= [A-Za-z][\\w.]*::[^()]*\\)\", \"\", _loi_van(kq.get(\"phuong_phap\")))",
+   "moi": "_loi_van(kq.get(\"phuong_phap\"))",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bai_sinh_thai_goi_dung_ten_bien_trong_vif_va_khong_lot_ten_ham"
+  },
+  {
+   "ma": "DT-DONG-BANG1",
+   "chot": "[Đọc bản sạch như phản biện 24/12] dòng «Bảng 1 có N biến — tự sinh» không vào bản nộp",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "Bảng 1 có \\d+ biến — tự sinh|\"",
+   "moi": "Bảng 1 KHONG-CO|\"",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_nop_bo_dong_may_cua_bang_mot"
+  },
+  {
+   "ma": "DT-DELPHI-NOI-DUNG",
+   "chot": "[Đọc bản sạch như phản biện 24/12] bảng Delphi in nội dung tiêu chí, không in mã cột",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "            ra[str(m.get(\"ten\"))] = {\"nhan\": chung}\n",
+   "moi": "            pass\n",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bang_delphi_in_noi_dung_tieu_chi_khong_in_ma_cot"
+  },
+  {
+   "ma": "DT-DELPHI-TRUNG-TEN",
+   "chot": "[Đọc bản sạch như phản biện 24/12] tên mục trùng tên biến của từ điển thì giữ nhãn từ điển",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if not ds or not all(ds) or m.get(\"ten\") in nhan:",
+   "moi": "if not ds or not all(ds):",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bang_delphi_in_noi_dung_tieu_chi_khong_in_ma_cot"
+  },
+  {
+   "ma": "DT-DELPHI-LUC",
+   "chot": "[Đọc bản sạch như phản biện 24/12] cỡ mẫu không tính theo lực thì không in α và lực",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if _KHONG_THEO_LUC.search(cong_thuc or \"\"):",
+   "moi": "    if False:",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_co_mau_khong_tinh_theo_luc_khong_in_alpha_va_luc"
+  },
+  {
+   "ma": "DT-DELPHI-DON-VI",
+   "chot": "[Đọc bản sạch như phản biện 24/12] bài Delphi đếm chuyên gia",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "\"don_vi_luong\": \"chuyên gia\", \"don_vi_co_mau\": \"chuyên gia\",",
+   "moi": "\"don_vi_luong\": \"người\", \"don_vi_co_mau\": \"người\",",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bai_delphi_goi_dung_don_vi_va_khong_dat_gia_thuyet"
+  },
+  {
+   "ma": "DT-DELPHI-CAU-CUT",
+   "chot": "[Đọc bản sạch như phản biện 24/12] câu Phương pháp Delphi không bị cắt cụt khi đổi gạch dài",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "\"vòng, tính số điểm, trung vị,",
+   "moi": "\"vòng — số điểm, trung vị,",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_cau_phuong_phap_khong_bi_cat_cut_khi_doi_gach_dai"
+  },
+  {
+   "ma": "DT-DELPHI-PT",
+   "chot": "[Đọc bản sạch như phản biện 24/12] tỷ lệ phản hồi Delphi in phần trăm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "(f\"{_pt_g6(v.get('ty_le_phan_hoi'))} | \"",
+   "moi": "(f\"{_so_g6(v.get('ty_le_phan_hoi'))} | \"",
+   "test": "tests/test_bien_the_delphi_20261216.py::test_g7_khoi_g6_delphi_chep_phan_hoi_va_tung_muc_khong_ktc"
+  },
+  {
+   "ma": "DT-DELPHI-NGUONG",
+   "chot": "[Đọc bản sạch như phản biện 24/12] ngưỡng đồng thuận in phần trăm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "ngưỡng đồng thuận {_pt_g6(",
+   "moi": "ngưỡng đồng thuận {_so_g6(",
+   "test": "tests/test_bien_the_delphi_20261216.py::test_g7_khoi_g6_delphi_chep_phan_hoi_va_tung_muc_khong_ktc"
+  },
+  {
+   "ma": "DT-LUC-THAY-CHO",
+   "chot": "[Đọc bản sạch như phản biện 24/12] cỡ mẫu theo độ chính xác («thay cho lực mẫu») cũng không in α và lực",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "không (?:tính )?theo lực|thay cho lực",
+   "moi": "không (?:tính )?theo lực",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_co_mau_khong_tinh_theo_luc_khong_in_alpha_va_luc"
+  },
+  {
+   "ma": "DT-TY-LE-MUC-1",
+   "chot": "[Đọc bản sạch như phản biện 24/12] tỷ lệ của biến nhị phân không nhãn mã không in «mức 1»",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "            r\": mức 1$\", \"\"",
+   "moi": "            r\": mức 9$\", \"\"",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ty_le_cua_bien_nhi_phan_khong_nhan_ma_khong_in_muc_1"
+  },
+  {
+   "ma": "DT-TUYEN-CHON-CAU-CHOT",
+   "chot": "[Đọc bản sạch như phản biện 24/12] câu chốt số người phân tích lặp số dòng trên thì bỏ",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        if m and re.search(rf\": {re.escape(m[1])} {re.escape(m[2])}",
+   "moi": "        if m and False and re.search(rf\": {re.escape(m[1])} {re.escape(m[2])}",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_muc_tuyen_chon_khong_noi_mot_so_ba_lan"
+  },
+  {
+   "ma": "DT-TUYEN-CHON-SO-PT",
+   "chot": "[Đọc bản sạch như phản biện 24/12] «Số người được phân tích» chỉ bỏ khi câu trên đã kết bằng đúng số đó",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        if m and (re.search(rf\"(?:: |^){re.escape(m[1])} ",
+   "moi": "        if m and (truoc or re.search(rf\"(?:: |^){re.escape(m[1])} ",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_muc_tuyen_chon_khong_noi_mot_so_ba_lan"
+  },
+  {
+   "ma": "DT-DU-DU-LIEU",
+   "chot": "[Đọc bản sạch như phản biện 24/12] câu đủ dữ liệu không còn chữ tiếng Anh, có đơn vị đếm",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        m = _DU_DU_LIEU.match(d)",
+   "moi": "        m = None",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_cau_du_du_lieu_khong_con_chu_tieng_anh"
+  },
+  {
+   "ma": "DT-TUYEN-CHON-NOI",
+   "chot": "[Đọc bản sạch như phản biện 24/12] bản sạch gọi bộ gọn số người phân tích ở phần Kết quả",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "_gon_so_sanh_tho(_gon_so_nguoi_phan_tich(ho, _don_vi_bai(Path(out_dir))), rr_chinh)",
+   "moi": "_gon_so_sanh_tho(ho, rr_chinh)",
+   "test": "tests/test_doc_bai_khong_kem_20261224.py::test_ban_sach_doc_bien_tu_tom_tat_g6"
+  },
+  {
+   "ma": "DT-LUONG-THIEU-DU-BAO",
+   "chot": "[Đọc bản sạch như phản biện 24/12] bộ giả lập: lý do «thiếu kết cục» của sơ đồ bằng số người G6 loại",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "isinstance(n_thieu, int) and 0 < n_thieu < k",
+   "moi": "isinstance(n_thieu, int) and 0 < n_thieu < 0",
+   "test": "tests/test_chuan_khau_9_10_20261122.py::test_khau9_du_bao_ly_do_thieu_ket_cuc_khop_so_nguoi_g6_loai"
+  },
+  {
+   "ma": "DT-DO-NHAY-TRUNG",
+   "chot": "[Đọc bản sạch như phản biện 24/12] độ nhạy trùng đúng phân tích chính không tính là bằng chứng độ vững",
+   "tep": "tools/so_sanh_phan_nhom.py",
+   "cu": "any(a[k] != b[k] for k in (\"thuoc_do\", \"uoc_luong\", \"ci_95\"))",
+   "moi": "(a is not b)",
+   "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_do_nhay_trung_phan_tich_chinh_khong_tinh_vao_so_cung_phia"
+  },
+  {
+   "ma": "DT-TRON-SO-GOC",
+   "chot": "[Đọc bản sạch như phản biện 24/12] bản nộp làm tròn từ số gốc của tệp G6, không từ số đã tròn",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "huong = ROUND_DOWN if goc and all(y < a for y in goc) else huong",
+   "moi": "huong = huong",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_nop_lam_tron_tu_so_goc_cua_g6"
+  },
+  {
+   "ma": "DT-TRON-SO-TRAI",
+   "chot": "[Đọc bản sạch như phản biện 24/12] số gốc trái nhau thì làm tròn như thường",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "if goc and all(y < a for y in goc)",
+   "moi": "if goc and any(y < a for y in goc)",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_nop_lam_tron_tu_so_goc_cua_g6"
+  },
+  {
+   "ma": "DT-TRON-P",
+   "chot": "[Đọc bản sạch như phản biện 24/12] giá trị p cũng làm tròn từ số gốc",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    tron = _lam_tron(t, 3)\n",
+   "moi": "    tron = v.quantize(Decimal(\"0.001\"), rounding=ROUND_HALF_UP)\n",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_gia_tri_p_lam_tron_tu_so_goc"
+  },
+  {
+   "ma": "DT-TRON-NOI",
+   "chot": "[Đọc bản sạch như phản biện 24/12] bản sạch nạp số gốc trước khi làm tròn",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    with _theo_so_goc(Path(out_dir)):\n        dai = _p_cua_ban_nop(ra)",
+   "moi": "    with _theo_so_goc(None):\n        dai = _p_cua_ban_nop(ra)",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_sach_va_kiem_roi_so_dung_cung_so_goc"
+  },
+  {
+   "ma": "DT-TRON-KIEM-ROI",
+   "chot": "[Đọc bản sạch như phản biện 24/12] phép kiểm rơi số dùng cùng số gốc với bản sạch",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    with _theo_so_goc(out_dir):\n",
+   "moi": "    with _theo_so_goc(None):\n",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_sach_va_kiem_roi_so_dung_cung_so_goc"
+  },
+  {
+   "ma": "DT-DAU-TRU",
+   "chot": "[Đọc bản sạch như phản biện 24/12] dấu trừ của số in một kiểu ở cả bài",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "BH.hoan_thien(_dau_tru(_mot_ten_thiet_ke(",
+   "moi": "BH.hoan_thien((_mot_ten_thiet_ke(",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_sach_va_kiem_roi_so_dung_cung_so_goc"
+  },
+  {
+   "ma": "DT-DAU-TRU-GIU",
+   "chot": "[Đọc bản sạch như phản biện 24/12] gạch trong mã, trang, ngày không thành dấu trừ",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "(?<![\\w–−\\-/.,)\\]])-(?=\\d)",
+   "moi": "-(?=\\d)",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_gach_khong_phai_dau_tru_giu_nguyen"
+  },
+  {
+   "ma": "DT-KHONG-AI-THIEU",
+   "chot": "[Đọc bản sạch như phản biện 24/12] không ai thiếu biến nào thì nói một câu",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    if not all(muc) or re.search(r\"\\d\", duoi):",
+   "moi": "    if True:",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_khong_ai_thieu_thi_noi_mot_cau"
+  },
+  {
+   "ma": "DT-THIEU-THAT-GIU",
+   "chot": "[Đọc bản sạch như phản biện 24/12] có biến thiếu thật thì giữ bảng kê từng biến",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    muc = [_THIEU_0.match(x.strip()) for x in bien.split(\" · \")]",
+   "moi": "    muc = [m for x in bien.split(\" · \") for m in [_THIEU_0.match(x.strip())] if m]",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_khong_ai_thieu_thi_noi_mot_cau"
+  },
+  {
+   "ma": "DT-MOT-NHANH-PT",
+   "chot": "[Đọc bản sạch như phản biện 24/12] tỷ lệ đáp ứng một nhánh in phần trăm như phần Bàn luận",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "{vai}: {_pt_g6(kq.get('ty_le'))} so với p0",
+   "moi": "{vai}: {_so_g6(kq.get('ty_le'))} so với p0",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ty_le_dap_ung_mot_nhanh_in_phan_tram"
+  },
+  {
+   "ma": "DT-CHU-NHIEM",
+   "chot": "[Đọc bản sạch như phản biện 24/12] «chủ nhiệm ấn định» thành «nhóm nghiên cứu ấn định» trong bài",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "\"(?: đề tài)?\"), \"nhóm nghiên cứu\"),",
+   "moi": "\"(?: đề tài)?\"), \"chủ nhiệm\"),",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_chu_nhiem_an_dinh_la_nhom_nghien_cuu"
+  },
+  {
+   "ma": "DT-LOC-QUAN-THE",
+   "chot": "[Bệnh–chứng chân thực 24/12] sổ sàng lọc giả lập chỉ đếm người thuộc quần thể phân tích",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "            hang = [r for r in hang_quan_the(tep, ts.get(\"loc\"), self.out, self.study) if r.get(bien)]\n",
+   "moi": "            hang = [r for r in hang_quan_the(tep, \"\", self.out, self.study) if r.get(bien)]\n",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_so_do_gia_lap_chi_dem_nguoi_thuoc_quan_the_phan_tich"
+  },
+  {
+   "ma": "DT-LOC-PHAI-SINH",
+   "chot": "[Bệnh–chứng chân thực 24/12] cột lọc là biến phái sinh thì tính bằng công thức đã duyệt",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "    if m[1] not in hang[0]:\n        import bien_phai_sinh as BPS",
+   "moi": "    if m[1] not in hang[0]:\n        return []\n        import bien_phai_sinh as BPS",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_so_do_gia_lap_loc_theo_bien_phai_sinh"
+  },
+  {
+   "ma": "DT-LOC-CA-DU",
+   "chot": "[Bệnh–chứng chân thực 24/12] sơ đồ đếm người đủ biến của từng nhóm, không chia theo tỷ lệ",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "            hang = du if len(du) == n_cuoi else hang\n",
+   "moi": "            hang = hang if len(du) == n_cuoi else hang\n",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_so_do_gia_lap_chi_dem_nguoi_thuoc_quan_the_phan_tich"
+  },
+  {
+   "ma": "DT-DA-BAN-DIEM-MANH",
+   "chot": "[Đọc bản sạch như phản biện 25/12] Điểm mạnh nhắc phép kiểm bị coi là đã bàn giả định bị bác bỏ",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "for k in (\"phat_hien\", \"han_che\", \"ham_y\") if da_ban.get(k))",
+   "moi": "for k in da_ban if da_ban.get(k))",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_diem_manh_noi_co_kiem_khong_phai_la_da_ban_gia_dinh_bi_bac_bo"
+  },
+  {
+   "ma": "DT-N1-CHIEU-HIEU",
+   "chot": "[Đọc bản sạch như phản biện 25/12] bài n-của-1 in «Hiệu B − A» mà không nói lấy theo chiều nào",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if tck and tck[0].get(\"cot\"):  # 25/12/2026",
+   "moi": "    if False:  # 25/12/2026",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bai_n_cua_1_noi_hieu_lay_theo_chieu_nao"
+  },
+  {
+   "ma": "DBB-MOC-DON-VI",
+   "chot": "[Đọc bài 26/12] cột mốc của bảng tỷ lệ mắc tích luỹ nói đơn vị thời gian",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "\"| Nhóm | Mốc\" + (f\" (đơn vị của biến `{_mot_dong(cot['thoi_gian'], 60)}`)\" if cot.get(\"thoi_gian\") else \"\")",
+   "moi": "\"| Nhóm | Mốc\"",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_cot_moc_cua_bang_ty_le_mac_tich_luy_noi_don_vi"
+  },
+  {
+   "ma": "DBB-MOC-TRON",
+   "chot": "[Đọc bài 26/12] mốc số nguyên in 12, không in 12,0, kể cả khi tiêu đề cột có đơn vị",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "re.match(r\"\\s*Mốc(?: \\([^|]*\\))?\\s*$\", x)",
+   "moi": "x.strip() == \"Mốc\"",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_cot_moc_cua_bang_ty_le_mac_tich_luy_noi_don_vi"
+  },
+  {
+   "ma": "DBB-THIEU-MA",
+   "chot": "[Đọc bài 26/12] mã bản ghi không nằm trong câu kể biến không thiếu",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "for t in ten if not re.match(r\"Mã\\b\", t)]",
+   "moi": "for t in ten]",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_khong_ai_thieu_thi_noi_mot_cau"
+  },
+  {
+   "ma": "DBB-THIEU-GOP",
+   "chot": "[Đọc bài 26/12] từ ba biến không thiếu thì nói gộp một câu",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    if len(ten) > 2:\n        return f\"Dữ liệu thiếu:",
+   "moi": "    if len(ten) > 99:\n        return f\"Dữ liệu thiếu:",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_khong_ai_thieu_thi_noi_mot_cau"
+  },
+  {
+   "ma": "DBB-KTC-LAP",
+   "chot": "[Đọc bài 26/12] ô bảng không lặp chữ KTC 95% của tiêu đề cột",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "            if \"KTC 95%\" in dau[j]:",
+   "moi": "            if \"KTC 95%\" in dau[j] and not dau[j]:",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_o_bang_khong_lap_chu_ktc_cua_tieu_de_cot"
+  },
+  {
+   "ma": "DBB-KTC-LAP-COT",
+   "chot": "[Đọc bài 26/12] cột không nói KTC ở tiêu đề thì ô giữ chữ KTC 95%",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "            if \"KTC 95%\" in dau[j]:",
+   "moi": "            if dau[j]:",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_o_bang_khong_lap_chu_ktc_cua_tieu_de_cot"
+  },
+  {
+   "ma": "DBB-CINEMA-BO-MAY",
+   "chot": "[Đọc bài 26/12] ghi chú của phép gộp mạng lưới vào bài không nói chuyện bộ máy",
+   "tep": "tools/mo_hinh_gop_mang_luoi.py",
+   "cu": "độ tin cậy của từng kết quả do người thẩm định đánh \"",
+   "moi": "độ tin cậy của từng kết quả do bộ máy đánh \"",
+   "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ghi_chu_gop_mang_luoi_khong_noi_chuyen_bo_may"
+  },
+  {
+   "ma": "BHB-BANG-CUA-BAI",
+   "chot": "[Đọc bài 26/12] «Bảng 1 của bài» là bảng của tài liệu được dẫn",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "(?:Bảng|Hình) S?\\d+ (?:của|trong) bài\\b|",
+   "moi": "(?:Bảng|Hình) S?\\d+ (?:của|trong) bài khác\\b|",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_ten_bang_khong_phai_loi_nhac"
+  },
+  {
+   "ma": "BHB-HINH-CUA-BAI",
+   "chot": "[Đọc bài 26/12] «Austin 2021 Hình 2» là hình của tài liệu được dẫn",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "|\\b[^\\W\\d_][\\w-]+ (?:19|20)\\d\\d,? (?:Bảng|Hình) S?\\d+\"",
+   "moi": "\"",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_ten_bang_khong_phai_loi_nhac"
+  }
+ ]
 }

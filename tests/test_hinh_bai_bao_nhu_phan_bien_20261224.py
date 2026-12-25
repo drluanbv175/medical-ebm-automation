@@ -154,7 +154,8 @@ def test_ten_phan_tich_dai_khong_bi_cat_va_khong_lan_sang_khung_hinh(hinh, tmp_p
     HQ.ve_forest_uoc_luong(bang, "SHR", tmp_path / "f", ten_cot="Phân tích")
     fig = hinh[0]
     chu = _chu(fig)
-    assert "Phân tích\n" in chu + "\n" and "Biến / mức" not in chu and "Tỷ số nguy cơ dưới phân bố" in chu
+    assert "Phân tích\n" in chu + "\n" and "Biến / mức" not in chu and (
+        "Tỷ số nguy cơ tức thời dưới phân phối" in chu)
     phai = fig.axes[0].get_window_extent().x1
     for t in fig.axes[0].texts:
         assert t.get_window_extent().x1 <= phai + 1, t.get_text()

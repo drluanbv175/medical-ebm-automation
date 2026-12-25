@@ -411,6 +411,8 @@ def _compare_categorical(col: pd.Series, grp: pd.Series) -> dict:
     if not HAS_SCIPY:
         return {"p": None, "effect": "N/A", "test": "N/A"}
     ct = pd.crosstab(col, grp)
+    if ct.shape[0] < 2:  # 25/12/2026: mọi người cùng một mức thì không có gì để so, χ² bậc tự do 0 trả p = 1
+        return {"p": None, "effect": "N/A", "test": KHONG_KIEM_DINH_MOT_MUC}
     if ct.shape == (2, 2):
         _, p, _, _ = sp_stats.chi2_contingency(ct)
         if ct.values.min() < 5:
@@ -430,6 +432,25 @@ KHONG_KIEM_DINH_NEN_RCT = "không kiểm định (RCT — CONSORT 2025 mục 25)
 # nhóm (logic nhánh của phiếu) thì không có gì để so — chi bình phương trên bảng một cột trả p = 1,0 (bậc tự do 0) và
 # Bảng 1 sẽ in «p = 1» như một phép so sánh thật. Không kiểm định, ghi rõ lý do.
 KHONG_KIEM_DINH_MOT_NHOM = "không kiểm định (biến chỉ ghi nhận ở một nhóm)"
+KHONG_KIEM_DINH_MOT_MUC = "không kiểm định (mọi người cùng một mức)"
+KHONG_KIEM_DINH_NEN_SAP = "không kiểm định (bảng mô tả, kế hoạch phân tích không định kiểm định)"  # ≤ 80 ký tự
+_BANG_1_SAP = re.compile(r"^\*\*Bảng 1\b.*?(?=^\*\*Bảng |^#|\Z)", re.M | re.S)
+_COT_P = re.compile(r"\|\s*(?:(?:giá )?trị (?:số )?)?p(?:[- ]value)?\s*\|", re.I)
+
+
+def sap_dinh_kiem_nen(study: str) -> bool:
+    """SAP đã khoá có định kiểm định đặc điểm nền không: hàng đầu của khung Bảng 1 ở §11 có cột p.
+
+    26/12/2026 (đọc 59 bài như phản biện): 17 bài in p ở Bảng 1; bốn bài chẩn đoán, dự báo in cả khi SAP không có cột
+    đó. Bảng mô tả thì không kiểm định (STROBE, bản giải thích, mục 14a, PMID 17941715; CONSORT 2025 mục 25). SAP khoá
+    trước ngày này còn định cột p thì vẫn tính: phân tích theo đúng kế hoạch đã khoá. Không đọc được SAP ⇒ không."""
+    try:
+        sap = (_thu_muc_de_tai(study) / f"G4_A5_SAP_FINAL_{study}.md").read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return False
+    khoi = _BANG_1_SAP.search(sap)
+    dau = re.search(r"^\|.*$", khoi[0], re.M) if khoi else None
+    return bool(dau and _COT_P.search(dau[0]))
 
 
 def _so_nhom_co_du_lieu(grp_data: dict) -> int:
@@ -439,7 +460,8 @@ def _so_nhom_co_du_lieu(grp_data: dict) -> int:
 
 def table1_descriptive(df: pd.DataFrame, group_col: str, vars_: list, kiem_dinh_nen: bool = True,
                        nguong_do_lech: float | None = None, nhieu_muc: Iterable[str] = (),
-                       cot_tong: str | None = None, thu_tu: Iterable[str] = ()) -> dict:
+                       cot_tong: str | None = None, thu_tu: Iterable[str] = (),
+                       ly_do_khong_kiem: str = KHONG_KIEM_DINH_NEN_RCT) -> dict:
     """Tạo Bảng 1 đặc điểm mẫu theo nhóm.
 
     `nhieu_muc`: biến mà phiếu có từ ba lựa chọn; mẫu chỉ gặp hai thì vẫn kể đủ các mức có người kèm số của từng mức
@@ -452,7 +474,7 @@ def table1_descriptive(df: pd.DataFrame, group_col: str, vars_: list, kiem_dinh_
     `kiem_dinh_nen=False` (RCT — VÁ 04/10/2026, điều phối G4→G6): KHÔNG kiểm định ý nghĩa khác biệt đặc điểm nền giữa
     các nhóm ngẫu nhiên hoá — khác biệt nền trong RCT là do ngẫu nhiên theo định nghĩa, p-value nền vô nghĩa và gây
     hiểu sai (CONSORT 2010 giải thích & chi tiết, mục 15; Moher et al., BMJ 2010, PMID 20332511). SAP RCT do G4 sinh
-    đã bỏ cột p ở Bảng 1; phân tích phải theo đúng SAP."""
+    đã bỏ cột p ở Bảng 1; phân tích phải theo đúng SAP. `ly_do_khong_kiem`: câu ghi ở mỗi hàng khi không kiểm định."""
     nhom_that = sorted(df[group_col].dropna().unique())
     thuoc = {g: df[group_col] == g for g in nhom_that}
     if cot_tong:
@@ -504,7 +526,7 @@ def table1_descriptive(df: pd.DataFrame, group_col: str, vars_: list, kiem_dinh_
                 if n_inf:
                     row[f"grp_{g}"] += f" (⚠loại {n_inf} giá trị Inf)"
             if not kiem_dinh_nen:
-                row["test"] = KHONG_KIEM_DINH_NEN_RCT
+                row["test"] = ly_do_khong_kiem
             elif len(so_sanh) == 2 and _so_nhom_co_du_lieu(so_sanh) < 2:
                 row["test"] = KHONG_KIEM_DINH_MOT_NHOM
             elif len(so_sanh) == 2 and HAS_SCIPY:
@@ -533,7 +555,7 @@ def table1_descriptive(df: pd.DataFrame, group_col: str, vars_: list, kiem_dinh_
                     counts = s.value_counts().reindex(_thu_tu_muc(df[var]), fill_value=0)
                     row[f"grp_{g}"] = "; ".join(f"{k}: {v}({v/len(s)*100:.0f}%)" for k, v in counts.items())
             if not kiem_dinh_nen:
-                row["test"] = KHONG_KIEM_DINH_NEN_RCT
+                row["test"] = ly_do_khong_kiem
             elif len(so_sanh) == 2 and _so_nhom_co_du_lieu(so_sanh) < 2:
                 row["test"] = KHONG_KIEM_DINH_MOT_NHOM
             elif len(so_sanh) == 2 and HAS_SCIPY:
@@ -606,14 +628,16 @@ def ly_do_khong_kiem_ghep(tu_doi_chung: dict | None = None) -> str:
 
 
 def theo_tinh_trang_benh(df: pd.DataFrame, outcome: str, group: str, vars_: list, ghep_ca_the: bool = False,
-                         nguong_do_lech: float | None = None, tu_doi_chung: dict | None = None) -> dict | None:
+                         nguong_do_lech: float | None = None, tu_doi_chung: dict | None = None,
+                         kiem_dinh_nen: bool = True) -> dict | None:
     """Đề tài bệnh–chứng: `table1` (phơi nhiễm rồi các biến nền, theo nhóm ca bệnh/chứng, khuôn `bang1_cho_tom_tat`) và
     `phoi_nhiem` (số, mẫu số, phần trăm người ở mức phơi nhiễm trong từng nhóm; chỉ khi phơi nhiễm có hai mức). Mức phơi
     nhiễm là nhóm thứ hai của kết quả thô (`groups[1]`) để cùng chiều với OR. Kết cục không có đúng hai mức ⇒ None.
 
     `tu_doi_chung` (`dem_tu_doi_chung`): mỗi người là đối chứng của chính mình ⇒ hai cột là hai loại cửa sổ, chỉ mang
     phơi nhiễm và các biến ĐỔI theo cửa sổ; đặc điểm không đổi của người bệnh ra bảng riêng một cột `dac_diem_nguoi`,
-    đếm theo người (24/12/2026: tuổi, giới của cùng 298 người từng in hai cột giống hệt nhau, «ca» và «chứng»)."""
+    đếm theo người (24/12/2026: tuổi, giới của cùng 298 người từng in hai cột giống hệt nhau, «ca» và «chứng»).
+    `kiem_dinh_nen`: SAP có định cột p ở Bảng 1 không (`sap_dinh_kiem_nen`)."""
     if outcome not in df.columns or group not in df.columns:
         return None
     muc_kc = sorted(df[outcome].dropna().unique())
@@ -628,7 +652,8 @@ def theo_tinh_trang_benh(df: pd.DataFrame, outcome: str, group: str, vars_: list
         theo_nguoi = d.groupby(tu_doi_chung["bo_ghep"])
         khong_doi = [v for v in bien if v != group and bool((theo_nguoi[v].nunique() <= 1).all())]
         bien = [v for v in bien if v not in khong_doi]
-    t1 = table1_descriptive(d, "_ca_chung", bien, kiem_dinh_nen=not ghep_ca_the, nguong_do_lech=nguong_do_lech)
+    t1 = table1_descriptive(d, "_ca_chung", bien, kiem_dinh_nen=kiem_dinh_nen and not ghep_ca_the,
+                            nguong_do_lech=nguong_do_lech, ly_do_khong_kiem=KHONG_KIEM_DINH_NEN_SAP)
     if ghep_ca_the:  # phép kiểm hai mẫu độc lập bỏ qua bộ ghép; so sánh nằm ở mô hình có điều kiện
         for r in t1["rows"]:
             r["test"] = ly_do_khong_kiem_ghep(tu_doi_chung)
@@ -3996,6 +4021,25 @@ def ty_le_wilson_cum(df: pd.DataFrame, col: str, nguong: float | None = None,
     return out
 
 
+def them_thuoc_dien(ds: list, df: pd.DataFrame, nhanh: dict) -> list:
+    """Ghi `n_thuoc_dien` — số người THUỘC DIỆN ĐO — vào từng tỷ lệ có Branching Logic trong từ điển của đề tài.
+
+    26/12/2026 (đọc bài thử nghiệm thí điểm): tuân thủ tin nhắn chỉ hỏi ở nhóm nhận tin còn ở lại, bản thảo in «25/60»
+    như thể 35 người thiếu dữ liệu. Nhánh không đánh giá được, hay có người ngoài diện mà vẫn có số ⇒ không ghi: thà
+    giữ mẫu số chung còn hơn in một số người thuộc diện sai."""
+    for r in ds:
+        bt = nhanh.get(r.get("cot"))
+        if not bt or "error" in r:
+            continue
+        try:
+            thoa, _duoc = _mat_na_nhanh(df, bt)
+        except LoiGanDaTri:
+            continue
+        if not df[r["cot"]].notna().to_numpy()[~thoa].any():
+            r["n_thuoc_dien"] = int(thoa.sum())
+    return ds
+
+
 def format_ty_le_text(ds: list) -> str:
     lines = ["BẢNG 1b — TỶ LỆ + KTC 95% WILSON (Mục tiêu mô tả)", "=" * 70]
     for r in ds:
@@ -4802,7 +4846,7 @@ def _generate_r_script_survival(study: str, gate: str, time_col: str, event_col:
         'vars_all <- vars_all[vapply(data[vars_all], function(x) length(unique(stats::na.omit(x))) > 1,'
         ' logical(1))]\n'
         f'tab1 <- CreateTableOne(vars = vars_all, strata = "{group_col}", data = data)\n'
-        "print(tab1, showAllLevels = TRUE, smd = TRUE)\n\n"
+        "print(tab1, showAllLevels = TRUE, smd = TRUE, test = FALSE)  # bảng mô tả, không kiểm định\n\n"
         + (f'# 3. Kaplan-Meier, khoảng tin cậy theo cụm. Log-rank coi mọi người độc lập nên không tính\n'
            f'fit_km <- survfit(Surv({time_col}, {event_col}) ~ {group_col}, data = data, cluster = cum_pt)\n'
            'ggsurvplot(fit_km, data = data, pval = FALSE, conf.int = TRUE, risk.table = TRUE)\n\n' if cot_cum else
@@ -4959,7 +5003,7 @@ def generate_r_script(study: str, gate: str, outcome_col: str, group_col: str,
         'vars_all <- vars_all[vapply(data[vars_all], function(x) length(unique(stats::na.omit(x))) > 1,'
         ' logical(1))]\n'
         f'tab1 <- CreateTableOne(vars = vars_all, strata = "{group_col}", data = data)\n'
-        "print(tab1, showAllLevels = TRUE, smd = TRUE)\n\n"
+        "print(tab1, showAllLevels = TRUE, smd = TRUE, test = FALSE)  # bảng mô tả, không kiểm định\n\n"
         f"# 3. Kết cục chính\n{model_comment}\n"
         f"model_crude <- glm({outcome_col} ~ {nhom}, data = data, family = {family})\n"
         f"model_adj   <- glm({outcome_col} ~ {formula}, data = data, family = {family})\n\n"
@@ -5766,7 +5810,8 @@ def main():
     if design_code == "case_control" and args.outcome_type != "ordinal" and args.group and args.outcome:
         theo_benh = theo_tinh_trang_benh(
             df, args.outcome, args.group, bien_bang1_mo_ta(df, vars_for_t1, (args.group, args.outcome, *ma_bang1)),
-            ghep_ca_the=bool(bo_ghep), nguong_do_lech=args.nguong_do_lech, tu_doi_chung=tu_doi_chung)
+            ghep_ca_the=bool(bo_ghep), nguong_do_lech=args.nguong_do_lech, tu_doi_chung=tu_doi_chung,
+            kiem_dinh_nen=sap_dinh_kiem_nen(args.study))
         if theo_benh:
             summary["theo_benh"] = theo_benh
     phoi_nhiem_lien_tuc = bool(args.group and args.group in df.columns
@@ -5786,8 +5831,10 @@ def main():
             bo_t1 = [c for c in vars_for_t1 if c not in bien_t1 and c not in (args.group, args.outcome)]
             if bo_t1:
                 print(f"ℹ️  Bảng 1: bỏ {len(bo_t1)} cột định danh/ngày/văn bản tự do/rỗng: {', '.join(bo_t1[:8])}")
-            t1 = table1_descriptive(df, args.group, bien_t1, kiem_dinh_nen=design_code != "rct",
-                                    nguong_do_lech=args.nguong_do_lech)
+            la_rct = design_code == "rct"
+            t1 = table1_descriptive(df, args.group, bien_t1, nguong_do_lech=args.nguong_do_lech,
+                                    kiem_dinh_nen=not la_rct and sap_dinh_kiem_nen(args.study),
+                                    ly_do_khong_kiem=KHONG_KIEM_DINH_NEN_RCT if la_rct else KHONG_KIEM_DINH_NEN_SAP)
             t1["bo_ngoai"] = bo_ngoai
             if bo_ghep:  # phép kiểm hai mẫu độc lập bỏ qua bộ ghép (cùng lý do với `theo_tinh_trang_benh`)
                 for r in t1["rows"]:
@@ -5872,6 +5919,10 @@ def main():
     if args.ty_le:
         ds_ty_le = [ty_le_wilson_cum(df, c, args.nguong_ty_le, cot_cum, args.mau_so_toi_thieu, args.mau_so_mo_ta)
                     for c in args.ty_le]
+        try:
+            them_thuoc_dien(ds_ty_le, df, BPS.doc_danh_muc_tu_dien(out_dir, args.study).nhanh)
+        except (BPS.KhongDoDuoc, BPS.TuChoi, BPS.LoiCongThuc, OSError):
+            pass  # không đọc được từ điển: tỷ lệ giữ nguyên, bản thảo dùng số người chung làm mẫu số
         summary["ty_le"] = ds_ty_le
         (prefix.parent / f"{args.gate}_table1b_proportions.txt").write_text(
             format_ty_le_text(ds_ty_le), encoding="utf-8", newline="\n")

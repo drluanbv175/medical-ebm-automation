@@ -184,6 +184,62 @@
    "cu": "    kq = b_he_that(bc, NUT_QUET_CAY_GOC)\n",
    "moi": "    kq = b_he_that(bc, ())\n",
    "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_repo_goc_chay_phep_thu_quet_ca_cay_truoc_khi_day"
+  },
+  {
+   "ma": "KN-CAN-MANH-DOT-BIEN",
+   "chot": "[kiem_nhanh 26/12] bộ kiểm nhanh không chạy phép thử trần giờ của mảnh đột biến",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "    \"tests/test_can_manh_thoi_gian_20261210.py::test_manh_nang_nhat_du_bao_duoi_tran_job\",\n",
+   "moi": "    # bỏ phép thử trần giờ\n",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_he_that_gom_phep_thu_can_manh_dot_bien"
+  },
+  {
+   "ma": "KN-THU-DOI-BUOC",
+   "chot": "[kiem_nhanh 26/12] bộ kiểm nhanh không chạy tệp phép thử vừa đổi",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "        (\"nap_test\", b_nap_test),\n        (\"thu_doi\", b_thu_doi),\n",
+   "moi": "        (\"nap_test\", b_nap_test),\n        (\"thu_doi\", b_nap_test),\n",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_ca_hai_ho_so_co_buoc_chay_tep_thu_vua_doi"
+  },
+  {
+   "ma": "KN-THU-DOI-HONG",
+   "chot": "[kiem_nhanh 26/12] tệp phép thử vừa đổi hỏng mà bước vẫn xanh",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "ket if ma not in (0, 5, None)\n",
+   "moi": "ket if ma not in (0, 1, 5, None)\n",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_chay_tep_thu_vua_doi_va_chi_tep_do"
+  },
+  {
+   "ma": "KN-THU-DOI-HET-GIO",
+   "chot": "[kiem_nhanh 26/12] tệp chưa kịp chạy được tính là xanh",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "    if cho:\n        return KetQua(CHUA_DO, cho[:12])\n",
+   "moi": "    if cho:\n        return KetQua(XANH, cho[:12])\n",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_tep_thu_chua_kip_chay_la_chua_do"
+  },
+  {
+   "ma": "KN-THU-DOI-GIAU-R",
+   "chot": "[kiem_nhanh 26/12] tệp phép thử vừa đổi chạy với R của máy, khác điều kiện CI",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "them_env={**MOI_TRUONG_OFFLINE, **GIAU_R_SPSS}, tran=con))",
+   "moi": "them_env=MOI_TRUONG_OFFLINE, tran=con))",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_tep_thu_doi_chay_trong_dieu_kien_khong_co_r"
+  },
+  {
+   "ma": "KN-THU-DOI-MOT-MINH",
+   "chot": "[kiem_nhanh 26/12] tệp đỏ vì chạy cùng lúc với tệp khác không được chạy lại một mình",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "        lai = _mot(p) if ma not in (0, 5, None) else (p, None, \"\")\n",
+   "moi": "        lai = (p, None, \"\")\n",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_tep_thu_do_vi_chay_cung_luc_thi_chay_lai_mot_minh"
+  },
+  {
+   "ma": "KN-THU-DOI-NEU-TEN",
+   "chot": "[kiem_nhanh 26/12] tệp chỉ xanh khi chạy một mình không được nêu tên",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "            mot_minh += [p] if lai[1] in (0, 5) else []\n",
+   "moi": "            mot_minh += []\n",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_tep_thu_do_vi_chay_cung_luc_thi_chay_lai_mot_minh"
   }
  ]
 }

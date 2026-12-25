@@ -149,6 +149,14 @@ def test_moi_nut_he_that_co_that_o_repo():
     assert vang == []
 
 
+def test_he_that_gom_phep_thu_can_manh_dot_bien():
+    """26/12/2026: sổ đột biến vượt trần giờ một mảnh CI mà bộ kiểm nhanh vẫn xanh, vì hai phép thử này không có trong
+    danh sách; 23/12/2026 cũng từng vấp đúng chỗ này."""
+    goc = "tests/test_can_manh_thoi_gian_20261210.py::"
+    assert {goc + "test_bang_that_phu_so_va_bon_manh_can_theo_gio",
+            goc + "test_manh_nang_nhat_du_bao_duoi_tran_job"} <= set(KN.NUT_HE_THAT_Y_KHOA)
+
+
 def test_nhan_ho_so():
     assert KN.nhan_ho_so(ROOT) == "y_khoa"
 
@@ -279,6 +287,68 @@ def test_nap_ca_phep_thu_khong_doi_khi_mo_dun_no_dung_da_doi(repo_gia, cach):
     kq = KN.kiem_mot(repo_gia, _commit(repo_gia, "đổi"), None, None, ["nap_test"], False)
     b = kq["buoc"][0]
     assert b["trang_thai"] == KN.DO and "tests/test_dung_chot.py" in " ".join(b["chi_tiet"])
+
+
+def test_ca_hai_ho_so_co_buoc_chay_tep_thu_vua_doi():
+    for ho in KN.HO_SO.values():
+        assert dict(ho)["thu_doi"] is KN.b_thu_doi
+
+
+@can_git
+def test_chay_tep_thu_vua_doi_va_chi_tep_do(repo_gia):
+    """26/12/2026: PR y khoa 784 đỏ vì một tệp thử đổi dữ liệu mẫu mà con số mong đợi chưa đổi; bước này chạy đúng tệp
+    vừa đổi, không đụng tệp thử hỏng sẵn ở nền."""
+    _ghi(repo_gia / "tests" / "test_hong_san.py", "def test_b():\n    assert False\n")
+    _git(repo_gia, "update-ref", f"refs/remotes/origin/{NHANH}", _commit(repo_gia, "nền có tệp hỏng sẵn"))
+    _ghi(repo_gia / "tools" / "chot.py", "def chot(x):\n    return x > 1\n")
+    assert _tt(KN.kiem_mot(repo_gia, _commit(repo_gia, "đổi mã"), None, None, ["thu_doi"], False)) == {
+        "thu_doi": KN.BO_QUA}
+    _ghi(repo_gia / "tests" / "test_mau.py", "MAU = '[CẦN] [CẦN] [CẦN]'\n\n\ndef test_dem():\n"
+         "    assert MAU.count('[CẦN') == 2\n")
+    b = KN.kiem_mot(repo_gia, _commit(repo_gia, "đổi mẫu"), None, None, ["thu_doi"], False)["buoc"][0]
+    assert b["trang_thai"] == KN.DO and "tests/test_mau.py::test_dem" in " ".join(b["chi_tiet"])
+    assert "test_hong_san" not in " ".join(b["chi_tiet"])
+    _ghi(repo_gia / "tests" / "test_mau.py", "def test_dem():\n    assert '[CẦN] [CẦN] [CẦN]'.count('[CẦN') == 3\n")
+    b = KN.kiem_mot(repo_gia, _commit(repo_gia, "sửa"), None, None, ["thu_doi"], False)["buoc"][0]
+    assert b["trang_thai"] == KN.XANH and b["chi_tiet"] == ["1 tệp phép thử đã đổi đều xanh"]
+
+
+@can_git
+def test_tep_thu_do_vi_chay_cung_luc_thi_chay_lai_mot_minh(repo_gia):
+    """26/12/2026: hai lượt pytest cùng cây thấy thư mục tạm của nhau nên lượt đạt hết phép thử vẫn mã 1. Tệp đỏ chạy
+    lại một mình; xanh thì tính xanh và nêu tên, vẫn đỏ thì là đỏ."""
+    than = ("import time\nfrom pathlib import Path\n\nDAU = Path(__file__).resolve().parents[1] / 'dau'\n\n\n"
+            "def test_mot_minh():\n    DAU.mkdir(exist_ok=True)\n    toi = DAU / Path(__file__).stem\n"
+            "    lan_dau = not (DAU / (toi.name + '.roi')).exists()\n    (DAU / (toi.name + '.roi')).touch()\n"
+            "    assert not lan_dau, 'lượt đầu thấy thư mục của lượt khác'\n    toi.touch()\n    time.sleep(0.6)\n"
+            "    khac = [d.name for d in DAU.iterdir() if d.suffix != '.roi' and d != toi]\n    toi.unlink()\n"
+            "    assert khac == []\n")
+    _ghi(repo_gia / "tests" / "test_cap_mot.py", than)
+    _ghi(repo_gia / "tests" / "test_cap_hai.py", than)
+    b = KN.kiem_mot(repo_gia, _commit(repo_gia, "hai tệp"), None, None, ["thu_doi"], False)["buoc"][0]
+    assert b["trang_thai"] == KN.XANH, b
+    ghi = " ".join(b["chi_tiet"])
+    assert "2 tệp phép thử đã đổi đều xanh" in ghi and "xanh khi chạy một mình: tests/test_cap_mot.py" in ghi, b
+    _ghi(repo_gia / "tests" / "test_do_that.py", "def test_do():\n    assert False\n")
+    b = KN.kiem_mot(repo_gia, _commit(repo_gia, "đỏ thật"), None, None, ["thu_doi"], False)["buoc"][0]
+    assert b["trang_thai"] == KN.DO and "test_do_that.py::test_do" in " ".join(b["chi_tiet"]), b
+
+
+@can_git
+def test_tep_thu_chua_kip_chay_la_chua_do(repo_gia, monkeypatch):
+    monkeypatch.setattr(KN, "TRAN_GIAY_THU_DOI", 0)
+    _ghi(repo_gia / "tests" / "test_mau.py", "def test_dem():\n    pass\n")
+    b = KN.kiem_mot(repo_gia, _commit(repo_gia, "thêm"), None, None, ["thu_doi"], False)["buoc"][0]
+    assert b["trang_thai"] == KN.CHUA_DO and "tests/test_mau.py" in b["chi_tiet"][0]
+
+
+@can_git
+def test_tep_thu_doi_chay_trong_dieu_kien_khong_co_r(repo_gia, monkeypatch):
+    monkeypatch.setenv("EBM_RSCRIPT", sys.executable)
+    _ghi(repo_gia / "tests" / "test_can_r.py", "import os\nfrom pathlib import Path\n\n\ndef test_r():\n"
+         "    assert Path(os.environ['EBM_RSCRIPT']).is_file()\n")
+    b = KN.kiem_mot(repo_gia, _commit(repo_gia, "cần R"), None, None, ["thu_doi"], False)["buoc"][0]
+    assert b["trang_thai"] == KN.DO, "CI không có R, nên phép thử đòi R phải đỏ ở đây"
 
 
 @can_git

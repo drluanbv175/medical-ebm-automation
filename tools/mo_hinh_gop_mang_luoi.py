@@ -342,8 +342,9 @@ def phan_tich(hang: List[Dict[str, Any]], ts: Mapping[str, Any]) -> Dict[str, An
         "phuong_phap": ("Phân tích gộp mạng lưới tần suất (bình phương tối thiểu có trọng số trên các so sánh — Rücker "
                         "2012), hiệu ứng ngẫu nhiên với τ² mô men chung cho mạng lưới; không nhất quán: tách Q theo "
                         "thiết kế × điều trị và tách nút; xếp hạng P-score"),
-        "ghi_chu": ("P-score là mô tả, không thay khoảng tin cậy; độ tin cậy của từng kết quả đánh giá bằng CINeMA "
-                    "(người thẩm định), bộ máy chỉ cấp số liệu"),
+        # 26/12/2026: câu này được chép vào bài, nên không nói chuyện của bộ máy tính («bộ máy chỉ cấp số liệu»)
+        "ghi_chu": ("P-score là mô tả, không thay khoảng tin cậy; độ tin cậy của từng kết quả do người thẩm định đánh "
+                    "giá theo CINeMA"),
         "nguon": list(NGUON)}
 
 

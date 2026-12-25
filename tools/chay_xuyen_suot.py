@@ -1147,8 +1147,8 @@ def buoc_g7(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
     if b is None:
         import ban_nop_g7 as BN  # noqa: PLC0415
 
-        w = BN.tep_word(ctx.out, s)
-        if w.is_file() and BN.da_sua_tay(w):  # người viết sửa thẳng trong Word: đưa vào .md trước, không dựng đè
+        w = next((x for x in BN.cac_tep_word(ctx.out, s) if BN.da_sua_tay(x)), None)
+        if w:  # người viết sửa thẳng trong Word: đưa vào .md trước, không dựng đè
             return Buoc("G7.word_sua_tay", "G7", AGENT, "tệp Word có chỗ người viết sửa thẳng — agent viet-ban-thao "
                         "đưa các chỗ đó vào bản thảo .md rồi dựng lại Word", chi_tiet=[
                             f"tệp: {w}", "xem chỗ sửa: " + dong_lenh(["ban_nop_g7.py", "--study", s, "--so-word"]),
@@ -1157,6 +1157,13 @@ def buoc_g7(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
             return Buoc("G7.word", "G7", MAY, "dựng tệp Word gửi tạp chí từ bản thảo hiện tại",
                         ["ban_nop_g7.py", "--study", s, "--ghi"], dau_vao=[a8, kq, dg],
                         dau_ra=[BN.tep_word(ctx.out, s)])
+        import the_le_tap_chi as TL  # noqa: PLC0415
+
+        loi = TL.loi_ban_gui(ctx.out, s)
+        if loi:  # tên bài, tóm tắt tiếng Anh, từ khoá, chỗ vượt giới hạn: người viết làm trước khi phản biện đọc bài
+            return Buoc("G7.the_le", "G7", AGENT, "agent viet-ban-thao và hieu-dinh-song-ngu viết phần riêng của bản "
+                        f"gửi đi ({TL.KHOA_BAN_NOP}) và viết gọn chỗ vượt giới hạn của tạp chí đích", chi_tiet=[
+                            *loi[:8], "khuôn: " + dong_lenh(["the_le_tap_chi.py", "--study", s, "--mau"])])
     return b or viec_cua_cong(ctx, chuoi, "G7")
 
 

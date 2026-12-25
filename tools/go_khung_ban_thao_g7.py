@@ -103,13 +103,13 @@ def don_cau_chu(van: str, out_dir: Path, study: str) -> Tuple[str, List[str]]:
         return van, []
 
 
-def dung_lai_word(out_dir: Path, study: str, meta: dict) -> None:
+def dung_lai_word(out_dir: Path, study: str) -> None:
     """Dựng lại tệp Word gửi tạp chí từ bản thảo hiện tại (23/12/2026: trước đó Word là bản khung, còn ô chờ)."""
     try:
         import ban_nop_g7 as BN  # noqa: PLC0415
+        import the_le_tap_chi as TL  # noqa: PLC0415
 
-        g7 = ((meta.get("gate_params") or {}).get("G7") or {}) if isinstance(meta.get("gate_params"), dict) else {}
-        BN.bao_ket_qua(BN.ghi_word(out_dir, study, str(g7.get("target_journal") or "")))
+        BN.bao_ket_qua(BN.ghi_word(out_dir, study, TL.tap_chi_dich(out_dir)))
     except ImportError as e:
         print(f"⚠ Chưa dựng lại được tệp Word ({e}) — chạy: python3 tools/ban_nop_g7.py --study {study} --ghi")
 
@@ -158,7 +158,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         p.write_text(moi, encoding="utf-8", newline="\n")
         print(f"  Sao lưu: {bak.name}. Chạy lại g7_quality_gate.py rồi chốt lại dấu xác nhận G7 (bản thảo đã đổi).")
     if a.ap_dung:
-        dung_lai_word(out_dir, a.study, meta)
+        dung_lai_word(out_dir, a.study)
     if con:
         print(f"⚠ Còn {len(con)} dòng chưa soạn (ô [CẦN…] phải điền — không phải khung):")
         for d in con[:20]:

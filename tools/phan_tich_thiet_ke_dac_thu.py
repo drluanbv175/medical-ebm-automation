@@ -2164,12 +2164,13 @@ def bang1_dac_thu(study: str, loai: str, ts: Dict[str, Any]) -> Optional[Dict[st
                 co = {r["variable"] for r in t1["rows"]}
                 bo = {c: v for c, v in {**ngoai, **trung}.items() if c not in co}
                 return {**t1, **({"bo_ngoai": bo} if bo else {})}
-        t1 = RSA.table1_descriptive(df, nhom, bien, kiem_dinh_nen=not (chuoi or rct or ct), nhieu_muc=lua_chon)
+        ly_do = (KHONG_KIEM_DINH_CHUOI if chuoi else KHONG_KIEM_DINH_CT if ct else RSA.KHONG_KIEM_DINH_NEN_RCT if rct
+                 else RSA.KHONG_KIEM_DINH_NEN_SAP)
+        # một nhóm (toàn bộ người tham gia) thì không có gì để so nên không ghi lý do; hai nhóm thì theo SAP đã khoá
+        kiem = nhom == "_nhom_bang1" or (not (chuoi or rct or ct) and RSA.sap_dinh_kiem_nen(study))
+        t1 = RSA.table1_descriptive(df, nhom, bien, kiem_dinh_nen=kiem, nhieu_muc=lua_chon, ly_do_khong_kiem=ly_do)
         if ngoai:
             t1["bo_ngoai"] = ngoai
-        if chuoi or ct:  # thay nhãn «RCT — CONSORT» mà kiem_dinh_nen=False gắn
-            for r in t1.get("rows") or []:
-                r["test"] = KHONG_KIEM_DINH_CHUOI if chuoi else KHONG_KIEM_DINH_CT
         return t1
     except (TuChoi, ValueError, ZeroDivisionError, KeyError) as e:
         return {"error": f"không dựng được Bảng 1: {e}"}
@@ -4599,7 +4600,7 @@ def md_mr(kq: Dict[str, Any], so: Any) -> List[str]:
         return f"{so(x[k][0])} đến {so(x[k][1])}"
 
     dl = [f"- {kq['n_snp']} biến thể di truyền (SNP) làm công cụ; F từng SNP trung bình {so(f['tb'], 1)} (thấp nhất "
-          f"{so(f['min'], 1)}; {f['so_duoi_10']} SNP có F < 10)"
+          f"{so(f['min'], 1)}; {'không SNP nào' if f['so_duoi_10'] == 0 else str(f['so_duoi_10']) + ' SNP'} có F < 10)"
           + (f"; R² công cụ ≈ {so(100 * kq['r2_cong_cu'], 2)}% phương sai phơi nhiễm" if "r2_cong_cu" in kq else ""),
           "", "| Phương pháp | Ước lượng nhân quả | KTC 95% | p |", "|---|---|---|---|",
           f"| IVW (tác động ngẫu nhiên nhân tính) — chính | {so(i['beta'])} | {kt(i)} | {so(i['p'], 4)} |",

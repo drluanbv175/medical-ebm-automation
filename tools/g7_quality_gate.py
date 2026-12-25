@@ -2303,10 +2303,10 @@ def evaluate_study(study: str, out_dir: Path, *, write: bool = True,
 
 
 def _word_lac_hau(out_dir: Path, study: str, text: str) -> str:
-    """Lời báo khi tệp Word gửi tạp chí không dựng từ bản thảo hiện tại, hoặc bản dựng còn chữ nội bộ của hệ; "" khi
-    khớp và sạch, khi chưa có tệp Word, hoặc khi bản thảo còn là khung (23/12/2026: Word chỉ dựng lúc sinh khung nên
-    giữ nguyên ô chờ). 24/12/2026: hàm quét chữ nội bộ có sẵn mà không cổng nào gọi, 28 bản nộp giả lập còn «G6»,
-    «K18»."""
+    """Lời báo khi tệp Word gửi tạp chí không dựng từ bản thảo hiện tại, bản dựng còn chữ nội bộ của hệ hoặc chưa đúng
+    thể lệ tạp chí đích (25/12/2026); "" khi khớp và sạch, khi chưa có tệp Word, hoặc khi bản thảo còn là khung
+    (23/12/2026: Word chỉ dựng lúc sinh khung nên giữ nguyên ô chờ). 24/12/2026: hàm quét chữ nội bộ có sẵn mà không
+    cổng nào gọi, 28 bản nộp giả lập còn «G6», «K18»."""
     import ban_nop_g7 as BN  # noqa: PLC0415 — import lười
 
     khop = BN.word_khop(out_dir, study) if text.strip() else None
@@ -2316,8 +2316,15 @@ def _word_lac_hau(out_dir: Path, study: str, text: str) -> str:
         con = BN.chu_cua_he_ban_nop(out_dir, study)
         if con is None:
             return "chưa soát được chữ nội bộ của hệ trong bản nộp (dựng bản sạch lỗi)"
-        return (f"bản nộp còn chữ nội bộ của hệ ở {len(con)} dòng (tính cả tên biến trong máy và câu cắt cụt), dòng "
-                f"đầu: «{con[0][:120]}»" if con else "")
+        if con:
+            return (f"bản nộp còn chữ nội bộ của hệ ở {len(con)} dòng (tính cả tên biến trong máy và câu cắt cụt), "
+                    f"dòng đầu: «{con[0][:120]}»")
+        import the_le_tap_chi as TL  # noqa: PLC0415 — import lười
+
+        loi = TL.loi_ban_gui(out_dir, study)
+        return (f"bản gửi đi chưa đúng yêu cầu của tạp chí đích ở {len(loi)} chỗ: "
+                f"{'; '.join(x[:140] for x in loi[:4])} (xem đủ: python3 tools/the_le_tap_chi.py --study {study})"
+                if loi else "")
     w = BN.tep_word(out_dir, study)
     if BN.da_sua_tay(w):
         return f"tệp Word {w.name} có chỗ sửa thẳng trong Word, chưa đưa vào bản thảo .md (`ban_nop_g7.py --so-word`)"

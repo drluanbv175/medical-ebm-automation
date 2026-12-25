@@ -45,6 +45,12 @@ Nguyễn Văn A¹*
 
 **Background:** Testing rates.
 
+**Methods:** Cross-sectional study.
+
+**Results:** [CẦN SỐ]% were tested.
+
+**Conclusion:** Gaps remain.
+
 **Keywords:** diabetes, albuminuria, outpatients.
 
 ## 1. ĐẶT VẤN ĐỀ
@@ -84,7 +90,8 @@ def _do(md: str):
 def test_ban_sach_khong_vi_pham():
     kq = _do(SACH)
     assert kq["vi_pham"] == [], kq["vi_pham"]
-    assert kq["so_do"]["tltk"] == 2 and kq["so_do"]["bang"] == 1 and kq["so_do"]["o_can"] == 2
+    # ba ô chờ: Tóm tắt, Abstract và phần Kết quả
+    assert kq["so_do"]["tltk"] == 2 and kq["so_do"]["bang"] == 1 and kq["so_do"]["o_can"] == 3
 
 
 def test_tu_khoa_cham_phay_bi_bat():

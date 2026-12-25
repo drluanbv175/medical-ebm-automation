@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261225-v2-158",
+ "phien_ban": 2,
+ "luc": "2026-12-25T19:31:09Z",
+ "ly_do": "Kịch bản giả lập biến thể không thừa hưởng tên bài, tóm tắt tiếng Anh, tạp chí đích của đề tài khác.",
+ "tep": [
+  "config/dot_bien/the-le-tap-chi-20261225.json",
+  "tests/test_the_le_tap_chi_20261225.py",
+  "tools/gia_lap_bien_the_kho.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "cd8d6a638ba385d86481b5cc789756e0a5f8a8cc"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

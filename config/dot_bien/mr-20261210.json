@@ -213,8 +213,8 @@
       "ma": "MR-G7-DLCN",
       "chot": "[K18 DLCN] phương pháp MR nêu thống kê tóm tắt đã khử định danh",
       "tep": "tools/run_g7_auto.py",
-      "cu": "\"của hai GWAS, đã khử định danh ở nghiên cứu gốc",
-      "moi": "\"của hai GWAS, đã công bố ở nghiên cứu gốc",
+      "cu": "của hai GWAS, đã khử định danh, không có dữ liệu ở mức cá nhân.",
+      "moi": "của hai GWAS, đã công bố, không có dữ liệu ở mức cá nhân.",
       "test": "tests/test_ngau_nhien_mendel_20261210.py"
     },
     {

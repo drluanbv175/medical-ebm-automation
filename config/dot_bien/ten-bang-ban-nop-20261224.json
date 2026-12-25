@@ -109,8 +109,8 @@
       "ma": "TBN-VIET-TAT",
       "chot": "[Tên bảng bản nộp 24/12] bảng PLS-SEM không chú giải chữ viết tắt",
       "tep": "tools/pls_sem.py",
-      "cu": "L += [f\"Chữ viết tắt trong các bảng: {'; '.join(ten)}.\", \"\"]",
-      "moi": "L += [\"\"]",
+      "cu": "[f\"Chữ viết tắt trong các bảng: {'; '.join(chu)}.\", \"\"]",
+      "moi": "[\"\"]",
       "test": "tests/test_ten_bang_ban_nop_20261224.py::test_bang_pls_co_chu_giai_viet_tat_va_ten_rieng"
     },
     {

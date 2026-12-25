@@ -50,8 +50,9 @@ if str(TOOLS) not in sys.path:
 import cap_trich_dan as CTD  # noqa: E402
 import kiem_chuan_de_cuong_theo_muc as KCM  # noqa: E402
 import kiem_de_cuong_nop_hoi_dong as K  # noqa: E402
-import md2docx_vn as M2D  # noqa: E402
+import the_le_tap_chi as TL  # noqa: E402
 import tieu_chi_ban_thao as TCB  # noqa: E402
+from the_le_tap_chi import GIOI_HAN, dem_tu  # noqa: E402, F401 — một nguồn thể lệ cho khâu làm và khâu đo
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -59,18 +60,9 @@ for _s in (sys.stdout, sys.stderr):
     except (AttributeError, ValueError):
         pass
 
-# Giới hạn theo khoá hồ sơ định dạng của md2docx_vn (một nguồn tên tạp chí cho cả định dạng lẫn giới hạn).
-GIOI_HAN: Dict[str, Dict] = {
-    "tap_chi_y_duoc_thuc_hanh_175": {
-        "nguon": "Thể lệ viết bài, Tạp chí Y Dược Thực hành 175 — jpmp175.vn/yduocthuchanh175/guideline-for-"
-                 "contributors, đọc 19/11/2026 (bài nghiên cứu gốc)",
-        "so_tu": 5000, "so_trang": 10, "tltk": 20, "bang": 5, "hinh": 5, "tom_tat": 250, "tu_khoa": 6,
-        "tieu_de": 30, "phan_cach_tu_khoa": ",",
-        "khong_trich_dan_o": ("KẾT QUẢ", "KẾT LUẬN", "KHUYẾN NGHỊ", "KIẾN NGHỊ"),
-    },
-}
-
 _CAN_RE = re.compile(r"\[CẦN[^\]]*\]")
+#: tóm tắt tiếng Anh: dấu chấm thập phân là đúng
+_ABSTRACT_RE = re.compile(r"^#{1,2} ABSTRACT[^\n]*\n(?:(?!#{1,2} )[^\n]*\n?)*", re.M)
 _DE_MUC_RE = re.compile(r"(?m)^(#{1,6})\s+(.+?)\s*$")
 _TRICH_GOP_RE = re.compile(r"\[\d+\s*(?:[,;–-]\s*\d+)+\]")
 _TRICH_RE = re.compile(r"\[\d+(?:,\s*\d+)?\]")
@@ -119,13 +111,6 @@ def _tieu_de(md: str) -> str:
     return next((t for c, t in truoc if c != cap), truoc[0][1] if truoc else "")
 
 
-def dem_tu(text: str) -> int:
-    """Đếm từ gần với Word: bỏ ký hiệu Markdown và dòng kẻ bảng, mỗi cụm cách nhau bằng khoảng trắng là một từ."""
-    dong = [d for d in text.splitlines() if not re.match(r"^\s*\|?\s*:?-{3,}", d)]
-    sach = re.sub(r"[#*|`>]", " ", "\n".join(dong))
-    return len([w for w in sach.split() if re.search(r"\w", w)])
-
-
 def _tom_tat(phan: str) -> str:
     return "\n".join(d for d in phan.splitlines()
                      if not re.match(r"\s*\*\*(?:Từ khoá|Từ khóa|Keywords?)\s*:", d, re.IGNORECASE))
@@ -136,51 +121,112 @@ def _tu_khoa(phan: str) -> Optional[str]:
     return m.group(1).strip().rstrip(".") if m else None
 
 
-def do_ban_thao(md: str, gh: Dict) -> Dict:
-    """Đo mọi chỉ số đọc được từ Markdown; trả dict có danh sách vi phạm và ghi chú."""
+#: nhãn được nhận cho bốn phần của tóm tắt, theo thứ tự
+_NHAN_BON_PHAN = {
+    "TÓM TẮT": (r"Đặt vấn đề|Giới thiệu|Mở đầu|Mục tiêu", r"(?:Đối tượng và )?[Pp]hương pháp", r"Kết quả", r"Kết luận"),
+    "ABSTRACT": (r"Background|Introduction|Objectives?|Aims?",
+                 r"(?:Subjects and |Materials and |Patients and )?[Mm]ethods?", r"Results?", r"Conclusions?")}
+_NGAY = re.compile(r"\b\d{1,2}/\d{1,2}/\d{4}\b|\b\d{1,2}/\d{4}\b|\btháng \d{1,2}\b|\b(?:\d{1,2} )?(?:January|February|"
+                   r"March|April|May|June|July|August|September|October|November|December)(?: \d{1,2}\b,?)?(?: \d{4})?|"
+                   r"\b(?:19|20)\d{2}\b")
+
+
+def so_trong_tom_tat(chu: str, tieng_viet: bool) -> set:
+    """Các con số của một bản tóm tắt, cùng dạng cho hai ngôn ngữ («6.008» và «6,008» là 6008; «48,6» là 48.6). Bỏ ngày
+    tháng, mã đăng ký và số đếm dưới 10 (bản tiếng Anh viết bằng chữ)."""
+    chu = _NGAY.sub(" ", chu)
+    nghin, thap_phan = (".", ",") if tieng_viet else (",", ".")
+    ra = set()
+    for x in re.findall(r"(?<![\w.,-])[−-]?\d[\d.,]*", chu):
+        x = x.strip(".,").lstrip("−-")
+        if re.fullmatch(rf"\d{{1,3}}(?:{re.escape(nghin)}\d{{3}})+(?:{re.escape(thap_phan)}\d+)?", x):
+            x = x.replace(nghin, "")
+        x = x.replace(thap_phan, ".")
+        if "." in x or len(x) > 1:
+            ra.add(x)
+    return ra
+
+
+def _so_sanh_song_ngu(vi: str, en: str, than: str) -> List[str]:
+    """Hai bản tóm tắt phải cùng số liệu, và mọi số phải có trong thân bài."""
+    a, b, c = so_trong_tom_tat(vi, True), so_trong_tom_tat(en, False), so_trong_tom_tat(than, True)
+    ra = [f"{ten}: {', '.join(sorted(ds)[:8])}" for ten, ds in (
+        ("Số chỉ có ở tóm tắt tiếng Việt", a - b if en else set()),
+        ("Số chỉ có ở tóm tắt tiếng Anh", b - a if vi else set()),
+        ("Số ở tóm tắt mà thân bài không có", (a | b) - c if than else set())) if ds]
+    if TL._CHU_VIET.search(en):
+        ra.append("ABSTRACT còn chữ tiếng Việt")
+    return ra
+
+
+def _than_ngoai_tom_tat(muc: Dict[str, str]) -> str:
+    return "\n".join(v for k, v in muc.items() if not k.startswith(("TÓM TẮT", "ABSTRACT", "TÀI LIỆU THAM KHẢO",
+                                                                    "REFERENCES")))
+
+
+def loi_so_tom_tat(md: str) -> List[str]:
+    """Số ở Tóm tắt mà thân bài không có — đo được với mọi tạp chí."""
     muc = _muc(md)
+    tt = _CAN_RE.sub("", _tom_tat(next((v for k, v in muc.items() if k.startswith("TÓM TẮT")), "")))
+    return _so_sanh_song_ngu(tt.strip("- \n"), "", _than_ngoai_tom_tat(muc))
+
+
+def do_the_le(md: str, gh: Dict) -> Dict:
+    """Đo bài theo thể lệ: {"so_do", "vi_pham"}. Phần bổ sung và bảng kiểm gửi ở tệp riêng không tính vào giới hạn."""
+    if gh.get("bo_sung_rieng"):
+        md = TL.phan_chinh(md)
+    muc = _muc(md)
+    muc = {"TÓM TẮT" if k == "TÓM TẮT CÓ CẤU TRÚC" else k: v for k, v in muc.items()}
     vi_pham: List[str] = []
-    ghi_chu: List[str] = []
     so: Dict[str, object] = {}
 
     tieu_de = _tieu_de(md)
     so["tieu_de"] = dem_tu(tieu_de)
     if so["tieu_de"] > gh["tieu_de"]:
         vi_pham.append(f"Tiêu đề {so['tieu_de']} từ > {gh['tieu_de']}")
-    if tieu_de and tieu_de != tieu_de.upper():
+    if tieu_de and tieu_de != TL.chu_hoa(tieu_de):
         vi_pham.append("Tiêu đề chưa in hoa")
 
+    tom_tat = {}
     for khoa, nhan in (("TÓM TẮT", "tom_tat_vi"), ("ABSTRACT", "tom_tat_en")):
         phan = muc.get(khoa)
         if phan is None:
             vi_pham.append(f"Thiếu mục {khoa}")
             continue
-        so[nhan] = dem_tu(_CAN_RE.sub("X", _tom_tat(phan)))
+        chu = _tom_tat(phan)
+        tom_tat[khoa] = _CAN_RE.sub("", chu)
+        so[nhan] = dem_tu(_CAN_RE.sub("X", chu))
         if so[nhan] > gh["tom_tat"]:
             vi_pham.append(f"{khoa} {so[nhan]} từ > {gh['tom_tat']}")
+        nhan_co = re.findall(r"(?m)^\*\*([^*:]+):\*\*", chu)
+        if gh.get("bon_phan") and nhan_co and not (len(nhan_co) == 4 and all(
+                re.match(mau, x) for mau, x in zip(_NHAN_BON_PHAN[khoa], nhan_co))):
+            vi_pham.append(f"{khoa} có {len(nhan_co)} phần ({', '.join(nhan_co[:5])}) — thể lệ: bốn phần")
         tk = _tu_khoa(phan)
         if tk is None:
             vi_pham.append(f"{khoa}: thiếu dòng từ khoá")
             continue
         if gh["phan_cach_tu_khoa"] == "," and ";" in tk:
             vi_pham.append(f"{khoa}: từ khoá phân cách bằng dấu chấm phẩy — thể lệ yêu cầu dấu phẩy")
-        n_tk = len([x for x in re.split(r"[;,]", tk) if x.strip()])
+        n_tk = len([x for x in re.split(r"[;,]", _CAN_RE.sub("", tk)) if x.strip()])
         so[nhan + "_tu_khoa"] = n_tk
         if n_tk > gh["tu_khoa"]:
             vi_pham.append(f"{khoa}: {n_tk} từ khoá > {gh['tu_khoa']}")
+    vi_pham += _so_sanh_song_ngu(*(tom_tat.get(k, "").strip("- \n") for k in ("TÓM TẮT", "ABSTRACT")),
+                                 _than_ngoai_tom_tat(muc))
 
     tltk = next((v for k, v in muc.items() if k.startswith("TÀI LIỆU THAM KHẢO") or k == "REFERENCES"), "")
     so["tltk"] = len(_MUC_TLTK_RE.findall(tltk))
     if so["tltk"] > gh["tltk"]:
         vi_pham.append(f"{so['tltk']} tài liệu tham khảo > {gh['tltk']}")
-    so["bang"] = len(re.findall(r"(?m)^\*\*Bảng\s+\d+\.", md))
-    so["hinh"] = len(re.findall(r"(?m)^\*\*(?:Hình|Biểu đồ)\s+\d+\.", md))
+    so["bang"] = len(set(re.findall(r"(?m)^\*{1,2}Bảng\s+(\d+)\.", md)))
+    so["hinh"] = len(set(re.findall(r"(?m)^(?:\*\*|!\[)((?:Hình|Biểu đồ)\s+\d+)\.", md)))
     for khoa in ("bang", "hinh"):
         if so[khoa] > gh[khoa]:
             vi_pham.append(f"{so[khoa]} {'bảng' if khoa == 'bang' else 'hình'} > {gh[khoa]}")
 
-    than = _TLTK_DE_MUC_RE.split(md, maxsplit=1)[0]
-    gop = sorted({m[0] for m in CTD.tim_dau_trich(_TRICH_GOP_RE, than)})
+    chinh = _TLTK_DE_MUC_RE.split(md, maxsplit=1)[0]
+    gop = sorted({m[0] for m in CTD.tim_dau_trich(_TRICH_GOP_RE, chinh)})
     if gop:
         vi_pham.append(f"Trích dẫn gộp trong một ngoặc ({', '.join(gop[:5])}) — thể lệ: mỗi số một ngoặc «[4],[5]»")
     for khoa, phan in muc.items():
@@ -188,6 +234,18 @@ def do_ban_thao(md: str, gh: Dict) -> Dict:
             co = [m[0] for m in CTD.tim_dau_trich(_TRICH_RE, _CAN_RE.sub("", phan))]
             if co:
                 vi_pham.append(f"Có trích dẫn ở mục {khoa} ({', '.join(co[:3])}) — thể lệ không đặt trích dẫn ở đây")
+    so["so_tu"] = dem_tu(md)
+    if so["so_tu"] > gh["so_tu"]:
+        dai = sorted(((dem_tu(v), k) for k, v in muc.items()), reverse=True)[:2]
+        vi_pham.append(f"Tổng {so['so_tu']} từ > {gh['so_tu']} (ước theo Markdown; đo lại bằng Word); dài nhất: "
+                       + ", ".join(f"{k.capitalize()} {n} từ" for n, k in dai))
+    return {"so_do": so, "vi_pham": vi_pham}
+
+
+def do_ban_thao(md: str, gh: Dict) -> Dict:
+    """Đo mọi chỉ số đọc được từ Markdown; trả dict có danh sách vi phạm và ghi chú."""
+    kq = do_the_le(md, gh)
+    so, vi_pham, ghi_chu = kq["so_do"], kq["vi_pham"], []
 
     khong_o = _CAN_RE.sub("", md)
     k8 = K.loi_k8(khong_o)
@@ -201,11 +259,8 @@ def do_ban_thao(md: str, gh: Dict) -> Dict:
     vi_pham.extend(K.loi_k15(khong_o))
     # K22 (23/11/2026): điền sai kiểu — chốt chung với đề cương nộp (số đứng lẻ, mã số ở ô hỏi người, số chưa làm tròn,
     # dấu chấm thập phân, ký hiệu nội bộ)
-    vi_pham.extend(K.loi_k22(khong_o))
+    vi_pham.extend(K.loi_k22(_ABSTRACT_RE.sub("", khong_o)))
     so["o_can"] = len(_CAN_RE.findall(md))
-    so["so_tu"] = dem_tu(md)
-    if so["so_tu"] > gh["so_tu"]:
-        vi_pham.append(f"Tổng {so['so_tu']} từ > {gh['so_tu']} (ước theo Markdown; đo lại bằng Word)")
     if so["o_can"]:
         ghi_chu.append(f"Còn {so['o_can']} ô [CẦN…] chờ điền")
     return {"so_do": so, "vi_pham": vi_pham, "ghi_chu": ghi_chu}
@@ -323,14 +378,19 @@ def dem_trang_word(docx: Path) -> Optional[Dict[str, int]]:
 
 def kiem(md_path: Path, tap_chi: str, docx: Optional[Path] = None, dem_trang: bool = False,
          nop: bool = False, thiet_ke: Optional[str] = None, giao_thuc: Optional[bool] = None) -> Dict:
-    hs = M2D.resolve_journal_profile(tap_chi)
-    gh = GIOI_HAN.get((hs or {}).get("key", ""))
+    gh = TL.gioi_han(tap_chi)
     if gh is None:
         return {"ma": 2, "loi": f"Tạp chí «{tap_chi}» chưa khai giới hạn trong GIOI_HAN"}
     try:
         md = md_path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as e:
         return {"ma": 2, "loi": f"Không đọc được {md_path}: {e}"}
+    # 25/12/2026: bản thảo của hệ là bản làm việc; tạp chí nhận bản gửi đi, nên đo bản đó
+    if md_path.name == f"G7_A8_MANUSCRIPT_{md_path.parent.name}.md" and (md_path.parent / "study_meta.json").is_file():
+        import ban_nop_g7 as BN  # noqa: PLC0415
+
+        gh = TL.cua_de_tai(md_path.parent, tap_chi) or gh
+        md = TCB.than_bai(BN.ban_sach(md, md_path.parent, md_path.parent.name)[0])
     kq = do_ban_thao(md, gh)
     # K16 (21/11/2026): phạm vi tìm nêu trong bản thảo phải khớp nhật ký PRISMA-S của đề tài (cùng thư mục).
     kq["vi_pham"].extend(K.loi_k16(md_path.parent, md))

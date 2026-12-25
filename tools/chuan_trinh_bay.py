@@ -236,6 +236,24 @@ def giu_hoa_viet_tat(s: str, i: int, tu: str) -> bool:
 _KY_HIEU_DAU_RE = re.compile(r"[\u00b5\u0370-\u03ff]|[a-z](?:[²³⁴₀-₉]|\s*[=<>≤≥])|[a-z]{1,4}[A-Z]|[a-z]{1,2}-[A-Z]")
 
 
+#: bài chẩn đoán gọi một thứ bằng một tên (26/12/2026). Sơ đồ luồng và bảng của bộ máy viết «xét nghiệm chỉ điểm», «tiêu
+#: chuẩn tham chiếu», «giá trị tiên đoán»; lời văn viết «xét nghiệm đánh giá», «chuẩn tham chiếu», «giá trị dự báo»
+_TEN_CHAN_DOAN = (
+    (re.compile(r"\b([Xx])ét nghiệm chỉ điểm\b"), r"\1ét nghiệm đánh giá"),
+    (re.compile(r"\btiêu chuẩn tham chiếu\b"), "chuẩn tham chiếu"),
+    (re.compile(r"\bTiêu chuẩn tham chiếu\b"), "Chuẩn tham chiếu"),
+    (re.compile(r"(?<=\bchuẩn tham chiếu) / (?=kết quả không xác định)"), " hoặc "),
+    (re.compile(r"\b([Gg])iá trị (?:tiên|dự) đoán (?=dương|âm)"), r"\1iá trị dự báo "),
+)
+
+
+def ten_chan_doan(chu: str) -> str:
+    """Tên gọi thống nhất của nghiên cứu chẩn đoán trong bản gửi đi và trên hình."""
+    for mau, thay in _TEN_CHAN_DOAN:
+        chu = mau.sub(thay, chu)
+    return chu
+
+
 def hoa_dau(s: str) -> str:
     """Viết hoa chữ đầu câu hoặc đầu ô bảng, trừ khi chữ đầu là ký hiệu (25/12/2026).
 
@@ -275,6 +293,16 @@ def la_tieng_viet(text: str) -> bool:
     if len(chu) < 40:  # đoạn ngắn: chữ riêng tiếng Việt HOẶC một hư từ tiếng Việt thường gặp («và», «là», «của»…)
         return any(c in _VI_RIENG for c in chu) or bool(_HU_TU_VIET_RE.search(text))
     return sum(c in _VI_RIENG for c in chu) / len(chu) >= NGUONG_TIENG_VIET
+
+
+#: đề mục tóm tắt tiếng Anh của bài tiếng Việt: cả mục giữ quy ước tiếng Anh, vì câu ngắn «OR 0.85 (95% CI …)» không đủ
+#: chữ để tự nhận ra là tiếng Anh
+DE_MUC_TOM_TAT_ANH_RE = re.compile(r"(?:#{1,3}\s*)?ABSTRACT", re.I)
+
+
+def _la_muc_giu_nguyen(de_muc: str) -> bool:
+    """Đề mục của phần không áp chuẩn chữ tiếng Việt: danh mục tài liệu tham khảo, tóm tắt tiếng Anh."""
+    return bool(_TLTK_DE_MUC_RE.fullmatch(de_muc) or DE_MUC_TOM_TAT_ANH_RE.fullmatch(de_muc))
 
 
 def _iso_sang_vn(m: "re.Match[str]") -> str:
@@ -500,7 +528,7 @@ def chuan_hoa_chu_vn(text: str, *, giu_hoa: bool = False) -> str:
         m = re.match(r"^(#{1,4})\s+(.*\S)\s*$", d)
         if m:
             ten = m.group(2).upper()
-            trong_tltk = bool(_TLTK_DE_MUC_RE.fullmatch(m.group(2).strip()))
+            trong_tltk = _la_muc_giu_nguyen(m.group(2).strip())
             if len(m.group(1)) == 1:
                 phu_luc = ten.startswith("PHỤ LỤC")
         if trong_ma or trong_tltk:
@@ -654,7 +682,9 @@ def ap_chuan_chu_vn_tai_lieu(doc: Any, giu_hoa: bool = False) -> Any:
 
     `giu_hoa=True` cho MẪU CHÍNH THỨC của cơ quan (hồ sơ Hội đồng Đạo đức, đề tài cơ sở BVQY175): chữ in hoa là một
     phần lời văn của mẫu nên giữ nguyên; vẫn chuẩn hoá ngoặc, ngày, số, đơn vị, «vs»."""
-    chu = "\n".join(p.text for p in doc.paragraphs)
+    # ô nhắc «[CẦN …]» của hệ không tính vào ngôn ngữ của tài liệu: một câu nhắc tiếng Việt đứng đầu bản thảo tiếng Anh
+    # từng làm cả bài bị đổi «0.85» thành «0,85» (25/12/2026)
+    chu = "\n".join(p.text for p in doc.paragraphs if not p.text.lstrip().startswith("[CẦN"))
     for bang in doc.tables:
         for hang in bang.rows:
             chu += "\n" + " ".join(o.text for o in hang.cells)
@@ -674,7 +704,7 @@ def ap_chuan_chu_vn_tai_lieu(doc: Any, giu_hoa: bool = False) -> Any:
             chu_p = p.text.strip().upper()
             la_de_muc = bool(cap) or (bool(chu_p) and chu_p == p.text.strip() and len(chu_p) < 120
                                       and any(c.isalpha() for c in chu_p))
-            la_tltk = bool(_TLTK_DE_MUC_RE.fullmatch(p.text.strip()))
+            la_tltk = _la_muc_giu_nguyen(p.text.strip())
             if la_de_muc or la_tltk:
                 trong_tltk = la_tltk
                 if cap <= 1 and chu_p:

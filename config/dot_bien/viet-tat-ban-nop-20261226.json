@@ -1,0 +1,557 @@
+{
+ "ghi_chu": "Lời văn của bản gửi tạp chí (26/12/2026): giải nghĩa chữ viết tắt, trích dẫn gọn, một cách viết, mỗi ý một lần, bảng được nhắc trước khi hiện ra.",
+ "dot_bien": [
+  {
+   "ma": "LV-LAN-DAU",
+   "chot": "[Lời văn bản gửi 26/12] mỗi chữ viết tắt chỉ giải nghĩa ở lần nhắc đầu",
+   "tep": "tools/viet_tat_ban_nop.py",
+   "cu": "d = _thay(d, x.start(), x.end(), dau, vt, con.pop(vt))",
+   "moi": "d = _thay(d, x.start(), x.end(), dau, vt, con[vt])",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_nghia_vao_lan_nhac_dau_dung_ngu_canh"
+  },
+  {
+   "ma": "LV-NGOAC-VUONG",
+   "chot": "[Lời văn bản gửi 26/12] đang ở trong ngoặc đơn thì dùng ngoặc vuông",
+   "tep": "tools/viet_tat_ban_nop.py",
+   "cu": "    if truoc.count(\"(\") > truoc.count(\")\"):",
+   "moi": "    if False:",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_nghia_vao_lan_nhac_dau_dung_ngu_canh"
+  },
+  {
+   "ma": "LV-HAI-NGOAC",
+   "chot": "[Lời văn bản gửi 26/12] không để hai ngoặc đơn liền nhau",
+   "tep": "tools/viet_tat_ban_nop.py",
+   "cu": "    if sau.startswith(\" (\"):",
+   "moi": "    if False:",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_nghia_vao_lan_nhac_dau_dung_ngu_canh"
+  },
+  {
+   "ma": "LV-DA-CO-NGHIA",
+   "chot": "[Lời văn bản gửi 26/12] chỗ đã có nghĩa thì giữ nguyên câu",
+   "tep": "tools/viet_tat_ban_nop.py",
+   "cu": "    if _da_neu(truoc, sau, nghia):",
+   "moi": "    if False:",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_nghia_vao_lan_nhac_dau_dung_ngu_canh"
+  },
+  {
+   "ma": "LV-CHU-TRUNG",
+   "chot": "[Lời văn bản gửi 26/12] «phân độ NYHA» không thành «phân độ phân độ…»",
+   "tep": "tools/viet_tat_ban_nop.py",
+   "cu": "    nghia = \" \".join(nghia.split()[trung:])",
+   "moi": "    nghia = \" \".join(nghia.split())",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_nghia_vao_lan_nhac_dau_dung_ngu_canh"
+  },
+  {
+   "ma": "LV-CUM-ANH",
+   "chot": "[Lời văn bản gửi 26/12] không chèn tiếng Việt vào giữa một cụm tiếng Anh",
+   "tep": "tools/viet_tat_ban_nop.py",
+   "cu": "                      and not _CUM_ANH.search(d[:x.start()])), None)",
+   "moi": "                      ), None)",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_nghia_vao_lan_nhac_dau_dung_ngu_canh"
+  },
+  {
+   "ma": "LV-TRONG-TRICH",
+   "chot": "[Lời văn bản gửi 26/12] chữ trong «…» là nguyên văn",
+   "tep": "tools/viet_tat_ban_nop.py",
+   "cu": "if not any(i <= x.start() < j for i, j in che)",
+   "moi": "if True",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_nghia_vao_lan_nhac_dau_dung_ngu_canh"
+  },
+  {
+   "ma": "LV-BANG-HINH",
+   "chot": "[Lời văn bản gửi 26/12] bảng, hình, đề mục và câu tìm giữ nguyên",
+   "tep": "tools/viet_tat_ban_nop.py",
+   "cu": "        if _KHONG_LOI_VAN.match(d) or _CAU_TIM.search(d):\n            ra.append(d)",
+   "moi": "        if False:\n            ra.append(d)",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_bang_hinh_de_muc_va_cau_tim_khong_bi_chen_nghia"
+  },
+  {
+   "ma": "LV-DOC-NGUOC",
+   "chot": "[Lời văn bản gửi 26/12] phép chấm chuẩn báo cáo đọc câu gốc của bộ sinh",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "lam_sach(VT.thu_lai(md), nghiem)",
+   "moi": "lam_sach(md, nghiem)",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_doc_nguoc_ra_dung_cau_cua_bo_sinh"
+  },
+  {
+   "ma": "LV-DOC-NGUOC-NGOAC",
+   "chot": "[Lời văn bản gửi 26/12] đọc ngược cả dạng «(OR; KTC 95%)»",
+   "tep": "tools/viet_tat_ban_nop.py",
+   "cu": "            chu = re.sub(rf\"(?i:{n}) \\({v}; \", f\"{vt} (\", chu)",
+   "moi": "            chu = str(chu)",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_doc_nguoc_ra_dung_cau_cua_bo_sinh"
+  },
+  {
+   "ma": "LV-NHIEU-NGHIA",
+   "chot": "[Lời văn bản gửi 26/12] chữ nhiều nghĩa chỉ giải khi bài có cụm khoá",
+   "tep": "tools/viet_tat_ban_nop.py",
+   "cu": "for k, (v, can) in NGHIA_KHI_CO.items() if can in sach.casefold()}",
+   "moi": "for k, (v, can) in NGHIA_KHI_CO.items()}",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_chu_nhieu_nghia_chi_giai_khi_bai_co_san_cum_do"
+  },
+  {
+   "ma": "LV-NOI-CUM",
+   "chot": "[Lời văn bản gửi 26/12] ICC của thử nghiệm theo cụm là tương quan nội cụm",
+   "tep": "tools/viet_tat_ban_nop.py",
+   "cu": "        ra[\"ICC\"] = \"hệ số tương quan nội cụm\"",
+   "moi": "        pass",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_chu_nhieu_nghia_chi_giai_khi_bai_co_san_cum_do"
+  },
+  {
+   "ma": "LV-BANG-TU-NEU",
+   "chot": "[Lời văn bản gửi 26/12] bảng đã tự nêu nghĩa thì không chú giải lại",
+   "tep": "tools/viet_tat_ban_nop.py",
+   "cu": "                 and f\"{v} ({k})\".casefold() not in bang.casefold()), key=str.casefold)",
+   "moi": "                 ), key=str.casefold)",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_moi_bang_hinh_cua_phan_chinh_mot_dong_chu_giai"
+  },
+  {
+   "ma": "LV-CHU-GIAI-HINH",
+   "chot": "[Lời văn bản gửi 26/12] hình của phần chính cũng có chú giải",
+   "tep": "tools/viet_tat_ban_nop.py",
+   "cu": "        if d.startswith(\"**Hình \") and (giai := _dong_chu_giai(d, td)):",
+   "moi": "        if False and (giai := _dong_chu_giai(d, td)):",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_moi_bang_hinh_cua_phan_chinh_mot_dong_chu_giai"
+  },
+  {
+   "ma": "LV-BO-SUNG",
+   "chot": "[Lời văn bản gửi 26/12] chú giải phần bổ sung không lấy chữ ở phụ lục",
+   "tep": "tools/viet_tat_ban_nop.py",
+   "cu": "        het = bo_sung.find(\"\\n## \", m.end())",
+   "moi": "        het = -1",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_phan_bo_sung_chu_giai_chung_mot_dong"
+  },
+  {
+   "ma": "LV-DEM-TU",
+   "chot": "[Lời văn bản gửi 26/12] dòng chú giải không tính vào số từ",
+   "tep": "tools/thu_gui_tap_chi.py",
+   "cu": "|Chữ viết tắt|Số ở mỗi hàng)\\b)\", d)]",
+   "moi": ")\\b)\", d)]",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_dong_chu_giai_khong_tinh_vao_so_tu"
+  },
+  {
+   "ma": "LV-CHU-LA",
+   "chot": "[Lời văn bản gửi 26/12] chữ chưa ai giải nghĩa được liệt kê",
+   "tep": "tools/viet_tat_ban_nop.py",
+   "cu": "            ra.append(w)\n    return ra",
+   "moi": "            pass\n    return ra",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_liet_ke_chu_chua_ai_giai_nghia"
+  },
+  {
+   "ma": "LV-TEN-RIENG",
+   "chot": "[Lời văn bản gửi 26/12] mã bệnh, mã thuốc, số La Mã không bị báo",
+   "tep": "tools/viet_tat_ban_nop.py",
+   "cu": "if w in td or w in _QUEN or _TEN_RIENG.fullmatch(w):",
+   "moi": "if w in td or w in _QUEN:",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_liet_ke_chu_chua_ai_giai_nghia"
+  },
+  {
+   "ma": "LV-175-CHAN",
+   "chot": "[Lời văn bản gửi 26/12] tạp chí đòi giải nghĩa thì chặn",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "if la and gh and gh.get(\"giai_nghia_viet_tat\"):",
+   "moi": "if False:",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_tap_chi_doi_giai_nghia_thi_chan_noi_khac_chi_bao"
+  },
+  {
+   "ma": "LV-KHAC-CHI-BAO",
+   "chot": "[Lời văn bản gửi 26/12] tạp chí chưa đọc thể lệ thì chỉ báo",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "if la and gh and gh.get(\"giai_nghia_viet_tat\"):",
+   "moi": "if la:",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_tap_chi_doi_giai_nghia_thi_chan_noi_khac_chi_bao"
+  },
+  {
+   "ma": "LV-TOM-TAT-RIENG",
+   "chot": "[Lời văn bản gửi 26/12] Tóm tắt có nghĩa riêng của nó",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "loai_bai(thiet_ke, bien_the), lambda chu: VT.giai_nghia(chu, td))",
+   "moi": "loai_bai(thiet_ke, bien_the))",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_tom_tat_va_than_bai_giai_nghia_rieng_va_tinh_vao_so_tu"
+  },
+  {
+   "ma": "LV-NGHIA-TINH-TU",
+   "chot": "[Lời văn bản gửi 26/12] chữ nghĩa thêm vào tính trong giới hạn Tóm tắt",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "        if _dem_chat(cuoi(ghep(ds, kieu))) <= tran:",
+   "moi": "        if _dem_chat(ghep(ds, kieu)) <= tran:",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_tom_tat_va_than_bai_giai_nghia_rieng_va_tinh_vao_so_tu"
+  },
+  {
+   "ma": "LV-DAN-NGOAC",
+   "chot": "[Lời văn bản gửi 26/12] trích dẫn đầy đủ trong ngoặc còn số",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        return f\" {''.join(so)}\" if so else m[0]",
+   "moi": "        return m[0]",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_trich_dan_day_du_giua_cau_con_so_tham_khao"
+  },
+  {
+   "ma": "LV-DAN-KHONG-SO",
+   "chot": "[Lời văn bản gửi 26/12] trích dẫn không có số thì giữ nguyên",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        return f\" {''.join(so)}\" if so else m[0]",
+   "moi": "        return f\" {''.join(so)}\"",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_trich_dan_day_du_giua_cau_con_so_tham_khao"
+  },
+  {
+   "ma": "LV-DAN-GACH",
+   "chot": "[Lời văn bản gửi 26/12] trích dẫn sau gạch thành «của Dupont [7]»",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        m = _DAN_SAU_GACH.search(d)",
+   "moi": "        m = None",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_trich_dan_day_du_giua_cau_con_so_tham_khao"
+  },
+  {
+   "ma": "LV-DAN-DANH-MUC",
+   "chot": "[Lời văn bản gửi 26/12] dòng của danh mục tài liệu giữ nguyên",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "d if _TLTK_DONG.match(d) else _dong(d) for d in van",
+   "moi": "_dong(d) for d in van",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_trich_dan_day_du_giua_cau_con_so_tham_khao"
+  },
+  {
+   "ma": "LV-MOT-KIEU",
+   "chot": "[Lời văn bản gửi 26/12] mọi cặp cách viết về một cách",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        for mau, thay in _MOT_KIEU:",
+   "moi": "        for mau, thay in ():",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_hai_cach_viet_ve_mot_cach"
+  },
+  {
+   "ma": "LV-KIEU-TLTK",
+   "chot": "[Lời văn bản gửi 26/12] danh mục tài liệu giữ chữ của nguồn",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    return _sua(van[:dau]) + van[dau:het] + _sua(van[het:])",
+   "moi": "    return _sua(van)",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_danh_muc_tai_lieu_giu_chu_cua_nguon"
+  },
+  {
+   "ma": "LV-THAM-DO",
+   "chot": "[Lời văn bản gửi 26/12] lời dặn thăm dò nói một lần",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "            chu = _DAU_PHAN_NHOM.sub(lambda m: f\"{m[0]}\\n{_CAU_THAM_DO}\", chu, count=1)",
+   "moi": "            pass",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_loi_dan_tham_do_noi_mot_lan"
+  },
+  {
+   "ma": "LV-KHAI-CHAM",
+   "chot": "[Lời văn bản gửi 26/12] lời khai ngắn có dấu chấm",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        mau = _KHAI_THIEU_CHAM if phan.startswith(\"## KHAI BÁO\") else _DOAN_THIEU_CHAM",
+   "moi": "        mau = _DOAN_THIEU_CHAM",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_loi_khai_ngan_co_dau_cham_dong_khac_thi_khong"
+  },
+  {
+   "ma": "LV-MANH-LAP",
+   "chot": "[Lời văn bản gửi 26/12] Điểm mạnh không chép lại danh sách nguồn sai lệch",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        van = _MANH_SAI_LECH.sub(r\"\\1 (mục Kiểm soát sai lệch).  \", van)",
+   "moi": "        pass",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_nguon_sai_lech_ke_mot_lan"
+  },
+  {
+   "ma": "LV-MANH-KHONG-BANG",
+   "chot": "[Lời văn bản gửi 26/12] Phương pháp không có danh sách thì Điểm mạnh vẫn kể",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    co_bang = bool(_BANG_SAI_LECH.search(van))",
+   "moi": "    co_bang = True",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_nguon_sai_lech_ke_mot_lan"
+  },
+  {
+   "ma": "LV-CHIEU-LAP",
+   "chot": "[Lời văn bản gửi 26/12] chiều tác động nêu ở Bàn luận thì Phương pháp không nêu lại",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    co_chieu = _CHIEU_O_BAN_LUAN in van",
+   "moi": "    co_chieu = False",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_nguon_sai_lech_ke_mot_lan"
+  },
+  {
+   "ma": "LV-CHIEU-MAT",
+   "chot": "[Lời văn bản gửi 26/12] Bàn luận chưa nêu chiều thì Phương pháp phải giữ",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    co_chieu = _CHIEU_O_BAN_LUAN in van",
+   "moi": "    co_chieu = True",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_nguon_sai_lech_ke_mot_lan"
+  },
+  {
+   "ma": "LV-XET-NGHIEM",
+   "chot": "[Lời văn bản gửi 26/12] khối chỉ có tên biến nhường khối đầy đủ",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "_KHOI_XET_NGHIEM_LAP.sub(\"\", ",
+   "moi": "str(",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_khoi_xet_nghiem_chi_co_ten_bien_nhuong_khoi_day_du"
+  },
+  {
+   "ma": "LV-NHAC-TRUOC",
+   "chot": "[Lời văn bản gửi 26/12] bảng phải được nhắc trước khi hiện ra",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "        co |= nhac_ngoai_ten(d)\n",
+   "moi": "        co = nhac_ngoai_ten(chinh)\n",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_bang_chi_duoc_nhac_o_sau_thi_co_cau_dan_o_truoc"
+  },
+  {
+   "ma": "LV-TEN-STARD",
+   "chot": "[Lời văn bản gửi 26/12] sơ đồ STARD cùng tên với lời văn",
+   "tep": "tools/hinh_g6.py",
+   "cu": "        if tk == \"diagnostic\" and ngon_ngu == \"vi\":",
+   "moi": "        if False:",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_so_do_stard_cung_ten_voi_loi_van"
+  },
+  {
+   "ma": "LV-TEN-LOI-VAN",
+   "chot": "[Lời văn bản gửi 26/12] lời văn bài chẩn đoán gọi mỗi thứ một tên",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        return CTB.ten_chan_doan(_liet_ke_giua_cau(chu))",
+   "moi": "        return _liet_ke_giua_cau(chu)",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_ten_chan_doan_thong_nhat"
+  },
+  {
+   "ma": "LV-PPI-LA-THUOC",
+   "chot": "[Lời văn bản gửi 26/12] «PPI» là thuốc ức chế bơm proton thì không áp GRIPP2",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "        not re.search(r\"bơm proton|proton[- ]pump\", md, re.I) and co_dieu_kien(",
+   "moi": "        co_dieu_kien(",
+   "test": "tests/test_chuan_bao_cao_mo_rong_dieu_kien_20261213.py::test_khong_bat_nham"
+  },
+  {
+   "ma": "LV-TEN-RR",
+   "chot": "[Lời văn bản gửi 26/12] «tỷ số nguy cơ» của RR về một tên",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    (re.compile(r\"\\btỷ số nguy cơ\\b(?! tức thời| dưới phân)\"), \"nguy cơ tương đối\"),\n",
+   "moi": "    (re.compile(r\"\\btỷ số nguy cơ\\b(?! tức thời| dưới phân)\"), \"tỷ số nguy cơ\"),\n",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_hai_cach_viet_ve_mot_cach"
+  },
+  {
+   "ma": "LV-TEN-RR-HR",
+   "chot": "[Lời văn bản gửi 26/12] «tỷ số nguy cơ tức thời» là HR, không đổi thành RR",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "\\btỷ số nguy cơ\\b(?! tức thời| dưới phân)",
+   "moi": "\\btỷ số nguy cơ\\b(?! dưới phân)",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_hai_cach_viet_ve_mot_cach"
+  },
+  {
+   "ma": "LV-TEN-RD",
+   "chot": "[Lời văn bản gửi 26/12] «dấu hiệu nguy cơ» không thành «dấu hiệu số nguy cơ»",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "(?<![Dd]ấu )(?<![Tt]ín )\\b([Hh])iệu nguy cơ",
+   "moi": "(?<![Tt]ín )\\b([Hh])iệu nguy cơ",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_hai_cach_viet_ve_mot_cach"
+  },
+  {
+   "ma": "LV-MAT-DAU",
+   "chot": "[Lời văn bản gửi 26/12] «mất dấu» và «mất theo dõi» một cách gọi",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "(?! (?:cách|phẩy|vết)\\b)\"), r\"\\1ất theo dõi\"),",
+   "moi": "(?! (?:cách|phẩy|vết)\\b)\"), r\"\\1ất dấu\"),",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_hai_cach_viet_ve_mot_cach"
+  },
+  {
+   "ma": "LV-TEN-SHR-HINH",
+   "chot": "[Lời văn bản gửi 26/12] chú thích hình gọi SHR đúng tên ở lời văn",
+   "tep": "tools/hinh_g6.py",
+   "cu": "\"SHR\": \"Tỷ số nguy cơ tức thời dưới phân phối (SHR)\"",
+   "moi": "\"SHR\": \"Tỷ số nguy cơ dưới phân bố (SHR)\"",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_ten_thuoc_do_tren_hinh_dung_ten_o_loi_van"
+  },
+  {
+   "ma": "LV-TEN-SHR-TRUC",
+   "chot": "[Lời văn bản gửi 26/12] trục hình gọi SHR đúng tên ở lời văn",
+   "tep": "tools/bieu_do_hoi_quy.py",
+   "cu": "\"SHR\": (\"Tỷ số nguy cơ tức thời dưới phân phối\"",
+   "moi": "\"SHR\": (\"Tỷ số nguy cơ dưới phân bố\"",
+   "test": "tests/test_hinh_bai_bao_nhu_phan_bien_20261224.py::test_ten_phan_tich_dai_khong_bi_cat_va_khong_lan_sang_khung_hinh"
+  },
+  {
+   "ma": "LV-SUY-RA-CAN",
+   "chot": "[Lời văn bản gửi 26/12] «⇒» trước số người, bộ ghép là «cần»",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "(?:bộ ghép|người))\"), \", cần \"),",
+   "moi": "(?:bộ ghép|người))\"), \" thì \"),",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_ky_hieu_suy_ra_viet_bang_chu"
+  },
+  {
+   "ma": "LV-SUY-RA-SO",
+   "chot": "[Lời văn bản gửi 26/12] «⇒» trước một con số tính được là «suy ra»",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "{0,40}\\d)\"), \", suy ra \"),",
+   "moi": "{0,40}\\d)\"), \" thì \"),",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_ky_hieu_suy_ra_viet_bang_chu"
+  },
+  {
+   "ma": "LV-SUY-RA-NEN",
+   "chot": "[Lời văn bản gửi 26/12] «⇒» trước chiều của sai lệch là «nên»",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "     \" nên \"),\n",
+   "moi": "     \" thì \"),\n",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_ky_hieu_suy_ra_viet_bang_chu"
+  },
+  {
+   "ma": "LV-SUY-RA-THI",
+   "chot": "[Lời văn bản gửi 26/12] mọi «⇒» còn lại thành «thì»",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "(re.compile(r\"\\s*⇒\\s*\"), \" thì \"),",
+   "moi": "(re.compile(r\"\\s*⇒\\s*\"), \" ⇒ \"),",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_ky_hieu_suy_ra_viet_bang_chu"
+  },
+  {
+   "ma": "LV-SUY-RA-SOT",
+   "chot": "[Lời văn bản gửi 26/12] bản gửi đi còn «⇒» thì báo",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "\\btệp kiểm chéo\\b|⇒\")",
+   "moi": "\\btệp kiểm chéo\\b\")",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_ky_hieu_suy_ra_con_sot_thi_bao"
+  },
+  {
+   "ma": "LV-DAU-BANG",
+   "chot": "[Lời văn bản gửi 26/12] «)=1,84» có khoảng trắng quanh dấu bằng",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "(re.compile(r\"(?<=[)φ])=(?=\\d)\"), \" = \"),",
+   "moi": "(re.compile(r\"(?<=[)φ])=(?=\\d)\"), \"=\"),",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_ky_hieu_suy_ra_viet_bang_chu"
+  },
+  {
+   "ma": "LV-DOI-DANH-MUC",
+   "chot": "[Lời văn bản gửi 26/12] nguồn chỉ có DOI vào danh mục tham khảo",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    than, sau = _doi_vao_danh_muc(than, sau, dong)\n",
+   "moi": "    than, sau = than + \"\", sau\n",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_nguon_chi_co_doi_vao_danh_muc"
+  },
+  {
+   "ma": "LV-DOI-CO-SAN",
+   "chot": "[Lời văn bản gửi 26/12] DOI đã có trong danh mục dùng lại số của nó",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "            so.setdefault(x.lower(), n)\n",
+   "moi": "            so.setdefault(x.lower() + \"?\", n)\n",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_nguon_chi_co_doi_vao_danh_muc"
+  },
+  {
+   "ma": "LV-DOI-LA",
+   "chot": "[Lời văn bản gửi 26/12] DOI không có ở sổ nguồn thì giữ chữ, không đoán",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        if x not in so and x in kho:\n",
+   "moi": "        if x not in so:\n            kho.setdefault(x, (\"Nguồn\", x))\n",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_nguon_chi_co_doi_vao_danh_muc"
+  },
+  {
+   "ma": "LV-DOI-TRON-TRICH",
+   "chot": "[Lời văn bản gửi 26/12] trích dẫn trọn vẹn giữa câu thu về một số",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "                chu = re.sub(rf\"\\s*\\({re.escape(kho[x][0])}\\. doi:",
+   "moi": "                chu = re.sub(rf\"\\s*\\(Z{re.escape(kho[x][0])}\\. doi:",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_nguon_chi_co_doi_vao_danh_muc"
+  },
+  {
+   "ma": "LV-COT-CUNG-LE",
+   "chot": "[Lời văn bản gửi 26/12] cột hệ số chuẩn hoá cùng số chữ số lẻ",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "            chuan_hoa[j] = max(k_ba)\n",
+   "moi": "            chuan_hoa[-j] = max(k_ba)\n",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_cot_he_so_chuan_hoa_cung_so_chu_so_le"
+  },
+  {
+   "ma": "LV-COT-OR-RIENG",
+   "chot": "[Lời văn bản gửi 26/12] cột tỷ số vẫn làm tròn theo từng hàng",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "if m] if _COT_CHUAN_HOA.match(dau[j]) else []",
+   "moi": "if m] if dau[j] else []",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_cot_he_so_chuan_hoa_cung_so_chu_so_le"
+  },
+  {
+   "ma": "LV-BO-BA-NHAN",
+   "chot": "[Lời văn bản gửi 26/12] nhãn ngắn trước khoảng tin cậy vẫn là một bộ ba",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "(?:(?:[^()\\d|;]{{1,40}}; )?{_CI} )?|; {_CI} )",
+   "moi": "(?:{_CI} )?|; {_CI} )",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_nhan_ngan_truoc_khoang_tin_cay_van_la_mot_bo_ba"
+  },
+  {
+   "ma": "LV-SO-BAN-LUAN",
+   "chot": "[Lời văn bản gửi 26/12] Bàn luận lấy đúng số đã in ở Kết quả",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "_SO_BA_LE.sub(_so, _BO_BA.sub(_bo, c))",
+   "moi": "_BO_BA.sub(_bo, c)",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_ban_luan_lay_dung_so_da_in_o_ket_qua"
+  },
+  {
+   "ma": "LV-SO-BO-BA-IN",
+   "chot": "[Lời văn bản gửi 26/12] bộ ba ở Bàn luận lấy bộ đã in, không làm tròn lại",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "_SO_BA_LE.sub(_so, _BO_BA.sub(_bo, c))",
+   "moi": "_SO_BA_LE.sub(_so, c)",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_ban_luan_lay_dung_so_da_in_o_ket_qua"
+  },
+  {
+   "ma": "LV-SO-BAI-KHAC",
+   "chot": "[Lời văn bản gửi 26/12] số của bài khác ở Bàn luận giữ nguyên",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "c if _DOAN_CO_TRICH.search(c) else ",
+   "moi": "c if c == \"\" else ",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_ban_luan_lay_dung_so_da_in_o_ket_qua"
+  },
+  {
+   "ma": "LV-SO-DAY-BAN-GUI",
+   "chot": "[Lời văn bản gửi 26/12] bản gửi đi gọi bước thống nhất số",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        ra = _cung_so_le_voi_ket_qua(dai, _tron_so(dai, _thiet_ke(Path(out_dir)).startswith(\"prediction\")))\n",
+   "moi": "        ra = _tron_so(dai, _thiet_ke(Path(out_dir)).startswith(\"prediction\"))\n",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_ban_gui_di_ap_so_cua_ket_qua_vao_ban_luan"
+  },
+  {
+   "ma": "LV-PLS-CHU-GIAI",
+   "chot": "[Lời văn bản gửi 26/12] chú giải bảng PLS-SEM chỉ gồm hệ số có in",
+   "tep": "tools/pls_sem.py",
+   "cu": "    chu += [x for x in CHU_GIAI_HE_SO if x.split(\":\")[0] in \"\\n\".join(L)]\n",
+   "moi": "    chu += list(CHU_GIAI_HE_SO)\n",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_chu_giai_he_so_chi_gom_he_so_co_trong_bang"
+  },
+  {
+   "ma": "LV-PLS-SHMUELI",
+   "chot": "[Lời văn bản gửi 26/12] nguồn của PLSpredict kèm DOI để vào danh mục",
+   "tep": "tools/pls_sem.py",
+   "cu": "f\"cộng sự 2019, doi:{NGUON['shmueli2019'][1]})\"",
+   "moi": "f\"cộng sự 2019)\"",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_chu_giai_he_so_chi_gom_he_so_co_trong_bang"
+  },
+  {
+   "ma": "LV-PLS-NGHIA",
+   "chot": "[Lời văn bản gửi 26/12] PLS-SEM, RMSE, MAE có nghĩa trong từ điển",
+   "tep": "tools/viet_tat_ban_nop.py",
+   "cu": "    \"PLS-SEM\": \"phương trình cấu trúc bình phương tối thiểu từng phần\",\n",
+   "moi": "    \"PLS_SEM\": \"phương trình cấu trúc bình phương tối thiểu từng phần\",\n",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_chu_viet_tat_cua_pls_sem_co_nghia"
+  },
+  {
+   "ma": "LV-TARGET-6F",
+   "chot": "[Lời văn bản gửi 26/12] TARGET 6f nhận «hiệu số nguy cơ» và «nguy cơ tương đối»",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "r\"hiệu (?:số )?nguy cơ[^\\n]{0,300}(?:tỷ số nguy cơ|nguy cơ tương đối)|\"",
+   "moi": "r\"hiệu nguy cơ[^\\n]{0,300}(?:tỷ số nguy cơ|nguy cơ tương đối)|\"",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_target_nhan_ten_thuoc_do_va_cach_goi_moi"
+  },
+  {
+   "ma": "LV-TARGET-7D",
+   "chot": "[Lời văn bản gửi 26/12] TARGET 7d nhận «mất theo dõi»",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "r\"(tử vong|mất dấu|mất theo dõi)[^.\\n]{0,160}(hồ sơ|sổ|dữ liệu)|\"\n               r\"(hồ sơ|sổ)[^.\\n]{0,160}(tử vong|mất dấu|mất theo dõi)\"",
+   "moi": "r\"(mất dấu)[^.\\n]{0,160}(hồ sơ|sổ|dữ liệu)|\"\n               r\"(hồ sơ|sổ)[^.\\n]{0,160}(tử vong|mất dấu)\"",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_target_nhan_ten_thuoc_do_va_cach_goi_moi"
+  },
+  {
+   "ma": "LV-HET-THEO-DOI",
+   "chot": "[Lời văn bản gửi 26/12] số người hết theo dõi nhận «mất theo dõi»",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "(?:mất dấu|mất theo dõi|tử vong|rút khỏi|",
+   "moi": "(?:mất dấu|tử vong|rút khỏi|",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_so_nguoi_het_theo_doi_nhan_mat_theo_doi"
+  },
+  {
+   "ma": "LV-COT-HIEU-CHUAN",
+   "chot": "[Lời văn bản gửi 26/12] cột hiệu chuẩn hoá cùng ba chữ số lẻ",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "hieu_chuan = {}, [j for j, x in enumerate(dau) if _COT_HIEU_CHUAN.match(x)]\n",
+   "moi": "hieu_chuan = {}, []\n",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_cot_hieu_chuan_hoa_cung_ba_chu_so_le"
+  }
+ ]
+}

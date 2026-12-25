@@ -121,7 +121,9 @@ def test_ban_nop_giu_so_do_thiet_ke_o_phan_chinh():
         dong += [f"![Hình {i}. {ten}](h{i}.png)", f"**Hình {i}. {ten}**", ""]
     chinh, phu = BN._rut_ket_qua(dong, [])
     assert "Sơ đồ thiết kế" in "\n".join(chinh) and "Sơ đồ luồng" in "\n".join(chinh)
-    assert "Cân bằng hiệp biến" in "\n".join(phu)
+    # 25/12/2026: sơ đồ thiết kế sang phần Phương pháp nên không chiếm chỗ của hình đầu tiên trong phân tích chính
+    assert "Cân bằng hiệp biến" in "\n".join(chinh) and "Phân bố điểm xu hướng" in "\n".join(phu)
+    assert "Cân bằng hiệp biến" not in "\n".join(phu) and "Phân bố điểm xu hướng" not in "\n".join(chinh)
 
 
 # ═══════════════════════════════════ tên hai nhóm

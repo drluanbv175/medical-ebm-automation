@@ -26,12 +26,13 @@ LÀM GÌ
        (`scripts/regenerate_agent_manifest.py --check`) · quan_tri_agent (hai bước đầu của
        `scripts/run_offline_ci.sh`) · kiem_soat_thay_doi (`khoa_he_thong.kiem_thay_doi`, cùng tập trạng thái
        chấp nhận với `tests/test_khoa_he_thong_rang_buoc_20261210.py`) · nap_test (`pytest --collect-only` cả bộ như
-       CI, giấu R và SPSS: một tệp không nạp được làm dừng cả mảnh bộ thử) · he_that (các test «hệ THẬT» từng
-       làm CI đỏ: sổ phân công công cụ, tiêu chuẩn agent, nguyên tắc cổng, sổ chuẩn, manifest, sổ đột biến).
+       CI, giấu R và SPSS: một tệp không nạp được làm dừng cả mảnh bộ thử) · thu_doi (chạy mọi tệp phép thử mà phần
+       sắp đẩy đã thêm hoặc sửa) · he_that (các test «hệ THẬT» từng làm CI đỏ: sổ phân công công cụ, tiêu chuẩn agent,
+       nguyên tắc cổng, sổ chuẩn, manifest, sổ đột biến).
      • goc: bien_dich · da_nen (`tools/kiem_tuong_thich_da_nen.py`, đỏ khi mã ≥ 2 như CI) · dinh_tuyen_agent
        (`tools/verify_agent_routing.py --strict`) · suc_khoe_agent (`tools/kiem_suc_khoe_agent.py`) · quet_cay (các
-       phép thử quét CẢ CÂY mã: đỏ vì một tệp mới bất kỳ, nên chạy «phép thử liên quan» không gặp) · ban_sao (nhắc
-       🟡 khi bản công cụ này ở hai repo lệch nhau — KHÔNG chặn).
+       phép thử quét CẢ CÂY mã: đỏ vì một tệp mới bất kỳ, nên chạy «phép thử liên quan» không gặp) · thu_doi ·
+       ban_sao (nhắc 🟡 khi bản công cụ này ở hai repo lệch nhau — KHÔNG chặn).
   4. Fail-closed: công cụ con chết/hết giờ ⇒ ĐỎ; công cụ con in dấu lỗi (🔴, «✗ », «SỔ LỆCH», Traceback) mà mã thoát 0
      ⇒ ĐỎ (bắt lớp lỗi «kiểm sổ in lỗi mà mã thoát 0»). Công cụ/test vắng ở commit được kiểm, thiếu ruff/pytest, không
      xác định được nền ⇒ ⚪ CHƯA ĐO ĐƯỢC — không bao giờ in thành xanh.
@@ -59,6 +60,7 @@ import shutil
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
@@ -75,6 +77,7 @@ NHANH_CHINH = {"y_khoa": "feat/r1-1-2-design-gap-remediation", "goc": "master"}
 TIEN_TO_TAM = "kiem-nhanh-tam-"
 TUOI_TAM_CU_GIAY = 6 * 3600     # worktree tạm sót lại (tiến trình chết giữa chừng) cũ hơn mức này thì dọn
 TRAN_GIAY_BUOC = 600            # trần mỗi công cụ con — treo là ĐỎ, không chờ vô hạn
+TRAN_GIAY_THU_DOI = 900         # trần cả bước thu_doi; tệp chưa kịp chạy là ⚪ kèm tên, không phải xanh
 
 XANH, DO, CHUA_DO, BO_QUA, CANH_BAO = "xanh", "do", "chua_do", "bo_qua", "canh_bao"
 KY_HIEU = {XANH: "🟢", DO: "🔴", CHUA_DO: "⚪", BO_QUA: "⏭", CANH_BAO: "🟡"}
@@ -91,6 +94,7 @@ CHI_DU_LIEU = {
     "y_khoa": ("exports/", "reports/"),
     "goc": ("audit/", "alerts/", "cloud-mirror/", "data/", "vn-guidelines/"),
 }
+THU_MUC_THU = {"y_khoa": "tests/", "goc": "tools/"}
 CAU_HINH_RUFF = ("ruff.toml", ".ruff.toml", "pyproject.toml")
 
 # Test «hệ THẬT» của repo y khoa từng làm CI/đột biến đỏ (đo 16/12/2026 trên 60 lượt đỏ) — mỗi node kiểm SỔ THẬT của
@@ -120,6 +124,9 @@ NUT_HE_THAT_Y_KHOA = (
     "tests/test_kiem_dot_bien_dinh_ky_20261123.py::test_so_that_cua_repo_hop_le",
     "tests/test_kiem_chung_he_thong_20261203.py::test_cau_hinh_that_phu_moi_yeu_cau_va_khop_so_dot_bien",
     "tests/test_chia_manh_dot_bien_20261207.py::test_chia_so_that_theo_so_manh_workflow_phu_kin_va_can_doi",
+    # 26/12/2026: sổ đột biến lớn dần nên dự báo mảnh nặng nhất vượt trần 60 % mà chín mục kiểm nhanh vẫn xanh
+    "tests/test_can_manh_thoi_gian_20261210.py::test_bang_that_phu_so_va_bon_manh_can_theo_gio",
+    "tests/test_can_manh_thoi_gian_20261210.py::test_manh_nang_nhat_du_bao_duoi_tran_job",
     # 49109153214: hằng mô hình AI mới chưa kiểm kê trong config/anh_xa_nist_ai.json (đo lại 16/12 tại 0a2a1946)
     "tests/test_anh_xa_nist_ai_20261213.py::test_so_that_cua_repo",
     # cùng họ «sổ thật của repo» — quên ghi sổ khi thêm mã (đo 16/12: mỗi node ≤ 2,4 s)
@@ -433,6 +440,50 @@ def b_nap_test(bc: BoiCanh) -> KetQua:
                   "(`cau_noi_r.ung_vien_rscript()`, không phải `tim_r()`)")
 
 
+def b_thu_doi(bc: BoiCanh) -> KetQua:
+    """Chạy mọi tệp phép thử mà phần sắp đẩy đã thêm hoặc sửa, giấu R và SPSS như CI, mỗi tệp một tiến trình.
+
+    26/12/2026: PR y khoa 784 đỏ hai mảnh bộ thử sau 28 phút vì một tệp thử có thêm một ô chờ ở dữ liệu mẫu mà con số
+    mong đợi chưa đổi; chín bước còn lại đều xanh vì không bước nào chạy tệp thử vừa sửa."""
+    doi = tep_py_doi(bc)
+    if doi is None:
+        return KetQua(CHUA_DO, ["không xác định được nền ⇒ không biết tệp đổi"])
+    tep = [p for p in doi if p.startswith(THU_MUC_THU[bc.ho_so]) and Path(p).name.startswith("test_")]
+    if not tep:
+        return KetQua(BO_QUA, ["không có tệp phép thử nào đổi"])
+    ma_pt, _ = chay_lenh([bc.python, "-c", "import pytest"], cwd=bc.goc)
+    if ma_pt != 0:
+        return KetQua(CHUA_DO, [f"{bc.python} không có pytest"])
+    han = time.time() + TRAN_GIAY_THU_DOI
+
+    def _mot(p: str) -> Tuple[str, Optional[int], str]:
+        con = han - time.time()
+        if con <= 0:
+            return p, None, "chưa kịp chạy"
+        return (p, *chay_lenh([bc.python, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--no-header", "-rfE", p],
+                              cwd=bc.goc, them_env={**MOI_TRUONG_OFFLINE, **GIAU_R_SPSS}, tran=con))
+
+    with ThreadPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as ex:
+        ket = list(ex.map(_mot, tep))
+    # Tệp đỏ chạy lại MỘT MÌNH rồi mới kết luận: hai lượt pytest cùng cây thấy thư mục đề tài tạm của nhau trong
+    # `exports/`, nên chốt «thư mục test sót» đánh đỏ cả lượt dù mọi phép thử đạt (đo 26/12/2026: 16 phép thử đạt).
+    mot_minh = []
+    for i, (p, ma, _out) in enumerate(ket):
+        lai = _mot(p) if ma not in (0, 5, None) else (p, None, "")
+        if lai[1] is not None:
+            ket[i] = lai
+            mot_minh += [p] if lai[1] in (0, 5) else []
+    hong = [d.strip() for _p, ma, out in ket if ma not in (0, 5, None)
+            for d in ([x for x in out.splitlines() if x.startswith(("FAILED ", "ERROR "))] or duoi(out, 3))]
+    cho = [f"⚪ {p}: {out.strip()[:120]}" for p, ma, out in ket if ma is None]
+    if hong:
+        return KetQua(DO, hong[:12] + cho, "chạy lại tệp đỏ: python -m pytest -q <tệp>")
+    if cho:
+        return KetQua(CHUA_DO, cho[:12])
+    return KetQua(XANH, [f"{len(tep)} tệp phép thử đã đổi đều xanh"]
+                  + [f"đỏ khi chạy cùng lúc với tệp khác, xanh khi chạy một mình: {p}" for p in mot_minh[:12]])
+
+
 def nut_co_that(goc: Path, nut: str) -> bool:
     """Node pytest `tệp::tên` có tồn tại ở commit được kiểm (tệp có, có dòng `def tên(`)."""
     tep, _, ten = nut.partition("::")
@@ -541,6 +592,7 @@ HO_SO: Dict[str, List[Buoc]] = {
         ("quan_tri_agent", b_quan_tri_agent),
         ("kiem_soat_thay_doi", b_kiem_soat_thay_doi),
         ("nap_test", b_nap_test),
+        ("thu_doi", b_thu_doi),
         ("he_that", b_he_that),
     ],
     "goc": [
@@ -553,6 +605,7 @@ HO_SO: Dict[str, List[Buoc]] = {
                                       goi_y="python tools/enforce_agent_guardrails.py → "
                                             "python tools/kiem_suc_khoe_agent.py")),
         ("quet_cay", b_quet_cay),
+        ("thu_doi", b_thu_doi),
         ("ban_sao", b_ban_sao),
     ],
 }

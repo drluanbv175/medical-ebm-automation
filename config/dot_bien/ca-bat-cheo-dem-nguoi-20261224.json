@@ -245,8 +245,8 @@
    "ma": "CBC-G4-BANG-P",
    "chot": "[Ca bắt chéo 24/12] bảng giả của bài ghép cặp có cột p",
    "tep": "tools/run_g4_auto.py",
-   "cu": "        f\"| Biến | {nhom1} | {nhom2} |\" + (\"\" if ghep_ca_the else \" p |\"),",
-   "moi": "        f\"| Biến | {nhom1} | {nhom2} |\" + \" p |\",",
+   "cu": "        \"**Bảng 1 — Đặc điểm của nhóm bệnh và nhóm chứng:**\",\n        f\"| Biến | {nhom1} | {nhom2} |\",",
+   "moi": "        \"**Bảng 1 — Đặc điểm của nhóm bệnh và nhóm chứng:**\",\n        f\"| Biến | {nhom1} | {nhom2} | p |\",",
    "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_bang_gia_sap_ba_kieu_benh_chung"
   },
   {

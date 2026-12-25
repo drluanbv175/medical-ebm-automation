@@ -54,6 +54,10 @@ EPV_TOI_THIEU = 10
 #: hệ số vượt ngưỡng này (|β| — HR > e²⁵) coi là phân kỳ: tách hoàn toàn/gần hoàn toàn
 BETA_PHAN_KY = 25.0
 Z975 = 1.959963984540054
+#: tạp chí không có ở PubMed nên không có PMID. Đối chiếu Crossref 26/12/2026: tên bài, tác giả, tập, số, trang khớp;
+#: Crossref không ghi thông báo rút hay đính chính
+NGUON_FINE_GRAY = ("Fine JP, Gray RJ. A proportional hazards model for the subdistribution of a competing risk. "
+                   "J Am Stat Assoc. 1999;94(446):496-509", "10.1080/01621459.1999.10474144")
 NGUON = [
     "Fine JP, Gray RJ. J Am Stat Assoc 1999;94:496-509 (doi:10.1080/01621459.1999.10474144) — mô hình hazard dưới "
     "phân phối",

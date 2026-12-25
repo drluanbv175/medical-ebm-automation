@@ -105,6 +105,15 @@ def _gp(meta: Mapping[str, Any], cong: str) -> Dict[str, Any]:
     return dict(v) if isinstance(v, Mapping) else {}
 
 
+def phe_duyet_kem(out_dir: Path) -> str:
+    """«, ngày 11/10/2025; Hội đồng Y đức …» đứng ngay sau số phê duyệt đạo đức trong bài và trong thư gửi tạp chí; phần
+    chưa khai thì bỏ. Tạp chí đòi đủ tên hội đồng, số và ngày (25/12/2026: bài từng chỉ in số)."""
+    m = re.fullmatch(r"(\d{4})-(\d\d)-(\d\d)", str(_json(Path(out_dir) / "G2_checkpoint.json").get("g2_approval_date")))
+    hanh_chinh = _json(Path(out_dir) / "study_meta.json").get("administrative")
+    ten = " ".join(str(hanh_chinh.get("irb_name") or "").split()) if isinstance(hanh_chinh, Mapping) else ""
+    return (f", ngày {m[3]}/{m[2]}/{m[1]}" if m else "") + (f"; {ten}" if co_noi_dung(ten) else "")
+
+
 _AM_TIET_VIET = CTB.AM_TIET_VIET
 #: chất, thuốc, thuật ngữ và từ mượn là danh từ chung dù không viết theo âm tiết tiếng Việt ⇒ giữa câu vẫn viết thường
 _TU_MUON_CHUNG = frozenset(

@@ -201,7 +201,7 @@ _NOI_DUNG: Dict[str, Dict[str, str]] = {
             "Tính công bằng của mô hình được đánh giá bằng hiệu năng theo nhóm giới và tuổi.")),
         "ket_qua": "\n\n".join((
             "Sơ đồ luồng người tham gia trình bày số người có và không có kết cục.",
-            "Số biến cố trong tập phát triển trình bày ở Bảng 2.",
+            "Tập phát triển có 2 người có biến cố trong 6 người (33,3%); số biến cố trình bày ở Bảng 2.",
             "Chỉ số C 0,78 (KTC 95% 0,70–0,86); theo nhóm giới, chỉ số C là 0,77 ở nữ và 0,79 ở nam.")),
         "ban_luan": "\n\n".join((
             "Trong nghiên cứu này, chỉ số C của mô hình là 0,78 (KTC 95% 0,70–0,86), tương tự các mô hình đã công "
@@ -245,8 +245,8 @@ _NOI_DUNG: Dict[str, Dict[str, str]] = {
             "cơ thấp, 2 thử nghiệm có lo ngại.",
             "Biểu đồ rừng (forest plot) trình bày ước lượng của từng thử nghiệm kèm KTC 95%; số biến cố/số "
             "người mỗi nhánh ở Bảng 2 (ví dụ 12/100 so với 15/100).",
-            "Tổng hợp chính gồm 6 thử nghiệm (k = 6) có đặc điểm tương tự về cỡ mẫu và thời gian theo dõi; phần lớn có "
-            "nguy cơ sai lệch thấp theo RoB 2.",
+            "Tổng hợp chính gồm 6 thử nghiệm (k = 6) với 1.200 người tham gia, có đặc điểm tương tự về cỡ mẫu và thời "
+            "gian theo dõi; phần lớn có nguy cơ sai lệch thấp theo RoB 2.",
             "RR gộp 0,80 (KTC 95% 0,68–0,94), I² = 12%.",
             "Phân tích phân nhóm theo liều không cho thấy khác biệt giữa các phân nhóm.",
             "Bảng 3 trình bày phân tích độ nhạy bỏ từng nghiên cứu: kết quả không đổi chiều.",
@@ -314,6 +314,7 @@ def viet_theo_chuan(text: str, thiet_ke: str, meta: Optional[Mapping] = None) ->
     """Tác giả viết nội dung cho từng mục chuẩn báo cáo của thiết kế vào đúng chương IMRAD (xem docstring mô-đun)."""
     nd = _NOI_DUNG[thiet_ke]
     text = _thay_noi_dung_muc(text, "TIÊU ĐỀ", nd["tieu_de"])
+    text = _thay_noi_dung_muc(text, "TÁC GIẢ", "Người Viết A¹, Người Viết B²")  # khung có hai dòng đơn vị công tác
     # Tóm tắt: dòng Kết quả/Kết luận (bộ điền cũ gỡ cả dòng khuôn «[CẦN KẾT QUẢ THẬT]»), đăng ký
     tom = "".join(f"**{nhan}:** {nd[k]}  \n\n" for nhan, k in (
         ("Aim", "muc_tieu_tt"), ("Methods", "phuong_phap_tt"), ("Results", "ket_qua_tt"), ("Funding", "tai_tro_tt"))

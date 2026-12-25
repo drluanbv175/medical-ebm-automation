@@ -154,7 +154,11 @@ def tach_ban_thao(md: str, nghiem: bool = True) -> BanThao:
     """Tách bản thảo thành chương IMRAD; xoá trắng TLTK và phụ lục bảng kiểm; dựng khối tiêu đề, khối «MỤC TIÊU (trích)»
     (phạm vi «@muc_tieu:» của K17 — bài báo không có đề mục Mục tiêu riêng) và khối «⟦<chương>⟧» cho phạm vi
     «@phuong_phap,…:» của `K.dieu_kien`."""
-    dong = lam_sach(md, nghiem).split("\n")
+    import viet_tat_ban_nop as VT  # noqa: PLC0415
+
+    # 26/12/2026: bản gửi đi giải nghĩa chữ viết tắt ở lần nhắc đầu; đọc lại theo câu gốc để «khoảng tin cậy (KTC) 95%»
+    # không thành một con số kết quả
+    dong = lam_sach(VT.thu_lai(md), nghiem).split("\n")
     de_muc = [(i, len(m.group(1)), m.group(2)) for i, d in enumerate(dong) for m in [_DE_MUC_RE.match(d)] if m]
     dem: Dict[int, set] = {}
     for _i, cap, td in de_muc:
@@ -584,8 +588,8 @@ NOI_BO_SUNG = r"tài liệu bổ sung|phụ lục|trực tuyến|\bonline\b|supp
 SO_DEM_KET_QUA_BT = (r"\d\s*(?:người|lượt|lần khám|trường hợp|hồ sơ|phiếu|%)|\d\s*/\s*\d|"
                      r"\bkhông (?:có )?(?:ai|(?:người|lượt|hồ sơ|trường hợp)(?: bệnh)? nào)\b")
 #: số người đứng cạnh một lý do kết thúc theo dõi trong cùng vế câu; cỡ nhóm «(1870 người):» không phải số theo lý do
-_LY_DO_HET_THEO_DOI = (r"(?:mất dấu|tử vong|rút khỏi|ngừng theo dõi|chuyển nơi khám|không còn lần khám|đủ thời hạn|"
-                       r"đủ \d+ (?:năm|tháng))")
+_LY_DO_HET_THEO_DOI = (r"(?:mất dấu|mất theo dõi|tử vong|rút khỏi|ngừng theo dõi|chuyển nơi khám|không còn lần khám|"
+                       r"đủ thời hạn|đủ \d+ (?:năm|tháng))")
 _SO_THEO_LY_DO = (rf"(?:{_LY_DO_HET_THEO_DOI}[^.;:()\n]{{0,60}}?\d+\s*(?:người|/\s*\d)|"
                   rf"\d+\s*người(?!\s*\))[^.;:()\n]{{0,60}}?{_LY_DO_HET_THEO_DOI})")
 
@@ -2474,8 +2478,9 @@ def doi_chieu_giao_thuc(md: str, thiet_ke: str, nghiem: bool = False,
 # ───────────────────────────── nơi báo cáo từng mục (25/12/2026) ─────────────────────────────
 # Bảng kiểm nộp kèm bài từng ghi «đạt trên bản thảo này» ở mọi dòng; bảng kiểm gốc của CONSORT, STROBE, PRISMA… đều có
 # cột cho biết mục đó nằm ở đâu trong bài. `cham_muc` chỉ cần MỘT câu khớp nên bằng chứng của nó là câu khớp đầu tiên
-# («giấu phân bổ» chỉ sang đoạn Mô tả can thiệp); ở đây chọn đoạn chứa nhiều yếu tố của mục nhất, bằng nhau thì lấy đoạn
-# có tên gần với tiêu chí nhất.
+# («giấu phân bổ» chỉ sang đoạn Mô tả can thiệp); ở đây chọn đoạn chứa nhiều yếu tố của mục nhất; bằng nhau thì lấy
+# chương mà chuẩn xếp mục đó (chương đầu trong `phan`: STROBE 12e là mục Phương pháp dù Kết quả cũng nói tới độ nhạy),
+# rồi tới đoạn có tên gần với tiêu chí nhất.
 _NHAN_DAU_DONG_RE = re.compile(r"^\s*(?:[-•]\s+)?(\*{1,2})(?P<n>[^*\n]{2,90}?)\s*[:.]?\s*\1(?P<sau>.*)$")
 _TEN_BANG_RE = re.compile(r"^\s*\*{1,2}\s*(Bảng(?: (?:bổ sung|S))? ?\d+[a-z]?)\b")
 _DONG_BANG_CHUNG_RE = re.compile(r"^dòng (\d+): «")
@@ -2525,7 +2530,12 @@ def noi_bao_cao(bt: BanThao, muc: MucKiem, co_so_lieu: bool = True) -> str:
            and not (y.khi and not K.dieu_kien(y.khi, bt.md_sach, bt.cac_phan))]
     dong = bt.md_sach.split("\n")
     tu_muc = set(re.findall(r"\w{2,}", f"{muc.tieu_chi} {muc.chu_de}".casefold())) - _TU_CHUNG
-    ung: List[Tuple[set, int, int, str, str]] = []  # (yếu tố có mặt, độ gần tên, dòng, chương, đoạn)
+    bac: Dict[int, int] = {}
+    for b, k in enumerate(muc.phan):
+        for p in bt.khoi((k,)):
+            bac.setdefault(p.dong_dau, b)
+    # (yếu tố có mặt, −thứ bậc của chương, độ gần tên, dòng, chương, đoạn)
+    ung: List[Tuple[set, int, int, int, str, str]] = []
     for p in bt.khoi(muc.phan):
         chuong = _ten_chuong_noi(p.tieu_de)
         for dv in K._don_vi(p, de_muc=any(y.de_muc for y in can)):
@@ -2536,16 +2546,16 @@ def noi_bao_cao(bt: BanThao, muc: MucKiem, co_so_lieu: bool = True) -> str:
             i = int(_DONG_BANG_CHUNG_RE.match(next(iter(co.values()))).group(1)) - 1
             doan = "" if chuong == "Tiêu đề" else _doan_noi(dong, i, p.dong_dau - 1)
             gan = len(tu_muc & (set(re.findall(r"\w{2,}", doan.casefold())) - _TU_CHUNG))
-            ung.append((set(co), gan, i, chuong, doan))
+            ung.append((set(co), -bac[p.dong_dau], gan, i, chuong, doan))
     con, chon = set(range(len(can))), []
     while con and ung:
-        tot = max(ung, key=lambda u: (len(u[0] & con), u[1], -u[2]))
+        tot = max(ung, key=lambda u: (len(u[0] & con), u[1], u[2], -u[3]))
         if not tot[0] & con:
             break
         chon.append(tot)
         con -= tot[0]
     noi: Dict[str, List[str]] = {}
-    for _co, _gan, _i, chuong, doan in sorted(chon, key=lambda u: u[2]):
+    for *_x, _i, chuong, doan in sorted(chon, key=lambda u: u[3]):
         ds = noi.setdefault(chuong, [])
         if doan and doan not in ds:
             ds.append(doan)

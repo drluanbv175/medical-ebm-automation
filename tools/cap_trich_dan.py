@@ -20,7 +20,7 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Mapping, Optional, Tuple
 
 _TOOLS = Path(__file__).resolve().parent
 if str(_TOOLS) not in sys.path:
@@ -58,6 +58,100 @@ def la_khoang_so(truoc: str, trong: str) -> bool:
 def tim_dau_trich(mau: "re.Pattern[str]", van: str) -> List["re.Match[str]"]:
     """Các chỗ khớp mẫu «[n]» mà thật sự là số trích dẫn (bỏ khoảng giá trị)."""
     return [m for m in mau.finditer(van) if not la_khoang_so(van[:m.start()], m[0].strip("[]"))]
+
+
+# ─── tên tác giả và năm nêu trong câu ⇒ dòng tài liệu tham khảo ───
+# 26/12/2026 (đọc bài ngẫu nhiên Mendel): «(Pierce & Burgess 2013)» đứng trong bài không kèm số dù nguồn có trong danh
+# mục; 8/41 bản gửi đi như vậy, 4 bài khác nêu nguồn không có trong danh mục.
+_NAM = r"(?:19|20)\d\d"
+#: chữ hoa Latin kể cả có dấu; khoảng «À-Ỹ» của biểu thức chính quy gồm cả chữ thường nên không dùng được
+_HOA = "".join(c for c in map(chr, [*range(0x41, 0x5B), *range(0xC0, 0x250), *range(0x1E00, 0x1F00)]) if c.isupper())
+_TEN = rf"[{_HOA}][\w'’]+(?:[ -][{_HOA}][\w'’]+)*"
+_NOI_TEN = r"(?:, | & | và | and |[–-])"
+_VA_CS = r"(?: và (?:cộng sự|cs)\b\.?|,? et al\b\.?)?"
+_HO_VA_CHU_TAT = re.compile(rf"(\S.*?) (?:[{_HOA}][-–]?){{1,4}}(?: (?:Jr|Sr|2nd|3rd|II|III))?")
+_HET_TAC_GIA = re.compile(rf"\. |; |,? et al\b|,? và cs\b| \({_NAM}\)")
+#: {tên: dòng tài liệu} của chuẩn báo cáo và công cụ đánh giá mà bài nêu tên (26/12/2026: 50/50 bài ghi «theo chuẩn
+#: STROBE 2007» không kèm số tham khảo)
+_SO_CHUAN = json.loads((_TOOLS.parent / "config" / "trich_dan_chuan.json").read_text(encoding="utf-8"))
+CHUAN_BAO_CAO: Dict[str, str] = _SO_CHUAN["chuan"]
+CONG_CU_DANH_GIA: Dict[str, str] = _SO_CHUAN["cong_cu"]
+#: tên chuẩn viết trong câu, kể cả tên tiếng Việt («CONSORT giai thừa 2023»), → dòng tài liệu
+NGUON_THEO_TEN: Dict[str, str] = {**CHUAN_BAO_CAO, **{v: CHUAN_BAO_CAO[c] for v, c in _SO_CHUAN["ten_viet"].items()}}
+_NAM_XUAT_BAN = (re.compile(rf"^[^()]{{3,400}}? \(({_NAM})\)\. "),
+                 re.compile(rf"\b({_NAM})(?: [A-Z][a-z]{{2}}[^;.]{{0,8}})?;|; ({_NAM})\b"),
+                 re.compile(rf"\b({_NAM})(?=[^\d]*$)"))
+_DANG_KE_TEN = re.compile(rf"(?<!\w)[{_HOA}][\w'’-]*(?:,| &| và| and)$")
+
+
+def ho_va_nam(dong: str) -> Tuple[Tuple[str, ...], str]:
+    """«Bland JM, Altman DG. Measuring agreement … 1999;8(2):135-60.» ⇒ (("Bland", "Altman"), "1999"). Tác giả đầu là tổ
+    chức hoặc không đọc được năm ⇒ ((), "")."""
+    ten = [_HO_VA_CHU_TAT.fullmatch(x.strip()) for x in _HET_TAC_GIA.split(dong, maxsplit=1)[0].split(", ")]
+    than = re.split(r"\bdoi:|\bPMID\b|https?://", dong)[0]
+    nam = next((m for mau in _NAM_XUAT_BAN for m in [mau.search(than)] if m), None)
+    if not (ten and ten[0] and nam):
+        return (), ""
+    return tuple(m[1] for m in ten if m), next(x for x in nam.groups() if x)
+
+
+def khoa_ten_bai(dong: str) -> str:
+    """Tác giả đầu và tên bài của một dòng Vancouver, bỏ hoa thường và dấu câu; không tách được ⇒ "". Tuyên bố đăng cùng
+    lúc ở hai tạp chí (TARGET 2025 ở BMJ và JAMA) có cùng khoá."""
+    m = re.match(r"([^\s,.]+)[^.]*?\. (.{25,}?)[.?!] ", dong)
+    return f"{m[1].lower()}|{re.sub(r'[^a-z0-9]', '', m[2].lower())}" if m else ""
+
+
+def bo_tim_ten_nam(*tang: Mapping[Any, str]) -> Callable[[str], List[Tuple["re.Match[str]", Any]]]:
+    """Hàm trả [(chỗ khớp, khoá)] của «Lu 2016», «Bland & Altman 1999», «Masclee và cộng sự (2014)» trong một đoạn chữ.
+    Mỗi tầng là {khoá: dòng tài liệu}, tầng trước thắng. Phải khớp họ tác giả đầu, năm, mọi tên kèm theo. Trong một tầng
+    có hai nguồn cùng khớp thì bỏ qua chỗ đó, không đoán."""
+    bo = []
+    for nguon in tang:
+        theo: Dict[Tuple[str, str], List[Tuple[Any, set]]] = {}
+        for k, d in nguon.items():
+            ho, nam = ho_va_nam(d)
+            if ho:
+                theo.setdefault((ho[0], nam), []).append((k, set(ho[1:])))
+        ten = "|".join(re.escape(h) for h in sorted({h for h, _nam in theo}, key=len, reverse=True)) or r"(?!)"
+        bo.append((theo, re.compile(rf"(?<![\w–-])(?P<ho>{ten})(?P<kem>(?:{_NOI_TEN}{_TEN})*){_VA_CS},? "
+                                    rf"(?:\((?P<a>{_NAM})\)|(?P<b>{_NAM}))(?![\w–-])")))
+
+    def tim(van: str) -> List[Tuple["re.Match[str]", Any]]:
+        ra: Dict[int, Tuple["re.Match[str]", Any]] = {}
+        for theo, mau in bo:
+            for m in mau.finditer(van):
+                if _DANG_KE_TEN.search(van[max(0, m.start() - 40):m.start()].rstrip()):  # «Rücker & Schwarzer 2015»
+                    continue
+                kem = {x for x in re.split(_NOI_TEN, m["kem"]) if x}
+                hop = [k for k, ho in theo.get((m["ho"], m["a"] or m["b"]), ()) if kem <= ho]
+                if hop:
+                    ra.setdefault(m.start(), (m, hop[0] if len(hop) == 1 else None))
+        return [ra[k] for k in sorted(ra) if ra[k][1] is not None]
+
+    return tim
+
+
+_CHUAN_NEU_TEN = "|".join(re.escape(x) for x in sorted(NGUON_THEO_TEN, key=len, reverse=True))
+_CO_SO = r"(?: ?\[\d[\d, –-]*\])+"
+#: một nguồn nêu trong ngoặc: «Therneau & Li 1999», «STREGA 2009», có thể đã kèm số
+MOT_NGUON = re.compile(rf"(?P<ten>(?P<chuan>{_CHUAN_NEU_TEN})|{_TEN}(?:{_NOI_TEN}{_TEN})*{_VA_CS},? {_NAM})"
+                       rf"(?P<so>{_CO_SO})?")
+_MOT = re.sub(r"\?P<\w+>", "?:", MOT_NGUON.pattern)
+#: «(Barlow 1994; Therneau & Li 1999)»: ngoặc chỉ gồm nguồn · cùng dạng đó khi nguồn nào cũng đã có số
+NGOAC_NGUON = re.compile(rf" ?\(({_MOT}(?:[;,] {_MOT})*)\)")
+_MOT_CO_SO = _MOT[:-1]
+NGOAC_CO_SO = re.compile(rf" ?\({_MOT_CO_SO}(?:[;,] {_MOT_CO_SO})*\)")
+#: nơi chốn, văn kiện viết kèm năm trong ngoặc, không phải tác giả
+_KHONG_PHAI_TAC_GIA = re.compile(r"Helsinki|Fortaleza|Edinburgh|Oviedo|.*[ăâđêôơưẠ-ỹ]", re.I)
+
+
+def ten_nam_thieu_nguon(van: str) -> List[str]:
+    """«Barlow 1994» của ngoặc chỉ gồm nguồn mà không có số tham khảo: bài nêu nguồn không có trong danh mục. Tên viết
+    hoa toàn bộ là chuẩn báo cáo hoặc công cụ, không phải tác giả."""
+    ra = [m["ten"] for g in NGOAC_NGUON.finditer(van) for m in MOT_NGUON.finditer(g[1])
+          if not m["so"] and not m["ten"].split(" ")[0].isupper() and not _KHONG_PHAI_TAC_GIA.match(m["ten"])]
+    return list(dict.fromkeys(ra))
 
 
 _TLTK = re.compile(r"^#{1,3}\s*(?:\d+\.?\s*)?(TÀI LIỆU THAM KHẢO|REFERENCES)\b", re.I)

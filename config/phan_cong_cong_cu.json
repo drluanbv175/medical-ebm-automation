@@ -1384,6 +1384,20 @@
     "nt:trung_thuc": "không đổi số liệu hay nội dung khoa học; liệt kê số nào bị rơi"
    }
   },
+  "bang_hinh_ban_nop.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "viet-ban-thao",
+   "cong": ["G7"],
+   "nhiem_vu": ["G7-T1"],
+   "viec": "đặt hình cạnh bảng cùng phân tích, gọn tên bảng và hình, thêm câu dẫn trong bản gửi đi",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": ["dieu-phoi-g7"],
+   "chot_kiem": ["tests/test_bang_hinh_ban_nop_20261225.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "không đổi con số, không thêm nhận định; câu dẫn lấy chữ từ chính tên bảng, tên hình",
+    "nt:kiem_soat_cl": "báo bảng, hình không có tên hoặc không được nhắc trong bài"
+   }
+  },
   "go_khung_ban_thao_g7.py": {
    "pham_vi": "nghien_cuu",
    "chu": "viet-ban-thao",
@@ -2031,10 +2045,10 @@
    "chu": "kiem-chung-trich-dan",
    "cong": ["G7", "G10"],
    "nhiem_vu": ["G10-T2"],
-   "viec": "phần thuần (không API) của kiểm nội dung trích dẫn A12: tách cặp câu khẳng định × tài liệu [n], đọc sổ kiểm — chuỗi cổng (K20, TN-KQ-10) đọc qua mô-đun này nên cổng không phụ thuộc thư viện API",
+   "viec": "phần thuần (không API) của kiểm nội dung trích dẫn A12: tách cặp câu khẳng định × tài liệu [n], đọc sổ kiểm — chuỗi cổng (K20, TN-KQ-10) đọc qua mô-đun này nên cổng không phụ thuộc thư viện API; đọc tên tác giả kèm năm trong câu và sổ nguồn của chuẩn báo cáo (config/trich_dan_chuan.json) cho bản gửi tạp chí",
    "nguoi_dung_phu": ["viet-ban-thao"],
    "nguoi_kiem": [],
-   "chot_kiem": ["tests/test_cap_trich_dan_tach_khoi_api_20261201.py", "tests/test_kiem_noi_dung_agent_20261122.py"],
+   "chot_kiem": ["tests/test_cap_trich_dan_tach_khoi_api_20261201.py", "tests/test_kiem_noi_dung_agent_20261122.py", "tests/test_trich_dan_ban_nop_20261226.py"],
    "nguyen_tac": {
     "tong:kiem_chung": "cặp câu–tài liệu tách tất định, một nguồn sự thật cho cả kiểm API lẫn ma trận 8 nguyên tắc",
     "nt:trung_thuc": "sổ kiểm gắn băm đoạn — sửa đoạn thì phán quyết cũ không còn được tính"
@@ -3596,6 +3610,20 @@
    "pham_vi": "ngoai_pham_vi",
    "ly_do": "hardening sản xuất cho sử dụng cá nhân (hạ tầng)"
   },
+  "viet_tat_ban_nop.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "viet-ban-thao",
+   "cong": ["G7", "G9"],
+   "nhiem_vu": ["G7-T1", "G9-T1"],
+   "viec": "giải nghĩa chữ viết tắt ở lần nhắc đầu và chú giải dưới bảng, dưới hình của bản gửi đi",
+   "nguoi_dung_phu": ["hieu-dinh-song-ngu", "nop-bai-phan-hoi"],
+   "nguoi_kiem": ["dieu-phoi-g7"],
+   "chot_kiem": ["tests/test_viet_tat_ban_nop_20261226.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "chỉ thêm nghĩa của chữ viết tắt, không đổi con số hay nhận định; chữ có hơn một nghĩa thì để người viết khai",
+    "nt:kiem_soat_cl": "liệt kê chữ viết tắt mà cả từ điển lẫn bài đều chưa giải nghĩa"
+   }
+  },
   "vn_prose_style.py": {
    "pham_vi": "nghien_cuu",
    "chu": "viet-ban-thao",
@@ -3973,6 +4001,20 @@
    "nguyen_tac": {
     "tong:kiem_chung": "bằng chứng khoá có một bản đối chiếu nằm ngoài OneDrive và ngoài tầm tay người giữ khoá HMAC — sửa sổ cái rồi niêm phong lại vẫn lộ",
     "nt:tai_lap": "mỗi trạng thái khoá đã neo truy lại được bằng commit git chứa neo"
+   }
+  },
+  "the_le_tap_chi.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "viet-ban-thao",
+   "cong": ["G7", "G9"],
+   "nhiem_vu": ["G7-T1", "G9-T1"],
+   "viec": "viết bản gửi đi theo thể lệ của tạp chí đích và đo chỗ còn chưa đúng",
+   "nguoi_dung_phu": ["hieu-dinh-song-ngu", "nop-bai-phan-hoi"],
+   "nguoi_kiem": ["dieu-phoi-g7"],
+   "chot_kiem": ["tests/test_the_le_tap_chi_20261225.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "chỉ bỏ mảnh của tóm tắt, không viết lại câu; phần người viết chưa điền để ô chờ",
+    "nt:kiem_soat_cl": "số của hai bản tóm tắt khớp nhau và khớp thân bài; mục chuẩn báo cáo không rơi khi rút gọn"
    }
   },
   "thu_gui_tap_chi.py": {

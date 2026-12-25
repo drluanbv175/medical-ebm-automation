@@ -1877,6 +1877,38 @@ def lich_da_dien_ra(kb: Mapping[str, Any], hom_nay: date) -> Tuple[Dict[str, Any
     return moi, {"tu": tu, "den": den, "tuyen_den": min(tuyen_den, den)}
 
 
+def _la_thi_diem(kb: Mapping[str, Any]) -> bool:
+    """Kịch bản thử nghiệm thí điểm: chỉ ước lượng chỉ số khả thi, không có hiệu quả để cân nhắc cùng tác hại."""
+    return bool((kb.get("bien_the") or {}).get("thi_diem"))
+
+
+def gia_tri_chuyen_tiep(kb: Mapping[str, Any], uoc_luong: Any) -> Dict[str, str]:
+    """Mức đạt của từng chỉ số khả thi theo tiêu chí chuyển tiếp định trước (CONSORT Pilot 2016 mục 22a), từ số G6.
+
+    26/12/2026: bài in ngưỡng cạnh số và kết luận «quyết định … theo tiêu chí chuyển tiếp định trước» nhưng không
+    nói chỉ số nào đạt mức nào, người đọc phải tự đối chiếu. Khoá `ct_<cột>` cho bảng, `cau_chuyen_tiep` cho lời
+    văn."""
+    khai = ((kb.get("bien_the") or {}).get("thi_diem") or {}).get("chuyen_tiep") or {}
+    muc = ("đạt mức tiến hành", "ở mức tiến hành có sửa đổi", "ở mức không tiến hành")
+    theo: Dict[str, List[str]] = {}
+    ra = {}
+    for cot, (ten, sua, di) in khai.items():
+        u = uoc_luong(f"ty_le:{cot}", "G6")
+        if not u:
+            return {}
+        m = muc[0 if u["uoc"] >= di else 1 if u["uoc"] >= sua else 2]
+        ra[f"ct_{cot}"] = m[0].upper() + m[1:]
+        theo.setdefault(m, []).append(ten)
+    if not ra:
+        return {}
+    ket = ("nên chưa tiến hành thử nghiệm xác định khi chưa thiết kế lại" if muc[2] in theo else
+           "nên thử nghiệm xác định được tiến hành sau khi sửa đổi" if muc[1] in theo else
+           "nên tiến hành thử nghiệm xác định")
+    ra["cau_chuyen_tiep"] = "; ".join(f"tỷ lệ {', '.join([*theo[m][:-2], ' và '.join(theo[m][-2:])])} {m}"
+                                      for m in muc if m in theo) + f", {ket}"
+    return ra
+
+
 class TronVong:
     """Một đề tài trên bản sao tạm `repo` (đã có tools/app/config/templates). `chay` tiêm được để test khung."""
 
@@ -4090,7 +4122,8 @@ class TronVong:
             # 04/12/2026: tác hại dạng tỷ lệ theo TỪNG điều kiện (RCT bắt chéo) — mỗi điều kiện một dòng
             bang_dg += [{"ket_cuc": f"Tác hại: {ten}", "thuoc_do": "Tỷ lệ người có biến cố (%), KTC 95% Wilson",
                          "lay": f"ty_le:{ty['cot']}", "gate": f"G6_{pid}",
-                         "y_nghia": "Mô tả theo điều kiện, không kiểm định — cân nhắc cùng lợi ích"}
+                         "y_nghia": ("Chỉ mô tả, không so sánh giữa hai nhóm" if _la_thi_diem(self.kb) else
+                                     "Mô tả theo điều kiện, không kiểm định — cân nhắc cùng lợi ích")}
                         for pid, ten, ty in self._ton_hai_ty_le_g6()]
         khac = DG.do_nhay_khac_ket_luan(self.study, self.out)
         for r in bang_dg:
@@ -4452,6 +4485,7 @@ class TronVong:
                 gt.update({ten: self._so_vn(u["uoc"], u["so_le"]), f"{ten}_duoi": self._so_vn(u["ci"][0], u["so_le"]),
                            f"{ten}_tren": self._so_vn(u["ci"][1], u["so_le"])})
         gt["cau_ton_hai"] = self._cau_ton_hai()
+        gt.update(gia_tri_chuyen_tiep(self.kb, self._uoc_luong))
         gt["kc_phu_khong_phan_tich"] = self._kc_phu_khong_phan_tich()
         if pc.get("group_1"):
             gt.update({"n1": pc["group_1"].get("n"), "n0": (pc.get("group_0") or {}).get("n"),
@@ -4569,7 +4603,8 @@ class TronVong:
         ng = dt.get("nguong") or {}
         ci = e_.get("ci_95_chan") or [None, None]
         gt: Dict[str, Any] = {"mr_n_snp": dt.get("n_snp"), "mr_f_tb": so(f.get("tb"), 1),
-                              "mr_f_min": so(f.get("min"), 1), "mr_f_duoi": f.get("so_duoi_10"),
+                              "mr_f_min": so(f.get("min"), 1),
+                              "mr_f_duoi": f"{f.get('so_duoi_10')} SNP" if f.get("so_duoi_10") else "không SNP nào",
                               "mr_nguong_f": ng.get("f"), "mr_q": so(i_.get("q"), 1), "mr_p_q": p_(i_.get("p_q")),
                               "mr_chan": so(e_.get("chan"), 4), "mr_chan_duoi": so(ci[0], 4),
                               "mr_chan_tren": so(ci[1], 4), "mr_p_chan": p_(e_.get("p_chan")),
@@ -4631,7 +4666,7 @@ class TronVong:
         import chay_sap_g6 as CS6  # noqa: PLC0415
 
         khai = {d[3]: self._ten_ton_hai(d[1]) for d in (self.kb.get("bien_so") or {}).get("ma_tran") or ()}
-        ra = []
+        ra, nhom = [], []
         for pt in _doc_json(self.out / CS6.TEP_DAC_TA).get("phan_tich") or []:
             ts = pt.get("tham_so") if isinstance(pt, dict) else None
             if not isinstance(ts, dict) or str(pt.get("sap_muc") or "").strip() != "§15" or not ts.get("ty_le"):
@@ -4639,7 +4674,11 @@ class TronVong:
             for ty in _doc_json(self.out / f"G6_{pt.get('id')}_analysis_summary.json").get("ty_le") or []:
                 if isinstance(ty, dict) and not ty.get("error") and ty.get("ty_le") is not None:
                     ra.append((str(pt.get("id")), khai.get(ty.get("cot"), str(ty.get("cot"))), ty))
-        return ra
+                    nhom.append(str(pt.get("mo_ta") or "").partition(" — ")[2].strip())
+        # 26/12/2026: một biến cố đo ở nhiều phân tích (mỗi nhóm một phân tích) ⇒ tên kèm nhóm; bài thí điểm từng in
+        # hai tỷ lệ «người có biến cố bất lợi» liền nhau mà không nói của nhóm nào
+        lap = [sum(x[2]["cot"] == ty["cot"] for x in ra) > 1 for _id, _ten, ty in ra]
+        return [(pid, f"{ten} ở {g}" if nhieu and g else ten, ty) for (pid, ten, ty), g, nhieu in zip(ra, nhom, lap)]
 
     def _cau_ton_hai(self) -> str:
         """Câu cân đối lợi ích–tác hại cho phần bàn luận (CONSORT 2025 mục 29) — số chép từ tóm tắt G6 tổn hại; không có
@@ -4653,6 +4692,8 @@ class TronVong:
             ve = "; ".join(self._tom_ty_le_ton_hai(ten, ty) for _id, ten, ty in self._ton_hai_ty_le_g6())
         if not ve:
             return ""
+        if _la_thi_diem(self.kb):  # thí điểm không ước lượng hiệu quả nên không có lợi ích để cân nhắc cùng
+            return f"Về tác hại, {ve}; các tỷ lệ này chỉ được mô tả, không so sánh giữa hai nhóm."
         return (f"Về tác hại, {ve}; lợi ích về hiệu quả cần được cân nhắc cùng các tác hại này khi áp dụng cho người "
                 "bệnh.")
 
@@ -5121,6 +5162,24 @@ class TronVong:
         cau = LOI_CAM_ON_THEO_THIET_KE.get(ma) or LOI_CAM_ON_THEO_THIET_KE.get(self.thiet_ke)
         return [(r"ho tro ky thuat", f"{cau}; nghiên cứu không nhận tài trợ bên ngoài")] if cau else []
 
+    def _ban_nop_tac_gia(self, khai: Any, gt: Mapping[str, Any], van: str) -> Any:
+        """Phần riêng của bản gửi đi do tác giả viết (`gate_params.G7.ban_nop`): số lấy từ G6, thời gian lấy từ bản
+        thảo; khoá «…_en» theo quy ước tiếng Anh (dấu chấm thập phân, tên tháng)."""
+        import thu_gui_tap_chi as TG  # noqa: PLC0415
+
+        en = {k: f"{v:,}" if isinstance(v, int) else str(v).translate(str.maketrans(".,", ",."))
+              if re.fullmatch(r"[−-]?\d[\d.,]*", str(v)) else v for k, v in gt.items()}
+        m = re.search(r"từ ngày (\d+)/(\d+)/(\d{4}) đến ngày (\d+)/(\d+)/(\d{4})", van, re.I)
+        moc = [f"{int(m[i])} {TG._THANG_ANH[int(m[i + 1]) - 1]} {m[i + 2]}" for i in (1, 4)] if m else ["", ""]
+        en["thoi_gian"] = f"from {moc[0]} to {moc[1]}"
+
+        def dien(v: Any, bang: Mapping[str, Any]) -> Any:
+            if isinstance(v, Mapping):
+                return {k: dien(x, en if k.endswith("_en") else bang) for k, x in v.items()}
+            return [dien(x, bang) for x in v] if isinstance(v, list) else str(v).format(**bang)
+
+        return dien(khai or {}, gt)
+
     def g7(self) -> None:
         hs = self.kb.get("ho_so_tron_vong") or {}
         tg = hs.get("tac_gia_G7") or {}
@@ -5133,6 +5192,9 @@ class TronVong:
         dg = hs.get("dien_giai") or {}
         gt.update({f"muc_{i}": self._muc_dien_giai(dg, i, gt) for i in range(2, 6)})
         tl = [(m, v.format(**gt)) for m, v in hs.get("tra_loi_G7", [])]
+        ban_nop = self._ban_nop_tac_gia(tg.get("ban_nop"), gt, a8.read_text(encoding="utf-8") if a8.is_file() else "")
+        if ban_nop:
+            self._vao_meta("G7", {"ban_nop": ban_nop})
         self.hoan_thien_tep("G7", a8, tl + self._loi_cam_on_theo_thiet_ke() + list(TRA_LOI_CHUNG), {})
         self._bien_tap_ban_nop(a8)
         rb = hs.get("rut_bai")
@@ -5161,7 +5223,7 @@ class TronVong:
         meta.setdefault("gate_params", {})["G7"] = {
             # 22/11/2026: lời khai GRADE nhóm tác giả xếp trước lượt sinh (không có trong hồ sơ tĩnh) phải còn nguyên
             **{k: g7_cu[k] for k in ("grade_certainty", "grade_rationale") if g7_cu.get(k)},
-            **{k: v for k, v in tg.items()}, "target_journal": tap_chi,
+            **{k: v for k, v in tg.items()}, "target_journal": tap_chi, **({"ban_nop": ban_nop} if ban_nop else {}),
             "title": tg.get("title") or meta.get("title") or meta.get("topic"),
             "manuscript_reviewed_confirmed": True, "reviewed_by_role": "PI", "reviewed_at": GL._bay_gio(),
             "dau_van_tay_chot": CS.dau_van_tay(a8.read_text(encoding="utf-8").replace("\r\n", "\n"))
@@ -5438,7 +5500,8 @@ Kết luận tổng thể: {ket_luan}
                                       "human_similarity_review_confirmed": True, "image_integrity_reviewed": True,
                                       "results_match_locked_analysis": True, "analysis_deviations_disclosed": True}
         d["venue_due_diligence"] = {**(d.get("venue_due_diligence") or {}),
-                                    "official_journal_url": "https://tapchiyhocvietnam.vn",
+                                    "official_journal_url": DIA_CHI_TAP_CHI.get(
+                                        str(tg.get("target_journal")), "https://tapchiyhocvietnam.vn"),
                                     **{k: True for k in ("scope_fit_confirmed", "peer_review_process_checked",
                                                          "fees_checked", "archiving_checked",
                                                          "correction_retraction_policy_checked",
@@ -5793,6 +5856,8 @@ Kết luận tổng thể: {ket_luan}
 # «PI-REF-01 (chủ nhiệm — mã vai trò, giả lập)» chèn giữa câu, làm phiếu đồng ý/đề cương đọc như văn bản lỗi.
 TEN_CHU_NHIEM = "BS. Nguyễn Văn A"
 TEN_HOI_DONG = "Hội đồng Đạo đức trong nghiên cứu y sinh học của bệnh viện chủ trì"
+#: trang chính thức của tạp chí đích khác «Tạp chí Y học Việt Nam»
+DIA_CHI_TAP_CHI = {"Tạp chí Y Dược Thực hành 175": "https://jpmp175.vn"}
 # Hành chính đã chốt của chủ nhiệm (study_meta.administrative) — run_g2_auto điền thẳng vào hồ sơ thay vì để ô.
 HANH_CHINH = {"principal_investigator": TEN_CHU_NHIEM, "pi_title": "Bác sĩ chuyên khoa II",
               "pi_unit": "Khoa Khám bệnh", "irb_name": TEN_HOI_DONG, "sponsor": "Không có tài trợ bên ngoài",

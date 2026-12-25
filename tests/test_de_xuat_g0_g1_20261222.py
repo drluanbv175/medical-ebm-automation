@@ -134,7 +134,9 @@ def _meta(goc):
 
 
 def _anh(goc):
-    return {p.relative_to(goc).as_posix(): p.read_bytes() for p in goc.rglob("*") if p.is_file()}
+    """Dấu băm từng tệp: so thẳng nội dung thì khi lệch, pytest mất 15 phút dựng phần khác nhau của hai khối byte."""
+    return {p.relative_to(goc).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in goc.rglob("*") if p.is_file()}
 
 
 def _loi(goc, sua):

@@ -52,7 +52,7 @@ def gia_khoa(tmp_path, monkeypatch):
     return _dung
 
 
-def test_du_bao_bang1_theo_ket_cuc_co_kiem_dinh_va_nhan_lua_chon(gia_khoa):
+def test_du_bao_bang1_theo_ket_cuc_khong_kiem_dinh_va_nhan_lua_chon(gia_khoa):
     gia_khoa(_df_du_bao())
     t1 = P.bang1_dac_thu("X", "du_bao", {"outcome": "nhap_vien_12t", "covariates": ["tuoi"]})
     assert t1["groups"] == ["0", "1"] and t1["n_per_group"] == {0: 30, 1: 10}
@@ -60,7 +60,8 @@ def test_du_bao_bang1_theo_ket_cuc_co_kiem_dinh_va_nhan_lua_chon(gia_khoa):
     assert bien == ["tuoi", "gioi", "nyha"]  # bỏ định danh, ngày, văn bản tự do, chính biến chia nhóm
     nyha = next(r for r in t1["rows"] if r["variable"] == "nyha")
     assert nyha["type"] == "categorical" and "III:" in nyha["grp_0"]  # mã → nhãn từ từ điển, không «2.00 [1.00–3.00]»
-    assert all("p" in r for r in t1["rows"])
+    # 26/12/2026: SAP không định cột p ở Bảng 1 (ở đây không có SAP) thì không kiểm định
+    assert not any("p" in r for r in t1["rows"]) and {r["test"] for r in t1["rows"]} == {RSA.KHONG_KIEM_DINH_NEN_SAP}
 
 
 def test_dinh_tinh_mot_nhom_khong_kiem_dinh_va_bo_ket_cuc_chu_de(gia_khoa):

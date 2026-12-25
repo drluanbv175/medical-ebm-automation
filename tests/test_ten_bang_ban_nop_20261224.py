@@ -96,7 +96,7 @@ def test_bang_pls_co_chu_giai_viet_tat_va_ten_rieng():
     dg = {"do_luong_ket_qua": [], "cau_truc": [], "htmt": [], "do_luong_cau_tao": []}
     ra = PLS.trinh_bay_ket_qua(dg, None, {}, [{"ma": "GT", "ten": "Giao tiếp"}, {"ma": "HL", "ten": "Hài lòng"}])
     van = "\n".join(ra)
-    assert "Chữ viết tắt trong các bảng: GT: Giao tiếp; HL: Hài lòng." in van
+    assert "Chữ viết tắt trong các bảng: GT: Giao tiếp; HL: Hài lòng; f²: cỡ ảnh hưởng của cấu trúc tiền tố." in van
     assert "*Hệ số đường dẫn của mô hình cấu trúc*" in ra
     assert "*Phần phương sai được giải thích (R²) của các cấu trúc nội sinh*" in ra
 
