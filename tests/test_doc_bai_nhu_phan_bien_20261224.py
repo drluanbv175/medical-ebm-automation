@@ -294,6 +294,9 @@ def test_cau_co_mau_la_cau_van():
      "với HR = 1,33 (theo PMID: 26462494)"),
     ("OR", 1.84, "PMID: 23137151", "so sánh hai tỷ lệ (OR = 2,10)", "với OR = 1,84 (theo PMID: 23137151)"),
     ("HR", 1.33, "PMID: 26462494", "phát hiện SHR = 1,33", "với HR = 1,33 (theo PMID: 26462494)"),
+    ("HR", 1.33, "PMID: 26462494", "lực mẫu 80,0% phát hiện HR 1,33 với tỷ lệ biến cố 0,08",
+     "với giá trị HR lấy theo PMID: 26462494"),
+    ("HR", 1.33, "PMID: 26462494", "phát hiện SHR 1,33", "với HR = 1,33 (theo PMID: 26462494)"),
     # giả định không có mã nguồn: giữ nguyên lý do
     ("tỷ lệ ước tính", 0.5, "Giả định p = 0,5 khi chưa có ước tính", "tỷ lệ ước tính = 0,50",
      "với tỷ lệ ước tính = 0,5 (giả định p = 0,5 khi chưa có ước tính)"),

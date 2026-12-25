@@ -8184,8 +8184,8 @@ def hieu_qua_co_mau_g7(nhan: str, gia_tri: Any, nguon: Any, cong_thuc: str) -> s
     # vọng 0,60 ở nhóm can thiệp» rồi từng in thêm «với tỷ lệ kỳ vọng ở nhóm can thiệp = 0,6»
     ky_vong = str(nhan) == NHAN_KY_VONG_CAN_THIEP
     m = re.search(r"tỷ lệ kỳ vọng (\d+(?:[.,](\d+))?) ở nhóm can thiệp" if ky_vong else
-                  rf"(?<!\w){re.escape(str(nhan))}(?: có điều kiện \([^()]*\))?\s*=\s*(\d+(?:[.,](\d+))?)",
-                  str(cong_thuc or ""))
+                  rf"(?<!\w){re.escape(str(nhan))}(?: có điều kiện \([^()]*\))?(?:\s*=\s*| )(\d+(?:[.,](\d+))?)",
+                  str(cong_thuc or ""))  # bộ tính biến thể viết «phát hiện HR 1,33», không có dấu bằng
     try:
         da_neu = bool(m) and round(float(gia_tri), len(m[2] or "")) == float(m[1].replace(",", "."))
     except (TypeError, ValueError):
