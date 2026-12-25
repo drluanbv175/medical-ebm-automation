@@ -22,10 +22,13 @@ import pytest
 TOOLS = Path(__file__).resolve().parent.parent / "tools"
 sys.path.insert(0, str(TOOLS))
 
+import ban_nop_g7 as BN  # noqa: E402
 import g6_quality_gate as G6Q  # noqa: E402
 import gia_lap_kich_ban_them as KBT  # noqa: E402
 import gia_lap_tron_vong as TV  # noqa: E402
 import hoi_dong_cong as HD  # noqa: E402
+import run_g9_auto as G9A  # noqa: E402
+import thu_gui_tap_chi as TGTC  # noqa: E402
 
 from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
 
@@ -153,10 +156,16 @@ def test_khoang_da_khai_khong_ep_cat_du_lieu_mo_phong(ma):
 
 
 # ── G9-T1. tên checklist báo cáo đúng tên hội đồng đòi ─────────────────────────────────────────────────────────
-def test_checklist_bao_cao_dung_ten_hoi_dong_g9t1(tmp_path):
-    (tmp_path / "G7_A8_MANUSCRIPT_S.md").write_text("# Bản thảo\n\n| 1 | Tiêu đề | Đạt | tr. 1 |\n",
-                                                   encoding="utf-8", newline="\n")
+def test_checklist_bao_cao_dung_ten_hoi_dong_g9t1(monkeypatch, tmp_path):
+    """Từ 25/12/2026 G9 tự dựng bảng kiểm nộp kèm, bộ giả lập chỉ trỏ tới: chưa có tệp thì trả None để cổng G9 báo
+    thiếu; G9 dựng rồi thì tên phải đúng tên hội đồng đòi."""
     gia = types.SimpleNamespace(out=tmp_path, study="S")
+    assert TV.TronVong._checklist_bao_cao(gia) is None
+    (tmp_path / "G7_A8_MANUSCRIPT_S.md").write_text("# Bản thảo\n", encoding="utf-8", newline="\n")
+    monkeypatch.setattr(BN, "bang_kiem_nop_kem",
+                        lambda *_a: "# BẢNG KIỂM CHUẨN BÁO CÁO\n\n| Mục | Nơi báo cáo |\n|---|---|\n| 1 | Tiêu đề |\n")
+    monkeypatch.setattr(TGTC, "dung_thu", lambda *_a: "")
+    G9A.dung_tep_nop_kem(tmp_path, "S", "", tmp_path / "G9_PUBLICATION_READINESS.json")
     ten = TV.TronVong._checklist_bao_cao(gia)
     nv = next(x for x in HD.NHIEM_VU["G9"] if x["ma"] == "G9-T1")
     assert ten in {m.replace("<mã>", "S") for m in nv["dau_ra"]}
