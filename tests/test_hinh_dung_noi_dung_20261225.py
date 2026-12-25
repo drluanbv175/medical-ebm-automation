@@ -401,6 +401,29 @@ def test_rung_uoc_luong_cot_tho_luon_dung_truoc(hinh, tmp_path, dao):
         assert so[k].get_position()[0] == dau[k].get_position()[0] and so[k].get_color() == dau[k].get_color()
 
 
+def test_cot_ca_thuan_tap_goi_dung_ten_rieng_cua_cach_dat_trong_so():
+    """Mã «prentice», «barlow» của kế hoạch phân tích từng in nguyên lên tiêu đề cột của hình rừng."""
+    cc = {"hr": 1.42, "hr_ci_95": [1.1, 1.8], "p": 0.01, "hiep_bien": ["tuoi"], "phuong_phap_chinh": "barlow",
+          "hr_phu": 1.39, "hr_phu_ci_95": [1.0, 1.9], "phuong_phap_phu": "prentice"}
+    for hiep_bien, kieu in ((["tuoi"], "Hiệu chỉnh"), ([], "Thô")):
+        bang = HG._bang_tho_hieu_chinh({"phan_tich": [{"id": "MT1", "mo_ta": "Dùng thuốc kéo dài", "vai": "chinh",
+                                                       "uoc_luong": {"ca_thuan_tap": {**cc, "hiep_bien": hiep_bien}}}]})
+        assert [d["mo_hinh"] for d in bang["HR"]] == [f"{kieu} (ca–thuần tập, Barlow)",
+                                                      f"{kieu} (ca–thuần tập, Prentice)"]
+
+
+def test_bang_do_luong_phuong_trinh_cau_truc_khong_cat_nhan_giua_tu():
+    """Nhãn chỉ báo trên 80 ký tự từng bị cắt ngang chữ ở khung bảng của đề cương."""
+    vua = "Nhân viên y tế giải thích rõ ràng cách dùng thuốc, tác dụng phụ và dấu hiệu cần đi khám lại ngay"
+    dai = vua + ", kể cả khi người bệnh không hỏi hoặc có người nhà đi cùng"
+    bien = {m: KBB.Bien(m, nhan, "thu_tu") for m, nhan in (("c1", vua), ("c2", dai))}
+    nc = KBB.NguCanh("cross_sectional", ["Mô hình hài lòng"], bien, [], [],
+                     pls={"cau_truc": [{"ma": "GT", "ten": "giao tiếp", "mode": "A", "muc": ["c1", "c2"]}]})
+    o1, o2 = (d[1] for d in KBB._khung_pls(nc, 1, "Mô hình hài lòng")[0].dong)
+    assert 80 < len(vua) <= 110 < len(dai) and o1 == vua
+    assert o2.endswith("…") and len(o2) <= 110 and dai.startswith(o2[:-1]) and not dai[len(o2) - 1].isalnum()
+
+
 def test_bland_altman_ghi_don_vi_mot_lan_va_nhan_dung_duong(hinh, tmp_path):
     rng = np.random.default_rng(5)
     a = rng.normal(130, 12, 80)
@@ -561,6 +584,28 @@ def test_kaplan_meier_cua_khau_phan_tich_khong_de_chu_len_duong(hinh, tmp_path, 
     df["bc1"] = (df["bien_co"] == 1).astype(int)
     kq = RSA.kaplan_meier_summary(df, "thoi_gian", "bc1", "thuoc", out_path=tmp_path / "km.png")
     assert "plot_error" not in kq, kq.get("plot_error")
+    fig, ax = _mot(hinh)
+    assert any(t.startswith("Log-rank: p") for t in _chu(ax)) and HH.hoan_thien(fig) == []
+
+
+def test_kaplan_meier_cua_khuon_lenh_g6_cung_tranh_duong_cong(hinh, tmp_path):
+    """Khuôn lệnh độc lập ghi vào exports/ vẽ cùng đường cong; ô Log-rank từng đặt cứng ở góc dưới phải, đúng chỗ đường
+    cong đi qua khi tỷ lệ chưa có biến cố xuống thấp."""
+    pytest.importorskip("lifelines")
+    import chuan_trinh_bay as CTB
+    import matplotlib.pyplot as p
+    import run_g6_auto as G6
+    from lifelines import KaplanMeierFitter
+    from lifelines.statistics import logrank_test
+
+    khoi = ast.parse(G6._RUN_CLI_TEMPLATE).body
+    ham = next(n for n in khoi if isinstance(n, ast.FunctionDef) and n.name == "plot_km")
+    khong_gian = {"plt": p, "Path": Path, "KaplanMeierFitter": KaplanMeierFitter, "logrank_test": logrank_test,
+                  "_chuan_he": lambda: (CTB, BC)}
+    exec(compile(ast.Module([ham], []), "khuon_g6", "exec"), khong_gian)
+    df = _song_con()
+    df["bc1"] = (df["bien_co"] == 1).astype(int)
+    khong_gian["plot_km"](df, "thoi_gian", "bc1", "thuoc", tmp_path / "km.png")
     fig, ax = _mot(hinh)
     assert any(t.startswith("Log-rank: p") for t in _chu(ax)) and HH.hoan_thien(fig) == []
 

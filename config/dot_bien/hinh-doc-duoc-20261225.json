@@ -768,6 +768,30 @@
    "cu": "    de = sorted(set((j.get(\"du_lieu\") or {}).get(\"chu_de_tren_hinh\") or []))",
    "moi": "    de = []",
    "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_gia_lap_gom_canh_bao_hinh_va_bo_phan_cham_do"
+  },
+  {
+   "ma": "HDN-CTT-TEN-RIENG",
+   "chot": "tiêu đề cột của hình rừng ca–thuần tập in tên riêng của cách đặt trọng số, không in mã",
+   "tep": "tools/hinh_g6.py",
+   "cu": "                return MCTT.NHAN_PHUONG_PHAP.get(ma, ma)\n",
+   "moi": "                return ma\n",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_cot_ca_thuan_tap_goi_dung_ten_rieng_cua_cach_dat_trong_so"
+  },
+  {
+   "ma": "HDN-PLS-CAT-NHAN",
+   "chot": "nhãn chỉ báo dài ở khung bảng đo lường không bị cắt ngang chữ",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "        return _cat_ranh_gioi_tu(b.nhan if b and b.nhan else m, 110)\n",
+   "moi": "        return (b.nhan if b and b.nhan else m)[:80]\n",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_bang_do_luong_phuong_trinh_cau_truc_khong_cat_nhan_giua_tu"
+  },
+  {
+   "ma": "HDN-KM-KHUON-LENH",
+   "chot": "ô Log-rank ở khuôn lệnh G6 tự tránh đường cong",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "        _BHH.o_chu(ax, f\"Log-rank: {_BDC.p_chu(float(res.p_value))}\", \"lower right\")\n",
+   "moi": "        ax.text(0.65, 0.08, f\"Log-rank: {_BDC.p_chu(float(res.p_value))}\", transform=ax.transAxes)\n",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_kaplan_meier_cua_khuon_lenh_g6_cung_tranh_duong_cong"
   }
  ]
 }
