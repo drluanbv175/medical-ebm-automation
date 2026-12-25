@@ -1,0 +1,20 @@
+{
+ "ma": "TD-20261225-v2-142",
+ "phien_ban": 2,
+ "luc": "2026-12-25T06:22:13Z",
+ "ly_do": "Phép thử hiệu năng theo phân nhóm nạp được trên máy không có R: dùng ung_vien_rscript() trong điều kiện bỏ qua thay cho tim_r(), vì tim_r() ném lỗi lúc nạp tệp làm cả ba mảnh bộ thử trên CI dừng",
+ "tep": [
+  "tests/test_hieu_nang_theo_phan_nhom_20261225.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "32604a08"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
