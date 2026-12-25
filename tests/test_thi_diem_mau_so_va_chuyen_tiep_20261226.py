@@ -124,7 +124,6 @@ class _TV:
     _ton_hai_ty_le_g6 = TV.TronVong._ton_hai_ty_le_g6
     _tom_ty_le_ton_hai = TV.TronVong._tom_ty_le_ton_hai
     _cau_ton_hai = TV.TronVong._cau_ton_hai
-    _gia_tri_chuyen_tiep = TV.TronVong._gia_tri_chuyen_tiep
 
 
 def _kich_ban() -> dict:
@@ -167,16 +166,14 @@ def test_mot_phan_tich_thi_ten_bien_co_khong_kem_nhom(tmp_path):
                          "sửa đổi, nên thử nghiệm xác định được tiến hành sau khi sửa đổi"),
     ((80.0, 49.9, 85.0), "tỷ lệ tuân thủ tin nhắn ở mức không tiến hành, nên chưa tiến hành thử nghiệm xác định"),
 ])
-def test_muc_dat_cua_tieu_chi_chuyen_tiep_doc_tu_so_g6(tmp_path, so, ket):
-    o = _tv(tmp_path, _kich_ban())
-    khai = o.kb["bien_the"]["thi_diem"]["chuyen_tiep"]
-    theo = dict(zip(khai, so))
-    o._uoc_luong = lambda lay, _gate: {"uoc": theo[lay.partition(":")[2]]}
-    gt = o._gia_tri_chuyen_tiep()
+def test_muc_dat_cua_tieu_chi_chuyen_tiep_doc_tu_so_g6(so, ket):
+    kb = _kich_ban()
+    theo = dict(zip(kb["bien_the"]["thi_diem"]["chuyen_tiep"], so))
+    gt = TV.gia_tri_chuyen_tiep(kb, lambda lay, _gate: {"uoc": theo[lay.partition(":")[2]]})
     assert ket in gt["cau_chuyen_tiep"]
     assert gt["ct_giu_chan_t3"] == "Đạt mức tiến hành"
-    o._uoc_luong = lambda *_a: None  # G6 chưa có số: không điền, chỗ giữ trong lời văn sẽ báo lỗi ngay
-    assert o._gia_tri_chuyen_tiep() == {}
+    # G6 chưa có số: không điền, chỗ giữ trong lời văn sẽ báo lỗi ngay; thiết kế khác không có tiêu chí này
+    assert TV.gia_tri_chuyen_tiep(kb, lambda *_a: None) == {} == TV.gia_tri_chuyen_tiep({}, lambda *_a: None)
 
 
 def test_nguong_cua_kich_ban_khop_cau_tieu_chi_da_khai():

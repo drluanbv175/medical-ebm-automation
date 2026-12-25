@@ -327,7 +327,6 @@ def _bo_doc(tmp_path, tom: dict):
         _tom_ty_le_ton_hai = TV.TronVong._tom_ty_le_ton_hai
         _cau_ton_hai = TV.TronVong._cau_ton_hai
         _kc_phu_khong_phan_tich = TV.TronVong._kc_phu_khong_phan_tich  # 23/12/2026: đọc kết cục phụ của SAP
-        _gia_tri_chuyen_tiep = TV.TronVong._gia_tri_chuyen_tiep  # 26/12/2026: mức đạt của chỉ số khả thi
 
     o = _O()
     o.out, o.study = tmp_path, "GIA-LAP-DOC-SO"

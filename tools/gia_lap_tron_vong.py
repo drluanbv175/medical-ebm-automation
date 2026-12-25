@@ -1882,6 +1882,33 @@ def _la_thi_diem(kb: Mapping[str, Any]) -> bool:
     return bool((kb.get("bien_the") or {}).get("thi_diem"))
 
 
+def gia_tri_chuyen_tiep(kb: Mapping[str, Any], uoc_luong: Any) -> Dict[str, str]:
+    """Mức đạt của từng chỉ số khả thi theo tiêu chí chuyển tiếp định trước (CONSORT Pilot 2016 mục 22a), từ số G6.
+
+    26/12/2026: bài in ngưỡng cạnh số và kết luận «quyết định … theo tiêu chí chuyển tiếp định trước» nhưng không
+    nói chỉ số nào đạt mức nào, người đọc phải tự đối chiếu. Khoá `ct_<cột>` cho bảng, `cau_chuyen_tiep` cho lời
+    văn."""
+    khai = ((kb.get("bien_the") or {}).get("thi_diem") or {}).get("chuyen_tiep") or {}
+    muc = ("đạt mức tiến hành", "ở mức tiến hành có sửa đổi", "ở mức không tiến hành")
+    theo: Dict[str, List[str]] = {}
+    ra = {}
+    for cot, (ten, sua, di) in khai.items():
+        u = uoc_luong(f"ty_le:{cot}", "G6")
+        if not u:
+            return {}
+        m = muc[0 if u["uoc"] >= di else 1 if u["uoc"] >= sua else 2]
+        ra[f"ct_{cot}"] = m[0].upper() + m[1:]
+        theo.setdefault(m, []).append(ten)
+    if not ra:
+        return {}
+    ket = ("nên chưa tiến hành thử nghiệm xác định khi chưa thiết kế lại" if muc[2] in theo else
+           "nên thử nghiệm xác định được tiến hành sau khi sửa đổi" if muc[1] in theo else
+           "nên tiến hành thử nghiệm xác định")
+    ra["cau_chuyen_tiep"] = "; ".join(f"tỷ lệ {', '.join([*theo[m][:-2], ' và '.join(theo[m][-2:])])} {m}"
+                                      for m in muc if m in theo) + f", {ket}"
+    return ra
+
+
 class TronVong:
     """Một đề tài trên bản sao tạm `repo` (đã có tools/app/config/templates). `chay` tiêm được để test khung."""
 
@@ -4458,7 +4485,7 @@ class TronVong:
                 gt.update({ten: self._so_vn(u["uoc"], u["so_le"]), f"{ten}_duoi": self._so_vn(u["ci"][0], u["so_le"]),
                            f"{ten}_tren": self._so_vn(u["ci"][1], u["so_le"])})
         gt["cau_ton_hai"] = self._cau_ton_hai()
-        gt.update(self._gia_tri_chuyen_tiep())
+        gt.update(gia_tri_chuyen_tiep(self.kb, self._uoc_luong))
         gt["kc_phu_khong_phan_tich"] = self._kc_phu_khong_phan_tich()
         if pc.get("group_1"):
             gt.update({"n1": pc["group_1"].get("n"), "n0": (pc.get("group_0") or {}).get("n"),
@@ -4652,32 +4679,6 @@ class TronVong:
         # hai tỷ lệ «người có biến cố bất lợi» liền nhau mà không nói của nhóm nào
         lap = [sum(x[2]["cot"] == ty["cot"] for x in ra) > 1 for _id, _ten, ty in ra]
         return [(pid, f"{ten} ở {g}" if nhieu and g else ten, ty) for (pid, ten, ty), g, nhieu in zip(ra, nhom, lap)]
-
-    def _gia_tri_chuyen_tiep(self) -> Dict[str, str]:
-        """Mức đạt của từng chỉ số khả thi theo tiêu chí chuyển tiếp định trước (CONSORT Pilot 2016 mục 22a), từ số G6.
-
-        26/12/2026: bài in ngưỡng cạnh số và kết luận «quyết định … theo tiêu chí chuyển tiếp định trước» nhưng không
-        nói chỉ số nào đạt mức nào, người đọc phải tự đối chiếu. Khoá `ct_<cột>` cho bảng, `cau_chuyen_tiep` cho lời
-        văn."""
-        khai = ((self.kb.get("bien_the") or {}).get("thi_diem") or {}).get("chuyen_tiep") or {}
-        muc = ("đạt mức tiến hành", "ở mức tiến hành có sửa đổi", "ở mức không tiến hành")
-        theo: Dict[str, List[str]] = {}
-        ra = {}
-        for cot, (ten, sua, di) in khai.items():
-            u = self._uoc_luong(f"ty_le:{cot}", "G6")
-            if not u:
-                return {}
-            m = muc[0 if u["uoc"] >= di else 1 if u["uoc"] >= sua else 2]
-            ra[f"ct_{cot}"] = m[0].upper() + m[1:]
-            theo.setdefault(m, []).append(ten)
-        if not ra:
-            return {}
-        ket = ("nên chưa tiến hành thử nghiệm xác định khi chưa thiết kế lại" if muc[2] in theo else
-               "nên thử nghiệm xác định được tiến hành sau khi sửa đổi" if muc[1] in theo else
-               "nên tiến hành thử nghiệm xác định")
-        ra["cau_chuyen_tiep"] = "; ".join(f"tỷ lệ {', '.join([*theo[m][:-2], ' và '.join(theo[m][-2:])])} {m}"
-                                          for m in muc if m in theo) + f", {ket}"
-        return ra
 
     def _cau_ton_hai(self) -> str:
         """Câu cân đối lợi ích–tác hại cho phần bàn luận (CONSORT 2025 mục 29) — số chép từ tóm tắt G6 tổn hại; không có
