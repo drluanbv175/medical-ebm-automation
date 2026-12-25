@@ -120,6 +120,9 @@ NUT_HE_THAT_Y_KHOA = (
     "tests/test_kiem_dot_bien_dinh_ky_20261123.py::test_so_that_cua_repo_hop_le",
     "tests/test_kiem_chung_he_thong_20261203.py::test_cau_hinh_that_phu_moi_yeu_cau_va_khop_so_dot_bien",
     "tests/test_chia_manh_dot_bien_20261207.py::test_chia_so_that_theo_so_manh_workflow_phu_kin_va_can_doi",
+    # 26/12/2026: sổ đột biến lớn dần nên dự báo mảnh nặng nhất vượt trần 60 % mà chín mục kiểm nhanh vẫn xanh
+    "tests/test_can_manh_thoi_gian_20261210.py::test_bang_that_phu_so_va_bon_manh_can_theo_gio",
+    "tests/test_can_manh_thoi_gian_20261210.py::test_manh_nang_nhat_du_bao_duoi_tran_job",
     # 49109153214: hằng mô hình AI mới chưa kiểm kê trong config/anh_xa_nist_ai.json (đo lại 16/12 tại 0a2a1946)
     "tests/test_anh_xa_nist_ai_20261213.py::test_so_that_cua_repo",
     # cùng họ «sổ thật của repo» — quên ghi sổ khi thêm mã (đo 16/12: mỗi node ≤ 2,4 s)

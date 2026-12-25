@@ -184,6 +184,14 @@
    "cu": "    kq = b_he_that(bc, NUT_QUET_CAY_GOC)\n",
    "moi": "    kq = b_he_that(bc, ())\n",
    "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_repo_goc_chay_phep_thu_quet_ca_cay_truoc_khi_day"
+  },
+  {
+   "ma": "KN-CAN-MANH-DOT-BIEN",
+   "chot": "[kiem_nhanh 26/12] bộ kiểm nhanh không chạy phép thử trần giờ của mảnh đột biến",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "    \"tests/test_can_manh_thoi_gian_20261210.py::test_manh_nang_nhat_du_bao_duoi_tran_job\",\n",
+   "moi": "",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_he_that_gom_phep_thu_can_manh_dot_bien"
   }
  ]
 }

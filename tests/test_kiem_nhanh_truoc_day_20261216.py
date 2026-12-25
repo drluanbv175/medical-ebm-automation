@@ -149,6 +149,14 @@ def test_moi_nut_he_that_co_that_o_repo():
     assert vang == []
 
 
+def test_he_that_gom_phep_thu_can_manh_dot_bien():
+    """26/12/2026: sổ đột biến vượt trần giờ một mảnh CI mà bộ kiểm nhanh vẫn xanh, vì hai phép thử này không có trong
+    danh sách; 23/12/2026 cũng từng vấp đúng chỗ này."""
+    goc = "tests/test_can_manh_thoi_gian_20261210.py::"
+    assert {goc + "test_bang_that_phu_so_va_bon_manh_can_theo_gio",
+            goc + "test_manh_nang_nhat_du_bao_duoi_tran_job"} <= set(KN.NUT_HE_THAT_Y_KHOA)
+
+
 def test_nhan_ho_so():
     assert KN.nhan_ho_so(ROOT) == "y_khoa"
 
