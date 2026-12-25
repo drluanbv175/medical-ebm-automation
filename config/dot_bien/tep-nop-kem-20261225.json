@@ -13,7 +13,7 @@
    "ma": "NK-CAU-CHUAN",
    "chot": "[Tệp nộp kèm bài 25/12] câu «báo cáo theo chuẩn» không khớp bảng kiểm gửi kèm",
    "tep": "tools/ban_nop_g7.py",
-   "cu": "        than = _CAU_CHUAN.sub(G7._noi_va(ten), than)",
+   "cu": "        than = _CAU_CHUAN.sub(_viet, than)",
    "moi": "        pass",
    "test": "tests/test_tep_nop_kem_20261225.py::test_bang_kiem_ban_gui_mot_bang_moi_chuan_co_noi_bao_cao"
   },
@@ -21,8 +21,8 @@
    "ma": "NK-CAU-CHUAN-NEO",
    "chot": "[Tệp nộp kèm bài 25/12] nuốt chữ tác giả viết sau tên chuẩn",
    "tep": "tools/ban_nop_g7.py",
-   "cu": "){_MOT_CHUAN})*(?=\\.(?:\\s|$))\", re.M)",
-   "moi": "){_MOT_CHUAN})*\", re.M)",
+   "cu": "                        r\"(?=\\.(?:\\s|$))\", re.M)",
+   "moi": "                        r\"\", re.M)",
    "test": "tests/test_tep_nop_kem_20261225.py::test_cau_chuan_chi_thay_ten_chuan_khong_nuot_chu_tac_gia"
   },
   {

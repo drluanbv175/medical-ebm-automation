@@ -9227,7 +9227,7 @@ def _ho_so_mr(goc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
                   "{mr_trung_vi_tren}) và MR-Egger {mr_egger} mmHg (KTC 95% {mr_egger_duoi} đến {mr_egger_tren}). Hệ "
                   "số chặn MR-Egger {mr_chan} (KTC 95% {mr_chan_duoi} đến {mr_chan_tren}; {mr_p_chan}) và Q Cochran "
                   "{mr_q} ({mr_p_q}) là căn cứ đánh giá đa hiệu ngang có hướng. Công cụ đủ mạnh: F trung bình "
-                  "{mr_f_tb}, thấp nhất {mr_f_min}, {mr_f_duoi} SNP dưới ngưỡng {mr_nguong_f}; I²GX = {mr_i2gx}. Về ý "
+                  "{mr_f_tb}, thấp nhất {mr_f_min}, {mr_f_duoi} dưới ngưỡng {mr_nguong_f}; I²GX = {mr_i2gx}. Về ý "
                   "nghĩa lâm sàng: ước lượng là hiệu ứng của chênh lệch BMI suốt đời do di truyền, không phải hiệu "
                   "quả của giảm cân trong vài tháng."),
         "muc_3": ("Lyall và cộng sự (2017) dùng điểm nguy cơ di truyền 93 SNP trên 119.859 người UK Biobank và báo "

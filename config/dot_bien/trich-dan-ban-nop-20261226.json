@@ -1,0 +1,333 @@
+{
+ "ghi_chu": "Trích dẫn của bản gửi tạp chí (26/12/2026): nêu nguồn nào thì có số của nguồn đó, mỗi nguồn một dòng, Phương pháp chỉ kể việc đề tài đã khai.",
+ "dot_bien": [
+  {
+   "ma": "TLD-HAI-NGUON",
+   "chot": "[Trích dẫn bản gửi 26/12] hai nguồn cùng họ, cùng năm thì không đoán",
+   "tep": "tools/cap_trich_dan.py",
+   "cu": "(m, hop[0] if len(hop) == 1 else None)",
+   "moi": "(m, hop[0])",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_tim_ten_nam_khong_doan"
+  },
+  {
+   "ma": "TLD-DANG-KE",
+   "chot": "[Trích dẫn bản gửi 26/12] tên đứng sau dấu phẩy hoặc «&» của tên khác không phải tác giả đầu",
+   "tep": "tools/cap_trich_dan.py",
+   "cu": "if _DANG_KE_TEN.search(van[max(0, m.start() - 40):m.start()].rstrip()):",
+   "moi": "if False:",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_tim_ten_nam_khong_doan"
+  },
+  {
+   "ma": "TLD-TEN-KEM",
+   "chot": "[Trích dẫn bản gửi 26/12] mọi tên kèm theo phải là tác giả của nguồn",
+   "tep": "tools/cap_trich_dan.py",
+   "cu": "if kem <= ho]",
+   "moi": "if True]",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_tim_ten_nam_khong_doan"
+  },
+  {
+   "ma": "TLD-TANG-DAU",
+   "chot": "[Trích dẫn bản gửi 26/12] danh mục của bài thắng sổ ngoài",
+   "tep": "tools/cap_trich_dan.py",
+   "cu": "        for theo, mau in bo:\n",
+   "moi": "        for theo, mau in reversed(bo):\n",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_tim_ten_nam_khong_doan"
+  },
+  {
+   "ma": "TLD-HAU-TO-TEN",
+   "chot": "[Trích dẫn bản gửi 26/12] đọc được tác giả có hậu tố 3rd, Jr",
+   "tep": "tools/cap_trich_dan.py",
+   "cu": "{{1,4}}(?: (?:Jr|Sr|2nd|3rd|II|III))?\")",
+   "moi": "{{1,4}}\")",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_ho_va_nam"
+  },
+  {
+   "ma": "TLD-NAM-SAU-TEN",
+   "chot": "[Trích dẫn bản gửi 26/12] đọc được năm của dòng ghi «Tác giả (năm).»",
+   "tep": "tools/cap_trich_dan.py",
+   "cu": "_NAM_XUAT_BAN = (re.compile(rf\"^[^()]{{3,400}}? \\(({_NAM})\\)\\. \"),",
+   "moi": "_NAM_XUAT_BAN = (re.compile(rf\"(?!)({_NAM})\"),",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_ho_va_nam"
+  },
+  {
+   "ma": "TLD-KHOA-BAI",
+   "chot": "[Trích dẫn bản gửi 26/12] tuyên bố đăng ở hai tạp chí có cùng khoá",
+   "tep": "tools/cap_trich_dan.py",
+   "cu": "    return f\"{m[1].lower()}|{re.sub(r'[^a-z0-9]', '', m[2].lower())}\" if m else \"\"",
+   "moi": "    return dong if m else \"\"",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_tuyen_bo_dang_o_hai_tap_chi_ghi_mot_dong"
+  },
+  {
+   "ma": "TLD-TEN-VIET",
+   "chot": "[Trích dẫn bản gửi 26/12] tên chuẩn viết bằng tiếng Việt trỏ đúng dòng tài liệu",
+   "tep": "tools/cap_trich_dan.py",
+   "cu": "{**CHUAN_BAO_CAO, **{v: CHUAN_BAO_CAO[c] for v, c in _SO_CHUAN[\"ten_viet\"].items()}}",
+   "moi": "{**CHUAN_BAO_CAO}",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_ten_chuan_viet_bang_tieng_viet_co_so"
+  },
+  {
+   "ma": "TLD-BAO-CHUAN-HOA",
+   "chot": "[Trích dẫn bản gửi 26/12] tên viết hoa toàn bộ là chuẩn, không báo là tác giả thiếu nguồn",
+   "tep": "tools/cap_trich_dan.py",
+   "cu": "if not m[\"so\"] and not m[\"ten\"].split(\" \")[0].isupper() and",
+   "moi": "if not m[\"so\"] and",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_nguon_khong_co_trong_danh_muc_la_loi"
+  },
+  {
+   "ma": "TLD-BAO-NOI-CHON",
+   "chot": "[Trích dẫn bản gửi 26/12] nơi chốn, văn kiện kèm năm không phải tác giả",
+   "tep": "tools/cap_trich_dan.py",
+   "cu": " and not _KHONG_PHAI_TAC_GIA.match(m[\"ten\"])]",
+   "moi": "]",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_nguon_khong_co_trong_danh_muc_la_loi"
+  },
+  {
+   "ma": "TLD-TEN-NAM",
+   "chot": "[Trích dẫn bản gửi 26/12] nêu tác giả và năm thì kèm số tham khảo",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    if ten_nam:\n        than, sau = _ten_nam_co_so(",
+   "moi": "    if False:\n        than, sau = _ten_nam_co_so(",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_ten_nam_trong_cau_co_so_tham_khao"
+  },
+  {
+   "ma": "TLD-DA-CO-SO",
+   "chot": "[Trích dẫn bản gửi 26/12] câu đã có số của nguồn đó thì không thêm lần nữa",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "            if n not in [x for k in CTD.tim_dau_trich(_TRICH, cau) for x in CTD.mo_rong_dau(k[1])]:\n",
+   "moi": "            if True:\n",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_ten_nam_trong_cau_co_so_tham_khao"
+  },
+  {
+   "ma": "TLD-NGOAC-MOI-NGUON",
+   "chot": "[Trích dẫn bản gửi 26/12] trong ngoặc nhiều nguồn, nguồn nào cũng có số",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "                if n and not x[\"so\"]:\n",
+   "moi": "                if n and not x[\"so\"] and not dat:\n",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_ngoac_gom_nhieu_nguon_thi_nguon_nao_cung_co_so"
+  },
+  {
+   "ma": "TLD-KHO-DE-TAI",
+   "chot": "[Trích dẫn bản gửi 26/12] nguồn đề tài đã xác minh được thêm vào danh mục",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    for i, ds in ((1, kho), ",
+   "moi": "    for i, ds in ((1, ()), ",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_nguon_da_xac_minh_cua_de_tai_vao_danh_muc"
+  },
+  {
+   "ma": "TLD-PMID-THU-HAI",
+   "chot": "[Trích dẫn bản gửi 26/12] PMID thứ hai trong ngoặc cũng vào danh mục",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "            for x in re.findall(r\"\\d{6,9}\", m[0])}\n",
+   "moi": "            for x in re.findall(r\"\\d{6,9}\", m[0])[:1]}\n",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_pmid_thu_hai_trong_ngoac_cung_vao_danh_muc"
+  },
+  {
+   "ma": "TLD-GOP-HAI-TAP-CHI",
+   "chot": "[Trích dẫn bản gửi 26/12] một tuyên bố ở hai tạp chí chỉ ghi một dòng",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    cung = {n: khoa_bai.setdefault(CTD.khoa_ten_bai(d) or str(n), n) for n, d in dong.items()}\n",
+   "moi": "    cung = {n: n for n in dong}\n",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_tuyen_bo_dang_o_hai_tap_chi_ghi_mot_dong"
+  },
+  {
+   "ma": "TLD-TOM-TAT",
+   "chot": "[Trích dẫn bản gửi 26/12] tóm tắt không dẫn tài liệu",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "                d = CTD.NGOAC_NGUON.sub(_bo, d) if tom else _gan(d)\n",
+   "moi": "                d = _gan(d)\n",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_tom_tat_khong_giu_ten_nam_trong_ngoac"
+  },
+  {
+   "ma": "TLD-TOM-TAT-LA",
+   "chot": "[Trích dẫn bản gửi 26/12] nguồn lạ ở tóm tắt giữ chữ cho người viết thấy",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        return \"\" if all(x[\"ten\"] in co for x in CTD.MOT_NGUON.finditer(m[1])) else m[0]\n",
+   "moi": "        return \"\"\n",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_tom_tat_khong_giu_ten_nam_trong_ngoac"
+  },
+  {
+   "ma": "TLD-NGOAC-CO-SO",
+   "chot": "[Trích dẫn bản gửi 26/12] trong câu chỉ để số, không viết lại tên tác giả bên cạnh số",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        for mau in (_DAN_TRONG_NGOAC, CTD.NGOAC_CO_SO, _DAN_CHUAN_VA_TAC_GIA):",
+   "moi": "        for mau in (_DAN_TRONG_NGOAC, _DAN_CHUAN_VA_TAC_GIA):",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_ngoac_chi_nhac_lai_ten_nguon_con_so"
+  },
+  {
+   "ma": "TLD-CHUAN-TAC-GIA",
+   "chot": "[Trích dẫn bản gửi 26/12] «(tên chuẩn, tác giả năm [n])» còn số",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        for mau in (_DAN_TRONG_NGOAC, CTD.NGOAC_CO_SO, _DAN_CHUAN_VA_TAC_GIA):",
+   "moi": "        for mau in (_DAN_TRONG_NGOAC, CTD.NGOAC_CO_SO):",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_ngoac_chi_nhac_lai_ten_nguon_con_so"
+  },
+  {
+   "ma": "TLD-MUC-TEN-VIET",
+   "chot": "[Trích dẫn bản gửi 26/12] bỏ số mục sau tên chuẩn viết bằng tiếng Việt",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "              r\"(?: (?:mở rộng )?(?:giai thừa|bắt chéo|bậc thang|cụm|thí điểm|không kém hơn))?(?: (?:\\d{4}|2\\.0))?\")",
+   "moi": "              r\"(?: (?:\\d{4}|2\\.0))?\")",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_so_muc_cua_bang_kiem_khong_in_trong_bai"
+  },
+  {
+   "ma": "TLD-MUC-TRO",
+   "chot": "[Trích dẫn bản gửi 26/12] bỏ «(mục 8–10)» ở nhãn",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "(?![\\w-])[^()]*|mục {_SO_MUC})\\)(?=:?\\*)|\"",
+   "moi": "(?![\\w-])[^()]*)\\)(?=:?\\*)|\"",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_so_muc_cua_bang_kiem_khong_in_trong_bai"
+  },
+  {
+   "ma": "TLD-MUC-TRONG-NGOAC",
+   "chot": "[Trích dẫn bản gửi 26/12] bỏ «CONSORT … mục 13a, 16; » trong ngoặc còn chữ khác",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    re.compile(rf\"(?<=\\(){_TEN_CHUAN} mục {_SO_MUC}; \"),\n",
+   "moi": "    re.compile(r\"(?!)\"),\n",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_so_muc_cua_bang_kiem_khong_in_trong_bai"
+  },
+  {
+   "ma": "TLD-HOP",
+   "chot": "[Trích dẫn bản gửi 26/12] bỏ «, hộp 2» sau tên chuẩn",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    re.compile(r\"(?<=[ -][12]\\d\\d\\d), hộp \\d{1,2}(?=\\))\"),\n",
+   "moi": "    re.compile(r\"(?!)\"),\n",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_so_muc_cua_bang_kiem_khong_in_trong_bai"
+  },
+  {
+   "ma": "TLD-CAU-CHUAN",
+   "chot": "[Trích dẫn bản gửi 26/12] câu «báo cáo theo chuẩn …» có số tham khảo",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "                                 _CAU_CHUAN.sub(lambda _m: cau, van, count=1))\n",
+   "moi": "                                 van)\n",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_cau_neu_chuan_va_cong_cu_co_so"
+  },
+  {
+   "ma": "TLD-CHUA-RO-THIET-KE",
+   "chot": "[Trích dẫn bản gửi 26/12] bài chưa rõ thiết kế vẫn dựng được bản gửi đi",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    if ten and _CAU_CHUAN.search(van):",
+   "moi": "    if _CAU_CHUAN.search(van):",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_khong_ro_thiet_ke_thi_giu_nguyen_phu_luc"
+  },
+  {
+   "ma": "TLD-CUNG-THEO-BO",
+   "chot": "[Trích dẫn bản gửi 26/12] không nêu lại chuẩn đã nêu ở câu đầu",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "lambda x: \"\" if x[\"ten\"] in da_neu else x[0],",
+   "moi": "lambda x: x[0],",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_cau_neu_lai_chuan_da_neu_thi_bo"
+  },
+  {
+   "ma": "TLD-CUNG-THEO-GIU",
+   "chot": "[Trích dẫn bản gửi 26/12] câu nêu chuẩn khác thì giữ",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "lambda x: \"\" if x[\"ten\"] in da_neu else x[0],",
+   "moi": "lambda x: \"\",",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_cau_neu_lai_chuan_da_neu_thi_bo"
+  },
+  {
+   "ma": "TLD-CONG-CU-BIEN",
+   "chot": "[Trích dẫn bản gửi 26/12] tên biến trích xuất không phải chỗ dẫn nguồn của công cụ",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "                  and \"(từ điển dữ liệu)\" not in x), None)\n",
+   "moi": "                  ), None)\n",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_cau_neu_chuan_va_cong_cu_co_so"
+  },
+  {
+   "ma": "TLD-CONG-CU-LAN-DAU",
+   "chot": "[Trích dẫn bản gửi 26/12] công cụ đánh giá chỉ kèm số ở lần nêu đầu",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "f\"{x[0]} {pmid(d)}\", dong[i], count=1)",
+   "moi": "f\"{x[0]} {pmid(d)}\", dong[i])",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_cau_neu_chuan_va_cong_cu_co_so"
+  },
+  {
+   "ma": "TLD-DONG-BO-GIU-SO",
+   "chot": "[Trích dẫn bản gửi 26/12] viết lại tên chuẩn không làm mất số tham khảo",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        return G7._noi_va([c + so.get(c, \"\") for c in ten])",
+   "moi": "        return G7._noi_va(ten)",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_dong_bo_ten_chuan_giu_so"
+  },
+  {
+   "ma": "TLD-KHAI-DANH-MUC",
+   "chot": "[Trích dẫn bản gửi 26/12] danh mục nguồn của chuẩn phải nằm trong sổ quy chuẩn",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "    (\"cap_trich_dan\", \"CHUAN_BAO_CAO\", \"ten\"),",
+   "moi": "    # (\"cap_trich_dan\", \"CHUAN_BAO_CAO\", \"ten\"),",
+   "test": "tests/test_lop_quy_chuan_q8_20261210.py::test_danh_muc_moi_trong_tools_phai_khai"
+  },
+  {
+   "ma": "TLD-CAM-BO",
+   "chot": "[Trích dẫn bản gửi 26/12] phần không được trích dẫn thì bỏ số đã có ở phần khác",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "    moi = \"\".join(bo(k) if ten(k).startswith(tuple(cam)) else k for k in khoi)",
+   "moi": "    moi = \"\".join(khoi)",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_phan_khong_duoc_trich_dan_bo_so_da_co_o_phan_khac"
+  },
+  {
+   "ma": "TLD-CAM-GIU",
+   "chot": "[Trích dẫn bản gửi 26/12] nguồn chỉ dẫn ở phần cấm thì giữ số để phép đo báo",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "            con = [n for n in CTD.mo_rong_dau(m[1]) if n not in khac]\n",
+   "moi": "            con = []\n",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_phan_khong_duoc_trich_dan_bo_so_da_co_o_phan_khac"
+  },
+  {
+   "ma": "TLD-LOI-NGUON-LA",
+   "chot": "[Trích dẫn bản gửi 26/12] nêu nguồn không có trong danh mục là lỗi của bản gửi",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "    la = CTD.ten_nam_thieu_nguon(sach)\n",
+   "moi": "    la = []\n",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_ban_gui_di_bao_nguon_ngoai_danh_muc"
+  },
+  {
+   "ma": "TLD-NHAN-LAP",
+   "chot": "[Trích dẫn bản gửi 26/12] nhãn tóm tắt không lặp chữ dẫn",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "re.sub(rf\"(?i)^{re.escape(m[1].strip())}: \", \"\", m[2].strip())",
+   "moi": "m[2].strip()",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_nhan_tom_tat_khong_lap_chu_dan"
+  },
+  {
+   "ma": "TLD-DT-VIET-SAN",
+   "chot": "[Trích dẫn bản gửi 26/12] bài di truyền không in việc đề tài chưa khai",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    qt = _quy_trinh_du_lieu_g7(out_dir) if out_dir else {}\n",
+   "moi": "    ra[\"phuong_phap_3\"].append(\"5% số mẫu chạy lặp mù để đo tỷ lệ bất đồng.\")\n    qt = _quy_trinh_du_lieu_g7(out_dir) if out_dir else {}\n",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_lien_quan_di_truyen_khong_in_san_viec_da_lam"
+  },
+  {
+   "ma": "TLD-DT-QUY-TRINH",
+   "chot": "[Trích dẫn bản gửi 26/12] bảo vệ dữ liệu di truyền chép từ quy trình dữ liệu đã chốt",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    qt = _quy_trinh_du_lieu_g7(out_dir) if out_dir else {}\n",
+   "moi": "    qt = {}\n",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_lien_quan_di_truyen_chep_loi_khai_va_quy_trinh_du_lieu"
+  },
+  {
+   "ma": "TLD-DT-HARDY",
+   "chot": "[Trích dẫn bản gửi 26/12] cân bằng Hardy–Weinberg chép từ lời khai ở đề cương",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "                       (\"hardy_weinberg\", \"Cân bằng Hardy–Weinberg (STREGA 2009 mục 12f)\"),\n",
+   "moi": "                       # (đột biến) bỏ mục này\n",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_lien_quan_di_truyen_chep_loi_khai_va_quy_trinh_du_lieu"
+  },
+  {
+   "ma": "TLD-ST-TRUY-CAP",
+   "chot": "[Trích dẫn bản gửi 26/12] bài sinh thái không khẳng định nhóm nghiên cứu không truy cập dữ liệu cá nhân",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "đã ẩn danh, không gắn với người nào.  \", \"\"]",
+   "moi": "đã ẩn danh, không gắn với người nào; nhóm nghiên cứu không truy cập dữ liệu cá nhân.  \", \"\"]",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_sinh_thai_chi_noi_dieu_bo_du_lieu_cho_biet"
+  },
+  {
+   "ma": "TLD-MUC-DICH-NGUON",
+   "chot": "[Trích dẫn bản gửi 26/12] mục đích của nguồn có sẵn đọc từ lời khai",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        md = \" và \".join(x for mau, x in _MUC_DICH_NGUON if mau.search(nguon))\n",
+   "moi": "        md = \"chăm sóc người bệnh\"\n",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_muc_dich_cua_nguon_co_san_doc_tu_loi_khai"
+  }
+ ]
+}

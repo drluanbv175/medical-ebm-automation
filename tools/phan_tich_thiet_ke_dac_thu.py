@@ -4600,7 +4600,7 @@ def md_mr(kq: Dict[str, Any], so: Any) -> List[str]:
         return f"{so(x[k][0])} đến {so(x[k][1])}"
 
     dl = [f"- {kq['n_snp']} biến thể di truyền (SNP) làm công cụ; F từng SNP trung bình {so(f['tb'], 1)} (thấp nhất "
-          f"{so(f['min'], 1)}; {f['so_duoi_10']} SNP có F < 10)"
+          f"{so(f['min'], 1)}; {'không SNP nào' if f['so_duoi_10'] == 0 else str(f['so_duoi_10']) + ' SNP'} có F < 10)"
           + (f"; R² công cụ ≈ {so(100 * kq['r2_cong_cu'], 2)}% phương sai phơi nhiễm" if "r2_cong_cu" in kq else ""),
           "", "| Phương pháp | Ước lượng nhân quả | KTC 95% | p |", "|---|---|---|---|",
           f"| IVW (tác động ngẫu nhiên nhân tính) — chính | {so(i['beta'])} | {kt(i)} | {so(i['p'], 4)} |",

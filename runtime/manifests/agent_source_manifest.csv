@@ -74,7 +74,7 @@ path,sha256,size_bytes
 
 .claude/agents/khoang-trong-nghien-cuu.md,58abad5069a6f955445426727b7a32cbc5f78291a5bb73d8735acc1a32ec6897,24112
 
-.claude/agents/kiem-chung-trich-dan.md,941c1ec1ea5208663aebfe8be68c95832171fc685584c1cdb95b020a1d6cee3c,53793
+.claude/agents/kiem-chung-trich-dan.md,eb46d661ec39ff7a76b989c321e55ffc52af8b8a55e0d0743039157ee1011dbf,54148
 
 .claude/agents/kinh-te-y-te.md,a64821be3cc03ebcdbdf8bc62b862cc01d09c1d2e68051d173bf51c2788c1060,34080
 
@@ -134,4 +134,4 @@ path,sha256,size_bytes
 
 .claude/agents/trong-tai-tranh-bien.md,f1d2453110afe19d45aaf22a0cf67b0b6d30e48617019723fb54b67b9a8b7bd6,14071
 
-.claude/agents/viet-ban-thao.md,ec9d24df2dd2583ed4d7fceb23e6b691dc5620826aa44788029f8825e30c76c7,154308
+.claude/agents/viet-ban-thao.md,a9fe120a79e61eba9b79eeb940685c33f3b1bcc2f4d02554e848f138c0ef90fa,155329

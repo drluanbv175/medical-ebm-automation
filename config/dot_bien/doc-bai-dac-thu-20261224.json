@@ -301,8 +301,8 @@
       "ma": "DT-SO-MUC-CAU",
       "chot": "[Đọc bản sạch như phản biện 24/12] bản nộp bỏ số mục bảng kiểm giữa câu",
       "tep": "tools/ban_nop_g7.py",
-      "cu": "        for mau in _MUC_CHUAN_CAU:\n            d = mau.sub(\"\", d)\n",
-      "moi": "        for mau in ():\n            d = mau.sub(\"\", d)\n",
+      "cu": "    for mau in _MUC_CHUAN_CAU:\n        d = mau.sub(\"\", d)\n",
+      "moi": "    for mau in ():\n        d = mau.sub(\"\", d)\n",
       "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_nop_khong_con_chu_cua_he_va_so_muc_bang_kiem"
     },
     {

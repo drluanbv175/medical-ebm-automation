@@ -4569,7 +4569,8 @@ class TronVong:
         ng = dt.get("nguong") or {}
         ci = e_.get("ci_95_chan") or [None, None]
         gt: Dict[str, Any] = {"mr_n_snp": dt.get("n_snp"), "mr_f_tb": so(f.get("tb"), 1),
-                              "mr_f_min": so(f.get("min"), 1), "mr_f_duoi": f.get("so_duoi_10"),
+                              "mr_f_min": so(f.get("min"), 1),
+                              "mr_f_duoi": f"{f.get('so_duoi_10')} SNP" if f.get("so_duoi_10") else "không SNP nào",
                               "mr_nguong_f": ng.get("f"), "mr_q": so(i_.get("q"), 1), "mr_p_q": p_(i_.get("p_q")),
                               "mr_chan": so(e_.get("chan"), 4), "mr_chan_duoi": so(ci[0], 4),
                               "mr_chan_tren": so(ci[1], 4), "mr_p_chan": p_(e_.get("p_chan")),

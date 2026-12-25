@@ -4959,7 +4959,8 @@ def _khoi_mr_g6(kq: dict, nguon: str, vai: str, tom: Optional[dict] = None) -> l
           f"| Trung vị có trọng số | {_so_g6(w_.get('beta'))} | {_ci_g6(w_.get('ci_95'))} | {_p_g6(w_.get('p'))} |",
           "",
           f"Giả định biến công cụ: thống kê F trung bình {_so_g6(f.get('tb'))}, thấp nhất {_so_g6(f.get('min'))}; "
-          f"{_so_g6(f.get('so_duoi_10'))} SNP có F dưới ngưỡng {_so_g6(ng.get('f'))}; Q Cochran của IVW = "
+          f"{'không SNP nào' if f.get('so_duoi_10') == 0 else _so_g6(f.get('so_duoi_10')) + ' SNP'} có F dưới ngưỡng "
+          f"{_so_g6(ng.get('f'))}; Q Cochran của IVW = "
           f"{_so_g6(i_.get('q'))} (p = {_p_g6(i_.get('p_q'))}); hệ số chặn MR-Egger {_so_g6(e_.get('chan'))} "
           f"(95% CI {_ci_g6(e_.get('ci_95_chan'))}; p = {_p_g6(e_.get('p_chan'))}); I²GX = {_so_g6(e_.get('i2_gx'))} "
           f"(ngưỡng {_so_g6(ng.get('i2_gx'))}) {N}  "]
@@ -5266,7 +5267,7 @@ def _khoi_gop_mang_luoi_g6(kq: dict, nguon: str, vai: str, tom: Optional[dict] =
         # PRISMA 2020 mục 21: nhận định nêu số thử nghiệm NGAY sau «Egger» (mẫu K18 nhìn tối đa 80 ký tự)
         ra += ["", f"Sai lệch công bố: biểu đồ phễu và kiểm định Egger không áp dụng — so sánh trực tiếp lớn nhất "
                    f"chỉ có {_so_g6(max(so_tn))} thử nghiệm, dưới ngưỡng mười thử nghiệm mỗi so sánh của kế hoạch "
-                   f"phân tích; sai lệch báo cáo được đánh giá trong miền tương ứng của CINeMA {N}  "]
+                   f"phân tích; kế hoạch xét sai lệch báo cáo ở miền tương ứng của CINeMA {N}  "]
     elif so_tn:
         ra += ["", "Sai lệch công bố: [CẦN THỐNG KÊ VIÊN — có so sánh đủ thử nghiệm cho biểu đồ phễu và kiểm định "
                    "Egger theo SAP nhưng G6 chưa chạy (bộ máy gộp mạng lưới không có biểu đồ phễu điều chỉnh theo so "
@@ -9689,6 +9690,14 @@ def _bien_the_neu_nguon_o_tom_tat(meta: dict) -> bool:
     return "nguon_du_lieu" in bt.get("muc_tai_tom_tat", ()) and bool(_gia_tri_chot(BTTK.khoi(meta).get("nguon_du_lieu")))
 
 
+#: mục đích ban đầu của nguồn dữ liệu có sẵn, đọc từ lời khai nguồn ở G1 (26/12/2026: bản cũ in «chăm sóc người bệnh»
+#: cho mọi nguồn, kể cả dữ liệu thanh toán bảo hiểm hoặc sổ đăng ký bệnh); không nhận ra thì không nêu
+_MUC_DICH_NGUON = ((re.compile(r"bệnh án|đơn (?:thuốc|cấp)|khám chữa bệnh|xét nghiệm|\bHIS\b|\bEMR\b|\bEHR\b", re.I),
+                    "chăm sóc người bệnh"),
+                   (re.compile(r"bảo hiểm|thanh toán|\bBHYT\b", re.I), "thanh toán chi phí khám chữa bệnh"),
+                   (re.compile(r"sổ đăng ký|đăng bộ|\bregistry\b", re.I), "theo dõi bệnh ở sổ đăng ký"))
+
+
 def _khoi_record_g7(out_dir: Path, meta: dict, g1: dict, g2: dict, study: str = "") -> dict:
     """RECORD 2015 (dữ liệu thường quy) — 1.1 nguồn dữ liệu ở tóm tắt, 7.1 định nghĩa vận hành (G1), 6.2 kiểm định
     mã/thuật toán và 12.1 quyền truy cập cơ sở dữ liệu (đặc tả PI), 12.2 làm sạch (G5), 13.1 lọc theo chất lượng và
@@ -9715,8 +9724,9 @@ def _khoi_record_g7(out_dir: Path, meta: dict, g1: dict, g2: dict, study: str = 
                        "phương pháp làm sạch dữ liệu (báo cáo làm sạch chưa có hoặc chưa sẵn sàng khoá)")]
     if str(g2.get("recruitment_mode") or "").strip() == "RETROSPECTIVE_SECONDARY_DATA":
         trong_ngoac = f" ({_ha_dau(nguon)})" if nguon and len(nguon) <= 360 else " (mô tả ở phần Phương pháp)" if nguon else ""
-        bl = [f"*Dữ liệu thường quy:* dữ liệu trích từ nguồn có sẵn{trong_ngoac}, vốn được ghi nhận cho mục đích chăm sóc "
-              "người bệnh, không thu thập cho câu hỏi nghiên cứu này.  "]
+        md = " và ".join(x for mau, x in _MUC_DICH_NGUON if mau.search(nguon))
+        bl = [f"*Dữ liệu thường quy:* dữ liệu trích từ nguồn có sẵn{trong_ngoac}, "
+              + (f"vốn được ghi nhận cho mục đích {md}, " if md else "") + "không thu thập cho câu hỏi nghiên cứu này.  "]
         sai_lech = _sai_lech_chot_g7(meta, g1)
         if sai_lech:
             bl.append(f"*Sai lệch tiềm ẩn đã xác định ở thiết kế và chiều tác động có thể có:* {sai_lech}.  ")
@@ -11588,9 +11598,8 @@ def _khoi_mr_g7(out_dir: Path, meta: dict) -> dict:
                                        "khái niệm và cách đo của phơi nhiễm, kết cục (ma trận mục tiêu–biến)"), ""]
     # Bảo vệ dữ liệu cá nhân (K18 Việt Nam DLCN — Luật 91/2025/QH15): bộ máy G6 của biến thể chỉ nhận cột β/SE theo
     # SNP (`mo_hinh_mr`), tức thống kê tóm tắt — nêu đúng điều đó thay cho câu mã hoá/khử định danh của dữ liệu cá nhân
-    ra["phuong_phap_3"] += ["Bảo vệ dữ liệu cá nhân: nghiên cứu chỉ dùng thống kê tóm tắt theo SNP (β và sai số chuẩn) "
-                            "của hai GWAS, đã khử định danh ở nghiên cứu gốc; không truy cập dữ liệu cá nhân của người "
-                            "tham gia.  ", ""]
+    ra["phuong_phap_3"] += ["*Bảo vệ dữ liệu cá nhân:* bộ dữ liệu phân tích chỉ gồm thống kê tóm tắt theo SNP (β và sai "
+                            "số chuẩn) của hai GWAS, đã khử định danh, không có dữ liệu ở mức cá nhân.  ", ""]
     ra["ket_qua"] += [_dong_khai("Hai mẫu GWAS — quần thể, tổ tiên, chồng lấn mẫu",
                                  _ha_dau(_gia_tri_chot(k.get("nguon_du_lieu"))).rstrip("."),
                                  "nguồn dữ liệu của hai mẫu (khối biến thể G1)"), ""]
@@ -11623,28 +11632,26 @@ def _khoi_giai_thua_g7(meta: dict) -> dict:
                        ("dich_uoc_luong", "Đích ước lượng và cách phân tích (mục 12a)")):
         v = k.get(khoa)
         if isinstance(v, str) and v.strip():
-            ra["phuong_phap_3"].append(f"{nhan}: {_loi_van(v)}  ")
-    if ra["phuong_phap_3"]:
-        ra["phuong_phap_3"].append("")
+            ra["phuong_phap_3"] += [f"*{nhan}:* {_loi_van(v)}  ", ""]
     ra["ban_luan_han_che"] += [
         "Giới hạn của thiết kế giai thừa: hiệu ứng chính của mỗi yếu tố là hiệu ứng TRUNG BÌNH qua hai mức của yếu tố "
         "kia theo đúng tỷ lệ phân bổ của nghiên cứu; nếu thực hành chỉ dùng một yếu tố đơn lẻ và hai yếu tố có tương "
-        "tác thì hiệu ứng chính không trùng với hiệu ứng khi dùng riêng (Montgomery 2003). Nghiên cứu không đủ lực để "
-        "phát hiện tương tác cỡ trung bình, nên KTC rộng của số hạng tương tác không chứng minh hai yếu tố độc lập; "
-        "hiệu ứng trong từng tầng được báo để người đọc tự đánh giá.  ", ""]
+        "tác thì hiệu ứng chính không trùng với hiệu ứng khi dùng riêng (Montgomery 2003). Cỡ mẫu tính cho hiệu ứng "
+        "chính nên không đủ lực để phát hiện tương tác cùng cỡ, và KTC rộng của số hạng tương tác không chứng minh "
+        "hai yếu tố độc lập; hiệu ứng trong từng tầng được báo để người đọc tự đánh giá.  ", ""]
     return ra
 
 
-def _khoi_di_truyen_g7(meta: dict) -> dict:
+def _khoi_di_truyen_g7(meta: dict, out_dir: Optional[Path] = None) -> dict:
     """Nghiên cứu liên quan di truyền — 17/12/2026 (loại 12/23, trọn vòng `benh_chung_di_truyen`): bản thảo thiếu phần
     bổ sung STREGA 2009 ở Phương pháp (mục 8b chất lượng định kiểu gen, 12f cân bằng Hardy–Weinberg, 12g không suy
     luận kiểu gen) và K18 Việt Nam DLCN cho dữ liệu di truyền — khuôn bệnh–chứng viết cho phơi nhiễm hỏi bằng phỏng
     vấn, không nói gì về xét nghiệm gen.
 
-    Phương pháp: câu về quy trình định kiểu gen mù nhóm, mẫu lặp mù, kiểm định chính xác Hardy–Weinberg ở nhóm chứng,
-    và bảo vệ dữ liệu di truyền (dữ liệu cá nhân nhạy cảm theo Luật 91/2025/QH15 — lưu tách bảng nối mã). Bàn luận:
-    giới hạn của liên quan một biến thể (mất cân bằng liên kết, phân tầng quần thể còn sót — Price 2006, PMID
-    16862161). Biến thể khác ⇒ rỗng."""
+    Phương pháp chép NGUYÊN VĂN các mục G1 đã khoá; bảo vệ dữ liệu di truyền chép từ quy trình dữ liệu đã chốt. 26/12/2026:
+    bản cũ in sẵn «5% số mẫu chạy lặp mù», «không trả kết quả di truyền cho từng cá nhân», «ca và chứng đã ghép theo dân
+    tộc» cho mọi đề tài, kể cả đề tài không làm các việc đó. Bàn luận: giới hạn của liên quan một biến thể (mất cân bằng
+    liên kết, phân tầng quần thể còn sót — Price 2006, PMID 16862161) và chiều của sai lệch, viết có điều kiện. Biến thể khác ⇒ rỗng."""
     import bien_the_thiet_ke as BTTK  # noqa: PLC0415
 
     ra: dict = {"phuong_phap_3": [], "ban_luan_han_che": [], "ket_qua": []}
@@ -11656,33 +11663,31 @@ def _khoi_di_truyen_g7(meta: dict) -> dict:
     k = BTTK.khoi(meta)
     for khoa, nhan in (("bao_cao_dau_hay_nhan_rong", "Báo cáo đầu tiên hay nhân rộng (STREGA 2009 mục 3)"),
                        ("dinh_kieu_gen", "Phương pháp định kiểu gen (STREGA 2009 mục 8b)"),
+                       ("hardy_weinberg", "Cân bằng Hardy–Weinberg (STREGA 2009 mục 12f)"),
+                       ("suy_luan_kieu_gen", "Suy luận kiểu gen và đơn bội (STREGA 2009 mục 12g)"),
                        ("nhieu_so_sanh", "Nhiều so sánh và dương tính giả (STREGA 2009 mục 12i)"),
                        ("quan_he_ho_hang", "Quan hệ họ hàng giữa các đối tượng (STREGA 2009 mục 12j)")):
         v = k.get(khoa)
         if isinstance(v, str) and v.strip():
-            ra["phuong_phap_3"].append(f"{nhan}: {_loi_van(v)}  ")
+            ra["phuong_phap_3"] += [f"*{nhan}:* {_loi_van(v)}  ", ""]
     # mục 16d (kết quả hiệu chỉnh nhiều so sánh): chỉ nêu khi G1 đã khai cách xử lý (mục 12i) — không tự bịa
     if isinstance(k.get("nhieu_so_sanh"), str) and k["nhieu_so_sanh"].strip():
         ra["ket_qua"].append(
             "Xử lý nhiều so sánh (STREGA 2009 mục 16d): theo kế hoạch đã nêu ở Phương pháp (mục 12i), kết quả của mọi "
             "mô hình di truyền đã chạy — cộng tính, trội, lặn và kiểu gen hai bậc tự do — được báo "
             "cáo ở trên, kể cả mô hình không có ý nghĩa thống kê.  ")
-    ra["phuong_phap_3"] += [
-        "Chất lượng định kiểu gen (STREGA 2009 mục 8b): mẫu của nhóm bệnh và nhóm chứng được gán vào cùng lô xét "
-        "nghiệm theo thứ tự ngẫu nhiên, người đọc kết quả không biết người đó thuộc nhóm nào; 5% số mẫu chạy lặp mù "
-        "để đo tỷ lệ bất đồng; tỷ lệ gọi được kiểu gen báo riêng cho từng nhóm. Cân bằng Hardy–Weinberg được xét ở "
-        "nhóm chứng bằng kiểm định chính xác (STREGA 2009 mục 12f). Không suy luận kiểu gen, không dựng đơn bội và "
-        "không điền khuyết kiểu gen (mục 12g).  ",
-        "Bảo vệ dữ liệu cá nhân: kiểu gen là dữ liệu cá nhân nhạy cảm — bảng nối mã nghiên cứu với danh tính lưu tách "
-        "riêng và chỉ chủ nhiệm giữ, bộ dữ liệu phân tích chỉ gồm mã nghiên cứu, kiểu gen của biến thể định trước và "
-        "các biến đã khai; không giải trình tự toàn bộ và không trả kết quả di truyền cho từng cá nhân.  ", ""]
+    qt = _quy_trinh_du_lieu_g7(out_dir) if out_dir else {}
+    bao_ve = [str(qt.get(x) or "").strip(" .") for x in ("an_danh", "huy_bang_noi")]
+    ra["phuong_phap_3"] += [_dong_khai("Bảo vệ dữ liệu di truyền, là dữ liệu cá nhân nhạy cảm",
+                                       _ha_dau(". ".join(x for x in bao_ve if x)),
+                                       "cách mã hoá, người giữ bảng nối mã và hạn huỷ (quy trình dữ liệu đã chốt)"), ""]
     ra["ban_luan_han_che"] += [
         "Diễn giải thận trọng: liên quan của một biến thể không nói về cơ chế nhân quả ở mức phân tử — biến thể được "
         "báo có thể chỉ là chỉ điểm của một biến thể gây bệnh ở gần do mất cân bằng liên kết, và phân tầng quần thể "
-        "còn sót có thể sinh liên quan giả dù ca và chứng đã ghép theo dân tộc (Price 2006).  ",
-        "Hướng của sai lệch: lỗi định kiểu gen xảy ra như nhau ở hai nhóm (mẫu trộn chung lô, người đọc mù nhóm) nên "
-        "sai lệch do phân loại sai kéo ước lượng về phía giá trị không chứ không phóng đại mối liên quan; nếu tần số "
-        "alen của nhóm chứng cao hơn quần thể sinh ra ca thì tỷ số chênh bị ước lượng thấp.  ", ""]
+        "còn sót có thể sinh liên quan giả (Price 2006).  ",
+        "Chiều của sai lệch: lỗi định kiểu gen xảy ra như nhau ở hai nhóm thì kéo ước lượng về phía giá trị không, còn "
+        "lỗi khác nhau giữa hai nhóm có thể lệch theo cả hai chiều; nếu tần số alen của nhóm chứng cao hơn quần thể "
+        "sinh ra ca thì tỷ số chênh bị ước lượng thấp.  ", ""]
     return ra
 
 
@@ -11700,12 +11705,13 @@ def _khoi_sinh_thai_g7(meta: dict) -> dict:
     ra: dict = {"phuong_phap_3": [], "ban_luan_han_che": []}
     if BTTK.ma_bien_the(meta) != "ecological":
         return ra
-    ra["phuong_phap_3"] += ["Bảo vệ dữ liệu cá nhân: nghiên cứu chỉ dùng số liệu gộp theo khu vực (số ca, dân số theo "
-                            "tuổi–giới, mức phơi nhiễm của khu vực) — dữ liệu ẩn danh, không gắn với người nào; nhóm "
-                            "nghiên cứu không truy cập dữ liệu cá nhân của người bệnh.  ", ""]
+    # 26/12/2026: không in sẵn «nhóm nghiên cứu không truy cập dữ liệu cá nhân» — nhóm có thể tự gộp từ hồ sơ; điều chắc
+    # chắn là bộ dữ liệu phân tích chỉ có số gộp
+    ra["phuong_phap_3"] += ["*Bảo vệ dữ liệu cá nhân:* bộ dữ liệu phân tích chỉ gồm số liệu gộp theo khu vực (số ca, dân "
+                            "số theo tuổi–giới, mức phơi nhiễm của khu vực), đã ẩn danh, không gắn với người nào.  ", ""]
     ra["ban_luan_han_che"] += ["Diễn giải thận trọng: dữ liệu gộp theo khu vực không cho suy luận nhân quả — liên quan "
-                               "giữa khu vực có thể do nhiễu cấp khu vực còn sót, và trình tự thời gian (phơi nhiễm đo "
-                               "trước giai đoạn kết cục) chỉ đúng ở mức khu vực, không ở từng người "
+                               "giữa khu vực có thể do nhiễu cấp khu vực còn sót, và trình tự thời gian giữa phơi nhiễm "
+                               "và kết cục, nếu có, chỉ đúng ở mức khu vực, không ở từng người "
                                "(Greenland & Robins 1994).  ", ""]
     return ra
 
@@ -12127,7 +12133,7 @@ def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_va
     for k, v in _khoi_giai_thua_g7(meta).items():
         ra[k] += v
     # 17/12/2026 (loại 12/23): liên quan di truyền — STREGA 2009 mục 8b, 12f, 12g + K18 Việt Nam DLCN
-    for k, v in _khoi_di_truyen_g7(meta).items():
+    for k, v in _khoi_di_truyen_g7(meta, out_dir).items():
         ra[k] += v
     # 16/12/2026 (loại 3/23): CARE 2013 của biến thể báo cáo ca (mục 3a, 4, 5–10, 12, 11d, 13)
     for k, v in _khoi_bao_cao_ca_g7(meta).items():

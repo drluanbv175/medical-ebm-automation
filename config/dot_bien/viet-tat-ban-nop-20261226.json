@@ -205,8 +205,8 @@
    "ma": "LV-DAN-DANH-MUC",
    "chot": "[Lời văn bản gửi 26/12] dòng của danh mục tài liệu giữ nguyên",
    "tep": "tools/ban_nop_g7.py",
-   "cu": "d if _TLTK_DONG.match(d) else _gach(",
-   "moi": "_gach(",
+   "cu": "d if _TLTK_DONG.match(d) else _dong(d) for d in van",
+   "moi": "_dong(d) for d in van",
    "test": "tests/test_viet_tat_ban_nop_20261226.py::test_trich_dan_day_du_giua_cau_con_so_tham_khao"
   },
   {

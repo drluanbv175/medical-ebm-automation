@@ -378,8 +378,8 @@ def _doan_nhan(tom_tat: str) -> List[Tuple[str, str]]:
     ra: List[Tuple[str, str]] = []
     for d in (x.strip() for x in tom_tat.split("\n")):
         m = _NHAN_DONG.match(d)
-        if m:
-            ra.append((m[1].strip(), m[2].strip()))
+        if m:  # «Phơi nhiễm: BMI …» dưới nhãn «Phơi nhiễm»: chữ dẫn lặp lại nhãn thì bỏ
+            ra.append((m[1].strip(), re.sub(rf"(?i)^{re.escape(m[1].strip())}: ", "", m[2].strip())))
         elif d.startswith("Kết cục phụ"):
             ra.append(("Kết cục phụ", d))
         elif d and d != "---" and ra:
@@ -444,6 +444,9 @@ def ghep(ds: Sequence[Manh], kieu: str) -> str:
             _cau_cua([m for m in ds if (m.phan, m.nhan, m.cau) == (phan, nhan, cau)], kieu != "nhan_cu"))
     if kieu == "nhan_cu":
         ra = [(f"**{n}:** " if n != "Kết cục phụ" else "") + " ".join(c) for (_p, n), c in khoi.items()]
+        # «**Kết cục:** Kết cục chính: xuất huyết …» ⇒ «**Kết cục chính:** Xuất huyết …»; «eGFR …» giữ chữ thường
+        ra = [re.sub(r"^\*\*Kết cục:\*\* Kết cục chính: (\w)(?=(\w?))",
+                     lambda m: f"**Kết cục chính:** {m[1] if m[2].isupper() else m[1].upper()}", x) for x in ra]
         return "\n\n".join(ra)  # mỗi nhãn một đoạn: xuống dòng mềm thì cả tóm tắt thành một đoạn «Mục tiêu»
     thu_tu = sorted(khoi, key=lambda k: -1 if k[1] in _DAU_PHAN else 1 if k[1] in _CUOI_PHAN else 0)
     phan_chu = [(ten, " ".join(c for k in thu_tu if k[0] == p for c in khoi[k])) for p, ten, _en in BON_PHAN]
@@ -523,6 +526,32 @@ def tach_trich_dan(van: str) -> str:
         return "".join([*ra, d[sau:]])
 
     return "\n".join(map(dong, van.split("\n")))
+
+
+def bo_trich_dan_cam(sach: str, cam: Sequence[str]) -> str:
+    """Thể lệ không đặt trích dẫn ở Kết quả, Kết luận: nguồn đã dẫn ở phần khác của bài chính thì bỏ số ở các phần đó.
+    Nguồn chỉ dẫn ở đó giữ số, để phép đo báo người viết."""
+    import ban_nop_g7 as B  # noqa: PLC0415 — nạp trễ, hai mô-đun gọi nhau
+
+    chinh = phan_chinh(sach)
+    khoi = re.split(r"(?m)^(?=## )", chinh)
+
+    def ten(k: str) -> str:
+        return re.sub(r"^## (?:[IVX\d]+\.\s*)?", "", k.split("\n", 1)[0]).strip().upper()
+
+    khac = {n for k in khoi if not ten(k).startswith((*cam, "TÀI LIỆU THAM KHẢO"))
+            for m in CTD.tim_dau_trich(CTD._DAU, k) for n in CTD.mo_rong_dau(m[1])}
+
+    def bo(k: str) -> str:
+        ra, sau = [], 0
+        for m in CTD.tim_dau_trich(CTD._DAU, k):
+            con = [n for n in CTD.mo_rong_dau(m[1]) if n not in khac]
+            ra += [k[sau:m.start()] if con else k[sau:m.start()].rstrip(" "), "".join(f"[{n}]" for n in con)]
+            sau = m.end()
+        return "".join([*ra, k[sau:]])
+
+    moi = "".join(bo(k) if ten(k).startswith(tuple(cam)) else k for k in khoi) + sach[len(chinh):]
+    return B._gop_trich_dan(B._danh_so_lai(moi, ten_nam=False)[0]) if moi != sach else sach
 
 
 def tai_lieu_nam_truoc(dong: str) -> str:
@@ -859,6 +888,7 @@ def ap_dung(sach: str, out_dir: Path) -> str:
     them = dem_tu(phan_chinh(_giai_nghia_than_bai(sach, bn.get("viet_tat")))) - dem_tu(phan_chinh(sach))
     sach = chuyen_bo_sung(sach, {**gh, "so_tu": gh["so_tu"] - them}, *_thiet_ke(out_dir))
     sach = _giai_nghia_than_bai(sach, bn.get("viet_tat"))
+    sach = bo_trich_dan_cam(sach, gh.get("khong_trich_dan_o") or ())
     goc_bai = gh["loai"] == "nghien_cuu_goc"
     for a, b in _CHUONG_SO:
         b = b if goc_bai or "PHƯƠNG PHÁP" not in b else "2. PHƯƠNG PHÁP"
@@ -905,6 +935,10 @@ def loi_ban_gui(out_dir: Path, study: str) -> List[str]:
         ra.append(f"bài tự khai chưa đọc toàn văn nguồn đem đối chiếu ({len(chua)} chỗ): đọc nguồn rồi bỏ câu đó, hoặc "
                   f"bỏ nguồn — «{chua[0][:120]}»")
     ra += loi_don_vi_tac_gia(sach) + BH.loi_bang_hinh(sach)
+    la = CTD.ten_nam_thieu_nguon(sach)
+    if la:
+        ra.append(f"nêu nguồn mà danh mục tài liệu tham khảo không có: {', '.join(la[:6])} — ghi kèm PMID để A12 xác "
+                  "minh và đưa vào danh mục, hoặc bỏ nguồn đó")
     la = viet_tat_chua_ro(sach, khai=ban_nop(out_dir).get("viet_tat"))
     if la and gh and gh.get("giai_nghia_viet_tat"):
         ra.append(f"chữ viết tắt chưa giải nghĩa: {', '.join(la[:12])} — điền {KHOA_BAN_NOP}.viet_tat "

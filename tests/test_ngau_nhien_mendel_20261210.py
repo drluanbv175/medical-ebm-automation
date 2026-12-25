@@ -447,7 +447,7 @@ def test_g7_khoi_mr_du_bon_phan_va_chi_cho_mr(tmp_path):
     assert "STROBE-MR 2021" in pp and "§3e" in pp
     for gia_tri in ("97 SNP từ GWAS GIANT 2015", "liên quan, độc lập, loại trừ", "IVW tác động ngẫu nhiên nhân tính"):
         assert gia_tri in pp, gia_tri
-    assert "khử định danh" in pp and "không truy cập dữ liệu cá nhân" in pp
+    assert "khử định danh" in pp and "không có dữ liệu ở mức cá nhân" in pp
     assert "Đánh giá phơi nhiễm và kết cục" in pp and "[CẦN" in pp  # chưa có ma trận ⇒ ô [CẦN], không bịa
     assert "hai GWAS châu Âu, không chồng lấn" in kq
     assert "ba giả định" in bl and "MR-Egger" in bl

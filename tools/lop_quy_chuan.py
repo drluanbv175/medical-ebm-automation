@@ -547,6 +547,7 @@ DANH_MUC_THI_HANH: Tuple[Tuple[str, str, str], ...] = (
     ("skill_standards", "REPORTING_STANDARDS", "van"),
     ("run_g1_auto", "REPORTING_STANDARDS", "van"),
     ("ho_so_sau_chap_thuan", "CHUAN_BAO_CAO", "van"),
+    ("cap_trich_dan", "CHUAN_BAO_CAO", "ten"),  # nguồn mà bài gửi đi dẫn khi nêu tên chuẩn (26/12/2026)
 )
 #: Công cụ thẩm định / mô tả can thiệp nhận ra trong văn tự do (từ điển RỘNG hơn những gì mã đang dùng — công cụ mới
 #: được thêm vào danh mục mà sổ chưa có sẽ bị bắt, không lọt vì từ điển hẹp). Phân biệt hoa/thường.
