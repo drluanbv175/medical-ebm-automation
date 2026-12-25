@@ -269,9 +269,9 @@
    "ma": "HNL-CASE-COHORT",
    "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] ca–thuần tập chia N theo tỷ lệ của cả thuần tập",
    "tep": "tools/co_mau_bien_the.py",
-   "cu": "    if ma == \"case_cohort\":\n        # 26/12/2026: N là",
-   "moi": "    if ma == \"case_cohort_\":\n        # 26/12/2026: N là",
-   "test": "tests/test_chia_nhom_co_mau_20261224.py"
+   "cu": "_KHOA_TY_LE_NHOM = {\"competing_risks\": \"ty_le_nhom\",",
+   "moi": "_KHOA_TY_LE_NHOM = {\"case_cohort\": \"ty_le_nhom\", \"competing_risks\": \"ty_le_nhom\",",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_ca_thuan_tap_khong_chia_nhom_thi_cong_khong_nhan_doi"
   },
   {
    "ma": "HNL-NHOM-CC",

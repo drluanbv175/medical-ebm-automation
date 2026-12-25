@@ -405,7 +405,9 @@ def n_sau_du_phong(n_total: int, bo_cuoc: Optional[float], so_nhom: int = 1) -> 
 KIEU_CHIA = ("deu", "lech", "bo_ghep", "tu_doi_chung", "trinh_tu", "buoc_thang", "ca_chung", "khong_chia")
 #: Mã thiết kế chuỗi không chia người ra hai nhóm so sánh lúc lập cỡ mẫu (tổng quan gộp: N là số người cộng dồn).
 MA_MOT_NHOM = frozenset({"cross_sectional", "diagnostic", "prediction", "qualitative", "sr_ma"})
-#: Bộ tính nhận tỷ lệ nhóm phơi nhiễm/điều trị (mặc định một nửa).
+#: Bộ tính nhận tỷ lệ nhóm phơi nhiễm/điều trị (mặc định một nửa). Không có ca–thuần tập (26/12/2026): N của nó là tiểu
+#: thuần tập cộng mọi ca ở ngoài nên tỷ lệ phơi nhiễm của N khác `ty_le_nhom` của cả thuần tập; lời bộ tính đã kể số
+#: người của hai phần.
 _KHOA_TY_LE_NHOM = {"competing_risks": "ty_le_nhom", "propensity_weighting": "ty_le_dieu_tri"}
 _CHU_SO = {3: "ba", 4: "bốn", 5: "năm", 6: "sáu"}
 
@@ -424,10 +426,6 @@ def phan_bo(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
         return {"kieu": "trinh_tu", "so_nhom": 2}
     if ma == "stepped_wedge":
         return {"kieu": "buoc_thang"}
-    if ma == "case_cohort":
-        # 26/12/2026: N là tiểu thuần tập cộng mọi ca ở ngoài, nên tỷ lệ phơi nhiễm của N khác `ty_le_nhom` của cả thuần
-        # tập (HR khác 1 thì ca phơi nhiễm nhiều hơn hoặc ít hơn); lời bộ tính đã kể số người của hai phần
-        return {"kieu": "khong_chia"}
     if ma == "genetic_association":
         k = _so(tham_so.get("ty_le_chung"))
         return {"kieu": "ca_chung", "so_chung": k if k and k > 0 else 1.0}
