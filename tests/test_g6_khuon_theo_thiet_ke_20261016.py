@@ -112,6 +112,14 @@ def test_a7_mo_ta_dung_tep_that_va_goi_r():
     assert "--outcome-type ordinal --group tg_cho --cot-cum ma_ban_kham" in a7
 
 
+def test_a7_ket_cuc_dem_ghi_hiep_bien_trong_nhay_nguoc():
+    a7 = G6A.generate_artifact("S", "Chủ đề", "cohort", "STROBE", 600, 0.05, 0.8, 1.5, "RR", "LOCKED", "2026-10-16",
+                               "scripts/", dict(_V, nhi_thuc_am=True, nb_thoi_gian="t", covariates=["tuoi", "can"]),
+                               goi_r=["here"])
+    dong = next(d for d in a7.splitlines() if d.startswith("**Phân tích chính:**"))
+    assert dong.endswith("(IRR) của nhóm hiệu chỉnh `tuoi`, `can`"), dong
+
+
 def test_r6_khong_doi_95ci_cho_dinh_tinh_nhung_van_chan_thiet_ke_khac():
     van_ban = "**Thiết kế:** {} | **Chuẩn báo cáo:** X\nCần bác sĩ kiểm chứng.\n"
     loi_dt, _ = G6A.guardrail(van_ban.format("qualitative"), "")

@@ -41,7 +41,7 @@ from contextlib import contextmanager
 from datetime import datetime
 from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal
 from pathlib import Path
-from typing import Any, Dict, Iterator, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, Iterator, List, Mapping, Optional, Sequence, Tuple
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -250,6 +250,49 @@ def _kem_don_vi(so: Optional[str], nhan: str, bien: str) -> str:
     return f"{so or ''} (đơn vị của {nhan or bien})"
 
 
+#: cụm nguyên âm mà chữ Việt thật luôn mang dấu («uô», «iê», «ưu», «êu»), viết trần là chữ bỏ dấu của máy
+_CHU_KHONG_DAU = re.compile(r"uo|ie|ye|uu|eu|^gioi$")
+#: đứng ngay sau tên cuối của một danh sách: hết câu, dấu câu, hoặc chữ nối không thể là vế sau của một từ ghép
+_HET_DANH_SACH = re.compile(r"\s*(?:[.;,:*()|=−–—]|$)|\s+(?:và|hoặc|trong|với|ở|so với|khi|là)(?!\w)")
+#: chữ số rồi tới đơn vị là số đếm («nhóm 2 lần/ngày»), không phải mã nhóm
+_DON_VI_DEM = re.compile(r"\s+(?:người|bệnh nhân|ca|lần|liều|viên|giờ|phút|ngày|tuần|tháng|năm|tuổi|biến|nghiên cứu)"
+                         r"(?!\w)")
+_DANH_SACH_TEN = re.compile(
+    r"((?:[Hh]iệp biến định trước|[Hh]iệp biến|[Bb]iến định trước|[Đđ]ịnh trước|[Hh]iệu chỉnh(?: theo| cho)?):? )"
+    r"([^\s,;.:*()|]+(?:(?:, (?:và )?| và )[^\s,;.:*()|]+)*)")
+
+
+def _trung_chu_viet(ten: str) -> bool:
+    """Tên cột hay mã nhóm viết y như một chữ Việt không dấu («can», «cao», «tim», «ca», «dung»)."""
+    import quyet_dinh_da_chot as QD  # noqa: PLC0415
+
+    return (ten.isascii() and ten.islower() and bool(QD._AM_TIET_VIET.fullmatch(ten))
+            and not _CHU_KHONG_DAU.search(ten))
+
+
+def _la_ten_may(ten: str, sau: str) -> bool:
+    """Chữ đứng trần, không nháy ngược, là tên của máy chứ không phải chữ của câu.
+
+    25/12/2026: đề tài có cột `can`, `cao` và mã nhóm `ca`, `dung` thì bản nộp in «hiệu chỉnh cân nặng thiệp», «hiệu
+    chỉnh chiều cao huyết áp», «nhóm ca bệnh bệnh»."""
+    if _HET_DANH_SACH.match(sau):
+        return True
+    return not (_DON_VI_DEM.match(sau) if ten.isdigit() else _trung_chu_viet(ten))
+
+
+def _doi_danh_sach_ten(d: str, nhan: Callable[[str], str], doi: Callable[[str], str]) -> str:
+    """«hiệu chỉnh cho tuoi, gioi và can» ⇒ nhãn. Lấy các tên có nhãn liền nhau tính từ đầu; tên cuối trùng chữ Việt
+    mà câu còn nối tiếp («hiệu chỉnh can thiệp») thì không phải tên."""
+    def _mot(m: re.Match) -> str:
+        phan = re.split(r"(, (?:và )?| và )", m[2])  # tên, ngăn, tên, ngăn, …
+        n = next((i for i, x in enumerate(phan[::2]) if not nhan(x)), len(phan[::2]))
+        while n and not _la_ten_may(phan[2 * n - 2], "".join(phan[2 * n - 1:]) + m.string[m.end():]):
+            n -= 1
+        return m[1] + "".join(doi(x) if i % 2 == 0 and i < 2 * n else x for i, x in enumerate(phan))
+
+    return _DANH_SACH_TEN.sub(_mot, d)
+
+
 def _doi_khoi_ten_may(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) -> str:
     """Tên biến, mã nhóm, mã mô hình trong một dòng → chữ của người đọc."""
     import quyet_dinh_da_chot as QD  # noqa: PLC0415
@@ -285,7 +328,8 @@ def _doi_khoi_ten_may(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) 
         d = re.sub(r"\((\S+) so với (\S+)\)",
                    lambda m: f"({nhom[m[1]]} so với {nhom[m[2]]})" if m[1] in nhom and m[2] in nhom else m[0], d)
         d = re.sub(r"\b([Nn])hóm `?([^\s`|():;,]+)`?(?=[\s(:;,|).]|$)",
-                   lambda m: (f"{m[1]}hóm {nhom[m[2]]}" if m[2] in nhom else m[0]), d)
+                   lambda m: (f"{m[1]}hóm {nhom[m[2]]}" if m[2] in nhom and _la_ten_may(m[2], m.string[m.end():])
+                              else m[0]), d)
         d = re.sub(r"`([^`]+)`", lambda m: f"nhóm {nhom[m[1]]}" if m[1] in nhom else m[0], d)
     d = re.sub(r"((?:hiệp biến|định trước|hiệu chỉnh(?: theo)?):? )(`\w+`(?:, `\w+`)*)",
                lambda m: m[1] + ", ".join(_nhan_thuong(x.strip("`")) for x in m[2].split(", ")), d)
@@ -294,11 +338,8 @@ def _doi_khoi_ten_may(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) 
     d = re.sub(r"\b([a-z][a-z0-9_]*) \(((?:[^()]|\([^()]*\))+)\)",
                lambda m: QD.nhan_giua_cau(m[2], m.string[:m.start()]) if _la_chu_thich(m[1], m[2], nhan) else m[0], d)
     d = re.sub(r"((?:yếu tố dự báo|phơi nhiễm|hiệp biến|kết cục) )([a-z][a-z0-9_]{2,})(?=:)",
-               lambda m: m[1] + (_nhan_thuong(m[2]) if _nhan(m[2]) else m[2]), d)
-    d = re.sub(r"((?:hiệp biến định trước|hiệp biến|biến định trước|định trước|hiệu chỉnh(?: theo)?):? )"
-               r"((?:[^\s,;.:*()|]+, )*[^\s,;.:*()|]+)(?=[ .;,:*(]|$)",
-               lambda m: m[1] + ", ".join(_nhan_thuong(x) for x in m[2].split(", "))
-               if all(_nhan(x) for x in m[2].split(", ")) else m[0], d)
+               lambda m: m[1] + (_nhan_thuong(m[2]) if _nhan(m[2]) and not _trung_chu_viet(m[2]) else m[2]), d)
+    d = _doi_danh_sach_ten(d, _nhan, _nhan_thuong)
     if "](" not in d:
         d = re.sub(r"\b[a-z0-9]+(?:_[a-z0-9]+)+\b(?!\.[a-z])",
                    lambda m: QD.nhan_giua_cau(_nhan(m[0]), m.string[:m.start()]) or m[0], d)
@@ -1505,7 +1546,6 @@ def _ma_phan_tich(out_dir: Path) -> List[str]:
         return []
 
 
-_CHU_KHONG_DAU = re.compile(r"uo|ie|ye|uu|eu|^gioi$")
 _CAU_CUT = re.compile(r"\w…\s*[*_]*$")  # dòng bảng kết bằng «|» nên không khớp
 
 

@@ -118,10 +118,16 @@ _TU_MUON_CHUNG = frozenset(
     "genotype haplotype odds hazard log risk rate ratio bias logistic spline probit logit bootstrap jackknife "
     "kappa alpha beta gamma delta sigma tau lambda meta baseline propensity score per post intention complete "
     "case control cluster cohort trial crossover washout block run sandwich forest funnel plot nomogram lasso "
-    "ridge boosting gradient dataset data software".split())
+    "ridge boosting gradient dataset data software "
+    "ure urê uric urat globulin transferrin cortisol testosteron testosterone estradiol progesteron progesterone "
+    "prolactin melatonin serotonin dopamin collagen lactate ceton keton ketone glycat glycated prothrombin thrombin "
+    "interleukin cytokin cytokine eosinophil neutrophil basophil omega ozon ozone zinc botulinum fructose lactose "
+    "sucrose adrenalin noradrenalin sulfonylurea methotrexat methotrexate allopurinol colchicin codein tramadol "
+    "gabapentin pregabalin".split())
 _DUOI_TEN_CHAT = re.compile(
     r"[a-z]*(?:protein|lipid|glycerid|globine?|ferritin|steroid|statin|sartan|pril|olol|dipine?|gliptin|gliflozin|glutide?"
-    r"|prazole?|xaban|gatran|cillin|mycin|floxacin)", re.IGNORECASE)
+    r"|prazole?|xaban|gatran|cillin|mycin|floxacin|cycline?|azole?|semide?|thiazide?|parine?|zepam|oxetine?|grel"
+    r"|lactone?|darone?|olone?|mab|nib|vir|cyte|kinase|transferase|phosphatase)", re.IGNORECASE)
 _HAI_CHU_DAU = re.compile(r"\s*([^\W\d_]+(?:[-–/][^\W\d_]+)*)(?:\s+([^\W\d_]+))?")
 #: danh từ đứng trước tên riêng («Miền Bắc», «Người Kinh», «Thứ Hai») ⇒ chính nó là từ thường, giữa câu viết thường
 _DANH_TU_DUNG_TRUOC = frozenset(
@@ -152,6 +158,8 @@ def ha_chu_dau(cum: Any) -> str:
     chu = _HAI_CHU_DAU.match(unicodedata.normalize("NFC", x[:80]))
     if chu and tu[:1].isupper() and _la_ten_rieng(chu[1], chu[2] or ""):
         return x
+    if chu and chu[1][1:].islower() and chu[1].casefold() in _TU_MUON_CHUNG:  # «Omega-3», «Interleukin-6»
+        return x[:1].lower() + x[1:]
     giu = any(c.isupper() or c.isdigit() for c in tu[1:]) or (tu[:1].isascii() and not tu[1:2].isalpha())
     return x if giu else x[:1].lower() + x[1:]
 

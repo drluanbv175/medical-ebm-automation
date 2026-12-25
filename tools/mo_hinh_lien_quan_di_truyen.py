@@ -390,7 +390,7 @@ def phan_tich(hang: List[Dict[str, Any]], nhom: str, kieu_gen: str,
         "tho": tho, "mo_hinh_khac": mh, "canh_bao": canh_bao, "luu_y": LUU_Y_LIEN_QUAN, "nguon": list(NGUON),
         "phuong_phap": ("Hồi quy logistic không điều kiện theo mô hình CỘNG TÍNH định trước (số bản sao alen thứ yếu "
                         "0/1/2)"
-                        + (f", hiệu chỉnh {', '.join(hb)}" if hb else "")
+                        + (", hiệu chỉnh " + ", ".join(f"`{x}`" for x in hb) if hb else "")
                         + "; tỷ số chênh cho mỗi bản sao alen thứ yếu, KTC 95% Wald; cân bằng Hardy–Weinberg ở nhóm "
                         "chứng bằng kiểm định chính xác (Wigginton 2005); kiểm định xu hướng Cochran–Armitage trên "
                         "bảng kiểu gen (Sasieni 1997); mô hình trội, lặn và kiểu gen 2 bậc tự do là phân tích bổ sung"),

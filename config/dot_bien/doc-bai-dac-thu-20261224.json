@@ -157,8 +157,8 @@
       "ma": "DT-TEN-CUOI-TIEU-DE",
       "chot": "[Đọc bản sạch như phản biện 24/12] tên biến ở cuối tiêu đề bảng đổi thành nhãn",
       "tep": "tools/ban_nop_g7.py",
-      "cu": "(?=[ .;,:*(]|$)",
-      "moi": "(?=[ .;,(]|$)",
+      "cu": "(?:[.;,:*()|=−–—]|$)|",
+      "moi": "(?:[.;,*()|=−–—]|$)|",
       "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ten_bien_o_cuoi_tieu_de_bang_thanh_nhan"
     },
     {
@@ -285,8 +285,8 @@
       "ma": "DT-HIEU-CHINH-TEN",
       "chot": "[Đọc bản sạch như phản biện 24/12] «hiệu chỉnh tuoi, gioi» đổi thành nhãn",
       "tep": "tools/ban_nop_g7.py",
-      "cu": "|định trước|hiệu chỉnh(?: theo)?):? )\"",
-      "moi": "|định trước):? )\"",
+      "cu": "|[Đđ]ịnh trước|[Hh]iệu chỉnh(?: theo| cho)?):? )\"",
+      "moi": "|[Đđ]ịnh trước):? )\"",
       "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_nop_khong_con_chu_cua_he_va_so_muc_bang_kiem"
     },
     {

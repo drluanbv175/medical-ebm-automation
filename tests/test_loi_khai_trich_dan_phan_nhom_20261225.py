@@ -236,9 +236,9 @@ def test_cau_dai_khong_bi_cat_va_ten_cot_duoc_boc_de_doi_nhan():
     dai = "Lưu ý: " + "phân tích này giả định hai yếu tố không tương tác, " * 12 + "đọc kèm hiệu ứng trong từng tầng"
     assert len(dai) > 600 and G7._loi_van(dai) == dai
     assert G7._ds_bien(["tuoi", "gioi"]).count("`") == 4
-    kq = {"cot": {"a": "nhom_a"}, "hiep_bien": ["tuoi", "gioi", "nam"]}
-    assert G7._boc_ten_bien("hiệu chỉnh nhom_a và gioi, tuoi trong 6 năm; nam giới", kq) == \
-        "hiệu chỉnh `nhom_a` và `gioi`, `tuoi` trong 6 năm; nam giới"
+    # G6 đã ghi tên cột trong nháy ngược; G7 không đoán lại, nên cột `can` không làm hỏng chữ «can thiệp»
+    kq = {"phuong_phap": "Hồi quy ở nhóm can thiệp, hiệu chỉnh `can`, `gioi`", "cot": {"hiep_bien": ["can", "gioi"]}}
+    assert G7._phuong_phap_g6(kq) == "hồi quy ở nhóm can thiệp, hiệu chỉnh `can`, `gioi`"
 
 
 def test_chu_hoa_nhan_manh_ha_ca_cum():

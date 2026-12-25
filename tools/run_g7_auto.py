@@ -1058,23 +1058,13 @@ def _ds_bien(ten: Any) -> str:
     return ", ".join(f"`{_mot_dong(x, 80)}`" for x in ten or [])
 
 
-def _boc_ten_bien(t: str, kq: dict) -> str:
-    """Tên cột nằm trần trong câu phương pháp của G6 được bọc nháy ngược như `_ds_bien` (25/12/2026: bài giai thừa in
-    «hiệu chỉnh yếu tố kia và gioi, tuoi»). Tên dưới ba chữ và «nam» (trùng chữ Việt) để nguyên."""
-    cot = kq.get("cot") if isinstance(kq.get("cot"), dict) else {}
-    ten = {str(x) for v in [*cot.values(), kq.get("hiep_bien")] for x in (v if isinstance(v, (list, tuple)) else [v])
-           if isinstance(x, str) and re.fullmatch(r"[A-Za-z]\w{2,}", x) and x != "nam"}
-    for x in sorted(ten, key=len, reverse=True):
-        t = re.sub(rf"(?<![\w`«]){re.escape(x)}(?![\w`»])", f"`{x}`", t)
-    return t
-
-
 def _phuong_phap_g6(kq: dict, dau_cau: bool = False) -> str:
     """Câu phương pháp của phân tích đặc thù, trọn mệnh đề. 24/12/2026 (đọc bài liên quan di truyền như phản biện): bản cũ
     cắt cứng ở 200–420 ký tự nên câu trong bài đứt giữa chữ và kết bằng «…», người đọc không biết phần nào bị bỏ. Đứng
-    giữa câu (mặc định) ⇒ hạ chữ đầu, trừ tên riêng («Cox», «Fine–Gray»); `dau_cau` ⇒ viết hoa chữ đầu."""
+    giữa câu (mặc định) ⇒ hạ chữ đầu, trừ tên riêng («Cox», «Fine–Gray»); `dau_cau` ⇒ viết hoa chữ đầu. Tên cột trong câu
+    do G6 ghi sẵn trong nháy ngược; đoán tên cột ở đây từng làm «nhóm can thiệp» hỏng khi đề tài có cột `can`."""
     # «(= MASS::glm.nb)» là tên hàm để người làm phân tích đối chiếu, không phải chữ của bài báo
-    t = _boc_ten_bien(re.sub(r" ?\(= [A-Za-z][\w.]*::[^()]*\)", "", _loi_van(kq.get("phuong_phap"))), kq)
+    t = re.sub(r" ?\(= [A-Za-z][\w.]*::[^()]*\)", "", _loi_van(kq.get("phuong_phap")))
     if len(t) > 900 and "; " in t[:900] and not t.startswith("[CẦN"):
         t = t[:900].rsplit("; ", 1)[0]
     if dau_cau:

@@ -216,7 +216,7 @@ def test_bo_may_khop_tham_chieu_r_glm_binomial():
     assert hwe["p_chinh_xac"] != hwe["p_chi_binh_phuong"]
     assert kq["canh_bao"] == [] and "mất cân bằng liên kết" in kq["luu_y"]
     # câu phương pháp đi thẳng vào bản thảo G7 — không viết «α = …» (G7-AUTO-06)
-    assert "α" not in kq["phuong_phap"]
+    assert "α" not in kq["phuong_phap"] and ", hiệu chỉnh `tuoi`, `gioi`;" in kq["phuong_phap"]
     # không hiệp biến ⇒ ước lượng chính đã là ước lượng thô
     assert M.phan_tich(_mau_tham_chieu(), "nhom", "kieu_gen")["tho"] is None
     assert not any(k.startswith("tho_") for k in M.ten_khoa_doi_chieu({}))

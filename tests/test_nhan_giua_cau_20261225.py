@@ -43,7 +43,8 @@ def test_luat_ha_chu_dau_theo_vi_tri(truoc, nhan, dung):
 
 @pytest.mark.parametrize("nhan", [
     "Morisky (điểm)", "Charlson", "Barthel", "Rankin sửa đổi", "Bristol", "Helicobacter pylori", "Doppler động mạch",
-    "Cox có trọng số", "Poisson vững", "«Charlson»", "Việt Nam", "Hoa Kỳ", "Nhật Bản", "Hà Nội", "pH máu", "K+ máu"])
+    "Cox có trọng số", "Poisson vững", "«Charlson»", "Việt Nam", "Hoa Kỳ", "Nhật Bản", "Hà Nội", "pH máu", "K+ máu",
+    "SCORE2 (%)", "PM2.5"])
 def test_ten_rieng_giua_cau_giu_chu_hoa(nhan):
     """Bản sửa sáng 25/12 hạ chữ đầu của mọi nhãn giữa câu, nên tên người, tên loài sẽ in «charlson», «helicobacter»."""
     assert QD.ha_chu_dau(nhan) == nhan and QD.nhan_giua_cau(nhan, "hiệu chỉnh theo ") == nhan
@@ -53,6 +54,7 @@ def test_ten_rieng_giua_cau_giu_chu_hoa(nhan):
     "Natri máu", "Kali máu", "Hemoglobin (g/dL)", "Cholesterol toàn phần", "Metformin", "Statin", "Empagliflozin",
     "Alen còn lại", "Vắc-xin cúm", "Logistic đa biến", "Bootstrap 1000 lần",  # từ mượn, tên chất
     "Odds dùng thuốc", "Hazard tỷ lệ", "Log-odds tuyến tính", "Palindrome không xác định được", "Lipoprotein(a)",
+    "Ure (mmol/L)", "Globulin", "Cortisol máu", "Clopidogrel", "Furosemid", "Prednisolon", "Omega-3", "Interleukin-6",
     # danh từ đứng trước tên riêng
     "Miền Bắc", "Người Kinh", "Thứ Hai", "Bệnh Parkinson", "Thang Morisky", "Điểm Apgar", "Nhóm A",
     # âm tiết nhiều nguyên âm
@@ -91,6 +93,51 @@ def test_ban_nhap_g7_ha_nhan_giua_cau_va_giu_o_dau_o_bang():
 ])
 def test_ban_nop_ha_nhan_giua_cau(dong, dung):
     assert BN._doi_khoi_ten_may(dong, NHAN, {}) == dung
+
+
+#: tên cột hay gặp ở bộ dữ liệu Việt Nam, viết y như một chữ của câu
+TRUNG = {"can": {"nhan": "Cân nặng (kg)"}, "cao": {"nhan": "Chiều cao (cm)"}, "tim": {"nhan": "Nhịp tim (lần/phút)"},
+         "chung": {"nhan": "Điểm chung"}, "kinh": {"nhan": "Dân tộc Kinh"}, "tuoi": {"nhan": "Tuổi (năm)"},
+         "gioi": {"nhan": "Giới"}, "ntprobnp": {"nhan": "NT-proBNP (pg/mL)"}}
+
+
+@pytest.mark.parametrize("cau", [
+    "Mô hình hiệu chỉnh can thiệp phối hợp.", "Phân tích hiệu chỉnh cao huyết áp và đái tháo đường.",
+    "Các hiệp biến tim mạch gồm ba biến.", "Kết quả hiệu chỉnh kinh phí đầu tư.",
+    "Kết quả của kết cục chung: tử vong hoặc nhập viện."])
+def test_ten_cot_trung_chu_viet_khong_lam_hong_cau(cau):
+    """Đề tài có cột `can`, `cao`: bản nộp từng in «hiệu chỉnh cân nặng thiệp», «hiệu chỉnh chiều cao huyết áp»."""
+    assert BN._doi_khoi_ten_may(cau, TRUNG, {}) == cau
+
+
+@pytest.mark.parametrize("cau, dung", [
+    ("Hiệp biến: tuoi, gioi, can.", "Hiệp biến: tuổi, giới, cân nặng."),
+    ("Mô hình hiệu chỉnh cho tuoi, can và cao; so với thô.",
+     "Mô hình hiệu chỉnh cho tuổi, cân nặng và chiều cao; so với thô."),
+    ("Mô hình hiệu chỉnh tuoi, gioi, và can.", "Mô hình hiệu chỉnh tuổi, giới, và cân nặng."),
+    ("Mô hình hiệu chỉnh tuoi của người bệnh.", "Mô hình hiệu chỉnh tuổi của người bệnh."),
+    ("Mô hình hiệu chỉnh tuoi, can thiệp và bệnh nền.", "Mô hình hiệu chỉnh tuổi, can thiệp và bệnh nền."),
+    ("Bỏ yếu tố dự báo ntprobnp: còn bốn biến.", "Bỏ yếu tố dự báo NT-proBNP: còn bốn biến."),
+])
+def test_ten_tran_o_vi_tri_danh_sach_van_thanh_nhan(cau, dung):
+    assert BN._doi_khoi_ten_may(cau, TRUNG, {}) == dung
+
+
+_CA_CHUNG, _TAI_KHAM = {"ca": "ca bệnh", "chung": "nhóm chứng"}, {"tre": "tái khám trễ", "dung": "tái khám đúng hẹn"}
+
+
+@pytest.mark.parametrize("nhom, cau, dung", [
+    (_CA_CHUNG, "Ở nhóm ca bệnh có 40 người.", "Ở nhóm ca bệnh có 40 người."),
+    (_CA_CHUNG, "Nhóm ca: 40 người; nhóm chung (n = 80).", "Nhóm ca bệnh: 40 người; nhóm chứng (n = 80)."),
+    (_CA_CHUNG, "Nhóm `ca` có 40 người.", "Nhóm ca bệnh có 40 người."),
+    (_TAI_KHAM, "Trong nhóm dung nạp kém và nhóm tre em.", "Trong nhóm dung nạp kém và nhóm tre em."),
+    ({"1": "liều đơn", "2": "liều chia"}, "Nhóm 1 lần/ngày và nhóm 2 lần/ngày.", "Nhóm 1 lần/ngày và nhóm 2 lần/ngày."),
+    ({"1": "dùng NSAID", "0": "không dùng NSAID"}, "Nhóm 1 có 40 người; nhóm 0 = 12%.",
+     "Nhóm dùng NSAID có 40 người; nhóm không dùng NSAID = 12%."),
+    ({"A": "tin nhắn", "B": "thường quy"}, "Nhóm A được nhắc hằng ngày.", "Nhóm tin nhắn được nhắc hằng ngày."),
+])
+def test_ma_nhom_trung_chu_viet_khong_lam_hong_cau(nhom, cau, dung):
+    assert BN._doi_khoi_ten_may(cau, {}, nhom) == dung
 
 
 def test_ghi_chu_bang_goi_ten_hang_trong_ngoac_kep():

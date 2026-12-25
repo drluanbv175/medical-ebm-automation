@@ -263,7 +263,7 @@ def phan_tich(hang: List[Dict[str, Any]], outcome: str, yeu_to_a: str, yeu_to_b:
         "canh_bao": canh_bao, "luu_y": LUU_Y_GIAI_THUA, "nguon": list(NGUON),
         "phuong_phap": ("Phân tích GIAI THỪA định trước (mọi người được phân A so với không được phân A, và tương tự "
                         "cho B): hồi quy tuyến tính kết cục theo hai yếu tố, hiệu chỉnh yếu tố kia"
-                        + (f" và {', '.join(hb)}" if hb else "")
+                        + (" và " + ", ".join(f"`{x}`" for x in hb) if hb else "")
                         + "; hiệu số trung bình kèm KTC 95% theo phân phối t; ước lượng tương tác A × B kèm KTC 95% "
                         "và hiệu ứng mỗi yếu tố khi không có/khi có yếu tố kia từ mô hình có số hạng tương tác; phân "
                         "tích nhiều nhánh (từng nhóm so với chứng kép) là phân tích bổ sung"),
