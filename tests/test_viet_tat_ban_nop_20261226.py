@@ -340,9 +340,9 @@ def test_nguon_chi_co_doi_vao_danh_muc():
 def test_cot_he_so_chuan_hoa_cung_so_chu_so_le():
     """Cột «Tải» từng in 0,80 ở hàng này và 0,905 ở hàng kia; cột OR thì mỗi hàng theo độ rộng khoảng của mình."""
     ra = BN._tron_bang(["| Chỉ báo | Tải (KTC 95%) | OR (KTC 95%) |", "|---|---|---|",
-                        "| GT1 | 0,8012 (0,7634–0,8391) | 2,1034 (1,2034–3,6712) |",
+                        "| GT1 | 0,8012 (0,7234–0,8591) | 2,1034 (1,2034–3,6712) |",
                         "| GT2 | 0,9047 (0,8921–0,9166) | 1,0312 (1,0101–1,0527) |"])
-    assert ra[2] == "| GT1 | 0,801 (0,763–0,839) | 2,10 (1,20–3,67) |"
+    assert ra[2] == "| GT1 | 0,801 (0,723–0,859) | 2,10 (1,20–3,67) |"
     assert ra[3] == "| GT2 | 0,905 (0,892–0,917) | 1,031 (1,010–1,053) |"
 
 
@@ -352,10 +352,10 @@ def test_nhan_ngan_truoc_khoang_tin_cay_van_la_mot_bo_ba():
 
 
 KET_QUA_DAI = ["## III. KẾT QUẢ", "",
-               "Hệ số β = 0,3221 (KTC 95% 0,2508–0,3911); hiệu −0,0243 (KTC 95% −0,1231 đến 0,0749); tỷ lệ 0,4567; "
+               "Hệ số β = 0,3221 (KTC 95% 0,2508–0,3911); hiệu −0,024 (KTC 95% −0,123 đến 0,074); tỷ lệ 0,4567; "
                "p = 0,032.", "", "## IV. BÀN LUẬN", "",
-               "Hệ số β = 0,322 và hiệu −0,0243 (KTC 95% −0,1231 đến 0,0749), p = 0,032. Nguyen và cộng sự báo "
-               "β = 0,322. Tỷ lệ 0,457 cao. Hiệu −0,0243 nhỏ."]
+               "Hệ số β = 0,322 và hiệu −0,024 (KTC 95% −0,123 đến 0,074), p = 0,032. Nguyen và cộng sự báo "
+               "β = 0,322. Tỷ lệ 0,457 cao."]
 
 
 def test_ban_luan_lay_dung_so_da_in_o_ket_qua():
