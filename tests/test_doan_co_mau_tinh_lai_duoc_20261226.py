@@ -7,13 +7,15 @@ Căn cứ: CONSORT 2025, bản giải thích mục 16a (PMID 40228832).
 """
 from __future__ import annotations
 
+import ast
+import inspect
 import sys
 from pathlib import Path
 
 import pytest
 
 REPO = Path(__file__).resolve().parent.parent
-for _p in (str(REPO / "tools"), str(REPO)):
+for _p in (str(REPO / "tools"), str(REPO / "tests"), str(REPO)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
@@ -137,6 +139,28 @@ def test_khong_lech_hoac_khong_do_duoc_thi_im(lech, tong, n):
 def test_cau_lech_dung_canh_co_mau_ke_hoach():
     dong = G7._dong_co_mau_ke_hoach(676, "rct", None, "người tham gia", " Số người được phân bổ nhiều hơn.")
     assert dong == "Cỡ mẫu kế hoạch (G3): N = 676. Số người được phân bổ nhiều hơn.  "
+
+
+def test_ban_thao_in_cau_lech_ngay_sau_co_mau_ke_hoach():
+    from test_its_gia_lap_20261204 import _kw_ban_thao  # noqa: PLC0415
+
+    kq = {"da_dung": True, "nguon": "G6", "n_total_txt": "218", "s1": ["x"], "s2": ["y"], "s3": ["z"], "s5": [],
+          "tom_tat_g6": {}}
+    kw = _kw_ban_thao(design_code="rct", ket_qua_g6=kq, n_total=200, n_adjusted=218, don_vi_diem=False)
+    van = G7.generate_manuscript(**kw, cau_lech_phan_bo=lambda n: f" Lệch so với {n}.")
+    assert "Cỡ mẫu kế hoạch (G3): N = 218. Lệch so với 218." in van
+    assert "Lệch so với" not in G7.generate_manuscript(**kw)
+
+
+def test_main_do_lech_o_thu_nghiem_ngau_nhien():
+    """Nối dây ở main(): chỉ thử nghiệm mới so số người phân bổ, và so bằng đúng thư mục, đúng mã đề tài."""
+    cay = ast.parse(inspect.getsource(G7.main))
+    (goi,) = [n for n in ast.walk(cay) if isinstance(n, ast.Call)
+              and getattr(n.func, "id", "") == "generate_manuscript"]
+    bieu_thuc = compile(ast.Expression({k.arg: k.value for k in goi.keywords}["cau_lech_phan_bo"]), "main", "eval")
+    ten = {"out_dir": "D", "study": "S", "cau_lech_so_phan_bo_g7": lambda *a: a}
+    assert eval(bieu_thuc, {**ten, "design_code": "rct"})(676) == ("D", "S", 676)  # noqa: S307
+    assert eval(bieu_thuc, {**ten, "design_code": "cohort"}) is None  # noqa: S307
 
 
 def test_khoa_do_tac_gia_khai_va_ba_kich_ban_deu_khai():
