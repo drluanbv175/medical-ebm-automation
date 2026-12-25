@@ -2164,12 +2164,13 @@ def bang1_dac_thu(study: str, loai: str, ts: Dict[str, Any]) -> Optional[Dict[st
                 co = {r["variable"] for r in t1["rows"]}
                 bo = {c: v for c, v in {**ngoai, **trung}.items() if c not in co}
                 return {**t1, **({"bo_ngoai": bo} if bo else {})}
-        t1 = RSA.table1_descriptive(df, nhom, bien, kiem_dinh_nen=not (chuoi or rct or ct), nhieu_muc=lua_chon)
+        ly_do = (KHONG_KIEM_DINH_CHUOI if chuoi else KHONG_KIEM_DINH_CT if ct else RSA.KHONG_KIEM_DINH_NEN_RCT if rct
+                 else RSA.KHONG_KIEM_DINH_NEN_SAP)
+        # một nhóm (toàn bộ người tham gia) thì không có gì để so nên không ghi lý do; hai nhóm thì theo SAP đã khoá
+        kiem = nhom == "_nhom_bang1" or (not (chuoi or rct or ct) and RSA.sap_dinh_kiem_nen(study))
+        t1 = RSA.table1_descriptive(df, nhom, bien, kiem_dinh_nen=kiem, nhieu_muc=lua_chon, ly_do_khong_kiem=ly_do)
         if ngoai:
             t1["bo_ngoai"] = ngoai
-        if chuoi or ct:  # thay nhãn «RCT — CONSORT» mà kiem_dinh_nen=False gắn
-            for r in t1.get("rows") or []:
-                r["test"] = KHONG_KIEM_DINH_CHUOI if chuoi else KHONG_KIEM_DINH_CT
         return t1
     except (TuChoi, ValueError, ZeroDivisionError, KeyError) as e:
         return {"error": f"không dựng được Bảng 1: {e}"}

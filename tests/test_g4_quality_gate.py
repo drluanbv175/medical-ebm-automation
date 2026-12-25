@@ -91,7 +91,7 @@ _COMPARATIVE_FILLS = [
     # cờ, nên test chưa từng thực sự đi qua một SAP hoàn thiện 100% thật.
     ("| 1.0 | 2026-07-29 | [CẦN TÊN TÁC GIẢ] | Bản đầu tiên (tự động từ G1) |",
      "| 1.0 | 2026-07-29 | BS. Nguyễn Văn A | Bản đầu tiên (tự động từ G1) |"),
-    ("| [CẦN thêm biến] | | | |", "| age, hba1c_baseline | | | |"),
+    ("| [CẦN thêm biến] | | |", "| age, hba1c_baseline | | |"),
     ("| [CẦN KẾT QUẢ THẬT] | | | |", "| (điền sau khi có dữ liệu thật) | | | |"),
     ("║ KQ chính  : [CẦN BÁC SĨ ĐIỀN — từ SAP §2]                 ║",
      "║ KQ chính  : Tỷ lệ nhập viện tim mạch trong 12 tháng        ║"),

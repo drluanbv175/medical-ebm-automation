@@ -114,8 +114,8 @@ def test_de_cuong_nop_theo_ghep_cap():
 def test_sap3_cau_so_sanh_bien_the_thay_so_sanh_giua_cac_nhom():
     cau = BT.sap_g4(_meta(), "mo_ta")
     dong = G4._thong_ke_mo_ta("cohort", None, cau)
-    assert dong[-1] == f"- {cau}  " and not any("giữa các nhóm: t-test" in d for d in dong)
-    assert any("giữa các nhóm: t-test" in d for d in G4._thong_ke_mo_ta("cohort", None))
+    assert dong[-1] == f"- {cau}  " and not any("trình bày theo nhóm" in d for d in dong)
+    assert any("trình bày theo nhóm" in d for d in G4._thong_ke_mo_ta("cohort", None))
 
 
 def _sap(than5: str) -> str:

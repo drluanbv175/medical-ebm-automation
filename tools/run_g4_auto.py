@@ -224,6 +224,12 @@ _NHOM_BANG_GIA = {
 }
 
 
+#: 26/12/2026 (đọc 59 bài như phản biện): SAP của thiết kế quan sát từng định cột p ở bảng đặc điểm nền, trái luật K9 của
+#: chính đề cương. STROBE, bản giải thích, mục 14a (Vandenbroucke 2007, toàn văn PMC2020496): «significance tests should
+#: be avoided in descriptive tables»
+CAN_CU_KHONG_P_NEN = "STROBE, bản giải thích, mục 14a; PMID 17941715"
+
+
 def _bang1_ngau_nhien():
     """Khung Bảng 1 của thử nghiệm ngẫu nhiên: theo nhóm phân bổ, không cột p."""
     nhom1, nhom2 = _NHOM_BANG_GIA["rct"]
@@ -242,8 +248,9 @@ def _bang1_ngau_nhien():
 
 def _bang_gia_benh_chung(ghep_ca_the, tu):
     """§11 của bệnh–chứng (24/12/2026, đọc trọn bài ca bắt chéo): kết quả là PHƠI NHIỄM trong nhóm bệnh và nhóm chứng kèm
-    OR (STROBE mục 15). Có ghép cặp cá thể thì bảng không có cột p — phép kiểm hai mẫu độc lập bỏ qua bộ ghép, G6 không
-    chạy; `tu` (thiết kế tự đối chứng) ⇒ đặc điểm của người bệnh một cột, phơi nhiễm so giữa các cửa sổ."""
+    OR (STROBE mục 15). Bảng 1 không có cột p: bảng mô tả thì không kiểm định, và khi ghép cặp cá thể thì phép kiểm hai
+    mẫu độc lập còn bỏ qua bộ ghép; `tu` (thiết kế tự đối chứng) ⇒ đặc điểm của người bệnh một cột, phơi nhiễm so giữa
+    các cửa sổ."""
     nhom1, nhom2 = _NHOM_BANG_GIA["case_control"]
     if tu:
         ca, chung, nguoi = tu["ca"], tu["chung"], tu["nguoi"]
@@ -266,14 +273,15 @@ def _bang_gia_benh_chung(ghep_ca_the, tu):
         ]
     return [
         "**Bảng 1 — Đặc điểm của nhóm bệnh và nhóm chứng:**",
-        f"| Biến | {nhom1} | {nhom2} |" + ("" if ghep_ca_the else " p |"),
-        "|---|---|---|" + ("" if ghep_ca_the else "---|"),
-        "| Tuổi (năm) | ___ ± ___ | ___ ± ___ |" + ("" if ghep_ca_the else " ___ |"),
-        "| Giới nữ, n (%) | ___ (_) | ___ (_) |" + ("" if ghep_ca_the else " ___ |"),
-        "| [CẦN thêm biến] | | |" + ("" if ghep_ca_the else " |"),
+        f"| Biến | {nhom1} | {nhom2} |",
+        "|---|---|---|",
+        "| Tuổi (năm) | ___ ± ___ | ___ ± ___ |",
+        "| Giới nữ, n (%) | ___ (_) | ___ (_) |",
+        "| [CẦN thêm biến] | | |",
         "",
-        *(["> Không có cột p: ca và chứng ghép cặp cá thể nên không độc lập; so sánh nằm ở mô hình có điều kiện theo bộ "
-           "ghép.", ""] if ghep_ca_the else []),
+        "> Không có cột p: ca và chứng ghép cặp cá thể nên không độc lập; so sánh nằm ở mô hình có điều kiện theo bộ "
+        "ghép." if ghep_ca_the else f"> Không có cột p: bảng mô tả thì không kiểm định ý nghĩa ({CAN_CU_KHONG_P_NEN}).",
+        "",
         "**Bảng 2 — Phơi nhiễm theo tình trạng bệnh và ước lượng chính:**",
         f"| Phơi nhiễm | {nhom1}: n (%) | {nhom2}: n (%) | OR (95%CI) | p |",
         "|---|---|---|---|---|",
@@ -372,11 +380,13 @@ def _bang_gia(design_code, loai12, ghep_ca_the=False, tu=None):
         ]
     return [
         "**Bảng 1 — Đặc điểm nền:**",
-        f"| Biến | {nhom1} | {nhom2} | p |",
-        "|---|---|---|---|",
-        "| Tuổi (năm) | ___ ± ___ | ___ ± ___ | ___ |",
-        "| Giới nữ, n (%) | ___ (_) | ___ (_) | ___ |",
-        "| [CẦN thêm biến] | | | |",
+        f"| Biến | {nhom1} | {nhom2} |",
+        "|---|---|---|",
+        "| Tuổi (năm) | ___ ± ___ | ___ ± ___ |",
+        "| Giới nữ, n (%) | ___ (_) | ___ (_) |",
+        "| [CẦN thêm biến] | | |",
+        "",
+        f"> Không có cột p: bảng mô tả thì không kiểm định ý nghĩa ({CAN_CU_KHONG_P_NEN}).",
         "",
         "**Bảng 2 — Kết cục chính:**",
         "| Kết cục | N (%) / Trung vị | 95%CI | p |",
@@ -437,8 +447,8 @@ def _thong_ke_mo_ta(design_code, loai12, so_sanh_bien_the=None, ghep_ca_the=Fals
         ]
     if design_code in ("cohort", "case_control") or (design_code == "cross_sectional" and loai12 != "chinh_xac"):
         return chung + [
-            "- So sánh đặc điểm nền giữa các nhóm: t-test / Mann-Whitney / Chi-square / Fisher (mô tả mất cân bằng; "
-            "nhiễu được xử lý bằng phân tích đa biến)  ",
+            f"- Đặc điểm nền trình bày theo nhóm; KHÔNG kiểm định ý nghĩa trong bảng mô tả ({CAN_CU_KHONG_P_NEN}); mất "
+            "cân bằng giữa các nhóm được xử lý bằng phân tích đa biến  ",
         ]
     if design_code == "diagnostic":
         return chung + ["- Mô tả người tham gia theo kết quả tiêu chuẩn tham chiếu (có bệnh/không bệnh) — STARD 2015  "]

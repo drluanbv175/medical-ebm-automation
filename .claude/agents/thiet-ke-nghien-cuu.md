@@ -188,9 +188,9 @@ KẾT CỤC PHỤ (tối đa 3–5):
 Biến liên tục: kiểm tra phân phối (Shapiro-Wilk n<50; K-S/histogram n≥50)
 → Phân phối chuẩn: TB ± ĐLC  |  Lệch chuẩn: Trung vị [IQR Q1–Q3]
 Biến phân loại: n (%)
-So sánh đặc điểm nền: liên tục → t-test/Mann-Whitney; phân loại → chi²/Fisher
-  (KHÔNG kiểm định khi ngẫu nhiên hoá, ghép cặp cá thể hoặc mỗi người tự đối chứng: chỉ trình bày)
-Bảng 1: [đặc điểm mẫu theo nhóm — dummy shell]
+Đặc điểm nền: trình bày theo nhóm, KHÔNG kiểm định ở mọi thiết kế (STROBE, bản giải thích, mục 14a, PMID 17941715;
+  CONSORT 2025 mục 25); mất cân bằng giữa các nhóm xử lý ở phân tích đa biến
+Bảng 1: [đặc điểm mẫu theo nhóm — dummy shell, không có cột p; G6 chỉ kiểm định khi khung này ở SAP đã khoá có cột p]
 ```
 
 ### SAP §4 — Phân tích CHÍNH cho Mục tiêu 1

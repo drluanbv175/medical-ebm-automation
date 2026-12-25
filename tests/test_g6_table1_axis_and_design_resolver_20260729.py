@@ -116,10 +116,14 @@ class TestRctKhongKiemDinhYNghiaKhacBietNen:
         assert "KHÔNG add_p()" in text
         assert "SAP §3" in text
 
-    def test_thiet_ke_quan_sat_van_duoc_phep_kiem_dinh_nen(self):
-        """Không nới rộng lệnh cấm sang thiết kế quan sát — ở đó so sánh nền có nghĩa."""
-        for code in ("cohort", "cross_sectional", "case_control"):
-            assert _offers_baseline_pvalue(code), code
+    def test_thiet_ke_quan_sat_cung_khong_kiem_dinh_nen_va_neu_ly_do_rieng(self):
+        """26/12/2026: phép thử cũ giữ add_p() cho thiết kế quan sát. STROBE, bản giải thích, mục 14a nói ngược lại cho
+        mọi bảng mô tả; p nền cũng không phải căn cứ chọn biến nhiễu."""
+        for code in ("cohort", "cross_sectional", "case_control", "diagnostic"):
+            text = G6.make_r02_tables(_V, code)
+            assert not _offers_baseline_pvalue(code), code
+            assert "mục 14a" in text and "do NGẪU NHIÊN" not in text and "add_smd()" in text, code
+        assert "mục 14a" not in G6.make_r02_tables(_V, "rct")
 
 
 # ── F1 ───────────────────────────────────────────────────────────────────────

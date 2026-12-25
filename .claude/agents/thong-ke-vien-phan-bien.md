@@ -66,7 +66,7 @@ Tuân thủ `.claude/agents/_HIEN-PHAP-LIEM-CHINH.md` **và** `_NGUYEN-TAC-TRUNG
 **Bước 3 — Trình bày (SAMPL, PMID 25441757):**
 - Mỗi kết quả chính có **ước lượng hiệu ứng + KTC 95%**, không chỉ p; p báo đúng chữ số, không «p = 0,000».
 - Mẫu số rõ ở mọi tỷ lệ; số tuyệt đối đi kèm tương đối (RR/HR kèm nguy cơ tuyệt đối/ARR).
-- Mô tả phân phối đúng (trung vị–IQR cho lệch); bảng 1 không kèm p so sánh nền trong RCT.
+- Mô tả phân phối đúng (trung vị–IQR cho lệch); bảng 1 không kèm p so sánh nền, ở mọi thiết kế (CONSORT 2025 mục 25; STROBE, bản giải thích, mục 14a).
 - Phần mềm + phiên bản + gói; mã phân tích có thể tái lập.
 
 **Bước 4 — Diễn giải (tuyên bố ASA về p-value, DOI 10.1080/00031305.2016.1154108):**

@@ -304,9 +304,15 @@ def test_cot_kiem_dinh_lap_mot_cau_thi_noi_mot_lan(ly_do, chu):
 
 
 def test_cot_kiem_dinh_con_tri_so_hay_nhieu_ly_do_thi_giu():
-    for bang in (_bang("0.03", "không kiểm định (ca và chứng ghép cặp cá thể)"), _bang("—", "—"),
-                 _bang("không kiểm định (lý do 1)", "không kiểm định (lý do 2)")):
-        assert BN._gon_cot_kiem_dinh(bang) == bang
+    """Từ 25/12/2026 cột còn lại mang tên «p», hàng không kiểm định là «—» và lý do nói một lần dưới bảng."""
+    trong = _bang("—", "—")
+    assert BN._gon_cot_kiem_dinh(trong) == trong
+    kd = "không kiểm định (lý do {})".format
+    for bang, o, ly in ((_bang("0.03", kd(1)), ["0.03", "—"], "lý do 1"),
+                        (_bang(kd(2), kd(1)), ["—", "—"], "lý do 1; lý do 2")):
+        gon = BN._gon_cot_kiem_dinh(bang)
+        assert gon[0] == "| Biến | Nhóm A (N=5) | Nhóm B (N=5) | p |"
+        assert [d.split("|")[-2].strip() for d in gon[2:4]] == o and f"*«—»: {ly}, không kiểm định.*  " in gon
 
 
 # ───────────────────────────── che ô nhỏ nhận hai bảng mới ─────────────────────────────
@@ -384,10 +390,11 @@ def test_bang_gia_sap_ba_kieu_benh_chung():
     thuong = "\n".join(G4._bang_gia("case_control", None))
     ghep = "\n".join(G4._bang_gia("case_control", None, True))
     tu = "\n".join(G4._bang_gia("case_control", None, True, TEN))
-    assert "| Tuổi (năm) | ___ ± ___ | ___ ± ___ | ___ |" in thuong and "Không có cột p" not in thuong
-    assert "| Tuổi (năm) | ___ ± ___ | ___ ± ___ |\n" in ghep and "Không có cột p" in ghep
+    # 26/12/2026: ca bệnh–chứng thường cũng không có cột p, chỉ khác lý do
+    for van, ly_do in ((thuong, "bảng mô tả thì không kiểm định"), (ghep, "ca và chứng ghép cặp cá thể nên không")):
+        assert "| Tuổi (năm) | ___ ± ___ | ___ ± ___ |\n" in van and f"Không có cột p: {ly_do}" in van
     # dòng đầu, dòng kẻ và mọi hàng cùng số cột, nếu không bảng vỡ trên Word
-    for van, so_cot in ((thuong, 4), (ghep, 3)):
+    for van, so_cot in ((thuong, 3), (ghep, 3)):
         bang_1 = [d for d in van.split("**Bảng 2")[0].splitlines() if d.startswith("|")]
         assert len(bang_1) == 5 and {d.count("|") - 1 for d in bang_1} == {so_cot}
     assert "| Biến | Người bệnh |" in tu and "Cửa sổ nguy cơ | Cửa sổ đối chứng" in tu

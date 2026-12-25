@@ -240,7 +240,7 @@ _COMPARATIVE_FILLS: Sequence[tuple] = (
     ("- **Random seed:** [CẦN BÁC SĨ ẤN ĐỊNH — ví dụ: set.seed(2026)]  ", "- **Random seed:** set.seed(20260822)  "),
     ("| 1.0 | 2026-08-22 | [CẦN TÊN TÁC GIẢ] | Bản đầu tiên (tự động từ G1) |",
      "| 1.0 | 2026-08-22 | BS. Canary  | Bản đầu tiên (tự động từ G1) |"),
-    ("| [CẦN thêm biến] | | | |", "| age, hba1c_baseline | | | |"),
+    ("| [CẦN thêm biến] | | |", "| age, hba1c_baseline | | |"),
     ("| [CẦN KẾT QUẢ THẬT] | | | |", "| (điền sau khi có dữ liệu thật) | | | |"),
     ("║ KQ chính  : [CẦN BÁC SĨ ĐIỀN — từ SAP §2]                 ║",
      "║ KQ chính  : Kết cục tổng hợp canary                        ║"),

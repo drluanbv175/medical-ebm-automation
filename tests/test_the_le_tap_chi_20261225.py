@@ -25,6 +25,7 @@ for _p in (str(REPO / "tools"), str(REPO)):
 
 import ban_nop_g7 as BN  # noqa: E402
 import chay_xuyen_suot as CXS  # noqa: E402
+import chuan_trinh_bay as CTB  # noqa: E402
 import g7_quality_gate as G7Q  # noqa: E402
 import g9_quality_gate as G9Q  # noqa: E402
 import kiem_ban_thao_tap_chi as KB  # noqa: E402
@@ -578,7 +579,8 @@ def test_word_tieng_anh_giu_dau_cham_thap_phan(out):
 def test_o_nhac_tieng_viet_khong_doi_dau_so_cua_bai_tieng_anh(tmp_path):
     p = tmp_path / "en.docx"
     M2D.markdown_to_docx("[CẦN — tên bài tiếng Anh, tối đa 30 từ: người viết điền ở phiếu của đề tài]\n\n" + BAN_ANH, p)
-    assert "61.5% versus 47.1%" in _chu(p)
+    # số ngoài mục ABSTRACT: mục đó đã có luật giữ nguyên riêng nên không thử được luật này
+    assert "61.5% versus 47.1%" in _chu(p) and "0.85 mg; 1,200 people" in _chu(p)
 
 
 def test_abstract_trong_bai_tieng_viet_giu_dau_cham_phan_con_lai_dau_phay(out, tmp_path):
@@ -588,6 +590,10 @@ def test_abstract_trong_bai_tieng_viet_giu_dau_cham_phan_con_lai_dau_phay(out, t
                          "## 1. ĐẶT VẤN ĐỀ\n\nTỷ lệ này là 48,6% ở người bệnh.\n", p)
     chu = _chu(p)
     assert "The rate was 48.6%." in chu and chu.count("48,6%") == 2
+    # cùng luật ở đường chữ thuần (Markdown, đề cương, thư)
+    md = CTB.chuan_hoa_chu_vn("# BÀI THỬ TIẾNG VIỆT\n\n## TÓM TẮT\n\nTỷ lệ là 48.6% ở người bệnh ngoại trú.\n\n"
+                              "## ABSTRACT\n\n**Results:** The rate was 48.6%.\n\n## 1. ĐẶT VẤN ĐỀ\n\nTỷ lệ 48.6%.\n")
+    assert "The rate was 48.6%." in md and md.count("48,6%") == 2
 
 
 # ═════════════════════════════════ 6. Tạp chí nhận bài tiếng Anh ═════════════════════════════════
@@ -723,6 +729,21 @@ def test_thu_dem_tren_bai_se_gui_va_khoi_ky_dung_don_vi(out):
     ky = thu.split("Trân trọng,")[1]
     assert "Khoa Khám bệnh, bệnh viện chủ trì" in ky and "Bộ môn Nội" not in ky, "đơn vị của tác giả khác"
     assert "Người Viết A (chủ nhiệm), ThS.BS. Người Viết B, Người Viết C\n" in ky, "khối ký không đánh số đơn vị"
+
+
+def test_cong_g9_khong_dat_khi_bai_gui_con_cho_phai_sua(tmp_path, monkeypatch):
+    from tests.test_g9_quality_gate import _patch_upstream, _prepare_study
+
+    goi = tmp_path / "exports" / "ZZ-GUI"
+    _prepare_study(goi, "ZZ-GUI")
+    _patch_upstream(monkeypatch)
+    monkeypatch.setattr(G9Q, "tep_nop_kem_lech", lambda *_a: [])
+    for loi, dat in (([], True), (["Tóm tắt 420 từ, tạp chí nhận tối đa 250 từ"], False)):
+        monkeypatch.setattr(G9Q, "ban_gui_chua_dung", lambda *_a, _x=tuple(loi): list(_x))
+        bao = G9Q.evaluate_study("ZZ-GUI", goi, repo_root=tmp_path, write=False)
+        c = next(r for r in bao["automatic_criteria"] if r["id"] == "G9-AUTO-05")
+        assert (c["status"] == "PASS") is dat, c
+    assert "bài gửi đi còn 1 chỗ phải sửa: Tóm tắt 420 từ" in c["evidence"] and "the_le_tap_chi.py" in c["evidence"]
 
 
 def test_bo_sinh_g7_ghim_tap_chi_va_chay_lai_dung_tap_chi_da_ghim(out, monkeypatch, capsys):

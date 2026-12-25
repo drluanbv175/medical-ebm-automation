@@ -1,0 +1,133 @@
+{
+ "ghi_chu": "Bảng đặc điểm nền chỉ mô tả, G6 kiểm định đúng theo SAP đã khoá (26/12/2026)",
+ "dot_bien": [
+  {
+   "ma": "B1K-G4-COT-P",
+   "chot": "[Bảng 1 không kiểm định 26/12] SAP của thiết kế quan sát lại có cột p ở bảng đặc điểm nền",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "        \"**Bảng 1 — Đặc điểm nền:**\",\n        f\"| Biến | {nhom1} | {nhom2} |\",",
+   "moi": "        \"**Bảng 1 — Đặc điểm nền:**\",\n        f\"| Biến | {nhom1} | {nhom2} | p |\",",
+   "test": "tests/test_bang1_khong_kiem_dinh_20261226.py::test_sap_khong_dinh_cot_p_o_bang_dac_diem_nen"
+  },
+  {
+   "ma": "B1K-G4-LY-DO",
+   "chot": "[Bảng 1 không kiểm định 26/12] khung Bảng 1 bỏ cột p mà không nói lý do",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "        f\"> Không có cột p: bảng mô tả thì không kiểm định ý nghĩa ({CAN_CU_KHONG_P_NEN}).\",\n        \"\",\n        \"**Bảng 2 — Kết cục chính:**\",",
+   "moi": "        \"\",\n        \"**Bảng 2 — Kết cục chính:**\",",
+   "test": "tests/test_bang1_khong_kiem_dinh_20261226.py::test_sap_khong_dinh_cot_p_o_bang_dac_diem_nen"
+  },
+  {
+   "ma": "B1K-G4-MUC-3",
+   "chot": "[Bảng 1 không kiểm định 26/12] §3 của SAP hứa kiểm định đặc điểm nền",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "f\"- Đặc điểm nền trình bày theo nhóm; KHÔNG kiểm định ý nghĩa trong bảng mô tả ({CAN_CU_KHONG_P_NEN}); mất \"",
+   "moi": "f\"- So sánh đặc điểm nền giữa các nhóm: t-test / Mann-Whitney ({CAN_CU_KHONG_P_NEN}); mất \"",
+   "test": "tests/test_bang1_khong_kiem_dinh_20261226.py::test_sap_khong_dinh_cot_p_o_bang_dac_diem_nen"
+  },
+  {
+   "ma": "B1K-TRUOC-SAU",
+   "chot": "[Bảng 1 không kiểm định 26/12] khung trước–sau hai mẫu lại có cột p ở Bảng 1",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "\"| Biến | Thời kỳ trước | Thời kỳ sau |\", \"|---|---|---|\",",
+   "moi": "\"| Biến | Thời kỳ trước | Thời kỳ sau | p |\", \"|---|---|---|---|\",",
+   "test": "tests/test_bang1_khong_kiem_dinh_20261226.py::test_khung_truoc_sau_hai_mau_khong_co_cot_p"
+  },
+  {
+   "ma": "B1K-DOC-COT-P",
+   "chot": "[Bảng 1 không kiểm định 26/12] G6 coi mọi khung Bảng 1 là có cột p",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "return bool(dau and _COT_P.search(dau[0]))",
+   "moi": "return bool(dau)",
+   "test": "tests/test_bang1_khong_kiem_dinh_20261226.py::test_doc_cot_p_cua_bang_1_trong_sap"
+  },
+  {
+   "ma": "B1K-TEN-COT",
+   "chot": "[Bảng 1 không kiểm định 26/12] G6 chỉ nhận chữ «p», bỏ qua «Giá trị p» và «P-value»",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "_COT_P = re.compile(r\"\\|\\s*(?:(?:giá )?trị (?:số )?)?p(?:[- ]value)?\\s*\\|\", re.I)",
+   "moi": "_COT_P = re.compile(r\"\\|\\s*p\\s*\\|\")",
+   "test": "tests/test_bang1_khong_kiem_dinh_20261226.py::test_doc_cot_p_cua_bang_1_trong_sap"
+  },
+  {
+   "ma": "B1K-RANH-GIOI",
+   "chot": "[Bảng 1 không kiểm định 26/12] G6 đọc lấn sang bảng của mục khác",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "_BANG_1_SAP = re.compile(r\"^\\*\\*Bảng 1\\b.*?(?=^\\*\\*Bảng |^#|\\Z)\", re.M | re.S)",
+   "moi": "_BANG_1_SAP = re.compile(r\"^\\*\\*Bảng 1\\b.*\\Z\", re.M | re.S)",
+   "test": "tests/test_bang1_khong_kiem_dinh_20261226.py::test_doc_cot_p_cua_bang_1_trong_sap"
+  },
+  {
+   "ma": "B1K-VANG-SAP",
+   "chot": "[Bảng 1 không kiểm định 26/12] không đọc được SAP mà vẫn kiểm định",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "        sap = (_thu_muc_de_tai(study) / f\"G4_A5_SAP_FINAL_{study}.md\").read_text(encoding=\"utf-8\")\n    except (OSError, UnicodeDecodeError):\n        return False",
+   "moi": "        sap = (_thu_muc_de_tai(study) / f\"G4_A5_SAP_FINAL_{study}.md\").read_text(encoding=\"utf-8\")\n    except (OSError, UnicodeDecodeError):\n        return True",
+   "test": "tests/test_bang1_khong_kiem_dinh_20261226.py::test_khong_co_sap_thi_khong_kiem_dinh"
+  },
+  {
+   "ma": "B1K-G6-CHINH",
+   "chot": "[Bảng 1 không kiểm định 26/12] lượt G6 kiểm định đặc điểm nền dù SAP không định",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "kiem_dinh_nen=not la_rct and sap_dinh_kiem_nen(args.study),",
+   "moi": "kiem_dinh_nen=not la_rct,",
+   "test": "tests/test_bang1_khong_kiem_dinh_20261226.py::test_luot_g6_that_kiem_dinh_nen_theo_sap"
+  },
+  {
+   "ma": "B1K-G6-RCT",
+   "chot": "[Bảng 1 không kiểm định 26/12] SAP có cột p thì thử nghiệm ngẫu nhiên lại kiểm định đặc điểm nền",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "kiem_dinh_nen=not la_rct and sap_dinh_kiem_nen(args.study),",
+   "moi": "kiem_dinh_nen=sap_dinh_kiem_nen(args.study),",
+   "test": "tests/test_bang1_khong_kiem_dinh_20261226.py::test_sap_rct_co_cot_p_van_khong_kiem_dinh"
+  },
+  {
+   "ma": "B1K-G6-BENH-CHUNG",
+   "chot": "[Bảng 1 không kiểm định 26/12] bảng ca và chứng kiểm định dù SAP không định",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "            kiem_dinh_nen=sap_dinh_kiem_nen(args.study))",
+   "moi": "            kiem_dinh_nen=True)",
+   "test": "tests/test_bang1_khong_kiem_dinh_20261226.py::test_luot_g6_that_kiem_dinh_nen_theo_sap"
+  },
+  {
+   "ma": "B1K-G6-NHAN",
+   "chot": "[Bảng 1 không kiểm định 26/12] thiết kế quan sát mang lý do của thử nghiệm ngẫu nhiên",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "ly_do_khong_kiem=KHONG_KIEM_DINH_NEN_RCT if la_rct else KHONG_KIEM_DINH_NEN_SAP)",
+   "moi": "ly_do_khong_kiem=KHONG_KIEM_DINH_NEN_RCT)",
+   "test": "tests/test_bang1_khong_kiem_dinh_20261226.py::test_luot_g6_that_kiem_dinh_nen_theo_sap"
+  },
+  {
+   "ma": "B1K-DAC-THU",
+   "chot": "[Bảng 1 không kiểm định 26/12] chẩn đoán, dự báo kiểm định đặc điểm nền dù SAP không định",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "(not (chuoi or rct or ct) and RSA.sap_dinh_kiem_nen(study))",
+   "moi": "(not (chuoi or rct or ct))",
+   "test": "tests/test_bang1_khong_kiem_dinh_20261226.py::test_thiet_ke_dac_thu_cung_mot_luat"
+  },
+  {
+   "ma": "B1K-MOT-NHOM",
+   "chot": "[Bảng 1 không kiểm định 26/12] bảng một nhóm ghi lý do không kiểm định thừa",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "kiem = nhom == \"_nhom_bang1\" or (",
+   "moi": "kiem = (",
+   "test": "tests/test_bang1_dac_thu_20261117.py::test_dinh_tinh_mot_nhom_khong_kiem_dinh_va_bo_ket_cuc_chu_de"
+  },
+  {
+   "ma": "B1K-G7-LY-DO",
+   "chot": "[Bảng 1 không kiểm định 26/12] bài in nguyên lý do nội bộ của bộ máy dưới Bảng 1",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    (re.compile(r\"^bảng mô tả, kế hoạch phân tích không định kiểm định$\"), \"bảng chỉ mô tả người tham gia\"),\n",
+   "moi": "",
+   "test": "tests/test_bang1_khong_kiem_dinh_20261226.py::test_ban_gui_di_bo_cot_p_va_noi_ly_do"
+  },
+  {
+   "ma": "B1K-R",
+   "chot": "[Bảng 1 không kiểm định 26/12] kịch bản R của thiết kế quan sát nêu lý do của thử nghiệm ngẫu nhiên",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "_LY_DO_KHONG_P_BANG_1[design_code == \"rct\"]",
+   "moi": "_LY_DO_KHONG_P_BANG_1[True]",
+   "test": "tests/test_g6_table1_axis_and_design_resolver_20260729.py"
+  }
+ ]
+}

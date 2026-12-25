@@ -1849,12 +1849,16 @@ message("01_cleaning.R — đã lưu df_clean: ", nrow(df), " hàng x ", ncol(df
 #: hợp lý cho Bảng 1.
 _TABLE1_GROUP_BY_OUTCOME = {"case_control", "diagnostic"}
 
-#: Thiết kế KHÔNG kiểm định ý nghĩa khác biệt nền. Với thử nghiệm ngẫu nhiên, khác biệt
-#: nền theo định nghĩa là do ngẫu nhiên nên p-value nền không trả lời câu hỏi nào; dùng
-#: chênh lệch chuẩn hóa (SMD) để mô tả mức mất cân bằng. Đây cũng chính là điều SAP §3
-#: mà G1 sinh ra đã ghi: "RCT: mô tả cân bằng nền, không kiểm định ý nghĩa khác biệt
-#: baseline" — trước bản vá này khuôn R của G6 mâu thuẫn với SAP của chính hệ.
-_TABLE1_NO_BASELINE_PVALUE = {"rct"}
+#: Vì sao khuôn R không add_p() ở Bảng 1. Thử nghiệm ngẫu nhiên: khác biệt nền theo định nghĩa là do ngẫu nhiên nên
+#: p-value nền không trả lời câu hỏi nào. Thiết kế quan sát (26/12/2026): bảng mô tả thì không kiểm định, và p-value nền
+#: không phải căn cứ chọn biến nhiễu (STROBE, bản giải thích, mục 14a, PMID 17941715) — đúng điều SAP §3 của G1 đã ghi cho
+#: cả hai loại thiết kế. Mức mất cân bằng mô tả bằng chênh lệch chuẩn hoá (SMD).
+_LY_DO_KHONG_P_BANG_1 = {
+    True: ("#   # KHÔNG add_p() cho đặc điểm nền của thử nghiệm ngẫu nhiên:\n"
+           "#   #   khác biệt nền là do NGẪU NHIÊN, nên p-value ở đây không trả lời câu hỏi nào.\n"),
+    False: ("#   # KHÔNG add_p() cho bảng mô tả (STROBE, bản giải thích, mục 14a, PMID 17941715).\n"
+            "#   #   Chỉ thêm add_p khi khung Bảng 1 ở SAP §11 đã khoá có cột p.\n"),
+}
 
 
 def make_r02_tables(v: dict, design_code: str = "cohort") -> str:
@@ -1889,22 +1893,10 @@ def make_r02_tables(v: dict, design_code: str = "cohort") -> str:
 
     if group_var is None:  # một nhóm: không so sánh nhóm ⇒ không p, không SMD
         pvalue_block = ""
-    elif design_code in _TABLE1_NO_BASELINE_PVALUE:
-        pvalue_block = (
-            "#   # KHÔNG add_p() cho đặc điểm nền của thử nghiệm ngẫu nhiên:\n"
-            "#   #   khác biệt nền là do NGẪU NHIÊN, nên p-value ở đây không trả lời câu hỏi nào.\n"
-            "#   #   Dùng add_smd() bên dưới để mô tả mức mất cân bằng.\n"
-            "#   #   (Khớp SAP §3 do G1 sinh: \"RCT: mô tả cân bằng nền, không kiểm định\n"
-            "#   #    ý nghĩa khác biệt baseline\".)\n"
-        )
     else:
         pvalue_block = (
-            "#   gtsummary::add_p(\n"
-            "#     test = list(\n"
-            "#       all_continuous()  ~ \"t.test\",\n"
-            "#       all_categorical() ~ \"chisq.test\"\n"
-            "#     )\n"
-            "#   ) %>%\n"
+            _LY_DO_KHONG_P_BANG_1[design_code == "rct"]
+            + "#   #   Dùng add_smd() bên dưới để mô tả mức mất cân bằng (khớp SAP §3).\n"
         )
 
     chon_bang1 = f'c(vars_table1, "{group_var}")' if group_var else "vars_table1"

@@ -343,7 +343,7 @@
    "tep": "tools/g9_quality_gate.py",
    "cu": "    if chua_dung:",
    "moi": "    if False:",
-   "test": "tests/test_the_le_tap_chi_20261225.py::test_cong_g9_bao_bai_gui_va_goi_thieu_tep"
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_cong_g9_khong_dat_khi_bai_gui_con_cho_phai_sua"
   },
   {
    "ma": "G9Q-GOI-THIEU",
@@ -391,7 +391,7 @@
    "tep": "tools/run_g7_auto.py",
    "cu": "(số: {irb_number}{irb_kem}",
    "moi": "(số: {irb_number}",
-   "test": "tests/test_the_le_tap_chi_20261225.py::test_bo_sinh_g7_ghim_tap_chi_va_chay_lai_dung_tap_chi_da_ghim"
+   "test": "tests/test_g7_hoan_thien_20261004.py::test_dieu_phoi_g2_mot_dinh_nghia_cho_g5_g6_g7"
   },
   {
    "ma": "QD-TEN-HOI-DONG",
@@ -431,6 +431,14 @@
    "tep": "tools/chuan_trinh_bay.py",
    "cu": "            trong_tltk = _la_muc_giu_nguyen(m.group(2).strip())",
    "moi": "            trong_tltk = bool(_TLTK_DE_MUC_RE.fullmatch(m.group(2).strip()))",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_abstract_trong_bai_tieng_viet_giu_dau_cham_phan_con_lai_dau_phay"
+  },
+  {
+   "ma": "CT-ABSTRACT-WORD",
+   "chot": "[Thể lệ tạp chí đích 25/12] số trong tóm tắt tiếng Anh bị đổi sang dấu phẩy ở bản Word",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "            la_tltk = _la_muc_giu_nguyen(p.text.strip())",
+   "moi": "            la_tltk = bool(_TLTK_DE_MUC_RE.fullmatch(p.text.strip()))",
    "test": "tests/test_the_le_tap_chi_20261225.py::test_abstract_trong_bai_tieng_viet_giu_dau_cham_phan_con_lai_dau_phay"
   },
   {

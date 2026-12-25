@@ -950,9 +950,10 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                     "| [CẦN KẾT QUẢ THẬT] | | | | |"),
                 "khong_ghep_cap": (
                     "**Bảng 1 — Đặc điểm người tham gia của hai thời kỳ:**",
-                    "| Biến | Thời kỳ trước | Thời kỳ sau | p |", "|---|---|---|---|",
-                    "| Tuổi (năm) | ___ ± ___ | ___ ± ___ | ___ |", "| Giới nữ, n (%) | ___ (_) | ___ (_) | ___ |",
-                    "| [CẦN thêm biến] | | | |", "",
+                    "| Biến | Thời kỳ trước | Thời kỳ sau |", "|---|---|---|",
+                    "| Tuổi (năm) | ___ ± ___ | ___ ± ___ |", "| Giới nữ, n (%) | ___ (_) | ___ (_) |",
+                    "| [CẦN thêm biến] | | |", "",
+                    "> Không có cột p: bảng mô tả người tham gia của hai thời kỳ, không kiểm định ý nghĩa.", "",
                     "**Bảng 2 — Kết cục chính:**",
                     "| Kết cục | Thời kỳ trước | Thời kỳ sau | Hiệu ứng (95%CI) | p |", "|---|---|---|---|---|",
                     "| [CẦN KẾT QUẢ THẬT] | | | | |"),

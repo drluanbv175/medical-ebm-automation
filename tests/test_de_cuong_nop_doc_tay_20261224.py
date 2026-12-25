@@ -177,7 +177,8 @@ def _muc(sap: str, so: int) -> str:
 def test_sap_ghep_cap_ca_the_khong_hua_kiem_dinh_dac_diem_nen():
     ghep, tan_suat = _muc(_sap("ca_the"), 3), _muc(_sap("tan_suat"), 3)
     assert "KHÔNG kiểm định ý nghĩa vì ca và chứng ghép cặp" in ghep and "t-test" not in ghep
-    assert "t-test / Mann-Whitney" in tan_suat and "nhiễu được xử lý bằng phân tích đa biến" in tan_suat
+    # 26/12/2026: bệnh–chứng không ghép cá thể cũng không kiểm định ở bảng mô tả, vì lý do khác
+    assert "t-test" not in tan_suat and "ghép cặp" not in tan_suat and "xử lý bằng phân tích đa biến" in tan_suat
 
 
 def test_sap_ca_bat_cheo_khong_noi_toi_nguoi_chung():

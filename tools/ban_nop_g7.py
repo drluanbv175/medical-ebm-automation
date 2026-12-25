@@ -1138,6 +1138,7 @@ _LY_DO_KHONG_KIEM = (
     (re.compile(r"^mô tả nguy cơ sai lệch do mất dấu$"),
      "bảng chỉ mô tả, đặt người thiếu lần đo cạnh người đủ hai lần đo để nhận diện sai lệch do mất dấu"),
     (re.compile(r"^mô tả theo giai đoạn tuyển$"), "bảng chỉ mô tả người tham gia theo giai đoạn tuyển"),
+    (re.compile(r"^bảng mô tả, kế hoạch phân tích không định kiểm định$"), "bảng chỉ mô tả người tham gia"),
 )
 
 

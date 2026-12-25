@@ -266,7 +266,7 @@ def test_ke_hoach_phan_tich_in_khung_bang1_cua_bien_the():
     assert "| Toàn bộ ca |" not in _bang_1({"gate_params": {"G1": {"design": "cohort"}}})
 
 
-def test_truoc_sau_hai_mau_doc_lap_thi_khung_so_hai_thoi_ky_va_giu_cot_p():
+def test_truoc_sau_hai_mau_doc_lap_thi_khung_so_hai_thoi_ky():
     chu = "\n".join(BTTK.BIEN_THE["before_after"]["sap_g4"]["bang_gia"]["khong_ghep_cap"])
     b1 = chu[chu.index("Bảng 1 —"):chu.index("Bảng 2 —")]
-    assert "| Thời kỳ trước | Thời kỳ sau | p |" in b1 and "Thiếu lần đo sau" not in b1
+    assert "| Thời kỳ trước | Thời kỳ sau |" in b1 and "Thiếu lần đo sau" not in b1  # cột p bỏ từ 26/12/2026

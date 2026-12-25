@@ -472,7 +472,8 @@ def test_dieu_phoi_g2_mot_dinh_nghia_cho_g5_g6_g7(tmp_path, monkeypatch):
     assert G7Q.g2_da_duyet(study, out, goc)[0] is True
     assert _chay_g7(goc, study, monkeypatch) == GC.EXIT_BLOCKED
     ban = (out / f"G7_A8_MANUSCRIPT_{study}.md").read_text(encoding="utf-8")
-    assert "Hội đồng Đạo đức phê duyệt (số: IRB-2026-001; ICF phiên bản: 2.0)" in ban
+    ngay = "/".join(reversed(cp["g2_approval_date"].split("-")))  # 25/12/2026: tạp chí đòi đủ số và ngày phê duyệt
+    assert f"Hội đồng Đạo đức phê duyệt (số: IRB-2026-001, ngày {ngay}; ICF phiên bản: 2.0)" in ban
     assert S.TUYEN_NGON_HELSINKI in ban and "Mọi người tham gia ký Phiếu đồng thuận" in ban
 
     cp["g2_icf_waiver_approved"] = True  # IRB duyệt MIỄN phiếu đồng thuận (vd hồi cứu)
