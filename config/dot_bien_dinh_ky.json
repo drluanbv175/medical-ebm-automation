@@ -8805,8 +8805,8 @@
    "ma": "TV2-G7-16A",
    "chot": "[G7 STROBE 16a] nêu rõ «hiệu chỉnh theo» các hiệp biến",
    "tep": "tools/run_g7_auto.py",
-   "cu": "    # biến nằm ở phần phân tích đa biến của SAP đã khoá — dẫn chiếu, không chép lại; không in chữ số (bộ tự kiểm số G6).\n    hb_txt = (f\" hiệu chỉnh theo các hiệp biến định trước {_mot_dong(', '.join(hb), 200)} (biến và lý do chọn theo phần \"",
-   "moi": "    # biến nằm ở phần phân tích đa biến của SAP đã khoá — dẫn chiếu, không chép lại; không in chữ số (bộ tự kiểm số G6).\n    hb_txt = (f\" theo các hiệp biến định trước {_mot_dong(', '.join(hb), 200)} (biến và lý do chọn theo phần \"",
+   "cu": "    # biến nằm ở phần phân tích đa biến của SAP đã khoá — dẫn chiếu, không chép lại; không in chữ số (bộ tự kiểm số G6).\n    hb_txt = (f\" hiệu chỉnh theo các hiệp biến định trước {_ds_bien(hb)} (biến và lý do chọn theo phần \"",
+   "moi": "    # biến nằm ở phần phân tích đa biến của SAP đã khoá — dẫn chiếu, không chép lại; không in chữ số (bộ tự kiểm số G6).\n    hb_txt = (f\" theo các hiệp biến định trước {_ds_bien(hb)} (biến và lý do chọn theo phần \"",
    "test": "tests/test_tron_vong_canh_tranh_20261206.py"
   },
   {

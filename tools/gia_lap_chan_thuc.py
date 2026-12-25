@@ -622,9 +622,11 @@ def _tong_quan(goc: Dict[str, Any]) -> Dict[str, Any]:
         _t("lt_khong_tach", "yesno", "Không tách được số liệu nhóm không suy tim", form="sang_loc_toan_van"),
         _t("du_tieu_chuan", "calc", "Đưa vào tổng hợp (máy tự tính)", _calc_du(vao), form="sang_loc_toan_van",
            bat_buoc=False),
+        _t("ma_dang_ky", "text", "Mã đăng ký thử nghiệm (bản ghi đăng ký là báo cáo nguồn)", form="trich_xuat",
+           nhanh=DU, phan="B. Trích xuất (hai người độc lập)"),
         _t("thuoc_sglt2", "dropdown", "Thuốc ức chế SGLT2",
            "1, Empagliflozin | 2, Dapagliflozin | 3, Canagliflozin | 4, Ertugliflozin | 5, Khác", form="trich_xuat",
-           nhanh=DU, phan="B. Trích xuất (hai người độc lập)"),
+           nhanh=DU),
         _t("nhanh_chung", "radio", "Nhánh chứng", "1, Giả dược | 2, Điều trị chuẩn", form="trich_xuat", nhanh=DU),
         _t("da_quoc_gia", "yesno", "Thử nghiệm đa quốc gia", form="trich_xuat", nhanh=DU),
         _t("n_can_thiep", "text", "Số người nhánh SGLT2", kt="integer", lo="20", hi="30000", form="trich_xuat",
@@ -678,6 +680,7 @@ def _gop_reml_hartung_knapp(kb: Dict[str, Any]) -> None:
 _NEN = {"ten": "nguy_co_nen", "bien": "study_id", "sd": 0.4}
 HINH_MAU_TONG_QUAN: Dict[str, Any] = {
     "study_id": {"co_dinh": "TV{i:03d}"}, "nam_cong_bo": {"deu": (2015, 2025)},
+    "ma_dang_ky": {"co_dinh": "NCT9999{i:04d}"},
     "tc_rct": {"p": 0.9}, "tc_dtd2": {"p": 0.92}, "tc_so_sanh": {"p": 0.95}, "tc_bao_cao_hhf": {"p": 0.8},
     "lt_chi_suy_tim": {"p": 0.1}, "lt_theo_doi_ngan": {"p": 0.08}, "lt_khong_tach": {"p": 0.1},
     "thuoc_sglt2": {"phan_bo": {"1": 0.3, "2": 0.3, "3": 0.2, "4": 0.1, "5": 0.1}},

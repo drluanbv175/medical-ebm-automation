@@ -252,6 +252,8 @@ def _kem_don_vi(so: Optional[str], nhan: str, bien: str) -> str:
 
 def _doi_khoi_ten_may(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) -> str:
     """Tên biến, mã nhóm, mã mô hình trong một dòng → chữ của người đọc."""
+    import quyet_dinh_da_chot as QD  # noqa: PLC0415
+
     def _nhan(b: str) -> str:
         goc, _, ma = b.partition("___")  # ô chọn nhiều của REDCap: <biến>___<mã>
         v = nhan.get(goc)
@@ -261,6 +263,13 @@ def _doi_khoi_ten_may(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) 
 
     def _nhan_thuong(b: str) -> str:
         return _ha_dau((_nhan(b) or b).split(" (")[0])
+
+    def _trong_nhay(m: re.Match) -> str:
+        # 25/12/2026: «hiệu chỉnh yếu tố kia và `ha_vao`» từng ra «… và Huyết áp tâm thu» — giữa câu thì hạ chữ đầu
+        ten = _nhan(m[1])
+        if not ten:
+            return TEN_MO_HINH.get(m[1]) or m[1]
+        return QD.nhan_giua_cau(ten, m.string[:m.start()])
 
     d = re.sub(r"^(- )`[A-Za-z0-9_]+` — ", r"\1", d)
     # 24/12/2026: mốc và tổng thời gian theo dõi mang đơn vị của cột thời gian — lấy từ ngoặc cuối của nhãn từ điển
@@ -278,20 +287,24 @@ def _doi_khoi_ten_may(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) 
         d = re.sub(r"\b([Nn])hóm `?([^\s`|():;,]+)`?(?=[\s(:;,|).]|$)",
                    lambda m: (f"{m[1]}hóm {nhom[m[2]]}" if m[2] in nhom else m[0]), d)
         d = re.sub(r"`([^`]+)`", lambda m: f"nhóm {nhom[m[1]]}" if m[1] in nhom else m[0], d)
-    d = re.sub(r"`([A-Za-z][A-Za-z0-9_]*)`", lambda m: _nhan(m[1]) or TEN_MO_HINH.get(m[1]) or m[1], d)
+    d = re.sub(r"((?:hiệp biến|định trước|hiệu chỉnh(?: theo)?):? )(`\w+`(?:, `\w+`)*)",
+               lambda m: m[1] + ", ".join(_nhan_thuong(x.strip("`")) for x in m[2].split(", ")), d)
+    d = re.sub(r"`([A-Za-z][A-Za-z0-9_]*)`", _trong_nhay, d)
     # lời giải nghĩa có thể mang ngoặc riêng: «gioi (Giới (biến ghép theo tần suất))» (24/12/2026, bài bệnh–chứng)
     d = re.sub(r"\b([a-z][a-z0-9_]*) \(((?:[^()]|\([^()]*\))+)\)",
-               lambda m: m[2] if _la_chu_thich(m[1], m[2], nhan) else m[0], d)
+               lambda m: QD.nhan_giua_cau(m[2], m.string[:m.start()]) if _la_chu_thich(m[1], m[2], nhan) else m[0], d)
     d = re.sub(r"((?:yếu tố dự báo|phơi nhiễm|hiệp biến|kết cục) )([a-z][a-z0-9_]{2,})(?=:)",
                lambda m: m[1] + (_nhan_thuong(m[2]) if _nhan(m[2]) else m[2]), d)
     d = re.sub(r"((?:hiệp biến định trước|hiệp biến|biến định trước|định trước|hiệu chỉnh(?: theo)?):? )"
                r"((?:[^\s,;.:*()|]+, )*[^\s,;.:*()|]+)(?=[ .;,:*(]|$)",
                lambda m: m[1] + ", ".join(_nhan_thuong(x) for x in m[2].split(", "))
                if all(_nhan(x) for x in m[2].split(", ")) else m[0], d)
-    d = re.sub(r"\b[a-z0-9]+(?:_[a-z0-9]+)+\b(?!\.[a-z])", lambda m: _nhan(m[0]) or m[0], d) if "](" not in d else d
+    if "](" not in d:
+        d = re.sub(r"\b[a-z0-9]+(?:_[a-z0-9]+)+\b(?!\.[a-z])",
+                   lambda m: QD.nhan_giua_cau(_nhan(m[0]), m.string[:m.start()]) or m[0], d)
     d = _bo_nhan_lap(d)
     d = re.sub(r"`([^`]*)`", r"\1", d)  # còn trong dấu mã là chữ thường của bài, vd tên nhóm «Toàn bộ»
-    return d.replace("Nhóm phơi nhiễm Nhóm", "Nhóm").replace("nhóm Nhóm", "nhóm").replace("Nhóm Nhóm", "Nhóm")
+    return re.sub(r"\b([Nn]hóm)(?: phơi nhiễm)? [Nn]hóm\b", r"\1", d)
 
 
 def _lam_sach_dong(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) -> Optional[str]:
@@ -1492,18 +1505,40 @@ def _ma_phan_tich(out_dir: Path) -> List[str]:
         return []
 
 
+_CHU_KHONG_DAU = re.compile(r"uo|ie|ye|uu|eu|^gioi$")
+_CAU_CUT = re.compile(r"\w…\s*[*_]*$")
+
+
+def _ten_bien_may(out_dir: Path, study: str) -> List[str]:
+    """Tên biến của đề tài chắc chắn là chữ trong máy (25/12/2026: bài giai thừa in «hiệu chỉnh … gioi, tuoi»): có gạch
+    dưới, hoặc là nhãn tiếng Việt viết bỏ dấu. Tên trùng một chữ có thật của nhãn (`corticoid`) hoặc trùng chữ Việt
+    không dấu (`than`, `khoa`, `theo`) không tính, để không báo nhầm."""
+    import hinh_g6 as HG  # noqa: PLC0415 — nạp matplotlib, chỉ cần khi soát bản nộp
+
+    ra = []
+    for ten, v in HG._nhan_de_tai(Path(out_dir), study).items():
+        nhan = unicodedata.normalize("NFC", str((v or {}).get("nhan") or "")).lower()
+        tron = "".join(c for c in unicodedata.normalize("NFD", nhan.replace("đ", "d")) if c.isalpha() and ord(c) < 128)
+        if "_" in ten or (re.fullmatch(r"[a-z]{4,}", ten) and ten in tron and ten not in re.findall(r"\w+", nhan)
+                          and (len(ten) >= 7 or _CHU_KHONG_DAU.search(ten))):
+            ra.append(ten)
+    return ra
+
+
 def chu_cua_he_con_lai(sach: str, ma: Sequence[str] = ()) -> List[str]:
     """Dòng của bản sạch còn chữ nội bộ của hệ, trừ danh mục tài liệu (23/12/2026: bản nộp của thử nghiệm cụm còn «G6
     hiệu chỉnh cụm… (SE sandwich theo cụm)» ở chín chỗ mà không ai báo). 24/12/2026: soi cả phụ lục bảng kiểm, vì phụ
     lục gửi kèm bài — 28 bài còn «K18»; đường dẫn tệp hình không phải chữ người đọc thấy. `ma` = mã phân tích của G6
-    (bài n-của-1 in «phân tích độ nhạy định trước DN_theo_de_cuong»)."""
+    (bài n-của-1 in «phân tích độ nhạy định trước DN_theo_de_cuong») và tên biến trong máy (`_ten_bien_may`).
+    25/12/2026: câu văn kết bằng «chữ…» là câu máy cắt giữa chừng; ô bảng thì «…» có thể là «vân vân»."""
     bt_ma = re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, ma)) + r")(?!\w)") if ma else None
     ra, bo = [], False
     for d in sach.splitlines():
         if d.startswith("## "):
             bo = d.startswith(TIEU_DE_TLTK)
         chu = re.sub(r"\]\([^()\s]+\)", "]", d)
-        if not bo and (_CHU_CUA_HE.search(chu) or bt_ma and bt_ma.search(chu)):
+        if not bo and (_CHU_CUA_HE.search(chu) or bt_ma and bt_ma.search(chu)
+                       or not chu.lstrip().startswith("|") and _CAU_CUT.search(chu)):
             ra.append(d.strip())
     return ra
 
@@ -1513,7 +1548,7 @@ def chu_cua_he_ban_nop(out_dir: Path, study: str) -> Optional[List[str]]:
     p = Path(out_dir) / f"G7_A8_MANUSCRIPT_{study}.md"
     try:
         sach = ban_sach(p.read_text(encoding="utf-8"), Path(out_dir), study)[0]
-        return chu_cua_he_con_lai(sach, _ma_phan_tich(out_dir))
+        return chu_cua_he_con_lai(sach, [*_ma_phan_tich(out_dir), *_ten_bien_may(Path(out_dir), study)])
     except (OSError, ValueError, KeyError, TypeError):
         return None
 

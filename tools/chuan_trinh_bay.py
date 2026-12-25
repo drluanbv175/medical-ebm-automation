@@ -188,6 +188,17 @@ _DON_VI_DUNG_CUA_RA = {"mmhg": "mmHg", "mm hg": "mmHg", "mg/dl": "mg/dL", "mmol/
                        "ml": "mL", "ml/phút": "mL/phút", "ml/phut": "mL/phút", "kg/m2": "kg/m²"}
 _SO_SANH_SAU_RE = re.compile(r"([<>≤≥])(?=\d)")
 _SO_SANH_TRUOC_RE = re.compile(r"(?<=[\w)%])([<>≤≥])(?=\s?\d)")
+#: vế không dấu của một cụm nhấn mạnh. Hạ riêng vế có dấu thì đề cương và bài in «phân tích GIAI thừa», «hiệu ứng TRUNG
+#: bình», «cả HAI loại», «phân tích bổ SUNG» (25/12/2026, đọc bài thử nghiệm giai thừa); hai bộ hạ chữ dùng chung mẫu
+VE_KHONG_DAU = r"HAI|GIAI(?= (?:THỪA|ĐOẠN))|TRUNG(?= BÌNH)|(?<=BỔ )SUNG|(?<=THỜI )GIAN"
+_VE_KHONG_DAU_RE = re.compile(rf"(?<![\w-])(?:{VE_KHONG_DAU})(?![\w-])")
+
+
+def ha_ve_khong_dau(s: str) -> str:
+    """Hạ vế không dấu của cụm nhấn mạnh; gọi TRƯỚC khi hạ vế có dấu (mẫu nhìn chữ hoa đứng cạnh)."""
+    return _VE_KHONG_DAU_RE.sub(lambda m: m[0].lower(), s)
+
+
 #: từ nhấn mạnh của K11 (`_IN_HOA_NHAN_RE`) — cụm chữ IN HOA chỉ được hạ khi chứa ít nhất một từ này (neo), để không
 #: đụng
 #: tên người viết hoa («NGUYỄN VĂN A») hay tên cơ quan trên bìa.

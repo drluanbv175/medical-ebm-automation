@@ -342,7 +342,7 @@ def test_doan_co_mau_neu_n_mot_lan_kem_don_vi():
 
 def test_ten_bien_co_loi_giai_nghia_mang_ngoac_rieng():
     ra = BN._doi_khoi_ten_may("Hiệu chỉnh cho gioi (Giới (biến ghép theo tần suất)) và tuoi (Tuổi).", NHAN, {})
-    assert ra == "Hiệu chỉnh cho Giới (biến ghép theo tần suất) và Tuổi."
+    assert ra == "Hiệu chỉnh cho giới (biến ghép theo tần suất) và tuổi."
 
 
 # ── phần mềm: phiên bản thực chạy ────────────────────────────────────────────────────────────────────────────────────

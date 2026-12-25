@@ -1317,7 +1317,8 @@ def _sinh_pham_vi(spec: Mapping[str, Any]) -> List[Dict[str, Any]]:
         nam = rng.randint(int(spec["nam_tu"]), int(spec["nam_den"]))
         rows.append({"study_id": f"NG{i + 1:02d}-{nam}", "nam_cong_bo": nam, "loai_nguon": ln,
                      "dinh_nghia_ket_cuc": rut(dn[str(ln)]), "khu_vuc": rut(spec["ty_le_khu_vuc"]),
-                     "tai_lieu_xam": 1 if rng.random() < float(spec["ty_le_tai_lieu_xam"]) else 0})
+                     "tai_lieu_xam": 1 if rng.random() < float(spec["ty_le_tai_lieu_xam"]) else 0,
+                     "trich_dan": f"Nguồn giả lập {i + 1:02d} và cộng sự, {nam}"})
         if spec.get("ty_le_tai_tro"):  # PRISMA-ScR mục 27 — nguồn tài trợ của từng nguồn (rút sau để giữ các cột cũ)
             rows[-1]["nguon_tai_tro"] = rut(spec["ty_le_tai_tro"])
     return rows

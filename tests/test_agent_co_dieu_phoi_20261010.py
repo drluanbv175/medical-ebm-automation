@@ -224,8 +224,10 @@ def _bang(tmp_path: Path, cot: list, dong: list) -> Path:
 
 
 @pytest.mark.parametrize("cot, dong", [
-    (["study", "year", "TE", "seTE"], [["A 2019", 2019, -0.2, 0.1], ["B 2021", 2021, -0.1, 0.12]]),
-    (["study", "year", "event.e", "n.e", "event.c", "n.c"], [["A", 2019, 5, 50, 9, 50], ["B", 2020, 0, 30, 2, 31]]),
+    (["study", "year", "TE", "seTE", "pmid"], [["A 2019", 2019, -0.2, 0.1, "11111111"],
+                                               ["B 2021", 2021, -0.1, 0.12, "22222222"]]),
+    (["study", "year", "event.e", "n.e", "event.c", "n.c", "trich_dan"],
+     [["A", 2019, 5, 50, 9, 50, "A và cộng sự, 2019"], ["B", 2020, 0, 30, 2, 31, "B và cộng sự, 2020"]]),
 ])
 def test_bang_trich_xuat_hop_le(tmp_path, cot, dong):
     assert HD._kiem_bang_trich_xuat(_bang(tmp_path, cot, dong), STUDY) == []

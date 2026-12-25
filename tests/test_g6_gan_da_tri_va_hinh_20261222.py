@@ -176,7 +176,8 @@ def test_hinh_va_chu_thich_dung_nhan_bien(tmp_path, monkeypatch, kc, kieu, loai)
     for may in ("gio_cho", "hb0", "Hiệp biến số 0"):
         assert may not in tat, may
     mo_ta = ra[0]["mo_ta"]
-    assert "Thời gian chờ khám" in mo_ta and all(f"Hiệp biến số {i}" in mo_ta for i in range(5)) and "hb0" not in mo_ta
+    # 25/12/2026: nhãn đứng giữa chú thích thì hạ chữ đầu
+    assert "thời gian chờ khám" in mo_ta and all(f"hiệp biến số {i}" in mo_ta for i in range(5)) and "hb0" not in mo_ta
     if kc == "muc_hl":
         assert "Thấp" in tat and "Cao" in tat and "1.0" not in tat
 

@@ -2235,8 +2235,11 @@ def _kiem_bang_trich_xuat(out_dir: Path, study: str) -> List[str]:
     """G5-T2 (SR/MA) — `study_level_extraction.csv`: cột `study`, `year` + MỘT bộ hiệu ứng ((TE, seTE) hoặc bảng 2x2
     event.e/n.e/event.c/n.c); ≥ 2 nghiên cứu; nhãn nghiên cứu không trống, không trùng; số đọc được, seTE > 0,
     0 ≤ biến cố ≤ cỡ nhóm, cỡ nhóm > 0 (10/10/2026). Chỉ CẤU TRÚC — đúng số liệu so với bài gốc là việc của người chấm
-    chéo (`meta-phan-tich`) và `kiem-chung-trich-dan`."""
+    chéo (`meta-phan-tich`) và `kiem-chung-trich-dan`. 25/12/2026: thêm một cột trích dẫn điền đủ mọi dòng (PRISMA 2020
+    mục 17), vì bài tổng quan chỉ có mã nghiên cứu thì người đọc không tìm được bài gốc."""
     import csv  # noqa: PLC0415
+
+    from run_g7_auto import _COT_TRICH_DAN_TQ  # noqa: PLC0415 — một nguồn tên cột với bộ sinh bản thảo
 
     p = Path(out_dir) / TEP_TRICH_XUAT_SR
     if not p.is_file():
@@ -2260,6 +2263,11 @@ def _kiem_bang_trich_xuat(out_dir: Path, study: str) -> List[str]:
     trung = sorted({n for n in nhan if n and nhan.count(n) > 1})
     if trung:
         ra.append(f"nhãn nghiên cứu trùng: {', '.join(trung[:5])}")
+    td = next((c for c in cot if _COT_TRICH_DAN_TQ.match(c)), None)
+    if td is None:
+        ra.append("thiếu cột trích dẫn của từng nghiên cứu (trich_dan, pmid hoặc doi)")
+    elif any(not d.get(td) for d in dong):
+        ra.append(f"có dòng trống trích dẫn (cột {td})")
     for i, d in enumerate(dong, 2):
         for b in bo[:1]:
             try:

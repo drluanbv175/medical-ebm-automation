@@ -8272,7 +8272,8 @@ def _tong_quan_pham_vi(tq: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str
             ("dinh_nghia_ket_cuc", "radio", "Cách định nghĩa nhập viện vì suy tim", DINH_NGHIA_KET_CUC, "", "", ""),
             ("khu_vuc", "radio", "Khu vực tiến hành", KHU_VUC, "", "", ""),
             ("tai_lieu_xam", "yesno", "Tài liệu xám (chưa đăng trên tạp chí có bình duyệt)", "", "", "", ""),
-            ("nguon_tai_tro", "radio", "Nguồn tài trợ của nguồn bằng chứng", TAI_TRO, "", "", "")],
+            ("nguon_tai_tro", "radio", "Nguồn tài trợ của nguồn bằng chứng", TAI_TRO, "", "", ""),
+            ("trich_dan", "text", "Trích dẫn của nguồn (tác giả, năm)", "", "", "", "")],
         "ma_tran": [
             ("1", "Loại nguồn bằng chứng", "ket_cuc_chinh", "loai_nguon", "danh_dinh", "BD1",
              "Biểu mẫu lập bản đồ (hai người trích xuất dữ liệu độc lập)", "§4"),

@@ -205,7 +205,7 @@
       "ma": "DT-PP-TRON-CAU",
       "chot": "[Đọc bản sạch như phản biện 24/12] câu phương pháp không cắt giữa mệnh đề",
       "tep": "tools/run_g7_auto.py",
-      "cu": "_mot_dong(kq.get(\"phuong_phap\"), 4000)",
+      "cu": "_loi_van(kq.get(\"phuong_phap\"))",
       "moi": "_mot_dong(kq.get(\"phuong_phap\"), 300)",
       "test": "tests/test_doc_bai_dac_thu_20261224.py::test_cau_phuong_phap_tron_menh_de"
     },
@@ -469,8 +469,8 @@
       "ma": "DT-TEN-HAM",
       "chot": "[Đọc bản sạch như phản biện 24/12] tên hàm phần mềm không lọt vào câu phương pháp",
       "tep": "tools/run_g7_auto.py",
-      "cu": "t = re.sub(r\" ?\\(= [A-Za-z][\\w.]*::[^()]*\\)\", \"\", _mot_dong(kq.get(\"phuong_phap\"), 4000))",
-      "moi": "t = _mot_dong(kq.get(\"phuong_phap\"), 4000)",
+      "cu": "re.sub(r\" ?\\(= [A-Za-z][\\w.]*::[^()]*\\)\", \"\", _loi_van(kq.get(\"phuong_phap\")))",
+      "moi": "_loi_van(kq.get(\"phuong_phap\"))",
       "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bai_sinh_thai_goi_dung_ten_bien_trong_vif_va_khong_lot_ten_ham"
     },
     {

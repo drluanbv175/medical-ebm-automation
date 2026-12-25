@@ -1,0 +1,101 @@
+{
+ "ghi_chu": "Nhãn biến đứng giữa câu hạ chữ đầu ở bản nháp G7, bản nộp và chú thích hình (25/12/2026, đọc bài giai thừa và bài sống còn như phản biện).",
+ "dot_bien": [
+  {
+   "ma": "NGC-LUAT",
+   "chot": "[Nhãn giữa câu 25/12] nhãn giữa câu không hạ chữ đầu",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "if _GIUA_CAU.search(truoc) else x\n",
+   "moi": "if False else x\n",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_luat_ha_chu_dau_theo_vi_tri"
+  },
+  {
+   "ma": "NGC-DANH-SACH",
+   "chot": "[Nhãn giữa câu 25/12] nhãn đầu danh sách «biến định trước: …» giữ chữ hoa",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "|(?:biến|định trước|hiệu chỉnh (?:theo|cho)):)",
+   "moi": ")",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_luat_ha_chu_dau_theo_vi_tri"
+  },
+  {
+   "ma": "NGC-TUONG-TAC",
+   "chot": "[Nhãn giữa câu 25/12] nhãn thứ hai của tương tác «a × b» giữ chữ hoa",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "\" × \".join(map(ha_chu_dau, x.split(\" × \")))",
+   "moi": "ha_chu_dau(x)",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_luat_ha_chu_dau_theo_vi_tri"
+  },
+  {
+   "ma": "NGC-BAN-NHAP",
+   "chot": "[Nhãn giữa câu 25/12] bản nháp G7 chèn nhãn nguyên chữ hoa giữa câu",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "lambda k: QD.nhan_giua_cau(\n            _ten_bien_doc_duoc(k.group(1), nhan, gia, mo_ho), k.string[:k.start()]) or k.group(0), d)",
+   "moi": "lambda k: _ten_bien_doc_duoc(k.group(1), nhan, gia, mo_ho) or k.group(0), d)",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_ban_nhap_g7_ha_nhan_giua_cau_va_giu_o_dau_o_bang"
+  },
+  {
+   "ma": "NGC-BAN-NOP",
+   "chot": "[Nhãn giữa câu 25/12] bản nộp chèn nhãn nguyên chữ hoa giữa câu",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "return QD.nhan_giua_cau(ten, m.string[:m.start()])",
+   "moi": "return ten",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_ban_nop_ha_nhan_giua_cau"
+  },
+  {
+   "ma": "NGC-HIEP-BIEN",
+   "chot": "[Nhãn giữa câu 25/12] danh sách hiệp biến trong nháy mất luật bỏ đơn vị",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "lambda m: m[1] + \", \".join(_nhan_thuong(x.strip(\"`\")) for x in m[2].split(\", \")), d)",
+   "moi": "lambda m: m[0], d)",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_ban_nop_ha_nhan_giua_cau"
+  },
+  {
+   "ma": "NGC-GIAI-NGHIA",
+   "chot": "[Nhãn giữa câu 25/12] lời giải nghĩa «tuoi (Tuổi)» giữ chữ hoa giữa câu",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "QD.nhan_giua_cau(m[2], m.string[:m.start()]) if _la_chu_thich",
+   "moi": "m[2] if _la_chu_thich",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_ban_nop_ha_nhan_giua_cau"
+  },
+  {
+   "ma": "NGC-TEN-GACH",
+   "chot": "[Nhãn giữa câu 25/12] tên có gạch dưới đổi ra nhãn viết hoa giữa câu",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "QD.nhan_giua_cau(_nhan(m[0]), m.string[:m.start()]) or m[0]",
+   "moi": "_nhan(m[0]) or m[0]",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_ban_nop_ha_nhan_giua_cau"
+  },
+  {
+   "ma": "NGC-NHOM-LAP",
+   "chot": "[Nhãn giữa câu 25/12] bản nộp in «nhóm nhóm phân bổ»",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    return re.sub(r\"\\b([Nn]hóm)(?: phơi nhiễm)? [Nn]hóm\\b\", r\"\\1\", d)\n",
+   "moi": "    return d\n",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_ban_nop_ha_nhan_giua_cau"
+  },
+  {
+   "ma": "NGC-HANG",
+   "chot": "[Nhãn giữa câu 25/12] ghi chú chiều so sánh gọi tên hàng không có ngoặc kép",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "*Hàng «`{_mot_dong(nhom)}`»: nhóm",
+   "moi": "*Hàng `{_mot_dong(nhom)}`: nhóm",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_ghi_chu_bang_goi_ten_hang_trong_ngoac_kep"
+  },
+  {
+   "ma": "NGC-HANG-MO-TA",
+   "chot": "[Nhãn giữa câu 25/12] ghi chú hàng chỉ mô tả gọi tên hàng không có ngoặc kép",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "f\"«`{_mot_dong(r.get('variable', '?'))}`»\"",
+   "moi": "f\"`{_mot_dong(r.get('variable', '?'))}`\"",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_ghi_chu_bang_goi_ten_hang_trong_ngoac_kep"
+  },
+  {
+   "ma": "NGC-HINH",
+   "chot": "[Nhãn giữa câu 25/12] chú thích hình in nhãn viết hoa giữa câu",
+   "tep": "tools/hinh_g6.py",
+   "cu": "    return QD.ha_chu_dau(nhan)\n",
+   "moi": "    return nhan\n",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_chu_thich_hinh_ha_nhan_giua_cau"
+  }
+ ]
+}

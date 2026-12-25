@@ -1948,6 +1948,13 @@ PHAN_NHOM_TQ = (r"phân nhóm|nhóm nhỏ|hồi quy gộp|meta-?regression|subgr
                 r"Q giữa nhóm")
 DO_NHAY_TQ = r"phân tích (độ nhạy|nhạy cảm)|độ nhạy|sensitivity|bỏ từng nghiên cứu|leave[- ]one[- ]out"
 TRICH_DAN_NC = r"\[\d+(?:[,–-]\s*\d+)*\]|\bet al\b|\bPMID\b|\(\w[^()\n]{0,30}(19|20)\d{2}\)"
+_DAU_TRICH_NC = TRICH_DAN_NC + r"|\bDOI\b|10\.\d{4,9}/|\b(?:NCT|ISRCTN)\d{6,}"
+#: trích dẫn của chính các nghiên cứu ĐƯỢC ĐƯA VÀO: câu nói về nghiên cứu được đưa vào có dấu trích dẫn, hoặc hàng bảng
+#: có trích dẫn ở ô đầu. 25/12/2026: «PMID» của bài phương pháp hay của danh sách bị loại từng làm mục này «đã báo cáo»
+#: ở hai bài tổng quan đang ghi «chưa có thông tin» đúng chỗ trích dẫn
+TRICH_DAN_NC_VAO = (rf"(?:^|(?<=[.;]\s))(?![^.;\n]*(?:bị loại|loại trừ|excluded))(?=[^.\n]*(?:đưa vào|included))"
+                    rf"(?:[^.\n]|\.(?!\s)|(?<=et al)\.)*?(?:{_DAU_TRICH_NC})|"
+                    rf"^(?![^\n]*(?:bị loại|loại trừ|excluded))\|(?:[^|\n]*\|)?[^|\n]*(?:{_DAU_TRICH_NC})[^|\n]*\|")
 
 #: mã → (chương, tiêu chí, yếu tố, [áp dụng khi, lý do, cùng đoạn]) — cùng khuôn `_CONSORT`
 _PRISMA_2020: Dict[str, tuple] = {
@@ -2092,7 +2099,7 @@ _PRISMA_2020: Dict[str, tuple] = {
            (_y("đặc điểm các nghiên cứu", r"(Bảng|Table)\s*\d+[.:,]?[^\n]{0,40}(Đặc điểm (của )?(các |từng )?"
                                           r"(nghiên cứu|thử nghiệm)|characteristics of (the )?(included )?(studies|"
                                           r"trials)|study characteristics)", de_muc=True),
-            _y("trích dẫn từng nghiên cứu được đưa vào", TRICH_DAN_NC))),
+            _y("trích dẫn từng nghiên cứu được đưa vào", TRICH_DAN_NC_VAO))),
     "18": (("ket_qua",), "Trình bày đánh giá nguy cơ sai lệch của từng nghiên cứu được đưa vào.",
            (_y("đánh giá nguy cơ sai lệch", NGUY_CO_SL_TQ),
             _y("theo từng nghiên cứu", r"(theo |của |cho )?(từng|mỗi) (nghiên cứu|thử nghiệm)|theo nghiên cứu|"
@@ -2315,6 +2322,10 @@ def danh_sach_muc_ban_thao(chuan: str, thiet_ke: str, bien_the: Optional[str] = 
         return None
     ra = [m for m in (sang_ban_thao(x, thiet_ke) for x in goc) if m is not None]
     if chuan == "PRISMA-ScR 2018":
+        # 25/12/2026: hai yếu tố của mục 18 dùng chung với đề cương nên chỉ khớp câu NÓI VỀ trích dẫn ⇒ bài báo phải có
+        # chính trích dẫn của từng nguồn
+        ra = [replace(m, yeu_to=(*m.yeu_to, _y("trích dẫn từng nguồn được đưa vào", TRICH_DAN_NC_VAO)))
+              if m.ma == "18" else m for m in ra]
         ra = sorted(ra + _muc_prisma_scr_chung(), key=lambda m: (int(re.match(r"\d+", m.ma).group()), m.ma))
     return ra
 

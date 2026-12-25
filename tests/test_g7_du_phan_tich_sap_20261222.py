@@ -278,7 +278,7 @@ def test_ten_bien_doc_duoc(ten, nhan):
 
 def test_gan_ten_bien_giu_ma_phan_tich_va_ten_tep():
     dong = ["**`kq`** (SAP §3): `G6_X_analysis_summary.json`", "| `gioi_2` | 1,13 |", "Hiệu chỉnh theo `tuoi`, `la`"]
-    assert G7.gan_ten_bien(dong, NHAN) == [dong[0], "| Giới tính: Nữ | 1,13 |", "Hiệu chỉnh theo Tuổi (năm), `la`"]
+    assert G7.gan_ten_bien(dong, NHAN) == [dong[0], "| Giới tính: Nữ | 1,13 |", "Hiệu chỉnh theo tuổi (năm), `la`"]
     assert G7.gan_ten_bien(dong, {}) == dong
 
 

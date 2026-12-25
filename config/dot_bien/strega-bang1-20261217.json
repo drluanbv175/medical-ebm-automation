@@ -141,8 +141,8 @@
       "ma": "ST-G7-8B-CAT",
       "chot": "[STREGA] Mục 8b chép nguyên văn G1 — không cắt cụt đuôi (tỷ lệ lỗi, lặp mù)",
       "tep": "tools/run_g7_auto.py",
-      "cu": "ra[\"phuong_phap_3\"].append(f\"{nhan}: {_mot_dong(v, 1500)}  \")",
-      "moi": "ra[\"phuong_phap_3\"].append(f\"{nhan}: {_mot_dong(v, 300)}  \")",
+      "cu": "(STREGA 2009 mục 12j)\")):\n        v = k.get(khoa)\n        if isinstance(v, str) and v.strip():\n            ra[\"phuong_phap_3\"].append(f\"{nhan}: {_loi_van(v)}  \")",
+      "moi": "(STREGA 2009 mục 12j)\")):\n        v = k.get(khoa)\n        if isinstance(v, str) and v.strip():\n            ra[\"phuong_phap_3\"].append(f\"{nhan}: {_mot_dong(v, 300)}  \")",
       "test": "tests/test_strega_bang1_20261217.py"
     },
     {

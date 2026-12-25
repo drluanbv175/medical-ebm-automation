@@ -4184,7 +4184,7 @@ NHOM_TOAN_BO = "Toàn bộ"
 # 22/11/2026: «ma_dang_ky» — mã đăng ký thử nghiệm của bảng trích xuất tổng quan (định danh báo cáo nguồn, PRISMA 2020
 # mục 17), không phải đặc điểm để đếm tần suất
 _COT_DINH_DANH_BANG1 = frozenset({"record_id", "ma_nguoi_tham_gia", "study_id", "transcript_id", "ma_phieu",
-                                  "ma_dang_ky"})
+                                  "ma_dang_ky", "trich_dan"})
 
 
 def _la_cot_ngay_thang(ten: str, cot: pd.Series) -> bool:

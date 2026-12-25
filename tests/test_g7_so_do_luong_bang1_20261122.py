@@ -422,7 +422,7 @@ def test_g7_ket_qua_chinh_co_pr_hieu_chinh_poisson_va_dat_strobe_16a(tmp_path):
     assert "Mô hình đa biến Poisson sai số robust — PR hiệu chỉnh theo các biến trong bảng" in s3
     assert "124 biến cố" in s3
     assert "| `nhom` | 1,3894 | 1,1031–1,7501 | 0,0052 |" in s3                       # số chép nguyên văn G6
-    assert "*Hàng `nhom`: nhóm can thiệp so với nhóm chứng.*" in s3                   # nhóm mang tên
+    assert "*Hàng «`nhom`»: nhóm can thiệp so với nhóm chứng.*" in s3                   # nhóm mang tên
     md = _sinh(ket_qua_g6={**kq, "s4": []}, design_code="cohort", design_primary="Nghiên cứu thuần tập (Cohort)",
                reporting_std="STROBE")
     # ô mục tiêu do tác giả điền (giả lập điền ở lượt thật) — STROBE 16a chỉ đòi khi có mục tiêu phân tích liên quan

@@ -127,7 +127,7 @@ def test_b_auto02_loi_cau_truc_la_block_ca_khi_chua_co_du_lieu(bo_cong_cu, tmp_p
 def test_b_auto02_o_trong_tu_dien_review_khi_chua_co_block_khi_da_co_du_lieu(bo_cong_cu, tmp_path):
     p = bo_cong_cu / "G5_REDCap_dictionary_S-TK.csv"
     dong = p.read_text(encoding="utf-8").splitlines()
-    dong[1] = dong[1].replace("record_id,research,,text,record_id,", "record_id,research,,text,[CẦN NHÃN],", 1)
+    dong[1] = dong[1].replace("record_id,research,,text,Mã bản ghi,", "record_id,research,,text,[CẦN NHÃN],", 1)
     p.write_text("\n".join(dong) + "\n", encoding="utf-8", newline="\n")
     assert _tc(_cham(bo_cong_cu, tmp_path), "G5-AUTO-02")["status"] == "REVIEW"
     _co_du_lieu(bo_cong_cu)

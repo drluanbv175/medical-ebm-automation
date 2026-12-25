@@ -213,6 +213,8 @@ _GIU_HOA = {"RCT", "ITT", "RR", "OR", "HR", "SMS", "MAR", "DAG", "VIF", "ICC", "
 def _ha_hoa_nhan_manh(s: str) -> str:
     """Chữ IN HOA nhấn mạnh của khuôn máy («KHÔNG kiểm định», «Quần thể CHÍNH») → chữ thường trong văn xuôi;
     giữ từ viết tắt và tên chuẩn quốc tế."""
+    import chuan_trinh_bay as CTB  # noqa: PLC0415
+
     def _mot(m: re.Match) -> str:
         w = m.group(0)
         # 18/11/2026: cụm IN HOA có chữ số là MÃ (ĐN2, MT1…), không phải chữ nhấn mạnh — bản cũ hạ «ĐN2» (có «Đ» ngoài
@@ -220,7 +222,7 @@ def _ha_hoa_nhan_manh(s: str) -> str:
         return w if w in _GIU_HOA or w.isascii() or any(c.isdigit() for c in w) else w.lower()
     return re.sub(r"(?<![\w-])[A-ZÀ-ỸĐ][A-ZÀ-ỸĐ0-9-]+(?![\w-])",
                   lambda m: _mot(m) if m.group(0) == m.group(0).upper() and m.group(0) != m.group(0).lower()
-                  else m.group(0), s)
+                  else m.group(0), CTB.ha_ve_khong_dau(s))
 
 
 def _cau(x: Any) -> str:

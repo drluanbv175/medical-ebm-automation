@@ -180,13 +180,14 @@ def _khoa(d: Path, cot: list, dong: list) -> None:
 
 def test_bang_trich_xuat_sr_chi_lay_nghien_cuu_duoc_dua_vao(tmp_path):
     cot = ["study_id", "nam_cong_bo", "tc_rct", "lt_theo_doi_ngan", "n_can_thiep", "bien_co_can_thiep", "n_chung",
-           "bien_co_chung", "rob2_tong"]
-    _khoa(tmp_path, cot, [["TV001", "2024", "1", "1", "", "", "", "", ""],          # loại: theo dõi ngắn
-                          ["TV002", "2019", "1", "0", "6251", "225", "6229", "272", "1"],
-                          ["TV003", "2023", "0", "0", "3376", "68", "3395", "66", "3"],  # loại: không phải RCT
-                          ["TV004", "2021", "1", "0", "4486", "64", "4508", "86", "2"],
-                          ["TV005", "2020", "1", "0", "", "", "", "", ""],            # thiếu số liệu
-                          ["TV006", "2018", "1", "1", "5000", "90", "5010", "120", "1"]])  # loại dù đủ số liệu
+           "bien_co_chung", "rob2_tong", "ma_dang_ky"]
+    hang = [["TV001", "2024", "1", "1", "", "", "", "", ""],          # loại: theo dõi ngắn
+            ["TV002", "2019", "1", "0", "6251", "225", "6229", "272", "1"],
+            ["TV003", "2023", "0", "0", "3376", "68", "3395", "66", "3"],  # loại: không phải RCT
+            ["TV004", "2021", "1", "0", "4486", "64", "4508", "86", "2"],
+            ["TV005", "2020", "1", "0", "", "", "", "", ""],            # thiếu số liệu
+            ["TV006", "2018", "1", "1", "5000", "90", "5010", "120", "1"]]  # loại dù đủ số liệu
+    _khoa(tmp_path, cot, [[*h, f"NCT9999{i:04d}"] for i, h in enumerate(hang, 1)])
     gia = types.SimpleNamespace(out=tmp_path, buoc=[])
     TV.TronVong._bang_trich_xuat_sr(gia)
     p = tmp_path / TV.TEP_TRICH_XUAT_SR
@@ -194,14 +195,15 @@ def test_bang_trich_xuat_sr_chi_lay_nghien_cuu_duoc_dua_vao(tmp_path):
         rows = list(csv.DictReader(fh))
     assert [r["study"] for r in rows] == ["TV002", "TV004"]
     assert rows[0] == {"study": "TV002", "year": "2019", "event.e": "225", "n.e": "6251", "event.c": "272",
-                       "n.c": "6229", "rob2_tong": "1"}
+                       "n.c": "6229", "rob2_tong": "1", "trich_dan": "NCT99990002, 2019"}
     assert HD._kiem_bang_trich_xuat(tmp_path, "S") == []
     assert gia.buoc and gia.buoc[-1]["ma"] == 0
 
 
 def test_bang_trich_xuat_sr_nam_lay_tu_ma_nghien_cuu_khi_khong_co_cot_nam(tmp_path):
-    cot = ["study_id", "n_can_thiep", "bien_co_can_thiep", "n_chung", "bien_co_chung"]
-    _khoa(tmp_path, cot, [["TN01-2016", "3264", "77", "3217", "110"], ["TN02-2017", "2375", "78", "2419", "120"]])
+    cot = ["study_id", "n_can_thiep", "bien_co_can_thiep", "n_chung", "bien_co_chung", "ma_dang_ky"]
+    _khoa(tmp_path, cot, [["TN01-2016", "3264", "77", "3217", "110", "NCT99990001"],
+                          ["TN02-2017", "2375", "78", "2419", "120", "NCT99990002"]])
     gia = types.SimpleNamespace(out=tmp_path, buoc=[])
     TV.TronVong._bang_trich_xuat_sr(gia)
     with (tmp_path / TV.TEP_TRICH_XUAT_SR).open(encoding="utf-8", newline="") as fh:

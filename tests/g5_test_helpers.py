@@ -223,7 +223,7 @@ def write_g5_toolkit(
                     "Variable / Field Name": name,
                     "Form Name": "research",
                     "Field Type": field_type,
-                    "Field Label": name,
+                    "Field Label": NHAN_BIEN.get(name, name),
                     "Choices, Calculations, OR Slider Labels": choices,
                     "Text Validation Type OR Show Slider Number": validation,
                     "Text Validation Min": minimum,
@@ -326,6 +326,17 @@ def write_g5_toolkit(
     return dictionary_path
 
 
+# 25/12/2026: từ điển của đề tài thật luôn có nhãn. Đồ gá cũ ghi nhãn = tên cột nên bản nộp in «study_subject_id; age;
+# sex…» mà không phép thử nào thấy; G7-AUTO-05 nay đếm tên biến máy trong bản nộp.
+NHAN_BIEN = {
+    "record_id": "Mã bản ghi", "study_subject_id": "Mã người tham gia", "age": "Tuổi (năm)", "sex": "Giới",
+    "group": "Nhóm nghiên cứu", "exposure": "Phơi nhiễm", "exposure_var": "Nhóm can thiệp X hay chăm sóc chuẩn",
+    "primary_outcome": "Điểm số Y tại tuần 12", "outcome_cont": "Kết cục liên tục", "outcome_bin": "Kết cục nhị phân",
+    "outcome_score": "Điểm kết cục", "bmi": "Chỉ số khối cơ thể (kg/m²)", "follow_time": "Thời gian theo dõi (tháng)",
+    "event_flag": "Biến cố",
+}
+
+
 def _ghi_nguon_bien_fixture(out_dir: Path, study: str, rows) -> None:
     """Bộ biến G3 + phiếu thu thập KHỚP từ điển fixture (15/11/2026).
 
@@ -346,7 +357,7 @@ def _ghi_nguon_bien_fixture(out_dir: Path, study: str, rows) -> None:
             hop_le = f"{minimum or '…'}–{maximum or '…'}"
         else:
             hop_le = "—"
-        dong.append(f"| {name} | {name} | {kieu} | {hop_le} |")
+        dong.append(f"| {name} | {NHAN_BIEN.get(name, name)} | {kieu} | {hop_le} |")
     (out_dir / f"G3_BO_BIEN_SO_{study}.md").write_text(
         f"# Bộ biến số G3 — {study} (fixture)\n\n| Tên biến | Nhãn | Loại | Giá trị hợp lệ |\n|---|---|---|---|\n"
         + "\n".join(dong) + "\n",

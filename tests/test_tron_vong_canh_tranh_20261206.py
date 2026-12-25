@@ -243,7 +243,7 @@ def test_khoi_g7_neu_ro_bien_hieu_chinh_strobe_16a():
     van = "\n".join(G7._khoi_dac_thu_g6("canh_tranh", tt["dac_thu"], "G6_analysis_summary.json", chinh="canh_tranh"))
     for ten in ("ước lượng hiệu chỉnh", "khoảng tin cậy", "biến được hiệu chỉnh"):
         assert re.search(yt[ten], van, re.I), ten
-    assert "hiệu chỉnh theo các hiệp biến định trước tuoi" in van and "SAP đã khoá" in van
+    assert "hiệu chỉnh theo các hiệp biến định trước `tuoi`" in van and "SAP đã khoá" in van
     assert G7.kiem_so_trich_g6(van, json.dumps(tt, ensure_ascii=False)) == []
 
 

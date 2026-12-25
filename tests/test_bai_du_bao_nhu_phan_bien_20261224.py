@@ -408,7 +408,7 @@ def test_ten_bang_va_hinh_bo_ly_do_dai():
 
 def test_ten_bien_may_cua_bai_du_bao():
     nhan = {"lvef": {"nhan": "Phân suất tống máu thất trái (%)"}, "ntprobnp": {"nhan": "NT-proBNP (pg/mL)"}}
-    assert BN._doi_khoi_ten_may("Theo lvef (Phân suất tống máu).", nhan, {}) == "Theo Phân suất tống máu."
+    assert BN._doi_khoi_ten_may("Theo lvef (Phân suất tống máu).", nhan, {}) == "Theo phân suất tống máu."
     assert BN._doi_khoi_ten_may("thay thế yếu tố dự báo ntprobnp: bỏ biến", nhan, {}).startswith(
         "thay thế yếu tố dự báo NT-proBNP:")
     assert "yếu tố dự báo creatinin:" in BN._doi_khoi_ten_may("yếu tố dự báo creatinin: bỏ", nhan, {})

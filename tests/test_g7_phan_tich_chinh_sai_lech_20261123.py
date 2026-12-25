@@ -168,7 +168,7 @@ def test_mi_la_chinh_bang_gan_da_tri_o_muc_3_ca_day_du_ve_muc_5():
     assert "| `ppi` | 1,4067 | 1,1489–1,7223 | 0,001 |" in s5 and "table5_multiple_imputation" not in s5
     # ước lượng thô của kết cục chính vẫn đứng trước phân tích chính; chiều so sánh của hàng nhóm ghi dưới cả hai bảng
     assert _i(k["s3"], "Ước lượng thô (nhóm `1` so với `0`)") < _i(k["s3"], "Phân tích chính theo SAP — Gán đa trị")
-    assert "*Hàng `ppi`: nhóm `1` so với nhóm `0`.*" in s3 and "*Hàng `ppi`: nhóm `1` so với nhóm `0`.*" in s5
+    assert "*Hàng «`ppi`»: nhóm `1` so với nhóm `0`.*" in s3 and "*Hàng «`ppi`»: nhóm `1` so với nhóm `0`.*" in s5
 
 
 def test_mi_la_chinh_ma_g6_loi_gan_da_tri_thi_o_loi_o_muc_3_khong_dua_ca_day_du_len():
@@ -259,7 +259,7 @@ def test_cox_nhan_chinh_o_cox_hieu_chinh():
                        "adjusted_covariates": ["tuoi"]}}
     dt = {"time": "t", "event": "e", "group": "ppi", "covariates": ["tuoi"]}
     s3 = G7.dung_ket_qua_tu_g6(_g6(tt), dac_ta_chinh=dt, sap={})["s3"]
-    assert any(x.startswith("Cox hiệu chỉnh theo các hiệp biến tuoi — phân tích chính theo SAP: HR = 1,419")
+    assert any(x.startswith("Cox hiệu chỉnh theo các hiệp biến `tuoi` — phân tích chính theo SAP: HR = 1,419")
                for x in s3)
     assert any(x.startswith("Cox thô: HR = 1,423") for x in s3)
 

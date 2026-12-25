@@ -115,10 +115,10 @@
     },
     {
       "ma": "SC-TEN-BIEN-MAY",
-      "chot": "[Bài sống còn 24/12] danh sách hiệp biến kết bằng chấm phẩy để đổi được tên máy",
+      "chot": "[Bài sống còn 24/12] tên hiệp biến bọc nháy ngược, danh sách kết bằng chấm phẩy",
       "tep": "tools/run_g7_auto.py",
-      "cu": "+ _mot_dong(', '.join(map(str, hb)), 400) if hb else ''}; \"",
-      "moi": "+ _mot_dong(', '.join(map(str, hb)), 400) if hb else ''}, \"",
+      "cu": "' hiệu chỉnh theo các hiệp biến ' + _ds_bien(hb) if hb else ''}; \"",
+      "moi": "' hiệu chỉnh theo các hiệp biến ' + ', '.join(map(str, hb)) if hb else ''}, \"",
       "test": "tests/test_bai_song_con_nhu_phan_bien_20261224.py::test_dong_gan_da_tri_khong_con_ten_bien_may"
     },
     {

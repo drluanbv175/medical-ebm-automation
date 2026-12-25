@@ -1258,12 +1258,14 @@ def _dang_ky_g2(out_dir: Path) -> tuple[Optional[date], bool]:
 
 
 _NEU_KHONG_PT = re.compile(r"khong (?:duoc |the )?phan tich|chua phan tich|not (?:be |been )?analy[sz]ed")
+_KHAI_DUNG_DE_CUONG = re.compile(r"không có (?:bất kỳ )?thay đổi(?: nào)? so với[^.;]{0,40}đề cương", re.IGNORECASE)
 
 
 def doi_chieu_ket_cuc_phu_bo(out_dir: Path, manuscript_text: str) -> Optional[Dict[str, str]]:
     """Kết cục phụ SAP §2 khai «KHÔNG phân tích trong đề tài này: <lý do>» phải được bản thảo nói thẳng, cạnh tên kết
     cục (23/12/2026). SAP không có dòng nào như vậy ⇒ None. So bằng tên nên chỉ kết luận «chưa thấy», không khẳng định
-    là giấu ⇒ REVIEW."""
+    là giấu ⇒ REVIEW. 25/12/2026: dòng khai «không có thay đổi nào so với đề cương» mà không nhắc kết cục đã bỏ là một
+    câu SAI, không phải câu thiếu ⇒ BLOCK."""
     import hop_dong_sap as HD  # noqa: PLC0415
 
     out_dir = Path(out_dir)
@@ -1279,6 +1281,11 @@ def doi_chieu_ket_cuc_phu_bo(out_dir: Path, manuscript_text: str) -> Optional[Di
                    for d in dong for m in re.finditer(gon, d))
 
     im = [t for t, _ in ds if not _da_noi(t)]
+    if any(_KHAI_DUNG_DE_CUONG.search(goc) and not _NEU_KHONG_PT.search(gon)
+           for goc, gon in zip((manuscript_text or "").splitlines(), dong)):
+        return {"status": "BLOCK", "evidence": (
+            f"bản thảo khai không có thay đổi nào so với đề cương trong khi {len(ds)} kết cục phụ của đề cương không "
+            f"được phân tích ({'; '.join(t for t, _ in ds)}): nêu điểm này ngay trong câu khai thay đổi")}
     if im:
         return {"status": "REVIEW", "evidence": (
             f"SAP §2 khai không phân tích {'; '.join(im)} mà bản thảo chưa có câu nào nói rõ — nêu tên kết cục và lý "
@@ -2287,7 +2294,8 @@ def _word_lac_hau(out_dir: Path, study: str, text: str) -> str:
         con = BN.chu_cua_he_ban_nop(out_dir, study)
         if con is None:
             return "chưa soát được chữ nội bộ của hệ trong bản nộp (dựng bản sạch lỗi)"
-        return f"bản nộp còn chữ nội bộ của hệ ở {len(con)} dòng, dòng đầu: «{con[0][:120]}»" if con else ""
+        return (f"bản nộp còn chữ nội bộ của hệ ở {len(con)} dòng (tính cả tên biến trong máy và câu cắt cụt), dòng "
+                f"đầu: «{con[0][:120]}»" if con else "")
     w = BN.tep_word(out_dir, study)
     if BN.da_sua_tay(w):
         return f"tệp Word {w.name} có chỗ sửa thẳng trong Word, chưa đưa vào bản thảo .md (`ban_nop_g7.py --so-word`)"

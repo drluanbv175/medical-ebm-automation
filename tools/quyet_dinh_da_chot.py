@@ -116,6 +116,18 @@ def ha_chu_dau(cum: Any) -> str:
     return x if giu else x[:1].lower() + x[1:]
 
 
+_GIUA_CAU = re.compile(r"(?:[\w,;)»%`]|(?:biến|định trước|hiệu chỉnh (?:theo|cho)):) \(?$")
+
+
+def nhan_giua_cau(nhan: Any, truoc: str) -> str:
+    """Nhãn biến chèn vào sau `truoc`: giữa câu và đầu danh sách biến («hiệp biến định trước: …») thì hạ chữ đầu của
+    từng nhãn; đầu dòng, đầu ô bảng, sau dấu chấm và dấu hai chấm khác thì giữ nguyên.
+
+    25/12/2026 (đọc bài giai thừa và bài sống còn): «hiệu chỉnh theo các hiệp biến định trước Tuổi (năm), Giới»."""
+    x = str(nhan or "")
+    return " × ".join(map(ha_chu_dau, x.split(" × "))) if _GIUA_CAU.search(truoc) else x
+
+
 def co_noi_dung(v: Any) -> bool:
     """Giá trị THẬT: không rỗng, không còn ô trống theo hợp đồng chung (placeholder_contract)."""
     if v is None or v is False:

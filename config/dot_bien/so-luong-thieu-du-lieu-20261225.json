@@ -5,8 +5,8 @@
    "ma": "PLS-THIEU-CHI-BAO",
    "chot": "[Bài PLS-SEM có R 25/12] mục Kết quả nêu số người thiếu từng chỉ báo (STROBE 14b)",
    "tep": "tools/run_g7_auto.py",
-   "cu": "    s1 += _dong_thieu_dac_thu(tt, sap) + _dong_thieu_pls(tt)\n",
-   "moi": "    s1 += _dong_thieu_dac_thu(tt, sap)\n",
+   "cu": "    s1 += _dong_thieu_ngoai_bang_1(tt) + _dong_thieu_dac_thu(tt, sap) + _dong_thieu_pls(tt)\n",
+   "moi": "    s1 += _dong_thieu_ngoai_bang_1(tt) + _dong_thieu_dac_thu(tt, sap)\n",
    "test": "tests/test_ket_qua_da_hua_phai_tinh_20261225.py::test_pls_sem_ke_so_nguoi_thieu_tung_chi_bao"
   },
   {
