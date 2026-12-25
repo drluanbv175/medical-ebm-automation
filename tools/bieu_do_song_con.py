@@ -402,9 +402,9 @@ def ve_km(t, e, g, dich: Path, ktc: str = "log-log", moc: Optional[Sequence[floa
         cx = cox_nhom(t, e, g, tham_chieu, trung_thoi_diem, cum)
         kq["cox"] = cx
         for k, h in cx["hr"].items():
+            u, lo, hi = BC.bo_ba(h["hr"], *h["ktc"], ngon_ngu)
             chu.append(BC.xuong_dong(f"HR ({ngan[k]} {'so với' if vi else 'vs'} {ngan[cx['tham_chieu']]}): "
-                                     f"{so(h['hr'], 2, ngon_ngu)} ({so(h['ktc'][0], 2, ngon_ngu)}–"
-                                     f"{so(h['ktc'][1], 2, ngon_ngu)}), {BC.p_chu(h['p'], ngon_ngu)}", 62))
+                                     f"{u} ({lo}–{hi}), {BC.p_chu(h['p'], ngon_ngu)}", 62))
     nd = _chu_so_thoi_gian(t)
     for k, v in kq["nhom"].items():
         tv = v["trung_vi"]

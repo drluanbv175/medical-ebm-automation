@@ -24,6 +24,7 @@ import tempfile
 import textwrap
 from contextlib import contextmanager
 from contextvars import ContextVar
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Any, Dict, Iterable, Iterator, List, Mapping, Optional, Sequence, Tuple
 
@@ -186,13 +187,46 @@ def so_nghin(x: float, ngon_ngu: str = "vi") -> str:
     return s.replace(",", ".") if ngon_ngu == "vi" else s
 
 
+def _nua_len(x: float, nd: int) -> Decimal:
+    """x làm tròn nửa lên còn `nd` chữ số lẻ, tính trên cách viết thập phân của x: 1,095 ⇒ 1,10. Định dạng thường tính
+    trên trị nhị phân nên ra 1,09."""
+    return Decimal(repr(float(x))).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP)
+
+
+def bo_ba(u: float, lo: float, hi: float, ngon_ngu: str = "vi", ty_le: bool = False) -> Tuple[str, str, str]:
+    """(ước lượng, cận dưới, cận trên) để in trên hình, cùng số chữ số lẻ và cùng cách làm tròn với bản nộp
+    (`ban_nop_g7._chu_so_bo_ba`), 25/12/2026. Hình rừng từng in cứng hai chữ số lẻ: cận 1,095 thành «1,09» trong khi
+    bài in 1,10; cận 1,003 thành «1,00», không còn biết khoảng tin cậy có chứa 1 hay không; hiệu số nguy cơ 0,025
+    thành «0,03». `ty_le`: ước lượng là hiệu số của hai tỷ lệ."""
+    import ban_nop_g7 as BN  # noqa: PLC0415 — luật làm tròn chỉ có một chỗ
+    import quet_dien_sai_kieu as QDSK  # noqa: PLC0415
+
+    x = [float(v) for v in (u, lo, hi)]
+    if not all(map(math.isfinite, x)):
+        return so(x[0], 2, ngon_ngu), so(x[1], 2, ngon_ngu), so(x[2], 2, ngon_ngu)
+    nd = BN._chu_so_bo_ba(*map(QDSK.viet_so, x), ty_le) or 2
+
+    def _in(v: float) -> str:
+        # bài in từ số đã làm tròn còn `LE_TOI_DA` chữ số lẻ, nên khi cần đúng chừng ấy chữ số thì lấy lại số đó
+        t = _nua_len(round(v, QDSK.LE_TOI_DA) if nd >= QDSK.LE_TOI_DA else v, nd)
+        chu = f"{abs(t):,.{nd}f}" if abs(t) >= 10000 else f"{abs(t):.{nd}f}"
+        if ngon_ngu == "vi":
+            chu = chu.replace(",", "·").replace(".", ",").replace("·", ".")
+        return (TRU if t < 0 else "") + chu
+
+    return _in(x[0]), _in(x[1]), _in(x[2])
+
+
 def p_chu(p: Optional[float], ngon_ngu: str = "vi") -> str:
-    """p ba chữ số thập phân; < 0,001 viết «< 0,001» (chuẩn trình bày K9)."""
+    """p ba chữ số thập phân; < 0,001 viết «< 0,001» (chuẩn trình bày K9). 25/12/2026: làm tròn như cột p của bản nộp
+    (`ban_nop_g7._p_ba_so`) — nửa lên, và khi làm tròn chạm đúng mốc 0,05 thì in bốn chữ số («0,0496»)."""
     if p is None or (isinstance(p, float) and math.isnan(p)):
         return "p = —"
     if p < 0.001:
         return "p < " + so(0.001, 3, ngon_ngu)
-    return "p = " + so(p, 3, ngon_ngu)
+    nd = 4 if _nua_len(p, 3) == Decimal("0.05") != _nua_len(p, 4) else 3
+    chu = f"{_nua_len(p, nd):.{nd}f}"
+    return "p = " + (chu.replace(".", ",") if ngon_ngu == "vi" else chu)
 
 
 def p_trong_bang(p) -> str:

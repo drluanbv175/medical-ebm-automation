@@ -301,6 +301,22 @@ def _loi_ich_rong_hieu_chinh(d: Path, nguong: List[float], bieu_kien: List[float
     return None
 
 
+def _auc_g6(d: Path, pt: Dict[str, Any], khoa: str, y, x) -> Dict[str, Any]:
+    """{"auc", "ci_95"} mà bảng kết quả của đúng phân tích này in (25/12/2026): khoá `khoa` trong tệp tóm tắt G6; chưa
+    có tệp ⇒ tính bằng chính hàm của G6. Hình không tính khoảng tin cậy theo cách riêng."""
+    import json  # noqa: PLC0415
+
+    import chay_sap_g6 as CSG  # noqa: PLC0415
+    import phan_tich_thiet_ke_dac_thu as PT  # noqa: PLC0415
+
+    try:
+        tep = Path(d) / f"{CSG.gate_cua(pt)}_analysis_summary.json"
+        k = json.loads(tep.read_text(encoding="utf-8"))["dac_thu"][khoa]
+        return {"auc": float(k["auc"]), "ci_95": [float(v) for v in k["ci_95"]]}
+    except (OSError, ValueError, KeyError, TypeError):
+        return PT.auc_mann_whitney([int(v) for v in y], [float(v) for v in x])
+
+
 def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Callable,
                        ngon_ngu: str = "vi", thiet_ke: Optional[str] = None,
                        tu_doi_chung: Optional[Dict[str, str]] = None) -> List[Dict]:
@@ -358,7 +374,7 @@ def _ve_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Callable, 
             # 24/12/2026: tên hình và trục mang nhãn từ điển, không mang tên cột («ROC của fib4»)
             x_nhan = (_nhan_de_tai(thu_muc.parent, study).get(x_ten) or {}).get("nhan") or x_ten
             CD.ve_roc(y, {x_nhan: x}, _them("roc", f"Đường cong ROC của {_giua(x_nhan)}"), ngon_ngu=ngon_ngu,
-                      diem_cat=ng)
+                      diem_cat=ng, cua_bang={x_nhan: _auc_g6(thu_muc.parent, pt, "auc", y, x)})
             CD.ve_phan_bo(y, x, x_nhan, _them("phan-bo", f"Phân bố {_giua(x_nhan)} theo tình trạng bệnh"), ng, ngon_ngu)
             tp = int(((y == 1) & (x >= ng)).sum())
             fn = int(((y == 1) & (x < ng)).sum())
@@ -378,7 +394,9 @@ def _ve_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Callable, 
             y = np.array(PT.ma_01(df[yt].tolist(), yt, "dự báo — kết cục"))
             X = np.column_stack([np.ones(len(y)), df[cov].astype(float).to_numpy()])
             b, _ = CD._hoi_quy_logistic(X, y)
-            p = 1 / (1 + np.exp(-(X @ b)))
+            # 25/12/2026: cùng cách xếp hạng với G6 (`diem_tuyen_tinh`), nếu không AUC của mô hình toàn biến phân loại
+            # lệch khỏi bảng
+            p = 1 / (1 + np.exp(-PT.diem_tuyen_tinh(X, b)))
             for c in theo:  # 25/12/2026: hiệu chuẩn của chính mô hình này ở từng phân nhóm định trước
                 from khung_bieu_bang import _thuong_dau  # noqa: PLC0415
 
@@ -395,9 +413,11 @@ def _ve_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Callable, 
                     ra[-1] = {"loai": ra[-1]["loai"], "trang_thai": "KHONG_CAN", "ly_do": str(e)[:300]}
             if theo and vai == "nhom_con":
                 return ra  # hiệu chuẩn chung, ROC và đường cong quyết định đã vẽ ở phân tích chính
-            CD.ve_hieu_chuan(y, p, _them("hieu-chuan", "Đường hiệu chuẩn"), "", 10, ngon_ngu)
-            CD.ve_roc(y, {"Mô hình" if ngon_ngu == "vi" else "Model": p}, _them("roc", "ROC mô hình"),
-                      danh_dau_youden=False, ngon_ngu=ngon_ngu)
+            ten_mh = "Mô hình" if ngon_ngu == "vi" else "Model"
+            c_g6 = _auc_g6(thu_muc.parent, pt, "c_statistic", y, p)
+            CD.ve_hieu_chuan(y, p, _them("hieu-chuan", "Đường hiệu chuẩn"), "", 10, ngon_ngu, cua_bang=c_g6)
+            CD.ve_roc(y, {ten_mh: p}, _them("roc", "ROC mô hình"), danh_dau_youden=False, ngon_ngu=ngon_ngu,
+                      cua_bang={ten_mh: c_g6})
             # 24/12/2026: dải ngưỡng của SAP §4, không tự chọn theo phân bố nguy cơ (1% tới phân vị 95) như trước; SAP
             # không định trước đường cong quyết định ⇒ không vẽ. Có bootstrap thì thêm điểm sau hiệu chỉnh lạc quan
             ng = [float(v) for v in ts.get("nguong_quyet_dinh") or []]
@@ -405,7 +425,7 @@ def _ve_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Callable, 
                 buoc = max(1, round((ng[-1] - ng[0]) * 100))
                 day = sorted({round(ng[0] + (ng[-1] - ng[0]) * i / buoc, 6) for i in range(buoc + 1)} | set(ng))
                 hc = _loi_ich_rong_hieu_chinh(thu_muc.parent, ng, CD.loi_ich_rong(y, p, ng))
-                CD.ve_dca(y, {"Mô hình" if ngon_ngu == "vi" else "Model": p}, day,
+                CD.ve_dca(y, {ten_mh: p}, day,
                           _them("dca", "Đường cong quyết định" + (
                               ", kèm lợi ích ròng sau hiệu chỉnh lạc quan" if hc else "")), ngon_ngu,
                           diem=(ng, hc) if hc else None)

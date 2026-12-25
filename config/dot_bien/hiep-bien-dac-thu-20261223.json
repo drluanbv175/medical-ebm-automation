@@ -37,7 +37,7 @@
    "ma": "HB-DU-BAO-TACH",
    "chot": "[hiệp biến đặc thù 23/12] mô hình dự báo không hội tụ vẫn báo số",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "    if not m.mle_retvals.get(\"converged\", True) or not np.isfinite(ci).all() or np.max(np.abs(X @ m.params)) > 30:",
+   "cu": "    if not m.mle_retvals.get(\"converged\", True) or not np.isfinite(ci).all() or np.max(np.abs(lp)) > 30:",
    "moi": "    if False:",
    "test": "tests/test_hiep_bien_nhieu_muc_dac_thu_20261223.py::test_du_bao_mo_hinh_khop_xong_ma_hong_thi_tu_choi"
   },

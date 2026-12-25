@@ -86,9 +86,10 @@ def doc_bang_uoc_luong(dong: Sequence[Dict[str, str]], do: str) -> Dict[str, Any
     return {"bien": bien, "mo_hinh": mo_hinh}
 
 
-def _chu_uoc_luong(e: Dict[str, Any], ngon_ngu: str) -> str:
-    """«1,52 [1,18; 1,95]; p = 0,001»."""
-    chu = f"{so(e['u'], 2, ngon_ngu)} [{so(e['lo'], 2, ngon_ngu)}; {so(e['hi'], 2, ngon_ngu)}]"
+def _chu_uoc_luong(e: Dict[str, Any], ngon_ngu: str, do: str = "") -> str:
+    """«1,52 [1,18; 1,95]; p = 0,001», làm tròn như bản nộp (`BC.bo_ba`)."""
+    u, lo, hi = BC.bo_ba(e["u"], e["lo"], e["hi"], ngon_ngu, ty_le=do == "RD")
+    chu = f"{u} [{lo}; {hi}]"
     return chu + (f"; {BC.p_chu(e['p'], ngon_ngu)}" if e.get("p") is not None else "")
 
 
@@ -119,7 +120,7 @@ def ve_forest_uoc_luong(dong, do: str, dich: Path, ngon_ngu: str = "vi", nhom_nh
     for c in cao:
         tam.append(dinh - c / 2)
         dinh -= c
-    o_uoc = {(i, m): _chu_uoc_luong(e, ngon_ngu) for i, (_loai, v) in enumerate(hang) if isinstance(v[1], dict)
+    o_uoc = {(i, m): _chu_uoc_luong(e, ngon_ngu, do) for i, (_loai, v) in enumerate(hang) if isinstance(v[1], dict)
              for m, e in v[1].items() if e["u"] is not None}
     # 25/12/2026: khoảng tin cậy rộng («13,22 [2,61; 130,52]; p = 0,001») tràn sang cột bên trên máy dùng phông thay thế
     rong_cot = max([2.2, *((BC.rong_chu_inch(c, co=8) + 0.12) / BC.PHAN_KHUNG for c in o_uoc.values())])

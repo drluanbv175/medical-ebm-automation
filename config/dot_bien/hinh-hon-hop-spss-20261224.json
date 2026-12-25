@@ -13,8 +13,8 @@
       "ma": "HBB-CAT",
       "chot": "[Hình, bài hỗn hợp, SPSS 24/12] hình ROC đánh dấu điểm Youden thay điểm cắt SAP định trước",
       "tep": "tools/hinh_g6.py",
-      "cu": "ngon_ngu=ngon_ngu,\n                      diem_cat=ng)",
-      "moi": "ngon_ngu=ngon_ngu)",
+      "cu": "                      diem_cat=ng, cua_bang={x_nhan:",
+      "moi": "                      cua_bang={x_nhan:",
       "test": "tests/test_hinh_bai_bao_nhu_phan_bien_20261224.py::test_sinh_hinh_dua_diem_cat_cua_sap_va_ten_nhanh_vao_ham_ve"
     },
     {

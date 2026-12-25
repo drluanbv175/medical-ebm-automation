@@ -622,9 +622,11 @@ def _gioi_han_truc(lo_all: Sequence[float], hi_all: Sequence[float], log: bool, 
     return lo - 0.05 * rong, hi + 0.05 * rong
 
 
-def _chu_ktc(u: float, lo: float, hi: float, log: bool, ngon_ngu: str, nd: int = 2) -> str:
+def _chu_ktc(u: float, lo: float, hi: float, log: bool, ngon_ngu: str, do: str) -> str:
+    """«0,87 [0,78; 0,97]» trên thang của thước đo `do`, làm tròn như bản nộp (`BC.bo_ba`)."""
     tf = math.exp if log else (lambda z: z)
-    return f"{so(tf(u), nd, ngon_ngu)} [{so(tf(lo), nd, ngon_ngu)}; {so(tf(hi), nd, ngon_ngu)}]"
+    c = BC.bo_ba(tf(u), tf(lo), tf(hi), ngon_ngu, ty_le=do == "RD")
+    return f"{c[0]} [{c[1]}; {c[2]}]"
 
 
 def _dong_khong_dong_nhat(g: Dict[str, Any], ngon_ngu: str) -> str:
@@ -737,8 +739,9 @@ def ve_forest(ds: Sequence[Dict[str, Any]], do: str, dich: Path, phuong_phap: st
     rong_trai = o_trai / BC.PHAN_KHUNG
     tam_so = [1 - (sum(rong_so[i:]) - rong_so[i] / 2 + 0.12 * (len(rong_so) - i)) / o_trai for i in range(len(rong_so))]
     dau_uoc = f"{do if do != 'GEN' else ''} [{nhan('ktc95', ngon_ngu)}]".strip()
-    chu_uoc = [_chu_ktc(e["yi"], e["yi"] - Z975 * e["sei"], e["yi"] + Z975 * e["sei"], log, ngon_ngu) for e in ds]
-    chu_uoc += [_chu_ktc(g["mu"], *g["ktc"], log, ngon_ngu) for g in (g_tong, *ket_nhom.values())]
+    chu_uoc = [_chu_ktc(e["yi"], e["yi"] - Z975 * e["sei"], e["yi"] + Z975 * e["sei"], log, ngon_ngu, do)
+                for e in ds]
+    chu_uoc += [_chu_ktc(g["mu"], *g["ktc"], log, ngon_ngu, do) for g in (g_tong, *ket_nhom.values())]
     rong_phai = max(2.3, (max(BC.rong_chu_inch(c, dam=True) for c in (dau_uoc, *chu_uoc)) + 0.15 + max(
         BC.rong_chu_inch(c, dam=True) for c in (nhan("trong_so", ngon_ngu), so(100.0, 1, ngon_ngu) + "%")))
         / (0.94 * BC.PHAN_KHUNG))
@@ -777,7 +780,7 @@ def ve_forest(ds: Sequence[Dict[str, Any]], do: str, dich: Path, phuong_phap: st
             if x_min <= tf(e["yi"]) <= x_max:
                 ax.plot([tf(e["yi"])], [y], marker="s", ms=3.0 + 7.0 * math.sqrt(w / max_w), color="#4a4a4a",
                         mec="#222222", mew=0.5)
-            ax_p.text(0.04, y, _chu_ktc(e["yi"], lo, hi, log, ngon_ngu), va="center")
+            ax_p.text(0.04, y, _chu_ktc(e["yi"], lo, hi, log, ngon_ngu, do), va="center")
             ax_p.text(0.98, y, so(w, 1, ngon_ngu) + "%", va="center", ha="right")
             so_lieu_hang.append({"nghien_cuu": e["nghien_cuu"], "nhom": e["nhom"], "uoc_luong": tf(e["yi"]),
                                  "ktc": (tf(lo), tf(hi)), "trong_so_pt": w})
@@ -788,7 +791,8 @@ def ve_forest(ds: Sequence[Dict[str, Any]], do: str, dich: Path, phuong_phap: st
             ax.add_patch(mp.Polygon([(tf(lo), y), (tf(g["mu"]), y + 0.34), (tf(hi), y), (tf(g["mu"]), y - 0.34)],
                                     closed=True, fc="#1f1f1f" if dam else "#8c8c8c", ec="#111111", lw=0.6))
             ax_t.text(0.0 if dam else 0.03, y, h["chu"], va="center", weight="bold" if dam else None)
-            ax_p.text(0.04, y, _chu_ktc(g["mu"], lo, hi, log, ngon_ngu), va="center", weight="bold" if dam else None)
+            ax_p.text(0.04, y, _chu_ktc(g["mu"], lo, hi, log, ngon_ngu, do), va="center",
+                      weight="bold" if dam else None)
             tsn = 100.0 if dam else h.get("trong_so")
             if tsn is not None:
                 ax_p.text(0.98, y, so(tsn, 1, ngon_ngu) + "%", va="center", ha="right",
@@ -798,7 +802,8 @@ def ve_forest(ds: Sequence[Dict[str, Any]], do: str, dich: Path, phuong_phap: st
             l2, h2 = BC.mui_ten_vuot(ax, y, x_min, x_max, tf(lo), tf(hi), log)
             ax.plot([l2, h2], [y, y], color="#1f1f1f", lw=2.2, solid_capstyle="butt")
             ax_t.text(0.03, y, nhan("khoang_du_bao", ngon_ngu), va="center", style="italic")
-            ax_p.text(0.04, y, f"[{so(tf(lo), 2, ngon_ngu)}; {so(tf(hi), 2, ngon_ngu)}]", va="center", style="italic")
+            ax_p.text(0.04, y, _chu_ktc(h["g"]["mu"], lo, hi, log, ngon_ngu, do).partition(" ")[2], va="center",
+                      style="italic")
         elif h["loai"] == "chu":
             # dòng thống kê dài hơn cột tên: nền trắng để hai đường dọc của khung vẽ không gạch qua chữ
             ax_t.text(0.0, y, h["chu"], va="center", fontsize=8 if h.get("nho") else None, clip_on=False,
@@ -956,7 +961,7 @@ def ve_bo_tung_nc(ds: Sequence[Dict[str, Any]], do: str, dich: Path, phuong_phap
         ax_t.text(0.03, y, r["bo"], va="center")
         ax.plot([tf(r["ktc"][0]), tf(r["ktc"][1])], [y, y], color="#222222", lw=0.9)
         ax.plot([tf(r["mu"])], [y], marker="o", ms=4.5, color="#222222")
-        ax_p.text(0.03, y, _chu_ktc(r["mu"], *r["ktc"], log, ngon_ngu), va="center")
+        ax_p.text(0.03, y, _chu_ktc(r["mu"], *r["ktc"], log, ngon_ngu, do), va="center")
         ax_p.text(0.98, y, so(r["I2"], 0, ngon_ngu) + "%", va="center", ha="right")
     import matplotlib.patches as mp  # noqa: PLC0415
 
@@ -964,7 +969,7 @@ def ve_bo_tung_nc(ds: Sequence[Dict[str, Any]], do: str, dich: Path, phuong_phap
                             closed=True, fc="#1f1f1f"))
     ax_t.text(0.0, 1, (f"Gộp đủ {g['k']} nghiên cứu" if ngon_ngu == "vi" else f"All {g['k']} studies"), va="center",
               weight="bold")
-    ax_p.text(0.03, 1, _chu_ktc(g["mu"], *g["ktc"], log, ngon_ngu), va="center", weight="bold")
+    ax_p.text(0.03, 1, _chu_ktc(g["mu"], *g["ktc"], log, ngon_ngu, do), va="center", weight="bold")
     ax_p.text(0.98, 1, so(g["I2"], 0, ngon_ngu) + "%", va="center", ha="right", weight="bold")
     ax.axvline(tf(g["mu"]), color="#555555", lw=0.8, ls="--")
     ax.axvline(1.0 if log else 0.0, color="#999999", lw=0.6)

@@ -792,6 +792,222 @@
    "cu": "        _BHH.o_chu(ax, f\"Log-rank: {_BDC.p_chu(float(res.p_value))}\", \"lower right\")\n",
    "moi": "        ax.text(0.65, 0.08, f\"Log-rank: {_BDC.p_chu(float(res.p_value))}\", transform=ax.transAxes)\n",
    "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_kaplan_meier_cua_khuon_lenh_g6_cung_tranh_duong_cong"
+  },
+  {
+   "ma": "SHB-SO-CHU-SO-LE",
+   "chot": "[Số trên hình 25/12] bộ ba trên hình dùng số chữ số lẻ của bản nộp, không cứng hai chữ số",
+   "tep": "tools/bieu_do_chung.py",
+   "cu": "    nd = BN._chu_so_bo_ba(*map(QDSK.viet_so, x), ty_le) or 2\n",
+   "moi": "    nd = 2\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_bo_ba_cac_truong_hop_tung_in_sai"
+  },
+  {
+   "ma": "SHB-NUA-LEN",
+   "chot": "1,095 trên hình in 1,10 như bài, không in 1,09",
+   "tep": "tools/bieu_do_chung.py",
+   "cu": "    return Decimal(repr(float(x))).quantize(",
+   "moi": "    return Decimal(float(x)).quantize(",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_bo_ba_cac_truong_hop_tung_in_sai"
+  },
+  {
+   "ma": "SHB-BON-CHU-SO",
+   "chot": "khoảng tin cậy rất hẹp: bốn chữ số lẻ trên hình trùng bốn chữ số của bài",
+   "tep": "tools/bieu_do_chung.py",
+   "cu": "        t = _nua_len(round(v, QDSK.LE_TOI_DA) if nd >= QDSK.LE_TOI_DA else v, nd)\n",
+   "moi": "        t = _nua_len(v, nd)\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_bo_ba_tren_hinh_giong_het_bo_ba_trong_bai"
+  },
+  {
+   "ma": "SHB-AM-KHONG",
+   "chot": "số âm làm tròn về 0 không mang dấu trừ",
+   "tep": "tools/bieu_do_chung.py",
+   "cu": "        return (TRU if t < 0 else \"\") + chu\n",
+   "moi": "        return (TRU if v < 0 else \"\") + chu\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_bo_ba_cac_truong_hop_tung_in_sai"
+  },
+  {
+   "ma": "SHB-NGAN-NGHIN",
+   "chot": "số từ 10.000 trên hình có dấu chấm ngăn nghìn như bài",
+   "tep": "tools/bieu_do_chung.py",
+   "cu": "        chu = f\"{abs(t):,.{nd}f}\" if abs(t) >= 10000 else f\"{abs(t):.{nd}f}\"\n",
+   "moi": "        chu = f\"{abs(t):.{nd}f}\"\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_bo_ba_cac_truong_hop_tung_in_sai"
+  },
+  {
+   "ma": "SHB-P-SAT-NGUONG",
+   "chot": "p = 0,0496 trên hình không in thành 0,050",
+   "tep": "tools/bieu_do_chung.py",
+   "cu": "    nd = 4 if _nua_len(p, 3) == Decimal(\"0.05\") != _nua_len(p, 4) else 3\n",
+   "moi": "    nd = 3\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_gia_tri_p_tren_hinh_lam_tron_nhu_cot_p_cua_bai"
+  },
+  {
+   "ma": "SHB-RUNG-UOC-LUONG",
+   "chot": "hình rừng ước lượng in bộ ba qua bo_ba",
+   "tep": "tools/bieu_do_hoi_quy.py",
+   "cu": "    u, lo, hi = BC.bo_ba(e[\"u\"], e[\"lo\"], e[\"hi\"], ngon_ngu, ty_le=do == \"RD\")\n",
+   "moi": "    u, lo, hi = (so(e[k], 2, ngon_ngu) for k in (\"u\", \"lo\", \"hi\"))\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_hinh_rung_uoc_luong_khong_lam_mat_can_sat_mot"
+  },
+  {
+   "ma": "SHB-RUNG-RD",
+   "chot": "hiệu số nguy cơ trên hình rừng có ba chữ số lẻ",
+   "tep": "tools/bieu_do_hoi_quy.py",
+   "cu": "ngon_ngu, ty_le=do == \"RD\")\n",
+   "moi": "ngon_ngu)\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_hinh_rung_uoc_luong_khong_lam_mat_can_sat_mot"
+  },
+  {
+   "ma": "SHB-GOP-RD",
+   "chot": "hình gộp in hiệu số nguy cơ ba chữ số lẻ như bài",
+   "tep": "tools/bieu_do_gop.py",
+   "cu": "    c = BC.bo_ba(tf(u), tf(lo), tf(hi), ngon_ngu, ty_le=do == \"RD\")\n",
+   "moi": "    c = BC.bo_ba(tf(u), tf(lo), tf(hi), ngon_ngu)\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_hinh_gop_in_moi_bo_ba_nhu_ban_nop"
+  },
+  {
+   "ma": "SHB-GOP-DU-BAO",
+   "chot": "khoảng dự báo của hình gộp làm tròn như bài",
+   "tep": "tools/bieu_do_gop.py",
+   "cu": "            ax_p.text(0.04, y, _chu_ktc(h[\"g\"][\"mu\"], lo, hi, log, ngon_ngu, do).partition(\" \")[2], va=\"center\",\n",
+   "moi": "            ax_p.text(0.04, y, f\"[{so(tf(lo), 2, ngon_ngu)}; {so(tf(hi), 2, ngon_ngu)}]\", va=\"center\",\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_hinh_gop_in_moi_bo_ba_nhu_ban_nop"
+  },
+  {
+   "ma": "SHB-KM-HR",
+   "chot": "HR trên hình Kaplan–Meier làm tròn như bài",
+   "tep": "tools/bieu_do_song_con.py",
+   "cu": "            u, lo, hi = BC.bo_ba(h[\"hr\"], *h[\"ktc\"], ngon_ngu)\n",
+   "moi": "            u, lo, hi = (so(v, 2, ngon_ngu) for v in (h[\"hr\"], *h[\"ktc\"]))\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_hr_tren_hinh_kaplan_meier_nhu_ban_nop"
+  },
+  {
+   "ma": "SHB-ROC-BANG",
+   "chot": "hình ROC in khoảng tin cậy của bảng kết quả, không in khoảng tự tính",
+   "tep": "tools/bieu_do_chan_doan.py",
+   "cu": "    for t, b in (cua_bang or {}).items():\n",
+   "moi": "    for t, b in ():\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_roc_chan_doan_in_khoang_tin_cay_cua_bang"
+  },
+  {
+   "ma": "SHB-HIEU-CHUAN-BANG",
+   "chot": "hình hiệu chuẩn in khoảng tin cậy của thống kê C ở bảng",
+   "tep": "tools/bieu_do_chan_doan.py",
+   "cu": "    if cua_bang:\n        c = _auc_cua_bang(",
+   "moi": "    if not h:\n        c = _auc_cua_bang(",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_roc_va_hieu_chuan_cua_mo_hinh_in_thong_ke_c_cua_bang"
+  },
+  {
+   "ma": "SHB-KHAC-DU-LIEU",
+   "chot": "AUC đang vẽ khác bảng thì dừng, không in số của bảng lên đường cong khác",
+   "tep": "tools/bieu_do_chan_doan.py",
+   "cu": "    if abs(auc - bang[\"auc\"]) > 1e-6:\n",
+   "moi": "    if abs(auc - bang[\"auc\"]) > 1:\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_hinh_va_bang_khac_du_lieu_thi_dung_khong_ve"
+  },
+  {
+   "ma": "SHB-NGUON-KTC",
+   "chot": "số liệu kèm hình nói đúng khoảng tin cậy lấy từ đâu",
+   "tep": "tools/bieu_do_chan_doan.py",
+   "cu": "\"của bảng kết quả G6\" if cua_bang else \"DeLong\"",
+   "moi": "\"DeLong\"",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_so_lieu_kem_hinh_giu_ca_khoang_delong_va_noi_ro_nguon"
+  },
+  {
+   "ma": "SHB-GIU-DELONG",
+   "chot": "khoảng DeLong vẫn giữ ở số liệu kèm hình",
+   "tep": "tools/bieu_do_chan_doan.py",
+   "cu": "\"ktc_delong\": tuple(ktc)}",
+   "moi": "\"ktc_delong\": tuple(bang[\"ci_95\"])}",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_so_lieu_kem_hinh_giu_ca_khoang_delong_va_noi_ro_nguon"
+  },
+  {
+   "ma": "SHB-DUNG-TEP-PHAN-TICH",
+   "chot": "hình của phân tích phụ lấy số ở tệp của đúng phân tích đó",
+   "tep": "tools/hinh_g6.py",
+   "cu": "        tep = Path(d) / f\"{CSG.gate_cua(pt)}_analysis_summary.json\"\n",
+   "moi": "        tep = Path(d) / \"G6_analysis_summary.json\"\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_roc_chan_doan_in_khoang_tin_cay_cua_bang"
+  },
+  {
+   "ma": "SHB-ROC-CHAN-DOAN",
+   "chot": "ROC chẩn đoán nhận số của G6 kể cả khi chưa có tệp tóm tắt",
+   "tep": "tools/hinh_g6.py",
+   "cu": "                      diem_cat=ng, cua_bang={x_nhan: _auc_g6(thu_muc.parent, pt, \"auc\", y, x)})\n",
+   "moi": "                      diem_cat=ng)\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_roc_chan_doan_chua_co_tep_g6_thi_tinh_nhu_g6"
+  },
+  {
+   "ma": "SHB-ROC-MO-HINH",
+   "chot": "ROC của mô hình dự báo nhận số của G6",
+   "tep": "tools/hinh_g6.py",
+   "cu": "ngon_ngu=ngon_ngu,\n                      cua_bang={ten_mh: c_g6})\n",
+   "moi": "ngon_ngu=ngon_ngu)\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_roc_va_hieu_chuan_cua_mo_hinh_in_thong_ke_c_cua_bang"
+  },
+  {
+   "ma": "SHB-HIEU-CHUAN-MO-HINH",
+   "chot": "hình hiệu chuẩn của mô hình dự báo nhận số của G6",
+   "tep": "tools/hinh_g6.py",
+   "cu": "\"\", 10, ngon_ngu, cua_bang=c_g6)\n",
+   "moi": "\"\", 10, ngon_ngu)\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_roc_va_hieu_chuan_cua_mo_hinh_in_thong_ke_c_cua_bang"
+  },
+  {
+   "ma": "SHB-HANG-DIEM",
+   "chot": "hai người cùng giá trị ở mọi yếu tố có cùng điểm tuyến tính",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    return np.round(np.asarray(X, dtype=float) @ np.asarray(b, dtype=float), 10)\n",
+   "moi": "    return np.asarray(X, dtype=float) @ np.asarray(b, dtype=float)\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_thong_ke_c_khong_doi_khi_du_lieu_chi_khac_o_chu_so_thu_14"
+  },
+  {
+   "ma": "SHB-HANG-G6",
+   "chot": "thống kê C của mô hình dự báo giữ hạng trùng",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    lp = diem_tuyen_tinh(X, m.params)\n",
+   "moi": "    lp = X @ m.params\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_thong_ke_c_khong_doi_khi_du_lieu_chi_khac_o_chu_so_thu_14"
+  },
+  {
+   "ma": "SHB-HANG-BOOT-GOC",
+   "chot": "thống kê C biểu kiến của bootstrap giữ hạng trùng như bảng",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    bieu_kien = chi_so(y, diem_tuyen_tinh(X, m0.params))\n",
+   "moi": "    bieu_kien = chi_so(y, X @ m0.params)\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_thong_ke_c_khong_doi_khi_du_lieu_chi_khac_o_chu_so_thu_14"
+  },
+  {
+   "ma": "SHB-HANG-BOOT-LAP",
+   "chot": "từng lần bootstrap giữ hạng trùng",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "        lq.append(chi_so(yb, diem_tuyen_tinh(xb, mb.params)) - chi_so(y, diem_tuyen_tinh(X, mb.params)))\n",
+   "moi": "        lq.append(chi_so(yb, xb @ mb.params) - chi_so(y, X @ mb.params))\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_thong_ke_c_khong_doi_khi_du_lieu_chi_khac_o_chu_so_thu_14"
+  },
+  {
+   "ma": "SHB-HANG-HINH",
+   "chot": "hình xếp hạng nguy cơ như G6 khi mô hình toàn biến phân loại",
+   "tep": "tools/hinh_g6.py",
+   "cu": "            p = 1 / (1 + np.exp(-PT.diem_tuyen_tinh(X, b)))\n",
+   "moi": "            p = 1 / (1 + np.exp(-(X @ b)))\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_hinh_xep_hang_nguy_co_nhu_g6_khi_mo_hinh_toan_bien_phan_loai"
+  },
+  {
+   "ma": "SHB-COX-C-SAP",
+   "chot": "chỉ số C của Cox theo cách tính SAP định trước giữ hạng trùng",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "concordance_index(t, -np.round(X @ b, 10), e)",
+   "moi": "concordance_index(t, -(X @ b), e)",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_chi_so_c_cua_cox_giu_hang_trung"
+  },
+  {
+   "ma": "SHB-COX-C-MAC-DINH",
+   "chot": "chỉ số C của Cox đường mặc định giữ hạng trùng",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "        diem = -np.round(cph.predict_log_partial_hazard(data[cols]).to_numpy(float), 10)\n",
+   "moi": "        diem = -cph.predict_log_partial_hazard(data[cols]).to_numpy(float)\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_chi_so_c_cua_cox_giu_hang_trung"
   }
  ]
 }
