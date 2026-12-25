@@ -1148,6 +1148,7 @@
   "tests/test_kiem_hieu_luc_ban_tin_20261212.py": 1.2,
   "tests/test_kiem_may_chua_sua_chan_khoa_20261214.py": 1.0,
   "tests/test_kiem_nhanh_truoc_day_20261216.py": 4.3,
+  "tests/test_kiem_nhanh_truoc_day_20261216.py::test_he_that_gom_phep_thu_can_manh_dot_bien": 0.5,
   "tests/test_kiem_nhanh_truoc_day_20261216.py::test_nap_ca_bo_phep_thu_trong_dieu_kien_khong_co_r": 6.0,
   "tests/test_kiem_nhanh_truoc_day_20261216.py::test_nap_ca_phep_thu_khong_doi_khi_mo_dun_no_dung_da_doi": 6.0,
   "tests/test_kiem_nhanh_truoc_day_20261216.py::test_repo_goc_chay_phep_thu_quet_ca_cay_truoc_khi_day": 3.7,
