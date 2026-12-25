@@ -5277,7 +5277,7 @@
    "ma": "ITS-G7-NHAN",
    "chot": "[sơ đồ luồng ITS — điểm thời gian] nhãn nhánh G7 cứng «Nhóm»",
    "tep": "tools/run_g7_auto.py",
-   "cu": "ra.append(f\"*{nn[:1].upper() + nn[1:]} {_ha_chu_dau(t)}:* \"",
+   "cu": "ra.append(f\"*{CTB.hoa_dau(nn)} {_ha_chu_dau(t)}:* \"",
    "moi": "ra.append(f\"*Nhóm {_ha_chu_dau(t)}:* \"",
    "test": "tests/test_its_so_do_luong_20261205.py"
   },
@@ -6189,7 +6189,7 @@
    "ma": "QE-G7-TEN-THIET-KE",
    "chot": "[bán thực nghiệm] G7 tên thiết kế lấy từ sổ biến thể",
    "tep": "tools/run_g7_auto.py",
-   "cu": "    return (ten[:1].upper() + ten[1:]) if ten else design_primary",
+   "cu": "    return CTB.hoa_dau(ten) if ten else design_primary",
    "moi": "    return design_primary",
    "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
   },
@@ -13237,7 +13237,7 @@
    "ma": "MN-G7-CAU-TUONG-DONG",
    "chot": "[G7] câu tương đồng ban đầu sau Bảng 1 (TREND 15)",
    "tep": "tools/run_g7_auto.py",
-   "cu": "return [f\"*Tương đồng ban đầu (SAP §3 đã khoá):* {td[:1].upper() + td[1:]}.  \", \"\"] if td else []",
+   "cu": "return [f\"*Tương đồng ban đầu (SAP §3 đã khoá):* {CTB.hoa_dau(td)}.  \", \"\"] if td else []",
    "moi": "return []",
    "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
   },

@@ -3,9 +3,12 @@
 Trước đó mỗi chỗ một luật: đề cương nộp hạ mọi từ có chữ ngoài ASCII («ĐMV» thành «đmv», «BVĐK» thành «bvđk»), bảng đầu
 đề cương viết «mô hình fine–gray», «phân tích bằng iptw», cửa ra chung viết «ai không được liệt kê là tác giả», cả hai
 bộ sinh đổi «HAI» (nhiễm khuẩn liên quan chăm sóc y tế) thành số hai và «bệnh viện TƯ» thành bệnh viện tư; công thức
-kinh tế y tế «ICER = ΔC/ΔE» của đề cương thành «δc/δe»."""
+kinh tế y tế «ICER = ΔC/ΔE» của đề cương thành «δc/δe».
+
+Chiều ngược lại, hơn 50 chỗ tự viết hoa chữ đầu: đề cương có «Β SNP–huyết áp» (chữ Hy Lạp hoa), «EGFR (mL/phút)»."""
 from __future__ import annotations
 
+import ast
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -14,8 +17,10 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
+import ban_nop_g7 as BN  # noqa: E402
 import bien_the_thiet_ke as BTTK  # noqa: E402
 import chuan_trinh_bay as CTB  # noqa: E402
+import khung_bieu_bang as KBB  # noqa: E402
 import run_g7_auto as G7  # noqa: E402
 import sinh_de_cuong_nop_hoi_dong as SDC  # noqa: E402
 
@@ -68,3 +73,41 @@ def test_bang_dau_de_cuong_giu_ten_rieng_cua_thiet_ke(ma_chuoi, ma, cum):
 def test_tieu_de_ke_hoach_phan_tich_giu_chu_viet_tat():
     assert SDC.tieu_de_sap("### §4 PHÂN TÍCH CHÍNH THEO ITT (định trước)\n### §8 KHÔNG ÁP DỤNG\n") == {
         4: "Phân tích chính theo ITT", 8: ""}
+
+
+@pytest.mark.parametrize("vao, ra", [
+    ("β SNP–huyết áp tâm thu", "β SNP–huyết áp tâm thu"),
+    ("χ² = 4,1", "χ² = 4,1"),
+    ("µg/L", "µg/L"),
+    ("eGFR (mL/phút/1,73 m²)", "eGFR (mL/phút/1,73 m²)"),
+    ("pH máu", "pH máu"),
+    ("hs-CRP (mg/L)", "hs-CRP (mg/L)"),
+    ("f² 0,02 / 0,15 / 0,35", "f² 0,02 / 0,15 / 0,35"),
+    ("n = 30 người", "n = 30 người"),
+    ("tỷ lệ đạt", "Tỷ lệ đạt"),
+    ("đau ngực", "Đau ngực"),
+    ("ổn định", "Ổn định"),
+    ("anti-HBs", "Anti-HBs"),
+    ("non-HDL-C", "Non-HDL-C"),
+])
+def test_viet_hoa_chu_dau_khong_dung_ky_hieu(vao, ra):
+    assert CTB.hoa_dau(vao) == ra
+    assert KBB._hoa_dau(f"  {vao}") == ra
+    assert SDC._cau(vao) == f"{ra}."
+
+
+@pytest.mark.parametrize("tep", ["run_g7_auto", "ban_nop_g7", "khung_bieu_bang", "sinh_de_cuong_nop_hoi_dong"])
+def test_bo_sinh_van_ban_khong_tu_viet_hoa_chu_dau(tep):
+    """Bốn bộ sinh văn bản chỉ viết hoa chữ đầu qua `CTB.hoa_dau`; tự viết `x[:1].upper()` là lỗi cũ quay lại."""
+    cay = ast.parse((Path(CTB.__file__).parent / f"{tep}.py").read_text(encoding="utf-8"))
+    sai = [n.lineno for n in ast.walk(cay)
+           if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr in ("upper", "capitalize")
+           and (n.func.attr == "capitalize" or (isinstance(n.func.value, ast.Subscript)
+                                                and isinstance(n.func.value.slice, ast.Slice)))]
+    assert not sai
+
+
+def test_ban_nop_go_cau_doi_chieu_khi_so_co_dau_cham():
+    dong = ("Cỡ mẫu là 314 người. Công thức của mã thiết kế chuỗi «rct» cho N tối thiểu 14.778 — chỉ để đối chiếu, "
+            "không dùng cho thiết kế này. Dự kiến 10% mất theo dõi.")
+    assert BN._lam_sach_dong(dong, {}, {}) == "Cỡ mẫu là 314 người. Dự kiến 10% mất theo dõi."

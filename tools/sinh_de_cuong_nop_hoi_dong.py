@@ -42,6 +42,8 @@ BASE = Path(__file__).resolve().parents[1]
 if str(BASE / "tools") not in sys.path:
     sys.path.insert(0, str(BASE / "tools"))
 
+import chuan_trinh_bay as CTB  # noqa: E402
+
 TEN = "DE_CUONG_NOP_HOI_DONG_{study}"
 DAU_MAY = "<!-- sinh-de-cuong-nop-hoi-dong: bản máy soạn từ quyết định đã chốt — chủ nhiệm biên tập trước khi nộp -->"
 CHAM = "………"
@@ -213,8 +215,6 @@ _GIU_HOA = {"RCT", "ITT", "RR", "OR", "HR", "SMS", "MAR", "DAG", "VIF", "ICC", "
 def _ha_hoa_nhan_manh(s: str) -> str:
     """Chữ IN HOA nhấn mạnh của khuôn máy («KHÔNG kiểm định», «Quần thể CHÍNH») → chữ thường trong văn xuôi;
     giữ từ viết tắt và tên chuẩn quốc tế."""
-    import chuan_trinh_bay as CTB  # noqa: PLC0415
-
     def _mot(m: re.Match) -> str:
         w = m.group(0)
         # 18/11/2026: cụm IN HOA có chữ số là MÃ (ĐN2, MT1…), không phải chữ nhấn mạnh — bản cũ hạ «ĐN2» (có «Đ» ngoài
@@ -231,7 +231,7 @@ def _cau(x: Any) -> str:
     s = _ha_hoa_nhan_manh(lam_sach(x))
     if not s:
         return ""
-    s = s[0].upper() + s[1:]
+    s = CTB.hoa_dau(s)
     return s if s[-1] in ".!?…" else s + "."
 
 
@@ -241,7 +241,7 @@ def _thuong(x: Any) -> str:
 
 
 def _hoa_dau(s: str) -> str:
-    return s[:1].upper() + s[1:] if s else s
+    return CTB.hoa_dau(s)
 
 
 def _co(x: Any) -> bool:
@@ -752,7 +752,7 @@ def bang_bien_so(n: Nguon) -> List[str]:
             ma = f"{_so_hien(lo)}–{_so_hien(hi)}" if lo and hi else ("dd/mm/yyyy" if "date" in (r.get(
                 "Text Validation Type OR Show Slider Number") or "") else "Giá trị ghi nhận")
         nguon = lam_sach((vai.get(ten) or {}).get("cong_cu", "")) or "Phiếu thu thập số liệu"
-        nguon = nguon[:1].upper() + nguon[1:]
+        nguon = CTB.hoa_dau(nguon)
         dong.append(f"| {ten} | {lam_sach(r.get('Field Label') or '')} | {_loai_bien(r)} | {ma} | {nguon} |")
     return dong
 
@@ -1578,7 +1578,7 @@ def huong_dan_phong_van(n: Nguon, g: Optional[Dict[str, Any]] = None) -> List[st
         mo_dau = f"Anh/chị có thể kể lại câu chuyện của mình {boi}?".replace("  ", " ").replace(" ?", "?")
         cau.append({"chu_de": "Mở đầu", "cau_hoi": mo_dau, "goi_mo": ["Lúc đó anh/chị nghĩ gì, cảm thấy thế nào?"]})
         for k in [x.strip() for x in re.split(r"\s+và\s+|,\s*", khia) if x.strip()]:
-            cau.append({"chu_de": k[:1].upper() + k[1:], "cau_hoi": f"Anh/chị có thể chia sẻ về {_thuong(k)} {boi}?",
+            cau.append({"chu_de": CTB.hoa_dau(k), "cau_hoi": f"Anh/chị có thể chia sẻ về {_thuong(k)} {boi}?",
                         "goi_mo": ["Anh/chị có thể cho một ví dụ cụ thể không?",
                                    "Điều gì khiến anh/chị cảm thấy như vậy?"]})
         cau.append({"chu_de": "Kết thúc", "cau_hoi": "Còn điều gì anh/chị muốn chia sẻ thêm mà chúng tôi chưa hỏi?",
@@ -1962,7 +1962,7 @@ def nhom_benh_chung(n: "Nguon") -> List[str]:
     tu = BTTK.tu_doi_chung(getattr(n, "meta", None))
     if tu:
         return [f"- Ca bệnh (định nghĩa và cách xác định ca): {_cau(n.g1.get('case_definition')) or CHAM}",
-                f"- {tu['chung'][:1].upper() + tu['chung'][1:]} (nguồn và cách chọn): {_cau(chung) or CHAM}",
+                f"- {CTB.hoa_dau(tu['chung'])} (nguồn và cách chọn): {_cau(chung) or CHAM}",
                 f"- Lý do chọn {tu['chung']}: {_cau(ly_do) or CHAM}"]
     return [f"- Nhóm bệnh (định nghĩa và cách xác định ca): {_cau(n.g1.get('case_definition')) or CHAM}",
             f"- Nhóm chứng (nguồn và cách chọn): {_cau(chung) or CHAM}",
@@ -3985,7 +3985,6 @@ def sinh(out_dir: Path, study: str, ghi: bool = False, khuon: Optional[bool] = N
         # 22/11/2026: khối ký bìa phụ theo đơn vị của chủ nhiệm khai trong hồ sơ (Viện/Trung tâm/trực thuộc bệnh viện)
         ket = KDC.chuyen(van, don_vi=KDC.don_vi_ho_so(n.meta))
         van, khuon_bao_cao = ket.md, ket.bao_cao + [f"⚠ {x}" for x in ket.canh_bao]
-    import chuan_trinh_bay as CTB  # noqa: PLC0415
 
     # cửa ra Markdown chung (06/12/2026): cùng lõi chuẩn chữ K11 với Word — .md, dấu bản máy và .docx dựng từ MỘT bản
     van = CTB.chuan_hoa_chu_vn(van)

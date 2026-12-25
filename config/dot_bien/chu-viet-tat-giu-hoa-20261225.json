@@ -104,6 +104,78 @@
    "cu": "lambda x: x[0] if x[0] in _GIU_HOA else x[0].lower(), t)",
    "moi": "lambda x: x[0].lower(), t)",
    "test": "tests/test_giu_chu_viet_tat_20261225.py::test_tieu_de_ke_hoach_phan_tich_giu_chu_viet_tat"
+  },
+  {
+   "ma": "VT-HOA-KY-HIEU",
+   "chot": "[Chữ viết tắt 25/12] viết hoa chữ đầu giữ ký hiệu",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "    return s if not s or _KY_HIEU_DAU_RE.match(s) else s[:1].upper() + s[1:]",
+   "moi": "    return s if not s else s[:1].upper() + s[1:]",
+   "test": "tests/test_giu_chu_viet_tat_20261225.py::test_viet_hoa_chu_dau_khong_dung_ky_hieu"
+  },
+  {
+   "ma": "VT-HOA-HY-LAP",
+   "chot": "[Chữ viết tắt 25/12] chữ Hy Lạp đầu câu giữ nguyên",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "_KY_HIEU_DAU_RE = re.compile(r\"[\\u00b5\\u0370-\\u03ff]|[a-z](?:[²³⁴₀-₉]|\\s*[=<>≤≥])|[a-z]{1,4}[A-Z]|[a-z]{1,2}-[A-Z]\")",
+   "moi": "_KY_HIEU_DAU_RE = re.compile(r\"[a-z](?:[²³⁴₀-₉]|\\s*[=<>≤≥])|[a-z]{1,4}[A-Z]|[a-z]{1,2}-[A-Z]\")",
+   "test": "tests/test_giu_chu_viet_tat_20261225.py::test_viet_hoa_chu_dau_khong_dung_ky_hieu"
+  },
+  {
+   "ma": "VT-HOA-MU",
+   "chot": "[Chữ viết tắt 25/12] ký hiệu có mũ hoặc trước dấu so sánh giữ nguyên",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "_KY_HIEU_DAU_RE = re.compile(r\"[\\u00b5\\u0370-\\u03ff]|[a-z](?:[²³⁴₀-₉]|\\s*[=<>≤≥])|[a-z]{1,4}[A-Z]|[a-z]{1,2}-[A-Z]\")",
+   "moi": "_KY_HIEU_DAU_RE = re.compile(r\"[\\u00b5\\u0370-\\u03ff]|[a-z]{1,4}[A-Z]|[a-z]{1,2}-[A-Z]\")",
+   "test": "tests/test_giu_chu_viet_tat_20261225.py::test_viet_hoa_chu_dau_khong_dung_ky_hieu"
+  },
+  {
+   "ma": "VT-HOA-XEN",
+   "chot": "[Chữ viết tắt 25/12] tên có chữ hoa bên trong giữ nguyên",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "_KY_HIEU_DAU_RE = re.compile(r\"[\\u00b5\\u0370-\\u03ff]|[a-z](?:[²³⁴₀-₉]|\\s*[=<>≤≥])|[a-z]{1,4}[A-Z]|[a-z]{1,2}-[A-Z]\")",
+   "moi": "_KY_HIEU_DAU_RE = re.compile(r\"[\\u00b5\\u0370-\\u03ff]|[a-z](?:[²³⁴₀-₉]|\\s*[=<>≤≥])|[a-z]{1,2}-[A-Z]\")",
+   "test": "tests/test_giu_chu_viet_tat_20261225.py::test_viet_hoa_chu_dau_khong_dung_ky_hieu"
+  },
+  {
+   "ma": "VT-HOA-GACH-NOI",
+   "chot": "[Chữ viết tắt 25/12] tiền tố ngắn có gạch nối giữ nguyên",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "_KY_HIEU_DAU_RE = re.compile(r\"[\\u00b5\\u0370-\\u03ff]|[a-z](?:[²³⁴₀-₉]|\\s*[=<>≤≥])|[a-z]{1,4}[A-Z]|[a-z]{1,2}-[A-Z]\")",
+   "moi": "_KY_HIEU_DAU_RE = re.compile(r\"[\\u00b5\\u0370-\\u03ff]|[a-z](?:[²³⁴₀-₉]|\\s*[=<>≤≥])|[a-z]{1,4}[A-Z]\")",
+   "test": "tests/test_giu_chu_viet_tat_20261225.py::test_viet_hoa_chu_dau_khong_dung_ky_hieu"
+  },
+  {
+   "ma": "VT-HOA-KHUNG-BANG",
+   "chot": "[Chữ viết tắt 25/12] khung biểu bảng dùng hàm chung",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    return CTB.hoa_dau(re.sub(r\"\\s+\", \" \", str(s or \"\")).strip())",
+   "moi": "    return (lambda t: t[:1].upper() + t[1:])(re.sub(r\"\\s+\", \" \", str(s or \"\")).strip())",
+   "test": "tests/test_giu_chu_viet_tat_20261225.py::test_viet_hoa_chu_dau_khong_dung_ky_hieu"
+  },
+  {
+   "ma": "VT-HOA-CAU-DE-CUONG",
+   "chot": "[Chữ viết tắt 25/12] câu của đề cương dùng hàm chung",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    s = CTB.hoa_dau(s)\n",
+   "moi": "    s = s[0].upper() + s[1:]\n",
+   "test": "tests/test_giu_chu_viet_tat_20261225.py::test_viet_hoa_chu_dau_khong_dung_ky_hieu"
+  },
+  {
+   "ma": "VT-HOA-BAN-THAO",
+   "chot": "[Chữ viết tắt 25/12] bản thảo không tự viết hoa chữ đầu",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    khoi += _khoi_mi_g6(tt, f\"{CTB.hoa_dau(nhan[0])} — \", tien_to)",
+   "moi": "    khoi += _khoi_mi_g6(tt, f\"{nhan[0][:1].upper()}{nhan[0][1:]} — \", tien_to)",
+   "test": "tests/test_giu_chu_viet_tat_20261225.py::test_bo_sinh_van_ban_khong_tu_viet_hoa_chu_dau"
+  },
+  {
+   "ma": "VT-DOI-CHIEU-SO-NGHIN",
+   "chot": "[Chữ viết tắt 25/12] bản nộp gỡ câu đối chiếu khi số có dấu chấm hàng nghìn",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "chuỗi (?:[^.]|\\.(?=\\d))*?— chỉ để",
+   "moi": "chuỗi [^.]*?— chỉ để",
+   "test": "tests/test_giu_chu_viet_tat_20261225.py::test_ban_nop_go_cau_doi_chieu_khi_so_co_dau_cham"
   }
  ]
 }

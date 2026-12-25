@@ -66,6 +66,8 @@ BASE = Path(__file__).resolve().parents[1]
 if str(BASE / "tools") not in sys.path:
     sys.path.insert(0, str(BASE / "tools"))
 
+import chuan_trinh_bay as CTB  # noqa: E402  (viết hoa chữ đầu dùng chung, 25/12/2026)
+
 THU_MUC_HINH = "bieu-bang"  # gạch nối, KHÔNG gạch dưới — K4 bắt «a_b» trong văn xuôi là tên biến
 X = "…"  # ô số liệu trống của bảng dự kiến (chữ X ngắn để bảng khung đọc gọn trong mã)
 
@@ -429,8 +431,7 @@ def _la_mau_chung_luong(dong: List[Dict[str, str]], tk: str, ghep_cap: bool = Tr
 
 # ─────────────────────────────── tiện ích chữ ───────────────────────────────
 def _hoa_dau(s: str) -> str:
-    s = re.sub(r"\s+", " ", str(s or "")).strip()
-    return s[:1].upper() + s[1:] if s else s
+    return CTB.hoa_dau(re.sub(r"\s+", " ", str(s or "")).strip())
 
 
 def _cat_ranh_gioi_tu(s: str, toi_da: int) -> str:

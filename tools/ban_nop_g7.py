@@ -54,6 +54,8 @@ BASE = TOOLS.parent
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
+import chuan_trinh_bay as CTB  # noqa: E402
+
 NHAN_TOM_TAT = {
     "Background": "Đặt vấn đề", "Objective": "Mục tiêu", "Design": "Thiết kế", "Setting": "Địa điểm và thời gian",
     "Participants": "Đối tượng", "Intervention/Exposure": "Can thiệp/phơi nhiễm", "Outcomes": "Kết cục",
@@ -155,7 +157,9 @@ _TRICH = re.compile(r"\[(\d+(?:\s*[,–-]\s*\d+)*)\]")
 _KHOANG_AM = re.compile(r"(-\d[\d.]*(?:,\d+)?)–(-?\d[\d.]*(?:,\d+)?)|(\d[\d.]*(?:,\d+)?)–(-\d[\d.]*(?:,\d+)?)")
 #: câu chỉ có ích cho người vận hành hệ, không phải nội dung khoa học của bài
 _CAU_NOI_BO = (
-    re.compile(r"\s*Công thức của mã thiết kế chuỗi [^.]*?— chỉ để đối chiếu, không dùng cho thiết kế này[.,]?"),
+    # 25/12/2026: dấu chấm hàng nghìn («14.778») không phải hết câu
+    re.compile(r"\s*Công thức của mã thiết kế chuỗi (?:[^.]|\.(?=\d))*?— chỉ để đối chiếu, không dùng cho thiết kế này"
+               r"[.,]?"),
     # 24/12/2026: tham số của công thức một tỷ lệ, bài đồng thuận hai phép đo không dùng tới
     re.compile(r", với tỷ lệ ước tính = [\d,]+ \((?:[^()]|\([^()]*\))*chỉ để đối chiếu(?:[^()]|\([^()]*\))*\)"),
     re.compile(r" qua công cụ phân tích của hệ thống"),
@@ -532,7 +536,7 @@ def _mot_ten_thiet_ke(van: str) -> str:
     het = len(van) if het < 0 else het
 
     def _doi(m: "re.Match[str]") -> str:
-        return cap[0][:1].upper() + cap[0][1:] if m.group(0)[:1].isupper() else cap[0]
+        return CTB.hoa_dau(cap[0]) if m.group(0)[:1].isupper() else cap[0]
 
     mau = re.compile(khac, re.I)
     return mau.sub(_doi, van[:dau]) + van[dau:het] + mau.sub(_doi, van[het:])
@@ -1297,7 +1301,7 @@ def _danh_so_bang(dong: List[str]) -> List[str]:
                 ten = (m[1] if m else tieu_de or "Kết quả").removeprefix("Ước lượng của phân tích độ nhạy này — ")
                 ten = f"{pt} — {ten}" if pt and pt not in ten else ten
                 if m:
-                    ra[j] = f"*Bảng {tien_to}{dem}. {ten[:1].upper() + ten[1:]}*  "
+                    ra[j] = f"*Bảng {tien_to}{dem}. {CTB.hoa_dau(ten)}*  "
                 else:
                     ra += [f"*Bảng {tien_to}{dem}. {ten}*  ", ""]
         trong_bang = la_bang
@@ -1635,7 +1639,6 @@ def _dau_chu(docx: Path) -> str:
 
 def dong_dau(docx: Path, dau_md: str = "") -> None:
     """Ghi vào tệp Word: dựng từ bản .md nào và phần chữ lúc máy dựng."""
-    import chuan_trinh_bay as CTB  # noqa: PLC0415
     import docx as D  # noqa: PLC0415
 
     d = D.Document(str(docx))

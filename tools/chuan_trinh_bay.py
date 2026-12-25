@@ -229,6 +229,19 @@ def giu_hoa_viet_tat(s: str, i: int, tu: str) -> bool:
     return tu in _VIET_TAT_GIONG_AM_TIET or not am_tiet.fullmatch(tu)
 
 
+#: chữ đầu là ký hiệu, viết hoa là đổi nghĩa: chữ Hy Lạp («β» thành «Β»), chữ thường có mũ hoặc đứng trước dấu so sánh
+#: («f²», «n = 30»), tên có chữ hoa bên trong («eGFR» là mức lọc cầu thận, «EGFR» là một thụ thể; «pH», «hs-CRP»)
+_KY_HIEU_DAU_RE = re.compile(r"[\u00b5\u0370-\u03ff]|[a-z](?:[²³⁴₀-₉]|\s*[=<>≤≥])|[a-z]{1,4}[A-Z]|[a-z]{1,2}-[A-Z]")
+
+
+def hoa_dau(s: str) -> str:
+    """Viết hoa chữ đầu câu hoặc đầu ô bảng, trừ khi chữ đầu là ký hiệu (25/12/2026).
+
+    Trước đó hơn 50 chỗ tự viết `s[:1].upper() + s[1:]`: đề cương nộp có «Β SNP–huyết áp», «EGFR (mL/phút)»,
+    «F² 0,02»."""
+    return s if not s or _KY_HIEU_DAU_RE.match(s) else s[:1].upper() + s[1:]
+
+
 #: từ nhấn mạnh của K11 (`_IN_HOA_NHAN_RE`) — cụm chữ IN HOA chỉ được hạ khi chứa ít nhất một từ này (neo), để không
 #: đụng
 #: tên người viết hoa («NGUYỄN VĂN A») hay tên cơ quan trên bìa.
