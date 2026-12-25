@@ -23,6 +23,11 @@ def _sao(nguon: Dict[str, Any], **ghi_de: Any) -> Dict[str, Any]:
     return kb
 
 
+#: tỷ lệ phơi nhiễm dự kiến của thuần tập gốc (26/12/2026); biến thể không có hai nhóm, hoặc khai tỷ lệ ở bộ tính của
+#: mình, thì bỏ hai ô này để đề tài không mang hai tỷ lệ
+_TY_LE_HAI_NHOM = ("ty_le_nhom", "ty_le_nhom_source")
+
+
 def _an_toan_tin_nhan(**ghi_de: str) -> Dict[str, str]:
     """Kế hoạch an toàn 5 mục (G2-AUTO-07) của biến thể RCT: phần của thử nghiệm tin nhắn gốc
     (`gia_lap_kich_ban_them.AN_TOAN_TIN_NHAN`) + phần riêng của biến thể (09/12/2026). Biến thể khác can thiệp ghi đè đủ
@@ -2348,7 +2353,7 @@ def _chuoi_thoi_gian(coh: Dict[str, Any], vi: Callable[[str], str], tt: str) -> 
                             "gian); lực 83,8%"),
                 "tham_so": {"sd": p["sd"], "rho": p["rho"], "hieu_ung": p["hieu_ung"], "he_so": "muc",
                             "alpha": 0.05, "luc": 0.80}}}})
-    for k in ("p0", "p0_source", "dropout", "dropout_source"):
+    for k in ("p0", "p0_source", "dropout", "dropout_source", *_TY_LE_HAI_NHOM):
         g3.pop(k, None)
     g3.update({"effect_type": "MD", "effect_size": p["hieu_ung"], "sd": p["sd"],
                "sd_source": ("Giả định độ lệch chuẩn phần dư 4 điểm % của tỷ lệ kiểm soát hằng tháng — chưa có chuỗi "
@@ -2980,6 +2985,8 @@ def _truoc_sau(coh: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[s
                             f"{round(100 * p['bo_cuoc'])}% mất dấu ⇒ tuyển {p['n_tuyen']} người"),
                 "tham_so": {"ket_cuc": "nhi_phan", "p_chi_sau": p["p_chi_sau"], "p_chi_truoc": p["p_chi_truoc"],
                             "alpha": 0.05, "luc": 0.80, "ghep_cap": True}}}})
+    for k in _TY_LE_HAI_NHOM:
+        g3.pop(k, None)
     g3.update({"effect_type": "RR", "effect_size": 1.35, "p0": 0.436,
                "p0_source": ("PMID: 23989679 (Jaffe 2013) — tỷ lệ kiểm soát huyết áp lúc bắt đầu chương trình 43,6% "
                              "(KTC 95%: 39,4–48,6)"),
@@ -3394,6 +3401,9 @@ def _ban_thuc_nghiem(coh: Dict[str, Any], vi: Callable[[str], str], tt: str) -> 
                                  "1,25 (48% → 60%) là giả định thận trọng cho chương trình không ngẫu nhiên"),
                "dropout": p["bo_cuoc"],
                "dropout_source": "Giả định 10% không đo được tháng 6 (mất dấu) — chưa có số liệu tại cơ sở",
+               "ty_le_nhom": 0.5,
+               "ty_le_nhom_source": ("Phân nhóm theo tuần lịch xen kẽ, 13 tuần chương trình và 13 tuần chăm sóc thường "
+                                     "quy, nên dự kiến hai nhóm bằng nhau"),
                "alpha": 0.05, "power": 0.8, "hypothesis_type": "superiority",
                "powered_for_outcome": ket_cuc,
                "software": "run_g3_auto.py (so sánh hai tỷ lệ — thuần tập)"})
@@ -4019,7 +4029,7 @@ def _canh_tranh(sc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
             "ket_qua": f"{p['n_phan_tich']} người phân tích được; lực 80,0%",
             "tham_so": {"shr": p["shr"], "psi": p["psi"], "ty_le_nhom": p["ty_le_nhom"], "n": p["n_phan_tich"],
                         "alpha": 0.05, "luc": 0.80}}}
-    for k in ("p0", "p0_source"):
+    for k in ("p0", "p0_source", *_TY_LE_HAI_NHOM):
         g3.pop(k, None)
     g3.update({"effect_type": "HR", "effect_size": p["shr"], "p_event": p["psi"], "dropout": p["bo_hs"],
                "effect_source": ("PMID: 26462494 (Zhou 2016, Osteoporos Int) — PPI và gãy xương mọi vị trí RR 1,33 "
@@ -4220,7 +4230,7 @@ def _ca_thuan_tap(sc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any
                       "population": "Thuần tập nguồn người từ 60 tuổi điều trị ngoại trú tại cơ sở",
                       "population_summary_measure": ("Tỷ số hazard (HR) hiệu chỉnh của thuần tập nguồn, ước lượng bằng "
                                                      "Cox có trọng số Prentice")}
-    for k in ("p0", "p0_source"):
+    for k in ("p0", "p0_source", *_TY_LE_HAI_NHOM):
         g3.pop(k, None)
     g3.update({"effect_type": "HR", "effect_size": p["hr"], "p_event": p["p_d"], "dropout": 0.0,
                "dropout_source": vi("Không bù bỏ cuộc — ngày theo dõi và gãy xương xác định từ hồ sơ điện tử cho toàn "
@@ -4401,6 +4411,8 @@ def _diem_xu_huong(coh: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, A
             "tham_so": {"ket_cuc": "nhi_phan", "p0": p["p0"], "p1": p["p1"], "ty_le_dieu_tri": p["ty_le_dieu_tri"],
                         "c_statistic": p["c"], "trong_so": "ATE", "n": p["n_phan_tich"], "alpha": 0.05,
                         "luc": 0.80}}}
+    for k in _TY_LE_HAI_NHOM:
+        g3.pop(k, None)
     g3.update({"powered_for_outcome": g1["primary_outcome"]["name"], "confirmed_n": p["n_tuyen"], "dropout": p["bo_hs"],
                "software": "run_g3_auto.py (bộ tính điểm xu hướng IPTW — Austin 2021)",
                "confirmed_n_method": vi(f"{p['n_phan_tich']} người phân tích được theo Austin 2021 (khai ở "

@@ -29,6 +29,13 @@ python medical-ebm-automation/tools/run_g3_auto.py \
 - Không kém hơn/tương đương: `--hypothesis-type` + `--margin` dương + `--outcome-direction` BẮT BUỘC; loại giả thuyết
   phải khớp `gate_params.G0.test_type` (G10 đối chiếu — lệch là LỆCH CỨNG).
 - Thiết kế cụm: tự động (đọc cả study_meta) — truyền `--icc`, `--cluster-size`.
+- **Hai nhóm không bằng nhau (26/12/2026):** tỷ lệ hai nhóm vào thẳng công thức, đừng tính như hai nhóm bằng nhau rồi chia lại.
+  Bệnh–chứng khai `gate_params.G3.so_chung_moi_ca` (số chứng cho mỗi ca); thử nghiệm khai `ty_le_nhom` dạng «2:1» (can
+  thiệp:chứng); thuần tập khai `ty_le_nhom` là phần người dự kiến có phơi nhiễm (0.35). Vắng ở G3 thì máy đọc lời đề cương
+  G1 («2 chứng cho mỗi ca», «tỷ lệ 2:1»). Luôn kèm `ty_le_nhom_source`: nguồn của tỷ lệ phơi nhiễm, hoặc lý do phân bổ
+  không bằng nhau. Thuần tập chưa khai thì N ngầm lấy một nửa: G3-AUTO-08 báo thiếu và hồ sơ A4 in bảng N theo từng tỷ lệ;
+  N dùng tỷ lệ khác lời đề cương G1 thì G3-AUTO-09 báo lệch. Vì sao: bệnh–chứng chọn 2 chứng cho mỗi ca mà tính như hai nhóm
+  bằng nhau thì lực thật chỉ 78,6% chứ không phải 80%.
 - Chẩn đoán: AUC theo Hanley–McNeil 1982 (PMID 7063747, doi:10.1148/radiology.143.1.7063747) + tỷ lệ hiện mắc BẮT BUỘC;
   CHƯA có nhánh Se/Sp (Buderer) — ghi rõ giới hạn khi dùng.
 - Định tính / tổng quan hệ thống / mô hình dự báo: `--confirmed-n` + phương pháp chốt N (bão hoà, RIS/TSA, pmsampsize).
@@ -40,6 +47,8 @@ python medical-ebm-automation/tools/run_g3_auto.py \
   `dropout_source`, các cờ `*_confirmed`, `powered_for_outcome`, `software`, `reviewed_by_role`, `reviewed_at` (ISO, không ở
   tương lai) và `dau_van_tay_chot` = dấu vân tay bộ giá trị G3 HIỆN TẠI mà `g3_quality_gate.py` in ra (đổi tham số sau
   xác nhận ⇒ hết hiệu lực). N chốt < N tối thiểu ⇒ `gate_params.G3.underpowered_acceptance_justification` do NGƯỜI viết.
+- Bản thảo G7 chép lại cơ sở của từng giả định từ các ô `*_source` này (26/12/2026): viết thành câu người đọc hiểu, «Giả định
+  <số và nội dung> — <vì sao, có số liệu tại cơ sở chưa>» hoặc «PMID: … (tác giả, năm) — <nội dung>», không ghi lời dặn máy.
 - G3 không phải cổng ký nhưng CHẶN CỨNG; G4 chấm sống G3 (G4-AUTO-12) — G3 phải `PASS_G3_CONFIRMED` trước khi ký SAP.
 **Sau khi chạy**, đối chiếu tham số + kết quả với MODULE bên dưới; nếu effect size/tỷ lệ chưa có nguồn → giữ `[CẦN CHỦ NHIỆM ẤN ĐỊNH]`, không tự điền số đẹp.
 

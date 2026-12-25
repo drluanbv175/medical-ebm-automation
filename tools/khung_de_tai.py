@@ -265,6 +265,28 @@ def _chu_ghep(g1: Mapping[str, Any]) -> str:
     return " ".join(str(x) for x in phan if isinstance(x, str))
 
 
+#: «2 chứng : 1 ca», «2 chứng cho mỗi ca», «2 chứng/ca» · «1 ca : 2 chứng», «mỗi ca chọn 2 chứng» (chữ đã bỏ dấu)
+_RE_SO_CHUNG = re.compile(r"\b(\d+)\s+chung\s*(?:[:/]|cho|tren)?\s*(?:moi|mot|1)?\s*ca\b|"
+                          r"\b(?:moi|mot|1)\s+ca\s*(?::|chon|ghep(?:\s+voi)?|voi|co|lay)?\s*(\d+)\s+chung\b")
+_RE_TY_LE_PHAN_BO = re.compile(r"(?<![\d:])\d+(?:\s*:\s*\d+)+(?![\d:])")
+
+
+def so_chung_moi_ca_g1(g1: Mapping[str, Any]) -> Optional[int]:
+    """Số chứng cho mỗi ca mà lời G1 đã chọn; None khi không nói hoặc nói hai số khác nhau (26/12/2026: đề cương chọn
+    2 chứng : 1 ca mà G3 vẫn tính N như hai nhóm bằng nhau)."""
+    so = {int(a or b) for a, b in _RE_SO_CHUNG.findall(_bo_dau_d(_chu_ghep(g1 if isinstance(g1, Mapping) else {})))}
+    return so.pop() if len(so) == 1 and min(so) >= 1 else None
+
+
+def ty_le_phan_bo_g1(g1: Mapping[str, Any]) -> Optional[Tuple[int, int]]:
+    """(can thiệp, chứng) của tỷ lệ phân bổ ghi ở G1 `randomisation` («tỷ lệ 2:1»); None khi không nói, nói nhiều hơn
+    hai nhóm hoặc nói hai tỷ lệ khác nhau."""
+    chu = str((g1 if isinstance(g1, Mapping) else {}).get("randomisation") or "")
+    tl = {tuple(int(x) for x in m.split(":")) for m in _RE_TY_LE_PHAN_BO.findall(chu)}
+    a = tl.pop() if len(tl) == 1 else ()
+    return a if len(a) == 2 and 1 <= min(a) and max(a) <= 10 else None
+
+
 def kieu_ghep_benh_chung(g1: Mapping[str, Any]) -> Tuple[Optional[str], str]:
     """(kiểu ghép ∈ KIEU_GHEP hoặc None, căn cứ) của đề tài bệnh–chứng từ gate_params.G1.
 

@@ -200,7 +200,7 @@ _G3_KHOA_LUOT_TINH = (
     "run_date", "design_code", "alpha", "power", "effect_val", "effect_type", "n_per_group", "n_total", "n_adjusted",
     "confirmed_n", "dropout", "p_event", "p0", "sd", "hypothesis_type", "margin", "outcome_direction", "precision",
     "prevalence", "icc", "cluster_size", "cluster_cv", "design_effect", "population_n", "luc_muc_tieu_phu",
-    "formula_used", "nguon_tham_so", "nguon_hieu_qua",
+    "formula_used", "nguon_tham_so", "nguon_hieu_qua", "chia_nhom",
 )
 
 
@@ -348,6 +348,21 @@ def _g3_lech_dau_vao_chi_tiet(out_dir: Path, meta: dict) -> List[Dict[str, Any]]
         if chieu and chieu != chieu_cp:   # chiều không nhận ra ⇒ run_g3_auto dừng lỗi, không phải «đổi»
             _them("gate_params.G3.outcome_direction", chieu, cp.get("outcome_direction"),
                   nguon.get("outcome_direction"))
+
+    # 1b. Tỷ lệ hai nhóm (26/12/2026): số chứng mỗi ca, tỷ lệ phơi nhiễm dự kiến, tỷ lệ phân bổ — so cách chia G3 SẼ
+    # dùng với cách chia đã dùng; N của bộ tính biến thể không đọc hai khoá này.
+    khoa_tl = {"case_control": "so_chung_moi_ca", "rct": "ty_le_nhom",
+               "cohort": "ty_le_nhom"}.get(cp.get("design_code"))
+    if r3 is not None and g3.get(khoa_tl) is not None and not cp.get("bien_the_co_mau"):
+        ghep = cp.get("ghep_ca_the") if isinstance(cp.get("ghep_ca_the"), dict) else None
+        try:
+            moi = (_so_ghim(g3.get(khoa_tl)) if ghep else
+                   r3.chia_hai_nhom_khai(cp.get("design_code"), g3) or {"kieu": "deu", "so_nhom": 2})
+        except r3.InvalidEffectSizeError:  # giá trị sai ⇒ run_g3_auto dừng lỗi, không phải «đổi»
+            moi = None
+        cu = ghep.get("so_chung_moi_ca") if ghep else cp.get("chia_nhom")
+        if moi is not None and cu is not None and moi != cu:
+            _them(f"gate_params.G3.{khoa_tl}", moi, cu, nguon.get(khoa_tl))
 
     # 2. effect_size / effect_type.
     loai_ghim = _loai_hieu_qua_chuan(g3.get("effect_type"))
@@ -503,7 +518,8 @@ def _g1_lech_dau_vao(out_dir: Path, meta: dict) -> Optional[str]:
 
 # Khoá gate_params.G3 mà run_g3_auto đem vào phép tính (bộ so ở trên đọc đúng các khoá này).
 _G3_KHOA_QUYET_DINH = tuple(k for k, _c, _t in _G3_KHOA_SO) + (
-    "cluster_cv", "precision", "effect_size", "effect_type", "hypothesis_type", "outcome_direction", "luc_muc_tieu_phu")
+    "cluster_cv", "precision", "effect_size", "effect_type", "hypothesis_type", "outcome_direction", "luc_muc_tieu_phu",
+    "so_chung_moi_ca", "ty_le_nhom")
 
 
 def _g3_dau_van_tay_ghim(out_dir: Path, meta: dict) -> str:

@@ -71,7 +71,9 @@ def test_thiet_ke_khong_chia_nhom_thi_khong_bia_so_moi_nhom():
 # ─────────────────────────────────────────────────────────────── ai quyết cách chia
 @pytest.mark.parametrize("ma,tham_so,can", [
     ("propensity_weighting", {"ty_le_dieu_tri": 0.3}, LECH), ("propensity_weighting", {"ty_le_dieu_tri": 0.5}, DEU),
-    ("competing_risks", {"ty_le_nhom": 0.3}, LECH), ("case_cohort", {"ty_le_nhom": 0.3}, LECH),
+    ("competing_risks", {"ty_le_nhom": 0.3}, LECH),
+    # 26/12/2026: ca–thuần tập đo phơi nhiễm ở tiểu thuần tập và mọi ca ở ngoài, tỷ lệ phơi nhiễm của hai phần khác nhau
+    ("case_cohort", {"ty_le_nhom": 0.3}, KHONG),
     ("count_outcome", {"ty_le_phan_bo": 1}, DEU), ("factorial_rct", {}, BON), ("crossover", {}, TRINH_TU),
     ("stepped_wedge", {}, {"kieu": "buoc_thang"}), ("genetic_association", {"ty_le_chung": 2}, CA_CHUNG),
     ("single_arm", {}, KHONG), ("n_of_1", {}, KHONG), ("ecological", {}, KHONG),

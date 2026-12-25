@@ -13,8 +13,8 @@
    "ma": "CN-BOI-GHEP",
    "chot": "[Chia nhóm cỡ mẫu 24/12] bội số của bộ ghép quên người ca",
    "tep": "tools/co_mau_bien_the.py",
-   "cu": "        return 1 + int(m or 0)\n    return 1",
-   "moi": "        return int(m or 0)\n    return 1",
+   "cu": "        return 1 + int(m or 0)\n    if chia.get(\"phan_bo\"):",
+   "moi": "        return int(m or 0)\n    if chia.get(\"phan_bo\"):",
    "test": "tests/test_chia_nhom_co_mau_20261224.py::test_n_sau_du_phong_chia_het_cho_so_nguoi_cua_mot_bo"
   },
   {

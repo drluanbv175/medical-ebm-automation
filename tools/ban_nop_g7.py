@@ -225,7 +225,8 @@ SO_HINH_CHINH = 2
 
 
 #: 24/12/2026: «được tính theo bộ tính của biến thể <tên thiết kế> — <nguồn>: …»: tên bộ tính là của hệ
-_CO_MAU_BIEN_THE = re.compile(r"(Cỡ mẫu được tính )theo bộ tính của biến thể (?:[^()—]|\([^()]*\))+ — ")
+_CO_MAU_BIEN_THE = re.compile(r"(Cỡ mẫu được tính (?:cho kết cục(?: chính)? \([^()]*\) )?)theo bộ tính của biến thể "
+                              r"(?:[^()—]|\([^()]*\))+ — ")
 
 
 def _viet_so_khoang(t: str) -> str:

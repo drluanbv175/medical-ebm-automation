@@ -246,6 +246,10 @@ def kich_ban_them(vi: Callable[[str], str], tien_to: str, hom_nay: str = "<HOM_N
                                   "(KTC 95% 1,15–1,54)"),
                 "p0_source": vi("Giả định 8% gãy xương mọi vị trí trong 3 năm ở người từ 60 tuổi không dùng PPI — "
                                 "chưa có số liệu tại cơ sở"),
+                # 26/12/2026: tỷ lệ phơi nhiễm do quần thể quyết định, vào thẳng công thức hai nhóm không bằng nhau
+                "ty_le_nhom": 0.35,
+                "ty_le_nhom_source": vi("Giả định 35% người đủ tiêu chuẩn dùng PPI kéo dài — chưa có số liệu tại cơ "
+                                        "sở"),
                 "dropout_source": vi("Giả định 10% hồ sơ thiếu dữ liệu theo dõi — chưa có nguồn y văn"),
                 **_CO_XAC_NHAN_G3,
                 "powered_for_outcome": kc_tt["name"],
