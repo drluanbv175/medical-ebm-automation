@@ -29,7 +29,8 @@ LÀM GÌ
        CI, giấu R và SPSS: một tệp không nạp được làm dừng cả mảnh bộ thử) · he_that (các test «hệ THẬT» từng
        làm CI đỏ: sổ phân công công cụ, tiêu chuẩn agent, nguyên tắc cổng, sổ chuẩn, manifest, sổ đột biến).
      • goc: bien_dich · da_nen (`tools/kiem_tuong_thich_da_nen.py`, đỏ khi mã ≥ 2 như CI) · dinh_tuyen_agent
-       (`tools/verify_agent_routing.py --strict`) · suc_khoe_agent (`tools/kiem_suc_khoe_agent.py`) · ban_sao (nhắc
+       (`tools/verify_agent_routing.py --strict`) · suc_khoe_agent (`tools/kiem_suc_khoe_agent.py`) · quet_cay (các
+       phép thử quét CẢ CÂY mã: đỏ vì một tệp mới bất kỳ, nên chạy «phép thử liên quan» không gặp) · ban_sao (nhắc
        🟡 khi bản công cụ này ở hai repo lệch nhau — KHÔNG chặn).
   4. Fail-closed: công cụ con chết/hết giờ ⇒ ĐỎ; công cụ con in dấu lỗi (🔴, «✗ », «SỔ LỆCH», Traceback) mà mã thoát 0
      ⇒ ĐỎ (bắt lớp lỗi «kiểm sổ in lỗi mà mã thoát 0»). Công cụ/test vắng ở commit được kiểm, thiếu ruff/pytest, không
@@ -130,6 +131,23 @@ NUT_HE_THAT_Y_KHOA = (
     # 51060652983: mô-đun dùng chung nhập thư viện ngoài THU_VIEN_CHUOI_CONG (lxml, 22/12)
     "tests/test_moi_truong_venv_20261118.py::test_danh_sach_thu_vien_phu_du_cay_import_cua_moi_diem_vao",
     "tests/test_doi_chieu_nguon_g0_20261216.py::test_chot_noi_dung_g0_khong_keo_thu_vien_api_vao_chuoi_cong",
+)
+
+# Phép thử của repo gốc quét CẢ CÂY mã. Một tệp mới ở đâu cũng làm chúng đỏ, mà tên chúng không dính gì tới tệp đó, nên
+# người sửa chạy «phép thử liên quan» sẽ không gặp. 25/12/2026: PR gốc 952 đỏ cả ba lane vì đúng một phép thử loại này
+# (công cụ mới ghi cứng `~/.claude`). Cả danh sách chạy khoảng 10 giây.
+NUT_QUET_CAY_GOC = (
+    "tools/test_thu_muc_claude_20261222.py::test_khong_con_cho_nao_ghi_cung_thu_muc_cau_hinh",
+    "tools/test_email_lien_he_20260927.py::test_khong_email_ca_nhan_viet_cung_trong_ma",
+    "tools/test_an09_khong_track_trang_thai_harness_20261003.py::test_khong_tep_trang_thai_harness_nao_bi_track",
+    "tools/test_kin_mang_mo_rong_20261212.py::test_khong_tep_nao_o_tools_nhap_socket_c_truc_tiep",
+    "tools/test_kin_mang_chot_ket_noi_20261212.py::test_moi_tep_trong_so_chot_va_ho_ket_noi_deu_kin_mang",
+    "tools/test_endnote_ket_noi_20261019.py::test_khong_chuoi_lenh_nao_chua_delete_record",
+    "tools/test_endnote_doc_khong_khoa_20261222.py::test_khong_cong_cu_nao_khac_mo_thang_thu_vien",
+    "tools/test_cong_toan_van_tuong_phi_20261015.py::test_moi_noi_goi_truyen_nguyen_van_html",
+    "tools/test_lenh_kiem_rut_bai_co_co_20261223.py::test_moi_huong_dan_deu_mang_co",
+    "tools/test_obsidian_bases_20261202.py::"
+    "test_khong_cong_cu_hay_chot_nao_con_noi_duong_dan_vault_bang_ten_thu_muc_cu",
 )
 
 # Môi trường hermetic giống `scripts/run_offline_ci.sh` (không khoá API, chặn mạng, nguồn giả).
@@ -446,6 +464,14 @@ def b_he_that(bc: BoiCanh, nut: Sequence[str] = NUT_HE_THAT_Y_KHOA) -> KetQua:
                   "sổ chuẩn, nguyên tắc cổng, manifest) khi thêm công cụ/agent/tiêu chí")
 
 
+def b_quet_cay(bc: BoiCanh) -> KetQua:
+    """Phép thử quét cả cây mã của repo gốc (`NUT_QUET_CAY_GOC`), chạy trên đúng commit sắp đẩy."""
+    kq = b_he_that(bc, NUT_QUET_CAY_GOC)
+    if kq.trang_thai == DO:
+        kq.goi_y = "sửa tệp mà phép thử nêu tên (thường là tệp vừa thêm): python -m pytest -q <node>"
+    return kq
+
+
 def b_da_nen(bc: BoiCanh) -> KetQua:
     """Chốt đa nền R1–R7 repo gốc — CI chỉ đỏ khi mã ≥ 2 (🔴); mã 1 là 🟡 tồn kho."""
     cc = bc.goc / "tools" / "kiem_tuong_thich_da_nen.py"
@@ -526,6 +552,7 @@ HO_SO: Dict[str, List[Buoc]] = {
         ("suc_khoe_agent", _buoc_lenh("tools/kiem_suc_khoe_agent.py",
                                       goi_y="python tools/enforce_agent_guardrails.py → "
                                             "python tools/kiem_suc_khoe_agent.py")),
+        ("quet_cay", b_quet_cay),
         ("ban_sao", b_ban_sao),
     ],
 }

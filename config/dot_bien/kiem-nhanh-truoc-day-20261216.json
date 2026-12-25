@@ -168,6 +168,22 @@
    "cu": "    if not any(p.endswith(\".py\") for _, p in bc.doi):\n        return KetQua(BO_QUA, [\"không có tệp .py đổi\"])\n    ma_pt",
    "moi": "    if not any(p.endswith(\".py\") and t != \"D\" for t, p in bc.doi):\n        return KetQua(BO_QUA, [\"không có tệp .py đổi\"])\n    ma_pt",
    "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_nap_ca_phep_thu_khong_doi_khi_mo_dun_no_dung_da_doi"
+  },
+  {
+   "ma": "KN-QUET-CAY-BUOC",
+   "chot": "[kiem_nhanh] hồ sơ repo gốc không còn bước chạy các phép thử quét cả cây",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "        (\"quet_cay\", b_quet_cay),\n",
+   "moi": "        (\"quet_cay\", b_ban_sao),\n",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_repo_goc_chay_phep_thu_quet_ca_cay_truoc_khi_day"
+  },
+  {
+   "ma": "KN-QUET-CAY-DANH-SACH",
+   "chot": "[kiem_nhanh] bước quét cả cây không chạy đúng danh sách phép thử",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "    kq = b_he_that(bc, NUT_QUET_CAY_GOC)\n",
+   "moi": "    kq = b_he_that(bc, ())\n",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_repo_goc_chay_phep_thu_quet_ca_cay_truoc_khi_day"
   }
  ]
 }

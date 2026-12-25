@@ -153,6 +153,21 @@ def test_nhan_ho_so():
     assert KN.nhan_ho_so(ROOT) == "y_khoa"
 
 
+def test_repo_goc_chay_phep_thu_quet_ca_cay_truoc_khi_day(tmp_path, monkeypatch):
+    """25/12/2026: PR gốc 952 đỏ ở cả ba lane vì một phép thử quét cả cây mã; tên nó không dính gì tới tệp mới nên lượt
+    «phép thử liên quan» chạy ở máy không gặp."""
+    assert dict(KN.HO_SO["goc"])["quet_cay"] is KN.b_quet_cay
+    _ghi(tmp_path / "tools" / "test_quet.py", "from pathlib import Path\n\n\ndef test_cam():\n"
+         "    assert [p.name for p in Path(__file__).parent.glob('moi*.py') if 'CAM' in p.read_text()] == []\n")
+    monkeypatch.setattr(KN, "NUT_QUET_CAY_GOC", ("tools/test_quet.py::test_cam",))
+    bc = KN.BoiCanh(goc=tmp_path, ho_so="goc", sha="x", nen="y", doi=[("A", "tools/moi.py")])
+    _ghi(tmp_path / "tools" / "moi.py", "X = 'CAM'\n")
+    kq = KN.b_quet_cay(bc)
+    assert kq.trang_thai == KN.DO and "test_cam" in " ".join(kq.chi_tiet) and "tệp" in kq.goi_y
+    _ghi(tmp_path / "tools" / "moi.py", "X = 'duoc'\n")
+    assert KN.b_quet_cay(bc).trang_thai == KN.XANH
+
+
 # ───────────── tích hợp trên repo git giả ─────────────
 
 @can_git
