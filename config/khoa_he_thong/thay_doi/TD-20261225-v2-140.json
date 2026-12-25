@@ -1,0 +1,35 @@
+{
+ "ma": "TD-20261225-v2-140",
+ "phien_ban": 2,
+ "luc": "2026-12-25T04:05:50Z",
+ "ly_do": "Hạ chữ in hoa nhấn mạnh và viết hoa chữ đầu câu không còn đổi nghĩa chữ viết tắt, tên riêng, ký hiệu: đề cương nộp từng viết «đmv», «fine–gray», «ICER = δc/δe», «EGFR» thay cho «eGFR», «Β» Hy Lạp hoa thay cho «β»; cửa ra từng viết «ai không được liệt kê là tác giả». Nay bốn chỗ hạ chữ hoa và bốn bộ sinh văn bản dùng chung luật ở chuan_trinh_bay; bản nộp gỡ được câu đối chiếu cỡ mẫu khi số có dấu chấm hàng nghìn",
+ "tep": [
+  "config/dot_bien/chu-viet-tat-giu-hoa-20261225.json",
+  "config/dot_bien/nhan-giua-cau-20261225.json",
+  "tests/test_g7_bien_the_k18_20261122.py",
+  "tests/test_giu_chu_viet_tat_20261225.py",
+  "tools/bien_the_thiet_ke.py",
+  "tools/chuan_trinh_bay.py",
+  "tools/quyet_dinh_da_chot.py",
+  "tools/run_g7_auto.py",
+  "tools/sinh_de_cuong_nop_hoi_dong.py",
+  "config/dot_bien_dinh_ky.json",
+  "tools/ban_nop_g7.py",
+  "tools/khung_bieu_bang.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "803e660e"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "aa2250fe"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
