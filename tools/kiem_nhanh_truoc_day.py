@@ -465,6 +465,14 @@ def b_thu_doi(bc: BoiCanh) -> KetQua:
 
     with ThreadPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as ex:
         ket = list(ex.map(_mot, tep))
+    # Tệp đỏ chạy lại MỘT MÌNH rồi mới kết luận: hai lượt pytest cùng cây thấy thư mục đề tài tạm của nhau trong
+    # `exports/`, nên chốt «thư mục test sót» đánh đỏ cả lượt dù mọi phép thử đạt (đo 26/12/2026: 16 phép thử đạt).
+    mot_minh = []
+    for i, (p, ma, _out) in enumerate(ket):
+        lai = _mot(p) if ma not in (0, 5, None) else (p, None, "")
+        if lai[1] is not None:
+            ket[i] = lai
+            mot_minh += [p] if lai[1] in (0, 5) else []
     hong = [d.strip() for _p, ma, out in ket if ma not in (0, 5, None)
             for d in ([x for x in out.splitlines() if x.startswith(("FAILED ", "ERROR "))] or duoi(out, 3))]
     cho = [f"⚪ {p}: {out.strip()[:120]}" for p, ma, out in ket if ma is None]
@@ -472,7 +480,8 @@ def b_thu_doi(bc: BoiCanh) -> KetQua:
         return KetQua(DO, hong[:12] + cho, "chạy lại tệp đỏ: python -m pytest -q <tệp>")
     if cho:
         return KetQua(CHUA_DO, cho[:12])
-    return KetQua(XANH, [f"{len(tep)} tệp phép thử đã đổi đều xanh"])
+    return KetQua(XANH, [f"{len(tep)} tệp phép thử đã đổi đều xanh"]
+                  + [f"đỏ khi chạy cùng lúc với tệp khác, xanh khi chạy một mình: {p}" for p in mot_minh[:12]])
 
 
 def nut_co_that(goc: Path, nut: str) -> bool:

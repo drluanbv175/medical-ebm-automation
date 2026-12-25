@@ -224,6 +224,22 @@
    "cu": "them_env={**MOI_TRUONG_OFFLINE, **GIAU_R_SPSS}, tran=con))",
    "moi": "them_env=MOI_TRUONG_OFFLINE, tran=con))",
    "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_tep_thu_doi_chay_trong_dieu_kien_khong_co_r"
+  },
+  {
+   "ma": "KN-THU-DOI-MOT-MINH",
+   "chot": "[kiem_nhanh 26/12] tệp đỏ vì chạy cùng lúc với tệp khác không được chạy lại một mình",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "        lai = _mot(p) if ma not in (0, 5, None) else (p, None, \"\")\n",
+   "moi": "        lai = (p, None, \"\")\n",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_tep_thu_do_vi_chay_cung_luc_thi_chay_lai_mot_minh"
+  },
+  {
+   "ma": "KN-THU-DOI-NEU-TEN",
+   "chot": "[kiem_nhanh 26/12] tệp chỉ xanh khi chạy một mình không được nêu tên",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "            mot_minh += [p] if lai[1] in (0, 5) else []\n",
+   "moi": "            mot_minh += []\n",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_tep_thu_do_vi_chay_cung_luc_thi_chay_lai_mot_minh"
   }
  ]
 }

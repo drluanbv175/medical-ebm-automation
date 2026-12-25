@@ -314,6 +314,27 @@ def test_chay_tep_thu_vua_doi_va_chi_tep_do(repo_gia):
 
 
 @can_git
+def test_tep_thu_do_vi_chay_cung_luc_thi_chay_lai_mot_minh(repo_gia):
+    """26/12/2026: hai lượt pytest cùng cây thấy thư mục tạm của nhau nên lượt đạt hết phép thử vẫn mã 1. Tệp đỏ chạy
+    lại một mình; xanh thì tính xanh và nêu tên, vẫn đỏ thì là đỏ."""
+    than = ("import time\nfrom pathlib import Path\n\nDAU = Path(__file__).resolve().parents[1] / 'dau'\n\n\n"
+            "def test_mot_minh():\n    DAU.mkdir(exist_ok=True)\n    toi = DAU / Path(__file__).stem\n"
+            "    lan_dau = not (DAU / (toi.name + '.roi')).exists()\n    (DAU / (toi.name + '.roi')).touch()\n"
+            "    assert not lan_dau, 'lượt đầu thấy thư mục của lượt khác'\n    toi.touch()\n    time.sleep(0.6)\n"
+            "    khac = [d.name for d in DAU.iterdir() if d.suffix != '.roi' and d != toi]\n    toi.unlink()\n"
+            "    assert khac == []\n")
+    _ghi(repo_gia / "tests" / "test_cap_mot.py", than)
+    _ghi(repo_gia / "tests" / "test_cap_hai.py", than)
+    b = KN.kiem_mot(repo_gia, _commit(repo_gia, "hai tệp"), None, None, ["thu_doi"], False)["buoc"][0]
+    assert b["trang_thai"] == KN.XANH, b
+    ghi = " ".join(b["chi_tiet"])
+    assert "2 tệp phép thử đã đổi đều xanh" in ghi and "xanh khi chạy một mình: tests/test_cap_mot.py" in ghi, b
+    _ghi(repo_gia / "tests" / "test_do_that.py", "def test_do():\n    assert False\n")
+    b = KN.kiem_mot(repo_gia, _commit(repo_gia, "đỏ thật"), None, None, ["thu_doi"], False)["buoc"][0]
+    assert b["trang_thai"] == KN.DO and "test_do_that.py::test_do" in " ".join(b["chi_tiet"]), b
+
+
+@can_git
 def test_tep_thu_chua_kip_chay_la_chua_do(repo_gia, monkeypatch):
     monkeypatch.setattr(KN, "TRAN_GIAY_THU_DOI", 0)
     _ghi(repo_gia / "tests" / "test_mau.py", "def test_dem():\n    pass\n")
