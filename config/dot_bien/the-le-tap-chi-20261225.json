@@ -720,6 +720,14 @@
    "cu": "                             hang=(bang1_in_g7(kq.get(\"tom_tat_g6\"))[0] or {}).get(\"rows\"),",
    "moi": "                             hang=None,",
    "test": "tests/test_g7_tu_dien_ket_qua_g6_20261115.py::test_dau_cuoi_g7_doc_tu_dien_g5_that_va_dung_nhap_tu_g6"
+  },
+  {
+   "ma": "GL-PHAN-RIENG-BAI-GOC",
+   "chot": "[Thể lệ tạp chí đích 26/12] kịch bản giả lập thừa hưởng tên bài, tóm tắt tiếng Anh của đề tài khác",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "        if cua(b).get(\"ban_nop\") in rieng:",
+   "moi": "        if False:",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_kich_ban_gia_lap_khong_thua_huong_ten_va_tom_tat_tieng_anh_cua_bai_khac"
   }
  ]
 }

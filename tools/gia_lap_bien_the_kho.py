@@ -600,6 +600,21 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     import gia_lap_doi_chung as GDC  # noqa: PLC0415
 
     kb.update(GDC.kich_ban_doi_chung())
+    return _bo_phan_rieng_cua_bai_goc(kb, GL.KICH_BAN)
+
+
+def _bo_phan_rieng_cua_bai_goc(kb: Dict[str, Dict[str, Any]], goc: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
+    """Tên bài, tóm tắt tiếng Anh (`tac_gia_G7.ban_nop`), tạp chí đích là của riêng một bài; biến thể không dùng lại.
+    26/12/2026: bảy kịch bản cắt ngang chép nguyên của bài tăng huyết áp gốc, dù đề tài khác hẳn; bài PLS-SEM sập vì câu
+    tiếng Anh ấy đòi số người có huyết áp được kiểm soát."""
+    def cua(b: Dict[str, Any]) -> Dict[str, Any]:
+        return (b.get("ho_so_tron_vong") or {}).get("tac_gia_G7") or {}
+
+    rieng = [cua(b)["ban_nop"] for b in goc.values() if cua(b).get("ban_nop")]
+    for b in kb.values():
+        if cua(b).get("ban_nop") in rieng:
+            b["ho_so_tron_vong"] = {**b["ho_so_tron_vong"], "tac_gia_G7": {
+                k: v for k, v in cua(b).items() if k not in ("ban_nop", "target_journal")}}
     return kb
 
 

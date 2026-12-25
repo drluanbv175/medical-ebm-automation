@@ -825,3 +825,18 @@ Chữ.
                          ("**Methods:** B.\n\n", "", "ABSTRACT có 3 phần")):
         vp = KB.do_the_le(dung.replace(cu, moi, 1), gh)["vi_pham"]
         assert len(vp) == 1 and loi in vp[0], (loi, vp)
+
+
+def test_kich_ban_gia_lap_khong_thua_huong_ten_va_tom_tat_tieng_anh_cua_bai_khac():
+    """26/12/2026: bảy kịch bản cắt ngang chép nguyên tên bài, tóm tắt tiếng Anh, tạp chí đích của bài tăng huyết áp.
+    Chỉ bản chân thực của chính bài ấy được giữ, vì cùng câu hỏi và cùng kết cục."""
+    import gia_lap_dinh_ky as GDK  # noqa: PLC0415
+    import gia_lap_tron_vong as GLTV  # noqa: PLC0415
+
+    moi = {**GDK.KICH_BAN, **GLTV._kich_ban_kho()}
+    for khoa in ("ban_nop", "target_journal"):
+        co = {ma for ma, b in moi.items()
+              if ((b.get("ho_so_tron_vong") or {}).get("tac_gia_G7") or {}).get(khoa)}
+        assert co == {"cat_ngang_mo_ta", "cross_sectional_chan_thuc"}, (khoa, co)
+    # phần còn lại của tác giả vẫn thừa hưởng
+    assert moi["cat_ngang_pls_sem"]["ho_so_tron_vong"]["tac_gia_G7"]["data_sharing_statement"]
