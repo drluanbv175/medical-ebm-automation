@@ -2,6 +2,7 @@
 «thang_thu», «diem_xu_huong», «loang_xuong», «ha_tt» trên trục và trong chú thích, vì hàm vẽ lấy thẳng tên cột."""
 from __future__ import annotations
 
+import copy
 import sys
 from pathlib import Path
 
@@ -194,8 +195,9 @@ TU_DIEN_CT = {
 
 
 def _chu_thich(monkeypatch, tmp_path, ts, df, nhan=None, ngon_ngu="vi", bo=()):
-    """Chú thích của các hình một phân tích, không vẽ hình: `bo` là (mô-đun, hàm vẽ) được thay bằng hàm rỗng."""
-    monkeypatch.setattr(HG, "_nhan_tu_dien", lambda d, study: nhan or TU_DIEN_CT)
+    """Chú thích của các hình một phân tích, không vẽ hình: `bo` là (mô-đun, hàm vẽ) được thay bằng hàm rỗng. Từ điển
+    trả bản sao mỗi lần gọi như bộ đọc tệp thật: `_nhan_de_tai` ghi thêm biến phái sinh vào từ điển nhận được."""
+    monkeypatch.setattr(HG, "_nhan_tu_dien", lambda d, study: copy.deepcopy(nhan or TU_DIEN_CT))
     da_goi = []
     for mo_dun, ham in bo:
         monkeypatch.setattr(mo_dun, ham, lambda *a, **k: da_goi.append((a, k)))
