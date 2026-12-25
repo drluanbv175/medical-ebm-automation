@@ -2439,7 +2439,9 @@ def truong(hd: Optional[Dict[str, Any]], *khoa: str) -> Any:
 
 def _ha_chu_dau(x: str) -> str:
     """Hạ chữ đầu để nối giữa câu — trừ chữ viết tắt («ĐN2», «MI», «T-score»: chữ thứ hai không phải chữ thường)."""
-    return x[:1].lower() + x[1:] if x[1:2].islower() or x[1:2].isspace() else x
+    import quyet_dinh_da_chot as QD  # noqa: PLC0415
+
+    return QD.ha_chu_dau(x)
 
 
 def _quan_the_chinh_bai_bao(v: str) -> str:
@@ -2484,7 +2486,7 @@ def tom_tat_g7(hd: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     tc = [(k, _sach(v)) for k, v in cac_nhan(hd, 9) if k in NHAN_TIN_CAY]
     tc = [(k, v) for k, v in tc if v and "[CẦN" not in v.upper()]
     if tc:
-        ra["tin_cay"] = "; ".join(f"{k}: {v[:1].lower() + v[1:]}" for k, v in tc)
+        ra["tin_cay"] = "; ".join(f"{k}: {_ha_chu_dau(v)}" for k, v in tc)
     gt = truong(hd, "gia_thuyet") or {}
     if isinstance(gt.get("alpha"), (int, float)):
         ra["alpha"] = gt["alpha"]

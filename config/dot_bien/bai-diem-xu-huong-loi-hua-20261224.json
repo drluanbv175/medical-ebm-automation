@@ -92,9 +92,9 @@
     {
       "ma": "CHU-VIET-TAT",
       "chot": "[Đọc bản sạch như phản biện 24/12] «iPTW», «t-score» giữa câu",
-      "tep": "tools/hop_dong_sap.py",
-      "cu": "    return x[:1].lower() + x[1:] if x[1:2].islower() or x[1:2].isspace() else x",
-      "moi": "    return x[:1].lower() + x[1:]",
+      "tep": "tools/quyet_dinh_da_chot.py",
+      "cu": "    giu = any(c.isupper() or c.isdigit() for c in tu[1:]) or (tu[:1].isascii() and not tu[1:2].isalpha())\n",
+      "moi": "    giu = False\n",
       "test": "tests/test_bai_diem_xu_huong_va_loi_hua_20261224.py::test_ha_chu_dau_giu_chu_viet_tat"
     },
     {

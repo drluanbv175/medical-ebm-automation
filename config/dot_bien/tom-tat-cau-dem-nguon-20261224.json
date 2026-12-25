@@ -72,6 +72,30 @@
       "cu": "so = Decimal(repr(float(x))).quantize(Decimal(1).scaleb(-le), rounding=ROUND_HALF_UP)",
       "moi": "so = Decimal(repr(float(x))).quantize(Decimal(1).scaleb(-le), rounding=\"ROUND_HALF_DOWN\")",
       "test": "tests/test_trich_dan_gioi_thieu_tom_tat_20261224.py::test_bo_gia_lap_lam_tron_nhu_ban_nop"
+    },
+    {
+      "ma": "TLD-QUAN-SAT-TU-KHAI",
+      "chot": "[G7 Giới thiệu] bài tự khai thiết kế quan sát không được dẫn làm thử nghiệm",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "quan_sat = nhom == \"rct\" and SDC.la_quan_sat_tu_khai(bai.get(\"title\"))",
+      "moi": "quan_sat = False",
+      "test": "tests/test_trich_dan_gioi_thieu_tom_tat_20261224.py::test_bai_tu_khai_quan_sat_khong_duoc_dan_lam_thu_nghiem"
+    },
+    {
+      "ma": "TLD-QUAN-SAT-NHOM",
+      "chot": "[G7 Giới thiệu] chỉ đổi nhóm bài mang nhãn thử nghiệm, tổng quan giữ nguyên",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "quan_sat = nhom == \"rct\" and SDC.la_quan_sat_tu_khai(bai.get(\"title\"))",
+      "moi": "quan_sat = SDC.la_quan_sat_tu_khai(bai.get(\"title\"))",
+      "test": "tests/test_trich_dan_gioi_thieu_tom_tat_20261224.py::test_bai_tu_khai_quan_sat_khong_duoc_dan_lam_thu_nghiem"
+    },
+    {
+      "ma": "TLD-KHONG-NGAU-NHIEN",
+      "chot": "[Đề cương · G7] mô phỏng thử nghiệm đích, ngẫu nhiên Mendel không là thử nghiệm",
+      "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+      "cu": "    return bool(_QUAN_SAT_TU_KHAI.search(t) or _KHONG_NGAU_NHIEN.search(t))\n",
+      "moi": "    return bool(_QUAN_SAT_TU_KHAI.search(t))\n",
+      "test": "tests/test_trich_dan_gioi_thieu_tom_tat_20261224.py::test_bai_tu_khai_quan_sat_khong_duoc_dan_lam_thu_nghiem"
     }
   ]
 }

@@ -98,6 +98,13 @@ TEN_MO_HINH = {
 }
 
 
+def _ha_dau(cum: Any) -> str:
+    """Hạ chữ đầu để ghép vào giữa câu, giữ chữ viết tắt («HbA1c», «RoB 2»)."""
+    import quyet_dinh_da_chot as QD  # noqa: PLC0415
+
+    return QD.ha_chu_dau(cum)
+
+
 def _duoi_ten_mo_hinh(truoc: str, ma: str) -> str:
     """Tên mô hình nối sau tiêu đề bảng. 25/12/2026: tiêu đề «Mô hình đa biến Poisson sai số chuẩn vững …» còn nối thêm
     «hồi quy Poisson với sai số chuẩn vững» — tiêu đề đã nêu mô hình thì chỉ nối phần nó chưa nói (theo cụm, sau gán đa
@@ -253,8 +260,7 @@ def _doi_khoi_ten_may(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) 
         return f"{ten}: {chon}" if ten and chon else ten
 
     def _nhan_thuong(b: str) -> str:
-        t = (_nhan(b) or b).split(" (")[0]
-        return t[:1].lower() + t[1:] if t[1:2].islower() else t
+        return _ha_dau((_nhan(b) or b).split(" (")[0])
 
     d = re.sub(r"^(- )`[A-Za-z0-9_]+` — ", r"\1", d)
     # 24/12/2026: mốc và tổng thời gian theo dõi mang đơn vị của cột thời gian — lấy từ ngoặc cuối của nhãn từ điển
@@ -496,7 +502,7 @@ def _nhom_cua(out_dir: Path, nhan: Mapping[str, Any]) -> Dict[str, str]:
     for k, v in G7.ten_muc_co_khong((nhan.get(bien) or {}).get("nhan"), ma or {}).items():
         ten = str(v).strip()
         if ten:
-            ten = ten[:1].lower() + ten[1:] if ten[1:2].islower() else ten
+            ten = _ha_dau(ten)
             ra[str(k)] = ra[f"{k}.0"] = ten
     return ra
 
@@ -1118,7 +1124,7 @@ def _cau_ngoai_bang(khoi: List[List[str]], co_dong: Optional[set], bo_qua: Tuple
             continue
         chu = _LY_DO_SAU_TEN.sub(r"\1", re.sub(r" — _[^_]+_$", "", tieu_de)).rstrip(" .;")
         chu = re.sub(r"^Nhóm nhỏ tiền định: ", "nhóm nhỏ ", chu)
-        ten.append(chu[:1].lower() + chu[1:] if chu[1:2].islower() else chu)
+        ten.append(_ha_dau(chu))
     if not ten:
         return []
     return [f"Phân tích định trước không nằm trong bảng trên, số ở phần Kết quả bổ sung: {'; '.join(ten)}.  ", ""]

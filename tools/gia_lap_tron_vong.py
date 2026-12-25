@@ -5017,16 +5017,18 @@ class TronVong:
     def _xep_cinema_tac_gia(self, dt: Mapping[str, Any]) -> Optional[Tuple[str, str]]:
         """Vai nhóm tác giả gộp mạng lưới (11/12/2026, YC-06): chấm độ tin cậy CINeMA (Nikolakopoulou 2020, PMID
         32243458) cho TỪNG so sánh với can thiệp tham chiếu theo luật ĐỊNH TRƯỚC trên kết quả G6 đã có — sai lệch trong
-        nghiên cứu (từ một phần tư số thử nghiệm RoB 2 nguy cơ cao ⇒ hạ một bậc), sai lệch báo cáo (dưới 10 thử nghiệm
+        nghiên cứu (từ một phần tư số thử nghiệm TRỰC TIẾP của so sánh đó có RoB 2 nguy cơ cao ⇒ hạ một bậc; so sánh
+        không có thử nghiệm trực tiếp thì xét cả mạng lưới), sai lệch báo cáo (dưới 10 thử nghiệm
         mỗi so sánh: không kiểm được bằng phễu, không hạ — tìm cả sổ đăng ký), gián tiếp (PICO khớp: không hạ), không
         chính xác (KTC 95% của HR chứa 1 ⇒ hạ một bậc), không đồng nhất (I² từ 50% ⇒ hạ một bậc), không nhất quán (p
         giữa thiết kế < 0,05 hoặc tách nút của chính so sánh đó p < 0,05 ⇒ hạ một bậc). Mức của SO SÁNH CHÍNH (can thiệp
         có nhiều thử nghiệm đối đầu trực tiếp với tham chiếu nhất) ghi vào `grade_certainty`; lý do nêu mọi so sánh."""
         ref = str(dt.get("tham_chieu") or "")
-        rob = [str(r.get("rob2_tong") or "").strip() for r in _doc_csv(self.out / TEP_TRICH_XUAT_SR)]
+        trich = [({str(r.get("can_thiep_1") or "").strip(), str(r.get("can_thiep_2") or "").strip()},
+                  str(r.get("rob2_tong") or "").strip()) for r in _doc_csv(self.out / TEP_TRICH_XUAT_SR)]
+        rob = [x for _cap, x in trich]
         if not ref or not rob:
             return None
-        cao = sum(x == "3" for x in rob) / len(rob)
         i2 = float((dt.get("khong_dong_nhat") or {}).get("I2") or 0)
         kn = dt.get("khong_nhat_quan") or {}
         p_giua = kn.get("p_giua")
@@ -5042,9 +5044,12 @@ class TronVong:
                 continue
             c = str(r.get("can_thiep"))
             ha, ly = 0, []
-            if cao >= 0.25:
+            rob_ss = [x for cap, x in trich if cap == {c, ref}] or rob
+            so_cao = sum(x == "3" for x in rob_ss)
+            if so_cao / len(rob_ss) >= 0.25:
                 ha += 1
-                ly.append("sai lệch trong nghiên cứu (hạ một bậc)")
+                ly.append(f"sai lệch trong nghiên cứu — {so_cao}/{len(rob_ss)} thử nghiệm so trực tiếp có RoB 2 "
+                          "nguy cơ cao (hạ một bậc)")
             lo, hi = (r.get("exp") or [None, None, None])[1:3] if r.get("exp") else r.get("ci_95") or [None, None]
             moc = 1.0 if r.get("exp") else 0.0
             if lo is not None and hi is not None and float(lo) <= moc <= float(hi):
@@ -5070,6 +5075,13 @@ class TronVong:
                            "so sánh — dưới 10 thử nghiệm mỗi so sánh nên không kiểm bằng biểu đồ phễu nhưng tìm kiếm "
                            "gồm cả sổ đăng ký thử nghiệm, và PICO của mọi thử nghiệm khớp câu hỏi đã khoá")
 
+    def _loi_cam_on_theo_thiet_ke(self) -> List[Tuple[str, str]]:
+        """Lời cảm ơn của thiết kế KHÔNG có người bệnh tham gia (25/12/2026: bài gộp mạng lưới, ngẫu nhiên Mendel, sinh
+        thái và Delphi từng cảm ơn «người bệnh đã tham gia»); thiết kế khác dùng câu chung."""
+        ma = str((_gp(self._meta(), "G1").get("bien_the_thiet_ke") or {}).get("ma") or "")
+        cau = LOI_CAM_ON_THEO_THIET_KE.get(ma) or LOI_CAM_ON_THEO_THIET_KE.get(self.thiet_ke)
+        return [(r"ho tro ky thuat", f"{cau}; nghiên cứu không nhận tài trợ bên ngoài")] if cau else []
+
     def g7(self) -> None:
         hs = self.kb.get("ho_so_tron_vong") or {}
         tg = hs.get("tac_gia_G7") or {}
@@ -5082,7 +5094,7 @@ class TronVong:
         dg = hs.get("dien_giai") or {}
         gt.update({f"muc_{i}": self._muc_dien_giai(dg, i, gt) for i in range(2, 6)})
         tl = [(m, v.format(**gt)) for m, v in hs.get("tra_loi_G7", [])]
-        self.hoan_thien_tep("G7", a8, tl + list(TRA_LOI_CHUNG), {})
+        self.hoan_thien_tep("G7", a8, tl + self._loi_cam_on_theo_thiet_ke() + list(TRA_LOI_CHUNG), {})
         self._bien_tap_ban_nop(a8)
         rb = hs.get("rut_bai")
         if rb and a8.is_file():
@@ -5927,6 +5939,16 @@ TRA_LOI_G5_G9_CHUNG: Tuple[Tuple[str, str], ...] = (
     (r"nguoi chung kien", "BS. Nguyễn Văn A (chủ nhiệm đề tài)"),
     (r"nguong canh bao thieu", "☑ Ngưỡng cảnh báo thiếu: > 5% ở biến trọng yếu ⇒ rà soát nguồn và báo chủ nhiệm"),
 )
+
+
+#: lời cảm ơn của thiết kế không có người bệnh tham gia (mã biến thể trước, rồi mã thiết kế)
+LOI_CAM_ON_THEO_THIET_KE: Dict[str, str] = {
+    "sr_ma": "Cảm ơn thư viện đơn vị chủ trì đã hỗ trợ truy cập toàn văn",
+    "mendelian_randomization": ("Cảm ơn các nhóm nghiên cứu đã công bố số liệu tóm tắt của nghiên cứu tương quan toàn "
+                                "bộ gen"),
+    "ecological": "Cảm ơn các đơn vị đã cung cấp số liệu tổng hợp theo địa bàn",
+    "consensus_delphi": "Cảm ơn các chuyên gia đã tham gia những vòng khảo sát",
+}
 
 
 # Câu trả lời CHUNG của các vai (thông tin hành chính, không PII thật): mẫu nhãn đã bỏ dấu → giá trị.

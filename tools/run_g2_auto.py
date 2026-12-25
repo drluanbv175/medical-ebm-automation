@@ -1005,11 +1005,10 @@ Link to protocol (pre-print): Chưa có — cập nhật trên PROSPERO khi đă
 """
 
 def _chu_thuong_dau(x: str) -> str:
-    """Hạ chữ cái đầu (để lồng cụm đã chốt vào giữa câu) — giữ nguyên từ viết tắt toàn hoa (SMS, HbA1c…)."""
-    x = str(x or "").strip().rstrip(".")
-    if len(x) > 1 and x[0].isupper() and not x[1].isupper():
-        return x[0].lower() + x[1:]
-    return x
+    """Hạ chữ cái đầu (để lồng cụm đã chốt vào giữa câu) — giữ nguyên từ viết tắt (SMS, HbA1c…)."""
+    import quyet_dinh_da_chot as QD  # noqa: PLC0415
+
+    return QD.ha_chu_dau(str(x or "").strip().rstrip("."))
 
 
 #: Bước 2 của phiếu đồng ý cho thử nghiệm KHÔNG ngẫu nhiên (08/12/2026) — tiếng Việt / tiếng Anh cùng nghĩa.
@@ -1140,7 +1139,7 @@ def _buoc_phong_van_hon_hop(meta: Optional[dict], en: bool = False) -> str:
     ht = str(dt.get("central_phenomenon") or "").strip().rstrip(".")
     return ("Một số anh/chị sẽ được mời tham gia thêm một buổi phỏng vấn sâu"
             + (f" khoảng {tl.group(1)} phút" if tl else "")
-            + (f" về {ht[:1].lower() + ht[1:]}" if ht else "")
+            + (f" về {_chu_thuong_dau(ht)}" if ht else "")
             + "; buổi phỏng vấn chỉ được ghi âm khi anh/chị đồng ý, và anh/chị có thể từ chối phần phỏng vấn mà vẫn "
               "tiếp tục tham gia nghiên cứu.")
 

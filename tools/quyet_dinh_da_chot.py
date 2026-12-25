@@ -104,6 +104,18 @@ def _gp(meta: Mapping[str, Any], cong: str) -> Dict[str, Any]:
     return dict(v) if isinstance(v, Mapping) else {}
 
 
+def ha_chu_dau(cum: Any) -> str:
+    """Hạ chữ đầu để ghép cụm vào giữa câu. GIỮ khi từ đầu là chữ viết tắt hoặc tên riêng có chữ hoa hay chữ số bên
+    trong («SMS», «HbA1c», «RoB 2», «McNemar», «ĐN2»), là nhãn một chữ cái («A so với B») hay dạng «T-score».
+
+    25/12/2026 (đọc bài gộp mạng lưới như phản biện: «roB 2 hai người độc lập»): sáu hàm hạ chữ ở năm tệp mỗi hàm một
+    luật, năm hàm in «hbA1c», «roB 2»; bảy chỗ khác hạ vô điều kiện nên in cả «sMS». Nay một hàm cho mọi nơi."""
+    x = str(cum or "")
+    tu = x.split(maxsplit=1)[0] if x.strip() else ""
+    giu = any(c.isupper() or c.isdigit() for c in tu[1:]) or (tu[:1].isascii() and not tu[1:2].isalpha())
+    return x if giu else x[:1].lower() + x[1:]
+
+
 def co_noi_dung(v: Any) -> bool:
     """Giá trị THẬT: không rỗng, không còn ô trống theo hợp đồng chung (placeholder_contract)."""
     if v is None or v is False:

@@ -5365,7 +5365,7 @@
    "ma": "ITS-SDC-THUONG",
    "chot": "[sơ đồ luồng ITS — điểm thời gian] phần sau « / » giữ chữ hoa đầu",
    "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
-   "cu": "gop = [\" / \".join(x if j == 0 else x[:1].lower() + x[1:]",
+   "cu": "gop = [\" / \".join(x if j == 0 else _nhan_giua_cau(x)",
    "moi": "gop = [\" / \".join(x if j == 0 else x",
    "test": "tests/test_its_so_do_luong_20261205.py"
   },
@@ -13229,7 +13229,7 @@
    "ma": "MN-G7-CAU-DON-VI",
    "chot": "[G7] §6 nêu quần thể và đơn vị phân tích (TREND 10)",
    "tep": "tools/run_g7_auto.py",
-   "cu": "cau_qt = f\"Quần thể và đơn vị phân tích (SAP §1): {qt[:1].lower() + qt[1:]}. \" if qt else \"\"",
+   "cu": "cau_qt = f\"Quần thể và đơn vị phân tích (SAP §1): {_ha_chu_dau(qt)}. \" if qt else \"\"",
    "moi": "cau_qt = \"\"",
    "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
   },

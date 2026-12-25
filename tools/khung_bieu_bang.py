@@ -878,7 +878,7 @@ def _so_do(nc: NguCanh) -> Khung:
            "loại ở mỗi bước, được ghi đầy đủ khi kết thúc thu thập số liệu." if nc.bien_the == "pilot_feasibility" else
            "Số lượng ở từng bước và lý do loại được ghi đầy đủ khi kết thúc thu thập số liệu."]
     if loai:
-        ghi.append(GHI_LY_DO_LOAI + " " + "; ".join(x[:1].lower() + x[1:] for x in loai) + ".")
+        ghi.append(GHI_LY_DO_LOAI + " " + "; ".join(_thuong_dau(x) for x in loai) + ".")
     if luong and any(len(_ly_do_luong(r)) >= 2 for r in luong
                      if (r.get("loai") or "").strip() in ("loai", "ghi_nhan")):
         # `bieu_do_bao_cao.kiem_so_hoc_luong` (G6) đòi tổng chi tiết lý do = số của ô loại ⇒ mỗi trường hợp chỉ tính

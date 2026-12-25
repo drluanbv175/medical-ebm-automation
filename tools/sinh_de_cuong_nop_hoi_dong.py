@@ -163,10 +163,9 @@ _BIEN_BANG_MOT = re.compile(r"`([a-z][a-z0-9_]*)`\s*=\s*1\b(?![.,]?\d)")
 def _nhan_giua_cau(nhan: str) -> str:
     """Nhãn biến lồng vào giữa câu: hạ chữ đầu thường, GIỮ từ viết tắt (17/11/2026 — bản cũ `.lower()` cả nhãn ⇒
     «acei/arb theo kdigo 2022», «uacr», «mt3» trong đề cương BTM)."""
-    nhan = str(nhan or "").strip()
-    if len(nhan) > 1 and nhan[0].isupper() and not nhan[1].isupper():
-        return nhan[0].lower() + nhan[1:]
-    return nhan
+    import quyet_dinh_da_chot as QD  # noqa: PLC0415
+
+    return QD.ha_chu_dau(str(nhan or "").strip())
 
 
 def lam_sach(x: Any) -> str:
@@ -234,11 +233,8 @@ def _cau(x: Any) -> str:
 
 
 def _thuong(x: Any) -> str:
-    """Hạ chữ cái đầu để lồng cụm vào giữa câu (giữ từ viết tắt toàn hoa)."""
-    s = _ha_hoa_nhan_manh(lam_sach(x)).rstrip(".")
-    if len(s) > 1 and s[0].isupper() and not s[1].isupper():
-        return s[0].lower() + s[1:]
-    return s
+    """Hạ chữ cái đầu để lồng cụm vào giữa câu (giữ từ viết tắt)."""
+    return _nhan_giua_cau(_ha_hoa_nhan_manh(lam_sach(x)).rstrip("."))
 
 
 def _hoa_dau(s: str) -> str:
@@ -1188,6 +1184,13 @@ LOAI_DE_CUONG = "Đề cương nghiên cứu (chưa có kết quả)"
 def la_bai_de_cuong(tieu_de: Any) -> bool:
     """Tên bài tự nói là đề cương, kế hoạch phân tích hoặc mô tả thiết kế: chưa có kết quả để làm bằng chứng."""
     return bool(_BAI_DE_CUONG.search(str(tieu_de or "")))
+
+
+def la_quan_sat_tu_khai(tieu_de: Any) -> bool:
+    """Tên bài tự khai thiết kế quan sát hoặc không ngẫu nhiên. PubMed gắn «Randomized Controlled Trial» cả cho phân
+    tích thứ cấp và số liệu nền của thử nghiệm, nên nhãn đó không đủ để gọi bài «… : a cohort study» là thử nghiệm."""
+    t = str(tieu_de or "")
+    return bool(_QUAN_SAT_TU_KHAI.search(t) or _KHONG_NGAU_NHIEN.search(t))
 
 
 #: tên bài tự nói là tài liệu phương pháp hoặc chuẩn báo cáo. Không dò tên viết tắt của chuẩn (TARGET, CARE, RECORD…)
@@ -2296,7 +2299,7 @@ def so_do_chon(n: "Nguon") -> Tuple[List[str], List[str]]:
              else truc).append(b)
     cot = list(theo_nhanh.values())
     # phần sau dấu « / » viết thường chữ đầu (câu dùng nhãn giữa dòng: «… / điểm thời gian sau can thiệp»)
-    gop = [" / ".join(x if j == 0 else x[:1].lower() + x[1:]
+    gop = [" / ".join(x if j == 0 else _nhan_giua_cau(x)
                       for j, x in enumerate(dict.fromkeys(c[i] for c in cot if i < len(c))))
            for i in range(max(map(len, cot), default=0))]
     chinh = list(dict.fromkeys(truc + gop))

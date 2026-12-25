@@ -1346,8 +1346,10 @@ def _so_do_thiet_ke(d: Path, thu_muc: Path, ket: List[Dict[str, Any]], ngon_ngu:
     try:
         BB.ve_so_do_thiet_ke(moc, thu_muc / "g6-so-do-thiet-ke", ngon_ngu)
         ten = [str(c["nhan"]).strip() for c in moc["cua_so"]]
+        import quyet_dinh_da_chot as QD  # noqa: PLC0415
+
         ket.append({**goc, "tep": f"{THU_MUC}/g6-so-do-thiet-ke.png", "trang_thai": "DA_VE",
-                    "mo_ta": "Sơ đồ thiết kế: " + "; ".join(x[:1].lower() + x[1:] for x in ten)})
+                    "mo_ta": "Sơ đồ thiết kế: " + "; ".join(QD.ha_chu_dau(x) for x in ten)})
     except Exception as e:  # noqa: BLE001 — một hình lỗi không làm hỏng các hình khác
         ket.append({**goc, "trang_thai": "LOI", "ly_do": f"{type(e).__name__}: {str(e)[:300]}"})
 

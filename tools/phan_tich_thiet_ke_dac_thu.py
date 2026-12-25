@@ -174,6 +174,7 @@ import json
 import math
 import re
 import shutil
+import statistics
 import subprocess
 import sys
 import tempfile
@@ -1076,6 +1077,9 @@ def chuoi_thoi_gian(hang: List[Dict[str, Any]], outcome: str, thoi_diem: str, sa
         kq = H.hoi_quy_phan_doan([d[2] for d in dong], n_truoc)
     except ValueError as e:
         raise TuChoi(f"chuỗi thời gian — {n_truoc} điểm trước + {len(xs) - n_truoc} điểm sau: {e}") from e
+    # trung bình ± SD từng giai đoạn: mức nền để người đọc đặt mức thay đổi vào (25/12/2026)
+    mo_ta = {f"{ten}_{g}": tinh([d[2] for d in ds]) for g, ds in (("truoc", dong[:n_truoc]), ("sau", dong[n_truoc:]))
+             for ten, tinh in (("tb", statistics.fmean), ("sd", statistics.stdev))}
     san = [k for k in ("muc", "doc", "doc_truoc", "doc_sau") if not kq[k]["df_tho"] >= H.SAN_DF]
     canh_bao = []
     if len(dong) < H.SO_DIEM_TONG_CANH_BAO:
@@ -1085,7 +1089,7 @@ def chuoi_thoi_gian(hang: List[Dict[str, Any]], outcome: str, thoi_diem: str, sa
         canh_bao.append("bậc tự do Satterthwaite dưới 2 đã thay bằng 2 (Turner 2021) cho: " + ", ".join(san))
     if abs(kq["rho"]) >= 0.95:
         canh_bao.append(f"ρ ước lượng = {kq['rho']:.3f} sát biên — kiểm tra xu hướng/mùa vụ chưa mô hình hoá")
-    return {**kq, "n": len(dong), "khoang_cach": kc[0] if kc else None, "don_vi_thoi_gian": thoi_diem,
+    return {**kq, **mo_ta, "n": len(dong), "khoang_cach": kc[0] if kc else None, "don_vi_thoi_gian": thoi_diem,
             "thoi_diem_dau": tg[0], "thoi_diem_can_thiep": tg[n_truoc], "thoi_diem_cuoi": tg[-1],
             "san_df": san, "canh_bao": canh_bao,
             "phuong_phap": ("hồi quy phân đoạn; REML với sai số tự tương quan bậc 1 (Prais–Winsten); bậc tự do "

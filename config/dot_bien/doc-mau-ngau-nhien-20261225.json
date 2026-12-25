@@ -1,0 +1,117 @@
+{
+ "ghi_chu": "25/12/2026 — đọc mẫu ngẫu nhiên các bài giả lập như phản biện: hạ chữ viết tắt, I² gộp mạng lưới, mức nền chuỗi thời gian, bộ giả lập.",
+ "dot_bien": [
+  {
+   "ma": "HCD-MOT-CHU",
+   "chot": "[Đọc mẫu ngẫu nhiên 25/12] «A so với B», «T-score» giữ chữ hoa đầu",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": " or (tu[:1].isascii() and not tu[1:2].isalpha())\n",
+   "moi": "\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py::test_mot_ham_ha_chu_dau_cho_moi_noi"
+  },
+  {
+   "ma": "HCD-CHU-O",
+   "chot": "[Đọc mẫu ngẫu nhiên 25/12] «Ở nhóm nữ» giữa câu vẫn hạ chữ hoa",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "(tu[:1].isascii() and not tu[1:2].isalpha())",
+   "moi": "(not tu[1:2].isalpha())",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py::test_mot_ham_ha_chu_dau_cho_moi_noi"
+  },
+  {
+   "ma": "HCD-G7",
+   "chot": "[Đọc mẫu ngẫu nhiên 25/12] bản thảo hạ chữ bằng hàm chung",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    return QD.ha_chu_dau(str(t or \"\").strip())\n",
+   "moi": "    return (lambda s: s[:1].lower() + s[1:])(str(t or \"\").strip())\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py::test_mot_ham_ha_chu_dau_cho_moi_noi"
+  },
+  {
+   "ma": "HCD-G2",
+   "chot": "[Đọc mẫu ngẫu nhiên 25/12] hồ sơ đạo đức hạ chữ bằng hàm chung",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "    return QD.ha_chu_dau(str(x or \"\").strip().rstrip(\".\"))\n",
+   "moi": "    return (lambda s: s[:1].lower() + s[1:])(str(x or \"\").strip().rstrip(\".\"))\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py::test_mot_ham_ha_chu_dau_cho_moi_noi"
+  },
+  {
+   "ma": "HCD-DE-CUONG",
+   "chot": "[Đọc mẫu ngẫu nhiên 25/12] đề cương hạ chữ bằng hàm chung",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    return QD.ha_chu_dau(str(nhan or \"\").strip())\n",
+   "moi": "    return (lambda s: s[:1].lower() + s[1:])(str(nhan or \"\").strip())\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py::test_mot_ham_ha_chu_dau_cho_moi_noi"
+  },
+  {
+   "ma": "HCD-SAP",
+   "chot": "[Đọc mẫu ngẫu nhiên 25/12] hợp đồng SAP hạ chữ bằng hàm chung",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "    return QD.ha_chu_dau(x)\n",
+   "moi": "    return (lambda s: s[:1].lower() + s[1:])(x)\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py::test_mot_ham_ha_chu_dau_cho_moi_noi"
+  },
+  {
+   "ma": "HCD-BAN-NOP",
+   "chot": "[Đọc mẫu ngẫu nhiên 25/12] bản nộp hạ chữ bằng hàm chung",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    return QD.ha_chu_dau(cum)\n",
+   "moi": "    return (lambda s: s[:1].lower() + s[1:])(cum)\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py::test_mot_ham_ha_chu_dau_cho_moi_noi"
+  },
+  {
+   "ma": "MLG-I2-PHAN-TRAM",
+   "chot": "[Đọc mẫu ngẫu nhiên 25/12] I² của gộp mạng lưới in phần trăm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "f\"sánh; I² = {_pt_g6(kd.get('I2'))} {N}  \")",
+   "moi": "f\"sánh; I² = {_so_g6(kd.get('I2'))} {N}  \")",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py::test_i2_mang_luoi_in_phan_tram"
+  },
+  {
+   "ma": "MLG-CINEMA-SO-SANH",
+   "chot": "[Đọc mẫu ngẫu nhiên 25/12] bộ giả lập xét nguy cơ sai lệch của từng so sánh",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "rob_ss = [x for cap, x in trich if cap == {c, ref}] or rob",
+   "moi": "rob_ss = rob",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py::test_cinema_xet_nguy_co_sai_lech_cua_tung_so_sanh"
+  },
+  {
+   "ma": "GL-CAM-ON-BIEN-THE",
+   "chot": "[Đọc mẫu ngẫu nhiên 25/12] lời cảm ơn của bài sinh thái, Delphi, ngẫu nhiên Mendel",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "cau = LOI_CAM_ON_THEO_THIET_KE.get(ma) or LOI_CAM_ON_THEO_THIET_KE.get(self.thiet_ke)",
+   "moi": "cau = LOI_CAM_ON_THEO_THIET_KE.get(self.thiet_ke)",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py::test_loi_cam_on_theo_thiet_ke"
+  },
+  {
+   "ma": "ITS-MUC-NEN-GIAI-DOAN",
+   "chot": "[Đọc mẫu ngẫu nhiên 25/12] trung bình từng giai đoạn lấy đúng giai đoạn",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "for g, ds in ((\"truoc\", dong[:n_truoc]), (\"sau\", dong[n_truoc:]))",
+   "moi": "for g, ds in ((\"truoc\", dong), (\"sau\", dong[n_truoc:]))",
+   "test": "tests/test_its_g6_20261204.py::test_tinh_sap_xep_theo_thoi_diem_va_khop_ham_g3"
+  },
+  {
+   "ma": "ITS-MUC-NEN-SD",
+   "chot": "[Đọc mẫu ngẫu nhiên 25/12] SD từng giai đoạn là SD mẫu",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "(\"sd\", statistics.stdev))}",
+   "moi": "(\"sd\", statistics.pstdev))}",
+   "test": "tests/test_its_g6_20261204.py::test_tinh_sap_xep_theo_thoi_diem_va_khop_ham_g3"
+  },
+  {
+   "ma": "ITS-MUC-NEN-G7",
+   "chot": "[Đọc mẫu ngẫu nhiên 25/12] bản thảo chuỗi thời gian nêu mức nền",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if all(_la_so(kq.get(k)) for k in (\"tb_truoc\", \"sd_truoc\", \"tb_sau\", \"sd_sau\")):\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_its_gia_lap_20261204.py::test_ket_qua_g6_its_neu_muc_nen_tung_giai_doan"
+  },
+  {
+   "ma": "ITS-MUC-NEN-THIEU",
+   "chot": "[Đọc mẫu ngẫu nhiên 25/12] tóm tắt G6 cũ chưa có mức nền thì không in ô trống",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if all(_la_so(kq.get(k)) for k in (\"tb_truoc\", \"sd_truoc\", \"tb_sau\", \"sd_sau\")):\n",
+   "moi": "        if True:\n",
+   "test": "tests/test_its_gia_lap_20261204.py::test_ket_qua_g6_its_neu_muc_nen_tung_giai_doan"
+  }
+ ]
+}

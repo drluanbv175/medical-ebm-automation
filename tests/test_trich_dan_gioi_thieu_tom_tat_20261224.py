@@ -38,6 +38,25 @@ def test_nhom_bai_lay_ba_nhom_cau_dem_va_quan_sat():
     assert G7.nhom_bai_g0({}) == {}
 
 
+def test_bai_tu_khai_quan_sat_khong_duoc_dan_lam_thu_nghiem():
+    """25/12/2026 (đọc bài cắt ngang như phản biện): PubMed gắn «Randomized Controlled Trial» cho phân tích thứ cấp của
+    thử nghiệm, câu «ghi nhận 19 thử nghiệm ngẫu nhiên» từng dẫn một bài tên tự ghi «a cross-sectional study»."""
+    ten = {"1": "Factors associated with blood pressure control: a cross-sectional study",
+           "2": "Drug X and fractures in elderly women: a prospective cohort study",
+           "3": "Barriers to adherence: A Cross-sectional Analysis from the Y Trial",
+           "4": "Drug X versus placebo: a target trial emulation",
+           "5": "Effect of a smartphone application on hypertension control",
+           "6": "Drug X in heart failure: a secondary analysis of the Y randomized trial"}
+    raw = {"rct": [{"pmid": k, "title": v} for k, v in ten.items()],
+           "sr_ma": [{"pmid": "7", "title": "Drug X and fractures: a cohort study and meta-analysis"}]}
+    nhom = G7.nhom_bai_g0(raw)
+    assert {k for k, v in nhom.items() if v == {"rct"}} == {"5", "6"}
+    assert {k for k, v in nhom.items() if v == {"observational"}} == {"1", "2", "3", "4"} and nhom["7"] == {"sr_ma"}
+    dem = {"sr_ma": 0, "rct": 19, "guideline": 0}
+    # câu đếm thử nghiệm dẫn [5][6]; đề tài quan sát dẫn bài quan sát cho câu «trên thế giới»
+    assert G7.trich_dan_gioi_thieu_g7(sorted(ten), nhom, dem, quan_sat=True) == ("[5][6]", "[1][2]")
+
+
 @pytest.mark.parametrize("dem, dem_nguon, the_gioi, quan_sat", [
     ({"sr_ma": 27, "rct": 70, "guideline": 0}, "[2][3][4]", "[2][3]", "[1]"),
     ({"sr_ma": 1, "rct": 1, "guideline": 2}, "[2][3][5]", "[4]", "[4][1]"),   # đủ ba nhóm thì mỗi nhóm một bài

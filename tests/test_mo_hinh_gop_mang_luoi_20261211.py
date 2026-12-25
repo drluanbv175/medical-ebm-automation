@@ -645,6 +645,68 @@ def test_g7_ly_do_thiet_ke_mang_luoi_o_gioi_thieu(tmp_path):
     assert ly_do not in "\n".join(G7._khoi_tong_quan_bien_the_g7(tmp_path, o, {})["gioi_thieu"])
 
 
+def test_cinema_xet_nguy_co_sai_lech_cua_tung_so_sanh(tmp_path):
+    """25/12/2026 (đọc bài gộp mạng lưới như phản biện): hai trong sáu thử nghiệm so GLP-1 RA với giả dược có RoB 2
+    nguy cơ cao mà vai tác giả chấm «cao (không hạ bậc)» vì xét tỷ lệ của cả mạng lưới (4/24)."""
+    import types
+
+    tep = tmp_path / GL.TEP_TRICH_XUAT_SR
+    tep.parent.mkdir(parents=True)
+    cap = [("A", "P", 1)] * 7 + [("B", "P", 3)] * 2 + [("P", "B", 1)] * 4 + [("A", "B", 1)] * 3
+    tep.write_text("study,can_thiep_1,can_thiep_2,rob2_tong\n" + "".join(
+        f"T{i},{a},{b},{r}\n" for i, (a, b, r) in enumerate(cap)), encoding="utf-8", newline="\n")
+    tv = types.SimpleNamespace(out=tmp_path, MUC_GRADE_THU_TU=GL.TronVong.MUC_GRADE_THU_TU)
+    dt = {"tham_chieu": "P", "khong_dong_nhat": {"I2": 0.1}, "khong_nhat_quan": {"p_giua": 0.7},
+          "canh": {"A vs P": 7, "B vs P": 6, "A vs B": 3},
+          "ngau_nhien": [{"can_thiep": "A", "doi_chung": "P", "exp": [0.7, 0.6, 0.8]},
+                         {"can_thiep": "B", "doi_chung": "P", "exp": [0.9, 0.8, 0.95]}]}
+    muc, ly = GL.TronVong._xep_cinema_tac_gia(tv, dt)
+    assert muc == "cao" and "A so với P: cao (không hạ bậc)" in ly
+    assert "B so với P: trung bình (sai lệch trong nghiên cứu — 2/6 thử nghiệm so trực tiếp" in ly
+
+
+def test_i2_mang_luoi_in_phan_tram():
+    """25/12/2026: bản thảo in «I² = 0,185 (tỷ lệ, không phải phần trăm)» trong khi Tóm tắt viết 18,5%."""
+    import run_g7_auto as G7
+
+    kd = {"Q": 25.8, "df": 21, "p": 0.216, "tau2": 0.005, "tau": 0.07, "I2": 0.185}
+    dong = "\n".join(G7._khoi_gop_mang_luoi_g6({"tham_chieu": "P", "khong_dong_nhat": kd}, "G6_analysis_summary.json",
+                                               "", gon=True))
+    assert "I² = 18,5%" in G7.hien_so_g6(dong) and "không phải phần trăm" not in dong
+
+
+@pytest.mark.parametrize("giu", ["RoB 2 hai người", "HbA1c dưới 7%", "McNemar bắt cặp", "SMS nhắc", "A so với B",
+                                 "T-score", "ĐN2", "PubMed và Embase"])
+def test_mot_ham_ha_chu_dau_cho_moi_noi(giu):
+    """25/12/2026: năm trong sáu hàm hạ chữ in «hbA1c», «roB 2»; nay cả sáu gọi `quyet_dinh_da_chot.ha_chu_dau`."""
+    import ban_nop_g7 as BN
+    import hop_dong_sap as HD
+    import quyet_dinh_da_chot as QD
+    import run_g2_auto as G2
+    import run_g7_auto as G7
+    import sinh_de_cuong_nop_hoi_dong as SDC
+
+    for ham in (QD.ha_chu_dau, G7._ha_chu_dau, G2._chu_thuong_dau, SDC._nhan_giua_cau, SDC._thuong, HD._ha_chu_dau,
+                BN._ha_dau):
+        assert ham(giu) == giu, ham
+        assert ham("Can thiệp chính") == "can thiệp chính" and ham("Ở nhóm nữ") == "ở nhóm nữ" and ham("") == ""
+
+
+def test_loi_cam_on_theo_thiet_ke():
+    """Thiết kế không có người bệnh tham gia thì vai tác giả không cảm ơn người bệnh."""
+    import types
+
+    def cau(ma, thiet_ke):
+        tv = types.SimpleNamespace(thiet_ke=thiet_ke,
+                                   _meta=lambda: {"gate_params": {"G1": {"bien_the_thiet_ke": {"ma": ma}}}})
+        return "".join(v for _m, v in GL.TronVong._loi_cam_on_theo_thiet_ke(tv))
+
+    assert "thư viện" in cau("network_meta_analysis", "sr_ma") and cau("", "rct") == ""
+    can = {"consensus_delphi": "chuyên gia", "mendelian_randomization": "bộ gen", "ecological": "địa bàn"}
+    for ma, chu in can.items():
+        assert chu in cau(ma, "cross_sectional"), ma
+
+
 def test_ha_dau_giu_tu_viet_tat_co_chu_hoa_ben_trong():
     import run_g7_auto as G7
 

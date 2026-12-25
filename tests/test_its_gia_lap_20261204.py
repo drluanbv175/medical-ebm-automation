@@ -668,6 +668,18 @@ def test_ket_qua_g6_its_co_thoi_gian_theo_doi_va_chi_so_tom_tat():
     assert ra[i - 1] == "" and ra[i - 2].startswith("| Độ dốc sau can thiệp"), ra
 
 
+def test_ket_qua_g6_its_neu_muc_nen_tung_giai_doan():
+    """25/12/2026 (đọc bài chuỗi thời gian như phản biện): bài chỉ in mức thay đổi, không chỗ nào nói kết cục trước can
+    thiệp là bao nhiêu."""
+    kq = {**_kq_chuoi(), "tb_truoc": 45.8, "sd_truoc": 3.6, "tb_sau": 63.1, "sd_sau": 3.4}
+    dong = [x for x in G7._khoi_dac_thu_g6("chuoi_thoi_gian", kq, "G6_analysis_summary.json")
+            if x.startswith("Trung bình của kết cục qua các điểm thời gian: ")]
+    assert len(dong) == 1 and all(x in dong[0].replace(",", ".") for x in ("45.8 (SD 3.6)", "63.1 (SD 3.4)")), dong
+    # tóm tắt G6 cũ không có số mô tả ⇒ không in, không để ô trống
+    assert not any("Trung bình của kết cục" in x
+                   for x in G7._khoi_dac_thu_g6("chuoi_thoi_gian", _kq_chuoi(), "G6_analysis_summary.json"))
+
+
 def test_k18_strobe15_thuan_tap_nhan_chi_so_tom_tat_theo_thoi_gian_co_so():
     mau = TBT._GHI_DE[("STROBE 2007", "15", "thuan_tap")]["yeu_to"][0].mau
     assert re.search(mau, "Chỉ số tóm tắt theo thời gian: độ dốc 0,0691 mỗi khoảng đo", re.I)
