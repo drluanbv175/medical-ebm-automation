@@ -1424,7 +1424,7 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
             "don_vi_co_mau": "người trong GWAS kết cục", "dong_tu_co_mau": "dữ liệu của",
             "thay_bang1": ("Đơn vị phân tích là SNP nên không có bảng đặc điểm người tham gia; quần thể, tổ tiên và cỡ "
                            "mẫu của hai GWAS nêu ở phần Hai mẫu GWAS, liên quan của từng SNP với phơi nhiễm và kết cục "
-                           "trình bày ở hình"),
+                           "trình bày cùng kết cục chính"),
             "mat_theo_doi": ("không áp dụng — dữ liệu là thống kê tóm tắt GWAS, không theo dõi người; SNP không có "
                              "trong GWAS kết cục hoặc không hài hoà được alen được báo cáo ở luồng chọn SNP kèm lý do"),
             "thoi_gian_theo_doi": "không áp dụng — thống kê tóm tắt GWAS, không có thời gian theo dõi người tham gia",

@@ -2445,6 +2445,11 @@ def _kiem_hieu_dinh(out_dir: Path, study: str) -> List[str]:
     if not goc.is_file():
         return [f"thiếu bản gốc {goc.name} để đối chiếu số liệu và trích dẫn"]
     vg, vd = goc.read_text(encoding="utf-8"), dich.read_text(encoding="utf-8")
+    # 25/12/2026: bản tiếng Anh dịch từ bản GỬI ĐI (không còn tên tệp, mã phân tích, PMID giữa câu của bản làm việc)
+    if "[CẦN" not in vg and (Path(out_dir) / "study_meta.json").is_file():
+        import ban_nop_g7 as BN  # noqa: PLC0415
+
+        vg = BN.ban_gui_di(out_dir, study)
 
     def so(v: str) -> Counter:
         return Counter(re.sub(r"[.,]", "", t) for t in _SO_TOKEN.findall(_NGAY_THANG.sub(" ", v)))

@@ -2463,8 +2463,9 @@ def doi_chieu_giao_thuc(md: str, thiet_ke: str, nghiem: bool = False,
 # ───────────────────────────── nơi báo cáo từng mục (25/12/2026) ─────────────────────────────
 # Bảng kiểm nộp kèm bài từng ghi «đạt trên bản thảo này» ở mọi dòng; bảng kiểm gốc của CONSORT, STROBE, PRISMA… đều có
 # cột cho biết mục đó nằm ở đâu trong bài. `cham_muc` chỉ cần MỘT câu khớp nên bằng chứng của nó là câu khớp đầu tiên
-# («giấu phân bổ» chỉ sang đoạn Mô tả can thiệp); ở đây chọn đoạn chứa nhiều yếu tố của mục nhất, bằng nhau thì lấy đoạn
-# có tên gần với tiêu chí nhất.
+# («giấu phân bổ» chỉ sang đoạn Mô tả can thiệp); ở đây chọn đoạn chứa nhiều yếu tố của mục nhất; bằng nhau thì lấy
+# chương mà chuẩn xếp mục đó (chương đầu trong `phan`: STROBE 12e là mục Phương pháp dù Kết quả cũng nói tới độ nhạy),
+# rồi tới đoạn có tên gần với tiêu chí nhất.
 _NHAN_DAU_DONG_RE = re.compile(r"^\s*(?:[-•]\s+)?(\*{1,2})(?P<n>[^*\n]{2,90}?)\s*[:.]?\s*\1(?P<sau>.*)$")
 _TEN_BANG_RE = re.compile(r"^\s*\*{1,2}\s*(Bảng(?: (?:bổ sung|S))? ?\d+[a-z]?)\b")
 _DONG_BANG_CHUNG_RE = re.compile(r"^dòng (\d+): «")
@@ -2514,7 +2515,12 @@ def noi_bao_cao(bt: BanThao, muc: MucKiem, co_so_lieu: bool = True) -> str:
            and not (y.khi and not K.dieu_kien(y.khi, bt.md_sach, bt.cac_phan))]
     dong = bt.md_sach.split("\n")
     tu_muc = set(re.findall(r"\w{2,}", f"{muc.tieu_chi} {muc.chu_de}".casefold())) - _TU_CHUNG
-    ung: List[Tuple[set, int, int, str, str]] = []  # (yếu tố có mặt, độ gần tên, dòng, chương, đoạn)
+    bac: Dict[int, int] = {}
+    for b, k in enumerate(muc.phan):
+        for p in bt.khoi((k,)):
+            bac.setdefault(p.dong_dau, b)
+    # (yếu tố có mặt, −thứ bậc của chương, độ gần tên, dòng, chương, đoạn)
+    ung: List[Tuple[set, int, int, int, str, str]] = []
     for p in bt.khoi(muc.phan):
         chuong = _ten_chuong_noi(p.tieu_de)
         for dv in K._don_vi(p, de_muc=any(y.de_muc for y in can)):
@@ -2525,16 +2531,16 @@ def noi_bao_cao(bt: BanThao, muc: MucKiem, co_so_lieu: bool = True) -> str:
             i = int(_DONG_BANG_CHUNG_RE.match(next(iter(co.values()))).group(1)) - 1
             doan = "" if chuong == "Tiêu đề" else _doan_noi(dong, i, p.dong_dau - 1)
             gan = len(tu_muc & (set(re.findall(r"\w{2,}", doan.casefold())) - _TU_CHUNG))
-            ung.append((set(co), gan, i, chuong, doan))
+            ung.append((set(co), -bac[p.dong_dau], gan, i, chuong, doan))
     con, chon = set(range(len(can))), []
     while con and ung:
-        tot = max(ung, key=lambda u: (len(u[0] & con), u[1], -u[2]))
+        tot = max(ung, key=lambda u: (len(u[0] & con), u[1], u[2], -u[3]))
         if not tot[0] & con:
             break
         chon.append(tot)
         con -= tot[0]
     noi: Dict[str, List[str]] = {}
-    for _co, _gan, _i, chuong, doan in sorted(chon, key=lambda u: u[2]):
+    for *_x, _i, chuong, doan in sorted(chon, key=lambda u: u[3]):
         ds = noi.setdefault(chuong, [])
         if doan and doan not in ds:
             ds.append(doan)

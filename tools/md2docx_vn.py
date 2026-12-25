@@ -197,9 +197,10 @@ def _needs_verification_warning(profile: Optional[Dict]) -> bool:
 
 def _normalize_match_text(s: str) -> str:
     """Bỏ dấu tiếng Việt + hạ chữ thường để khớp tên tạp chí không phân biệt có/
-    không gõ dấu (vd "Tạp chí Y học Việt Nam" khớp "tap chi y hoc viet nam")."""
+    không gõ dấu (vd "Tạp chí Y học Việt Nam" khớp "tap chi y hoc viet nam"); gõ
+    thừa khoảng trắng cũng khớp (25/12/2026: thừa một dấu cách là mất cả thể lệ)."""
     s = unicodedata.normalize("NFD", s.lower())
-    return "".join(c for c in s if unicodedata.category(c) != "Mn").strip()
+    return " ".join("".join(c for c in s if unicodedata.category(c) != "Mn").split())
 
 
 def resolve_journal_profile(target_journal: Optional[str]) -> Optional[Dict]:

@@ -702,12 +702,17 @@ def _publication_integrity_ok(payload: Mapping[str, Any]) -> tuple[bool, str]:
     )
 
 
-def _venue_ok(payload: Mapping[str, Any]) -> tuple[bool, str]:
+def _venue_ok(payload: Mapping[str, Any], gui_toi: str = "") -> tuple[bool, str]:
+    """`gui_toi`: tạp chí mà bài và thư viết cho; thẩm định một tạp chí khác thì chưa phải thẩm định (25/12/2026)."""
+    import the_le_tap_chi as TL  # noqa: PLC0415 — import lười
+
     value = payload.get("venue_due_diligence")
     value = value if isinstance(value, Mapping) else {}
     url = str(value.get("official_journal_url") or "").strip()
+    dung_noi = not gui_toi or TL.khoa_tap_chi(value.get("target_journal")) == TL.khoa_tap_chi(gui_toi)
     ok = all(
         (
+            dung_noi,
             _real_text(value.get("target_journal")),
             bool(re.match(r"^https://", url, re.IGNORECASE)),
             value.get("scope_fit_confirmed") is True,
@@ -719,7 +724,14 @@ def _venue_ok(payload: Mapping[str, Any]) -> tuple[bool, str]:
             _iso_date(value.get("checked_at")),
         )
     )
-    return ok, f"journal={value.get('target_journal') or 'missing'}; due_diligence={ok}"
+    return ok, f"journal={value.get('target_journal') or 'missing'}; due_diligence={ok}" + (
+        "" if dung_noi else f"; bài gửi tới «{gui_toi}», hồ sơ thẩm định của tạp chí khác")
+
+
+def _tap_chi_gui(out_dir: Path) -> str:
+    import the_le_tap_chi as TL  # noqa: PLC0415 — import lười
+
+    return TL.tap_chi_dich(out_dir)
 
 
 def _ethics_ok(payload: Mapping[str, Any]) -> tuple[bool, str]:
@@ -784,6 +796,9 @@ def _package_files(
         "citation_metadata_receipt": out_dir / "A12_METADATA_RECEIPT.json",
         "publication_readiness": out_dir / READINESS_JSON,
     }
+    anh = out_dir / f"G7_A8_MANUSCRIPT_EN_{study}.md"
+    if anh.is_file():  # tạp chí nhận bài tiếng Anh: bản dịch cũng là tệp gửi đi, phải nằm trong băm của gói
+        files["manuscript_en"] = anh
     supplements = final.get("supplements_paths")
     if isinstance(supplements, list):
         for index, value in enumerate(supplements, start=1):
@@ -827,6 +842,25 @@ def tep_nop_kem_lech(study: str, out_dir: Path, files: Mapping[str, Optional[Pat
                 ra.append(f"bản Word của {ten} cũ hơn bản .md")
         except Exception as exc:  # noqa: BLE001 — không dựng lại được ≠ khớp
             ra.append(f"{ten}: không dựng lại được để so ({type(exc).__name__})")
+    return ra
+
+
+def ban_gui_chua_dung(study: str, out_dir: Path, final: Mapping[str, Any]) -> list[str]:
+    """Bài sắp gửi chưa đúng yêu cầu của tạp chí đích, tệp Word cũ hơn nguồn dựng ra nó, hoặc gói thiếu tệp phần bổ sung
+    (25/12/2026: bộ kiểm thể lệ có từ 19/11/2026 mà không cổng nào gọi)."""
+    import ban_nop_g7 as BN  # noqa: PLC0415 — import lười
+    import the_le_tap_chi as TL  # noqa: PLC0415
+
+    try:
+        ra = TL.loi_ban_gui(out_dir, study)
+        if BN.word_khop(out_dir, study) is False:
+            ra.append("tệp Word của bài cũ hơn bản thảo hoặc tạp chí đích: python3 tools/ban_nop_g7.py "
+                      f"--study {study} --ghi")
+        phu, ds = BN.tep_word_bo_sung(out_dir, study), final.get("supplements_paths")
+        if phu.is_file() and phu.name not in (ds if isinstance(ds, list) else []):
+            ra.append(f"final_package.supplements_paths thiếu {phu.name}")
+    except Exception as exc:  # noqa: BLE001 — không đo được ≠ đạt
+        return [f"không đo được bản gửi đi ({type(exc).__name__})"]
     return ra
 
 
@@ -881,13 +915,15 @@ def _documents_clean(files: Mapping[str, Optional[Path]]) -> tuple[bool, str, bo
     import g8_quality_gate as G8Q  # noqa: PLC0415 — import lười
     placeholder_hits: list[str] = []
     trace_hits: list[str] = []
-    for key in ("integrity_package", "manuscript", "reporting_checklist", "cover_letter"):
-        path = files[key]
+    for key in ("integrity_package", "manuscript", "manuscript_en", "reporting_checklist", "cover_letter"):
+        path = files.get(key)
+        if path is None:  # chỉ bản tiếng Anh vắng được; bốn tệp kia đã xét ở `required`
+            continue
         try:
             text = path.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
             return False, f"unreadable={key}", True
-        if key == "manuscript":
+        if key.startswith("manuscript"):
             if G8Q.manuscript_residues(text):
                 placeholder_hits.append(key)
             if G8Q.scan_internal_traces(text):
@@ -1294,7 +1330,7 @@ def evaluate_study(
         )
     )
 
-    venue_ok, venue_evidence = _venue_ok(readiness)
+    venue_ok, venue_evidence = _venue_ok(readiness, _tap_chi_gui(out_dir))
     rows.append(
         _criterion(
             "G9-HUMAN-07",
@@ -1356,6 +1392,11 @@ def evaluate_study(
         docs_ok, docs_evidence = False, (f"{docs_evidence}; {'; '.join(lech)} — chạy python3 tools/run_g9_auto.py "
                                          f"--study {study} --chi-tep-nop-kem (chỉ dựng lại hai tệp này, giữ gói liêm "
                                          "chính tác giả đã điền)")
+    chua_dung = ban_gui_chua_dung(study, out_dir, final)
+    if chua_dung:
+        docs_ok, docs_evidence = False, (f"{docs_evidence}; bài gửi đi còn {len(chua_dung)} chỗ phải sửa: "
+                                         f"{'; '.join(x[:160] for x in chua_dung[:5])} (xem đủ: python3 "
+                                         f"tools/the_le_tap_chi.py --study {study})")
     rows.append(
         _criterion(
             "G9-AUTO-05",

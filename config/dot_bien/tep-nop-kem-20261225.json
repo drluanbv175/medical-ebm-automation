@@ -5,8 +5,8 @@
    "ma": "NK-BAN-GUI",
    "chot": "[Tệp nộp kèm bài 25/12] phụ lục bảng kiểm của bản gửi đi chép từ bản làm việc",
    "tep": "tools/ban_nop_g7.py",
-   "cu": "    return _dong_bo_chuan_bao_cao(_dau_tru(moi), Path(out_dir)), thua",
-   "moi": "    return _dau_tru(moi), thua",
+   "cu": "    return _dong_bo_chuan_bao_cao(moi, Path(out_dir)), thua",
+   "moi": "    return moi, thua",
    "test": "tests/test_tep_nop_kem_20261225.py::test_bang_kiem_ban_gui_mot_bang_moi_chuan_co_noi_bao_cao"
   },
   {
@@ -237,8 +237,8 @@
    "ma": "NK-NOI-DOAN-DAU",
    "chot": "[Tệp nộp kèm bài 25/12] nơi báo cáo chỉ đoạn khớp đầu tiên, không phải đoạn đủ yếu tố",
    "tep": "tools/tieu_chi_ban_thao.py",
-   "cu": "        tot = max(ung, key=lambda u: (len(u[0] & con), u[1], -u[2]))",
-   "moi": "        tot = max(ung, key=lambda u: (bool(u[0] & con), -u[2]))",
+   "cu": "        tot = max(ung, key=lambda u: (len(u[0] & con), u[1], u[2], -u[3]))",
+   "moi": "        tot = max(ung, key=lambda u: (bool(u[0] & con), -u[3]))",
    "test": "tests/test_tep_nop_kem_20261225.py::test_noi_bao_cao_chi_doan_co_nhieu_yeu_to_nhat"
   },
   {

@@ -1335,8 +1335,7 @@ def _bat_cheo(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[st
         "muc_3": ("Tổng quan Cochrane 2024 của Wu và cộng sự gộp 25 thử nghiệm (3.016 người, 10 thử nghiệm bắt chéo) "
                   "và có rất ít tin cậy vào chứng cứ rằng uống thuốc buổi tối không hơn không kém buổi sáng trong hạ "
                   "huyết áp 24 giờ (PMID 38353289). Tổng quan đó đo huyết áp 24 giờ ở người dùng một thuốc, còn ở "
-                  "đây là huyết áp phòng khám, nên chỉ đối chiếu được chiều và độ lớn tương đối; tác giả chưa đọc "
-                  "toàn văn bài này."),
+                  "đây là huyết áp phòng khám, nên chỉ đối chiếu được chiều và độ lớn tương đối."),
         "muc_4": ("Điểm mạnh: ngẫu nhiên hoá trình tự, mỗi người là đối chứng của chính mình, phân tích trong người "
                   "đã loại hiệu ứng giai đoạn, cỡ mẫu {n} người. Hạn chế: không làm mù người tham gia nên không loại "
                   "được sai lệch thực hiện; dù có rửa thải 2 tuần và đo cuối giai đoạn, vẫn còn khả năng hiệu ứng "
@@ -1365,7 +1364,7 @@ def _bat_cheo(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[st
         (r"giai thich sinh hoc", ("Cơ chế giả định là uống thuốc buổi tối đưa nồng độ thuốc cao vào giai đoạn huyết "
                                   "áp tăng buổi sáng sớm; nghiên cứu này không đo huyết áp 24 giờ")),
         (r"phan tich so sanh khi co ket qua", ("Đối chiếu chi tiết ở đoạn so sánh với tổng quan Cochrane 2024 (PMID "
-                                               "38353289); tác giả chưa đọc toàn văn bài này")),
+                                               "38353289)")),
         (r"mesh terms", "Hypertension; Antihypertensive Agents; Drug Administration Schedule; Cross-Over Studies"),
         *[x for x in hs["tra_loi_G7"] if x[0] not in (
             r"ai thuc hien can thiep", r"khong dien truoc khi phan tich", r"^conclusions?$|2.3 cau tom tat",
@@ -1710,7 +1709,7 @@ def _giai_thua(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
                   "35342691). Phân tích gộp dữ liệu từng người của Tucker và cộng sự (2017) cho thấy tự đo huyết áp hạ "
                   "huyết áp tâm thu −6,1 mmHg (KTC 95% −9,0 đến −3,2) khi kèm hỗ trợ tích cực nhưng không rõ tác dụng "
                   "khi tự đo đơn thuần (PMID 28926573). Hai nghiên cứu đó đo ở thời điểm và quần thể khác nên chỉ đối "
-                  "chiếu được chiều và độ lớn tương đối; tác giả chưa đọc toàn văn hai bài này."),
+                  "chiếu được chiều và độ lớn tương đối."),
         "muc_4": ("Điểm mạnh: ngẫu nhiên hoá một lần vào bốn nhóm điều trị, phân tích giai thừa định trước có hiệu "
                   "chỉnh giá trị nền, hai câu hỏi trả lời với cùng cỡ mẫu {n} người. Hạn chế: không làm mù người tham "
                   "gia nên không loại được sai lệch thực hiện; thử nghiệm không đủ lực phát hiện tương tác — ước "
@@ -1743,8 +1742,7 @@ def _giai_thua(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
         r"giai thich sinh hoc": ("Cơ chế giả định: tin nhắn giảm quên liều, tự đo huyết áp có hỗ trợ giúp phát hiện "
                                  "sớm trị số cao để điều chỉnh điều trị; nghiên cứu này không đo tuân thủ khách quan"),
         r"phan tich so sanh khi co ket qua": ("Đối chiếu chi tiết ở đoạn so sánh với TEXT4BP (PMID 35342691) và phân "
-                                              "tích gộp Tucker 2017 (PMID 28926573); tác giả chưa đọc toàn văn hai bài "
-                                              "này"),
+                                              "tích gộp Tucker 2017 (PMID 28926573)"),
         r"mesh terms": ("Hypertension; Text Messaging; Blood Pressure Monitoring, Ambulatory; Medication Adherence; "
                         "Factorial Design")})
     hs["tra_loi_G7"] = list(tl.items())
@@ -2077,7 +2075,7 @@ def _ho_so_thi_diem(goc: Dict[str, Any], th: int) -> Dict[str, Any]:  # noqa: PL
         "muc_3": ("Phân tích gộp 16 thử nghiệm của Thakkar và cộng sự (2016) cho thấy tin nhắn làm tăng tuân thủ dùng "
                   "thuốc ở bệnh mạn tính (PMID 26831740); thí điểm này không so hiệu quả mà kiểm tra quy trình tuyển, "
                   "giữ chân và đo kết cục trước khi làm thử nghiệm xác định, nên kết quả hai bên không so trực tiếp "
-                  "được; tác giả chưa đọc toàn văn bài này."),
+                  "được."),
         "muc_4": ("Điểm mạnh: ngẫu nhiên hoá đúng quy trình của thử nghiệm xác định, tiêu chí chuyển tiếp ấn định "
                   "trước, chỉ số khả thi báo kèm KTC 95% Wilson, cỡ mẫu {n} người theo độ chính xác. Hạn chế: KTC của "
                   "chỉ số khả thi còn rộng nên còn bất định về khả thi khi chuyển sang nhiều cơ sở; chỉ một cơ sở nên "
@@ -2392,7 +2390,7 @@ def _ho_so_its(coh: Dict[str, Any], cc_dac_thu: Dict[str, Any], sd_khong_ap_dung
                   "huyết áp từ 43,6% lên 80,4% trong 2001–2009, trong khi trung bình quốc gia chỉ tăng từ 55,4% lên "
                   "64,1% (PMID 23989679). Nghiên cứu đó mô tả xu hướng theo năm của một hệ thống y tế lớn, còn ở đây "
                   "là chuỗi tháng của một phòng khám có kiểm soát xu hướng nền, nên chỉ đối chiếu được chiều và độ "
-                  "lớn tương đối; tác giả chưa đọc toàn văn bài này."),
+                  "lớn tương đối."),
         "muc_4": ("Điểm mạnh: chuỗi {n} tháng đủ dài ở cả hai giai đoạn, mô hình có kiểm soát xu hướng nền và tự "
                   "tương quan. Hạn chế: không có chuỗi đối chứng nên sự kiện đồng thời (đổi hướng dẫn, đổi phần mềm "
                   "hồ sơ) gây nhiễu theo thời gian và có thể nhầm với tác động của chương trình; không mô hình hoá "
@@ -2422,7 +2420,7 @@ def _ho_so_its(coh: Dict[str, Any], cc_dac_thu: Dict[str, Any], sd_khong_ap_dung
                                  "lại giảm phân loại sai do tăng huyết áp áo choàng trắng; nghiên cứu này không đánh "
                                  "giá cơ chế"),
         r"phan tich so sanh khi co ket qua": ("Đối chiếu chi tiết ở đoạn so sánh với chương trình Kaiser Permanente "
-                                              "(Jaffe 2013, PMID 23989679); tác giả chưa đọc toàn văn bài này"),
+                                              "(Jaffe 2013, PMID 23989679)"),
         r"mesh terms": "Hypertension; Quality Improvement; Interrupted Time Series Analysis; Blood Pressure"})
     hs["tra_loi_G7"] = list(tl.items())
     hs["phan_bien_G8"] = {
@@ -3025,7 +3023,7 @@ def _ho_so_truoc_sau(coh: Dict[str, Any], ky_g2: Callable) -> Dict[str, Any]:
         "muc_3": ("Chương trình của Jaffe và cộng sự (2013) ở Kaiser Permanente Bắc California nâng tỷ lệ kiểm soát "
                   "huyết áp từ 43,6% lên 80,4% trong 2001–2009 (PMID 23989679). Nghiên cứu đó mô tả xu hướng theo năm "
                   "của một hệ thống y tế lớn, còn ở đây là hai lần đo chuẩn hoá trên cùng người sau 6 tháng, nên chỉ "
-                  "đối chiếu được chiều và độ lớn tương đối; tác giả chưa đọc toàn văn bài này."),
+                  "đối chiếu được chiều và độ lớn tương đối."),
         "muc_4": ("Điểm mạnh: tiến cứu, đo chuẩn hoá cùng quy trình ở hai lần, tuyển liên tiếp. Hạn chế: không có "
                   "nhóm chứng nên không tách được xu hướng nền và sự kiện đồng thời; hồi quy về trung bình có thể "
                   "phóng đại hiệu dù đã tuyển liên tiếp và đo trung bình 2 lần; người mất dấu có thể kiểm soát kém "
@@ -3052,7 +3050,7 @@ def _ho_so_truoc_sau(coh: Dict[str, Any], ky_g2: Callable) -> Dict[str, Any]:
                                  "lại giảm phân loại sai do tăng huyết áp áo choàng trắng; nghiên cứu này không đánh "
                                  "giá cơ chế"),
         r"phan tich so sanh khi co ket qua": ("Đối chiếu chi tiết ở đoạn so sánh với chương trình Kaiser Permanente "
-                                              "(Jaffe 2013, PMID 23989679); tác giả chưa đọc toàn văn bài này"),
+                                              "(Jaffe 2013, PMID 23989679)"),
         r"mesh terms": "Hypertension; Quality Improvement; Controlled Before-After Studies; Blood Pressure",
         # 06/12/2026 (TREND 2004 mục 20, 22): ba ô diễn giải bộ sinh G7 để trống cho tác giả — nhóm tác giả viết
         r"dien giai xet ky vong dinh truoc": (
@@ -3482,7 +3480,7 @@ def _ho_so_ban_thuc_nghiem(coh: Dict[str, Any]) -> Dict[str, Any]:
         "muc_3": ("Thử nghiệm ngẫu nhiên TEXT4BP của Bhandari và cộng sự (2022) báo tỷ lệ đạt đích huyết áp sau 3 "
                   "tháng 70% ở nhóm can thiệp so với 48% ở nhóm chăm sóc thường quy (PMID 35342691). Can thiệp đó là "
                   "tin nhắn ở bệnh viện tuyến cuối và thời điểm đo là 3 tháng, nên chỉ đối chiếu được chiều và độ "
-                  "lớn tương đối; tác giả chưa đọc toàn văn bài này."),
+                  "lớn tương đối."),
         "muc_4": ("Điểm mạnh: tiến cứu, nhóm chứng đồng thời cùng cơ sở, đo chuẩn hoá cùng quy trình, người đo tháng "
                   "6 không biết nhóm, mô hình hiệu chỉnh khai trước theo DAG. Hạn chế: phân nhóm theo tuần lịch đoán "
                   "trước được nên có thể còn nhiễu do chọn người khi mời tham gia mà hiệu chỉnh không loại hết (nhiễu "
@@ -3518,7 +3516,7 @@ def _ho_so_ban_thuc_nghiem(coh: Dict[str, Any]) -> Dict[str, Any]:
                                  "lại giảm phân loại sai do tăng huyết áp áo choàng trắng; nghiên cứu này không đánh "
                                  "giá cơ chế"),
         r"phan tich so sanh khi co ket qua": ("Đối chiếu chi tiết ở đoạn so sánh với thử nghiệm TEXT4BP (Bhandari "
-                                              "2022, PMID 35342691); tác giả chưa đọc toàn văn bài này"),
+                                              "2022, PMID 35342691)"),
         r"mesh terms": "Hypertension; Quality Improvement; Non-Randomized Controlled Trials as Topic; Blood Pressure",
         # 06/12/2026 (lượt trọn vòng 3 — TREND 2004 mục 20, 22): ba ô diễn giải bộ sinh G7 để trống cho tác giả — nhóm
         # tác giả viết; dẫn chứng cứ bằng số tài liệu đầu của bản thảo (tổng quan/chương trình cải tiến chất lượng của
@@ -3816,7 +3814,7 @@ def _do_lap(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  #
         "muc_3": ("Thử nghiệm TEXT4BP của Bhandari và cộng sự (2022) ở 200 người tăng huyết áp tại Nepal, tin nhắn 3 "
                   "lần mỗi tuần trong 3 tháng, báo hiệu huyết áp tâm thu điều chỉnh −6,50 mmHg (KTC 95% −12,6 đến "
                   "−0,33) (PMID 35342691). Thử nghiệm đó đo một lần sau 3 tháng, còn ở đây là quỹ đạo 4 lần đo trong "
-                  "6 tháng, nên chỉ đối chiếu được chiều và độ lớn tương đối; tác giả chưa đọc toàn văn bài này."),
+                  "6 tháng, nên chỉ đối chiếu được chiều và độ lớn tương đối."),
         "muc_4": ("Điểm mạnh: ngẫu nhiên hoá, đo chuẩn hoá cùng quy trình ở 4 lần, mô hình hỗn hợp dùng mọi lần đo "
                   "sẵn có nên giữ người bỏ cuộc giữa chừng, cỡ mẫu {n} người. Hạn chế: không làm mù người tham gia "
                   "nên không loại được sai lệch thực hiện; mô hình giả định quỹ đạo tuyến tính và lần đo thiếu là MAR "
@@ -3840,14 +3838,13 @@ def _do_lap(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  #
                                             "mỗi tháng (KTC 95% {dl_hieu_doc_duoi} đến {dl_hieu_doc_tren}) trong 6 "
                                             "tháng."),
         r"khong chua ket cuc phu": ("Huyết áp tâm thu ở từng thời điểm theo nhóm (trung bình, độ lệch chuẩn, KTC 95%) "
-                                    "trình bày ở bảng theo thời điểm đo của phần Kết cục chính; biến cố bất lợi trình "
-                                    "bày ở khối Tác hại theo nhóm"),
+                                    "báo cùng kết cục chính ở bảng kết cục theo thời điểm đo; biến cố bất lợi báo ở "
+                                    "mục Tác hại theo nhóm"),
         r"khong chay gan da tri": ("Không gán đa trị — mô hình hỗn hợp dùng mọi lần đo sẵn có (likelihood đầy đủ, "
                                    "giả định MAR), khớp SAP §6"),
         r"giai thich sinh hoc": ("Cơ chế giả định là tin nhắn giảm quên liều, tăng tuân thủ dùng thuốc nên huyết áp "
                                  "giảm dần theo thời gian; nghiên cứu này không đo tuân thủ khách quan"),
-        r"phan tich so sanh khi co ket qua": ("Đối chiếu chi tiết ở đoạn so sánh với TEXT4BP (PMID 35342691); tác giả "
-                                              "chưa đọc toàn văn bài này"),
+        r"phan tich so sanh khi co ket qua": ("Đối chiếu chi tiết ở đoạn so sánh với TEXT4BP (PMID 35342691)"),
         r"mesh terms": "Hypertension; Text Messaging; Medication Adherence; Blood Pressure; Longitudinal Studies"})
     hs["tra_loi_G7"] = list(tl.items())
     hs["phan_bien_G8"] = {
@@ -4042,8 +4039,7 @@ def _canh_tranh(sc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
                   "kê không đồng nghĩa với độ lớn lâm sàng."),
         "muc_3": ("Ước lượng cùng chiều với phân tích gộp quan sát của Zhou và cộng sự (2016): gãy xương mọi vị trí RR "
                   "1,33 (KTC 95% 1,15–1,54) ở người dùng PPI (PMID 26462494). Bài đó báo RR từ các nghiên cứu không "
-                  "mô hình hoá tử vong cạnh tranh, nên chỉ đối chiếu chiều và độ lớn; tác giả chưa đọc toàn văn bài "
-                  "này."),
+                  "mô hình hoá tử vong cạnh tranh, nên chỉ đối chiếu chiều và độ lớn."),
         "muc_4": ("Điểm mạnh: mô hình hoá tử vong là biến cố cạnh tranh, báo cả SHR lẫn HR theo nguyên nhân như "
                   "khuyến cáo (Latouche 2013, PMID 23415868), cỡ mẫu {n} người. Hạn chế: nhiễu do chỉ định và nhiễu "
                   "tồn dư của thiết kế hồi cứu có thể làm SHR cao hơn thực tế; SHR gộp tác động lên cả gãy xương lẫn "
@@ -4242,7 +4238,7 @@ def _ca_thuan_tap(sc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any
                   "lâm sàng."),
         "muc_3": ("Ước lượng cùng chiều với phân tích gộp quan sát của Zhou và cộng sự (2016): gãy xương mọi vị trí RR "
                   "1,33 (KTC 95% 1,15–1,54) ở người dùng PPI (PMID 26462494). Thước đo khác (RR so với HR) nên chỉ đối "
-                  "chiếu chiều và độ lớn; tác giả chưa đọc toàn văn bài này."),
+                  "chiếu chiều và độ lớn."),
         "muc_4": ("Điểm mạnh: ca xác định cho toàn thuần tập nguồn, tiểu thuần tập chọn ngẫu nhiên trước khi biết ca, "
                   "phân tích Cox có trọng số với sai số chuẩn vững theo người; chỉ trích tay phơi nhiễm cho {n} người "
                   "thay vì toàn thuần tập. Hạn chế: kém hiệu quả hơn phân tích toàn thuần tập; nhiễu do chỉ định và "
@@ -4990,9 +4986,8 @@ def _benh_chung_long(gc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, 
     hs["dien_giai"] = dg
     tl = dict(hs["tra_loi_G7"])
     tl.update({
-        r"khong dien truoc khi phan tich": ("Trong {n} người của các bộ ghép lấy từ thuần tập ({su_kien1} ca có phơi "
-                                            "nhiễm, {su_kien0} ca không phơi nhiễm), dùng NSAID 30 ngày đi kèm odds "
-                                            "xuất huyết tiêu hoá trên cao hơn: OR có điều kiện hiệu chỉnh "
+        r"khong dien truoc khi phan tich": ("Trong {n} người của các bộ ghép lấy từ thuần tập, dùng NSAID 30 ngày đi "
+                                            "kèm odds xuất huyết tiêu hoá trên cao hơn: OR có điều kiện hiệu chỉnh "
                                             "{or_hieu_chinh} (KTC 95% {or_hieu_chinh_duoi}–{or_hieu_chinh_tren})."),
         r"^conclusions?$|2.3 cau tom tat": ("Trong thuần tập người từ 60 tuổi quản lý ngoại trú, dùng NSAID trong 30 "
                                             "ngày trước liên quan với xuất huyết tiêu hoá trên; cần cân nhắc chỉ định "
@@ -5523,7 +5518,7 @@ def _nhi_thuc_am(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any
         "muc_3": ("Vrijens và cộng sự (2008) theo dõi hộp thuốc điện tử của 4783 người tăng huyết áp và thấy người còn "
                   "dùng thuốc bỏ khoảng 10% liều mỗi ngày (PMID 18480115); tỷ suất thô ở nhóm chăm sóc thường quy ở "
                   "đây đặt cạnh mức đó. Thử nghiệm TEXT4BP (PMID 35342691) đo huyết áp chứ không đếm liều bỏ lỡ, nên "
-                  "chỉ đối chiếu được chiều tác động; tác giả chưa đọc toàn văn hai bài này."),
+                  "chỉ đối chiếu được chiều tác động."),
         "muc_4": ("Điểm mạnh: ngẫu nhiên hoá, kết cục đo khách quan bằng hộp thuốc điện tử, mô hình nhị thức âm có "
                   "offset log giữ người ngừng theo dõi sớm trong phân tích, cỡ mẫu {nb_n} người. Hạn chế: mở hộp "
                   "không chắc là đã uống thuốc nên có thể có sai lệch đo lường; không làm mù người tham gia; giả định "
@@ -5551,7 +5546,7 @@ def _nhi_thuc_am(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any
         r"giai thich sinh hoc": ("Cơ chế giả định là tin nhắn đúng giờ uống thuốc giảm quên liều; nghiên cứu này không "
                                  "đo nồng độ thuốc trong máu"),
         r"phan tich so sanh khi co ket qua": ("Đối chiếu chi tiết ở đoạn so sánh với Vrijens 2008 (PMID 18480115) và "
-                                              "TEXT4BP (PMID 35342691); tác giả chưa đọc toàn văn hai bài này"),
+                                              "TEXT4BP (PMID 35342691)"),
         r"mesh terms": "Hypertension; Text Messaging; Medication Adherence; Antihypertensive Agents; Negative Binomial "
                        "Distribution"})
     hs["tra_loi_G7"] = list(tl.items())
@@ -5823,7 +5818,7 @@ def _dong_thuan(cn: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
                   "và báo hiệu huyết áp tâm thu −2,5 ± 5,3 mmHg (PMID 17338963); phương pháp so sánh ở đây là máy bắp "
                   "tay tự động đã kiểm định, không phải máy thuỷ ngân, nên hai độ chệch không so trực tiếp được. Chuẩn "
                   "AAMI/ESH/ISO 2018 (PMID 29386350) dùng cho kiểm định máy trong điều kiện chuẩn hoá, khác mục tiêu "
-                  "đồng thuận tại phòng khám của nghiên cứu này; tác giả chưa đọc toàn văn hai bài này."),
+                  "đồng thuận tại phòng khám của nghiên cứu này."),
         "muc_4": ("Điểm mạnh: cỡ mẫu {dt_n} người theo bộ tính Lu 2016, ngưỡng chấp nhận định trước, thứ tự đo ngẫu "
                   "nhiên, người đo không biết kết quả máy kia. Hạn chế: mỗi máy chỉ đo trong một lần khám nên không "
                   "tách được sai số đo lặp của từng máy; hai tay khác nhau có thể chênh huyết áp thật — chênh giữa "
@@ -5843,16 +5838,15 @@ def _dong_thuan(cn: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
         r"^conclusions?$|2.3 cau tom tat": ("Ở người tăng huyết áp điều trị ngoại trú, giới hạn đồng thuận 95% của máy "
                                             "cổ tay so với máy bắp tay từ {dt_loa_duoi} đến {dt_loa_tren} mmHg; đối "
                                             "chiếu ngưỡng ±" + str(dl) + " mmHg định trước: {dt_ket_luan}."),
-        r"khong chua ket cuc phu": ("ICC(A,1) đồng thuận tuyệt đối và chệch tỷ lệ trình bày ở bảng kết quả đồng thuận "
-                                    "(Kết quả, mục kết cục chính)"),
+        r"khong chua ket cuc phu": ("ICC(A,1) đồng thuận tuyệt đối và chệch tỷ lệ báo cùng kết cục chính ở trên, vì "
+                                    "tính trên cùng các cặp số đo"),
         r"khong chay gan da tri": ("Không gán đa trị — phân tích chính gồm người đủ cả hai phép đo (ca đầy đủ), khớp "
                                    "SAP §6"),
         r"giai thich sinh hoc": ("Máy cổ tay đo ở động mạch quay xa tim hơn và phụ thuộc tư thế cổ tay so với tim; "
                                  "nghiên cứu này không đo trực tiếp ảnh hưởng của tư thế"),
         r"diem manh khac": "Ngưỡng chấp nhận và cách phân tích Bland–Altman, ICC đều định trước",
         r"phan tich so sanh khi co ket qua": ("Đối chiếu chi tiết ở đoạn so sánh với Altunkan 2007 (PMID 17338963) và "
-                                              "chuẩn AAMI/ESH/ISO 2018 (PMID 29386350); tác giả chưa đọc toàn văn hai "
-                                              "bài này"),
+                                              "chuẩn AAMI/ESH/ISO 2018 (PMID 29386350)"),
         r"mesh terms": "Hypertension; Blood Pressure Determination; Blood Pressure Monitors; Wrist; Reproducibility of "
                        "Results"})
     hs["tra_loi_G7"] = list(tl.items())
@@ -5965,8 +5959,7 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
                   "nghiên cứu chấp nhận đổi lấy sự tiện lợi của tái khám từ xa."),
         "muc_3": ("Thử nghiệm TEXT4BP (PMID 35342691) báo tỷ lệ đạt đích huyết áp 70% ở nhóm nhắn tin so với 48% ở "
                   "nhóm chứng sau 3 tháng; số liệu đó dùng để giả định tỷ lệ kiểm soát khoảng 60% khi tính cỡ mẫu. "
-                  "Can thiệp và thiết kế khác (vượt trội, nhắn tin) nên chỉ đối chiếu mức tỷ lệ nền; tác giả chưa đọc "
-                  "toàn văn bài này."),
+                  "Can thiệp và thiết kế khác (vượt trội, nhắn tin) nên chỉ đối chiếu mức tỷ lệ nền."),
         "muc_4": ("Điểm mạnh: ngẫu nhiên hoá, biên định trước trong SAP, cỡ mẫu {n} người. Hạn "
                   "chế: phân tích theo đề cương chỉ gồm người tuân thủ (≥ 80% số lần can thiệp theo nhánh) nên có "
                   "thể có sai lệch chọn sau ngẫu nhiên hoá và phải đọc cùng ITT; không làm mù người tham gia; độ chính "
@@ -5984,8 +5977,7 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
                r"^conclusions?$|2.3 cau tom tat": ("Về tỷ lệ người bệnh đạt kiểm soát huyết áp, tái khám qua điện "
                                                    "thoại được so với tái khám trực tiếp theo biên không kém hơn 10 "
                                                    "điểm %: {ni_ket_luan}."),
-               r"phan tich so sanh khi co ket qua": ("Đối chiếu tỷ lệ nền với TEXT4BP (PMID 35342691); tác giả "
-                                                     "chưa đọc toàn văn bài này"),
+               r"phan tich so sanh khi co ket qua": ("Đối chiếu tỷ lệ nền với TEXT4BP (PMID 35342691)"),
                r"mesh terms": "Hypertension; Telemedicine; Equivalence Trial; Blood Pressure",
                # 24/12/2026: cơ chế của tái khám qua điện thoại, không phải «tin nhắn giảm quên liều» của RCT gốc
                r"giai thich sinh hoc": ("Cơ chế giả định là hai hình thức tái khám cùng cho phép chỉnh thuốc và nhắc "
@@ -6130,7 +6122,7 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
     hs["dien_giai"]["muc_3"] = (
         "Ước lượng cùng chiều với phân tích gộp quan sát của Zhou và cộng sự (2016): gãy xương mọi vị trí RR 1,33 (KTC "
         "95% 1,15–1,54) ở người dùng PPI (PMID 26462494). Thước đo khác (RR so với HR) nên chỉ đối chiếu chiều và độ "
-        "lớn; tác giả chưa đọc toàn văn bài này.")
+        "lớn.")
     hs["dien_giai"]["muc_4"] = (
         "Điểm mạnh: dùng trọn thông tin thời gian và kiểm duyệt, gán đa trị định trước ở SAP §6 và báo song song ca "
         "đầy đủ, cỡ mẫu {n} người. Hạn chế: gán đa trị chỉ đúng khi dữ liệu thiếu ngẫu nhiên có điều kiện (MAR), điều "
@@ -6431,8 +6423,7 @@ def _pls_sem(cn: Dict[str, Any], vi: Callable[[str], str], tt: str, _ky_g2: Call
                                                        "mesh terms", "phan tich so sanh khi co ket qua",
                                                        "giai thich sinh hoc")],
         ("giai thich sinh hoc", "Không áp dụng — nghiên cứu hành vi, không đánh giá cơ chế sinh học"),
-        ("phan tich so sanh khi co ket qua", "Đối chiếu ở đoạn so sánh với nghiên cứu Thượng Hải (PMID 36803662); tác "
-         "giả chưa đọc toàn văn bài này"),
+        ("phan tich so sanh khi co ket qua", "Đối chiếu ở đoạn so sánh với nghiên cứu Thượng Hải (PMID 36803662)"),
         ("mesh terms", "Hypertension; Medication Adherence; Physician-Patient Relations; Latent Class Analysis")]
     hs["phan_bien_G8"] = {
         **hs["phan_bien_G8"], "ten_bai": "Giao tiếp, niềm tin và tuân thủ điều trị ở người tăng huyết áp ngoại trú",
@@ -6771,8 +6762,7 @@ def _ho_so_mot_nhanh(goc: Dict[str, Any]) -> Dict[str, Any]:
         "muc_3": ("Chương trình của Jaffe và cộng sự (2013) ở Kaiser Permanente Bắc California nâng tỷ lệ kiểm soát "
                   "huyết áp từ 43,6% lên 80,4% trong 2001–2009 (PMID 23989679). Nghiên cứu đó mô tả tỷ lệ kiểm soát "
                   "của toàn bộ người tăng huyết áp trong một hệ thống y tế lớn theo năm, còn ở đây là tỷ lệ đáp ứng "
-                  "sau 6 tháng ở người đang chưa kiểm soát, nên chỉ đối chiếu được chiều; tác giả chưa đọc toàn văn "
-                  "bài này."),
+                  "sau 6 tháng ở người đang chưa kiểm soát, nên chỉ đối chiếu được chiều."),
         "muc_4": ("Điểm mạnh: ngưỡng p0 và quy tắc dừng định trước, suy luận đúng thiết kế hai giai đoạn (Koyama & "
                   "Chen 2008), đo chuẩn hoá. Hạn chế: không có nhóm chứng nên không tách được xu hướng chung và hồi "
                   "quy về trung bình; tuyển người có huyết áp lúc vào ≥ 140 mmHg làm hồi quy về trung bình rõ hơn; "
@@ -6799,7 +6789,7 @@ def _ho_so_mot_nhanh(goc: Dict[str, Any]) -> Dict[str, Any]:
         r"khong chay gan da tri": ("Không gán đa trị — mất dấu tính là không đáp ứng theo định nghĩa kết cục (khớp "
                                    "SAP §6)"),
         r"phan tich so sanh khi co ket qua": ("Đối chiếu ở đoạn so sánh với chương trình Kaiser Permanente (Jaffe "
-                                              "2013, PMID 23989679); tác giả chưa đọc toàn văn bài này"),
+                                              "2013, PMID 23989679)"),
         r"mesh terms": "Hypertension; Quality Improvement; Clinical Trials, Phase II as Topic; Blood Pressure",
         r"dien giai xet ky vong dinh truoc": (
             "Kết quả so với giả thuyết định trước: {mn_ket_luan}; ước lượng không chệch trung vị {mn_ty_le}% (KTC 90% "
@@ -7047,7 +7037,7 @@ def _ho_so_chuoi_ca(goc: Dict[str, Any]) -> Dict[str, Any]:
     dg["muc_3"] = ("NCD-RisC ước tính năm 2019 tỷ lệ kiểm soát 23% (nữ) và 18% (nam) trong số người tăng huyết áp toàn "
                    "cầu (PMID 34450083). Mẫu số khác nhau: NCD-RisC tính trên mọi người tăng huyết áp kể cả chưa chẩn "
                    "đoán, chưa điều trị, còn chuỗi ca này chỉ gồm người mới chẩn đoán đã khởi trị, đánh giá ở tuần 12, "
-                   "nên hai con số không so trực tiếp được; tác giả chưa đọc toàn văn bài này.")
+                   "nên hai con số không so trực tiếp được.")
     dg["muc_4"] = ("Điểm mạnh: tuyển liên tiếp và đầy đủ theo sổ khởi trị, cỡ mẫu {n} ca theo bộ tính độ chính xác, "
                    "đo huyết áp chuẩn hoá cùng quy trình, phân tích theo SAP đã khoá. Hạn chế: không có nhóm so sánh "
                    "nên không tách được phần do điều trị với diễn tiến tự nhiên và hồi quy về trung bình; một mốc "
@@ -7380,8 +7370,7 @@ def _ho_so_bao_cao_ca(goc: Dict[str, Any], cot_ha: List[str], cot_k: List[str], 
                   "người bệnh đạt đích huyết áp với một thuốc thay vì ba và hết hạ kali máu."),
         "muc_3": ("Hướng dẫn của Hội Nội tiết Hoa Kỳ khuyến cáo tầm soát cường aldosteron nguyên phát ở người tăng "
                   "huyết áp kháng trị hoặc kèm hạ kali máu và lấy máu tĩnh mạch thượng thận để chọn người được phẫu "
-                  "thuật (Funder 2016, PMID 26934393); diễn tiến của ca này phù hợp với đường xử trí đó. Đối chiếu "
-                  "này dựa trên phần tóm tắt; tác giả chưa đọc toàn văn hướng dẫn."),
+                  "thuật (Funder 2016, PMID 26934393); diễn tiến của ca này phù hợp với đường xử trí đó."),
         "muc_4": ("Điểm mạnh: số đo theo quy trình chuẩn hoá ở bốn mốc định trước, dòng thời gian ghi đủ mọi thay đổi "
                   "thuốc, chẩn đoán xác định có lấy máu tĩnh mạch thượng thận. Hạn chế: một người bệnh nên không suy "
                   "rộng; không có nhóm so sánh; nhiều thay đổi thuốc đồng thời (ngừng thiazid, bù kali, spironolacton "
@@ -7405,11 +7394,11 @@ def _ho_so_bao_cao_ca(goc: Dict[str, Any], cot_ha: List[str], cot_k: List[str], 
                                              "aldosteron nguyên phát ngay tại phòng khám ngoại trú; ở ca này chẩn "
                                              "đoán và phẫu thuật đưa huyết áp tâm thu về {ca1_cuoi} mmHg với một "
                                              "thuốc.")),
-        (r"khong chua ket cuc phu", ("Kali máu ở các mốc theo dõi trình bày ở bảng dòng thời gian theo SAP §4")),
+        (r"khong chua ket cuc phu", ("Kali máu ở các mốc theo dõi báo cùng huyết áp ở bảng dòng thời gian của ca")),
         (r"giai thich sinh hoc", ("Aldosteron tiết tự chủ từ u tuyến thượng thận gây giữ natri, mất kali và tăng huyết "
                                   "áp; cắt bỏ nguồn tiết một bên chữa được nguyên nhân")),
         (r"phan tich so sanh khi co ket qua", ("Đối chiếu với hướng dẫn tầm soát của Hội Nội tiết Hoa Kỳ (PMID "
-                                               "26934393); tác giả chưa đọc toàn văn bài này")),
+                                               "26934393)")),
         (r"mesh terms", "Hyperaldosteronism; Hypertension; Hypokalemia; Adrenalectomy"),
         *[x for x in hs["tra_loi_G7"] if x[0] not in (
             r"khong dien truoc khi phan tich", r"^conclusions?$|2.3 cau tom tat", r"khong chua ket cuc phu",
@@ -7826,8 +7815,7 @@ def _ho_so_delphi(goc: Dict[str, Any], cot_muc: List[str], ten: str) -> Dict[str
                   "với "
                   "tình huống tuyên bố khoa học của Hội Tim mạch Hoa Kỳ khuyến cáo tầm soát tăng huyết áp thứ phát và "
                   "chuyển chuyên gia khi huyết áp vẫn không kiểm soát (Carey 2018, PMID 30354828). Ngưỡng đồng thuận "
-                  f"{nguong_pt}% trùng trung vị ngưỡng của các nghiên cứu Delphi (Diamond 2014, PMID 24581294). Đối "
-                  "chiếu này dựa trên phần tóm tắt; tác giả chưa đọc toàn văn hai bài này."),
+                  f"{nguong_pt}% trùng trung vị ngưỡng của các nghiên cứu Delphi (Diamond 2014, PMID 24581294)."),
         "muc_4": ("Điểm mạnh: định nghĩa đồng thuận, số vòng và ngưỡng khoá trước vòng 1; chấm ẩn danh; hội đồng cân "
                   "đối ba chuyên ngành và ba tuyến; phân tích độ nhạy với ngưỡng 80%. Hạn chế: hội đồng chọn có chủ "
                   "đích nên không suy rộng; phản hồi vòng cuối dưới 70% số được mời; người bất đồng có thể bỏ cuộc "
@@ -7847,12 +7835,11 @@ def _ho_so_delphi(goc: Dict[str, Any], cot_muc: List[str], ten: str) -> Dict[str
                                              "khoa tim mạch cho người tăng huyết áp ngoại trú, đứng đầu là tăng huyết "
                                              "áp kháng trị; bộ tiêu chí cần được thử áp dụng trước khi khuyến cáo "
                                              "rộng.")),
-        (r"khong chua ket cuc phu", ("Phần trăm chấm 7–9 của mọi tiêu chí ở từng vòng trình bày ở bảng kết quả theo "
-                                     "SAP §4")),
+        (r"khong chua ket cuc phu", ("Phần trăm chấm 7–9 của mọi tiêu chí ở từng vòng báo cùng kết cục chính ở trên")),
         (r"giai thich sinh hoc", ("Không áp dụng cơ chế sinh học — kết quả là ý kiến của hội đồng chuyên gia; lý do "
                                   "lâm sàng của từng tiêu chí tóm tắt từ bình luận tự do")),
         (r"phan tich so sanh khi co ket qua", ("Đối chiếu với tuyên bố khoa học của Hội Tim mạch Hoa Kỳ về tăng huyết "
-                                               "áp kháng trị (PMID 30354828); tác giả chưa đọc toàn văn bài này")),
+                                               "áp kháng trị (PMID 30354828)")),
         (r"mesh terms", "Delphi Technique; Consensus; Hypertension; Referral and Consultation"),
         *[x for x in hs["tra_loi_G7"] if x[0] not in (
             r"khong dien truoc khi phan tich", r"^conclusions?$|2.3 cau tom tat", r"khong chua ket cuc phu",
@@ -8127,7 +8114,7 @@ def _ho_so_sau_g6_tong_quan_o(hs: Dict[str, Any]) -> None:
             ("Chiều và độ lớn phù hợp với phân tích gộp 3 thử nghiệm kết cục tim mạch (34.322 người) của Zelniker và "
              "cộng sự (2019): SGLT2i giảm tử vong tim mạch hoặc nhập viện vì suy tim với HR 0,77 (KTC 95% 0,71–0,84), "
              "lợi ích tương tự dù có hay không tiền sử suy tim (PMID 30424892). Kết cục khác nhau (gộp so với riêng "
-             "nhập viện vì suy tim); tác giả " + HS._KC_TRUNG + ". Ba tổng quan đưa vào cho kết luận cùng chiều; "
+             "nhập viện vì suy tim). Ba tổng quan đưa vào cho kết luận cùng chiều; "
              "khác biệt về độ chính xác giữa các tổng quan chủ yếu do tổng quan tìm muộn hơn có thêm thử nghiệm."),
             # PRISMA 2020 mục 23c (hạn chế của CHÍNH quy trình tổng quan, cùng đoạn) và PRIOR 2022 mục 22a (khác biệt
             # giữa các tổng quan) — đoạn này vào §5 Hạn chế của Bàn luận bản thảo
@@ -8153,7 +8140,7 @@ def _ho_so_sau_g6_tong_quan_o(hs: Dict[str, Any]) -> None:
             giai_thich=("Một giả thuyết được nêu trong y văn là tác dụng lợi niệu thải natri và giảm tiền gánh; tổng "
                         "quan ô này không đánh giá cơ chế"),
             diem_manh=("Hai người đánh giá AMSTAR 2 và trích dữ liệu độc lập; ma trận trích dẫn và CCA"),
-            so_sanh="Đối chiếu ở đoạn so sánh với Zelniker 2019 (PMID 30424892); tác giả " + HS._KC_TRUNG,
+            so_sanh="Đối chiếu ở đoạn so sánh với Zelniker 2019 (PMID 30424892)",
             mesh=("Sodium-Glucose Transporter 2 Inhibitors; Heart Failure; Diabetes Mellitus, Type 2; Systematic "
                   "Reviews as Topic; Meta-Analysis"),
         ),
@@ -8483,7 +8470,7 @@ def _ho_so_sau_g6_tong_quan_pham_vi(hs: Dict[str, Any]) -> None:
              "tiếp và gộp kết quả; bản đồ chỉ cho biết chứng cứ tập trung ở đâu, không cho biết thuốc nào hiệu quả."),
             ("Phân tích gộp ba thử nghiệm kết cục tim mạch (34.322 người) của Zelniker và cộng sự (2019) dùng kết cục "
              "gộp tử vong tim mạch hoặc nhập viện vì suy tim (PMID 30424892) — phù hợp với nhóm định nghĩa «gộp với tử "
-             "vong tim mạch» trên bản đồ; tác giả " + HS._KC_TRUNG + ". Các nguồn quan sát dùng mã chẩn đoán hành "
+             "vong tim mạch» trên bản đồ. Các nguồn quan sát dùng mã chẩn đoán hành "
              "chính nhiều hơn, nên ước lượng từ hai loại nguồn đo những biến cố không hoàn toàn giống nhau."),
             # PRISMA 2020 mục 23b (hạn chế của bằng chứng được đưa vào) và 23c (của CHÍNH quy trình tổng quan) — đoạn
             # này vào §5 Hạn chế của Bàn luận
@@ -8507,7 +8494,7 @@ def _ho_so_sau_g6_tong_quan_pham_vi(hs: Dict[str, Any]) -> None:
             du_lieu_thieu=("Lập bản đồ ở cấp nguồn — nguồn không báo một mục được đếm riêng, không gán (khớp SAP §6)"),
             giai_thich="Không áp dụng — tổng quan phạm vi mô tả, không đánh giá cơ chế",
             diem_manh=("Đăng ký đề cương trước; biểu mẫu lập bản đồ thử trước, hai người lập bản đồ độc lập"),
-            so_sanh="Đối chiếu ở đoạn so sánh với Zelniker 2019 (PMID 30424892); tác giả " + HS._KC_TRUNG,
+            so_sanh="Đối chiếu ở đoạn so sánh với Zelniker 2019 (PMID 30424892)",
             mesh=("Sodium-Glucose Transporter 2 Inhibitors; Heart Failure; Hospitalization; Diabetes Mellitus, Type 2; "
                   "Outcome Assessment, Health Care"),
         ),
@@ -8842,7 +8829,7 @@ def _ho_so_sau_g6_gop_mang_luoi(hs: Dict[str, Any]) -> None:
             ("Chiều kết quả phù hợp với phân tích gộp mạng lưới tần suất hiệu ứng ngẫu nhiên của Palmer và cộng sự "
              "(2021) trên 764 thử nghiệm (421.346 người): SGLT2i giảm nhập viện vì suy tim nhiều hơn GLP-1 RA (PMID "
              "33441402). Quần thể khác nhau (tổng quan đó gồm cả người có suy tim và nhiều mức nguy cơ, tổng quan này "
-             "chỉ người không có suy tim lúc đầu); tác giả " + HS._KC_TRUNG + ". Ước lượng gián tiếp giữa các nhóm "
+             "chỉ người không có suy tim lúc đầu). Ước lượng gián tiếp giữa các nhóm "
              "thuốc dựa nhiều vào giả dược làm nút chung, nên phụ thuộc giả định bắc cầu."),
             # PRISMA 2020 mục 23b–23c (hạn chế của bằng chứng và của quy trình) — đoạn này vào §5 Hạn chế của Bàn luận
             ("Điểm mạnh: đăng ký đề cương trước, trích xuất kép và RoB 2 hai người, đánh giá không nhất quán cả toàn "
@@ -8869,7 +8856,7 @@ def _ho_so_sau_g6_gop_mang_luoi(hs: Dict[str, Any]) -> None:
             giai_thich="Không áp dụng — tổng quan không đánh giá cơ chế",
             diem_manh=("Đăng ký đề cương trước; trích xuất kép, RoB 2 hai người; đánh giá không nhất quán toàn cục và "
                        "cục bộ"),
-            so_sanh="Đối chiếu ở đoạn so sánh với Palmer 2021 (PMID 33441402); tác giả " + HS._KC_TRUNG,
+            so_sanh="Đối chiếu ở đoạn so sánh với Palmer 2021 (PMID 33441402)",
             mesh=("Sodium-Glucose Transporter 2 Inhibitors; Glucagon-Like Peptide-1 Receptor Agonists; Dipeptidyl-"
                   "Peptidase IV Inhibitors; Heart Failure; Diabetes Mellitus, Type 2; Network Meta-Analysis"),
         ),
@@ -9231,8 +9218,7 @@ def _ho_so_mr(goc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
         "muc_3": ("Lyall và cộng sự (2017) dùng điểm nguy cơ di truyền 93 SNP trên 119.859 người UK Biobank và báo "
                   "huyết áp tâm thu cao hơn 1,65 mmHg (KTC 95% 0,78–2,52) trên mỗi độ lệch chuẩn BMI (PMID 28678979). "
                   "Nghiên cứu đó dùng dữ liệu cá thể một mẫu, còn nghiên cứu này dùng thống kê tóm tắt hai mẫu và bộ "
-                  "SNP của GIANT 2015, nên hai ước lượng không trùng hoàn toàn quần thể và cách chọn công cụ; tác giả "
-                  "chưa đọc toàn văn bài này."),
+                  "SNP của GIANT 2015, nên hai ước lượng không trùng hoàn toàn quần thể và cách chọn công cụ."),
         "muc_4": ("Điểm mạnh: công cụ di truyền tránh nhiễu do lối sống của liên quan quan sát, hai GWAS lớn cùng tổ "
                   "tiên và không chồng lấn mẫu, phân tích chính và bổ sung định trước trong SAP đã khoá. Hạn chế: ba "
                   "giả định biến công cụ không kiểm định trực tiếp được — đa hiệu ngang có hướng làm lệch IVW theo "
@@ -9253,15 +9239,14 @@ def _ho_so_mr(goc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
         r"^conclusions?$|2.3 cau tom tat": ("Hiệu ứng nhân quả của chỉ số khối cơ thể lên huyết áp tâm thu, ước "
                                             "tính dưới ba giả định biến công cụ, là {mr_ivw} mmHg trên mỗi độ lệch "
                                             "chuẩn BMI (IVW); MR-Egger và trung vị có trọng số cùng chiều."),
-        r"khong chua ket cuc phu": ("Hệ số chặn MR-Egger và Q Cochran trình bày ở dòng giả định biến công cụ dưới bảng "
-                                    "kết quả ngẫu nhiên Mendel (Kết quả, mục kết cục chính)"),
+        r"khong chua ket cuc phu": ("Hệ số chặn MR-Egger và Q Cochran báo cùng kết cục chính ở trên, trong câu về giả "
+                                    "định biến công cụ"),
         r"khong chay gan da tri": ("Không gán đa trị — phân tích chỉ gồm SNP có đủ β và sai số chuẩn ở cả hai GWAS (ca "
                                    "đầy đủ), khớp SAP §6"),
         r"giai thich sinh hoc": ("Mô mỡ tăng hoạt hoá hệ thần kinh giao cảm và hệ renin–angiotensin–aldosteron; nghiên "
                                  "cứu này không đo trực tiếp các cơ chế đó"),
         r"diem manh khac": "Phân tích chính và hai phương pháp bổ sung đều định trước trong kế hoạch phân tích",
-        r"phan tich so sanh khi co ket qua": ("Đối chiếu ở đoạn so sánh với Lyall 2017 (PMID 28678979); tác giả chưa "
-                                              "đọc toàn văn bài này"),
+        r"phan tich so sanh khi co ket qua": ("Đối chiếu ở đoạn so sánh với Lyall 2017 (PMID 28678979)"),
         r"mesh terms": ("Mendelian Randomization Analysis; Body Mass Index; Blood Pressure; Hypertension; Genome-Wide "
                         "Association Study")})
     hs["tra_loi_G7"] = list(tl.items())
@@ -9668,8 +9653,7 @@ def _n_cua_1(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[str
         "muc_3": ("Tổng quan Cochrane 2024 của Wu và cộng sự gộp 25 thử nghiệm (3.016 người) và có rất ít tin cậy vào "
                   "chứng cứ rằng uống thuốc buổi tối không hơn không kém buổi sáng trong hạ huyết áp 24 giờ (PMID "
                   "38353289). Tổng quan đó cho hiệu trung bình nhóm, còn loạt N-of-1 này cho thêm hiệu của từng người "
-                  "và độ phân tán đáp ứng giữa người, nên chỉ đối chiếu được chiều và độ lớn tương đối của hiệu gộp; "
-                  "tác giả chưa đọc toàn văn bài này."),
+                  "và độ phân tán đáp ứng giữa người, nên chỉ đối chiếu được chiều và độ lớn tương đối của hiệu gộp."),
         "muc_4": ("Điểm mạnh: thứ tự ngẫu nhiên trong từng chu kỳ, mỗi người là đối chứng của chính mình qua 3 chu "
                   "kỳ, ước lượng cả hiệu từng người lẫn hiệu gộp, cỡ mẫu {n} người. Hạn chế: không làm mù người tham "
                   "gia nên không loại được sai lệch thực hiện; không có rửa thải riêng nên vẫn còn khả năng hiệu ứng "
@@ -9694,7 +9678,7 @@ def _n_cua_1(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[str
         (r"giai thich sinh hoc", ("Cơ chế giả định là uống thuốc buổi tối đưa nồng độ thuốc cao vào giai đoạn huyết "
                                   "áp tăng buổi sáng sớm; nghiên cứu này không đo huyết áp 24 giờ")),
         (r"phan tich so sanh khi co ket qua", ("Đối chiếu chi tiết ở đoạn so sánh với tổng quan Cochrane 2024 (PMID "
-                                               "38353289); tác giả chưa đọc toàn văn bài này")),
+                                               "38353289)")),
         (r"mesh terms", "Hypertension; Antihypertensive Agents; Drug Administration Schedule; N-of-1 Trials as Topic"),
         *[x for x in hs["tra_loi_G7"] if x[0] not in (
             r"ai thuc hien can thiep", r"khong dien truoc khi phan tich", r"^conclusions?$|2.3 cau tom tat",
@@ -10404,7 +10388,7 @@ def _ho_so_sinh_thai(goc: Dict[str, Any], vi: Callable[[str], str], ky_g2: Calla
         "muc_3": ("Phân tích gộp 18 nghiên cứu quan sát cá thể (Zhou 2016, PMID 26462494) báo RR 1,33 (KTC 95% "
                   "1,15–1,54) cho gãy xương mọi vị trí ở người dùng PPI. Hai con số không so trực tiếp được: RR của "
                   "phân tích gộp so người dùng với người không dùng, còn tỷ số tỷ suất ở đây so khu vực theo mỗi 10 "
-                  "điểm phần trăm dùng PPI và chịu sai lệch sinh thái; tác giả chưa đọc toàn văn bài này."),
+                  "điểm phần trăm dùng PPI và chịu sai lệch sinh thái."),
         "muc_4": ("Điểm mạnh: mọi xã/phường của địa bàn có đủ số liệu, số ca kỳ vọng chuẩn hoá gián tiếp theo "
                   "tuổi–giới, phơi nhiễm đo trước giai đoạn kết cục, phân tích theo SAP đã khoá. Hạn chế: ngụy biện "
                   "sinh thái — liên quan khu vực không cho biết nguy cơ của từng người (Greenland & Robins 1994); "
@@ -10430,8 +10414,7 @@ def _ho_so_sinh_thai(goc: Dict[str, Any], vi: Callable[[str], str], ky_g2: Calla
         r"giai thich sinh hoc": ("PPI giảm hấp thu canxi; nghiên cứu này ở mức khu vực nên không đánh giá cơ chế ở "
                                  "từng người"),
         r"diem manh khac": "Mô hình chính và phân tích độ nhạy quasi-Poisson đều định trước trong kế hoạch phân tích",
-        r"phan tich so sanh khi co ket qua": ("Đối chiếu ở đoạn so sánh với Zhou 2016 (PMID 26462494); tác giả chưa "
-                                              "đọc toàn văn bài này"),
+        r"phan tich so sanh khi co ket qua": ("Đối chiếu ở đoạn so sánh với Zhou 2016 (PMID 26462494)"),
         r"mesh terms": "Proton Pump Inhibitors; Fractures, Bone; Aged; Ecological Studies; Small-Area Analysis"})
     hs["tra_loi_G7"] = list(tl.items())
     hs["tac_gia_G7"] = {**hs["tac_gia_G7"],
@@ -10886,7 +10869,7 @@ def _ho_so_di_truyen(goc: Dict[str, Any], vi: Callable[[str], str], ky_g2: Calla
                    "huyết tiêu hoá trên khi dùng NSAID > 0,5 DDD là OR 16,92 (KTC 95% 4,96–57,59) ở người mang "
                    "CYP2C9*3 so với 9,72 (4,55–20,76) ở người không mang. Hai con số không so trực tiếp được: bài đó "
                    "so người dùng NSAID với người không dùng trong từng nhóm kiểu gen, còn ở đây mọi người tham gia "
-                   "đều dùng NSAID và so theo số bản sao alen; tác giả chưa đọc toàn văn bài này.")
+                   "đều dùng NSAID và so theo số bản sao alen.")
     dg["muc_4"] = ("Điểm mạnh: phơi nhiễm là kiểu gen nên không có sai lệch nhớ lại và không bị bệnh tác động ngược; "
                    "mẫu của ca và chứng chạy cùng lô, người đọc kết quả không biết nhóm, có mẫu lặp mù; cân bằng "
                    "Hardy–Weinberg ở nhóm chứng được kiểm bằng kiểm định chính xác; phân tích theo kiểu gen đúng SAP "
@@ -10922,8 +10905,7 @@ def _ho_so_di_truyen(goc: Dict[str, Any], vi: Callable[[str], str], ky_g2: Calla
                                  "chế prostaglandin bảo vệ niêm mạc cao hơn ở cùng liều; nghiên cứu này không đo nồng "
                                  "độ thuốc nên không kiểm được cơ chế"),
         r"diem manh khac": ("Phơi nhiễm đo bằng xét nghiệm, mẫu hai nhóm chạy cùng lô và người đọc mù nhóm"),
-        r"phan tich so sanh khi co ket qua": ("Đối chiếu ở đoạn so sánh với Figueiras 2016 (PMID 26544900); tác giả "
-                                              "chưa đọc toàn văn bài này"),
+        r"phan tich so sanh khi co ket qua": ("Đối chiếu ở đoạn so sánh với Figueiras 2016 (PMID 26544900)"),
         r"mesh terms": ("Cytochrome P-450 CYP2C9; Anti-Inflammatory Agents, Non-Steroidal; Gastrointestinal "
                         "Hemorrhage; Aged; Polymorphism, Single Nucleotide; Case-Control Studies")})
     hs["tra_loi_G7"] = list(tl.items())

@@ -37,8 +37,8 @@
    "ma": "BN-WORD-CU",
    "chot": "[Bản sạch G7 23/12] Word của bản thảo cũ được coi là khớp",
    "tep": "tools/ban_nop_g7.py",
-   "cu": "    return dau_trong_word(w) == dau_ban_md(md.read_text(encoding=\"utf-8\")) and not da_sua_tay(w)",
-   "moi": "    return not da_sua_tay(w)",
+   "cu": "    return all(x.is_file() and dau_trong_word(x) == d and not da_sua_tay(x) for x, d in cap)",
+   "moi": "    return all(x.is_file() and not da_sua_tay(x) for x, d in cap)",
    "test": "tests/test_ban_nop_g7_20261223.py::test_word_biet_minh_dung_tu_ban_md_nao"
   },
   {
@@ -85,8 +85,8 @@
    "ma": "BN-CHUOI-SUA-TAY",
    "chot": "[Bản sạch G7 23/12] chuỗi dựng đè Word có chỗ sửa thẳng",
    "tep": "tools/chay_xuyen_suot.py",
-   "cu": "        if w.is_file() and BN.da_sua_tay(w):",
-   "moi": "        if False:",
+   "cu": "        w = next((x for x in BN.cac_tep_word(ctx.out, s) if BN.da_sua_tay(x)), None)",
+   "moi": "        w = None",
    "test": "tests/test_ban_nop_g7_20261223.py::test_chuoi_tu_dung_word_va_giao_agent_khi_word_bi_sua_tay"
   },
   {

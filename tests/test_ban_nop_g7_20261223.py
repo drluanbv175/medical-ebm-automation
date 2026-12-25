@@ -54,6 +54,8 @@ Tài liệu nền thứ hai [3]; tài liệu đầu nhắc lại [1]. Bài thứ
 
 ## III. KẾT QUẢ
 
+Phân bổ ngẫu nhiên 220 người, phân tích 208 người; hiệu số nguy cơ có 95% CI -0,31–-0,01, p = 0,020.
+
 **§2 Kết cục chính — Bảng 2:**
 
 *Chép từ tóm tắt G6 của phân tích chính*

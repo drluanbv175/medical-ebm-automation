@@ -2262,9 +2262,9 @@ def main():
     # THÊM 2026-07-08 (CRIT-05): gọi thẳng script (không qua run_pipeline.py)
     # trước đây mất target_journal/impact_factor bác sĩ đã pin khi chạy lại.
     _g8_pinned = (GC.load_study_meta(out_dir).get("gate_params") or {}).get("G8") or {}
-    if not args.target_journal and _g8_pinned.get("target_journal"):
-        args.target_journal = _g8_pinned["target_journal"]
-        print(f"  → Khôi phục target_journal='{args.target_journal}' từ study_meta.json")
+    import the_le_tap_chi as TL  # noqa: PLC0415 — tên khai ở dòng lệnh thay tên đã ghim, như G7 và G9 (25/12/2026)
+
+    args.target_journal = TL.ghim_tap_chi(out_dir, "G8", args.target_journal)
     if not args.impact_factor and _g8_pinned.get("impact_factor") is not None:
         args.impact_factor = _g8_pinned["impact_factor"]
         print(f"  → Khôi phục impact_factor={args.impact_factor} từ study_meta.json")
@@ -2275,8 +2275,6 @@ def main():
     # Nay ghi giá trị bác sĩ cấp qua CLI vào study_meta.json (fill-if-missing qua
     # ensure_study_meta — KHÔNG đè giá trị đã có), khép vòng như G3.
     _seed_g8 = {}
-    if args.target_journal:
-        _seed_g8["target_journal"] = args.target_journal
     if args.impact_factor:
         _seed_g8["impact_factor"] = args.impact_factor
     if _seed_g8:

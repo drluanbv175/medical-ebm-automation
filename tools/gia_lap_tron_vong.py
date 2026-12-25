@@ -5121,6 +5121,24 @@ class TronVong:
         cau = LOI_CAM_ON_THEO_THIET_KE.get(ma) or LOI_CAM_ON_THEO_THIET_KE.get(self.thiet_ke)
         return [(r"ho tro ky thuat", f"{cau}; nghiên cứu không nhận tài trợ bên ngoài")] if cau else []
 
+    def _ban_nop_tac_gia(self, khai: Any, gt: Mapping[str, Any], van: str) -> Any:
+        """Phần riêng của bản gửi đi do tác giả viết (`gate_params.G7.ban_nop`): số lấy từ G6, thời gian lấy từ bản
+        thảo; khoá «…_en» theo quy ước tiếng Anh (dấu chấm thập phân, tên tháng)."""
+        import thu_gui_tap_chi as TG  # noqa: PLC0415
+
+        en = {k: f"{v:,}" if isinstance(v, int) else str(v).translate(str.maketrans(".,", ",."))
+              if re.fullmatch(r"[−-]?\d[\d.,]*", str(v)) else v for k, v in gt.items()}
+        m = re.search(r"từ ngày (\d+)/(\d+)/(\d{4}) đến ngày (\d+)/(\d+)/(\d{4})", van, re.I)
+        moc = [f"{int(m[i])} {TG._THANG_ANH[int(m[i + 1]) - 1]} {m[i + 2]}" for i in (1, 4)] if m else ["", ""]
+        en["thoi_gian"] = f"from {moc[0]} to {moc[1]}"
+
+        def dien(v: Any, bang: Mapping[str, Any]) -> Any:
+            if isinstance(v, Mapping):
+                return {k: dien(x, en if k.endswith("_en") else bang) for k, x in v.items()}
+            return [dien(x, bang) for x in v] if isinstance(v, list) else str(v).format(**bang)
+
+        return dien(khai or {}, gt)
+
     def g7(self) -> None:
         hs = self.kb.get("ho_so_tron_vong") or {}
         tg = hs.get("tac_gia_G7") or {}
@@ -5133,6 +5151,9 @@ class TronVong:
         dg = hs.get("dien_giai") or {}
         gt.update({f"muc_{i}": self._muc_dien_giai(dg, i, gt) for i in range(2, 6)})
         tl = [(m, v.format(**gt)) for m, v in hs.get("tra_loi_G7", [])]
+        ban_nop = self._ban_nop_tac_gia(tg.get("ban_nop"), gt, a8.read_text(encoding="utf-8") if a8.is_file() else "")
+        if ban_nop:
+            self._vao_meta("G7", {"ban_nop": ban_nop})
         self.hoan_thien_tep("G7", a8, tl + self._loi_cam_on_theo_thiet_ke() + list(TRA_LOI_CHUNG), {})
         self._bien_tap_ban_nop(a8)
         rb = hs.get("rut_bai")
@@ -5161,7 +5182,7 @@ class TronVong:
         meta.setdefault("gate_params", {})["G7"] = {
             # 22/11/2026: lời khai GRADE nhóm tác giả xếp trước lượt sinh (không có trong hồ sơ tĩnh) phải còn nguyên
             **{k: g7_cu[k] for k in ("grade_certainty", "grade_rationale") if g7_cu.get(k)},
-            **{k: v for k, v in tg.items()}, "target_journal": tap_chi,
+            **{k: v for k, v in tg.items()}, "target_journal": tap_chi, **({"ban_nop": ban_nop} if ban_nop else {}),
             "title": tg.get("title") or meta.get("title") or meta.get("topic"),
             "manuscript_reviewed_confirmed": True, "reviewed_by_role": "PI", "reviewed_at": GL._bay_gio(),
             "dau_van_tay_chot": CS.dau_van_tay(a8.read_text(encoding="utf-8").replace("\r\n", "\n"))
@@ -5438,7 +5459,8 @@ Kết luận tổng thể: {ket_luan}
                                       "human_similarity_review_confirmed": True, "image_integrity_reviewed": True,
                                       "results_match_locked_analysis": True, "analysis_deviations_disclosed": True}
         d["venue_due_diligence"] = {**(d.get("venue_due_diligence") or {}),
-                                    "official_journal_url": "https://tapchiyhocvietnam.vn",
+                                    "official_journal_url": DIA_CHI_TAP_CHI.get(
+                                        str(tg.get("target_journal")), "https://tapchiyhocvietnam.vn"),
                                     **{k: True for k in ("scope_fit_confirmed", "peer_review_process_checked",
                                                          "fees_checked", "archiving_checked",
                                                          "correction_retraction_policy_checked",
@@ -5793,6 +5815,8 @@ Kết luận tổng thể: {ket_luan}
 # «PI-REF-01 (chủ nhiệm — mã vai trò, giả lập)» chèn giữa câu, làm phiếu đồng ý/đề cương đọc như văn bản lỗi.
 TEN_CHU_NHIEM = "BS. Nguyễn Văn A"
 TEN_HOI_DONG = "Hội đồng Đạo đức trong nghiên cứu y sinh học của bệnh viện chủ trì"
+#: trang chính thức của tạp chí đích khác «Tạp chí Y học Việt Nam»
+DIA_CHI_TAP_CHI = {"Tạp chí Y Dược Thực hành 175": "https://jpmp175.vn"}
 # Hành chính đã chốt của chủ nhiệm (study_meta.administrative) — run_g2_auto điền thẳng vào hồ sơ thay vì để ô.
 HANH_CHINH = {"principal_investigator": TEN_CHU_NHIEM, "pi_title": "Bác sĩ chuyên khoa II",
               "pi_unit": "Khoa Khám bệnh", "irb_name": TEN_HOI_DONG, "sponsor": "Không có tài trợ bên ngoài",

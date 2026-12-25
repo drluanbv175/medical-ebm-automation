@@ -27,9 +27,10 @@ _TRICH = re.compile(r"\s*\[\d[\d\s,;–-]*\]")
 _THANG_ANH = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
               "November", "December")
 #: phần của bài theo ngôn ngữ: (tóm tắt, mở đầu, hết phần thân bài, tài liệu tham khảo)
-_PHAN = {"vi": (r"## TÓM TẮT", r"## I\. ", r"## (?:LỜI CẢM ƠN|KHAI BÁO|TÀI LIỆU)", r"## TÀI LIỆU THAM KHẢO"),
+_PHAN = {"vi": (r"## TÓM TẮT", r"## (?:I|1)\. ", r"## (?:LỜI CẢM ƠN|KHAI BÁO|TÀI LIỆU)", r"## TÀI LIỆU THAM KHẢO"),
          "en": (r"## (?:STRUCTURED )?ABSTRACT", r"## (?:I\. )?INTRODUCTION",
                 r"## (?:ACKNOWLEDG|DECLARATION|REFERENCES)", r"## REFERENCES")}
+_BO_SUNG = {"vi": r"^## (?:PHƯƠNG PHÁP|KẾT QUẢ) BỔ SUNG", "en": r"^## SUPPLEMENT"}
 #: nhãn đoạn của bản thảo: khoá → (tiếng Việt, tiếng Anh)
 _NHAN: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {
     "khoang_trong": (("Khoảng trống nghiên cứu",), ("Research gap", "Knowledge gap", "Gap")),
@@ -111,7 +112,8 @@ def dem(van: str, nn: str = "vi") -> Dict[str, int]:
     k = re.search(rf"^{het}", than, re.M)
     than = than[:k.start()] if k else than
     chu = [d for d in than.split("\n") if d.strip() and not re.match(r"^(?:#|\||!\[|---|\*(?:Bảng|Table) )", d)]
-    chinh, _dau, bo_sung = van.partition(BN.TIEU_DE_BO_SUNG if nn == "vi" else "\n## SUPPLEMENT")
+    m = re.search(_BO_SUNG[nn], van, re.M)
+    chinh, bo_sung = (van[:m.start()], van[m.start():]) if m else (van, "")
     bo_sung = re.split(r"^## (?:PHỤ LỤC|APPENDIX)", bo_sung, flags=re.M)[0]
     return {"tu": sum(len(re.findall(r"\S*\w\S*", d)) for d in chu),
             "bang": len(re.findall(r"^\*(?:Bảng|Table) \d+\.", chinh, re.M)),
@@ -170,9 +172,14 @@ def _ky_ten(van: str, nn: str) -> List[str]:
     phan = _phan(van, r"## TÁC GIẢ" if nn == "vi" else r"## AUTHORS")
     lien_lac = _doan(phan, ("Tác giả liên lạc",) if nn == "vi" else ("Corresponding author", "Correspondence"))
     dong = [d.strip() for d in phan.split("\n") if d.strip() and not d.startswith(("**", "---"))]
-    tac_gia = dong[0] if dong else ""
-    don_vi = [re.sub(r"^[¹²³⁴⁵⁶⁷⁸⁹⁰\d]+\s*", "", d) for d in dong[1:]]
     ten, _gach, lien_he = lien_lac.partition(" — ")
+    # khối ký không đánh số đơn vị: chỉ nêu đơn vị của tác giả liên lạc, tên các tác giả không mang số
+    mu = f"[{BN.SO_DON_VI}]"
+    cua_ten = next((x for x in re.split(r" · |, ", dong[0] if dong else "")
+                    if ten and re.search(rf"{re.escape(ten)}(?!(?!{mu})[^\W\d_])", x)), "")
+    so = re.findall(mu, cua_ten)
+    don_vi = [re.sub(rf"^(?:{mu}|\d)+\s*", "", d) for d in dong[1:] if not so or d[0] in so]
+    tac_gia = re.sub(rf"{mu}(?:[,\s]*{mu})*", "", dong[0]) if dong else ""
     ra = [f"{ten or _cho('tên tác giả liên lạc')}  "]
     ra += [f"{CTB.hoa_dau(lien_he) or _cho('điện thoại, thư điện tử, ORCID của tác giả liên lạc')}  "]
     ra += [f"{d}  " for d in don_vi] or [f"{_cho('đơn vị của tác giả liên lạc')}  "]
@@ -203,10 +210,12 @@ def dung_thu(out_dir: Path, study: str, tap_chi: str = "", ngay: Optional[date] 
     g7, g8 = QD._gp(meta, "G7"), QD._gp(meta, "G8")
     rs = QD._json(out_dir / "G9_PUBLICATION_READINESS.json")
     goc = QD._doc(out_dir / f"G7_A8_MANUSCRIPT_{study}.md")
-    van = goc if "[CẦN" in goc or not goc else BN.ban_sach(goc, out_dir, study)[0]
+    van = gui = goc
+    if goc and "[CẦN" not in goc:  # số từ, bảng, hình đếm trên đúng bài sẽ gửi, không trên bản chưa áp thể lệ
+        van, gui = (BN.ban_sach(goc, out_dir, study, the_le=x)[0] for x in (False, True))
     if nn == "en":
-        van = QD._doc(out_dir / f"G7_A8_MANUSCRIPT_EN_{study}.md")
-    nd, so = _noi_dung(van, nn), dem(van, nn)
+        van = gui = QD._doc(out_dir / f"G7_A8_MANUSCRIPT_EN_{study}.md")
+    nd, so = _noi_dung(van, nn), dem(gui, nn)
     for khoa, tham_so in (("coi", "coi_declared"), ("tai_tro", "funding_declared")):
         if nn == "vi" and nd[khoa].startswith("[CẦN") and QD.co_noi_dung(g7.get(tham_so)):
             nd[khoa] = str(g7[tham_so])
@@ -219,8 +228,8 @@ def dung_thu(out_dir: Path, study: str, tap_chi: str = "", ngay: Optional[date] 
     ten = ten if QD.co_noi_dung(ten) else _cho("tên bài" if nn == "vi" else "tiếng Anh: tên bài")
     irb = QD._json(out_dir / "G2_checkpoint.json").get("g2_irb_number")
     if nn == "vi" and nd["dao_duc"].startswith("[CẦN") and QD.co_noi_dung(irb):
-        nd["dao_duc"] = f"Nghiên cứu được Hội đồng Đạo đức phê duyệt (số: {irb})."
-    nd["dao_duc"] = re.sub(r"; ICF phiên bản: [^)]*", "", _cau(nd["dao_duc"], 1))
+        nd["dao_duc"] = f"Nghiên cứu được Hội đồng Đạo đức phê duyệt (số: {irb}{QD.phe_duyet_kem(out_dir)})."
+    nd["dao_duc"] = re.sub(r"; (?:ICF|phiếu đồng thuận) phiên bản:? [^)]*", "", _cau(nd["dao_duc"], 1))
     ket_luan = _ket_luan_khong_lap(nd["ket_qua"], nd["ket_luan"])
     thiet_ke, chuan = _chuan(nd["thiet_ke"], nn)
     noi = tap_chi or _cho("tên tạp chí")

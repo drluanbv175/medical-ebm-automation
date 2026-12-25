@@ -91,7 +91,8 @@ def _ho_so(*, ten_bai: str, thiet_ke: str, bang: List[Dict[str, str]], muc: Tupl
 
 
 _GIOI = "Nhóm nhỏ: {gioi}"
-_KC_TRUNG = "chưa đọc toàn văn bài này"
+# Số đem đối chiếu ở mục 3 của các kịch bản lấy từ tóm tắt PubMed của bài có thật. Bài giả lập không gửi đi đâu; đề
+# tài thật thì tác giả đọc toàn văn trước, `the_le_tap_chi.loi_ban_gui` báo câu tự khai «chưa đọc toàn văn».
 
 
 def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệu hồ sơ, không phải logic
@@ -121,8 +122,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
              "lớn lâm sàng."),
             ("Chiều hiệu quả phù hợp với phân tích gộp 16 thử nghiệm của Thakkar và cộng sự (2016): tin nhắn làm tăng "
              "tuân thủ dùng thuốc (OR 2,11; KTC 95% 1,52–2,93; I² 62%) (PMID 26831740). Kết cục của phân tích gộp đó "
-             "là tuân thủ, phần lớn tự khai, không phải kiểm soát huyết áp, nên chỉ đối chiếu được chiều tác động; "
-             "tác giả " + _KC_TRUNG + "."),
+             "là tuân thủ, phần lớn tự khai, không phải kiểm soát huyết áp, nên chỉ đối chiếu được chiều tác động."),
             ("Điểm mạnh: ngẫu nhiên hoá, kết cục đo khách quan tại phòng khám, cỡ mẫu {n} người, phân tích theo SAP "
              "đã khoá. Hạn chế: không làm mù người tham gia (bản chất can thiệp) nên không loại được sai lệch thực "
              "hiện, dù kết cục được đo khách quan; độ chính xác có hạn — KTC 95% của RR trải từ {rr_duoi} đến "
@@ -146,8 +146,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
                         "không đo tuân thủ khách quan"),
             diem_manh="Ngẫu nhiên hoá; phân tích theo đúng kế hoạch đã khoá trước khi có kết quả",
             ai_thuc_hien=AI_THUC_HIEN_SMS,
-            so_sanh=("Đối chiếu chi tiết ở đoạn so sánh với phân tích gộp Thakkar 2016 (PMID 26831740); tác giả "
-                     + _KC_TRUNG),
+            so_sanh=("Đối chiếu chi tiết ở đoạn so sánh với phân tích gộp Thakkar 2016 (PMID 26831740)"),
             mesh="Hypertension; Text Messaging; Medication Adherence; Randomized Controlled Trial",
         ),
         ly_do=("Ngẫu nhiên hoá, kết cục khách quan và phân tích theo SAP đã khoá; RR hiệu chỉnh {rr} (KTC 95% "
@@ -229,7 +228,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
             ("Tỷ lệ cao hơn ước tính toàn cầu năm 2019 của NCD-RisC: kiểm soát 23% (nữ) và 18% (nam) trong số người "
              "tăng huyết áp (PMID 34450083). Mẫu số khác nhau: NCD-RisC tính trên mọi người tăng huyết áp kể cả chưa "
              "chẩn đoán, chưa điều trị, còn đề tài này chỉ gồm người đang điều trị ngoại trú, nên hai con số không so "
-             "trực tiếp được; tác giả " + _KC_TRUNG + "."),
+             "trực tiếp được."),
             ("Điểm mạnh: cỡ mẫu {n} người theo tính toán G3, đo huyết áp chuẩn hoá, phân tích theo SAP đã khoá. Hạn "
              "chế: một lần đo tại một thời điểm, lấy mẫu tại một cơ sở nên có thể sai lệch chọn, không đo tuân thủ "
              "thuốc, và thiết kế cắt ngang không cho biết chiều thời gian. Người đến khám đều đặn thường tuân thủ "
@@ -252,7 +251,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
             du_lieu_thieu="Không có dữ liệu thiếu ở biến kết cục nên không gán đa trị (khớp SAP §6)",
             giai_thich="Không áp dụng — nghiên cứu mô tả, không đánh giá cơ chế",
             diem_manh="Phân tích theo đúng kế hoạch đã khoá trước khi có kết quả",
-            so_sanh="Đối chiếu ở đoạn so sánh với NCD-RisC 2021 (PMID 34450083); tác giả " + _KC_TRUNG,
+            so_sanh="Đối chiếu ở đoạn so sánh với NCD-RisC 2021 (PMID 34450083)",
             mesh="Hypertension; Blood Pressure; Outpatients; Cross-Sectional Studies",
         ),
         ly_do=("Mục tiêu mô tả rõ, cỡ mẫu theo tính toán, tỷ lệ {ty_le}% (KTC 95% {ty_le_duoi}–{ty_le_tren}%) đúng "
@@ -310,8 +309,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
              "xấp xỉ nguy cơ tương đối nên mức chênh này là đáng kể ở người cao tuổi."),
             ("Chiều liên quan phù hợp với phân tích chuỗi ca tự đối chứng trên 7 cơ sở dữ liệu châu Âu của Masclee và "
              "cộng sự (2014): NSAID không chọn lọc đơn trị đi kèm tỷ suất xuất huyết tiêu hoá trên 4,3 lần (PMID "
-             "24937265). Thiết kế và định nghĩa phơi nhiễm khác nhau nên độ lớn không so trực tiếp được; tác giả "
-             + _KC_TRUNG + "."),
+             "24937265). Thiết kế và định nghĩa phơi nhiễm khác nhau nên độ lớn không so trực tiếp được."),
             ("Điểm mạnh: ca bệnh được xác định bằng nội soi, cỡ mẫu {n} người, phân tích theo SAP đã khoá. Hạn chế: "
              "sai lệch nhớ lại về phơi nhiễm, nhiễu tồn dư (rượu, Helicobacter pylori, aspirin liều thấp), chọn nhóm "
              "chứng tại bệnh viện có thể không đại diện, và chỉ khái quát cho người từ 60 tuổi. Sai lệch nhớ lại "
@@ -322,9 +320,8 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
              "dùng và thuốc phối hợp."),
         ),
         tra_loi_g7=_tra_loi_g7(
-            ket_qua=("Trong {n} người ({su_kien1} ca có phơi nhiễm, {su_kien0} ca không phơi nhiễm), dùng NSAID 30 "
-                     "ngày đi kèm odds xuất huyết tiêu hoá trên cao hơn: OR hiệu chỉnh {or_hieu_chinh} (KTC 95% "
-                     "{or_hieu_chinh_duoi}–{or_hieu_chinh_tren})."),
+            ket_qua=("Trong {n} người, dùng NSAID 30 ngày đi kèm odds xuất huyết tiêu hoá trên cao hơn: OR hiệu chỉnh "
+                     "{or_hieu_chinh} (KTC 95% {or_hieu_chinh_duoi}–{or_hieu_chinh_tren})."),
             ket_luan=("Ở người từ 60 tuổi, dùng NSAID trong 30 ngày trước liên quan với odds xuất huyết tiêu hoá trên "
                       "cao hơn; cần cân nhắc chỉ định và bảo vệ dạ dày."),
             ket_cuc_phu="{kc_phu_khong_phan_tich}",
@@ -333,7 +330,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
             giai_thich=("Một giả thuyết được nêu trong y văn là NSAID ức chế prostaglandin bảo vệ niêm mạc dạ dày; "
                         "nghiên cứu này không đánh giá cơ chế"),
             diem_manh="Ca bệnh xác định bằng nội soi",
-            so_sanh="Đối chiếu ở đoạn so sánh với Masclee 2014 (PMID 24937265); tác giả " + _KC_TRUNG,
+            so_sanh="Đối chiếu ở đoạn so sánh với Masclee 2014 (PMID 24937265)",
             mesh="Anti-Inflammatory Agents, Non-Steroidal; Gastrointestinal Hemorrhage; Aged; Case-Control Studies",
         ),
         ly_do=("Định nghĩa ca bằng nội soi, phân tích theo SAP đã khoá; OR hiệu chỉnh {or_hieu_chinh} (KTC 95% "
@@ -396,8 +393,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
              "với {so_tp} dương tính thật) nên không dùng một mình để loại trừ."),
             ("Kết quả thấp hơn nghiên cứu gốc của Shah và cộng sự (2009) trên 541 người NAFLD: AUROC 0,802 (KTC 95% "
              "0,758–0,847), FIB-4 ≥ 2,67 có giá trị dự đoán dương 80% (PMID 19523535). Cỡ mẫu đề tài nhỏ ({n} người) "
-             "nên KTC rộng, và quần thể khác (ngoại trú, gan nhiễm mỡ liên quan chuyển hoá); tác giả " + _KC_TRUNG
-             + "."),
+             "nên KTC rộng, và quần thể khác (ngoại trú, gan nhiễm mỡ liên quan chuyển hoá)."),
             ("Điểm mạnh: chuẩn tham chiếu đo trên mọi người tham gia, ngưỡng định trước trong SAP. Hạn chế: chỉ "
              "{so_benh} trong {n} người có bệnh nên KTC rộng, một cơ sở, chưa đánh giá chiến lược hai ngưỡng dùng "
              "chung, và phổ bệnh tại cơ sở khám có thể khác cộng đồng, nên khả năng khái quát cho sàng lọc cộng đồng "
@@ -415,7 +411,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
             du_lieu_thieu=("Không có dữ liệu thiếu ở chỉ số và chuẩn tham chiếu nên không gán đa trị (khớp SAP §6)"),
             giai_thich="Không áp dụng — nghiên cứu độ chính xác chẩn đoán, không đánh giá cơ chế",
             diem_manh="Chuẩn tham chiếu đo trên mọi người được phân tích",
-            so_sanh="Đối chiếu ở đoạn so sánh với Shah 2009 (PMID 19523535); tác giả " + _KC_TRUNG,
+            so_sanh="Đối chiếu ở đoạn so sánh với Shah 2009 (PMID 19523535)",
             mesh="Liver Cirrhosis; Non-alcoholic Fatty Liver Disease; Sensitivity and Specificity; ROC Curve",
         ),
         ly_do=("Ngưỡng định trước, chuẩn tham chiếu trên mọi người tham gia; AUC {auc} (KTC 95% "
@@ -490,7 +486,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
              "đủ để phân tầng nguy cơ sơ bộ, chưa đủ để quyết định cá nhân khi chưa kiểm định ngoài."),
             ("C-statistic tương đương mức trung bình của các mô hình dự báo nhập viện vì suy tim trong tổng quan 117 "
              "mô hình của Ouwerkerk và cộng sự (2014): C-statistic trung bình 0,68 (PMID 25194294). Giá trị đem so "
-             "là C-statistic sau hiệu chỉnh lạc quan {c_hieu_chinh}; tác giả " + _KC_TRUNG + "."),
+             "là C-statistic sau hiệu chỉnh lạc quan {c_hieu_chinh}."),
             ("Điểm mạnh: yếu tố dự báo chọn theo y văn trước khi xem dữ liệu, số biến cố trên mỗi yếu tố đủ lớn, cỡ "
              "mẫu {n} người, hiệu chỉnh lạc quan bằng bootstrap {boot_b} lần. Hạn chế: mới kiểm định nội bộ, chưa "
              "kiểm định ngoài, một cơ sở, và hiệu chuẩn mới xem trên chính mẫu phát triển."),
@@ -510,7 +506,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
             du_lieu_thieu=("Không có dữ liệu thiếu ở các yếu tố dự báo nên không gán đa trị (khớp SAP §6)"),
             giai_thich="Không áp dụng — mô hình dự báo, không ước lượng hiệu ứng nhân quả",
             diem_manh="Yếu tố dự báo định trước theo y văn",
-            so_sanh="Đối chiếu ở đoạn so sánh với Ouwerkerk 2014 (PMID 25194294); tác giả " + _KC_TRUNG,
+            so_sanh="Đối chiếu ở đoạn so sánh với Ouwerkerk 2014 (PMID 25194294)",
             mesh="Heart Failure; Hospitalization; Risk Assessment; Models, Statistical",
         ),
         ly_do=("Yếu tố dự báo định trước, EPV đủ; C-statistic {c_statistic} (KTC 95% "
@@ -604,7 +600,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
             ("Chiều và độ lớn phù hợp với phân tích gộp 3 thử nghiệm kết cục tim mạch (34.322 người) của Zelniker và "
              "cộng sự (2019): SGLT2i giảm tử vong tim mạch hoặc nhập viện vì suy tim với HR 0,77 (KTC 95% 0,71–0,84), "
              "lợi ích tương tự dù có hay không tiền sử suy tim (PMID 30424892). Kết cục khác nhau (gộp so với riêng "
-             "nhập viện vì suy tim); tác giả " + _KC_TRUNG + "."),
+             "nhập viện vì suy tim)."),
             ("Điểm mạnh: chiến lược tìm theo PRISMA-S, đánh giá RoB 2 cho từng thử nghiệm, độ nhạy loại thử nghiệm "
              "nguy cơ sai lệch cao. Hạn chế: không đồng nhất có thể bị ước lượng thấp khi ít thử nghiệm lớn chi phối; "
              "kiểm định bất đối xứng của biểu đồ phễu có lực thấp với số thử nghiệm này nên không loại trừ được sai "
@@ -624,7 +620,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
             giai_thich=("Một giả thuyết được nêu trong y văn là tác dụng lợi niệu thải natri và giảm tiền gánh; tổng "
                         "quan này không đánh giá cơ chế"),
             diem_manh="Hai người trích dữ liệu độc lập",
-            so_sanh="Đối chiếu ở đoạn so sánh với Zelniker 2019 (PMID 30424892); tác giả " + _KC_TRUNG,
+            so_sanh="Đối chiếu ở đoạn so sánh với Zelniker 2019 (PMID 30424892)",
             mesh="Sodium-Glucose Transporter 2 Inhibitors; Heart Failure; Diabetes Mellitus, Type 2; Meta-Analysis",
         ),
         ly_do=("Tìm theo PRISMA-S, RoB 2 từng thử nghiệm; RR gộp {rr_gop} (KTC 95% {rr_gop_duoi}–{rr_gop_tren}); đã "
@@ -702,7 +698,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
             ("Phù hợp với khảo sát 1.400 người đái tháo đường típ 2 chưa dùng insulin ở 8 nước của Polonsky và cộng sự "
              "(2011): 17,2% không sẵn sàng và 34,7% phân vân khi được đề nghị insulin (PMID 21469914); nghiên cứu "
              "quốc tế sau đó ghi nhận người bệnh đánh giá việc được hướng dẫn cách tiêm là hữu ích (PMID 30709604). "
-             "Bối cảnh văn hoá và hệ thống y tế khác nhau; tác giả " + _KC_TRUNG + "."),
+             "Bối cảnh văn hoá và hệ thống y tế khác nhau."),
             ("Điểm mạnh: chọn mẫu có chủ đích theo tiêu chí đa dạng định trước, hai người mã hoá, nhật ký quyết định "
              "mã hoá, kiểm tra lại với người tham gia. Hạn chế: một cơ sở, người đồng ý phỏng vấn có thể cởi mở hơn, "
              "vai trò của người phỏng vấn (nhân viên y tế) có thể ảnh hưởng câu trả lời, và kết quả không suy rộng "
@@ -722,7 +718,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
             du_lieu_thieu="Không áp dụng — dữ liệu là bản gỡ băng phỏng vấn, không có biến thiếu cần gán",
             giai_thich="Không áp dụng — nghiên cứu định tính mô tả trải nghiệm, không đánh giá cơ chế sinh học",
             diem_manh="Hai người mã hoá độc lập, nhật ký quyết định mã hoá, kiểm tra lại với người tham gia",
-            so_sanh="Đối chiếu ở đoạn so sánh với Polonsky 2011 (PMID 21469914); tác giả " + _KC_TRUNG,
+            so_sanh="Đối chiếu ở đoạn so sánh với Polonsky 2011 (PMID 21469914)",
             mesh="Diabetes Mellitus, Type 2; Insulin; Qualitative Research; Patient Acceptance of Health Care",
         ),
         ly_do=("Chọn mẫu có chủ đích, hai người mã hoá, trình bày theo COREQ; chủ đề «{chu_de_1_ten}» có trích dẫn "
@@ -779,4 +775,26 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     hs["tong_quan_gop"]["tac_gia_G7"] = {**hs["tong_quan_gop"]["tac_gia_G7"], "data_sharing_statement": (
         "Bảng dữ liệu trích từ các thử nghiệm đã công bố, mã phân tích và từ điển dữ liệu được cung cấp "
         "theo yêu cầu gửi tác giả liên lạc")}
+    # 25/12/2026: đề tài cắt ngang nộp tạp chí đã đọc thể lệ, nên tác giả viết phần riêng của bản gửi đi; {…} lấy từ tệp
+    # kết quả và từ bản thảo như mọi lời văn khác
+    hs["cat_ngang_mo_ta"]["tac_gia_G7"] = {
+        **hs["cat_ngang_mo_ta"]["tac_gia_G7"], "target_journal": "Tạp chí Y Dược Thực hành 175", "ban_nop": {
+            "tu_khoa": ["tăng huyết áp", "huyết áp", "người bệnh ngoại trú", "nghiên cứu cắt ngang"],
+            "ten_bai_en": ("Blood pressure control among outpatients treated for hypertension: a descriptive "
+                           "cross-sectional study"),
+            "tom_tat_en": {
+                "dat_van_de": ("Current data on blood pressure control are lacking at this clinic. Objective: to "
+                               "determine the proportion of outpatients treated for hypertension whose blood pressure "
+                               "is controlled."),
+                "phuong_phap": ("Descriptive cross-sectional study at a hospital outpatient clinic; data collected "
+                                "{thoi_gian}. Participants: {n} people aged 18 years or older, diagnosed with "
+                                "hypertension and treated as outpatients for at least 3 months; pregnant people were "
+                                "excluded. Primary outcome: controlled blood pressure, a mean of 2 clinic readings "
+                                "below 140/90 mmHg at the survey visit. Secondary outcome: current antihypertensive "
+                                "treatment."),
+                "ket_qua": ("Among {n_ty_le} outpatients treated for hypertension, {so_su_kien} had controlled blood "
+                            "pressure: {ty_le}% (95% CI {ty_le_duoi} to {ty_le_tren}%)."),
+                "ket_luan": ("About half of the outpatients treated for hypertension had controlled blood pressure; "
+                             "treatment should be reviewed in those who did not reach the target. Registration: "
+                             "ClinicalTrials.gov NCT99999991.")}}}
     return hs

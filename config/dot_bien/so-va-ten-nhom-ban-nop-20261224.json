@@ -45,8 +45,8 @@
       "ma": "SBN-HE-SO",
       "chot": "[Đọc bản sạch như phản biện 24/12] bài mô hình dự báo giữ đủ chữ số của hệ số",
       "tep": "tools/ban_nop_g7.py",
-      "cu": "d = d if bang_he_so and \"hằng số = \" in d else _tron_cau(d, 3 if kq else 4)",
-      "moi": "d = _tron_cau(d, 3 if kq else 4)",
+      "cu": "d = d if bang_he_so and \"hằng số = \" in d else _tron_cau(",
+      "moi": "d = _tron_cau(",
       "test": "tests/test_so_va_ten_nhom_ban_nop_20261224.py::test_bai_mo_hinh_du_bao_giu_du_chu_so_cua_he_so"
     },
     {

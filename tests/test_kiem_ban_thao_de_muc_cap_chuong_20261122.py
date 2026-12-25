@@ -32,11 +32,23 @@ CAP_MOT = f"""# GIAO THỨC NGHIÊN CỨU
 
 **Mục tiêu:** Mô tả tỷ lệ xét nghiệm.
 
+**Phương pháp:** Cắt ngang.
+
+**Kết quả:** Chưa có số liệu.
+
+**Kết luận:** Đề cương đủ để thực hiện.
+
 **Từ khoá:** đái tháo đường, albumin niệu, ngoại trú.
 
 # ABSTRACT
 
 **Objective:** Testing rates.
+
+**Methods:** Cross-sectional.
+
+**Results:** No data yet.
+
+**Conclusion:** The protocol is ready.
 
 **Keywords:** diabetes, albuminuria, outpatients.
 

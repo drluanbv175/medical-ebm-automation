@@ -1,0 +1,717 @@
+{
+ "ghi_chu": "Bản gửi đi theo thể lệ tạp chí đích, bảng và hình đọc được (25/12/2026)",
+ "dot_bien": [
+  {
+   "ma": "TL-DUNG-KHI-DU",
+   "chot": "[Thể lệ tạp chí đích 25/12] tóm tắt đã vừa giới hạn vẫn bị bỏ thêm mảnh",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "        if _dem_chat(ghep(ds, kieu)) <= tran:",
+   "moi": "        if False:",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_du_cho_thi_khong_bo_manh_nao"
+  },
+  {
+   "ma": "TL-GIU-MUC-CHUAN",
+   "chot": "[Thể lệ tạp chí đích 25/12] rút gọn làm mất mục chuẩn báo cáo của Tóm tắt",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "        if thieu(ghep(con, kieu)) <= san:",
+   "moi": "        if True:",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_bo_manh_lam_mat_muc_chuan_bao_cao_thi_tra_lai"
+  },
+  {
+   "ma": "TL-MAT-SAN",
+   "chot": "[Thể lệ tạp chí đích 25/12] một mục mất sẵn lúc ghép thì không rút được gì nữa",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "    san, da_bo = thieu(tom_tat) | thieu(ghep(ds, kieu)), []",
+   "moi": "    san, da_bo = thieu(tom_tat), []",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_ghep_lai_da_mat_mot_muc_thi_van_rut_duoc_phan_con_lai"
+  },
+  {
+   "ma": "TL-BENH-QUAN-THE",
+   "chot": "[Thể lệ tạp chí đích 25/12] tiêu chí nhận giữ lại không phải bệnh của quần thể",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "_gan(nhan[i], ten_bai), -i))",
+   "moi": "0, -i))",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_tieu_chi_nhan_giu_lai_la_benh_cua_quan_the_nghien_cuu"
+  },
+  {
+   "ma": "TL-SO-NGUOI",
+   "chot": "[Thể lệ tạp chí đích 25/12] bỏ số người được phân tích dù Kết quả không nêu lại",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "\", \" if ra else \"\", \"lap\" if lap else \"\"))",
+   "moi": "\", \" if ra else \"\", \"lap\"))",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_so_nguoi_chi_bo_khi_ket_qua_neu_lai"
+  },
+  {
+   "ma": "TL-GIAI-THUA",
+   "chot": "[Thể lệ tạp chí đích 25/12] tóm tắt thử nghiệm giai thừa mất một yếu tố",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "re.match(r\"yếu tố [A-Z]\\b\", x, re.I):",
+   "moi": "False:",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_nghien_cuu_giai_thua_neu_du_cac_yeu_to"
+  },
+  {
+   "ma": "TL-TAC-HAI",
+   "chot": "[Thể lệ tạp chí đích 25/12] tác hại bị bỏ khi rút gọn",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "            elif nhan == \"Tác hại\" or (dau and",
+   "moi": "            elif (dau and",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_ket_qua_chinh_muc_tieu_va_tac_hai_khong_bao_gio_bo"
+  },
+  {
+   "ma": "TL-NHAN-CU",
+   "chot": "[Thể lệ tạp chí đích 25/12] cả Tóm tắt dính thành một đoạn «Mục tiêu»",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "        return \"\\n\\n\".join(ra)  # mỗi nhãn",
+   "moi": "        return \"\\n\".join(ra)  # mỗi nhãn",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_tom_tat_giu_nhan_cu_thi_moi_nhan_mot_doan"
+  },
+  {
+   "ma": "TL-KHAI-NGUYEN-VAN",
+   "chot": "[Thể lệ tạp chí đích 25/12] tóm tắt người viết khai bị máy thay",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "    if QD.co_noi_dung(bn.get(\"tom_tat\")):",
+   "moi": "    if False:",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_tom_tat_nguoi_viet_khai_thi_dung_nguyen_van"
+  },
+  {
+   "ma": "TL-TRICH-GOP",
+   "chot": "[Thể lệ tạp chí đích 25/12] trích dẫn gộp còn trong bản gửi đi",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "        sach = tach_trich_dan(sach)",
+   "moi": "        pass",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_ban_gui_di_dung_the_le_va_khong_con_loi"
+  },
+  {
+   "ma": "TL-KHOANG-GIA-TRI",
+   "chot": "[Thể lệ tạp chí đích 25/12] khoảng tứ phân vị bị tách như trích dẫn",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "        for m in CTD.tim_dau_trich(CTD._DAU, d):",
+   "moi": "        for m in re.finditer(CTD._DAU, d):",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_moi_trich_dan_mot_ngoac"
+  },
+  {
+   "ma": "TL-IN-HOA",
+   "chot": "[Thể lệ tạp chí đích 25/12] ký hiệu eGFR, HbA1c bị viết hoa trong tên bài",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "m[0] if _GIU_NGUYEN_CHU.search(m[0]) else m[0].upper()",
+   "moi": "m[0].upper()",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_ten_bai_in_hoa_giu_ky_hieu"
+  },
+  {
+   "ma": "TL-HOC-VI",
+   "chot": "[Thể lệ tạp chí đích 25/12] khối tác giả còn học hàm, học vị",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "    khoi = \"\\n\".join(_HOC_VI.sub(\"\", d) if d.startswith(\"**Tác giả\") or \" · \" in d or not i else d",
+   "moi": "    khoi = \"\\n\".join(d",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_khoi_tac_gia_khong_hoc_vi_va_danh_dau_tac_gia_lien_he"
+  },
+  {
+   "ma": "TL-DAU-LIEN-HE",
+   "chot": "[Thể lệ tạp chí đích 25/12] tác giả liên hệ không có dấu (*)",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "        ten = [f\"{x}(*)\" if",
+   "moi": "        ten = [f\"{x}\" if",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_khoi_tac_gia_khong_hoc_vi_va_danh_dau_tac_gia_lien_he"
+  },
+  {
+   "ma": "TL-MAT-LIEN-LAC",
+   "chot": "[Thể lệ tạp chí đích 25/12] «mất liên lạc» của người tham gia bị đổi thành «mất liên hệ»",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "re.sub(r\"\\b([Tt])ác giả liên lạc\\b\", r\"\\1ác giả liên hệ\", sach)",
+   "moi": "sach.replace(\"liên lạc\", \"liên hệ\")",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_mot_cach_goi_tac_gia_lien_he_va_dong_dong_gop_khong_hoc_vi"
+  },
+  {
+   "ma": "TL-CREDIT-HOC-VI",
+   "chot": "[Thể lệ tạp chí đích 25/12] dòng đóng góp tác giả còn học vị",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "\"; \".join(_HOC_VI.sub(\"\", x) if \":\" in x else x for x in m[2].split(\"; \"))",
+   "moi": "m[2]",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_mot_cach_goi_tac_gia_lien_he_va_dong_dong_gop_khong_hoc_vi"
+  },
+  {
+   "ma": "TL-THIEU-SO-DON-VI",
+   "chot": "[Thể lệ tạp chí đích 25/12] tên tác giả thiếu số đơn vị không bị báo",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "    thieu = [_SO_MU.sub(",
+   "moi": "    thieu = [] and [_SO_MU.sub(",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_tu_hai_don_vi_thi_ten_nao_cung_mang_so"
+  },
+  {
+   "ma": "TL-SO-KHONG-DON-VI",
+   "chot": "[Thể lệ tạp chí đích 25/12] số ở tên tác giả không có dòng đơn vị mà không báo",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "x)} - set(so))",
+   "moi": "x)} & set())",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_tu_hai_don_vi_thi_ten_nao_cung_mang_so"
+  },
+  {
+   "ma": "TL-MOT-DON-VI",
+   "chot": "[Thể lệ tạp chí đích 25/12] một đơn vị công tác vẫn đòi đánh số",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "    if len(so) < 2:\n        return []\n",
+   "moi": "    if not so:\n        return []\n",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_tu_hai_don_vi_thi_ten_nao_cung_mang_so"
+  },
+  {
+   "ma": "TL-DANH-MUC",
+   "chot": "[Thể lệ tạp chí đích 25/12] danh mục quá ba tác giả vẫn kê đủ",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "or len(nguoi) > 3",
+   "moi": "or len(nguoi) > 6",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_danh_muc_nam_dung_sau_tac_gia"
+  },
+  {
+   "ma": "TL-TU-KHOA-DAO",
+   "chot": "[Thể lệ tạp chí đích 25/12] từ khoá đảo «Fractures, Bone» đọc thành hai từ khoá",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "    return \" \".join(reversed(mesh.split(\", \")))",
+   "moi": "    return mesh",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_tu_khoa_dao_viet_xuoi_vi_ngan_bang_dau_phay"
+  },
+  {
+   "ma": "TL-LOAI-BAI",
+   "chot": "[Thể lệ tạp chí đích 25/12] báo cáo ca bị đo theo thể lệ nghiên cứu gốc",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "    if \"case_report\" in (thiet_ke, bien_the):",
+   "moi": "    if False:",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_gioi_han_theo_loai_bai"
+  },
+  {
+   "ma": "TL-O-CHO",
+   "chot": "[Thể lệ tạp chí đích 25/12] thiếu tên bài tiếng Anh mà bản gửi đi không có ô chờ",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "    return f\"[CẦN — {viec}: điền {KHOA_BAN_NOP}.{khoa}]\"",
+   "moi": "    return \"\"",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_phan_nguoi_viet_chua_dien_thi_la_o_cho_neu_dung_khoa"
+  },
+  {
+   "ma": "TL-CHUYEN-BANG",
+   "chot": "[Thể lệ tạp chí đích 25/12] bảng quá số cho phép vẫn nằm trong bài",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "    while len(bang()) > tran:",
+   "moi": "    while False:",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_bang_phu_qua_gioi_han_sang_tep_bo_sung"
+  },
+  {
+   "ma": "TL-CAU-DAN-O-LAI",
+   "chot": "[Thể lệ tạp chí đích 25/12] bảng dời đi mà câu dẫn còn chỉ «ở Bảng 3»",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "        moi = re.sub(rf\"\\bở Bảng {m['so']}(?=\\.[ \\t]*\\Z)\", o_dau, truoc)",
+   "moi": "        moi = truoc",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_bang_phu_qua_gioi_han_sang_tep_bo_sung"
+  },
+  {
+   "ma": "TL-CUOI-BO-SUNG",
+   "chot": "[Thể lệ tạp chí đích 25/12] bảng dời chen trước bảng bổ sung đã có, số bảng ngược thứ tự đọc",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "        if _DAN_CA_DAY.search(truoc):",
+   "moi": "        if False:",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_bang_dan_sau_cau_dan_ca_day_thi_dung_cuoi_phan_bo_sung_kem_nhan_khoi"
+  },
+  {
+   "ma": "TL-CUOI-NHAN-KHOI",
+   "chot": "[Thể lệ tạp chí đích 25/12] bảng dời ở cuối phần bổ sung không có nhãn khối",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "(f\"{cuoi[i][0]}  \\n\\n\" if cuoi[i][0] != khoi else \"\") + cuoi[i][1])",
+   "moi": "cuoi[i][1])",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_bang_dan_sau_cau_dan_ca_day_thi_dung_cuoi_phan_bo_sung_kem_nhan_khoi"
+  },
+  {
+   "ma": "TL-DONG-CHU-BANG",
+   "chot": "[Thể lệ tạp chí đích 25/12] dòng chú dưới bảng ở lại khi bảng đã dời",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "|Số ở mỗi hàng|Giá trị p: |«—»: )",
+   "moi": "|Số ở mỗi hàng)",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_dong_chu_duoi_bang_di_cung_bang"
+  },
+  {
+   "ma": "TL-DOAN-NHAC-BANG",
+   "chot": "[Thể lệ tạp chí đích 25/12] dời đoạn nhắc bảng, hình khỏi chỗ của nó",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": " and not BH.duoc_nhac(d)]",
+   "moi": "]",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_doan_nhac_toi_bang_hinh_khong_doi_sang_phan_bo_sung"
+  },
+  {
+   "ma": "TL-DOAN-GIU",
+   "chot": "[Thể lệ tạp chí đích 25/12] cách giấu phân bổ bị dời khỏi bài chính",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "not _DOAN_GIU.match(d) and",
+   "moi": "True and",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_doan_nhac_toi_bang_hinh_khong_doi_sang_phan_bo_sung"
+  },
+  {
+   "ma": "TL-CHUYEN-GIU-CHUAN",
+   "chot": "[Thể lệ tạp chí đích 25/12] chuyển đoạn làm mất mục chuẩn báo cáo",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "    return moi if _thieu_ca_bai(moi, thiet_ke, bien_the) <= _thieu_ca_bai(sach, thiet_ke, bien_the) else sach",
+   "moi": "    return moi",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_chuyen_lam_mat_muc_chuan_bao_cao_thi_giu_nguyen_bai"
+  },
+  {
+   "ma": "TL-TEP-RIENG",
+   "chot": "[Thể lệ tạp chí đích 25/12] phần bổ sung không tách ra tệp riêng",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "    if not (gh and gh.get(\"bo_sung_rieng\")):\n        return sach, \"\"",
+   "moi": "    if True:\n        return sach, \"\"",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_word_hai_tep_va_biet_khi_nguon_doi"
+  },
+  {
+   "ma": "TL-KHAC-NOI-GUI",
+   "chot": "[Thể lệ tạp chí đích 25/12] ba cổng khai ba tạp chí mà không báo",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "    if len(set(map(khoa_tap_chi, khai.values()))) > 1:",
+   "moi": "    if False:",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_tap_chi_khai_khac_nhau_giua_cac_cong"
+  },
+  {
+   "ma": "TL-CHUA-DOC",
+   "chot": "[Thể lệ tạp chí đích 25/12] bài tự khai chưa đọc toàn văn mà không báo",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "    chua = BN.nguon_chua_doc(sach)",
+   "moi": "    chua = []",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_bai_tu_khai_chua_doc_toan_van_va_bang_khong_ten_thi_bao"
+  },
+  {
+   "ma": "TL-DAU-WORD-CU",
+   "chot": "[Thể lệ tạp chí đích 25/12] Word dựng trước khi có thể lệ bị báo lạc hậu",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "if ho_so in GIOI_HAN or bn else \"\"",
+   "moi": "if True else \"\"",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_word_dung_truoc_khi_co_the_le_van_khop"
+  },
+  {
+   "ma": "TL-DAU-NGUON",
+   "chot": "[Thể lệ tạp chí đích 25/12] đổi tóm tắt tiếng Anh mà Word cũ vẫn được coi là khớp",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    return dau_ban_md(f\"{van}\\n{them}\" if them else van)",
+   "moi": "    return dau_ban_md(van)",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_word_hai_tep_va_biet_khi_nguon_doi"
+  },
+  {
+   "ma": "TL-BAN-TIENG-ANH",
+   "chot": "[Thể lệ tạp chí đích 25/12] Word bản tiếng Anh lạc hậu mà không báo",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    if anh.is_file():\n        cap.append(",
+   "moi": "    if False:\n        cap.append(",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_word_tieng_anh_giu_dau_cham_thap_phan"
+  },
+  {
+   "ma": "TL-GHIM",
+   "chot": "[Thể lệ tạp chí đích 25/12] tạp chí khai ở dòng lệnh không ghi vào hồ sơ",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "    meta[\"gate_params\"].setdefault(cong, {})[\"target_journal\"] = khai",
+   "moi": "    pass",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_bo_sinh_g7_ghim_tap_chi_va_chay_lai_dung_tap_chi_da_ghim"
+  },
+  {
+   "ma": "KB-SO-TIENG-ANH",
+   "chot": "[Thể lệ tạp chí đích 25/12] tóm tắt tiếng Anh có số khác bản tiếng Việt mà không báo",
+   "tep": "tools/kiem_ban_thao_tap_chi.py",
+   "cu": "(\"Số chỉ có ở tóm tắt tiếng Anh\", b - a if vi else set()),",
+   "moi": "(\"Số chỉ có ở tóm tắt tiếng Anh\", set()),",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_hai_ban_tom_tat_phai_cung_so_lieu"
+  },
+  {
+   "ma": "KB-SO-THAN-BAI",
+   "chot": "[Thể lệ tạp chí đích 25/12] tóm tắt có số mà thân bài không có, không báo",
+   "tep": "tools/kiem_ban_thao_tap_chi.py",
+   "cu": "(a | b) - c if than else set()",
+   "moi": "set()",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_tap_chi_chua_doc_the_le_chi_gon_tom_tat_va_so_so_lieu"
+  },
+  {
+   "ma": "KB-BON-PHAN",
+   "chot": "[Thể lệ tạp chí đích 25/12] tóm tắt nhiều hơn bốn phần mà không báo",
+   "tep": "tools/kiem_ban_thao_tap_chi.py",
+   "cu": "        if gh.get(\"bon_phan\") and nhan_co and not",
+   "moi": "        if False and not",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_bo_do_the_le_thay_dung_cho_sai"
+  },
+  {
+   "ma": "G7Q-THE-LE",
+   "chot": "[Thể lệ tạp chí đích 25/12] cổng G7 không báo bản gửi đi sai thể lệ",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "        loi = TL.loi_ban_gui(out_dir, study)",
+   "moi": "        loi = []",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_cong_g7_bao_khi_ban_gui_chua_dung_the_le"
+  },
+  {
+   "ma": "G9Q-BAN-GUI",
+   "chot": "[Thể lệ tạp chí đích 25/12] cổng G9 không báo bài gửi đi còn chỗ phải sửa",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "    if chua_dung:",
+   "moi": "    if False:",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_cong_g9_bao_bai_gui_va_goi_thieu_tep"
+  },
+  {
+   "ma": "G9Q-GOI-THIEU",
+   "chot": "[Thể lệ tạp chí đích 25/12] gói nộp thiếu tệp phần bổ sung mà không báo",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "        if phu.is_file() and phu.name not in",
+   "moi": "        if False and phu.name not in",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_cong_g9_bao_bai_gui_va_goi_thieu_tep"
+  },
+  {
+   "ma": "G9Q-KHONG-DO",
+   "chot": "[Thể lệ tạp chí đích 25/12] không đo được bản gửi đi mà coi là đạt",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "        return [f\"không đo được bản gửi đi ({type(exc).__name__})\"]",
+   "moi": "        return []",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_cong_g9_khong_do_duoc_thi_khong_phai_dat"
+  },
+  {
+   "ma": "G9Q-TAP-CHI-KHAC",
+   "chot": "[Thể lệ tạp chí đích 25/12] thẩm định tạp chí A, gửi bài tới tạp chí B mà đạt",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "    dung_noi = not gui_toi or",
+   "moi": "    dung_noi = True or",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_tham_dinh_tap_chi_khac_noi_gui_thi_chua_dat"
+  },
+  {
+   "ma": "G9A-KE-BO-SUNG",
+   "chot": "[Thể lệ tạp chí đích 25/12] gói nộp không kê tệp phần bổ sung",
+   "tep": "tools/run_g9_auto.py",
+   "cu": "    if phu.is_file() != (phu.name in ds):",
+   "moi": "    if False:",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_goi_nop_ke_va_go_tep_bo_sung"
+  },
+  {
+   "ma": "CXS-THE-LE",
+   "chot": "[Thể lệ tạp chí đích 25/12] dây chuyền không giao việc viết phần riêng của bản gửi",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if loi:  # tên bài",
+   "moi": "        if False:  # tên bài",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_day_chuyen_giao_viec_viet_phan_rieng_cua_ban_gui"
+  },
+  {
+   "ma": "QD-SO-PHE-DUYET",
+   "chot": "[Thể lệ tạp chí đích 25/12] bài chỉ in số phê duyệt, thiếu ngày và tên hội đồng",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "(số: {irb_number}{irb_kem}",
+   "moi": "(số: {irb_number}",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_bo_sinh_g7_ghim_tap_chi_va_chay_lai_dung_tap_chi_da_ghim"
+  },
+  {
+   "ma": "QD-TEN-HOI-DONG",
+   "chot": "[Thể lệ tạp chí đích 25/12] ô chờ tên hội đồng lọt vào câu phê duyệt",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "(f\"; {ten}\" if co_noi_dung(ten) else \"\")",
+   "moi": "f\"; {ten}\"",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_so_phe_duyet_kem_ngay_va_ten_hoi_dong"
+  },
+  {
+   "ma": "TH-TOM-TAT-DU",
+   "chot": "[Thể lệ tạp chí đích 25/12] thư gửi tạp chí lấy tóm tắt đã rút gọn",
+   "tep": "tools/thu_gui_tap_chi.py",
+   "cu": "the_le=x)[0] for x in (False, True))",
+   "moi": "the_le=x)[0] for x in (True, True))",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_thu_lay_tom_tat_day_du_va_khong_neu_phien_ban_phieu"
+  },
+  {
+   "ma": "TH-PHIEN-BAN-PHIEU",
+   "chot": "[Thể lệ tạp chí đích 25/12] thư gửi tạp chí nêu phiên bản phiếu đồng thuận",
+   "tep": "tools/thu_gui_tap_chi.py",
+   "cu": "(?:ICF|phiếu đồng thuận) phiên bản:?",
+   "moi": "(?:ICF) phiên bản:?",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_thu_lay_tom_tat_day_du_va_khong_neu_phien_ban_phieu"
+  },
+  {
+   "ma": "HD-BAN-GUI",
+   "chot": "[Thể lệ tạp chí đích 25/12] bản tiếng Anh so với bản làm việc chứ không với bản gửi đi",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "        vg = BN.ban_gui_di(out_dir, study)",
+   "moi": "        pass",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_tap_chi_tieng_anh_doi_ban_tieng_anh_dung_so"
+  },
+  {
+   "ma": "CT-ABSTRACT",
+   "chot": "[Thể lệ tạp chí đích 25/12] số trong tóm tắt tiếng Anh bị đổi sang dấu phẩy",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "            trong_tltk = _la_muc_giu_nguyen(m.group(2).strip())",
+   "moi": "            trong_tltk = bool(_TLTK_DE_MUC_RE.fullmatch(m.group(2).strip()))",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_abstract_trong_bai_tieng_viet_giu_dau_cham_phan_con_lai_dau_phay"
+  },
+  {
+   "ma": "CT-O-NHAC",
+   "chot": "[Thể lệ tạp chí đích 25/12] một ô nhắc tiếng Việt làm cả bài tiếng Anh đổi dấu thập phân",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": " for p in doc.paragraphs if not p.text.lstrip().startswith(\"[CẦN\"))",
+   "moi": " for p in doc.paragraphs)",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_o_nhac_tieng_viet_khong_doi_dau_so_cua_bai_tieng_anh"
+  },
+  {
+   "ma": "BH-TEN-HINH",
+   "chot": "[Thể lệ tạp chí đích 25/12] hình tỷ lệ thô mang tên «RR hiệu chỉnh»",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "    if so_doan_mo_ta and sau:",
+   "moi": "    if False:",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_ten_hinh_noi_noi_dung_khong_chep_ten_phan_tich"
+  },
+  {
+   "ma": "BH-CHO-HINH",
+   "chot": "[Thể lệ tạp chí đích 25/12] hình dồn sau tất cả các bảng",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "        if i is None:\n            o_lai",
+   "moi": "        if True:\n            o_lai",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_hinh_dung_canh_loi_noi_toi_no"
+  },
+  {
+   "ma": "BH-SO-DO-THIET-KE",
+   "chot": "[Thể lệ tạp chí đích 25/12] sơ đồ thiết kế không về cạnh đoạn mô tả nó",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "        md = _DOAN_SO_DO_THIET_KE.search(truoc) if \"so-do-thiet-ke\" in tep else None",
+   "moi": "        md = None",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_hinh_dung_canh_loi_noi_toi_no"
+  },
+  {
+   "ma": "BH-COT-TRONG",
+   "chot": "[Thể lệ tạp chí đích 25/12] cột còn một số bị bỏ như cột trống",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "    bo = {c for c in range(1, so_cot) if all(",
+   "moi": "    bo = {c for c in range(1, so_cot) if any(",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_bo_cot_chi_toan_dau_gach"
+  },
+  {
+   "ma": "BH-BANG-MOT-COT",
+   "chot": "[Thể lệ tạp chí đích 25/12] bỏ cột trống để lại bảng một cột",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "    if not bo or so_cot - len(bo) < 2:",
+   "moi": "    if not bo:",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_bo_cot_chi_toan_dau_gach"
+  },
+  {
+   "ma": "BH-DAN-LAP",
+   "chot": "[Thể lệ tạp chí đích 25/12] bảng đã được nhắc vẫn thêm câu dẫn",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "[1]}\" not in co:",
+   "moi": "[1]}\" != \"\":",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_bang_hinh_chua_duoc_nhac_thi_co_mot_cau_dan_ngay_truoc"
+  },
+  {
+   "ma": "BH-DAN-BO-SUNG",
+   "chot": "[Thể lệ tạp chí đích 25/12] bảng của phần bổ sung không được nhắc trong bài",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "    if day and dau >= 0 and not duoc_nhac(\" \".join(day)) <= nhac_ngoai_ten(chinh):",
+   "moi": "    if False:",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_bang_hinh_chua_duoc_nhac_thi_co_mot_cau_dan_ngay_truoc"
+  },
+  {
+   "ma": "BH-DAN-TRUNG",
+   "chot": "[Thể lệ tạp chí đích 25/12] hai mô hình của một phân tích có hai câu dẫn giống nhau",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "    if dau in da_neu:",
+   "moi": "    if False:",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_hai_mo_hinh_cua_cung_phan_tich_khong_dan_hai_cau_giong_nhau"
+  },
+  {
+   "ma": "BH-KHONG-NAM-TRONG",
+   "chot": "[Thể lệ tạp chí đích 25/12] câu «không nằm trong Bảng 1» được tính là lời dẫn",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "    return duoc_nhac(re.sub(r\"\\bkhông (?:nằm |có )?(?:trong|ở) Bảng S?\\d+\", \"\", chu))",
+   "moi": "    return duoc_nhac(chu)",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_ten_bang_khong_phai_loi_nhac"
+  },
+  {
+   "ma": "BH-KHOANG-SO",
+   "chot": "[Thể lệ tạp chí đích 25/12] «Bảng S1 đến Bảng S3» chỉ tính hai đầu",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "        khoang = range(a, b + 1) if \" đến \" in m[0] or \"–\" in m[0] else (a, b)",
+   "moi": "        khoang = (a, b)",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_doc_loi_nhac_bang_hinh"
+  },
+  {
+   "ma": "BH-BANG-PHUONG-PHAP",
+   "chot": "[Thể lệ tạp chí đích 25/12] bảng ở phần Phương pháp không có số",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "    if dau < 0 or not _BANG_PP.search(van[dau:het]):",
+   "moi": "    if True:",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_bang_o_phuong_phap_mang_so_va_cac_bang_sau_danh_so_lai"
+  },
+  {
+   "ma": "BH-LOI-CHI-DOAN",
+   "chot": "[Thể lệ tạp chí đích 25/12] lời chỉ sang bảng không có thật mất chữ",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "        if all(so):",
+   "moi": "        if True:",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_loi_chi_sang_bang_hinh_mang_dung_so"
+  },
+  {
+   "ma": "BH-TU-KIEM-NHAC",
+   "chot": "[Thể lệ tạp chí đích 25/12] bảng không được nhắc mà tự kiểm vẫn sạch",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "    if thieu:",
+   "moi": "    if False:",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_tu_kiem_bao_bang_khong_duoc_nhac_va_bang_khong_ten"
+  },
+  {
+   "ma": "BH-TU-KIEM-TEN",
+   "chot": "[Thể lệ tạp chí đích 25/12] bảng không số, không tên mà tự kiểm vẫn sạch",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "            if tren is None:",
+   "moi": "            if False:",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_tu_kiem_bao_bang_khong_duoc_nhac_va_bang_khong_ten"
+  },
+  {
+   "ma": "BH-TEN-KET-CUC-CHINH",
+   "chot": "[Thể lệ tạp chí đích 25/12] bảng mang tên «Kết cục chính» trùng nhãn khối",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "    if ten == \"Kết cục chính\":",
+   "moi": "    if False:",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_ten_bang_noi_noi_dung_roi_phuong_phap"
+  },
+  {
+   "ma": "BN-HINH-BO-SUNG",
+   "chot": "[Thể lệ tạp chí đích 25/12] hình của phần bổ sung đánh số nối bài chính",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "            dau = \"S\" if 0 <= bo_sung < m.start() else \"\"",
+   "moi": "            dau = \"\"",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_hinh_cua_phan_bo_sung_danh_so_rieng"
+  },
+  {
+   "ma": "BN-SO-DO-CHIEM-CHO",
+   "chot": "[Thể lệ tạp chí đích 25/12] sơ đồ thiết kế đẩy hình phân tích chính sang phần bổ sung",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "uu_tien[:SO_HINH_CHINH + any(\". Sơ đồ thiết kế\" in h[0] for h in hinh)]",
+   "moi": "uu_tien[:SO_HINH_CHINH]",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_so_do_thiet_ke_khong_chiem_cho_hinh_cua_phan_tich_chinh"
+  },
+  {
+   "ma": "BN-TRON-TOM-TAT",
+   "chot": "[Thể lệ tạp chí đích 25/12] tóm tắt và phần Kết quả làm tròn khác nhau",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "3 if kq or muc.startswith(\"## TÓM TẮT\") else 4",
+   "moi": "3 if kq else 4",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_tom_tat_lam_tron_nhu_phan_ket_qua"
+  },
+  {
+   "ma": "BN-COT-P",
+   "chot": "[Thể lệ tạp chí đích 25/12] cột p của bài mang tên «p / kiểm định»",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        if m and not k and all(_O_P.match(o)",
+   "moi": "        if False and all(_O_P.match(o)",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_cot_p_mang_ten_p_va_hang_khong_kiem_la_dau_gach"
+  },
+  {
+   "ma": "BN-COT-P-O-LA",
+   "chot": "[Thể lệ tạp chí đích 25/12] ô chờ trong cột p bị nuốt",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        if m and not k and all(_O_P.match(o)",
+   "moi": "        if m and not k and any(_O_P.match(o)",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_cot_p_mang_ten_p_va_hang_khong_kiem_la_dau_gach"
+  },
+  {
+   "ma": "BN-HAI-DON-VI",
+   "chot": "[Thể lệ tạp chí đích 25/12] bài hai đơn vị công tác mất số đơn vị",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "if len(so) == 1 else m[2])",
+   "moi": "if so else m[2])",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_mot_don_vi_cong_tac_thi_khong_danh_so"
+  },
+  {
+   "ma": "BN-DO-NHAY",
+   "chot": "[Thể lệ tạp chí đích 25/12] một bài gọi «nhạy cảm» lẫn «độ nhạy»",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "r\"\\b([Pp])hân tích nhạy cảm\\b\"",
+   "moi": "r\"\\b([Pp])hân tích nhậy cảm\\b\"",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_chu_cua_de_cuong_thanh_chu_cua_bai"
+  },
+  {
+   "ma": "BN-SAI-LECH-LECH-COT",
+   "chot": "[Thể lệ tạp chí đích 25/12] bảng nguồn sai lệch lệch cột bị rơi chữ",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "            if len(o) != 3:\n                return m[0]\n",
+   "moi": "            if len(o) != 3:\n                continue\n",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_bang_nguon_sai_lech_thanh_van_xuoi"
+  },
+  {
+   "ma": "BN-RCT-MOT-LAN",
+   "chot": "[Thể lệ tạp chí đích 25/12] «(RCT)» giải nghĩa nhiều lần",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "van[:i + 6] + van[i + 6:].replace(\" (RCT)\", \"\")",
+   "moi": "van",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_khoi_khong_ap_dung_bo_va_rct_giai_nghia_mot_lan"
+  },
+  {
+   "ma": "G7-PHEP-KIEM",
+   "chot": "[Thể lệ tạp chí đích 25/12] Bảng 1 có cột p mà không nói phép kiểm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    ra += [c for c in [cau_phep_kiem_bang1(hang)] if c]",
+   "moi": "    pass",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_khong_kiem_dinh_thi_khong_co_cau_ve_gia_tri_p"
+  },
+  {
+   "ma": "G7-YATES-NHIEU-MUC",
+   "chot": "[Thể lệ tạp chí đích 25/12] biến nhiều mức bị ghi là có hiệu chỉnh Yates",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "else TEN_PHEP_KIEM[\"Chi-square\"] if all(hai_muc)",
+   "moi": "else TEN_PHEP_KIEM[\"Chi-square\"] if any(hai_muc)",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_duoi_bang_1_neu_dung_phep_kiem_da_chay"
+  },
+  {
+   "ma": "RS-MOT-MUC",
+   "chot": "[Thể lệ tạp chí đích 25/12] biến mọi người cùng một mức in p = 1",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "    if ct.shape[0] < 2:",
+   "moi": "    if False:",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_bien_moi_nguoi_cung_mot_muc_khong_co_gia_tri_p"
+  },
+  {
+   "ma": "TC-CHUONG-CUA-MUC",
+   "chot": "[Thể lệ tạp chí đích 25/12] bảng kiểm trỏ mục Phương pháp sang phần Kết quả",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "            ung.append((set(co), -bac[p.dong_dau], gan,",
+   "moi": "            ung.append((set(co), 0, gan,",
+   "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_noi_bao_cao_uu_tien_chuong_ma_chuan_xep_muc_do"
+  },
+  {
+   "ma": "TH-DEM-BAN-GUI",
+   "chot": "[Thể lệ tạp chí đích 25/12] thư đếm bảng và số từ trên bản chưa áp thể lệ",
+   "tep": "tools/thu_gui_tap_chi.py",
+   "cu": "_noi_dung(van, nn), dem(gui, nn)",
+   "moi": "_noi_dung(van, nn), dem(van, nn)",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_thu_dem_tren_bai_se_gui_va_khoi_ky_dung_don_vi"
+  },
+  {
+   "ma": "TH-CHUONG-SO",
+   "chot": "[Thể lệ tạp chí đích 25/12] thư đếm cả trang đầu và tóm tắt vào số từ thân bài",
+   "tep": "tools/thu_gui_tap_chi.py",
+   "cu": "r\"## (?:I|1)\\. \"",
+   "moi": "r\"## I\\. \"",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_thu_dem_tren_bai_se_gui_va_khoi_ky_dung_don_vi"
+  },
+  {
+   "ma": "TH-BO-SUNG-PP",
+   "chot": "[Thể lệ tạp chí đích 25/12] bảng ở phần Phương pháp bổ sung tính vào bài chính",
+   "tep": "tools/thu_gui_tap_chi.py",
+   "cu": "r\"^## (?:PHƯƠNG PHÁP|KẾT QUẢ) BỔ SUNG\"",
+   "moi": "r\"^## KẾT QUẢ BỔ SUNG THÊM\"",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_thu_dem_tren_bai_se_gui_va_khoi_ky_dung_don_vi"
+  },
+  {
+   "ma": "TH-DON-VI-KY",
+   "chot": "[Thể lệ tạp chí đích 25/12] khối ký ghi đơn vị của tác giả khác cho tác giả liên lạc",
+   "tep": "tools/thu_gui_tap_chi.py",
+   "cu": "for d in dong[1:] if not so or d[0] in so]",
+   "moi": "for d in dong[1:]]",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_thu_dem_tren_bai_se_gui_va_khoi_ky_dung_don_vi"
+  },
+  {
+   "ma": "TH-SO-MU",
+   "chot": "[Thể lệ tạp chí đích 25/12] khối ký mang số đơn vị mà không có dòng nào đánh số",
+   "tep": "tools/thu_gui_tap_chi.py",
+   "cu": "tac_gia = re.sub(rf\"{mu}(?:[,\\s]*{mu})*\", \"\", dong[0]) if dong else \"\"",
+   "moi": "tac_gia = dong[0] if dong else \"\"",
+   "test": "tests/test_the_le_tap_chi_20261225.py::test_thu_dem_tren_bai_se_gui_va_khoi_ky_dung_don_vi"
+  },
+  {
+   "ma": "G7-PHEP-KIEM-NOI",
+   "chot": "[Thể lệ tạp chí đích 25/12] bộ sinh G7 không chuyển hàng của Bảng 1 cho câu nêu phép kiểm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "                                         hang=(bang1_in_g7(ket_qua_g6.get(\"tom_tat_g6\"))[0] or {}).get(\"rows\"))",
+   "moi": "                                         hang=None)",
+   "test": "tests/test_g7_tu_dien_ket_qua_g6_20261115.py::test_dau_cuoi_g7_doc_tu_dien_g5_that_va_dung_nhap_tu_g6"
+  }
+ ]
+}

@@ -45,6 +45,12 @@ Nguyễn Văn A¹*
 
 **Background:** Testing rates.
 
+**Methods:** Cross-sectional study.
+
+**Results:** [CẦN SỐ]% were tested.
+
+**Conclusion:** Gaps remain.
+
 **Keywords:** diabetes, albuminuria, outpatients.
 
 ## 1. ĐẶT VẤN ĐỀ

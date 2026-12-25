@@ -1384,6 +1384,20 @@
     "nt:trung_thuc": "không đổi số liệu hay nội dung khoa học; liệt kê số nào bị rơi"
    }
   },
+  "bang_hinh_ban_nop.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "viet-ban-thao",
+   "cong": ["G7"],
+   "nhiem_vu": ["G7-T1"],
+   "viec": "đặt hình cạnh bảng cùng phân tích, gọn tên bảng và hình, thêm câu dẫn trong bản gửi đi",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": ["dieu-phoi-g7"],
+   "chot_kiem": ["tests/test_bang_hinh_ban_nop_20261225.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "không đổi con số, không thêm nhận định; câu dẫn lấy chữ từ chính tên bảng, tên hình",
+    "nt:kiem_soat_cl": "báo bảng, hình không có tên hoặc không được nhắc trong bài"
+   }
+  },
   "go_khung_ban_thao_g7.py": {
    "pham_vi": "nghien_cuu",
    "chu": "viet-ban-thao",
@@ -3973,6 +3987,20 @@
    "nguyen_tac": {
     "tong:kiem_chung": "bằng chứng khoá có một bản đối chiếu nằm ngoài OneDrive và ngoài tầm tay người giữ khoá HMAC — sửa sổ cái rồi niêm phong lại vẫn lộ",
     "nt:tai_lap": "mỗi trạng thái khoá đã neo truy lại được bằng commit git chứa neo"
+   }
+  },
+  "the_le_tap_chi.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "viet-ban-thao",
+   "cong": ["G7", "G9"],
+   "nhiem_vu": ["G7-T1", "G9-T1"],
+   "viec": "viết bản gửi đi theo thể lệ của tạp chí đích và đo chỗ còn chưa đúng",
+   "nguoi_dung_phu": ["hieu-dinh-song-ngu", "nop-bai-phan-hoi"],
+   "nguoi_kiem": ["dieu-phoi-g7"],
+   "chot_kiem": ["tests/test_the_le_tap_chi_20261225.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "chỉ bỏ mảnh của tóm tắt, không viết lại câu; phần người viết chưa điền để ô chờ",
+    "nt:kiem_soat_cl": "số của hai bản tóm tắt khớp nhau và khớp thân bài; mục chuẩn báo cáo không rơi khi rút gọn"
    }
   },
   "thu_gui_tap_chi.py": {

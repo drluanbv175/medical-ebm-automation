@@ -411,6 +411,8 @@ def _compare_categorical(col: pd.Series, grp: pd.Series) -> dict:
     if not HAS_SCIPY:
         return {"p": None, "effect": "N/A", "test": "N/A"}
     ct = pd.crosstab(col, grp)
+    if ct.shape[0] < 2:  # 25/12/2026: mọi người cùng một mức thì không có gì để so, χ² bậc tự do 0 trả p = 1
+        return {"p": None, "effect": "N/A", "test": KHONG_KIEM_DINH_MOT_MUC}
     if ct.shape == (2, 2):
         _, p, _, _ = sp_stats.chi2_contingency(ct)
         if ct.values.min() < 5:
@@ -430,6 +432,7 @@ KHONG_KIEM_DINH_NEN_RCT = "không kiểm định (RCT — CONSORT 2025 mục 25)
 # nhóm (logic nhánh của phiếu) thì không có gì để so — chi bình phương trên bảng một cột trả p = 1,0 (bậc tự do 0) và
 # Bảng 1 sẽ in «p = 1» như một phép so sánh thật. Không kiểm định, ghi rõ lý do.
 KHONG_KIEM_DINH_MOT_NHOM = "không kiểm định (biến chỉ ghi nhận ở một nhóm)"
+KHONG_KIEM_DINH_MOT_MUC = "không kiểm định (mọi người cùng một mức)"
 
 
 def _so_nhom_co_du_lieu(grp_data: dict) -> int:

@@ -3876,9 +3876,33 @@ def khoi_dinh_kieu_gen_g7(k: Optional[dict]) -> list:
             + "; người không có kết quả kiểu gen không vào phân tích.  "]
 
 
+def cau_phep_kiem_bang1(hang: Any) -> str:
+    """Câu dưới Bảng 1 nêu phép kiểm của cột p: chỉ kể phép kiểm G6 đã chạy ở những hàng có p. 25/12/2026 (đọc trọn bài
+    bệnh–chứng như phản biện): 17 bài in cột p mà không chỗ nào nói kiểm định gì (SAMPL; ICMJE). Không hàng nào có p ⇒
+    chuỗi rỗng."""
+    co = [r for r in hang or [] if isinstance(r, dict) and r.get("p") is not None]
+    kiem = {str(r.get("test")) for r in co}
+    hai_muc = [r.get("type") == "binary" or max((str(o).count(";") for o in (r.get("gia_tri") or {}).values()),
+                                               default=0) == 1 for r in co if r.get("test") == "Chi-square"]
+    ve = []
+    if hai_muc:
+        ten = ("kiểm định χ²" if not any(hai_muc) else TEN_PHEP_KIEM["Chi-square"] if all(hai_muc)
+               else "kiểm định χ² (hiệu chỉnh liên tục Yates ở biến hai mức)")
+        fisher = f", {TEN_PHEP_KIEM['Fisher exact']} khi biến hai mức có ô dưới 5 người" if "Fisher exact" in kiem else ""
+        ve.append(f"biến phân loại dùng {ten}{fisher}")
+    elif "Fisher exact" in kiem:
+        ve.append(f"biến phân loại dùng {TEN_PHEP_KIEM['Fisher exact']}")
+    welch, mw = (TEN_PHEP_KIEM[k] if k in kiem else "" for k in ("Welch's t-test", "Mann-Whitney"))
+    if welch and mw:
+        ve.append(f"biến định lượng dùng {welch} khi cả hai nhóm gần phân bố chuẩn, {mw} ở các biến còn lại")
+    elif welch or mw:
+        ve.append(f"biến định lượng dùng {welch or mw}")
+    return f"*Giá trị p: {'; '.join(ve)}; không hiệu chỉnh cho nhiều phép so sánh.*  " if ve else ""
+
+
 def chu_giai_bang1_g6(redcap_vars: list, bien_bang1: list, nhan_nhom: Optional[dict] = None,
                       da_gan_nhan: Optional[set] = None, theo_benh: bool = False,
-                      tu_doi_chung: Optional[dict] = None) -> str:
+                      tu_doi_chung: Optional[dict] = None, hang: Any = None) -> str:
     """Khối thay khung Bảng 1 khi bảng đã chép từ G6: chú giải tên biến ↔ nhãn từ điển G5 (ngoài khối tự kiểm số —
     nhãn có thể chứa số) + nhắc biến của từ điển không vào Bảng 1 (G6 chọn biến nền theo SAP)."""
     nhan = {str(v.get("variable")): str(v.get("label") or "") for v in redcap_vars or [] if isinstance(v, dict)}
@@ -3890,6 +3914,7 @@ def chu_giai_bang1_g6(redcap_vars: list, bien_bang1: list, nhan_nhom: Optional[d
               f"(phần trăm) của mức nêu ở tên hàng với biến phân loại; phần trăm tính trên {dem} có dữ liệu.*  "]
     else:
         ra = ["*Chú giải Bảng 1 (nhãn từ từ điển G5):* " + ("; ".join(dong) if dong else "—") + "  "]
+    ra += [c for c in [cau_phep_kiem_bang1(hang)] if c]
     if tu_doi_chung:
         ten = {k: _mot_dong(tu_doi_chung[k]) for k in ("nguoi", "ca", "chung")}
         ra.append(f"*Mỗi {ten['nguoi']} là đối chứng của chính mình nên nghiên cứu không có nhóm chứng (STROBE mục 14a); "
@@ -12173,6 +12198,7 @@ def generate_manuscript(
     ten_bang1: Optional[str] = None,  # 11/12/2026 (YC-06): tên Bảng 1 riêng của biến thể (loạt N-of-1 — không có nhóm)
     thay_bang1: Optional[str] = None,  # 24/12/2026: câu thay Bảng 1 khi đơn vị phân tích không phải người, hoặc một ca
     khong_kiem_dinh: Optional[str] = None,  # 24/12/2026: báo cáo ca — câu thay ngưỡng α và KTC ở Phân tích thống kê
+    irb_kem: str = "",  # 25/12/2026: ngày phê duyệt và tên hội đồng (`quyet_dinh_da_chot.phe_duyet_kem`)
     don_vi_co_mau: Optional[str] = None,  # 24/12/2026: đơn vị của N kế hoạch (`don_vi_co_mau_g7`)
     don_vi_dem: str = "người",  # 24/12/2026: đơn vị đếm của bài (`don_vi_dem_g7`)
     ty_le_bu: Optional[float] = None,  # 24/12/2026: tỷ lệ bù thất lạc G3 đã khai (`ty_le_bu_g3`)
@@ -12762,7 +12788,7 @@ def generate_manuscript(
         # Nay: có bằng chứng G2 thật thì viết thể khẳng định; không có thì nói thẳng
         # là CHƯA, và không mượn danh Helsinki.
         (
-            f"Nghiên cứu được Hội đồng Đạo đức phê duyệt (số: {irb_number}"
+            f"Nghiên cứu được Hội đồng Đạo đức phê duyệt (số: {irb_number}{irb_kem}"
             + ("" if mien_dong_thuan else f"; ICF phiên bản: {icf_version}") + "). "
             f"Đăng ký nghiên cứu: {registration}. "
             # VÁ 04/10/2026 (G7-04): IRB duyệt MIỄN đồng thuận ⇒ nói đúng điều đó; chưa có phiên bản ICF đã duyệt ⇒ ô
@@ -12805,11 +12831,11 @@ def generate_manuscript(
         # khẳng định "SAP khóa trước khi xem dữ liệu" VÔ ĐIỀU KIỆN, không
         # branching theo g4_status/g4_lock_date — giống câu (2) ngay dưới đã
         # branching đúng theo n_adjusted. Một đề tài G4 còn PENDING (chưa
-        # khóa SAP) vẫn tự nhận đã kiểm soát sai lệch phân tích sau dữ liệu.
+        # khóa SAP) vẫn tự nhận đã kiểm soát sai lệch này.
         (
             f"*(1)* Thiết kế {_ha_dau_giua_cau(design_primary)} với "
             f"{'kế hoạch phân tích' if design_code == 'qualitative' else 'SAP'} khóa trước khi xem dữ liệu "
-            f"(G4, khóa {g4_lock_date}) giảm thiểu sai lệch phân tích sau dữ liệu.  "
+            f"(G4, khóa {g4_lock_date}) giảm sai lệch do chọn phép phân tích sau khi thấy số liệu.  "
             if g4_status == "LOCKED" and g4_lock_date
             else f"*(1)* [CẦN — SAP CHƯA khóa (G4 hiện {g4_status}); KHÔNG viết "
                  "\"SAP khóa trước khi xem dữ liệu\" cho tới khi G4 thật sự LOCKED. "
@@ -13059,9 +13085,11 @@ def ket_qua_k18_g7(md: str, design_code: str, bien_the: Optional[str] = None) ->
     được làm bản nộp thành «bản nháp»). K18 lỗi ⇒ {} (mọi dòng ghi «chưa đo được», không bao giờ ☑). `bien_the`: mã biến
     thể thiết kế (`bien_the_g7`) — chuẩn riêng của biến thể được chấm cùng."""
     try:
+        import the_le_tap_chi as TL  # noqa: PLC0415
         import tieu_chi_ban_thao as TCB  # noqa: PLC0415
 
-        kq = TCB.doi_chieu_ban_thao(TCB.than_bai(md), design_code, bien_the=bien_the)
+        # ô chờ của phần riêng bản gửi đi (tên bài, tóm tắt tiếng Anh…) không làm bài đã có số liệu thành bản nháp
+        kq = TCB.doi_chieu_ban_thao(TCB.than_bai(TL.O_CHO.sub("", md)), design_code, bien_the=bien_the)
     except Exception:  # noqa: BLE001 — bảng kiểm không được chặn việc sinh bản thảo; vắng K18 ⇒ không đánh dấu đạt
         return {}
     ra: dict = {}
@@ -13878,6 +13906,10 @@ def main() -> None:
     CV.chan_neu_loi(out_dir, "G7")
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    import the_le_tap_chi as TL  # noqa: PLC0415 — bản gửi đi viết theo thể lệ của tạp chí đích (25/12/2026)
+
+    args.target_journal = TL.ghim_tap_chi(out_dir, "G7", args.target_journal)
+
     print(f"\n{'='*68}")
     print("  G7 AUTO — BẢN THẢO IMRAD SKELETON")
     print(f"  Đề tài: {study}  |  Ngày: {run_date}")
@@ -13954,7 +13986,8 @@ def main() -> None:
         table1_shell = chu_giai_bang1_g6(redcap_vars, ket_qua_g6["bien_bang1"],   # bảng đã chép từ G6 ở nháp §2
                                          ket_qua_g6.get("nhan_nhom"), da_gan_nhan=set(nhan_bien),
                                          theo_benh=bool(ket_qua_g6.get("bang1_theo_benh")),
-                                         tu_doi_chung=ket_qua_g6.get("tu_doi_chung") or None)
+                                         tu_doi_chung=ket_qua_g6.get("tu_doi_chung") or None,
+                                         hang=(bang1_in_g7(ket_qua_g6.get("tom_tat_g6"))[0] or {}).get("rows"))
     else:
         table1_shell = build_table1_shell(
             redcap_vars, ly_do_vang=ly_do_tu_dien,
@@ -14121,6 +14154,7 @@ def main() -> None:
         chuan_kem=chuan_kem_dinh_tinh_g7(_doc_meta_g7(out_dir)) if design_code == "qualitative"
         else chuan_kem_g7(out_dir, reporting_std),
         irb_number=irb_number,
+        irb_kem=QD.phe_duyet_kem(out_dir),
         icf_version=icf_version,
         registration=registration,
         n_total=n_total,

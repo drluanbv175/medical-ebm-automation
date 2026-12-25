@@ -1394,7 +1394,7 @@ _TRA_LOI_G7_THUAN_TAP: List[Tuple[str, str]] = [
     (r"liet ke han che", "{muc_4}"),
     (r"tac dong voi thuc hanh|khuyen cao", "{muc_5}"),
     (r"phan tich so sanh khi co ket qua", "Đối chiếu chi tiết ở đoạn so sánh với phân tích gộp Zhou 2016 (PMID "
-     "26462494); tác giả chưa đọc toàn văn bài này"),
+     "26462494)"),
     (r"mesh terms", "Proton Pump Inhibitors; Fractures, Bone; Aged; Cohort Studies"),
     (r"dinh dang khi da chon tap chi", "Định dạng theo hướng dẫn tác giả của tạp chí đích"),
     (r"tac gia lien lac", "BS. Nguyễn Văn A — liên hệ qua đơn vị chủ trì"),
