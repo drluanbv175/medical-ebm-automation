@@ -1,0 +1,33 @@
+{
+ "ma": "TD-20261225-v2-139",
+ "phien_ban": 2,
+ "luc": "2026-12-25T03:34:05Z",
+ "ly_do": "Tên cột, mã nhóm trùng chữ Việt không dấu không còn làm hỏng câu của bản nộp; G6 ghi tên cột trong nháy ngược ngay tại nguồn",
+ "tep": [
+  "config/dot_bien/doc-bai-dac-thu-20261224.json",
+  "config/dot_bien/loi-khai-trich-dan-20261225.json",
+  "config/dot_bien/ten-trung-chu-viet-20261225.json",
+  "tests/test_bien_the_di_truyen_20261217.py",
+  "tests/test_bien_the_giai_thua_20261217.py",
+  "tests/test_g6_khuon_theo_thiet_ke_20261016.py",
+  "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py",
+  "tests/test_nhan_giua_cau_20261225.py",
+  "tools/ban_nop_g7.py",
+  "tools/mo_hinh_giai_thua.py",
+  "tools/mo_hinh_lien_quan_di_truyen.py",
+  "tools/quyet_dinh_da_chot.py",
+  "tools/run_g6_auto.py",
+  "tools/run_g7_auto.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "f94a0f24"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
