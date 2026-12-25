@@ -120,12 +120,13 @@ trỏ `nguon_bat_dong` = id biên bản đánh giá.
 - A10 dùng mã tác giả `AUTHOR-NN` — không họ tên/email/điện thoại.
 - Biên nhận rút bài A12 còn hạn 30 ngày lúc PI ký.
 - Khai báo AI và chia sẻ dữ liệu phải khớp `gate_params.G8`.
+- Kiểm thư do `tools/thu_gui_tap_chi.py` dựng (25/12/2026; chốt `tests/test_tep_nop_kem_20261225.py`): câu khai trong thư trùng câu của bài, lý do gửi hợp phạm vi tạp chí, không còn ô [CẦN]. Bài đổi ⇒ G9-AUTO-05 báo tệp cũ; dựng lại bằng `run_g9_auto.py --study <mã> --chi-tep-nop-kem`, đừng chạy trọn G9 vì sẽ sinh lại cả gói A10.
 
 **Giả lập trọn vòng như đề tài thật (15/11/2026):**
 - A12 phải phủ HỢP mọi PMID của gói (bản thảo, diễn giải, đề cương G10) TRƯỚC khi khoá G9: ghi lại receipt sau đó làm vỡ manifest SHA-256 đã khoá của G9 và G10 báo G9 «chưa ký».
-- Khai `G9_PUBLICATION_READINESS.json` xong thì chấm lại G9 (cập nhật manifest) rồi mới ký trên `G9_checkpoint.json` (approve_gate từ chối artifact khác). Tách bảng checklist chuẩn báo cáo thành tệp riêng cho `final_package.reporting_checklist_path`.
+- Khai `G9_PUBLICATION_READINESS.json` xong thì chấm lại G9 (cập nhật manifest) rồi mới ký trên `G9_checkpoint.json` (approve_gate từ chối artifact khác). Bảng kiểm chuẩn báo cáo do `run_g9_auto.py` dựng và tự trỏ vào `final_package.reporting_checklist_path` (25/12/2026).
 - Lời hướng dẫn đầu gói A10 không còn chứa «[CẦN...]» (G9-AUTO-05 từng đếm).
-- ĐÃ VÁ 16/11/2026: A10 Phần 6 chỉ TRỎ tới `G9_COVER_LETTER_<mã>.md` (không chép lại thư); `run_g9_auto` (`lap_o_da_chot_g9`) lấp từ `G9_PUBLICATION_READINESS.json` (CRediT, người truy cập dữ liệu, tài trợ, AI, chia sẻ dữ liệu, guarantor) + `gate_params.G7/G8` (COI, tài trợ, AI) + khoá G5 (N phân tích) + G2 (IRB, đăng ký) + tiêu đề/kết quả bản thảo. Quy trình đúng: tác giả khai phiếu readiness TRƯỚC → chạy lại `run_g9_auto.py` (sinh lại gói) → điền phần còn lại → chấm lại G9 → PI ký. Danh tính tác giả chỉ ghi trên form ICMJE chính thức của tạp chí; gói lưu mã `AUTHOR-xx` (không PII). Danh sách phản biện đề xuất là mục TUỲ CHỌN. Đo thuần tập: 53 → 4 ô (4 ô còn lại là phản hồi từng nhận xét trong khuôn thư phản biện — mỗi nhận xét một câu trả lời riêng, dùng sau khi tạp chí phản biện).
+- ĐÃ VÁ 16/11/2026: A10 Phần 6 chỉ TRỎ tới `G9_COVER_LETTER_<mã>.md` (không chép lại thư); `run_g9_auto` (`lap_o_da_chot_g9`) lấp từ `G9_PUBLICATION_READINESS.json` (CRediT, người truy cập dữ liệu, tài trợ, AI, chia sẻ dữ liệu, guarantor) + `gate_params.G7/G8` (COI, AI). Quy trình đúng: tác giả khai phiếu readiness TRƯỚC → chạy lại `run_g9_auto.py` (sinh lại gói) → điền phần còn lại → chấm lại G9 → PI ký. Danh tính tác giả chỉ ghi trên form ICMJE chính thức của tạp chí; gói lưu mã `AUTHOR-xx` (không PII). Danh sách phản biện đề xuất là mục TUỲ CHỌN. Đo thuần tập: 53 → 4 ô (4 ô còn lại là phản hồi từng nhận xét trong khuôn thư phản biện — mỗi nhận xét một câu trả lời riêng, dùng sau khi tạp chí phản biện).
 
 ## Thử nghiệm KHÔNG chia sẻ dữ liệu cá thể — giả lập trọn vòng 8 thiết kế (16/11/2026)
 - G9-HUMAN-05 nhận `decision=NOT_SHARED_WITH_JUSTIFICATION` cho thử nghiệm khi có lý do (`access_criteria`) và

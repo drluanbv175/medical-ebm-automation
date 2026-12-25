@@ -184,19 +184,12 @@ CONSORT_ITEMS = [
 # kiem truoc nop bai co the cham PASS du ban thao thieu cac muc rieng cua thiet ke
 # NI/equivalence. Danh sach PARAPHRASE (khong chep nguyen van) khop voi
 # CONSORT_NI_EXTENSION_ITEMS trong run_g7_auto.py.
-CONSORT_NI_EXTENSION_ITEMS = [
-    ("Title (NI)", "1a-NI", "Tieu de PHAI ghi ro day la thu nghiem non-inferiority/equivalence"),
-    ("Abstract (NI)", "1b-NI", "Tom tat neu ro gia thuyet NI/equivalence + margin, ket qua dien giai THEO margin"),
-    ("Background (NI)", "2a-NI", "Ly do CHON thiet ke NI/equivalence + bang chung dieu tri doi chung da co hieu qua"),
-    ("Objectives (NI)", "2b-NI", "Neu ro gia thuyet NI/equivalence, margin Delta VA bien minh lam sang cho margin do"),
-    ("Participants (NI)", "4a-NI", "Doi chieu quan the thu nghiem nay voi quan the (cac) thu nghiem da xac lap hieu qua dieu tri doi chung"),
-    ("Interventions (NI)", "5-NI", "Dieu tri doi chung o day co GIONG (hoac rat gan) voi dieu tri doi chung trong (cac) thu nghiem da xac lap hieu qua khong"),
-    ("Outcomes (NI)", "6a-NI", "Neu ro ket cuc nao kiem dinh NI/equivalence, ket cuc nao (neu co) van kiem dinh superiority"),
-    ("Sample size (NI)", "7a-NI", "NEU RO co mau tinh theo tieu chi NI/equivalence, margin Delta dung de tinh, VA nguon/bien minh margin (KHONG bia margin)"),
-    ("Statistical methods (NI)", "12a-NI", "Neu ro dung khoang tin cay MOT phia hay HAI phia de ket luan NI/equivalence"),
-    ("Outcomes/estimation (NI)", "17a-NI", "Trinh bay khoang tin cay cua ket cuc NI/equivalence SO VOI margin"),
-    ("Interpretation (NI)", "22-NI", "Ban ket qua THEO gia thuyet NI/equivalence; neu chuyen sang ket luan superiority, PHAI bien minh ro ly do chuyen"),
-]
+# 25/12/2026: danh sach lay THANG tu run_g7_auto (mot nguon, tieng Viet co dau, du 12 muc ca 7b) qua
+# `_muc_khong_kem_hon()`; ban chep o day thieu muc 7b va khong bao gio duoc cham.
+def _muc_khong_kem_hon() -> list:
+    import run_g7_auto as G7  # noqa: PLC0415 — mô-đun lớn, chỉ nạp khi cần
+
+    return [(ma, mo_ta) for ma, mo_ta, _tu_dien in G7.CONSORT_NI_EXTENSION_ITEMS]
 
 # PRISMA 2020 (27 muc chinh thuc / 42 dong checklist -- SR/MA)
 # Vá 2026-07-17 (round audit doi khang 5): ban cu 27 "muc" nhung DANH SO SAI hoan
@@ -1065,9 +1058,77 @@ def _bang_kiem_bien_the_g8(design_code: str, gates: dict, manuscript_text: str):
     return ten, [(m.chu_de or m.tieu_chi, m.ma, m.tieu_chi) for m in muc], {m.ma: dau.get(m.ma, "☐") for m in muc}
 
 
+def k18_cho_a9(out_dir: Path, study: str, design_code: str, manuscript_text: str) -> tuple[dict, str]:
+    """({chuẩn: {mã: KetQua}} của K18 trên BẢN GỬI ĐI, biến thể thiết kế) — cùng bộ chấm với cổng G7 (25/12/2026).
+
+    Bản cũ đánh ☑ mọi mục phương pháp khi phần Phương pháp đã soạn xong, không đọc mục đó có trong bài hay không; và
+    không in chuẩn áp thêm nào (đo 59 bài giả lập: 37 lượt chuẩn, vd CONSORT cho cụm, COREQ, STREGA). Bản thảo còn ô
+    [CẦN…] thì chưa có bản gửi đi ⇒ chấm bản làm việc. Không chấm được ⇒ ({}, …): dùng cách đoán cũ, có báo."""
+    if not manuscript_text.strip():
+        return {}, ""
+    import ban_nop_g7 as BN  # noqa: PLC0415
+    import run_g7_auto as G7  # noqa: PLC0415
+
+    try:
+        bien_the = G7.bien_the_g7(Path(out_dir)) or ""
+        gui = (manuscript_text if "[CẦN" in manuscript_text
+               else BN.ban_sach(manuscript_text, Path(out_dir), study)[0])
+        return G7.ket_qua_k18_g7(gui, design_code, bien_the), bien_the
+    except Exception as exc:  # noqa: BLE001 — không chấm được ≠ bản thảo sai
+        print(f"  [CANH BAO] không chấm được chuẩn báo cáo trên bản thảo ({type(exc).__name__}) — bảng kiểm của A9 "
+              "chỉ dựa checkpoint")
+        return {}, ""
+
+
+def _khoi_k18_a9(chuan: str, ds: dict) -> dict:
+    """Một bảng kiểm của A9 từ kết quả K18: dấu, nơi báo cáo (mục đã đạt) hoặc yếu tố còn thiếu. Mục không áp dụng không
+    tính vào mẫu số."""
+    import run_g7_auto as G7  # noqa: PLC0415
+
+    rows = []
+    for ma, r in ds.items():
+        _dau, ghi = G7.o_trang_thai_k18([r])
+        dau = {"dat": "☑", "khong_ap_dung": "—"}.get(r.trang_thai, "☐")
+        rows.append({"num": ma, "name": r.chu_de, "desc": r.tieu_chi, "mark": dau, "note": ghi})
+    ap_dung = [x for x in rows if x["mark"] != "—"]
+    dat = sum(x["mark"] == "☑" for x in ap_dung)
+    return {"standard_name": chuan, "items": rows, "checked": dat, "total": len(ap_dung),
+            "not_applicable": len(rows) - len(ap_dung),
+            "score_pct": round(dat / len(ap_dung) * 100) if ap_dung else 0}
+
+
+def _bang_kiem_k18_a9(design_code: str, k18: dict, bien_the: str, specialist_modules: list,
+                      hypothesis_type: str, margin) -> dict:
+    """Phần 2 của A9 theo K18: chuẩn chính (kể cả khi chuẩn của biến thể thay chuẩn của mã chuỗi: TARGET, CARE, ACCORD,
+    PRISMA-ScR) và MỌI chuẩn áp thêm. None ⇒ K18 không chấm chuẩn chính, dùng cách cũ."""
+    import run_g7_auto as G7  # noqa: PLC0415
+
+    chinh = G7.chuan_bai_bao_bien_the_g7(design_code, bien_the) or G7.CHUAN_K18_BANG_KIEM.get(design_code, "")
+    if not k18.get(chinh):
+        return None
+    kq = {**_khoi_k18_a9(chinh, k18[chinh]), "specialist_module_checklist": None, "ni_extension_checklist": None,
+          "extension_checklists": [], "tu_k18": True}
+    for chuan, ds in k18.items():
+        if chuan == chinh or chuan in G7.KHONG_IN_KHOI or not ds:
+            continue
+        khoi = _khoi_k18_a9(chuan, ds)
+        if chuan == "CONSORT NI 2012" and hypothesis_type in ("non_inferiority", "equivalence"):
+            kq["ni_extension_checklist"] = {**khoi, "standard_name": _TEN_KHONG_KEM_HON,
+                                            "hypothesis_type": hypothesis_type, "margin": margin}
+        elif chuan == "CHEERS 2022" and "economic" in (specialist_modules or []):
+            kq["specialist_module_checklist"] = khoi
+        else:
+            kq["extension_checklists"].append(khoi)
+    return kq
+
+
+_TEN_KHONG_KEM_HON = ("CONSORT Non-inferiority/Equivalence Extension "
+                      "(Piaggio 2012, JAMA;308(24):2594-2604, doi:10.1001/jama.2012.87802)")
+
+
 def build_reporting_checklist(design_code: str, gates: dict, specialist_modules: list = None,
                                hypothesis_type: str = "superiority", margin=None,
-                               manuscript_text: str = "") -> dict:
+                               manuscript_text: str = "", k18: dict = None, bien_the: str = "") -> dict:
     """Xay dung checklist chuan bao cao va tu kiem tu checkpoints.
 
     THEM 2026-07-23 (vong lap kiem tra-hoan thien vong 12, phat hien MEDIUM):
@@ -1081,8 +1142,12 @@ def build_reporting_checklist(design_code: str, gates: dict, specialist_modules:
     THEM 2026-07-24 (vong lap kiem tra-hoan thien vong 17, phat hien HIGH):
     tuong tu -- khi design_code=='rct' VA hypothesis_type la non_inferiority/
     equivalence (ghi o G3_checkpoint.json boi run_g3_auto.py, vong 15), them
-    ni_extension_checklist rieng (Piaggio 2012) -- xem CONSORT_NI_EXTENSION_ITEMS.
+    ni_extension_checklist rieng (Piaggio 2012) -- xem `_muc_khong_kem_hon`.
+
+    25/12/2026: có `k18` (main() truyền, xem `k18_cho_a9`) ⇒ mọi bảng kiểm lấy từ K18 trên bản gửi đi; phần dưới chỉ
+    còn dùng khi chưa có bản thảo hoặc K18 không có chuẩn của thiết kế.
     """
+    tu_k18 = _bang_kiem_k18_a9(design_code, k18, bien_the, specialist_modules, hypothesis_type, margin) if k18 else None
     std_name, items = DESIGN_CHECKLIST_MAP.get(
         design_code, ("STROBE 2007", STROBE_ITEMS)
     )
@@ -1117,19 +1182,22 @@ def build_reporting_checklist(design_code: str, gates: dict, specialist_modules:
         "score_pct": round(checked / total * 100) if total > 0 else 0,
         "specialist_module_checklist": None,
         "ni_extension_checklist": None,
+        "extension_checklists": [],
     }
+    if tu_k18:
+        result = tu_k18
 
     specialist_modules = specialist_modules or []
-    if "economic" in specialist_modules and design_code != "economic":
+    if "economic" in specialist_modules and design_code != "economic" and not result["specialist_module_checklist"]:
         result["specialist_module_checklist"] = build_reporting_checklist(
             "economic", gates, manuscript_text=manuscript_text)
 
-    if design_code == "rct" and hypothesis_type in ("non_inferiority", "equivalence"):
-        ni_rows = [{"num": num, "name": name, "desc": desc, "mark": "☐ [CẦN]"}
-                   for name, num, desc in CONSORT_NI_EXTENSION_ITEMS]
+    if (design_code == "rct" and hypothesis_type in ("non_inferiority", "equivalence")
+            and not result["ni_extension_checklist"]):
+        ni_rows = [{"num": ma, "name": "Không kém hơn", "desc": mo_ta, "mark": "☐ [CẦN]"}
+                   for ma, mo_ta in _muc_khong_kem_hon()]
         result["ni_extension_checklist"] = {
-            "standard_name": "CONSORT Non-inferiority/Equivalence Extension "
-                              "(Piaggio 2012, JAMA;308(24):2594-2604, doi:10.1001/jama.2012.87802)",
+            "standard_name": _TEN_KHONG_KEM_HON,
             "hypothesis_type": hypothesis_type,
             "margin": margin,
             "items": ni_rows,
@@ -1564,7 +1632,10 @@ def generate_a9_artifact(
     ln(f"**Mã đề tài:** {study}")
     ln(f"**Ngày kiểm toán:** {run_date}")
     ln(f"**Thiết kế:** {design_primary} (`{design_code}`)")
-    ln(f"**Chuẩn báo cáo áp dụng:** {reporting['standard_name']}")
+    them = [x["standard_name"] for x in [reporting.get("specialist_module_checklist"),
+                                         reporting.get("ni_extension_checklist"),
+                                         *(reporting.get("extension_checklists") or [])] if x]
+    ln(f"**Chuẩn báo cáo áp dụng:** {'; áp thêm: '.join([reporting['standard_name'], ', '.join(them)] if them else [reporting['standard_name']])}")
     ln(f"**Điểm pipeline:** {pipeline['n_pass']}/{pipeline['n_total']} gates PASS ({pipeline['completeness_pct']}%)")
     # SỬA: score_label đã tự chứa mẫu số ("18/30") — nối thêm "/30" ở đây
     # tạo ra chuỗi hiển thị sai "18/30/30" cho bác sĩ đọc.
@@ -1607,23 +1678,48 @@ def generate_a9_artifact(
     ln()
     ln("---")
     ln()
-    ln(f"## PHẦN 2 — CHECKLIST {reporting['standard_name']} ({reporting['total']} MỤC)")
-    ln()
-    ln(f"> **Tự kiểm từ checkpoints:** {reporting['checked']}/{reporting['total']} mục = **{reporting['score_pct']}%**")
-    ln("> ☑ = Có bằng chứng trong checkpoints G0-G7")
-    ln("> ☐ = Cần hoàn thiện thủ công (kết quả thật / bác sĩ điền)")
-    ln()
-    ln("| # | Mục | Mô tả rút gọn | Trạng thái |")
-    ln("|---|-----|--------------|-----------|")
+    def bang(khoi: dict) -> None:
+        """Bảng của một bộ kiểm: từ K18 thì có cột nơi báo cáo hoặc yếu tố còn thiếu."""
+        k18_ = "not_applicable" in khoi
+        ln("| # | Nội dung yêu cầu | Nơi báo cáo, còn thiếu | Trạng thái |" if k18_
+           else "| # | Mục | Mô tả rút gọn | Trạng thái |")
+        ln("|---|-----|--------------|-----------|")
+        for item in khoi["items"]:
+            if k18_:
+                ln(f"| {item['num']} | {item['desc'].replace('|', '/')} | {item['note'].replace('|', '/')} "
+                   f"| {item['mark']} |")
+                continue
+            desc_s = item["desc"][:70] + ("..." if len(item["desc"]) > 70 else "")
+            ln(f"| {item['num']} | {item['name']} | {desc_s} | {item['mark']} |")
+        ln()
 
-    for item in reporting["items"]:
-        desc_s = item["desc"][:70] + ("..." if len(item["desc"]) > 70 else "")
-        ln(f"| {item['num']} | {item['name']} | {desc_s} | {item['mark']} |")
+    def diem(khoi: dict) -> str:
+        kad = khoi.get("not_applicable")
+        return (f"{khoi['checked']}/{khoi['total']} mục{' áp dụng' if kad else ''} = **{khoi['score_pct']}%**"
+                + (f"; {kad} mục không áp dụng" if kad else ""))
 
+    ln(f"## PHẦN 2 — CHECKLIST {reporting['standard_name']} ({len(reporting['items'])} MỤC)")
     ln()
-    ln(f"**Tóm tắt:** {reporting['checked']}/{reporting['total']} mục có bằng chứng từ checkpoints.")
-    ln(f"{reporting['total'] - reporting['checked']} mục ☐ cần bác sĩ điền thủ công.")
+    if reporting.get("tu_k18"):
+        ln(f"> **Bản thảo gửi đi đã báo cáo:** {diem(reporting)}")
+        ln("> ☑ = bản thảo đã báo cáo, kèm nơi báo cáo; ☐ = còn thiếu, kèm yếu tố thiếu; — = không áp dụng. Máy đọc trên "
+           "chính văn bản gửi tạp chí, cùng bộ chấm với cổng G7.")
+    else:
+        ln(f"> **Tự kiểm từ checkpoints:** {diem(reporting)}")
+        ln("> ☑ = Có bằng chứng trong checkpoints G0-G7")
+        ln("> ☐ = Cần hoàn thiện thủ công (kết quả thật / bác sĩ điền)")
     ln()
+    bang(reporting)
+    ln(f"**Tóm tắt:** {diem(reporting)}; {reporting['total'] - reporting['checked']} mục ☐ còn phải bổ sung.")
+    ln()
+
+    # 25/12/2026: mọi chuẩn áp thêm mà K18 chấm trên bài (CONSORT cho cụm, COREQ, STREGA, RECORD…) — bản cũ không in
+    for khoi in reporting.get("extension_checklists") or []:
+        ln(f"### Chuẩn áp thêm — CHECKLIST {khoi['standard_name']} ({len(khoi['items'])} MỤC)")
+        ln()
+        ln(f"> Báo cáo thêm cho phần riêng của thiết kế này, không thay checklist chính ở trên: {diem(khoi)}")
+        ln()
+        bang(khoi)
 
     # THÊM 2026-07-23 (vòng lặp kiểm tra-hoàn thiện vòng 12): cấu phần chuyên
     # biệt (vd kinh tế y tế) mà run_g1_auto.py::detect_specialist_modules()
@@ -1631,19 +1727,14 @@ def generate_a9_artifact(
     # KHÔNG hiển thị ở đâu cả trong artifact A9.
     sm = reporting.get("specialist_module_checklist")
     if sm:
-        ln(f"### Cấu phần cộng thêm — CHECKLIST {sm['standard_name']} ({sm['total']} MỤC)")
+        ln(f"### Cấu phần cộng thêm — CHECKLIST {sm['standard_name']} ({len(sm['items'])} MỤC)")
         ln()
         ln(f"> Đề tài có cấu phần chuyên biệt cộng thêm (specialist_modules phát hiện ở G1) — "
            f"checklist {sm['standard_name']} dưới đây báo cáo RIÊNG cho cấu phần đó, KHÔNG thay "
            f"thế checklist chính ở trên.")
-        ln(f"> **Tự kiểm từ checkpoints:** {sm['checked']}/{sm['total']} mục = **{sm['score_pct']}%**")
+        ln(f"> **{'Bản thảo gửi đi đã báo cáo' if 'not_applicable' in sm else 'Tự kiểm từ checkpoints'}:** {diem(sm)}")
         ln()
-        ln("| # | Mục | Mô tả rút gọn | Trạng thái |")
-        ln("|---|-----|--------------|-----------|")
-        for item in sm["items"]:
-            desc_s = item["desc"][:70] + ("..." if len(item["desc"]) > 70 else "")
-            ln(f"| {item['num']} | {item['name']} | {desc_s} | {item['mark']} |")
-        ln()
+        bang(sm)
 
     # THÊM 2026-07-24 (vòng lặp kiểm tra-hoàn thiện vòng 17, phát hiện HIGH):
     # phụ lục CONSORT-NI/Equivalence (Piaggio 2012) — cùng khuôn hiển thị như
@@ -1654,17 +1745,13 @@ def generate_a9_artifact(
         # 24/11/2026: biên in theo quy ước số tiếng Việt («Δ=0,1» — quet_dien_sai_kieu.viet_so), như phụ lục G7
         margin_note = (f"margin Δ={QDSK.viet_so(ni_ext['margin'])}" if ni_ext.get("margin") is not None
                        else "margin [CẦN BÁC SĨ/THỐNG KÊ VIÊN CUNG CẤP]")
-        ln(f"### ⚠️ Đề tài {ni_ext['hypothesis_type'].upper()} — CHECKLIST {ni_ext['standard_name']} ({ni_ext['total']} MỤC)")
+        ln(f"### ⚠️ Đề tài {ni_ext['hypothesis_type'].upper()} — CHECKLIST {ni_ext['standard_name']} ({len(ni_ext['items'])} MỤC)")
         ln()
         ln(f"> Đề tài thiết kế **{ni_ext['hypothesis_type']}** ({margin_note}, từ G3_checkpoint.json) — "
-           f"CONSORT chuẩn KHÔNG đủ, PHẢI báo cáo thêm các mục dưới đây. KHÔNG thay thế checklist chính ở trên.")
+           f"CONSORT chuẩn KHÔNG đủ, PHẢI báo cáo thêm các mục dưới đây. KHÔNG thay thế checklist chính ở trên. "
+           f"Đã báo cáo: {diem(ni_ext)}")
         ln()
-        ln("| # | Mục | Mô tả rút gọn | Trạng thái |")
-        ln("|---|-----|--------------|-----------|")
-        for item in ni_ext["items"]:
-            desc_s = item["desc"][:70] + ("..." if len(item["desc"]) > 70 else "")
-            ln(f"| {item['num']} | {item['name']} | {desc_s} | {item['mark']} |")
-        ln()
+        bang(ni_ext)
 
     ln("---")
     ln()
@@ -2090,6 +2177,11 @@ def write_g8_checkpoint(
         "reporting_standard": reporting["standard_name"],
         "reporting_checklist_score": f"{reporting['checked']}/{reporting['total']}",
         "reporting_score_pct": reporting["score_pct"],
+        "reporting_extensions": [
+            {"standard": x["standard_name"], "score": f"{x['checked']}/{x['total']}", "score_pct": x["score_pct"]}
+            for x in [reporting.get("specialist_module_checklist"), reporting.get("ni_extension_checklist"),
+                      *(reporting.get("extension_checklists") or [])] if x
+        ],
 
         # Kiem tra thong ke
         "statistical_integrity": {
@@ -2255,17 +2347,19 @@ def main():
         hashlib.sha256(_manuscript_text.encode("utf-8")).hexdigest()
         if _manuscript_path.exists() else None
     )
+    _k18_a9, _bien_the_a9 = k18_cho_a9(out_dir, study, design_code, _manuscript_text)
     reporting = build_reporting_checklist(
         design_code, gates, specialist_modules=gates.get("G1", {}).get("specialist_modules") or [],
         hypothesis_type=gates.get("G3", {}).get("hypothesis_type") or "superiority",
         margin=gates.get("G3", {}).get("margin"),
-        manuscript_text=_manuscript_text,
+        manuscript_text=_manuscript_text, k18=_k18_a9, bien_the=_bien_the_a9,
     )
     print(f"  -> {reporting['standard_name']}: {reporting['checked']}/{reporting['total']} "
           f"({reporting['score_pct']}%)")
-    if reporting["specialist_module_checklist"]:
-        sm = reporting["specialist_module_checklist"]
-        print(f"  -> + {sm['standard_name']} (cau phan cong them): {sm['checked']}/{sm['total']} ({sm['score_pct']}%)")
+    for sm in [reporting["specialist_module_checklist"], reporting["ni_extension_checklist"],
+               *reporting["extension_checklists"]]:
+        if sm:
+            print(f"  -> + {sm['standard_name']} (chuẩn áp thêm): {sm['checked']}/{sm['total']} ({sm['score_pct']}%)")
 
     # 4. Kiem tra thong ke
     print("\nBuoc 4/7: Kiem tra tinh toan ven thong ke...")

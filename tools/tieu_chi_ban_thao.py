@@ -327,6 +327,8 @@ SO_SANH_Y_VAN = (rf"(?:{_TU_SO_SANH}|so với){_TRONG_CAU}{TRICH_DAN}|{TRICH_DAN
 #: (dòng chỉ dẫn máy) và «Bảng 1 … đã phân tích» từng làm STROBE 13a đạt giả, CONSORT 22a có bằng chứng giả
 SO_NGUOI = (r"(?<![\w/.,])\d[\d.,]*\s*(người bệnh|người tham gia|người|hồ sơ|đối tượng|bệnh nhân|trường hợp|lượt|"
             r"participants?|patients?)\b")
+#: đơn vị phân tích không phải là người: chuỗi thời gian đếm điểm thời gian, nghiên cứu sinh thái đếm khu vực
+SO_DON_VI_KHAC = r"(?<![\w/.,])\d[\d.,]*\s*(?:điểm thời gian|khu vực)\b"
 GIOI_HAN_NHAN_QUA = (r"nhân quả|trình tự thời gian|chiều (thời gian|của (mối )?(liên quan|tác động))|"
                      r"cùng (một )?thời điểm|causal|temporal")
 CAU_NHAN_QUA = (r"\b(gây ra|gây nên|là nguyên nhân (của|gây)|dẫn (đến|tới)|làm (tăng|giảm)\b|"
@@ -340,6 +342,11 @@ PHAN_NHOM_LIEN_TUC = (r"nhóm tuổi|chia (?:thành|làm|theo)\s*(?:\d+|hai|ba|b
 RANH_GIOI = (r"[<>≤≥]\s*\d|\d+\s*[–-]\s*\d+\s*(tuổi|năm|kg|mmol|mg|%|mmHg)|từ \d+[,.]?\d*\s*(đến|tới)\s*\d+|"
              r"(dưới|trên|từ)\s*\d+[,.]?\d*\s*(tuổi|năm|kg|mmol|mg|%|mmHg|lần)")
 DO_LUONG_TUONG_DOI = r"\b(OR|PR|RR|HR)\b|tỷ số (chênh|nguy cơ|tỷ lệ hiện mắc)|nguy cơ tương đối"
+#: CONSORT 2025 mục 26: kết cục chính hoặc phụ dạng tỷ lệ ĐƯỢC phân tích thì bài cho cả hiệu ứng tuyệt đối và tương
+#: đối. 25/12/2026 (giả lập `rct_nhi_thuc_am`): «Kết cục phụ không được phân tích: Tỷ lệ người không bỏ liều nào …»
+#: từng đòi hiệu ứng tương đối của một kết cục không có kết quả nào.
+KET_CUC_NHI_PHAN = (r"kết cục (chính|phụ)(?:(?!không (?:được )?phân tích)[^.\n]){0,120}(tỷ lệ|nhị phân)|"
+                    r"binary")
 NGUY_CO_TUYET_DOI = (r"nguy cơ tuyệt đối|hiệu số (nguy cơ|tỷ lệ)|chênh lệch (tỷ lệ|nguy cơ)|\bNNT\b|\bNNH\b|"
                      r"\bARR\b|risk difference|absolute risk")
 PHAN_TICH_KHAC = (r"phân tích (độ nhạy|nhạy cảm)|phân tích (nhóm nhỏ|phân nhóm)|nhóm nhỏ (tiền định|định trước)|"
@@ -429,6 +436,25 @@ BIEN_CO_CO_SO = (r"(?:biến cố|ca (?:mắc|tử vong|bệnh mới)|\bevents?\
                  r"(?:tỷ suất|tích lu[ỹy]|tích lũy|incidence)[^.\n]{0,80}?\d|"
                  r"^(?![^\n]*(?:ca đầy đủ|complete case|đủ dữ liệu))[^\n]*?\d+\s*/\s*\d+\s*\(\d|"
                  r"chỉ số tóm tắt theo thời gian[^.\n\[]{0,40}\d")
+#: hàng bảng có số ở hai cột nhóm: số người, có thể kèm phần trăm («47 (24,4%) | 62 (16,1%)», «63 | 83»), hoặc số tóm
+#: tắt («72,0 [66,0–79,0] | 72,5 [67,0–79,0]»)
+_O_SO_NHOM = r"\s*\d[\d.]*\s*(?:\(\d[^)|\n]*\))?\s*\|"
+_O_TOM_TAT_NHOM = r"\s*[−-]?\d[\d.,]*\s*(?:±|\[|\()[^|\n]*\|"
+HANG_HAI_NHOM_CO_SO = rf"^\|[^|\n]+\|(?:{_O_SO_NHOM}{_O_SO_NHOM}|{_O_TOM_TAT_NHOM}{_O_TOM_TAT_NHOM})"
+#: cùng nội dung viết thành câu: «47/193 ca (24,4%) và 62/385 chứng (16,1%)», «24,4% ở nhóm ca và 16,1% ở nhóm chứng»;
+#: «193 ca và 385 chứng» chỉ là cỡ của hai nhóm nên không khớp
+CAU_HAI_NHOM_CO_SO = (r"\d+\s*/\s*\d[\d.]*\s*(?:người\s+)?ca\b[^\n|]{0,60}?\d+\s*/\s*\d[\d.]*\s*(?:người\s+)?chứng\b|"
+                      r"\d(?:,\d+|\s*%)[^\n|;]{0,20}?ở\s+(?:nhóm\s+)?ca\b[^\n|]{0,80}?\d(?:,\d+|\s*%)[^\n|;]{0,20}?"
+                      r"ở\s+(?:nhóm\s+)?chứng\b")
+#: STROBE 15, nghiên cứu cắt ngang: «numbers of outcome events or summary measures». Số người theo nhóm, số người thiếu
+#: dữ liệu là số của quần thể phân tích, không phải của kết cục; điểm trung bình hay tổng điểm thì là số đo tóm tắt.
+#: 26/12/2026: bài PLS-SEM đạt mục này nhờ «Số người theo nhóm: 203», còn «Điểm tuân thủ trung bình | 3,04 ± 0,79» của
+#: chính kết cục lại không được nhận
+_SO_QUAN_THE = r"(?!\s+(?:theo nhóm|thiếu|đủ|loại|không tham gia|tham gia|được (?:tiếp cận|mời|sàng lọc|phân tích)))"
+_SO_TOM_TAT = r"\d[\d.,]*\s*(?:±|\[|\((?:KTC|độ lệch chuẩn|khoảng tứ phân vị))"
+KET_CUC_CAT_NGANG = (rf"(?:tỷ lệ|số ca|số người{_SO_QUAN_THE})[^.\n]{{0,80}}\d|"
+                     r"liên quan SNP[\s–-]*kết cục[^.\n\[]{0,80}\d|"
+                     rf"(?<!thời )(?<!đặc )(?:tổng điểm|\bđiểm\b[^|.\n]{{0,60}}trung bình)[^.\n]{{0,60}}?{_SO_TOM_TAT}")
 #: STROBE 16a — «chưa hiệu chỉnh đa so sánh», «hiệu chỉnh liên tục Yates» không phải hiệu chỉnh yếu tố nhiễu
 _KHONG_PHAI_NHIEU = r"(?!\s+(?:đa|nhiều|bội|liên tục|cho (?:đa|nhiều|bội|so sánh)))"
 UOC_LUONG_THO = r"\bthô\b|chưa hiệu chỉnh" + _KHONG_PHAI_NHIEU + r"|đơn biến|crude|unadjusted"
@@ -675,7 +701,11 @@ _GHI_DE: Dict[tuple, dict] = {
                                (_y("số người từng giai đoạn",
                                    SO_NGUOI + r"[^.;]{0,50}(đủ tiêu chuẩn|từ chối|bị loại|tham gia|được phân tích|"
                                               r"phân tích|sàng lọc|được mở|được mời|đủ dữ liệu)|"
-                                   r"(đủ tiêu chuẩn|sàng lọc|phân tích|được mời)[^.;\n]{0,30}:\s*[Nn]\s*=\s*\d"),)),
+                                   r"(đủ tiêu chuẩn|sàng lọc|phân tích|được mời)[^.;\n]{0,30}:\s*[Nn]\s*=\s*\d|"
+                                   # 25/12/2026: câu luồng của bản gửi đi viết «Đưa vào phân tích: 202 người», «…: 24
+                                   # điểm thời gian», «…: 290 khu vực»
+                                   r"(?:đủ tiêu chuẩn|sàng lọc|phân tích|được mời)[^.;:\n]{0,30}:\s*(?:"
+                                   + SO_NGUOI + "|" + SO_DON_VI_KHAC + ")"),)),
     ("STROBE 2007", "13b"): _g(("ket_qua",), "Báo cáo lý do không tham gia ở từng giai đoạn.",
                                # 24/12/2026: dòng luồng ghi «không có người nào» ở hộp loại là đã báo cáo đủ — không
                                # ai bị loại thì không có lý do để kể (bài dùng bộ dữ liệu công khai từng bị chặn oan);
@@ -705,12 +735,18 @@ _GHI_DE: Dict[tuple, dict] = {
     # theo khoảng đo là chỉ số tóm tắt theo thời gian. Phải kèm SỐ ngay sau cụm (ô chờ điền không là bằng chứng).
     ("STROBE 2007", "15", "thuan_tap"): _g(("ket_qua",), "Báo cáo số biến cố hoặc chỉ số tóm tắt theo thời gian.",
                                            (_y("số biến cố/chỉ số theo thời gian", BIEN_CO_CO_SO),)),
+    # 25/12/2026: tiêu chí đề cương chỉ đòi có chữ «phơi nhiễm», nên lời chú của Bảng 1 («phơi nhiễm ở hàng đầu») đã đủ
+    # làm mục này «đã báo cáo», còn bài liên quan di truyền có bảng kiểu gen đủ số lại bị báo thiếu. Đòi hàng bảng có số
+    # đếm (hoặc số tóm tắt) ở cả nhóm ca và nhóm chứng.
+    ("STROBE 2007", "15", "benh_chung"): _g(("ket_qua",), "Báo cáo số người ở từng mức phơi nhiễm, hoặc chỉ số tóm tắt "
+                                                          "của phơi nhiễm, ở nhóm ca và nhóm chứng.",
+                                            (_y("phơi nhiễm được nêu ở phần Kết quả", r"phơi nhiễm|kiểu gen|\balen\b"),
+                                             _y("số theo mức phơi nhiễm ở nhóm ca và nhóm chứng",
+                                                f"{HANG_HAI_NHOM_CO_SO}|{CAU_HAI_NHOM_CO_SO}", so_lieu=True))),
     # 10/12/2026 (YC-06, ngẫu nhiên Mendel hai mẫu trên thống kê tóm tắt): «summary measures» của STROBE 15 là liên quan
     # SNP–kết cục của từng biến công cụ (STROBE-MR 11a) — không có ca/tỷ lệ người; phải kèm SỐ ngay sau cụm
-    ("STROBE 2007", "15", "cat_ngang"): _g(("ket_qua",), "Báo cáo số ca/tỷ lệ kết cục.",
-                                           (_y("số ca/tỷ lệ kết cục có số", r"(tỷ lệ|số (ca|người))[^.\n]{0,80}\d|"
-                                                                           r"liên quan SNP[\s–-]*kết cục[^.\n\[]{0,80}"
-                                                                           r"\d"),)),
+    ("STROBE 2007", "15", "cat_ngang"): _g(("ket_qua",), "Báo cáo số ca, tỷ lệ hoặc số đo tóm tắt của kết cục.",
+                                           (_y("số ca, tỷ lệ hoặc số đo tóm tắt của kết cục", KET_CUC_CAT_NGANG),)),
     ("STROBE 2007", "16a"): _g(("ket_qua",), "Trình bày ước lượng thô và hiệu chỉnh kèm KTC; nêu biến đã hiệu "
                                               "chỉnh.",
                                (_y("ước lượng thô", UOC_LUONG_THO),
@@ -724,7 +760,9 @@ _GHI_DE: Dict[tuple, dict] = {
                                (_y("ranh giới nhóm", RANH_GIOI_NHOM),), PHAN_NHOM_LIEN_TUC,
                                "có phân nhóm biến liên tục"),
     ("STROBE 2007", "16c"): _g(("ket_qua", "ban_luan"), "Cân nhắc chuyển nguy cơ tương đối thành nguy cơ tuyệt đối.",
-                               (_y("nguy cơ tuyệt đối", NGUY_CO_TUYET_DOI),), DO_LUONG_TUONG_DOI,
+                               # 25/12/2026: chỉ xét số đo tương đối trong kết quả của chính bài, không xét tỷ số giả
+                               # định ở phần cỡ mẫu («với RR = 1,667» của thử nghiệm một nhánh có kết cục là tỷ lệ)
+                               (_y("nguy cơ tuyệt đối", NGUY_CO_TUYET_DOI),), "@ket_qua:" + DO_LUONG_TUONG_DOI,
                                "có báo cáo số đo tương đối (OR/PR/RR/HR)", chan=False, ly_do_khong_chan=_CONSIDER),
     ("STROBE 2007", "17"): _g(("ket_qua",), "Báo cáo các phân tích khác đã làm (nhóm nhỏ, tương tác, độ nhạy).",
                               (_y("kết quả phân tích khác", PHAN_TICH_KHAC),), PHAN_TICH_KHAC,
@@ -1240,7 +1278,8 @@ _GHI_DE.update({
                                   (_y("hiệu năng kèm khoảng tin cậy",
                                       r"(\bAUC\b|C-statistic|thống kê C|c-index|chỉ số C)[^\n]{0,80}\d[^\n]{0,40}"
                                       r"(KTC|khoảng tin cậy|\bCI\b)"),
-                                   _y("theo nhóm then chốt", r"(nhóm nhỏ|phân nhóm|subgroup)[^\n]{0,160}\d"))),
+                                   _y("theo nhóm then chốt",
+                                      r"(nhóm nhỏ|phân nhóm|theo nhóm|subgroup)[^\n]{0,160}?(?<![§\d.])\d+[,.]\d"))),
     ("TRIPOD+AI 2024", "25"): _g(("ban_luan",), "Diễn giải kết quả chính theo mục tiêu và nghiên cứu trước, gồm tính "
                                                 "công bằng.",
                                  (_y("diễn giải", r"diễn giải|ý nghĩa|cho thấy|ghi nhận|mục tiêu|phát hiện"),
@@ -1729,9 +1768,8 @@ _CONSORT: Dict[str, tuple] = {
            (_y("số được phân tích theo nhóm", r"\bn\s*=\s*\d|\d+\s*/\s*\d+|\d+ người"),
             _y("ước lượng hiệu ứng kèm KTC", r"KTC|khoảng tin cậy|\bCI\b"),
             _y("hiệu ứng tuyệt đối (kết cục nhị phân)", NGUY_CO_TUYET_DOI + r"|\bRD\b",
-               khi=r"kết cục (chính|phụ)[^.\n]{0,120}(tỷ lệ|nhị phân)|binary"),
-            _y("hiệu ứng tương đối (kết cục nhị phân)", DO_LUONG_TUONG_DOI,
-               khi=r"kết cục (chính|phụ)[^.\n]{0,120}(tỷ lệ|nhị phân)|binary"))),
+               khi=KET_CUC_NHI_PHAN),
+            _y("hiệu ứng tương đối (kết cục nhị phân)", DO_LUONG_TUONG_DOI, khi=KET_CUC_NHI_PHAN))),
     "27": (("ket_qua",), "Báo cáo mọi tác hại hoặc biến cố ngoài ý muốn ở mỗi nhóm.",
            (_y("tác hại theo nhóm kèm số", TAC_HAI_CO_SO_BT),)),
     "28": (("ket_qua",), "Báo cáo các phân tích khác (nhóm nhỏ, độ nhạy), phân biệt định trước với hậu kiểm.",
@@ -1779,7 +1817,7 @@ _GHI_DE.update({
         # «có phân tích giữa kỳ: không» (nhãn–giá trị bản thảo G7) KHÔNG phải có phân tích giữa kỳ — cùng điều kiện
         # với mục quy tắc dừng của thử nghiệm không kém hơn (tieu_chi_chuan_de_cuong, 22/11/2026)
         khi=r"(có|tiến hành|thực hiện|dự kiến) phân tích giữa kỳ(?!\s*:\s*(không|chưa))|interim analys",
-        ly_do="thử nghiệm không có phân tích giữa kỳ"),
+        ly_do="có phân tích giữa kỳ"),
     ("CONSORT factorial 2023", "13a"): _g(
         ("ket_qua",), "Cho từng so sánh chính (hoặc từng nhóm điều trị): số người được phân bổ ngẫu nhiên, nhận can "
                       "thiệp dự định và được phân tích kết cục chính — có số.",
@@ -1805,7 +1843,7 @@ _GHI_DE.update({
         (_y("hiệu ứng so sánh chính kèm KTC có số", _KTC_SO_GT, so_lieu=True),
          _y("tương tác kèm KTC có số", _KTC_SO_TUONG_TAC, so_lieu=True))),
     ("CONSORT factorial 2023", "18b"): _g(
-        ("ket_qua",), "Luồng người tham gia và kết cục trình bày theo TỪNG nhóm điều trị (chứng kép, chỉ A, chỉ B, "
+        ("ket_qua",), "Luồng người tham gia và kết cục trình bày theo từng nhóm điều trị (chứng kép, chỉ A, chỉ B, "
                       "A + B), bên cạnh theo so sánh chính — có số.",
         (*_yt_gt("18b"), _y("số liệu theo nhóm điều trị", TC._cung_cau(TC.NHOM_DIEU_TRI_GT, r"\d", 120),
                             so_lieu=True))),
@@ -2131,7 +2169,7 @@ _PRISMA_2020: Dict[str, tuple] = {
             # tên mục «Phân nhóm tiền định» chưa phải kết quả ⇒ cụm phải đi kèm số trong cùng dòng, hoặc nói rõ là
             # không làm phân tích này
             (_y("kết quả phân nhóm/hồi quy gộp", r"(?:" + PHAN_NHOM_TQ + r")[^\n]{0,300}\d|"
-                r"không (?:chạy|làm|thực hiện)[^.\n]{0,60}(?:phân nhóm|hồi quy gộp)"),), PHAN_NHOM_TQ,
+                r"không (?:chạy|làm|thực hiện|phân tích)[^.\n]{0,60}(?:phân nhóm|hồi quy gộp)"),), PHAN_NHOM_TQ,
             "có phương pháp khảo sát không đồng nhất (phân nhóm/hồi quy gộp)"),
     "20d": (("ket_qua",), "Trình bày kết quả mọi phân tích độ nhạy.",
             (_y("kết quả phân tích độ nhạy (hình/bảng hoặc số)",
@@ -2235,9 +2273,24 @@ def _pham_vi(mau: Optional[str], phan: Sequence[str]) -> Optional[str]:
     return ("!" if phu else "") + "@" + ",".join(khoa) + ":" + goc
 
 
+_LEN_KE_HOACH = re.compile(r"[Ll]ên kế hoạch (\S+)")
+
+
+def loi_bai_bao(tieu_chi: str) -> str:
+    """Lời của mục chuẩn trên bài đã có kết quả: «Lên kế hoạch báo cáo số người…» ⇒ «Báo cáo số người…», «Lên kế hoạch
+    sơ đồ luồng…» ⇒ «Có sơ đồ luồng…» (25/12/2026: 99 dòng của bảng kiểm nộp kèm bài đọc như của một đề cương)."""
+    def doi(m: "re.Match[str]") -> str:
+        chu = f"có {m[1]}" if m[1] in ("bảng", "sơ") else m[1]
+        dau_cau = not m.start() or tieu_chi[:m.start()].rstrip()[-1:] == "."
+        return chu[:1].upper() + chu[1:] if dau_cau else chu
+
+    return _LEN_KE_HOACH.sub(doi, tieu_chi)
+
+
 def sang_ban_thao(muc: MucKiem, thiet_ke: str) -> Optional[MucKiem]:
-    """Đổi một mục của ĐỀ CƯƠNG sang mục của BẢN THẢO (phần = chương IMRAD, mọi mục bắt buộc). None = mục chỉ có ở hồ
-    sơ đề cương (không áp cho bài báo)."""
+    """Đổi một mục của ĐỀ CƯƠNG sang mục của BẢN THẢO (phần = chương IMRAD, mọi mục bắt buộc, lời của bài đã có kết
+    quả). None = mục chỉ có ở hồ sơ đề cương (không áp cho bài báo)."""
+    muc = replace(muc, tieu_chi=loi_bai_bao(muc.tieu_chi))
     tk = K._TK_STROBE.get(S.canonical_design_code(thiet_ke) or "", "")
     gd = _GHI_DE.get((muc.chuan, muc.ma, tk)) or _GHI_DE.get((muc.chuan, muc.ma))
     if gd:
@@ -2418,6 +2471,96 @@ def doi_chieu_giao_thuc(md: str, thiet_ke: str, nghiem: bool = False,
             "cau_truc": thieu, "cap_chuong": bt.cap_chuong}
 
 
+# ───────────────────────────── nơi báo cáo từng mục (25/12/2026) ─────────────────────────────
+# Bảng kiểm nộp kèm bài từng ghi «đạt trên bản thảo này» ở mọi dòng; bảng kiểm gốc của CONSORT, STROBE, PRISMA… đều có
+# cột cho biết mục đó nằm ở đâu trong bài. `cham_muc` chỉ cần MỘT câu khớp nên bằng chứng của nó là câu khớp đầu tiên
+# («giấu phân bổ» chỉ sang đoạn Mô tả can thiệp); ở đây chọn đoạn chứa nhiều yếu tố của mục nhất, bằng nhau thì lấy đoạn
+# có tên gần với tiêu chí nhất.
+_NHAN_DAU_DONG_RE = re.compile(r"^\s*(?:[-•]\s+)?(\*{1,2})(?P<n>[^*\n]{2,90}?)\s*[:.]?\s*\1(?P<sau>.*)$")
+_TEN_BANG_RE = re.compile(r"^\s*\*{1,2}\s*(Bảng(?: (?:bổ sung|S))? ?\d+[a-z]?)\b")
+_DONG_BANG_CHUNG_RE = re.compile(r"^dòng (\d+): «")
+_TU_CHUNG = frozenset("và của cho các theo với trong không khi từng một mỗi nêu hay hoặc được là ở đã có số".split())
+#: số đoạn nêu cho mỗi chương: đủ để tìm, không biến ô bảng thành danh sách
+_SO_DOAN_NOI = 3
+
+
+def _ten_chuong_noi(tieu_de: str) -> str:
+    """«II. PHƯƠNG PHÁP *(… | Tự điền: ~75%)*» ⇒ «Phương pháp»; khối «(tiêu đề)» ⇒ «Tiêu đề»."""
+    if tieu_de.startswith("(tiêu đề"):
+        return "Tiêu đề"
+    ten = re.sub(r"\s*\*?\([^()]*\)\*?\s*$", "", tieu_de).strip(" *")
+    ten = re.sub(r"^(?:[IVX]+|\d+)\.\s*", "", ten)
+    if ten.casefold().startswith("tóm tắt"):
+        return "Tóm tắt"
+    return ten[:1].upper() + ten[1:].lower() if ten.isupper() else ten
+
+
+def _nhan_doc_duoc(x: str) -> str:
+    """Nhãn đoạn viết được vào bảng kiểm; "" với số thứ tự «(1)», mã phân tích trong máy hay nhãn quá dài."""
+    x = re.sub(r"^§\d+[a-z]?\s+", "", x).strip()
+    return x if len(x) <= 60 and not re.search(r"[`_|\[\]]", x) and re.search(r"[^\W\d_]{3}", x) else ""
+
+
+def _doan_noi(dong: Sequence[str], i: int, dau_chuong: int) -> str:
+    """Tên đoạn chứa dòng i: tên bảng với hàng bảng, nhãn đậm/nghiêng đầu dòng, hoặc nhãn đoạn gần nhất phía trên."""
+    la_bang = dong[i].lstrip().startswith("|")
+    for j in range(i, dau_chuong - 1, -1):
+        d = dong[j]
+        if j > dau_chuong and _DE_MUC_RE.match(d):
+            return _nhan_doc_duoc(re.sub(r"^#+\s*", "", d).strip(" *"))
+        b = _TEN_BANG_RE.match(d)
+        if b and (la_bang or j == i):
+            return b.group(1)
+        m = None if b or la_bang else _NHAN_DAU_DONG_RE.match(d)
+        # dòng phía trên chỉ cho tên đoạn khi nó là nhãn đứng riêng («**Cỡ mẫu:**»)
+        if m and (j == i or not m.group("sau").strip()) and (ten := _nhan_doc_duoc(m.group("n"))):
+            return ten
+    return ""
+
+
+def noi_bao_cao(bt: BanThao, muc: MucKiem, co_so_lieu: bool = True) -> str:
+    """«Phương pháp (Tiêu chí nhận, Tiêu chí loại); Kết quả (Bảng 1)» — nơi bài báo cáo một mục đã đạt; "" khi không
+    định vị được."""
+    can = [y for y in muc.yeu_to if not y.cam and not (y.so_lieu and not co_so_lieu)
+           and not (y.khi and not K.dieu_kien(y.khi, bt.md_sach, bt.cac_phan))]
+    dong = bt.md_sach.split("\n")
+    tu_muc = set(re.findall(r"\w{2,}", f"{muc.tieu_chi} {muc.chu_de}".casefold())) - _TU_CHUNG
+    ung: List[Tuple[set, int, int, str, str]] = []  # (yếu tố có mặt, độ gần tên, dòng, chương, đoạn)
+    for p in bt.khoi(muc.phan):
+        chuong = _ten_chuong_noi(p.tieu_de)
+        for dv in K._don_vi(p, de_muc=any(y.de_muc for y in can)):
+            co = {k: b for k, y in enumerate(can)
+                  for b in [K._tim(y.mau, [dv], y.nhan, y.de_muc)] if b}
+            if not co:
+                continue
+            i = int(_DONG_BANG_CHUNG_RE.match(next(iter(co.values()))).group(1)) - 1
+            doan = "" if chuong == "Tiêu đề" else _doan_noi(dong, i, p.dong_dau - 1)
+            gan = len(tu_muc & (set(re.findall(r"\w{2,}", doan.casefold())) - _TU_CHUNG))
+            ung.append((set(co), gan, i, chuong, doan))
+    con, chon = set(range(len(can))), []
+    while con and ung:
+        tot = max(ung, key=lambda u: (len(u[0] & con), u[1], -u[2]))
+        if not tot[0] & con:
+            break
+        chon.append(tot)
+        con -= tot[0]
+    noi: Dict[str, List[str]] = {}
+    for _co, _gan, _i, chuong, doan in sorted(chon, key=lambda u: u[2]):
+        ds = noi.setdefault(chuong, [])
+        if doan and doan not in ds:
+            ds.append(doan)
+    return "; ".join(c + (f" ({', '.join(ds[:_SO_DOAN_NOI])})" if ds else "") for c, ds in noi.items())
+
+
+#: đề mục mở phụ lục bảng kiểm: «CHECKLIST …» ở bản làm việc, «BẢNG KIỂM …» ở bản gửi tạp chí (25/12/2026)
+MOC_PHU_LUC_BANG_KIEM = re.compile(r"\n## PHỤ LỤC — (?:CHECKLIST|BẢNG KIỂM)")
+
+
+def than_bai(md: str) -> str:
+    """Bản thảo tới trước phụ lục bảng kiểm: chữ của chính bảng kiểm không được tính là bài đã viết mục đó."""
+    return MOC_PHU_LUC_BANG_KIEM.split("\n" + (md or ""), maxsplit=1)[0][1:]
+
+
 def doi_chieu_ban_thao(md: str, thiet_ke: str, co_so_lieu: Optional[bool] = None,
                        bien_the: Optional[str] = None) -> Dict[str, object]:
     """Đối chiếu bản thảo: {'che_do', 'co_so_lieu', 'chuan', 'ket_qua': [KetQua], 'chua_do': [(chuẩn, lý do)],
@@ -2437,7 +2580,10 @@ def doi_chieu_ban_thao(md: str, thiet_ke: str, co_so_lieu: Optional[bool] = None
             continue
         for m in muc:
             chi_kq = bool(m.phan) and set(m.phan) <= CHUONG_KET_QUA
-            ket_qua.append(K.cham_muc(m, bt.md_sach, bt.cac_phan, khoi_fn=bt.khoi, co_so_lieu=co_so_lieu,
-                                      chua_do_ly_do=ly_do_kq if (chi_kq and not co_so_lieu) else None))
+            kq = K.cham_muc(m, bt.md_sach, bt.cac_phan, khoi_fn=bt.khoi, co_so_lieu=co_so_lieu,
+                            chua_do_ly_do=ly_do_kq if (chi_kq and not co_so_lieu) else None)
+            if kq.trang_thai == "dat":
+                kq.noi_bao_cao = noi_bao_cao(bt, m, co_so_lieu)
+            ket_qua.append(kq)
     return {"che_do": "ban_thao", "co_so_lieu": co_so_lieu, "chuan": ap_dung, "ket_qua": ket_qua,
             "chua_do": chua_do, "cau_truc": thieu_cau_truc(bt, thiet_ke, co_so_lieu), "cap_chuong": bt.cap_chuong}

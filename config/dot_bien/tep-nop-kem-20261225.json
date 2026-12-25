@@ -1,0 +1,501 @@
+{
+ "ghi_chu": "25/12/2026: bảng kiểm chuẩn báo cáo và thư gửi tạp chí dựng từ chính bản gửi đi; tệp cũ hơn bài thì cổng G9 báo; tiêu chí chuẩn báo cáo từng đọc sai",
+ "dot_bien": [
+  {
+   "ma": "NK-BAN-GUI",
+   "chot": "[Tệp nộp kèm bài 25/12] phụ lục bảng kiểm của bản gửi đi chép từ bản làm việc",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    return _dong_bo_chuan_bao_cao(_dau_tru(moi), Path(out_dir)), thua",
+   "moi": "    return _dau_tru(moi), thua",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_bang_kiem_ban_gui_mot_bang_moi_chuan_co_noi_bao_cao"
+  },
+  {
+   "ma": "NK-CAU-CHUAN",
+   "chot": "[Tệp nộp kèm bài 25/12] câu «báo cáo theo chuẩn» không khớp bảng kiểm gửi kèm",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        than = _CAU_CHUAN.sub(G7._noi_va(ten), than)",
+   "moi": "        pass",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_bang_kiem_ban_gui_mot_bang_moi_chuan_co_noi_bao_cao"
+  },
+  {
+   "ma": "NK-CAU-CHUAN-NEO",
+   "chot": "[Tệp nộp kèm bài 25/12] nuốt chữ tác giả viết sau tên chuẩn",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "){_MOT_CHUAN})*(?=\\.(?:\\s|$))\", re.M)",
+   "moi": "){_MOT_CHUAN})*\", re.M)",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_cau_chuan_chi_thay_ten_chuan_khong_nuot_chu_tac_gia"
+  },
+  {
+   "ma": "NK-DOAN-THIET-KE",
+   "chot": "[Tệp nộp kèm bài 25/12] đề tài chưa rõ thiết kế bị chấm như thuần tập",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    thiet_ke = GC.resolve_design_code(out_dir, default=\"\")[0]",
+   "moi": "    thiet_ke = GC.resolve_design_code(out_dir)[0]",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_khong_ro_thiet_ke_thi_giu_nguyen_phu_luc"
+  },
+  {
+   "ma": "NK-O-CHO",
+   "chot": "[Tệp nộp kèm bài 25/12] bài còn ô chờ vẫn dựng tệp bảng kiểm",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    if \"[CẦN\" in md:\n        return \"\"\n",
+   "moi": "    if False:\n        return \"\"\n",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_tep_bang_kiem_nop_kem"
+  },
+  {
+   "ma": "NK-CHUAN-CHUA-CHAM",
+   "chot": "[Tệp nộp kèm bài 25/12] chuẩn đề tài khai mà máy chưa chấm bị bỏ khỏi bảng kiểm",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    return thiet_ke, bien_the, {**k18, **{c: {} for c in them}}",
+   "moi": "    return thiet_ke, bien_the, dict(k18)",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_chuan_khai_ma_may_chua_cham_thi_thanh_o_cho"
+  },
+  {
+   "ma": "NK-NGHIN-COT-MA",
+   "chot": "[Tệp nộp kèm bài 25/12] cột mã trong bảng bị thêm dấu ngăn nghìn",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "            if not _COT_MA.search(dau[j]):",
+   "moi": "            if True:",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_so_nghin_trong_bang_ket_qua"
+  },
+  {
+   "ma": "NK-NGHIN-HAT-GIONG",
+   "chot": "[Tệp nộp kèm bài 25/12] hạt giống ngẫu nhiên bị thêm dấu ngăn nghìn",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "(?<!hạt giống )",
+   "moi": "(?<!hạt giong )",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_so_nghin_trong_bang_ket_qua"
+  },
+  {
+   "ma": "NK-NGHIN-UOC-LUONG",
+   "chot": "[Tệp nộp kèm bài 25/12] số tiền sáu chữ số không có dấu ngăn nghìn",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "if \".\" in x or abs(v) >= 10000 else",
+   "moi": "if \".\" in x else",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_so_nghin_trong_bang_ket_qua"
+  },
+  {
+   "ma": "NK-PMID-TRO",
+   "chot": "[Tệp nộp kèm bài 25/12] tài liệu ngoài danh mục in số trơ, mất chữ PMID",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        thieu = \"; \".join(f\"PMID {x}\" for x",
+   "moi": "        thieu = \"; \".join(f\"{x}\" for x",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_pmid_ngoai_danh_muc_van_con_chu_pmid"
+  },
+  {
+   "ma": "NK-GACH-CHEO",
+   "chot": "[Tệp nộp kèm bài 25/12] tên tổng quan và phân tích gộp còn dấu gạch chéo",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "ổng quan [Hh]ệ thống / [Pp]hân tích gộp",
+   "moi": "ổng quan Hệ thống / Phân tích gộp",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_ten_tong_quan_gop_khong_con_gach_cheo"
+  },
+  {
+   "ma": "NK-NOI-BAO-CAO",
+   "chot": "[Tệp nộp kèm bài 25/12] bảng kiểm không ghi nơi báo cáo",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        return r.noi_bao_cao or \"Đã báo cáo\"",
+   "moi": "        return \"Đã báo cáo\"",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_bang_kiem_ban_gui_mot_bang_moi_chuan_co_noi_bao_cao"
+  },
+  {
+   "ma": "NK-GHI-CHU-NGUON",
+   "chot": "[Tệp nộp kèm bài 25/12] nguồn của chuẩn in cả ghi chú nội bộ",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "|; (?:E&E|Publisher Correction)\\b.*$",
+   "moi": "|; (?:Publisher Correction)\\b.*$",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_bang_kiem_ban_gui_mot_bang_moi_chuan_co_noi_bao_cao"
+  },
+  {
+   "ma": "NK-IN-HAI-LAN",
+   "chot": "[Tệp nộp kèm bài 25/12] một chuẩn in hai bảng kiểm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if c not in da_in:",
+   "moi": "        if True:",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_phu_luc_them_dung_chuan_con_thieu"
+  },
+  {
+   "ma": "NK-NHOM-VIET-NAM",
+   "chot": "[Tệp nộp kèm bài 25/12] nhóm mục riêng Việt Nam in như một chuẩn báo cáo",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "KHONG_IN_KHOI = frozenset({\"Việt Nam\"})",
+   "moi": "KHONG_IN_KHOI = frozenset()",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_phu_luc_them_dung_chuan_con_thieu"
+  },
+  {
+   "ma": "NK-NI-TEN-KHOI",
+   "chot": "[Tệp nộp kèm bài 25/12] bảng kiểm không kém hơn không nối với tiêu chí của nó",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "_TEN_KHOI_SANG_K18 = ((\"Non-inferiority/Equivalence Extension\", \"CONSORT NI 2012\"),)",
+   "moi": "_TEN_KHOI_SANG_K18 = ()",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_khoi_khong_kem_hon_noi_voi_tieu_chi_cua_no"
+  },
+  {
+   "ma": "NK-NI-MA-MUC",
+   "chot": "[Tệp nộp kèm bài 25/12] mã «7b-NI» không tra được mục 7b",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    ma = re.sub(r\"-NI$\", \"\", ma)",
+   "moi": "    pass",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_khoi_khong_kem_hon_noi_voi_tieu_chi_cua_no"
+  },
+  {
+   "ma": "NK-TEN-GHEP",
+   "chot": "[Tệp nộp kèm bài 25/12] tên phép phân tích thay mất tên thiết kế",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if muc.get(\"ten_ghep\") and str(design_primary or \"\").strip():",
+   "moi": "    if False:",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_ten_thiet_ke_giu_thiet_ke_goc"
+  },
+  {
+   "ma": "NK-LOAI-NGHIEN-CUU",
+   "chot": "[Tệp nộp kèm bài 25/12] bài viết «nghiên cứu thử nghiệm»",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    return (\"\" if _TEN_DA_LA_LOAI_RE.match(ten) else \"nghiên cứu \") + ten.strip()",
+   "moi": "    return \"nghiên cứu \" + ten.strip()",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_cau_loai_nghien_cuu_khong_thua_chu"
+  },
+  {
+   "ma": "NK-DINH-NGHIA-LAP",
+   "chot": "[Tệp nộp kèm bài 25/12] dòng định nghĩa biến cố chép lại kết cục chính",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if dong_kc and dong_kc in van:",
+   "moi": "    if False:",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_dong_dinh_nghia_bien_co_khong_chep_lai_ket_cuc_chinh"
+  },
+  {
+   "ma": "NK-DINH-NGHIA-MAT",
+   "chot": "[Tệp nộp kèm bài 25/12] xoá dòng định nghĩa khi bài không có dòng kết cục từ ma trận biến",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if dong_kc and dong_kc in van:",
+   "moi": "    if dong_kc in van:",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_dong_dinh_nghia_bien_co_khong_chep_lai_ket_cuc_chinh"
+  },
+  {
+   "ma": "NK-GIONG-DE-CUONG",
+   "chot": "[Tệp nộp kèm bài 25/12] bảng kiểm của bài đọc như đề cương",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "    muc = replace(muc, tieu_chi=loi_bai_bao(muc.tieu_chi))",
+   "moi": "    pass",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_khong_muc_nao_noi_giong_de_cuong_hay_nhan_manh_bang_chu_hoa"
+  },
+  {
+   "ma": "NK-GIONG-DE-CUONG-CO",
+   "chot": "[Tệp nộp kèm bài 25/12] «Lên kế hoạch bảng…» thành «Bảng…»",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "        chu = f\"có {m[1]}\" if m[1] in (\"bảng\", \"sơ\") else m[1]",
+   "moi": "        chu = m[1]",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_loi_cua_bai_da_co_ket_qua"
+  },
+  {
+   "ma": "NK-CHU-HOA-TIEU-CHI",
+   "chot": "[Tệp nộp kèm bài 25/12] tiêu chí còn chữ hoa nhấn mạnh",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "kế hoạch tóm tắt kết quả của mọi phân tích",
+   "moi": "kế hoạch tóm tắt kết quả của MỌI phân tích",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_khong_muc_nao_noi_giong_de_cuong_hay_nhan_manh_bang_chu_hoa"
+  },
+  {
+   "ma": "NK-13A-DON-VI",
+   "chot": "[Tệp nộp kèm bài 25/12] bài đếm điểm thời gian, khu vực bị báo thiếu số người",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "+ SO_NGUOI + \"|\" + SO_DON_VI_KHAC + \")\"",
+   "moi": "+ SO_NGUOI + \")\"",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_strobe_13a_dem_don_vi_khong_phai_nguoi"
+  },
+  {
+   "ma": "NK-15-MOT-NHOM",
+   "chot": "[Tệp nộp kèm bài 25/12] bệnh–chứng chỉ có số ở một nhóm vẫn đạt mục 15",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "f\"{HANG_HAI_NHOM_CO_SO}|{CAU_HAI_NHOM_CO_SO}\", so_lieu=True)",
+   "moi": "r\"\\d\", so_lieu=True)",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_strobe_15_benh_chung_doi_so_o_ca_hai_nhom"
+  },
+  {
+   "ma": "NK-15-KHONG-SO",
+   "chot": "[Tệp nộp kèm bài 25/12] bệnh–chứng không có hàng số ở hai nhóm vẫn đạt mục 15",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "HANG_HAI_NHOM_CO_SO = rf\"^\\|[^|\\n]+\\|(?:{_O_SO_NHOM}{_O_SO_NHOM}|",
+   "moi": "HANG_HAI_NHOM_CO_SO = rf\"^\\|[^|\\n]+\\|(?:|{_O_SO_NHOM}{_O_SO_NHOM}|",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_strobe_15_benh_chung_doi_so_o_ca_hai_nhom"
+  },
+  {
+   "ma": "NK-16C-CO-MAU",
+   "chot": "[Tệp nộp kèm bài 25/12] tỷ số giả định ở phần cỡ mẫu bị coi là kết quả",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "\"@ket_qua:\" + DO_LUONG_TUONG_DOI,",
+   "moi": "DO_LUONG_TUONG_DOI,",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_strobe_16c_chi_xet_so_do_tuong_doi_cua_ket_qua"
+  },
+  {
+   "ma": "NK-20C-KHONG-PHAN-TICH",
+   "chot": "[Tệp nộp kèm bài 25/12] bài nói rõ không phân tích phân nhóm vẫn bị báo thiếu",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "không (?:chạy|làm|thực hiện|phân tích)[^.\\n]{0,60}(?:phân nhóm|hồi quy gộp)",
+   "moi": "không (?:chạy|làm|thực hiện)[^.\\n]{0,60}(?:phân nhóm|hồi quy gộp)",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_prisma_20c_nhan_cau_noi_ro_khong_phan_tich"
+  },
+  {
+   "ma": "NK-NOI-DOAN-DAU",
+   "chot": "[Tệp nộp kèm bài 25/12] nơi báo cáo chỉ đoạn khớp đầu tiên, không phải đoạn đủ yếu tố",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "        tot = max(ung, key=lambda u: (len(u[0] & con), u[1], -u[2]))",
+   "moi": "        tot = max(ung, key=lambda u: (bool(u[0] & con), -u[2]))",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_noi_bao_cao_chi_doan_co_nhieu_yeu_to_nhat"
+  },
+  {
+   "ma": "NK-NOI-TEN-BANG",
+   "chot": "[Tệp nộp kèm bài 25/12] hàng bảng không chỉ về tên bảng",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "        if b and (la_bang or j == i):",
+   "moi": "        if False:",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_noi_bao_cao_chi_doan_co_nhieu_yeu_to_nhat"
+  },
+  {
+   "ma": "NK-THAN-BAI",
+   "chot": "[Tệp nộp kèm bài 25/12] chữ của bảng kiểm gửi đi bị tính là bài đã viết",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "(?:CHECKLIST|BẢNG KIỂM)",
+   "moi": "CHECKLIST",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_than_bai_dung_truoc_moi_kieu_phu_luc_bang_kiem"
+  },
+  {
+   "ma": "NK-NHAN-TRONG",
+   "chot": "[Tệp nộp kèm bài 25/12] nhãn trống nuốt câu khớp thật ngay sau nó",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "                tu = vi_tri + 1\n                continue\n",
+   "moi": "                continue\n",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_do_tiep_sau_nhan_trong"
+  },
+  {
+   "ma": "NK-G7-MUC-ROI",
+   "chot": "[Tệp nộp kèm bài 25/12] mục rơi khi dọn bài không được báo",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    return {**k18, \"vi_pham\": [*(k18.get(\"vi_pham\") or []), *mat]} if mat else k18",
+   "moi": "    return k18",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_muc_roi_khi_don_bai_thi_cong_g7_bao"
+  },
+  {
+   "ma": "NK-G7-KHONG-DUNG-DUOC",
+   "chot": "[Tệp nộp kèm bài 25/12] không dựng được bản gửi đi mà coi như đạt",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "        return {**k18, \"loi\": f\"bản gửi đi — {gui['loi']}\"}",
+   "moi": "        return k18",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_muc_roi_khi_don_bai_thi_cong_g7_bao"
+  },
+  {
+   "ma": "NK-A9-DOAN",
+   "chot": "[Tệp nộp kèm bài 25/12] A9 đánh dấu theo checkpoint thay vì đọc bài",
+   "tep": "tools/run_g8_auto.py",
+   "cu": "margin) if k18 else None",
+   "moi": "margin) if False else None",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_a9_lay_dau_tu_ban_gui_di"
+  },
+  {
+   "ma": "NK-A9-MAU-SO",
+   "chot": "[Tệp nộp kèm bài 25/12] mục không áp dụng nằm trong mẫu số của A9",
+   "tep": "tools/run_g8_auto.py",
+   "cu": "    ap_dung = [x for x in rows if x[\"mark\"] != \"—\"]",
+   "moi": "    ap_dung = rows",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_a9_lay_dau_tu_ban_gui_di"
+  },
+  {
+   "ma": "NK-G9-BAI-DOI",
+   "chot": "[Tệp nộp kèm bài 25/12] bài đổi mà thư cũ vẫn qua cổng",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "                if bo_ngay.sub(\"\", moi) != bo_ngay.sub(\"\", cu):",
+   "moi": "                if False:",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_bai_doi_sau_khi_dung_thi_cong_g9_bao_tep_cu"
+  },
+  {
+   "ma": "NK-G9-NGAY-THU",
+   "chot": "[Tệp nộp kèm bài 25/12] thư viết hôm trước bị coi là cũ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "    bo_ngay = re.compile(r\"\\A[^\\n]*\\n\")",
+   "moi": "    bo_ngay = re.compile(r\"\\A(?!)\")",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_ngay_viet_thu_khac_khong_lam_thu_thanh_cu"
+  },
+  {
+   "ma": "NK-G9-WORD-CU",
+   "chot": "[Tệp nộp kèm bài 25/12] bản Word cũ hơn thư tác giả đã sửa mà không báo",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            if word.is_file() and BN.dau_trong_word(word) and",
+   "moi": "            if False and",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_thu_nguoi_da_sua_thi_giu_va_chi_doi_ban_word"
+  },
+  {
+   "ma": "NK-G9-KHONG-CHAN",
+   "chot": "[Tệp nộp kèm bài 25/12] tệp nộp kèm cũ mà G9-AUTO-05 vẫn đạt",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "    if lech:\n        docs_ok, docs_evidence = False,",
+   "moi": "    if False:\n        docs_ok, docs_evidence = False,",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_cong_g9_khong_dat_khi_tep_nop_kem_cu"
+  },
+  {
+   "ma": "NK-GHI-DE-BAN-SUA",
+   "chot": "[Tệp nộp kèm bài 25/12] ghi đè thư tác giả đã sửa",
+   "tep": "tools/run_g9_auto.py",
+   "cu": "        nguoi_sua = tep.is_file() and G9Q._sha256(tep) != bam.get(ten)",
+   "moi": "        nguoi_sua = False",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_thu_nguoi_da_sua_thi_giu_va_chi_doi_ban_word"
+  },
+  {
+   "ma": "NK-LENH-HEP",
+   "chot": "[Tệp nộp kèm bài 25/12] lệnh dựng lại tệp nộp kèm chạy cả gói A10",
+   "tep": "tools/run_g9_auto.py",
+   "cu": "    if args.chi_tep_nop_kem:",
+   "moi": "    if False:",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_lenh_hep_khong_dung_toi_goi_liem_chinh"
+  },
+  {
+   "ma": "NK-CHUA-CO-G9",
+   "chot": "[Tệp nộp kèm bài 25/12] chưa chạy G9 mà lệnh hẹp vẫn ghi checkpoint",
+   "tep": "tools/run_g9_auto.py",
+   "cu": "    if not cp:\n        print(f\"  ⛔ {study}: chưa có",
+   "moi": "    if False:\n        print(f\"  ⛔ {study}: chưa có",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_dung_lai_khi_chua_chay_g9_thi_noi_ro"
+  },
+  {
+   "ma": "NK-TRO-HO-SO",
+   "chot": "[Tệp nộp kèm bài 25/12] hồ sơ G9 không trỏ tới tệp bảng kiểm vừa dựng",
+   "tep": "tools/run_g9_auto.py",
+   "cu": "        goi[\"reporting_checklist_path\"] = ten\n",
+   "moi": "        pass\n",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_dung_hai_tep_kem_ban_word_va_tro_ho_so"
+  },
+  {
+   "ma": "NK-THU-CAM-DOAN",
+   "chot": "[Tệp nộp kèm bài 25/12] thư cam đoan thay tác giả khi chưa ai xác nhận",
+   "tep": "tools/thu_gui_tap_chi.py",
+   "cu": "        return cau if g8.get(khoa) is True else _cho(viec)",
+   "moi": "        return cau",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_thu_chua_co_du_kien_thi_la_o_cho_khong_khang_dinh_thay"
+  },
+  {
+   "ma": "NK-THU-NGON-NGU",
+   "chot": "[Tệp nộp kèm bài 25/12] tạp chí tiếng Anh nhận thư tiếng Việt",
+   "tep": "tools/thu_gui_tap_chi.py",
+   "cu": "    return \"vi\" if viet or str(ho_so.get(\"key\", \"\")).startswith(\"tap_chi_\") else \"en\"",
+   "moi": "    return \"vi\"",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_ngon_ngu_theo_tap_chi"
+  },
+  {
+   "ma": "NK-THU-LAP-SO",
+   "chot": "[Tệp nộp kèm bài 25/12] câu kết luận lặp lại số đã nêu ở kết quả",
+   "tep": "tools/thu_gui_tap_chi.py",
+   "cu": "          if not (so := set(re.findall(r\"\\d+[.,]\\d+\", c))) or not so <= so_co]",
+   "moi": "          ]",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_thu_tieng_viet_noi_dung_mot_dieu_voi_bai"
+  },
+  {
+   "ma": "NK-THU-SO-IT",
+   "chot": "[Tệp nộp kèm bài 25/12] thư tiếng Anh viết «1 references»",
+   "tep": "tools/thu_gui_tap_chi.py",
+   "cu": "{'' if so == 1 else 's'}",
+   "moi": "s",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_thu_tieng_anh_chi_lay_tu_ban_tieng_anh"
+  },
+  {
+   "ma": "NK-THU-KHONG-TU",
+   "chot": "[Tệp nộp kèm bài 25/12] bài chưa có chữ mà thư ghi «khoảng 0 từ»",
+   "tep": "tools/thu_gui_tap_chi.py",
+   "cu": "               + \".\") if so[\"tu\"] else _cho(\"số từ, số bảng, hình và tài liệu tham khảo khi bài đã viết xong\"),",
+   "moi": "               + \".\") if True else \"\",",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_thu_chua_co_du_kien_thi_la_o_cho_khong_khang_dinh_thay"
+  },
+  {
+   "ma": "NK-S15-CAU",
+   "chot": "[Tệp nộp kèm bài 25/12] số phơi nhiễm viết thành câu bị coi là thiếu",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "f\"{HANG_HAI_NHOM_CO_SO}|{CAU_HAI_NHOM_CO_SO}\", so_lieu=True)",
+   "moi": "HANG_HAI_NHOM_CO_SO, so_lieu=True)",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_strobe_15_benh_chung_nhan_so_viet_thanh_cau"
+  },
+  {
+   "ma": "NK-S15-CO-NHOM",
+   "chot": "[Tệp nộp kèm bài 25/12] cỡ của hai nhóm bị coi là số theo mức phơi nhiễm",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "CAU_HAI_NHOM_CO_SO = (r\"\\d+\\s*/\\s*\\d[\\d.]*\\s*(?:người\\s+)?ca\\b[^\\n|]{0,60}?\\d+\\s*/\\s*\\d[\\d.]*\\s*(?:người\\s+)?chứng\\b|\"",
+   "moi": "CAU_HAI_NHOM_CO_SO = (r\"\\d[\\d.]*\\s*(?:người\\s+)?ca\\b[^\\n|]{0,60}?\\d[\\d.]*\\s*(?:người\\s+)?chứng\\b|\"",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_strobe_15_benh_chung_nhan_so_viet_thanh_cau"
+  },
+  {
+   "ma": "NK-T23A-SO-BANG",
+   "chot": "[Tệp nộp kèm bài 25/12] số thứ tự của bảng được tính là hiệu năng theo nhóm",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "{0,160}?(?<![§\\d.])\\d+[,.]\\d\"))),",
+   "moi": "{0,160}\\d\"))),",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_tripod_23a_doi_so_cua_tung_nhom"
+  },
+  {
+   "ma": "NK-T23A-MUC-SAP",
+   "chot": "[Tệp nộp kèm bài 25/12] số mục của SAP được tính là hiệu năng theo nhóm",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "{0,160}?(?<![§\\d.])\\d+[,.]\\d\"))),",
+   "moi": "{0,160}?\\d+[,.]\\d\"))),",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_tripod_23a_doi_so_cua_tung_nhom"
+  },
+  {
+   "ma": "NK-T23A-THEO-NHOM",
+   "chot": "[Tệp nộp kèm bài 25/12] hiệu năng «theo nhóm giới» có số mà vẫn báo thiếu",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "(nhóm nhỏ|phân nhóm|theo nhóm|subgroup)[^\\n]{0,160}?(?<",
+   "moi": "(nhóm nhỏ|phân nhóm|subgroup)[^\\n]{0,160}?(?<",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_tripod_23a_doi_so_cua_tung_nhom"
+  },
+  {
+   "ma": "NK-VE-LIEN-QUAN",
+   "chot": "[Tệp nộp kèm bài 25/12] bài in «liên QUAN»",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "(?<=[Ll][Ii][Êê][Nn] )QUAN",
+   "moi": "(?<=LIÊN )QUAN",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_ve_khong_dau_cua_loi_nhan_manh"
+  },
+  {
+   "ma": "NK-KET-CUC-BO-PHAN-TICH",
+   "chot": "[Tệp nộp kèm bài 25/12] đòi hiệu ứng tương đối của kết cục không được phân tích",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "KET_CUC_NHI_PHAN = (r\"kết cục (chính|phụ)(?:(?!không (?:được )?phân tích)[^.\\n]){0,120}",
+   "moi": "KET_CUC_NHI_PHAN = (r\"kết cục (chính|phụ)(?:[^.\\n]){0,120}",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_muc_26_chi_doi_hieu_ung_tuong_doi_cua_ket_cuc_duoc_phan_tich"
+  },
+  {
+   "ma": "NK-KET-CUC-TY-LE-DOI-DU",
+   "chot": "[Tệp nộp kèm bài 25/12] kết cục tỷ lệ được phân tích mà không đòi hiệu ứng tương đối",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "_y(\"hiệu ứng tương đối (kết cục nhị phân)\", DO_LUONG_TUONG_DOI, khi=KET_CUC_NHI_PHAN))),",
+   "moi": "_y(\"hiệu ứng tương đối (kết cục nhị phân)\", DO_LUONG_TUONG_DOI, khi=r\"binary\"))),",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_muc_26_chi_doi_hieu_ung_tuong_doi_cua_ket_cuc_duoc_phan_tich"
+  },
+  {
+   "ma": "NK-S15-CO-QUAN-THE",
+   "chot": "[Tệp nộp kèm bài 25/12] số người theo nhóm bị coi là số liệu của kết cục",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "số người{_SO_QUAN_THE})",
+   "moi": "số người)",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_strobe_15_cat_ngang_doi_so_cua_ket_cuc"
+  },
+  {
+   "ma": "NK-S15-TOM-TAT",
+   "chot": "[Tệp nộp kèm bài 25/12] điểm trung bình của kết cục có số mà vẫn báo thiếu",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "|\\bđiểm\\b[^|.\\n]{{0,60}}trung bình)",
+   "moi": "|\\bđiểm\\b[^|.\\n]{{0,60}}trung vị)",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_strobe_15_cat_ngang_doi_so_cua_ket_cuc"
+  },
+  {
+   "ma": "NK-S15-THOI-DIEM",
+   "chot": "[Tệp nộp kèm bài 25/12] thời điểm đo bị coi là điểm số của kết cục",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "(?<!thời )(?<!đặc )(?:tổng điểm",
+   "moi": "(?<!đặc )(?:tổng điểm",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_strobe_15_cat_ngang_doi_so_cua_ket_cuc"
+  },
+  {
+   "ma": "NK-S15-CHO-HINH",
+   "chot": "[Tệp nộp kèm bài 25/12] câu chỉ trỏ tới hình được tính là có số",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "{{0,60}}?{_SO_TOM_TAT}\")",
+   "moi": "{{0,60}}?\\d\")",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_strobe_15_cat_ngang_doi_so_cua_ket_cuc"
+  }
+ ]
+}

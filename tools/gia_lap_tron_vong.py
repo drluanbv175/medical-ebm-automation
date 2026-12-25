@@ -5374,21 +5374,10 @@ Kết luận tổng thể: {ket_luan}
         self.do_truc("sau_G9")
 
     def _checklist_bao_cao(self) -> Optional[str]:
-        """Tác giả tách bảng checklist chuẩn báo cáo của bản thảo G7 thành tệp nộp kèm (tạp chí đòi checklist riêng)."""
-        a8 = self.out / f"G7_A8_MANUSCRIPT_{self.study}.md"
-        if not a8.is_file():
-            return None
-        hang = [d for d in a8.read_text(encoding="utf-8").splitlines() if re.match(r"\s*\|\s*\d+[a-z]?\s*\|", d)]
-        if not hang:
-            return None
-        # 18/11/2026: đúng tên hội đồng đòi ở G9-T1 (`REPORTING_CHECKLIST_<mã>.md`, như fixture của g9_quality_gate) —
-        # tên cũ «G9_REPORTING_CHECKLIST_…» làm G9-T1 báo thiếu đầu ra dù gói đã có checklist.
+        """Bảng kiểm nộp kèm do G9 tự dựng từ bản gửi đi (25/12/2026); bản cũ của bộ giả lập tự chép bảng chính của A8
+        nên không khâu nào của hệ bị thử, và thiếu mọi chuẩn áp thêm. Không có tệp ⇒ None, cổng G9 báo thiếu."""
         ten = f"REPORTING_CHECKLIST_{self.study}.md"
-        (self.out / ten).write_text(f"# Checklist chuẩn báo cáo — {self.study}\n\n"
-                                    "| Mục | Nội dung | Trạng thái | Ghi chú |\n|---|---|---|---|\n"
-                                    + "\n".join(hang) + "\n",
-                                    encoding="utf-8", newline="\n")
-        return ten
+        return ten if (self.out / ten).is_file() else None
 
     def _khai_g9(self) -> None:
         """PI và từng tác giả (mã vai, không tên thật) khai `G9_PUBLICATION_READINESS.json` — bằng chứng chữ ký giữ

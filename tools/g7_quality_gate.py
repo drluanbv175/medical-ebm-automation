@@ -443,7 +443,6 @@ def _criterion(criterion_id: str, label: str, status: str,
             "evidence": evidence, "action": action}
 
 
-_MOC_PHU_LUC_BANG_KIEM = "\n## PHỤ LỤC — CHECKLIST"
 _SO_MUC_HIEN_K18 = 6
 
 
@@ -453,10 +452,10 @@ def cham_k18_nop(text: str, design_code: Optional[str], meta: Optional[Mapping[s
     là thân bài đã viết mục đó). Chuẩn riêng của biến thể (`gate_params.G1.bien_the_thiet_ke`) chấm cùng chuẩn cơ sở.
     Không xác định được thiết kế hay K18 lỗi ⇒ {"loi": …} — «chưa đo được», không bao giờ là đạt và cũng không là lỗi
     bản thảo."""
-    than = ("\n" + (text or "")).split(_MOC_PHU_LUC_BANG_KIEM, 1)[0][1:]
     try:
         import kiem_ban_thao_tap_chi as KB  # noqa: PLC0415 — import lười (mô-đun K18 nặng, chỉ cần khi chấm từ đĩa)
         import kiem_chuan_de_cuong_theo_muc as KCM  # noqa: PLC0415
+        import tieu_chi_ban_thao as TCB  # noqa: PLC0415
 
         ma = KCM.S.canonical_design_code(str(design_code or ""))
         # Mã ngoài bảng chuẩn báo cáo: K18 chỉ đo được phần chuẩn Việt Nam («(không xác định)» không tính là chuẩn cơ
@@ -465,9 +464,30 @@ def cham_k18_nop(text: str, design_code: Optional[str], meta: Optional[Mapping[s
             return {"loi": f"không xác định được thiết kế G1 (gate_params.G1.design={design_code!r}) — chưa đối chiếu "
                            "chuẩn báo cáo theo mục"}
         bien_the = KCM.bien_the_tu_meta(dict(meta or {})) or None
-        return dict(KB.k18(than, ma, nop=True, bien_the=bien_the))
+        return dict(KB.k18(TCB.than_bai(text), ma, nop=True, bien_the=bien_the))
     except Exception as exc:  # noqa: BLE001 — không đo được ≠ đạt, cũng ≠ bản thảo sai
         return {"loi": f"không chạy được K18: {type(exc).__name__}"}
+
+
+def them_k18_ban_gui(k18: Dict[str, Any], out_dir: Path, study: str, text: str, design_code: Optional[str],
+                     meta: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
+    """Kết quả K18 của bản thảo làm việc, cộng các mục còn thiếu ở BẢN GỬI ĐI (25/12/2026).
+
+    K18 chỉ chấm bản làm việc nên dòng của máy cũng tính là bằng chứng, và mục rơi khi dọn thành bản gửi tạp chí
+    không ai thấy: đo 59 bài giả lập có 9/3.033 mục như vậy. Bản làm việc còn ô chờ thì chưa có bản gửi đi để chấm."""
+    if k18.get("loi") or "[CẦN" in text:
+        return k18
+    import ban_nop_g7 as BN  # noqa: PLC0415 — import lười
+
+    try:
+        gui = cham_k18_nop(BN.ban_sach(text, Path(out_dir), study)[0], design_code, meta)
+    except Exception as exc:  # noqa: BLE001 — không dựng được bản gửi đi ≠ bản thảo sai, cũng ≠ đạt
+        gui = {"loi": f"không dựng được bản gửi đi: {type(exc).__name__}"}
+    if gui.get("loi"):
+        return {**k18, "loi": f"bản gửi đi — {gui['loi']}"}
+    da_bao = {str(x).split(" thiếu: ", 1)[0] for x in k18.get("vi_pham") or []}
+    mat = [f"(bản gửi đi) {x}" for x in gui.get("vi_pham") or [] if str(x).split(" thiếu: ", 1)[0] not in da_bao]
+    return {**k18, "vi_pham": [*(k18.get("vi_pham") or []), *mat]} if mat else k18
 
 
 def trang_thai_k18_nop(k18: Mapping[str, Any], *, ban_nop: bool, tien_to: str = "") -> tuple[str, str]:
@@ -2273,7 +2293,9 @@ def evaluate_study(study: str, out_dir: Path, *, write: bool = True,
         o_cho_du_kien=o_cho_co_du_kien(out_dir, study, text)
         + [str(x) for x in ((checkpoints.get("G7") or {}).get("o_cho_co_du_kien_khi_sinh") or [])],
         # 08/12/2026: K18 chế độ nộp trên thân bài, theo thiết kế SỐNG (cùng nguồn G7-AUTO-01b) + biến thể của đề tài.
-        k18_nop=cham_k18_nop(text, _dc_live, meta) if text.strip() else None,
+        # 25/12/2026: chấm cả trên bản gửi đi (`ban_nop_g7.ban_sach`), không chỉ bản làm việc.
+        k18_nop=them_k18_ban_gui(cham_k18_nop(text, _dc_live, meta), out_dir, study, text, _dc_live,
+                                 meta) if text.strip() else None,
     )
     if write:
         write_quality_report(study, out_dir, report)

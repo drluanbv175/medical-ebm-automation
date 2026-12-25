@@ -1214,8 +1214,8 @@ _STARI: Dict[str, tuple] = {
                                        "quyết.",
           (_y("vấn đề trong chăm sóc", r"khoảng (trống|cách)|thiếu hụt|chưa (đạt|được (áp dụng|thực hiện))|tỷ lệ "
                                        r"(thấp|chưa)|\d+[,.]?\d*\s*%"),)),
-    "4": (("tong_quan", "dat_van_de"), "bat_buoc", "Nêu cơ sở và lý do của CẢ chiến lược triển khai (khung/lý thuyết, "
-                                                   "cơ chế, thí điểm) LẪN can thiệp (bằng chứng hiệu quả).",
+    "4": (("tong_quan", "dat_van_de"), "bat_buoc", "Nêu cơ sở và lý do của cả chiến lược triển khai (khung/lý thuyết, "
+                                                   "cơ chế, thí điểm) lẫn can thiệp (bằng chứng hiệu quả).",
           (_y("khung/lý thuyết của chiến lược triển khai", KHUNG_TK),
            _y("bằng chứng hiệu quả của can thiệp", TRICH_DAN))),
     "5": (("muc_tieu",), "bat_buoc", "Nêu mục tiêu, phân biệt mục tiêu triển khai với mục tiêu về can thiệp.",
@@ -1233,7 +1233,7 @@ _STARI: Dict[str, tuple] = {
           (_y("điểm triển khai", r"(điểm|đơn vị|cơ sở|phòng khám|khoa)[^.\n]{0,120}(nhân (sự|lực)|bác sĩ|điều dưỡng|"
                                  r"nguồn lực)"),
            _y("quần thể đích", r"tiêu chuẩn (chọn|lựa chọn)|người (bệnh|tăng huyết áp|đái tháo đường)|đối tượng"))),
-    "9": (("can_thiep",), "bat_buoc", "Mô tả chiến lược triển khai VÀ can thiệp được triển khai.",
+    "9": (("can_thiep",), "bat_buoc", "Mô tả chiến lược triển khai và can thiệp được triển khai.",
           (_y("chiến lược triển khai", CHIEN_LUOC_TK), _y("can thiệp", r"can thiệp|phác đồ|quy trình"))),
     "10": (("thiet_ke", "doi_tuong"), "ke_hoach", "Mô tả nhóm được tuyển cho nhiệm vụ nghiên cứu bổ sung/nghiên cứu "
                                                   "lồng (hoặc nêu không có).",
@@ -3224,7 +3224,7 @@ _SPENT: Dict[str, tuple] = {
             (_y("phương pháp sinh trình tự", _SINH_THU_TU), _y("ràng buộc để ở tài liệu riêng", _TAI_LIEU_RIENG_N1),
              _y("yếu tố phân tầng (chuỗi)", r"phân tầng", khi=CHUOI_N1))),
     "20a1": (("phan_tich",), "bat_buoc",
-             "Nêu phương pháp phân tích kết cục chính và phụ cho TỪNG người; chuỗi: phương pháp tổng hợp định lượng và "
+             "Nêu phương pháp phân tích kết cục chính và phụ cho từng người; chuỗi: phương pháp tổng hợp định lượng và "
              "cách đánh giá khác biệt giữa người.",
              (_y("phân tích từng người", _PHAN_TICH_TUNG_NGUOI),
               _y("tổng hợp các thử nghiệm (chuỗi)", _TONG_HOP_CHUOI, khi=CHUOI_N1),
@@ -3526,7 +3526,7 @@ _CONSORT_GIAI_THUA: Dict[str, tuple] = {
                 _cung_cau(r"tương tác", r"khoảng tin cậy|\bKTC\b|\bCI\b|độ chính xác", 160)))),
     "18b": (("du_kien_kq", "phan_tich", "quy_trinh"), "ke_hoach",
             "Lên kế hoạch trình bày luồng người tham gia, mất/loại, đặc điểm nền và kết cục (chính, phụ, tác hại, tuân "
-            "thủ) theo TỪNG nhóm điều trị, bên cạnh theo so sánh chính.",
+            "thủ) theo từng nhóm điều trị, bên cạnh theo so sánh chính.",
             (_y("dữ liệu theo từng nhóm điều trị", NHOM_DIEU_TRI_GT),)),
     "19": (("giam_sat", "du_kien_kq", "quy_trinh"), "ke_hoach",
            "Lên kế hoạch báo cáo mọi tác hại quan trọng theo từng so sánh chính.",
@@ -3579,7 +3579,7 @@ _DT_NHIEU_SO_SANH = (r"(nhiều|đa) so sánh|so sánh bội|dương tính giả
                      r"false discovery|\bFDR\b")
 _STREGA: Dict[str, tuple] = {
     "3": (("muc_tieu", "cau_hoi", "thiet_ke"), "bat_buoc",
-          "Nêu rõ nghiên cứu là báo cáo ĐẦU TIÊN về liên quan di truyền này, một nỗ lực NHÂN RỘNG, hay cả hai.",
+          "Nêu rõ nghiên cứu là báo cáo đầu tiên về liên quan di truyền này, một nỗ lực nhân rộng, hay cả hai.",
           (_y("báo cáo đầu tiên hay nhân rộng",
               r"(báo cáo|công bố) đầu tiên|lần đầu (được )?(báo cáo|công bố|khảo sát)|nhân rộng|lặp lại (kết quả|phát "
               r"hiện)|khẳng định lại (kết quả|phát hiện|liên quan)|replication"),)),
@@ -3625,13 +3625,13 @@ _STREGA: Dict[str, tuple] = {
                 r"(không|chưa) (dùng|áp dụng|sử dụng)|cùng dân tộc|cùng (một )?quần thể|ghép theo dân tộc)|"
                 r"(thành phần chính|genomic control)[^.]{0,200}phân tầng"))),
     "13a": (("du_kien_kq", "quy_trinh", "chon_mau"), "ke_hoach",
-            "Lên kế hoạch báo cáo số người được THỬ định kiểu gen và số người định kiểu gen THÀNH CÔNG.",
+            "Lên kế hoạch báo cáo số người được thử định kiểu gen và số người định kiểu gen thành công.",
             (_y("số người thử và số người thành công",
                 r"(số (người|mẫu|đối tượng))[^.]{0,160}(định kiểu gen (thành công|được|thất bại)|không định được kiểu "
                 r"gen)|định kiểu gen[^.]{0,160}(thành công|thất bại|không (định )?được)[^.]{0,80}(số|báo cáo|ghi)"),)),
     # ── mười hai mục con còn lại của Bảng 1 (đối chiếu PMC2764094 ngày 17/12/2026) ──
     "6a": (("doi_tuong", "chon_mau"), "bat_buoc",
-           "Khi người tham gia là một TẬP CON của một nghiên cứu lớn hơn: nêu tiêu chí và cách chọn tập con.",
+           "Khi người tham gia là một tập con của một nghiên cứu lớn hơn: nêu tiêu chí và cách chọn tập con.",
            (_y("tiêu chí và cách chọn tập con", r"(tập con|mẫu con)[^.]{0,200}(chọn|tiêu chí|lấy|gồm)|"
                                                 r"(chọn|lấy)[^.]{0,160}(tập con|mẫu con)"),),
            _DT_TAP_CON, "người tham gia lấy từ một nghiên cứu hoặc ngân hàng mẫu lớn hơn"),
@@ -3682,7 +3682,7 @@ _STREGA: Dict[str, tuple] = {
             "Lên kế hoạch báo cáo kết quả của các hiệu chỉnh cho nhiều so sánh (hoặc nêu không hiệu chỉnh và lý do).",
             (_y("kết quả hiệu chỉnh nhiều so sánh", _DT_NHIEU_SO_SANH),)),
     "17b": (("phan_tich", "du_kien_kq"), "ke_hoach",
-            "Khi khảo sát nhiều biến thể di truyền: lên kế hoạch tóm tắt kết quả của MỌI phân tích đã làm.",
+            "Khi khảo sát nhiều biến thể di truyền: lên kế hoạch tóm tắt kết quả của mọi phân tích đã làm.",
             (_y("tóm tắt mọi phân tích", r"(mọi|tất cả|toàn bộ) (các )?(phân tích|biến thể|mô hình)[^.]{0,160}"
                                          r"(báo cáo|tóm tắt|trình bày)|(báo cáo|tóm tắt|trình bày)[^.]{0,160}"
                                          r"(mọi|tất cả|toàn bộ) (các )?(phân tích|biến thể|mô hình)"),),
@@ -4097,7 +4097,8 @@ BANG: Dict[str, tuple] = {
     # 06/12/2026 — biến thể method_agreement (M5 trọn vòng)
     "GRRAS 2011": (_GRRAS, lambda: _chi_chu_de(_GRRAS_CHU_DE)),
     # 17/12/2026 — biến thể genetic_association (loại 12/23): phần mở rộng của STROBE, CỘNG chứ không thay
-    "STREGA 2009": (_STREGA, lambda: _chi_chu_de(_STREGA_CHU_DE)),
+    "STREGA 2009": ({ma: _STREGA[ma] for ma in sorted(_STREGA, key=lambda m: (int(re.match(r"\d+", m)[0]), m))},
+                    lambda: _chi_chu_de(_STREGA_CHU_DE)),
     # 22/12/2026 — phần mở rộng của STROBE cho nghiên cứu ước lượng tỷ lệ hiện mắc/mới mắc, CỘNG chứ không thay; mức
     # chặn theo đợt chuẩn (`kiem_chuan_de_cuong_theo_muc.CHUAN_THEO_DOT`)
     "STROBE-EPIC 2026": (_STROBE_EPIC, lambda: _chi_chu_de(_STROBE_EPIC_CHU_DE)),

@@ -202,7 +202,9 @@ _DOI_CHU_HE = (
     (re.compile(r"bộ tính cỡ mẫu G3"), "phép tính cỡ mẫu"),
     (re.compile(r"ở bảng của §3 Kết cục chính"), "ở bảng kết cục chính"),
     # phụ lục bảng kiểm gửi kèm bài: K18 là tên bộ chấm của hệ
-    (re.compile(r"\| Ghi chú K18 \|"), "| Ghi chú |"),
+    (re.compile(r"\| Ghi chú K18 \|"), "| Nơi báo cáo, ghi chú |"),
+    (re.compile(r"(Không đăng ký) — (không bắt buộc với nghiên cứu này) \(đã chốt ở hồ sơ đạo đức\)"), r"\1, vì \2"),
+    (re.compile(r"^### 📋 Bảng kiểm mở rộng bắt buộc:"), "### Bảng kiểm kèm theo:"),
     (re.compile(r"\bK18 thiếu: "), "còn thiếu: "),
     (re.compile(r"\bK18 chưa có tiêu chí tự động cho mục này — đối chiếu tay"), "tác giả tự đối chiếu mục này"),
     (re.compile(r": K18 chưa có tiêu chí tự động(?= \|)"), ""),
@@ -441,7 +443,7 @@ _THUAT_NGU = (
     (re.compile(r"\b(T|t)hử nghiệm Ngẫu nhiên Đối chứng\b"), r"\1hử nghiệm ngẫu nhiên có đối chứng"),
     (re.compile(r"\b(N|n)ghiên cứu (Cắt ngang Mô tả|Đoàn hệ|Bệnh-Chứng|Độ chính xác Chẩn đoán|Định tính|"
                 r"Phát triển/Đánh giá Mô hình Tiên lượng)\b"), lambda m: f"{m[1]}ghiên cứu {m[2].lower()}"),
-    (re.compile(r"\b(T|t)ổng quan Hệ thống / Phân tích gộp\b"), r"\1ổng quan hệ thống và phân tích gộp"),
+    (re.compile(r"\b(T|t)ổng quan [Hh]ệ thống / [Pp]hân tích gộp\b"), r"\1ổng quan hệ thống và phân tích gộp"),
 )
 #: thử nghiệm và thuần tập có tỷ số nguy cơ là ước lượng chính: tỷ số chênh thô của bảng 2×2 không phải thước đo SAP
 #: chốt, đứng cạnh RR làm người đọc nhầm (RR thô đã có ở bảng riêng)
@@ -473,6 +475,40 @@ def _thiet_ke(out_dir: Path) -> str:
     meta = meta if isinstance(meta, dict) else {}
     g1 = (meta.get("gate_params") or {}).get("G1") or {}
     return str(g1.get("design") or meta.get("design_code") or "")
+
+
+def bang_kiem_nop_kem(md: str, out_dir: Path, study: str) -> str:
+    """Tệp bảng kiểm chuẩn báo cáo nộp RIÊNG kèm bài: mỗi chuẩn của bài một bảng, có nơi báo cáo là chương và đoạn của
+    bản gửi đi. "" khi bản thảo còn ô chờ hoặc không chấm được (25/12/2026: tạp chí đòi tệp này, cổng G9 bắt phải có, mà
+    không khâu nào dựng; bộ giả lập chỉ chép bảng chính)."""
+    import run_g7_auto as G7  # noqa: PLC0415
+
+    if "[CẦN" in md:
+        return ""
+    sach = ban_sach(md, Path(out_dir), study)[0]
+    thiet_ke, bien_the, k18 = _k18_ban_gui(sach, Path(out_dir))
+    if not k18:
+        return ""
+    ten_bai = next((d[2:].strip() for d in sach.split("\n") if d.startswith("# ")), "")
+    bang = G7.bang_kiem_ban_gui_g7(k18, thiet_ke, bien_the, cap="##")
+    for chuan in (c for c, ds in k18.items() if not ds):  # chuẩn máy chưa có tiêu chí: người điền thật ở tệp này
+        bang = bang.replace(_CHUA_CO_TIEU_CHI, f"[CẦN — điền bảng kiểm gốc của {G7.ten_doc_chuan_g7(chuan)}: mục, nơi "
+                                               "báo cáo trong bài]", 1)
+    return ("# BẢNG KIỂM CHUẨN BÁO CÁO\n\n" + (f"**Bài:** {ten_bai}\n\n" if ten_bai else "") + _CAU_COT_CUOI + "\n\n"
+            + bang.rstrip() + "\n")
+
+
+def ghi_word_nop_kem(md: str, dich: Path, la_thu: bool = False) -> str:
+    """Bản Word của một tệp nộp kèm (bảng kiểm, thư gửi tạp chí); bản cũ mà người đã sửa chữ thì sao lại trước. Trả câu
+    báo. `la_thu`: khuôn thư một trang."""
+    if dich.is_file() and dau_trong_word(dich) == dau_ban_md(md):
+        return f"{dich.name} giữ nguyên"
+    import md2docx_vn as M2D  # noqa: PLC0415
+
+    luu = giu_ban_sua_tay(dich)
+    M2D.markdown_to_docx(md, dich, journal_profile=M2D.HO_SO_THU if la_thu else None)
+    dong_dau(dich, dau_ban_md(md))
+    return f"kèm {dich.name}" + (f", đã sao {luu.name}" if luu else "")
 
 
 def _don_vi_bai(out_dir: Path) -> str:
@@ -586,8 +622,11 @@ def _danh_so_lai(van: str) -> Tuple[str, List[str]]:
         return van, []
 
     def _ngoac(m: "re.Match[str]") -> str:
-        so = [pmid.get(x) for x in re.findall(r"\d{6,9}", m[0])]
-        return " " + "".join(f"[{x}]" for x in so) if so and all(so) else m[0]
+        ds = re.findall(r"\d{6,9}", m[0])
+        co = "".join(f"[{pmid[x]}]" for x in ds if x in pmid)
+        # 25/12/2026: tài liệu chưa có trong danh mục phải còn chữ PMID — bản cũ in số trơ «([3], 35014147)»
+        thieu = "; ".join(f"PMID {x}" for x in ds if x not in pmid)
+        return " " + " ".join(x for x in (co, f"({thieu})" if thieu else "") if x)
 
     def _le(m: "re.Match[str]") -> str:
         return f" [{pmid[m[1]]}]" if m[1] in pmid else m[0]
@@ -779,9 +818,10 @@ def _lam_tron(x: str, d: int) -> Decimal:
 
 
 def _in_so(x: str, d: int) -> str:
-    """Số `x` (kiểu Việt) làm tròn còn d chữ số lẻ, giữ dấu chấm ngăn nghìn và ký tự dấu trừ đang dùng."""
+    """Số `x` (kiểu Việt) làm tròn còn d chữ số lẻ, giữ dấu chấm ngăn nghìn và ký tự dấu trừ đang dùng. Từ 5 chữ số phần
+    nguyên thì luôn có dấu ngăn nghìn (K11) — 25/12/2026: bảng chi phí từng in «649953 (542092–760654)»."""
     v = _lam_tron(x, d)
-    t = f"{abs(v):,.{d}f}" if "." in x else f"{abs(v):.{d}f}"
+    t = f"{abs(v):,.{d}f}" if "." in x or abs(v) >= 10000 else f"{abs(v):.{d}f}"
     return (x[0] if v < 0 else "") + t.replace(",", "·").replace(".", ",").replace("·", ".")
 
 
@@ -865,6 +905,13 @@ def _tron_mo_ta(o: List[str]) -> List[str]:
                         _TB_DLC.sub(lambda m: f"{_in(m['m'], k1)} ± {_in(m['s'], k1)}", x)) for x in o]
 
 
+#: 25/12/2026: số nguyên từ 5 chữ số trong bảng kết quả viết có dấu ngăn nghìn (K11): bảng chi phí từng in «649953 |
+#: 542092–760654» cạnh câu «3.249.763 VND». Cột mã, năm, PMID, số đăng ký, hạt giống ngẫu nhiên không phải số đếm.
+_NGHIN_TRON = re.compile(r"(?<![\w.,/:])(?<!PMID )(?<!hạt giống )(?<!ngẫu nhiên )(?<!seed )(?<!mã )"
+                         r"\d{5,}(?!\w|[.,/:]\d)")
+_COT_MA = re.compile(r"PMID|DOI|\bmã\b|đăng ký|\bnăm\b|\bseed\b", re.I)
+
+
 def _tron_bang(hang: List[str]) -> List[str]:
     """Bảng: ước lượng, sai số chuẩn và khoảng tin cậy của một dòng cùng số chữ số lẻ; cột trung bình và độ lệch chuẩn
     cùng số chữ số lẻ trong cả bảng."""
@@ -905,6 +952,8 @@ def _tron_bang(hang: List[str]) -> List[str]:
         for j, x in enumerate(r):
             if j not in xong:
                 r[j] = _tron_cau(x)
+            if not _COT_MA.search(dau[j]):
+                r[j] = _NGHIN_TRON.sub(lambda m: f"{int(m[0]):,}".replace(",", "."), r[j])
     moi = iter(than)
     return [d if i == 0 or re.fullmatch(r"[|\s:-]+", d) or len(r) != len(dau) else f"|{'|'.join(next(moi))}|"
             for i, (d, r) in enumerate(zip(hang, o))]
@@ -1377,7 +1426,53 @@ def ban_sach(van: str, out_dir: Path, study: str) -> Tuple[str, List[str]]:
     moi = _HOA_NHAN_MANH.sub(_ha_nhan_manh, G7.ha_chu_nhan_manh_g7(moi))
     moi = re.sub(r"\n{3,}", "\n\n", _CO_CHE_BO.sub("", _gop_trich_dan(moi))).strip() + "\n"
     moi = _mot_ten_thiet_ke(_cham_cuoi_doan(moi))
-    return _dau_tru(moi), thua
+    return _dong_bo_chuan_bao_cao(_dau_tru(moi), Path(out_dir)), thua
+
+
+#: chuẩn báo cáo viết trong câu «báo cáo theo chuẩn …» của bộ sinh; câu tác giả viết khác thì không khớp và giữ nguyên
+_MOT_CHUAN = (r"(?:(?:CONSORT|STROBE|STREGA|STARD|TRIPOD|PRISMA|SRQR|COREQ|GRAMMS|CHEERS|RECORD|TREND|CARE|ACCORD|"
+              r"TARGET|SQUIRE|StaRI|GRRAS|PRIOR|CENT|CROSS|COSMIN)(?:[+-][A-Za-z]+)?"
+              r"(?: (?:\d{4}|\d\.\d|crossover|factorial|Pilot|Cluster|NI))*"
+              r"|phần mở rộng CONSORT \d{4} cho [^.;\n]+?)")
+_CAU_CHUAN = re.compile(rf"(?<=áo cáo theo chuẩn ){_MOT_CHUAN}(?:(?:, | và | \+ ){_MOT_CHUAN})*(?=\.(?:\s|$))", re.M)
+_CAU_COT_CUOI = "Cột cuối của mỗi bảng ghi nơi bài báo cáo mục đó: tên chương, trong ngoặc là đoạn."
+_CHUA_CO_TIEU_CHI = "Bảng kiểm của chuẩn này do tác giả điền theo bản gốc, gửi ở tệp riêng."
+
+
+def _k18_ban_gui(sach: str, out_dir: Path) -> Tuple[str, str, Dict[str, Any]]:
+    """(mã thiết kế, biến thể, {chuẩn: {mã: KetQua}} của K18 trên bản gửi đi); chuẩn đề tài đã khai mà K18 chưa có tiêu
+    chí mang tập mục rỗng; không rõ thiết kế hoặc không chấm được ⇒ tập rỗng."""
+    import gate_contract as GC  # noqa: PLC0415
+    import run_g7_auto as G7  # noqa: PLC0415
+
+    thiet_ke = GC.resolve_design_code(out_dir, default="")[0]  # không đoán «cohort» khi đề tài chưa rõ thiết kế
+    if not thiet_ke:
+        return "", "", {}
+    bien_the = G7.bien_the_g7(out_dir)
+    k18 = G7.ket_qua_k18_g7(sach, thiet_ke, bien_the)
+    them = G7.chuan_khai_chua_cham_g7(out_dir, k18, thiet_ke, bien_the) if k18 else []
+    return thiet_ke, bien_the, {**k18, **{c: {} for c in them}}
+
+
+def _dong_bo_chuan_bao_cao(sach: str, out_dir: Path) -> str:
+    """Câu «báo cáo theo chuẩn …» và phụ lục bảng kiểm của bản gửi đi cùng lấy từ K18 chấm trên CHÍNH bản đó.
+
+    25/12/2026: bản cũ chép phụ lục của bản làm việc, mà bản làm việc có dòng của máy: bài chuỗi thời gian được ☑ «số
+    người ở từng giai đoạn» nhờ dòng «N = 48» (48 là số tháng), và dòng đó bị bỏ khi dọn. Câu ở Tóm tắt thì thiếu chuẩn
+    áp thêm (bài kèm phân tích chi phí không nêu CHEERS) hoặc thiếu năm («STROBE + RECORD»). Không chấm được ⇒ giữ
+    nguyên."""
+    import run_g7_auto as G7  # noqa: PLC0415
+    import tieu_chi_ban_thao as TCB  # noqa: PLC0415
+
+    than = TCB.than_bai(sach)
+    thiet_ke, bien_the, k18 = _k18_ban_gui(than, out_dir) if len(than) < len(sach) else ("", "", {})
+    if not k18:
+        return sach
+    ten = [G7.ten_doc_chuan_g7(c) for c in G7.chuan_ban_gui_g7(k18, thiet_ke, bien_the) if k18[c]]
+    if ten:
+        than = _CAU_CHUAN.sub(G7._noi_va(ten), than)
+    return (f"{than.rstrip()}\n\n## PHỤ LỤC — BẢNG KIỂM CHUẨN BÁO CÁO\n\n{_CAU_COT_CUOI}\n\n"
+            f"{G7.bang_kiem_ban_gui_g7(k18, thiet_ke, bien_the).rstrip()}\n")
 
 
 #: đoạn văn (không phải bảng, tiêu đề, danh sách, dòng hình, tên bảng hay dòng chỉ có chữ đậm) hết bằng chữ, số, ngoặc

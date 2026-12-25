@@ -76,7 +76,9 @@ class TestG8ConsortNiChecklist:
         assert "Piaggio" in ni["standard_name"]
         assert ni["margin"] == 0.10
         assert ni["hypothesis_type"] == "non_inferiority"
-        assert len(ni["items"]) == 11
+        # 25/12/2026: danh mục lấy từ sổ tiêu chí K18 (12 mục, có mục 7b về phân tích giữa kỳ), không chép lại ở G8
+        assert [i["num"] for i in ni["items"]] == [f"{m}-NI" for m in ("1a", "1b", "2a", "2b", "4a", "5", "6a", "7a",
+                                                                       "7b", "12a", "17a", "22")]
 
     def test_a9_ghi_bien_theo_quy_uoc_so_tieng_viet(self, tmp_path):
         """24/11/2026: văn bản A9 in biên Δ theo quy ước số tiếng Việt («0,1»), như phụ lục CONSORT-NI của G7."""

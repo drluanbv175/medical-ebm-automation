@@ -194,7 +194,9 @@ _SAU_SO_HAI = (r"(?:(?i:can thiệp|phía|phương pháp|cách|chiều|vế|lầ
                r"|NHÓM|NHÁNH|LOẠI|LỚP|MỨC|MẪU|BIẾN|CỘT|CỔNG|BƯỚC|HỆ|BẢNG|TEST|NGƯỜI|TRUNG BÌNH|GIAI ĐOẠN|THỜI ĐIỂM"
                r"|ĐIỀU KIỆN|LỰA CHỌN|KẾT CỤC|YẾU TỐ)(?![\wÀ-ỹ-])")
 VE_KHONG_DAU = (r"(?:(?<=[Cc][Ảả] )|(?<=[Tt][Hh][Ứứ] )|(?<=TRONG ))HAI|HAI(?= " + _SAU_SO_HAI + r")"
-                r"|(?<=[Tt][Hh][Ứứ] )TƯ|GIAI(?= (?:THỪA|ĐOẠN))|TRUNG(?= BÌNH)|(?<=BỔ )SUNG|(?<=THỜI )GIAN")
+                r"|(?<=[Tt][Hh][Ứứ] )TƯ|GIAI(?= (?:THỪA|ĐOẠN))|TRUNG(?= BÌNH)|(?<=BỔ )SUNG|(?<=THỜI )GIAN"
+                r"|LIÊN(?= (?:QUAN|TỤC))|(?<=[Ll][Ii][Êê][Nn] )QUAN|(?<=[Dd][Uu][Yy] )NHẤT|DUY(?= NHẤT)"
+                r"|(?<=[Tt][Ậậ][Pp] )CON")
 _VE_KHONG_DAU_RE = re.compile(rf"(?<![\w-])(?:{VE_KHONG_DAU})(?![\w-])")
 
 

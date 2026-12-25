@@ -27,6 +27,7 @@ for _p in (str(REPO_ROOT), str(TOOLS_DIR), str(Path(__file__).resolve().parent))
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+import ban_nop_g7 as BN  # noqa: E402
 import g7_quality_gate as G7Q  # noqa: E402
 import kiem_ban_thao_tap_chi as KB  # noqa: E402
 from test_g7_khoa_he_dot_bien_20261208 import _ban_thao, _cham, _ck  # noqa: E402
@@ -276,7 +277,8 @@ def test_evaluate_study_cham_k18_tren_ban_thao_tren_dia(tmp_path, monkeypatch):
                                             newline="\n")
     (out / "G7_A8_MANUSCRIPT_THU.md").write_text(_ban_thao(), encoding="utf-8", newline="\n")
     bao = G7Q.evaluate_study("THU", out, write=False, repo_root=tmp_path)
-    assert len(goi) == 1 and goi[0][0] == _ban_thao(), goi
+    # 25/12/2026: chấm bản làm việc rồi chấm bản gửi đi — mục rơi khi dọn bản thành bài nộp cũng phải bị bắt
+    assert [g[0] for g in goi] == [_ban_thao(), BN.ban_sach(_ban_thao(), out, "THU")[0]], goi
     assert goi[0][1] == "rct" == G7Q.GC.resolve_design_code(out)[0], goi
     assert (goi[0][2] or {}).get("gate_params", {}).get("G1", {}).get("bien_the_thiet_ke") == {"ma": "crossover"}
     c = _ck(bao, "G7-AUTO-04")

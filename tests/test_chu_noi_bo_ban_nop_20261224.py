@@ -38,7 +38,7 @@ def _sach(d: str) -> str:
     ("Bài này G6 không chạy phân tích phân nhóm.", "Bài này không phân tích phân nhóm."),
     ("Khoảng dự báo (ngoài kế hoạch phân tích và phạm vi bộ máy).", "Khoảng dự báo (ngoài kế hoạch phân tích)."),
     ("Theo bộ tính cỡ mẫu G3 thì đủ.", "Theo phép tính cỡ mẫu thì đủ."),
-    ("| Mục | Nội dung | Ghi chú K18 |", "| Mục | Nội dung | Ghi chú |"),
+    ("| Mục | Nội dung | Ghi chú K18 |", "| Mục | Nội dung | Nơi báo cáo, ghi chú |"),
     ("| 12a | chưa báo cáo | K18 thiếu: phép hiệu chỉnh |", "| 12a | chưa báo cáo | còn thiếu: phép hiệu chỉnh |"),
     ("| 5 | chưa đo | K18 chưa có tiêu chí tự động cho mục này — đối chiếu tay |",
      "| 5 | chưa đo | tác giả tự đối chiếu mục này |"),

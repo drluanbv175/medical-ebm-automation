@@ -4,6 +4,8 @@ tiếp qua icmje.org/recommendations/browse/artificial-intelligence/ai-use-by-au
 — Mục V.A bắt buộc khai báo dùng công nghệ AI TẠI HAI NƠI: cover letter VÀ mục phù hợp
 trong bản thảo; không khai báo có thể bị coi là hành vi sai trái khoa học (Mục III.A/III.B).
 
+25/12/2026: thư dựng ở `thu_gui_tap_chi.dung_thu` từ bản gửi đi của bài, nên lời khai AI ở thư và ở bài là một câu.
+
 Trước bản vá: build_part6_cover_letter() (Phần 6 — thư gửi tạp chí) không có dòng khai báo
 AI nào — chỉ Phần 4 (khai báo AI riêng) có, và Phần 4 tự trích dẫn "ICMJE Recommendations
 (2023): AI tools cannot be authors" — vị trí ĐÃ BỊ THAY bởi Mục V (1/2026).
@@ -19,21 +21,20 @@ if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
 import run_g9_auto as G9  # noqa: E402
+import thu_gui_tap_chi as TGTC  # noqa: E402
+
+MA = "PYTEST-G9-AI-DISCLOSURE"
 
 
-def _fake_cps() -> dict:
-    return {
-        "G0": {"topic": "Test topic", "n_sr": 2, "n_rct": 1, "research_gaps": []},
-        "G1": {"design": {"primary": "Cross-sectional", "reporting_standard": "STROBE 2007"}},
-        "G2": {"g2_registration": "Không đăng ký (quan sát)", "g2_irb_number": "IRB-001"},
-        "G3": {"n_adjusted": 100},
-    }
-
-
-def test_cover_letter_declares_ai_use_per_icmje_section_v():
-    out = G9.build_part6_cover_letter(_fake_cps(), "PYTEST-G9-AI-DISCLOSURE", "Tạp chí Y học TP.HCM")
-    assert "Use of AI-assisted technologies" in out
-    assert "EBM Copilot" in out
+def test_cover_letter_declares_ai_use_per_icmje_section_v(tmp_path):
+    """Thư luôn có dòng khai công cụ AI: chưa khai thì là ô chờ, bài đã khai thì đúng câu của bài."""
+    trong = TGTC.dung_thu(tmp_path, MA, "Tạp chí Y học TP.HCM")
+    assert "- Công cụ trí tuệ nhân tạo: [CẦN — có dùng công cụ trí tuệ nhân tạo không" in trong
+    assert "- Use of AI tools: [CẦN" in TGTC.dung_thu(tmp_path, MA, "The Lancet")
+    cau = "Dùng Công cụ X phiên bản 1 để soạn nháp phần Phương pháp; tác giả đã đọc lại toàn bộ."
+    (tmp_path / f"G7_A8_MANUSCRIPT_{MA}.md").write_text(
+        f"# Bài thử\n\n## KHAI BÁO\n\n**Công cụ AI:** {cau}\n", encoding="utf-8", newline="\n")
+    assert f"- Công cụ trí tuệ nhân tạo: {cau}" in TGTC.dung_thu(tmp_path, MA, "Tạp chí Y học TP.HCM")
 
 
 def test_part4_ai_disclosure_cites_current_icmje_section_v_not_superseded_2023_position():

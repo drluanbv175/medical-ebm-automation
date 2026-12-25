@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261225-v2-155",
+ "phien_ban": 2,
+ "luc": "2026-12-25T18:23:20Z",
+ "ly_do": "Tiêu chí STROBE mục 15 của nghiên cứu cắt ngang nhận số đo tóm tắt của kết cục (điểm trung bình, tổng điểm), không nhận cỡ của nhóm và số người thiếu dữ liệu; kịch bản PLS-SEM trên CI bị chặn ở G7 vì tiêu chí cũ chỉ nhận số ca, tỷ lệ",
+ "tep": [
+  "config/dot_bien/tep-nop-kem-20261225.json",
+  "tests/test_tep_nop_kem_20261225.py",
+  "tools/tieu_chi_ban_thao.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "9f687a2c7fc364747cff966dceeb0a75507568dd"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

@@ -85,6 +85,18 @@ HO_SO_KHUON_BVQY175: Dict = {
     "source_note": "Hướng dẫn viết đăng ký và báo cáo đề tài KH&CN cấp bệnh viện, mục V «Hình thức trình bày».",
 }
 
+# 25/12/2026 — khuôn thư gửi tạp chí: một trang A4. Khuôn mặc định (cỡ 13, giãn dòng 1,5) làm thư dài sang trang hai.
+# Thư không theo thể lệ định dạng bài của tạp chí nên không có trường nào phải xác minh.
+HO_SO_THU: Dict = {
+    "key": "thu_gui_tap_chi", "label": "Thư gửi tạp chí (một trang A4)",
+    "font": FONT, "body_pt": 12, "body_line_spacing": 1.05,
+    "page_width_cm": 21.0, "page_height_cm": 29.7,
+    "left_margin_cm": 2.5, "right_margin_cm": 2.0, "top_margin_cm": 2.0, "bottom_margin_cm": 2.0,
+    "verified_fields": frozenset({"font", "body_pt", "body_line_spacing", "page_width_cm", "page_height_cm",
+                                  "left_margin_cm", "right_margin_cm", "top_margin_cm", "bottom_margin_cm"}),
+    "source_note": "Quy ước thư công việc; tạp chí không quy định định dạng thư.",
+}
+
 JOURNAL_PROFILES: Dict[str, Dict] = {
     "tap_chi_y_hoc_viet_nam": {
         "key": "tap_chi_y_hoc_viet_nam",

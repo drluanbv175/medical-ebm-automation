@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import go_khung_ban_thao_g7 as GK  # noqa: E402
 import quyet_dinh_da_chot as QD  # noqa: E402
+import thu_gui_tap_chi as TGTC  # noqa: E402
 
 from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
 
@@ -212,7 +213,8 @@ def test_g9_cover_letter_va_a10_lay_dieu_da_chot(tmp_path, ma_tran):
 
     out = _de_tai(tmp_path)
     (out / f"G7_A8_MANUSCRIPT_{STUDY}.md").write_text(
-        "**Results:** RR hiệu chỉnh 1,33 (KTC 95% 1,11–1,60).\n\n**Bảng 1.** x\n\nPMID: 26462494\n",
+        "# PPI và gãy xương (thử)\n\n## TÓM TẮT CÓ CẤU TRÚC\n\n**Kết quả:** RR hiệu chỉnh 1,33 (KTC 95% 1,11–1,60)."
+        "\n\n**Bảng 1.** x\n\nPMID: 26462494\n",
         encoding="utf-8", newline="\n")
     (out / "G9_PUBLICATION_READINESS.json").write_text(json.dumps({
         "authors": [{"author_ref": "AUTHOR-01", "credit_roles": ["Conceptualization"]}],
@@ -223,8 +225,8 @@ def test_g9_cover_letter_va_a10_lay_dieu_da_chot(tmp_path, ma_tran):
     a10 = "\n".join([G9A.build_part1_icmje(1, STUDY), G9A.build_part2_coi(1, STUDY),
                      G9A.build_part3_data_availability({}, STUDY), G9A.build_part4_ai_disclosure({}, STUDY),
                      G9A.build_part6_pointer(STUDY)])
-    thu = G9A.build_part6_cover_letter({}, STUDY, "Tạp chí thử")
-    a10_moi, thu_moi, da = G9A.lap_o_da_chot_g9(a10, thu, out, STUDY)
+    a10_moi, da = G9A.lap_o_da_chot_g9(a10, out, STUDY)
+    thu = TGTC.dung_thu(out, STUDY, "Tạp chí thử")
     # A10: mã tác giả không hỏi lại, CRediT/người truy cập dữ liệu/COI/chia sẻ dữ liệu/AI lấy từ phiếu + G7/G8
     assert "Mã tác giả nội bộ (không PII): AUTHOR-01" in a10_moi
     assert "Conceptualization" in a10_moi and "[CẦN — AUTHOR-__]" not in a10_moi
@@ -232,13 +234,12 @@ def test_g9_cover_letter_va_a10_lay_dieu_da_chot(tmp_path, ma_tran):
     assert "☑ Lựa chọn C" in a10_moi and "Lựa chọn A —" not in a10_moi and "Lựa chọn B —" not in a10_moi
     assert "AI used: ☐ No  ☑ Yes" in a10_moi and "Công cụ X" in a10_moi
     assert "COVER LETTER SHELL" not in a10_moi  # Phần 6 chỉ trỏ tệp riêng
-    # cover letter
-    for chuoi in ("PPI và gãy xương (thử)", "= 4396", "not required", "IRB-01", "RR hiệu chỉnh 1,33",
-                  "Conflicts of interest: Không có xung đột lợi ích", "Funding: Không có tài trợ",
-                  "Data availability: Không chia sẻ", "Yes — Công cụ X", "On behalf of all authors: Tác giả A"):
-        assert chuoi in thu_moi, chuoi
-    assert "SUGGESTED REVIEWERS" in thu_moi and "[CẦN — Tên | Institution" not in thu_moi  # mục tuỳ chọn
-    assert len(da) >= 15
+    assert len(da) >= 7, da
+    # thư gửi tạp chí (25/12/2026: dựng từ bản gửi đi của bài, một ngôn ngữ theo tạp chí đích)
+    for chuoi in ("PPI và gãy xương (thử)", "không bắt buộc với nghiên cứu này", "IRB-01", "RR hiệu chỉnh 1,33",
+                  "Xung đột lợi ích: không có xung đột lợi ích", "Tài trợ: không có tài trợ",
+                  "có dùng Công cụ X; việc đã dùng: soạn nháp"):
+        assert chuoi in thu, (chuoi, thu)
 
 
 def test_check_de_cuong_dung_cung_lop_phu_voi_bo_lap(tmp_path, ma_tran):

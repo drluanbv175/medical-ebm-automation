@@ -519,132 +519,8 @@ def build_part5_integrity(cps: dict, study: str) -> str:
 # 7. SINH PHẦN 6 — THƯ GỬI TẠP CHÍ (COVER LETTER SHELL)
 # ════════════════════════════════════════════════════════════════════════════
 
-def build_part6_cover_letter(cps: dict, study: str, target_journal: str, meta: Optional[dict] = None) -> str:
-    """
-    Sinh thư gửi tạp chí chuyên nghiệp.
-    Tự điền từ checkpoints: topic, design, reporting_std, registration, IRB, research gaps.
-    """
-    g0 = cps.get("G0", {})
-    g1 = cps.get("G1", {})
-    g2 = cps.get("G2", {})
-    g3 = cps.get("G3", {})
-
-    # SỬA: (1) topic không None-guard; (2) design_primary/reporting_standard
-    # đọc SAI đường dẫn — G1 lưu lồng trong "design": {...}, không phải
-    # top-level, nên luôn âm thầm rơi về placeholder "[CẦN...]" ngay cả khi
-    # G1 đã xác định rõ thiết kế thật.
-    g1_design      = g1.get("design") or {}
-    topic          = g0.get("topic") or study
-    design_primary = g1_design.get("primary") or "[CẦN THIẾT KẾ NGHIÊN CỨU từ G1]"
-    reporting_std  = g1_design.get("reporting_standard") or "[CẦN CHUẨN BÁO CÁO từ G1]"
-    registration   = g2.get("g2_registration") or "[CẦN SỐ ĐĂNG KÝ từ G2]"
-    irb_number     = g2.get("g2_irb_number") or "[CẦN SỐ IRB từ G2]"
-    n_sr  = g0.get("n_sr", 0)
-    n_rct = g0.get("n_rct", 0)
-    # SỬA: dòng "N = [CẦN — cỡ mẫu thực tế từ kết quả G6]" luôn để trống dù
-    # G3 đã tính N KẾ HOẠCH thật bằng công thức thống kê (vd 5755) — vẫn dùng
-    # nhất quán ở G4/G6/G7. KHÔNG được ghi thẳng "N=5755" như thể là N đã
-    # ENROLL thật (dễ gây hiểu lầm với tạp chí) — chỉ ghi rõ đây là N KẾ HOẠCH,
-    # N enroll thật vẫn [CẦN] chờ khóa CSDL (G5) + phân tích (G6).
-    n_planned = g3.get("n_adjusted") or g3.get("n_total") or 0
-
-    # Lấy research gaps từ G0 nếu có
-    research_gaps = g0.get("research_gaps", "")
-    if meta:  # 16/11/2026: khoảng trống PI đã viết ở G1 thay ô chờ điền của G0
-        import quyet_dinh_da_chot as QD  # noqa: PLC0415
-
-        research_gaps = QD.khoang_trong_cho_van_ban(meta, research_gaps)
-    if isinstance(research_gaps, list):
-        research_gaps = "; ".join(str(x) for x in research_gaps[:2])
-    if not research_gaps:
-        research_gaps = "[CẦN — mô tả khoảng trống bằng chứng từ G0]"
-
-    journal_display = target_journal or "[CẦN ĐIỀN TÊN TẠP CHÍ]"
-
-    lines = [
-        "## PHẦN 6 — THƯ GỬI TẠP CHÍ (COVER LETTER SHELL)",
-        "",
-        "> **Hướng dẫn:** Điền đầy đủ [CẦN] trước khi nộp.",
-        "> Không vượt quá 1 trang A4. Tông văn: tự tin, súc tích, học thuật.",
-        "",
-        "```",
-        f"[CẦN — tên + địa chỉ đơn vị + ngày: {_TODAY}]",
-        "",
-        f"Dear Editor-in-Chief of {journal_display},",
-        "",
-        "We are pleased to submit our manuscript entitled:",
-        "\"[CẦN — TIÊU ĐỀ ĐẦY ĐỦ KHÔNG QUÁ 120 KÝ TỰ]\"",
-        f"for consideration for publication in {journal_display}.",
-        "",
-        "SIGNIFICANCE AND NOVELTY:",
-        f"  {topic} represents an important clinical challenge.",
-        f"  Current evidence includes {n_sr} systematic review(s) and",
-        f"  {n_rct} randomized controlled trial(s), yet:",
-        f"  {research_gaps}",
-        "  Our study addresses this gap by [CẦN — đóng góp chính của bài].",
-        "",
-        "STUDY DESIGN:",
-        f"  We conducted a {design_primary} following {reporting_std} reporting standards.",
-        (
-            f"  N (kế hoạch, tính trước theo G3) = {n_planned}. "
-            "N thực tế enroll = [CẦN — sau khi khóa CSDL (G5) + phân tích (G6)]."
-            if n_planned > 0 else
-            "  N = [CẦN — cỡ mẫu thực tế từ kết quả G6]."
-        ),
-        f"  The study was registered at {registration}",
-        f"  and received ethical approval (IRB No. {irb_number}).",
-        "",
-        "KEY FINDINGS:",
-        "  [CẦN — 2-3 câu tóm tắt kết quả chính từ G6/G7]",
-        "  [CẦN — điền sau khi hoàn tất phân tích và có kết quả thật]",
-        "",
-        "CONTRIBUTION TO THE FIELD:",
-        "  [CẦN — ý nghĩa lâm sàng + chính sách + hướng nghiên cứu tiếp]",
-        "",
-        "MANUSCRIPT CHECKLIST:",
-        f"  ☐ Word count (excluding refs/tables): [CẦN — <= giới hạn {journal_display}]",
-        "  ☐ References: [CẦN]   ☐ Tables: [CẦN]   ☐ Figures: [CẦN]",
-        f"  ☐ {reporting_std} checklist: Attached",
-        "  ☐ Open access option: [CẦN — Yes/No + funding source]",
-        "",
-        "DECLARATIONS:",
-        "  - This manuscript has not been published and is not under consideration elsewhere.",
-        "  - All authors have approved the final version for submission.",
-        "  - Conflicts of interest: [CẦN — 'None declared' hoặc liệt kê từ Phần 2]",
-        "  - Funding: [CẦN]",
-        "  - Data availability: [CẦN — lựa chọn từ Phần 3]",
-        (
-            # ICMJE Recommendations, Section V.A "Use of AI by Authors" (cập nhật 1/2026,
-            # icmje.org/recommendations/browse/artificial-intelligence/ai-use-by-authors.html):
-            # yêu cầu khai báo việc dùng công nghệ AI (LLM/chatbot/tạo ảnh) trong quá trình
-            # tạo ra bản thảo nộp, TẠI HAI NƠI — cover letter VÀ mục phù hợp trong bản thảo.
-            # Không khai báo có thể bị coi là hành vi sai trái khoa học (mục III.A/III.B) —
-            # thêm dòng này vào cover letter (trước đây chỉ có ở Phần 4 khai báo AI riêng,
-            # KHÔNG có trong chính cover letter — vá 2026-07-17, round audit đối kháng 4).
-            "  - Use of AI-assisted technologies (LLMs/chatbots/image creators) in producing "
-            "this submission: [CẦN XÁC NHẬN Yes/No]. Nếu có dùng EBM Copilot hoặc công cụ "
-            "khác, ghi đúng tool/provider/version/purpose và khớp Phần 4."
-        ),
-        "",
-        # SỬA 16/11/2026: mục TUỲ CHỌN không còn là ô «[CẦN]» — ô bắt buộc chặn G9-AUTO-05 cho một mục không bắt buộc.
-        "SUGGESTED REVIEWERS (khuyến nghị, không bắt buộc): (tác giả thêm nếu tạp chí cho phép — có thể bỏ trống)",
-        "",
-        "EXCLUDED REVIEWERS (nếu cần): (không có)",
-        "",
-        "Thank you for considering our manuscript.",
-        "",
-        "Sincerely,",
-        "[CẦN — Tên Tác giả Liên lạc]",
-        "[CẦN — Chức vụ | Đơn vị | Điện thoại | Email]",
-        "[CẦN — ORCID: 0000-0000-0000-0000]",
-        "",
-        "On behalf of all authors: [CẦN — liệt kê tên tất cả đồng tác giả]",
-        "```",
-        "",
-        "---",
-        "",
-    ]
-    return "\n".join(lines)
+# 25/12/2026: thư dựng ở `thu_gui_tap_chi.dung_thu` từ bản gửi đi — bản cũ ghép câu tiếng Anh với chữ tiếng Việt, lấy
+# chuẩn báo cáo của mã thiết kế thay vì của bài, và lộ tên cổng, câu truy vấn.
 
 
 # ════════════════════════════════════════════════════════════════════════════
@@ -668,23 +544,18 @@ def build_part6_pointer(study: str) -> str:
     ])
 
 
-def lap_o_da_chot_g9(a10: str, thu: str, out_dir: Path, study: str) -> tuple[str, str, list[str]]:
-    """Thay ô hỏi lại điều ĐÃ CHỐT trong gói A10 và cover letter bằng chính quyết định đó (16/11/2026).
+def lap_o_da_chot_g9(a10: str, out_dir: Path, study: str) -> tuple[str, list[str]]:
+    """Thay ô hỏi lại điều ĐÃ CHỐT trong gói A10 bằng chính quyết định đó (16/11/2026).
 
     Nguồn: `G9_PUBLICATION_READINESS.json` (tác giả tự khai — CRediT, người truy cập dữ liệu, tài trợ, AI, chia sẻ dữ
-    liệu), gate_params.G7 (COI, tài trợ, chia sẻ dữ liệu, tác giả, tạp chí), gate_params.G8 (AI), G2 (đăng ký, số IRB),
-    G5 (N đã khoá), bản thảo G7 (tóm tắt kết quả, số từ/bảng/tài liệu tham khảo), bản diễn giải G6.5 (hàm ý). Ô chưa có
-    quyết định giữ nguyên. Trả (A10 mới, thư mới, danh sách ô đã lấp)."""
+    liệu), gate_params.G7 (COI), gate_params.G8 (AI, chia sẻ dữ liệu). Ô chưa có quyết định giữ nguyên. Trả (A10 mới,
+    danh sách ô đã lấp)."""
     import quyet_dinh_da_chot as QD  # noqa: PLC0415
 
     od = Path(out_dir)
     meta = QD._json(od / "study_meta.json")
-    g1, g2p, g7, g8 = (QD._gp(meta, g) for g in ("G1", "G2", "G7", "G8"))
+    g7, g8 = QD._gp(meta, "G7"), QD._gp(meta, "G8")
     rs = QD._json(od / "G9_PUBLICATION_READINESS.json")
-    cp2 = QD._json(od / "G2_checkpoint.json")
-    khoa = QD._json(od / "DATA_LOCK_manifest.json")
-    a8 = QD._doc(od / f"G7_A8_MANUSCRIPT_{study}.md")
-    dg = QD._doc(od / f"G6_DIEN_GIAI_{study}.md")
     da: list[str] = []
 
     def thay(van: str, o: str, gia_tri: Any, ten: str) -> str:
@@ -764,65 +635,7 @@ def lap_o_da_chot_g9(a10: str, thu: str, out_dir: Path, study: str) -> tuple[str
     a10 = thay(a10, "Human reviewer reference (no PII): [CẦN XÁC NHẬN]",
                f"Human reviewer reference (no PII): {nguoi_kiem}" if QD.co_noi_dung(nguoi_kiem) else None,
                "ai_nguoi_kiem")
-
-    # ── Cover letter
-    thu = thay(thu, "[CẦN — TIÊU ĐỀ ĐẦY ĐỦ KHÔNG QUÁ 120 KÝ TỰ]", meta.get("title"), "thu_tieu_de")
-    if khoa.get("row_count"):
-        thu = thay(thu, "N thực tế enroll = [CẦN — sau khi khóa CSDL (G5) + phân tích (G6)].",
-                   f"N phân tích (bộ dữ liệu khoá G5) = {khoa['row_count']}.", "thu_n_khoa")
-        thu = thay(thu, "N = [CẦN — cỡ mẫu thực tế từ kết quả G6].",  # G3 không có N kế hoạch
-                   f"N phân tích (bộ dữ liệu khoá G5) = {khoa['row_count']}.", "thu_n_khoa")
-    if g2p.get("registration_required") is False:
-        thu, n = re.subn(r"  The study was registered at [^\n]*\n",
-                         "  Trial registration was not required for this observational study (decided at ethics "
-                         "review).\n", thu)
-        if n:
-            da.append("thu_dang_ky")
-    thu = thay(thu, "[CẦN SỐ IRB từ G2]", cp2.get("g2_irb_number"), "thu_so_irb")
-    m_kq = re.search(r"^\*\*Results:\*\*\s*([^\n]+)", a8, re.M)
-    if m_kq and QD.co_noi_dung(m_kq.group(1)):
-        thu = thay(thu, "  [CẦN — 2-3 câu tóm tắt kết quả chính từ G6/G7]", f"  {m_kq.group(1).strip()}", "thu_ket_qua")
-        thu = thu.replace("  [CẦN — điền sau khi hoàn tất phân tích và có kết quả thật]\n", "")
-    m_hy = re.search(r"## 5\. Hàm ý thực hành và hướng nghiên cứu tiếp\s*\n\n([^\n]+)", dg)
-    if m_hy:
-        thu = thay(thu, "  [CẦN — ý nghĩa lâm sàng + chính sách + hướng nghiên cứu tiếp]", f"  {m_hy.group(1).strip()}",
-                   "thu_ham_y")
-    muc_tieu = g1.get("objectives")
-    if isinstance(muc_tieu, list) and muc_tieu:
-        thu = thay(thu, "[CẦN — đóng góp chính của bài]", "; ".join(str(x) for x in muc_tieu), "thu_dong_gop")
-    if a8:
-        than = re.split(r"^## (?:TÀI LIỆU THAM KHẢO|REFERENCES)", a8, flags=re.M)[0]
-        so_tu = len(re.findall(r"\w+", than))
-        so_tltk = len(set(re.findall(r"PMID[:\s]*(\d{6,9})", a8)))
-        so_bang = len(re.findall(r"^\*\*Bảng \d", a8, re.M))
-        so_hinh = len(re.findall(r"^\*\*Hình \d", a8, re.M))
-        thu, n = re.subn(r"Word count \(excluding refs/tables\): \[CẦN[^\]]*\]",
-                         f"Word count (excluding refs/tables): ~{so_tu} (đếm máy trên bản thảo G7 — đối chiếu giới hạn "
-                         "của tạp chí)", thu)
-        if n:
-            da.append("thu_so_tu")
-        thu = thay(thu, "☐ References: [CẦN]   ☐ Tables: [CẦN]   ☐ Figures: [CẦN]",
-                   f"☐ References: {so_tltk}   ☐ Tables: {so_bang}   ☐ Figures: {so_hinh}", "thu_dem")
-    thu = thay(thu, "Conflicts of interest: [CẦN — 'None declared' hoặc liệt kê từ Phần 2]",
-               f"Conflicts of interest: {g7['coi_declared']}" if QD.co_noi_dung(g7.get("coi_declared")) else None,
-               "thu_coi")
-    thu = thay(thu, "Funding: [CẦN]", f"Funding: {g7['funding_declared']}"
-               if QD.co_noi_dung(g7.get("funding_declared")) else None, "thu_tai_tro")
-    thu = thay(thu, "Data availability: [CẦN — lựa chọn từ Phần 3]", f"Data availability: {g7['data_sharing_statement']}"
-               if QD.co_noi_dung(g7.get("data_sharing_statement")) else None, "thu_chia_se")
-    if g8.get("ai_use_declared") is True and cong_cu:
-        thu, n = re.subn(r"\[CẦN XÁC NHẬN Yes/No\]\. Nếu có dùng[^\n]*Phần 4\.",
-                         f"Yes — {cong_cu}; {muc_dich} (khớp Phần 4).", thu)
-        if n:
-            da.append("thu_ai")
-    elif g8.get("ai_use_declared") is False:
-        thu, n = re.subn(r"\[CẦN XÁC NHẬN Yes/No\]\. Nếu có dùng[^\n]*Phần 4\.", "No.", thu)
-        if n:
-            da.append("thu_ai")
-    tg = g7.get("authors")
-    thu = thay(thu, "On behalf of all authors: [CẦN — liệt kê tên tất cả đồng tác giả]",
-               f"On behalf of all authors: {tg}" if QD.co_noi_dung(tg) else None, "thu_tac_gia")
-    return a10, thu, da
+    return a10, da
 
 
 def build_part7_pointer(study: str) -> str:
@@ -1397,6 +1210,7 @@ def write_g9_checkpoint(
     md_path: Path,
     docx_path: Optional[Path],
     cps: dict,
+    bam_nop_kem: Optional[Dict[str, str]] = None,
 ) -> Path:
     """Ghi G9_checkpoint.json với trạng thái DRAFT — CHỜ KÝ TẤT CẢ TÁC GIẢ."""
 
@@ -1506,6 +1320,8 @@ def write_g9_checkpoint(
             "publication_readiness": G9Q.READINESS_JSON,
             "quality_report": G9Q.REPORT_JSON,
         },
+        # tệp nộp kèm còn đúng băm này ⇒ máy được dựng lại; khác ⇒ tác giả đã sửa, giữ nguyên (25/12/2026)
+        G9Q.KHOA_BAM_NOP_KEM: bam_nop_kem or {},
         "parts_generated": [
             "Phần 1 — ICMJE Tiêu chuẩn Tác giả (4 tiêu chí)",
             "Phần 2 — Khai báo Xung đột Lợi ích Cuối (Final COI)",
@@ -1517,7 +1333,7 @@ def write_g9_checkpoint(
             # "ICMJE Mục V, cập nhật 01/2026", mâu thuẫn nội bộ với nhãn này.
             "Phần 4 — AI Use Disclosure (ICMJE Mục V, cập nhật 01/2026)",
             "Phần 5 — Tuyên bố Liêm chính Nghiên cứu",
-            "Phần 6 — Thư gửi Tạp chí (Cover Letter Shell)",
+            "Phần 6 — Thư gửi tạp chí (tệp riêng, dựng từ bản gửi đi)",
             "Phần 7 — Bản mẫu Phản hồi Phản biện",
             "Phần 8 — Tiêu chí Cổng G9 (Hard Gate)",
         ],
@@ -1564,6 +1380,64 @@ def _ghi_giu_ban_cu(path: Path, noi_dung: str) -> None:
     path.write_text(noi_dung, encoding="utf-8", newline="\n")
 
 
+def dung_tep_nop_kem(out_dir: Path, study: str, tap_chi: str, readiness_path: Path) -> Dict[str, str]:
+    """Dựng hai tệp gửi kèm bài từ BẢN GỬI ĐI: bảng kiểm chuẩn báo cáo và thư gửi tạp chí, mỗi tệp một bản .md và một bản
+    Word (25/12/2026). Tệp .md khác băm đã ghi ở G9_checkpoint.json là tệp người đã sửa ⇒ giữ nguyên, chỉ dựng lại bản
+    Word từ đó. Trả {tên tệp: băm của bản máy dựng} để ghi vào checkpoint."""
+    import ban_nop_g7 as BN  # noqa: PLC0415
+    import thu_gui_tap_chi as TGTC  # noqa: PLC0415
+
+    ban_thao = out_dir / f"G7_A8_MANUSCRIPT_{study}.md"
+    md = ban_thao.read_text(encoding="utf-8") if ban_thao.is_file() else ""
+    cu = (load_cp(out_dir / "G9_checkpoint.json") or {}).get(G9Q.KHOA_BAM_NOP_KEM)
+    bam: Dict[str, str] = dict(cu) if isinstance(cu, dict) else {}
+    for ten, dung in ((f"REPORTING_CHECKLIST_{study}.md", lambda: BN.bang_kiem_nop_kem(md, out_dir, study)),
+                      (f"G9_COVER_LETTER_{study}.md", lambda: TGTC.dung_thu(out_dir, study, tap_chi))):
+        tep = out_dir / ten
+        nguoi_sua = tep.is_file() and G9Q._sha256(tep) != bam.get(ten)
+        try:
+            if not nguoi_sua:
+                moi = dung()
+                if not moi:
+                    print(f"  -> {ten}: chưa dựng (bản thảo còn ô chờ hoặc chưa có phụ lục bảng kiểm)")
+                    continue
+                tep.write_text(moi, encoding="utf-8", newline="\n")
+                bam[ten] = G9Q._sha256(tep)
+            word = BN.ghi_word_nop_kem(tep.read_text(encoding="utf-8"), tep.with_suffix(".docx"),
+                                       la_thu=ten.startswith("G9_COVER_LETTER_"))
+            print(f"  -> {ten}: {'giữ bản tác giả đã sửa' if nguoi_sua else 'dựng từ bản gửi đi'}; {word}")
+        except Exception as exc:  # noqa: BLE001 — tệp kèm hỏng không làm mất gói liêm chính, nhưng phải nói ra
+            print(f"  ⚠ {ten}: KHÔNG dựng được ({type(exc).__name__}: {exc})")
+    try:
+        hs = json.loads(readiness_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return bam
+    goi, ten = hs.get("final_package"), f"REPORTING_CHECKLIST_{study}.md"
+    if isinstance(goi, dict) and (out_dir / ten).is_file() and not str(goi.get("reporting_checklist_path") or "").strip():
+        goi["reporting_checklist_path"] = ten
+        readiness_path.write_text(json.dumps(hs, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+        print(f"  -> Đã trỏ final_package.reporting_checklist_path tới {ten}")
+    return bam
+
+
+def dung_lai_tep_nop_kem(out_dir: Path, study: str, tap_chi: str) -> int:
+    """`--chi-tep-nop-kem` (25/12/2026): dựng lại bảng kiểm và thư sau khi bài hoặc thư thay đổi. Chạy trọn G9 sinh lại cả
+    gói liêm chính từ khuôn, nên lời khai tác giả đã điền chỉ còn ở bản sao lưu."""
+    cp_path = out_dir / G9Q.CHECKPOINT_JSON
+    cp = load_cp(cp_path)
+    if not cp:
+        print(f"  ⛔ {study}: chưa có {cp_path.name} — chạy trọn run_g9_auto.py --study {study} trước")
+        return 2
+    tap_chi = tap_chi or str(cp.get("target_journal") or "")
+    bam = dung_tep_nop_kem(out_dir, study, tap_chi, out_dir / G9Q.READINESS_JSON)
+    moi = {**cp, G9Q.KHOA_BAM_NOP_KEM: bam, "target_journal": tap_chi}
+    if moi != cp:
+        cp_path.write_text(json.dumps(moi, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
+        print(f"  -> Đã ghi băm hai tệp vào {cp_path.name}; đã ký G9 trước đó thì chủ nhiệm ký lại")
+    print(f"  Chấm lại: python3 tools/g9_quality_gate.py --study {study}")
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="G9 Auto — Tự động hóa cổng G9: Liêm chính Tác giả (Author Integrity)"
@@ -1579,6 +1453,11 @@ def main():
     parser.add_argument(
         "--target-journal", default="",
         help="Tên tạp chí mục tiêu (ví dụ: JACC / NEJM / Lancet).",
+    )
+    parser.add_argument(
+        "--chi-tep-nop-kem", action="store_true",
+        help="Chỉ dựng lại bảng kiểm chuẩn báo cáo và thư gửi tạp chí (bản .md và Word) từ bài hiện tại; giữ nguyên gói "
+             "liêm chính tác giả và mọi tệp khác của G9.",
     )
     args = parser.parse_args()
 
@@ -1636,6 +1515,9 @@ def main():
                 _g9p.update(_seed_g9)
                 _meta_p.write_text(json.dumps(_meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
+    if args.chi_tep_nop_kem:
+        return dung_lai_tep_nop_kem(out_dir, study, args.target_journal)
+
     n_authors      = max(1, args.n_authors)
     target_journal = args.target_journal
 
@@ -1692,10 +1574,6 @@ def main():
     print("  -> Phần 5: Tuyên bố Liêm chính Nghiên cứu")
     part5 = build_part5_integrity(cps, study)
 
-    print("  -> Phần 6: Cover Letter Shell")
-    part6 = build_part6_cover_letter(cps, study, target_journal,
-                                     meta=load_cp(out_dir / "study_meta.json") or None)
-
     print("  -> Phần 7: Response-to-Reviewers Template (tệp riêng)")
     part7 = build_part7_pointer(study)
     mau_phan_hoi = build_part7_reviewer_response(study, target_journal)
@@ -1708,11 +1586,11 @@ def main():
         _rd = None
     part8 = tich_phan_8(part8, _trang_thai_kiem_g9(study), _rd)
 
-    # Footer tóm tắt việc còn lại
+    # Footer: các bước tới khi ký G9
     footer = "\n".join([
         "---",
         "",
-        "## TÓM TẮT VIỆC CÒN LẠI CỦA BÁC SĨ/TÁC GIẢ",
+        "## CÁC BƯỚC TỚI KHI KÝ G9",
         "",
         "| # | Việc cần làm | Phần | Bắt buộc |",
         "|---|-------------|------|---------|",
@@ -1722,7 +1600,7 @@ def main():
         "| 4 | Chọn Data Availability Option A/B/C | Phần 3 | ✅ Có |",
         "| 5 | Duyệt và bổ sung AI Use Disclosure | Phần 4 | ✅ Có |",
         "| 6 | PI ký Tuyên bố Liêm chính 5 điểm | Phần 5 | ✅ Có |",
-        "| 7 | Điền Cover Letter (tiêu đề bài, kết quả chính) | Phần 6 | ✅ Có |",
+        "| 7 | Đọc thư gửi tạp chí và bảng kiểm chuẩn báo cáo (dựng từ bản gửi đi), điền ô còn chờ | Phần 6 | ✅ Có |",
         "| 8 | Chạy similarity check và rà từng nguồn theo chính sách đích | Phần 5 | ✅ Có |",
         f"| 9 | Điền Response-to-Reviewers khi nhận peer review (`G9_RESPONSE_TEMPLATE_{study}.md`) | Phần 7 "
         "| Khi cần |",
@@ -1738,7 +1616,7 @@ def main():
         header, part1, part2, part3, part4,
         part5, build_part6_pointer(study), part7, part8, footer,
     ])
-    artifact, part6, da_lap_g9 = lap_o_da_chot_g9(artifact, part6, out_dir, study)
+    artifact, da_lap_g9 = lap_o_da_chot_g9(artifact, out_dir, study)
     if da_lap_g9:
         print(f"  → Lấy từ quyết định đã chốt (không hỏi lại): {', '.join(sorted(set(da_lap_g9)))}")
 
@@ -1747,22 +1625,6 @@ def main():
     md_path = out_dir / f"G9_A10_AUTHOR_INTEGRITY_{study}.md"
     _ghi_giu_ban_cu(md_path, artifact)
     _ghi_giu_ban_cu(out_dir / f"G9_RESPONSE_TEMPLATE_{study}.md", mau_phan_hoi)
-    cover_letter_path = out_dir / f"G9_COVER_LETTER_{study}.md"
-    _ghi_giu_ban_cu(
-        cover_letter_path,
-        "\n".join(
-            [
-                f"# COVER LETTER — {study}",
-                "",
-                "> BẢN NHÁP — phải hoàn tất và đối chiếu với khai báo AI/COI trước khi nộp.",
-                "",
-                part6,
-                "",
-                "Cần bác sĩ kiểm chứng.",
-                "",
-            ]
-        ),
-    )
     readiness_path = G9Q.write_readiness_template(
         out_dir,
         study,
@@ -1771,6 +1633,8 @@ def main():
     )
     n_lines = artifact.count("\n")
     print(f"  -> Lưu: {md_path} ({len(artifact)//1000} KB, {n_lines} dòng)")
+    bam_nop_kem = dung_tep_nop_kem(out_dir, study, target_journal, readiness_path)
+    cover_letter_path = out_dir / f"G9_COVER_LETTER_{study}.md"
 
     # ── Bước 4: Guardrail ──
     print("\n🛡️  Bước 4/6: Kiểm guardrail R1-R7...")
@@ -1801,6 +1665,7 @@ def main():
         md_path=md_path,
         docx_path=docx_path,
         cps=cps,
+        bam_nop_kem=bam_nop_kem,
     )
     print(f"  -> Lưu: {cp_path}")
     quality_report = G9Q.evaluate_study(
@@ -1828,16 +1693,16 @@ def main():
     print("  Phần 3 — Data Availability Statement + chi tiết ICMJE cho clinical trial")
     print("  Phần 4 — AI Use Disclosure (ICMJE 01/2026)")
     print("  Phần 5 — Tuyên bố Liêm chính Nghiên cứu (5 điểm)")
-    print(f"  Phần 6 — Cover Letter Shell (tạp chí: {target_journal or '[CẦN]'})")
+    print(f"  Phần 6 — Thư gửi tạp chí, dựng từ bản gửi đi (tạp chí: {target_journal or '[CẦN]'})")
     print(f"  Phần 7 — Response-to-Reviewers Template (tệp riêng G9_RESPONSE_TEMPLATE_{study}.md — dùng sau khi nộp)")
     print("  Phần 8 — Tiêu chí Cổng G9 (Hard Gate)")
     print(f"\n  🛡️  Guardrail: {guardrail_status}")
     print(f"  📊 Checkpoints đọc được: {', '.join(sorted(cps.keys())) or '(không có)'}")
     print("\n  ⚠️  G9 STATUS: DRAFT — CHỜ KÝ TẤT CẢ TÁC GIẢ")
     print("  KHÔNG nộp bản thảo cho đến khi G9 PASSED.")
-    print("\n  VIỆC CÒN LẠI CỦA BÁC SĨ:")
-    print("  1. Mở file DOCX, điền TẤT CẢ [CẦN ...] (A10 + cover letter); trỏ final_package.reporting_checklist_path "
-          "tới checklist chuẩn báo cáo có số trang")
+    print("\n  CÁC BƯỚC TỚI KHI KÝ G9:")
+    print("  1. Mở file DOCX, điền TẤT CẢ [CẦN ...] (A10 + cover letter); đọc lại bảng kiểm "
+          f"REPORTING_CHECKLIST_{study} (máy dựng từ bản gửi đi; tạp chí đòi số trang thì điền theo bản đã dàn trang)")
     print(f"  2. Tất cả {n_authors} tác giả ký ICMJE + COI (Phần 1-2)")
     print("  3. PI ký Tuyên bố Liêm chính (Phần 5)")
     print(f"  4. Hoàn tất {G9Q.READINESS_JSON} bằng evidence_ref không PII")
@@ -1852,4 +1717,4 @@ def main():
 if __name__ == "__main__":
     import moi_truong_venv as _MV  # bảo đảm Python đủ thư viện: thiếu ⇒ chạy lại bằng ~/.ebm-venv (18/11/2026)
     _MV.dam_bao_moi_truong(__file__)
-    main()
+    raise SystemExit(main())

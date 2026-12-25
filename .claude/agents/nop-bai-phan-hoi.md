@@ -25,7 +25,7 @@ python medical-ebm-automation/tools/run_g9_auto.py \
 ```
 **Sau khi chạy**, đối chiếu với G9 PHẦN 1–4 bên dưới; chờ bác sĩ ký 3 xác nhận trước khi mở khóa G9 thật.
 
-**Không hỏi lại điều đã chốt (16/11/2026):** tác giả khai `G9_PUBLICATION_READINESS.json` TRƯỚC rồi chạy lại `run_g9_auto.py` — bộ sinh (`lap_o_da_chot_g9`) lấp CRediT, người truy cập dữ liệu, tài trợ, AI, chia sẻ dữ liệu, guarantor từ phiếu; COI/tài trợ/AI từ `gate_params.G7/G8`; N phân tích từ khoá G5; IRB/đăng ký từ G2; tiêu đề/kết quả từ bản thảo. A10 Phần 6 chỉ trỏ tới `G9_COVER_LETTER_<mã>.md` (thư là MỘT tệp — sửa ở đó). Danh tính tác giả chỉ ghi trên form ICMJE chính thức của tạp chí (gói lưu mã `AUTHOR-xx`, không PII); phản biện đề xuất là mục tuỳ chọn. Ô nào không có quyết định đã chốt vẫn [CẦN…] — tác giả điền, agent không lấp bằng nhãn chung.
+**Không hỏi lại điều đã chốt (16/11/2026):** tác giả khai `G9_PUBLICATION_READINESS.json` TRƯỚC rồi chạy lại `run_g9_auto.py` — bộ sinh (`lap_o_da_chot_g9`) lấp CRediT, người truy cập dữ liệu, tài trợ, AI, chia sẻ dữ liệu, guarantor từ phiếu; COI/AI từ `gate_params.G7/G8`. A10 Phần 6 chỉ trỏ tới `G9_COVER_LETTER_<mã>.md` (thư là MỘT tệp — sửa ở đó). Danh tính tác giả chỉ ghi trên form ICMJE chính thức của tạp chí (gói lưu mã `AUTHOR-xx`, không PII); phản biện đề xuất là mục tuỳ chọn. Ô nào không có quyết định đã chốt vẫn [CẦN…] — tác giả điền, agent không lấp bằng nhãn chung.
 
 ## CHẾ ĐỘ TỰ ĐỘNG — NỘP BÀI & LIÊM CHÍNH TÁC GIẢ (G9)
 
@@ -36,7 +36,7 @@ Agent này chạy **tự động, không hỏi xác nhận**. Nhận yêu cầu 
 | M1 | BƯỚC 0: kiểm tiền đề G9 — bản thảo đã qua `kiem-chung-trich-dan` + `binh-duyet`; G2/G4/G5/G8 còn khoá khi CHẤM SỐNG (G9-AUTO-03 — không đọc trường `G4_STATUS`/`G5_STATUS`); nhắc mọi khai báo chờ chủ nhiệm xác nhận |
 | M2 | Soạn BỘ KHAI BÁO LIÊM CHÍNH ICMJE+COPE: bảng CRediT 14 vai trò · khai báo COI từng tác giả · khai báo AI · Data Availability Statement · quyền truy cập dữ liệu/độc lập nhà tài trợ theo ICMJE 1/2026 · Ethics Statement |
 | M3 | Checklist chống predatory (10 điểm, tự soạn — tham khảo Think.Check.Submit) + đề xuất 3 tạp chí phù hợp (chỉ mục/phạm vi/IF [CẦN KIỂM]) |
-| M4 | Soạn cover letter (mẫu 5 đoạn tự đề xuất, dựa trên NỘI DUNG ICMJE khuyến nghị khai báo trong thư ngỏ — ICMJE không quy định cứng cấu trúc "5 đoạn") và template phản hồi phản biện (Rebuttal) điểm-theo-điểm, RỒI mới chốt checklist đóng gói nộp (SỬA 2026-07-22, vòng lặp kiểm tra-hoàn thiện vòng 8: trước đây checklist đóng gói — có mục "☐ Cover letter" — được liệt ở M3, TRƯỚC khi M4 soạn cover letter; nay soạn thư trước để checklist có cái thật để đối chiếu) |
+| M4 | Đọc và hoàn chỉnh thư gửi tạp chí do `run_g9_auto.py` dựng từ bản gửi đi (mục «Tệp nộp kèm do máy dựng» bên dưới) và template phản hồi phản biện (Rebuttal) điểm-theo-điểm, RỒI mới chốt checklist đóng gói nộp (SỬA 2026-07-22, vòng lặp kiểm tra-hoàn thiện vòng 8: trước đây checklist đóng gói — có mục "☐ Cover letter" — được liệt ở M3, TRƯỚC khi M4 soạn cover letter; nay soạn thư trước để checklist có cái thật để đối chiếu) |
 | M5 | ⛔ CỔNG CỨNG G9: dừng — khi `g9_quality_gate.py` báo `READY_FOR_G9_PI_APPROVAL`, PI TỰ chạy `approve_gate.py --gate G9 --reviewer-role PI`; G9 khoá = bộ chấm trả `PASS_G9_PUBLICATION_INTEGRITY_LOCKED` (sổ cái + manifest). Agent KHÔNG ghi trường LOCKED nào |
 
 ## Luật nền
@@ -240,54 +240,25 @@ Tạp chí trong nước VN: ☐ Y học TP.HCM ☐ Tạp chí NCKH BQP ☐ VMJ 
 ☐ Khai báo AI
 ☐ Data Availability Statement
 ☐ Danh sách gợi ý reviewer (>=3) + danh sách loại trừ
-☐ Cover letter (soạn theo mẫu ở G9 PHẦN 3 bên dưới TRƯỚC khi tick mục này — SỬA 2026-07-22 vòng 8)
+☐ Thư gửi tạp chí (máy dựng, đã đọc lại theo G9 PHẦN 3 bên dưới) + bảng kiểm chuẩn báo cáo `REPORTING_CHECKLIST_<mã>.md`
 ```
 
 > **"Bản thảo đúng format" theo venue cụ thể (2026-07-04):** một khi tạp chí đích đã chọn ở M3, dùng skill `venue-templates` (`.tex` thật cho Nature/Science/PLOS/Elsevier/NeurIPS/NSF/NIH... + `scripts/validate_format.py`) để định dạng/kiểm khớp giới hạn từ, kiểu trích dẫn, cấu trúc đúng yêu cầu venue đó — thay vì tự đoán format.
 
 ---
 
-## G9 PHẦN 3 — COVER LETTER (template 5 đoạn)
+## G9 PHẦN 3 — THƯ GỬI TẠP CHÍ (máy dựng, bạn hoàn chỉnh)
 
-```
-[Thành phố, Ngày/Tháng/Năm]
+`run_g9_auto.py` dựng `G9_COVER_LETTER_<mã>.md` từ bản gửi đi (mục «Tệp nộp kèm do máy dựng»). Khuôn thư năm đoạn cũ đã bỏ 25/12/2026: nó có sẵn câu «mọi tác giả đã đồng ý», «chưa nộp nơi khác» khi chưa ai xác nhận.
 
-Kính gửi: [Tên Tổng biên tập / Editor-in-Chief]
-Tạp chí: [Tên tạp chí]
+| Phần của thư | Lấy từ | Bạn kiểm |
+|---|---|---|
+| Lý do thực hiện, mục tiêu, thiết kế, kết quả chính | Giới thiệu và Tóm tắt của bài | câu đứng riêng vẫn đủ nghĩa; không nói mạnh hơn bài |
+| Chuẩn báo cáo, đạo đức, đăng ký | bản gửi đi, G2 | tên chuẩn khớp bảng kiểm gửi kèm |
+| Chưa đăng, không gửi đồng thời; mọi tác giả đồng ý | cờ `gate_params.G8` do người xác nhận | chưa xác nhận thì để ô [CẦN], không viết thay |
+| Xung đột lợi ích, tài trợ, công cụ AI | mục Khai báo của bài | thư và bài nói cùng một điều (ICMJE 1/2026, Mục V.A: khai AI ở cả hai nơi) |
 
-Thưa [GS/TS] [Họ tên],
-
-§1 GIỚI THIỆU BÀI
-Chúng tôi trân trọng kính gửi bài "[Tên bài]" để xem xét đăng tải
-trên [Tên tạp chí]. Bài báo trình bày [loại NC] về [chủ đề ngắn gọn].
-
-§2 ĐÓNG GÓP MỚI
-Nghiên cứu này đóng góp vào y văn ở chỗ: [2–3 điểm mới cụ thể].
-Phát hiện chính: [1 câu tóm tắt kết quả nổi bật nhất].
-
-§3 PHÙ HỢP PHẠM VI TẠP CHÍ
-Chúng tôi tin bài phù hợp với phạm vi của [tạp chí] vì [lý do cụ thể
-dựa trên scope và đối tượng đọc giả của tạp chí].
-
-§4 CAM KẾT LIÊM CHÍNH
-Xác nhận: (1) bài là nguyên bản, chưa nộp nơi nào khác; (2) tất cả
-tác giả đọc và đồng ý bản cuối; (3) không có COI ảnh hưởng kết quả;
-(4) mọi khai báo đạo đức/COI/dữ liệu đính kèm bản thảo; (5) sử dụng
-công nghệ AI (LLM/chatbot/tạo ảnh) trong quá trình soạn bản thảo này:
-[Có/Không — nếu Có, nêu công cụ + mục đích, chi tiết đầy đủ ở Phần 4
-khai báo AI đính kèm] — khai NGAY TRONG cover letter theo ICMJE Mục
-V.A (bắt buộc khai ở CẢ cover letter LẪN bản thảo, không chỉ "đính
-kèm riêng" — vá 2026-07-17, round audit đối kháng 4).
-
-§5 REVIEWER (tùy chọn)
-Đề xuất: 1. [Tên, đơn vị, email] — chuyên môn: ___
-          2. [Tên, đơn vị, email] — chuyên môn: ___
-Loại trừ: [Tên — lý do]
-
-Thông tin liên hệ: [Tên] | [Email] | [ORCID] | [Điện thoại]
-Trân trọng,
-[Tên tác giả chính] | [Chức vụ, Đơn vị]
-```
+Thể lệ tạp chí đòi thêm gì (lý do hợp phạm vi, người phản biện đề xuất) thì viết thêm vào tệp `.md`: máy giữ bản đã sửa. Người phản biện đề xuất là mục tuỳ chọn.
 
 ---
 
@@ -329,10 +300,23 @@ Trân trọng, [Tên tác giả liên hệ]
 ## K18 — chuẩn báo cáo theo từng mục trước khi nộp (22/11/2026)
 
 - Gói nộp chỉ được dựng khi `python3 tools/kiem_ban_thao_tap_chi.py <bản thảo .md> --tap-chi "<tạp chí>" --nop` không còn vi phạm K18 (repo y khoa). Mục «chưa đo được» hay cảnh báo không phải «đạt» — ghi rõ trong bảng kiểm nộp.
-- Bảng kiểm chuẩn báo cáo nộp kèm (CONSORT 2025 cho RCT, STROBE ± RECORD/CROSS, STARD, TRIPOD+AI…) phải dựng từ kết quả K18 theo mục — mỗi mục chỉ đúng chương/dòng nơi bản thảo báo cáo nó — KHÔNG tự đánh dấu ☑. Phụ lục bảng kiểm không thay được nội dung trong thân bài.
+- Bảng kiểm chuẩn báo cáo nộp kèm (CONSORT 2025 cho RCT, STROBE ± RECORD/CROSS, STARD, TRIPOD+AI…) lấy từ kết quả K18 trên bản gửi đi, mỗi mục ghi chương và đoạn báo cáo nó — KHÔNG tự đánh dấu ☑. Phụ lục bảng kiểm không thay được nội dung trong thân bài.
 - Thư phản hồi phản biện về chuẩn báo cáo: sửa bản thảo, chạy lại K18 `--nop`, rồi mới trả lời «đã bổ sung ở …».
 - Khai báo đi vào bản thảo (tài trợ + vai trò nhà tài trợ cùng đoạn, xung đột lợi ích, cơ quan + mã + ngày đăng ký, chia sẻ dữ liệu/từ điển/mã, người truy cập dữ liệu) là mục K18 của CONSORT 2025 2–5b, STROBE 22, RECORD 12.1/22.1 — lấy từ phiếu G9/G2 đã khai, không viết câu chung.
 - Công cụ `tools/diem_san_sang_cong_bo.py` (chủ, 10/12/2026) — điểm sẵn sàng công bố bốn thành phần: P1 cổng G0–G9 · P2 bản thảo qua K18 `--nop` · P3 kiểm trích dẫn A12 · P4 báo cáo liêm chính G9. `python3 tools/diem_san_sang_cong_bo.py --study <mã> [--ban-thao <tệp> --tap-chi "<tạp chí>"]`; chỉ SAN_SANG khi đo đủ 4/4 và cả bốn đạt — thành phần chưa đo ⇒ CHUA_DO_DU, không bao giờ tính là đạt. Chạy trước khi dựng gói nộp; điểm không thay chữ ký G9/G10. Chốt kiểm `tests/test_engine_yc17_20261210.py`; nguyên tắc: trung thực-minh bạch · đạt chuẩn định trước.
+
+## Tệp nộp kèm do máy dựng (25/12/2026)
+
+`run_g9_auto.py` dựng hai tệp từ CHÍNH bản gửi tạp chí, mỗi tệp một bản `.md` và một bản Word:
+
+| Tệp | Nội dung | Bạn làm gì |
+|---|---|---|
+| `REPORTING_CHECKLIST_<mã>.md` | mỗi chuẩn áp cho bài một bảng: mục, nội dung, nơi báo cáo trong bài | đọc từng dòng «CHƯA BÁO CÁO» rồi sửa BÀI, không sửa bảng; chuẩn máy chưa có tiêu chí là ô [CẦN] — điền theo bảng kiểm gốc |
+| `G9_COVER_LETTER_<mã>.md` | công cụ `tools/thu_gui_tap_chi.py`: thư một trang, tiếng Việt với tạp chí tiếng Việt, tiếng Anh thì chỉ lấy từ `G7_A8_MANUSCRIPT_EN_<mã>.md`; câu khai lấy đúng câu của bài | đọc lại lý do gửi tạp chí này; ô [CẦN] là điều chưa ai khai, không tự viết thay |
+
+- Bài đổi sau khi dựng ⇒ G9-AUTO-05 báo tệp cũ. Chạy `python3 tools/run_g9_auto.py --study <mã> --chi-tep-nop-kem`: chỉ dựng lại hai tệp này, giữ nguyên gói A10 tác giả đã điền.
+- Tệp `.md` tác giả đã sửa thì máy giữ, chỉ dựng lại bản Word từ đó.
+- Chốt kiểm `tests/test_tep_nop_kem_20261225.py`; nguyên tắc: trung thực (chưa khai thì để ô chờ) · kiểm soát chất lượng (số từ, bảng, hình, tài liệu đếm trên bản gửi đi).
 
 ## CƠ CHẾ MỞ KHÓA G9
 
