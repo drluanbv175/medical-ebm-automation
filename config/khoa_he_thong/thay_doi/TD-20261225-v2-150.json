@@ -1,0 +1,53 @@
+{
+ "ma": "TD-20261225-v2-150",
+ "phien_ban": 2,
+ "luc": "2026-12-25T16:11:03Z",
+ "ly_do": "Bảng kiểm chuẩn báo cáo và thư gửi tạp chí dựng từ đúng bản gửi đi của bài: bảng kiểm chấm lại K18 trên bản đó, mỗi chuẩn một bảng, cột cuối ghi chương và đoạn; thư một ngôn ngữ, lời cam đoan chỉ in khi tác giả đã xác nhận, dữ kiện chưa có là ô chờ. Cổng G7 chấm K18 cả trên bản gửi đi, cổng G9 báo khi bảng kiểm hoặc thư cũ hơn bài. Năm tiêu chí từng đạt nhầm nay đòi đúng nội dung: STROBE 13a, 15, 16c, PRISMA 20c, TRIPOD+AI 23a",
+ "tep": [
+  ".claude/agents/dieu-phoi-g8.md",
+  ".claude/agents/dieu-phoi-g9.md",
+  ".claude/agents/nop-bai-phan-hoi.md",
+  "config/dot_bien/doc-bai-dac-thu-20261224.json",
+  "config/dot_bien/g7-k18-nop-20261208.json",
+  "config/dot_bien/tep-nop-kem-20261225.json",
+  "config/phan_cong_cong_cu.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/_ban_thao_tac_gia_k18.py",
+  "tests/test_chu_noi_bo_ban_nop_20261224.py",
+  "tests/test_consort_ni_extension_g7_g8_g9_g10.py",
+  "tests/test_g7_docx_journal_profiles.py",
+  "tests/test_g7_k18_nop_20261208.py",
+  "tests/test_g9_hoan_thien_20261005.py",
+  "tests/test_icmje_ai_disclosure_section_v.py",
+  "tests/test_quyet_dinh_da_chot_20261116.py",
+  "tests/test_tep_nop_kem_20261225.py",
+  "tools/ban_nop_g7.py",
+  "tools/bien_the_thiet_ke.py",
+  "tools/chuan_trinh_bay.py",
+  "tools/cua_vao_cong.py",
+  "tools/g7_quality_gate.py",
+  "tools/g9_quality_gate.py",
+  "tools/gia_lap_ho_so_sau_g6.py",
+  "tools/gia_lap_kich_ban_them.py",
+  "tools/gia_lap_tron_vong.py",
+  "tools/kiem_chuan_de_cuong_theo_muc.py",
+  "tools/md2docx_vn.py",
+  "tools/run_g7_auto.py",
+  "tools/run_g8_auto.py",
+  "tools/run_g9_auto.py",
+  "tools/thu_gui_tap_chi.py",
+  "tools/tieu_chi_ban_thao.py",
+  "tools/tieu_chi_chuan_de_cuong.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "64a02c12"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
