@@ -15,7 +15,7 @@
    "tep": "tools/ban_nop_g7.py",
    "cu": "        than = _CAU_CHUAN.sub(_viet, than)",
    "moi": "        pass",
-   "test": "tests/test_tep_nop_kem_20261225.py::test_bang_kiem_ban_gui_mot_bang_moi_chuan_co_noi_bao_cao"
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_dong_bo_ten_chuan_giu_so"
   },
   {
    "ma": "NK-CAU-CHUAN-NEO",
