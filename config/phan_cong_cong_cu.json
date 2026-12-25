@@ -3610,6 +3610,20 @@
    "pham_vi": "ngoai_pham_vi",
    "ly_do": "hardening sản xuất cho sử dụng cá nhân (hạ tầng)"
   },
+  "viet_tat_ban_nop.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "viet-ban-thao",
+   "cong": ["G7", "G9"],
+   "nhiem_vu": ["G7-T1", "G9-T1"],
+   "viec": "giải nghĩa chữ viết tắt ở lần nhắc đầu và chú giải dưới bảng, dưới hình của bản gửi đi",
+   "nguoi_dung_phu": ["hieu-dinh-song-ngu", "nop-bai-phan-hoi"],
+   "nguoi_kiem": ["dieu-phoi-g7"],
+   "chot_kiem": ["tests/test_viet_tat_ban_nop_20261226.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "chỉ thêm nghĩa của chữ viết tắt, không đổi con số hay nhận định; chữ có hơn một nghĩa thì để người viết khai",
+    "nt:kiem_soat_cl": "liệt kê chữ viết tắt mà cả từ điển lẫn bài đều chưa giải nghĩa"
+   }
+  },
   "vn_prose_style.py": {
    "pham_vi": "nghien_cuu",
    "chu": "viet-ban-thao",

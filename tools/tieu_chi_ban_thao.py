@@ -154,7 +154,11 @@ def tach_ban_thao(md: str, nghiem: bool = True) -> BanThao:
     """Tách bản thảo thành chương IMRAD; xoá trắng TLTK và phụ lục bảng kiểm; dựng khối tiêu đề, khối «MỤC TIÊU (trích)»
     (phạm vi «@muc_tieu:» của K17 — bài báo không có đề mục Mục tiêu riêng) và khối «⟦<chương>⟧» cho phạm vi
     «@phuong_phap,…:» của `K.dieu_kien`."""
-    dong = lam_sach(md, nghiem).split("\n")
+    import viet_tat_ban_nop as VT  # noqa: PLC0415
+
+    # 26/12/2026: bản gửi đi giải nghĩa chữ viết tắt ở lần nhắc đầu; đọc lại theo câu gốc để «khoảng tin cậy (KTC) 95%»
+    # không thành một con số kết quả
+    dong = lam_sach(VT.thu_lai(md), nghiem).split("\n")
     de_muc = [(i, len(m.group(1)), m.group(2)) for i, d in enumerate(dong) for m in [_DE_MUC_RE.match(d)] if m]
     dem: Dict[int, set] = {}
     for _i, cap, td in de_muc:

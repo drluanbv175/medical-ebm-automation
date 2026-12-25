@@ -2685,6 +2685,17 @@
     "pubmed"
    ],
    "source": "pubmed"
+  },
+  "17941715": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed",
+    "ban_song_song"
+   ],
+   "source": "pubmed",
+   "ban_song_song": {
+    "ket_luan": "khong_thay"
+   }
   }
  },
  "metadata": {
@@ -10449,6 +10460,31 @@
    "issue": "1",
    "pages": "7-20",
    "pmcid": "PMC1429717"
+  },
+  "17941715": {
+   "status": "resolved",
+   "title": "Strengthening the Reporting of Observational Studies in Epidemiology (STROBE): explanation and elaboration.",
+   "authors": "Vandenbroucke JP, von Elm E, Altman DG, Gøtzsche PC, Mulrow CD",
+   "journal": "PLoS medicine",
+   "year": "2007",
+   "doi": "10.1371/journal.pmed.0040297",
+   "n_authors": 9,
+   "authors_6": [
+    "Vandenbroucke JP",
+    "von Elm E",
+    "Altman DG",
+    "Gøtzsche PC",
+    "Mulrow CD",
+    "Pocock SJ"
+   ],
+   "nhom_tac_gia": [
+    "STROBE Initiative"
+   ],
+   "journal_abbr": "PLoS Med",
+   "volume": "4",
+   "issue": "10",
+   "pages": "e297",
+   "pmcid": "PMC2020496"
   }
  }
 }

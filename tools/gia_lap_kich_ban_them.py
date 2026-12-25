@@ -1661,7 +1661,7 @@ def sap_g6_tron_vong() -> Dict[str, Dict[str, Any]]:
                     "mo_ta": "Tần suất các chủ đề đã mã hoá (mô tả)",
                     "tham_so": {"loai_dac_thu": "dinh_tinh", "chu_de": "chu_de"}},
                    {"id": "NC_da_tiem", "vai": "nhom_con", "sap_muc": "§7", "sap_neo": "Tiêu chí đa dạng",
-                    "mo_ta": "Chủ đề ở người ĐÃ bắt đầu insulin", "ke_thua": True,
+                    "mo_ta": "Chủ đề ở người đã bắt đầu insulin", "ke_thua": True,
                     "tham_so": {"loc": "da_bat_dau_insulin == 1"}},
                    {"id": "NC_chua_tiem", "vai": "nhom_con", "sap_muc": "§7", "sap_neo": "Tiêu chí đa dạng",
                     "mo_ta": "Chủ đề ở người CHƯA bắt đầu insulin", "ke_thua": True,

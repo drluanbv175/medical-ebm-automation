@@ -860,8 +860,8 @@ def _ve_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Callable, 
             nh_ = {c: str((tu_dien.get(c) or {}).get("nhan") or c) for c in cot + phu}
             BMC.ve_dong_thoi_gian(kq, _them("dong-thoi-gian-ca", (
                 f"Diễn tiến {kq['so_chi_so']} chỉ số lâm sàng qua {kq['so_moc']} mốc theo dõi trong "
-                f"{kq['thoi_gian_theo_doi']:g} ngày của người bệnh — báo cáo ca, chỉ mô tả, không KTC (CARE 2013 mục "
-                "7, 10a)") if vi else (
+                f"{kq['thoi_gian_theo_doi']:g} ngày của người bệnh — chỉ mô tả, không tính khoảng tin cậy (CARE 2013 "
+                "mục 7, 10a)") if vi else (
                 f"Course of {kq['so_chi_so']} clinical measures over {kq['so_moc']} follow-up time points across "
                 f"{kq['thoi_gian_theo_doi']:g} days — case report, descriptive only, no CI (CARE 2013 items 7, 10a)")),
                 ngon_ngu, {c["ten"]: ten_chung_lan_do([nh_[x] for x in c["cot"]]) or nh_[c["ten"]]
@@ -883,7 +883,7 @@ def _ve_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Callable, 
             BDP.ve_phan_tram(kq, _them("delphi-phan-tram", (
                 f"Phần trăm thành viên hội đồng chấm 7–9 của {kq['so_muc']} mục qua {kq['so_vong']} vòng Delphi "
                 f"(đường đứt: ngưỡng đồng thuận {kq['nguong'] * 100:g}%; số ở cuối đường: thứ tự của mục) — chỉ mô tả, "
-                "không KTC (ACCORD 2024 mục R4)")
+                "không tính khoảng tin cậy (ACCORD 2024 mục R4)")
                 if vi else (
                 f"Percentage of panellists rating 7–9 for {kq['so_muc']} items over {kq['so_vong']} Delphi rounds "
                 f"(dashed: {kq['nguong'] * 100:g}% consensus threshold; numbers at line ends: item order) — "
@@ -1457,6 +1457,10 @@ def _so_do_luong(study: str, d: Path, thu_muc: Path, chi_muc: Optional[Dict[str,
         if n_g6 is not None and n_luong not in (n_g6, n_du):
             raise BB.LoiBieuDo(f"hộp «đưa vào phân tích» = {n_luong} nhưng phân tích chính G6 dùng N = {n_g6}"
                                + (f" ({n_du} người đủ dữ liệu)" if n_du not in (None, n_g6) else ""))
+        if tk == "diagnostic" and ngon_ngu == "vi":  # tệp số liệu giữ nhãn cũ vì nhãn là khoá ghép số
+            import chuan_trinh_bay as CTB  # noqa: PLC0415
+
+            dong = [{k: CTB.ten_chan_doan(v) if isinstance(v, str) else v for k, v in r.items()} for r in dong]
         BB.ve_so_do_luong(dong, thu_muc / "g6-so-do-luong", (VB.DANH_MUC.get(tk) or {}).get("chuan", ""), ngon_ngu)
         ket.append({**goc, "tep": f"{THU_MUC}/g6-so-do-luong.png", "trang_thai": "DA_VE",
                     "mo_ta": "Sơ đồ luồng người tham gia/nghiên cứu (số từ "

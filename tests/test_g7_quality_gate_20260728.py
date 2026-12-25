@@ -508,7 +508,7 @@ def test_khong_khang_dinh_SAP_khoa_khi_G4_chua_LOCKED():
 
 def test_khang_dinh_SAP_khoa_khi_G4_da_LOCKED():
     text = _sinh_ban_thao_that(g4_status="LOCKED", g4_lock_date="2026-05-01")
-    assert "SAP khóa trước khi xem dữ liệu (G4, khóa 2026-05-01)" in text
+    assert "SAP khoá trước khi xem dữ liệu (G4, khoá 2026-05-01)" in text
     assert "SAP CHƯA khóa" not in text
 
 

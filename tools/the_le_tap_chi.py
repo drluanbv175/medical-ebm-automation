@@ -12,7 +12,8 @@ Cách làm:
   • Phần cần người viết (tên bài gọn, tóm tắt tự viết, tên bài và tóm tắt tiếng Anh, từ khoá tiếng Việt) lấy ở
     `study_meta.json → gate_params.G7.ban_nop`; thiếu thì bản gửi đi mang ô «[CẦN — …]» nêu đúng khoá phải điền.
   • Trích dẫn, đề mục, danh mục tài liệu, học hàm học vị: đổi cách trình bày, không đổi nội dung.
-Tạp chí chưa đọc thể lệ: chỉ rút gọn Tóm tắt về mức chung, giữ nhãn cũ.
+  • Chữ viết tắt: giải nghĩa ở lần nhắc đầu và dưới bảng, với mọi tạp chí (`viet_tat_ban_nop.py`).
+Tạp chí chưa đọc thể lệ: chỉ rút gọn Tóm tắt về mức chung, giữ nhãn cũ, và giải nghĩa chữ viết tắt.
 
 Dùng:
   python3 tools/the_le_tap_chi.py --study <mã>          # tạp chí đích, tóm tắt sau khi rút, chỗ còn thiếu
@@ -39,6 +40,7 @@ import bang_hinh_ban_nop as BH  # noqa: E402
 import cap_trich_dan as CTD  # noqa: E402
 import md2docx_vn as M2D  # noqa: E402
 import quyet_dinh_da_chot as QD  # noqa: E402
+import viet_tat_ban_nop as VT  # noqa: E402
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -56,7 +58,7 @@ GIOI_HAN: Dict[str, Dict[str, Any]] = {
         "tieu_de": 30, "phan_cach_tu_khoa": ",",
         "khong_trich_dan_o": ("KẾT QUẢ", "KẾT LUẬN", "KHUYẾN NGHỊ", "KIẾN NGHỊ"),
         "tac_gia": 10, "bon_phan": True, "song_ngu": True, "tieu_de_hoa": True, "trich_tung_so": True,
-        "bo_sung_rieng": True, "bo_hoc_vi": True, "danh_muc_nam_truoc": True,
+        "bo_sung_rieng": True, "bo_hoc_vi": True, "danh_muc_nam_truoc": True, "giai_nghia_viet_tat": True,
         "loai_bai": {
             "ca_lam_sang": {"so_tu": 3000, "tltk": 10, "hinh": 4, "tac_gia": 3},
             # «không cấu trúc, 250 từ»; ≤ 8 bảng và hình; chức danh, học vị ghi ở chú thích trang đầu
@@ -152,8 +154,9 @@ def _thiet_ke(out_dir: Path) -> Tuple[str, str]:
 
 
 def ban_nop(out_dir: Path) -> Dict[str, Any]:
-    """Phần người viết điền cho bản gửi đi: ten_bai, tom_tat, tu_khoa, ten_bai_en, tom_tat_en, tu_khoa_en; `loai_bai`
-    (nghien_cuu_goc · ca_lam_sang · tong_quan) khi tác giả gửi theo loại khác với thiết kế."""
+    """Phần người viết điền cho bản gửi đi: ten_bai, tom_tat, tu_khoa, ten_bai_en, tom_tat_en, tu_khoa_en; `viet_tat`
+    {chữ viết tắt: nghĩa} cho chữ chuyên ngành; `loai_bai` (nghien_cuu_goc · ca_lam_sang · tong_quan) khi tác giả gửi
+    theo loại khác với thiết kế."""
     bn = _g7(out_dir).get("ban_nop")
     return {k: v for k, v in bn.items() if QD.co_noi_dung(v)} if isinstance(bn, Mapping) else {}
 
@@ -473,21 +476,22 @@ def thieu_k18(sach: str, thiet_ke: str, bien_the: str) -> Callable[[str], Frozen
 
 
 def rut_gon(tom_tat: str, tran: int, kieu: str, thieu: Callable[[str], FrozenSet[Any]], ten_bai: str = "",
-            loai: str = "") -> Tuple[str, List[str]]:
+            loai: str = "", cuoi: Callable[[str], str] = str) -> Tuple[str, List[str]]:
     """(tóm tắt không quá `tran` từ khi được, các mảnh đã bỏ). Bỏ theo `THU_TU_BO`, cùng loại thì bỏ từ cuối lên; bỏ
-    mảnh nào mà `thieu` (yếu tố chuẩn báo cáo còn thiếu) có thêm phần tử thì trả mảnh ấy lại."""
+    mảnh nào mà `thieu` (yếu tố chuẩn báo cáo còn thiếu) có thêm phần tử thì trả mảnh ấy lại. `cuoi`: bước làm thêm trên
+    chữ đã ghép (giải nghĩa chữ viết tắt), tính vào số từ."""
     ds = tach_manh(tom_tat, ten_bai, loai)
     if not ds:
         return tom_tat, []
     # mục mất ngay lúc ghép (chữ bỏ sẵn) thì cổng G7 báo; không cộng vào đây thì mọi mảnh đều bị trả lại
     san, da_bo = thieu(tom_tat) | thieu(ghep(ds, kieu)), []
     for m in sorted((x for x in ds if x.bo), key=lambda x: (THU_TU_BO.index(x.bo), -ds.index(x))):
-        if _dem_chat(ghep(ds, kieu)) <= tran:
+        if _dem_chat(cuoi(ghep(ds, kieu))) <= tran:
             break
         con = [x for x in ds if x is not m]
         if thieu(ghep(con, kieu)) <= san:
             ds, da_bo = con, [*da_bo, m.chu]
-    return ghep(ds, kieu), da_bo
+    return cuoi(ghep(ds, kieu)), da_bo
 
 
 # ───────────────────────────── cách trình bày riêng của tạp chí ─────────────────────────────
@@ -768,12 +772,13 @@ def _tom_tat_ban_gui(sach: str, gh: Optional[Mapping[str, Any]], bn: Mapping[str
     if not m:
         return sach
     dong_tk = next((d for d in m[1].split("\n") if re.match(r"\*\*Từ kho[áa]", d)), "")
+    td = VT.tu_dien(sach, bn.get("viet_tat"))
     if QD.co_noi_dung(bn.get("tom_tat")):
-        tt = _bon_phan_khai(bn["tom_tat"], en=False)
+        tt = VT.giai_nghia(_bon_phan_khai(bn["tom_tat"], en=False), td)
     else:
         kieu = "nhan_cu" if gh is None else "mot_doan" if gh.get("mot_doan") else "bon_phan"
         tt, _bo = rut_gon(m[1], gh["tom_tat"] if gh else TOM_TAT_CHUNG, kieu, thieu_k18(sach, thiet_ke, bien_the),
-                          _ten_bai(sach), loai_bai(thiet_ke, bien_the))
+                          _ten_bai(sach), loai_bai(thiet_ke, bien_the), lambda chu: VT.giai_nghia(chu, td))
     khoi = f"## TÓM TẮT\n\n{tt}\n\n"
     if gh and gh.get("song_ngu"):
         mesh = [tu_khoa_xuoi(x) for x in _ds_tu_khoa(re.sub(r"^\*\*[^*]*\*\*\s*", "", dong_tk))]
@@ -782,7 +787,8 @@ def _tom_tat_ban_gui(sach: str, gh: Optional[Mapping[str, Any]], bn: Mapping[str
         khoi += "**Từ khoá:** " + (phay.join(vi[:gh["tu_khoa"]]) + "." if vi else
                                    _cho(f"từ khoá tiếng Việt, tối đa {gh['tu_khoa']}", "tu_khoa")) + "\n\n"
         khoi += "## ABSTRACT\n\n" + (
-            _bon_phan_khai(bn["tom_tat_en"], en=True) if QD.co_noi_dung(bn.get("tom_tat_en")) else
+            VT.giai_nghia(_bon_phan_khai(bn["tom_tat_en"], en=True), VT.NGHIA_ANH)
+            if QD.co_noi_dung(bn.get("tom_tat_en")) else
             _cho(f"tóm tắt tiếng Anh, tối đa {gh['tom_tat']} từ, cùng số liệu với bản tiếng Việt", "tom_tat_en"))
         khoi += "\n\n**Keywords:** " + (phay.join(en[:gh["tu_khoa"]]) + "." if en else
                                         _cho(f"từ khoá tiếng Anh, tối đa {gh['tu_khoa']}", "tu_khoa_en")) + "\n\n"
@@ -816,13 +822,28 @@ def tach_tep(sach: str, out_dir: Path) -> Tuple[str, str]:
     return re.sub(r"\n---\s*$", "\n", chinh.rstrip()) + "\n", dau + re.sub(r"\n---\s*$", "", phu) + "\n" if phu else ""
 
 
+def _giai_nghia_than_bai(sach: str, khai: Any) -> str:
+    """Chữ viết tắt của thân bài (từ Giới thiệu tới Kết luận): giải nghĩa ở lần nhắc đầu, chú giải dưới từng bảng; bảng
+    của phần bổ sung chú giải chung một dòng."""
+    dau = re.search(r"^## (?:I|1)\. ", sach, re.M)
+    if not dau:
+        return sach
+    chinh, td = phan_chinh(sach), VT.tu_dien(sach, khai)
+    m = re.search(r"^## (?:LỜI CẢM ƠN|KHAI BÁO|TÀI LIỆU THAM KHẢO)", chinh, re.M)
+    het = m.start() if m else len(chinh)
+    than, phu = VT.chu_giai_bang(VT.giai_nghia(chinh[dau.start():het], td), sach[len(chinh):], td)
+    return chinh[:dau.start()] + than + chinh[het:] + phu
+
+
 def ap_dung(sach: str, out_dir: Path) -> str:
-    """Bản gửi đi viết theo thể lệ của tạp chí đích; tạp chí chưa đọc thể lệ thì chỉ gọn phần Tóm tắt."""
+    """Bản gửi đi viết theo thể lệ của tạp chí đích; tạp chí chưa đọc thể lệ thì chỉ gọn phần Tóm tắt và giải nghĩa chữ
+    viết tắt."""
     gh, bn = cua_de_tai(out_dir), ban_nop(out_dir)
     sach = _tom_tat_ban_gui(sach, gh, bn, *_thiet_ke(out_dir))
     cu = _ten_bai(sach)
     ten = str(bn.get("ten_bai") or cu).strip()
     if gh is None:
+        sach = _giai_nghia_than_bai(sach, bn.get("viet_tat"))
         return sach.replace(f"# {cu}\n", f"# {ten}\n", 1) if cu else sach
     dau = f"# {chu_hoa(ten) if gh.get('tieu_de_hoa') else ten}\n"
     if gh.get("song_ngu"):
@@ -834,7 +855,10 @@ def ap_dung(sach: str, out_dir: Path) -> str:
         sach = re.sub(r"(?ms)^(## TÁC GIẢ[^\n]*\n)(.*?)(?=^---\s*$|^## )", lambda m: f"{m[1]}\n{bo_hoc_vi(m[2])}\n\n",
                       sach, count=1)
         sach = tac_gia_lien_he(sach)
-    sach = chuyen_bo_sung(sach, gh, *_thiet_ke(out_dir))
+    # nghĩa của chữ viết tắt thêm vào sau cùng, vì đoạn có lần nhắc đầu có thể sang phần bổ sung; chừa sẵn số từ đó
+    them = dem_tu(phan_chinh(_giai_nghia_than_bai(sach, bn.get("viet_tat")))) - dem_tu(phan_chinh(sach))
+    sach = chuyen_bo_sung(sach, {**gh, "so_tu": gh["so_tu"] - them}, *_thiet_ke(out_dir))
+    sach = _giai_nghia_than_bai(sach, bn.get("viet_tat"))
     goc_bai = gh["loai"] == "nghien_cuu_goc"
     for a, b in _CHUONG_SO:
         b = b if goc_bai or "PHƯƠNG PHÁP" not in b else "2. PHƯƠNG PHÁP"
@@ -881,7 +905,22 @@ def loi_ban_gui(out_dir: Path, study: str) -> List[str]:
         ra.append(f"bài tự khai chưa đọc toàn văn nguồn đem đối chiếu ({len(chua)} chỗ): đọc nguồn rồi bỏ câu đó, hoặc "
                   f"bỏ nguồn — «{chua[0][:120]}»")
     ra += loi_don_vi_tac_gia(sach) + BH.loi_bang_hinh(sach)
+    la = viet_tat_chua_ro(sach, khai=ban_nop(out_dir).get("viet_tat"))
+    if la and gh and gh.get("giai_nghia_viet_tat"):
+        ra.append(f"chữ viết tắt chưa giải nghĩa: {', '.join(la[:12])} — điền {KHOA_BAN_NOP}.viet_tat "
+                  '({"ABC": "nghĩa"}; tên riêng không cần giải nghĩa thì ghi "-")')
     return ra + (KB.do_the_le(sach, gh)["vi_pham"] if gh else KB.loi_so_tom_tat(sach))
+
+
+def viet_tat_chua_ro(sach: str, khai: Any = None) -> List[str]:
+    """Chữ viết tắt trong Tóm tắt và thân bài mà cả từ điển của hệ lẫn bài đều chưa giải nghĩa."""
+    chinh = phan_chinh(sach)
+    m = _KHOI_TOM_TAT.search(chinh)
+    dau = re.search(r"^## (?:I|1)\. ", chinh, re.M)
+    het = re.search(r"^## (?:LỜI CẢM ƠN|KHAI BÁO|TÀI LIỆU THAM KHẢO)", chinh, re.M)
+    than = chinh[dau.start():het.start() if het else len(chinh)] if dau else ""
+    tt = re.sub(r"(?m)^\*\*Từ kho[áa][^\n]*$", "", m[1]) if m else ""
+    return VT.chua_giai_nghia(f"{tt}\n{than}", VT.tu_dien(sach, khai))
 
 
 def mau_ban_nop(out_dir: Path, study: str) -> Dict[str, Any]:
@@ -899,7 +938,8 @@ def mau_ban_nop(out_dir: Path, study: str) -> Dict[str, Any]:
     tk = re.search(r"^\*\*Keywords:\*\* (.+)$", khoi.get("ABSTRACT", ""), re.M)
     return {"ten_bai": _ten_bai(sach), "tom_tat": phan(khoi.get("TÓM TẮT", ""), False), "tu_khoa": [],
             "ten_bai_en": "", "tom_tat_en": phan(khoi.get("ABSTRACT", ""), True),
-            "tu_khoa_en": _ds_tu_khoa(tk[1]) if tk else [], **ban_nop(out_dir)}
+            "tu_khoa_en": _ds_tu_khoa(tk[1]) if tk else [],
+            "viet_tat": dict.fromkeys(viet_tat_chua_ro(sach), ""), **ban_nop(out_dir)}
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -927,7 +967,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     loi = loi_ban_gui(out_dir, a.study)
     for x in loi:
         print(f"  ✗ {x}")
-    if any(x.startswith("chưa điền") for x in loi):
+    import ban_nop_g7 as BN  # noqa: PLC0415
+
+    la = viet_tat_chua_ro(BN.ban_gui_di(out_dir, a.study), ban_nop(out_dir).get("viet_tat"))
+    if la and not any(x.startswith("chữ viết tắt") for x in loi):
+        print(f"  ⚪ Chữ viết tắt chưa thấy giải nghĩa: {', '.join(la[:20])} (khai ở {KHOA_BAN_NOP}.viet_tat).")
+    if any(x.startswith(("chưa điền", "chữ viết tắt")) for x in loi):
         print(f"  Khuôn để điền: python3 tools/the_le_tap_chi.py --study {a.study} --mau")
     print("Còn chỗ phải sửa." if loi else "Đạt mọi giới hạn máy đo được; số trang đo bằng Word trước khi nộp.")
     print("Cần bác sĩ kiểm chứng.")

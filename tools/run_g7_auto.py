@@ -7543,7 +7543,8 @@ _DAU_VET_NOI_BO = (
 #: từ viết hoa cả chữ để nhấn mạnh trong lời khai («KHÔNG tính», «CÓ SẴN», «THẤP») — bài báo viết thường. Chỉ nhận từ có
 #: nguyên âm mang dấu (chữ viết tắt tiếng Việt không có: BHYT, HIS, KTC, ĐTĐ, ĐLC) và các từ không dấu hay gặp
 _NHAN_MANH_RE = re.compile(r"(?<![\w-])(?=[A-ZÀ-ỸĐ]{2})(?:[A-ZĐ]*[ÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴ][A-ZÀ-ỸĐ]*"
-                           r"|CAO|LUÔN|SAU|CHUNG|TRONG|" + CTB.VE_KHONG_DAU + r")(?![\w-])")
+                           r"|CAO|LUÔN|SAU|CHUNG|TRONG|CHO|KHI|QUA|HAY|THEO|NHAU|NGAY|XA|ĐO|SAI|" + CTB.VE_KHONG_DAU
+                           + r")(?![\w-])")
 
 
 def _khoang_o_can(van: str) -> list:
@@ -12834,8 +12835,8 @@ def generate_manuscript(
         # khóa SAP) vẫn tự nhận đã kiểm soát sai lệch này.
         (
             f"*(1)* Thiết kế {_ha_dau_giua_cau(design_primary)} với "
-            f"{'kế hoạch phân tích' if design_code == 'qualitative' else 'SAP'} khóa trước khi xem dữ liệu "
-            f"(G4, khóa {g4_lock_date}) giảm sai lệch do chọn phép phân tích sau khi thấy số liệu.  "
+            f"{'kế hoạch phân tích' if design_code == 'qualitative' else 'SAP'} khoá trước khi xem dữ liệu "
+            f"(G4, khoá {g4_lock_date}) giảm sai lệch do chọn phép phân tích sau khi thấy số liệu.  "
             if g4_status == "LOCKED" and g4_lock_date
             else f"*(1)* [CẦN — SAP CHƯA khóa (G4 hiện {g4_status}); KHÔNG viết "
                  "\"SAP khóa trước khi xem dữ liệu\" cho tới khi G4 thật sự LOCKED. "

@@ -111,7 +111,8 @@ def dem(van: str, nn: str = "vi") -> Dict[str, int]:
     than = van[m.start():] if m else van
     k = re.search(rf"^{het}", than, re.M)
     than = than[:k.start()] if k else than
-    chu = [d for d in than.split("\n") if d.strip() and not re.match(r"^(?:#|\||!\[|---|\*(?:Bảng|Table) )", d)]
+    chu = [d for d in than.split("\n") if d.strip()
+           and not re.match(r"^(?:#|\||!\[|---|\*(?:Bảng|Table|Chữ viết tắt|Số ở mỗi hàng)\b)", d)]
     m = re.search(_BO_SUNG[nn], van, re.M)
     chinh, bo_sung = (van[:m.start()], van[m.start():]) if m else (van, "")
     bo_sung = re.split(r"^## (?:PHỤ LỤC|APPENDIX)", bo_sung, flags=re.M)[0]

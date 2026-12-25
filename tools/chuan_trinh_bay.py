@@ -236,6 +236,24 @@ def giu_hoa_viet_tat(s: str, i: int, tu: str) -> bool:
 _KY_HIEU_DAU_RE = re.compile(r"[\u00b5\u0370-\u03ff]|[a-z](?:[²³⁴₀-₉]|\s*[=<>≤≥])|[a-z]{1,4}[A-Z]|[a-z]{1,2}-[A-Z]")
 
 
+#: bài chẩn đoán gọi một thứ bằng một tên (26/12/2026). Sơ đồ luồng và bảng của bộ máy viết «xét nghiệm chỉ điểm», «tiêu
+#: chuẩn tham chiếu», «giá trị tiên đoán»; lời văn viết «xét nghiệm đánh giá», «chuẩn tham chiếu», «giá trị dự báo»
+_TEN_CHAN_DOAN = (
+    (re.compile(r"\b([Xx])ét nghiệm chỉ điểm\b"), r"\1ét nghiệm đánh giá"),
+    (re.compile(r"\btiêu chuẩn tham chiếu\b"), "chuẩn tham chiếu"),
+    (re.compile(r"\bTiêu chuẩn tham chiếu\b"), "Chuẩn tham chiếu"),
+    (re.compile(r"(?<=\bchuẩn tham chiếu) / (?=kết quả không xác định)"), " hoặc "),
+    (re.compile(r"\b([Gg])iá trị (?:tiên|dự) đoán (?=dương|âm)"), r"\1iá trị dự báo "),
+)
+
+
+def ten_chan_doan(chu: str) -> str:
+    """Tên gọi thống nhất của nghiên cứu chẩn đoán trong bản gửi đi và trên hình."""
+    for mau, thay in _TEN_CHAN_DOAN:
+        chu = mau.sub(thay, chu)
+    return chu
+
+
 def hoa_dau(s: str) -> str:
     """Viết hoa chữ đầu câu hoặc đầu ô bảng, trừ khi chữ đầu là ký hiệu (25/12/2026).
 

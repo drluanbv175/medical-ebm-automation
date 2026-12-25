@@ -184,7 +184,7 @@ def test_bo_tinh_tren_kich_ban_va_n_khai_sai():
     kq = CM.tinh(GT, dict(cm["tham_so"]))
     assert kq["loi"] == [] and kq["can_co"] == ["608 người"]
     # CONSORT giai thừa 2023 mục 7a: câu cỡ mẫu nêu giả định KHÔNG tương tác
-    assert "GIẢ ĐỊNH KHÔNG TƯƠNG TÁC" in kq["mo_ta"] and "Montgomery 2003" in kq["mo_ta"]
+    assert "giả định không tương tác" in kq["mo_ta"] and "Montgomery 2003" in kq["mo_ta"]
     # G3 (chủ của N) = N phân tích chia (1 − bỏ cuộc), làm tròn lên: 608 / 0,9 = 675,6 ⇒ 676 = 169 mỗi nhóm
     assert KB_GT["pi"]["G3"]["confirmed_n"] == 676 and 676 % 4 == 0
     assert (KB_GT["pi"]["G3"]["alpha"], KB_GT["pi"]["G3"]["power"]) == (cm["tham_so"]["alpha"], cm["tham_so"]["luc"])

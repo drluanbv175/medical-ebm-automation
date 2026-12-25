@@ -578,11 +578,41 @@ def _chuan_thuat_ngu(van: str, thiet_ke: str, don_vi: str = "") -> str:
     return _doi(van[:dau]) + van[dau:het] + _doi(van[het:])
 
 
+#: trích dẫn đầy đủ (tên tạp chí, năm, tập, trang) đứng giữa câu của bài dù nguồn đã có số ở danh mục tài liệu
+_HO_TAT = r"[A-ZÀ-Ỹ][\w’'-]+(?: [A-ZÀ-Ỹ][\w’'-]+)? [A-Z]{1,3}"
+_DAN_TRONG_NGOAC = re.compile(rf" \({_HO_TAT}(?:,| et al\b| và cs\b)(?:[^()\n]|\([^()\n]*\))*\)")
+_DAN_SAU_GACH = re.compile(r" — (?P<ho>[A-ZÀ-Ỹ][\w’'-]+(?: [A-ZÀ-Ỹ][\w’'-]+)?) [A-Z]{1,3}(?P<cs> et al\b| và cs\b)?\.? "
+                           r"[^\[\]\n]{5,200}?\b(?:19|20)\d\d ?;[^\[\]\n]{1,40}?(?P<so>(?: ?\[\d+\])+)")
+
+
+def _dan_gon(van: str) -> str:
+    """Trong câu chỉ để số tham khảo: «(Langan SM et al. BMJ 2018;363:k3532 [7])» ⇒ «[7]»; «công thức cho … — Dupont
+    WD. Power calculations … 1988;44:1157–68 [7]» ⇒ «công thức cho … của Dupont [7]». Không có số thì giữ nguyên.
+    26/12/2026: 28/59 bài chép nguyên trích dẫn vào câu."""
+    def _ngoac(m: "re.Match[str]") -> str:
+        so = re.findall(r"\[\d+\]", m[0])
+        return f" {''.join(so)}" if so else m[0]
+
+    def _gach(d: str) -> str:
+        m = _DAN_SAU_GACH.search(d)
+        if not m:
+            return d
+        noi = "của" if "công thức" in re.split(r"[.;] ", d[:m.start()])[-1] else "theo"
+        return f"{d[:m.start()]} {noi} {m['ho']}{' và cộng sự' if m['cs'] else ''} {m['so'].strip()}{d[m.end():]}"
+
+    return "\n".join(d if _TLTK_DONG.match(d) else _gach(_DAN_TRONG_NGOAC.sub(_ngoac, d)) for d in van.split("\n"))
+
+
 #: khối can thiệp, phơi nhiễm mà đề cương trả lời «Không áp dụng»: bài không cần khối đó
 _KHOI_KHONG_AP_DUNG = re.compile(r"^\*\*(?:Can thiệp|Phơi nhiễm)[^*\n]*:\*\*[ \t]*\n\*Mô tả [^*\n]*:\*[ \t]*\n"
                                  r"- Không áp dụng — [^\n]*\n(?:[ \t]*\n)*", re.M)
 _BANG_SAI_LECH = re.compile(r"^\| Nguồn sai lệch \| Biện pháp kiểm soát \| Chiều tác động có thể có \|[ \t]*\n"
                             r"\|[-| :]+\|[ \t]*\n((?:\|.*(?:\n|\Z))+)", re.M)
+
+
+#: khối xét nghiệm của phần Phương pháp chỉ có tên biến, khi ngay sau nó là khối đầy đủ của bài chẩn đoán
+_KHOI_XET_NGHIEM_LAP = re.compile(r"^\*\*Xét nghiệm đánh giá:\*\*[ \t]*\n\*Mô tả[^\n]*\n(?:- [^\n]*\n)+(?:[ \t]*\n)*"
+                                  r"(?=\*\*Xét nghiệm đánh giá và chuẩn tham chiếu:\*\*)", re.M)
 
 
 def _van_xuoi_phuong_phap(van: str) -> str:
@@ -599,7 +629,7 @@ def _van_xuoi_phuong_phap(van: str) -> str:
             ra.append(f"*{nguon}:* {o[1]}. {o[2]}.  ")
         return "\n".join(ra) + "\n"
 
-    van = _KHOI_KHONG_AP_DUNG.sub("", _BANG_SAI_LECH.sub(_dong, van))
+    van = _KHOI_XET_NGHIEM_LAP.sub("", _KHOI_KHONG_AP_DUNG.sub("", _BANG_SAI_LECH.sub(_dong, van)))
     than = van.find("\n## I. ")
     i = van.find(" (RCT)", max(than, 0))
     return van if than < 0 or i < 0 else van[:i + 6] + van[i + 6:].replace(" (RCT)", "")
@@ -624,6 +654,85 @@ def _mot_ten_thiet_ke(van: str) -> str:
 
     mau = re.compile(khac, re.I)
     return mau.sub(_doi, van[:dau]) + van[dau:het] + mau.sub(_doi, van[het:])
+
+
+#: một bài, một cách viết (26/12/2026): chữ của bộ sinh, của khâu G6 và của người viết gặp nhau trong cùng một bài
+_NHAN_THAM_DO = re.compile(r"^(\*\*)Nhóm nhỏ tiền định: ([^—*\n]+?) — _Phân tích thăm dò:[^_\n]*_\*\*", re.M)
+_DAU_PHAN_NHOM = re.compile(r"^\*\*Phân nhóm (?:tiền định|định trước):\*\*[ \t]*\n", re.M)
+_NHAN_THAM_DO_KHAC = re.compile(r"^(\*\*)([^\n]+?) — _Phân tích thăm dò:[^_\n]*_\*\*", re.M)
+_CAU_THAM_DO = ("Phân tích thăm dò: giá trị p chưa hiệu chỉnh cho nhiều phép so sánh, chỉ để tạo giả thuyết, không "
+                "dùng để kết luận.  \n")
+_CAU_NHAN_THAM_DO = _CAU_THAM_DO.replace("Phân tích thăm dò:", "Phân tích ghi «thăm dò»:")
+
+
+def _dau_toan(m: "re.Match[str]") -> str:
+    return f" {'−' if m[1] == '-' else m[1]} "
+
+
+_MOT_KIEU = (
+    (re.compile(r"\bNhóm nhỏ (?:tiền định: )?hiệu năng\b"), "Hiệu năng"),
+    (re.compile(r"\bNhóm nhỏ tiền định: ([^—*\]\n]+?) — ([^\s—][^—\]\n]*)"),
+     lambda m: f"Phân nhóm {m[1]}: {_ha_dau(m[2])}"),
+    (re.compile(r"\bNhóm nhỏ tiền định: "), "Phân nhóm "),
+    (re.compile(r"\bNhóm nhỏ\b"), "Phân nhóm"),
+    (re.compile(r"(?<!thảo luận )\bnhóm nhỏ\b(?! hơn)"), "phân nhóm"),
+    (re.compile(r"\btiền định\b"), "định trước"),
+    # «của đề tài», «đề tài này» là chữ của hồ sơ; tên vai và mã số đề tài giữ nguyên
+    (re.compile(r"(?<!chủ nhiệm )(?<!mã )(?<!tên )(?<!mã số )\bđề tài\b(?! (?:cấp|mã|số)\b|:)"), "nghiên cứu"),
+    (re.compile(r"\bAUROC\b"), "AUC"),
+    # một thuật ngữ tiếng Việt cho mỗi khái niệm, đúng tên ở từ điển chữ viết tắt (OR: tỷ số chênh, HR: tỷ số nguy cơ
+    # tức thời); trước đó cùng một bài viết «odds» ở câu kết luận và «tỷ số chênh» ở chú giải
+    (re.compile(r"\blog-odds\b"), "logarit số chênh"),
+    (re.compile(r"(?<!proportional )\bodds\b(?! ratio)"), "số chênh"),
+    (re.compile(r"\bCox proportional hazards \(HR\) \+ Kaplan–Meier, log-rank\b"),
+     "hồi quy Cox nguy cơ tỷ lệ (HR); Kaplan–Meier và kiểm định log-rank"),
+    (re.compile(r"\bhazard tỷ lệ\b"), "nguy cơ tỷ lệ"),
+    (re.compile(r"\bhazard\b"), "nguy cơ tức thời"),
+    (re.compile(r"\bphân tích chính là complete case \(([^()\n]+)\)(?: cho dữ liệu thiếu)?"),
+     r"phân tích chính dùng \1 (complete case)"),
+    (re.compile(r"\(complete case \+ (?=gán đa trị|MI\b)"), "(ca đầy đủ và "),
+    (re.compile(r"(?<=\(không gán đa trị\) đối chiếu )MI\b"), "gán đa trị"),
+    (re.compile(r"\bcalibration-in-the-large\b"), "hiệu chuẩn tổng thể"),
+    (re.compile(r"(?<!\()\bmeta-regression\b"), "hồi quy gộp (meta-regression)"),
+    (re.compile(r"\bStepped-wedge design(?=:)"), "Thiết kế bậc thang"),
+    (re.compile(r"\bpilot/feasibility RCT\b"), "pilot/feasibility"),
+    (re.compile(r"\bĐã áp design effect cụm \(DE=([^\n]+?)=([\d,]+), m=([\d,]+), ICC=([\d,]+)\): n ([\d.]+)→"
+                r"([\d.]+) \(~(\d+) cụm\)"),
+     lambda m: f"Hiệu chỉnh theo cụm với hệ số thiết kế (DE) bằng {re.sub(' *([+×−-]) *', _dau_toan, m[1])} = {m[2]}, "
+               f"trong đó m = {m[3]} người mỗi cụm và ICC = {m[4]}: số người tăng từ {m[5]} lên {m[6]}, khoảng "
+               f"{m[7]} cụm"),
+    (re.compile(r"\bkhóa\b"), "khoá"),
+    (re.compile(r"\b([Bb])ệnh-([Cc])hứng\b"), r"\1ệnh–\2hứng"),
+    (re.compile(r"(?<![\w/&?.])([Nn])=(?=\d)"), r"\1 = "),
+    (re.compile(r"\bWriting - (?=original|review)"), "Writing – "),
+    # «(Độ đàn hồi gan (kPa)):» ⇒ «(Độ đàn hồi gan, kPa):»
+    (re.compile(r"^(\*[^*()\n]+ \([^()\n]+?) \(([^()\n]+)\)\)(?=:\*)", re.M), r"\1, \2)"),
+)
+
+
+def _mot_kieu_viet(van: str) -> str:
+    """Hai cách viết của cùng một chữ về một cách; danh mục tài liệu giữ chữ của nguồn. 59/59 bài lẫn «khoá» với
+    «khóa», 47 bài gọi cùng một phân tích là «nhóm nhỏ» ở bảng và «phân nhóm» ở lời văn, 41 bài viết cả «N = 786» lẫn
+    «N=262». Lời dặn «thăm dò» lặp ở tên từng phân tích (một bài 14 lần) nay nói một lần ở trước phân tích đầu tiên."""
+    dau = van.find(TIEU_DE_TLTK)
+    dau = len(van) if dau < 0 else dau
+    het = van.find("\n## ", dau + 5)
+    het = len(van) if het < 0 else het
+
+    def _doi(chu: str) -> str:
+        chu, n = _NHAN_THAM_DO.subn(r"\1Phân nhóm \2**", chu)
+        if n:
+            chu = _DAU_PHAN_NHOM.sub(lambda m: f"{m[0]}\n{_CAU_THAM_DO}", chu, count=1)
+        dau_tien = _NHAN_THAM_DO_KHAC.search(chu)
+        if dau_tien:
+            i = dau_tien.start()
+            chu = f"{chu[:i]}{_CAU_NHAN_THAM_DO}\n" + _NHAN_THAM_DO_KHAC.sub(
+                lambda m: f"{m[1]}{f'{m[2][:-1]}; thăm dò)' if m[2].endswith(')') else f'{m[2]} (thăm dò)'}**", chu[i:])
+        for mau, thay in _MOT_KIEU:
+            chu = mau.sub(thay, chu)
+        return CTB.ten_chan_doan(chu)
+
+    return _doi(van[:dau]) + van[dau:het] + _doi(van[het:])
 
 
 def _nhom_cua(out_dir: Path, nhan: Mapping[str, Any]) -> Dict[str, str]:
@@ -1507,8 +1616,10 @@ def ban_sach(van: str, out_dir: Path, study: str, the_le: bool = True) -> Tuple[
                            _don_vi_bai(Path(out_dir)))
     # 24/12/2026: lời người viết trả lời ô chờ vào SAU bước hạ chữ hoa của bộ sinh («— CHƯA chứng minh được…»)
     moi = _HOA_NHAN_MANH.sub(_ha_nhan_manh, G7.ha_chu_nhan_manh_g7(moi))
-    moi = re.sub(r"\n{3,}", "\n\n", _CO_CHE_BO.sub("", _gop_trich_dan(moi))).strip() + "\n"
-    moi = BH.hoan_thien(_dau_tru(_mot_ten_thiet_ke(_cham_cuoi_doan(_van_xuoi_phuong_phap(_mot_don_vi(moi))))))
+    moi = re.sub(r"\n{3,}", "\n\n", _CO_CHE_BO.sub("", _gop_trich_dan(_dan_gon(moi)))).strip() + "\n"
+    # bảng nguồn sai lệch vừa thành đoạn văn: chữ hoa nhấn mạnh trong đó giờ mới hạ được
+    moi = G7.ha_chu_nhan_manh_g7(_van_xuoi_phuong_phap(_mot_don_vi(moi)))
+    moi = _mot_kieu_viet(BH.hoan_thien(_dau_tru(_mot_ten_thiet_ke(_cham_cuoi_doan(moi)))))
     if the_le:
         import the_le_tap_chi as TL  # noqa: PLC0415 — hai mô-đun gọi nhau
 
@@ -1567,6 +1678,8 @@ _DOAN_THIEU_CHAM = re.compile(
     r"^(?!\s*(?:[|#>!]|[-*•]\s|\d+\.\s|\*{1,2}(?:Bảng|Hình|Biểu đồ|Từ khoá|Tác giả)\b"
     r"|\*\*[^*]+\*\*(?:\s*\([^()]*\))?\s*$))"
     r"(?P<d>.{39,}[\w)»%])(?P<s>[ \t]*)$")
+#: lời khai thường ngắn («Không có tài trợ bên ngoài»)
+_KHAI_THIEU_CHAM = re.compile(r"^(?P<d>[^\s*#|>!\[-][^\n]{9,}[\w)»%])(?P<s>[ \t]*)$")
 #: phần không viết thành câu: khối tác giả, danh mục tài liệu, bảng kiểm ở phụ lục
 _PHAN_KHONG_CAU = ("## TÁC GIẢ", "## TÀI LIỆU", "## PHỤ LỤC", "## CHÚ THÍCH", "## DANH MỤC")
 
@@ -1579,7 +1692,8 @@ def _cham_cuoi_doan(van: str) -> str:
     phan = ""
     for d in van.split("\n"):
         phan = d if d.startswith("## ") else phan
-        m = None if phan.startswith(_PHAN_KHONG_CAU) or ": Conceptualization" in d else _DOAN_THIEU_CHAM.match(d)
+        mau = _KHAI_THIEU_CHAM if phan.startswith("## KHAI BÁO") else _DOAN_THIEU_CHAM
+        m = None if phan.startswith(_PHAN_KHONG_CAU) or ": Conceptualization" in d else mau.match(d)
         ra.append(f"{m['d']}.{m['s']}" if m else d)
     return "\n".join(ra)
 

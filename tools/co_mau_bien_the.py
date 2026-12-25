@@ -1732,8 +1732,8 @@ def _tinh_giai_thua(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
              f"lực mẫu {_pt(kq['luc_a'])} phát hiện hiệu số {_vs(abs(da))} của yếu tố A và {_pt(kq['luc_b'])} "
              f"phát hiện hiệu số {_vs(abs(db))} của yếu tố B trong phân tích giai thừa (hiệu chỉnh yếu tố kia), "
              f"độ lệch chuẩn {_vs(sd)}{ancova}; công thức N = 4(z₁₋α/₂ + z₁₋β)²σ²(1 − ρ²)/Δ² cho mỗi yếu tố, lấy "
-             f"N lớn hơn (Montgomery 2003), α hai phía {_vs(alpha)} cho mỗi so sánh chính; GIẢ ĐỊNH KHÔNG TƯƠNG "
-             f"TÁC giữa hai yếu tố — phát hiện tương tác cùng độ lớn cần khoảng 4 lần cỡ mẫu{tuong_tac}")
+             f"N lớn hơn (Montgomery 2003), α hai phía {_vs(alpha)} cho mỗi so sánh chính; giả định không tương "
+             f"tác giữa hai yếu tố — phát hiện tương tác cùng độ lớn cần khoảng 4 lần cỡ mẫu{tuong_tac}")
     return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [_nghin(kq["n"]) + " người"]}
 
 
