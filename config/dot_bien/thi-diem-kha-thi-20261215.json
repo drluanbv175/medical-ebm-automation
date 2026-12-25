@@ -29,8 +29,8 @@
    "ma": "TD-BT-QUAN-THE-PHAN-TICH",
    "chot": "[Thí điểm] Sổ biến thể khai câu quần thể phân tích CHÍNH theo từng chỉ số khả thi",
    "tep": "tools/bien_the_thiet_ke.py",
-   "cu": "            \"quan_the_phan_tich\": (\"Mọi người được ngẫu nhiên hoá, theo nhóm được phân bổ — mẫu số chung của các \"",
-   "moi": "            \"_bo_quan_the\": (\"Mọi người được ngẫu nhiên hoá, theo nhóm được phân bổ — mẫu số chung của các \"",
+   "cu": "            \"quan_the_phan_tich\": (\"Mọi người được ngẫu nhiên hoá, theo nhóm được phân bổ, là mẫu số của tỷ lệ giữ \"",
+   "moi": "            \"_bo_quan_the\": (\"Mọi người được ngẫu nhiên hoá, theo nhóm được phân bổ, là mẫu số của tỷ lệ giữ \"",
    "test": "tests/test_bien_the_thi_diem_20261215.py"
   },
   {

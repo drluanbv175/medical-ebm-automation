@@ -1,0 +1,109 @@
+{
+ "ghi_chu": "Bài thử nghiệm thí điểm (26/12/2026): SAP nói một mẫu số cho mỗi chỉ số, bản thảo in mẫu số là người thuộc diện đo, câu tác hại nêu nhóm, kết luận nói chỉ số nào đạt mức nào của tiêu chí chuyển tiếp.",
+ "dot_bien": [
+  {
+   "ma": "TDM-SAP-MAU-SO",
+   "chot": "[Thí điểm 26/12] SAP nói một mẫu số cho mỗi chỉ số khả thi",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "theo nhóm được phân bổ, là mẫu số của tỷ lệ giữ \"",
+   "moi": "theo nhóm được phân bổ, là mẫu số chung của tỷ lệ giữ \"",
+   "test": "tests/test_thi_diem_mau_so_va_chuyen_tiep_20261226.py::test_sap_thi_diem_noi_mot_mau_so_cho_moi_chi_so"
+  },
+  {
+   "ma": "TDM-G6-NOI",
+   "chot": "[Thí điểm 26/12] G6 đọc câu nhánh từ từ điển của đề tài",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "them_thuoc_dien(ds_ty_le, df, BPS.doc_danh_muc_tu_dien(out_dir, args.study).nhanh)",
+   "moi": "them_thuoc_dien(ds_ty_le, df, {})",
+   "test": "tests/test_thi_diem_mau_so_va_chuyen_tiep_20261226.py::test_g6_doc_cau_nhanh_tu_tu_dien_cua_de_tai"
+  },
+  {
+   "ma": "TDM-G6-NGOAI-DIEN",
+   "chot": "[Thí điểm 26/12] có người ngoài diện mà vẫn có số thì không ghi",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "        if not df[r[\"cot\"]].notna().to_numpy()[~thoa].any():",
+   "moi": "        if len(df):",
+   "test": "tests/test_thi_diem_mau_so_va_chuyen_tiep_20261226.py::test_g6_khong_ghi_so_thuoc_dien_khi_khong_chac"
+  },
+  {
+   "ma": "TDM-G6-DEM",
+   "chot": "[Thí điểm 26/12] đếm người thuộc diện, không đếm người có số",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "r[\"n_thuoc_dien\"] = int(thoa.sum())",
+   "moi": "r[\"n_thuoc_dien\"] = int(r[\"n\"])",
+   "test": "tests/test_thi_diem_mau_so_va_chuyen_tiep_20261226.py::test_g6_dem_nguoi_thuoc_dien_theo_cau_nhanh"
+  },
+  {
+   "ma": "TDM-G7-MAU-SO",
+   "chot": "[Thí điểm 26/12] bản thảo in mẫu số là người thuộc diện đo",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "{_so_g6(dien.get(c, tt['n_total']))}",
+   "moi": "{_so_g6(tt['n_total'])}",
+   "test": "tests/test_thi_diem_mau_so_va_chuyen_tiep_20261226.py::test_ban_thao_in_mau_so_la_nguoi_thuoc_dien"
+  },
+  {
+   "ma": "TDM-G7-CHU-THICH",
+   "chot": "[Thí điểm 26/12] bản thảo nói mẫu số là gì",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "(\"; mẫu số là số người thuộc diện đo chỉ số đó\" if dien else \"\")",
+   "moi": "\"\"",
+   "test": "tests/test_thi_diem_mau_so_va_chuyen_tiep_20261226.py::test_ban_thao_in_mau_so_la_nguoi_thuoc_dien"
+  },
+  {
+   "ma": "TDM-TH-NHOM",
+   "chot": "[Thí điểm 26/12] hai tỷ lệ cùng tên thì nêu nhóm",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "f\"{ten} ở {g}\" if nhieu and g else ten",
+   "moi": "ten",
+   "test": "tests/test_thi_diem_mau_so_va_chuyen_tiep_20261226.py::test_cau_tac_hai_cua_thi_diem_neu_nhom_va_khong_noi_loi_ich"
+  },
+  {
+   "ma": "TDM-TH-MOT",
+   "chot": "[Thí điểm 26/12] chỉ một tỷ lệ thì không kèm nhóm",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "if nhieu and g else ten",
+   "moi": "if g else ten",
+   "test": "tests/test_thi_diem_mau_so_va_chuyen_tiep_20261226.py::test_mot_phan_tich_thi_ten_bien_co_khong_kem_nhom"
+  },
+  {
+   "ma": "TDM-TH-LOI-ICH",
+   "chot": "[Thí điểm 26/12] thí điểm không nói lợi ích về hiệu quả",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        if _la_thi_diem(self.kb):  # thí điểm không ước lượng",
+   "moi": "        if not ve:  # thí điểm không ước lượng",
+   "test": "tests/test_thi_diem_mau_so_va_chuyen_tiep_20261226.py::test_cau_tac_hai_cua_thi_diem_neu_nhom_va_khong_noi_loi_ich"
+  },
+  {
+   "ma": "TDM-CT-BANG",
+   "chot": "[Thí điểm 26/12] đúng bằng ngưỡng là đạt mức tiến hành",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "muc[0 if u[\"uoc\"] >= di else 1",
+   "moi": "muc[0 if u[\"uoc\"] > di else 1",
+   "test": "tests/test_thi_diem_mau_so_va_chuyen_tiep_20261226.py::test_muc_dat_cua_tieu_chi_chuyen_tiep_doc_tu_so_g6"
+  },
+  {
+   "ma": "TDM-CT-KHONG",
+   "chot": "[Thí điểm 26/12] dưới ngưỡng sửa đổi là không tiến hành",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "else 1 if u[\"uoc\"] >= sua else 2]",
+   "moi": "else 1]",
+   "test": "tests/test_thi_diem_mau_so_va_chuyen_tiep_20261226.py::test_muc_dat_cua_tieu_chi_chuyen_tiep_doc_tu_so_g6"
+  },
+  {
+   "ma": "TDM-CT-KET",
+   "chot": "[Thí điểm 26/12] một chỉ số không đạt thì chưa tiến hành",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "khi chưa thiết kế lại\" if muc[2] in theo else",
+   "moi": "khi chưa thiết kế lại\" if not theo else",
+   "test": "tests/test_thi_diem_mau_so_va_chuyen_tiep_20261226.py::test_muc_dat_cua_tieu_chi_chuyen_tiep_doc_tu_so_g6"
+  },
+  {
+   "ma": "TDM-CT-KET-LUAN",
+   "chot": "[Thí điểm 26/12] kết luận nói chỉ số nào đạt mức nào",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "                                            \"{cau_chuyen_tiep}.\"),",
+   "moi": "                                            \"xem Bảng 2.\"),",
+   "test": "tests/test_thi_diem_mau_so_va_chuyen_tiep_20261226.py::test_ket_luan_va_ham_y_cua_thi_diem_neu_muc_dat"
+  }
+ ]
+}

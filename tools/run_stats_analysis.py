@@ -4021,6 +4021,25 @@ def ty_le_wilson_cum(df: pd.DataFrame, col: str, nguong: float | None = None,
     return out
 
 
+def them_thuoc_dien(ds: list, df: pd.DataFrame, nhanh: dict) -> list:
+    """Ghi `n_thuoc_dien` — số người THUỘC DIỆN ĐO — vào từng tỷ lệ có Branching Logic trong từ điển của đề tài.
+
+    26/12/2026 (đọc bài thử nghiệm thí điểm): tuân thủ tin nhắn chỉ hỏi ở nhóm nhận tin còn ở lại, bản thảo in «25/60»
+    như thể 35 người thiếu dữ liệu. Nhánh không đánh giá được, hay có người ngoài diện mà vẫn có số ⇒ không ghi: thà
+    giữ mẫu số chung còn hơn in một số người thuộc diện sai."""
+    for r in ds:
+        bt = nhanh.get(r.get("cot"))
+        if not bt or "error" in r:
+            continue
+        try:
+            thoa, _duoc = _mat_na_nhanh(df, bt)
+        except LoiGanDaTri:
+            continue
+        if not df[r["cot"]].notna().to_numpy()[~thoa].any():
+            r["n_thuoc_dien"] = int(thoa.sum())
+    return ds
+
+
 def format_ty_le_text(ds: list) -> str:
     lines = ["BẢNG 1b — TỶ LỆ + KTC 95% WILSON (Mục tiêu mô tả)", "=" * 70]
     for r in ds:
@@ -5900,6 +5919,10 @@ def main():
     if args.ty_le:
         ds_ty_le = [ty_le_wilson_cum(df, c, args.nguong_ty_le, cot_cum, args.mau_so_toi_thieu, args.mau_so_mo_ta)
                     for c in args.ty_le]
+        try:
+            them_thuoc_dien(ds_ty_le, df, BPS.doc_danh_muc_tu_dien(out_dir, args.study).nhanh)
+        except (BPS.KhongDoDuoc, BPS.TuChoi, BPS.LoiCongThuc, OSError):
+            pass  # không đọc được từ điển: tỷ lệ giữ nguyên, bản thảo dùng số người chung làm mẫu số
         summary["ty_le"] = ds_ty_le
         (prefix.parent / f"{args.gate}_table1b_proportions.txt").write_text(
             format_ty_le_text(ds_ty_le), encoding="utf-8", newline="\n")

@@ -139,7 +139,7 @@ def test_ban_thao_in_cau_mau_so_thay_cau_du_du_lieu():
                                 "van_ban": json.dumps(tt)}, sap={"du_lieu_thieu": "Gán đa trị m = 20"})
     s1 = "\n".join(kq["s1"])
     assert ("Số người có dữ liệu của từng chỉ số: `tuan_thu` 30/60; `con_theo_doi` 60/60; mỗi tỷ lệ tính trên đúng số "
-            "người này, không dùng giá trị gán") in s1
+            "người có dữ liệu, không dùng giá trị gán") in s1
     assert "Đủ dữ liệu mọi biến phân tích" not in s1
 
 

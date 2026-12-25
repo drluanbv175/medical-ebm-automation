@@ -7144,9 +7144,12 @@ def dung_ket_qua_tu_g6(g6: dict, tu_dien: Optional[list] = None, dac_ta_chinh: O
                   f"{' ' + _mot_dong(tu['dong']) if tu else ''}{pct} {N}  ")
         s1 += _cau_khong_gan(tt, md, sap)
     if mau := _mau_so_tung_ty_le_g6(tt):
+        # 26/12/2026: chỉ số chỉ hỏi ở một phần người tham gia thì mẫu số là số người thuộc diện đo (G6 `n_thuoc_dien`)
+        dien = {r["cot"]: r["n_thuoc_dien"] for r in tt["ty_le"] if isinstance(r.get("n_thuoc_dien"), int)}
         s1.append("Số người có dữ liệu của từng chỉ số: "
-                  + "; ".join(f"`{c}` {_so_g6(n)}/{_so_g6(tt['n_total'])}" for c, n in mau)
-                  + "; mỗi tỷ lệ tính trên đúng số người này"
+                  + "; ".join(f"`{c}` {_so_g6(n)}/{_so_g6(dien.get(c, tt['n_total']))}" for c, n in mau)
+                  + ("; mẫu số là số người thuộc diện đo chỉ số đó" if dien else "")
+                  + "; mỗi tỷ lệ tính trên đúng số người có dữ liệu"
                   + (", không dùng giá trị gán" if _sap_dinh_gan(sap) else "") + f" {N}  ")
     s1 += _dong_thieu_ngoai_bang_1(tt) + _dong_thieu_dac_thu(tt, sap) + _dong_thieu_pls(tt)
 

@@ -1848,7 +1848,11 @@ def _thi_diem(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]: 
                   "cot_du_du_lieu": f"du_du_lieu_t{th}", "ket_cuc": f"kiem_soat_t{th}", "ha": f"ha_tt_t{th}",
                   "nguong": 140, "giu_chan": p["giu_chan"], "tuan_thu": p["tuan_thu"],
                   "du_du_lieu": p["du_du_lieu"], "p_nhom": p["p_nhom"],
-                  "mat_khi_khong_giu": ["tuan_thu_tin_nhan", f"kiem_soat_t{th}", f"ha_tt_t{th}"]}})
+                  "mat_khi_khong_giu": ["tuan_thu_tin_nhan", f"kiem_soat_t{th}", f"ha_tt_t{th}"],
+                  # tên, ngưỡng dưới của «tiến hành có sửa đổi», ngưỡng dưới của «tiến hành» (%), đúng câu `chuyen_tiep`
+                  "chuyen_tiep": {f"giu_chan_t{th}": ("giữ chân", 65, 80),
+                                  "tuan_thu_tin_nhan": ("tuân thủ tin nhắn", 50, 70),
+                                  f"du_du_lieu_t{th}": ("đủ dữ liệu", 70, 85)}}})
     bc = ("0, Không | 1, Có", "", "", "")
     td["bien_so"] = {
         "bo_bien": [
@@ -2069,11 +2073,11 @@ def _ho_so_thi_diem(goc: Dict[str, Any], th: int) -> Dict[str, Any]:  # noqa: PL
     tl = "tl_{}"
     hs["dien_giai"] = {
         "bang": [_dong(f"Giữ chân tới tháng {th}", "Tỷ lệ, %, KTC 95% Wilson", f"ty_le:{gc}", "G6",
-                       "So với tiêu chí chuyển tiếp: ≥ 80% tiến hành, 65–79% tiến hành có sửa đổi"),
+                       f"{{ct_{gc}}} (≥ 80% tiến hành, 65–79% tiến hành có sửa đổi)"),
                  _dong("Tuân thủ tin nhắn (nhóm tin nhắn)", "Tỷ lệ, %, KTC 95% Wilson", f"ty_le:{gk}", "G6",
-                       "So với tiêu chí chuyển tiếp: ≥ 70% tiến hành, 50–69% tiến hành có sửa đổi"),
+                       f"{{ct_{gk}}} (≥ 70% tiến hành, 50–69% tiến hành có sửa đổi)"),
                  _dong("Đủ dữ liệu kết cục lâm sàng", "Tỷ lệ, %, KTC 95% Wilson", f"ty_le:{du}", "G6",
-                       "So với tiêu chí chuyển tiếp: ≥ 85% tiến hành, 70–84% tiến hành có sửa đổi"),
+                       f"{{ct_{du}}} (≥ 85% tiến hành, 70–84% tiến hành có sửa đổi)"),
                  _dong(f"Kiểm soát huyết áp tháng {th} — nhóm tin nhắn", "Tỷ lệ, %, KTC 95% Wilson", f"ty_le:{kc}",
                        "G6_KC_tin_nhan", "Mô tả — ước lượng tham số, không kiểm định"),
                  _dong(f"Kiểm soát huyết áp tháng {th} — nhóm chăm sóc thường quy", "Tỷ lệ, %, KTC 95% Wilson",
@@ -2098,8 +2102,7 @@ def _ho_so_thi_diem(goc: Dict[str, Any], th: int) -> Dict[str, Any]:  # noqa: PL
                   "tự báo cáo nên có thể bị sai lệch theo hướng cao. Quy trình tuyển, gửi tin nhắn và đo kết cục áp "
                   "dụng lại được cho thử nghiệm xác định ở phòng khám có cách tổ chức tương tự; tỷ lệ giữ chân và "
                   "tuân thủ thì phải đo lại khi thêm cơ sở mới."),
-        "muc_5": ("Hàm ý: các chỉ số khả thi được đối chiếu với tiêu chí chuyển tiếp định trước để quyết định tiến "
-                  "hành thử nghiệm xác định, tiến hành có sửa đổi hay không tiến hành; sửa đổi đề xuất cho thử "
+        "muc_5": ("Hàm ý: theo tiêu chí chuyển tiếp định trước, {cau_chuyen_tiep}; sửa đổi đề xuất cho thử "
                   "nghiệm xác định gồm gọi nhắc hẹn trước lần khám tháng 3 và nhật ký đọc tin nhắn tự động. "
                   "Không kết luận hiệu quả của tin nhắn từ thí điểm.")}
     tl7 = dict(hs["tra_loi_G7"])
@@ -2111,8 +2114,8 @@ def _ho_so_thi_diem(goc: Dict[str, Any], th: int) -> Dict[str, Any]:  # noqa: PL
         r"^conclusions?$|2.3 cau tom tat": (f"Thử nghiệm ngẫu nhiên thí điểm tin nhắn nhắc uống thuốc cho tỷ lệ giữ "
                                             f"chân người tham gia tới tháng {th} là {{{tl.format(gc)}}}% (KTC 95% "
                                             f"{{{tl.format(gc)}_duoi}}–"
-                                            f"{{{tl.format(gc)}_tren}}%); quyết định tiến hành thử nghiệm xác định "
-                                            "theo tiêu chí chuyển tiếp định trước."),
+                                            f"{{{tl.format(gc)}_tren}}%). Theo tiêu chí chuyển tiếp định trước, "
+                                            "{cau_chuyen_tiep}."),
         r"khong chua ket cuc phu": (f"Tuân thủ tin nhắn, đủ dữ liệu và kiểm soát huyết áp tháng {th} theo nhóm được "
                                     "báo cáo mô tả kèm KTC 95% Wilson theo SAP §4"),
         r"mesh terms": "Hypertension; Text Messaging; Medication Adherence; Pilot Projects; Feasibility Studies"})

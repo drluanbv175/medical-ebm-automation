@@ -1877,6 +1877,11 @@ def lich_da_dien_ra(kb: Mapping[str, Any], hom_nay: date) -> Tuple[Dict[str, Any
     return moi, {"tu": tu, "den": den, "tuyen_den": min(tuyen_den, den)}
 
 
+def _la_thi_diem(kb: Mapping[str, Any]) -> bool:
+    """Kịch bản thử nghiệm thí điểm: chỉ ước lượng chỉ số khả thi, không có hiệu quả để cân nhắc cùng tác hại."""
+    return bool((kb.get("bien_the") or {}).get("thi_diem"))
+
+
 class TronVong:
     """Một đề tài trên bản sao tạm `repo` (đã có tools/app/config/templates). `chay` tiêm được để test khung."""
 
@@ -4090,7 +4095,8 @@ class TronVong:
             # 04/12/2026: tác hại dạng tỷ lệ theo TỪNG điều kiện (RCT bắt chéo) — mỗi điều kiện một dòng
             bang_dg += [{"ket_cuc": f"Tác hại: {ten}", "thuoc_do": "Tỷ lệ người có biến cố (%), KTC 95% Wilson",
                          "lay": f"ty_le:{ty['cot']}", "gate": f"G6_{pid}",
-                         "y_nghia": "Mô tả theo điều kiện, không kiểm định — cân nhắc cùng lợi ích"}
+                         "y_nghia": ("Chỉ mô tả, không so sánh giữa hai nhóm" if _la_thi_diem(self.kb) else
+                                     "Mô tả theo điều kiện, không kiểm định — cân nhắc cùng lợi ích")}
                         for pid, ten, ty in self._ton_hai_ty_le_g6()]
         khac = DG.do_nhay_khac_ket_luan(self.study, self.out)
         for r in bang_dg:
@@ -4452,6 +4458,7 @@ class TronVong:
                 gt.update({ten: self._so_vn(u["uoc"], u["so_le"]), f"{ten}_duoi": self._so_vn(u["ci"][0], u["so_le"]),
                            f"{ten}_tren": self._so_vn(u["ci"][1], u["so_le"])})
         gt["cau_ton_hai"] = self._cau_ton_hai()
+        gt.update(self._gia_tri_chuyen_tiep())
         gt["kc_phu_khong_phan_tich"] = self._kc_phu_khong_phan_tich()
         if pc.get("group_1"):
             gt.update({"n1": pc["group_1"].get("n"), "n0": (pc.get("group_0") or {}).get("n"),
@@ -4632,7 +4639,7 @@ class TronVong:
         import chay_sap_g6 as CS6  # noqa: PLC0415
 
         khai = {d[3]: self._ten_ton_hai(d[1]) for d in (self.kb.get("bien_so") or {}).get("ma_tran") or ()}
-        ra = []
+        ra, nhom = [], []
         for pt in _doc_json(self.out / CS6.TEP_DAC_TA).get("phan_tich") or []:
             ts = pt.get("tham_so") if isinstance(pt, dict) else None
             if not isinstance(ts, dict) or str(pt.get("sap_muc") or "").strip() != "§15" or not ts.get("ty_le"):
@@ -4640,6 +4647,36 @@ class TronVong:
             for ty in _doc_json(self.out / f"G6_{pt.get('id')}_analysis_summary.json").get("ty_le") or []:
                 if isinstance(ty, dict) and not ty.get("error") and ty.get("ty_le") is not None:
                     ra.append((str(pt.get("id")), khai.get(ty.get("cot"), str(ty.get("cot"))), ty))
+                    nhom.append(str(pt.get("mo_ta") or "").partition(" — ")[2].strip())
+        # 26/12/2026: một biến cố đo ở nhiều phân tích (mỗi nhóm một phân tích) ⇒ tên kèm nhóm; bài thí điểm từng in
+        # hai tỷ lệ «người có biến cố bất lợi» liền nhau mà không nói của nhóm nào
+        lap = [sum(x[2]["cot"] == ty["cot"] for x in ra) > 1 for _id, _ten, ty in ra]
+        return [(pid, f"{ten} ở {g}" if nhieu and g else ten, ty) for (pid, ten, ty), g, nhieu in zip(ra, nhom, lap)]
+
+    def _gia_tri_chuyen_tiep(self) -> Dict[str, str]:
+        """Mức đạt của từng chỉ số khả thi theo tiêu chí chuyển tiếp định trước (CONSORT Pilot 2016 mục 22a), từ số G6.
+
+        26/12/2026: bài in ngưỡng cạnh số và kết luận «quyết định … theo tiêu chí chuyển tiếp định trước» nhưng không
+        nói chỉ số nào đạt mức nào, người đọc phải tự đối chiếu. Khoá `ct_<cột>` cho bảng, `cau_chuyen_tiep` cho lời
+        văn."""
+        khai = ((self.kb.get("bien_the") or {}).get("thi_diem") or {}).get("chuyen_tiep") or {}
+        muc = ("đạt mức tiến hành", "ở mức tiến hành có sửa đổi", "ở mức không tiến hành")
+        theo: Dict[str, List[str]] = {}
+        ra = {}
+        for cot, (ten, sua, di) in khai.items():
+            u = self._uoc_luong(f"ty_le:{cot}", "G6")
+            if not u:
+                return {}
+            m = muc[0 if u["uoc"] >= di else 1 if u["uoc"] >= sua else 2]
+            ra[f"ct_{cot}"] = m[0].upper() + m[1:]
+            theo.setdefault(m, []).append(ten)
+        if not ra:
+            return {}
+        ket = ("nên chưa tiến hành thử nghiệm xác định khi chưa thiết kế lại" if muc[2] in theo else
+               "nên thử nghiệm xác định được tiến hành sau khi sửa đổi" if muc[1] in theo else
+               "nên tiến hành thử nghiệm xác định")
+        ra["cau_chuyen_tiep"] = "; ".join(f"tỷ lệ {', '.join([*theo[m][:-2], ' và '.join(theo[m][-2:])])} {m}"
+                                          for m in muc if m in theo) + f", {ket}"
         return ra
 
     def _cau_ton_hai(self) -> str:
@@ -4654,6 +4691,8 @@ class TronVong:
             ve = "; ".join(self._tom_ty_le_ton_hai(ten, ty) for _id, ten, ty in self._ton_hai_ty_le_g6())
         if not ve:
             return ""
+        if _la_thi_diem(self.kb):  # thí điểm không ước lượng hiệu quả nên không có lợi ích để cân nhắc cùng
+            return f"Về tác hại, {ve}; các tỷ lệ này chỉ được mô tả, không so sánh giữa hai nhóm."
         return (f"Về tác hại, {ve}; lợi ích về hiệu quả cần được cân nhắc cùng các tác hại này khi áp dụng cho người "
                 "bệnh.")
 

@@ -1256,9 +1256,12 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
             # dòng «Quần thể phân tích CHÍNH» (§4) — 15/12/2026 (giả lập rct_thi_diem: ô [CẦN] hỏi lại estimand
             # G1 đã chốt): khuôn RCT chỉ suy «ITT» từ chiến lược treatment-policy; thí điểm coi rút lui/mất liên lạc
             # là sự kiện của chính chỉ số giữ chân ⇒ quần thể theo TỪNG chỉ số khả thi (CONSORT Pilot 2016 mục 12a, 16)
-            "quan_the_phan_tich": ("Mọi người được ngẫu nhiên hoá, theo nhóm được phân bổ — mẫu số chung của các "
-                                   "chỉ số khả thi (giữ chân, đủ dữ liệu); chỉ số chỉ đo ở nhóm can thiệp (tuân thủ "
-                                   "can thiệp) tính trên người được phân bổ nhóm đó; rút khỏi nghiên cứu hoặc mất "
+            # 26/12/2026 (đọc bài giả lập): câu cũ lấy mọi người được ngẫu nhiên hoá làm mẫu số chung, trái với
+            # «quan_the» ngay trên (tuân thủ, đủ dữ liệu tính trên người còn ở lại) ⇒ SAP nói một mẫu số, bảng kết quả
+            # dùng mẫu số khác
+            "quan_the_phan_tich": ("Mọi người được ngẫu nhiên hoá, theo nhóm được phân bổ, là mẫu số của tỷ lệ giữ "
+                                   "chân; tuân thủ can thiệp tính trên người nhóm can thiệp còn ở lại, đủ dữ liệu kết "
+                                   "cục tính trên người còn ở lại; rút khỏi nghiên cứu hoặc mất "
                                    "liên lạc trước mốc cuối là sự kiện của chính chỉ số giữ chân, không điền khuyết; "
                                    "không có phân tích theo đề cương vì thí điểm không ước lượng hiệu quả"),
             "quan_the_chinh": ("Người được ngẫu nhiên hoá 1:1 vào nhóm can thiệp hoặc nhóm chứng; đơn vị phân tích là"
