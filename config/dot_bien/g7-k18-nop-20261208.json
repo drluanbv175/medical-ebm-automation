@@ -157,7 +157,7 @@
    "ma": "G7K-STUDY-NOI-DAY",
    "chot": "[G7 K18 chế độ nộp] evaluate_study chấm K18 từ đĩa",
    "tep": "tools/g7_quality_gate.py",
-   "cu": "        k18_nop=them_k18_ban_gui(cham_k18_nop(text, _dc_live, meta), out_dir, study, text, _dc_live,\n                                 meta) if text.strip() else None,",
+   "cu": "        k18_nop=them_k18_ban_gui(cham_k18_nop(text, _dc_live, meta), out_dir, study, text, _dc_live,\n                                 meta, gui) if text.strip() else None,",
    "moi": "        k18_nop=None,",
    "test": "tests/test_g7_k18_nop_20261208.py::test_evaluate_study_cham_k18_tren_ban_thao_tren_dia"
   },
@@ -165,16 +165,16 @@
    "ma": "G7K-STUDY-THIET-KE-SONG",
    "chot": "[G7 K18 chế độ nộp] dùng thiết kế SỐNG",
    "tep": "tools/g7_quality_gate.py",
-   "cu": "        k18_nop=them_k18_ban_gui(cham_k18_nop(text, _dc_live, meta), out_dir, study, text, _dc_live,\n                                 meta) if text.strip() else None,",
-   "moi": "        k18_nop=them_k18_ban_gui(cham_k18_nop(text, \"cohort\", meta), out_dir, study, text, _dc_live,\n                                 meta) if text.strip() else None,",
+   "cu": "        k18_nop=them_k18_ban_gui(cham_k18_nop(text, _dc_live, meta), out_dir, study, text, _dc_live,\n                                 meta, gui) if text.strip() else None,",
+   "moi": "        k18_nop=them_k18_ban_gui(cham_k18_nop(text, \"cohort\", meta), out_dir, study, text, _dc_live,\n                                 meta, gui) if text.strip() else None,",
    "test": "tests/test_g7_k18_nop_20261208.py::test_evaluate_study_cham_k18_tren_ban_thao_tren_dia"
   },
   {
    "ma": "G7K-STUDY-VANG-BAN-THAO",
    "chot": "[G7 K18 chế độ nộp] vắng bản thảo không chấm K18",
    "tep": "tools/g7_quality_gate.py",
-   "cu": "        k18_nop=them_k18_ban_gui(cham_k18_nop(text, _dc_live, meta), out_dir, study, text, _dc_live,\n                                 meta) if text.strip() else None,",
-   "moi": "        k18_nop=them_k18_ban_gui(cham_k18_nop(text, _dc_live, meta), out_dir, study, text, _dc_live,\n                                 meta),",
+   "cu": "        k18_nop=them_k18_ban_gui(cham_k18_nop(text, _dc_live, meta), out_dir, study, text, _dc_live,\n                                 meta, gui) if text.strip() else None,",
+   "moi": "        k18_nop=them_k18_ban_gui(cham_k18_nop(text, _dc_live, meta), out_dir, study, text, _dc_live,\n                                 meta, gui),",
    "test": "tests/test_g7_k18_nop_20261208.py::test_evaluate_study_khong_ban_thao_thi_khong_cham_k18"
   },
   {

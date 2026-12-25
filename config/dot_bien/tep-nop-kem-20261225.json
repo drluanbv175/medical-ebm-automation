@@ -5,8 +5,8 @@
    "ma": "NK-BAN-GUI",
    "chot": "[Tệp nộp kèm bài 25/12] phụ lục bảng kiểm của bản gửi đi chép từ bản làm việc",
    "tep": "tools/ban_nop_g7.py",
-   "cu": "    return _dong_bo_chuan_bao_cao(moi, Path(out_dir)), thua",
-   "moi": "    return moi, thua",
+   "cu": "    return _ngoac_kep_viet(_dong_bo_chuan_bao_cao(moi, Path(out_dir))), thua",
+   "moi": "    return _ngoac_kep_viet(moi), thua",
    "test": "tests/test_tep_nop_kem_20261225.py::test_bang_kiem_ban_gui_mot_bang_moi_chuan_co_noi_bao_cao"
   },
   {

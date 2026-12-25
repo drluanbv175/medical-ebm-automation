@@ -1,0 +1,253 @@
+{
+  "ghi_chu": "Câu dẫn y văn phải có nguồn và cổng G7 chấm cả bản gửi đi (26/12/2026): K10, K15 cho bài đã có kết quả, Tóm tắt bài hỗn hợp giữ cấu phần định tính, ngoặc kép như đề cương nộp.",
+  "dot_bien": [
+    {
+      "ma": "CDY-GIOI-THIEU",
+      "chot": "[Câu dẫn y văn 26/12] phần «GIỚI THIỆU» của bài báo không được xét",
+      "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+      "cu": "(?:ĐẶT VẤN ĐỀ|GIỚI THIỆU|MỞ ĐẦU|",
+      "moi": "(?:ĐẶT VẤN ĐỀ|MỞ ĐẦU|",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_so_lieu_cua_nguoi_khac_phai_co_nguon"
+    },
+    {
+      "ma": "CDY-BAN-LUAN",
+      "chot": "[Câu dẫn y văn 26/12] đòi trích dẫn cho số liệu của chính bài ở Bàn luận",
+      "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+      "cu": "else 1 if _PHAN_BAN_LUAN_BAI_RE",
+      "moi": "else 2 if _PHAN_BAN_LUAN_BAI_RE",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_so_lieu_cua_nguoi_khac_phai_co_nguon"
+    },
+    {
+      "ma": "CDY-CAU-TRUOC",
+      "chot": "[Câu dẫn y văn 26/12] số tham khảo ở câu liền trước không được tính",
+      "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+      "cu": "cac_cau[max(0, i - 1):i + 2])",
+      "moi": "cac_cau[i:i + 2])",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_so_lieu_cua_nguoi_khac_phai_co_nguon"
+    },
+    {
+      "ma": "CDY-CAU-SAU",
+      "chot": "[Câu dẫn y văn 26/12] số tham khảo ở câu liền sau không được tính",
+      "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+      "cu": "cac_cau[max(0, i - 1):i + 2])",
+      "moi": "cac_cau[max(0, i - 1):i + 1])",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_so_lieu_cua_nguoi_khac_phai_co_nguon"
+    },
+    {
+      "ma": "CDY-CA-DONG",
+      "chot": "[Câu dẫn y văn 26/12] một số tham khảo che cho cả đoạn",
+      "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+      "cu": "cac_cau[max(0, i - 1):i + 2])",
+      "moi": "cac_cau)",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_so_lieu_cua_nguoi_khac_phai_co_nguon"
+    },
+    {
+      "ma": "CDY-MUC-TIEU",
+      "chot": "[Câu dẫn y văn 26/12] câu nêu giả thuyết của bài bị đòi trích dẫn",
+      "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+      "cu": "vung == 2 and not cua_bai, ke",
+      "moi": "vung == 2, ke",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_so_lieu_cua_nguoi_khac_phai_co_nguon"
+    },
+    {
+      "ma": "CDY-TEN-NAM",
+      "chot": "[Câu dẫn y văn 26/12] «Zhou 2016 báo …» không được nhận là dẫn tài liệu khác",
+      "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+      "cu": "|(?-i:\\b[A-ZĐ][\\wÀ-ỹ-]+ \\(?(?:19|20)\\d{2}\\b)",
+      "moi": "|(?-i:\\bKHONG_CO\\b)",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_so_lieu_cua_nguoi_khac_phai_co_nguon"
+    },
+    {
+      "ma": "CDY-PMID",
+      "chot": "[Câu dẫn y văn 26/12] câu ghi «(PMID …)» ở bài báo bị coi là thiếu nguồn",
+      "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+      "cu": "trich = _TRICH_BAI_BAO_RE if bai_bao else _TRICH_DAN_RE",
+      "moi": "trich = _TRICH_DAN_RE",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_pmid_trong_cau_la_nguon_o_bai_bao"
+    },
+    {
+      "ma": "CDY-PMID-DE-CUONG",
+      "chot": "[Câu dẫn y văn 26/12] đề cương nộp nhận «PMID» trần thay cho số tham khảo",
+      "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+      "cu": "trich = _TRICH_BAI_BAO_RE if bai_bao else _TRICH_DAN_RE",
+      "moi": "trich = _TRICH_BAI_BAO_RE",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_pmid_trong_cau_la_nguon_o_bai_bao"
+    },
+    {
+      "ma": "CDY-K15-KHONG-TEN",
+      "chot": "[Câu dẫn y văn 26/12] «nêu trong y văn», «theo hướng dẫn hiện hành» không nguồn mà lọt",
+      "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+      "cu": "mm = khong_ten or _MO_HO_RE.search(md_)",
+      "moi": "mm = _MO_HO_RE.search(md_)",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_dan_y_van_khong_neu_tai_lieu_nao"
+    },
+    {
+      "ma": "CDY-K15-BAI",
+      "chot": "[Câu dẫn y văn 26/12] bài đã có kết quả: câu theo hướng dẫn hiện hành không nguồn mà lọt",
+      "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+      "cu": "not (khong_ten or _DAN_TAI_LIEU_RE.search(md_))",
+      "moi": "not _DAN_TAI_LIEU_RE.search(md_)",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_dan_y_van_khong_neu_tai_lieu_nao"
+    },
+    {
+      "ma": "CDY-K15-CHINH-BAI",
+      "chot": "[Câu dẫn y văn 26/12] «phần lớn người tham gia» của chính bài bị đòi trích dẫn",
+      "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+      "cu": "if not chat and (ke or not (khong_ten or _DAN_TAI_LIEU_RE.search(md_))):",
+      "moi": "if not chat and ke:",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_tu_mo_ho_o_bai_bao_va_de_cuong"
+    },
+    {
+      "ma": "CDY-NHIEU-CO-SO",
+      "chot": "[Câu dẫn y văn 26/12] «nghiên cứu nhiều cơ sở» bị coi là khái quát mơ hồ",
+      "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+      "cu": "nghiên cứu nhiều(?! (?:cơ sở|trung tâm|nơi|bệnh viện|quốc gia))|",
+      "moi": "nghiên cứu nhiều|",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_tu_mo_ho_o_bai_bao_va_de_cuong"
+    },
+    {
+      "ma": "CDY-CC-K10",
+      "chot": "[Câu dẫn y văn 26/12] công cụ kiểm bản thảo đòi trích dẫn cho số liệu của chính bài",
+      "tep": "tools/kiem_ban_thao_tap_chi.py",
+      "cu": "K.loi_k10(khong_o, bai_bao)",
+      "moi": "K.loi_k10(khong_o)",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_cong_cu_kiem_ban_thao_theo_giai_doan_cua_bai"
+    },
+    {
+      "ma": "CDY-CC-K15",
+      "chot": "[Câu dẫn y văn 26/12] công cụ kiểm bản thảo áp luật đề cương cho bài đã có kết quả",
+      "tep": "tools/kiem_ban_thao_tap_chi.py",
+      "cu": "K.loi_k15(khong_o, bai_bao)",
+      "moi": "K.loi_k15(khong_o)",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_cong_cu_kiem_ban_thao_theo_giai_doan_cua_bai"
+    },
+    {
+      "ma": "CDY-CC-GIAO-THUC",
+      "chot": "[Câu dẫn y văn 26/12] bài báo giao thức được xét như bài đã có kết quả",
+      "tep": "tools/kiem_ban_thao_tap_chi.py",
+      "cu": "bai_bao = not giao_thuc and TCB",
+      "moi": "bai_bao = TCB",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_cong_cu_kiem_ban_thao_theo_giai_doan_cua_bai"
+    },
+    {
+      "ma": "CDY-CC-NOI-GT",
+      "chot": "[Câu dẫn y văn 26/12] không chuyển việc nhận ra bài giao thức xuống phép đo",
+      "tep": "tools/kiem_ban_thao_tap_chi.py",
+      "cu": "kq = do_ban_thao(md, gh, gt)",
+      "moi": "kq = do_ban_thao(md, gh)",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_bai_bao_giao_thuc_duoc_nhan_ra_khi_kiem"
+    },
+    {
+      "ma": "CDY-CONG-NOI",
+      "chot": "[Câu dẫn y văn 26/12] cổng G7 không xét câu thiếu nguồn của bản gửi đi",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "thieu_nguon=cau_thieu_nguon(gui[0]),",
+      "moi": "thieu_nguon=[],",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_cong_g7_cham_ban_gui_di"
+    },
+    {
+      "ma": "CDY-CONG-DAT",
+      "chot": "[Câu dẫn y văn 26/12] bài còn câu thiếu nguồn mà G7-AUTO-07 vẫn đạt",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "cit_status, cit_evidence = \"REVIEW\", (\n            f\"{len(thieu_nguon)}",
+      "moi": "cit_status, cit_evidence = cit_status, (\n            f\"{len(thieu_nguon)}",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_cau_thieu_nguon_thi_g7_auto_07_khong_dat"
+    },
+    {
+      "ma": "CDY-CONG-PHU-LUC",
+      "chot": "[Câu dẫn y văn 26/12] chữ của phụ lục bảng kiểm bị tính là lời của bài",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "than = TCB.than_bai(gui)\n    return KDC",
+      "moi": "than = gui\n    return KDC",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_cau_thieu_nguon_doc_than_bai_cua_ban_gui"
+    },
+    {
+      "ma": "CDY-CONG-SAI-KIEU",
+      "chot": "[Câu dẫn y văn 26/12] lỗi điền sai kiểu chỉ có ở bản gửi đi không được báo",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "_quet_dien_sai_kieu(text) + loi_chi_o_ban_gui(text, gui[0])",
+      "moi": "_quet_dien_sai_kieu(text)",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_cong_g7_cham_ban_gui_di"
+    },
+    {
+      "ma": "CDY-CONG-TRUNG",
+      "chot": "[Câu dẫn y văn 26/12] lỗi của bản làm việc bị báo lại lần nữa ở bản gửi đi",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "QDSK.quet(KBT.TOM_TAT_ANH.sub(\"\", gui)) if nd(x) not in co]",
+      "moi": "QDSK.quet(KBT.TOM_TAT_ANH.sub(\"\", gui))]",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_loi_o_ban_gui_khong_bao_lai_loi_cua_ban_lam_viec"
+    },
+    {
+      "ma": "CDY-CONG-ANH",
+      "chot": "[Câu dẫn y văn 26/12] tóm tắt tiếng Anh bị xét theo quy ước số tiếng Việt",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "QDSK.quet(KBT.TOM_TAT_ANH.sub(\"\", gui)) if",
+      "moi": "QDSK.quet(gui) if",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_loi_o_ban_gui_khong_bao_lai_loi_cua_ban_lam_viec"
+    },
+    {
+      "ma": "CDY-GUI-O-CHO",
+      "chot": "[Câu dẫn y văn 26/12] dựng bản gửi đi từ bài còn ô chờ",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "if not text.strip() or \"[CẦN\" in text:\n        return \"\", \"\"",
+      "moi": "if not text.strip():\n        return \"\", \"\"",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_ban_gui_di_chi_dung_khi_bai_het_o_cho"
+    },
+    {
+      "ma": "CDY-TT-DINH-TINH",
+      "chot": "[Câu dẫn y văn 26/12] rút Tóm tắt bỏ số người phỏng vấn và kết quả định tính",
+      "tep": "tools/the_le_tap_chi.py",
+      "cu": "elif nhan == \"Cấu phần định tính\":\n            rieng = _manh_dinh_tinh(",
+      "moi": "elif nhan == \"Cấu phần định tính (cũ)\":\n            rieng = _manh_dinh_tinh(",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_tom_tat_hon_hop_giu_phan_dinh_tinh_du_rut_toi_da"
+    },
+    {
+      "ma": "CDY-TT-KET-QUA-CHINH",
+      "chot": "[Câu dẫn y văn 26/12] giữ kết quả định tính đầu tiên thay vì kết quả mà câu kết luận dựa vào",
+      "tep": "tools/the_le_tap_chi.py",
+      "cu": "chinh = max(kq, key=lambda x: _gan(x, ket_luan), default=\"\")",
+      "moi": "chinh = kq[0] if kq else \"\"",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_tom_tat_hon_hop_giu_phan_dinh_tinh_du_rut_toi_da"
+    },
+    {
+      "ma": "CDY-TT-KET-LUAN",
+      "chot": "[Câu dẫn y văn 26/12] rút Tóm tắt bỏ câu kết luận về cấu phần định tính",
+      "tep": "tools/the_le_tap_chi.py",
+      "cu": "ra = [replace(m, bo=\"\") if j == i else m for j, m in enumerate(ra)]",
+      "moi": "ra = list(ra)",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_tom_tat_hon_hop_giu_phan_dinh_tinh_du_rut_toi_da"
+    },
+    {
+      "ma": "CDY-TT-TEN-CHUAN",
+      "chot": "[Câu dẫn y văn 26/12] Tóm tắt gửi đi còn tên chuẩn báo cáo trong câu định tính",
+      "tep": "tools/the_le_tap_chi.py",
+      "cu": "_tach_ngoai(_CHUAN_TRONG_CAU.sub(\"\", chu).rstrip(\" .\"), \"; \")",
+      "moi": "_tach_ngoai(chu.rstrip(\" .\"), \"; \")",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_tom_tat_hon_hop_giu_phan_dinh_tinh_du_rut_toi_da"
+    },
+    {
+      "ma": "CDY-NGOAC-NOI",
+      "chot": "[Câu dẫn y văn 26/12] bản gửi đi còn «…»",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "return _ngoac_kep_viet(_dong_bo_chuan_bao_cao(moi, Path(out_dir))), thua",
+      "moi": "return _dong_bo_chuan_bao_cao(moi, Path(out_dir)), thua",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_ban_sach_khong_con_ngoac_nhon"
+    },
+    {
+      "ma": "CDY-NGOAC-ANH",
+      "chot": "[Câu dẫn y văn 26/12] đổi «vs» thành «so với» trong tóm tắt tiếng Anh",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "d = d if anh else _VS.sub(\"so với\", d)",
+      "moi": "d = _VS.sub(\"so với\", d)",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_ngoac_kep_va_so_voi_nhu_de_cuong_nop"
+    },
+    {
+      "ma": "CDY-NGOAC-DANH-MUC",
+      "chot": "[Câu dẫn y văn 26/12] đổi chữ của nguồn trong danh mục tài liệu",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "if not _TLTK_DONG.match(d):\n            d = d.replace(\"«\", \"“\")",
+      "moi": "if d is not None:\n            d = d.replace(\"«\", \"“\")",
+      "test": "tests/test_cau_dan_y_van_20261226.py::test_ngoac_kep_va_so_voi_nhu_de_cuong_nop"
+    }
+  ]
+}

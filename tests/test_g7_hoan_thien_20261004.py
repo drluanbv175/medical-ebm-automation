@@ -131,6 +131,8 @@ def _de_tai_g7_that(tmp_path: Path, monkeypatch, thiet_ke: str) -> tuple[str, Pa
 def _dien_ban_thao(text: str, n: int) -> str:
     """Tác giả hoàn thiện bản thảo như người thật: gỡ dòng chỉ dẫn của khuôn (banner DRAFT, gợi ý cấu trúc, trỏ tệp
     bảng nội bộ), bỏ chú thích khuôn ở tiêu đề mục, soạn mọi ô [CẦN …], điền số N phân tích vào mục Kết quả."""
+    # 26/12/2026: câu «Mặc dù có bằng chứng đáng kể trên thế giới [CẦN PMID]» đòi nguồn, G7-AUTO-07 xét câu thiếu nguồn
+    text = text.replace("[CẦN PMID]", "(PMID 12345678)")
     # 05/12/2026: §5 — mỗi phân tích độ nhạy đặc tả G6 cam kết là MỘT tiêu đề «**`mã`**» kèm ô chờ kết quả; tác giả
     # chép kết quả của chính phân tích đó vào ô, KHÔNG xoá tiêu đề (xoá = báo cáo chọn lọc, G7-AUTO-08 chặn).
     text = re.sub(r"^(\*\*`[^`]+`\*\*[^\n]*?): \[CẦN KẾT QUẢ THẬT[^\]\n]*\]",

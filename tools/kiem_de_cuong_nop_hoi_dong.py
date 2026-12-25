@@ -92,7 +92,7 @@ import sys
 import zipfile
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
 
 for _luong in (sys.stdout, sys.stderr):
     try:
@@ -272,6 +272,7 @@ _QUY_UOC_MUC_RE = re.compile(
     r"(?!\s*[:=]?\s*\(?\s*[−-]?\d)"
     r"|\b\d+(?:[.,]\d+)?\s?%\s*(?:CI|limits? of agreement)\b(?!\s*[:=]?\s*\(?\s*[−-]?\d)", re.I)
 _TRICH_DAN_RE = re.compile(r"\[\d+(?:\s*[–,-]\s*\d+)*\]")
+_TRICH_BAI_BAO_RE = re.compile(_TRICH_DAN_RE.pattern + r"|\bPMID:?\s*\d{6,9}")
 _HET_CAU_RE = re.compile(r"(?<=[.!?])\s+(?=[A-ZÀ-Ỹ\[(«])")
 
 
@@ -289,32 +290,68 @@ def _menh_de(cau: str) -> List[str]:
     return [x.strip() for x in ra if x.strip()]
 
 
-def loi_k10(md: str) -> List[str]:
-    """K10 — trong đặt vấn đề / tổng quan / bàn luận, MỖI mệnh đề mang số liệu kiểu kết quả nghiên cứu phải tự
-    mang trích dẫn [n]. Không có nguồn trong danh mục ⇒ loại con số (hoặc đưa nguồn thật vào danh mục) — không giữ
-    số «trôi nổi»."""
-    loi: List[str] = []
-    cap: Dict[int, bool] = {}
-    trong = False
+# 26/12/2026: chạy trên 59 bài báo thử đã có kết quả thì K10 đòi trích dẫn cho số liệu của CHÍNH bài ở Bàn luận (57 bài)
+# và khuyên «loại con số», còn phần mở đầu của bài báo mang tên «GIỚI THIỆU» nên chưa từng được xét. Bài đã có kết quả
+# (`bai_bao=True`): phần mở đầu xét như đề cương; Bàn luận và Phương pháp chỉ xét mệnh đề dẫn tài liệu khác, và nhận số
+# tham khảo ở câu liền trước hoặc liền sau («Zhou 2016 báo RR 1,33 [1]. Phân tích gộp đó có không đồng nhất đáng kể …»).
+_PHAN_MO_DAU_BAI_RE = re.compile(
+    r"^\W*(?:[\dIVX]+\.?\s+)?(?:ĐẶT VẤN ĐỀ|GIỚI THIỆU|MỞ ĐẦU|INTRODUCTION|BACKGROUND)\W*$", re.I)
+_PHAN_BAN_LUAN_BAI_RE = re.compile(r"BÀN LUẬN|DISCUSSION|(?<![\wÀ-ỹ])(?:PHƯƠNG PHÁP|METHODS?)(?![\wÀ-ỹ])", re.I)
+#: mệnh đề nói về tài liệu khác: y văn, hướng dẫn, nghiên cứu của người khác, «Zhou 2016», «và cộng sự». «Các thử
+#: nghiệm», «các tổng quan» trần là nguồn đưa vào của chính bài tổng quan nên phải có chữ «trước», «khác»…
+_DAN_TAI_LIEU_RE = re.compile(
+    r"(?<![\wÀ-ỹ])(?:y văn|và cộng sự|và cs|nghiên cứu (?:của|trước|khác|quốc tế|trong nước)|"
+    r"(?:các|nhiều|một số|những|hầu hết|phần lớn|đa số) (?:nghiên cứu|tác giả|bằng chứng)|"
+    r"(?:thử nghiệm|phân tích gộp|tổng quan) (?:trước|khác|quốc tế|gần đây|đã công bố)|"
+    r"(?:hướng dẫn|khuyến cáo) (?:của|hiện hành|quốc tế|trong nước))(?![\wÀ-ỹ])"
+    r"|\bet al\b|(?-i:\b[A-ZĐ][\wÀ-ỹ-]+ \(?(?:19|20)\d{2}\b)", re.I)
+#: mệnh đề ở phần mở đầu bài báo nêu mục tiêu, giả thuyết hay ngưỡng định trước của chính nghiên cứu
+_LOI_CUA_BAI_RE = re.compile(
+    r"(?<![\wÀ-ỹ])(?:chúng tôi|nghiên cứu này|tổng quan này|mục tiêu|giả thuyết)(?![\wÀ-ỹ])", re.I)
+
+
+def _menh_de_chua_co_nguon(md: str, bai_bao: bool,
+                           bo_dong: Tuple[str, ...] = ()) -> Iterator[Tuple[int, str, bool, bool]]:
+    """(dòng, mệnh đề không mang trích dẫn, vùng chặt, câu bên cạnh có trích dẫn) ở phần dẫn chứng cứ của đề cương hoặc
+    bài báo. Vùng chặt: mỗi mệnh đề phải tự mang trích dẫn. Bài báo: «(PMID …)» chưa đổi thành số cũng là nguồn."""
+    trich = _TRICH_BAI_BAO_RE if bai_bao else _TRICH_DAN_RE
+    cap: Dict[int, int] = {}
     for so, dong in enumerate(md.splitlines(), 1):
         m = _DE_MUC_RE.match(dong)
         if m:
-            k = len(m.group(1))
+            k, ten = len(m.group(1)), m.group(2)
             cap = {c: v for c, v in cap.items() if c < k}
+            if bai_bao:
+                cap[k] = 2 if _PHAN_MO_DAU_BAI_RE.search(ten) else 1 if _PHAN_BAN_LUAN_BAI_RE.search(ten) else 0
+                continue
             # khuôn hướng dẫn chung: «CHƯƠNG 3. DỰ KIẾN KẾT QUẢ VÀ BÀN LUẬN» — chỉ phần «Dự kiến bàn luận» là bàn
             # luận; phần dự kiến kết quả (khung bảng, câu mô tả chỉ số) không phải câu dẫn chứng cứ
-            cap[k] = bool(_PHAN_CHUNG_CU_RE.search(m.group(2))) and not (
-                k == 1 and "DỰ KIẾN KẾT QUẢ" in m.group(2).upper())
-            trong = any(cap.values())
+            cap[k] = 2 * (bool(_PHAN_CHUNG_CU_RE.search(ten)) and not (
+                k == 1 and "DỰ KIẾN KẾT QUẢ" in ten.upper()))
             continue
-        s = dong.strip()
-        if not trong or not s or s.startswith(("|", "!", "```", ">", "<!--")):
+        s, vung = dong.strip(), max(cap.values(), default=0)
+        if not vung or not s or s.startswith(("|", "!", "```", ">", "<!--") + bo_dong):
             continue
-        for cau in _HET_CAU_RE.split(s):
+        cac_cau = _HET_CAU_RE.split(s)
+        for i, cau in enumerate(cac_cau):
+            ke = vung == 1 and any(trich.search(x) for x in cac_cau[max(0, i - 1):i + 2])
+            cua_bai = bai_bao and bool(_LOI_CUA_BAI_RE.search(cau))
             for md_ in _menh_de(cau):
-                if _SO_KET_QUA_RE.search(_QUY_UOC_MUC_RE.sub(" ", md_)) and not _TRICH_DAN_RE.search(md_):
-                    loi.append(f"K10 dòng {so}: số liệu không có trích dẫn trong cùng mệnh đề — «{md_[:90]}» "
-                               "(không có nguồn thật trong danh mục ⇒ loại con số)")
+                if not trich.search(md_):
+                    yield so, md_, vung == 2 and not cua_bai, ke
+
+
+def loi_k10(md: str, bai_bao: bool = False) -> List[str]:
+    """K10 — trong đặt vấn đề / tổng quan / bàn luận, MỖI mệnh đề mang số liệu kiểu kết quả nghiên cứu phải tự
+    mang trích dẫn [n]. Không có nguồn trong danh mục ⇒ loại con số (hoặc đưa nguồn thật vào danh mục) — không giữ
+    số «trôi nổi». `bai_bao`: bài đã có kết quả — số liệu của chính bài ở Bàn luận không cần trích dẫn."""
+    loi: List[str] = []
+    for so, md_, chat, ke in _menh_de_chua_co_nguon(md, bai_bao):
+        if not chat and (ke or not _DAN_TAI_LIEU_RE.search(md_)):
+            continue
+        if _SO_KET_QUA_RE.search(_QUY_UOC_MUC_RE.sub(" ", md_)):
+            loi.append(f"K10 dòng {so}: số liệu không có trích dẫn trong cùng mệnh đề — «{md_[:90]}» "
+                       "(không có nguồn thật trong danh mục ⇒ loại con số)")
     return loi
 
 
@@ -329,36 +366,33 @@ _MO_HO_RE = re.compile(
     r"ghi nhận)|phần lớn|đa số|hầu hết|gần như toàn bộ|một số nghiên cứu|thường gặp|khá cao|rất cao|rất thấp|đáng kể|"
     r"ngày càng|đã được chứng minh|nhiều người|nhiều bệnh nhân|thường (?:được|liên quan|do|xảy ra|kéo dài)|"
     # 22/11/2026: «đã được nghiên cứu nhiều» ở mục khoảng trống của cả hai đề cương thật lọt K15
-    r"(?:được )?nghiên cứu nhiều|(?:được )?(?:sử dụng|dùng|áp dụng) rộng rãi)"
+    r"(?:được )?nghiên cứu nhiều(?! (?:cơ sở|trung tâm|nơi|bệnh viện|quốc gia))|"
+    r"(?:được )?(?:sử dụng|dùng|áp dụng) rộng rãi)"
     r"(?![\wÀ-ỹ])", re.I)
+# 26/12/2026 (đọc 59 bài thử như phản biện): «Một giả thuyết được nêu trong y văn là …», «… theo hướng dẫn hiện hành»
+# không có số tham khảo ở 26 bài mà không chốt nào bắt. Người đọc không biết y văn nào, hướng dẫn nào.
+_DAN_KHONG_TEN_RE = re.compile(
+    r"(?<![\wÀ-ỹ])((?:nêu|báo cáo|báo|ghi nhận|mô tả|công bố|đề cập|chứng minh|rõ nhất) (?:trong|ở) y văn|"
+    r"y văn (?:báo|nêu|gợi ý|ủng hộ|chứng minh)|"
+    r"(?:theo|như|phù hợp với) (?:các )?(?:hướng dẫn|khuyến cáo)(?: (?:quốc tế|lâm sàng|trong nước|điều trị|thực hành))"
+    r"{0,2} (?:hiện hành|hiện nay|mới nhất))(?![\wÀ-ỹ])", re.I)
 _CHU_THICH_BB = ("**Bảng", "**Hình", "**Biểu đồ", "**Sơ đồ")
 
 
-def loi_k15(md: str) -> List[str]:
+def loi_k15(md: str, bai_bao: bool = False) -> List[str]:
     """K15 — trong đặt vấn đề / tổng quan / bàn luận, MỖI mệnh đề mang từ khái quát hoặc định lượng mơ hồ («phần lớn»,
-    «đa số», «thường gặp», «đã được chứng minh»…) phải tự mang trích dẫn [n]; không có nguồn ⇒ viết lại bằng số đếm hay
-    ví dụ cụ thể có nguồn. Tên bảng/hình không xét. Cùng vùng và cùng cách tách mệnh đề với K10."""
+    «đa số», «thường gặp», «đã được chứng minh»…) hoặc dẫn y văn, hướng dẫn mà không nêu tài liệu nào phải tự mang trích
+    dẫn [n]; không có nguồn ⇒ viết lại bằng số đếm hay ví dụ cụ thể có nguồn. Tên bảng/hình không xét. Cùng vùng và cùng
+    cách tách mệnh đề với K10 (`bai_bao` như K10: «phần lớn» nói về số liệu của chính bài thì không xét)."""
     loi: List[str] = []
-    cap: Dict[int, bool] = {}
-    trong = False
-    for so, dong in enumerate(md.splitlines(), 1):
-        m = _DE_MUC_RE.match(dong)
-        if m:
-            k = len(m.group(1))
-            cap = {c: v for c, v in cap.items() if c < k}
-            cap[k] = bool(_PHAN_CHUNG_CU_RE.search(m.group(2))) and not (
-                k == 1 and "DỰ KIẾN KẾT QUẢ" in m.group(2).upper())
-            trong = any(cap.values())
+    for so, md_, chat, ke in _menh_de_chua_co_nguon(md, bai_bao, _CHU_THICH_BB):
+        khong_ten = _DAN_KHONG_TEN_RE.search(md_)
+        mm = khong_ten or _MO_HO_RE.search(md_)
+        if not chat and (ke or not (khong_ten or _DAN_TAI_LIEU_RE.search(md_))):
             continue
-        s = dong.strip()
-        if not trong or not s or s.startswith(("|", "!", "```", ">", "<!--") + _CHU_THICH_BB):
-            continue
-        for cau in _HET_CAU_RE.split(s):
-            for md_ in _menh_de(cau):
-                mm = _MO_HO_RE.search(md_)
-                if mm and not _TRICH_DAN_RE.search(md_):
-                    loi.append(f"K15 dòng {so}: «{mm.group(0)}» không có trích dẫn trong cùng mệnh đề — «{md_[:90]}» "
-                               "(viết lại bằng số đếm/ví dụ cụ thể có nguồn, hoặc gắn nguồn [n] ngay tại mệnh đề)")
+        if mm:
+            loi.append(f"K15 dòng {so}: «{mm.group(0)}» không có trích dẫn trong cùng mệnh đề — «{md_[:90]}» "
+                       "(viết lại bằng số đếm/ví dụ cụ thể có nguồn, hoặc gắn nguồn [n] ngay tại mệnh đề)")
     return loi
 
 

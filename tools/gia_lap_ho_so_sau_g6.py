@@ -327,8 +327,8 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
             ket_cuc_phu="{kc_phu_khong_phan_tich}",
             du_lieu_thieu=("Không có dữ liệu thiếu ở các biến phân tích nên không gán đa trị; phân tích ca đầy đủ là "
                            "phân tích chính (khớp SAP §6)"),
-            giai_thich=("Một giả thuyết được nêu trong y văn là NSAID ức chế prostaglandin bảo vệ niêm mạc dạ dày; "
-                        "nghiên cứu này không đánh giá cơ chế"),
+            giai_thich=("Một giả thuyết được nêu trong y văn là NSAID ức chế prostaglandin bảo vệ niêm mạc dạ dày "
+                        "(PMID 18923189); nghiên cứu này không đánh giá cơ chế"),
             diem_manh="Ca bệnh xác định bằng nội soi",
             so_sanh="Đối chiếu ở đoạn so sánh với Masclee 2014 (PMID 24937265)",
             mesh="Anti-Inflammatory Agents, Non-Steroidal; Gastrointestinal Hemorrhage; Aged; Case-Control Studies",
@@ -399,8 +399,9 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
              "chung, và phổ bệnh tại cơ sở khám có thể khác cộng đồng, nên khả năng khái quát cho sàng lọc cộng đồng "
              "còn hạn chế."),
             ("Hàm ý cho thực hành: tại ngưỡng {nguong}, FIB-4 không đủ để loại trừ xơ hoá tiến triển; nên phối hợp "
-             "ngưỡng thấp và đo độ đàn hồi gan theo hướng dẫn hiện hành. Hướng tiếp: nghiên cứu cỡ mẫu lớn hơn, đánh "
-             "giá chiến lược hai ngưỡng."),
+             "ngưỡng thấp và đo độ đàn hồi gan, đúng cách làm từng bước của hướng dẫn 2024 do ba hội châu Âu về gan, "
+             "đái tháo đường và béo phì cùng ban hành (PMID 38851997). Hướng tiếp: nghiên cứu cỡ mẫu lớn hơn, đánh giá "
+             "chiến lược hai ngưỡng."),
         ),
         tra_loi_g7=_tra_loi_g7(
             ket_qua=("Trong {n} người, AUC của FIB-4 là {auc} (KTC 95% {auc_duoi}–{auc_tren}); tại ngưỡng {nguong} độ "
@@ -607,8 +608,9 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
              "lệch công bố. Quy trình tổng quan này chỉ dùng số liệu cấp nghiên cứu, không có dữ liệu cá thể, nên "
              "không xét được tác dụng theo chức năng thận."),
             ("Hàm ý cho thực hành: chứng cứ gộp ủng hộ cân nhắc SGLT2i ở người đái tháo đường típ 2 có nguy cơ tim "
-             "mạch để giảm nhập viện vì suy tim, theo hướng dẫn hiện hành. Hướng tiếp: phân tích dữ liệu cá thể theo "
-             "chức năng thận và nguy cơ nền."),
+             "mạch để giảm nhập viện vì suy tim; khuyến cáo 10.42 của Hiệp hội Đái tháo đường Hoa Kỳ 2027 cũng nêu "
+             "SGLT2i cho người đái tháo đường típ 2 có bệnh tim mạch do xơ vữa, nhiều yếu tố nguy cơ hoặc bệnh thận "
+             "mạn (PMID 43183014). Hướng tiếp: phân tích dữ liệu cá thể theo chức năng thận và nguy cơ nền."),
         ),
         tra_loi_g7=_tra_loi_g7(
             ket_qua=("Gộp {k} thử nghiệm: SGLT2i giảm nhập viện vì suy tim với RR {rr_gop} (KTC 95% {rr_gop_duoi}–"
@@ -617,8 +619,8 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
                       "{rr_gop_muc}."),
             ket_cuc_phu="{kc_phu_khong_phan_tich}",
             du_lieu_thieu="Gộp ở cấp nghiên cứu — không có dữ liệu thiếu cấp cá nhân (khớp SAP §6)",
-            giai_thich=("Một giả thuyết được nêu trong y văn là tác dụng lợi niệu thải natri và giảm tiền gánh; tổng "
-                        "quan này không đánh giá cơ chế"),
+            giai_thich=("Một giả thuyết được nêu trong y văn là tác dụng lợi niệu thải natri và giảm tiền gánh (PMID "
+                        "30132036); tổng quan này không đánh giá cơ chế"),
             diem_manh="Hai người trích dữ liệu độc lập",
             so_sanh="Đối chiếu ở đoạn so sánh với Zelniker 2019 (PMID 30424892)",
             mesh="Sodium-Glucose Transporter 2 Inhibitors; Heart Failure; Diabetes Mellitus, Type 2; Meta-Analysis",

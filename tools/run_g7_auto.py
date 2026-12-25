@@ -12982,7 +12982,8 @@ def generate_manuscript(
         (bl.get("doi_chieu") or lit_compare_block) + "  ",
         "",
         "**§3 Giải thích cơ chế (Mechanistic interpretation):**  ",
-        "[CẦN — giải thích sinh học/lâm sàng cho phát hiện sau khi có kết quả thật]  ",
+        "[CẦN — giải thích sinh học/lâm sàng cho phát hiện sau khi có kết quả thật; cơ chế lấy từ y văn thì ghi "
+        "«(PMID …)» ngay trong câu]  ",
         "",
         "**§4 Điểm mạnh (Strengths):**  ",
         # SỬA 2026-07-31 (audit tautology vòng 2, G7-AUTO-06): câu này TỪNG
@@ -13015,7 +13016,8 @@ def generate_manuscript(
         *(_kt.get("ban_luan_han_che") or []),
         "",
         "**§6 Ý nghĩa lâm sàng và chính sách (Implications):**  ",
-        (bl.get("ham_y") or "[CẦN — tác động với thực hành lâm sàng + khuyến cáo + hướng nghiên cứu tiếp theo]") + "  ",
+        (bl.get("ham_y") or "[CẦN — tác động với thực hành lâm sàng + khuyến cáo + hướng nghiên cứu tiếp theo; câu dẫn "
+         "hướng dẫn hay nghiên cứu khác thì ghi «(PMID …)» ngay trong câu]") + "  ",
         *(_kt.get("ban_luan_ap_dung") or []),
         "",
         "---",

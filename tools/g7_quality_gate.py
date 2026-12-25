@@ -469,20 +469,57 @@ def cham_k18_nop(text: str, design_code: Optional[str], meta: Optional[Mapping[s
         return {"loi": f"không chạy được K18: {type(exc).__name__}"}
 
 
+def dung_ban_gui(out_dir: Path, study: str, text: str) -> tuple[str, str]:
+    """(chữ bản gửi đi, lỗi dựng); ("", "") khi bản làm việc còn ô chờ — chưa có bản gửi đi để chấm."""
+    if not text.strip() or "[CẦN" in text:
+        return "", ""
+    import ban_nop_g7 as BN  # noqa: PLC0415 — import lười
+
+    try:
+        return BN.ban_sach(text, Path(out_dir), study)[0], ""
+    except Exception as exc:  # noqa: BLE001 — không dựng được bản gửi đi ≠ bản thảo sai, cũng ≠ đạt
+        return "", f"không dựng được bản gửi đi: {type(exc).__name__}"
+
+
+def cau_thieu_nguon(gui: str) -> List[str]:
+    """Câu ở Giới thiệu, Phương pháp, Bàn luận của bản gửi đi dẫn số liệu, y văn hay hướng dẫn của người khác mà không
+    có số tài liệu tham khảo (K10, K15 như đề cương nộp). 26/12/2026: 26 trong 59 bài thử có câu «một giả thuyết được
+    nêu trong y văn là …», «… theo hướng dẫn hiện hành» không nguồn mà cổng vẫn đạt, vì A12 chỉ xét tài liệu đã dẫn."""
+    if not gui:
+        return []
+    import kiem_de_cuong_nop_hoi_dong as KDC  # noqa: PLC0415 — import lười
+    import tieu_chi_ban_thao as TCB  # noqa: PLC0415 — import lười
+
+    than = TCB.than_bai(gui)
+    return KDC.loi_k10(than, bai_bao=True) + KDC.loi_k15(than, bai_bao=True)
+
+
+def loi_chi_o_ban_gui(text: str, gui: str) -> List[str]:
+    """Lỗi điền sai kiểu chỉ có ở bản gửi đi. 26/12/2026: bước rút Tóm tắt bỏ câu định tính của bài hỗn hợp, luật Q6 có
+    sẵn nhưng chỉ chấm bản làm việc nên không báo. Tóm tắt tiếng Anh theo quy ước số tiếng Anh nên không xét."""
+    if not gui:
+        return []
+    import kiem_ban_thao_tap_chi as KBT  # noqa: PLC0415 — import lười
+    import quet_dien_sai_kieu as QDSK  # noqa: PLC0415 — import lười
+
+    def nd(x: str) -> str:
+        return re.sub(r" dòng \d+(?=:)", "", x)
+
+    co = {nd(x) for x in QDSK.quet(text)}
+    return [f"(bản gửi đi) {x}" for x in QDSK.quet(KBT.TOM_TAT_ANH.sub("", gui)) if nd(x) not in co]
+
+
 def them_k18_ban_gui(k18: Dict[str, Any], out_dir: Path, study: str, text: str, design_code: Optional[str],
-                     meta: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
+                     meta: Optional[Mapping[str, Any]] = None,
+                     da_dung: Optional[tuple[str, str]] = None) -> Dict[str, Any]:
     """Kết quả K18 của bản thảo làm việc, cộng các mục còn thiếu ở BẢN GỬI ĐI (25/12/2026).
 
     K18 chỉ chấm bản làm việc nên dòng của máy cũng tính là bằng chứng, và mục rơi khi dọn thành bản gửi tạp chí
     không ai thấy: đo 59 bài giả lập có 9/3.033 mục như vậy. Bản làm việc còn ô chờ thì chưa có bản gửi đi để chấm."""
     if k18.get("loi") or "[CẦN" in text:
         return k18
-    import ban_nop_g7 as BN  # noqa: PLC0415 — import lười
-
-    try:
-        gui = cham_k18_nop(BN.ban_sach(text, Path(out_dir), study)[0], design_code, meta)
-    except Exception as exc:  # noqa: BLE001 — không dựng được bản gửi đi ≠ bản thảo sai, cũng ≠ đạt
-        gui = {"loi": f"không dựng được bản gửi đi: {type(exc).__name__}"}
+    sach, loi = da_dung or dung_ban_gui(out_dir, study, text)
+    gui = {"loi": loi} if loi else cham_k18_nop(sach, design_code, meta)
     if gui.get("loi"):
         return {**k18, "loi": f"bản gửi đi — {gui['loi']}"}
     da_bao = {str(x).split(" thiếu: ", 1)[0] for x in k18.get("vi_pham") or []}
@@ -1772,6 +1809,7 @@ def evaluate_g7_quality(
     khai_kiem_cheo: Optional[List[str]] = None,
     nhac_hinh: Optional[List[str]] = None,
     dien_sai_kieu: Optional[List[str]] = None,
+    thieu_nguon: Optional[List[str]] = None,
     chong_spin: Optional[Mapping[str, str]] = None,
     k18_nop: Optional[Mapping[str, Any]] = None,
     o_nho: Optional[Mapping[str, str]] = None,
@@ -1799,7 +1837,8 @@ def evaluate_g7_quality(
     mà tệp kiểm chéo của G6 không ghi khớp ⇒ G7-AUTO-06 CHẶN. `nhac_hinh` (24/12/2026, nhac_hinh_khong_co): câu trỏ tới
     hình không có trong bài hoặc gọi sai tên hình ⇒ G7-AUTO-06 CHẶN. `dien_sai_kieu` (23/11/2026): lỗi của chốt chung
     `quet_dien_sai_kieu.quet` trên bản thảo — có tham số ⇒ thêm G7-AUTO-09 (còn lỗi ⇒ CHẶN); None ⇒ người gọi không quét
-    (kiểm đơn vị), tiêu chí không có dòng.
+    (kiểm đơn vị), tiêu chí không có dòng. `thieu_nguon` (26/12/2026, cau_thieu_nguon): câu của bản gửi đi dẫn chứng cứ
+    mà không có số tài liệu tham khảo ⇒ G7-AUTO-07 không đạt.
     """
     artifact_paths = artifact_paths or {}
     automatic: List[Dict[str, str]] = []
@@ -1973,10 +2012,15 @@ def evaluate_g7_quality(
         cit_status, cit_evidence = "PASS", citation_detail or "A12 đạt"
     else:
         cit_status, cit_evidence = "REVIEW", citation_detail or "A12 có nhưng chưa sạch"
+    if thieu_nguon:
+        cit_status, cit_evidence = "REVIEW", (
+            f"{len(thieu_nguon)} câu dẫn chứng cứ chưa có số tài liệu tham khảo: "
+            f"{'; '.join(x[:170] for x in thieu_nguon[:3])}; {cit_evidence}")
     automatic.append(_criterion(
         "G7-AUTO-07", "Trích dẫn đã được kiểm chứng (A12)", cit_status, cit_evidence,
         "Chạy agent `kiem-chung-trich-dan` + tools/check_citation_retraction.py --study <mã>, ghi kết quả vào "
-        "A12_CITATION_VERIFICATION_<study>.md — run_g10_assemble.py sẽ CHẶN nếu thiếu.",
+        "A12_CITATION_VERIFICATION_<study>.md — run_g10_assemble.py sẽ CHẶN nếu thiếu. Câu chưa có nguồn: ghi PMID "
+        "ngay trong câu ở phần diễn giải (study_meta.json) rồi sinh lại; không có nguồn thì bỏ câu.",
     ))
 
     # ── §5 đủ phân tích độ nhạy SAP cam kết (23/11/2026) ─────────────────────
@@ -2270,6 +2314,7 @@ def evaluate_study(study: str, out_dir: Path, *, write: bool = True,
     except Exception:  # pragma: no cover - lưới an toàn
         _dc_live, design_drift_warning = None, None
 
+    gui = dung_ban_gui(out_dir, study, text)
     report = evaluate_g7_quality(
         manuscript_text=text,
         checkpoints=checkpoints,
@@ -2288,14 +2333,15 @@ def evaluate_study(study: str, out_dir: Path, *, write: bool = True,
         lech_alpha=lech_alpha_g7(out_dir, study, text),
         khai_kiem_cheo=khai_kiem_cheo_khong_chung(out_dir, text),
         nhac_hinh=nhac_hinh_khong_co(out_dir, text),
-        dien_sai_kieu=_quet_dien_sai_kieu(text),
+        dien_sai_kieu=_quet_dien_sai_kieu(text) + loi_chi_o_ban_gui(text, gui[0]),
+        thieu_nguon=cau_thieu_nguon(gui[0]),
         chong_spin=cham_chong_spin(text, out_dir, study, meta, _dc_live),
         o_cho_du_kien=o_cho_co_du_kien(out_dir, study, text)
         + [str(x) for x in ((checkpoints.get("G7") or {}).get("o_cho_co_du_kien_khi_sinh") or [])],
         # 08/12/2026: K18 chế độ nộp trên thân bài, theo thiết kế SỐNG (cùng nguồn G7-AUTO-01b) + biến thể của đề tài.
         # 25/12/2026: chấm cả trên bản gửi đi (`ban_nop_g7.ban_sach`), không chỉ bản làm việc.
         k18_nop=them_k18_ban_gui(cham_k18_nop(text, _dc_live, meta), out_dir, study, text, _dc_live,
-                                 meta) if text.strip() else None,
+                                 meta, gui) if text.strip() else None,
     )
     if write:
         write_quality_report(study, out_dir, report)

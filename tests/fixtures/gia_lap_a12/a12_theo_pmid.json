@@ -2696,6 +2696,72 @@
    "ban_song_song": {
     "ket_luan": "khong_thay"
    }
+  },
+  "18254877": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed",
+    "ban_song_song"
+   ],
+   "source": "pubmed",
+   "ban_song_song": {
+    "ket_luan": "khong_thay"
+   }
+  },
+  "18923189": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed",
+    "ban_song_song"
+   ],
+   "source": "pubmed",
+   "ban_song_song": {
+    "ket_luan": "khong_thay"
+   }
+  },
+  "25194291": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed",
+    "ban_song_song"
+   ],
+   "source": "pubmed",
+   "ban_song_song": {
+    "ket_luan": "khong_thay"
+   }
+  },
+  "30132036": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed",
+    "ban_song_song"
+   ],
+   "source": "pubmed",
+   "ban_song_song": {
+    "ket_luan": "khong_thay"
+   }
+  },
+  "38851997": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed",
+    "ban_song_song"
+   ],
+   "source": "pubmed",
+   "ban_song_song": {
+    "ket_luan": "khong_thay"
+   }
+  },
+  "43183014": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed",
+    "ban_song_song"
+   ],
+   "source": "pubmed",
+   "ban_song_song": {
+    "ket_luan": "khong_thay"
+   }
   }
  },
  "metadata": {
@@ -10485,6 +10551,116 @@
    "issue": "10",
    "pages": "e297",
    "pmcid": "PMC2020496"
+  },
+  "18254877": {
+   "status": "resolved",
+   "title": "Proton pump-inhibiting drugs, calcium homeostasis, and bone health.",
+   "authors": "Wright MJ, Proctor DD, Insogna KL, Kerstetter JE",
+   "journal": "Nutrition reviews",
+   "year": "2008",
+   "doi": "10.1111/j.1753-4887.2008.00015.x",
+   "n_authors": 4,
+   "authors_6": [
+    "Wright MJ",
+    "Proctor DD",
+    "Insogna KL",
+    "Kerstetter JE"
+   ],
+   "journal_abbr": "Nutr Rev",
+   "volume": "66",
+   "issue": "2",
+   "pages": "103-8"
+  },
+  "18923189": {
+   "status": "resolved",
+   "title": "Prostaglandins, NSAIDs, and gastric mucosal protection: why doesn't the stomach digest itself?",
+   "authors": "Wallace JL",
+   "journal": "Physiological reviews",
+   "year": "2008",
+   "doi": "10.1152/physrev.00004.2008",
+   "n_authors": 1,
+   "authors_6": [
+    "Wallace JL"
+   ],
+   "journal_abbr": "Physiol Rev",
+   "volume": "88",
+   "issue": "4",
+   "pages": "1547-65"
+  },
+  "25194291": {
+   "status": "resolved",
+   "title": "Risk prediction in patients with heart failure: a systematic review and analysis.",
+   "authors": "Rahimi K, Bennett D, Conrad N, Williams TM, Basu J",
+   "journal": "JACC. Heart failure",
+   "year": "2014",
+   "doi": "10.1016/j.jchf.2014.04.008",
+   "n_authors": 10,
+   "authors_6": [
+    "Rahimi K",
+    "Bennett D",
+    "Conrad N",
+    "Williams TM",
+    "Basu J",
+    "Dwight J"
+   ],
+   "journal_abbr": "JACC Heart Fail",
+   "volume": "2",
+   "issue": "5",
+   "pages": "440-6"
+  },
+  "30132036": {
+   "status": "resolved",
+   "title": "SGLT2 inhibitors and mechanisms of cardiovascular benefit: a state-of-the-art review.",
+   "authors": "Verma S, McMurray JJV",
+   "journal": "Diabetologia",
+   "year": "2018",
+   "doi": "10.1007/s00125-018-4670-7",
+   "n_authors": 2,
+   "authors_6": [
+    "Verma S",
+    "McMurray JJV"
+   ],
+   "journal_abbr": "Diabetologia",
+   "volume": "61",
+   "issue": "10",
+   "pages": "2108-2117"
+  },
+  "38851997": {
+   "status": "resolved",
+   "title": "EASL-EASD-EASO Clinical Practice Guidelines on the management of metabolic dysfunction-associated steatotic liver disease (MASLD).",
+   "authors": ", ,",
+   "journal": "Journal of hepatology",
+   "year": "2024",
+   "doi": "10.1016/j.jhep.2024.04.031",
+   "n_authors": 0,
+   "authors_6": [],
+   "nhom_tac_gia": [
+    "European Association for the Study of the Liver (EASL)",
+    "European Association for the Study of Diabetes (EASD)",
+    "European Association for the Study of Obesity (EASO)"
+   ],
+   "journal_abbr": "J Hepatol",
+   "volume": "81",
+   "issue": "3",
+   "pages": "492-542"
+  },
+  "43183014": {
+   "status": "resolved",
+   "title": "10. Cardiovascular Disease and Risk Management: Standards of Care in Diabetes-2027.",
+   "authors": null,
+   "journal": "Diabetes care",
+   "year": "2027",
+   "doi": "10.2337/dc27-S010",
+   "n_authors": 0,
+   "authors_6": [],
+   "nhom_tac_gia": [
+    "American Diabetes Association Professional Practice Committee for Diabetes"
+   ],
+   "journal_abbr": "Diabetes Care",
+   "volume": "50",
+   "issue": "Supplement_1",
+   "pages": "S247-S278",
+   "pmcid": "PMC13875151"
   }
  }
 }

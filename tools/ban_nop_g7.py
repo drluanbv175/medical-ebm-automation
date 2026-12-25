@@ -1918,7 +1918,7 @@ def ban_sach(van: str, out_dir: Path, study: str, the_le: bool = True) -> Tuple[
         import the_le_tap_chi as TL  # noqa: PLC0415 — hai mô-đun gọi nhau
 
         moi = TL.ap_dung(moi, Path(out_dir))
-    return _dong_bo_chuan_bao_cao(moi, Path(out_dir)), thua
+    return _ngoac_kep_viet(_dong_bo_chuan_bao_cao(moi, Path(out_dir))), thua
 
 
 #: chuẩn báo cáo viết trong câu «báo cáo theo chuẩn …» của bộ sinh; câu tác giả viết khác thì không khớp và giữ nguyên
@@ -2043,6 +2043,24 @@ def _cham_cuoi_doan(van: str) -> str:
         mau = _KHAI_THIEU_CHAM if phan.startswith("## KHAI BÁO") else _DOAN_THIEU_CHAM
         m = None if phan.startswith(_PHAN_KHONG_CAU) or ": Conceptualization" in d else mau.match(d)
         ra.append(f"{m['d']}.{m['s']}" if m else d)
+    return "\n".join(ra)
+
+
+_VS = re.compile(r"(?<![\wÀ-ỹ])vs\.?(?![\wÀ-ỹ])")
+
+
+def _ngoac_kep_viet(van: str) -> str:
+    """Ngoặc kép “…” và chữ «so với» như đề cương và thư nộp (luật K11, bác sĩ 20/11/2026). 26/12/2026: 47 trong 59 bài
+    gửi đi còn «…», bài gộp mạng lưới còn «vs», vì K11 chỉ chạy ở lệnh kiểm tay. Danh mục tài liệu giữ chữ của nguồn;
+    tóm tắt tiếng Anh giữ «vs»."""
+    ra, anh = [], False
+    for d in van.split("\n"):
+        if d.startswith("#"):
+            anh = bool(re.match(r"#+\s+(?:ABSTRACT|SUMMARY)\b", d, re.I))
+        if not _TLTK_DONG.match(d):
+            d = d.replace("«", "“").replace("»", "”")
+            d = d if anh else _VS.sub("so với", d)
+        ra.append(d)
     return "\n".join(ra)
 
 
