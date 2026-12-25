@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261225-v2-159",
+ "phien_ban": 2,
+ "luc": "2026-12-25T19:51:43Z",
+ "ly_do": "Bộ kiểm nhanh trước khi đẩy chạy thêm phép thử phủ giờ và trần giờ của mảnh đột biến CI.",
+ "tep": [
+  "config/dot_bien/kiem-nhanh-truoc-day-20261216.json",
+  "tests/test_kiem_nhanh_truoc_day_20261216.py",
+  "tools/kiem_nhanh_truoc_day.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "0cfc272a869b8aa773b6777b1be95aa74e3913b8"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
