@@ -301,8 +301,8 @@
    "ma": "LV-TEN-LOI-VAN",
    "chot": "[Lời văn bản gửi 26/12] lời văn bài chẩn đoán gọi mỗi thứ một tên",
    "tep": "tools/ban_nop_g7.py",
-   "cu": "        return CTB.ten_chan_doan(chu)",
-   "moi": "        return chu",
+   "cu": "        return CTB.ten_chan_doan(_liet_ke_giua_cau(chu))",
+   "moi": "        return _liet_ke_giua_cau(chu)",
    "test": "tests/test_viet_tat_ban_nop_20261226.py::test_ten_chan_doan_thong_nhat"
   },
   {
