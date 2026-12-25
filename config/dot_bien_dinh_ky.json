@@ -1973,8 +1973,8 @@
    "ma": "KC-BC-G3-MO-TA",
    "chot": "[Bắt chéo·G3] mô tả bộ tính nêu công thức (SPIRIT 2025 mục 19)",
    "tep": "tools/co_mau_bien_the.py",
-   "cu": "so sánh trong người; công thức lực chính xác theo phân phối t không trung tâm, bậc tự do \"",
-   "moi": "so sánh trong người, t không trung tâm, bậc tự do \"",
+   "cu": "so sánh trong người; công thức lực chính xác theo phân \"",
+   "moi": "so sánh trong người; lực theo phân \"",
    "test": "tests/test_bat_cheo_de_cuong_20261204.py"
   },
   {
@@ -3845,8 +3845,8 @@
    "ma": "KC-ITS-G7-CO-MAU",
    "chot": "[G7·§5] N của ITS là điểm thời gian, không bù thất lạc",
    "tep": "tools/run_g7_auto.py",
-   "cu": "    bu = (\"điểm thời gian (không bù bỏ cuộc — đơn vị là điểm của chuỗi tổng hợp)\" if don_vi_diem",
-   "moi": "    bu = (\"điểm thời gian (không bù bỏ cuộc — đơn vị là điểm của chuỗi tổng hợp)\" if False",
+   "cu": "           \"điểm thời gian (không bù bỏ cuộc — đơn vị là điểm của chuỗi tổng hợp)\") if don_vi_diem",
+   "moi": "           \"điểm thời gian (không bù bỏ cuộc — đơn vị là điểm của chuỗi tổng hợp)\") if False",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
