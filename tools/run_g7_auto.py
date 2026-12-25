@@ -8160,6 +8160,10 @@ def chi_tiet_co_mau_g7(n_adjusted: int, dropout_display: Optional[str], alpha_tx
 _HIEU_DA_NEU = re.compile(r"phát hiện (?:hiệu số|hiệu độ dốc|thay đổi (?:mức|độ dốc|trung bình)) [−-]?(\d+(?:,\d+)?)")
 
 
+#: nhãn của hiệu quả trong bài không kém hơn (mã NI_PROPORTION, p_test của G3)
+NHAN_KY_VONG_CAN_THIEP = "tỷ lệ kỳ vọng ở nhóm can thiệp"
+
+
 def hieu_qua_co_mau_g7(nhan: str, gia_tri: Any, nguon: Any, cong_thuc: str) -> str:
     """Vế «với <hiệu quả> = <số> (theo <nguồn>)» của đoạn cỡ mẫu. 25/12/2026 (đọc đoạn này ở 59 bài thử): câu công thức đã
     nêu «RR = 1,46» mà vế này nêu lại «RR = 1,4583» — hai cách làm tròn của một số; nguồn «PMID … (Zhou 2016,
@@ -8176,14 +8180,18 @@ def hieu_qua_co_mau_g7(nhan: str, gia_tri: Any, nguon: Any, cong_thuc: str) -> s
             return f"với hiệu cần phát hiện lấy theo {nguon if co_ma else _ha_dau(nguon)}"
     except (TypeError, ValueError):
         pass
-    # «OR có điều kiện (cặp lệch p10/p01)=4,30» của bộ tính ghép cặp cũng là đã nêu
-    m = re.search(rf"(?<!\w){re.escape(str(nhan))}(?: có điều kiện \([^()]*\))?\s*=\s*(\d+(?:[.,](\d+))?)", str(cong_thuc or ""))
+    # «OR có điều kiện (cặp lệch p10/p01)=4,30» của bộ tính ghép cặp cũng là đã nêu; bài không kém hơn nêu «tỷ lệ kỳ
+    # vọng 0,60 ở nhóm can thiệp» rồi từng in thêm «với tỷ lệ kỳ vọng ở nhóm can thiệp = 0,6»
+    ky_vong = str(nhan) == NHAN_KY_VONG_CAN_THIEP
+    m = re.search(r"tỷ lệ kỳ vọng (\d+(?:[.,](\d+))?) ở nhóm can thiệp" if ky_vong else
+                  rf"(?<!\w){re.escape(str(nhan))}(?: có điều kiện \([^()]*\))?\s*=\s*(\d+(?:[.,](\d+))?)",
+                  str(cong_thuc or ""))
     try:
         da_neu = bool(m) and round(float(gia_tri), len(m[2] or "")) == float(m[1].replace(",", "."))
     except (TypeError, ValueError):
         da_neu = False
     if da_neu and co_ma:
-        return f"với giá trị {nhan} lấy theo {nguon}"
+        return f"với {'' if ky_vong else 'giá trị '}{nhan} lấy theo {nguon}"
     return f"với {nhan} = {so_viet(gia_tri)} " + (f"(theo {nguon})" if co_ma else f"({_ha_dau(nguon)})")
 
 
@@ -12484,7 +12492,7 @@ def generate_manuscript(
         effect_type = "PREVALENCE"
         nhan_effect = "tỷ lệ ước tính"  # 22/12/2026 (L27): bản thảo từng in «với PREVALENCE = 0,5» — mọi thiết kế
     if str(effect_type).upper() in ("NI_PROPORTION", "P_TEST"):
-        nhan_effect = "tỷ lệ kỳ vọng ở nhóm can thiệp"  # 24/12/2026: bài không kém hơn in «với NI_PROPORTION = 0,6»
+        nhan_effect = NHAN_KY_VONG_CAN_THIEP  # 24/12/2026: bài không kém hơn in «với NI_PROPORTION = 0,6»
     if str(effect_type).upper() == "HR" and re.search(r"\bSHR\b|dưới phân phối|Fine\s*[–-]\s*Gray", str(formula_used)):
         nhan_effect = "SHR"  # 24/12/2026: công thức Latouche nói «phát hiện SHR 1,33» rồi câu sau nói «với HR = 1,33»
     effect_text = (

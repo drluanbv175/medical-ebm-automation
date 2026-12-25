@@ -280,6 +280,14 @@
    "cu": "|(?:cao|thấp|lớn|nhỏ|nhiều|ít) hơn(?: so với)?) nhóm chứng",
    "moi": ") nhóm chứng",
    "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_ten_nhom_mot_cach_goi"
+  },
+  {
+   "ma": "DCM-KY-VONG",
+   "chot": "[Đoạn cỡ mẫu 26/12] bài không kém hơn nêu tỷ lệ kỳ vọng hai lần",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    ky_vong = str(nhan) == NHAN_KY_VONG_CAN_THIEP\n",
+   "moi": "    ky_vong = False\n",
+   "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_hieu_qua_co_mau_khong_neu_hai_cach_lam_tron"
   }
  ]
 }

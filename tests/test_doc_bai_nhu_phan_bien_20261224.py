@@ -304,6 +304,11 @@ def test_cau_co_mau_la_cau_van():
      "với giá trị OR lấy theo PMID: 17099194"),
     ("OR", 4.3, "PMID: 17099194", "OR có điều kiện (cặp lệch p10/p01)=3,40, p0=0,15",
      "với OR = 4,3 (theo PMID: 17099194)"),
+    # bài không kém hơn: lời công thức đã nêu tỷ lệ kỳ vọng của nhóm can thiệp
+    (G7.NHAN_KY_VONG_CAN_THIEP, 0.6, "PMID: 35342691", "tỷ lệ kỳ vọng 0,60 ở nhóm can thiệp và 0,60 ở nhóm chứng",
+     "với tỷ lệ kỳ vọng ở nhóm can thiệp lấy theo PMID: 35342691"),
+    (G7.NHAN_KY_VONG_CAN_THIEP, 0.6, "PMID: 35342691", "tỷ lệ kỳ vọng 0,55 ở nhóm can thiệp và 0,60 ở nhóm chứng",
+     "với tỷ lệ kỳ vọng ở nhóm can thiệp = 0,6 (theo PMID: 35342691)"),
 ])
 def test_hieu_qua_co_mau_khong_neu_hai_cach_lam_tron(nhan, so, nguon, cong_thuc, dung):
     assert G7.hieu_qua_co_mau_g7(nhan, so, nguon, cong_thuc) == dung
