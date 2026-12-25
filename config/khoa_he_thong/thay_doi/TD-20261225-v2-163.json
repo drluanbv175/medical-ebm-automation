@@ -1,0 +1,33 @@
+{
+ "ma": "TD-20261225-v2-163",
+ "phien_ban": 2,
+ "luc": "2026-12-25T21:54:35Z",
+ "ly_do": "Thử nghiệm thí điểm: SAP, G6 và bản thảo dùng cùng một mẫu số cho từng chỉ số khả thi; bài giả lập nêu tên nhóm và mức đạt của tiêu chí chuyển tiếp (CONSORT thí điểm 2016 mục 22a)",
+ "tep": [
+  "config/dot_bien/thi-diem-kha-thi-20261215.json",
+  "config/dot_bien/thi-diem-mau-so-20261226.json",
+  "tests/test_gia_lap_8_thiet_ke_tron_vong_20261116.py",
+  "tests/test_ket_qua_da_hua_phai_tinh_20261225.py",
+  "tests/test_thi_diem_mau_so_va_chuyen_tiep_20261226.py",
+  "tools/bien_the_thiet_ke.py",
+  "tools/gia_lap_bien_the_kho.py",
+  "tools/gia_lap_tron_vong.py",
+  "tools/run_g7_auto.py",
+  "tools/run_stats_analysis.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "c8839b0e90890efe616f9d0123f5c13c1a4161c8"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "e601ec2f2f4d7ddc880cb358a6dd837dd9207e88"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

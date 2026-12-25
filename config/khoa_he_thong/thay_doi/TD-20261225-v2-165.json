@@ -1,0 +1,47 @@
+{
+ "ma": "TD-20261225-v2-165",
+ "phien_ban": 2,
+ "luc": "2026-12-25T21:54:36Z",
+ "ly_do": "Đoạn Cỡ mẫu nêu đủ hiệu cần phát hiện, độ lệch chuẩn, ICC kèm đơn vị; thử nghiệm phân bổ khác cỡ mẫu kế hoạch thì nói vì sao (CONSORT 2025 mục 16a, PMID 40228832); tên nhóm, danh sách và giá trị p viết một kiểu",
+ "tep": [
+  ".claude/agents/co-mau-nghien-cuu.md",
+  ".claude/agents/viet-ban-thao.md",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py",
+  "tools/ban_nop_g7.py",
+  "tools/bien_the_thiet_ke.py",
+  "tools/co_mau_bien_the.py",
+  "tools/gia_lap_bien_the_kho.py",
+  "tools/run_g7_auto.py",
+  "config/dot_bien/doan-co-mau-20261226.json",
+  "config/dot_bien/bai-du-bao-nhu-phan-bien-20261224.json",
+  "config/dot_bien/viet-tat-ban-nop-20261226.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "9a618470cceb432317da9385ef1cf9380ebe7410"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "deb90aaa5006763b89ef74eb20156181c43d0f13"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "bf427e5f57abaeed5c958bd1dcea53cebc30dc1e"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "9939e6dc8d811cb8f737ead756345ddefd769325"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "57093aec563a11368107b5a5c7ccf1daa1847b0b"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

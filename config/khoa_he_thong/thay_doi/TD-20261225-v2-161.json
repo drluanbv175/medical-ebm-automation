@@ -1,0 +1,51 @@
+{
+ "ma": "TD-20261225-v2-161",
+ "phien_ban": 2,
+ "luc": "2026-12-25T21:54:35Z",
+ "ly_do": "Bài gửi đi: nêu chuẩn báo cáo, tác giả kèm năm nào thì có số tham khảo của nguồn đó, nguồn chưa xác minh thì báo lỗi; câu viết sẵn chỉ kể việc đề tài đã khai, chưa khai là ô chờ (26/12/2026)",
+ "tep": [
+  ".claude/agents/kiem-chung-trich-dan.md",
+  ".claude/agents/viet-ban-thao.md",
+  "config/dot_bien/doc-bai-dac-thu-20261224.json",
+  "config/dot_bien/kiem-nhanh-truoc-day-20261216.json",
+  "config/dot_bien/mr-20261210.json",
+  "config/dot_bien/sinh-thai-20261217.json",
+  "config/dot_bien/strega-bang1-20261217.json",
+  "config/dot_bien/tep-nop-kem-20261225.json",
+  "config/dot_bien/trich-dan-ban-nop-20261226.json",
+  "config/dot_bien/viet-tat-ban-nop-20261226.json",
+  "config/phan_cong_cong_cu.json",
+  "config/trich_dan_chuan.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_kiem_ban_thao_tap_chi_20261119.py",
+  "tests/test_kiem_nhanh_truoc_day_20261216.py",
+  "tests/test_ngau_nhien_mendel_20261210.py",
+  "tests/test_tep_nop_kem_20261225.py",
+  "tests/test_trich_dan_ban_nop_20261226.py",
+  "tools/ban_nop_g7.py",
+  "tools/cap_trich_dan.py",
+  "tools/gia_lap_bien_the_kho.py",
+  "tools/gia_lap_tron_vong.py",
+  "tools/kiem_nhanh_truoc_day.py",
+  "tools/lop_quy_chuan.py",
+  "tools/mo_hinh_canh_tranh.py",
+  "tools/phan_tich_thiet_ke_dac_thu.py",
+  "tools/run_g7_auto.py",
+  "tools/the_le_tap_chi.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "785334205b17fb444b07f1e660bf7f3b0d211b03"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "dd5464529feffee6e244de5aa655f94b37c623ac"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

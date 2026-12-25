@@ -1,0 +1,29 @@
+{
+ "ma": "TD-20261225-v2-162",
+ "phien_ban": 2,
+ "luc": "2026-12-25T21:54:35Z",
+ "ly_do": "Bài gửi đi: số người phân tích, tỷ lệ đủ dữ liệu, câu giới hạn nói một lần; bỏ chữ của quy trình (26/12/2026)",
+ "tep": [
+  "config/dot_bien/doc-bai-dac-thu-20261224.json",
+  "config/dot_bien/so-va-ten-nhom-ban-nop-20261224.json",
+  "config/dot_bien/trich-dan-ban-nop-20261226.json",
+  "tests/test_trich_dan_ban_nop_20261226.py",
+  "tools/ban_nop_g7.py",
+  "tools/run_g7_auto.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "8f440f3aca8c843d9edf7612b7d8fa56bf10a28e"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "eda302f1b8a3d60b7963cbd2a1ddb136694371a9"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

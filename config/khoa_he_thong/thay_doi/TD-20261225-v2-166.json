@@ -1,0 +1,20 @@
+{
+ "ma": "TD-20261225-v2-166",
+ "phien_ban": 2,
+ "luc": "2026-12-25T21:58:39Z",
+ "ly_do": "Hai mã đột biến của sổ gốc trỏ lại đúng dòng vừa sửa ở lời công thức bắt chéo và câu N của chuỗi thời gian; cả hai vẫn bị bắt (26/12/2026)",
+ "tep": [
+  "config/dot_bien_dinh_ky.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "282a5a451659f81a76d07f6ade6ec9915e6b14f8"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
