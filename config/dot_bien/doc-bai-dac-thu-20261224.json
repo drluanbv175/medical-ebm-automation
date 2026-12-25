@@ -629,8 +629,8 @@
       "ma": "DT-TRON-NOI",
       "chot": "[Đọc bản sạch như phản biện 24/12] bản sạch nạp số gốc trước khi làm tròn",
       "tep": "tools/ban_nop_g7.py",
-      "cu": "    with _theo_so_goc(Path(out_dir)):\n        ra = _tron_so(",
-      "moi": "    with _theo_so_goc(None):\n        ra = _tron_so(",
+      "cu": "    with _theo_so_goc(Path(out_dir)):\n        dai = _p_cua_ban_nop(ra)",
+      "moi": "    with _theo_so_goc(None):\n        dai = _p_cua_ban_nop(ra)",
       "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_sach_va_kiem_roi_so_dung_cung_so_goc"
     },
     {
