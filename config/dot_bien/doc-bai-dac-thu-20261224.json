@@ -645,8 +645,8 @@
       "ma": "DT-DAU-TRU",
       "chot": "[Đọc bản sạch như phản biện 24/12] dấu trừ của số in một kiểu ở cả bài",
       "tep": "tools/ban_nop_g7.py",
-      "cu": "    moi = BH.hoan_thien(_dau_tru(_mot_ten_thiet_ke(",
-      "moi": "    moi = BH.hoan_thien((_mot_ten_thiet_ke(",
+      "cu": "BH.hoan_thien(_dau_tru(_mot_ten_thiet_ke(",
+      "moi": "BH.hoan_thien((_mot_ten_thiet_ke(",
       "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_sach_va_kiem_roi_so_dung_cung_so_goc"
     },
     {

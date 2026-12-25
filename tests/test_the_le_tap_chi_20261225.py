@@ -371,7 +371,7 @@ def test_phan_nguoi_viet_chua_dien_thi_la_o_cho_neu_dung_khoa(out, capsys):
     assert TL.main(["--study", MA]) == 1 and "--mau" in capsys.readouterr().out
     assert TL.main(["--study", MA, "--mau"]) == 0
     mau = json.loads(capsys.readouterr().out)
-    assert set(mau) == {"ten_bai", "tom_tat", "tu_khoa", "ten_bai_en", "tom_tat_en", "tu_khoa_en"}
+    assert set(mau) == {"ten_bai", "tom_tat", "tu_khoa", "ten_bai_en", "tom_tat_en", "tu_khoa_en", "viet_tat"}
     assert mau["tom_tat"]["ket_qua"].startswith("Trong 220 người") and mau["tom_tat_en"]["ket_qua"] == ""
 
 

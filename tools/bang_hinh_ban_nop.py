@@ -364,14 +364,14 @@ def so_cho_loi_chi(van: str) -> str:
 
 
 def cau_dan(van: str) -> str:
-    """Mỗi bảng, hình của phần chính chưa được nhắc trong bài thì có một câu dẫn ngay trước nó; phần Kết quả nhắc cả dãy
-    bảng và hình của phần bổ sung. Gọi sau khi đánh số xong bảng, hình."""
+    """Mỗi bảng, hình của phần chính chưa được nhắc ở chữ đứng trước nó thì có một câu dẫn ngay trước nó (ICMJE: đánh số
+    theo thứ tự nhắc lần đầu; nhắc sau khi bảng đã hiện ra thì chưa phải lời dẫn); phần Kết quả nhắc cả dãy bảng và hình
+    của phần bổ sung. Gọi sau khi đánh số xong bảng, hình."""
     bs = van.find(f"\n{_CHUONG_BS}")
     chinh, phu = (van[:bs], van[bs:]) if bs >= 0 else (van, "")
-    co = nhac_ngoai_ten(chinh)
     dem = Counter(doan_dau(m[2]) for d in chinh.split("\n") for m in [_TEN_BANG.match(d)] if m)
     ra: List[str] = []
-    khoi, da_neu = "", set()  # type: str, set
+    khoi, da_neu, co = "", set(), set()  # type: str, set, set
     for d in chinh.split("\n"):
         if _KHOI.match(d):
             khoi = d
@@ -380,6 +380,7 @@ def cau_dan(van: str) -> str:
         if cau and f"{'Bảng' if b else 'Hình'} {(b or a)[1]}" not in co:
             ra += [cau + "  ", ""]
         ra.append(d)
+        co |= nhac_ngoai_ten(d)
     chinh = "\n".join(ra)
     day = []
     for loai, mau in (("Bảng", _TEN_BANG), ("Hình", _ANH)):

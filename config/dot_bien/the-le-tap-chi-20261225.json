@@ -5,7 +5,7 @@
    "ma": "TL-DUNG-KHI-DU",
    "chot": "[Thể lệ tạp chí đích 25/12] tóm tắt đã vừa giới hạn vẫn bị bỏ thêm mảnh",
    "tep": "tools/the_le_tap_chi.py",
-   "cu": "        if _dem_chat(ghep(ds, kieu)) <= tran:",
+   "cu": "        if _dem_chat(cuoi(ghep(ds, kieu))) <= tran:",
    "moi": "        if False:",
    "test": "tests/test_the_le_tap_chi_20261225.py::test_du_cho_thi_khong_bo_manh_nao"
   },

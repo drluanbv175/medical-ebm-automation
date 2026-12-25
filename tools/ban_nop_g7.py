@@ -615,9 +615,23 @@ _KHOI_XET_NGHIEM_LAP = re.compile(r"^\*\*Xét nghiệm đánh giá:\*\*[ \t]*\n\
                                   r"(?=\*\*Xét nghiệm đánh giá và chuẩn tham chiếu:\*\*)", re.M)
 
 
+#: danh sách nguồn sai lệch chỉ kể một lần (26/12/2026): 37/59 bài chép lại cả danh sách ở Điểm mạnh (73–219 từ), 14
+#: bài chép chiều tác động ở cả Phương pháp lẫn Hạn chế. STROBE mục 9 (Phương pháp) hỏi biện pháp, mục 19 (Bàn luận) hỏi
+#: chiều tác động
+_MANH_SAI_LECH = re.compile(r"^(\*\(\d\)\* Mỗi nguồn sai lệch tiềm ẩn xác định ở thiết kế có biện pháp kiểm soát định "
+                            r"trước) — [^\n]+$", re.M)
+_CHIEU_O_BAN_LUAN = "chiều tác động có thể có:*"
+_DAN_SAI_LECH = "biện pháp kiểm soát từng nguồn và chiều tác động có thể có lên ước lượng:"
+
+
 def _van_xuoi_phuong_phap(van: str) -> str:
     """Bảng nguồn sai lệch của phần Phương pháp (không số, không tên) thành đoạn văn, mỗi nguồn một dòng; bỏ khối can
-    thiệp hay phơi nhiễm chỉ có «Không áp dụng»; «(RCT)» chỉ giải nghĩa một lần trong thân bài (25/12/2026)."""
+    thiệp hay phơi nhiễm chỉ có «Không áp dụng»; «(RCT)» chỉ giải nghĩa một lần trong thân bài (25/12/2026). Danh sách
+    nguồn sai lệch đã có ở Phương pháp thì Điểm mạnh chỉ dẫn tới đó; chiều tác động đã nêu ở Hạn chế thì Phương pháp
+    không nêu lại."""
+    co_chieu = _CHIEU_O_BAN_LUAN in van
+    co_bang = bool(_BANG_SAI_LECH.search(van))
+
     def _dong(m: "re.Match[str]") -> str:
         ra = []
         for d in m[1].strip().split("\n"):
@@ -626,8 +640,13 @@ def _van_xuoi_phuong_phap(van: str) -> str:
                 return m[0]
             # nhãn và biện pháp đứng chung một câu: phép kiểm chuẩn báo cáo đọc «nguồn … cách xử lý» trong một câu
             nguon = re.sub(r"^([^:(]+): ([^()]+)$", r"\1 (\2)", o[0])
-            ra.append(f"*{nguon}:* {o[1]}. {o[2]}.  ")
+            ra.append(f"*{nguon}:* {o[1]}." + ("  " if co_chieu else f" {o[2]}.  "))
         return "\n".join(ra) + "\n"
+
+    if co_bang and co_chieu:
+        van = van.replace(_DAN_SAI_LECH, "biện pháp kiểm soát từng nguồn (chiều tác động nêu ở phần Bàn luận):", 1)
+    if co_bang:
+        van = _MANH_SAI_LECH.sub(r"\1 (mục Kiểm soát sai lệch).  ", van)
 
     van = _KHOI_XET_NGHIEM_LAP.sub("", _KHOI_KHONG_AP_DUNG.sub("", _BANG_SAI_LECH.sub(_dong, van)))
     than = van.find("\n## I. ")
@@ -669,7 +688,18 @@ def _dau_toan(m: "re.Match[str]") -> str:
     return f" {'−' if m[1] == '-' else m[1]} "
 
 
+def _don_vi_phoi_nhiem(m: "re.Match[str]") -> str:
+    """«hiệu ứng cho mỗi 21,7 đơn vị «Số tháng dùng PPI…»» ⇒ «Ước lượng tính cho mỗi 21,7 tháng tăng thêm của …»."""
+    so, nhan = m[1], m[2]
+    dem, ngoac = re.match(r"Số (ngày|tuần|tháng|năm|giờ|lần)\b", nhan), re.search(r" \(([^()]+)\)$", nhan)
+    dv = dem[1] if dem else ngoac[1] if ngoac else "đơn vị"
+    return f"Ước lượng tính cho mỗi {so} {dv} tăng thêm của «{nhan[:ngoac.start()] if ngoac and not dem else nhan}»."
+
+
 _MOT_KIEU = (
+    (re.compile(r"\bĐơn vị phơi nhiễm: hiệu ứng cho mỗi ([\d.,]+) đơn vị «([^»\n]+)»\."), _don_vi_phoi_nhiem),
+    (re.compile(r"\bSo sánh thô hai nhóm không áp dụng: biến nhóm («[^»\n]+» có \d+ mức) — không so sánh thô hai nhóm "
+                r"\([^()\n]*\); xem mô hình đa biến"), r"Không so sánh thô hai nhóm vì \1; xem mô hình đa biến"),
     (re.compile(r"\bNhóm nhỏ (?:tiền định: )?hiệu năng\b"), "Hiệu năng"),
     (re.compile(r"\bNhóm nhỏ tiền định: ([^—*\]\n]+?) — ([^\s—][^—\]\n]*)"),
      lambda m: f"Phân nhóm {m[1]}: {_ha_dau(m[2])}"),
@@ -719,7 +749,7 @@ def _mot_kieu_viet(van: str) -> str:
     het = van.find("\n## ", dau + 5)
     het = len(van) if het < 0 else het
 
-    def _doi(chu: str) -> str:
+    def _sua(chu: str) -> str:
         chu, n = _NHAN_THAM_DO.subn(r"\1Phân nhóm \2**", chu)
         if n:
             chu = _DAU_PHAN_NHOM.sub(lambda m: f"{m[0]}\n{_CAU_THAM_DO}", chu, count=1)
@@ -732,7 +762,7 @@ def _mot_kieu_viet(van: str) -> str:
             chu = mau.sub(thay, chu)
         return CTB.ten_chan_doan(chu)
 
-    return _doi(van[:dau]) + van[dau:het] + _doi(van[het:])
+    return _sua(van[:dau]) + van[dau:het] + _sua(van[het:])
 
 
 def _nhom_cua(out_dir: Path, nhan: Mapping[str, Any]) -> Dict[str, str]:

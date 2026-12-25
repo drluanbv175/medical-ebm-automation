@@ -141,8 +141,8 @@
    "ma": "LKD-HOA-BAN-THAO",
    "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] bản thảo hạ cả vế không dấu của cụm nhấn mạnh",
    "tep": "tools/run_g7_auto.py",
-   "cu": "|CHUNG|TRONG|\" + CTB.VE_KHONG_DAU + r\")",
-   "moi": "|CHUNG|TRONG)",
+   "cu": "|XA|ĐO|SAI|\" + CTB.VE_KHONG_DAU",
+   "moi": "|XA|ĐO|SAI\"",
    "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_chu_hoa_nhan_manh_ha_ca_cum"
   },
   {
