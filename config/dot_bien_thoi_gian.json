@@ -1570,6 +1570,7 @@
   "tests/test_the_le_tap_chi_20261225.py::test_hai_ban_tom_tat_phai_cung_so_lieu": 6.0,
   "tests/test_the_le_tap_chi_20261225.py::test_ket_qua_chinh_muc_tieu_va_tac_hai_khong_bao_gio_bo": 6.0,
   "tests/test_the_le_tap_chi_20261225.py::test_khoi_tac_gia_khong_hoc_vi_va_danh_dau_tac_gia_lien_he": 6.0,
+  "tests/test_the_le_tap_chi_20261225.py::test_kich_ban_gia_lap_khong_thua_huong_ten_va_tom_tat_tieng_anh_cua_bai_khac": 1.5,
   "tests/test_the_le_tap_chi_20261225.py::test_moi_trich_dan_mot_ngoac": 6.0,
   "tests/test_the_le_tap_chi_20261225.py::test_mot_cach_goi_tac_gia_lien_he_va_dong_dong_gop_khong_hoc_vi": 6.0,
   "tests/test_the_le_tap_chi_20261225.py::test_nghien_cuu_giai_thua_neu_du_cac_yeu_to": 6.0,
