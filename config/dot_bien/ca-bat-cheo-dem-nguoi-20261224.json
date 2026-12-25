@@ -157,8 +157,8 @@
    "ma": "CBC-G7-THO-LOI",
    "chot": "[Ca bắt chéo 24/12] không tính được OR thô mà im lặng",
    "tep": "tools/run_g7_auto.py",
-   "cu": "    if mh.get(\"crude_loi\"):\n        return [f\"OR thô có điều kiện",
-   "moi": "    if False:\n        return [f\"OR thô có điều kiện",
+   "cu": "    if mh.get(\"crude_loi\"):\n        return [*bo_gop,\n",
+   "moi": "    if False:\n        return [*bo_gop,\n",
    "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_bang_or_tho_cua_mo_hinh_phat_va_loi_khong_in_so_gia"
   },
   {

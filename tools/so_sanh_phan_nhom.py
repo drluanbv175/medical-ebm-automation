@@ -345,8 +345,11 @@ def doi_chieu_do_nhay(ds: List[Any], ket: List[Any]) -> Dict[str, Any]:
         cap = [(a, b) for a, b in cap if any(a[k] != b[k] for k in ("thuoc_do", "uoc_luong", "ci_95"))
                and (cung_kc or _phia(a) * _phia(b) >= 0)]
         ra["tong"] += bool(cap)
+        # 25/12/2026: phơi nhiễm liên tục thì ước lượng là cho mỗi k đơn vị; câu đối chiếu phải mang theo k
+        dv_c, dv = (({"don_vi": k} if (k := (y.get("uoc_luong") or {}).get("don_vi_phoi_nhiem")) else {})
+                    for y in (c[0][0] if cap else {}, x))
         ra["khac"] += [{"id": x.get("id"), "mo_ta": x.get("mo_ta") or "", "cap": b["cap"] if nhieu else "",
-                        "chinh": a, "do_nhay": b} for a, b in cap if _phia(a) != _phia(b)]
+                        "chinh": a | dv_c, "do_nhay": b | dv} for a, b in cap if _phia(a) != _phia(b)]
     return ra
 
 
