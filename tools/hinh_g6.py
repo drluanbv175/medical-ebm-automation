@@ -1157,7 +1157,7 @@ TEN_VAI = {"chinh": "Phân tích chính", "phu": "Phân tích phụ", "nhom_con"
 
 #: tên thước đo trong chú thích hình tổng hợp ước lượng
 TEN_THUOC_DO = {"OR": "Tỷ số chênh (OR)", "PR": "Tỷ số tỷ lệ hiện mắc (PR)", "RR": "Nguy cơ tương đối (RR)",
-                "HR": "Tỷ số nguy cơ tức thời (HR)", "SHR": "Tỷ số nguy cơ dưới phân bố (SHR)",
+                "HR": "Tỷ số nguy cơ tức thời (HR)", "SHR": "Tỷ số nguy cơ tức thời dưới phân phối (SHR)",
                 "β": "Hệ số hồi quy (β)", "RD": "Hiệu số nguy cơ (RD)", "MD": "Hiệu số trung bình (MD)",
                 "IRR": "Tỷ số tỷ suất (IRR)"}
 

@@ -1443,8 +1443,9 @@ _TARGET: Dict[str, tuple] = {
     "7d": (("thiet_ke", "quy_trinh"), "bat_buoc", "Nêu mốc 0 trùng lúc đủ tiêu chuẩn và lúc phân nhóm; cách xác định "
                                                   "kết thúc theo dõi từ dữ liệu.",
            (_y("mốc 0 trùng lúc đủ tiêu chuẩn và phân nhóm", r"trùng|cùng (lúc|thời điểm|ngày)"),
-            _y("xác định kết thúc theo dõi từ dữ liệu", r"(tử vong|mất dấu)[^.\n]{0,160}(hồ sơ|sổ|dữ liệu)|"
-                                                       r"(hồ sơ|sổ)[^.\n]{0,160}(tử vong|mất dấu)"))),
+            _y("xác định kết thúc theo dõi từ dữ liệu",
+               r"(tử vong|mất dấu|mất theo dõi)[^.\n]{0,160}(hồ sơ|sổ|dữ liệu)|"
+               r"(hồ sơ|sổ)[^.\n]{0,160}(tử vong|mất dấu|mất theo dõi)"))),
     "6e": (("bien_so",), "bat_buoc", "Mô tả kết cục và thời điểm đo trong thử nghiệm đích.",
            (_y("kết cục và thời điểm", r"(kết cục|gãy|biến cố)[^.\n]{0,160}\d+\s*(năm|tháng)"),)),
     "7e": (("bien_so",), "bat_buoc", "Mô tả cách xác định kết cục từ dữ liệu và việc kiểm định cách xác định đó.",
@@ -1454,8 +1455,10 @@ _TARGET: Dict[str, tuple] = {
     "6f": (("thiet_ke", "phan_tich"), "bat_buoc", "Mô tả tương phản nhân quả quan tâm kèm thước đo hiệu ứng tuyệt đối "
                                                   "và tương đối.",
            (_y("tương phản nhân quả", r"ý định điều trị|theo đề cương|intention|per-protocol|\bITT\b"),
-            _y("thước đo tuyệt đối và tương đối", r"hiệu nguy cơ[^\n]{0,300}tỷ số nguy cơ|tỷ số nguy cơ[^\n]{0,300}"
-                                                  r"hiệu nguy cơ"))),
+            # 26/12/2026: bản gửi đi gọi hai thước đo bằng tên thống nhất «hiệu số nguy cơ», «nguy cơ tương đối»
+            _y("thước đo tuyệt đối và tương đối",
+               r"hiệu (?:số )?nguy cơ[^\n]{0,300}(?:tỷ số nguy cơ|nguy cơ tương đối)|"
+               r"(?:tỷ số nguy cơ|nguy cơ tương đối)[^\n]{0,300}hiệu (?:số )?nguy cơ"))),
     "7f": (("thiet_ke", "phan_tich"), "bat_buoc", "Mô tả cách vận hành tương phản nhân quả bằng dữ liệu.",
            (_y("vận hành tương phản", r"bất kể|dù (có|không)|(so sánh|tương phản)[^.\n]{0,160}mốc (0|khởi đầu)"),)),
     "6g": (("bien_so", "phan_tich", "thiet_ke"), "bat_buoc", "Mô tả giả định định danh từng ước lượng đích và biến "

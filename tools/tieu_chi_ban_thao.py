@@ -579,8 +579,8 @@ NOI_BO_SUNG = r"tài liệu bổ sung|phụ lục|trực tuyến|\bonline\b|supp
 SO_DEM_KET_QUA_BT = (r"\d\s*(?:người|lượt|lần khám|trường hợp|hồ sơ|phiếu|%)|\d\s*/\s*\d|"
                      r"\bkhông (?:có )?(?:ai|(?:người|lượt|hồ sơ|trường hợp)(?: bệnh)? nào)\b")
 #: số người đứng cạnh một lý do kết thúc theo dõi trong cùng vế câu; cỡ nhóm «(1870 người):» không phải số theo lý do
-_LY_DO_HET_THEO_DOI = (r"(?:mất dấu|tử vong|rút khỏi|ngừng theo dõi|chuyển nơi khám|không còn lần khám|đủ thời hạn|"
-                       r"đủ \d+ (?:năm|tháng))")
+_LY_DO_HET_THEO_DOI = (r"(?:mất dấu|mất theo dõi|tử vong|rút khỏi|ngừng theo dõi|chuyển nơi khám|không còn lần khám|"
+                       r"đủ thời hạn|đủ \d+ (?:năm|tháng))")
 _SO_THEO_LY_DO = (rf"(?:{_LY_DO_HET_THEO_DOI}[^.;:()\n]{{0,60}}?\d+\s*(?:người|/\s*\d)|"
                   rf"\d+\s*người(?!\s*\))[^.;:()\n]{{0,60}}?{_LY_DO_HET_THEO_DOI})")
 

@@ -718,6 +718,13 @@ _MOT_KIEU = (
      "hồi quy Cox nguy cơ tỷ lệ (HR); Kaplan–Meier và kiểm định log-rank"),
     (re.compile(r"\bhazard tỷ lệ\b"), "nguy cơ tỷ lệ"),
     (re.compile(r"\bhazard\b"), "nguy cơ tức thời"),
+    # RR, RD và người không còn theo dõi được (26/12/2026): ba bài điểm xu hướng viết «tỷ số nguy cơ», «hiệu nguy cơ» ở
+    # Kết quả rồi «nguy cơ tương đối», «hiệu số nguy cơ» ở Bàn luận; chín bài lẫn «mất dấu» với «mất theo dõi»
+    (re.compile(r"\bTỷ số nguy cơ\b(?! tức thời| dưới phân)"), "Nguy cơ tương đối"),
+    (re.compile(r"\btỷ số nguy cơ\b(?! tức thời| dưới phân)"), "nguy cơ tương đối"),
+    (re.compile(r"(?<![Dd]ấu )(?<![Tt]ín )\b([Hh])iệu nguy cơ\b"), r"\1iệu số nguy cơ"),
+    (re.compile(r"\bmất theo dõi \(mất dấu\)"), "mất theo dõi"),
+    (re.compile(r"\b([Mm])ất dấu\b(?! (?:cách|phẩy|vết)\b)"), r"\1ất theo dõi"),
     (re.compile(r"\bphân tích chính là complete case \(([^()\n]+)\)(?: cho dữ liệu thiếu)?"),
      r"phân tích chính dùng \1 (complete case)"),
     (re.compile(r"\(complete case \+ (?=gán đa trị|MI\b)"), "(ca đầy đủ và "),
@@ -732,6 +739,14 @@ _MOT_KIEU = (
                f"trong đó m = {m[3]} người mỗi cụm và ICC = {m[4]}: số người tăng từ {m[5]} lên {m[6]}, khoảng "
                f"{m[7]} cụm"),
     (re.compile(r"\bkhóa\b"), "khoá"),
+    # «⇒» là ký hiệu của hồ sơ, bài báo viết bằng chữ (26/12/2026: còn ở 19 trong 60 bài). Trước một con số là phép
+    # tính, trước chiều của sai lệch là nguyên nhân, còn lại là điều kiện
+    (re.compile(r"\s*⇒\s*(?=\d[\d.]* (?:bộ ghép|người))"), ", cần "),
+    (re.compile(r"\s*⇒\s*(?=(?:[Nn] = |còn |M2 |KTC |giới hạn )[^.\n]{0,40}\d)"), ", suy ra "),
+    (re.compile(r"\s*⇒\s*(?=[^.\n]{0,80}?(?:(?:cao|thấp) hơn|lệch (?:lên|xuống)|thu nhỏ|phóng đại)[^.\n]{0,20}\.)"),
+     " nên "),
+    (re.compile(r"\s*⇒\s*"), " thì "),
+    (re.compile(r"(?<=[)φ])=(?=\d)"), " = "),
     (re.compile(r"\b([Bb])ệnh-([Cc])hứng\b"), r"\1ệnh–\2hứng"),
     (re.compile(r"(?<![\w/&?.])([Nn])=(?=\d)"), r"\1 = "),
     (re.compile(r"\bWriting - (?=original|review)"), "Writing – "),
@@ -788,6 +803,44 @@ def _nhom_cua(out_dir: Path, nhan: Mapping[str, Any]) -> Dict[str, str]:
     return ra
 
 
+_DOI_TRONG_CAU = re.compile(r"\bdoi:\s*(10\.[^\s;]+?)(?=[),.;]*(?:\s|$|\)))", re.I)
+
+
+def _nguon_chi_co_doi() -> Dict[str, Tuple[str, str]]:
+    """{DOI viết thường: (trích dẫn đầy đủ, DOI)} của nguồn phương pháp không có PMID (tạp chí ngoài y khoa, sách) mà bộ
+    sinh viết vào bài; dữ kiện đã đối chiếu Crossref và kiểm rút bài ở chính sổ nguồn đó."""
+    import pls_sem as PLS  # noqa: PLC0415
+
+    return {doi.lower(): (ten, doi) for ten, doi in PLS.NGUON.values()}
+
+
+def _doi_vao_danh_muc(than: str, sau: str, dong: Dict[int, str]) -> Tuple[str, str]:
+    """«(Kock & Hadaya 2018, doi:10.1111/isj.12131)» ⇒ «(Kock & Hadaya 2018 [3])», và nguồn đó vào `dong`.
+
+    26/12/2026: danh mục chỉ dựng từ PMID, nên bài PLS-SEM dẫn bốn nguồn phương pháp ngoài danh mục, một nguồn in trọn
+    trích dẫn giữa câu ở bốn chỗ. DOI không có ở danh mục lẫn sổ nguồn thì giữ nguyên chữ, không đoán."""
+    so: Dict[str, int] = {}
+    for n, d in dong.items():
+        for x in _DOI_TRONG_CAU.findall(d):
+            so.setdefault(x.lower(), n)
+    can = [x.lower() for x in _DOI_TRONG_CAU.findall(than + sau)]
+    kho = _nguon_chi_co_doi() if any(x not in so for x in can) else {}
+    for x in can:
+        if x not in so and x in kho:
+            so[x] = max(dong, default=0) + 1
+            dong[so[x]] = f"{kho[x][0]}. doi:{kho[x][1]}."
+
+    def _doi(chu: str) -> str:
+        for x, n in so.items():
+            if x in kho:
+                chu = re.sub(rf"\s*\({re.escape(kho[x][0])}\. doi:{re.escape(x)}\)", f" [{n}]", chu, flags=re.I)
+            chu = re.sub(rf"\s*\(doi:\s*{re.escape(x)}\)|,?\s*\bdoi:\s*{re.escape(x)}(?![\w/-])", f" [{n}]", chu,
+                         flags=re.I)
+        return chu
+
+    return _doi(than), _doi(sau)
+
+
 def _danh_so_lai(van: str) -> Tuple[str, List[str]]:
     """PMID trong thân → số tham khảo; đánh số lại theo thứ tự xuất hiện. Trả (văn bản, tài liệu không được dẫn)."""
     dau = van.find(TIEU_DE_TLTK)
@@ -807,6 +860,7 @@ def _danh_so_lai(van: str) -> Tuple[str, List[str]]:
                 pmid[p[1]] = int(m[1])
     if not dong:
         return van, []
+    than, sau = _doi_vao_danh_muc(than, sau, dong)
 
     def _ngoac(m: "re.Match[str]") -> str:
         ds = re.findall(r"\d{6,9}", m[0])
@@ -929,7 +983,9 @@ def _p_cua_ban_nop(dong: List[str]) -> List[str]:
 
 _N = r"[-−]?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?"
 _CI = r"(?:KTC 95%|95% ?CI):?"
-_BO_BA = re.compile(rf"(?<![\w.,])(?P<u>{_N})(?P<g> \((?:{_CI} )?|; {_CI} )(?P<a>{_N})(?P<n>–| đến )"
+#: «0,714 (giới: Nữ; KTC 95% 0,660–0,769)»: nhãn ngắn không có số đứng trước khoảng tin cậy vẫn là một bộ ba
+_BO_BA = re.compile(rf"(?<![\w.,])(?P<u>{_N})(?P<g> \((?:(?:[^()\d|;]{{1,40}}; )?{_CI} )?|; {_CI} )(?P<a>{_N})"
+                    rf"(?P<n>–| đến )"
                     rf"(?P<b>{_N})(?!\d|[.,]\d)")
 _KTC_LE = re.compile(rf"^\s*(?P<a>{_N})(?P<n>–| đến )(?P<b>{_N})\s*$")
 _TB_SD = re.compile(rf"(?<![\w.,])(?P<m>{_N}) \(SD (?P<s>{_N})\)")
@@ -943,6 +999,9 @@ _BANG_MO_HINH = re.compile(r"\|\s*(?:OR|HR|RR|β|Hệ số)\b")
 _COT_KTC = re.compile(rf"^\s*{_CI}")
 _COT_TY_LE = re.compile(r"\bRD\b|^\s*Tỷ lệ|Hiệu số (?:tỷ lệ|nguy cơ)")
 _COT_SAI_SO = re.compile(r"^\s*(?:SD|SE|Độ lệch chuẩn|Sai số chuẩn)\s*$")
+#: hệ số nằm giữa −1 và 1, cả cột cùng một thang: mọi hàng cùng số chữ số lẻ. Cột OR, PR thì không, vì hàng «mỗi năm
+#: tuổi» cần nhiều chữ số lẻ hơn hàng «nam so với nữ»
+_COT_CHUAN_HOA = re.compile(r"^\s*(?:Tải|Trọng số|r thô|β hiệu chỉnh|HTMT)\b")
 _COT_KHAC = re.compile(r"^\s*(?:n|N|p\b.*|Bậc tự do|df|Nhóm|Nguồn|Ý nghĩa.*)\s*$")
 
 
@@ -1116,8 +1175,23 @@ def _tron_bang(hang: List[str]) -> List[str]:
     moc = [j for j, x in enumerate(dau) if x.strip() == "Mốc" and all(re.search(r"\d,0 $", r[j]) for r in than)]
     sd = [r[j].strip() for r in than for j in sai if tb and la_so.match(r[j])]
     k_sd = min(map(_chu_so_le, sd)) if any(_so_le(x) >= 3 for x in sd) else None
+    def _ca_o(x: str) -> "Optional[re.Match[str]]":
+        m = _BO_BA.match(x.strip())
+        return m if m and x.strip()[m.end():] == ")" else None
+
+    chuan_hoa = {}
+    for j in range(1, len(dau)):
+        ba = [m for r in than for m in [_ca_o(r[j])] if m] if _COT_CHUAN_HOA.match(dau[j]) else []
+        k_ba = [k for m in ba for k in [_chu_so_bo_ba(m["u"], m["a"], m["b"])] if k is not None]
+        if k_ba and len(ba) == sum(bool(r[j].strip()) for r in than) == len(k_ba):
+            chuan_hoa[j] = max(k_ba)
     for r in than:
         xong = set(cot_p)
+        for j, k in chuan_hoa.items():
+            m = _ca_o(r[j])
+            if m:
+                r[j] = f" {_in_so(m['u'], k)}{m['g']}{_in_so(m['a'], k)}{m['n']}{_in_so(m['b'], k)}) "
+            xong.add(j)
         m = _KTC_LE.match(r[ktc]) if ktc is not None and uoc is not None and la_so.match(r[uoc]) else None
         if m:
             k = _chu_so_bo_ba(r[uoc].strip(), m["a"], m["b"],
@@ -1173,6 +1247,56 @@ def _tron_so(dong: List[str], bang_he_so: bool = False) -> List[str]:
             d = d if bang_he_so and "hằng số = " in d else _tron_cau(d, 3 if kq or muc.startswith("## TÓM TẮT") else 4)
         ra.append(d)
         i += 1
+    return ra
+
+
+_DOAN_CO_TRICH = re.compile(r"\[\d|PMID|và cộng sự")
+_BA_O_BANG = re.compile(rf"\|\s*(?P<u>{_N})\s*\|\s*(?P<a>{_N})(?P<n>–| đến )(?P<b>{_N})\s*(?=\|)")
+_SO_BA_LE = re.compile(r"(?<![\w.,])(?:0,[1-9]\d{2,}|[1-9],\d{3,})(?![\d%]|,\d)")
+
+
+def _cung_so_le_voi_ket_qua(cu: Sequence[str], moi: Sequence[str]) -> List[str]:
+    """Bàn luận và Kết luận nêu lại số của chính bài với đúng số chữ số lẻ ở phần Kết quả (26/12/2026: «β = 0,322» ở Bàn
+    luận, «0,32» ở Tóm tắt và Bảng 8). Chỉ đổi số mà phần Kết quả của bản làm việc có, bản gửi đi đã rút còn hai chữ số
+    lẻ; câu có trích dẫn là số của bài khác, và giá trị p, ngưỡng định trước thì giữ nguyên. Bộ ba ước lượng–khoảng
+    tin cậy lấy đúng bộ đã in ở Kết quả, không làm tròn lại (0,0749 in «0,075» ở bản làm việc và «0,07» ở bảng)."""
+    def _khoa(m: "re.Match[str]") -> Tuple[str, ...]:
+        return tuple(m[k].replace("-", "−") for k in "uab")
+
+    ba: Dict[Tuple[str, ...], Tuple[str, str, str]] = {}
+    for x, y in zip(cu, moi):
+        for mau in (_BO_BA, _BA_O_BANG):
+            truoc, sau = list(mau.finditer(x)), list(mau.finditer(y))
+            if len(truoc) == len(sau):
+                ba.update({_khoa(m): (n["u"], n["a"], n["b"]) for m, n in zip(truoc, sau) if _khoa(m) != _khoa(n)})
+
+    def _bo(m: "re.Match[str]") -> str:
+        t = ba.get(_khoa(m))
+        return f"{t[0]}{m['g']}{t[1]}{m['n']}{t[2]}" if t else m[0]
+
+    def _phan(dong: Sequence[str], *dau: str) -> str:
+        ra, trong = [], False
+        for d in dong:
+            trong = d.startswith(dau) if d.startswith("## ") else trong
+            ra += [d] if trong else []
+        return "\n".join(ra)
+
+    goc = set(_SO_BA_LE.findall(_phan(cu, "## III.", TIEU_DE_BO_SUNG)))
+    goc |= {_in_so(x, 3) for x in goc if _so_le(x) > 3}  # người viết chép số bốn chữ số lẻ thành ba
+    nay = _phan(moi, "## III.", TIEU_DE_BO_SUNG)
+    con = set(_SO_BA_LE.findall(nay))
+
+    def _so(m: "re.Match[str]") -> str:
+        ngan = _in_so(m[0], 2)
+        if m[0] not in goc or m[0] in con or _KHONG_TRON.search(m.string[:m.start()][-60:]):
+            return m[0]
+        return ngan if re.search(rf"(?<![\d.,]){re.escape(ngan)}(?![\d,])", nay) else m[0]
+
+    ra, trong = [], False
+    for d in moi:
+        trong = d.startswith(("## IV.", "## V.")) if d.startswith("## ") else trong
+        ra.append(" ".join(c if _DOAN_CO_TRICH.search(c) else _SO_BA_LE.sub(_so, _BO_BA.sub(_bo, c))
+                           for c in re.split(r"(?<=[.!?]) ", d)) if trong else d)
     return ra
 
 
@@ -1636,7 +1760,8 @@ def ban_sach(van: str, out_dir: Path, study: str, the_le: bool = True) -> Tuple[
         vi = next((i for i, d in enumerate(ra) if d.startswith("## PHỤ LỤC")), len(ra))
         ra[vi:vi] = [TIEU_DE_BO_SUNG, "", *them, "", "---", ""]
     with _theo_so_goc(Path(out_dir)):
-        ra = _tron_so(_p_cua_ban_nop(ra), _thiet_ke(Path(out_dir)).startswith("prediction"))
+        dai = _p_cua_ban_nop(ra)
+        ra = _cung_so_le_voi_ket_qua(dai, _tron_so(dai, _thiet_ke(Path(out_dir)).startswith("prediction")))
     ra = _bo_luu_y_lap(_ten_hinh_gon(_bo_so_nguoi_lap(ra)))
     moi, thua = _danh_so_lai("\n".join(_danh_so_bang(ra)))
     moi = _danh_so_hinh(BH.dat_hinh(BH.doi_ten_hinh(moi, Path(out_dir))))
@@ -1864,7 +1989,7 @@ def _cap_so(d: str, t: str) -> List[Tuple[str, str]]:
 #: chữ của hệ không được có trong bài gửi tạp chí: mã khâu, tên công cụ, dấu mã
 _CHU_CUA_HE = re.compile(r"(?<![\w./-])G(?:10|[0-9])(?![\w%])|(?<![\w./-])G\d+_\w+|\bengine\b|"
                          r"\bSE sandwich\b|\bK18\b|\bcheckpoint\b|`|hộp «|\bphạm vi bộ máy\b|\bbộ tính\b|\bPI\b(?! \d)|"
-                         r"\btệp kiểm chéo\b")
+                         r"\btệp kiểm chéo\b|⇒")
 
 
 def _ma_phan_tich(out_dir: Path) -> List[str]:

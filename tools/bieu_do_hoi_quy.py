@@ -206,7 +206,7 @@ def ve_forest_uoc_luong(dong, do: str, dich: Path, ngon_ngu: str = "vi", nhom_nh
 
     ten_do = {"PR": ("Tỷ số tỷ lệ hiện mắc", "Prevalence ratio"), "IRR": ("Tỷ số tỷ suất", "Incidence rate ratio"),
               "B": ("Hệ số β", "β coefficient"), "β": ("Hệ số β", "β coefficient"),
-              "SHR": ("Tỷ số nguy cơ dưới phân bố", "Subdistribution hazard ratio")}.get(do)
+              "SHR": ("Tỷ số nguy cơ tức thời dưới phân phối", "Subdistribution hazard ratio")}.get(do)
     ax.set_xlabel(((ten_do[0] if vi else ten_do[1]) if ten_do else TEN_DO.get(do, TEN_DO["GEN"])["vi" if vi else "en"])
                   + f" ({BC.nhan('ktc95', ngon_ngu)})")
     if tieu_de:

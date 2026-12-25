@@ -24,12 +24,15 @@ for _p in (str(REPO / "tools"), str(REPO)):
 import ban_nop_g7 as BN  # noqa: E402
 import bang_hinh_ban_nop as BH  # noqa: E402
 import bieu_do_bao_cao as BB  # noqa: E402
+import bieu_do_gop as GOP  # noqa: E402
 import chuan_trinh_bay as CTB  # noqa: E402
 import hinh_g6 as HG  # noqa: E402
+import pls_sem as PLS  # noqa: E402
 import run_g7_auto as G7  # noqa: E402
 import the_le_tap_chi as TL  # noqa: E402
 import thu_gui_tap_chi as TGTC  # noqa: E402
 import tieu_chi_ban_thao as TCB  # noqa: E402
+import tieu_chi_chuan_de_cuong as TCDC  # noqa: E402
 import ve_bieu_do as VB  # noqa: E402
 import viet_tat_ban_nop as VT  # noqa: E402
 
@@ -179,9 +182,25 @@ def test_trich_dan_day_du_giua_cau_con_so_tham_khao(vao, ra):
     ("Đã áp design effect cụm (DE=1+(20-1)×0,05=1,95, m=20, ICC=0,05): n 200→390 (~20 cụm)",
      "Hiệu chỉnh theo cụm với hệ số thiết kế (DE) bằng 1 + (20 − 1) × 0,05 = 1,95, trong đó m = 20 người mỗi cụm và "
      "ICC = 0,05: số người tăng từ 200 lên 390, khoảng 20 cụm"),
+    ("Tuyệt đối là hiệu nguy cơ, tương đối là tỷ số nguy cơ có trọng số; tỷ số nguy cơ tức thời (HR).",
+     "Tuyệt đối là hiệu số nguy cơ, tương đối là nguy cơ tương đối có trọng số; tỷ số nguy cơ tức thời (HR)."),
+    ("| Tỷ số nguy cơ | Hiệu nguy cơ | Dấu hiệu nguy cơ | Tỷ số nguy cơ tức thời |",
+     "| Nguy cơ tương đối | Hiệu số nguy cơ | Dấu hiệu nguy cơ | Tỷ số nguy cơ tức thời |"),
+    ("Người mất theo dõi (mất dấu); mất dấu sau tuần 4. Mất dấu hai người; bản in mất dấu cách.",
+     "Người mất theo dõi; mất theo dõi sau tuần 4. Mất theo dõi hai người; bản in mất dấu cách."),
 ])
 def test_hai_cach_viet_ve_mot_cach(vao, ra):
     assert BN._mot_kieu_viet(vao) == ra
+
+
+def test_ten_thuoc_do_tren_hinh_dung_ten_o_loi_van():
+    """Trục và chú thích hình gọi thước đo đúng tên mà bài giải nghĩa; SHR từng là «nguy cơ dưới phân bố» ở hình."""
+    for ma, ten in HG.TEN_THUOC_DO.items():
+        if ma in VT.NGHIA:
+            assert ten.lower() == f"{VT.NGHIA[ma]} ({ma})".lower(), ma
+    for ma, ten in GOP.TEN_DO.items():
+        if ma in VT.NGHIA:
+            assert ten["vi"].lower().startswith(VT.NGHIA[ma]), ma
 
 
 def test_danh_muc_tai_lieu_giu_chu_cua_nguon():
@@ -277,6 +296,125 @@ def test_so_do_stard_cung_ten_voi_loi_van(tmp_path, monkeypatch, tk, ngon_ngu, c
 def test_chu_hoa_nhan_manh_trong_doan_sai_lech_duoc_ha():
     assert G7.ha_chu_nhan_manh_g7("Người tái khám THEO lịch, đo SAI giờ, không SAP") == \
         "Người tái khám theo lịch, đo sai giờ, không SAP"
+
+
+# ───────────────────────────── 10. Ký hiệu của hồ sơ viết bằng chữ ─────────────────────────────
+@pytest.mark.parametrize("vao, ra", [
+    ("φ=0,30 ⇒ 283 người bệnh (849 cửa sổ thời gian)", "φ = 0,30, cần 283 người bệnh (849 cửa sổ thời gian)"),
+    ("(cặp lệch p10/p01)=1,84 ⇒ 1.248 bộ ghép", "(cặp lệch p10/p01) = 1,84, cần 1.248 bộ ghép"),
+    ("không quá ±10,00% chấp nhận ⇒ KTC kỳ vọng 40,0% đến 60,0%.",
+     "không quá ±10,00% chấp nhận, suy ra KTC kỳ vọng 40,0% đến 60,0%."),
+    ("3 vòng ⇒ còn 64,8% số mời", "3 vòng, suy ra còn 64,8% số mời"),
+    ("Người kiểm soát kém dễ bỏ tái khám hơn ⇒ hiệu cao hơn thực tế.",
+     "Người kiểm soát kém dễ bỏ tái khám hơn nên hiệu cao hơn thực tế."),
+    ("Còn lệch sau trọng số ⇒ báo cáo là vi phạm giả định.", "Còn lệch sau trọng số thì báo cáo là vi phạm giả định."),
+])
+def test_ky_hieu_suy_ra_viet_bang_chu(vao, ra):
+    assert BN._mot_kieu_viet(vao) == ra
+
+
+def test_ky_hieu_suy_ra_con_sot_thi_bao():
+    assert BN.chu_cua_he_con_lai("Huyết áp ≥ 180 mmHg ⇒ ngừng thuốc.") and not BN.chu_cua_he_con_lai("Thì ngừng thuốc.")
+
+
+# ───────────────────────────── 11. Nguồn chỉ có DOI cũng vào danh mục ─────────────────────────────
+HAIR = ("Hair JF, Risher JJ, Sarstedt M, Ringle CM. When to use and how to report the results of PLS-SEM. Eur Bus Rev. "
+        "2019;31(1):2-24")
+
+
+def test_nguon_chi_co_doi_vao_danh_muc():
+    """Bài PLS-SEM dẫn bốn nguồn phương pháp không có PMID; danh mục chỉ dựng từ PMID nên bốn nguồn ấy ở ngoài."""
+    van = (f"## II. PHƯƠNG PHÁP\n\nNgưỡng theo Hair ({HAIR}. doi:10.1108/EBR-11-2018-0203); cỡ mẫu (Kock & Hadaya "
+           "2018, doi:10.1111/isj.12131) và (Nguyen 2020, doi:10.9999/la.1). Theo [1].\n\n## III. KẾT QUẢ\n\n"
+           "Le (doi:10.1000/abc) và Hair lần nữa (doi:10.1108/EBR-11-2018-0203).\n\n"
+           f"{BN.TIEU_DE_TLTK}\n\n[1] Le A. Bài một. 2020. PMID 11111111. doi:10.1000/abc.\n")
+    than, muc = BN._danh_so_lai(van)[0].split(BN.TIEU_DE_TLTK)
+    assert "Ngưỡng theo Hair [1]; cỡ mẫu (Kock & Hadaya 2018 [2])" in than
+    assert "(Nguyen 2020, doi:10.9999/la.1)" in than, "nguồn không có ở danh mục lẫn sổ nguồn thì giữ chữ, không đoán"
+    assert "Theo [3]." in than and "Le [3] và Hair lần nữa [1]." in than, "DOI đã có trong danh mục dùng số của nó"
+    assert f"[1] {HAIR}. doi:10.1108/EBR-11-2018-0203." in muc and "[2] Kock N, Hadaya P." in muc
+    assert muc.count("\n[") == 3
+
+
+# ───────────────────────────── 12. Một con số, một cách in ─────────────────────────────
+def test_cot_he_so_chuan_hoa_cung_so_chu_so_le():
+    """Cột «Tải» từng in 0,80 ở hàng này và 0,905 ở hàng kia; cột OR thì mỗi hàng theo độ rộng khoảng của mình."""
+    ra = BN._tron_bang(["| Chỉ báo | Tải (KTC 95%) | OR (KTC 95%) |", "|---|---|---|",
+                        "| GT1 | 0,8012 (0,7634–0,8391) | 2,1034 (1,2034–3,6712) |",
+                        "| GT2 | 0,9047 (0,8921–0,9166) | 1,0312 (1,0101–1,0527) |"])
+    assert ra[2] == "| GT1 | 0,801 (0,763–0,839) | 2,10 (1,20–3,67) |"
+    assert ra[3] == "| GT2 | 0,905 (0,892–0,917) | 1,031 (1,010–1,053) |"
+
+
+def test_nhan_ngan_truoc_khoang_tin_cay_van_la_mot_bo_ba():
+    assert BN._tron_cau("C-statistic 0,7143 (giới: Nữ; KTC 95% 0,6601–0,7694).") == \
+        "C-statistic 0,71 (giới: Nữ; KTC 95% 0,66–0,77)."
+
+
+KET_QUA_DAI = ["## III. KẾT QUẢ", "",
+               "Hệ số β = 0,3221 (KTC 95% 0,2508–0,3911); hiệu −0,0243 (KTC 95% −0,1231 đến 0,0749); tỷ lệ 0,4567; "
+               "p = 0,032.", "", "## IV. BÀN LUẬN", "",
+               "Hệ số β = 0,322 và hiệu −0,0243 (KTC 95% −0,1231 đến 0,0749), p = 0,032. Nguyen và cộng sự báo "
+               "β = 0,322. Tỷ lệ 0,457 cao. Hiệu −0,0243 nhỏ."]
+
+
+def test_ban_luan_lay_dung_so_da_in_o_ket_qua():
+    ra = BN._cung_so_le_voi_ket_qua(KET_QUA_DAI, BN._tron_so(KET_QUA_DAI))
+    assert ra[2] == ("Hệ số β = 0,32 (KTC 95% 0,25–0,39); hiệu −0,02 (KTC 95% −0,12 đến 0,07); tỷ lệ 0,457; p = 0,032.")
+    assert ra[-1].startswith("Hệ số β = 0,32 và hiệu −0,02 (KTC 95% −0,12 đến 0,07), p = 0,032."), ra[-1]
+    assert "Nguyen và cộng sự báo β = 0,322." in ra[-1], "số của bài khác giữ nguyên"
+    assert "Tỷ lệ 0,457 cao." in ra[-1], "Kết quả in ba chữ số lẻ thì Bàn luận cũng ba"
+
+
+def test_ban_gui_di_ap_so_cua_ket_qua_vao_ban_luan(out):
+    van = TT.BAI.replace("## IV. BÀN LUẬN\n\n", "## IV. BÀN LUẬN\n\nHệ số 0,322 (KTC 95% 0,251–0,391) là vừa. ", 1)
+    van = van.replace("## III. KẾT QUẢ\n\n", "## III. KẾT QUẢ\n\nHệ số 0,3221 (KTC 95% 0,2508–0,3911).\n\n", 1)
+    assert van.count("0,322") == 2, "phép thử phải chèn được cả hai câu"
+    sach = BN.ban_sach(van, out, TT.MA)[0]
+    assert "0,322" not in sach and sach.count("0,32 (") == 2, sach
+
+
+# ───────────────────────────── 13. Chữ của bài PLS-SEM ─────────────────────────────
+def test_chu_giai_he_so_chi_gom_he_so_co_trong_bang():
+    dg = {"do_luong_ket_qua": [], "cau_truc": [], "htmt": [], "do_luong_cau_tao": []}
+    ra = PLS.trinh_bay_ket_qua(dg, None, {}, [{"ma": "GT", "ten": "Giao tiếp"}])
+    assert "Chữ viết tắt trong các bảng: GT: Giao tiếp; f²: cỡ ảnh hưởng của cấu trúc tiền tố." in ra
+    dg["do_luong_ket_qua"] = [{"cau_truc": "GT", "chi_bao": "GT1", "tai": 0.8, "ktc": [0.7, 0.9]}]
+    dg["plspredict"] = {"k": 10, "lap": 10, "chi_bao": [{"chi_bao": "GT1", "rmse_pls": 0.8, "rmse_lm": 0.9,
+                                                          "mae_pls": 0.6, "mae_lm": 0.7}]}
+    ra = PLS.trinh_bay_ket_qua(dg, {"GT1": 0.2}, {}, [])
+    chu = next(x for x in ra if x.startswith("Chữ viết tắt trong các bảng: "))
+    assert [x.split(":")[0] for x in chu.split(": ", 1)[1].split("; ")] == ["ρA", "ρC", "f²", "Q²predict"]
+    assert any("Shmueli và cộng sự 2019, doi:10.1108/EJM-02-2019-0189" in x for x in ra)
+
+
+def test_chu_viet_tat_cua_pls_sem_co_nghia():
+    assert VT.giai_nghia("Phân tích PLS-SEM; RMSE và MAE thấp.", TD) == (
+        "Phân tích phương trình cấu trúc bình phương tối thiểu từng phần (PLS-SEM); căn bậc hai sai số bình phương "
+        "trung bình (RMSE) và sai số tuyệt đối trung bình (MAE) thấp.")
+
+
+# ───────────────────────────── 14. Tiêu chí chuẩn báo cáo nhận tên thống nhất ─────────────────────────────
+@pytest.mark.parametrize("muc, van", [
+    ("6f", "Ước lượng theo ý định điều trị: tuyệt đối là hiệu số nguy cơ, tương đối là nguy cơ tương đối có trọng số."),
+    ("6f", "Ước lượng theo ý định điều trị: tuyệt đối là hiệu nguy cơ, tương đối là tỷ số nguy cơ có trọng số."),
+    ("7d", "Mốc 0 trùng ngày đủ tiêu chuẩn và ngày phân nhóm; tử vong và mất theo dõi lấy từ hồ sơ."),
+    ("7d", "Mốc 0 trùng ngày đủ tiêu chuẩn và ngày phân nhóm; hồ sơ cho biết người mất theo dõi."),
+])
+def test_target_nhan_ten_thuoc_do_va_cach_goi_moi(muc, van):
+    for yeu_to in TCDC._TARGET[muc][3]:
+        assert re.search(yeu_to.mau, van, re.I), (muc, yeu_to.ten)
+
+
+def test_target_6f_van_doi_ca_hai_thuoc_do():
+    mau = TCDC._TARGET["6f"][3][1].mau
+    assert not re.search(mau, "Thước đo là hiệu số nguy cơ.", re.I)
+    assert not re.search(mau, "Thước đo là nguy cơ tương đối.", re.I)
+
+
+def test_so_nguoi_het_theo_doi_nhan_mat_theo_doi():
+    assert re.search(TCB._SO_THEO_LY_DO, "Khởi trị: tử vong 12 người, mất theo dõi 30 người")
+    assert re.search(TCB._SO_THEO_LY_DO, "30 người mất theo dõi")
 
 
 def test_tu_khai_cua_phan_cong_cong_cu_tro_dung_tep_nay():

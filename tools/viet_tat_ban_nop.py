@@ -54,6 +54,8 @@ NGHIA: Dict[str, str] = {
     "CFI": "chỉ số phù hợp so sánh", "TLI": "chỉ số Tucker–Lewis", "RMSEA": "căn bậc hai sai số xấp xỉ trung bình",
     "SRMR": "căn bậc hai phần dư bình phương trung bình chuẩn hoá", "AVE": "phương sai trung bình được trích",
     "HTMT": "tỷ số tương quan dị tính–đơn tính", "SNP": "đa hình đơn nucleotide",
+    "PLS-SEM": "phương trình cấu trúc bình phương tối thiểu từng phần",
+    "RMSE": "căn bậc hai sai số bình phương trung bình", "MAE": "sai số tuyệt đối trung bình",
 }
 #: lâm sàng, chỉ gồm chữ có một nghĩa trong y văn
 NGHIA_LAM_SANG: Dict[str, str] = {

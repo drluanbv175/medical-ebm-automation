@@ -117,15 +117,17 @@ def test_trich_dan_danh_so_theo_thu_tu_xuat_hien(out):
     assert "[1] Le C." in muc and "[2] Nguyen A." in muc and "Tran B." not in muc
 
 
-@pytest.mark.parametrize("thiet_ke, thuoc_do", [("rct", "RR"), ("cohort", "RR"), ("cross_sectional", "PR"),
-                                                  ("case_control", "PR")])
-def test_thuoc_do_goi_dung_theo_thiet_ke(out, thiet_ke, thuoc_do):
+@pytest.mark.parametrize("thiet_ke, thuoc_do, ten", [
+    ("rct", "RR", "nguy cơ tương đối"), ("cohort", "RR", "nguy cơ tương đối"),
+    ("cross_sectional", "PR", "tỷ số tỷ lệ hiện mắc"), ("case_control", "PR", "tỷ số tỷ lệ hiện mắc")])
+def test_thuoc_do_goi_dung_theo_thiet_ke(out, thiet_ke, thuoc_do, ten):
     """Poisson vững ở thử nghiệm và thuần tập cho tỷ số nguy cơ (RR); chỉ cắt ngang mới là tỷ số tỷ lệ hiện mắc."""
     (out / "study_meta.json").write_text(json.dumps({"gate_params": {"G1": {"design": thiet_ke}}}),
                                          encoding="utf-8", newline="\n")
     sach, _ = BN.ban_sach(VAN.replace("Bài một.", "Bài một PR."), out, MA)
     than, muc = sach.split(BN.TIEU_DE_TLTK)
-    assert f"({thuoc_do} 1,46)" in than and f"| {thuoc_do} |" in than
+    assert than.count(f"({ten} [{thuoc_do}] 1,46)") == 2, "Tóm tắt và thân bài đều giải nghĩa ở lần nhắc đầu"
+    assert f"| {thuoc_do} |" in than
     assert "Bài một PR." in muc, "tên bài trong danh mục giữ nguyên chữ của nguồn"
 
 

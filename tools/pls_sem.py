@@ -928,6 +928,12 @@ def lam_tom_tat(args, c: dict, kq: dict, ma_r: int, loi_r: str, chay_bang: str) 
     return tom, kc, ma
 
 
+#: hệ số in bằng chữ Hy Lạp hoặc chỉ số trên: người đọc không tra được ở danh sách chữ viết tắt (26/12/2026)
+CHU_GIAI_HE_SO = ("ρA: độ tin cậy Dijkstra–Henseler", "ρC: độ tin cậy tổng hợp",
+                  "f²: cỡ ảnh hưởng của cấu trúc tiền tố",
+                  "Q²predict: mức dự báo so với dùng trung bình của mẫu huấn luyện (trên 0 là tốt hơn)")
+
+
 def trinh_bay_ket_qua(dg: dict | None, q2: dict | None, kc: dict, cau_truc: list | None = None) -> list[str]:
     """Dòng Markdown trình bày Kết quả PLS-SEM theo thứ tự Hair và cộng sự 2019 (mô hình đo lường trước, cấu trúc sau)
     — số in bằng `so3` (đúng cách `run_g7_auto.hien_so_g6` in giá trị: dấu phẩy thập phân, tối đa 4 chữ số lẻ).
@@ -938,8 +944,7 @@ def trinh_bay_ket_qua(dg: dict | None, q2: dict | None, kc: dict, cau_truc: list
         return []
     L = [f"Trình bày theo Hair và cộng sự 2019 ({trich('hair2019')}): mô hình đo lường trước, mô hình cấu trúc sau; "
          "KTC là KTC phân vị bootstrap.", ""]
-    if ten := [f"{c['ma']}: {c['ten']}" for c in cau_truc or [] if c.get("ma") and c.get("ten")]:
-        L += [f"Chữ viết tắt trong các bảng: {'; '.join(ten)}.", ""]
+    dau_bang = len(L)
     ket = [x for x in dg["do_luong_ket_qua"] if not x.get("tong_hop")]
     tong = {x["cau_truc"]: x for x in dg["do_luong_ket_qua"] if x.get("tong_hop")}
     if ket:
@@ -982,7 +987,7 @@ def trinh_bay_ket_qua(dg: dict | None, q2: dict | None, kc: dict, cau_truc: list
     if pp:
         q2 = q2 or {}
         L += ["", f"**Khả năng dự báo ngoài mẫu — PLSpredict** (k = {pp['k']} phần, {pp['lap']} lần lặp; Shmueli và "
-                  "cộng sự 2019)", "",
+                  f"cộng sự 2019, doi:{NGUON['shmueli2019'][1]})", "",
               "| Chỉ báo | RMSE PLS | RMSE mô hình tuyến tính | MAE PLS | MAE mô hình tuyến tính | Q²predict |",
               "|---|---|---|---|---|---|"]
         L += [f"| {x['chi_bao']} | {so3(x['rmse_pls'])} | {so3(x['rmse_lm'])} | {so3(x['mae_pls'])} | "
@@ -992,6 +997,10 @@ def trinh_bay_ket_qua(dg: dict | None, q2: dict | None, kc: dict, cau_truc: list
     L += ["", f"{DAU_CAU_KIEM_CHEO} {dem.get('KHOP', 0)} đại lượng khớp, {dem.get('LECH', 0)} lệch"
               + (f"; {dem['KHONG_SO']} đại lượng không so được vì hai gói định nghĩa khác nhau hoặc chỉ một gói tính"
                  if dem.get("KHONG_SO") else "") + "."]
+    # chú giải chỉ gồm hệ số có in trong bảng: mô hình không có chỉ báo kết quả thì không có ρA, ρC
+    chu = [f"{c['ma']}: {c['ten']}" for c in cau_truc or [] if c.get("ma") and c.get("ten")]
+    chu += [x for x in CHU_GIAI_HE_SO if x.split(":")[0] in "\n".join(L)]
+    L[dau_bang:dau_bang] = [f"Chữ viết tắt trong các bảng: {'; '.join(chu)}.", ""]
     return L
 
 
