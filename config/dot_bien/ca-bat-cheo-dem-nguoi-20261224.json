@@ -1,0 +1,317 @@
+{
+ "ghi_chu": "24/12/2026 — mỗi người tự đối chứng thì đếm NGƯỜI, không đếm cửa sổ thời gian; bài ghép cặp cá thể báo ước lượng thô có điều kiện; mã bộ ghép không phải đặc điểm.",
+ "dot_bien": [
+  {
+   "ma": "CBC-DEM-NGUOI",
+   "chot": "[Ca bắt chéo 24/12] đếm dòng thành người",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "\"n_nguoi\": int(df[bo_ghep].nunique())",
+   "moi": "\"n_nguoi\": int(len(df))",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_dem_tu_doi_chung_chi_khi_khai_va_co_cot_ma_nguoi"
+  },
+  {
+   "ma": "CBC-LY-DO",
+   "chot": "[Ca bắt chéo 24/12] lý do không kiểm định vẫn nói ca và chứng",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "    return (f\"không kiểm định (các {tu_doi_chung['dong']} của cùng một người)\" if tu_doi_chung\n            else KHONG_KIEM_DINH_GHEP_CAP)",
+   "moi": "    return KHONG_KIEM_DINH_GHEP_CAP",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_g6_that_dem_nguoi_va_tach_dac_diem_khong_doi"
+  },
+  {
+   "ma": "CBC-TACH-DAC-DIEM",
+   "chot": "[Ca bắt chéo 24/12] đặc điểm không đổi vẫn ở bảng hai cột",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "        khong_doi = [v for v in bien if v != group and bool((theo_nguoi[v].nunique() <= 1).all())]",
+   "moi": "        khong_doi = []",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_g6_that_dem_nguoi_va_tach_dac_diem_khong_doi"
+  },
+  {
+   "ma": "CBC-BANG-NGUOI",
+   "chot": "[Ca bắt chéo 24/12] bảng đặc điểm đếm theo cửa sổ",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "        nguoi = theo_nguoi[khong_doi].first().assign(",
+   "moi": "        nguoi = d[khong_doi].assign(",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_g6_that_dem_nguoi_va_tach_dac_diem_khong_doi"
+  },
+  {
+   "ma": "CBC-MA-BO-GHEP",
+   "chot": "[Ca bắt chéo 24/12] mã bộ ghép vào Bảng 1",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "    ra = [bo_ghep, *cot_thu_tu_trong_bo(df, bo_ghep)] if bo_ghep else []",
+   "moi": "    ra = cot_thu_tu_trong_bo(df, bo_ghep) if bo_ghep else []",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_ma_bo_ghep_va_thu_tu_dong_khong_vao_bang_1"
+  },
+  {
+   "ma": "CBC-THU-TU-DONG",
+   "chot": "[Ca bắt chéo 24/12] cột thứ tự cửa sổ vào Bảng 1",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "    ra = [bo_ghep, *cot_thu_tu_trong_bo(df, bo_ghep)] if bo_ghep else []",
+   "moi": "    ra = [bo_ghep] if bo_ghep else []",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_ma_bo_ghep_va_thu_tu_dong_khong_vao_bang_1"
+  },
+  {
+   "ma": "CBC-THU-TU-IT-BO",
+   "chot": "[Ca bắt chéo 24/12] ít bộ vẫn kết luận là cột thứ tự",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "    if len(co) < toi_thieu or co.max() < 2:",
+   "moi": "    if co.max() < 2:",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_cot_thu_tu_trong_bo_khong_ket_luan_khi_it_bo_va_khong_nham_dac_diem"
+  },
+  {
+   "ma": "CBC-CUM-TU-KHAI",
+   "chot": "[Ca bắt chéo 24/12] bỏ mã cụm dù SAP tự khai biến",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "    if cot_cum and not da_khai and cot_cum in df.columns",
+   "moi": "    if cot_cum and cot_cum in df.columns",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_ma_cum_nhieu_muc_chi_bo_khi_sap_khong_tu_khai"
+  },
+  {
+   "ma": "CBC-FIRTH-MOT-HE-SO",
+   "chot": "[Ca bắt chéo 24/12] mô hình phạt một hệ số lỗi mảng rỗng",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "    if not tu_do:  # mô hình một hệ số",
+   "moi": "    if False:  # mô hình một hệ số",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_firth_dk_mot_he_so_khop_r_va_vao_uoc_luong_tho"
+  },
+  {
+   "ma": "CBC-FIRTH-THO-TAP",
+   "chot": "[Ca bắt chéo 24/12] số thô tính trên tập ca khác số hiệu chỉnh",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "    du = df.dropna(subset=[outcome_col, *_cot_nhom(group_col, nhom_gia), *hb, bo_ghep_col])\n    tho = firth",
+   "moi": "    du = df\n    tho = firth",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_firth_dk_tho_tinh_tren_dung_tap_ca_cua_mo_hinh_hieu_chinh"
+  },
+  {
+   "ma": "CBC-CHI-MUC-NGUOI",
+   "chot": "[Ca bắt chéo 24/12] chỉ mục không mang số người",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        ra[\"n_nguoi\"] = tom[\"tu_doi_chung\"][\"n_nguoi\"]",
+   "moi": "        ra[\"n_nguoi\"] = tom[\"n_total\"]",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_uoc_luong_tho_cua_bai_ghep_cap_la_mo_hinh_co_dieu_kien"
+  },
+  {
+   "ma": "CBC-THO-CO-DK",
+   "chot": "[Ca bắt chéo 24/12] số thô của bài ghép cặp lấy từ bảng 2 × 2",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "    if pc.get(\"ghep_ca_the\") or dt.get(\"bo_ghep\"):\n        # 24/12/2026: OR của bảng 2 × 2 gộp",
+   "moi": "    if False:\n        # 24/12/2026: OR của bảng 2 × 2 gộp",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_uoc_luong_tho_cua_bai_ghep_cap_la_mo_hinh_co_dieu_kien"
+  },
+  {
+   "ma": "CBC-THO-FIRTH",
+   "chot": "[Ca bắt chéo 24/12] không đọc số thô của mô hình phạt",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "for mh in (\"multivariate\", \"bien_co_hiem\") for r in (tom.get(mh) or {}).get(\"crude\") or []",
+   "moi": "for mh in (\"multivariate\",) for r in (tom.get(mh) or {}).get(\"crude\") or []",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_uoc_luong_tho_lay_tu_mo_hinh_phat_khi_bien_co_hiem_va_giu_so_2x2_khi_khong_ghep"
+  },
+  {
+   "ma": "CBC-HINH-N",
+   "chot": "[Ca bắt chéo 24/12] sơ đồ luồng lấy số cửa sổ",
+   "tep": "tools/hinh_g6.py",
+   "cu": "            return int(u.get(\"n_nguoi\") or u[\"n_total\"])",
+   "moi": "            return int(u[\"n_total\"])",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_so_nguoi_cua_so_do_luong_la_so_nguoi_benh"
+  },
+  {
+   "ma": "CBC-HINH-COT",
+   "chot": "[Ca bắt chéo 24/12] cột hình mang tên nhóm chứng",
+   "tep": "tools/hinh_g6.py",
+   "cu": "            if tu_doi_chung:  # tên của thiết kế thắng nhãn từ điển",
+   "moi": "            if False:  # tên của thiết kế thắng nhãn từ điển",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_hinh_cot_goi_dung_ten_hai_loai_cua_so"
+  },
+  {
+   "ma": "CBC-G7-TIEU-DE",
+   "chot": "[Ca bắt chéo 24/12] tiêu đề phân tích ghi n trần",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    return (f\"{_so_g6(tu['n_nguoi'])} {_mot_dong(tu['nguoi'])}, {_so_g6(tu['n_dong'])} {_mot_dong(tu['dong'])}\" if tu\n            else _so_g6(tt[\"n_total\"]))",
+   "moi": "    return _so_g6(tt[\"n_total\"])",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_ket_qua_noi_so_nguoi_benh_kem_so_cua_so"
+  },
+  {
+   "ma": "CBC-G7-OR-2X2",
+   "chot": "[Ca bắt chéo 24/12] bài ghép cặp in OR không điều kiện",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if \"or_crude\" in po and not ghep:",
+   "moi": "        if \"or_crude\" in po:",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_ghep_cap_thuong_bao_or_tho_co_dieu_kien_theo_bo_ghep"
+  },
+  {
+   "ma": "CBC-G7-P-2X2",
+   "chot": "[Ca bắt chéo 24/12] bài ghép cặp in p của hai mẫu độc lập",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if \"p_value\" in po and not ghep:",
+   "moi": "    if \"p_value\" in po:",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_ghep_cap_thuong_bao_or_tho_co_dieu_kien_theo_bo_ghep"
+  },
+  {
+   "ma": "CBC-G7-BANG-THO",
+   "chot": "[Ca bắt chéo 24/12] mất bảng OR thô có điều kiện",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        dong += _dong_or_tho_dk_g6(mh)",
+   "moi": "        pass",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_ghep_cap_thuong_bao_or_tho_co_dieu_kien_theo_bo_ghep"
+  },
+  {
+   "ma": "CBC-G7-THO-LOI",
+   "chot": "[Ca bắt chéo 24/12] không tính được OR thô mà im lặng",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if mh.get(\"crude_loi\"):\n        return [*bo_gop,\n",
+   "moi": "    if False:\n        return [*bo_gop,\n",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_bang_or_tho_cua_mo_hinh_phat_va_loi_khong_in_so_gia"
+  },
+  {
+   "ma": "CBC-BN-GOM-COT",
+   "chot": "[Ca bắt chéo 24/12] gom cột dù các hàng nhiều lý do",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        k = _KHONG_KIEM.match(next(iter(cuoi))) if len(cuoi) == 1 else None",
+   "moi": "        k = _KHONG_KIEM.match(next(iter(cuoi))) if cuoi else None",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_cot_kiem_dinh_con_tri_so_hay_nhieu_ly_do_thi_giu"
+  },
+  {
+   "ma": "CBC-BN-LAP-CAU",
+   "chot": "[Ca bắt chéo 24/12] cột kiểm định lặp một câu ở mọi hàng",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        if not k:\n            ra.append(dong[i])",
+   "moi": "        if True:\n            ra.append(dong[i])",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_cot_kiem_dinh_lap_mot_cau_thi_noi_mot_lan"
+  },
+  {
+   "ma": "CBC-CONG-GOI",
+   "chot": "[Ca bắt chéo 24/12] cổng G7 không gọi phép đối chiếu",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    dn = doi_chieu_tu_doi_chung(out_dir, study, manuscript_text)",
+   "moi": "    dn = None",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_tieu_chi_cua_cong_goi_phep_doi_chieu_tu_doi_chung"
+  },
+  {
+   "ma": "CBC-CONG-NGUOI",
+   "chot": "[Ca bắt chéo 24/12] gọi cửa sổ là người mà cổng cho qua",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    if any(int(m[1].replace(\".\", \"\") or 0) == tu[\"n_dong\"] for m in _SO_NGUOI_RE.finditer(than)):",
+   "moi": "    if False:",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_cong_chan_goi_cua_so_la_nguoi"
+  },
+  {
+   "ma": "CBC-CONG-NHANH",
+   "chot": "[Ca bắt chéo 24/12] sơ đồ kể nhánh người chứng mà cổng cho qua",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    if rieng := [t for t in nhanh if t]:",
+   "moi": "    if rieng := []:",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_cong_chan_so_do_co_nhanh_chung_hoac_so_cuoi_la_so_cua_so"
+  },
+  {
+   "ma": "CBC-CONG-SO-CUOI",
+   "chot": "[Ca bắt chéo 24/12] bước cuối sơ đồ ghi số cửa sổ mà cổng cho qua",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    if chinh and chinh[-1] != tu[\"n_nguoi\"]:",
+   "moi": "    if False:",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_cong_chan_so_do_co_nhanh_chung_hoac_so_cuoi_la_so_cua_so"
+  },
+  {
+   "ma": "CBC-CONG-IM",
+   "chot": "[Ca bắt chéo 24/12] chặn cả thiết kế mỗi người một dòng",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    if not tu or tu[\"n_dong\"] == tu[\"n_nguoi\"]:",
+   "moi": "    if not tu:",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_cong_im_lang_o_thiet_ke_khac"
+  },
+  {
+   "ma": "CBC-SO-DO-KHUON",
+   "chot": "[Ca bắt chéo 24/12] sơ đồ dùng khuôn hai nhánh bệnh–chứng",
+   "tep": "tools/ve_bieu_do.py",
+   "cu": "MAU_SO_DO_LUONG_BIEN_THE[\"ca_bat_cheo\"] = [",
+   "moi": "MAU_SO_DO_LUONG_BIEN_THE[\"ca_bat_cheo_cu\"] = [",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_khuon_so_do_ca_bat_cheo_chi_co_ca"
+  },
+  {
+   "ma": "CBC-SO-DO-HOI-CUU",
+   "chot": "[Ca bắt chéo 24/12] bài hồi cứu kể bước mời và từ chối",
+   "tep": "tools/ve_bieu_do.py",
+   "cu": "        hop = MAU_SO_DO_LUONG_BIEN_THE_HOI_CUU.get(str(bien_the or \"\"), hop)",
+   "moi": "        pass",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_khuon_so_do_ca_bat_cheo_chi_co_ca"
+  },
+  {
+   "ma": "CBC-G4-BANG-TU",
+   "chot": "[Ca bắt chéo 24/12] bảng giả SAP có cột nhóm chứng",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "        return _bang_gia_benh_chung(ghep_ca_the, tu)",
+   "moi": "        return _bang_gia_benh_chung(ghep_ca_the, None)",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_bang_gia_sap_ba_kieu_benh_chung"
+  },
+  {
+   "ma": "CBC-G4-BANG-P",
+   "chot": "[Ca bắt chéo 24/12] bảng giả của bài ghép cặp có cột p",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "        f\"| Biến | {nhom1} | {nhom2} |\" + (\"\" if ghep_ca_the else \" p |\"),",
+   "moi": "        f\"| Biến | {nhom1} | {nhom2} |\" + \" p |\",",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_bang_gia_sap_ba_kieu_benh_chung"
+  },
+  {
+   "ma": "CBC-HD-P0",
+   "chot": "[Ca bắt chéo 24/12] hợp đồng SAP không đọc được nhãn p0 mới",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "r\"\\*\\*Tỷ lệ (?:biến cố nhóm chứng|phơi nhiễm ở [^*():]{4,40}) \\(p0\\)",
+   "moi": "r\"\\*\\*Tỷ lệ (?:biến cố nhóm chứng) \\(p0\\)",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_hop_dong_sap_doc_duoc_moi_nhan_p0"
+  },
+  {
+   "ma": "CBC-KB-BIEN-GHEP",
+   "chot": "[Ca bắt chéo 24/12] Bảng 5.1 thiếu biến dùng để ghép",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "        ra = _chon((\"bien_ghep\", \"hiep_bien\", \"phan_tang\"))",
+   "moi": "        ra = _chon((\"hiep_bien\", \"phan_tang\"))",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_khung_bang_de_cuong_benh_chung_chia_cot_theo_benh_va_co_bien_ghep"
+  },
+  {
+   "ma": "CBC-KB-HAI-COT",
+   "chot": "[Ca bắt chéo 24/12] bảng dự kiến ca bắt chéo mang tên nhóm chứng",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "        cot_kq = [_hoa_dau(tu[\"ca\"]), _hoa_dau(tu[\"chung\"])] if tu else [\"Nhóm bệnh\", \"Nhóm chứng\"]",
+   "moi": "        cot_kq = [\"Nhóm bệnh\", \"Nhóm chứng\"]",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_khung_bang_de_cuong_ca_bat_cheo_mot_cot_nguoi_benh"
+  },
+  {
+   "ma": "CBC-XS-HANG",
+   "chot": "[Ca bắt chéo 24/12] mẫu nhập liệu thiếu hàng cho các cửa sổ",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        hang = 1 + m if gh.get(\"tu_doi_chung\") and isinstance(m, int) and not isinstance(m, bool) else 1",
+   "moi": "        hang = 1",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_mau_nhap_lieu_du_hang_cho_moi_cua_so"
+  },
+  {
+   "ma": "CBC-GL-DONG",
+   "chot": "[Ca bắt chéo 24/12] bộ giả lập sinh một dòng mỗi người",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        return 1 + int(gc.get(\"so_chung\") or 2) if gc and BTTK.tu_doi_chung(self._meta()) else 1",
+   "moi": "        return 1",
+   "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_do_ga_ca_bat_cheo_sinh_ba_dong_moi_nguoi_va_thu_tu_cua_so"
+  },
+  {
+   "ma": "CBC-SPSS-BANG1",
+   "chot": "[Ca bắt chéo 24/12] SPSS mô tả mã bộ ghép ở Bảng 1",
+   "tep": "tools/cau_noi_spss.py",
+   "cu": "    ma_ghep = ten(dt[\"bo_ghep\"]) if dt.get(\"bo_ghep\") else None  #",
+   "moi": "    ma_ghep = None  #",
+   "test": "tests/test_uoc_luong_bien_co_hiem_20261224.py::test_spss_bang_1_khong_mo_ta_ma_bo_ghep"
+  },
+  {
+   "ma": "CBC-R-THO",
+   "chot": "[Ca bắt chéo 24/12] kiểm chéo R không so OR thô của mô hình phạt",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "    if khoa == \"firth_dk\" and ((b or {}).get(\"crude\") or kq.get(\"firth_dk_tho\")):",
+   "moi": "    if False:",
+   "test": "tests/test_uoc_luong_bien_co_hiem_20261224.py::test_r_so_ca_or_tho_co_dieu_kien_cua_mo_hinh_phat"
+  },
+  {
+   "ma": "CBC-SPSS-THO",
+   "chot": "[Ca bắt chéo 24/12] SPSS bỏ im dòng OR thô của mô hình phạt",
+   "tep": "tools/cau_noi_spss.py",
+   "cu": "for nhan, khoa in ((\"\", \"results\"), (\", OR thô (chỉ phơi nhiễm)\", \"crude\")) for r in b.get(khoa) or []]",
+   "moi": "for nhan, khoa in ((\"\", \"results\"),) for r in b.get(khoa) or []]",
+   "test": "tests/test_uoc_luong_bien_co_hiem_20261224.py::test_spss_noi_ro_khong_so_duoc_ca_or_tho"
+  }
+ ]
+}

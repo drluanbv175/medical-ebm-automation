@@ -231,14 +231,27 @@ def test_moi_kich_ban_dinh_nghia_thay_the_trung_khai_niem_dong_duoc_thay(ten):
 def test_bien_phap_sai_lech_noi_duoc_sap_va_khong_hua_phan_tich_khong_chay():
     """Lượt giả lập 17/12/2026: biện pháp kiểm soát nhiễu viết «hiệu chỉnh trong logistic có điều kiện» (thiếu «hồi
     quy») nên không nối được SAP §4 (DC-SAI-LECH SL-05); biện pháp xu hướng phơi nhiễm hứa «phân tích độ nhạy đổi độ dài
-    cửa sổ» mà G6 không chạy. Khoá: nhiễu nêu đúng cụm phương pháp của SAP; không còn lời hứa độ nhạy không chạy."""
+    cửa sổ» mà G6 không chạy. 24/12/2026 (đọc trọn bài như phản biện): câu thay thế «so tần suất dùng NSAID giữa 2 cửa
+    sổ đối chứng» cũng không có phân tích nào, Kết quả im lặng. Khoá: nhiễu nêu đúng cụm phương pháp của SAP; lời hứa
+    kiểm xu hướng phơi nhiễm là hai phân tích CÓ trong đặc tả G6, trong SAP §9 và trong bảng diễn giải."""
     g1 = KB_CC["pi"]["G1"]
     bc = {x["sai_lech"]: x["bien_phap"] for x in g1["bias_controls"]}
     nhieu = next(v for k, v in bc.items() if k.startswith("Nhiễu"))
     assert "hồi quy logistic có điều kiện" in nhieu
     van = " ".join([*bc.values(), g1[BT.KHOA_G1]["gia_dinh_thiet_ke"]])
-    assert "độ dài cửa sổ" not in van
-    assert "so tần suất dùng" in g1[BT.KHOA_G1]["gia_dinh_thiet_ke"]
+    assert "độ dài cửa sổ" not in van and "so tần suất" not in van
+    # giả định nói chung hai phân tích; biện pháp gọi đích danh từng câu của SAP §9 để đối chiếu nối được (SL-05)
+    assert "hai phân tích độ nhạy, mỗi phân tích chỉ dùng một cửa sổ đối chứng" in g1[BT.KHOA_G1]["gia_dinh_thiet_ke"]
+    xu_huong = next(v for k, v in bc.items() if "xu hướng" in k.casefold())
+    hs = KB_CC["ho_so_tron_vong"]
+    rieng = {p["id"]: p for p in hs["g6"] if p["id"].startswith("DN_cua_so_")}
+    assert {k: p["tham_so"]["loc"] for k, p in rieng.items()} == {"DN_cua_so_gan": "thu_tu_cua_so != 2",
+                                                                  "DN_cua_so_xa": "thu_tu_cua_so != 1"}
+    sap9 = dict(hs["tra_loi_G4"])["kich ban cu the"]
+    assert all(p["sap_neo"] in sap9 and p["sap_muc"] == "§9" for p in rieng.values())
+    for cau in ("chỉ dùng cửa sổ đối chứng gần (ngày 61–90)", "chỉ dùng cửa sổ đối chứng xa (ngày 121–150)"):
+        assert f"phân tích độ nhạy {cau}" in xu_huong and cau in sap9.replace("Chỉ dùng", "chỉ dùng"), cau
+    assert {f"G6_{k}" for k in rieng} <= {r["gate"] for r in hs["dien_giai"]["bang"]}
 
 def test_kich_ban_or_la_ty_so_nguy_co_tuc_thoi():
     khoi = KB_CC["pi"]["G1"][BT.KHOA_G1]

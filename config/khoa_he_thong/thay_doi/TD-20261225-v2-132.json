@@ -1,0 +1,38 @@
+{
+ "ma": "TD-20261225-v2-132",
+ "phien_ban": 2,
+ "luc": "2026-12-25T02:53:16Z",
+ "ly_do": "Chữ trên hình dùng nhãn của biến; câu độ nhạy trái chiều không rơi; nhóm 0% hay 100% vẫn có hình",
+ "tep": [
+  "config/dot_bien/chu-noi-bo-ban-nop-20261224.json",
+  "config/dot_bien/doc-bai-nhu-phan-bien-20261224.json",
+  "config/dot_bien/nhan-tren-hinh-20261225.json",
+  "tests/_ban_thao_tac_gia_k18.py",
+  "tests/test_bai_du_bao_nhu_phan_bien_20261224.py",
+  "tests/test_chu_noi_bo_ban_nop_20261224.py",
+  "tests/test_doc_bai_nhu_phan_bien_20261224.py",
+  "tests/test_gia_lap_du_lieu_chuan_bao_cao_20261122.py",
+  "tests/test_hat_giong_sap_20261130.py",
+  "tests/test_nhan_tren_hinh_20261225.py",
+  "tools/ban_nop_g7.py",
+  "tools/bieu_do_ban_do.py",
+  "tools/bieu_do_chan_doan.py",
+  "tools/bieu_do_chung.py",
+  "tools/bieu_do_mo_ta.py",
+  "tools/gia_lap_bien_the_kho.py",
+  "tools/gia_lap_ho_so_sau_g6.py",
+  "tools/gia_lap_tron_vong.py",
+  "tools/hinh_g6.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "05069a05"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

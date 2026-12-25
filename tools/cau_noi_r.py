@@ -528,6 +528,14 @@ vc_cum <- function(fit, cum) {
   sandwich::vcovCL(fit, cluster = cum, type = "HC1", cadjust = TRUE) *
     (g[["co_ma"]] / (g[["co_ma"]] - 1)) / (g[["moi"]] / (g[["moi"]] - 1))
 }
+# 24/12/2026: Cox theo cụm — phương sai sandwich Lin–Wei của survival::coxph(cluster = ); hệ số không đổi, suy luận bằng
+# phân phối chuẩn, không hệ số chỉnh ít cụm (như Python). `cum` NULL ⇒ phương sai của mô hình.
+khop_cox <- function(ct, df, cach, cum = NULL) {
+  environment(ct) <- environment()
+  if (is.null(cum)) return(survival::coxph(ct, data = df, ties = cach))
+  df$.cum <- as.integer(factor(as.character(cum)))
+  survival::coxph(ct, data = df, ties = cach, cluster = .cum)
+}
 # suy luận t(G−1) như Python (use_t=True, N11)
 df_cum <- function(cum) max((if (isTRUE(CUM_DEM_CO_MA)) so_cum_ma(cum)[["co_ma"]] else length(unique(cum))) - 1, 1)
 # 24/11/2026 — phương pháp gán tự định nghĩa của mice (method = "pmmboot"): PMM kiểu 1 tham số BOOTSTRAP, k = 10 người
@@ -597,6 +605,7 @@ NHOM_MH <- @@NHOM_MH@@  # 23/12/2026: cột của nhóm trong mô hình — các
 NHOM_PL <- @@NHOM_PL@@  # TRUE: nhóm phân loại ⇒ thêm kiểm định chung «mọi nhóm như nhau» cho từng mô hình
 CUM <- @@CUM@@
 CUM_THIEU_MA <- @@CUM_THIEU_MA@@  # SAP: người thiếu mã cụm là một cụm riêng ⇒ cho mỗi người một mã, như Python
+COX_CAP_NGUOI <- @@COX_CAP_NGUOI@@  # SAP: ít cụm ⇒ Cox với phương sai vững ở cấp người bệnh (mỗi người một cụm)
 CUM_DEM_CO_MA <- @@CUM_DEM_CO_MA@@  # SAP 23/12/2026: hệ số mẫu nhỏ và bậc tự do chỉ đếm cụm có mã
 DON_VI_PHOI_NHIEM <- @@DON_VI@@  # --don-vi-phoi-nhiem của Python (mọi họ mô hình)
 TY_LE <- @@TY_LE@@  # Bảng 1b: cột tính tỷ lệ + KTC Wilson (--ty-le)
@@ -924,11 +933,12 @@ if (co(KET_CUC) && co(NHOM) && LOAI %in% c("binary", "continuous")) {
   # 23/11/2026: biến cố hiếm của bệnh–chứng ghép cặp (firth_conditional_logit_model) — hợp lý CÓ ĐIỀU KIỆN có phạt
   # Firth (Heinze & Puhr 2010): ℓ_c và I_c lấy từ survival::clogit(method = "exact") tại β (iter.max = 0, cài đặt độc
   # lập với Python), cực đại bằng optim; KTC hợp lý phạt hồ sơ (uniroot), p tỷ số hợp lý phạt
-  if (isTRUE(FIRTH_DK) && LOAI == "binary" && co(BO_GHEP)) KET$firth_dk <- khoi("firth_dk", {
+  # 24/12/2026: chạy hai lần trên cùng tập ca, mô hình hiệu chỉnh và mô hình chỉ có phơi nhiễm (them_tho_firth_dk)
+  firth_dk_mot <- function(bien_mh) {
     hb <- HIEP_BIEN[HIEP_BIEN %in% names(D)]
     dm <- ca_du(D, c(KET_CUC, NHOM, hb, BO_GHEP))
     gt <- sap_xep(dm[[KET_CUC]])
-    k <- khung(as.numeric(dm[[KET_CUC]] == gt[length(gt)]), ma_tran_du_bao(dm, c(NHOM_MH, hb)),
+    k <- khung(as.numeric(dm[[KET_CUC]] == gt[length(gt)]), ma_tran_du_bao(dm, bien_mh),
                list(.bo = dm[[BO_GHEP]]))
     ct <- stats::as.formula(paste(".y ~", k$ve_phai, "+ strata(.bo)"))
     vn <- names(k$ten)
@@ -978,7 +988,12 @@ if (co(KET_CUC) && co(NHOM) && LOAI %in% c("binary", "continuous")) {
       list(uoc_luong = 2 * (lmax - l0), p = stats::pchisq(2 * (lmax - l0), length(ln), lower.tail = FALSE))
     }
     list(mo_hinh = "firth_dk", thang = "OR", n = nrow(dm), so_bien_co = sum(k$df$.y), he_so = he, nhom_chung = chung)
-  })
+  }
+  if (isTRUE(FIRTH_DK) && LOAI == "binary" && co(BO_GHEP)) {
+    hb_dk <- HIEP_BIEN[HIEP_BIEN %in% names(D)]
+    KET$firth_dk <- khoi("firth_dk", firth_dk_mot(c(NHOM_MH, hb_dk)))
+    if (length(hb_dk)) KET$firth_dk_tho <- khoi("firth_dk_tho", firth_dk_mot(NHOM_MH))
+  }
 }
 
 # ── 4b. Poisson log-link, SE vững HC0 — poisson_pr_model() (F2; Zou 2004) ─────────────────────────────
@@ -1157,7 +1172,7 @@ if (MI_CO && (co(KET_CUC) || MI_LOAI == "cox") && co(NHOM)) {
     if (con > 0) stop("còn ", con, " hàng thiếu biến phân tích sau gán (biến phái sinh không xác định ngoài nhóm con)")
     muc <- lapply(stats::setNames(MI_PHAN_LOAI, MI_PHAN_LOAI),
                   function(c) sort(unique(unlist(lapply(bo, function(di) so_hoa(di[[c]]))))))
-    df_t <- if (co(CUM)) df_cum(d0[[CUM]]) else Inf
+    df_t <- if (co(CUM) && MI_LOAI != "cox") df_cum(d0[[CUM]]) else Inf
     mu <- MI_LOAI != "continuous"
     khop_gop <- function(ds_bien) {  # khớp trên từng bộ với các biến ds_bien rồi gộp Rubin
       Q <- NULL
@@ -1183,14 +1198,15 @@ if (MI_CO && (co(KET_CUC) || MI_LOAI == "cox") && co(NHOM)) {
         ct <- stats::as.formula(paste(if (MI_LOAI == "cox") "Surv(.y, .e) ~" else ".y ~", kh$ve_phai,
                                       if (MI_LOAI == "clogit") "+ strata(.bo)" else ""))
         fit <- switch(MI_LOAI,
-          cox = survival::coxph(ct, data = kh$df, ties = MI_TIES),
+          cox = khop_cox(ct, kh$df, MI_TIES,
+                         if (co(CUM)) di[[CUM]] else if (isTRUE(COX_CAP_NGUOI)) seq_len(nrow(di)) else NULL),
           clogit = survival::clogit(ct, data = kh$df, method = "exact"),
           poisson = stats::glm(ct, data = kh$df, family = stats::poisson(link = "log"),
                                control = stats::glm.control(1e-10, 200)),
           binary = stats::glm(ct, data = kh$df, family = stats::binomial(), control = stats::glm.control(1e-10, 200)),
           stats::lm(ct, data = kh$df))
-        V <- if (co(CUM)) vc_cum(fit, di[[CUM]]) else if (MI_LOAI == "poisson") sandwich::vcovHC(fit, type = "HC0")
-             else stats::vcov(fit)
+        V <- if (MI_LOAI == "cox") stats::vcov(fit) else if (co(CUM)) vc_cum(fit, di[[CUM]])
+             else if (MI_LOAI == "poisson") sandwich::vcovHC(fit, type = "HC0") else stats::vcov(fit)
         if (!is.null(ten) && !identical(names(coef(fit)), colnames(Q))) stop("tham số khác nhau giữa các bộ gán")
         Q <- rbind(Q, coef(fit))
         U[[length(U) + 1]] <- V
@@ -1269,13 +1285,13 @@ if (co(THOI_GIAN) && co(BIEN_CO) && co(NHOM)) {
   hb <- HIEP_BIEN[HIEP_BIEN %in% names(D)]
   # HR THÔ tính trên CÙNG tập ca với mô hình hiệu chỉnh (dropna trên thời gian · biến cố · nhóm · hiệp biến) — như
   # Python; không lọc thì R dùng nhiều ca hơn và HR thô lệch (bài học cầu nối SPSS 14/11/2026).
-  ds <- ca_du(D, c(THOI_GIAN, BIEN_CO, NHOM, hb))
+  ds <- ca_du(D, c(THOI_GIAN, BIEN_CO, NHOM, hb, if (co(CUM)) CUM))
+  cum_cox <- if (co(CUM)) ds[[CUM]] else if (isTRUE(COX_CAP_NGUOI)) seq_len(nrow(ds)) else NULL
   cox <- function(bien) {
     k <- khung(as.numeric(ds[[THOI_GIAN]]), ma_tran_du_bao(ds, bien),
                list(.e = as.numeric(as.numeric(ds[[BIEN_CO]]) != 0)))  # lifelines: khác 0 là CÓ biến cố
-    fit <- survival::coxph(stats::as.formula(paste("Surv(.y, .e) ~", k$ve_phai)), data = k$df,
-                           ties = @@TRUNG_THOI_DIEM@@)
-    list(thang = "HR", n = fit$n, so_bien_co = fit$nevent,
+    fit <- khop_cox(stats::as.formula(paste("Surv(.y, .e) ~", k$ve_phai)), k$df, @@TRUNG_THOI_DIEM@@, cum_cox)
+    list(thang = "HR", n = fit$n, so_bien_co = fit$nevent, so_cum = length(unique(cum_cox)),
          concordance = unname(fit$concordance[["concordance"]]),
          he_so = bang_he_so(coef(fit), stats::vcov(fit), k$ten, Inf, TRUE))
   }
@@ -1291,8 +1307,7 @@ if (co(THOI_GIAN) && co(BIEN_CO) && co(NHOM)) {
       X <- c(stats::setNames(lapply(khac, function(j) as.numeric(g == muc[j])), paste0("ebm_muc_", khac)),
              ma_tran_du_bao(ds, setdiff(bien, NHOM)))
       k <- khung(as.numeric(ds[[THOI_GIAN]]), X, list(.e = as.numeric(as.numeric(ds[[BIEN_CO]]) != 0)))
-      fit <- survival::coxph(stats::as.formula(paste("Surv(.y, .e) ~", k$ve_phai)), data = k$df,
-                             ties = @@TRUNG_THOI_DIEM@@)
+      fit <- khop_cox(stats::as.formula(paste("Surv(.y, .e) ~", k$ve_phai)), k$df, @@TRUNG_THOI_DIEM@@, cum_cox)
       hs <- bang_he_so(coef(fit), stats::vcov(fit), k$ten, Inf, TRUE)
       if (i == 1) {  # kiểm định chung «mọi nhóm cùng nguy cơ» — không phụ thuộc mức chuẩn
         ln <- names(k$ten)[match(paste0("ebm_muc_", khac), k$ten)]
@@ -1303,7 +1318,7 @@ if (co(THOI_GIAN) && co(BIEN_CO) && co(NHOM)) {
         cap[[length(cap) + 1]] <- c(list(nhom = muc[j], chuan = muc[i]), hs[[paste0("ebm_muc_", j)]])
       }
     }
-    list(thang = "HR", n = fit$n, so_bien_co = fit$nevent,
+    list(thang = "HR", n = fit$n, so_bien_co = fit$nevent, so_cum = length(unique(cum_cox)),
          concordance = unname(fit$concordance[["concordance"]]), cap = cap, nhom_chung = chung)
   }
   KET$song_con_tho <- khoi("song_con_tho", cox(NHOM))
@@ -1313,7 +1328,7 @@ if (co(THOI_GIAN) && co(BIEN_CO) && co(NHOM)) {
     muc <- sap_xep(g[!is.na(g)])
     nhom <- list()
     for (m in muc) {
-      sub <- ca_du(D[which(g == m), , drop = FALSE], c(THOI_GIAN, BIEN_CO))
+      sub <- ca_du(D[which(g == m), , drop = FALSE], c(THOI_GIAN, BIEN_CO, if (co(CUM)) CUM))
       if (!nrow(sub)) next
       e <- as.numeric(as.numeric(sub[[BIEN_CO]]) != 0)
       sf <- survival::survfit(Surv(as.numeric(sub[[THOI_GIAN]]), e) ~ 1)
@@ -1324,27 +1339,47 @@ if (co(THOI_GIAN) && co(BIEN_CO) && co(NHOM)) {
     ra <- list(nhom = nhom)
     # 24/12/2026: nguy cơ tích luỹ tại mốc muộn nhất mà mỗi nhóm còn >= 10% số người (>= 10 người) — R tự tính cả mốc
     tg <- lapply(muc, function(m) {
-      sub <- ca_du(D[which(g == m), , drop = FALSE], c(THOI_GIAN, BIEN_CO))
-      list(t = as.numeric(sub[[THOI_GIAN]]), e = as.numeric(as.numeric(sub[[BIEN_CO]]) != 0))
+      sub <- ca_du(D[which(g == m), , drop = FALSE], c(THOI_GIAN, BIEN_CO, if (co(CUM)) CUM))
+      list(t = as.numeric(sub[[THOI_GIAN]]), e = as.numeric(as.numeric(sub[[BIEN_CO]]) != 0),
+           cum = if (co(CUM)) as.character(sub[[CUM]]) else NULL)
     })
+    # 25/12/2026: tổng và trung vị thời gian theo dõi (STROBE 14c), toàn mẫu và theo nhóm
+    tdv <- function(v) list(tong = sum(v), trung_vi = stats::median(v))
+    if (length(tg)) ra$theo_doi <- c(tdv(unlist(lapply(tg, function(z) z$t))), list(
+      nhom = lapply(seq_along(tg), function(i) c(list(gia_tri = muc[i]), tdv(tg[[i]]$t)))))
     k_can <- vapply(tg, function(x) max(10, ceiling(0.1 * length(x$t))), numeric(1))
     if (length(tg) && all(vapply(tg, function(x) length(x$t), numeric(1)) >= k_can)) {
       x <- min(mapply(function(z, k) sort(z$t, decreasing = TRUE)[k], tg, k_can))
       moc <- if (x >= 5) floor(x) else floor(round(x * 10, 6)) / 10
       if (moc > 0) {
-        tm <- lapply(tg, function(z) summary(survival::survfit(Surv(z$t, z$e) ~ 1, conf.type = "log-log"),
-                                             times = moc, extend = TRUE))
+        # theo cụm: survfit(cluster = ) ra phương sai infinitesimal jackknife, `influence` = ảnh hưởng từng cụm lên S(t)
+        kh <- lapply(tg, function(z) if (is.null(z$cum)) {
+          survival::survfit(Surv(t, e) ~ 1, data = data.frame(t = z$t, e = z$e), conf.type = "log-log")
+        } else {
+          survival::survfit(Surv(t, e) ~ 1, data = data.frame(t = z$t, e = z$e, cum = z$cum), cluster = cum,
+                            conf.type = "log-log", influence = TRUE)
+        })
+        tm <- lapply(kh, summary, times = moc, extend = TRUE)
         ra$moc <- moc
         ra$tai_moc <- lapply(seq_along(tm), function(i) list(gia_tri = muc[i], nguy_co = 1 - tm[[i]]$surv,
           duoi = 1 - tm[[i]]$upper, tren = 1 - tm[[i]]$lower, con = sum(tg[[i]]$t >= moc), tong = sum(tg[[i]]$t)))
         if (length(tm) == 2) {
           h <- tm[[1]]$surv - tm[[2]]$surv
           se <- sqrt(tm[[1]]$std.err^2 + tm[[2]]$std.err^2)
+          if (co(CUM)) {  # một cụm có thể có người ở cả hai nhóm ⇒ cộng ảnh hưởng trong cụm rồi mới bình phương
+            ah <- lapply(kh, function(f) {
+              i <- findInterval(moc, f$time)
+              if (i == 0) numeric(0) else stats::setNames(f$influence.surv[, i], rownames(f$influence.surv))
+            })
+            lay <- function(v, c) if (c %in% names(v)) v[[c]] else 0
+            se <- sqrt(sum(vapply(union(names(ah[[1]]), names(ah[[2]])),
+                                  function(c) (lay(ah[[1]], c) - lay(ah[[2]], c))^2, numeric(1))))
+          }
           ra$hieu <- list(uoc = h, duoi = h - stats::qnorm(0.975) * se, tren = h + stats::qnorm(0.975) * se)
         }
       }
     }
-    if (length(muc) == 2) {
+    if (length(muc) == 2 && !co(CUM)) {  # log-rank coi mọi người độc lập ⇒ không tính khi phân tích theo cụm
       dk <- ca_du(D[which(g %in% muc), , drop = FALSE], c(THOI_GIAN, BIEN_CO))
       e <- as.numeric(as.numeric(dk[[BIEN_CO]]) != 0)
       lr <- survival::survdiff(Surv(as.numeric(dk[[THOI_GIAN]]), e) ~ dk[[NHOM]])
@@ -1508,6 +1543,7 @@ def sinh_script_r(
         "@@NHOM_PL@@": "TRUE" if dt.get("nhom_phan_loai") else "FALSE",
         "@@CUM@@": gia_tri_r(dt.get("cot_cum")),
         "@@CUM_THIEU_MA@@": gia_tri_r(dt.get("cum_thieu_ma") if dt.get("cot_cum") else None),
+        "@@COX_CAP_NGUOI@@": "TRUE" if dt.get("cox_cap_nguoi") else "FALSE",
         "@@CUM_DEM_CO_MA@@": "TRUE" if dt.get("cot_cum") and dt.get("cum_dem_co_ma") else "FALSE",
         "@@DON_VI@@": gia_tri_r(don_vi, so=True),
         "@@TY_LE@@": vec_r(dt.get("ty_le") or []),
@@ -2798,8 +2834,14 @@ def _firth_r(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
     khoa = pp if pp in _HO_FIRTH else next((k for k in _HO_FIRTH if kq.get(k)), None)
     if khoa is None:
         return []
-    return [*_he_so_hai_phia(_TEN_FIRTH_R[khoa], b, kq.get(khoa), loi_r.get(khoa), ("OR_adj",)),
-            *_kiem_dinh_chung(_TEN_FIRTH_R[khoa], _kd(b), kq.get(khoa), (b or {}).get("n"))]
+    ra = [*_he_so_hai_phia(_TEN_FIRTH_R[khoa], b, kq.get(khoa), loi_r.get(khoa), ("OR_adj",)),
+          *_kiem_dinh_chung(_TEN_FIRTH_R[khoa], _kd(b), kq.get(khoa), (b or {}).get("n"))]
+    if khoa == "firth_dk" and ((b or {}).get("crude") or kq.get("firth_dk_tho")):
+        ten = "Biến cố hiếm — Firth có điều kiện theo bộ ghép, OR thô (chỉ phơi nhiễm)"
+        ra += [*_he_so_hai_phia(ten, {"results": (b or {}).get("crude"), "n": (b or {}).get("n")},
+                                kq.get("firth_dk_tho"), loi_r.get("firth_dk_tho"), ("OR_adj",)),
+               *_kiem_dinh_chung(ten, _kd(b, "nhom_phan_loai_tho"), kq.get("firth_dk_tho"), (b or {}).get("n"))]
+    return ra
 
 
 def _ket_cuc_chinh_cum(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
@@ -2994,6 +3036,28 @@ def _nguy_co_tich_luy(nc: dict | None, rk: dict) -> list[dict]:
     return ra
 
 
+def _thoi_gian_theo_doi(td: dict | None, rk: dict | None) -> list[dict]:
+    """Tổng và trung vị thời gian theo dõi (25/12/2026). Tóm tắt cũ không có khối này ⇒ không dòng nào."""
+    if not td:
+        return []
+    if not rk:
+        return [_khong_so("Thời gian theo dõi", "R KHÔNG ra", py={"uoc_luong": td.get("tong")})]
+    cap = [("toàn mẫu", td, rk)]
+    for g, x in (td.get("nhom") or {}).items():
+        y = next((z for z in rk.get("nhom") or [] if _cung_nhom(g, z.get("gia_tri"))), None)
+        if y is None:
+            cap.append((f"nhóm {g}", x, {}))
+        else:
+            cap.append((f"nhóm {g}", x, y))
+    ra = []
+    for ten, x, y in cap:
+        ra.append(_dong(f"Thời gian theo dõi, tổng, {ten}", {"uoc_luong": x["tong"]}, {"uoc_luong": y.get("tong")},
+                        tran=0.051))
+        ra.append(_dong(f"Thời gian theo dõi, trung vị, {ten}", {"uoc_luong": x["trung_vi"]},
+                        {"uoc_luong": y.get("trung_vi")}, tran=0.0051))
+    return ra
+
+
 def _kaplan_meier(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
     km, rk = tom.get("kaplan_meier"), kq.get("kaplan_meier")
     if (km is None and rk is None) or (km or {}).get("bo_qua"):  # biến định lượng: không có nhóm để đối chiếu
@@ -3016,6 +3080,7 @@ def _kaplan_meier(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
             )
         )
     ra += _nguy_co_tich_luy(km.get("nguy_co_tich_luy"), rk)
+    ra += _thoi_gian_theo_doi(km.get("theo_doi"), rk.get("theo_doi"))
     con_r = list(rk.get("nhom") or [])
     for g, x in nhom_py.items():
         rg = next((y for y in con_r if _cung_nhom(g, y.get("gia_tri"))), None)
@@ -3133,7 +3198,7 @@ def _mi_he_so(ten_mh: str, mi: dict, ds_py: list, rr: dict, he_so_r: dict | None
     """Các dòng đối chiếu của MỘT bộ hệ số gộp (mô hình hiệu chỉnh hoặc PR thô từng biến) theo sai số Monte Carlo."""
     import math  # noqa: PLC0415
 
-    suy_py = "t(G-1)" if mi.get("cluster") else "z"
+    suy_py = "t(G-1)" if mi.get("cluster") and mi.get("model") != "cox_mi" else "z"  # Cox: z như coxph(cluster = )
     ra, da_dung = [], set()
     mu = mi.get("model") != "linear_mi"
     for x in ds_py:
@@ -3304,7 +3369,7 @@ def doi_chieu(tom: dict, r: dict) -> list[dict]:
 def _dac_ta_lech(dt_py: dict, dt_r: dict) -> list[str]:
     lech = []
     for k in ("outcome", "group", "time", "event", "cot_cum", "cum_thieu_ma", "loc", "nguong_ty_le", "kc_hieu_so",
-              "bo_ghep", "bien_ghep"):
+              "bo_ghep", "bien_ghep", "cox_cap_nguoi"):
         if (dt_py.get(k) or None) != (dt_r.get(k) or None):
             lech.append(f"{k}: Python={dt_py.get(k)!r} · R={dt_r.get(k)!r}")
     if (dt_py.get("nhom_phan_loai") or None) != (dt_r.get("nhom_phan_loai") or None):

@@ -326,7 +326,12 @@ def test_g7_ho_mo_hinh_va_bang_clogit_firth():
     po = {"outcome_type": "binary", "groups": ["0", "1"], "or_crude": 2.5, "ci_95": [1.5, 4.0],
           "ghep_ca_the": RSA.GHI_CHU_OR_THO_GHEP_CA_THE}
     kc = "\n".join(G7A._khoi_ket_cuc_chinh_g6(po))
-    assert "Ghép cặp cá thể (G6)" in kc and G7A.kiem_so_trich_g6(kc, json.dumps(po, ensure_ascii=False)) == []
+    # 24/12/2026: OR của bảng 2 × 2 bỏ qua bộ ghép không vào bản thảo nữa; ước lượng thô là mô hình có điều kiện chỉ
+    # gồm phơi nhiễm (`_dong_or_tho_dk_g6`)
+    assert "OR = 2" not in kc and "Ước lượng thô" not in kc and "Ghép cặp cá thể (G6)" not in kc
+    assert G7A.kiem_so_trich_g6(kc, json.dumps(po, ensure_ascii=False)) == []
+    khong_ghep = "\n".join(G7A._khoi_ket_cuc_chinh_g6({k: v for k, v in po.items() if k != "ghep_ca_the"}))
+    assert "Ước lượng thô" in khong_ghep and "OR = 2.5" in khong_ghep
 
 
 def test_ma_tran_vai_tro_bo_ghep_va_script_03():

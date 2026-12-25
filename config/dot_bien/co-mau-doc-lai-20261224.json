@@ -37,8 +37,8 @@
    "ma": "CM-MOI-NHOM-SAU-BU",
    "chot": "[Cỡ mẫu đọc lại được 24/12] số mỗi nhóm lấy trước bù, tổng lấy sau bù",
    "tep": "tools/run_g3_auto.py",
-   "cu": "moi_nhom = math.ceil(n_adjusted / 2)",
-   "moi": "moi_nhom = n_per_group",
+   "cu": "ve = [CMBT.cau_chia(chia, n_adjusted, design_code)]",
+   "moi": "ve = [CMBT.cau_chia(chia, math.floor(n_adjusted * (1 - (dropout or 0))), design_code)]",
    "test": "tests/test_cong_thuc_co_mau_doc_lai_duoc_20261224.py::test_so_moi_nhom_cung_moc_voi_tong"
   },
   {

@@ -345,8 +345,11 @@ def doi_chieu_do_nhay(ds: List[Any], ket: List[Any]) -> Dict[str, Any]:
         cap = [(a, b) for a, b in cap if any(a[k] != b[k] for k in ("thuoc_do", "uoc_luong", "ci_95"))
                and (cung_kc or _phia(a) * _phia(b) >= 0)]
         ra["tong"] += bool(cap)
+        # 25/12/2026: phơi nhiễm liên tục thì ước lượng là cho mỗi k đơn vị; câu đối chiếu phải mang theo k
+        dv_c, dv = (({"don_vi": k} if (k := (y.get("uoc_luong") or {}).get("don_vi_phoi_nhiem")) else {})
+                    for y in (c[0][0] if cap else {}, x))
         ra["khac"] += [{"id": x.get("id"), "mo_ta": x.get("mo_ta") or "", "cap": b["cap"] if nhieu else "",
-                        "chinh": a, "do_nhay": b} for a, b in cap if _phia(a) != _phia(b)]
+                        "chinh": a | dv_c, "do_nhay": b | dv} for a, b in cap if _phia(a) != _phia(b)]
     return ra
 
 
@@ -355,6 +358,12 @@ def ten_muc(m: Dict[str, Any]) -> str:
     ten = re.sub(r"\s+", " ", str(m.get("mo_ta") or "")).strip()
     gon = _NHAN_MUC.sub("", ten)
     return gon if gon and (gon != ten or len(ten) <= 60) else str(m.get("dieu_kien") or "")
+
+
+def _ten_mo_hinh_chung(mo_hinh: str) -> str:
+    """Tên mô hình bỏ chữ chỉ yếu tố. Thử nghiệm giai thừa 2 × 2 có hai ước lượng chính từ CÙNG một mô hình, mỗi yếu tố
+    một dòng. 25/12/2026: so khớp nguyên tên nên chỉ yếu tố A được so giữa các phân nhóm, yếu tố B bị bỏ im."""
+    return re.sub(r"yếu tố [AB]\b", "yếu tố", mo_hinh)
 
 
 def khoi(cach: Optional[str], ds: List[Any], ket: List[Any]) -> Dict[str, Any]:
@@ -386,13 +395,15 @@ def khoi(cach: Optional[str], ds: List[Any], ket: List[Any]) -> Dict[str, Any]:
         if not tat_ca:
             le.append(_khong_so(h["bien"], ids, "he", "không phân nhóm nào có ước lượng hiệu quả kèm KTC 95%"))
             continue
-        chon = (tat_ca[0]["thuoc_do"], tat_ca[0]["mo_hinh"])
-        lay = {i: {r["cap"]: r for r in v if (r["thuoc_do"], r["mo_hinh"]) == chon} for i, v in hang.items()}
+        chon = (tat_ca[0]["thuoc_do"], _ten_mo_hinh_chung(tat_ca[0]["mo_hinh"]))
+        lay = {i: {r["cap"]: r for r in v if (r["thuoc_do"], _ten_mo_hinh_chung(r["mo_hinh"])) == chon}
+               for i, v in hang.items()}
         for cap in dict.fromkeys(c for v in lay.values() for c in v):
+            ten_mh = next(v[cap]["mo_hinh"] for v in lay.values() if cap in v)
             vang = [i for i in ids if cap not in lay[i]]
             if vang:
                 le.append(_khong_so(h["bien"], ids, "du_lieu", f"không có ước lượng {chon[0]} "
-                                    f"{HD._ha_chu_dau(chon[1])} ở phân nhóm "
+                                    f"{HD._ha_chu_dau(ten_mh)} ở phân nhóm "
                                     f"{', '.join(ten[i] for i in vang)}"))
                 continue
             muc = [{"id": m["id"], "ten": ten_muc(m), "dieu_kien": m["dieu_kien"],
@@ -409,7 +420,7 @@ def khoi(cach: Optional[str], ds: List[Any], ket: List[Any]) -> Dict[str, Any]:
                 le.append(_khong_so(h["bien"], ids, "du_lieu", kq["ly_do"]))
                 continue
             cum = any((chay[i].get("uoc_luong") or {}).get("quy_tac_cum") for i in ids)
-            ra["so_sanh"].append({"bien": h["bien"], "thuoc_do": chon[0], "mo_hinh": chon[1],
+            ra["so_sanh"].append({"bien": h["bien"], "thuoc_do": chon[0], "mo_hinh": ten_mh,
                                   **({"cap": cap} if cap else {}), "muc": muc, **kq,
                                   **({"chung_cum": True} if cum else {})})
     ra["khong_so"] = le

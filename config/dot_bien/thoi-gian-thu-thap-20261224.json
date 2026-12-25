@@ -1,0 +1,317 @@
+{
+  "ghi_chu": "24/12/2026 — đọc bài thử nghiệm giả lập như phản biện: thời gian thu thập theo kế hoạch in như đã diễn ra; ngày thật đã khai bị bỏ qua; ngày tuyển đầu tiên không so với ngày Hội đồng Đạo đức chấp thuận.",
+  "dot_bien": [
+    {
+      "ma": "TGTT-MOC-TUONG-LAI",
+      "chot": "[G7 thời gian] mốc muộn hơn tháng khoá dữ liệu là kế hoạch dù không có chữ «dự kiến»",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "chua = [c for c in ve if _NOI_KE_HOACH.search(c) or _thang_cuoi_g7(c) > (khoa.year, khoa.month)]",
+      "moi": "chua = [c for c in ve if _NOI_KE_HOACH.search(c)]",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_ky_chua_dien_ra_khong_in_nhu_da_xay_ra"
+    },
+    {
+      "ma": "TGTT-CHU-DU-KIEN",
+      "chot": "[G7 thời gian] lời đề cương nói «dự kiến» là kế hoạch dù mốc đã qua",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "chua = [c for c in ve if _NOI_KE_HOACH.search(c) or _thang_cuoi_g7(c) > (khoa.year, khoa.month)]",
+      "moi": "chua = [c for c in ve if _thang_cuoi_g7(c) > (khoa.year, khoa.month)]",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_ky_chua_dien_ra_khong_in_nhu_da_xay_ra"
+    },
+    {
+      "ma": "TGTT-KHAI-THI-DUNG",
+      "chot": "[G7 thời gian] đã khai ngày thật thì luôn in ngày thật",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    moc, _ = thoi_gian_that_g7(out_dir)\n    if moc is None:\n        try:",
+      "moi": "    moc = None\n    if moc is None:\n        try:",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_da_khai_thi_luon_in_ngay_that"
+    },
+    {
+      "ma": "TGTT-DAU-CHAM",
+      "chot": "[G7 thời gian] câu mới đứng trước dấu câu thì không mang dấu chấm riêng",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "and not sau.lstrip()[:1].islower()) else moi.rstrip(\".\")",
+      "moi": "and not sau.lstrip()[:1].islower()) else moi",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_dau_cau_quanh_cho_thay"
+    },
+    {
+      "ma": "TGTT-GIUA-CAU",
+      "chot": "[G7 thời gian] câu mới đứng giữa câu thì hạ chữ đầu",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "return cau if not truoc or truoc[-1] in \".:*(\\n\" else _ha_dau(cau)",
+      "moi": "return cau",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_dau_cau_quanh_cho_thay"
+    },
+    {
+      "ma": "TGTT-LOI-NGAN",
+      "chot": "[G7 thời gian] lời đề cương quá ngắn không thay theo chữ (sửa nhầm năm của tài liệu)",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "        if len(cu) >= 12:\n            van = re.sub(re.escape(cu), _dat, van)",
+      "moi": "        if cu:\n            van = re.sub(re.escape(cu), _dat, van)",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_loi_de_cuong_chi_co_nam_khong_sua_nam_cua_tai_lieu"
+    },
+    {
+      "ma": "TGTT-KHONG-CHONG",
+      "chot": "[G7 thời gian] câu đã đặt được che trước khi thay nên chạy lại không chồng",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    for dau, x in giu.items():\n        van = van.replace(x, dau)\n\n    def _dat",
+      "moi": "    def _dat",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_cau_moi_mang_nguyen_loi_cu_thi_khong_thay_chong"
+    },
+    {
+      "ma": "TGTT-O-BOI-CANH",
+      "chot": "[G7 thời gian] ô bối cảnh lấy câu thời gian đúng ngay từ nguồn",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "thoi_gian = cau_thoi_gian_g7(Path(out_dir)) or ds(g1.get(\"study_period\"))",
+      "moi": "thoi_gian = ds(g1.get(\"study_period\"))",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_loi_de_cuong_chi_co_nam_khong_sua_nam_cua_tai_lieu"
+    },
+    {
+      "ma": "TGTT-CO-SAN",
+      "chot": "[G7 thời gian] cửa sổ hồ sơ có sẵn: nói trích số liệu, không nói thu thập",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "\"Trích số liệu\" if co_san else \"Thu thập số liệu\"",
+      "moi": "\"Thu thập số liệu\"",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_hoi_cuu_giu_cua_so_ho_so_va_noi_trich_so_lieu"
+    },
+    {
+      "ma": "TGTT-DONG-TU",
+      "chot": "[G7 thời gian] động từ theo cách tuyển ghi ở G2",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "dong_tu = _DONG_TU_THU_THAP.get(str(g2.get(\"recruitment_mode\") or \"\").upper(),",
+      "moi": "dong_tu = {}.get(\"\",",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_dong_tu_theo_loai_tuyen"
+    },
+    {
+      "ma": "TGTT-THU-TU-KHAI",
+      "chot": "[G7 thời gian] ngày tuyển người cuối phải nằm trong kỳ, khai sai coi như chưa khai",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "if not moc[\"tu\"] <= moc.get(\"tuyen_den\", moc[\"den\"]) <= moc[\"den\"]:",
+      "moi": "if moc[\"den\"] < moc[\"tu\"]:",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_khai_sai_thi_coi_nhu_chua_khai"
+    },
+    {
+      "ma": "TGTT-23A-THAT",
+      "chot": "[G7 CONSORT 23a] thử nghiệm in ngày thật của kỳ tuyển và kỳ theo dõi",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "        if moc:  # CONSORT 2025 mục 23a",
+      "moi": "        if False:  # CONSORT 2025 mục 23a",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_khoi_tuyen_chon_va_theo_doi_cua_thu_nghiem"
+    },
+    {
+      "ma": "TGTT-23A-CHO",
+      "chot": "[G7 CONSORT 23a] đã có kết quả mà mới có kế hoạch thì để ô chờ",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "        elif cau_thoi_gian_g7(out_dir) is not None:  # đã có kết quả",
+      "moi": "        elif False:  # đã có kết quả",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_khoi_tuyen_chon_va_theo_doi_cua_thu_nghiem"
+    },
+    {
+      "ma": "TGTT-CONG-NOI",
+      "chot": "[G7-AUTO-08] phép so thời gian thu thập nối vào cổng",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "doi_chieu_ket_cuc_phu_co_so(manuscript_text),\n                        doi_chieu_thoi_gian_thu_thap(out_dir, manuscript_text))",
+      "moi": "doi_chieu_ket_cuc_phu_co_so(manuscript_text))",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_cong_g7_chan_thu_thap_sau_ngay_khoa_du_lieu"
+    },
+    {
+      "ma": "TGTT-CONG-KHOA",
+      "chot": "[G7-AUTO-08] thu thập sau ngày khoá dữ liệu thì chặn",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "    if khoa and den > khoa:",
+      "moi": "    if False:",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_cong_g7_chan_thu_thap_sau_ngay_khoa_du_lieu"
+    },
+    {
+      "ma": "TGTT-CONG-DUYET",
+      "chot": "[G7-AUTO-08] thu thập trước ngày Hội đồng Đạo đức chấp thuận thì chặn",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "    if duyet and tu < duyet:",
+      "moi": "    if False:",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_cong_g7_chan_thu_thap_truoc_ngay_hoi_dong_chap_thuan"
+    },
+    {
+      "ma": "TGTT-CONG-HIEU-LUC",
+      "chot": "[G7-AUTO-08] chỉ quyết định đang có hiệu lực mới là mốc",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "duyet = _ngay_iso(g2.get(\"g2_approval_date\")) if g2.get(\"g2_status\") == \"LOCKED\" else None",
+      "moi": "duyet = _ngay_iso(g2.get(\"g2_approval_date\"))",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_cong_g7_chan_thu_thap_truoc_ngay_hoi_dong_chap_thuan"
+    },
+    {
+      "ma": "TGTT-CONG-LAN-DAU",
+      "chot": "[G7-AUTO-08] lần chấp thuận đầu cũng phải trước ngày bắt đầu thu thập",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "        if lan_dau and lan_dau <= tu:",
+      "moi": "        if lan_dau:",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_cong_g7_chap_thuan_lai_sau_sua_doi_thi_nguoi_doi_chieu"
+    },
+    {
+      "ma": "TGTT-CONG-GOI-Y",
+      "chot": "[G7-AUTO-08] nghiên cứu trên hồ sơ có sẵn được chỉ rõ phải khai ngày trích",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "(\"\" if thu_nghiem else f\" ({G2Q.GOI_Y_NGAY_TRICH})\")",
+      "moi": "\"\"",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_cong_g7_chan_thu_thap_truoc_ngay_hoi_dong_chap_thuan"
+    },
+    {
+      "ma": "TGTT-CONG-ICMJE",
+      "chot": "[G7-AUTO-08] thử nghiệm đăng ký sau khi đã tuyển phải nói thẳng",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "    if dang_ky and thu_nghiem and dang_ky > tu and not",
+      "moi": "    if False and dang_ky and thu_nghiem and dang_ky > tu and not",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_cong_g7_thu_nghiem_dang_ky_sau_khi_da_tuyen_phai_noi_thang"
+    },
+    {
+      "ma": "TGTT-CONG-ICMJE-QS",
+      "chot": "[G7-AUTO-08] nghiên cứu quan sát không bị áp nghĩa vụ đăng ký của thử nghiệm",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "    if dang_ky and thu_nghiem and dang_ky > tu and not",
+      "moi": "    if dang_ky and dang_ky > tu and not",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_cong_g7_thu_nghiem_dang_ky_sau_khi_da_tuyen_phai_noi_thang"
+    },
+    {
+      "ma": "TGTT-CONG-VANG",
+      "chot": "[G7-AUTO-08] bài không nêu ngày đã khai thì người ký phải xem",
+      "tep": "tools/g7_quality_gate.py",
+      "cu": "    if vang:\n        xem.append(f\"bản thảo không nêu ngày thu thập",
+      "moi": "    if False:\n        xem.append(f\"bản thảo không nêu ngày thu thập",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_cong_g7_bai_phai_neu_dung_ky_da_khai"
+    },
+    {
+      "ma": "TGTT-G2-NOI",
+      "chot": "[G2 hồ sơ ký] ngày tuyển đầu tiên được so với ngày chấp thuận",
+      "tep": "tools/g2_quality_gate.py",
+      "cu": "            if tuyen_truoc_chap_thuan(enrolment_date, approval_date, g2):",
+      "moi": "            if False:",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_ho_so_ky_g2_doi_tuyen_sau_ngay_chap_thuan"
+    },
+    {
+      "ma": "TGTT-G2-LAN-DAU",
+      "chot": "[G2 hồ sơ ký] đề cương chấp thuận lại: so với lần chấp thuận đầu",
+      "tep": "tools/g2_quality_gate.py",
+      "cu": "    return tuyen < min(chap_thuan, _parse_iso_date(g2.get(\"ngay_chap_thuan_lan_dau\")) or chap_thuan)",
+      "moi": "    return tuyen < chap_thuan",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_tuyen_truoc_chap_thuan"
+    },
+    {
+      "ma": "TGTT-G2-KHONG-NOI",
+      "chot": "[G2 hồ sơ ký] ngày chấp thuận đầu khai muộn hơn quyết định hiện hành không nới luật",
+      "tep": "tools/g2_quality_gate.py",
+      "cu": "    return tuyen < min(chap_thuan, _parse_iso_date(g2.get(\"ngay_chap_thuan_lan_dau\")) or chap_thuan)",
+      "moi": "    return tuyen < (_parse_iso_date(g2.get(\"ngay_chap_thuan_lan_dau\")) or chap_thuan) and tuyen < date(2026, 2, 1)",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_tuyen_truoc_chap_thuan"
+    },
+    {
+      "ma": "TGTT-LENH-KY",
+      "chot": "[approve_gate G2] từ chối ngày tuyển trước ngày chấp thuận",
+      "tep": "tools/approve_gate.py",
+      "cu": "        if G2Q.tuyen_truoc_chap_thuan(",
+      "moi": "        if False and G2Q.tuyen_truoc_chap_thuan(",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_lenh_ky_g2_tu_choi_tuyen_truoc_chap_thuan"
+    },
+    {
+      "ma": "TGTT-XS-NOI",
+      "chot": "[chay_xuyen_suot] kỳ đã khai được so thứ tự trước khi khoá dữ liệu",
+      "tep": "tools/chay_xuyen_suot.py",
+      "cu": "                return self._thoi_gian_thu_thap_sai_thu_tu(tu, den)",
+      "moi": "                return []",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_chay_xuyen_suot_bao_truoc_khi_khoa_du_lieu"
+    },
+    {
+      "ma": "TGTT-XS-TUONG-LAI",
+      "chot": "[chay_xuyen_suot] ngày kết thúc ở tương lai thì chưa khoá được",
+      "tep": "tools/chay_xuyen_suot.py",
+      "cu": "        if den > date.today():",
+      "moi": "        if False:",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_chay_xuyen_suot_bao_truoc_khi_khoa_du_lieu"
+    },
+    {
+      "ma": "TGTT-XS-DUYET",
+      "chot": "[chay_xuyen_suot] thu thập trước ngày chấp thuận được báo sớm",
+      "tep": "tools/chay_xuyen_suot.py",
+      "cu": "        if G2Q.tuyen_truoc_chap_thuan(tu, duyet, g2_khai):",
+      "moi": "        if False:",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_chay_xuyen_suot_bao_truoc_khi_khoa_du_lieu"
+    },
+    {
+      "ma": "TGTT-LICH-LUI",
+      "chot": "[bộ giả lập] lịch của mọi kịch bản lùi để đã diễn ra vào ngày chạy",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "    lui = max(0, (cuoi.year * 12 + cuoi.month) - (hom_nay.year * 12 + hom_nay.month - 1)) if moc else 0",
+      "moi": "    lui = 0",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_lich_moi_kich_ban_da_dien_ra_vao_ngay_chay"
+    },
+    {
+      "ma": "TGTT-LICH-KHONG-TIEN",
+      "chot": "[bộ giả lập] kế hoạch đã ở quá khứ thì không dời",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "    lui = max(0, (cuoi.year * 12 + cuoi.month) - (hom_nay.year * 12 + hom_nay.month - 1)) if moc else 0",
+      "moi": "    lui = (cuoi.year * 12 + cuoi.month) - (hom_nay.year * 12 + hom_nay.month - 1) if moc else 0",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_lich_giu_cua_so_du_lieu_co_san_va_do_dai_ky"
+    },
+    {
+      "ma": "TGTT-LICH-NAM-LE",
+      "chot": "[bộ giả lập] năm đứng lẻ: kỳ nằm trong đúng năm được in",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "        ra.append((dau if thang else max(dau, date(cuoi.year, 1, 1)), cuoi))",
+      "moi": "        ra.append((dau, cuoi))",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_lich_giu_cua_so_du_lieu_co_san_va_do_dai_ky"
+    },
+    {
+      "ma": "TGTT-LICH-CO-SAN",
+      "chot": "[bộ giả lập] cửa sổ dữ liệu có sẵn giữ nguyên",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "        if nam < NAM_KE_HOACH or not lui:",
+      "moi": "        if not lui:",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_lich_giu_cua_so_du_lieu_co_san_va_do_dai_ky"
+    },
+    {
+      "ma": "TGTT-LICH-TUYEN",
+      "chot": "[bộ giả lập] vế «Tuyển … đến …» quyết ngày tuyển người cuối",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "    tuyen = [b for v in ve if v.lower().startswith(\"tuyển\") for _, b in _moc_ke_hoach(v, lui)]",
+      "moi": "    tuyen = []",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_lich_giu_cua_so_du_lieu_co_san_va_do_dai_ky"
+    },
+    {
+      "ma": "TGTT-LICH-BO-SINH",
+      "chot": "[bộ giả lập] bậc thang và bán thực nghiệm bắt đầu từ ngày của lịch đã lùi",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "            moi[\"bien_the\"][ten][\"bat_dau\"] = ngay.isoformat()",
+      "moi": "            pass",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_hai_bo_sinh_tu_rai_ngay_theo_lich_moi"
+    },
+    {
+      "ma": "TGTT-LICH-COT-NGAY",
+      "chot": "[bộ giả lập] cột ngày của dữ liệu nằm trong kỳ tuyển",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "                                ky=(self.lich[\"tu\"], self.lich[\"tuyen_den\"]))",
+      "moi": "                                )",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_buoc_g5_dung_lich_moi_va_khai_ky_truoc_khi_nhap_lieu"
+    },
+    {
+      "ma": "TGTT-LICH-KHAI",
+      "chot": "[bộ giả lập] ngày thu thập thật được khai trước khi khoá dữ liệu",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "        self._khai_thoi_gian_thu_thap(hang)\n        nl = ",
+      "moi": "        nl = ",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_buoc_g5_dung_lich_moi_va_khai_ky_truoc_khi_nhap_lieu"
+    },
+    {
+      "ma": "TGTT-LICH-NGUOI-CUOI",
+      "chot": "[bộ giả lập] thử nghiệm khai ngày phân bổ người cuối đọc từ chính dữ liệu",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "            khai[\"tuyen_den\"] = max(phan_bo)",
+      "moi": "            pass",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_gia_lap_khai_ky_thu_thap_truoc_khi_khoa"
+    },
+    {
+      "ma": "TGTT-LICH-KY-G2",
+      "chot": "[bộ giả lập] Hội đồng chấp thuận trước ngày bắt đầu thu thập",
+      "tep": "tools/gia_lap_kich_ban_them.py",
+      "cu": "\"--g2-approval-date\": \"<BAT_DAU-21>\"",
+      "moi": "\"--g2-approval-date\": \"<HOM_NAY>\"",
+      "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_ho_so_g2_cua_gia_lap_xep_dung_thu_tu"
+    }
+  ]
+}

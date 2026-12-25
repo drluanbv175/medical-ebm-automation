@@ -561,7 +561,7 @@ def test_khoi_g7_iptw_chep_nguyen_van_va_qua_tu_kiem():
         assert f"| {G7._so_g6(h['ty_so'])} | {G7._ci_g6(h['ty_so_ci_95'])} |" in van
     for x in kq["can_bang"]:
         assert f"| `{x['bien']}` | {G7._so_g6(x['smd_truoc'])} | {G7._so_g6(x['smd_sau'])} |" in van
-    assert "cỡ mẫu hiệu dụng (Kish)" in van and "SAP đã khoá" in van and "x1, x2, x3" in van
+    assert "cỡ mẫu hiệu dụng (Kish)" in van and "SAP đã khoá" in van and "`x1`, `x2`, `x3`" in van
     assert G7.kiem_so_trich_g6(van, json.dumps(tt, ensure_ascii=False)) == []
 
 

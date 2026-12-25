@@ -11,7 +11,7 @@ Họ biểu đồ (mỗi lệnh ghi PNG 300 dpi + PDF vector + JSON số liệu 
               (ngưỡng, độ nhạy, độ đặc hiệu), so sánh cặp DeLong (z, p) — như pROC::roc/ci.auc/roc.test/coords.
   pr          đường precision–recall kèm đường nền tỷ lệ hiện mắc và độ chính xác trung bình (AP).
   hieu-chuan  đường hiệu chuẩn (TRIPOD+AI): đường lowess, điểm theo nhóm thập phân vị có KTC 95%, đường lý tưởng; chỉ
-              số C, Brier, E/O, chặn hiệu chuẩn (CITL, offset), chặn + độ dốc hiệu chuẩn lại, Emax/Eavg — như
+              số C, Brier, O/E, chặn hiệu chuẩn (CITL, offset), chặn + độ dốc hiệu chuẩn lại, Emax/Eavg — như
               rms::val.prob; phân bố nguy cơ dự báo theo kết cục ở dải dưới.
   dca         phân tích đường cong quyết định (Vickers 2006): lợi ích ròng theo ngưỡng xác suất, so với «can thiệp tất
               cả» và «không can thiệp» — như dcurves::dca (dương tính khi nguy cơ ≥ ngưỡng).
@@ -430,8 +430,7 @@ def ve_hieu_chuan(y, p, dich: Path, ten: str = "", so_nhom: int = 10, ngon_ngu: 
             label="Đường lowess" if ngon_ngu == "vi" else "Lowess calibration")
     gx = [n["du_bao_tb"] for n in h["nhom"]]
     gy = [n["quan_sat"] for n in h["nhom"]]
-    ax.errorbar(gx, gy, yerr=[[a - n["ktc"][0] for a, n in zip(gy, h["nhom"])],
-                              [n["ktc"][1] - a for a, n in zip(gy, h["nhom"])]],
+    ax.errorbar(gx, gy, yerr=BC.do_dai_ktc(gy, *zip(*(n["ktc"] for n in h["nhom"]), strict=True)),
                 fmt="s", ms=4, color="#a23b2a", ecolor="#a23b2a", elinewidth=0.8, capsize=2.5,
                 label=(f"{len(h['nhom'])} nhóm theo nguy cơ dự báo (KTC 95%)" if ngon_ngu == "vi" else
                        f"{len(h['nhom'])} risk groups (95% CI)"))
@@ -442,7 +441,7 @@ def ve_hieu_chuan(y, p, dich: Path, ten: str = "", so_nhom: int = 10, ngon_ngu: 
     BC.dinh_dang_truc(ax, ngon_ngu, "y", nd=1)
     v = lambda x, nd=2: so(x, nd, ngon_ngu)  # noqa: E731
     chu = [f"C = {v(h['c'], 3)} ({v(h['c_ktc'][0], 3)}–{v(h['c_ktc'][1], 3)})",
-           f"Brier = {v(h['brier'], 3)}", f"E/O = {v(h['e_tren_o'])}",
+           f"Brier = {v(h['brier'], 3)}", f"O/E = {v(1 / h['e_tren_o'])}",
            ("Chặn hiệu chuẩn (CITL)" if ngon_ngu == "vi" else "Calibration-in-the-large")
            + f" = {v(h['citl'])} ({v(h['citl_ktc'][0])}; {v(h['citl_ktc'][1])})",
            (f"Độ dốc hiệu chuẩn = {v(h['do_doc'])} ({v(h['do_doc_ktc'][0])}; {v(h['do_doc_ktc'][1])})" if ngon_ngu ==
@@ -478,6 +477,63 @@ def ve_hieu_chuan(y, p, dich: Path, ten: str = "", so_nhom: int = 10, ngon_ngu: 
                          "kiểm chứng."})
     BC.luu(fig, dich, so_lieu=h)
     return h
+
+
+#: số biến cố và số người không có biến cố ít nhất của một phân nhóm để vẽ đường hiệu chuẩn riêng
+TOI_THIEU_HIEU_CHUAN_NHOM = 10
+
+
+def ve_hieu_chuan_theo_nhom(y, p, nhom, dich: Path, ten_nhom: Optional[Dict[str, str]] = None,
+                            ngon_ngu: str = "vi", so_loai: int = 0) -> Dict[str, Any]:
+    """Hiệu chuẩn của CÙNG một mô hình ở từng phân nhóm định trước, chồng trên một hình (25/12/2026, TRIPOD+AI 2024 mục
+    14, 23a): `p` là nguy cơ do một mô hình tính cho mọi người, không khớp lại trong phân nhóm. `ten_nhom` = {mã: nhãn}
+    theo thứ tự in; phân nhóm có dưới `TOI_THIEU_HIEU_CHUAN_NHOM` biến cố (hoặc người không có biến cố) không vẽ, ghi ở
+    `khong_ve`. Từ ba phân nhóm trở xuống có thêm điểm theo nhóm nguy cơ kèm KTC 95%; nhiều hơn thì chỉ còn đường
+    lowess."""
+    import numpy as np  # noqa: PLC0415
+
+    BC.kiem_ngon_ngu(ngon_ngu)
+    vi = ngon_ngu == "vi"
+    y, p, nhom = np.asarray(y), np.asarray(p, dtype=float), np.asarray(nhom, dtype=object)
+    ten = {str(k): str(v) for k, v in (ten_nhom or {}).items()} or {
+        str(m): str(m) for m in sorted({x for x in nhom if x is not None}, key=str)}
+    dem = {m: (int(y[nhom == m].sum()), int((y[nhom == m] == 0).sum())) for m in ten}
+    ve = [m for m in ten if min(dem[m]) >= TOI_THIEU_HIEU_CHUAN_NHOM]
+    if not ve or len(ve) > len(MAU):
+        raise LoiBieuDo(f"hiệu chuẩn theo phân nhóm: {len(ve)} phân nhóm có từ {TOI_THIEU_HIEU_CHUAN_NHOM} biến cố và "
+                        f"{TOI_THIEU_HIEU_CHUAN_NHOM} người không có biến cố; cần từ 1 đến {len(MAU)}")
+    so_nhom = max(3, min(10, min(min(dem[m]) for m in ve) // 10))
+    kq = {m: hieu_chuan(y[nhom == m], p[nhom == m], so_nhom) for m in ve}
+    plt = BC.plt_chuan()
+    fig, ax = plt.subplots(figsize=(5.4, 5.4))
+    diem = len(ve) <= 3
+    hi = float(min(1.0, max(float(np.max(p[np.isin(nhom, ve)])), *(max(n["ktc"][1] if diem else n["quan_sat"]
+                                                                       for n in h["nhom"]) for h in kq.values()))
+                   * 1.05 + 0.02))
+    ax.plot([0, hi], [0, hi], color="#888888", lw=0.8, ls="--", label="Lý tưởng" if vi else "Ideal")
+    v = lambda x, nd=2: so(x, nd, ngon_ngu)  # noqa: E731
+    for i, (m, h) in enumerate(kq.items()):
+        ax.plot(h["lowess"]["x"], h["lowess"]["y"], color=MAU[i], lw=1.5, ls=NET[i],
+                label=f"{ten[m]} (n = {BC.so_nghin(h['n'], ngon_ngu)}): C = {v(h['c'], 3)}; "
+                      + (f"độ dốc = {v(h['do_doc'])}" if vi else f"slope = {v(h['do_doc'])}")
+                      + f"; O/E = {v(1 / h['e_tren_o'])}")
+        if diem:
+            gx, gy = [n["du_bao_tb"] for n in h["nhom"]], [n["quan_sat"] for n in h["nhom"]]
+            ax.errorbar(gx, gy, yerr=BC.do_dai_ktc(gy, *zip(*(n["ktc"] for n in h["nhom"]), strict=True)),
+                        fmt="so^"[i], ms=4, color=MAU[i], ecolor=MAU[i], elinewidth=0.8, capsize=2.5, alpha=0.9)
+    ax.set_xlim(0, hi)
+    ax.set_ylim(0, hi)
+    BC.dinh_dang_truc(ax, ngon_ngu, "xy", nd=1)
+    ax.set_xlabel("Nguy cơ dự báo" if vi else "Predicted risk")
+    ax.set_ylabel("Tỷ lệ quan sát" if vi else "Observed proportion")
+    ax.legend(loc="upper left", frameon=False, fontsize=7.8)
+    d = {"loai": "hieu_chuan_theo_nhom", "ngon_ngu": ngon_ngu, "so_dong_loai_vi_thieu": so_loai,
+         "so_nhom_nguy_co": so_nhom, "phan_nhom": {ten[m]: kq[m] for m in ve},
+         "khong_ve": {ten[m]: {"so_bien_co": dem[m][0], "so_khong_bien_co": dem[m][1]} for m in ten if m not in ve},
+         "ghi_chu": "Cùng một mô hình, không khớp lại trong phân nhóm; tính trên mẫu phát triển, chưa hiệu chỉnh lạc "
+                    "quan. Cần bác sĩ kiểm chứng."}
+    BC.luu(fig, dich, so_lieu=d)
+    return d
 
 
 def ve_dca(y, ps: Dict[str, Any], nguong: Sequence[float], dich: Path, ngon_ngu: str = "vi",
@@ -738,7 +794,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 return 3
             h = ve_hieu_chuan(y, xs[cot[0]], a.ra, cot[0], a.so_nhom, a.ngon_ngu, loai)
             print(f"✅ C = {so(h['c'], 3)} · Brier = {so(h['brier'], 3)} · CITL = {so(h['citl'], 2)} · độ dốc = "
-                  f"{so(h['do_doc'], 2)} · E/O = {so(h['e_tren_o'], 2)}")
+                  f"{so(h['do_doc'], 2)} · O/E = {so(1 / h['e_tren_o'], 2)}")
             if a.kiem_cheo_r:
                 ma_kc = _in_kiem_cheo("hiệu chuẩn (rms::val.prob)", kiem_cheo_hieu_chuan_r(y, xs[cot[0]]))
         elif a.lenh == "dca":

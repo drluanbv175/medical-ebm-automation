@@ -1557,7 +1557,7 @@
    "ma": "KC-BT-G3-BU-BO-CUOC",
    "chot": "[Biến thể→G3] N điều chỉnh = ⌈N/(1−bỏ cuộc)⌉",
    "tep": "tools/run_g3_auto.py",
-   "cu": "n_adjusted = n_total if diem else math.ceil(n_total / (1 - dropout))",
+   "cu": "n_adjusted = n_total if diem else CMBT.n_sau_du_phong(n_total, dropout, CMBT.boi_so(chia))",
    "moi": "n_adjusted = n_total",
    "test": "tests/test_co_mau_bien_the_g3_20261204.py"
   },
@@ -1565,7 +1565,7 @@
    "ma": "KC-BT-G3-SO-NHOM",
    "chot": "[Biến thể→G3] N mỗi nhóm chia theo số nhóm của bộ tính",
    "tep": "tools/run_g3_auto.py",
-   "cu": "\"n_per_group\": -(-n_total // int(kq[\"so_nhom\"] or 1)),",
+   "cu": "\"n_per_group\": CMBT.n_moi_nhom(chia, n_total),",
    "moi": "\"n_per_group\": n_total,",
    "test": "tests/test_co_mau_bien_the_g3_20261204.py"
   },
@@ -2261,16 +2261,16 @@
    "ma": "KC-ITS-G3-DIEM",
    "chot": "[ITS·G3] điểm thời gian không bù bỏ cuộc (bộ sinh)",
    "tep": "tools/run_g3_auto.py",
-   "cu": "    n_adjusted = n_total if diem else math.ceil(n_total / (1 - dropout))",
-   "moi": "    n_adjusted = math.ceil(n_total / (1 - dropout))",
+   "cu": "    n_adjusted = n_total if diem else CMBT.n_sau_du_phong(n_total, dropout, CMBT.boi_so(chia))",
+   "moi": "    n_adjusted = CMBT.n_sau_du_phong(n_total, dropout, CMBT.boi_so(chia))",
    "test": "tests/test_co_mau_its_20261204.py::test_g3_its_dem_diem_thoi_gian_khong_bu_bo_cuoc"
   },
   {
    "ma": "KC-ITS-G3Q-DIEM",
    "chot": "[ITS·G3] điểm thời gian không bù bỏ cuộc (cổng)",
    "tep": "tools/g3_quality_gate.py",
-   "cu": "    n_adj = n if diem else math.ceil(n / (1 - (dropout or 0.0)))  # đúng biểu thức của run_g3_auto",
-   "moi": "    n_adj = math.ceil(n / (1 - (dropout or 0.0)))  # đúng biểu thức của run_g3_auto",
+   "cu": "        n_adj = n\n",
+   "moi": "        n_adj = math.ceil(n / (1 - (dropout or 0.0)))\n",
    "test": "tests/test_co_mau_its_20261204.py::test_g3_its_dem_diem_thoi_gian_khong_bu_bo_cuoc"
   },
   {
@@ -2477,7 +2477,7 @@
    "ma": "KC-ITS-G3-A4-DIEM",
    "chot": "[ITS·G3 A4] biến thể điểm thời gian nhận diện từ don_vi của bộ tính",
    "tep": "tools/run_g3_auto.py",
-   "cu": "    diem_tg = bool(bien_the and not bien_the.get(\"loi\") and bien_the.get(\"don_vi\") == \"diem_thoi_gian\")",
+   "cu": "    diem_tg = _bt_ok and bien_the.get(\"don_vi\") == \"diem_thoi_gian\"",
    "moi": "    diem_tg = False",
    "test": "tests/test_its_co_mau_g3_20261223.py"
   },
@@ -2493,16 +2493,16 @@
    "ma": "KC-ITS-G3-A4-KET-QUA",
    "chot": "[ITS·G3 A4] PHẦN 2 kết luận theo số điểm trước/sau, không «người mỗi nhóm»",
    "tep": "tools/run_g3_auto.py",
-   "cu": "    elif effect_val and n_total and diem_tg:",
-   "moi": "    elif effect_val and n_total and False:",
+   "cu": "    if effect_val and n_total and diem_tg:",
+   "moi": "    if effect_val and n_total and False:",
    "test": "tests/test_its_co_mau_g3_20261223.py"
   },
   {
    "ma": "KC-ITS-G3-A4-KHOI-DE-CUONG",
    "chot": "[ITS·G3 A4] PHẦN 4 khối dán đề cương đếm điểm thời gian, không bù bỏ cuộc",
    "tep": "tools/run_g3_auto.py",
-   "cu": "        elif diem_tg:",
-   "moi": "        elif False:",
+   "cu": "        if diem_tg:\n            lines.append(f\"cần tối thiểu",
+   "moi": "        if False:\n            lines.append(f\"cần tối thiểu",
    "test": "tests/test_its_co_mau_g3_20261223.py"
   },
   {
@@ -2661,8 +2661,8 @@
    "ma": "KC-ITS-K17-CO-MAU-CUOI",
    "chot": "[K17·tiêu chí] CO_MAU_CUOI đếm «điểm thời gian»",
    "tep": "tools/tieu_chi_chuan_de_cuong.py",
-   "cu": "CO_MAU_CUOI = r\"\\d[\\d.,]*\\s*(người|bệnh nhân|đối tượng|hồ sơ|lượt|trường hợp|nghiên cứu|phỏng vấn|cặp|điểm thời gian)\"",
-   "moi": "CO_MAU_CUOI = r\"\\d[\\d.,]*\\s*(người|bệnh nhân|đối tượng|hồ sơ|lượt|trường hợp|nghiên cứu|phỏng vấn|cặp)\"",
+   "cu": "nghiên cứu|phỏng vấn|cặp|điểm thời gian)\")\n",
+   "moi": "nghiên cứu|phỏng vấn|cặp)\")\n",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
@@ -3733,7 +3733,7 @@
    "ma": "G3M-R6-CAN",
    "chot": "[G3 guardrail] R6 quá ít trường [CẦN…]",
    "tep": "tools/run_g3_auto.py",
-   "cu": "    if can_count < (0 if da_xac_nhan else 1 if khong_co_mau else 3):",
+   "cu": "    if can_count < (0 if da_xac_nhan else 1 if khong_co_mau else 2 if khong_bo_cuoc else 3):",
    "moi": "    if False:",
    "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
   },
@@ -3837,8 +3837,8 @@
    "ma": "KC-ITS-K18-15-CHI-SO",
    "chot": "[K18·STROBE 15] nhận «chỉ số tóm tắt theo thời gian» kèm số",
    "tep": "tools/tieu_chi_ban_thao.py",
-   "cu": "                                                                                   r\"chỉ số tóm tắt theo thời gian\"\n                                                                                   r\"[^.\\n\\[]{0,40}\\d\"),)),",
-   "moi": "                                                                                   r\"chỉ số tóm tắt theo thời gian\"\n                                                                                   r\"\"),)),",
+   "cu": "                 r\"chỉ số tóm tắt theo thời gian[^.\\n\\[]{0,40}\\d\")",
+   "moi": "                 r\"chỉ số tóm tắt theo thời gian\")",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
@@ -3901,8 +3901,8 @@
    "ma": "KC-ITS-BANG1-KHONG-KD",
    "chot": "[G6·Bảng 1] chuỗi thời gian không kiểm định hai giai đoạn",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "                                    kiem_dinh_nen=not (chuoi or rct or ct))",
-   "moi": "                                    kiem_dinh_nen=not (rct or ct))",
+   "cu": "kiem_dinh_nen=not (chuoi or rct or ct), nhieu_muc=lua_chon)",
+   "moi": "kiem_dinh_nen=not (rct or ct), nhieu_muc=lua_chon)",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
@@ -3957,8 +3957,8 @@
    "ma": "KC-ITS-G7-CHAM-CUOI-5",
    "chot": "[G7·§5] câu cỡ mẫu dùng bo_cham_cuoi_g7",
    "tep": "tools/run_g7_auto.py",
-   "cu": "f\"Cỡ mẫu được tính theo {bo_cham_cuoi_g7(formula_used)}, {sample_size_detail}, {effect_text}. \"",
-   "moi": "f\"Cỡ mẫu được tính theo {formula_used}, {sample_size_detail}, {effect_text}. \"",
+   "cu": "    ct = bo_cham_cuoi_g7(cong_thuc)\n",
+   "moi": "    ct = str(cong_thuc)\n",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
@@ -5277,7 +5277,7 @@
    "ma": "ITS-G7-NHAN",
    "chot": "[sơ đồ luồng ITS — điểm thời gian] nhãn nhánh G7 cứng «Nhóm»",
    "tep": "tools/run_g7_auto.py",
-   "cu": "ra.append(f\"*{nn[:1].upper() + nn[1:]} {_ha_chu_dau(t)}:* \"",
+   "cu": "ra.append(f\"*{CTB.hoa_dau(nn)} {_ha_chu_dau(t)}:* \"",
    "moi": "ra.append(f\"*Nhóm {_ha_chu_dau(t)}:* \"",
    "test": "tests/test_its_so_do_luong_20261205.py"
   },
@@ -5365,7 +5365,7 @@
    "ma": "ITS-SDC-THUONG",
    "chot": "[sơ đồ luồng ITS — điểm thời gian] phần sau « / » giữ chữ hoa đầu",
    "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
-   "cu": "gop = [\" / \".join(x if j == 0 else x[:1].lower() + x[1:]",
+   "cu": "gop = [\" / \".join(x if j == 0 else _nhan_giua_cau(x)",
    "moi": "gop = [\" / \".join(x if j == 0 else x",
    "test": "tests/test_its_so_do_luong_20261205.py"
   },
@@ -5589,8 +5589,8 @@
    "ma": "TH-SDC-PLA",
    "chot": "[tách biến tổn hại khỏi Bảng 1] Phụ lục A không có cách phân tích của biến tổn hại",
    "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
-   "cu": "                \"ton_hai\": \"Số và tỷ lệ người có biến cố theo từng nhóm (mô tả)\",\n",
-   "moi": "                # (đột biến: bỏ cách phân tích tổn hại)\n",
+   "cu": "\"Số và tỷ lệ người có biến cố theo từng nhóm (mô tả)\"),",
+   "moi": "\"Theo kế hoạch phân tích\"),",
    "test": "tests/test_tach_bien_ton_hai_20261205.py"
   },
   {
@@ -5733,8 +5733,8 @@
    "ma": "K18BT-24A-MAU-SO",
    "chot": "[K18 biến thể] 24a: «tuân thủ» của câu mẫu số không làm bằng chứng",
    "tep": "tools/tieu_chi_ban_thao.py",
-   "cu": "r\"(?<!lọc theo )(?<!bất kể )tuân thủ|",
-   "moi": "r\"tuân thủ|",
+   "cu": "r\"(?<!lọc theo )(?<!bất kể )\\btuân thủ(?! đề cương)",
+   "moi": "r\"\\btuân thủ(?! đề cương)",
    "test": "tests/test_k18_bien_the_20261205.py"
   },
   {
@@ -6189,7 +6189,7 @@
    "ma": "QE-G7-TEN-THIET-KE",
    "chot": "[bán thực nghiệm] G7 tên thiết kế lấy từ sổ biến thể",
    "tep": "tools/run_g7_auto.py",
-   "cu": "    return (ten[:1].upper() + ten[1:]) if ten else design_primary",
+   "cu": "    return CTB.hoa_dau(ten) if ten else design_primary",
    "moi": "    return design_primary",
    "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
   },
@@ -6205,8 +6205,8 @@
    "ma": "QE-BTTK-THOI-GIAN-THEO-DOI",
    "chot": "[bán thực nghiệm] sổ biến thể khai thời gian theo dõi",
    "tep": "tools/bien_the_thiet_ke.py",
-   "cu": "            \"thoi_gian_theo_doi\": (\"cố định theo đề cương",
-   "moi": "            \"thoi_gian_khac\": (\"cố định theo đề cương",
+   "cu": "            \"thoi_gian_theo_doi\": (\"cố định theo đề cương và như nhau",
+   "moi": "            \"thoi_gian_khac\": (\"cố định theo đề cương và như nhau",
    "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
   },
   {
@@ -8805,8 +8805,8 @@
    "ma": "TV2-G7-16A",
    "chot": "[G7 STROBE 16a] nêu rõ «hiệu chỉnh theo» các hiệp biến",
    "tep": "tools/run_g7_auto.py",
-   "cu": "    # biến nằm ở phần phân tích đa biến của SAP đã khoá — dẫn chiếu, không chép lại; không in chữ số (bộ tự kiểm số G6).\n    hb_txt = (f\" hiệu chỉnh theo các hiệp biến định trước {_mot_dong(', '.join(hb), 200)} (biến và lý do chọn theo phần \"",
-   "moi": "    # biến nằm ở phần phân tích đa biến của SAP đã khoá — dẫn chiếu, không chép lại; không in chữ số (bộ tự kiểm số G6).\n    hb_txt = (f\" theo các hiệp biến định trước {_mot_dong(', '.join(hb), 200)} (biến và lý do chọn theo phần \"",
+   "cu": "    # biến nằm ở phần phân tích đa biến của SAP đã khoá — dẫn chiếu, không chép lại; không in chữ số (bộ tự kiểm số G6).\n    hb_txt = (f\" hiệu chỉnh theo các hiệp biến định trước {_ds_bien(hb)} (biến và lý do chọn theo phần \"",
+   "moi": "    # biến nằm ở phần phân tích đa biến của SAP đã khoá — dẫn chiếu, không chép lại; không in chữ số (bộ tự kiểm số G6).\n    hb_txt = (f\" theo các hiệp biến định trước {_ds_bien(hb)} (biến và lý do chọn theo phần \"",
    "test": "tests/test_tron_vong_canh_tranh_20261206.py"
   },
   {
@@ -8989,8 +8989,8 @@
    "ma": "TV3-HG-QT",
    "chot": "[hình IPTW] cùng quần thể ca đầy đủ của G6",
    "tep": "tools/hinh_g6.py",
-   "cu": "nap(study, cot_g6, loc)[cot_g6].dropna().to_dict(\"records\"), ts)",
-   "moi": "nap(study, cot_g6, loc)[cot_g6].fillna(0).to_dict(\"records\"), ts)",
+   "cu": "[cot_g6 + cot_kem].dropna(subset=cot_g6).to_dict(\"records\"), ts)",
+   "moi": "[cot_g6 + cot_kem].fillna(0).to_dict(\"records\"), ts)",
    "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
   },
   {
@@ -9877,7 +9877,7 @@
    "ma": "TV5-NQ-BO-CUOC",
    "chot": "[nhất quán] N cần = ⌈N ÷ (1 − bỏ cuộc)⌉",
    "tep": "tools/nhat_quan_xuyen_cong.py",
-   "cu": "n_can = n_loi if diem else ceil(n_loi / (1 - drop) - 1e-9)",
+   "cu": "n_can = n_loi if diem else CMB.n_sau_du_phong(n_loi, drop, boi)",
    "moi": "n_can = n_loi",
    "test": "tests/test_tron_vong_dong_thuan_20261206.py"
   },
@@ -9925,16 +9925,16 @@
    "ma": "TV5-G4-VAI",
    "chot": "[G4] SAP §4 gọi tên biến phép đo so sánh (MT-09)",
    "tep": "tools/run_g4_auto.py",
-   "cu": "(\"bo_ghep\", \"biến mã bộ ghép\"),\n                          (\"phep_do_so_sanh\", \"biến đo bằng phương pháp so sánh\"),",
-   "moi": "(\"bo_ghep\", \"biến mã bộ ghép\"),",
+   "cu": "(\"bo_ghep\", \"biến bộ ghép\"),\n                          (\"phep_do_so_sanh\", \"biến đo bằng phương pháp so sánh\"),",
+   "moi": "(\"bo_ghep\", \"biến bộ ghép\"),",
    "test": "tests/test_tron_vong_dong_thuan_20261206.py"
   },
   {
    "ma": "TV5-G6-THIEU-TRUOC-LOAI",
    "chot": "[G6 14b] đếm thiếu theo cột TRƯỚC khi loại listwise",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "{str(c): int(bang[c].isna().sum()) for c in bang.columns})",
-   "moi": "{str(c): int(du[c].isna().sum()) for c in du.columns})",
+   "cu": "{str(c): int(bang[c].isna().sum()) for c in can})",
+   "moi": "{str(c): int(du[c].isna().sum()) for c in can})",
    "test": "tests/test_tron_vong_dong_thuan_20261206.py"
   },
   {
@@ -13069,8 +13069,8 @@
    "ma": "KBB-CAT-RANH-GIOI-TU",
    "chot": "[bảng chương 5] ô dài rút gọn ở ranh giới từ, không cắt giữa chữ",
    "tep": "tools/khung_bieu_bang.py",
-   "cu": "        [_cat_ranh_gioi_tu(m, 110), \"độ nhạy\"",
-   "moi": "        [m[:110], \"độ nhạy\"",
+   "cu": "    return _cat_ranh_gioi_tu(s, 110)",
+   "moi": "    return s[:110]",
    "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
   },
   {
@@ -13229,7 +13229,7 @@
    "ma": "MN-G7-CAU-DON-VI",
    "chot": "[G7] §6 nêu quần thể và đơn vị phân tích (TREND 10)",
    "tep": "tools/run_g7_auto.py",
-   "cu": "cau_qt = f\"Quần thể và đơn vị phân tích (SAP §1): {qt[:1].lower() + qt[1:]}. \" if qt else \"\"",
+   "cu": "cau_qt = f\"Quần thể và đơn vị phân tích (SAP §1): {_ha_chu_dau(qt)}. \" if qt else \"\"",
    "moi": "cau_qt = \"\"",
    "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
   },
@@ -13237,7 +13237,7 @@
    "ma": "MN-G7-CAU-TUONG-DONG",
    "chot": "[G7] câu tương đồng ban đầu sau Bảng 1 (TREND 15)",
    "tep": "tools/run_g7_auto.py",
-   "cu": "return [f\"*Tương đồng ban đầu (SAP §3 đã khoá):* {td[:1].upper() + td[1:]}.  \", \"\"] if td else []",
+   "cu": "return [f\"*Tương đồng ban đầu (SAP §3 đã khoá):* {CTB.hoa_dau(td)}.  \", \"\"] if td else []",
    "moi": "return []",
    "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
   },

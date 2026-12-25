@@ -60,7 +60,7 @@ import sys
 import sys as _sys_r4
 import unicodedata
 from collections import Counter
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
@@ -776,6 +776,10 @@ def doi_chieu_ket_qua_g6(study: str, out_dir: Path, manuscript_text: str,
     nn = doi_chieu_so_ngau_nhien(out_dir, study, manuscript_text)
     if nn is not None:
         ket.append(nn)
+    # 24/12/2026: thiết kế mà mỗi người là đối chứng của chính mình — chỗ nào đếm người thì phải là số người
+    dn = doi_chieu_tu_doi_chung(out_dir, study, manuscript_text)
+    if dn is not None:
+        ket.append(dn)
     # 24/12/2026: số người phân tích của TỪNG nhóm ở sơ đồ tuyển chọn phải là số của bảng kết quả
     ln = doi_chieu_luong_theo_nhom(out_dir, study)
     if ln is not None:
@@ -814,6 +818,37 @@ def doi_chieu_so_ngau_nhien(out_dir: Path, study: str, manuscript_text: str) -> 
             f"bản thảo viết {', '.join(lech)} người được ngẫu nhiên hoá, sổ sàng lọc ghi {so['tong']} "
             f"({' + '.join(str(x) for x in so['nhanh'])}) — số được phân tích phải viết là «được phân tích»")}
     return {"status": "PASS", "evidence": f"số người ngẫu nhiên hoá khớp sổ sàng lọc ({so['tong']})"}
+
+
+_SO_NGUOI_RE = re.compile(r"(?<![\d.,/])(\d[\d.]*)\s+(?:người|bệnh nhân|ca bệnh)\b")
+
+
+def doi_chieu_tu_doi_chung(out_dir: Path, study: str, manuscript_text: str) -> Optional[Dict[str, str]]:
+    """Thiết kế tự đối chứng (ca bắt chéo): mỗi người cho nhiều dòng dữ liệu. Số người trong bài và ở bước cuối của sơ
+    đồ tuyển chọn phải là `tu_doi_chung.n_nguoi` của tóm tắt G6, không phải số dòng; sơ đồ không có nhánh người chứng.
+    None khi tóm tắt không có khối đó hoặc mỗi người chỉ một dòng.
+
+    24/12/2026 (đọc trọn bài ca bắt chéo như phản biện): 298 người bệnh × 3 cửa sổ in thành «894 người được phân tích»,
+    sơ đồ kể thêm 736 «chứng tiềm năng» không hề được tuyển; mọi cổng vẫn xanh vì N = 894 khớp `n_total`."""
+    import run_g7_auto as G7  # noqa: PLC0415 — import lười, tránh vòng import
+
+    tu = G7._tu_doi_chung_g6(_read_json(Path(out_dir) / "G6_analysis_summary.json"))
+    if not tu or tu["n_dong"] == tu["n_nguoi"]:
+        return None
+    loi = []
+    nhanh = ((G7._so_do_luong_goc_g7(Path(out_dir), study) or {}).get("nhanh") or {})
+    if rieng := [t for t in nhanh if t]:
+        loi.append(f"sơ đồ tuyển chọn có nhánh {', '.join(f'«{t}»' for t in rieng)} trong khi mỗi {tu['nguoi']} là đối "
+                   "chứng của chính mình")
+    chinh = [b["n"] for b in nhanh.get("", []) if b["loai"] == "chinh" and type(b["n"]) is int]
+    if chinh and chinh[-1] != tu["n_nguoi"]:
+        loi.append(f"bước cuối của sơ đồ tuyển chọn ghi {chinh[-1]}, phân tích trên {tu['n_nguoi']} {tu['nguoi']}")
+    than = _chuan_hoa_chinh_ta((manuscript_text or "").split("## TÀI LIỆU THAM KHẢO")[0])
+    if any(int(m[1].replace(".", "") or 0) == tu["n_dong"] for m in _SO_NGUOI_RE.finditer(than)):
+        loi.append(f"bản thảo gọi {tu['n_dong']} {tu['dong']} là {tu['n_dong']} người")
+    if loi:
+        return {"status": "BLOCK", "evidence": "; ".join(loi) + f" — cỡ mẫu là {tu['n_nguoi']} {tu['nguoi']}"}
+    return {"status": "PASS", "evidence": f"số người trong bài và ở sơ đồ khớp kết quả phân tích ({tu['n_nguoi']})"}
 
 
 #: nhánh của sơ đồ không phải nhóm so sánh của Bảng 1 (trình tự, bước, tổ hợp yếu tố, phần mẫu)
@@ -1141,16 +1176,96 @@ def doi_chieu_phan_tich_sap_g6(out_dir: Path, manuscript_text: str) -> Optional[
                         doi_chieu_so_sanh_phan_nhom_g6(out_dir, manuscript_text),
                         doi_chieu_quan_the_itt(out_dir, manuscript_text),
                         doi_chieu_ket_cuc_phu_bo(out_dir, manuscript_text),
-                        doi_chieu_ket_cuc_phu_co_so(manuscript_text))
+                        doi_chieu_ket_cuc_phu_co_so(manuscript_text),
+                        doi_chieu_thoi_gian_thu_thap(out_dir, manuscript_text))
+
+
+_NEU_DANG_KY_MUON = re.compile(r"đăng ký hồi cứu|đăng ký (?:muộn|sau khi)|retrospectively registered", re.IGNORECASE)
+
+
+def _ngay_iso(v: Any) -> Optional[date]:
+    try:
+        return date.fromisoformat(str(v or "").strip())
+    except ValueError:
+        return None
+
+
+def doi_chieu_thoi_gian_thu_thap(out_dir: Path, manuscript_text: str) -> Optional[Dict[str, str]]:
+    """Ngày thu thập THẬT (`gate_params.G5.thoi_gian_thu_thap`) phải xếp đúng thứ tự với quyết định của Hội đồng Đạo
+    đức, ngày đăng ký, ngày khoá dữ liệu, và đúng ngày ấy có trong bản thảo (24/12/2026 — đọc bài thử nghiệm giả lập:
+    bài in kỳ thu thập bắt đầu sau ngày khoá dữ liệu mà không cổng nào bắt).
+
+    Thu thập trước ngày Hội đồng chấp thuận hoặc sau ngày khoá dữ liệu ⇒ CHẶN. Đề cương được chấp thuận lại sau khi
+    sửa đổi thì ngày của quyết định hiện hành muộn hơn: chủ nhiệm khai `gate_params.G2.ngay_chap_thuan_lan_dau` ⇒
+    REVIEW, người ký đối chiếu hai quyết định. Thử nghiệm đăng ký sau khi đã tuyển (ICMJE đòi đăng ký trước) ⇒ CHẶN
+    tới khi bài nói thẳng. Chưa khai ngày thật ⇒ None (bản thảo đã mang ô chờ)."""
+    import g2_quality_gate as G2Q  # noqa: PLC0415
+    import run_g7_auto as G7  # noqa: PLC0415 — import lười (run_g7_auto nhập module này)
+
+    out_dir = Path(out_dir)
+    moc, _ = G7.thoi_gian_that_g7(out_dir)
+    if moc is None:
+        return None
+    tu, den = moc["tu"], moc["den"]
+    g2 = _read_json(out_dir / "G2_checkpoint.json")
+    gp = _read_json(out_dir / "study_meta.json").get("gate_params")
+    g2_khai = gp.get("G2") if isinstance(gp, dict) and isinstance(gp.get("G2"), dict) else {}
+    loi, xem = [], []
+    dang_ky, thu_nghiem = _dang_ky_g2(out_dir)
+    khoa = _ngay_iso(_read_json(out_dir / "DATA_LOCK_manifest.json").get("lock_date"))
+    if khoa and den > khoa:
+        loi.append(f"khai thu thập tới {den:%d/%m/%Y}, sau ngày khoá dữ liệu {khoa:%d/%m/%Y}")
+    duyet = _ngay_iso(g2.get("g2_approval_date")) if g2.get("g2_status") == "LOCKED" else None
+    if duyet and tu < duyet:
+        lan_dau = _ngay_iso(g2_khai.get("ngay_chap_thuan_lan_dau"))
+        if lan_dau and lan_dau <= tu:
+            xem.append(f"thu thập từ {tu:%d/%m/%Y}, sau lần chấp thuận đầu {lan_dau:%d/%m/%Y} do chủ nhiệm khai và "
+                       f"trước quyết định hiện hành {duyet:%d/%m/%Y} — đối chiếu hai quyết định của Hội đồng Đạo đức")
+        else:
+            loi.append(f"thu thập từ {tu:%d/%m/%Y}, trước ngày Hội đồng Đạo đức chấp thuận {duyet:%d/%m/%Y}"
+                       + ("" if thu_nghiem else f" ({G2Q.GOI_Y_NGAY_TRICH})"))
+    if dang_ky and thu_nghiem and dang_ky > tu and not _NEU_DANG_KY_MUON.search(manuscript_text or ""):
+        loi.append(f"đăng ký thử nghiệm {dang_ky:%d/%m/%Y}, sau ngày bắt đầu tuyển {tu:%d/%m/%Y}: bài phải nói rõ là "
+                   "đăng ký sau khi đã tuyển")
+    if loi:
+        return {"status": "BLOCK",
+                "evidence": "thời gian thu thập (gate_params.G5.thoi_gian_thu_thap): " + "; ".join(loi)}
+    vang = [f"{n:%d/%m/%Y}" for n in (tu, den)
+            if not re.search(rf"\b0?{n.day}/0?{n.month}/{n.year}\b|"
+                             rf"(?:tháng |(?<![\d/]))0?{n.month}(?:/| năm ){n.year}\b", manuscript_text or "")]
+    if vang:
+        xem.append(f"bản thảo không nêu ngày thu thập đã khai ({', '.join(vang)}) — STROBE 5, CONSORT 2025 mục 23a")
+    if xem:
+        return {"status": "REVIEW", "evidence": "thời gian thu thập: " + "; ".join(xem)}
+    return {"status": "PASS", "evidence": f"thời gian thu thập {tu:%d/%m/%Y}–{den:%d/%m/%Y} xếp đúng thứ tự với chấp "
+                                          "thuận đạo đức, đăng ký, khoá dữ liệu và có trong bản thảo"}
+
+
+def _dang_ky_g2(out_dir: Path) -> tuple[Optional[date], bool]:
+    """(ngày đăng ký theo quyết định đã ký ở G2, có phải thử nghiệm phân bổ tiến cứu theo ICMJE không)."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+    import g2_quality_gate as G2Q  # noqa: PLC0415
+
+    goi = out_dir / f"G2_A3_ETHICS_PACKAGE_{out_dir.name}.md"
+    try:
+        ky = G2Q.extract_attestation(goi.read_text(encoding="utf-8")) or {}
+    except (OSError, UnicodeDecodeError):
+        ky = {}
+    dk = ky.get("registration") if isinstance(ky.get("registration"), dict) else {}
+    la, _ = BTTK.phan_loai_de_tai(_read_json(out_dir / "study_meta.json"),
+                                  GC.resolve_design_code(out_dir, default="")[0])
+    return _ngay_iso(dk.get("registration_date")), la is True
 
 
 _NEU_KHONG_PT = re.compile(r"khong (?:duoc |the )?phan tich|chua phan tich|not (?:be |been )?analy[sz]ed")
+_KHAI_DUNG_DE_CUONG = re.compile(r"không có (?:bất kỳ )?thay đổi(?: nào)? so với[^.;]{0,40}đề cương", re.IGNORECASE)
 
 
 def doi_chieu_ket_cuc_phu_bo(out_dir: Path, manuscript_text: str) -> Optional[Dict[str, str]]:
     """Kết cục phụ SAP §2 khai «KHÔNG phân tích trong đề tài này: <lý do>» phải được bản thảo nói thẳng, cạnh tên kết
     cục (23/12/2026). SAP không có dòng nào như vậy ⇒ None. So bằng tên nên chỉ kết luận «chưa thấy», không khẳng định
-    là giấu ⇒ REVIEW."""
+    là giấu ⇒ REVIEW. 25/12/2026: dòng khai «không có thay đổi nào so với đề cương» mà không nhắc kết cục đã bỏ là một
+    câu SAI, không phải câu thiếu ⇒ BLOCK."""
     import hop_dong_sap as HD  # noqa: PLC0415
 
     out_dir = Path(out_dir)
@@ -1166,6 +1281,11 @@ def doi_chieu_ket_cuc_phu_bo(out_dir: Path, manuscript_text: str) -> Optional[Di
                    for d in dong for m in re.finditer(gon, d))
 
     im = [t for t, _ in ds if not _da_noi(t)]
+    if any(_KHAI_DUNG_DE_CUONG.search(goc) and not _NEU_KHONG_PT.search(gon)
+           for goc, gon in zip((manuscript_text or "").splitlines(), dong)):
+        return {"status": "BLOCK", "evidence": (
+            f"bản thảo khai không có thay đổi nào so với đề cương trong khi {len(ds)} kết cục phụ của đề cương không "
+            f"được phân tích ({'; '.join(t for t, _ in ds)}): nêu điểm này ngay trong câu khai thay đổi")}
     if im:
         return {"status": "REVIEW", "evidence": (
             f"SAP §2 khai không phân tích {'; '.join(im)} mà bản thảo chưa có câu nào nói rõ — nêu tên kết cục và lý "
@@ -2174,7 +2294,8 @@ def _word_lac_hau(out_dir: Path, study: str, text: str) -> str:
         con = BN.chu_cua_he_ban_nop(out_dir, study)
         if con is None:
             return "chưa soát được chữ nội bộ của hệ trong bản nộp (dựng bản sạch lỗi)"
-        return f"bản nộp còn chữ nội bộ của hệ ở {len(con)} dòng, dòng đầu: «{con[0][:120]}»" if con else ""
+        return (f"bản nộp còn chữ nội bộ của hệ ở {len(con)} dòng (tính cả tên biến trong máy và câu cắt cụt), dòng "
+                f"đầu: «{con[0][:120]}»" if con else "")
     w = BN.tep_word(out_dir, study)
     if BN.da_sua_tay(w):
         return f"tệp Word {w.name} có chỗ sửa thẳng trong Word, chưa đưa vào bản thảo .md (`ban_nop_g7.py --so-word`)"

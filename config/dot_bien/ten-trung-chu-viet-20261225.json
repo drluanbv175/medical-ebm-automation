@@ -1,0 +1,125 @@
+{
+ "ghi_chu": "25/12/2026 — tên cột, mã nhóm trùng chữ Việt không dấu không làm hỏng câu của bản nộp; G6 ghi tên cột trong nháy ngược ngay tại nguồn; từ mượn đứng trước chữ số giữa câu viết thường.",
+ "dot_bien": [
+  {
+   "ma": "TCV-G6-GIAI-THUA",
+   "chot": "[Tên trùng chữ Việt 25/12] G6 bài giai thừa ghi tên hiệp biến trong nháy ngược",
+   "tep": "tools/mo_hinh_giai_thua.py",
+   "cu": "\", \".join(f\"`{x}`\" for x in hb) if hb else \"\")",
+   "moi": "\", \".join(hb) if hb else \"\")",
+   "test": "tests/test_bien_the_giai_thua_20261217.py::test_bo_may_khop_tham_chieu_r_lm"
+  },
+  {
+   "ma": "TCV-G6-DI-TRUYEN",
+   "chot": "[Tên trùng chữ Việt 25/12] G6 bài di truyền ghi tên hiệp biến trong nháy ngược",
+   "tep": "tools/mo_hinh_lien_quan_di_truyen.py",
+   "cu": "\", \".join(f\"`{x}`\" for x in hb) if hb else \"\")",
+   "moi": "\", \".join(hb) if hb else \"\")",
+   "test": "tests/test_bien_the_di_truyen_20261217.py::test_bo_may_khop_tham_chieu_r_glm_binomial"
+  },
+  {
+   "ma": "TCV-G6-DEM",
+   "chot": "[Tên trùng chữ Việt 25/12] G6 kết cục đếm ghi tên hiệp biến trong nháy ngược",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "\", \".join(f\"`{x}`\" for x in v[\"covariates\"])",
+   "moi": "\", \".join(v[\"covariates\"])",
+   "test": "tests/test_g6_khuon_theo_thiet_ke_20261016.py::test_a7_ket_cuc_dem_ghi_hiep_bien_trong_nhay_nguoc"
+  },
+  {
+   "ma": "TCV-CHU-CUA-CAU",
+   "chot": "[Tên trùng chữ Việt 25/12] tên cột trùng chữ Việt giữa câu không bị thay",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "if ten.isdigit() else _trung_chu_viet(ten))",
+   "moi": "if ten.isdigit() else False)",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_ten_cot_trung_chu_viet_khong_lam_hong_cau"
+  },
+  {
+   "ma": "TCV-HET-DANH-SACH",
+   "chot": "[Tên trùng chữ Việt 25/12] tên trùng chữ Việt ở cuối danh sách vẫn thành nhãn",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    if _HET_DANH_SACH.match(sau):\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_ten_tran_o_vi_tri_danh_sach_van_thanh_nhan"
+  },
+  {
+   "ma": "TCV-KET-CUC",
+   "chot": "[Tên trùng chữ Việt 25/12] «kết cục chung:» không bị thay bằng nhãn cột `chung`",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": " if _nhan(m[2]) and not _trung_chu_viet(m[2]) else m[2])",
+   "moi": " if _nhan(m[2]) else m[2])",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_ten_cot_trung_chu_viet_khong_lam_hong_cau"
+  },
+  {
+   "ma": "TCV-LUI-MOT",
+   "chot": "[Tên trùng chữ Việt 25/12] chỉ bỏ tên cuối khi nó là chữ của câu, các tên trước vẫn đổi",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "            n -= 1\n",
+   "moi": "            n = 0\n",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_ten_tran_o_vi_tri_danh_sach_van_thanh_nhan"
+  },
+  {
+   "ma": "TCV-NGAN-VA",
+   "chot": "[Tên trùng chữ Việt 25/12] danh sách tên nối bằng «và»",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "(?:(?:, (?:và )?| và )[^",
+   "moi": "(?:(?:, )[^",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_ten_tran_o_vi_tri_danh_sach_van_thanh_nhan"
+  },
+  {
+   "ma": "TCV-CHU-BO-DAU",
+   "chot": "[Tên trùng chữ Việt 25/12] `tuoi` không phải chữ Việt nên nhận ở mọi vị trí",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "\n            and not _CHU_KHONG_DAU.search(ten))",
+   "moi": ")",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_ten_tran_o_vi_tri_danh_sach_van_thanh_nhan"
+  },
+  {
+   "ma": "TCV-HOA-DAU",
+   "chot": "[Tên trùng chữ Việt 25/12] danh sách mở đầu câu bằng «Hiệp biến:»",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "[Hh]iệp biến định trước|[Hh]iệp biến|",
+   "moi": "hiệp biến định trước|hiệp biến|",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_ten_tran_o_vi_tri_danh_sach_van_thanh_nhan"
+  },
+  {
+   "ma": "TCV-MA-NHOM",
+   "chot": "[Tên trùng chữ Việt 25/12] mã nhóm trùng chữ Việt giữa câu không bị thay",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": " if m[2] in nhom and _la_ten_may(m[2], m.string[m.end():])\n",
+   "moi": " if m[2] in nhom\n",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_ma_nhom_trung_chu_viet_khong_lam_hong_cau"
+  },
+  {
+   "ma": "TCV-DON-VI-DEM",
+   "chot": "[Tên trùng chữ Việt 25/12] «nhóm 2 lần/ngày» là số đếm, không phải mã nhóm",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "return not (_DON_VI_DEM.match(sau) if",
+   "moi": "return not (None if",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_ma_nhom_trung_chu_viet_khong_lam_hong_cau"
+  },
+  {
+   "ma": "TCV-MA-HOA",
+   "chot": "[Tên trùng chữ Việt 25/12] mã nhóm viết hoa nhận ở mọi vị trí",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "return (ten.isascii() and ten.islower() and ",
+   "moi": "return (ten.isascii() and ",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_ma_nhom_trung_chu_viet_khong_lam_hong_cau"
+  },
+  {
+   "ma": "NGC-SO-SAU-CHU",
+   "chot": "[Tên trùng chữ Việt 25/12] «Omega-3», «Interleukin-6» giữa câu viết thường",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "    if chu and chu[1][1:].islower() and chu[1].casefold() in _TU_MUON_CHUNG:",
+   "moi": "    if False:",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_danh_tu_chung_giua_cau_viet_thuong"
+  },
+  {
+   "ma": "NGC-VIET-TAT-SO",
+   "chot": "[Tên trùng chữ Việt 25/12] «SCORE2» giữ nguyên dù «score» là từ mượn",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "    if chu and chu[1][1:].islower() and chu[1]",
+   "moi": "    if chu and chu[1]",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_ten_rieng_giua_cau_giu_chu_hoa"
+  }
+ ]
+}

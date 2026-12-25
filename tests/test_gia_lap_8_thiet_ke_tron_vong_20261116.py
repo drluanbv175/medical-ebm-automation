@@ -378,6 +378,11 @@ def test_moi_cho_giu_trong_ho_so_sau_g6_deu_co_gia_tri(tmp_path):
                 hang = [{"y": int(i % 3 == 0 or i > 25), "t": float(i), "u": float((i * 7) % 11)} for i in range(40)]
                 (d / f"G6_{pt['id']}_analysis_summary.json").write_text(json.dumps(
                     {"dac_thu": P.du_bao(hang, "y", ["t", "u"], 20)}), encoding="utf-8", newline="\n")
+            if theo := (pt.get("tham_so") or {}).get("hieu_nang_theo"):  # 25/12/2026: hiệu năng cùng mô hình theo nhóm
+                hang = [{"y": int(i % 3 == 0 or i > 60), "t": float(i), "u": float((i * 7) % 11),
+                         **{b: float(i % 2) for b in theo}} for i in range(80)]
+                (d / f"G6_{pt['id']}_analysis_summary.json").write_text(json.dumps(
+                    {"dac_thu": P.du_bao(hang, "y", ["t", "u"], theo_nhom=theo)}), encoding="utf-8", newline="\n")
             if pt["id"] == "DN_rob_thap":  # 24/12/2026: lời nhận xét độ nhạy đọc số nghiên cứu còn lại sau khi loại
                 (d / "G6_DN_rob_thap_analysis_summary.json").write_text(json.dumps(tom[ma]), encoding="utf-8",
                                                                         newline="\n")
@@ -390,6 +395,6 @@ def test_moi_cho_giu_trong_ho_so_sau_g6_deu_co_gia_tri(tmp_path):
             thieu = {f for _l, f, _s, _c in string.Formatter().parse(t) if f} - set(gt)
             assert not thieu, f"{ma}: chỗ giữ không có giá trị {thieu} trong «{t[:60]}…»"
         for r in dg["bang"]:  # mọi dòng bảng diễn giải đọc được ước lượng từ tóm tắt cùng khuôn
-            if r["gate"] == "G6":
-                assert _bo_doc(d, tom[ma])._uoc_luong(r["lay"], "G6"), f"{ma}: {r['lay']}"
+            if r["gate"] == "G6" or r["lay"].startswith("c_statistic:"):
+                assert _bo_doc(d, tom[ma])._uoc_luong(r["lay"], r["gate"]), f"{ma}: {r['lay']}"
         assert hs["tac_gia_G7"] and hs["dac_ta_G10"]["summary"] and hs["tham_so_G8"]["ai_use_declared"] is True

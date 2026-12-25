@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261225-v2-124",
+ "phien_ban": 2,
+ "luc": "2026-12-25T02:53:14Z",
+ "ly_do": "Sơ đồ luồng nhận số người đủ dữ liệu của phân tích chính",
+ "tep": [
+  "config/dot_bien/cox-theo-cum-20261224.json",
+  "tests/test_so_do_luong_hoi_cuu_20261122.py",
+  "tools/hinh_g6.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "806d6e1f"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

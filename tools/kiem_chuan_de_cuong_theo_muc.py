@@ -86,7 +86,7 @@ PHAN: Dict[str, str] = {
     # đề mục BẮT ĐẦU bằng «Đối tượng nghiên cứu» (không lấy «5.1. Đặc điểm đối tượng nghiên cứu» của chương kết quả —
     # từng làm STROBE 6a nhận «lý do loại» của ghi chú sơ đồ là «lý do chọn ca và chứng», 21/11/2026)
     "doi_tuong": r"^(?:[\dIVX]+(?:\.\d+)*\.?\s+)?Đối tượng nghiên cứu|Tiêu chuẩn (lựa )?chọn|Tiêu chuẩn loại|"
-                 r"Nhóm bệnh và nhóm chứng",
+                 r"Nhóm bệnh và nhóm chứng|Ca bệnh và cửa sổ đối chứng",
     "co_mau": r"Cỡ mẫu",
     "chon_mau": r"chọn mẫu|Tuyển mẫu",
     "phoi_nhiem": r"Phơi nhiễm|nhóm so sánh",

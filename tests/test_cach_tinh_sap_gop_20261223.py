@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -149,8 +150,14 @@ def test_script_r_khop_cach_tinh(tmp_path):
         return R.sinh_script_r("Z", tmp_path / "k.csv", "ab" * 32, tmp_path / "r.json", _dt_cox(**them), "auto", None)
 
     md, br = vb(), vb(trung_thoi_diem="breslow", cox_nhieu_nhanh="chung")
-    assert md.count('ties = "efron"') == 2 and "COX_CHUNG <- FALSE" in md and "breslow" not in md
-    assert br.count('ties = "breslow"') == 2 and "COX_CHUNG <- TRUE" in br and "@@" not in br
+    # 24/12/2026: hai lời gọi Cox đi qua một hàm `khop_cox(công thức, dữ liệu, cách, cụm)` ⇒ xét tham số của TỪNG lời
+    # gọi và việc hàm ấy đưa nó xuống cả hai nhánh coxph (có cụm, không cụm)
+    def cach(v: str) -> list[str]:
+        return [m for d in v.splitlines() if "<- khop_cox(" in d for m in re.findall(r'k\$df, "(\w+)", cum_cox\)', d)]
+
+    assert all(v.count("survival::coxph(ct, data = df, ties = cach") == 2 for v in (md, br))
+    assert cach(md) == ["efron"] * 2 and "COX_CHUNG <- FALSE" in md and "breslow" not in md
+    assert cach(br) == ["breslow"] * 2 and "COX_CHUNG <- TRUE" in br and "@@" not in br
     # R chạy khác cách đã khai ⇒ báo lệch đặc tả; tóm tắt cũ không ghi ≡ Efron
     assert R._dac_ta_lech(_dt_cox(), _dt_cox(trung_thoi_diem="efron")) == []
     assert any("trung_thoi_diem" in x for x in R._dac_ta_lech(_dt_cox(trung_thoi_diem="breslow"), _dt_cox()))

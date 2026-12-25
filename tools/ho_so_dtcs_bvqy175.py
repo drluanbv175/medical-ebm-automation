@@ -111,6 +111,7 @@ import chuan_trinh_bay as CTB  # noqa: E402 — cửa ra Word chung (06/12/2026)
 import danh_muc_trich_dan as DMTD  # noqa: E402
 import ho_so_hdd_bvqy175 as HDD  # noqa: E402
 import ho_so_nguon_chung as HSC  # noqa: E402
+import quyet_dinh_da_chot as QD  # noqa: E402
 
 docx = HDD.docx
 OxmlElement = HDD.OxmlElement
@@ -1345,7 +1346,7 @@ def ap_nguon_chung_dtcs(du_lieu: dict, n: HSC.NguonDeTai, nguon: dict[str, str],
         dat("m4_tong_kinh_phi", f"{kp}.", tag)
         dat("m5_khoan_chi", "Không áp dụng — đề tài tự túc kinh phí, không đề nghị cấp kinh phí nên không có"
             " phương thức khoán chi.", tag)
-        dat("m27_kinh_phi", f"Không đề nghị cấp kinh phí từ ngân sách nhà nước — {kp[0].lower() + kp[1:]}.", tag)
+        dat("m27_kinh_phi", f"Không đề nghị cấp kinh phí từ ngân sách nhà nước — {QD.ha_chu_dau(kp)}.", tag)
         khoan = du_tru_kinh_phi(md)
         dat("phu_luc_tmdt", "Không lập dự toán kinh phí đề nghị cấp — đề tài tự túc kinh phí."
             + (f" Các khoản chi thực hiện (tự túc) theo dự trù của đề cương nộp: {'; '.join(khoan)}." if khoan

@@ -262,7 +262,8 @@ def test_bo_may_khop_tham_chieu_r_lm():
     # KTC tương tác KHÔNG chứa 0 ⇒ cảnh báo đọc kèm hiệu ứng trong tầng, KHÔNG đổi phân tích chính (mục 12a)
     assert any("tương tác A × B" in x and "KHÔNG đổi phân tích chính" in x for x in kq["canh_bao"])
     # câu phương pháp đi thẳng vào bản thảo G7 — không viết «α = …» (G7-AUTO-06)
-    assert "α" not in kq["phuong_phap"] and "nen, tuoi, gioi" in kq["phuong_phap"]
+    # tên cột nằm trong nháy ngược để bản thảo đổi ra nhãn (25/12/2026)
+    assert "α" not in kq["phuong_phap"] and "yếu tố kia và `nen`, `tuoi`, `gioi`;" in kq["phuong_phap"]
     # không hiệp biến ⇒ không có ước lượng thô riêng; khoá đối chiếu thô cũng vắng
     assert M.phan_tich(_mau_tham_chieu(), "ha", "a", "b")["tho"] is None
     assert not any(k.startswith("tho_") for k in M.ten_khoa_doi_chieu({}))

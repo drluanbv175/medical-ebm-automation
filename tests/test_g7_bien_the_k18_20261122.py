@@ -118,7 +118,7 @@ SONG_CON = {"survival": {"crude": {"HR": 1.423, "CI_95": [1.132, 1.789], "p": 0.
 
 def test_cox_hieu_chinh_neu_bien_hieu_chinh_dat_yeu_to_16a():
     dong = "\n".join(G7._khoi_uoc_luong_g6(SONG_CON, "G6_analysis_summary.json"))
-    assert "Cox hiệu chỉnh theo các hiệp biến tuoi, corticoid, loang_xuong: HR = 1.419" in dong
+    assert "Cox hiệu chỉnh theo các hiệp biến `tuoi`, `corticoid`, `loang_xuong`: HR = 1.419" in dong
     yt = next(y for y in TB._GHI_DE[("STROBE 2007", "16a")]["yeu_to"] if y.ten == "biến được hiệu chỉnh")
     cau = next(x for x in dong.splitlines() if x.startswith("Cox hiệu chỉnh"))
     assert re.search(yt.mau, cau, re.IGNORECASE)

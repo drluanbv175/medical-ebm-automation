@@ -72,13 +72,19 @@ def test_a4_its_dem_diem_thoi_gian_khong_bu_bo_cuoc(bt_its):
     a = _a4(bt_its, bt_its["ket_qua"])
     assert "| Tỷ lệ bỏ cuộc dự kiến | không áp dụng |" in a and "bỏ cuộc dự kiến | 20%" not in a
     assert f"**{n} điểm thời gian**" in a and f"**{N}** điểm thời gian" in a
-    assert f"cần tối thiểu {n} điểm thời gian" in a and f"CHỐT = {N} điểm thời gian" in a
+    assert f"cần tối thiểu {n} điểm thời gian" in a and f"chốt = {N} điểm thời gian" in a
     assert "người mỗi nhóm" not in a and "cỡ mẫu cuối" not in a and "người tham gia" not in a
     assert "TRƯỚC khi bù 20% dropout" not in a and "tổng số điểm thời gian (không bù bỏ cuộc" in a
     assert "Bác sĩ xác nhận tỷ lệ dropout" not in a and "tự tương quan ρ" in a
     assert "Độ lệch chuẩn sai số đổi mới của chuỗi (σ)" in a
+    # phần kết quả là bảng RIÊNG của chuỗi thời gian (điểm trước, điểm sau), không phải bảng chia nhóm dùng chung
+    kq = bt_its["ket_qua"]
+    assert f"| Số điểm trước can thiệp | **{kq['n_truoc']}** |" in a
+    assert f"| Số điểm sau can thiệp | **{kq['n_sau']}** |" in a
+    assert "đơn vị là điểm của chuỗi tổng hợp, không phải người" in a and "chưa cộng dự phòng" not in a
     # đối chứng: thiết kế không có biến thể điểm thời gian vẫn in bỏ cuộc như cũ
-    b = _a4(bt_its, None)
+    # (hai nhóm thật: bản cũ đưa vào «mỗi nhóm 40, tổng 40», hai con số tự mâu thuẫn)
+    b = _a4({**bt_its, "n_per_group": n // 2}, None)
     assert "bỏ cuộc dự kiến | 20%" in b and "Bác sĩ xác nhận tỷ lệ dropout" in b and "người mỗi nhóm" in b
 
 
@@ -128,3 +134,18 @@ def test_doan_co_mau_de_cuong_its_dem_diem_thoi_gian(bt_its):
     assert f"chốt chuỗi {N} điểm thời gian" in van
     assert "Số người phân tích được" not in van and "mất theo dõi hoặc phiếu" not in van
     assert f"chốt cỡ mẫu {N} người" not in van
+
+
+def test_khai_du_nguon_chua_xac_nhan_khong_bi_guardrail_chan(tmp_path, monkeypatch, bt_its):
+    """24/12/2026: chuỗi thời gian không có tỷ lệ bỏ cuộc để xin ⇒ A4 đã khai đủ nguồn chỉ còn hai ô người chốt.
+    Guardrail đòi ba ô nên đề tài khai đủ lại bị dừng ở G3 (mã 3), còn đề tài khai thiếu thì qua."""
+    from tests.test_chia_nhom_co_mau_20261224 import _chay_g3
+
+    # mô phỏng lực đã chạy ở đồ gá; bảng độ nhạy mô phỏng thêm cả lưới (hai phút) mà phép thử này không kiểm
+    monkeypatch.setattr(G3, "ap_co_mau_bien_the", lambda *a, **k: bt_its)
+    monkeypatch.setattr(G3, "bang_do_nhay_bien_the", lambda *a, **k: ([(0.8, [60, 40, 30])], [0.8, 1.0, 1.2]))
+    g3 = {k: v for k, v in KB["pi"]["G3"].items() if not k.endswith("_confirmed") and k != "reviewed_at"}
+    van, cp = _chay_g3(tmp_path, monkeypatch, "cohort", g3, "--effect-size", str(g3["effect_size"]), "--effect-type",
+                       "MD", "--sd", str(g3["sd"]), g1={BTTK.KHOA_G1: KB["pi"]["G1"]["bien_the_thiet_ke"]})
+    assert van.count("[CẦN") == 2 and cp["dropout"] is None
+    assert "PASS" in cp["guardrail"] and "FAIL" not in cp["guardrail"]  # đúng chỗ từng chặn oan

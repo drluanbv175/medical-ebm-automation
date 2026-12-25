@@ -14,12 +14,14 @@ khoá một hành vi:
   · mục in ĐÚNG phần STROBE chấm — xác định ca, chọn chứng theo tập nguy cơ, tiêu chí ghép ở 4.x.1 (6a/6b), đo phơi
     nhiễm ở mục phơi nhiễm; dòng in ra đủ yếu tố STROBE 6a, 6b, 12d;
   · kịch bản: chứng theo tập nguy cơ (giữ người về sau thành ca), phơi nhiễm từ đơn thuốc ghi TRƯỚC biến cố — không
-    còn phỏng vấn hồi tưởng ở G1, ma trận biến, G10; OR diễn giải là tỷ số nguy cơ tương đối của thuần tập nguồn, không
+    còn phỏng vấn hồi tưởng ở G1, ma trận biến, G10; OR diễn giải là tỷ số nguy cơ tức thời của thuần tập nguồn, không
     dựa giả định bệnh hiếm;
   · kịch bản gốc bệnh–chứng ghép cặp không bị đổi; sổ phạm vi đo loại này trọn vòng.
 """
 from __future__ import annotations
 
+import inspect
+import json
 import re
 import sys
 import types
@@ -165,9 +167,9 @@ def test_kich_ban_phoi_nhiem_ghi_truoc_bien_co_khong_con_phong_van():
 
 def test_kich_ban_or_la_ty_so_nguy_co_tuong_doi_khong_dua_gia_dinh_benh_hiem():
     khoi = KB_NC["pi"]["G1"][BT.KHOA_G1]
-    assert "tỷ số nguy cơ tương đối của thuần tập nguồn" in khoi["phan_tich_tap_nguy_co"]
+    assert "tỷ số nguy cơ tức thời của thuần tập nguồn" in khoi["phan_tich_tap_nguy_co"]
     dg = KB_NC["ho_so_tron_vong"]["dien_giai"]["muc_2"]
-    assert "tỷ số nguy cơ tương đối của thuần tập nguồn" in dg and "biến cố hiếm" not in dg
+    assert "tỷ số nguy cơ tức thời của thuần tập nguồn" in dg and "biến cố hiếm" not in dg
     assert "biến cố hiếm" in KB_GC["ho_so_tron_vong"]["dien_giai"]["muc_2"]  # bệnh–chứng thường giữ câu cũ
 
 
@@ -190,6 +192,26 @@ def test_kich_ban_dung_nen_g0_benh_chung_va_khong_doi_kich_ban_goc():
     assert "phỏng vấn" in KB_GC["pi"]["G1"]["data_collection_method"]
     assert KB_NC["ho_so_tron_vong"]["ky_G2"]["--g2-registration-id"] != KB_GC["ho_so_tron_vong"]["ky_G2"][
         "--g2-registration-id"]
+
+
+def test_doan_tuyen_chon_noi_ro_dem_theo_luot_chon(tmp_path):
+    """25/12/2026 — đọc bài giả lập như phản biện: «300 ca bệnh, 600 chứng» bị hiểu là 900 NGƯỜI khác nhau, trong khi
+    chứng lấy theo tập nguy cơ (Lubin & Gail 1984, PMID 6375751) có thể vào nhiều bộ ghép và về sau thành ca. Đoạn
+    tuyển chọn phải nói rõ đang đếm lượt chọn; thiết kế khác không có câu này."""
+    meta = tmp_path / "study_meta.json"
+    meta.write_text(json.dumps(_meta(KB_NC), ensure_ascii=False), encoding="utf-8", newline="\n")
+    k = {"da_co_so": True}
+    cau = G7._cau_cuoi_luong_g7(tmp_path, k)
+    assert len(cau) == 1 and "đếm theo lượt chọn vào bộ ghép" in cau[0] and "hơn một bộ ghép" in cau[0]
+    assert cau[0].endswith(".  ")  # đứng trong cùng đoạn với các con số, không dính câu sau
+    # sổ sàng lọc chưa dùng được thì đoạn còn là chỗ trống: không có «các con số ở đoạn này» để giải thích
+    assert G7._cau_cuoi_luong_g7(tmp_path, None) == []
+    for tk in ("case_control", "cohort"):  # bệnh–chứng ghép cặp thường và thuần tập: không có câu này
+        meta.write_text(json.dumps({"gate_params": {"G1": {"design": tk}}}), encoding="utf-8", newline="\n")
+        assert G7._cau_cuoi_luong_g7(tmp_path, k) == [], tk
+    # dây nối: lời gọi dựng đoạn tuyển chọn phải nối câu này sau các con số
+    assert "\n             + _cau_cuoi_luong_g7(out_dir, k))(doc_so_do_luong_g7(out_dir, study))," in inspect.getsource(
+        G7.main)
 
 
 def test_so_pham_vi_do_benh_chung_long_tron_vong():

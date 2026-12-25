@@ -109,7 +109,7 @@
       "ma": "MIH-CHU-THICH",
       "chot": "[L16] chú thích không ghi đủ hiệp biến",
       "tep": "tools/hinh_g6.py",
-      "cu": "        chu_thich = \"; hiệu chỉnh cho \" + \"; \".join(_ten(c) for c in cov)\n",
+      "cu": "        chu_thich = \"; hiệu chỉnh cho \" + \"; \".join(_giua(_ten(c)) for c in cov)\n",
       "moi": "        chu_thich = \"\"\n",
       "test": "tests/test_g6_gan_da_tri_va_hinh_20261222.py"
     },

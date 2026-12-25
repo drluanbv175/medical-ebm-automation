@@ -754,6 +754,26 @@ def _tieu_chi_ma_tran(study: str, out_dir: Path, meta: Mapping[str, Any]) -> dic
     return _criterion("G3-AUTO-19", nhan, "REVIEW", loi or kq["trang_thai"], hanh_dong)
 
 
+def n_khong_chia_het(checkpoint: Mapping[str, Any], n_total: Any, n_adjusted: Any) -> list[str]:
+    """N không chia hết cho số nhóm hay số người trong một bộ ghép (24/12/2026) — [] khi đạt.
+
+    Bài bệnh–chứng ghép 1:2 từng chốt «784 người (262 ca, mỗi ca 2 chứng)» trong khi 262 × 3 = 786: bộ ghép cuối thiếu
+    chứng nên không vào được phân tích có điều kiện. N do người chốt (`confirmed_n`) chỉ bị xét khi ghép bộ; hai nhóm
+    chênh một người thì phân bổ vẫn làm được. Checkpoint sinh trước ngày này chưa ghi `chia_nhom` ⇒ không xét."""
+    import co_mau_bien_the as CMB  # noqa: PLC0415
+
+    chia = checkpoint.get("chia_nhom")
+    if not isinstance(chia, Mapping):
+        return []
+    boi = CMB.boi_so(chia)
+    ghep_bo = chia.get("kieu") == "bo_ghep"
+    ten = "số người của một bộ ghép" if ghep_bo or chia.get("kieu") == "ca_chung" else "số nhóm"
+    so = [("n_total", n_total), ("n_adjusted", n_adjusted)]
+    if ghep_bo:
+        so.append(("confirmed_n", _as_int(checkpoint.get("confirmed_n"))))
+    return [f"{k}={v} không chia hết cho {boi} ({ten})" for k, v in so if boi > 1 and v and int(v) % boi]
+
+
 def kiem_bien_the_co_mau(meta: Mapping[str, Any], checkpoint: Mapping[str, Any], n_total: int, n_adjusted: int,
                          dropout: Optional[float], alpha: Optional[float],
                          power: Optional[float]) -> tuple[Optional[str], str, bool]:
@@ -765,6 +785,7 @@ def kiem_bien_the_co_mau(meta: Mapping[str, Any], checkpoint: Mapping[str, Any],
     G3 tính stepped-wedge như RCT cụm song song (N tối thiểu 1.484 thay vì 960 người phân tích được của Hussey & Hughes
     2007) — cổng không có phép nào bắt được vì nó cũng không đọc khối biến thể."""
     import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+    import co_mau_bien_the as CMB  # noqa: PLC0415
 
     cp = checkpoint.get("bien_the_co_mau")
     song = BTTK.co_mau_cho_g3(meta, luc=power, alpha=alpha)
@@ -778,7 +799,13 @@ def kiem_bien_the_co_mau(meta: Mapping[str, Any], checkpoint: Mapping[str, Any],
         return f"bộ tính biến thể «{ma}» báo lỗi: {'; '.join(song['loi'])[:200]}", "", False
     n = int(song["n"])
     diem = song.get("don_vi") == "diem_thoi_gian"  # ITS: điểm thời gian, không bù bỏ cuộc (04/12/2026)
-    n_adj = n if diem else math.ceil(n / (1 - (dropout or 0.0)))  # đúng biểu thức của run_g3_auto
+    if diem:
+        n_adj = n
+    elif isinstance(checkpoint.get("chia_nhom"), Mapping):
+        # 24/12/2026: N sau dự phòng là bội của số nhóm — cùng hàm với bộ sinh G3
+        n_adj = CMB.n_sau_du_phong(n, dropout, CMB.boi_so(song.get("phan_bo") or {}))
+    else:  # checkpoint sinh trước 24/12/2026: đúng biểu thức của G3 lúc đó (luật mới không hạ cấp số đã chốt)
+        n_adj = math.ceil(n / (1 - (dropout or 0.0)))
     # 17/12/2026 (nghiên cứu sinh thái): đơn vị phân tích là khu vực
     don_vi = "điểm thời gian" if diem else ("khu vực phân tích được" if song.get("don_vi") == "khu_vuc"
                                             else "người phân tích được")
@@ -1198,6 +1225,8 @@ def evaluate_g3_quality(
     consistency: list[str] = []
     # 23/11/2026: bệnh–chứng ghép cặp cá thể 1:M — n_per_group là số ca (= số bộ ghép), N tổng = số ca × (1 + M)
     so_nhom = 1 + int(_as_int(ghep.get("so_chung_moi_ca")) or 1) if ghep else 2
+    if ghep and ghep.get("tu_doi_chung"):  # 24/12/2026: ca bắt chéo — mỗi người là một bộ ghép, N đếm người
+        so_nhom = 1
     if bien_the_ap and _as_int(bt_cp.get("so_nhom")):
         so_nhom = int(_as_int(bt_cp.get("so_nhom")))  # ITS: 1 chuỗi ⇒ n_per_group = n_total (trước: 40×2 ≠ 40)
     if n_total and n_per_group and design_code not in ONE_GROUP_DESIGNS:
@@ -1210,6 +1239,7 @@ def evaluate_g3_quality(
             consistency.append(
                 f"thiết kế một nhóm nhưng n_per_group={n_per_group} ≠ n_total={n_total}"
             )
+    consistency += n_khong_chia_het(checkpoint, n_total, n_adjusted)
     if n_total and n_adjusted and dropout is not None and dropout > 0:
         if n_adjusted < n_total:
             consistency.append(

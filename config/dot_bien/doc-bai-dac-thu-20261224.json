@@ -157,8 +157,8 @@
       "ma": "DT-TEN-CUOI-TIEU-DE",
       "chot": "[Đọc bản sạch như phản biện 24/12] tên biến ở cuối tiêu đề bảng đổi thành nhãn",
       "tep": "tools/ban_nop_g7.py",
-      "cu": "(?=[ .;,:*(]|$)",
-      "moi": "(?=[ .;,(]|$)",
+      "cu": "(?:[.;,:*()|=−–—]|$)|",
+      "moi": "(?:[.;,*()|=−–—]|$)|",
       "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ten_bien_o_cuoi_tieu_de_bang_thanh_nhan"
     },
     {
@@ -205,7 +205,7 @@
       "ma": "DT-PP-TRON-CAU",
       "chot": "[Đọc bản sạch như phản biện 24/12] câu phương pháp không cắt giữa mệnh đề",
       "tep": "tools/run_g7_auto.py",
-      "cu": "_mot_dong(kq.get(\"phuong_phap\"), 4000)",
+      "cu": "_loi_van(kq.get(\"phuong_phap\"))",
       "moi": "_mot_dong(kq.get(\"phuong_phap\"), 300)",
       "test": "tests/test_doc_bai_dac_thu_20261224.py::test_cau_phuong_phap_tron_menh_de"
     },
@@ -213,8 +213,8 @@
       "ma": "DT-PP-TEN-RIENG",
       "chot": "[Đọc bản sạch như phản biện 24/12] giữ chữ hoa của tên riêng đầu câu phương pháp",
       "tep": "tools/run_g7_auto.py",
-      "cu": "return _ha_chu_dau(t) if any(c.isalpha() and ord(c) > 127 for c in t.split(\" \", 1)[0].replace(\"–\", \"\")) else t",
-      "moi": "return _ha_chu_dau(t)",
+      "cu": "    return _ha_chu_dau(t)\n",
+      "moi": "    return t[:1].lower() + t[1:]\n",
       "test": "tests/test_doc_bai_dac_thu_20261224.py::test_cau_phuong_phap_tron_menh_de"
     },
     {
@@ -285,8 +285,8 @@
       "ma": "DT-HIEU-CHINH-TEN",
       "chot": "[Đọc bản sạch như phản biện 24/12] «hiệu chỉnh tuoi, gioi» đổi thành nhãn",
       "tep": "tools/ban_nop_g7.py",
-      "cu": "|định trước|hiệu chỉnh(?: theo)?):? )\"",
-      "moi": "|định trước):? )\"",
+      "cu": "|[Đđ]ịnh trước|[Hh]iệu chỉnh(?: theo| cho)?):? )\"",
+      "moi": "|[Đđ]ịnh trước):? )\"",
       "test": "tests/test_doc_bai_dac_thu_20261224.py::test_ban_nop_khong_con_chu_cua_he_va_so_muc_bang_kiem"
     },
     {
@@ -380,9 +380,9 @@
     {
       "ma": "DT-DV-KHU-VUC",
       "chot": "[Đọc bản sạch như phản biện 24/12] N kế hoạch của bài sinh thái đếm khu vực",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "        \"khu vực\" if khu_vuc else don_vi_n_g7(don_vi_diem_g3(g3)))",
-      "moi": "        don_vi_n_g7(don_vi_diem_g3(g3)))",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "\"don_vi_luong\": \"khu vực\", \"don_vi_co_mau\": \"khu vực\",",
+      "moi": "\"don_vi_luong\": \"khu vực\",",
       "test": "tests/test_doc_bai_dac_thu_20261224.py::test_don_vi_dem_theo_loai_nghien_cuu"
     },
     {
@@ -469,8 +469,8 @@
       "ma": "DT-TEN-HAM",
       "chot": "[Đọc bản sạch như phản biện 24/12] tên hàm phần mềm không lọt vào câu phương pháp",
       "tep": "tools/run_g7_auto.py",
-      "cu": "t = re.sub(r\" ?\\(= [A-Za-z][\\w.]*::[^()]*\\)\", \"\", _mot_dong(kq.get(\"phuong_phap\"), 4000))",
-      "moi": "t = _mot_dong(kq.get(\"phuong_phap\"), 4000)",
+      "cu": "re.sub(r\" ?\\(= [A-Za-z][\\w.]*::[^()]*\\)\", \"\", _loi_van(kq.get(\"phuong_phap\")))",
+      "moi": "_loi_van(kq.get(\"phuong_phap\"))",
       "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bai_sinh_thai_goi_dung_ten_bien_trong_vif_va_khong_lot_ten_ham"
     },
     {
@@ -712,6 +712,22 @@
       "cu": "            hang = du if len(du) == n_cuoi else hang\n",
       "moi": "            hang = hang if len(du) == n_cuoi else hang\n",
       "test": "tests/test_doc_bai_dac_thu_20261224.py::test_so_do_gia_lap_chi_dem_nguoi_thuoc_quan_the_phan_tich"
+    },
+    {
+      "ma": "DT-DA-BAN-DIEM-MANH",
+      "chot": "[Đọc bản sạch như phản biện 25/12] Điểm mạnh nhắc phép kiểm bị coi là đã bàn giả định bị bác bỏ",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "for k in (\"phat_hien\", \"han_che\", \"ham_y\") if da_ban.get(k))",
+      "moi": "for k in da_ban if da_ban.get(k))",
+      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_diem_manh_noi_co_kiem_khong_phai_la_da_ban_gia_dinh_bi_bac_bo"
+    },
+    {
+      "ma": "DT-N1-CHIEU-HIEU",
+      "chot": "[Đọc bản sạch như phản biện 25/12] bài n-của-1 in «Hiệu B − A» mà không nói lấy theo chiều nào",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    if tck and tck[0].get(\"cot\"):  # 25/12/2026",
+      "moi": "    if False:  # 25/12/2026",
+      "test": "tests/test_doc_bai_dac_thu_20261224.py::test_bai_n_cua_1_noi_hieu_lay_theo_chieu_nao"
     }
   ]
 }

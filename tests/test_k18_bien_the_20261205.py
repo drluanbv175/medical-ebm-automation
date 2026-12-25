@@ -579,7 +579,11 @@ def _muc_24a(md: str, bien_the) -> object:
                 if r.chuan == "CONSORT 2025" and r.ma == "24a")
 
 
-@pytest.mark.parametrize("cau", [_MAU_SO_24A, _MAU_SO_24A.replace("không lọc theo tuân thủ", "bất kể tuân thủ")])
+@pytest.mark.parametrize("cau", [
+    _MAU_SO_24A, _MAU_SO_24A.replace("không lọc theo tuân thủ", "bất kể tuân thủ"),
+    # 25/12/2026: mẫu 24a đòi có SỐ đi sau «tuân thủ» ⇒ hai câu trên không còn thử được chỗ chặn; câu có số mới thử được
+    _MAU_SO_24A.replace("không lọc theo tuân thủ.", "không lọc theo tuân thủ (1.200 người)."),
+    _MAU_SO_24A.replace("không lọc theo tuân thủ.", "bất kể tuân thủ: 1.200 người.")])
 def test_24a_cau_mau_so_khong_lam_bang_chung(cau):
     """«tuân thủ» sau «lọc theo»/«bất kể» là câu MẪU SỐ của phân tích (mục 16), không nói can thiệp đã thực hiện ra
     sao ⇒ 24a thiếu."""
@@ -589,9 +593,15 @@ def test_24a_cau_mau_so_khong_lam_bang_chung(cau):
 
 @pytest.mark.parametrize("bt", ["stepped_wedge", "crossover"])
 def test_24a_khoi_g7_bien_the_la_bang_chung(tmp_path, bt):
-    """Khối G7 «can thiệp như đã triển khai» của biến thể đặt vào chương Kết quả ⇒ 24a đạt (cùng câu mẫu số)."""
+    """Khối G7 «can thiệp như đã triển khai» của biến thể đặt vào chương Kết quả ⇒ 24a đạt (cùng câu mẫu số).
+
+    25/12/2026: câu «58 người nhận can thiệp ở giai đoạn 1» của mẫu bắt chéo tự nó đã là bằng chứng ⇒ bỏ câu ấy, để
+    phép thử chỉ còn khối G7 làm bằng chứng; bỏ luôn khối thì mục phải thiếu."""
     d = _so_bien_the(tmp_path, bt)
     dau, kq = (_DAU_SW, _KQ_SW) if bt == "stepped_wedge" else (_DAU_BC, _KQ_BC)
-    md = dau + kq + "\n" + _MAU_SO_24A + "\n\n" + "\n".join(G7._can_thiep_thuc_te_g7(d, "X")) + "\n"
+    than = dau + kq.replace("58 người nhận can thiệp ở giai đoạn 1, 55 người ở giai đoạn 2; ", "") + "\n"
+    than += _MAU_SO_24A + "\n\n"
+    assert _muc_24a(than, bt).thieu == ["thực hiện thực tế/tuân thủ"]
+    md = than + "\n".join(G7._can_thiep_thuc_te_g7(d, "X")) + "\n"
     r = _muc_24a(md, bt)
     assert r.trang_thai == "dat" and "như đã triển khai" in r.bang_chung[0], r.bang_chung

@@ -1,0 +1,61 @@
+{
+ "ghi_chu": "25/12/2026 — số người thiếu dữ liệu: PLS-SEM theo từng chỉ báo, lý do loại đếm từ dữ liệu đã khoá, câu «không ai thiếu» nói trong số ai.",
+ "dot_bien": [
+  {
+   "ma": "PLS-THIEU-CHI-BAO",
+   "chot": "[Bài PLS-SEM có R 25/12] mục Kết quả nêu số người thiếu từng chỉ báo (STROBE 14b)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    s1 += _dong_thieu_ngoai_bang_1(tt) + _dong_thieu_dac_thu(tt, sap) + _dong_thieu_pls(tt)\n",
+   "moi": "    s1 += _dong_thieu_ngoai_bang_1(tt) + _dong_thieu_dac_thu(tt, sap)\n",
+   "test": "tests/test_ket_qua_da_hua_phai_tinh_20261225.py::test_pls_sem_ke_so_nguoi_thieu_tung_chi_bao"
+  },
+  {
+   "ma": "PLS-THIEU-XU-LY",
+   "chot": "[Bài PLS-SEM có R 25/12] câu xử lý ô thiếu theo đúng cách SAP khai",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if tk.get(\"cach_xu_ly_thieu\") == \"listwise\"\n",
+   "moi": "if tk\n",
+   "test": "tests/test_ket_qua_da_hua_phai_tinh_20261225.py::test_pls_sem_ke_so_nguoi_thieu_tung_chi_bao"
+  },
+  {
+   "ma": "G7-THIEU-TRONG-SO",
+   "chot": "[Bài PLS-SEM có R 25/12] «không ai thiếu dữ liệu» nói rõ trong số người được phân tích",
+   "tep": "tools/run_g7_auto.py",
+   "cu": " if _la_so(tt.get(\"n_total\")) else \"\"\n        return [f\"Không {dv}",
+   "moi": " if False else \"\"\n        return [f\"Không {dv}",
+   "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_ket_qua_mang_cau_du_lieu_thieu_va_ten_bang_mo_hinh"
+  },
+  {
+   "ma": "G7-HAN-CHE-BIEN-KHAC",
+   "chot": "[Bài PLS-SEM có R 25/12] Hạn chế kể cả người thiếu biến khác của mô hình",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "r\"thiếu (?:biến|chỉ báo|hiệp biến)\\b\", re.IGNORECASE)",
+   "moi": "r\"$^\", re.IGNORECASE)",
+   "test": "tests/test_bai_du_bao_nhu_phan_bien_20261224.py::test_nguoi_thieu_bien_khac_cua_mo_hinh_cung_duoc_ban_o_han_che"
+  },
+  {
+   "ma": "GL-LOAI-NGOAI-QUAN-THE",
+   "chot": "[Bài PLS-SEM có R 25/12] người không đủ tiêu chuẩn không bị ghi là loại khỏi phân tích",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "k = n_ds - cur - (loai_dl[\"ngoai\"] if loai_dl else 0)",
+   "moi": "k = n_ds - cur",
+   "test": "tests/test_chuan_khau_9_10_20261122.py::test_khau9_ly_do_loai_dem_tu_du_lieu_khoa"
+  },
+  {
+   "ma": "GL-LOAI-LY-DO",
+   "chot": "[Bài PLS-SEM có R 25/12] lý do loại đếm từ dữ liệu đã khoá",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "elif ly and loai_dl and hop is truc and ten.startswith(\"loại khỏi phân tích\"):",
+   "moi": "elif False:",
+   "test": "tests/test_chuan_khau_9_10_20261122.py::test_khau9_ly_do_loai_tach_ket_cuc_voi_bien_khac"
+  },
+  {
+   "ma": "GL-LOAI-PLS",
+   "chot": "[Bài PLS-SEM có R 25/12] kết cục chính của PLS-SEM là cấu trúc đích của mô hình",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        if ts.get(\"pls_sem\"):\n            mh = ",
+   "moi": "        if False:\n            mh = ",
+   "test": "tests/test_chuan_khau_9_10_20261122.py::test_khau9_ly_do_loai_tach_ket_cuc_voi_bien_khac"
+  }
+ ]
+}

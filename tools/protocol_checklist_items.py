@@ -24,6 +24,9 @@ nối» của G3 PREVALENCE 31/07; test hồi quy khoá cả hai dạng mã.
 """
 from __future__ import annotations
 
+import re
+from functools import lru_cache
+from pathlib import Path
 from typing import Optional, Tuple
 
 import skill_standards as S
@@ -167,8 +170,6 @@ def pmid_tai_lieu_chuan(design_code: str | None = None) -> frozenset:
     `design_code` (16/11/2026): chỉ PMID chuẩn đề cương mà G10 SẼ chèn cho thiết kế đó (RCT ⇒ SPIRIT 2025, tổng quan ⇒
     PRISMA-P 2015; thiết kế khác ⇒ rỗng). Người kiểm trích dẫn đưa tập này vào A12 NGAY ở G7 — kiểm muộn ở G10 thì
     ghi lại biên nhận A12 làm vỡ manifest G9 đã khoá (giả lập trọn vòng: tổng quan bị chặn G10 vì PMID 25554246)."""
-    import re
-
     tap = set()
     if design_code is not None:
         muc = _PROTOCOL_CHECKLIST_BY_DESIGN.get(S.canonical_design_code(design_code))
@@ -186,8 +187,6 @@ def cap_doi_pmid_tai_lieu_chuan() -> dict:
     """{DOI (chữ thường) → PMID} của bài CHUẨN ĐỀ CƯƠNG mà hệ thống chèn — cặp ĐÃ XÁC MINH ghi ở *_PROVENANCE
     («doi:… (PMID …)»). 06/10/2026: A12 (run_g10_assemble) dùng để nhận ra DOI in KÈM PMID đã kiểm rút bài, không bắt
     bác sĩ tra Retraction Watch tay cho chính tài liệu chuẩn của hệ."""
-    import re
-
     cap = {}
     for nguon in (SPIRIT_2025_PROVENANCE, PRISMA_P_2015_PROVENANCE):
         for gia_tri in nguon.values():
@@ -205,8 +204,6 @@ def cap_doi_pmid_he_thong() -> dict:
     Thêm 17/11/2026: hệ chèn các DOI của bảng G3 vào đề cương lắp G10 / bản thảo G7 nhiều chỗ KHÔNG kèm PMID ⇒ TLTK đề
     cương nộp không nhận ra là nguồn, trục trich_dan_tong_quan báo «dẫn nguồn chưa có trong TLTK». Tách hàm riêng để
     `cap_doi_pmid_tai_lieu_chuan` giữ bất biến «⊆ pmid_tai_lieu_chuan()» mà check_de_cuong R4 dựa vào."""
-    import re
-
     cap = dict(cap_doi_pmid_tai_lieu_chuan())
     try:
         import g3_quality_gate as G3Q  # noqa: PLC0415 — nạp trễ: g3_quality_gate kéo theo cổng/độ tươi
@@ -217,6 +214,35 @@ def cap_doi_pmid_he_thong() -> dict:
         if doi and re.fullmatch(r"\d{6,9}", pmid):
             cap.setdefault(doi.rstrip(".,;").lower(), pmid)
     return cap
+
+
+#: 24/12/2026 — mô-đun của hệ CHỈ dẫn tài liệu phương pháp và chuẩn báo cáo (đối chiếu tên cả 234 bài với PubMed: không
+#: bài nào là bằng chứng lâm sàng). Mô-đun có dẫn bài lâm sàng (thang điểm, dữ liệu đối chứng, bản thảo mẫu) không vào đây.
+MO_DUN_PHUONG_PHAP = (
+    "bien_the_thiet_ke", "co_mau_bien_the", "phan_tich_thiet_ke_dac_thu", "g1_design_blocks", "g1_quality_gate",
+    "g3_quality_gate", "g4_quality_gate", "run_g1_auto", "run_g2_auto", "run_g3_auto", "run_g4_auto",
+    "dinh_nghia_thay_the", "protocol_checklist_items", "chuan_bao_cao_items", "hon_hop", "du_bao_sai_lech",
+    "g4_bo_sung_muc_19", "tieu_chi_chuan_de_cuong", "kiem_chuan_de_cuong_theo_muc", "gia_dinh_mo_hinh", "pls_sem",
+    "goi_y_thiet_ke", "skill_standards", "tieu_chi_ban_thao")
+
+
+@lru_cache(maxsize=1)
+def pmid_phuong_phap_cua_he() -> frozenset:
+    """PMID của mọi tài liệu PHƯƠNG PHÁP và chuẩn báo cáo mà hệ dẫn (24/12/2026), đọc thẳng từ mã nguồn của
+    `MO_DUN_PHUONG_PHAP` và các mô-đun mô hình (`mo_hinh_*.py`) nên thêm nguồn mới không phải sửa danh sách.
+
+    Vì sao: bảng bằng chứng của đề cương nộp chỉ loại các bài ở `cap_doi_pmid_he_thong` (bảng căn cứ G3); 57 đề cương
+    giả lập vẫn xếp Hiemstra 2019, Gamble 2017, ROBINS-I, Seaman 2015… vào bảng «tài liệu liên quan đến đề tài» với loại
+    «Nghiên cứu quan sát» hay «Thử nghiệm ngẫu nhiên»."""
+    thu_muc = Path(__file__).resolve().parent
+    tap = set()
+    for tep in [thu_muc / f"{ten}.py" for ten in MO_DUN_PHUONG_PHAP] + sorted(thu_muc.glob("mo_hinh_*.py")):
+        if tep.is_file():
+            tap.update(a or b for a, b in _RE_PMID_TRONG_MA.findall(tep.read_text(encoding="utf-8")))
+    return frozenset(tap)
+
+
+_RE_PMID_TRONG_MA = re.compile(r"PMID[:\s]*(\d{6,9})|[\"'](\d{7,8})[\"']")
 
 
 def items_for_design(design_code: Optional[str]):

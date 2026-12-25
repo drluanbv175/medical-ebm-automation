@@ -70,7 +70,7 @@ import warnings
 from datetime import datetime
 from pathlib import Path
 from statistics import NormalDist
-from typing import Any
+from typing import Any, Iterable
 
 import numpy as np
 import pandas as pd
@@ -438,21 +438,39 @@ def _so_nhom_co_du_lieu(grp_data: dict) -> int:
 
 
 def table1_descriptive(df: pd.DataFrame, group_col: str, vars_: list, kiem_dinh_nen: bool = True,
-                       nguong_do_lech: float | None = None) -> dict:
+                       nguong_do_lech: float | None = None, nhieu_muc: Iterable[str] = (),
+                       cot_tong: str | None = None, thu_tu: Iterable[str] = ()) -> dict:
     """Tạo Bảng 1 đặc điểm mẫu theo nhóm.
+
+    `nhieu_muc`: biến mà phiếu có từ ba lựa chọn; mẫu chỉ gặp hai thì vẫn kể đủ các mức có người kèm số của từng mức
+    (25/12/2026: bảng từng in «Nơi phỏng vấn | 5 (25,0%)», không nói đếm nơi nào và người còn lại ở đâu).
+
+    `cot_tong`: tên của một cột thêm gồm MỌI người (người chưa xếp được vào cột nào vẫn nằm ở cột này); `thu_tu`: thứ
+    tự cột khi khác thứ tự mã nhóm (25/12/2026: bảng người mất dấu cạnh người đủ hai lần đo). Phép kiểm chỉ xét các
+    nhóm thật, không bao giờ xét cột tổng.
 
     `kiem_dinh_nen=False` (RCT — VÁ 04/10/2026, điều phối G4→G6): KHÔNG kiểm định ý nghĩa khác biệt đặc điểm nền giữa
     các nhóm ngẫu nhiên hoá — khác biệt nền trong RCT là do ngẫu nhiên theo định nghĩa, p-value nền vô nghĩa và gây
     hiểu sai (CONSORT 2010 giải thích & chi tiết, mục 15; Moher et al., BMJ 2010, PMID 20332511). SAP RCT do G4 sinh
     đã bỏ cột p ở Bảng 1; phân tích phải theo đúng SAP."""
-    groups = sorted(df[group_col].dropna().unique())
+    nhom_that = sorted(df[group_col].dropna().unique())
+    thuoc = {g: df[group_col] == g for g in nhom_that}
+    if cot_tong:
+        thuoc[cot_tong] = pd.Series(True, index=df.index)
+    groups = [g for g in (list(thu_tu) or list(thuoc)) if g in thuoc]
+    trong_bang = pd.Series(False, index=df.index)
+    for g in groups:
+        trong_bang |= thuoc[g]
     rows = []
     for var in vars_:
         if var == group_col or var not in df.columns:
             continue
         vtype = detect_var_type(df[var])
-        row = {"variable": var, "type": vtype, "n_thieu": int(df.loc[df[group_col].isin(groups), var].isna().sum())}
-        grp_data = {g: df.loc[df[group_col] == g, var] for g in groups}
+        if vtype == "binary" and var in nhieu_muc:
+            vtype = "categorical"
+        row = {"variable": var, "type": vtype, "n_thieu": int(df.loc[trong_bang, var].isna().sum())}
+        grp_data = {g: df.loc[thuoc[g], var] for g in groups}
+        so_sanh = {g: grp_data[g] for g in nhom_that if g in grp_data}
         if vtype == "binary":
             # 22/12/2026 (diễn tập C1a/BTM): mức được đếm lấy trên CẢ CỘT và ghi vào hàng. Lấy mức lớn nhất của từng
             # nhóm thì nhóm chỉ có mức 0 (vd không ca tử vong) in ra «50 (100.0%)»; không ghi mức thì «gioi 187 (48.6%)»
@@ -487,10 +505,10 @@ def table1_descriptive(df: pd.DataFrame, group_col: str, vars_: list, kiem_dinh_
                     row[f"grp_{g}"] += f" (⚠loại {n_inf} giá trị Inf)"
             if not kiem_dinh_nen:
                 row["test"] = KHONG_KIEM_DINH_NEN_RCT
-            elif len(groups) == 2 and _so_nhom_co_du_lieu(grp_data) < 2:
+            elif len(so_sanh) == 2 and _so_nhom_co_du_lieu(so_sanh) < 2:
                 row["test"] = KHONG_KIEM_DINH_MOT_NHOM
-            elif len(groups) == 2 and HAS_SCIPY:
-                comp = _compare_continuous(grp_data[groups[0]], grp_data[groups[1]])
+            elif len(so_sanh) == 2 and HAS_SCIPY:
+                comp = _compare_continuous(*so_sanh.values())
                 row["p"] = comp["p"]
                 row["test"] = comp["test"]
         elif vtype in ("binary", "categorical"):
@@ -516,17 +534,18 @@ def table1_descriptive(df: pd.DataFrame, group_col: str, vars_: list, kiem_dinh_
                     row[f"grp_{g}"] = "; ".join(f"{k}: {v}({v/len(s)*100:.0f}%)" for k, v in counts.items())
             if not kiem_dinh_nen:
                 row["test"] = KHONG_KIEM_DINH_NEN_RCT
-            elif len(groups) == 2 and _so_nhom_co_du_lieu(grp_data) < 2:
+            elif len(so_sanh) == 2 and _so_nhom_co_du_lieu(so_sanh) < 2:
                 row["test"] = KHONG_KIEM_DINH_MOT_NHOM
-            elif len(groups) == 2 and HAS_SCIPY:
+            elif len(so_sanh) == 2 and HAS_SCIPY:
                 comp = _compare_categorical(df[var], df[group_col])
                 row["p"] = comp["p"]
                 row["test"] = comp["test"]
         rows.append(row)
 
     # Tổng số mỗi nhóm
-    n_per_group = {g: int((df[group_col] == g).sum()) for g in groups}
-    return {"groups": [str(g) for g in groups], "n_per_group": n_per_group, "rows": rows}
+    n_per_group = {g: int(thuoc[g].sum()) for g in groups}
+    return {"groups": [str(g) for g in groups], "n_per_group": n_per_group, "rows": rows,
+            **({"cot_tong": cot_tong} if cot_tong else {})}
 
 
 def _thu_tu_muc(cot: pd.Series) -> list:
@@ -571,28 +590,57 @@ CA_BENH, NHOM_CHUNG = "ca bệnh", "chứng"
 KHONG_KIEM_DINH_GHEP_CAP = "không kiểm định (ca và chứng ghép cặp cá thể)"
 
 
+def dem_tu_doi_chung(df: pd.DataFrame, bo_ghep: str | None, ten: dict | None) -> dict | None:
+    """Thiết kế tự đối chứng khai ở G1 (`bien_the_thiet_ke.tu_doi_chung`): tên gọi của người và của dòng dữ liệu, kèm số
+    NGƯỜI và số DÒNG của lượt này. 24/12/2026 (đọc trọn bài ca bắt chéo): 298 người bệnh × 3 cửa sổ in thành «894 người
+    được phân tích». Không khai, hoặc lượt chạy không có cột mã người ⇒ None."""
+    if not ten or not bo_ghep or bo_ghep not in df.columns:
+        return None
+    return {**ten, "bo_ghep": bo_ghep, "n_nguoi": int(df[bo_ghep].nunique()), "n_dong": int(len(df))}
+
+
+def ly_do_khong_kiem_ghep(tu_doi_chung: dict | None = None) -> str:
+    """Lý do Bảng 1 không kiểm định khi dữ liệu có bộ ghép: phép kiểm hai mẫu độc lập bỏ qua bộ ghép."""
+    return (f"không kiểm định (các {tu_doi_chung['dong']} của cùng một người)" if tu_doi_chung
+            else KHONG_KIEM_DINH_GHEP_CAP)
+
+
 def theo_tinh_trang_benh(df: pd.DataFrame, outcome: str, group: str, vars_: list, ghep_ca_the: bool = False,
-                         nguong_do_lech: float | None = None) -> dict | None:
+                         nguong_do_lech: float | None = None, tu_doi_chung: dict | None = None) -> dict | None:
     """Đề tài bệnh–chứng: `table1` (phơi nhiễm rồi các biến nền, theo nhóm ca bệnh/chứng, khuôn `bang1_cho_tom_tat`) và
     `phoi_nhiem` (số, mẫu số, phần trăm người ở mức phơi nhiễm trong từng nhóm; chỉ khi phơi nhiễm có hai mức). Mức phơi
-    nhiễm là nhóm thứ hai của kết quả thô (`groups[1]`) để cùng chiều với OR. Kết cục không có đúng hai mức ⇒ None."""
+    nhiễm là nhóm thứ hai của kết quả thô (`groups[1]`) để cùng chiều với OR. Kết cục không có đúng hai mức ⇒ None.
+
+    `tu_doi_chung` (`dem_tu_doi_chung`): mỗi người là đối chứng của chính mình ⇒ hai cột là hai loại cửa sổ, chỉ mang
+    phơi nhiễm và các biến ĐỔI theo cửa sổ; đặc điểm không đổi của người bệnh ra bảng riêng một cột `dac_diem_nguoi`,
+    đếm theo người (24/12/2026: tuổi, giới của cùng 298 người từng in hai cột giống hệt nhau, «ca» và «chứng»)."""
     if outcome not in df.columns or group not in df.columns:
         return None
     muc_kc = sorted(df[outcome].dropna().unique())
     if len(muc_kc) != 2:
         return None
+    ten_ca, ten_chung = (tu_doi_chung["ca"], tu_doi_chung["chung"]) if tu_doi_chung else (CA_BENH, NHOM_CHUNG)
     d = df.loc[df[outcome].notna()]
-    d = d.assign(_ca_chung=[CA_BENH if v == muc_kc[1] else NHOM_CHUNG for v in d[outcome]])
+    d = d.assign(_ca_chung=[ten_ca if v == muc_kc[1] else ten_chung for v in d[outcome]])
     bien = [group, *[v for v in vars_ if v not in (group, outcome)]]
+    khong_doi: list = []
+    if tu_doi_chung:
+        theo_nguoi = d.groupby(tu_doi_chung["bo_ghep"])
+        khong_doi = [v for v in bien if v != group and bool((theo_nguoi[v].nunique() <= 1).all())]
+        bien = [v for v in bien if v not in khong_doi]
     t1 = table1_descriptive(d, "_ca_chung", bien, kiem_dinh_nen=not ghep_ca_the, nguong_do_lech=nguong_do_lech)
     if ghep_ca_the:  # phép kiểm hai mẫu độc lập bỏ qua bộ ghép; so sánh nằm ở mô hình có điều kiện
         for r in t1["rows"]:
-            r["test"] = KHONG_KIEM_DINH_GHEP_CAP
+            r["test"] = ly_do_khong_kiem_ghep(tu_doi_chung)
     ra = {"ket_cuc": outcome, "bien_phoi_nhiem": group, "table1": bang1_cho_tom_tat(t1)}
+    if khong_doi:
+        nguoi = theo_nguoi[khong_doi].first().assign(_nhom_bang1=NHOM_TOAN_BO)
+        ra["dac_diem_nguoi"] = bang1_cho_tom_tat(table1_descriptive(nguoi, "_nhom_bang1", khong_doi,
+                                                                    nguong_do_lech=nguong_do_lech))
     muc_pn = sorted(d[group].dropna().unique())
     if len(muc_pn) == 2:
         dem = {}
-        for ten in (CA_BENH, NHOM_CHUNG):
+        for ten in (ten_ca, ten_chung):
             s = d.loc[d["_ca_chung"] == ten, group].dropna()
             k = int((s == muc_pn[1]).sum())
             dem[ten] = {"n": int(len(s)), "events": k, "pct": round(k / len(s) * 100, 1) if len(s) else None}
@@ -1043,6 +1091,8 @@ def _firth_dk_toi_uu(bos: list, p: int, co_dinh: dict | None = None, b0: np.ndar
         b[j] = v
     tu_do = [j for j in range(p) if j not in co_dinh]
     l_cu = _hop_ly_phat_dk(bos, b)
+    if not tu_do:  # mô hình một hệ số: kiểm định β = 0 và khoảng hồ sơ cố định HẾT hệ số, không còn gì để tối ưu
+        return b, l_cu, True
     for _ in range(so_vong):
         _ll, U, I_, K = _mo_men_dk(bos, b)
         diem = (U + 0.5 * np.einsum("ij,jir->r", np.linalg.inv(I_), K))[tu_do]
@@ -1128,15 +1178,36 @@ def firth_conditional_logit_model(df: pd.DataFrame, outcome_col: str, group_col:
             "kiem_dinh": "tỷ số hợp lý phạt có điều kiện, χ²(1)"}
 
 
+def them_tho_firth_dk(bch: dict, df: pd.DataFrame, outcome_col: str, group_col: str, covariates: list,
+                      bo_ghep_col: str, nhom_gia: dict | None = None) -> dict:
+    """OR thô CÓ ĐIỀU KIỆN (mô hình chỉ có phơi nhiễm, cũng phạt Firth) trên ĐÚNG tập ca của mô hình hiệu chỉnh, ghi ở
+    `crude`; không tính được thì `crude_loi`. 24/12/2026: STROBE mục 16a đòi ước lượng chưa hiệu chỉnh đi cùng ước lượng
+    hiệu chỉnh, mà bài ghép cặp có biến cố hiếm chỉ còn OR của bảng 2 × 2 bỏ qua bộ ghép. Mô hình vốn chỉ có phơi nhiễm
+    thì chính nó là số thô."""
+    hb = DV.hiep_bien_co(covariates, df.columns)
+    if bch.get("error") or not bch.get("results") or not hb:
+        return bch
+    du = df.dropna(subset=[outcome_col, *_cot_nhom(group_col, nhom_gia), *hb, bo_ghep_col])
+    tho = firth_conditional_logit_model(du, outcome_col, group_col, [], bo_ghep_col, nhom_gia=nhom_gia)
+    if tho.get("error"):
+        return {**bch, "crude_loi": tho["error"]}
+    return {**bch, "crude": tho["results"], **({"nhom_phan_loai_tho": tho[NM.KHOA]} if tho.get(NM.KHOA) else {})}
+
+
 def format_firth_text(bch: dict) -> list[str]:
     """Các dòng Bảng 4b cho phương pháp Firth (OR hợp lý phạt + KTC hồ sơ + p tỷ số hợp lý phạt)."""
     dong = [f"  n = {bch.get('n')} | số biến cố = {bch.get('so_bien_co')} | số tham số = {bch.get('so_tham_so')}",
-            f"  KTC: {bch.get('ktc')} · p: {bch.get('kiem_dinh')}",
-            f"  {'Biến số':<28} {'OR (Firth)':>12}  {'95%CI':>22}  {'p':>8}", "  " + "-" * 60]
-    for r in bch.get("results") or []:
-        lo, hi = r["CI_95"]
-        ci = f"{'?' if lo is None else lo}–{'?' if hi is None else hi}"
-        dong.append(f"  {r['variable'][:28]:<28} {r['OR_adj']:>12}  {ci:>22}  {p_trong_bang(r['p']):>8}")
+            f"  KTC: {bch.get('ktc')} · p: {bch.get('kiem_dinh')}"]
+    for ten, ds in (("OR (Firth)", bch.get("results") or []), ("OR thô (Firth)", bch.get("crude") or [])):
+        if not ds:
+            continue
+        dong += [f"  {'Biến số':<28} {ten:>14}  {'95%CI':>22}  {'p':>8}", "  " + "-" * 60]
+        for r in ds:
+            lo, hi = r["CI_95"]
+            ci = f"{'?' if lo is None else lo}–{'?' if hi is None else hi}"
+            dong.append(f"  {r['variable'][:28]:<28} {r['OR_adj']:>14}  {ci:>22}  {p_trong_bang(r['p']):>8}")
+    if bch.get("crude_loi"):
+        dong.append(f"  OR thô (chỉ phơi nhiễm) không tính được: {bch['crude_loi']}")
     return dong + NM.dong_khoi(bch.get(NM.KHOA))
 
 
@@ -2569,12 +2640,18 @@ def _mi_tu_lap(df: pd.DataFrame, outcome_col: str, predictors: list, outcome_typ
                 cot.append(x if m is None else (x == m).astype(float))
                 ten.append(cot_at[c] if m is None else f"C({cot_at[c]})[T.{m}]")
         try:
-            kq = CT.khop(thoi_gian, d[cot_at[outcome_col]].to_numpy(), np.column_stack(cot), cox["trung_thoi_diem"])
+            kq = CT.khop(thoi_gian, d[cot_at[outcome_col]].to_numpy(), np.column_stack(cot), cox["trung_thoi_diem"],
+                         cum=cum_cox)
         except CT.KhongHoiTu as exc:
             raise LoiGanDaTri(f"mô hình Cox không hội tụ ở một bộ gán: {exc}") from exc
         return ten, kq["beta"], kq["V"]
 
     thoi_gian = so[cox["thoi_gian"]].to_numpy(float) if cox else None
+    cum_cox = None  # 24/12/2026: phương sai trong từng bộ theo cụm (hoặc cấp người bệnh), như mô hình ca đầy đủ
+    if cox and cluster_col:
+        cum_cox = data[cluster_col].map(nhan_cum).to_numpy(dtype=str)
+    elif cox and cox.get("vung_ca_nhan"):
+        cum_cox = np.arange(len(data))
 
     def khop(d: pd.DataFrame, cong_thuc: str):
         if poisson:
@@ -2611,9 +2688,9 @@ def _mi_tu_lap(df: pd.DataFrame, outcome_col: str, predictors: list, outcome_typ
             hiep_ps.append(v_r * he_so_phuong_sai_cum(so_cum, so_cum_ps)
                            if dem_cum_co_ma and cluster_col and not khong_ktc else v_r)
         q_bar, se, lam = _gop_rubin(he_so, hiep_ps)
-        if cluster_col:
+        if cluster_col and not cox:
             ci, pvals = _suy_luan_t_cum(q_bar, se, so_cum)
-        else:
+        else:  # Cox theo cụm suy luận bằng phân phối chuẩn như mô hình ca đầy đủ và như R coxph
             z = float(sp_stats.norm.ppf(0.975))
             ci = np.column_stack([q_bar - z * se, q_bar + z * se])
             pvals = 2 * sp_stats.norm.sf(np.abs(q_bar / se))
@@ -2627,7 +2704,7 @@ def _mi_tu_lap(df: pd.DataFrame, outcome_col: str, predictors: list, outcome_typ
         if nhom_gia and predictors[0] in ds_bien:
             j = [i for i, t in enumerate(ten_tham_so) if ten_goc(t) in nhom_gia["ten"]]
             kd = ({"khong_ktc": khong_ktc} if khong_ktc else {"loi": DONG_KHONG_HOI_TU} if ly_do
-                  else _kiem_chung_mi(he_so, hiep_ps, j, so_cum - 1 if cluster_col else None))
+                  else _kiem_chung_mi(he_so, hiep_ps, j, so_cum - 1 if cluster_col and not cox else None))
             if cox and not ly_do:  # như mô hình chung ca đầy đủ: HR của MỌI cặp nhóm, không chỉ so với nhóm tham chiếu
                 cap_cox[tuple(ds_bien)] = cap_nhom_cox(he_so, hiep_ps, j)
         return ten_tham_so, q_bar, se, lam, ci, pvals, ly_do, kd
@@ -2805,8 +2882,8 @@ def multiple_imputation_model(df: pd.DataFrame, outcome_col: str, group_col: str
     predictors = [group_col] + available_covs
     loai_thieu_tg = 0
     if cox:
-        if cluster_col or bo_ghep:
-            return {"error": "gán đa trị cho mô hình Cox chưa hỗ trợ phân tích theo cụm hoặc theo bộ ghép",
+        if bo_ghep:
+            return {"error": "gán đa trị cho mô hình Cox chưa hỗ trợ phân tích theo bộ ghép",
                     "note": "[CẦN THỐNG KÊ VIÊN]"}
         DV.kiem_01(df[outcome_col], outcome_col, "gán đa trị — biến cố", song_con=True)
         tg = pd.to_numeric(df[cox["thoi_gian"]], errors="coerce")
@@ -2816,6 +2893,8 @@ def multiple_imputation_model(df: pd.DataFrame, outcome_col: str, group_col: str
         if not len(df) or not (df[outcome_col] == 1).any():
             return {"error": "không có biến cố nào ở người có đủ thời gian theo dõi"}
         df[COT_NGUY_CO_TICH_LUY] = nguy_co_tich_luy(tg[du], df[outcome_col])
+        if cluster_col and len(set(df[cluster_col].dropna().map(nhan_cum))) < 2:
+            return {"error": f"cột cụm «{cluster_col}» có dưới 2 cụm", "note": "[CẦN THỐNG KÊ VIÊN]"}
     if poisson or bo_ghep or outcome_type == "binary":
         DV.kiem_01(df[outcome_col], outcome_col, "gán đa trị — kết cục")
     analysis_cols = [outcome_col] + predictors
@@ -2925,7 +3004,7 @@ def multiple_imputation_model(df: pd.DataFrame, outcome_col: str, group_col: str
     if cluster_col:
         g = dem["so_cum"]
         out_tl.update(cov_type="cluster", cluster={"cot": cluster_col, **(dem if dem_cum_co_ma else {"so_cum": g})},
-                      canh_bao=[_ghi_chu_so_cum(g)])
+                      canh_bao=([canh_bao_it_cum_cox(g)] if g < SO_CUM_IT_COX else []) if cox else [_ghi_chu_so_cum(g)])
         if loai_thieu_cum:
             out_tl["loai_thieu_ma_cum"] = loai_thieu_cum
     return out_tl
@@ -2943,7 +3022,8 @@ def multiple_imputation_model(df: pd.DataFrame, outcome_col: str, group_col: str
 def survival_model(df: pd.DataFrame, time_col: str, event_col: str,
                     group_col: str, covariates: list, xu_ly_ph: bool = False,
                     rmst_tau: float | None = None, trung_thoi_diem: str = "efron",
-                    cox_nhieu_nhanh: str | None = None, *, nhom_phan_loai: bool = False) -> dict:
+                    cox_nhieu_nhanh: str | None = None, *, nhom_phan_loai: bool = False,
+                    cluster_col: str | None = None, vung_ca_nhan: bool = False) -> dict:
     """Cox proportional-hazards THẬT (lifelines.CoxPHFitter) — mô hình thô (chỉ
     group_col) rồi hiệu chỉnh (thêm covariates nếu có). EPV (Events-Per-Variable,
     Peduzzi 1995 — SỬA 2026-07-24, vòng lặp kiểm tra-hoàn thiện vòng 22, phát hiện
@@ -2957,7 +3037,11 @@ def survival_model(df: pd.DataFrame, time_col: str, event_col: str,
     23/12/2026 — hai lựa chọn SAP §4 định trước (cox_cach_tinh, kiểm chéo R survival): `trung_thoi_diem="breslow"` và
     `cox_nhieu_nhanh="chung"` (biến nhóm từ ba mức: MỘT mô hình, HR từng cặp ở khoá `cap`). Không khai ⇒ đường mặc định
     lifelines Efron, kết quả giữ nguyên từng khoá. `nhom_phan_loai` (đặc tả `kieu_nhom` = phan_loai) ⇒ cùng mô hình
-    chung đó, nhận cả biến nhóm hai mức."""
+    chung đó, nhận cả biến nhóm hai mức.
+
+    24/12/2026 — `cluster_col` (SAP phân tích theo cụm) ⇒ HR giữ nguyên, KTC và p theo phương sai sandwich Lin–Wei cộng
+    trong cụm, như R `coxph(…, cluster = )`. `vung_ca_nhan` (quy tắc ít cụm của SAP chuyển về cấp người bệnh) ⇒ cùng
+    công thức, mỗi người một cụm. Khoá `cum` ghi cột, số cụm, cỡ cụm."""
     if not HAS_LIFELINES:
         return {
             "error": "lifelines chưa cài. Chạy: pip install lifelines",
@@ -2966,7 +3050,8 @@ def survival_model(df: pd.DataFrame, time_col: str, event_col: str,
     from lifelines import CoxPHFitter
 
     avail_covs = DV.hiep_bien_co(covariates, df.columns)
-    essential = [time_col, event_col, group_col] + avail_covs
+    essential = list(dict.fromkeys([time_col, event_col, group_col] + avail_covs
+                                   + ([cluster_col] if cluster_col else [])))
     DV.kiem_01(df[event_col], event_col, "Cox — biến cố", song_con=True)
     data = df[essential].dropna()
     data = data.assign(**{event_col: DV.ve_so_01(data[event_col])})
@@ -2981,9 +3066,18 @@ def survival_model(df: pd.DataFrame, time_col: str, event_col: str,
             f"Số biến cố {n_events} có thể không đủ EPV cho {n_predictors} biến dự "
             f"báo (cần ≥ 10 biến cố/biến — Peduzzi 1995, J Clin Epidemiol 1995;48(12):1503-1510)."
         )
-    if trung_thoi_diem != "efron" or cox_nhieu_nhanh or nhom_phan_loai:
+    cum = data[cluster_col].map(nhan_cum).to_numpy(dtype=str) if cluster_col else np.arange(n) if vung_ca_nhan else None
+    if cluster_col:
+        co = pd.Series(cum).value_counts()
+        result["cum"] = {"cot": cluster_col, "so_cum": int(co.size), "co_nho_nhat": int(co.min()),
+                         "co_lon_nhat": int(co.max()), "phuong_sai": "sandwich Lin–Wei theo cụm"}
+        if co.size < SO_CUM_IT_COX:
+            result["canh_bao_cum"] = canh_bao_it_cum_cox(int(co.size))
+    elif vung_ca_nhan:
+        result["cum"] = {"cot": None, "so_cum": n, "phuong_sai": "sandwich Lin–Wei cấp người bệnh"}
+    if trung_thoi_diem != "efron" or cox_nhieu_nhanh or nhom_phan_loai or cum is not None:
         return _cox_cach_tinh_sap(result, data, time_col, event_col, group_col, avail_covs, trung_thoi_diem,
-                                  cox_nhieu_nhanh, xu_ly_ph, rmst_tau, nhom_phan_loai=nhom_phan_loai)
+                                  cox_nhieu_nhanh, xu_ly_ph, rmst_tau, nhom_phan_loai=nhom_phan_loai, cum=cum)
 
     def _schoenfeld(cph, cols: list) -> dict:
         """Kiểm định phần dư Schoenfeld (Grambsch & Therneau 1994, Biometrika 81:515–526) cho giả định nguy cơ tỷ lệ —
@@ -3043,7 +3137,7 @@ def survival_model(df: pd.DataFrame, time_col: str, event_col: str,
 
 def _cox_cach_tinh_sap(result: dict, data: pd.DataFrame, time_col: str, event_col: str, group_col: str, covs: list,
                        trung_thoi_diem: str, cox_nhieu_nhanh: str | None, xu_ly_ph: bool,
-                       rmst_tau: float | None, *, nhom_phan_loai: bool = False) -> dict:
+                       rmst_tau: float | None, *, nhom_phan_loai: bool = False, cum: np.ndarray | None = None) -> dict:
     """Cox theo cách tính SAP §4 định trước (23/12/2026). Cùng khuôn khoá với đường mặc định; mô hình chung thay `HR`
     đơn bằng `cap` (HR từng cặp nhóm) + `wald_chung`, và luôn ghi `cach_tinh` để bảng, cổng G6 và bản thảo in đúng cách
     đã dùng. Không hội tụ ⇒ `crude_error`/`adjusted_error`, không trả số dở dang."""
@@ -3053,7 +3147,9 @@ def _cox_cach_tinh_sap(result: dict, data: pd.DataFrame, time_col: str, event_co
     if trung_thoi_diem not in CT.CACH or cox_nhieu_nhanh not in (None, "", "chung"):
         raise ValueError(f"cách tính Cox không hợp lệ: {trung_thoi_diem!r}, {cox_nhieu_nhanh!r}")
     chung_nhom = bool(cox_nhieu_nhanh or nhom_phan_loai)  # hai cách khai, MỘT mô hình
-    result.update({"trung_thoi_diem": trung_thoi_diem, "cach_tinh": CT.mo_ta(trung_thoi_diem, chung_nhom)})
+    ps = "" if cum is None else ("sai số chuẩn sandwich theo cụm" if (result.get("cum") or {}).get("cot") else
+                                 "sai số chuẩn sandwich cấp người bệnh")
+    result.update({"trung_thoi_diem": trung_thoi_diem, "cach_tinh": CT.mo_ta(trung_thoi_diem, chung_nhom, ps)})
     muc = sorted(float(x) for x in data[group_col].unique())
     if nhom_phan_loai:
         result["kieu_nhom"] = "phan_loai"
@@ -3101,7 +3197,7 @@ def _cox_cach_tinh_sap(result: dict, data: pd.DataFrame, time_col: str, event_co
         ten_cot = [f"{group_col}_{m:g}" for m in muc[1:]] if chung_nhom else [group_col]
         if loi := DV.loi_thieu_hang(pd.DataFrame(X, columns=ten_cot + hiep_bien)):
             raise DV.LoiDauVao(loi)
-        kq = CT.khop(t, e, X, trung_thoi_diem)
+        kq = CT.khop(t, e, X, trung_thoi_diem, cum=cum)
         b, se = kq["beta"], np.sqrt(np.diag(kq["V"]))
         ly_do = []
         for i in range(len(b)):
@@ -3158,6 +3254,9 @@ def chay_xu_ly_ph(result: dict, data: pd.DataFrame, time_col: str, event_col: st
     if p >= 0.05:
         return {"khong_can": True, "ly_do": f"Schoenfeld biến nhóm p = {p} ≥ 0,05 (mô hình {loai}) — giả định nguy cơ "
                                             "tỷ lệ giữ, HR của mô hình chính là kết quả"}
+    if result.get("cum"):  # Cox theo log t và RMST của bộ máy chưa có phương sai theo cụm
+        return {"error": f"Schoenfeld biến nhóm {p_lien_dong(p)} (dưới 0,05) trong mô hình Cox theo cụm — bộ máy chưa "
+                         "có cách xử lý vi phạm nguy cơ tỷ lệ kèm phương sai theo cụm"}
     phan_loai = bool(result.get("cox_nhieu_nhanh") or result.get("kieu_nhom") == "phan_loai")
     if phan_loai and data[group_col].nunique() > 2:  # hai cách xử lý dưới đây chỉ định nghĩa cho biến nhóm HAI mức
         return {"error": f"Schoenfeld biến nhóm {p_lien_dong(p)} (dưới 0,05) trong mô hình Cox chung nhiều nhóm — bộ "
@@ -3178,6 +3277,15 @@ def chay_xu_ly_ph(result: dict, data: pd.DataFrame, time_col: str, event_col: st
     except Exception as exc:  # noqa: BLE001
         ra["rmst"] = {"error": f"{type(exc).__name__}: {exc}"}
     return ra
+
+
+#: dưới chừng này cụm, phương sai sandwich của Cox (không có hệ số chỉnh, như R) thiên thấp rõ ⇒ kèm cảnh báo
+SO_CUM_IT_COX = 40
+
+
+def canh_bao_it_cum_cox(so_cum: int) -> str:
+    return (f"chỉ có {so_cum} cụm (dưới {SO_CUM_IT_COX}): phương sai sandwich thiên thấp khi ít cụm, khoảng tin cậy có "
+            "thể hẹp hơn thực tế")
 
 
 #: biến định lượng có nhiều hơn chừng này giá trị khác nhau không phải là «nhóm» của Kaplan–Meier
@@ -3202,39 +3310,67 @@ def moc_nguy_co_tich_luy(thoi_gian: list) -> float | None:
 def nguy_co_tai_moc(nhom: dict, time_col: str) -> dict | None:
     """Nguy cơ tuyệt đối đi kèm HR (STROBE 2007 mục 14c, 15, 16c; 24/12/2026): ở mốc `moc_nguy_co_tich_luy`, mỗi nhóm có
     1 − Kaplan–Meier với KTC 95% log-log, số người còn theo dõi, tổng thời gian theo dõi; hai nhóm thì thêm hiệu số nguy
-    cơ (phương sai Greenwood). Số THÔ, chưa hiệu chỉnh. Trước ngày này bài sống còn chỉ có HR và «chưa đạt trung vị»."""
+    cơ (phương sai Greenwood). Số THÔ, chưa hiệu chỉnh. Trước ngày này bài sống còn chỉ có HR và «chưa đạt trung vị».
+    Phần tử thứ ba của mỗi nhóm (mã cụm) có mặt ⇒ phương sai infinitesimal jackknife theo cụm; hiệu số cộng ảnh hưởng
+    của hai nhóm trong từng cụm, vì một cụm có thể có người ở cả hai nhóm."""
     import bieu_do_song_con as SC  # noqa: PLC0415 — cùng phép Kaplan–Meier với hình của bài
 
-    moc = moc_nguy_co_tich_luy([t for t, _e in nhom.values()])
+    moc = moc_nguy_co_tich_luy([x[0] for x in nhom.values()])
     if moc is None:
         return None
-    ra, ps = {}, []
-    for g, (t, e) in nhom.items():
+    theo_cum = all(len(x) > 2 for x in nhom.values())
+    ra, ps, ah = {}, [], []
+    for g, (t, e, *cum) in nhom.items():
         t, e = np.asarray(t, dtype=float), np.asarray(e, dtype=int)
-        km = SC.kaplan_meier(t, e)
+        km = SC.kaplan_meier(t, e, cum=cum[0] if theo_cum else None)
         d = SC.tai_moc(km, t, [moc])[0]
         s = d["S"]
         green = sum(b / (n * (n - b)) for u, n, b in zip(km["t"], km["n_nguy_co"], km["so_bien_co"])
                     if u <= moc and n > b)
         ps.append((1 - s, s * s * float(green)))
+        if theo_cum:
+            i = int(np.searchsorted(km["t"], moc, side="right")) - 1
+            ah.append({} if i < 0 else dict(zip(km["ma_cum"].tolist(), (s * km["anh_huong_H"][i]).tolist())))
         ci = None if np.isnan(d["lo"]) else [round(1 - d["hi"], 5), round(1 - d["lo"], 5)]
         ra[str(g)] = {"nguy_co": round(1 - s, 5), "CI_95": ci, "n_con_theo_doi": d["n_nguy_co"],
                       "tong_thoi_gian": round(float(t.sum()), 1)}
     kq = {"moc": int(moc) if moc == int(moc) else moc, "cot_thoi_gian": time_col, "groups": ra,
           "quy_tac": "mốc muộn nhất mà mỗi nhóm còn ít nhất 10% số người (không dưới 10 người) đang được theo dõi",
-          "phuong_phap": "1 − Kaplan–Meier, KTC 95% log-log; hiệu số theo phương sai Greenwood; chưa hiệu chỉnh"}
+          "phuong_phap": "1 − Kaplan–Meier, KTC 95% log-log; "
+                         + ("phương sai infinitesimal jackknife theo cụm; chưa hiệu chỉnh" if theo_cum else
+                            "hiệu số theo phương sai Greenwood; chưa hiệu chỉnh")}
     if len(ps) == 2:
         (r0, v0), (r1, v1) = ps
         h, se = r1 - r0, float(np.sqrt(v0 + v1))
+        if theo_cum:
+            se = float(np.sqrt(sum((ah[1].get(c, 0.0) - ah[0].get(c, 0.0)) ** 2 for c in {*ah[0], *ah[1]})))
         kq["hieu"] = {"uoc_luong": round(h, 5), "CI_95": [round(h - 1.959964 * se, 5), round(h + 1.959964 * se, 5)]}
     return kq
 
 
+def thoi_gian_theo_doi(nhom: dict, time_col: str, tach_nhom: bool = True) -> dict:
+    """Tổng, trung vị và khoảng của thời gian theo dõi (STROBE 2007 mục 14c), toàn mẫu và theo nhóm (25/12/2026). Bảng
+    Kaplan–Meier chỉ có tổng theo nhóm nên bài sống còn không có câu nào nói người bệnh được theo dõi bao lâu. Trung vị
+    là trung vị thời gian QUAN SÁT ĐƯỢC tới biến cố hoặc kiểm duyệt, không phải trung vị sống còn."""
+    dai = {g: np.asarray(x[0], dtype=float) for g, x in nhom.items()}
+    tat = np.concatenate(list(dai.values())) if dai else np.array([])
+    if not tat.size:
+        return {}
+    ra = {"cot": time_col, "tong": round(float(tat.sum()), 1), "trung_vi": round(float(np.median(tat)), 2),
+          "khoang": [round(float(tat.min()), 2), round(float(tat.max()), 2)]}
+    if tach_nhom:
+        ra["nhom"] = {str(g): {"tong": round(float(t.sum()), 1), "trung_vi": round(float(np.median(t)), 2)}
+                      for g, t in dai.items() if t.size}
+    return ra
+
+
 def kaplan_meier_summary(df: pd.DataFrame, time_col: str, event_col: str,
-                          group_col: str, out_path: Path = None) -> dict:
+                          group_col: str, out_path: Path = None, cluster_col: str | None = None) -> dict:
     """Kaplan-Meier median survival theo nhóm + log-rank test THẬT (lifelines) —
     cùng phép tính run_g6_auto.py::plot_km. Vẽ đường cong (PNG) nếu matplotlib có
-    sẵn và out_path được cấp — KHÔNG bắt buộc, script vẫn trả số liệu nếu thiếu."""
+    sẵn và out_path được cấp — KHÔNG bắt buộc, script vẫn trả số liệu nếu thiếu.
+    `cluster_col` (24/12/2026) ⇒ nguy cơ tại mốc có KTC theo cụm; log-rank không tính vì coi mọi người độc lập, so hai
+    nhóm đọc ở mô hình Cox thô với sai số theo cụm."""
     if not HAS_LIFELINES:
         return {"error": "lifelines chưa cài. Chạy: pip install lifelines"}
     from lifelines import KaplanMeierFitter
@@ -3245,14 +3381,17 @@ def kaplan_meier_summary(df: pd.DataFrame, time_col: str, event_col: str,
     groups = sorted(df[group_col].dropna().unique())
     if len(groups) > KM_SO_NHOM_TOI_DA and pd.api.types.is_numeric_dtype(df[group_col]):
         # 23/12/2026: phơi nhiễm định lượng (số tháng dùng thuốc, trên 1 SD) từng ra bảng 73 «nhóm»
-        return {"groups": {}, "bo_qua": f"{group_col} là biến định lượng ({len(groups)} giá trị khác nhau) nên không "
-                                        "ước lượng Kaplan–Meier và log-rank theo từng giá trị; đọc ở mô hình Cox"}
+        ra = {"groups": {}, "bo_qua": f"{group_col} là biến định lượng ({len(groups)} giá trị khác nhau) nên không "
+                                      "ước lượng Kaplan–Meier và log-rank theo từng giá trị; đọc ở mô hình Cox"}
+        td = thoi_gian_theo_doi({"": (df[[time_col, event_col, group_col]].dropna()[time_col].tolist(),)}, time_col,
+                                tach_nhom=False)
+        return {**ra, "theo_doi": td} if td else ra
     per_group = {}
     fitted = {}
     du_lieu_nhom: dict = {}
     warnings_km: list[str] = []
     for g in groups:
-        sub = df[df[group_col] == g][[time_col, event_col]].dropna()
+        sub = df[df[group_col] == g][[time_col, event_col] + ([cluster_col] if cluster_col else [])].dropna()
         if sub.empty:
             # SỬA 2026-09-03 (Workflow đối kháng đa-agent vòng 2, phát hiện MEDIUM):
             # trước đây `continue` lặng lẽ bỏ qua nhóm này — format_survival_text()
@@ -3277,15 +3416,21 @@ def kaplan_meier_summary(df: pd.DataFrame, time_col: str, event_col: str,
                 None if pd.isna(median) or np.isinf(median) else round(float(median), 2)
             ),
         }
-        du_lieu_nhom[str(g)] = (sub[time_col].tolist(), sub[event_col].tolist())
+        du_lieu_nhom[str(g)] = (sub[time_col].tolist(), sub[event_col].tolist(),
+                                *([sub[cluster_col].map(nhan_cum).to_numpy(dtype=str)] if cluster_col else []))
 
     result = {"groups": per_group}
+    if td := thoi_gian_theo_doi(du_lieu_nhom, time_col):
+        result["theo_doi"] = td
     if warnings_km:
         result["warnings"] = warnings_km
     nc = nguy_co_tai_moc(du_lieu_nhom, time_col) if len(du_lieu_nhom) == len(groups) else None
     if nc:
         result["nguy_co_tich_luy"] = nc
-    if len(groups) == 2:
+    if cluster_col:
+        result["logrank_khong_tinh"] = ("log-rank coi mọi người độc lập nên không tính khi phân tích theo cụm; so hai "
+                                        "nhóm đọc ở mô hình Cox thô")
+    elif len(groups) == 2:
         g0, g1 = groups
         s0 = df[df[group_col] == g0][[time_col, event_col]].dropna()
         s1 = df[df[group_col] == g1][[time_col, event_col]].dropna()
@@ -3304,7 +3449,7 @@ def kaplan_meier_summary(df: pd.DataFrame, time_col: str, event_col: str,
             fig, ax = plt.subplots(figsize=(7, 4.6))
             colors = ["#2E9FDF", "#E7B800", "#66C2A5", "#FC8D62"]
             for (g, kmf), color in zip(fitted.items(), colors):
-                kmf.plot_survival_function(ax=ax, color=color, ci_show=True)
+                kmf.plot_survival_function(ax=ax, color=color, ci_show=not cluster_col)  # dải Greenwood bỏ qua cụm
             if "logrank_p" in result:
                 ax.text(0.65, 0.08, f"Log-rank: {BDC.p_chu(result['logrank_p'])}",
                         transform=ax.transAxes,
@@ -4039,7 +4184,7 @@ NHOM_TOAN_BO = "Toàn bộ"
 # 22/11/2026: «ma_dang_ky» — mã đăng ký thử nghiệm của bảng trích xuất tổng quan (định danh báo cáo nguồn, PRISMA 2020
 # mục 17), không phải đặc điểm để đếm tần suất
 _COT_DINH_DANH_BANG1 = frozenset({"record_id", "ma_nguoi_tham_gia", "study_id", "transcript_id", "ma_phieu",
-                                  "ma_dang_ky"})
+                                  "ma_dang_ky", "trich_dan"})
 
 
 def _la_cot_ngay_thang(ten: str, cot: pd.Series) -> bool:
@@ -4052,6 +4197,28 @@ def _la_cot_ngay_thang(ten: str, cot: pd.Series) -> bool:
     s = cot.dropna()
     ma = pd.api.types.is_numeric_dtype(s) and s.nunique() <= 10 and bool((s.astype(float) % 1 == 0).all())
     return not ma
+
+
+def cot_thu_tu_trong_bo(df: pd.DataFrame, bo_ghep: str, toi_thieu: int = 10) -> list:
+    """Cột chỉ đánh số các dòng của bộ ghép: trong mỗi bộ không trị nào lặp lại, và cả tệp chỉ có đúng bấy nhiêu trị như
+    số dòng của bộ lớn nhất. Dưới `toi_thieu` bộ thì không kết luận (một biến hai mức có thể tình cờ khác nhau ở mọi
+    cặp)."""
+    nhom = df.groupby(bo_ghep)
+    co = nhom.size()
+    if len(co) < toi_thieu or co.max() < 2:
+        return []
+    return [c for c in df.columns if c != bo_ghep and df[c].notna().all() and df[c].nunique() == co.max()
+            and bool((nhom[c].nunique() == co).all())]
+
+
+def cot_ma_bang1(df: pd.DataFrame, bo_ghep: str | None, cot_cum: str | None, da_khai: bool) -> tuple:
+    """Cột MÃ không phải đặc điểm của người nên không vào Bảng 1: mã bộ ghép (luôn bỏ), cột đánh số thứ tự dòng trong
+    bộ ghép (cửa sổ thứ mấy, chứng thứ mấy) và mã cụm có trên 10 mức khi SAP không tự khai biến của bảng. 24/12/2026:
+    năm bài ghép cặp in «Mã bộ ghép: 149,50 [75,00–224,00]»."""
+    ra = [bo_ghep, *cot_thu_tu_trong_bo(df, bo_ghep)] if bo_ghep else []
+    if cot_cum and not da_khai and cot_cum in df.columns and df[cot_cum].nunique() > 10:
+        ra.append(cot_cum)
+    return tuple(ra)
 
 
 def bien_bang1_mo_ta(df: pd.DataFrame, ung_vien: list, bo: tuple = ()) -> list:
@@ -4072,6 +4239,26 @@ def bien_bang1_mo_ta(df: pd.DataFrame, ung_vien: list, bo: tuple = ()) -> list:
                 continue
         ra.append(c)
     return ra
+
+
+def bo_ngoai_bang1(df: pd.DataFrame, cot: list, out_dir: Path) -> tuple:
+    """(cột còn lại, {cột bỏ: lý do}) cho Bảng 1 mà đặc tả KHÔNG khai biến (25/12/2026): chỉ giữ đặc điểm lúc vào nghiên
+    cứu theo ma trận mục tiêu – biến của đề tài (`ma_tran_muc_tieu_bien.bien_ngoai_bang1`)."""
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    hang_so = [c for c in cot if c in df.columns and df[c].nunique(dropna=True) <= 1]
+    bo = MT.bien_ngoai_bang1(out_dir, cot, hang_so)
+    return [c for c in cot if c not in bo], bo
+
+
+def nhom_phan_bo_bang1(df: pd.DataFrame, out_dir: Path) -> str | None:
+    """Biến phân bổ để chia cột Bảng 1 của THỬ NGHIỆM khi phân tích không có nhóm so sánh (thử nghiệm thí điểm ước lượng
+    tỷ lệ giữ chân, tuân thủ). CONSORT 2025 mục 25 đòi đặc điểm nền theo TỪNG NHÓM dù mục tiêu không phải so sánh
+    (25/12/2026: bài thí điểm in một cột «Toàn bộ», trái với SAP §3 của chính nó). Dữ liệu chỉ còn một nhánh ⇒ None."""
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    c = MT.bien_phan_bo(out_dir)
+    return c if c in df.columns and 2 <= df[c].nunique(dropna=True) <= 6 else None
 
 
 def _ma_gon(v) -> str:
@@ -4098,7 +4285,11 @@ def bang1_cho_tom_tat(t1: dict) -> dict:
                      "p": p_val, "test": r.get("test"),
                      **({"n_thieu": int(r["n_thieu"])} if r.get("n_thieu") is not None else {}),
                      **({"muc_dem": _ma_gon(r["muc_dem"])} if r.get("muc_dem") is not None else {})})
-    return {"n_per_group": n, "groups": groups, "rows": rows}
+    return {"n_per_group": n, "groups": groups, "rows": rows,
+            **({"bien_nhom": str(t1["bien_nhom"])} if t1.get("bien_nhom") else {}),
+            **({"cot_tong": str(t1["cot_tong"])} if t1.get("cot_tong") else {}),
+            **({"tu_khai": True} if t1.get("tu_khai") else {}),
+            **({"bo_ngoai": {str(k): str(v) for k, v in t1["bo_ngoai"].items()}} if t1.get("bo_ngoai") else {})}
 
 
 def format_table1_text(t1: dict) -> str:
@@ -4106,7 +4297,7 @@ def format_table1_text(t1: dict) -> str:
     # SỬA 15/11/2026 (giả lập lần 3): khoá n_per_group là giá trị nhóm GỐC (số) còn `groups` là chuỗi ⇒ tiêu đề luôn
     # «n=-»; cột cố định 22 ký tự ⇒ ô phân loại dài («1: 47(43%); 2: 35(32%); …») dính liền sang cột nhóm kế tiếp.
     n = {str(k): v for k, v in (t1.get("n_per_group") or {}).items()}
-    tieu_de_nhom = [f"Nhóm {g} (n={n.get(g, '-')})" for g in groups]
+    tieu_de_nhom = [f"{'' if t1.get('cot_tong') else 'Nhóm '}{g} (n={n.get(g, '-')})" for g in groups]
     rong = {g: max([len(tieu_de_nhom[i])] + [len(str(r.get("grp_" + g, "N/A"))) for r in t1["rows"]]) + 2
             for i, g in enumerate(groups)}
     header = "BẢNG 1 — ĐẶC ĐIỂM MẪU\n" + "=" * 70
@@ -4120,6 +4311,9 @@ def format_table1_text(t1: dict) -> str:
         p = p_trong_bang(row["p"]) if row.get("p") is not None else ""
         test = row.get("test", "")
         lines.append(f"{var:<30}{grp_vals}{p:>10}  {test}")
+    if t1.get("bo_ngoai"):  # 25/12/2026: bỏ cột nào thì nói tên và lý do, thống kê viên thấy được để khai lại
+        lines += ["", "Không đưa vào Bảng 1 (không phải đặc điểm lúc vào nghiên cứu; cần thì khai `vars` ở đặc tả):",
+                  *(f"  {c}: {ly_do}" for c, ly_do in t1["bo_ngoai"].items())]
     return "\n".join(lines)
 
 
@@ -4453,6 +4647,11 @@ def format_survival_text(res: dict, km: dict = None, hypothesis_interp: dict = N
     lines.append(f"  n = {res.get('n', '?')} | Biến cố = {res.get('n_events', '?')}")
     lines.append("  Cách tính: " + (f"{res['cach_tinh']} (SAP định trước)" if res.get("cach_tinh") else
                                     "Cox, trùng thời điểm theo Efron (mặc định của bộ máy)"))
+    if isinstance(res.get("cum"), dict) and res["cum"].get("cot"):
+        k = res["cum"]
+        lines.append(f"  Cụm «{k['cot']}»: {k['so_cum']} cụm, cỡ {k['co_nho_nhat']}–{k['co_lon_nhat']} người")
+    if res.get("canh_bao_cum"):
+        lines.append(f"  ⚠ {res['canh_bao_cum'][:1].upper()}{res['canh_bao_cum'][1:]} [CẦN BIOSTATISTICIAN XÁC NHẬN]")
     if res.get("pham_vi_gan_da_tri"):
         lines.append(f"  Dữ liệu thiếu: {res['pham_vi_gan_da_tri']}")
     if res.get("epv_warning"):
@@ -4477,6 +4676,12 @@ def format_survival_text(res: dict, km: dict = None, hypothesis_interp: dict = N
     elif "adjusted" in res:
         covs = ", ".join(res.get("adjusted_covariates", [])[:4])
         lines.append(f"  Hiệu chỉnh ({covs}): {dong_cox(res['adjusted'])}")
+    if km and km.get("theo_doi"):
+        td = km["theo_doi"]
+        lines.append(f"\n  THỜI GIAN THEO DÕI (đơn vị của {td['cot']}): tổng {td['tong']}; trung vị {td['trung_vi']}; "
+                     f"khoảng {td['khoang'][0]} đến {td['khoang'][1]}")
+        lines += [f"    Nhóm {g}: tổng {x['tong']}; trung vị {x['trung_vi']}"
+                  for g, x in (td.get("nhom") or {}).items()]
     if km and km.get("bo_qua"):
         lines.append(f"\n  KAPLAN-MEIER: {km['bo_qua']}")
     elif km and not km.get("error"):
@@ -4498,6 +4703,8 @@ def format_survival_text(res: dict, km: dict = None, hypothesis_interp: dict = N
                 lines.append(f"      Hiệu số nguy cơ: {h['uoc_luong']} (KTC95% {h['CI_95'][0]} đến {h['CI_95'][1]})")
         if "logrank_p" in km:
             lines.append(f"    Log-rank: {p_lien_dong(km['logrank_p'])}")
+        elif km.get("logrank_khong_tinh"):
+            lines.append(f"    Log-rank: {km['logrank_khong_tinh']}")
         if km.get("plot_path"):
             lines.append(f"    Đường cong: {km['plot_path']}")
         for w in km.get("warnings", []):
@@ -4521,7 +4728,8 @@ def format_survival_text(res: dict, km: dict = None, hypothesis_interp: dict = N
 def _generate_r_script_survival(study: str, gate: str, time_col: str, event_col: str,
                                  group_col: str, covariates: list, trung_thoi_diem: str = "efron",
                                  cox_nhieu_nhanh: str | None = None, phan_loai: list | None = None,
-                                 gan_da_tri: dict | None = None) -> str:
+                                 gan_da_tri: dict | None = None, cot_cum: str | None = None,
+                                 cap_nguoi: bool = False, cum_rieng: bool = False) -> str:
     """Script R tái lặp cho thiết kế sống còn (coxph, package `survival`) — KHÔNG
     comment sẵn như bản Cox trong run_g6_auto.py's template (nơi Cox bị # vì chờ
     dữ liệu thật/G4 SAP locked); script NÀY mô tả một phân tích ĐÃ CHẠY THẬT trên
@@ -4534,6 +4742,14 @@ def _generate_r_script_survival(study: str, gate: str, time_col: str, event_col:
     formula = " + ".join([nhom] + hiep_bien)
     # 23/12/2026: script tái lặp PHẢI khai cùng cách xử lý trùng thời điểm với lượt G6 (R mặc định Efron)
     ties = f', ties = "{trung_thoi_diem}"' if trung_thoi_diem != "efron" else ""
+    # 24/12/2026: phương sai sandwich Lin–Wei theo cụm (hoặc cấp người bệnh khi quy tắc ít cụm của SAP chuyển về đó)
+    ties += ", cluster = cum_pt" if cot_cum else ", robust = TRUE" if cap_nguoi else ""
+    khoi_cum = (f"# 1b. Mã cụm của phương sai theo cụm\ndata$cum_pt <- as.character(data${cot_cum})\n"
+                + ("data$cum_pt[is.na(data$cum_pt)] <- paste0(\"thieu_\", which(is.na(data$cum_pt)))  # SAP: mỗi người "
+                   "thiếu mã là một cụm\n" if cum_rieng else
+                   "data <- data[!is.na(data$cum_pt), ]  # người thiếu mã cụm không vào phân tích\n")
+                + "data$cum_pt <- as.integer(factor(data$cum_pt))\n\n"
+                if cot_cum else "")
     cap = ("# HR từng cặp nhóm: đổi mức chuẩn rồi khớp lại CÙNG mô hình chung\n"
            f"for (m in levels(factor(data${group_col}))) {{\n"
            f"  data$nhom_chuan <- relevel(factor(data${group_col}), ref = m)\n"
@@ -4544,7 +4760,8 @@ def _generate_r_script_survival(study: str, gate: str, time_col: str, event_col:
     khoi_mi = ""
     if (gan_da_tri or {}).get("results"):  # 24/12/2026: lượt G6 đã gán đa trị cho mô hình Cox ⇒ script tái lặp phải có
         cot = ", ".join(f'"{c}"' for c in dict.fromkeys(
-            [event_col, group_col, *covariates, *(gan_da_tri.get("bien_phu_tro") or [])]))
+            [event_col, group_col, *covariates, *(gan_da_tri.get("bien_phu_tro") or []),
+             *(["cum_pt"] if cot_cum else [])]))
         khoi_mi = (
             "# 4b. Gán đa trị rồi Cox trên từng bộ, gộp theo luật Rubin. Mô hình gán gồm chỉ báo biến cố và nguy cơ\n"
             "# tích luỹ Nelson-Aalen của từng người (White & Royston 2009, PMID 19452569), không phải thời gian thô.\n"
@@ -4555,6 +4772,7 @@ def _generate_r_script_survival(study: str, gate: str, time_col: str, event_col:
             f"d_mi$nguy_co_tich_luy <- na_mi$cumhaz[findInterval(d_mi${time_col} * (1 + 1e-9), na_mi$time)]\n"
             "pred_mi <- make.predictorMatrix(d_mi)\n"
             f"pred_mi[, \"{time_col}\"] <- 0\n"
+            + ("pred_mi[, \"cum_pt\"] <- 0  # mã cụm không phải biến dự báo\n" if cot_cum else "") +
             f"imp_mi <- mice(d_mi, m = {int(gan_da_tri['n_imputations'])}, method = \"pmm\", "
             "predictorMatrix = pred_mi, seed = 42, printFlag = FALSE)\n"
             f"fit_mi <- with(imp_mi, coxph(Surv({time_col}, {event_col}) ~ {formula}{ties}))\n"
@@ -4570,19 +4788,23 @@ def _generate_r_script_survival(study: str, gate: str, time_col: str, event_col:
         "library(survival); library(survminer); library(tableone); library(dplyr)\n\n"
         "# 1. Đọc dữ liệu (thay đường dẫn)\n"
         'data <- read.csv("data.csv")  # hoặc read.xlsx\n\n'
+        + khoi_cum +
         "# 2. Bảng 1\n"
         f'vars_all <- setdiff(names(data), c("{group_col}", "{event_col}", "{time_col}"))\n'
         '# Bỏ cột MÃ và biến HẰNG (vd giới sau lọc nhóm con): CreateTableOne treo với mã nhiều mức (16/11/2026)\n'
         'vars_all <- setdiff(vars_all, c("record_id", "study_id", "ma_nguoi_tham_gia", "participant_id",'
-        ' "transcript_id"))\n'
+        ' "transcript_id", "cum_pt"))\n'
         'vars_all <- vars_all[vapply(data[vars_all], function(x) length(unique(stats::na.omit(x))) > 1,'
         ' logical(1))]\n'
         f'tab1 <- CreateTableOne(vars = vars_all, strata = "{group_col}", data = data)\n'
         "print(tab1, showAllLevels = TRUE, smd = TRUE)\n\n"
-        f'# 3. Kaplan-Meier + log-rank\n'
-        f'fit_km <- survfit(Surv({time_col}, {event_col}) ~ {group_col}, data = data)\n'
-        f'survdiff(Surv({time_col}, {event_col}) ~ {group_col}, data = data)  # log-rank p\n'
-        'ggsurvplot(fit_km, data = data, pval = TRUE, conf.int = TRUE, risk.table = TRUE)\n\n'
+        + (f'# 3. Kaplan-Meier, khoảng tin cậy theo cụm. Log-rank coi mọi người độc lập nên không tính\n'
+           f'fit_km <- survfit(Surv({time_col}, {event_col}) ~ {group_col}, data = data, cluster = cum_pt)\n'
+           'ggsurvplot(fit_km, data = data, pval = FALSE, conf.int = TRUE, risk.table = TRUE)\n\n' if cot_cum else
+           f'# 3. Kaplan-Meier + log-rank\n'
+           f'fit_km <- survfit(Surv({time_col}, {event_col}) ~ {group_col}, data = data)\n'
+           f'survdiff(Surv({time_col}, {event_col}) ~ {group_col}, data = data)  # log-rank p\n'
+           'ggsurvplot(fit_km, data = data, pval = TRUE, conf.int = TRUE, risk.table = TRUE)\n\n') +
         f"# 4. Cox proportional-hazards\n"
         f"model_crude <- coxph(Surv({time_col}, {event_col}) ~ {nhom}, data = data{ties})\n"
         f"model_adj   <- coxph(Surv({time_col}, {event_col}) ~ {formula}, data = data{ties})\n\n"
@@ -5488,6 +5710,12 @@ def main():
     }
     if args.loc.strip():
         summary["loc"] = {"bieu_thuc": args.loc.strip(), "n_truoc": n_truoc_loc, "n_sau": len(df)}
+    tu_doi_chung = dem_tu_doi_chung(df, bo_ghep, BTT.tu_doi_chung(GC.load_study_meta(_thu_muc_de_tai(args.study))))
+    if tu_doi_chung:
+        summary["tu_doi_chung"] = tu_doi_chung
+        print(f"ℹ️  Mỗi {tu_doi_chung['nguoi']} tự đối chứng: {tu_doi_chung['n_nguoi']} {tu_doi_chung['nguoi']}, "
+              f"{tu_doi_chung['n_dong']} {tu_doi_chung['dong']}.")
+    ma_bang1 = cot_ma_bang1(df, bo_ghep, (args.cot_cum or "").strip() or None, bool(args.vars.strip()))
 
     # 3. Dữ liệu thiếu
     # SỬA 2026-09-03 (Workflow đối kháng đa-agent vòng 2, phát hiện MEDIUM+CRITICAL+
@@ -5524,10 +5752,16 @@ def main():
     (prefix.parent / f"{args.gate}_missing_data_summary.txt").write_text(miss_txt, encoding="utf-8", newline="\n")
 
     # 4. Bảng 1 — phơi nhiễm liên tục (nhiều giá trị, vd thời gian chờ) không làm biến phân nhóm được
+    bo_ngoai: dict = {}
+    if not args.vars.strip():
+        vars_for_t1, bo_ngoai = bo_ngoai_bang1(df, vars_for_t1, out_dir)
+        if bo_ngoai:
+            print(f"ℹ️  Bảng 1: bỏ {len(bo_ngoai)} cột không phải đặc điểm lúc vào nghiên cứu: "
+                  f"{', '.join(list(bo_ngoai)[:8])}{'…' if len(bo_ngoai) > 8 else ''}")
     if design_code == "case_control" and args.outcome_type != "ordinal" and args.group and args.outcome:
         theo_benh = theo_tinh_trang_benh(
-            df, args.outcome, args.group, bien_bang1_mo_ta(df, vars_for_t1, (args.group, args.outcome)),
-            ghep_ca_the=bool(bo_ghep), nguong_do_lech=args.nguong_do_lech)
+            df, args.outcome, args.group, bien_bang1_mo_ta(df, vars_for_t1, (args.group, args.outcome, *ma_bang1)),
+            ghep_ca_the=bool(bo_ghep), nguong_do_lech=args.nguong_do_lech, tu_doi_chung=tu_doi_chung)
         if theo_benh:
             summary["theo_benh"] = theo_benh
     phoi_nhiem_lien_tuc = bool(args.group and args.group in df.columns
@@ -5543,13 +5777,21 @@ def main():
             # 22/11/2026 (bản thảo G7 RCT giả lập): nhánh CÓ nhóm so sánh từng đưa nguyên `vars_for_t1` (mọi cột khi
             # không khai --vars) vào Bảng 1 ⇒ hàng `record_id`, `ngay_ngau_nhien` lọt vào bảng đặc điểm nền bản thảo.
             # Cùng bộ lọc với nhánh một nhóm: bỏ định danh, ngày, văn bản tự do, cột rỗng.
-            bien_t1 = bien_bang1_mo_ta(df, vars_for_t1, (args.group, args.outcome))
+            bien_t1 = bien_bang1_mo_ta(df, vars_for_t1, (args.group, args.outcome, *ma_bang1))
             bo_t1 = [c for c in vars_for_t1 if c not in bien_t1 and c not in (args.group, args.outcome)]
             if bo_t1:
                 print(f"ℹ️  Bảng 1: bỏ {len(bo_t1)} cột định danh/ngày/văn bản tự do/rỗng: {', '.join(bo_t1[:8])}")
             t1 = table1_descriptive(df, args.group, bien_t1, kiem_dinh_nen=design_code != "rct",
                                     nguong_do_lech=args.nguong_do_lech)
+            t1["bo_ngoai"] = bo_ngoai
+            if bo_ghep:  # phép kiểm hai mẫu độc lập bỏ qua bộ ghép (cùng lý do với `theo_tinh_trang_benh`)
+                for r in t1["rows"]:
+                    r.pop("p", None)
+                    r["test"] = ly_do_khong_kiem_ghep(tu_doi_chung)
             t1_txt = format_table1_text(t1)
+            if tu_doi_chung:
+                t1_txt += (f"\nĐơn vị của bảng: {tu_doi_chung['dong']} ({tu_doi_chung['n_dong']} "
+                           f"{tu_doi_chung['dong']} của {tu_doi_chung['n_nguoi']} {tu_doi_chung['nguoi']})")
             summary["table1"] = bang1_cho_tom_tat(t1)
             print(f"✓ Bảng 1: {len(t1['rows'])} biến, {len(t1['groups'])} nhóm")
         except (ZeroDivisionError, ValueError) as exc:
@@ -5561,19 +5803,25 @@ def main():
         # 17/11/2026: thiết kế MÔ TẢ (không có nhóm so sánh — vd cắt ngang ước lượng tỷ lệ) từng không có Bảng 1 nào ⇒
         # G7 không chép được đặc điểm mẫu, bản thảo chỉ còn ô trống. Nay một nhóm «Toàn bộ», không kiểm định.
         try:
-            df_t1 = df.assign(_nhom_bang1=NHOM_TOAN_BO)
-            bien_t1 = bien_bang1_mo_ta(df, vars_for_t1, (args.outcome,))
-            t1 = table1_descriptive(df_t1, "_nhom_bang1", bien_t1, nguong_do_lech=args.nguong_do_lech)
+            nhom_t1 = nhom_phan_bo_bang1(df, out_dir) if design_code == "rct" and not args.group else None
+            df_t1 = df if nhom_t1 else df.assign(_nhom_bang1=NHOM_TOAN_BO)
+            bien_t1 = bien_bang1_mo_ta(df, vars_for_t1, (args.outcome, nhom_t1, *ma_bang1))
+            t1 = table1_descriptive(df_t1, nhom_t1 or "_nhom_bang1", bien_t1, kiem_dinh_nen=not nhom_t1,
+                                    nguong_do_lech=args.nguong_do_lech)
+            t1["bo_ngoai"], t1["bien_nhom"] = bo_ngoai, nhom_t1
+            t1["tu_khai"] = bool(args.vars)  # 25/12/2026: biến do đặc tả khai là kết quả đã hứa, bản thảo phải in
             t1_txt = format_table1_text(t1)
             summary["table1"] = bang1_cho_tom_tat(t1)
             # 22/12/2026: biến SAP đã khai cho Bảng 1 mà không vào bảng thì nói tên, không bỏ im lặng
-            thieu_t1 = [c for c in vars_for_t1 if c not in bien_t1 and c != args.outcome] if args.vars.strip() else []
+            thieu_t1 = [c for c in vars_for_t1 if c not in bien_t1 and c not in (args.outcome, *ma_bang1)] \
+                if args.vars.strip() else []
             if thieu_t1:
                 t1_txt += ("\n⚠ Biến SAP khai cho Bảng 1 nhưng KHÔNG vào bảng (vắng cột, cột rỗng, định danh, ngày "
                            f"tháng hoặc văn bản tự do): {', '.join(thieu_t1)}")
                 summary["table1"]["bien_khai_khong_vao_bang"] = thieu_t1
                 print(f"⚠ Bảng 1: biến đã khai nhưng không vào bảng: {', '.join(thieu_t1)}")
-            print(f"✓ Bảng 1 (mô tả, một nhóm): {len(t1['rows'])} biến")
+            print(f"✓ Bảng 1 (mô tả, {'theo nhóm phân bổ «' + nhom_t1 + '»' if nhom_t1 else 'một nhóm'}): "
+                  f"{len(t1['rows'])} biến")
         except (ZeroDivisionError, ValueError) as exc:
             t1_txt = f"BẢNG 1 — ĐẶC ĐIỂM MẪU\nLỖI: {exc}\n[CẦN BIOSTATISTICIAN XÁC NHẬN]"
             summary["table1"] = {"error": str(exc)}
@@ -5588,16 +5836,21 @@ def main():
     if cot_cum and quy_tac_cum:  # 22/12/2026: quyết định MỘT lần trên quần thể phân tích, trước khi bỏ ca thiếu
         df, cot_cum, nk_cum = PSB.ap_quy_tac_cum(df, cot_cum, quy_tac_cum)
         summary["quy_tac_cum"] = nk_cum
+        if args.time and args.event and nk_cum["kich_hoat"]:
+            nk_cum["sai_so_chuan"] = "sandwich ở cấp người bệnh (Lin–Wei)"
         # cầu nối SPSS/R chạy ĐÚNG cột cụm hiệu lực và cho người thiếu mã một cụm riêng y hệt
         summary["dac_ta_phan_tich"]["cot_cum"] = cot_cum
         if cot_cum and nk_cum["so_thieu_ma"] and quy_tac_cum.get("thieu_ma"):
             summary["dac_ta_phan_tich"]["cum_thieu_ma"] = quy_tac_cum["thieu_ma"]
         print(f"{'⚠' if nk_cum['kich_hoat'] else '✓'} {PSB.dong_quy_tac_cum(nk_cum)}")
-    if cot_cum and args.time and args.event:
-        # 24/12/2026: trước đây cột cụm bị bỏ qua, KTC của HR in như thể quan sát độc lập
-        print(f"✗ DỪNG: mô hình Cox chưa tính sai số chuẩn theo cụm «{cot_cum}» — không chạy như thể quan sát độc lập "
-              "[CẦN THỐNG KÊ VIÊN: survival::coxph(…, cluster = …)]")
+    if args.time and args.event and cot_cum and quy_tac_cum and PSB.la_quy_tac_moi_so_cum(quy_tac_cum):
+        # quy tắc «luôn theo cụm» đổi hệ số chỉnh và phân phối t theo số cụm; Cox theo Lin–Wei không có phần đó
+        print("✗ DỪNG: quy tắc cụm «luôn theo cụm» của SAP chưa có cách tính cho mô hình Cox [CẦN THỐNG KÊ VIÊN]")
         sys.exit(1)
+    # SAP: ít cụm ⇒ sai số vững ở cấp người bệnh; ghi lại để cầu nối SPSS/R chạy đúng phương sai đó
+    vung_ca_nhan_cox = bool(args.time and args.event and cot_cum_khai and not cot_cum)
+    if vung_ca_nhan_cox:
+        summary["dac_ta_phan_tich"]["cox_cap_nguoi"] = True
     if cot_cum_khai and args.outcome and args.outcome in df.columns:
         # 23/12/2026: người thiếu mã (mỗi người một cụm khi tính phương sai) không phải cụm thật ⇒ không vào ICC
         that = ~df[cot_cum_khai].astype(str).str.startswith(PSB.TIEN_TO_THIEU_MA) if dem_co_ma else slice(None)
@@ -5689,6 +5942,8 @@ def main():
                     res = them_nnt(res)
                 if bo_ghep and not res.get("error"):
                     res["ghep_ca_the"] = GHI_CHU_OR_THO_GHEP_CA_THE
+                    if tu_doi_chung:
+                        res["tu_doi_chung"] = {k: tu_doi_chung[k] for k in ("nguoi", "dong", "ca", "chung")}
         except (ZeroDivisionError, ValueError) as exc:
             res = {"error": f"Lỗi tính kết cục chính: {exc}",
                    "note": "[CẦN BIOSTATISTICIAN — kiểm tra dữ liệu]"}
@@ -5734,6 +5989,8 @@ def main():
             # ghép — SAP §4 họ `logistic_dk`; G6-AUTO-09 (lượt chạy) đối chiếu họ đã chạy với SAP.
             if bo_ghep:
                 mv = conditional_logit_model(df, args.outcome, args.group, covariates_mh, bo_ghep, nhom_gia=nhom_gia)
+                if tu_doi_chung:  # tên của bộ ghép và của dòng dữ liệu, để bảng nói «298 người bệnh», «894 cửa sổ»
+                    mv |= {"ten_bo": tu_doi_chung["nguoi"], "ten_dong": tu_doi_chung["dong"]}
             else:
                 mv = multivariate_model(df, args.outcome, args.group, covariates_mh, args.outcome_type, cot_cum,
                                         nhom_gia=nhom_gia)
@@ -5748,6 +6005,9 @@ def main():
                 if bo_ghep and args.bien_co_hiem == "firth_dk":
                     bch = firth_conditional_logit_model(df, args.outcome, args.group, covariates_mh, bo_ghep,
                                                         nhom_gia=nhom_gia)
+                    bch = them_tho_firth_dk(bch, df, args.outcome, args.group, covariates_mh, bo_ghep, nhom_gia)
+                    if tu_doi_chung:
+                        bch |= {"ten_bo": tu_doi_chung["nguoi"], "ten_dong": tu_doi_chung["dong"]}
                 elif bo_ghep or args.bien_co_hiem == "firth_dk":
                     bch = {"phuong_phap": args.bien_co_hiem, "ten": BIEN_CO_HIEM_G6[args.bien_co_hiem],
                            "error": LOI_BIEN_CO_HIEM_GHEP_CA_THE if bo_ghep else LOI_FIRTH_DK_KHONG_BO_GHEP}
@@ -5821,9 +6081,10 @@ def main():
         surv = survival_model(df, args.time, args.event, args.group, covariates_mh,
                               xu_ly_ph="cox_thoi_gian" in xu_ly_gia_dinh_cli(args.xu_ly_gia_dinh),
                               rmst_tau=args.rmst_tau, trung_thoi_diem=args.trung_thoi_diem,
-                              cox_nhieu_nhanh=args.cox_nhieu_nhanh, nhom_phan_loai=args.kieu_nhom == "phan_loai")
+                              cox_nhieu_nhanh=args.cox_nhieu_nhanh, nhom_phan_loai=args.kieu_nhom == "phan_loai",
+                              cluster_col=cot_cum, vung_ca_nhan=vung_ca_nhan_cox)
         km_path = prefix.parent / f"{args.gate}_km_curve.png"
-        km = kaplan_meier_summary(df, args.time, args.event, args.group, out_path=km_path)
+        km = kaplan_meier_summary(df, args.time, args.event, args.group, out_path=km_path, cluster_col=cot_cum)
         # THÊM 2026-07-24 (vòng lặp kiểm tra-hoàn thiện vòng 22, phát hiện HIGH):
         # trước đây hypothesis_type/margin (G3) chỉ được diễn giải cho nhánh
         # kết cục nhị phân/liên tục (--outcome) — nhánh sống còn (--time/--event,
@@ -5850,7 +6111,8 @@ def main():
                 gan_thu_dong, bo_ghep=bo_ghep, bien_ghep=bien_ghep, hat_giong=args.hat_giong, bien_phu_tro=bien_phu_tro,
                 bien_phu_tro_phan_loai=phu_tro_pl, theo_ty_le_thieu=args.n_imputations_theo_thieu,
                 dich_mnar=dich_mnar or None, mat_theo_doi=mat_theo_doi,
-                cox={"thoi_gian": args.time, "trung_thoi_diem": args.trung_thoi_diem})
+                cox={"thoi_gian": args.time, "trung_thoi_diem": args.trung_thoi_diem,
+                     "vung_ca_nhan": vung_ca_nhan_cox})
             if ly_do_khong_nhanh and not mi.get("skipped"):
                 mi.setdefault("canh_bao", []).append(ly_do_khong_nhanh)
             summary["multiple_imputation"] = mi
@@ -5880,7 +6142,9 @@ def main():
 
         r_script_surv = _generate_r_script_survival(
             args.study, args.gate, args.time, args.event, args.group, covariates, args.trung_thoi_diem,
-            args.cox_nhieu_nhanh, list(bien_gia_mh), summary.get("multiple_imputation"))
+            args.cox_nhieu_nhanh, list(bien_gia_mh), summary.get("multiple_imputation"), cot_cum=cot_cum_khai
+            if cot_cum else None, cap_nguoi=vung_ca_nhan_cox,
+            cum_rieng=bool(summary["dac_ta_phan_tich"].get("cum_thieu_ma")))
         (prefix.parent / f"{args.gate}_survival_syntax.R").write_text(r_script_surv, encoding="utf-8", newline="\n")
         print("✓ Script R (sống còn) tái lặp đã tạo")
 

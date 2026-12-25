@@ -1,0 +1,47 @@
+{
+ "ma": "TD-20261225-v2-125",
+ "phien_ban": 2,
+ "luc": "2026-12-25T02:53:14Z",
+ "ly_do": "Lời khai kết quả phải kèm số; bản thảo in tham số cỡ mẫu của mô hình dự báo; Tóm tắt không dẫn tài liệu, một cách làm tròn",
+ "tep": [
+  ".claude/agents/co-mau-nghien-cuu.md",
+  ".claude/agents/mo-hinh-tien-luong.md",
+  ".claude/agents/thiet-ke-nghien-cuu.md",
+  ".claude/agents/viet-ban-thao.md",
+  "config/dot_bien/cai-tien-chat-luong-20261216.json",
+  "config/dot_bien/cox-theo-cum-20261224.json",
+  "config/dot_bien/trien-khai-20261216.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_cox_theo_cum_20261224.py",
+  "tests/test_k18_bang_chung_noi_dung_20261122.py",
+  "tests/test_loi_khai_ket_qua_co_so_20261224.py",
+  "tools/bien_the_thiet_ke.py",
+  "tools/gia_lap_bien_the_kho.py",
+  "tools/gia_lap_kich_ban_them.py",
+  "tools/gia_lap_tron_vong.py",
+  "tools/run_g7_auto.py",
+  "tools/run_stats_analysis.py",
+  "tools/tieu_chi_ban_thao.py",
+  "config/dot_bien/tom-tat-cau-dem-nguon-20261224.json",
+  "tests/test_ban_nop_g7_20261223.py",
+  "tests/test_bien_the_mo_phong_tn_dich_20261216.py",
+  "tests/test_trich_dan_gioi_thieu_tom_tat_20261224.py",
+  "tools/ban_nop_g7.py",
+  "tools/gia_lap_ho_so_sau_g6.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "0ccd6305"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "a6d3ff61"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

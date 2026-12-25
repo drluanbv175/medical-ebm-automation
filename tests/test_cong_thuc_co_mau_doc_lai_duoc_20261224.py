@@ -70,16 +70,33 @@ def test_ty_le_nhom_ngoai_mien_thi_bao_loi(ty_le):
         G3.he_so_nhom_lech(ty_le)
 
 
-@pytest.mark.parametrize("ma,moi_nhom,tong,sau,bo,can", [
-    ("rct", 100, 200, 250, 0.2, " (chia đều 125 mỗi nhóm, đã gồm 20% dự phòng mất theo dõi)"),
-    ("cohort", 1935, 3870, 4300, 0.1,
+DEU = {"kieu": "deu", "so_nhom": 2}
+
+
+@pytest.mark.parametrize("ma,chia,truoc,bo,can", [
+    ("rct", DEU, 200, 0.2, " (chia đều 125 mỗi nhóm, đã gồm 20% dự phòng mất theo dõi)"),
+    ("cohort", DEU, 3870, 0.1,
      " (tính theo hai nhóm bằng nhau, 2150 mỗi nhóm, đã gồm 10% dự phòng mất theo dõi)"),
-    ("case_control", 50, 250, 313, 0.2, " (63 ca, mỗi ca 4 chứng, đã gồm 20% dự phòng mất theo dõi)"),
-    ("rct", 50, 100, 100, 0, " (chia đều 50 mỗi nhóm)"),
-    ("cohort", 40, 40, 50, 0.2, " (đã gồm 20% dự phòng mất theo dõi)"),
+    # 250 người / 0,8 = 312,5 ⇒ 313 người thì 63 ca × 5 = 315: lên hẳn bội số của bộ ghép
+    ("case_control", {"kieu": "bo_ghep", "so_chung": 4}, 250, 0.2,
+     " (63 ca, mỗi ca 4 chứng, đã gồm 20% dự phòng mất theo dõi)"),
+    ("rct", DEU, 100, 0, " (chia đều 50 mỗi nhóm)"),
+    ("rct", {"kieu": "deu", "so_nhom": 4}, 608, 0.1,
+     " (chia đều 169 mỗi nhóm, bốn nhóm, đã gồm 10% dự phòng mất theo dõi)"),
+    ("rct", {"kieu": "trinh_tu", "so_nhom": 2}, 66, 0.1,
+     " (chia đều 37 mỗi trình tự, đã gồm 10% dự phòng mất theo dõi)"),
+    ("cohort", {"kieu": "khong_chia"}, 40, 0.2, " (đã gồm 20% dự phòng mất theo dõi)"),
+    # 24/12/2026: bộ tính lấy 30% phơi nhiễm mà câu cũ vẫn ghi «hai nhóm bằng nhau»
+    ("cohort", {"kieu": "lech", "ty_le": 0.3}, 5653, 0.1,
+     " (tính với 30% thuộc nhóm phơi nhiễm, khoảng 1885 người, đã gồm 10% dự phòng mất theo dõi)"),
 ])
-def test_so_moi_nhom_cung_moc_voi_tong(ma, moi_nhom, tong, sau, bo, can):
-    assert G3._chia_nhom_sau_du_phong(ma, moi_nhom, tong, sau, bo) == can
+def test_so_moi_nhom_cung_moc_voi_tong(ma, chia, truoc, bo, can):
+    """Số mỗi nhóm lấy ở N SAU dự phòng, và N đó chia hết cho số nhóm (hay số người của một bộ ghép)."""
+    import co_mau_bien_the as CMB
+    sau = CMB.n_sau_du_phong(truoc, bo, CMB.boi_so(chia))
+    so = CMB.so_tung_nhom(chia, sau)
+    assert (sum(so) if so else sau) == sau and sau % CMB.boi_so(chia) == 0
+    assert G3._chia_nhom_sau_du_phong(ma, chia, sau, bo) == can
 
 
 def _chay_g3(tmp_path, monkeypatch, ma, *them):

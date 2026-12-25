@@ -141,8 +141,8 @@
    "ma": "TK-KB-LOI-KHAI",
    "chot": "[Triển khai] Kịch bản khai đủ lời khai tác giả theo bao_cao_tac_gia",
    "tep": "tools/gia_lap_bien_the_kho.py",
-   "cu": "        \"ket_qua_trien_khai\": (\"Tỷ lệ lần khám được đo lại",
-   "moi": "        \"ket_qua_trien_khai_x\": (\"Tỷ lệ lần khám được đo lại",
+   "cu": "        \"ket_qua_trien_khai\": (\"Theo nhật ký hồ sơ điện tử",
+   "moi": "        \"ket_qua_trien_khai_x\": (\"Theo nhật ký hồ sơ điện tử",
    "test": "tests/test_bien_the_trien_khai_20261216.py"
   },
   {

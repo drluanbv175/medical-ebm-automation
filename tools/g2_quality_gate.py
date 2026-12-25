@@ -1360,6 +1360,25 @@ def placeholder_total(text: str) -> int:
     return tong + sum(len(_CAN_GIUA_NGOAC_RE.findall(dong)) for dong in van_ban.splitlines())
 
 
+LOI_TUYEN_TRUOC_CHAP_THUAN = (
+    "Ngày tuyển người tham gia đầu tiên trước ngày Hội đồng Đạo đức chấp thuận (đề cương được chấp thuận lại sau sửa "
+    "đổi: khai gate_params.G2.ngay_chap_thuan_lan_dau)")
+
+
+#: hồ sơ có sẵn: ngày của HỒ SƠ đương nhiên trước ngày chấp thuận; ngày phải so là ngày TRÍCH số liệu
+GOI_Y_NGAY_TRICH = ("nghiên cứu trên hồ sơ có sẵn: ở đây khai ngày TRÍCH số liệu, còn khoảng thời gian của hồ sơ ghi ở "
+                    "gate_params.G1.study_period")
+
+
+def tuyen_truoc_chap_thuan(tuyen: Optional[date], chap_thuan: Optional[date], g2: Mapping[str, Any]) -> bool:
+    """True khi người đầu tiên được tuyển trước ngày Hội đồng Đạo đức chấp thuận (24/12/2026: hồ sơ ký có đủ hai ngày
+    mà chỉ so với ngày đăng ký). Đề cương được chấp thuận lại sau sửa đổi ⇒ so với lần chấp thuận đầu do chủ nhiệm
+    khai."""
+    if not tuyen or not chap_thuan:
+        return False
+    return tuyen < min(chap_thuan, _parse_iso_date(g2.get("ngay_chap_thuan_lan_dau")) or chap_thuan)
+
+
 def validate_attestation(
     *,
     attestation: Mapping[str, Any],
@@ -1458,6 +1477,8 @@ def validate_attestation(
                 errors.append("Ngày đăng ký không được ở tương lai")
             if enrolment_date and registration_date and registration_date > enrolment_date:
                 errors.append("Đăng ký muộn hơn ngày tuyển người tham gia đầu tiên")
+            if tuyen_truoc_chap_thuan(enrolment_date, approval_date, g2):
+                errors.append(LOI_TUYEN_TRUOC_CHAP_THUAN)
             if design_code == "sr_ma" and first_search_date is None:
                 errors.append("SR/MA thiếu ngày bắt đầu tìm kiếm")
             if (

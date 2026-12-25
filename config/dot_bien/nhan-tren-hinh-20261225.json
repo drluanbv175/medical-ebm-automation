@@ -1,0 +1,221 @@
+{
+  "ghi_chu": "25/12/2026: chữ trên hình và chú thích dùng nhãn của biến, không dùng tên cột; thanh sai số của nhóm 0% hoặc 100% vẽ được",
+  "dot_bien": [
+    {
+      "ma": "NTH-LUU",
+      "chot": "[Chữ trên hình 25/12] lưu hình mà không đổi tên cột sang nhãn",
+      "tep": "tools/bieu_do_chung.py",
+      "cu": "    _dat_nhan_len_hinh(fig)",
+      "moi": "    pass  # bỏ đổi nhãn",
+      "test": "tests/test_nhan_tren_hinh_20261225.py::test_luu_thay_o_truc_vach_chu_giai_va_chu_trong_hinh"
+    },
+    {
+      "ma": "NTH-VACH",
+      "chot": "[Chữ trên hình 25/12] nhãn vạch trên trục giữ tên cột",
+      "tep": "tools/bieu_do_chung.py",
+      "cu": "            if len(vi_tri) == len(cu) and moi != cu:",
+      "moi": "            if False:",
+      "test": "tests/test_nhan_tren_hinh_20261225.py::test_luu_thay_o_truc_vach_chu_giai_va_chu_trong_hinh"
+    },
+    {
+      "ma": "NTH-CHU-GIAI",
+      "chot": "[Chữ trên hình 25/12] chú giải giữ tên cột",
+      "tep": "tools/bieu_do_chung.py",
+      "cu": "        if chu_giai is not None:",
+      "moi": "        if False:",
+      "test": "tests/test_nhan_tren_hinh_20261225.py::test_luu_thay_o_truc_vach_chu_giai_va_chu_trong_hinh"
+    },
+    {
+      "ma": "NTH-MOT-TU",
+      "chot": "[Chữ trên hình 25/12] chữ thường trùng tên cột một từ bị đổi thành nhãn",
+      "tep": "tools/bieu_do_chung.py",
+      "cu": "r\"[A-Za-z][A-Za-z0-9]*(?=$| ?[(=:]| —)\"",
+      "moi": "r\"[A-Za-z][A-Za-z0-9]*\"",
+      "test": "tests/test_nhan_tren_hinh_20261225.py::test_ten_co_gach_duoi_thay_moi_cho_ten_mot_tu_chi_thay_khi_dung_rieng"
+    },
+    {
+      "ma": "NTH-GIOI-HAN",
+      "chot": "[Chữ trên hình 25/12] tên dài hơn có chứa tên cột bị thay nửa chừng",
+      "tep": "tools/bieu_do_chung.py",
+      "cu": "})(?!\\w)\",\n                     lambda m: nhan_giua_cau(",
+      "moi": "})\",\n                     lambda m: nhan_giua_cau(",
+      "test": "tests/test_nhan_tren_hinh_20261225.py::test_ten_co_gach_duoi_thay_moi_cho_ten_mot_tu_chi_thay_khi_dung_rieng"
+    },
+    {
+      "ma": "NTH-DAI-TRUOC",
+      "chot": "[Chữ trên hình 25/12] tên ngắn được thay trước tên dài hơn chứa nó",
+      "tep": "tools/bieu_do_chung.py",
+      "cu": "if \"_\" in k), key=len, reverse=True)",
+      "moi": "if \"_\" in k), key=len)",
+      "test": "tests/test_nhan_tren_hinh_20261225.py::test_ten_dai_hon_duoc_thay_truoc"
+    },
+    {
+      "ma": "NTH-RA-KHOI",
+      "chot": "[Chữ trên hình 25/12] nhãn của đề tài trước còn lại khi vẽ đề tài sau",
+      "tep": "tools/bieu_do_chung.py",
+      "cu": "        _NHAN_BIEN.reset(dat)",
+      "moi": "        pass",
+      "test": "tests/test_nhan_tren_hinh_20261225.py::test_ten_co_gach_duoi_thay_moi_cho_ten_mot_tu_chi_thay_khi_dung_rieng"
+    },
+    {
+      "ma": "NTH-LAM-TRON",
+      "chot": "[Chữ trên hình 25/12] nhóm 0% hoặc 100% làm thanh sai số âm, matplotlib từ chối vẽ, mất hình",
+      "tep": "tools/bieu_do_chung.py",
+      "cu": "    return [[max(0.0, h) for h in phia] for phia in ra]",
+      "moi": "    return ra",
+      "test": "tests/test_nhan_tren_hinh_20261225.py::test_thanh_sai_so_cua_nhom_khong_hoac_mot_tram_phan_tram"
+    },
+    {
+      "ma": "NTH-NGOAI-KTC",
+      "chot": "[Chữ trên hình 25/12] điểm nằm ngoài khoảng tin cậy vẫn vẽ như không có gì",
+      "tep": "tools/bieu_do_chung.py",
+      "cu": "        if min(phia) < -1e-9 * max(1.0, abs(a)):",
+      "moi": "        if False:",
+      "test": "tests/test_nhan_tren_hinh_20261225.py::test_thanh_sai_so_cua_nhom_khong_hoac_mot_tram_phan_tram"
+    },
+    {
+      "ma": "NTH-CHU-THICH",
+      "chot": "[Chữ trên hình 25/12] chú thích hình giữ tên cột",
+      "tep": "tools/hinh_g6.py",
+      "cu": "\"mo_ta\": BC.thay_ten_cot(h[\"mo_ta\"])}",
+      "moi": "\"mo_ta\": h[\"mo_ta\"]}",
+      "test": "tests/test_nhan_tren_hinh_20261225.py::test_chu_thich_hinh_cung_thay_ten_cot"
+    },
+    {
+      "ma": "NTH-BIEN-GIA",
+      "chot": "[Chữ trên hình 25/12] biến giả của hiệp biến phân loại in mã thay vì tên mức",
+      "tep": "tools/hinh_g6.py",
+      "cu": "ra.update({f\"{c}_{ma}\": f\"{ra.get(c, c)}: {muc}\"",
+      "moi": "ra.update({f\"{c}_{ma}\": f\"{c}_{ma}\"",
+      "test": "tests/test_nhan_tren_hinh_20261225.py::test_bien_gia_va_dai_luong_tu_tinh_co_nhan"
+    },
+    {
+      "ma": "NTH-TU-TINH",
+      "chot": "[Chữ trên hình 25/12] đại lượng hình tự tính (điểm xu hướng…) in tên máy",
+      "tep": "tools/hinh_g6.py",
+      "cu": "    ra.update({c: v[k] for c, v in NHAN_TU_TINH.items() if c not in td})",
+      "moi": "    ra.update({})",
+      "test": "tests/test_nhan_tren_hinh_20261225.py::test_bien_gia_va_dai_luong_tu_tinh_co_nhan"
+    },
+    {
+      "ma": "NTH-MOC-CUOI",
+      "chot": "[Chữ trên hình 25/12] tên chung của các lần đo giữ chữ chỉ mốc («Huyết áp tại tháng»)",
+      "tep": "tools/hinh_g6.py",
+      "cu": "    while chung and chung[-1]",
+      "moi": "    while False and chung[-1]",
+      "test": "tests/test_nhan_tren_hinh_20261225.py::test_ten_chung_cua_cac_lan_do"
+    },
+    {
+      "ma": "NTH-DON-VI",
+      "chot": "[Chữ trên hình 25/12] các lần đo khác đơn vị vẫn ghi đơn vị của lần đầu",
+      "tep": "tools/hinh_g6.py",
+      "cu": "if len(don_vi) == 1 and tach[0][2] else",
+      "moi": "if tach[0][2] else",
+      "test": "tests/test_nhan_tren_hinh_20261225.py::test_ten_chung_cua_cac_lan_do"
+    },
+    {
+      "ma": "NTH-DO-LAP",
+      "chot": "[Chữ trên hình 25/12] đo lặp dạng rộng: trục ghi tên cột tự dựng thay vì tên đại lượng",
+      "tep": "tools/hinh_g6.py",
+      "cu": "    if ts.get(\"loai_dac_thu\") == \"do_lap\" and ts.get(\"cot_lan_do\"):\n        tt = ",
+      "moi": "    if False and ts.get(\"loai_dac_thu\") == \"do_lap\" and ts.get(\"cot_lan_do\"):\n        tt = ",
+      "test": "tests/test_nhan_tren_hinh_20261225.py::test_hinh_do_lap_goi_ten_dai_luong_va_don_vi_thoi_gian"
+    },
+    {
+      "ma": "NTH-TRUOC-SAU",
+      "chot": "[Chữ trên hình 25/12] bài trước–sau: trục ghi «Trung bình» hai lần thay vì tên đại lượng",
+      "tep": "tools/hinh_g6.py",
+      "cu": "ngon_ngu=ngon_ngu, nhan_bien=ten_do)",
+      "moi": "ngon_ngu=ngon_ngu, nhan_bien=\"Trung bình\")",
+      "test": "tests/test_nhan_tren_hinh_20261225.py::test_hinh_truoc_sau_goi_ten_dai_luong_khong_lap_chu_trung_binh"
+    },
+    {
+      "ma": "NTH-GIUA-CAU",
+      "chot": "[Chữ trên hình 25/12] nhãn đổi từ tên cột rơi vào giữa câu mà giữ chữ hoa",
+      "tep": "tools/bieu_do_chung.py",
+      "cu": "lambda m: nhan_giua_cau(nhan_cot[m[1]], m.string[:m.start()]), chu)",
+      "moi": "lambda m: nhan_cot[m[1]], chu)",
+      "test": "tests/test_nhan_tren_hinh_20261225.py::test_nhan_dat_giua_cau_thi_ha_chu_dau"
+    },
+    {
+      "ma": "NTH-HAI-BIEN-CO",
+      "chot": "[Chữ trên hình 25/12] chú thích nguy cơ cạnh tranh gọi nhãn của cột mã thay tên hai loại biến cố",
+      "tep": "tools/hinh_g6.py",
+      "cu": "hai_sk = [_giua(nhan_sk[c]) for c in (1, 2)]",
+      "moi": "hai_sk = [sk, sk]",
+      "test": "tests/test_nhan_tren_hinh_20261225.py::test_chu_thich_nguy_co_canh_tranh_goi_ten_hai_loai_bien_co"
+    },
+    {
+      "ma": "NTH-DEM",
+      "chot": "[Chữ trên hình 25/12] chú thích số biến cố giữ tên cột một từ",
+      "tep": "tools/hinh_g6.py",
+      "cu": "y_giua = _giua(str((tu_dien.get(y_) or {}).get(\"nhan\") or y_))",
+      "moi": "y_giua = y_",
+      "test": "tests/test_nhan_tren_hinh_20261225.py::test_chu_thich_dem_bien_co_va_mot_nhanh_dung_nhan_ha_chu_dau"
+    },
+    {
+      "ma": "NTH-MOT-NHANH",
+      "chot": "[Chữ trên hình 25/12] chú thích một nhánh lặp «đáp ứng đáp ứng»",
+      "tep": "tools/hinh_g6.py",
+      "cu": "dap_ung = y_giua if y_giua.startswith(\"đáp ứng\") else f\"đáp ứng ({y_giua})\"",
+      "moi": "dap_ung = f\"đáp ứng ({y_giua})\"",
+      "test": "tests/test_nhan_tren_hinh_20261225.py::test_chu_thich_dem_bien_co_va_mot_nhanh_dung_nhan_ha_chu_dau"
+    },
+    {
+      "ma": "NTH-BLAND",
+      "chot": "[Chữ trên hình 25/12] chú thích Bland–Altman viết hoa tên phép đo giữa câu",
+      "tep": "tools/hinh_g6.py",
+      "cu": "hai_do = f\"{_giua(ten_a)} − {_giua(ten_b)}\"",
+      "moi": "hai_do = f\"{ten_a} − {ten_b}\"",
+      "test": "tests/test_nhan_tren_hinh_20261225.py::test_chu_thich_bland_altman_va_mang_luoi_ha_chu_dau"
+    },
+    {
+      "ma": "NTH-MANG-LUOI",
+      "chot": "[Chữ trên hình 25/12] chú thích mạng lưới viết hoa tên can thiệp tham chiếu giữa câu",
+      "tep": "tools/hinh_g6.py",
+      "cu": "f\"So với {_giua(kq['tham_chieu'])} (hiệu ứng",
+      "moi": "f\"So với {kq['tham_chieu']} (hiệu ứng",
+      "test": "tests/test_nhan_tren_hinh_20261225.py::test_chu_thich_bland_altman_va_mang_luoi_ha_chu_dau"
+    },
+    {
+      "ma": "NTH-TRUC-BLAND",
+      "chot": "[Chữ trên hình 25/12] trục Bland–Altman viết hoa tên phép đo giữa câu",
+      "tep": "tools/bieu_do_do_luong.py",
+      "cu": "(BC.nhan_giua_cau(ten_1), BC.nhan_giua_cau(ten_2)) if vi else",
+      "moi": "(ten_1, ten_2) if vi else",
+      "test": "tests/test_nhan_tren_hinh_20261225.py::test_chu_tren_hinh_bland_altman_mang_luoi_va_hoi_quy_ha_chu_dau_giua_cau"
+    },
+    {
+      "ma": "NTH-TRUC-MANG",
+      "chot": "[Chữ trên hình 25/12] trục mạng lưới viết hoa tên can thiệp tham chiếu",
+      "tep": "tools/bieu_do_gop_mang_luoi.py",
+      "cu": "f\" so với {BC.nhan_giua_cau(ref)}, ngẫu nhiên",
+      "moi": "f\" so với {ref}, ngẫu nhiên",
+      "test": "tests/test_nhan_tren_hinh_20261225.py::test_chu_tren_hinh_bland_altman_mang_luoi_va_hoi_quy_ha_chu_dau_giua_cau"
+    },
+    {
+      "ma": "NTH-SPLINE",
+      "chot": "[Chữ trên hình 25/12] danh sách hiệp biến trên hình spline viết hoa từng tên",
+      "tep": "tools/bieu_do_hoi_quy.py",
+      "cu": "ten_giua = [BC.nhan_giua_cau(t) for t in ten_kem] if vi else ten_kem",
+      "moi": "ten_giua = ten_kem",
+      "test": "tests/test_nhan_tren_hinh_20261225.py::test_chu_tren_hinh_bland_altman_mang_luoi_va_hoi_quy_ha_chu_dau_giua_cau"
+    },
+    {
+      "ma": "NTH-THU-TU",
+      "chot": "[Chữ trên hình 25/12] tiêu đề hình kết cục thứ tự viết hoa tên phơi nhiễm giữa câu",
+      "tep": "tools/bieu_do_hoi_quy.py",
+      "cu": "theo mỗi đơn vị {BC.nhan_giua_cau(ten_x)} =",
+      "moi": "theo mỗi đơn vị {ten_x} =",
+      "test": "tests/test_nhan_tren_hinh_20261225.py::test_chu_tren_hinh_bland_altman_mang_luoi_va_hoi_quy_ha_chu_dau_giua_cau"
+    },
+    {
+      "ma": "NTH-PHAI-SINH",
+      "chot": "[Chữ trên hình 25/12] nhóm là biến phái sinh hiện mã «1» thay nhãn của mã",
+      "tep": "tools/hinh_g6.py",
+      "cu": "            tu_dien = _nhan_de_tai(thu_muc.parent, study)\n            ma_nhom = (tu_dien.get(nh) or {}).get(\"ma\") or {}\n            nhan_nh = str((tu_dien.get(nh) or {}).get(\"nhan\") or nh)\n            dong = [{y_:",
+      "moi": "            tu_dien = _nhan_tu_dien(thu_muc.parent, study)\n            ma_nhom = (tu_dien.get(nh) or {}).get(\"ma\") or {}\n            nhan_nh = str((tu_dien.get(nh) or {}).get(\"nhan\") or nh)\n            dong = [{y_:",
+      "test": "tests/test_nhan_tren_hinh_20261225.py::test_nhom_la_bien_phai_sinh_thi_hinh_ghi_nhan_cua_ma"
+    }
+  ]
+}

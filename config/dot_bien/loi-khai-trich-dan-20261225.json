@@ -1,0 +1,317 @@
+{
+ "ghi_chu": "25/12/2026 — đọc sáu bài rút ngẫu nhiên như phản biện: lời khai thay đổi so với đề cương, trích dẫn của nghiên cứu được đưa vào, câu cắt cụt, tên biến trong máy, phân nhóm của thử nghiệm giai thừa.",
+ "dot_bien": [
+  {
+   "ma": "LKD-CAU-TRON",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] câu văn G6 chép trọn, không cắt giữa chữ",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    return _mot_dong(s, 4000)\n",
+   "moi": "    return _mot_dong(s, 300)\n",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_cau_dai_khong_bi_cat_va_ten_cot_duoc_boc_de_doi_nhan"
+  },
+  {
+   "ma": "LKD-TEN-COT-DS",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] danh sách tên cột bọc nháy ngược để đổi ra nhãn",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    return \", \".join(f\"`{_mot_dong(x, 80)}`\" for x in ten or [])\n",
+   "moi": "    return \", \".join(_mot_dong(x, 80) for x in ten or [])\n",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_cau_dai_khong_bi_cat_va_ten_cot_duoc_boc_de_doi_nhan"
+  },
+  {
+   "ma": "LKD-HK-BANG-NHAU",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] hai khoảng in ra giống nhau thì không viết «hẹp hơn»",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "\"không rộng hơn\") if hk and hk == thuong else",
+   "moi": "\"không rộng hơn\") if False else",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_cau_hartung_knapp_theo_dung_so_in_ra"
+  },
+  {
+   "ma": "LKD-HK-HEP",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] khoảng thật sự hẹp hơn vẫn viết «hẹp hơn»",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "\"không rộng hơn\") if hk and hk == thuong else",
+   "moi": "\"không rộng hơn\") if hk else",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_cau_hartung_knapp_theo_dung_so_in_ra"
+  },
+  {
+   "ma": "LKD-THIEU-DA-KE",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] biến Bảng 1 đã kể số thiếu thì không kể lại",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "          if b not in da_ke and isinstance(vt.get(b), dict)",
+   "moi": "          if isinstance(vt.get(b), dict)",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_ke_so_nguoi_thieu_cua_bien_ngoai_bang_1"
+  },
+  {
+   "ma": "LKD-THIEU-DAC-THU",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] phân tích đặc thù, đo lặp có câu riêng",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "or tt.get(\"loai_dac_thu\") or tt.get(\"do_lap\") \\\n            or _tu_doi_chung_g6(tt):\n        return []\n    da_ke",
+   "moi": "or _tu_doi_chung_g6(tt):\n        return []\n    da_ke",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_ke_so_nguoi_thieu_cua_bien_ngoai_bang_1"
+  },
+  {
+   "ma": "LKD-THIEU-TY-LE",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] một tỷ lệ chính thiếu dữ liệu cũng được kể",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if not _mau_so_tung_ty_le_g6(tt):  # nhiều tỷ lệ",
+   "moi": "    if False:  # nhiều tỷ lệ",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_ke_ca_bien_cua_ty_le_chinh_khi_chi_co_mot_mau_so"
+  },
+  {
+   "ma": "LKD-THIEU-NHIEU-MAU-SO",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] nhiều tỷ lệ khác mẫu số thì không gọi là thiếu",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if not _mau_so_tung_ty_le_g6(tt):  # nhiều tỷ lệ",
+   "moi": "    if True:  # nhiều tỷ lệ",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_ke_ca_bien_cua_ty_le_chinh_khi_chi_co_mot_mau_so"
+  },
+  {
+   "ma": "LKD-BO-PHU-CAU",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] câu khai thay đổi nêu kết cục phụ đã bỏ",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if not bo:\n        return \"\"\n    return (f\"Không phân tích",
+   "moi": "    if True:\n        return \"\"\n    return (f\"Không phân tích",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_cau_khai_thay_doi_neu_ket_cuc_phu_da_bo_va_qua_cong"
+  },
+  {
+   "ma": "LKD-BO-PHU-DINH-TINH",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] nghiên cứu định tính không có câu này",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    bo = [] if design_code == \"qualitative\" else [t for",
+   "moi": "    bo = [t for",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_khong_bo_ket_cuc_nao_thi_loi_khai_giu_nguyen"
+  },
+  {
+   "ma": "LKD-BO-PHU-NOI",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] lời khai «không có thay đổi» nối sau điểm đã bỏ",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "_ha_chu_dau(khai_td) if bo_phu and khong_doi else khai_td\n",
+   "moi": "_ha_chu_dau(khai_td) if False else khai_td\n",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_cau_khai_thay_doi_neu_ket_cuc_phu_da_bo_va_qua_cong"
+  },
+  {
+   "ma": "LKD-BO-PHU-GIU",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] không bỏ kết cục nào thì giữ nguyên lời khai",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "_ha_chu_dau(khai_td) if bo_phu and khong_doi else khai_td\n",
+   "moi": "_ha_chu_dau(khai_td) if khong_doi else khai_td\n",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_khong_bo_ket_cuc_nao_thi_loi_khai_giu_nguyen"
+  },
+  {
+   "ma": "LKD-TD-NGUON",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] tổng quan phạm vi đọc trích dẫn ở bộ dữ liệu đã khoá",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if nguon and not dong:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_tong_quan_pham_vi_chep_trich_dan_tu_bo_du_lieu_da_khoa"
+  },
+  {
+   "ma": "LKD-TD-GOP",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] tổng quan có gộp không lấy trích dẫn từ bộ dữ liệu còn bản ghi bị loại",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if nguon and not dong:\n",
+   "moi": "    if not dong:\n",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_tong_quan_pham_vi_chep_trich_dan_tu_bo_du_lieu_da_khoa"
+  },
+  {
+   "ma": "LKD-TD-TIEN-TO",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] số trần ở cột PMID, DOI có tên loại mã",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "            return v if not loai or loai in v.upper() else f\"{loai} {v}\"\n",
+   "moi": "            return v\n",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_tong_quan_pham_vi_chep_trich_dan_tu_bo_du_lieu_da_khoa"
+  },
+  {
+   "ma": "LKD-LOAI-NGUON",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] hộp «Nguồn bị loại» của tổng quan phạm vi được nhận",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "casefold() in (\"báo cáo bị loại\", \"nguồn bị loại\"):",
+   "moi": "casefold() == \"báo cáo bị loại\":",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_danh_sach_nguon_bi_loai_khop_hop_cua_tong_quan_pham_vi"
+  },
+  {
+   "ma": "LKD-ROB-ME",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] Phương pháp nêu công cụ ROB-ME khi Kết quả có phán xét đó",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if ROBME.ap_dung(meta, \"sr_ma\") and ROBME.dong_ban_thao(meta):\n        # 25/12/2026",
+   "moi": "    if False:\n        # 25/12/2026",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_phuong_phap_neu_cong_cu_rob_me"
+  },
+  {
+   "ma": "LKD-HOA-BAN-THAO",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] bản thảo hạ cả vế không dấu của cụm nhấn mạnh",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "|CHUNG|TRONG|\" + CTB.VE_KHONG_DAU + r\")",
+   "moi": "|CHUNG|TRONG)",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_chu_hoa_nhan_manh_ha_ca_cum"
+  },
+  {
+   "ma": "LKD-HOA-DE-CUONG",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] đề cương nộp hội đồng hạ cả vế không dấu",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "                  else m.group(0), CTB.ha_ve_khong_dau(s))\n",
+   "moi": "                  else m.group(0), s)\n",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_chu_hoa_nhan_manh_ha_ca_cum"
+  },
+  {
+   "ma": "LKD-HOA-SUNG",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] «BỔ SUNG» hạ cả hai chữ",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "|(?<=BỔ )SUNG|",
+   "moi": "|",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_chu_hoa_nhan_manh_ha_ca_cum"
+  },
+  {
+   "ma": "LKD-CONG-KHAI",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] cổng G7 chặn lời khai «không có thay đổi» khi đã bỏ kết cục phụ",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    if any(_KHAI_DUNG_DE_CUONG.search(goc) and not",
+   "moi": "    if any(False and not",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_cong_g7_chan_loi_khai_sai"
+  },
+  {
+   "ma": "LKD-CONG-KHAI-DU",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] lời khai đã nêu kết cục bị bỏ thì qua cổng",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "_KHAI_DUNG_DE_CUONG.search(goc) and not _NEU_KHONG_PT.search(gon)\n",
+   "moi": "_KHAI_DUNG_DE_CUONG.search(goc)\n",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_cong_g7_chan_loi_khai_sai"
+  },
+  {
+   "ma": "LKD-LUOI-CUT",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] câu văn kết bằng «chữ…» bị báo",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "\n                       or _CAU_CUT.search(chu)):",
+   "moi": "):",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_luoi_chan_bat_ten_bien_may_va_cau_cut"
+  },
+  {
+   "ma": "LKD-LUOI-CUT-BANG",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] «…» trong ô bảng không bị báo",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "_CAU_CUT = re.compile(r\"\\w…\\s*[*_]*$\")",
+   "moi": "_CAU_CUT = re.compile(r\"\\w…\")",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_luoi_chan_bat_ten_bien_may_va_cau_cut"
+  },
+  {
+   "ma": "LKD-LUOI-TEN",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] tên biến có gạch dưới hoặc nhãn viết bỏ dấu bị báo",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        if \"_\" in ten or (re.fullmatch",
+   "moi": "        if False and (re.fullmatch",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_luoi_chan_bat_ten_bien_may_va_cau_cut"
+  },
+  {
+   "ma": "LKD-LUOI-TEN-THAT",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] tên trùng một chữ có thật của nhãn không bị báo",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": " and ten in tron and ten not in re.findall(r\"\\w+\", nhan)\n",
+   "moi": " and ten in tron\n",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_luoi_chan_bat_ten_bien_may_va_cau_cut"
+  },
+  {
+   "ma": "LKD-LUOI-TEN-VIET",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] tên trùng chữ Việt không dấu không bị báo",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "and (len(ten) >= 7 or _CHU_KHONG_DAU.search(ten))):",
+   "moi": "and True):",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_luoi_chan_bat_ten_bien_may_va_cau_cut"
+  },
+  {
+   "ma": "LKD-LUOI-NOI",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] chốt bản nộp soi cả tên biến của chính đề tài",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "[*_ma_phan_tich(out_dir), *_ten_bien_may(Path(out_dir), study)])",
+   "moi": "[*_ma_phan_tich(out_dir)])",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_cong_soi_ten_bien_may_cua_chinh_de_tai"
+  },
+  {
+   "ma": "LKD-PN-HAI-YEU-TO",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] phân nhóm của thử nghiệm giai thừa so cả hai yếu tố",
+   "tep": "tools/so_sanh_phan_nhom.py",
+   "cu": "    return re.sub(r\"yếu tố [AB]\\b\", \"yếu tố\", mo_hinh)\n",
+   "moi": "    return mo_hinh\n",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_ca_hai_yeu_to_deu_duoc_so_giua_cac_phan_nhom"
+  },
+  {
+   "ma": "LKD-PN-TEN",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] mỗi phép so sánh ghi đúng tên yếu tố của nó",
+   "tep": "tools/so_sanh_phan_nhom.py",
+   "cu": "\"mo_hinh\": ten_mh,",
+   "moi": "\"mo_hinh\": chon[1],",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_ca_hai_yeu_to_deu_duoc_so_giua_cac_phan_nhom"
+  },
+  {
+   "ma": "LKD-TC-PRISMA-17",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] PRISMA 2020 mục 17 đòi trích dẫn của nghiên cứu được đưa vào",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "_y(\"trích dẫn từng nghiên cứu được đưa vào\", TRICH_DAN_NC_VAO)",
+   "moi": "_y(\"trích dẫn từng nghiên cứu được đưa vào\", TRICH_DAN_NC)",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_hai_chuan_tong_quan_doi_chinh_trich_dan"
+  },
+  {
+   "ma": "LKD-TC-SCR-18",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] PRISMA-ScR mục 18 đòi chính trích dẫn của từng nguồn",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "              if m.ma == \"18\" else m for m in ra]\n",
+   "moi": "              if False else m for m in ra]\n",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_hai_chuan_tong_quan_doi_chinh_trich_dan"
+  },
+  {
+   "ma": "LKD-TC-LOAI",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] câu nói về báo cáo bị loại không tính",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "(?:^|(?<=[.;]\\s))(?![^.;\\n]*(?:bị loại|loại trừ|excluded))(?=",
+   "moi": "(?:^|(?<=[.;]\\s))(?=",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_trich_dan_phai_la_cua_nghien_cuu_duoc_dua_vao"
+  },
+  {
+   "ma": "LKD-TC-LOAI-BANG",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] hàng bảng của báo cáo bị loại không tính",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "rf\"^(?![^\\n]*(?:bị loại|loại trừ|excluded))\\|",
+   "moi": "rf\"^\\|",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_trich_dan_phai_la_cua_nghien_cuu_duoc_dua_vao"
+  },
+  {
+   "ma": "LKD-G5-COT",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] bảng trích xuất thiếu cột trích dẫn bị báo",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "    if td is None:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_bang_trich_xuat_phai_co_cot_trich_dan"
+  },
+  {
+   "ma": "LKD-G5-TRONG",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] dòng trống trích dẫn bị báo",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "    elif any(not d.get(td) for d in dong):\n",
+   "moi": "    elif td and False:\n",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_bang_trich_xuat_phai_co_cot_trich_dan"
+  },
+  {
+   "ma": "LKD-GL-DANG-KY",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] tổng quan giả lập có mã đăng ký của từng thử nghiệm",
+   "tep": "tools/gia_lap_chan_thuc.py",
+   "cu": "    \"ma_dang_ky\": {\"co_dinh\": \"NCT9999{i:04d}\"},\n",
+   "moi": "    \"ma_dang_ky_bo\": {\"co_dinh\": \"NCT9999{i:04d}\"},\n",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_hai_kich_ban_tong_quan_co_trich_dan_va_khong_dem_no_o_bang_1"
+  },
+  {
+   "ma": "LKD-GL-NGUON",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] tổng quan phạm vi giả lập có trích dẫn riêng cho từng nguồn",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "f\"Nguồn giả lập {i + 1:02d} và cộng sự, {nam}\"",
+   "moi": "\"Nguồn giả lập\"",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_hai_kich_ban_tong_quan_co_trich_dan_va_khong_dem_no_o_bang_1"
+  },
+  {
+   "ma": "LKD-BANG1-TRICH-DAN",
+   "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] cột trích dẫn không bị đếm tần suất ở Bảng 1",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "\"ma_dang_ky\", \"trich_dan\"})",
+   "moi": "\"ma_dang_ky\"})",
+   "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_hai_kich_ban_tong_quan_co_trich_dan_va_khong_dem_no_o_bang_1"
+  }
+ ]
+}

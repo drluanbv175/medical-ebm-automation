@@ -1,0 +1,269 @@
+{
+ "ghi_chu": "24/12/2026 — chỉ mục G6 và hình lấy ước lượng của mô hình biến cố hiếm, gọi đúng tên thô hay hiệu chỉnh; guardrail G3 của chuỗi thời gian; các lỗi đọc thấy ở đề cương nộp.",
+ "dot_bien": [
+  {
+   "ma": "BCH-CHI-MUC",
+   "chot": "[Biến cố hiếm, đề cương 24/12] chỉ mục không đọc mô hình biến cố hiếm",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "    _uoc_luong_bien_co_hiem(ra, tom, nhom)\n",
+   "moi": "    del nhom\n",
+   "test": "tests/test_uoc_luong_bien_co_hiem_20261224.py::test_chi_muc_lay_uoc_luong_firth_va_noi_cach_tinh"
+  },
+  {
+   "ma": "BCH-MI-DE",
+   "chot": "[Biến cố hiếm, đề cương 24/12] số gộp của hồi quy thường đè mô hình phạt",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "    _uoc_luong_bien_co_hiem(ra, tom, nhom)\n",
+   "moi": "    _uoc_luong_bien_co_hiem(ra, tom, nhom)\n    _uu_tien_gan_da_tri(ra, tom, ts, nhom)\n",
+   "test": "tests/test_uoc_luong_bien_co_hiem_20261224.py::test_so_gop_cua_hoi_quy_thuong_khong_de_len_firth"
+  },
+  {
+   "ma": "BCH-DE-HOI-QUY",
+   "chot": "[Biến cố hiếm, đề cương 24/12] mô hình phạt đè hồi quy thường đã chạy được",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "    if \"da_bien\" in ra or mh.get(\"phuong_phap\")",
+   "moi": "    if mh.get(\"phuong_phap\")",
+   "test": "tests/test_uoc_luong_bien_co_hiem_20261224.py::test_hoi_quy_thuong_chay_duoc_thi_khong_bi_thay"
+  },
+  {
+   "ma": "BCH-LOI",
+   "chot": "[Biến cố hiếm, đề cương 24/12] mô hình phạt lỗi mà không ghi",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        ra[\"da_bien\"] = {\"loi\": mh[\"error\"]}",
+   "moi": "        pass",
+   "test": "tests/test_uoc_luong_bien_co_hiem_20261224.py::test_firth_loi_thi_ghi_loi_khong_in_so_tho_nhu_ket_qua"
+  },
+  {
+   "ma": "BCH-TIEN-TO",
+   "chot": "[Biến cố hiếm, đề cương 24/12] nhận nhầm hiệp biến cùng tiền tố là nhóm",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "startswith(f\"{nhom}_\") and x[\"variable\"] not in hb), None)",
+   "moi": "startswith(f\"{nhom}_\")), None)",
+   "test": "tests/test_uoc_luong_bien_co_hiem_20261224.py::test_chi_co_hiep_bien_cung_tien_to_thi_khong_lay_nham"
+  },
+  {
+   "ma": "BCH-CO-THO",
+   "chot": "[Biến cố hiếm, đề cương 24/12] mô hình phạt một biến gọi là hiệu chỉnh",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "                         \"bien_co_hiem\": mh[\"phuong_phap\"],\n                         **({\"chi_bien_nhom\": True} if _chi_co_bien_nhom(tom, mh, nhom) else {})}",
+   "moi": "                         \"bien_co_hiem\": mh[\"phuong_phap\"]}",
+   "test": "tests/test_uoc_luong_bien_co_hiem_20261224.py::test_firth_chi_co_bien_nhom_la_so_tho"
+  },
+  {
+   "ma": "BCH-NHOM-CAP",
+   "chot": "[Biến cố hiếm, đề cương 24/12] nhóm nhiều mức không đọc mô hình phạt",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "    for khoa in (\"poisson_pr\", \"ordinal\", \"multivariate\", \"bien_co_hiem\"):",
+   "moi": "    for khoa in (\"poisson_pr\", \"ordinal\", \"multivariate\"):",
+   "test": "tests/test_uoc_luong_bien_co_hiem_20261224.py::test_nhom_nhieu_muc_doc_khoi_cap_cua_firth_va_khong_lay_so_gop"
+  },
+  {
+   "ma": "BCH-NHOM-CAP-MI",
+   "chot": "[Biến cố hiếm, đề cương 24/12] số gộp đè mô hình phạt ở nhóm nhiều mức",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        elif isinstance(m, int) and not isinstance(m, bool) and m > 0 and mi.get(NM.KHOA)",
+   "moi": "        if isinstance(m, int) and not isinstance(m, bool) and m > 0 and mi.get(NM.KHOA)",
+   "test": "tests/test_uoc_luong_bien_co_hiem_20261224.py::test_nhom_nhieu_muc_doc_khoi_cap_cua_firth_va_khong_lay_so_gop"
+  },
+  {
+   "ma": "BCH-NHOM-CAP-THO",
+   "chot": "[Biến cố hiếm, đề cương 24/12] nhóm nhiều mức không hiệp biến gọi là hiệu chỉnh",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "            ra |= {\"chi_bien_nhom\": True, \"thuoc_do\": ra[\"thuoc_do\"].replace(\" hiệu chỉnh\", \" thô\")}",
+   "moi": "            pass",
+   "test": "tests/test_uoc_luong_bien_co_hiem_20261224.py::test_nhom_nhieu_muc_khong_hiep_bien_goi_la_tho"
+  },
+  {
+   "ma": "BCH-RUBIN-THO",
+   "chot": "[Biến cố hiếm, đề cương 24/12] số gộp Rubin làm mất cờ thô",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "                    **({\"chi_bien_nhom\": True} if cu.get(\"chi_bien_nhom\") else {}),\n",
+   "moi": "                    # dòng bị bỏ\n",
+   "test": "tests/test_uoc_luong_bien_co_hiem_20261224.py::test_so_gop_rubin_giu_co_tho"
+  },
+  {
+   "ma": "BCH-MOT-CAN",
+   "chot": "[Biến cố hiếm, đề cương 24/12] thiếu một cận mà không nói",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "(\"; không tìm được đủ hai cận KTC\" if thieu_can else \"\")",
+   "moi": "\"\"",
+   "test": "tests/test_uoc_luong_bien_co_hiem_20261224.py::test_thieu_mot_can_thi_noi_ra"
+  },
+  {
+   "ma": "BCH-TEN-CACH",
+   "chot": "[Biến cố hiếm, đề cương 24/12] không nói số lấy từ mô hình phạt",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "(f\"; {_CHU_BIEN_CO_HIEM[x['bien_co_hiem']]}\" if x.get(\"bien_co_hiem\") else \"\")",
+   "moi": "\"\"",
+   "test": "tests/test_uoc_luong_bien_co_hiem_20261224.py::test_chi_muc_lay_uoc_luong_firth_va_noi_cach_tinh"
+  },
+  {
+   "ma": "BCH-HINH-HAI-HANG",
+   "chot": "[Biến cố hiếm, đề cương 24/12] hình vẽ hai hàng cho một mô hình thô",
+   "tep": "tools/hinh_g6.py",
+   "cu": " and kieu_mh != \"Thô\":",
+   "moi": ":",
+   "test": "tests/test_uoc_luong_bien_co_hiem_20261224.py::test_hinh_chi_mot_hang_tho_khi_mo_hinh_chi_co_bien_nhom"
+  },
+  {
+   "ma": "BCH-HINH-NHOM-CAP",
+   "chot": "[Biến cố hiếm, đề cương 24/12] hình nhóm nhiều mức gọi số thô là hiệu chỉnh",
+   "tep": "tools/hinh_g6.py",
+   "cu": "        kieu_mh = \"Thô\" if hc.get(\"chi_bien_nhom\") or nc.get(\"chi_bien_nhom\") else \"Hiệu chỉnh\"",
+   "moi": "        kieu_mh = \"Thô\" if hc.get(\"chi_bien_nhom\") else \"Hiệu chỉnh\"",
+   "test": "tests/test_uoc_luong_bien_co_hiem_20261224.py::test_hinh_nhom_nhieu_muc_khong_hiep_bien_ghi_tho"
+  },
+  {
+   "ma": "BCH-G3-HAI-O",
+   "chot": "[Biến cố hiếm, đề cương 24/12] chuỗi thời gian khai đủ nguồn bị chặn",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "2 if khong_bo_cuoc else 3",
+   "moi": "3",
+   "test": "tests/test_uoc_luong_bien_co_hiem_20261224.py::test_so_o_can_dien_toi_thieu_theo_don_vi_cua_n"
+  },
+  {
+   "ma": "BCH-G3-NOI-DAY",
+   "chot": "[Biến cố hiếm, đề cương 24/12] G3 không báo cho guardrail đơn vị là điểm thời gian",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "khong_bo_cuoc=diem_tg)",
+   "moi": "khong_bo_cuoc=False)",
+   "test": "tests/test_its_co_mau_g3_20261223.py::test_khai_du_nguon_chua_xac_nhan_khong_bi_guardrail_chan"
+  },
+  {
+   "ma": "DCN-G4-MO-TA",
+   "chot": "[Biến cố hiếm, đề cương 24/12] SAP ghép cặp hứa kiểm định đặc điểm nền",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "    if design_code == \"case_control\" and ghep_ca_the:",
+   "moi": "    if False:",
+   "test": "tests/test_de_cuong_nop_doc_tay_20261224.py::test_sap_ghep_cap_ca_the_khong_hua_kiem_dinh_dac_diem_nen"
+  },
+  {
+   "ma": "DCN-G4-MI",
+   "chot": "[Biến cố hiếm, đề cương 24/12] SAP tự đối chứng nói về ca và chứng",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "DONG_MI_TU_DOI_CHUNG if BT.tu_doi_chung(hon_hop) else DONG_MI_GHEP_CAP",
+   "moi": "DONG_MI_GHEP_CAP",
+   "test": "tests/test_de_cuong_nop_doc_tay_20261224.py::test_sap_ca_bat_cheo_khong_noi_toi_nguoi_chung"
+  },
+  {
+   "ma": "DCN-MO-DUN",
+   "chot": "[Biến cố hiếm, đề cương 24/12] không đọc tài liệu phương pháp từ mã nguồn",
+   "tep": "tools/protocol_checklist_items.py",
+   "cu": "    for tep in [thu_muc / f\"{ten}.py\" for ten in MO_DUN_PHUONG_PHAP] + sorted(thu_muc.glob(\"mo_hinh_*.py\")):",
+   "moi": "    for tep in []:",
+   "test": "tests/test_de_cuong_nop_doc_tay_20261224.py::test_mo_dun_phuong_phap_co_that_va_doc_ra_pmid"
+  },
+  {
+   "ma": "DCN-BC-PMID",
+   "chot": "[Biến cố hiếm, đề cương 24/12] tài liệu phương pháp vào bảng bằng chứng",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    return p in _pmid_phuong_phap_hoc() or bool(",
+   "moi": "    return bool(",
+   "test": "tests/test_de_cuong_nop_doc_tay_20261224.py::test_bang_bang_chung_bo_tai_lieu_phuong_phap_theo_pmid_va_theo_ten"
+  },
+  {
+   "ma": "DCN-BC-TEN",
+   "chot": "[Biến cố hiếm, đề cương 24/12] tên bài phương pháp không được nhận",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "        _TIEU_DE_PHUONG_PHAP.search(str((n.td.md.get(p) or {}).get(\"title\") or \"\")))",
+   "moi": "        False)",
+   "test": "tests/test_de_cuong_nop_doc_tay_20261224.py::test_ten_bai_phuong_phap_duoc_nhan"
+  },
+  {
+   "ma": "DCN-LOAI-DC",
+   "chot": "[Biến cố hiếm, đề cương 24/12] đề cương thử nghiệm gọi là thử nghiệm",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    if _BAI_DE_CUONG.search(tieu_de):",
+   "moi": "    if False:",
+   "test": "tests/test_de_cuong_nop_doc_tay_20261224.py::test_loai_bai_khong_doan_theo_chu_ngau_nhien"
+  },
+  {
+   "ma": "DCN-LOAI-NN",
+   "chot": "[Biến cố hiếm, đề cương 24/12] ngẫu nhiên Mendel gọi là thử nghiệm ngẫu nhiên",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    if _KHONG_NGAU_NHIEN.search(tieu_de) and not re.search(",
+   "moi": "    if False and not re.search(",
+   "test": "tests/test_de_cuong_nop_doc_tay_20261224.py::test_loai_bai_khong_doan_theo_chu_ngau_nhien"
+  },
+  {
+   "ma": "DCN-PLA-VAI",
+   "chot": "[Biến cố hiếm, đề cương 24/12] Phụ lục A in «Biến khác»",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    \"cum\": (\"Cụm\", \"Tính tương quan giữa người cùng cụm vào sai số của ước lượng\"),\n",
+   "moi": "    # dòng bị bỏ\n",
+   "test": "tests/test_de_cuong_nop_doc_tay_20261224.py::test_moi_vai_tro_cua_ma_tran_co_ten_va_cach_phan_tich_o_phu_luc_a"
+  },
+  {
+   "ma": "DCN-PLA-GHEP",
+   "chot": "[Biến cố hiếm, đề cương 24/12] Phụ lục A gọi trước–sau là ghép cặp",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    \"do_truoc\": (\"Lần đo trước\", \"So với lần đo sau của cùng người\"),",
+   "moi": "    \"do_truoc\": (\"Lần đo trước\", \"Ghép cặp với lần đo sau của cùng người\"),",
+   "test": "tests/test_de_cuong_nop_doc_tay_20261224.py::test_phu_luc_a_khong_goi_thiet_ke_khong_ghep_la_ghep_cap"
+  },
+  {
+   "ma": "DCN-PLA-THAY",
+   "chot": "[Biến cố hiếm, đề cương 24/12] không nêu biến nào thay định nghĩa chính",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "        if vai == \"dinh_nghia_thay_the\":",
+   "moi": "        if False:",
+   "test": "tests/test_de_cuong_nop_doc_tay_20261224.py::test_phu_luc_a_neu_bien_nao_thay_dinh_nghia_chinh"
+  },
+  {
+   "ma": "DCN-PLA-CB",
+   "chot": "[Biến cố hiếm, đề cương 24/12] Phụ lục A ca bắt chéo nói biến dùng để ghép",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "        ten_vai[\"bien_ghep\"] = \"Đặc điểm không đổi của người bệnh\"",
+   "moi": "        pass",
+   "test": "tests/test_de_cuong_nop_doc_tay_20261224.py::test_phu_luc_a_cua_ca_bat_cheo_va_sinh_thai_noi_dung_y_nghia_rieng"
+  },
+  {
+   "ma": "DCN-M18-NGUON",
+   "chot": "[Biến cố hiếm, đề cương 24/12] đề cương chép trọn thư mục phương pháp",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "            nd = \"; \".join(gon) or nd",
+   "moi": "            pass",
+   "test": "tests/test_de_cuong_nop_doc_tay_20261224.py::test_muc_nguon_phuong_phap_chi_con_ten_ngan_va_ma_trich_dan"
+  },
+  {
+   "ma": "DCN-M18-CO-MAU",
+   "chot": "[Biến cố hiếm, đề cương 24/12] đề cương in chữ nội bộ mã chuỗi",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "        da_in.add(\"cỡ mẫu\")",
+   "moi": "        pass",
+   "test": "tests/test_de_cuong_nop_doc_tay_20261224.py::test_de_cuong_khong_chep_cau_co_mau_cua_ma_chuoi"
+  },
+  {
+   "ma": "DCN-CAU-TRUC",
+   "chot": "[Biến cố hiếm, đề cương 24/12] tên biến cấu trúc in lặp",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "bien_cau_truc_van_xuoi(nd) if nh == _NHAN_BIEN_CAU_TRUC else nd",
+   "moi": "nd",
+   "test": "tests/test_de_cuong_nop_doc_tay_20261224.py::test_de_cuong_doi_bien_cau_truc_con_sap_giu_ma_bien"
+  },
+  {
+   "ma": "DCN-SAI-LECH",
+   "chot": "[Biến cố hiếm, đề cương 24/12] in cả hai công cụ sai lệch",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "        ra.append(str(v) if v else \" hoặc \".join(str(y) for y in x[\"theo_ma_chuoi\"].values()))",
+   "moi": "        ra.append(\" hoặc \".join(str(y) for y in x[\"theo_ma_chuoi\"].values()) if isinstance(x, dict) else str(v))",
+   "test": "tests/test_de_cuong_nop_doc_tay_20261224.py::test_cong_cu_sai_lech_dung_theo_ma_chuoi"
+  },
+  {
+   "ma": "DCN-TEN-MUC",
+   "chot": "[Biến cố hiếm, đề cương 24/12] tiêu đề hạ thường tên riêng",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    return f\"Yếu tố riêng của thiết kế: {ten}\" if ten else \"\"",
+   "moi": "    return f\"Yếu tố riêng của thiết kế: {ten.lower()}\" if ten else \"\"",
+   "test": "tests/test_de_cuong_nop_doc_tay_20261224.py::test_tieu_de_muc_rieng_giu_chu_hoa_va_khong_cat_cau"
+  },
+  {
+   "ma": "DCN-TEN-PT",
+   "chot": "[Biến cố hiếm, đề cương 24/12] cắt mất tên biến thay thế ở bảng dự kiến",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    if s.startswith(\"Định nghĩa thay thế:\"):",
+   "moi": "    if False:",
+   "test": "tests/test_de_cuong_nop_doc_tay_20261224.py::test_ten_phan_tich_giu_tron_bien_thay_the"
+  }
+ ]
+}

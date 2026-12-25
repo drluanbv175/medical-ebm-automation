@@ -38,6 +38,7 @@ Cần bác sĩ kiểm chứng.
 """
 from __future__ import annotations
 
+import calendar
 import csv
 import io
 import json
@@ -51,6 +52,7 @@ import statistics
 import sys
 import unicodedata
 from datetime import date, datetime, timedelta, timezone
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
@@ -579,6 +581,8 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
         odds0 = p0 / (1 - p0)
         for i, r in enumerate(rows):
             r[gc["cot"]] = i // k + 1
+            if gc.get("cot_thu_tu"):  # 0 = cửa sổ nguy cơ, 1…M = cửa sổ đối chứng từ gần tới xa ngày chỉ điểm
+                r[gc["cot_thu_tu"]] = i % k
             # 23/11/2026: 1 ca : M chứng — đặt lại ca/chứng theo M, sinh phơi nhiễm đúng giả định G3 (như sinh_du_lieu)
             r[kc] = 1 if i % k == 0 else 0
             if pn:
@@ -638,7 +642,8 @@ def _sinh_buoc_thang(rows: List[Dict[str, Any]], bt: Mapping[str, Any], kc: str,
             r["ha_tt_t6"] = (rng.randint(112, 139) if r[kc] else rng.randint(140, 172)) - (3 if r[pn] else 0)
             r["ha_tt_t6"] = min(r["ha_tt_t6"], 139) if r[kc] else max(r["ha_tt_t6"], 140)
         if "ngay_ngau_nhien" in r:
-            r["ngay_ngau_nhien"] = (date(2027, 3, 1) + timedelta(days=182 * j + rng.randint(0, 150))).isoformat()
+            r["ngay_ngau_nhien"] = (date.fromisoformat(bt.get("bat_dau") or "2027-03-01")
+                                    + timedelta(days=182 * j + rng.randint(0, 150))).isoformat()
 
 
 def _sinh_bat_cheo(rows: List[Dict[str, Any]], bc: Mapping[str, Any], pn: str, rng: random.Random) -> None:
@@ -1158,7 +1163,7 @@ def _sinh_ban_thuc_nghiem(rows: List[Dict[str, Any]], bt: Mapping[str, Any], rng
     b = float(bt["he_so_nen"])
     so_tuan = int(bt["so_tuan"])
     mat = set(rng.sample(range(len(rows)), min(int(round(len(rows) * float(bt.get("bo_cuoc") or 0))), len(rows))))
-    bat_dau = date(2027, 4, 5)
+    bat_dau = date.fromisoformat(bt.get("bat_dau") or "2027-04-05")
     for i, r in enumerate(rows):
         tuan = rng.randint(1, so_tuan)
         nhom = tuan % 2
@@ -1312,7 +1317,8 @@ def _sinh_pham_vi(spec: Mapping[str, Any]) -> List[Dict[str, Any]]:
         nam = rng.randint(int(spec["nam_tu"]), int(spec["nam_den"]))
         rows.append({"study_id": f"NG{i + 1:02d}-{nam}", "nam_cong_bo": nam, "loai_nguon": ln,
                      "dinh_nghia_ket_cuc": rut(dn[str(ln)]), "khu_vuc": rut(spec["ty_le_khu_vuc"]),
-                     "tai_lieu_xam": 1 if rng.random() < float(spec["ty_le_tai_lieu_xam"]) else 0})
+                     "tai_lieu_xam": 1 if rng.random() < float(spec["ty_le_tai_lieu_xam"]) else 0,
+                     "trich_dan": f"Nguồn giả lập {i + 1:02d} và cộng sự, {nam}"})
         if spec.get("ty_le_tai_tro"):  # PRISMA-ScR mục 27 — nguồn tài trợ của từng nguồn (rút sau để giữ các cột cũ)
             rows[-1]["nguon_tai_tro"] = rut(spec["ty_le_tai_tro"])
     return rows
@@ -1361,8 +1367,10 @@ def _sinh_gop_mang_luoi(spec: Mapping[str, Any]) -> List[Dict[str, Any]]:
 
 
 def sinh_du_lieu(thiet_ke: str, bien_so: Mapping[str, Any], g3: Mapping[str, Any], n: int,
-                 seed: int = 20261115, bien_the: Optional[Mapping[str, Any]] = None) -> List[Dict[str, Any]]:
-    """Dữ liệu MÔ PHỎNG theo bộ biến + giả định G3 (đúng hướng hiệu ứng đã khai). Không dùng lâm sàng."""
+                 seed: int = 20261115, bien_the: Optional[Mapping[str, Any]] = None,
+                 ky: Tuple[date, date] = (date(2027, 3, 1), date(2027, 12, 26))) -> List[Dict[str, Any]]:
+    """Dữ liệu MÔ PHỎNG theo bộ biến + giả định G3 (đúng hướng hiệu ứng đã khai). Không dùng lâm sàng. `ky`: (ngày bắt
+    đầu, ngày muộn nhất) của cột ngày — đổi kỳ không đổi số ngẫu nhiên đã rút, tức không đổi số liệu nào khác."""
     rng = random.Random(seed)
     ma_tran = bien_so["ma_tran"]
     vai = {d[3]: d[2] for d in ma_tran}
@@ -1424,7 +1432,7 @@ def sinh_du_lieu(thiet_ke: str, bien_so: Mapping[str, Any], g3: Mapping[str, Any
                 # thứ tự đo là danh sách ngẫu nhiên hai chuỗi bằng nhau ⇒ 1:1, không phải 26% như một biến nền
                 r[ten] = so[_bern(rng, 0.5 if ten == "thu_tu_do" else 0.3)] if len(so) == 2 else rng.choice(so)
             elif str(val).startswith("date"):
-                r[ten] = (date(2027, 3, 1) + timedelta(days=rng.randint(0, 300))).isoformat()
+                r[ten] = (ky[0] + timedelta(days=rng.randint(0, 300) * (ky[1] - ky[0]).days // 300)).isoformat()
             elif kieu == "calc":
                 r[ten] = None
             elif kieu == "notes":
@@ -1790,6 +1798,84 @@ def _luong_du_lieu_that(dong: Sequence[Mapping[str, Any]], n: int) -> List[Dict[
     return ra
 
 
+#: mốc từ năm này trở đi trong kịch bản là KẾ HOẠCH của đề tài giả lập (kịch bản viết cuối năm 2026)
+NAM_KE_HOACH = 2027
+_MOC_LICH = re.compile(r"(?<![\d/.,])(?:(?P<n1>20\d\d)-(?P<t1>0[1-9]|1[0-2])(?:-(?P<d1>[0-3]\d))?"
+                       r"|(?:(?P<d2>[0-3]?\d)/)?(?P<t2>0?[1-9]|1[0-2])/(?P<n2>20\d\d)|(?P<n3>20\d\d))(?![\d/])")
+
+
+def _lui_ngay(d: date, thang: int) -> date:
+    """Lùi `thang` tháng; ngày cuối tháng vẫn là ngày cuối tháng."""
+    nam, t = divmod(d.year * 12 + d.month - 1 - thang, 12)
+    cuoi = calendar.monthrange(nam, t + 1)[1]
+    return date(nam, t + 1, cuoi if d.day == calendar.monthrange(d.year, d.month)[1] else min(d.day, cuoi))
+
+
+def _moc_ke_hoach(chuoi: str, lui: int = 0) -> List[Tuple[date, date]]:
+    """[(ngày đầu, ngày cuối) của từng mốc kế hoạch trong chuỗi, đã lùi `lui` tháng] — mốc tháng là cả tháng; năm đứng
+    lẻ là cả năm, lùi rồi thì chỉ còn phần nằm trong năm được in ra (`_chuoi` lấy năm của ngày cuối)."""
+    ra = []
+    for m in _MOC_LICH.finditer(chuoi):
+        nam = int(m["n1"] or m["n2"] or m["n3"])
+        if nam < NAM_KE_HOACH:
+            continue
+        thang, ngay = int(m["t1"] or m["t2"] or 0), int(m["d1"] or m["d2"] or 0)
+        dau, cuoi = (_lui_ngay(date(nam, thang or 1, ngay or 1), lui),
+                     _lui_ngay(date(nam, thang or 12, ngay or calendar.monthrange(nam, thang or 12)[1]), lui))
+        ra.append((dau if thang else max(dau, date(cuoi.year, 1, 1)), cuoi))
+    return ra
+
+
+def lich_da_dien_ra(kb: Mapping[str, Any], hom_nay: date) -> Tuple[Dict[str, Any], Dict[str, date]]:
+    """(bản sao kịch bản đã lùi lịch, {"tu", "den", "tuyen_den"}): đề tài giả lập chạy tới khoá dữ liệu trong MỘT buổi,
+    nên kế hoạch của nó phải đã diễn ra xong vào hôm nay. `tu`–`den` là kỳ thu thập, `tuyen_den` là ngày muộn nhất vào
+    nghiên cứu (vế «Tuyển … đến …»; thiết kế có theo dõi mà không nêu thì nửa đầu của kỳ, để người cuối đủ theo dõi).
+
+    24/12/2026 (đọc bài thử nghiệm giả lập như phản biện): dữ liệu khoá ngày chạy mà kỳ thu thập bắt đầu tháng 3/2027;
+    mọi bài in một kỳ thu thập chưa diễn ra và ngày Hội đồng chấp thuận trùng ngày khoá dữ liệu. Mọi mốc kế hoạch (từ
+    NAM_KE_HOACH) trong kịch bản lùi cùng một số tháng sao cho kỳ nghiên cứu kết thúc ở tháng trước ngày chạy; cửa sổ dữ
+    liệu có sẵn (trước 2027) giữ nguyên. Khi kế hoạch tự nó đã ở quá khứ thì không lùi."""
+    ve = [v.strip() for v in str(((kb.get("pi") or {}).get("G1") or {}).get("study_period") or "").split(";")]
+    moc = [x for v in ve for x in _moc_ke_hoach(v)]
+    cuoi = max((b for _, b in moc), default=hom_nay)
+    lui = max(0, (cuoi.year * 12 + cuoi.month) - (hom_nay.year * 12 + hom_nay.month - 1)) if moc else 0
+
+    def _chuoi(m: "re.Match[str]") -> str:
+        nam = int(m["n1"] or m["n2"] or m["n3"])
+        if nam < NAM_KE_HOACH or not lui:
+            return m[0]
+        thang, ngay = m["t1"] or m["t2"], m["d1"] or m["d2"]
+        d = _lui_ngay(date(nam, int(thang or 12), int(ngay or 1)), lui)
+        t = f"{d.month:0{len(thang)}d}" if thang else ""
+        n = f"{d.day:0{len(ngay)}d}" if ngay else ""
+        if m["n1"]:
+            return f"{d.year}-{t}" + (f"-{n}" if n else "")
+        return (f"{n}/" if n else "") + f"{t}/{d.year}" if m["n2"] else str(d.year)
+
+    def _duyet(x: Any) -> Any:
+        if isinstance(x, str):
+            return _MOC_LICH.sub(_chuoi, x)
+        if isinstance(x, Mapping):
+            return {k: _duyet(v) for k, v in x.items()}
+        return type(x)(_duyet(v) for v in x) if isinstance(x, (list, tuple)) else x
+
+    hom_qua = hom_nay - timedelta(days=1)
+    # kỳ thu thập: vế phân tích chỉ tính khi không có vế nào khác (dữ liệu có sẵn: trích số liệu trong kỳ ấy)
+    ky = ([x for v in ve if not v.lower().startswith("phân tích") for x in _moc_ke_hoach(v, lui)]
+          or [x for v in ve for x in _moc_ke_hoach(v, lui)])
+    if not ky:
+        return _duyet(kb), {"tu": hom_nay - timedelta(days=60), "den": hom_qua, "tuyen_den": hom_qua}
+    tu, den = min(a for a, _ in ky), min(max(b for _, b in ky), hom_qua)
+    tuyen = [b for v in ve if v.lower().startswith("tuyển") for _, b in _moc_ke_hoach(v, lui)]
+    tuyen_den = max(tuyen) if tuyen else (
+        tu + (den - tu) // 2 if kb.get("thiet_ke") in ("rct", "cohort", "prediction") else den)
+    moi = _duyet(kb)
+    for ten, ngay in (("buoc_thang", tu), ("ban_thuc_nghiem", tu + timedelta(days=-tu.weekday() % 7))):
+        if (moi.get("bien_the") or {}).get(ten):  # bộ sinh riêng của hai loại này tự rải ngày theo bước hoặc theo tuần
+            moi["bien_the"][ten]["bat_dau"] = ngay.isoformat()
+    return moi, {"tu": tu, "den": den, "tuyen_den": min(tuyen_den, den)}
+
+
 class TronVong:
     """Một đề tài trên bản sao tạm `repo` (đã có tools/app/config/templates). `chay` tiêm được để test khung."""
 
@@ -1801,6 +1887,7 @@ class TronVong:
         self.out = self.repo / "exports" / self.study
         self.thiet_ke = self.kb["thiet_ke"]
         self.hom_nay = hom_nay or date.today()
+        self.kb, self.lich = lich_da_dien_ra(self.kb, self.hom_nay)
         self.chay_lenh = chay
         self.env = moi_truong_ky()
         self.nen_g0_dir = Path(nen_g0_dir)
@@ -1814,10 +1901,14 @@ class TronVong:
 
     # ── tiện ích
     def _ngay(self, v: Any) -> str:
-        """«<HOM_NAY>» → ngày chạy; «<+N>» → ngày chạy + N ngày; giá trị khác giữ nguyên."""
-        t = str(v)
+        """«<HOM_NAY>» → ngày chạy; «<+N>» → ngày chạy + N ngày; «<BAT_DAU>», «<BAT_DAU-N>» → ngày bắt đầu thu thập của
+        đề tài giả lập, trừ N ngày; «<NAM_CHAP_THUAN>» → năm của quyết định Hội đồng (21 ngày trước khi bắt đầu)."""
+        t = str(v).replace("<NAM_CHAP_THUAN>", str((self.lich["tu"] - timedelta(days=21)).year))
         if t == "<HOM_NAY>":
             return self.hom_nay.isoformat()
+        m = re.fullmatch(r"<BAT_DAU(?:-(\d+))?>", t)
+        if m:
+            return (self.lich["tu"] - timedelta(days=int(m.group(1) or 0))).isoformat()
         m = re.fullmatch(r"<\+(\d+)>", t)
         return (self.hom_nay + timedelta(days=int(m.group(1)))).isoformat() if m else t
 
@@ -2187,6 +2278,14 @@ class TronVong:
             w.writerows(dong)
 
     # ── G5: nhập kép (Excel + SPSS) → tiếp nhận → làm sạch → DMP/vận hành → khoá → ký
+    def _dong_moi_nguoi(self) -> int:
+        """Số dòng dữ liệu của một người: 1, riêng thiết kế tự đối chứng là 1 cửa sổ nguy cơ cộng số cửa sổ đối chứng.
+        24/12/2026: bộ giả lập sinh 894 dòng vì G3 đếm nhầm 894 người; G3 nay ghi 298 người."""
+        import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+        gc = (self.kb.get("bien_the") or {}).get("ghep_cap") or {}
+        return 1 + int(gc.get("so_chung") or 2) if gc and BTTK.tu_doi_chung(self._meta()) else 1
+
     def _n_g3(self) -> int:
         cp3 = self._cp("G3")
         n = int(cp3.get("confirmed_n") or cp3.get("n_adjusted") or 0)
@@ -2249,8 +2348,8 @@ class TronVong:
         for tep in sorted(self.out.glob(f"G5_*{self.study}*.md")):
             self.hoan_thien_tep("G5", tep, list(hs.get("tra_loi_G5", [])) + list(TRA_LOI_G5_G9_CHUNG)
                                 + list(TRA_LOI_CHUNG), da_hoi)
-        # dữ liệu mô phỏng theo bộ biến + giả định G3
-        n = self._n_g3()
+        # dữ liệu mô phỏng theo bộ biến + giả định G3; ca bắt chéo: N là số người, mỗi người một dòng cho mỗi cửa sổ
+        n = self._n_g3() * self._dong_moi_nguoi()
         dl_redcap = self.kb.get("du_lieu_redcap")
         tu_dien_g5 = self.out / f"G5_REDCap_dictionary_{self.study}.csv"
         if (self.kb.get("bien_the") or {}).get("du_lieu_that"):
@@ -2274,7 +2373,9 @@ class TronVong:
             hang = SR.sinh(SR.doc_tu_dien(tu_dien_g5), tran, hm, dung_khi=dk)
         else:
             hang = sinh_du_lieu(self.thiet_ke, self.kb["bien_so"], _gp(self._meta(), "G3"), n,
-                                bien_the=self.kb.get("bien_the"))
+                                bien_the=self.kb.get("bien_the"),
+                                ky=(self.lich["tu"], self.lich["tuyen_den"]))
+        self._khai_thoi_gian_thu_thap(hang)
         nl = self.repo.parent / "nhap_lieu"
         nl.mkdir(parents=True, exist_ok=True)
         self._khai_nguong_sai_nhap_lieu(hs)
@@ -2701,6 +2802,15 @@ class TronVong:
         if not isinstance(tl2, (int, float)) or tl2 > nguong:
             self.dung = self.dung or "G5:sai_nhap_lieu_van_vuot_nguong_sau_nhap_lai"
 
+    def _khai_thoi_gian_thu_thap(self, hang: Sequence[Mapping[str, Any]]) -> None:
+        """Chủ nhiệm khai ngày bắt đầu, kết thúc thu thập THẬT trước khi khoá dữ liệu (24/12/2026); thử nghiệm khai thêm
+        ngày phân bổ người cuối cùng, đọc từ chính dữ liệu mô phỏng."""
+        khai = {k: self.lich[k].isoformat() for k in ("tu", "den")}
+        phan_bo = [str(r["ngay_ngau_nhien"]) for r in hang if r.get("ngay_ngau_nhien")]
+        if self.thiet_ke == "rct" and phan_bo:
+            khai["tuyen_den"] = max(phan_bo)
+        self._vao_meta("G5", {"thoi_gian_thu_thap": khai})
+
     def _khai_nguong_sai_nhap_lieu(self, hs: Mapping[str, Any]) -> None:
         """Quản lý dữ liệu khai ngưỡng sai số nhập liệu theo DMP TRƯỚC lượt nhập đầu (G5-AUTO-14, NTC-G5-6 — bác sĩ
         duyệt 30/11/2026): khai SAU khi đã thấy số đo nhập kép thì cổng chặn, đúng như với đề tài thật. Ngưỡng là
@@ -3106,6 +3216,7 @@ class TronVong:
         ctt_dau = self._dem_phan_mau_ctt(ten_nhanh, dt) if n_ctt else {}
         # 23/12/2026: thử nghiệm ngẫu nhiên theo khuôn CONSORT — ba số của từng nhóm đếm từ dữ liệu đã khoá
         dem_rct = self._dem_nhanh_rct(ten_nhanh, n_cuoi, dt)
+        loai_dl = None if ten_nhanh else self._dem_loai_quan_the(n_ds, n_cuoi, dt)
         cuoi.update({t: v["phan_tich"] for t, v in dem_rct.items()})
 
         def _dien(hop: List[Dict[str, str]], n_hop_cuoi: int, nhanh: str = "") -> int:
@@ -3156,10 +3267,13 @@ class TronVong:
                     k = max(0, ctt_dau[nhanh] - cur)
                 elif (any(x in ten for x in self._HOP_LOAI_THEO_DU_LIEU) and not ten_nhanh and n_ds >= cur
                       and hop is truc):
-                    k = n_ds - cur  # số người tham gia có trong dữ liệu khoá nhưng không vào phân tích chính
+                    # số người tham gia có trong dữ liệu khoá nhưng không vào phân tích chính; người ngoài điều kiện lọc
+                    # (không đủ tiêu chuẩn, từ chối) thuộc hộp «Không tham gia» ở trên
+                    k = n_ds - cur - (loai_dl["ngoai"] if loai_dl else 0)
                 else:
                     ty = next((t for khoa, t in self._TY_LE_LOAI_LUONG if khoa in ten), 0.2)
                     k = max(1, round(cur * ty / (1 - ty) * rng.uniform(0.8, 1.2)))
+                    k = max(k, loai_dl["ngoai"]) if loai_dl and hop is truc else k
                 ly = [x.split(":")[0].strip() for x in (r.get("ly_do") or "").split(";") if x.strip()]
                 if ly and its and r.get("nhanh") in its:
                     # điểm loại của ITS đếm từ dữ liệu = điểm THIẾU kết cục ⇒ cả vào lý do đầu (thiếu dữ liệu nguồn)
@@ -3170,6 +3284,10 @@ class TronVong:
                 elif (ly and hop is truc and r["loai"] == "loai" and isinstance(n_thieu, int) and 0 < n_thieu < k
                       and len(ly) == 2 and ly[1].casefold().startswith("thiếu")):
                     r["ly_do"] = f"{ly[0]}: {k - n_thieu}; {ly[1]}: {n_thieu}"
+                elif ly and loai_dl and hop is truc and ten.startswith("loại khỏi phân tích"):
+                    r["ly_do"] = "; ".join([f"{ly[0]}: {loai_dl['kc']}",
+                                            *([f"Thiếu biến khác của phân tích chính: {loai_dl['khac']}"]
+                                              if loai_dl["khac"] else []), *(f"{a}: 0" for a in ly[1:])])
                 elif ly:
                     w = [rng.uniform(0.2, 1.0) * (0.55 ** i) for i in range(len(ly))]
                     so = [int(k * x / sum(w)) for x in w]
@@ -3200,6 +3318,33 @@ class TronVong:
         self.buoc.append({"buoc": "Nghiên cứu viên điền sổ sàng lọc (sơ đồ luồng)", "lenh": "—", "ma": 0,
                           "crash": False, "cuoi": [f"{len(dong)} hộp · n phân tích = {n_cuoi}"]})
         return True
+
+    def _dem_loai_quan_the(self, n_ds: int, n_cuoi: int, dt: Optional[Mapping[str, Any]]) -> Optional[Dict[str, int]]:
+        """Người có trong dữ liệu đã khoá mà không vào phân tích chính, tách theo lý do của CHÍNH dữ liệu: `ngoai` —
+        ngoài điều kiện lọc của quần thể; `kc` — thiếu kết cục chính; `khac` — thiếu biến khác của mô hình. Không cộng
+        khớp với `n_ds`, `n_cuoi` ⇒ None (lùi về cách chia chung). 25/12/2026: lý do từng là số ngẫu nhiên — bài cắt
+        ngang ghi 40 người thiếu kết cục trong khi 62 người ấy không đủ tiêu chuẩn, bài PLS-SEM ghi 15 người trong khi
+        dữ liệu có 6."""
+        ts = next((x.get("tham_so") or {} for x in ((dt or {}).get("phan_tich") or []) if x.get("vai") == "chinh"),
+                  {})
+        tep = next(iter(sorted((self.out / "05_clean_locked").glob("*.csv"))), None)
+        hang = hang_quan_the(tep, ts.get("loc"), self.out, self.study) if tep else []
+        if not hang or not n_cuoi <= len(hang) <= n_ds:
+            return None
+        if ts.get("pls_sem"):
+            mh = (_doc_json(self.out / "G6_analysis_summary.json").get("pls_sem") or {}).get("mo_hinh") or {}
+            muc = {c.get("ma"): list(c.get("muc") or []) for c in mh.get("cau_truc") or []}
+            kc = [m for d in (mh.get("plspredict") or {}).get("dich") or [] for m in muc.get(d, [])]
+            du = [r for r in hang if all(r.get(m) for ds in muc.values() for m in ds)] if muc else []
+        else:
+            kc = [c for c in (ts.get("outcome"), ts.get("time"), ts.get("event")) if c]
+            du = hang_du_bien(hang, ts)
+        if n_cuoi == len(hang):
+            return {"ngoai": n_ds - len(hang), "kc": 0, "khac": 0}
+        if len(du) != n_cuoi:
+            return None
+        thieu_kc = sum(1 for r in hang if any(not r.get(c) for c in kc))
+        return {"ngoai": n_ds - len(hang), "kc": thieu_kc, "khac": len(hang) - n_cuoi - thieu_kc}
 
     def _dem_nhanh_rct(self, ten_nhanh: Sequence[str], n_cuoi: int,
                        dt: Optional[Mapping[str, Any]]) -> Dict[str, Dict[str, Optional[int]]]:
@@ -3625,6 +3770,12 @@ class TronVong:
         if lay in ("do_nhay", "do_dac_hieu", "ppv", "npv"):
             t = dt.get(lay) or {}
             return kq(t.get("uoc_luong"), t.get("ci_95_wilson"), None, tep_tom, 2)
+        if lay.startswith("c_statistic:"):
+            # 25/12/2026: C-statistic của CÙNG mô hình ở một phân nhóm — «c_statistic:<biến>=<mã>»
+            b, _, m = lay[len("c_statistic:"):].partition("=")
+            t = next((x.get("c_statistic") for k in dt.get("hieu_nang_theo_nhom") or [] if k.get("bien") == b
+                      for x in k.get("nhom") or [] if x.get("muc") == m), None) or {}
+            return kq(t.get("auc"), t.get("ci_95"), None, tep_tom, 2)
         if lay in ("auc", "c_statistic"):
             t = dt.get(lay) or {}
             return kq(t.get("auc"), t.get("ci_95"), None, tep_tom, 2)
@@ -3890,13 +4041,18 @@ class TronVong:
         if not (ng and ng["mcid"]) or not isinstance(diem, (int, float)) or not isinstance(ktc, (list, tuple)) \
                 or len(ktc) != 2 or not all(isinstance(x, (int, float)) for x in ktc):
             return None
-        nhan = DG.phan_loai_mcid(round(float(diem), so_le), round(float(ktc[0]), so_le), round(float(ktc[1]), so_le),
-                                 ng["gia_tri"], ng["loai"] in DG.THANG_TY_SO)
+        in_ra = [float(self._so_vn(x, so_le).replace(",", ".")) for x in (diem, *ktc)]
+        nhan = DG.phan_loai_mcid(*in_ra, ng["gia_tri"], ng["loai"] in DG.THANG_TY_SO)
         return DG.NHAN_PHAN_LOAI.get(nhan) if nhan else None
 
     @staticmethod
     def _so_vn(x: float, le: int) -> str:
-        return f"{x:.{le}f}".replace(".", ",")
+        """Số kiểu Việt, làm tròn nửa lên trên chữ số thập phân mà tệp G6 ghi — cùng cách với bản nộp.
+
+        24/12/2026: `f"{0.0115:.3f}"` ra 0,011 (số nhị phân nằm ngay dưới 0,0115) trong khi bản nộp in 0,012, nên cùng
+        một hiệu số nguy cơ mà bảng tổng hợp và câu Kết quả lệch nhau."""
+        so = Decimal(repr(float(x))).quantize(Decimal(1).scaleb(-le), rounding=ROUND_HALF_UP)
+        return f"{so:f}".replace(".", ",")
 
     def _muc_dien_giai(self, dg: Mapping[str, Any], i: int, gt: Mapping[str, Any]) -> str:
         """Mục i của bản diễn giải đã điền số; mục 2 (ý nghĩa lâm sàng) của RCT nối câu cân đối lợi ích–tác hại khi có
@@ -4287,6 +4443,11 @@ class TronVong:
             gt["pct_thieu"] = self._so_vn(float(mi["pct_missing_rows"]), 1)
         gt.update(self._gia_tri_kinh_te())
         gt.update(self._gia_tri_bootstrap())
+        for ten, muc in (("c_nu", "0"), ("c_nam", "1")):  # 25/12/2026 (TRIPOD+AI 25): hiệu năng theo giới ở Bàn luận
+            u = self._uoc_luong(f"c_statistic:gioi={muc}", "G6_NC_gioi")
+            if u:
+                gt.update({ten: self._so_vn(u["uoc"], u["so_le"]), f"{ten}_duoi": self._so_vn(u["ci"][0], u["so_le"]),
+                           f"{ten}_tren": self._so_vn(u["ci"][1], u["so_le"])})
         gt["cau_ton_hai"] = self._cau_ton_hai()
         gt["kc_phu_khong_phan_tich"] = self._kc_phu_khong_phan_tich()
         if pc.get("group_1"):
@@ -4719,8 +4880,44 @@ class TronVong:
             if bh:
                 g7["saturation_result"] = bh
                 ghi["gate_params.G7.saturation_result"] = "nhóm phân tích định tính"
+        if hs.get("dem_tu_du_lieu_khoa") and isinstance(g7.get("bien_the_bao_cao"), dict):  # 24/12/2026 (TARGET 10, 11)
+            g7["bien_the_bao_cao"] = self._dem_theo_doi(hs["dem_tu_du_lieu_khoa"], g7["bien_the_bao_cao"])
         self._ghi_meta(meta)
         self.du_lieu["khai_truoc_ban_thao"] = ghi
+
+    def _dem_theo_doi(self, kh: Mapping[str, Any], loi: Mapping[str, str]) -> Dict[str, str]:
+        """Vai tác giả giả lập (24/12/2026, TARGET 2025 mục 10, 11): điền `{THEO_DOI}` và `{THIEU}` trong lời khai
+        bằng số đếm từ bộ dữ liệu đã khoá. Chưa có dữ liệu khoá ⇒ bỏ lời khai còn chỗ trống để bản thảo in ô [CẦN]."""
+        khoa = str(_doc_json(self.out / "DATA_LOCK_manifest.json").get("locked_dataset_path") or "")
+        hang = _doc_csv(self.out / khoa) if khoa and (self.out / khoa).is_file() else []
+
+        def la(x: Any, ma: str) -> bool:
+            return str(x or "").removesuffix(".0") == ma
+
+        theo, thieu = [], []
+        for ma, ten in kh["ten_nhom"].items():
+            nh = [r for r in hang if la(r.get(kh["nhom"]), ma)]
+            tg = sorted(float(r[kh["thoi_gian"]]) for r in nh if r.get(kh["thoi_gian"]))
+            if not tg:
+                continue
+            q1, q2, q3 = (f"{q:g}".replace(".", ",") for q in statistics.quantiles(tg, n=4, method="inclusive"))
+            bc = sum(la(r.get(kh["bien_co"]), "1") for r in nh)
+            du = sum(not la(r.get(kh["bien_co"]), "1") and float(r.get(kh["thoi_gian"]) or 0) >= kh["han"] for r in nh)
+            theo.append(f"nhóm {ten} ({len(nh)} người) có trung vị {q2} {kh['don_vi']} (tứ phân vị {q1}–{q3}), "
+                        f"{bc} người dừng theo dõi vì {kh['ten_bien_co']}, {du} người {kh['ten_han']} và "
+                        f"{len(nh) - bc - du} người không còn lần khám trước thời hạn đó")
+            co = [f"{nhan} {n} người" for cot, nhan in kh["bien"].items() if (n := sum(not r.get(cot) for r in nh))]
+            thieu.append(f"nhóm {ten}: " + (", ".join(co) if co else f"không người nào trong {len(nh)} người"))
+        dien = {"{THEO_DOI}": "; ".join(theo), "{THIEU}": ("Số người thiếu dữ liệu ở các biến vận hành đề cương ("
+                                                          + ", ".join(kh["bien"].values()) + "): " + "; ".join(thieu))}
+        ra = {}
+        for k, v in loi.items():
+            if len(theo) < len(kh["ten_nhom"]) and any(o in v for o in dien):
+                continue
+            for o, chu in dien.items():
+                v = v.replace(o, chu)
+            ra[k] = v
+        return ra
 
     def _bao_hoa_tac_gia(self, meta: Mapping[str, Any]) -> str:
         """Vai nhóm phân tích định tính giả lập (24/12/2026, COREQ 2007 mục 22): đếm theo thứ tự phỏng vấn cuộc cuối
@@ -4856,16 +5053,18 @@ class TronVong:
     def _xep_cinema_tac_gia(self, dt: Mapping[str, Any]) -> Optional[Tuple[str, str]]:
         """Vai nhóm tác giả gộp mạng lưới (11/12/2026, YC-06): chấm độ tin cậy CINeMA (Nikolakopoulou 2020, PMID
         32243458) cho TỪNG so sánh với can thiệp tham chiếu theo luật ĐỊNH TRƯỚC trên kết quả G6 đã có — sai lệch trong
-        nghiên cứu (từ một phần tư số thử nghiệm RoB 2 nguy cơ cao ⇒ hạ một bậc), sai lệch báo cáo (dưới 10 thử nghiệm
+        nghiên cứu (từ một phần tư số thử nghiệm TRỰC TIẾP của so sánh đó có RoB 2 nguy cơ cao ⇒ hạ một bậc; so sánh
+        không có thử nghiệm trực tiếp thì xét cả mạng lưới), sai lệch báo cáo (dưới 10 thử nghiệm
         mỗi so sánh: không kiểm được bằng phễu, không hạ — tìm cả sổ đăng ký), gián tiếp (PICO khớp: không hạ), không
         chính xác (KTC 95% của HR chứa 1 ⇒ hạ một bậc), không đồng nhất (I² từ 50% ⇒ hạ một bậc), không nhất quán (p
         giữa thiết kế < 0,05 hoặc tách nút của chính so sánh đó p < 0,05 ⇒ hạ một bậc). Mức của SO SÁNH CHÍNH (can thiệp
         có nhiều thử nghiệm đối đầu trực tiếp với tham chiếu nhất) ghi vào `grade_certainty`; lý do nêu mọi so sánh."""
         ref = str(dt.get("tham_chieu") or "")
-        rob = [str(r.get("rob2_tong") or "").strip() for r in _doc_csv(self.out / TEP_TRICH_XUAT_SR)]
+        trich = [({str(r.get("can_thiep_1") or "").strip(), str(r.get("can_thiep_2") or "").strip()},
+                  str(r.get("rob2_tong") or "").strip()) for r in _doc_csv(self.out / TEP_TRICH_XUAT_SR)]
+        rob = [x for _cap, x in trich]
         if not ref or not rob:
             return None
-        cao = sum(x == "3" for x in rob) / len(rob)
         i2 = float((dt.get("khong_dong_nhat") or {}).get("I2") or 0)
         kn = dt.get("khong_nhat_quan") or {}
         p_giua = kn.get("p_giua")
@@ -4881,9 +5080,12 @@ class TronVong:
                 continue
             c = str(r.get("can_thiep"))
             ha, ly = 0, []
-            if cao >= 0.25:
+            rob_ss = [x for cap, x in trich if cap == {c, ref}] or rob
+            so_cao = sum(x == "3" for x in rob_ss)
+            if so_cao / len(rob_ss) >= 0.25:
                 ha += 1
-                ly.append("sai lệch trong nghiên cứu (hạ một bậc)")
+                ly.append(f"sai lệch trong nghiên cứu — {so_cao}/{len(rob_ss)} thử nghiệm so trực tiếp có RoB 2 "
+                          "nguy cơ cao (hạ một bậc)")
             lo, hi = (r.get("exp") or [None, None, None])[1:3] if r.get("exp") else r.get("ci_95") or [None, None]
             moc = 1.0 if r.get("exp") else 0.0
             if lo is not None and hi is not None and float(lo) <= moc <= float(hi):
@@ -4909,6 +5111,13 @@ class TronVong:
                            "so sánh — dưới 10 thử nghiệm mỗi so sánh nên không kiểm bằng biểu đồ phễu nhưng tìm kiếm "
                            "gồm cả sổ đăng ký thử nghiệm, và PICO của mọi thử nghiệm khớp câu hỏi đã khoá")
 
+    def _loi_cam_on_theo_thiet_ke(self) -> List[Tuple[str, str]]:
+        """Lời cảm ơn của thiết kế KHÔNG có người bệnh tham gia (25/12/2026: bài gộp mạng lưới, ngẫu nhiên Mendel, sinh
+        thái và Delphi từng cảm ơn «người bệnh đã tham gia»); thiết kế khác dùng câu chung."""
+        ma = str((_gp(self._meta(), "G1").get("bien_the_thiet_ke") or {}).get("ma") or "")
+        cau = LOI_CAM_ON_THEO_THIET_KE.get(ma) or LOI_CAM_ON_THEO_THIET_KE.get(self.thiet_ke)
+        return [(r"ho tro ky thuat", f"{cau}; nghiên cứu không nhận tài trợ bên ngoài")] if cau else []
+
     def g7(self) -> None:
         hs = self.kb.get("ho_so_tron_vong") or {}
         tg = hs.get("tac_gia_G7") or {}
@@ -4921,7 +5130,7 @@ class TronVong:
         dg = hs.get("dien_giai") or {}
         gt.update({f"muc_{i}": self._muc_dien_giai(dg, i, gt) for i in range(2, 6)})
         tl = [(m, v.format(**gt)) for m, v in hs.get("tra_loi_G7", [])]
-        self.hoan_thien_tep("G7", a8, tl + list(TRA_LOI_CHUNG), {})
+        self.hoan_thien_tep("G7", a8, tl + self._loi_cam_on_theo_thiet_ke() + list(TRA_LOI_CHUNG), {})
         self._bien_tap_ban_nop(a8)
         rb = hs.get("rut_bai")
         if rb and a8.is_file():
@@ -5766,6 +5975,16 @@ TRA_LOI_G5_G9_CHUNG: Tuple[Tuple[str, str], ...] = (
     (r"nguoi chung kien", "BS. Nguyễn Văn A (chủ nhiệm đề tài)"),
     (r"nguong canh bao thieu", "☑ Ngưỡng cảnh báo thiếu: > 5% ở biến trọng yếu ⇒ rà soát nguồn và báo chủ nhiệm"),
 )
+
+
+#: lời cảm ơn của thiết kế không có người bệnh tham gia (mã biến thể trước, rồi mã thiết kế)
+LOI_CAM_ON_THEO_THIET_KE: Dict[str, str] = {
+    "sr_ma": "Cảm ơn thư viện đơn vị chủ trì đã hỗ trợ truy cập toàn văn",
+    "mendelian_randomization": ("Cảm ơn các nhóm nghiên cứu đã công bố số liệu tóm tắt của nghiên cứu tương quan toàn "
+                                "bộ gen"),
+    "ecological": "Cảm ơn các đơn vị đã cung cấp số liệu tổng hợp theo địa bàn",
+    "consensus_delphi": "Cảm ơn các chuyên gia đã tham gia những vòng khảo sát",
+}
 
 
 # Câu trả lời CHUNG của các vai (thông tin hành chính, không PII thật): mẫu nhãn đã bỏ dấu → giá trị.

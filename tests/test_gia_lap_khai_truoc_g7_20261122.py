@@ -43,6 +43,7 @@ def test_hang_khoa_phu_moi_cho_bo_sinh_doc_loi_khai():
     for n in ast.walk(ast.parse(nguon)):
         if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "_khai_pi_g7":
             doc_pi |= {a.value for a in n.args[1:] if isinstance(a, ast.Constant) and isinstance(a.value, str)}
+    doc_pi |= {k for ds in G7._KHAI_PI_RCT.values() for k in ds}  # 25/12/2026: các mục thử nghiệm đọc qua bảng này
     doc_g7 = set(re.findall(r"\bg7\.get\(\"(\w+)\"\)", nguon))
     assert doc_pi and doc_pi <= set(G7.KHOA_DAC_TA_BAN_THAO), doc_pi
     assert doc_g7 and doc_g7 <= set(G7.KHOA_TAC_GIA_BAN_THAO), doc_g7
@@ -86,7 +87,9 @@ def test_khai_truoc_ban_thao_ghi_dung_vai_dung_khoa(tmp_path):
                                                       "theoretical_framework_not_applicable",
                                                       # 24/12/2026: biện pháp kiểm soát sai lệch của ĐỀ TÀI
                                                       # đi vào Phương pháp, thay câu khuôn theo thiết kế
-                                                      "bias_controls"}
+                                                      "bias_controls",
+                                                      # 25/12/2026: ai tiếp cận được danh sách phân bổ (CONSORT 18)
+                                                      "allocation_access_control"}
 
 
 def test_khai_truoc_ban_thao_khong_de_loi_khai_da_co(tmp_path):

@@ -1,0 +1,109 @@
+{
+ "ghi_chu": "25/12/2026 — đoạn Cỡ mẫu nêu N một lần kèm đơn vị, một cách làm tròn, câu trọn; hình rừng và chỉ mục G6 nói ước lượng tính trên mỗi bao nhiêu đơn vị phơi nhiễm.",
+ "dot_bien": [
+  {
+   "ma": "DCM-DA-NEU",
+   "chot": "[Đoạn cỡ mẫu, đơn vị 25/12] đoạn cỡ mẫu nêu một hiệu quả hai lần với hai cách làm tròn",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if da_neu and co_ma:\n",
+   "moi": "    if False and da_neu and co_ma:\n",
+   "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_hieu_qua_co_mau_khong_neu_hai_cach_lam_tron"
+  },
+  {
+   "ma": "DCM-SO-KHAC",
+   "chot": "[Đoạn cỡ mẫu, đơn vị 25/12] công thức nêu số khác mà vế sau vẫn im",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "da_neu = bool(m) and round(float(gia_tri), len(m[2] or \"\")) == float(m[1].replace(\",\", \".\"))",
+   "moi": "da_neu = bool(m)",
+   "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_hieu_qua_co_mau_khong_neu_hai_cach_lam_tron"
+  },
+  {
+   "ma": "DCM-SHR",
+   "chot": "[Đoạn cỡ mẫu, đơn vị 25/12] SHR trong công thức bị nhận là HR",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "rf\"(?<!\\w){re.escape(str(nhan))}(?: có điều kiện",
+   "moi": "rf\"{re.escape(str(nhan))}(?: có điều kiện",
+   "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_hieu_qua_co_mau_khong_neu_hai_cach_lam_tron"
+  },
+  {
+   "ma": "DCM-OR-DK",
+   "chot": "[Đoạn cỡ mẫu, đơn vị 25/12] OR có điều kiện của bộ tính ghép cặp bị nêu lại ở dạng khác",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "(?: có điều kiện \\([^()]*\\))?\\s*=",
+   "moi": "\\s*=",
+   "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_hieu_qua_co_mau_khong_neu_hai_cach_lam_tron"
+  },
+  {
+   "ma": "DCM-NGOAC",
+   "chot": "[Đoạn cỡ mẫu, đơn vị 25/12] tên bài trong ngoặc của nguồn lọt vào câu, thành hai ngoặc lồng nhau",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        nguon = re.sub(r\"^((?:PMID|DOI)\\s*:?\\s*\\S+)\\s*\\([^()]*\\)\\s*$\", r\"\\1\", nguon, flags=re.IGNORECASE)\n",
+   "moi": "        # dòng bị bỏ\n",
+   "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_hieu_qua_co_mau_khong_neu_hai_cach_lam_tron"
+  },
+  {
+   "ma": "DCM-DON-VI",
+   "chot": "[Đoạn cỡ mẫu, đơn vị 25/12] N của câu cỡ mẫu không có đơn vị",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        bu = f\"{don_vi} {bu}\"\n",
+   "moi": "        bu = str(bu)\n",
+   "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_doan_co_mau_neu_n_mot_lan_kem_don_vi"
+  },
+  {
+   "ma": "DCM-DON-VI-DAY",
+   "chot": "[Đoạn cỡ mẫu, đơn vị 25/12] đoạn cỡ mẫu không nhận đơn vị đếm của thiết kế",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "don_vi_co_mau or don_vi_n_g7(don_vi_diem)",
+   "moi": "\"\"",
+   "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_doan_co_mau_neu_n_mot_lan_kem_don_vi"
+  },
+  {
+   "ma": "DCM-DIEM",
+   "chot": "[Đoạn cỡ mẫu, đơn vị 25/12] điểm thời gian bị nêu đơn vị hai lần",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if don_vi and not don_vi_diem:\n",
+   "moi": "    if don_vi:\n",
+   "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_doan_co_mau_neu_n_mot_lan_kem_don_vi"
+  },
+  {
+   "ma": "DCM-CAU-MOI",
+   "chot": "[Đoạn cỡ mẫu, đơn vị 25/12] N nối bằng dấu phẩy sau câu đã hết",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "noi = \". Cỡ mẫu chốt: \" if _CAU_RIENG_CO_MAU.search(ct) else \", \"",
+   "moi": "noi = \", \"",
+   "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_cong_thuc_da_het_cau_thi_n_mo_cau_moi"
+  },
+  {
+   "ma": "DVP-THO-LIEN-TUC",
+   "chot": "[Đoạn cỡ mẫu, đơn vị 25/12] bài ghép cặp có phơi nhiễm liên tục mất ước lượng thô",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "if pc.get(\"ghep_ca_the\") or dt.get(\"bo_ghep\"):",
+   "moi": "if pc.get(\"ghep_ca_the\"):",
+   "test": "tests/test_uoc_luong_bien_co_hiem_20261224.py::test_phoi_nhiem_lien_tuc_cua_bai_ghep_cap_co_so_tho_va_don_vi"
+  },
+  {
+   "ma": "DVP-CHI-MUC",
+   "chot": "[Đoạn cỡ mẫu, đơn vị 25/12] chỉ mục không ghi đơn vị phơi nhiễm",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        ra[\"don_vi_phoi_nhiem\"] = dv\n",
+   "moi": "        del dv\n",
+   "test": "tests/test_uoc_luong_bien_co_hiem_20261224.py::test_phoi_nhiem_lien_tuc_cua_bai_ghep_cap_co_so_tho_va_don_vi"
+  },
+  {
+   "ma": "DVP-HINH",
+   "chot": "[Đoạn cỡ mẫu, đơn vị 25/12] hình rừng không nói ước lượng tính trên mỗi bao nhiêu đơn vị",
+   "tep": "tools/hinh_g6.py",
+   "cu": "nhan_bien) + _moi_don_vi(x)}",
+   "moi": "nhan_bien)}",
+   "test": "tests/test_uoc_luong_bien_co_hiem_20261224.py::test_hinh_noi_uoc_luong_tinh_tren_moi_bao_nhieu_don_vi"
+  },
+  {
+   "ma": "DVP-SD",
+   "chot": "[Đoạn cỡ mẫu, đơn vị 25/12] phân tích trên mỗi độ lệch chuẩn bị ghi như một số đơn vị thường",
+   "tep": "tools/hinh_g6.py",
+   "cu": "    sd = (x.get(\"don_vi_1sd\") or {}).get(\"sd\")\n",
+   "moi": "    sd = None\n",
+   "test": "tests/test_uoc_luong_bien_co_hiem_20261224.py::test_hinh_noi_uoc_luong_tinh_tren_moi_bao_nhieu_don_vi"
+  }
+ ]
+}

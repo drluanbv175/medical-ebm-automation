@@ -1,0 +1,40 @@
+{
+ "ma": "TD-20261225-v2-135",
+ "phien_ban": 2,
+ "luc": "2026-12-25T02:53:17Z",
+ "ly_do": "Câu đếm nguồn dẫn đúng loại nghiên cứu; một hàm hạ chữ hoa giữ chữ viết tắt; chuỗi thời gian nêu mức nền",
+ "tep": [
+  ".claude/agents/phan-tich-thong-ke.md",
+  ".claude/agents/viet-ban-thao.md",
+  "config/dot_bien/bai-diem-xu-huong-loi-hua-20261224.json",
+  "config/dot_bien/doc-mau-ngau-nhien-20261225.json",
+  "config/dot_bien/tom-tat-cau-dem-nguon-20261224.json",
+  "config/dot_bien_dinh_ky.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_its_g6_20261204.py",
+  "tests/test_its_gia_lap_20261204.py",
+  "tests/test_mo_hinh_gop_mang_luoi_20261211.py",
+  "tests/test_trich_dan_gioi_thieu_tom_tat_20261224.py",
+  "tools/ban_nop_g7.py",
+  "tools/gia_lap_tron_vong.py",
+  "tools/hinh_g6.py",
+  "tools/hop_dong_sap.py",
+  "tools/khung_bieu_bang.py",
+  "tools/phan_tich_thiet_ke_dac_thu.py",
+  "tools/quyet_dinh_da_chot.py",
+  "tools/run_g2_auto.py",
+  "tools/run_g7_auto.py",
+  "tools/sinh_de_cuong_nop_hoi_dong.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "f5aa45c5"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

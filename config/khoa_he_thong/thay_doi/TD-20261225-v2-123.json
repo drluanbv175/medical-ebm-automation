@@ -1,0 +1,41 @@
+{
+ "ma": "TD-20261225-v2-123",
+ "phien_ban": 2,
+ "luc": "2026-12-25T02:53:13Z",
+ "ly_do": "Hồi quy Cox theo cụm: phương sai sandwich, Kaplan–Meier, gán đa trị, đối chiếu R; script R xét theo từng lời gọi coxph",
+ "tep": [
+  ".claude/agents/phan-tich-thong-ke.md",
+  ".claude/agents/thiet-ke-nghien-cuu.md",
+  "config/dot_bien/cach-tinh-sap-g6-20261223.json",
+  "config/dot_bien/cox-theo-cum-20261224.json",
+  "config/dot_bien/gan-da-tri-cox-20261224.json",
+  "config/dot_bien/nhom-tu-ba-muc-20261223.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_cox_theo_cum_20261224.py",
+  "tests/test_cox_theo_cum_r_20261224.py",
+  "tests/test_gan_da_tri_cox_20261224.py",
+  "tools/bieu_do_song_con.py",
+  "tools/cau_noi_r.py",
+  "tools/cau_noi_spss.py",
+  "tools/chay_sap_g6.py",
+  "tools/cox_cach_tinh.py",
+  "tools/hinh_g6.py",
+  "tools/run_g7_auto.py",
+  "tools/run_stats_analysis.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "ea07939f"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "693f2f45"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

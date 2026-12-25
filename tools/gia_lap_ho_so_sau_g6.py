@@ -104,7 +104,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
         thiet_ke="Thử nghiệm ngẫu nhiên có đối chứng, hai nhánh song song",
         bang=[
             _dong("Kiểm soát huyết áp tháng 6", "RR hiệu chỉnh (Poisson, sai số robust)", "pr_hieu_chinh", "G6",
-                  "Khả năng đạt kiểm soát cao hơn khoảng {pct1}% so với {pct0}% ở nhóm chứng"),
+                  "{pct1}% đạt kiểm soát so với {pct0}% ở nhóm chứng"),
             _dong("Kiểm soát huyết áp tháng 6", "Hiệu số nguy cơ thô", "hieu_so_nguy_co", "G6",
                   "Nhắn tin cho {nnh} người thì thêm 1 người đạt kiểm soát (NNT {nnh})"),
             _dong(_GIOI.format(gioi="nữ"), "RR hiệu chỉnh", "pr_hieu_chinh", "G6_NC_nu", "Thăm dò; cùng chiều chính"),
@@ -473,16 +473,20 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
         bang=[
             _dong("Nhập viện trong 12 tháng", "C-statistic (trong mẫu)", "c_statistic", "G6",
                   "Phân biệt mức vừa; chưa hiệu chỉnh lạc quan"),
-            _dong(_GIOI.format(gioi="nữ"), "C-statistic", "c_statistic", "G6_NC_nu", "Thăm dò"),
-            _dong(_GIOI.format(gioi="nam"), "C-statistic", "c_statistic", "G6_NC_nam", "Thăm dò"),
+            _dong(_GIOI.format(gioi="nữ"), "C-statistic của cùng mô hình", "c_statistic:gioi=0", "G6_NC_gioi",
+                  "Thăm dò"),
+            _dong(_GIOI.format(gioi="nam"), "C-statistic của cùng mô hình", "c_statistic:gioi=1", "G6_NC_gioi",
+                  "Thăm dò"),
         ],
         muc=(
             ("Mô hình bốn yếu tố dự báo có C-statistic trong mẫu {c_statistic} (KTC 95% {c_statistic_duoi}–"
              "{c_statistic_tren}) và Brier {brier}, với {epv} biến cố trên mỗi yếu tố dự báo. Sau hiệu chỉnh lạc quan "
              "bằng bootstrap {boot_b} lần (khớp lại mô hình trên từng mẫu), C-statistic là {c_hieu_chinh}, độ dốc hiệu "
-             "chuẩn {do_doc_hieu_chinh} và calibration-in-the-large {citl_hieu_chinh}; {boot_doi_chieu_r}. Không kiểm "
-             "định giả thuyết; ý nghĩa lâm sàng nằm ở khả năng phân biệt mức vừa — đủ để phân tầng nguy cơ sơ bộ, chưa "
-             "đủ để quyết định cá nhân khi chưa kiểm định ngoài."),
+             "chuẩn {do_doc_hieu_chinh} và calibration-in-the-large {citl_hieu_chinh}; {boot_doi_chieu_r}. Về tính "
+             "công bằng, C-statistic của cùng mô hình là {c_nu} (KTC 95% {c_nu_duoi}–{c_nu_tren}) ở nữ và {c_nam} (KTC "
+             "95% {c_nam_duoi}–{c_nam_tren}) ở nam; đây là phân tích thăm dò, chưa đủ để kết luận mô hình phân biệt "
+             "ngang nhau ở hai giới. Không kiểm định giả thuyết; ý nghĩa lâm sàng nằm ở khả năng phân biệt mức vừa — "
+             "đủ để phân tầng nguy cơ sơ bộ, chưa đủ để quyết định cá nhân khi chưa kiểm định ngoài."),
             ("C-statistic tương đương mức trung bình của các mô hình dự báo nhập viện vì suy tim trong tổng quan 117 "
              "mô hình của Ouwerkerk và cộng sự (2014): C-statistic trung bình 0,68 (PMID 25194294). Giá trị đem so "
              "là C-statistic sau hiệu chỉnh lạc quan {c_hieu_chinh}; tác giả " + _KC_TRUNG + "."),
@@ -564,12 +568,13 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
             model_user_interaction=("Người dùng nhập bốn giá trị có sẵn trong hồ sơ khám; không cần kỹ năng thống kê, "
                                     "chỉ cần đọc đúng đơn vị của NT-proBNP và eGFR"),
             # 22/11/2026 (TRIPOD+AI 14, 27c): cách tiếp cận công bằng của mô hình (khớp phân nhóm giới tiền định của
-            # SAP và G6 — C-statistic riêng theo giới) và bước nghiên cứu tiếp theo (khớp hạn chế «chưa kiểm định
-            # ngoài»)
-            model_fairness_approach=("Hiệu năng phân biệt của mô hình (C-statistic) được ước lượng riêng ở nam và nữ — "
-                                     "phân nhóm tiền định — để phát hiện khác biệt hiệu năng giữa hai giới, vì khác "
-                                     "biệt theo giới là bất bình đẳng sức khoẻ đã nêu; không đánh giá theo thu nhập "
-                                     "hay vùng vì phiếu không thu thập các biến này"),
+            # SAP và G6 — hiệu năng của cùng mô hình ở từng giới) và bước nghiên cứu tiếp theo (khớp hạn chế «chưa kiểm
+            # định ngoài»)
+            model_fairness_approach=("Hiệu năng của cùng một mô hình (C-statistic, độ dốc hiệu chuẩn, tỷ số quan sát "
+                                     "trên kỳ vọng) được đo riêng ở nam và ở nữ, hai phân nhóm định trước, không khớp "
+                                     "lại mô hình trong từng giới; vì khác biệt theo giới là bất bình đẳng sức khoẻ "
+                                     "đã nêu; không đánh giá theo thu nhập hay vùng vì phiếu không thu thập các biến "
+                                     "này"),
             model_next_steps=("Kiểm định bên ngoài mô hình trên người suy tim ngoại trú ở cơ sở khác và hiệu chuẩn lại "
                               "trước khi dùng cho quyết định cá nhân; sau đó đánh giá tác động lâm sàng khi dùng mô "
                               "hình để sắp lịch tái khám"),

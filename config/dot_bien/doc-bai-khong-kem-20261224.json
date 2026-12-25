@@ -12,15 +12,15 @@
     {
       "ma": "KKH-CO-MAU",
       "chot": "câu cỡ mẫu không kém hơn không mang tên tham số lệnh",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "    s = _CONG_THUC_NI_RE.sub(_cong_thuc_ni, s)\n",
-      "moi": "    s = str(s)\n",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "    s = _CONG_THUC_NI_RE.sub(_cong_thuc_ni, str(f or \"\"))\n",
+      "moi": "    s = str(f or \"\")\n",
       "test": "tests/test_doc_bai_khong_kem_20261224.py::test_cau_co_mau_khong_kem_la_cau_van"
     },
     {
       "ma": "KKH-CHIEU",
       "chot": "chiều kết cục của câu cỡ mẫu theo đúng khai báo",
-      "tep": "tools/run_g7_auto.py",
+      "tep": "tools/co_mau_bien_the.py",
       "cu": "tỷ lệ {'cao' if m[4] == 'higher' else 'thấp'} hơn là tốt hơn",
       "moi": "tỷ lệ {'cao' if m[4] else 'thấp'} hơn là tốt hơn",
       "test": "tests/test_doc_bai_khong_kem_20261224.py::test_cau_co_mau_khong_kem_la_cau_van"

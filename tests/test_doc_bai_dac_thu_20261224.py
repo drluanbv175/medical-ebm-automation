@@ -93,6 +93,34 @@ def test_ban_thao_goi_cau_gia_dinh(monkeypatch, tmp_path):
     assert "có thể khác nhau giữa các phân nhóm" in han_che
 
 
+@pytest.mark.parametrize("da_ban,con_cau", [
+    ({"diem_manh": "Phơi nhiễm phụ thuộc biến cố được kiểm bằng cửa sổ trước phơi nhiễm."}, True),
+    ({"doi_chieu": "Các nghiên cứu trước cũng kiểm phơi nhiễm phụ thuộc biến cố."}, True),
+    ({"han_che": "Phơi nhiễm phụ thuộc biến cố có thể làm IRR lệch lên."}, False),
+    ({"phat_hien": "IRR cần đọc cùng khả năng phơi nhiễm phụ thuộc biến cố."}, False),
+    ({"ham_y": "Phơi nhiễm phụ thuộc biến cố khiến chưa thể khuyến cáo."}, False)])
+def test_diem_manh_noi_co_kiem_khong_phai_la_da_ban_gia_dinh_bi_bac_bo(monkeypatch, tmp_path, da_ban, con_cau):
+    """25/12/2026: đoạn Điểm mạnh khoe «giả định được kiểm bằng cửa sổ trước phơi nhiễm» nên máy tưởng tác giả đã bàn;
+    phép kiểm bác bỏ giả định (p = 0,012) mà Hạn chế không có câu nào."""
+    from tests.test_g7_bien_the_k18_20261122 import _meta  # noqa: PLC0415
+
+    d = _meta(tmp_path, {"G1": {"design_code": "cohort"}})
+    monkeypatch.setattr(G7, "doc_tom_tat_g6_hop_le", lambda x: {"hop_le": True, "tom_tat": _sccs(0.3197, 0.0121)})
+    monkeypatch.setattr(G7, "ban_luan_tu_dien_giai_g7", lambda _d, _s: da_ban)
+    han_che = "\n".join(G7.khoi_chuan_bao_cao_g7(d, d.name, "cohort", None, [])["ban_luan_han_che"])
+    assert ("Giả định của phân tích chính không giữ được" in han_che) is con_cau
+
+
+def test_bai_n_cua_1_noi_hieu_lay_theo_chieu_nao():
+    """25/12/2026: mọi bảng in «Hiệu B − A» mà không chỗ nào nói B, A là điều kiện gì — người đọc không biết dấu âm
+    nghĩa là can thiệp hạ hay nâng kết cục. Tên cột của chu kỳ đầu (thay bằng nhãn ở bước sau) nói đúng chiều."""
+    kq = {"n": 3, "theo_chu_ky": [{"chu_ky": 1, "cot": "hieu_1", "n": 3, "tb": -3.0, "sd": 1.0},
+                                  {"chu_ky": 2, "cot": "hieu_2", "n": 3, "tb": -2.0, "sd": 1.0}]}
+    ra = G7._khoi_n_cua_1_g6(kq, "G6_x.json", "", None)
+    assert ra[1].startswith("Hiệu B − A của chu kỳ đầu là «`hieu_1`»; các chu kỳ sau lấy hiệu cùng chiều")
+    assert "Hiệu B − A của chu kỳ đầu" not in "\n".join(G7._khoi_n_cua_1_g6({"n": 3}, "G6_x.json", "", None))
+
+
 # ───────────────────────────── một cận, một cách in ─────────────────────────────
 def test_cau_doi_chieu_do_nhay_khong_lam_tron_hai_lan(monkeypatch, tmp_path):
     chinh = {"thuoc_do": "IRR", "uoc_luong": 1.6341, "ci_95": [1.0648, 2.50804]}

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import random
+import statistics
 import subprocess
 import sys
 from pathlib import Path
@@ -55,6 +56,8 @@ def test_tinh_sap_xep_theo_thoi_diem_va_khop_ham_g3():
     assert (kq["khoang_cach"], kq["thoi_diem_dau"], kq["thoi_diem_can_thiep"], kq["thoi_diem_cuoi"]) == (3, 3, 39, 72)
     assert kq["doc_sau"]["uoc"] == pytest.approx(kq["doc_truoc"]["uoc"] + kq["doc"]["uoc"], rel=1e-9)
     assert "34454418" in " ".join(kq["nguon"]) and "27283160" in " ".join(kq["nguon"])
+    for g, doan in (("truoc", CHUOI_R[:12]), ("sau", CHUOI_R[12:])):    # mức nền để đặt mức thay đổi vào (25/12/2026)
+        assert (kq[f"tb_{g}"], kq[f"sd_{g}"]) == pytest.approx((statistics.fmean(doan), statistics.stdev(doan)))
 
 
 @pytest.mark.parametrize("sua, mau", [

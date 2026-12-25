@@ -1,0 +1,38 @@
+{
+ "ma": "TD-20261225-v2-126",
+ "phien_ban": 2,
+ "luc": "2026-12-25T02:53:14Z",
+ "ly_do": "Thời gian thu thập là ngày thật, xếp đúng thứ tự với chấp thuận, đăng ký, khoá dữ liệu",
+ "tep": [
+  ".claude/agents/dao-duc-dang-ky.md",
+  ".claude/agents/quan-ly-du-lieu.md",
+  ".claude/agents/viet-ban-thao.md",
+  "config/dot_bien/chay-xuyen-suot-20261222.json",
+  "config/dot_bien/g7-du-phan-tich-va-cau-chu-20261222.json",
+  "config/dot_bien/thoi-gian-thu-thap-20261224.json",
+  "config/dot_bien/tieu-chi-chon-ket-cuc-phu-20261224.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/g5_test_helpers.py",
+  "tests/test_chay_xuyen_suot_20261222.py",
+  "tests/test_thoi_gian_thu_thap_20261224.py",
+  "tools/approve_gate.py",
+  "tools/chay_xuyen_suot.py",
+  "tools/g2_quality_gate.py",
+  "tools/g7_quality_gate.py",
+  "tools/gia_lap_bien_the_kho.py",
+  "tools/gia_lap_kich_ban_them.py",
+  "tools/gia_lap_tron_vong.py",
+  "tools/run_g7_auto.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "70ce46c2"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

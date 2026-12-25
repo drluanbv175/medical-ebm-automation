@@ -154,8 +154,6 @@ from collections import Counter as _Counter  # noqa: E402
 
 _VI_RIENG = "ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ"
 _VI_RIENG = _VI_RIENG + _VI_RIENG.upper()
-_NGUYEN_AM = set("aăâeêioôơuưyAĂÂEÊIOÔƠUƯY" + "àáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ")
-_NGUYEN_AM |= {c.upper() for c in _NGUYEN_AM}
 
 #: tỷ lệ tối thiểu chữ cái riêng của tiếng Việt để coi một văn bản là tiếng Việt (văn xuôi tiếng Việt ≈ 15–25%; văn bản
 #: tiếng Anh có vài tên riêng Việt < 1%)
@@ -188,10 +186,70 @@ _DON_VI_DUNG_CUA_RA = {"mmhg": "mmHg", "mm hg": "mmHg", "mg/dl": "mg/dL", "mmol/
                        "ml": "mL", "ml/phút": "mL/phút", "ml/phut": "mL/phút", "kg/m2": "kg/m²"}
 _SO_SANH_SAU_RE = re.compile(r"([<>≤≥])(?=\d)")
 _SO_SANH_TRUOC_RE = re.compile(r"(?<=[\w)%])([<>≤≥])(?=\s?\d)")
+#: vế không dấu của một cụm nhấn mạnh. Hạ riêng vế có dấu thì đề cương và bài in «phân tích GIAI thừa», «hiệu ứng TRUNG
+#: bình», «cả HAI loại», «phân tích bổ SUNG» (25/12/2026, đọc bài thử nghiệm giai thừa); hai bộ hạ chữ dùng chung mẫu
+#: «HAI» chỉ là số khi đi với «CẢ», «THỨ», «TRONG» hoặc đứng trước danh từ đếm được; đứng riêng là chữ viết tắt của
+#: nhiễm khuẩn liên quan chăm sóc y tế. «TƯ» là số thứ tự chỉ khi sau «THỨ», còn lại là «trung ương».
+_SAU_SO_HAI = (r"(?:(?i:can thiệp|phía|phương pháp|cách|chiều|vế|lần đo|người phản biện|người độc lập|bên)"
+               r"|NHÓM|NHÁNH|LOẠI|LỚP|MỨC|MẪU|BIẾN|CỘT|CỔNG|BƯỚC|HỆ|BẢNG|TEST|NGƯỜI|TRUNG BÌNH|GIAI ĐOẠN|THỜI ĐIỂM"
+               r"|ĐIỀU KIỆN|LỰA CHỌN|KẾT CỤC|YẾU TỐ)(?![\wÀ-ỹ-])")
+VE_KHONG_DAU = (r"(?:(?<=[Cc][Ảả] )|(?<=[Tt][Hh][Ứứ] )|(?<=TRONG ))HAI|HAI(?= " + _SAU_SO_HAI + r")"
+                r"|(?<=[Tt][Hh][Ứứ] )TƯ|GIAI(?= (?:THỪA|ĐOẠN))|TRUNG(?= BÌNH)|(?<=BỔ )SUNG|(?<=THỜI )GIAN")
+_VE_KHONG_DAU_RE = re.compile(rf"(?<![\w-])(?:{VE_KHONG_DAU})(?![\w-])")
+
+
+def ha_ve_khong_dau(s: str) -> str:
+    """Hạ vế không dấu của cụm nhấn mạnh; gọi TRƯỚC khi hạ vế có dấu (mẫu nhìn chữ hoa đứng cạnh)."""
+    return _VE_KHONG_DAU_RE.sub(lambda m: m[0].lower(), s)
+
+
+#: một âm tiết tiếng Việt, có hoặc không có dấu
+AM_TIET_VIET = re.compile(
+    r"(?:ngh|ng|nh|gh|gi|kh|ph|qu|th|tr|ch|[bcdđghklmnpqrstvx])?"
+    r"[aàáảãạăằắẳẵặâầấẩẫậeèéẻẽẹêềếểễệiìíỉĩịoòóỏõọôồốổỗộơờớởỡợuùúủũụưừứửữựyỳýỷỹỵ]{1,3}(?:ch|ng|nh|[cmnpt])?",
+    re.IGNORECASE)
+#: âm tiết không dấu chỉ có chừng này vần; «PII», «SAE», «CEA» không phải tiếng Việt
+_AM_TIET_KHONG_DAU = re.compile(
+    r"(?:ngh|ng|nh|gh|gi|kh|ph|qu|th|tr|ch|[bcdđghklmnpqrstvx])?"
+    r"(?:oai|oay|uya|ai|ao|au|ay|eo|ia|iu|oa|oe|oi|ua|ui|uy|[aeiouy])(?:ch|ng|nh|[cmnpt])?", re.IGNORECASE)
+#: chữ viết tắt trùng mặt chữ một âm tiết; đứng cạnh từ nhấn mạnh vẫn là chữ viết tắt
+_VIET_TAT_GIONG_AM_TIET = frozenset(
+    "AI DOI SAP PI CI SE SEM DE NI MI OA HA THA HAI TIA ICH HIT PET POC PEP CAP HAP VAP MAP MIC BIA CUA TƯ".split())
+
+
+def giu_hoa_viet_tat(s: str, i: int, tu: str) -> bool:
+    """Từ IN HOA `tu` ở vị trí `i` của `s` là chữ viết tắt phải giữ nguyên, không phải lời nhấn mạnh (25/12/2026)?
+
+    Lời nhấn mạnh là một âm tiết tiếng Việt («KHÔNG», «ĐỦ»). Không đọc được thành âm tiết («ĐMV», «BVĐK», «SSI») hoặc có
+    trong danh sách trùng mặt chữ («THA», «AI») ⇒ viết tắt. Trước đó bốn chỗ hạ chữ hoa mỗi chỗ một luật: đề cương nộp
+    viết «đmv», «bvđk»; cửa ra viết «ai không được đứng tên tác giả», «ssi không giảm»."""
+    if _VE_KHONG_DAU_RE.match(s, i) or (tu == "AI" and re.search(r"(?:KHÔNG|CHƯA|BẤT KỲ)\s+$", s[:i])):
+        return False
+    am_tiet = _AM_TIET_KHONG_DAU if tu.replace("Đ", "D").isascii() else AM_TIET_VIET
+    return tu in _VIET_TAT_GIONG_AM_TIET or not am_tiet.fullmatch(tu)
+
+
+#: chữ đầu là ký hiệu, viết hoa là đổi nghĩa: chữ Hy Lạp («β» thành «Β»), chữ thường có mũ hoặc đứng trước dấu so sánh
+#: («f²», «n = 30»), tên có chữ hoa bên trong («eGFR» là mức lọc cầu thận, «EGFR» là một thụ thể; «pH», «hs-CRP»)
+_KY_HIEU_DAU_RE = re.compile(r"[\u00b5\u0370-\u03ff]|[a-z](?:[²³⁴₀-₉]|\s*[=<>≤≥])|[a-z]{1,4}[A-Z]|[a-z]{1,2}-[A-Z]")
+
+
+def hoa_dau(s: str) -> str:
+    """Viết hoa chữ đầu câu hoặc đầu ô bảng, trừ khi chữ đầu là ký hiệu (25/12/2026).
+
+    Trước đó hơn 50 chỗ tự viết `s[:1].upper() + s[1:]`: đề cương nộp có «Β SNP–huyết áp», «EGFR (mL/phút)»,
+    «F² 0,02»."""
+    return s if not s or _KY_HIEU_DAU_RE.match(s) else s[:1].upper() + s[1:]
+
+
 #: từ nhấn mạnh của K11 (`_IN_HOA_NHAN_RE`) — cụm chữ IN HOA chỉ được hạ khi chứa ít nhất một từ này (neo), để không
 #: đụng
 #: tên người viết hoa («NGUYỄN VĂN A») hay tên cơ quan trên bìa.
 TU_NHAN_MANH_K11 = ("CAO", "THẤP", "KHÔNG", "CHỈ", "MỌI", "PHẢI", "LUÔN", "TĂNG", "GIẢM", "ĐÚNG", "SAI")
+#: họ thường gặp: cụm mở bằng họ mà chỉ có neo «CAO» là họ tên viết hoa («TRẦN VĂN CAO»), không phải lời nhấn mạnh
+_HO_VIET = frozenset(
+    "NGUYỄN TRẦN LÊ PHẠM HOÀNG HUỲNH PHAN VŨ VÕ ĐẶNG BÙI ĐỖ HỒ NGÔ DƯƠNG LÝ ĐINH TRỊNH ĐOÀN LƯƠNG MAI TÔ TRƯƠNG CAO "
+    "LÂM HÀ TẠ PHÙNG QUÁCH THÁI LƯU CHÂU VƯƠNG ĐÀO TỐNG THẠCH KIỀU ÂU LA TĂNG".split())
 _TOKEN_HOA_RE = re.compile(r"(?<![\wÀ-ỹ])[A-ZÀ-ỸĐ]{2,}(?:\s+[A-ZÀ-ỸĐ]{2,})*(?![\wÀ-ỹ])")
 # Vùng bảo vệ trong một đoạn: mã `…`, URL, DOI, PMID (cả dãy), thư điện tử, tên tệp có đuôi.
 _VUNG_BAO_VE_RE = re.compile(
@@ -329,23 +387,21 @@ def vi_tri_ngoac_va_hoa(s: str, *, giu_hoa: bool = False) -> dict[int, str]:
     ngoac = [(m.start(), m.end()) for m in _NGOAC_CONG_RE.finditer(s2)]
     for m in _TOKEN_HOA_RE.finditer(s2):
         tu = m.group(0).split()
-        if not any(t in TU_NHAN_MANH_K11 for t in tu):
+        neo = {t for t in tu if t in TU_NHAN_MANH_K11}
+        if not neo or (neo == {"CAO"} and len(tu) > 1 and tu[0] in _HO_VIET):
             continue
-        if tu[0] == "CAO" and len(tu) > 1:
-            continue  # «CAO VĂN …» có thể là họ tên viết hoa
-        if not all(any(ch in _NGUYEN_AM for ch in t) for t in tu):
-            continue  # có token không nguyên âm (ĐTĐ, ĐLC) ⇒ là chữ viết tắt
         if _trong_bv(m.start()) or any(a <= m.start() < b for a, b in ngoac):
             continue
         truoc = s2[:m.start()]
         dau_cau = (re.fullmatch(r"[\s\-–•*\d.)(“\"|]*", truoc) is not None
                    or re.search(r"[.!?]\s*$", truoc) is not None)
-        cum = m.group(0).lower()
-        if dau_cau:
-            cum = cum[0].upper() + cum[1:]
-        for k, ch in enumerate(cum):
-            if s2[m.start() + k] != ch:
-                doi[m.start() + k] = ch
+        for t in re.finditer(r"\S+", m.group(0)):
+            i = m.start() + t.start()
+            if giu_hoa_viet_tat(s2, i, t[0]):
+                continue
+            for k, ch in enumerate(t[0].lower()):
+                if s2[i + k] != ch and not (dau_cau and i + k == m.start()):
+                    doi[i + k] = ch
     return doi
 
 

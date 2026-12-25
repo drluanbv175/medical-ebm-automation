@@ -32,6 +32,9 @@ python medical-ebm-automation/tools/run_g3_auto.py \
 - Chẩn đoán: AUC theo Hanley–McNeil 1982 (PMID 7063747, doi:10.1148/radiology.143.1.7063747) + tỷ lệ hiện mắc BẮT BUỘC;
   CHƯA có nhánh Se/Sp (Buderer) — ghi rõ giới hạn khi dùng.
 - Định tính / tổng quan hệ thống / mô hình dự báo: `--confirmed-n` + phương pháp chốt N (bão hoà, RIS/TSA, pmsampsize).
+  Với mô hình dự báo, `confirmed_n_method` viết dạng «phương pháp: tham số ⇒ kết quả» (24/12/2026): số tham số dự báo, tỷ
+  lệ biến cố, R² Cox–Snell giả định kèm căn cứ, hệ số co rút, N tối thiểu, N chốt. Bản thảo G7 in lại đúng phần tham số
+  này cho TRIPOD+AI 2024 mục 10; thiếu ⇒ ô [CẦN] và K18 báo thiếu. Tự tính lại để con số in ra khớp công thức.
 - Xác nhận của thống kê viên ở `gate_params.G3` theo thiết kế: `effect_source` / `prevalence_source` / `p0_source` /
   `sd_source` / `margin_source` + `ni_regulatory_framework` + `margin_justification`, `confirmed_n_method`,
   `dropout_source`, các cờ `*_confirmed`, `powered_for_outcome`, `software`, `reviewed_by_role`, `reviewed_at` (ISO, không ở
@@ -87,7 +90,7 @@ Loại thiết kế + giả thuyết (superiority/NI/equivalence) · biến kế
 
 **C. Chọn công thức đúng chuẩn** (nêu tên + công thức):
 - So sánh **2 tỷ lệ** → công thức 2-proportion (kiểm định z); với cỡ mẫu nhỏ/tỷ lệ gần biên dùng **hiệu chỉnh liên tục Fleiss** (continuity correction).
-- **Bệnh–chứng ghép cặp cá thể** → Dupont 1988 (PMID 3233252): cần p0, OR, M = số chứng mỗi ca (`gate_params.G3.so_chung_moi_ca`), φ = tương quan phơi nhiễm trong bộ (`gate_params.G3.phi` + `phi_source`, lấy từ y văn/pilot, không bịa; φ càng lớn càng cần nhiều bộ). `run_g3_auto` tự dùng công thức này khi `kieu_ghep = ca_the`: n_per_group = số bộ, N = số bộ × (1+M); thiếu M/φ ⇒ «[CẦN …]»; KHÔNG dùng công thức hai tỷ lệ không ghép. OR khai là OR CÓ ĐIỀU KIỆN (cặp lệch ψ = p10/p01, đúng Dupont); đối chiếu ví dụ Stata [PSS] power mcc và StatsDirect; epiR::epi.sscc(method="matched") dùng OR biên nên chỉ khớp khi φ = 0; toàn văn bài gốc chưa truy cập được — ghi «chưa đối chiếu bảng gốc», không ghi đã đối chiếu. G3-AUTO-08 đòi `phi_source`; G3-AUTO-09 kiểm N = số bộ × (1+M).
+- **Bệnh–chứng ghép cặp cá thể** → Dupont 1988 (PMID 3233252): cần p0, OR, M = số chứng mỗi ca (`gate_params.G3.so_chung_moi_ca`), φ = tương quan phơi nhiễm trong bộ (`gate_params.G3.phi` + `phi_source`, lấy từ y văn/pilot, không bịa; φ càng lớn càng cần nhiều bộ). `run_g3_auto` tự dùng công thức này khi `kieu_ghep = ca_the`: n_per_group = số bộ, N = số bộ × (1+M); thiếu M/φ ⇒ «[CẦN …]»; KHÔNG dùng công thức hai tỷ lệ không ghép. OR khai là OR CÓ ĐIỀU KIỆN (cặp lệch ψ = p10/p01, đúng Dupont); đối chiếu ví dụ Stata [PSS] power mcc và StatsDirect; epiR::epi.sscc(method="matched") dùng OR biên nên chỉ khớp khi φ = 0; toàn văn bài gốc chưa truy cập được — ghi «chưa đối chiếu bảng gốc», không ghi đã đối chiếu. G3-AUTO-08 đòi `phi_source`; G3-AUTO-09 kiểm N = số bộ × (1+M). **Ca bắt chéo (24/12/2026):** mỗi NGƯỜI là một bộ, M là số cửa sổ đối chứng của chính người đó ⇒ N cần tuyển = số bộ = số người; số cửa sổ = N × (1+M) chỉ là số dòng dữ liệu. Hồ sơ đạo đức, bản đăng ký, đề cương và bài báo ghi N theo người (checkpoint G3 `ghep_ca_the.tu_doi_chung`).
 - So sánh **2 trung bình** → công thức 2-mean (dựa SD + Δ).
 - **Ước lượng một tỷ lệ/trung bình** (cắt ngang) → theo độ chính xác (sai số biên d), `n₀ = z²·p(1−p)/d²` (Lwanga-Lemeshow/WHO); nếu quần thể hữu hạn → áp FPC ở bước D.
 - **Độ chính xác chẩn đoán** → cỡ mẫu cho Se và Sp riêng theo độ rộng CI, **rồi quy ra TỔNG N qua prevalence**: `N_Se = n_Se/prevalence`, `N_Sp = n_Sp/(1−prevalence)` → lấy max. **So sánh 2 test trên cùng đối tượng** = thiết kế ghép cặp → **McNemar** (dựa tỷ lệ bất đồng discordant), KHÔNG dùng công thức 2 nhóm độc lập.

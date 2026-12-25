@@ -1,0 +1,149 @@
+{
+ "ghi_chu": "25/12/2026 — đọc bài bệnh–chứng ghép cặp biến cố hiếm như phản biện: số bộ góp vào ước lượng, mô hình đã thay, đơn vị của phơi nhiễm liên tục, «chứa» khác «khác phía», đơn vị đếm của bài ca bắt chéo.",
+ "dot_bien": [
+  {
+   "ma": "GCH-BO-GOP",
+   "chot": "[Bài ghép cặp biến cố hiếm 25/12] bài ghép cặp nêu số bộ ghép góp vào ước lượng khi có bộ bị hụt",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if not (type(tong) is int and type(gop) is int and gop < tong):\n        return []\n",
+   "moi": "    if True:\n        return []\n",
+   "test": "tests/test_bai_ghep_cap_hiem_20261225.py::test_bo_ghep_hut_mot_ben_duoc_noi_ra"
+  },
+  {
+   "ma": "GCH-BO-DU",
+   "chot": "[Bài ghép cặp biến cố hiếm 25/12] mọi bộ còn đủ ca và chứng thì không thêm câu",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "type(gop) is int and gop < tong):",
+   "moi": "type(gop) is int and gop <= tong):",
+   "test": "tests/test_bai_ghep_cap_hiem_20261225.py::test_bo_ghep_hut_mot_ben_duoc_noi_ra"
+  },
+  {
+   "ma": "GCH-BO-TEN",
+   "chot": "[Bài ghép cặp biến cố hiếm 25/12] bài ca bắt chéo gọi bộ ghép là người bệnh, dòng là cửa sổ thời gian",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    ten, dong = _mot_dong(mh.get(\"ten_bo\") or \"bộ ghép\"), _mot_dong(mh.get(\"ten_dong\") or \"\")\n",
+   "moi": "    ten, dong = \"bộ ghép\", \"\"\n",
+   "test": "tests/test_bai_ghep_cap_hiem_20261225.py::test_bo_ghep_cua_ca_bat_cheo_goi_dung_ten"
+  },
+  {
+   "ma": "GCH-OR-THO-SO-BO",
+   "chot": "[Bài ghép cặp biến cố hiếm 25/12] tên bảng OR thô ghi số bộ góp, không ghi tổng số bộ",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "f\"({_so_g6(_so_bo_gop_g7(mh))} {ten or 'bộ ghép'}",
+   "moi": "f\"({_so_g6(mh.get('so_bo_ghep'))} {ten or 'bộ ghép'}",
+   "test": "tests/test_bai_ghep_cap_hiem_20261225.py::test_bang_or_tho_ghi_so_bo_gop_va_giu_cau_bo_hut"
+  },
+  {
+   "ma": "GCH-OR-THO-VANG",
+   "chot": "[Bài ghép cặp biến cố hiếm 25/12] không có ước lượng thô thì câu về bộ hụt vẫn còn",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if not ds:\n        return bo_gop\n",
+   "moi": "    if not ds:\n        return []\n",
+   "test": "tests/test_bai_ghep_cap_hiem_20261225.py::test_bang_or_tho_ghi_so_bo_gop_va_giu_cau_bo_hut"
+  },
+  {
+   "ma": "GCH-THAY-LY-DO",
+   "chot": "[Bài ghép cặp biến cố hiếm 25/12] mô hình bị thay nói lý do bằng số người và số biến",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if type(it) is int and type(so_bien) is int\n",
+   "moi": "if False\n",
+   "test": "tests/test_bai_ghep_cap_hiem_20261225.py::test_mo_hinh_bi_thay_noi_ly_do_bang_loi"
+  },
+  {
+   "ma": "GCH-THAY-DON-VI",
+   "chot": "[Bài ghép cặp biến cố hiếm 25/12] lý do thay mô hình gọi đúng tên đơn vị phân tích",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "cho {_so_g6(so_bien)} biến \"",
+   "moi": "người cho {_so_g6(so_bien)} biến \"",
+   "test": "tests/test_bai_ghep_cap_hiem_20261225.py::test_mo_hinh_bi_thay_noi_ly_do_bang_loi"
+  },
+  {
+   "ma": "GCH-PP-KHAI",
+   "chot": "[Bài ghép cặp biến cố hiếm 25/12] Phương pháp khai mô hình đã thay và phân tích nào dùng nó",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        ra[\"thay_mo_hinh\"] = thay\n",
+   "moi": "        ra[\"thay_mo_hinh_\"] = thay\n",
+   "test": "tests/test_bai_ghep_cap_hiem_20261225.py::test_cau_thay_mo_hinh_dung_sau_phuong_phap_chinh"
+  },
+  {
+   "ma": "GCH-PP-CHEN",
+   "chot": "[Bài ghép cặp biến cố hiếm 25/12] câu thay mô hình đứng ngay sau phương pháp của kết cục chính",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "                + (sap.get(\"thay_mo_hinh\") or \"\") + cau_dn\n",
+   "moi": "                + cau_dn\n",
+   "test": "tests/test_bai_ghep_cap_hiem_20261225.py::test_cau_thay_mo_hinh_dung_sau_phuong_phap_chinh"
+  },
+  {
+   "ma": "GCH-PP-TAC-HAI",
+   "chot": "[Bài ghép cặp biến cố hiếm 25/12] phương pháp chỉ dùng cho tác hại không vào phần Phương pháp",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "x.get(\"trang_thai\") != \"DA_CHAY\" or _la_ton_hai(x):\n",
+   "moi": "x.get(\"trang_thai\") != \"DA_CHAY\":\n",
+   "test": "tests/test_bai_ghep_cap_hiem_20261225.py::test_moi_cach_thay_mot_cau_va_bo_qua_tac_hai_lan_chua_chay"
+  },
+  {
+   "ma": "GCH-PP-CHUA-CHAY",
+   "chot": "[Bài ghép cặp biến cố hiếm 25/12] phân tích chưa chạy không được khai là đã dùng phương pháp thay",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "fullmatch(gate) or x.get(\"trang_thai\") != \"DA_CHAY\" or",
+   "moi": "fullmatch(gate) or",
+   "test": "tests/test_bai_ghep_cap_hiem_20261225.py::test_moi_cach_thay_mot_cau_va_bo_qua_tac_hai_lan_chua_chay"
+  },
+  {
+   "ma": "GCH-PP-LOI",
+   "chot": "[Bài ghép cặp biến cố hiếm 25/12] phương pháp thay chạy lỗi không được khai là đã dùng",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if ma in _CAU_BIEN_CO_HIEM_G7 and not kq.get(\"error\"):",
+   "moi": "if ma in _CAU_BIEN_CO_HIEM_G7:",
+   "test": "tests/test_bai_ghep_cap_hiem_20261225.py::test_moi_cach_thay_mot_cau_va_bo_qua_tac_hai_lan_chua_chay"
+  },
+  {
+   "ma": "GCH-PP-TRUNG",
+   "chot": "[Bài ghép cặp biến cố hiếm 25/12] mỗi loại phân tích chỉ kể một lần",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "được dùng cho {_noi_va(list(dict.fromkeys(vai)))}",
+   "moi": "được dùng cho {_noi_va(vai)}",
+   "test": "tests/test_bai_ghep_cap_hiem_20261225.py::test_phuong_phap_khai_mo_hinh_da_thay_va_dung_o_dau"
+  },
+  {
+   "ma": "GCH-DON-VI-CAU",
+   "chot": "[Bài ghép cặp biến cố hiếm 25/12] câu đối chiếu độ nhạy nói tỷ số cho mỗi bao nhiêu đơn vị",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "đơn vị\" if r.get(\"don_vi\") else \"\"\n",
+   "moi": "đơn vị\" if False else \"\"\n",
+   "test": "tests/test_bai_ghep_cap_hiem_20261225.py::test_do_nhay_phoi_nhiem_lien_tuc_noi_cho_moi_bao_nhieu_don_vi"
+  },
+  {
+   "ma": "GCH-DON-VI-DO-NHAY",
+   "chot": "[Bài ghép cặp biến cố hiếm 25/12] phép đối chiếu mang theo đơn vị của phân tích độ nhạy",
+   "tep": "tools/so_sanh_phan_nhom.py",
+   "cu": "\"do_nhay\": b | dv}",
+   "moi": "\"do_nhay\": b}",
+   "test": "tests/test_bai_ghep_cap_hiem_20261225.py::test_do_nhay_phoi_nhiem_lien_tuc_noi_cho_moi_bao_nhieu_don_vi"
+  },
+  {
+   "ma": "GCH-DON-VI-CHINH",
+   "chot": "[Bài ghép cặp biến cố hiếm 25/12] phép đối chiếu mang theo đơn vị của phân tích chính",
+   "tep": "tools/so_sanh_phan_nhom.py",
+   "cu": "\"chinh\": a | dv_c,",
+   "moi": "\"chinh\": a,",
+   "test": "tests/test_bai_ghep_cap_hiem_20261225.py::test_do_nhay_phoi_nhiem_lien_tuc_noi_cho_moi_bao_nhieu_don_vi"
+  },
+  {
+   "ma": "GCH-HAN-CHE-CHUA",
+   "chot": "[Bài ghép cặp biến cố hiếm 25/12] khoảng tin cậy chứa giá trị không có liên quan thì Hạn chế không nói «khác phía»",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    nghia = _nghia_khac_do_nhay_g7(dc)  # 25/12/2026",
+   "moi": "    nghia = \"khác phía với phân tích chính\"  # 25/12/2026",
+   "test": "tests/test_bai_ghep_cap_hiem_20261225.py::test_han_che_noi_dung_kieu_lech_cua_khoang_tin_cay"
+  },
+  {
+   "ma": "GCH-THIEU-DON-VI",
+   "chot": "[Bài ghép cặp biến cố hiếm 25/12] bài ca bắt chéo không ai thiếu dữ liệu: đếm cửa sổ thời gian, không gọi là người",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "{_mot_dong(tu['nguoi'])}\") if tu else (\"người\",",
+   "moi": "{_mot_dong(tu['nguoi'])}\") if False else (\"người\",",
+   "test": "tests/test_bai_ghep_cap_hiem_20261225.py::test_khong_ai_thieu_goi_dung_don_vi_cua_ca_bat_cheo"
+  }
+ ]
+}

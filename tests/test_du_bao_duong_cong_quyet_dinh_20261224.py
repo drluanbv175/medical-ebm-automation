@@ -133,7 +133,7 @@ def test_doc_dai_nguong_cua_sap(cau, mong):
 
 def test_o_cho_khong_phai_loi_hua():
     kq = HD.hua_du_bao(_hd("Hồi quy logistic|[CẦN — có làm đường cong quyết định không]", "[CẦN — kiểm bằng spline]"))
-    assert kq == {"dca": False, "spline": False, "nguong": None}
+    assert kq == {"dca": False, "spline": False, "nguong": None, "phan_nhom": False}
 
 
 def test_chu_dai_nguong():

@@ -125,8 +125,8 @@
    "ma": "LV-MA",
    "chot": "[Lời vững và hao hụt 24/12] mã phân tích của máy không lọt vào bản nộp",
    "tep": "tools/ban_nop_g7.py",
-   "cu": "        if not bo and (_CHU_CUA_HE.search(chu) or bt_ma and bt_ma.search(chu)):\n",
-   "moi": "        if not bo and _CHU_CUA_HE.search(chu):\n",
+   "cu": "        if not bo and (_CHU_CUA_HE.search(chu) or bt_ma and bt_ma.search(chu)\n",
+   "moi": "        if not bo and (_CHU_CUA_HE.search(chu)\n",
    "test": "tests/test_loi_vung_do_nhay_20261224.py::test_ma_phan_tich_khong_lot_vao_ban_nop"
   },
   {

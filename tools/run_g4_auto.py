@@ -224,7 +224,64 @@ _NHOM_BANG_GIA = {
 }
 
 
-def _bang_gia(design_code, loai12):
+def _bang1_ngau_nhien():
+    """Khung Bảng 1 của thử nghiệm ngẫu nhiên: theo nhóm phân bổ, không cột p."""
+    nhom1, nhom2 = _NHOM_BANG_GIA["rct"]
+    return [
+        "**Bảng 1 — Đặc điểm nền theo nhóm ngẫu nhiên hoá:**",
+        f"| Biến | {nhom1} | {nhom2} | Toàn bộ |",
+        "|---|---|---|---|",
+        "| Tuổi (năm) | ___ ± ___ | ___ ± ___ | ___ ± ___ |",
+        "| Giới nữ, n (%) | ___ (_) | ___ (_) | ___ (_) |",
+        "| [CẦN thêm biến] | | | |",
+        "",
+        "> Không có cột p: không kiểm định ý nghĩa khác biệt nền giữa các nhóm đã ngẫu nhiên hoá "
+        "(CONSORT 2010 E&E, PMID 20332511).",
+    ]
+
+
+def _bang_gia_benh_chung(ghep_ca_the, tu):
+    """§11 của bệnh–chứng (24/12/2026, đọc trọn bài ca bắt chéo): kết quả là PHƠI NHIỄM trong nhóm bệnh và nhóm chứng kèm
+    OR (STROBE mục 15). Có ghép cặp cá thể thì bảng không có cột p — phép kiểm hai mẫu độc lập bỏ qua bộ ghép, G6 không
+    chạy; `tu` (thiết kế tự đối chứng) ⇒ đặc điểm của người bệnh một cột, phơi nhiễm so giữa các cửa sổ."""
+    nhom1, nhom2 = _NHOM_BANG_GIA["case_control"]
+    if tu:
+        ca, chung, nguoi = tu["ca"], tu["chung"], tu["nguoi"]
+        return [
+            f"**Bảng 1 — Đặc điểm của {nguoi} (mỗi người là đối chứng của chính mình):**",
+            f"| Biến | {nguoi[:1].upper() + nguoi[1:]} |",
+            "|---|---|",
+            "| Tuổi (năm) | ___ ± ___ |",
+            "| Giới nữ, n (%) | ___ (_) |",
+            "| [CẦN thêm biến] | |",
+            "",
+            f"**Bảng 2 — Phơi nhiễm và đặc điểm đổi theo thời gian, {ca} so với {chung}:**",
+            f"| Biến | {ca[:1].upper() + ca[1:]} | {chung[:1].upper() + chung[1:]} | OR có điều kiện (95%CI) |",
+            "|---|---|---|---|",
+            "| Phơi nhiễm, n (%) | ___ (_) | ___ (_) | [CẦN KẾT QUẢ THẬT] |",
+            "| [CẦN thêm biến đổi theo cửa sổ] | | | |",
+            "",
+            f"> Không có cột p ở Bảng 1 và Bảng 2: các {tu['dong']} của cùng một người không độc lập; so sánh nằm ở mô "
+            f"hình có điều kiện theo {nguoi}.",
+        ]
+    return [
+        "**Bảng 1 — Đặc điểm của nhóm bệnh và nhóm chứng:**",
+        f"| Biến | {nhom1} | {nhom2} |" + ("" if ghep_ca_the else " p |"),
+        "|---|---|---|" + ("" if ghep_ca_the else "---|"),
+        "| Tuổi (năm) | ___ ± ___ | ___ ± ___ |" + ("" if ghep_ca_the else " ___ |"),
+        "| Giới nữ, n (%) | ___ (_) | ___ (_) |" + ("" if ghep_ca_the else " ___ |"),
+        "| [CẦN thêm biến] | | |" + ("" if ghep_ca_the else " |"),
+        "",
+        *(["> Không có cột p: ca và chứng ghép cặp cá thể nên không độc lập; so sánh nằm ở mô hình có điều kiện theo bộ "
+           "ghép.", ""] if ghep_ca_the else []),
+        "**Bảng 2 — Phơi nhiễm theo tình trạng bệnh và ước lượng chính:**",
+        f"| Phơi nhiễm | {nhom1}: n (%) | {nhom2}: n (%) | OR (95%CI) | p |",
+        "|---|---|---|---|---|",
+        "| [CẦN KẾT QUẢ THẬT] | | | | |",
+    ]
+
+
+def _bang_gia(design_code, loai12, ghep_ca_the=False, tu=None):
     """§11 — khung bảng kết quả THEO THIẾT KẾ.
 
     VÁ 04/10/2026 (soát từng cổng, G4-06): bản cũ in «Nhóm 1 | Nhóm 2 | p» cho MỌI thiết kế — định tính có cột p mâu
@@ -285,29 +342,28 @@ def _bang_gia(design_code, loai12):
             "| C-statistic · độ dốc/hệ số chặn hiệu chuẩn | [CẦN KẾT QUẢ THẬT] | |",
         ]
     if loai12 == "chinh_xac":
-        return [
+        # 25/12/2026: thử nghiệm thí điểm ước lượng tỷ lệ nhưng vẫn ngẫu nhiên hoá — §3 của SAP ghi đặc điểm nền theo nhóm
+        # phân bổ (CONSORT 2025 mục 25) mà khung ở §11 từng ghi «mô tả toàn mẫu»
+        nen = _bang1_ngau_nhien() if design_code == "rct" else [
             "**Bảng 1 — Đặc điểm mẫu nghiên cứu (mô tả toàn mẫu):**",
             "| Biến | Toàn mẫu: n (%) hoặc trung bình ± SD |",
             "|---|---|",
             "| [CẦN thêm biến] | |",
+        ]
+        return [
+            *nen,
             "",
             "**Bảng 2 — Kết cục chính (ước lượng theo độ chính xác):**",
             "| Kết cục | Tỷ lệ (%) | 95%CI |",
             "|---|---|---|",
             "| [CẦN KẾT QUẢ THẬT] | | |",
         ]
+    if design_code == "case_control":
+        return _bang_gia_benh_chung(ghep_ca_the, tu)
     nhom1, nhom2 = _NHOM_BANG_GIA.get(design_code, ("Nhóm 1", "Nhóm 2"))
     if design_code == "rct":
         return [
-            "**Bảng 1 — Đặc điểm nền theo nhóm ngẫu nhiên hoá:**",
-            f"| Biến | {nhom1} | {nhom2} | Toàn bộ |",
-            "|---|---|---|---|",
-            "| Tuổi (năm) | ___ ± ___ | ___ ± ___ | ___ ± ___ |",
-            "| Giới nữ, n (%) | ___ (_) | ___ (_) | ___ (_) |",
-            "| [CẦN thêm biến] | | | |",
-            "",
-            "> Không có cột p: không kiểm định ý nghĩa khác biệt nền giữa các nhóm đã ngẫu nhiên hoá "
-            "(CONSORT 2010 E&E, PMID 20332511).",
+            *_bang1_ngau_nhien(),
             "",
             "**Bảng 2 — Kết cục chính:**",
             f"| Kết cục | {nhom1} | {nhom2} | Hiệu ứng (95%CI) |",
@@ -354,11 +410,13 @@ def _bang_theo_muc_tieu(muc_tieu, dinh_tinh=frozenset()):
     return ra
 
 
-def _thong_ke_mo_ta(design_code, loai12, so_sanh_bien_the=None):
+def _thong_ke_mo_ta(design_code, loai12, so_sanh_bien_the=None, ghep_ca_the=False):
     """§3 — mô tả theo thiết kế (VÁ 04/10/2026, G4-06: bản cũ «so sánh đặc điểm nền t-test…» cho MỌI thiết kế).
 
     05/12/2026: biến thể khai câu so sánh riêng (`BT.sap_g4(meta, "mo_ta")` — trước–sau ghép cặp: một nhóm tự đối chứng,
-    so người thiếu lần đo sau với người đủ hai lần đo) ⇒ câu đó thay dòng «so sánh đặc điểm nền giữa các nhóm»."""
+    so người thiếu lần đo sau với người đủ hai lần đo) ⇒ câu đó thay dòng «so sánh đặc điểm nền giữa các nhóm».
+    24/12/2026: `ghep_ca_the` (bệnh–chứng ghép cặp cá thể) ⇒ không hứa kiểm định đặc điểm nền: ca và chứng cùng bộ
+    không độc lập với nhau, §11 và G6 cũng không làm phép kiểm đó."""
     chung = [
         "- Biến liên tục: trung bình ± SD (phân phối chuẩn) hoặc trung vị [IQR] (lệch)  ",
         "- Biến phân loại: n (%)  ",
@@ -372,10 +430,15 @@ def _thong_ke_mo_ta(design_code, loai12, so_sanh_bien_the=None):
             "- Đặc điểm nền trình bày theo nhóm ngẫu nhiên hoá; KHÔNG kiểm định ý nghĩa khác biệt nền — khác biệt "
             "giữa các nhóm đã ngẫu nhiên hoá là do may rủi (CONSORT 2010 E&E, PMID 20332511)  ",
         ]
+    if design_code == "case_control" and ghep_ca_the:
+        return chung + [
+            "- Đặc điểm nền trình bày theo ca và chứng; KHÔNG kiểm định ý nghĩa vì ca và chứng ghép cặp không độc lập "
+            "với nhau; so sánh phơi nhiễm dùng phân tích có điều kiện theo bộ ghép  ",
+        ]
     if design_code in ("cohort", "case_control") or (design_code == "cross_sectional" and loai12 != "chinh_xac"):
         return chung + [
             "- So sánh đặc điểm nền giữa các nhóm: t-test / Mann-Whitney / Chi-square / Fisher (mô tả mất cân bằng; "
-            "nhiễu xử lý ở §5)  ",
+            "nhiễu được xử lý bằng phân tích đa biến)  ",
         ]
     if design_code == "diagnostic":
         return chung + ["- Mô tả người tham gia theo kết quả tiêu chuẩn tham chiếu (có bệnh/không bệnh) — STARD 2015  "]
@@ -586,8 +649,20 @@ def muc_hon_hop(meta) -> list:
 DONG_MI_GHEP_CAP = ("- **Gán đa trị cho thiết kế ghép cặp cá thể:** mô hình gán gồm tình trạng ca/chứng, phơi nhiễm, hiệp "
                     "biến và các biến dùng để ghép (Seaman & Keogh 2015); mô hình phân tích trong từng bộ gán là hồi quy "
                     "logistic có điều kiện theo bộ ghép; gộp theo luật Rubin  ")
+#: 24/12/2026 — SAP §6 của thiết kế tự đối chứng (ca bắt chéo): mỗi bộ là một người, không có ca/chứng hay biến ghép
+DONG_MI_TU_DOI_CHUNG = ("- **Gán đa trị cho thiết kế tự đối chứng:** mô hình gán gồm loại cửa sổ (nguy cơ hoặc đối "
+                        "chứng), phơi nhiễm, các đặc điểm đổi theo cửa sổ và các đặc điểm không đổi của người bệnh, theo "
+                        "cách gán cho dữ liệu ghép cặp (Seaman & Keogh 2015); mô hình phân tích trong từng bộ gán là hồi "
+                        "quy logistic có điều kiện theo người bệnh; gộp theo luật Rubin  ")
 #: 24/12/2026 — SAP §6 khi phân tích chính là hồi quy Cox (White & Royston 2009, PMID 19452569; G6 `cox_mi`). Trước đó khuôn
 #: hứa gán đa trị mà không nói thời gian và biến cố vào mô hình gán ra sao, còn G6 thì không gán cho mô hình Cox.
+#: SAP §7 của mô hình dự báo: `hop_dong_sap.hua_du_bao` đọc câu này, `chay_sap_g6.kiem_du_bao_sap` đòi đặc tả khai
+#: `hieu_nang_theo`
+DONG_HIEU_NANG_PHAN_NHOM = (
+    "- **Hiệu năng theo phân nhóm:** C-statistic kèm khoảng tin cậy 95%, độ dốc hiệu chuẩn, tỷ số quan sát trên kỳ vọng "
+    "và điểm Brier của cùng mô hình phân tích chính, tính riêng ở từng phân nhóm định trước, không khớp lại mô hình "
+    "(TRIPOD+AI 2024 mục 14, 23a)  ")
+
 DONG_MI_SONG_CON = ("- **Gán đa trị cho phân tích sống còn:** mô hình gán gồm chỉ báo biến cố và nguy cơ tích luỹ "
                     "Nelson–Aalen tại thời điểm theo dõi của từng người, không dùng thời gian thô (White & Royston 2009); "
                     "người thiếu thời gian theo dõi hoặc biến cố không được gán; mô hình phân tích trong từng bộ gán là "
@@ -968,8 +1043,8 @@ def generate(study, topic, design_code, design_primary, reporting_std,
                 "- **Giả định:** MAR (missing at random)  ",
                 "- **Biến đưa vào mô hình imputation:** [CẦN BÁC SĨ ĐIỀN]  "]),
             # 23/11/2026: bệnh–chứng ghép cặp cá thể — gán giữ cấu trúc ghép, phân tích có điều kiện trong từng bộ
-            *([DONG_MI_GHEP_CAP] if design_code == "case_control" and (khung or {}).get("kieu_ghep") == "ca_the"
-              else []),
+            *([DONG_MI_TU_DOI_CHUNG if BT.tu_doi_chung(hon_hop) else DONG_MI_GHEP_CAP]
+              if design_code == "case_control" and (khung or {}).get("kieu_ghep") == "ca_the" else []),
             *([DONG_MI_SONG_CON] if main_method.startswith("Cox proportional hazards") and not (pls_sem or thieu_bt)
               else []),
             # 23/12/2026: «báo cáo song song» không nói cách nào là kết quả chính ⇒ G6/G7 trình ca đầy đủ ở chỗ phân tích
@@ -987,6 +1062,9 @@ def generate(study, topic, design_code, design_primary, reporting_std,
              # 23/12/2026: khuôn từng hứa «Mô hình với interaction term» cho mọi thiết kế, G6 không chạy mô hình nào như
              # vậy ⇒ chỉ hứa phép so sánh ước lượng mà `so_sanh_phan_nhom.khoi` chạy, hoặc «Không áp dụng»
              f"- **Kiểm định tương tác:** {BT.tuong_tac_sap7(hon_hop) or SPN.cau_sap7(design_code, cat_ngang_mo_ta)}  "),
+            # 25/12/2026 (TRIPOD+AI 2024 mục 14, 23a): «hiệu năng ở nam và ở nữ» là của CHÍNH mô hình đề xuất, không phải của
+            # hai mô hình khớp lại trong từng giới
+            *([DONG_HIEU_NANG_PHAN_NHOM] if design_code == "prediction" else []),
             "- **Cảnh báo:** Phân tích nhóm nhỏ chỉ diễn giải thăm dò  ",
             "",
             "### §8 ĐA SO SÁNH",
@@ -1141,7 +1219,10 @@ def generate(study, topic, design_code, design_primary, reporting_std,
             # THÊM 2026-07-06: SD bắt buộc để tái tạo cỡ mẫu kết cục liên tục.
             muc_12.append(f"- **Độ lệch chuẩn (SD) kết cục:** {_so(sd)}  " if sd is not None
                           else "- **SD kết cục:** [CẦN từ G3 — bắt buộc khi effect_type=MD]  ")
-        for khoa, nhan in (("p0", "Tỷ lệ biến cố nhóm chứng (p0)"), ("p_event", "Tỷ lệ biến cố (log-rank, p_event)")):
+        # 24/12/2026: ở bệnh–chứng p0 là tỷ lệ PHƠI NHIỄM của nhóm chứng (G3 tính cỡ mẫu và đề cương đều gọi đúng thế)
+        nhan_p0 = ("Tỷ lệ biến cố nhóm chứng (p0)" if design_code != "case_control" else
+                   f"Tỷ lệ phơi nhiễm ở {(BT.tu_doi_chung(hon_hop) or {}).get('chung') or 'nhóm chứng'} (p0)")
+        for khoa, nhan in (("p0", nhan_p0), ("p_event", "Tỷ lệ biến cố (log-rank, p_event)")):
             # 10/12/2026 (YC-06): bộ tính theo lực của biến thể không dùng p0/p_event (mặc định máy còn trong checkpoint)
             # 23/12/2026: p_event là tham số của công thức log-rank — đề tài khác HR vẫn mang giá trị mặc định 0,25 của bộ
             # tính trong checkpoint, in ra là đưa con số không ai giả định vào khối người ký
@@ -1248,7 +1329,8 @@ def generate(study, topic, design_code, design_primary, reporting_std,
         "",
         "### §3 THỐNG KÊ MÔ TẢ",
         "",
-        *_thong_ke_mo_ta(design_code, loai12, BT.sap_g4(hon_hop, "mo_ta")),
+        *_thong_ke_mo_ta(design_code, loai12, BT.sap_g4(hon_hop, "mo_ta"),
+                         ghep_ca_the=(khung or {}).get("kieu_ghep") == "ca_the"),
         "",
         "### §4 PHÂN TÍCH CHÍNH",
         "",
@@ -1259,7 +1341,8 @@ def generate(study, topic, design_code, design_primary, reporting_std,
         "### §11 DUMMY TABLES (Khung bảng kết quả)",
         "",
         # 10/12/2026 (YC-06): biến thể khai khung bảng riêng (ngẫu nhiên Mendel — đơn vị là SNP, không có người)
-        *(BT.sap_g4(hon_hop, "bang_gia") or _bang_gia(design_code, loai12)),
+        *(BT.sap_g4(hon_hop, "bang_gia") or
+          _bang_gia(design_code, loai12, bool(g3.get("ghep_ca_the")), BT.tu_doi_chung(hon_hop))),
         *_bang_theo_muc_tieu(muc_tieu, HH.muc_tieu_dinh_tinh(hon_hop) if HH.khoi(hon_hop) else frozenset()),
         "",
         tieu_de_12,
@@ -1468,7 +1551,7 @@ def _dien_khung(sap: str, khung, design_code, hypothesis_type: str = "superiorit
         thay["- **Quần thể phân tích CHÍNH:** [CẦN THỐNG KÊ VIÊN/PI CHỐT — phải khớp chiến lược biến cố xen ngang của "
              "estimand (vd treatment-policy ⇒ ITT); quần thể khác (vd per-protocol) chỉ là phân tích độ nhạy ở §9]  "] = (
             f"- **Quần thể phân tích CHÍNH:** {qt_bt}{nhan}  " if qt_bt else
-            "- **Quần thể phân tích CHÍNH:** ITT — mọi người được ngẫu nhiên hoá, phân tích theo nhóm được phân bổ "
+            f"- **Quần thể phân tích CHÍNH:** ITT — {khung.get('cau_itt') or BT.CAU_ITT} "
             "(suy từ chiến lược treatment-policy của estimand G1); per-protocol chỉ là phân tích độ nhạy ở §9"
             f"{nhan}  ")
     if khung.get("bien_phan_tich"):
@@ -1495,8 +1578,11 @@ def _dien_khung(sap: str, khung, design_code, hypothesis_type: str = "superiorit
 
 # 06/12/2026 (trọn vòng đồng thuận M5): «phep_do_so_sanh» — giá trị của phương pháp so sánh trên cùng người; thiếu tên
 # biến ở §4 ⇒ MT-09 «SAP chưa gọi đúng tên biến».
-_NHAN_VAI_TRO_CAU_TRUC = (("cum", "biến cụm"), ("thoi_gian", "biến thời gian theo dõi"), ("su_kien", "biến sự kiện"),
-                          ("trong_so", "biến trọng số"), ("bo_ghep", "biến mã bộ ghép"),
+# 24/12/2026: vai «thoi_gian» còn là tháng thứ của chuỗi (ITS), số ngày quan sát (chuỗi ca tự đối chứng), số ca kỳ vọng
+# (sinh thái) ⇒ nhãn chung «biến thời gian»; biến thể mang nghĩa khác khai ở `_NHAN_VAI_TRO_BIEN_THE`
+_NHAN_VAI_TRO_BIEN_THE = {"ecological": {"thoi_gian": "biến mẫu số của tỷ suất"}}
+_NHAN_VAI_TRO_CAU_TRUC = (("cum", "biến cụm"), ("thoi_gian", "biến thời gian"), ("su_kien", "biến sự kiện"),
+                          ("trong_so", "biến trọng số"), ("bo_ghep", "biến bộ ghép"),
                           ("phep_do_so_sanh", "biến đo bằng phương pháp so sánh"),
                           # 08/12/2026 (việc 3): giai đoạn tuyển của thiết kế hai giai đoạn Simon
                           ("giai_doan", "biến thiết kế Simon (1/2)"),
@@ -1520,7 +1606,9 @@ def _them_bien_vai_tro(sap: str, khung) -> str:
     def _chua_nhac(b):
         return b and not re.search(rf"(?<![A-Za-z0-9_]){re.escape(b)}(?![A-Za-z0-9_])", sap)
 
-    cau_truc = [f"{nhan} `{b}` ({khai.get(b) or b})" for k, nhan in _NHAN_VAI_TRO_CAU_TRUC
+    bt = khung.get("bien_the_thiet_ke")
+    rieng = _NHAN_VAI_TRO_BIEN_THE.get(str((bt.get("ma") if isinstance(bt, dict) else bt) or ""), {})
+    cau_truc = [f"{rieng.get(k, nhan)} `{b}` ({khai.get(b) or b})" for k, nhan in _NHAN_VAI_TRO_CAU_TRUC
                 for b in [(khung.get("bien_cau_truc") or {}).get(k)] if _chua_nhac(b)]
     # 15/12/2026 (MT-09, giả lập thí điểm): biến nhóm phân bổ/phơi nhiễm mà SAP chưa gọi tên — thiết kế không có mô
     # hình đa biến ghi §5 «không áp dụng» nên dòng «Biến độc lập đưa vào» không nhắc nó, dù §4 vẫn trình bày theo nhóm
@@ -1606,6 +1694,7 @@ def _khung_sap(out, meta):
         "ket_cuc_phu_g1": g1.get("secondary_outcomes") if isinstance(g1.get("secondary_outcomes"), list) else None,
         "ngung_mot_nguoi": g1.get("stopping_rescue_rules"),
         "quan_the_phan_tich_bien_the": _quan_the_phan_tich_bien_the(meta),
+        "cau_itt": BT.cau_itt(meta),
         "itt_tu_estimand": bool(re.search(r"treatment[\s-]*policy", str(
             ((g1.get("estimand") or {}) if isinstance(g1.get("estimand"), dict) else {}).get(
                 "intercurrent_events_strategy") or ""), re.I)),

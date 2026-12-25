@@ -1,0 +1,33 @@
+{
+ "ma": "TD-20261225-v2-141",
+ "phien_ban": 2,
+ "luc": "2026-12-25T05:01:44Z",
+ "ly_do": "Chú thích và chữ trên hình gọi đúng tên: đường mắc tích luỹ của nguy cơ cạnh tranh gọi tên hai loại biến cố thay nhãn của cột mã; nhãn của biến đứng giữa câu hạ chữ đầu theo luật chung ở chú thích, trục Bland–Altman, mạng lưới, spline và kết cục thứ tự; nhóm là biến phái sinh in nhãn của mã thay «1». Đơn vị «khu vực» của N kế hoạch chỉ còn một nguồn là khai của loại thiết kế",
+ "tep": [
+  "config/dot_bien/doc-bai-dac-thu-20261224.json",
+  "config/dot_bien/nhan-tren-hinh-20261225.json",
+  "tests/test_g6_gan_da_tri_va_hinh_20261222.py",
+  "tests/test_nhan_tren_hinh_20261225.py",
+  "tools/bieu_do_chung.py",
+  "tools/bieu_do_do_luong.py",
+  "tools/bieu_do_gop_mang_luoi.py",
+  "tools/bieu_do_hoi_quy.py",
+  "tools/hinh_g6.py",
+  "tools/run_g7_auto.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "e558e605"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "683136e9"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

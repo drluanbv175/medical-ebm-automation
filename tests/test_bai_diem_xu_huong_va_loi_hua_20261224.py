@@ -146,7 +146,8 @@ def test_p_lam_tron_mot_lan_tu_so_goc(goc):
 def test_ha_chu_dau_giu_chu_viet_tat():
     for giu in ("IPTW với trọng số ổn định", "BMI ≥ 23", "T-score", "ĐN2", "R"):
         assert HD._ha_chu_dau(giu) == giu
-    assert HD._ha_chu_dau("Cox hiệu chỉnh") == "cox hiệu chỉnh" and HD._ha_chu_dau("Ở nhóm nữ") == "ở nhóm nữ"
+    # 25/12/2026: «Cox» là tên người, giữa câu vẫn viết hoa
+    assert HD._ha_chu_dau("Cox hiệu chỉnh") == "Cox hiệu chỉnh" and HD._ha_chu_dau("Ở nhóm nữ") == "ở nhóm nữ"
     assert HD._ha_chu_dau("") == ""
 
 

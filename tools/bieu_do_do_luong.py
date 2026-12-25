@@ -286,8 +286,9 @@ def ve_bland_altman(a, b, dich: Path, ten_1: str = "Phép đo 1", ten_2: str = "
         ba["nguong_lam_sang"] = float(nguong)
     ax.set_xlim(x0 - 0.04 * (x1 - x0), x1 + 0.04 * (x1 - x0))
     dv = f" ({don_vi})" if don_vi else ""
-    ax.set_xlabel((f"Trung bình {ten_1} và {ten_2}" if vi else f"Mean of {ten_1} and {ten_2}") + dv)
-    ax.set_ylabel(f"{ten_1} − {ten_2}" + dv)
+    giua_1, giua_2 = (BC.nhan_giua_cau(ten_1), BC.nhan_giua_cau(ten_2)) if vi else (ten_1, ten_2)
+    ax.set_xlabel((f"Trung bình {giua_1} và {giua_2}" if vi else f"Mean of {ten_1} and {ten_2}") + dv)
+    ax.set_ylabel(f"{ten_1} − {giua_2}" + dv)
     BC.dinh_dang_truc(ax, ngon_ngu, "xy")
     ax.text(0.02, 0.02, (f"Chệch tỷ lệ: độ dốc = {so(ba['chech_ty_le']['do_doc'], 3, ngon_ngu)}, "
                          f"{BC.p_chu(ba['chech_ty_le']['p'], ngon_ngu)}; ngoài giới hạn: {ba['ngoai_loa']}/{ba['n']}")

@@ -12,6 +12,10 @@ Bộ đọc DUY NHẤT của chữ SAP là `hop_dong_sap.cach_tinh_sap`; `chay_s
     thuộc mức nào được chọn làm chuẩn. Kèm kiểm định Wald K−1 bậc tự do cho cả biến nhóm.
   • Phần dư Schoenfeld (Grambsch & Therneau 1994, Biometrika 81:515–526) theo ĐÚNG cách xử lý trùng thời điểm của mô
     hình; biến đổi thời gian theo hạng (hạng trung bình khi trùng). Biến nhóm nhiều mức ⇒ một kiểm định K−1 bậc tự do.
+  • Dữ liệu theo cụm (24/12/2026): phương sai sandwich của Lin & Wei (J Am Stat Assoc 1989;84:1074–1078) cộng phần dư
+    điểm (score residual) trong từng cụm; hệ số không đổi. Phần dư điểm theo ĐÚNG cách xử lý trùng thời điểm, nên khớp
+    R `coxph(…, cluster = )` ở cả Efron lẫn Breslow (statsmodels và lifelines chỉ khớp ở Breslow). Không có hệ số chỉnh
+    ít cụm, như R.
 
 Không có PII; chỉ nhận mảng số đã khoá. Cần bác sĩ kiểm chứng.
 """
@@ -52,6 +56,7 @@ class _DuLieu:
         if not (e == 1).any():
             raise ValueError("không có biến cố")
         thu_tu = np.argsort(t, kind="stable")
+        self.thu_tu = thu_tu
         self.t, self.e = t[thu_tu], e[thu_tu] == 1
         self.tam = X.mean(axis=0)
         self.thang = X.std(axis=0)
@@ -86,10 +91,40 @@ class _DuLieu:
         ll = float(eta[self.i_bc].sum() - (np.log(s0) + m).sum())
         return ll, (self.X[self.i_bc] - tb).sum(axis=0), s2.sum(axis=0) - tb.T @ tb, tb
 
+    def phan_du_diem(self, b: np.ndarray) -> np.ndarray:
+        """Phần dư điểm của từng người (thứ tự dòng gốc), thang hiệp biến đã chuẩn hoá; tổng theo người = ∇ℓ(b).
 
-def khop(t: Sequence[float], e: Sequence[int], X: np.ndarray, cach: str = "breslow") -> Dict[str, Any]:
+        Người i đóng góp δᵢ(xᵢ − x̄) trừ wᵢ·Σ(xᵢ − x̄ₗ)/S0ₗ trên mọi biến cố xảy ra khi i còn trong tập nguy cơ. Efron: ở
+        chính mốc có biến cố của mình, người i chỉ còn phần (1 − l/d) trong tập nguy cơ của biến cố thứ l."""
+        eta = self.X @ b
+        w = np.exp(eta - float(eta.max()))
+        s0 = self._tong(w)
+        tb = self._tong(w[:, None] * self.X) / s0[:, None]
+        h, g = 1.0 / s0, tb / s0[:, None]
+        den = np.searchsorted(self.t[self.i_bc], self.t, side="right")          # số biến cố có thời điểm ≤ tᵢ
+        a = np.concatenate([[0.0], np.cumsum(h)])[den]
+        c = np.concatenate([np.zeros((1, b.size)), np.cumsum(g, axis=0)])[den]
+        bot_h, bot_g = np.zeros(self.so_moc), np.zeros((self.so_moc, b.size))
+        tb_moc = np.zeros((self.so_moc, b.size))
+        np.add.at(bot_h, self.nhom_moc, self.c * h)
+        np.add.at(bot_g, self.nhom_moc, self.c[:, None] * g)
+        np.add.at(tb_moc, self.nhom_moc, tb)
+        a[self.i_bc] -= bot_h[self.nhom_moc]
+        c[self.i_bc] -= bot_g[self.nhom_moc]
+        u = -w[:, None] * (self.X * a[:, None] - c)
+        u[self.i_bc] += self.X[self.i_bc] - (tb_moc / self.dem[:, None])[self.nhom_moc]
+        ra = np.empty_like(u)
+        ra[self.thu_tu] = u
+        return ra
+
+
+def khop(t: Sequence[float], e: Sequence[int], X: np.ndarray, cach: str = "breslow",
+         cum: Sequence[Any] | None = None) -> Dict[str, Any]:
     """Khớp Cox bằng Newton–Raphson. Trả β, ma trận phương sai (thang gốc của X) và phần dư Schoenfeld chưa co giãn kèm
-    thời điểm biến cố. Không hội tụ, tách hoàn toàn, thông tin suy biến ⇒ KhongHoiTu (không trả số dở dang)."""
+    thời điểm biến cố. Không hội tụ, tách hoàn toàn, thông tin suy biến ⇒ KhongHoiTu (không trả số dở dang).
+
+    `cum` (mã cụm từng người) ⇒ `V` là phương sai sandwich theo cụm và `V_mo_hinh` giữ phương sai của mô hình (kiểm định
+    Schoenfeld dùng ma trận này). Số cụm không nhiều hơn số hệ số ⇒ ma trận sandwich thiếu hạng ⇒ KhongHoiTu."""
     d = _DuLieu(t, e, X, cach)
     b = np.zeros(d.X.shape[1])
     ll, grad, tt, tb = d.tinh(b)
@@ -121,8 +156,20 @@ def khop(t: Sequence[float], e: Sequence[int], X: np.ndarray, cach: str = "bresl
     tb_moc = np.zeros((d.so_moc, b.size))                             # Efron: trung bình x̄ của các biến cố cùng mốc
     np.add.at(tb_moc, d.nhom_moc, tb)
     phan_du = d.X[d.i_bc] - (tb_moc / d.dem[:, None])[d.nhom_moc]
-    return {"beta": b / d.thang, "V": V / np.outer(d.thang, d.thang), "ll": ll, "so_bien_co": int(d.i_bc.size),
-            "phan_du": phan_du * d.thang, "t_bien_co": d.t[d.i_bc]}
+    don_vi = np.outer(d.thang, d.thang)
+    kq = {"beta": b / d.thang, "V": V / don_vi, "V_mo_hinh": V / don_vi, "ll": ll, "so_bien_co": int(d.i_bc.size),
+          "phan_du": phan_du * d.thang, "t_bien_co": d.t[d.i_bc]}
+    if cum is not None:
+        ma = np.unique(np.asarray(cum), return_inverse=True)[1].ravel()
+        if ma.size != d.t.size:
+            raise ValueError("số mã cụm khác số người")
+        so_cum = int(ma.max()) + 1
+        if so_cum <= b.size:
+            raise KhongHoiTu(f"chỉ có {so_cum} cụm cho {b.size} hệ số: không ước lượng được phương sai theo cụm")
+        anh_huong = np.zeros((so_cum, b.size))
+        np.add.at(anh_huong, ma, d.phan_du_diem(b) @ V)
+        kq.update(V=anh_huong.T @ anh_huong / don_vi, so_cum=so_cum)
+    return kq
 
 
 def kiem_schoenfeld(kq: Dict[str, Any], cot: Sequence[int]) -> Dict[str, Any]:
@@ -136,8 +183,9 @@ def kiem_schoenfeld(kq: Dict[str, Any], cot: Sequence[int]) -> Dict[str, Any]:
     if ss <= 0:
         raise ValueError("mọi biến cố cùng một thời điểm — không kiểm được nguy cơ tỷ lệ")
     J = list(cot)
-    u = (g @ kq["phan_du"]) @ kq["V"]
-    chi2 = float(u[J] @ np.linalg.solve(kq["V"][np.ix_(J, J)], u[J]) * kq["so_bien_co"] / ss)
+    V = kq["V_mo_hinh"]                                               # kiểm định dựa trên thông tin của mô hình
+    u = (g @ kq["phan_du"]) @ V
+    chi2 = float(u[J] @ np.linalg.solve(V[np.ix_(J, J)], u[J]) * kq["so_bien_co"] / ss)
     return {"chi2": chi2, "bac_tu_do": len(J), "p": float(st.chi2.sf(chi2, len(J)))}
 
 
@@ -176,7 +224,7 @@ def wald_chung(kq: Dict[str, Any], cot: Sequence[int]) -> Dict[str, Any]:
     return {"chi2": chi2, "bac_tu_do": len(J), "p": float(st.chi2.sf(chi2, len(J)))}
 
 
-def mo_ta(trung_thoi_diem: str, cox_nhieu_nhanh: Any = None) -> str:
-    """Câu «cách tính đã dùng» — in ở bảng kết quả, tóm tắt và bản thảo."""
+def mo_ta(trung_thoi_diem: str, cox_nhieu_nhanh: Any = None, theo_cum: str = "") -> str:
+    """Câu «cách tính đã dùng» — in ở bảng kết quả, tóm tắt và bản thảo. `theo_cum`: câu nói đơn vị cộng phương sai."""
     return (("một mô hình Cox chung cho mọi nhóm (tỷ số nguy cơ từng cặp), " if cox_nhieu_nhanh else "Cox, ")
-            + f"trùng thời điểm theo {TEN_CACH[trung_thoi_diem]}")
+            + f"trùng thời điểm theo {TEN_CACH[trung_thoi_diem]}" + (f", {theo_cum}" if theo_cum else ""))

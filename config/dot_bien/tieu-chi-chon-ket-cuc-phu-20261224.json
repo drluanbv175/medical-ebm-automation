@@ -69,8 +69,8 @@
       "ma": "TC24-09",
       "chot": "luật kết cục phụ phải nối vào cổng G7",
       "tep": "tools/g7_quality_gate.py",
-      "cu": "                        doi_chieu_ket_cuc_phu_co_so(manuscript_text))",
-      "moi": "                        None)",
+      "cu": "                        doi_chieu_ket_cuc_phu_co_so(manuscript_text),\n                        doi_chieu_thoi_gian",
+      "moi": "                        None,\n                        doi_chieu_thoi_gian",
       "test": "tests/test_tieu_chi_chon_va_ket_cuc_phu_20261224.py::test_luat_ket_cuc_phu_noi_vao_cong_g7"
     },
     {

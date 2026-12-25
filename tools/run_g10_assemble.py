@@ -801,15 +801,23 @@ def sec_comau(cps, meta) -> str:
                                                 ("sd_source", "độ lệch chuẩn"), ("prevalence_source", "tỷ lệ hiện mắc"),
                                                 ("margin_source", "biên"), ("dropout_source", "bỏ cuộc"))
              if RS.is_present(g3m.get(k))]
+    import co_mau_bien_the as CMB  # noqa: PLC0415
+
     try:
-        dropout_pct = f"{float(dropout) * 100:.0f}%"
+        dropout_pct = CMB.phan_tram(float(dropout))  # 24/12/2026: 35,2% từng in thành 35%
     except (TypeError, ValueError):
         dropout_pct = str(dropout)
-    # Chỉ nói 'mỗi nhóm' khi thiết kế thực sự có ≥2 nhóm (sửa #14).
+    # Chỉ nói 'mỗi nhóm' khi thiết kế thực sự có ≥2 nhóm (sửa #14). 24/12/2026: cách chia do bộ tính khai — bài ghép
+    # cặp 1:2 từng ghi «744 (mỗi nhóm: 248)», bài tính với 30% phơi nhiễm ghi «5653 (mỗi nhóm: 2827)».
     code = S.canonical_design_code(_design_code(cps))
     per_group = ""
-    if code in _MULTI_ARM_DESIGNS and n_per not in ("?", n_total):
-        per_group = f" (mỗi nhóm: {_nv(n_per)})"
+    if code in _MULTI_ARM_DESIGNS and isinstance(n_total, int) and n_total > 0:
+        chia = CMB.chia_cua_checkpoint({"design_code": code, **g3})
+        if chia.get("kieu") == "deu" and chia.get("so_nhom") == 2:
+            per_group = f" (mỗi nhóm: {_nv(n_per)})" if n_per not in ("?", None, n_total) else ""
+        else:
+            ve = CMB.cau_chia(chia, n_total, code)
+            per_group = f" ({ve})" if ve else ""
     confirmed_n = _g(g3, "confirmed_n", default=None)
     confirmed_block = ""
     if confirmed_n is not None:

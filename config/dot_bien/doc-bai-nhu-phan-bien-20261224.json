@@ -21,8 +21,8 @@
       "ma": "DPB-CHIEU",
       "chot": "[Đọc bài như phản biện 24/12] mức lớn của kết cục là nhóm ca bệnh",
       "tep": "tools/run_stats_analysis.py",
-      "cu": "_ca_chung=[CA_BENH if v == muc_kc[1] else NHOM_CHUNG",
-      "moi": "_ca_chung=[CA_BENH if v == muc_kc[0] else NHOM_CHUNG",
+      "cu": "_ca_chung=[ten_ca if v == muc_kc[1] else ten_chung",
+      "moi": "_ca_chung=[ten_ca if v == muc_kc[0] else ten_chung",
       "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_bang1_va_phoi_nhiem_theo_ca_chung"
     },
     {
@@ -125,8 +125,8 @@
       "ma": "DPB-PHAN-CHINH",
       "chot": "[Đọc bài như phản biện 24/12] bản nộp giữ câu đối chiếu độ nhạy ở phần chính",
       "tep": "tools/ban_nop_g7.py",
-      "cu": "            chinh += [*dc, \"\"] if dc else []",
-      "moi": "            phu += [*dc, \"\"] if dc else []",
+      "cu": "                chinh += [*doi_chieu, \"\"] if doi_chieu else []",
+      "moi": "                phu += [*doi_chieu, \"\"] if doi_chieu else []",
       "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_ban_nop_giu_cau_doi_chieu_o_phan_chinh"
     },
     {
@@ -172,7 +172,7 @@
     {
       "ma": "DPB-CO-MAU",
       "chot": "[Đọc bài như phản biện 24/12] câu cỡ mẫu không chép ghi chép của bộ tính",
-      "tep": "tools/run_g7_auto.py",
+      "tep": "tools/co_mau_bien_the.py",
       "cu": "r\"^Two-proportion \\([a-z_-]+, \"",
       "moi": "r\"^Two-proportion \\([a-z_]+, \"",
       "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_cau_co_mau_la_cau_van"
@@ -224,6 +224,14 @@
       "cu": "lấy từ {tv['so_lan_bootstrap']} lần bootstrap",
       "moi": "lấy từ {SO_LAN_BOOT} lần bootstrap",
       "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_phan_mem_kem_thiet_lap_khi_chuan_doi"
+    },
+    {
+      "ma": "DPB-TAC-HAI-CUM",
+      "chot": "[Đọc bài như phản biện 25/12] câu độ nhạy trái chiều rơi mất khi khối đứng trước là tác hại theo cụm",
+      "tep": "tools/ban_nop_g7.py",
+      "cu": "            phu += [d for d in k if d not in doi_chieu]\n            if not da_bang:",
+      "moi": "            phu += [d for d in k if d not in doi_chieu]\n            chinh += [d for d in k if d in doi_chieu]\n            doi_chieu = [] if da_bang else []\n            if not da_bang:",
+      "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_cau_doi_chieu_khong_roi_khi_khoi_dung_truoc_la_tac_hai_theo_cum"
     }
   ]
 }

@@ -69,8 +69,8 @@
    "ma": "B1-THU-TRONG-TUAN",
    "chot": "[Bảng 1] mã thứ trong tuần là biến mô tả, ngày tháng thì không",
    "tep": "tools/run_stats_analysis.py",
-   "cu": "    return not ma\n\n\ndef bien_bang1_mo_ta",
-   "moi": "    return True\n\n\ndef bien_bang1_mo_ta",
+   "cu": "    return not ma\n\n\ndef cot_thu_tu_trong_bo",
+   "moi": "    return True\n\n\ndef cot_thu_tu_trong_bo",
    "test": "tests/test_phien_ban_sap_va_bang1_20261222.py"
   },
   {
@@ -85,8 +85,8 @@
    "ma": "B1-NEU-TEN",
    "chot": "[Bảng 1] biến SAP khai mà không vào bảng được nêu tên",
    "tep": "tools/run_stats_analysis.py",
-   "cu": "            thieu_t1 = [c for c in vars_for_t1 if c not in bien_t1 and c != args.outcome] if args.vars.strip() else []",
-   "moi": "            thieu_t1: list = []",
+   "cu": "            thieu_t1 = [c for c in vars_for_t1 if c not in bien_t1 and c not in (args.outcome, *ma_bang1)] \\\n                if args.vars.strip() else []\n",
+   "moi": "            thieu_t1: list = []\n",
    "test": "tests/test_phien_ban_sap_va_bang1_20261222.py"
   },
   {

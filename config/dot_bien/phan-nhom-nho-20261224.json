@@ -5,8 +5,8 @@
       "ma": "PNN-LY-DO",
       "chot": "[Phân nhóm nhỏ 24/12] phân nhóm quá nhỏ thì bài viết lý do, không để ô chờ",
       "tep": "tools/run_g7_auto.py",
-      "cu": "    khac = [_CHUA_CHAY_MO_HINH.sub(_cau_phan_nhom_nho, d) for d in khac or []]",
-      "moi": "    khac = list(khac or [])",
+      "cu": "    khac = [_CHUA_CHAY_MO_HINH.sub(_cau_phan_nhom_nho, d).replace(",
+      "moi": "    khac = [d.replace(",
       "test": "tests/test_phan_nhom_nho_20261224.py::test_phan_nhom_nho_viet_ro_ly_do_khong_de_o_trong"
     },
     {

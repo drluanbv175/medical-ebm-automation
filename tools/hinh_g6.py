@@ -133,9 +133,17 @@ def _nhan_tu_dien(d: Path, study: str) -> Dict[str, Dict[str, Any]]:
         return {}
 
 
+def _giua(nhan: str) -> str:
+    """Nhãn đặt giữa chú thích hình: hạ chữ đầu (25/12/2026: «Tỷ lệ Kiểm soát huyết áp tháng 6 theo Nhóm phân bổ»)."""
+    import quyet_dinh_da_chot as QD  # noqa: PLC0415
+
+    return QD.ha_chu_dau(nhan)
+
+
 def _nhan_de_tai(d: Path, study: str) -> Dict[str, Dict[str, Any]]:
     """Nhãn mọi biến của đề tài: từ điển G5 + biến phái sinh (`_bien-phai-sinh.csv`). 22/12/2026: hình G6 in tên máy
-    (`vao_truoc_0107`) vì chỉ đọc từ điển REDCap, còn biến phân tích phần lớn là biến phái sinh."""
+    (`vao_truoc_0107`) vì chỉ đọc từ điển REDCap, còn biến phân tích phần lớn là biến phái sinh. 25/12/2026: mười một
+    nhánh vẽ còn đọc riêng từ điển, nên nhóm là biến phái sinh hiện mã «1» thay nhãn của mã."""
     ra = _nhan_tu_dien(d, study)
     try:
         import bien_phai_sinh as BPS  # noqa: PLC0415
@@ -149,6 +157,53 @@ def _nhan_de_tai(d: Path, study: str) -> Dict[str, Dict[str, Any]]:
     return ra
 
 
+#: đại lượng hình tự tính, không có trong từ điển: tên cột → (tiếng Việt, tiếng Anh)
+NHAN_TU_TINH = {
+    "diem_xu_huong": ("Điểm xu hướng", "Propensity score"),
+    "ngay_bien_co_tu_phoi_nhiem": ("Số ngày từ lúc bắt đầu phơi nhiễm đến biến cố",
+                                   "Days from exposure start to event"),
+    "smr_khu_vuc": ("Tỷ số chuẩn hoá O/E của khu vực", "Standardized ratio (O/E) of the area"),
+}
+_DON_VI_TRONG_TEN = {"thang": ("tháng", "months"), "tuan": ("tuần", "weeks"), "ngay": ("ngày", "days"),
+                     "gio": ("giờ", "hours"), "phut": ("phút", "minutes"), "nam": ("năm", "years")}
+_CHU_CHI_MOC = frozenset("lúc tháng tuần ngày năm giờ phút sau tại lần ở vào trước đo thứ".split())
+
+
+def ten_chung_lan_do(nhan: Sequence[str]) -> str:
+    """Tên chung của một đại lượng đo nhiều lần: phần đầu giống nhau của các nhãn, bỏ chữ chỉ mốc ở cuối, kèm đơn vị
+    trong ngoặc khi mọi nhãn ghi cùng đơn vị. Các nhãn không cùng phần đầu ⇒ ''."""
+    tach = [re.match(r"^(.*?)\s*(\([^()]*\))?\s*$", str(x)) for x in nhan]
+    if not tach or any(m is None for m in tach):
+        return ""
+    chung: List[str] = []
+    for bo in zip(*(m[1].split() for m in tach)):
+        if len(set(bo)) > 1:
+            break
+        chung.append(bo[0])
+    while chung and chung[-1].strip("—–-:,").casefold() in _CHU_CHI_MOC | {""}:
+        chung.pop()
+    don_vi = {m[2] for m in tach}
+    return (" ".join(chung).rstrip(" —–-:,") + (f" {tach[0][2]}" if len(don_vi) == 1 and tach[0][2] else "")) if (
+        chung) else ""
+
+
+def nhan_tren_hinh(study: str, d: Path, ts: Dict[str, Any], ngon_ngu: str = "vi") -> Dict[str, str]:
+    """{tên cột: nhãn} cho chữ trên hình của một phân tích: từ điển và biến phái sinh, biến giả của hiệp biến phân loại,
+    đại lượng hình tự tính, và hai cột của dạng dài mà đo lặp dựng ra."""
+    td, k = _nhan_de_tai(Path(d), study), 0 if ngon_ngu == "vi" else 1
+    ra = {c: str(v.get("nhan") or c) for c, v in td.items()}
+    for c in map(str, ts.get("hiep_bien_phan_loai") or []):
+        ra.update({f"{c}_{ma}": f"{ra.get(c, c)}: {muc}" for ma, muc in ((td.get(c) or {}).get("ma") or {}).items()})
+    ra.update({c: v[k] for c, v in NHAN_TU_TINH.items() if c not in td})
+    if ts.get("loai_dac_thu") == "do_lap" and ts.get("cot_lan_do"):
+        tt = str(ts.get("thoi_diem") or "")
+        dv = next((v[k] for tu, v in _DON_VI_TRONG_TEN.items() if tu in tt.split("_")), "")
+        ra[tt] = ("Thời điểm đo", "Time of measurement")[k] + (f" ({dv})" if dv else "")
+        ra[str(ts.get("outcome") or "")] = ten_chung_lan_do([ra.get(str(c), "") for c in ts["cot_lan_do"]]) or (
+            "Kết cục đo lặp", "Repeated outcome")[k]
+    return ra
+
+
 def _hinh_rob(study: str, df_day, df, cot_ten: str, kq_f: Dict[str, Any], thu_muc: Path, them: Callable,
               ra: List[Dict[str, Any]], ngon_ngu: str) -> None:
     """Biểu đồ nguy cơ sai lệch (traffic light + thanh tổng hợp có trọng số = trọng số forest) khi bộ dữ liệu tổng
@@ -159,7 +214,7 @@ def _hinh_rob(study: str, df_day, df, cot_ten: str, kq_f: Dict[str, Any], thu_mu
     import bieu_do_bao_cao as BB  # noqa: PLC0415
 
     try:
-        td = _nhan_tu_dien(thu_muc.parent, study)
+        td = _nhan_de_tai(thu_muc.parent, study)
         w = {str(x.get("nghien_cuu")): x.get("trong_so_pt") for x in kq_f.get("nghien_cuu") or []}
         dong = []
         for i in df.index:
@@ -198,10 +253,23 @@ def _loi_ich_rong_hieu_chinh(d: Path, nguong: List[float], bieu_kien: List[float
 
 
 def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Callable,
-                       ngon_ngu: str = "vi", thiet_ke: Optional[str] = None) -> List[Dict]:
+                       ngon_ngu: str = "vi", thiet_ke: Optional[str] = None,
+                       tu_doi_chung: Optional[Dict[str, str]] = None) -> List[Dict]:
     """Sinh mọi hình của MỘT phân tích; trả danh sách {tep, loai, mo_ta} (ném lỗi nếu không vẽ được). `thiet_ke`
     bệnh–chứng ⇒ cột là tỷ lệ PHƠI NHIỄM ở nhóm ca và nhóm chứng (24/12/2026: tỷ lệ ca theo phơi nhiễm do cách chọn mẫu
-    ấn định, không phải kết quả)."""
+    ấn định, không phải kết quả); `tu_doi_chung` (`bien_the_thiet_ke.tu_doi_chung`) ⇒ hai cột là cửa sổ nguy cơ và cửa
+    sổ đối chứng của cùng những người bệnh, không có nhóm chứng. Chữ trên hình và chú thích dùng nhãn của biến, không
+    dùng tên cột (`nhan_tren_hinh`)."""
+    import bieu_do_chung as BC  # noqa: PLC0415
+
+    with BC.dung_nhan_bien(nhan_tren_hinh(study, Path(thu_muc).parent, pt.get("tham_so") or {}, ngon_ngu)):
+        return [{**h, "mo_ta": BC.thay_ten_cot(h["mo_ta"])} if h.get("mo_ta") else h
+                for h in _ve_phan_tich(study, pt, thu_muc, nap, ngon_ngu, thiet_ke, tu_doi_chung)]
+
+
+def _ve_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Callable, ngon_ngu: str,
+                  thiet_ke: Optional[str], tu_doi_chung: Optional[Dict[str, str]]) -> List[Dict]:
+    """Thân của `hinh_cua_phan_tich`: chọn và vẽ hình theo loại phân tích."""
     import numpy as np  # noqa: PLC0415
 
     ts = pt.get("tham_so") or {}
@@ -223,8 +291,10 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             import pandas as pd  # noqa: PLC0415
 
             cot_g6 = list(dict.fromkeys(PT.cot_can(dac_thu, ts)))
+            # 25/12/2026: cột phân nhóm của bảng hiệu năng đi kèm, ô thiếu không loại người khỏi mô hình (như G6)
+            cot_kem = [c for c in ts.get("hieu_nang_theo") or [] if c not in cot_g6]
             dong_g6, ts, _goc, _bang, _bo = PT.mo_hiep_bien(
-                nap(study, cot_g6, loc)[cot_g6].dropna().to_dict("records"), ts)
+                nap(study, cot_g6 + cot_kem, loc)[cot_g6 + cot_kem].dropna(subset=cot_g6).to_dict("records"), ts)
             bang_g6 = pd.DataFrame(dong_g6)
 
             def nap(_study, _cot, _loc):
@@ -238,8 +308,9 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             x = df[x_ten].astype(float).to_numpy()
             # 24/12/2026: tên hình và trục mang nhãn từ điển, không mang tên cột («ROC của fib4»)
             x_nhan = (_nhan_de_tai(thu_muc.parent, study).get(x_ten) or {}).get("nhan") or x_ten
-            CD.ve_roc(y, {x_nhan: x}, _them("roc", f"Đường cong ROC của {x_nhan}"), ngon_ngu=ngon_ngu, diem_cat=ng)
-            CD.ve_phan_bo(y, x, x_nhan, _them("phan-bo", f"Phân bố {x_nhan} theo tình trạng bệnh"), ng, ngon_ngu)
+            CD.ve_roc(y, {x_nhan: x}, _them("roc", f"Đường cong ROC của {_giua(x_nhan)}"), ngon_ngu=ngon_ngu,
+                      diem_cat=ng)
+            CD.ve_phan_bo(y, x, x_nhan, _them("phan-bo", f"Phân bố {_giua(x_nhan)} theo tình trạng bệnh"), ng, ngon_ngu)
             tp = int(((y == 1) & (x >= ng)).sum())
             fn = int(((y == 1) & (x < ng)).sum())
             fp = int(((y == 0) & (x >= ng)).sum())
@@ -252,11 +323,29 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             import bieu_do_chan_doan as CD  # noqa: PLC0415
 
             yt, cov = ts["outcome"], list(ts.get("covariates") or [])
-            df = nap(study, [yt, *cov], loc)[[yt, *cov]].dropna()
+            theo = list(ts.get("hieu_nang_theo") or [])
+            cot = list(dict.fromkeys([yt, *cov, *theo]))
+            df = nap(study, cot, loc)[cot].dropna(subset=[yt, *cov])
             y = np.array(PT.ma_01(df[yt].tolist(), yt, "dự báo — kết cục"))
             X = np.column_stack([np.ones(len(y)), df[cov].astype(float).to_numpy()])
             b, _ = CD._hoi_quy_logistic(X, y)
             p = 1 / (1 + np.exp(-(X @ b)))
+            for c in theo:  # 25/12/2026: hiệu chuẩn của chính mô hình này ở từng phân nhóm định trước
+                from khung_bieu_bang import _thuong_dau  # noqa: PLC0415
+
+                tu_dien = _nhan_de_tai(thu_muc.parent, study).get(c) or {}
+                ma = np.array([PT._ma_nhom(v) if v is not None and v == v and str(v).strip() else None
+                               for v in df[c].tolist()], dtype=object)
+                ten = {m: str((tu_dien.get("ma") or {}).get(m) or m) for m in sorted(
+                    {m for m in ma if m is not None}, key=PT.khoa_ma_nhom)}
+                dich = _them("hieu-chuan-theo-nhom" + ("" if len(theo) == 1 else f"-{c}"),
+                             f"Hiệu chuẩn của cùng mô hình theo {_thuong_dau(str(tu_dien.get('nhan') or c))}")
+                try:
+                    CD.ve_hieu_chuan_theo_nhom(y, p, ma, dich, ten, ngon_ngu)
+                except CD.LoiBieuDo as e:  # phân nhóm quá ít biến cố hoặc quá nhiều mức: bảng số vẫn có, bỏ hình
+                    ra[-1] = {"loai": ra[-1]["loai"], "trang_thai": "KHONG_CAN", "ly_do": str(e)[:300]}
+            if theo and vai == "nhom_con":
+                return ra  # hiệu chuẩn chung, ROC và đường cong quyết định đã vẽ ở phân tích chính
             CD.ve_hieu_chuan(y, p, _them("hieu-chuan", "Đường hiệu chuẩn"), "", 10, ngon_ngu)
             CD.ve_roc(y, {"Mô hình" if ngon_ngu == "vi" else "Model": p}, _them("roc", "ROC mô hình"),
                       danh_dau_youden=False, ngon_ngu=ngon_ngu)
@@ -277,7 +366,7 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             cot = [ts[k] for k in ("nhan_nghien_cuu", "su_kien_can_thiep", "n_can_thiep", "su_kien_chung", "n_chung")]
             pn = ts.get("phan_nhom")  # 22/11/2026: phân nhóm tiền định SAP §7 — cùng quần thể (bỏ ca thiếu) như G6
             df = nap(study, cot + ([pn] if pn else []), loc)[cot + ([pn] if pn else [])].dropna()
-            ma_nhan = ((_nhan_tu_dien(thu_muc.parent, study).get(pn) or {}).get("ma") or {}) if pn else {}
+            ma_nhan = ((_nhan_de_tai(thu_muc.parent, study).get(pn) or {}).get("ma") or {}) if pn else {}
             ds = []
             for r in df.to_dict("records"):  # ĐÚNG đầu vào từng nghiên cứu của G6 (_o_rr)
                 yi, vi = PT._o_rr(float(r[cot[1]]), float(r[cot[2]]), float(r[cot[3]]), float(r[cot[4]]))
@@ -295,7 +384,8 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
                 thu_tu = {ma_nhan.get(m, m): i for i, m in enumerate(sorted(ma_cua, key=PT.khoa_ma_nhom))}
                 ds.sort(key=lambda e: thu_tu.get(e["nhom"], len(thu_tu)))
                 pn_nhan = (_nhan_de_tai(thu_muc.parent, study).get(pn) or {}).get("nhan") or pn
-                GP.ve_forest(ds, "RR", _them("forest-phan-nhom", f"Biểu đồ rừng phân nhóm theo {pn_nhan} ({ten_gop})"),
+                GP.ve_forest(ds, "RR",
+                             _them("forest-phan-nhom", f"Biểu đồ rừng phân nhóm theo {_giua(pn_nhan)} ({ten_gop})"),
                              pp_gop, hk, ngon_ngu=ngon_ngu, ten_nhanh=hai_nhanh)
                 return ra
             kq_f = GP.ve_forest(ds, "RR", _them("forest", f"Biểu đồ rừng ({ten_gop})"), pp_gop, hk, ngon_ngu=ngon_ngu,
@@ -335,22 +425,25 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             nhi_phan = (ts.get("kieu_ket_cuc") or "lien_tuc") == "nhi_phan"
             vi = ngon_ngu == "vi"
             moc = ("Lúc vào", "Lần đo sau") if vi else ("Baseline", "Follow-up")
+            nhan_c = _nhan_de_tai(thu_muc.parent, study)
+            ten_do = ten_chung_lan_do([str((nhan_c.get(c) or {}).get("nhan") or c) for c in (tr, sa)]) or sa
             dai = [{"lan_do": m, "gia_tri": (str(int(float(r[c]))) if nhi_phan else repr(float(r[c])))}
                    for r in df.to_dict("records") for m, c in zip(moc, (tr, sa))]
-            ten = (f"{sa} ở hai lần đo trên cùng người (n = {len(df)} người đủ hai lần đo), KTC 95% của từng lần đo; "
-                   "hiệu sau − trước và KTC của nó ở bảng G6") if vi else (
-                f"{sa} at both measurements in the same people (n = {len(df)} with both), 95% CI per measurement; "
+            ten = (f"{ten_do} ở hai lần đo trên cùng người (n = {len(df)} người đủ hai lần đo), KTC 95% của từng lần "
+                   "đo; hiệu sau − trước và KTC của nó ở bảng G6") if vi else (
+                f"{ten_do} at both measurements in the same people (n = {len(df)} with both), 95% CI per measurement; "
                 "paired difference and its CI in the G6 table")
             if nhi_phan:
                 MT.ve_cot_ktc(dai, "gia_tri", _them("cot-ktc", ten), muc="1", cot_nhom="lan_do", ktc="wilson",
                               ngon_ngu=ngon_ngu, nhan_bien="Tỷ lệ có kết cục" if vi else "Proportion with outcome")
             else:
                 MT.ve_cot_ktc(dai, "gia_tri", _them("cot-ktc", ten), cot_nhom="lan_do", trung_binh=True,
-                              ngon_ngu=ngon_ngu, nhan_bien="Trung bình" if vi else "Mean")
+                              ngon_ngu=ngon_ngu, nhan_bien=ten_do)
         elif dac_thu == "do_lap":
             # 06/12/2026 (G6 phương án b — M1 trọn vòng rct_do_lap): CÙNG quần thể của lượt G6 (người có mã + nhóm và
             # ≥ 1 lần đo, giữ mọi lần đo sẵn có — `PT.dai_tu_df_rong` dùng chung với G6). Trung bình kết cục + KTC 95%
             # (t) của TỪNG thời điểm ở mỗi nhóm — mô tả quỹ đạo; hiệu độ dốc nhóm × thời gian và KTC của nó ở bảng G6.
+            import bieu_do_chung as BC  # noqa: PLC0415
             import bieu_do_mo_ta as MT  # noqa: PLC0415
 
             mn, nh, y, t = ts["ma_nguoi"], ts.get("nhom") or None, ts["outcome"], ts["thoi_diem"]
@@ -360,15 +453,15 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             else:
                 cot = [mn, *([nh] if nh else []), y, t]
                 hang = nap(study, cot, loc)[cot].dropna().to_dict("records")
-            ma_nhan = ((_nhan_tu_dien(thu_muc.parent, study).get(nh) or {}).get("ma") or {}) if nh else {}
+            ma_nhan = ((_nhan_de_tai(thu_muc.parent, study).get(nh) or {}).get("ma") or {}) if nh else {}
             dai = [{t: format(float(r[t]), "g"), y: repr(float(r[y])),
                     **({"nhom": ma_nhan.get(PT._ma_nhom(r[nh]), PT._ma_nhom(r[nh]))} if nh else {})} for r in hang]
             n_nguoi = len({str(r[mn]) for r in hang})
-            ten = (f"{y} theo thời điểm đo ở mỗi nhóm (n = {n_nguoi} người, mọi lần đo sẵn có), trung bình và KTC 95% "
-                   "của từng thời điểm; hiệu độ dốc nhóm × thời gian và KTC của nó ở bảng G6"
-                   ) if ngon_ngu == "vi" else (
-                f"{y} by measurement time in each group (n = {n_nguoi} people, all available measurements), mean and "
-                "95% CI per time point; group × time slope difference and its CI in the G6 table")
+            ten = BC.thay_ten_cot(y) + ((
+                f" theo thời điểm đo ở mỗi nhóm (n = {n_nguoi} người, mọi lần đo sẵn có), trung bình và KTC 95% của "
+                "từng thời điểm; hiệu độ dốc nhóm × thời gian và KTC của nó ở bảng G6") if ngon_ngu == "vi" else (
+                f" by measurement time in each group (n = {n_nguoi} people, all available measurements), mean and 95% "
+                "CI per time point; group × time slope difference and its CI in the G6 table"))
             MT.ve_theo_thoi_gian(dai, t, y, _them("theo-thoi-gian", ten), cot_nhom="nhom" if nh else None,
                                  ngon_ngu=ngon_ngu)
         elif dac_thu == "canh_tranh":
@@ -383,7 +476,7 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             hb = list(ts.get("covariates") or [])
             cot = [tg, sk, nh, *hb]
             d_ = MCT.chuan_bi(nap(study, cot, loc)[cot].dropna().to_dict("records"), tg, sk, nh, hb)
-            tu_dien = _nhan_tu_dien(thu_muc.parent, study)
+            tu_dien = _nhan_de_tai(thu_muc.parent, study)
             ma_nhom = (tu_dien.get(nh) or {}).get("ma") or {}
             ma_sk = (tu_dien.get(sk) or {}).get("ma") or {}
             vi = ngon_ngu == "vi"
@@ -393,10 +486,13 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             nhan_sk = {c: str(ma_sk.get(str(c)) or (("Biến cố quan tâm" if c == 1 else "Biến cố cạnh tranh") if vi
                                                     else ("Event of interest" if c == 1 else "Competing event")))
                        for c in (1, 2)}
-            ten = (f"Tỷ lệ mắc tích luỹ Aalen–Johansen của {sk} theo nhóm (n = {len(d_['t'])}; biến cố cạnh tranh "
-                   "không coi là kiểm duyệt); SHR Fine–Gray và KTC 95% ở bảng G6") if vi else (
-                f"Aalen–Johansen cumulative incidence of {sk} by group (n = {len(d_['t'])}; competing events not "
-                "censored); Fine–Gray SHR and 95% CI in the G6 table")
+            # 25/12/2026: gọi tên hai loại biến cố, không gọi nhãn của cột mã («Kết cục khi kết thúc theo dõi (BIẾN CỐ —
+            # mã nguy cơ cạnh tranh)»)
+            hai_sk = [_giua(nhan_sk[c]) for c in (1, 2)]
+            ten = (f"Tỷ lệ mắc tích luỹ Aalen–Johansen của {hai_sk[0]} và {hai_sk[1]} theo nhóm (n = {len(d_['t'])}; "
+                   "biến cố cạnh tranh không coi là kiểm duyệt); SHR Fine–Gray và KTC 95% ở bảng G6") if vi else (
+                f"Aalen–Johansen cumulative incidence of {hai_sk[0]} and {hai_sk[1]} by group (n = {len(d_['t'])}; "
+                "competing events not censored); Fine–Gray SHR and 95% CI in the G6 table")
             SC.ve_cif(d_["t"], d_["ev"], g_nhan, _them("cif", ten), nhan_su_kien=nhan_sk,
                       moc=[float(m) for m in ts.get("moc_cif") or []] or None, ngon_ngu=ngon_ngu)
         elif dac_thu == "ca_thuan_tap":
@@ -414,7 +510,7 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             d_ = MCTT.chuan_bi(nap(study, cot, loc)[cot].dropna().to_dict("records"), tg, bc, s_, nh,
                                ts["n_thuan_tap"], hb)
             m_ = d_["s"] == 1
-            tu_dien = _nhan_tu_dien(thu_muc.parent, study)
+            tu_dien = _nhan_de_tai(thu_muc.parent, study)
             ma_nhom = (tu_dien.get(nh) or {}).get("ma") or {}
             nhan_nh = str((tu_dien.get(nh) or {}).get("nhan") or nh)
             g_nhan = np.array([f"{nhan_nh}: {ma_nhom.get(str(int(x)), int(x))}" for x in d_["Z"][m_, 0]], dtype=object)
@@ -551,7 +647,7 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             HQ.ve_can_bang(kq_dx["can_bang"], _them("can-bang", ten), kq_dx["smd_nguong"], ngon_ngu)
             d_ = MDX.chuan_bi(hang, y_, nh, hb, kieu)
             ps = MDX.khop_diem_xu_huong(d_["Z"], d_["t"])["ps"]
-            tu_dien = _nhan_tu_dien(thu_muc.parent, study)
+            tu_dien = _nhan_de_tai(thu_muc.parent, study)
             ma_nhom = (tu_dien.get(nh) or {}).get("ma") or {}
             nhan_nh = str((tu_dien.get(nh) or {}).get("nhan") or nh)
             dong_ps = [{"diem_xu_huong": repr(float(p_)),
@@ -577,16 +673,17 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             hb = list(ts.get("covariates") or [])
             cot = list(dict.fromkeys([y_, nh, *([tg] if tg else []), *hb]))
             d_ = MNA.chuan_bi(nap(study, cot, loc)[cot].dropna().to_dict("records"), y_, nh, hb, tg)
-            tu_dien = _nhan_tu_dien(thu_muc.parent, study)
+            tu_dien = _nhan_de_tai(thu_muc.parent, study)
             ma_nhom = (tu_dien.get(nh) or {}).get("ma") or {}
             nhan_nh = str((tu_dien.get(nh) or {}).get("nhan") or nh)
             dong = [{y_: repr(float(v)), "nhom": f"{nhan_nh}: {ma_nhom.get(str(int(g_)), int(g_))}"}
                     for v, g_ in zip(d_["y"], d_["t"])]
             so_0 = int((d_["y"] == 0).sum())
-            ten = (f"Phân bố {y_} mỗi người theo nhóm (n = {len(dong)}; {so_0} người không có biến cố nào) — dữ liệu "
-                   "đếm quá phân tán là lý do chọn nhị thức âm; tỷ số tỷ suất và KTC 95% ở bảng G6"
+            y_giua = _giua(str((tu_dien.get(y_) or {}).get("nhan") or y_))
+            ten = (f"Phân bố {y_giua} của mỗi người theo nhóm (n = {len(dong)}; {so_0} người không có biến cố nào) — "
+                   "dữ liệu đếm quá phân tán là lý do chọn nhị thức âm; tỷ số tỷ suất và KTC 95% ở bảng G6"
                    ) if ngon_ngu == "vi" else (
-                f"Distribution of {y_} per person by group (n = {len(dong)}; {so_0} with no event) — overdispersed "
+                f"Distribution of {y_giua} per person by group (n = {len(dong)}; {so_0} with no event) — overdispersed "
                 "counts motivate the negative binomial model; rate ratio and 95% CI in the G6 table")
             MT.ve_phan_bo(dong, y_, _them("phan-bo", ten), cot_nhom="nhom", kieu="hist", ngon_ngu=ngon_ngu)
         elif dac_thu == "mot_nhanh" and vai == "chinh" and ts.get("giai_doan"):
@@ -605,10 +702,12 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             dong += [{"giai_doan": "Cả hai giai đoạn" if vi else "Both stages", "gia_tri": r["gia_tri"]}
                      for r in list(dong)]
             p0 = float(ts["p0"])
-            ten = (f"Tỷ lệ đáp ứng {y_} theo giai đoạn tuyển (n = {len(df)}), KTC 95% chính xác Clopper–Pearson của "
+            y_giua = _giua(str((_nhan_de_tai(thu_muc.parent, study).get(y_) or {}).get("nhan") or y_))
+            dap_ung = y_giua if y_giua.startswith("đáp ứng") else f"đáp ứng ({y_giua})"
+            ten = (f"Tỷ lệ {dap_ung} theo giai đoạn tuyển (n = {len(df)}), KTC 95% chính xác Clopper–Pearson của "
                    f"từng cột; ngưỡng không chấp nhận p0 = {100 * p0:g}%. Ước lượng theo thiết kế hai giai đoạn (không "
                    "chệch trung vị, KTC 90% theo thứ tự giai đoạn) ở bảng G6") if vi else (
-                f"Response rate ({y_}) by enrolment stage (n = {len(df)}), exact Clopper–Pearson 95% CI per bar; "
+                f"Response rate ({y_giua}) by enrolment stage (n = {len(df)}), exact Clopper–Pearson 95% CI per bar; "
                 f"unacceptable rate p0 = {100 * p0:g}%. Design-based estimate (median-unbiased, stage-wise 90% CI) in "
                 "the G6 table")
             MT.ve_cot_ktc(dong, "gia_tri", _them("cot-ktc", ten), muc="1", cot_nhom="giai_doan",
@@ -624,22 +723,23 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             c1, c2 = ts["cot"], ts.get("cot_cheo") or None
             cot = [c1, *([c2] if c2 else [])]
             hang = nap(study, cot, loc)[cot].to_dict("records")
-            tu_dien = _nhan_tu_dien(thu_muc.parent, study)
+            tu_dien = _nhan_de_tai(thu_muc.parent, study)
             kq = MBD.phan_tich(hang, c1, c2, (tu_dien.get(c1) or {}).get("ma") or None,
                                ((tu_dien.get(c2) or {}).get("ma") or None) if c2 else None)
             vi = ngon_ngu == "vi"
             n1 = str((tu_dien.get(c1) or {}).get("nhan") or c1)
             BBD.ve_nhom(kq, _them("ban-do-nhom", (
-                f"Phân bố {kq['n_nguon']} nguồn theo {n1} ({kq['n_thieu']} nguồn thiếu mã), tỷ lệ và KTC 95% Wilson — "
-                "mô tả, không gộp hiệu ứng") if vi else (
+                f"Phân bố {kq['n_nguon']} nguồn theo {_giua(n1)} ({kq['n_thieu']} nguồn thiếu mã), tỷ lệ và KTC 95% "
+                "Wilson — mô tả, không gộp hiệu ứng") if vi else (
                 f"Distribution of {kq['n_nguon']} sources by {n1} ({kq['n_thieu']} missing), share and Wilson 95% CI — "
                 "descriptive, no pooling")), ngon_ngu)
             if c2:
                 n2 = str((tu_dien.get(c2) or {}).get("nhan") or c2)
                 bc = kq["bang_cheo"]
                 BBD.ve_cheo(kq, _them("ban-do-cheo", (
-                    f"Bản đồ chứng cứ {n1} × {n2} ({bc['n']} nguồn đủ hai mã); {bc['so_o_trong']}/{bc['so_o']} ô không "
-                    "có nguồn (khoảng trống chứng cứ trong mẫu đã tìm)") if vi else (
+                    f"Bản đồ chứng cứ {_giua(n1)} × {_giua(n2)} ({bc['n']} nguồn đủ hai mã); "
+                    f"{bc['so_o_trong']}/{bc['so_o']} ô không có nguồn (khoảng trống chứng cứ trong mẫu đã "
+                    "tìm)") if vi else (
                     f"Evidence map {n1} × {n2} ({bc['n']} sources with both codes); {bc['so_o_trong']}/{bc['so_o']} "
                     "empty cells (evidence gaps in the retrieved sample)")), ngon_ngu)
         elif dac_thu == "n_cua_1" and vai == "chinh":
@@ -674,7 +774,7 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             phu = [str(c) for c in ts.get("cot_phu") or []]
             df = nap(study, cot + phu, loc)
             kq = MTC.phan_tich(df[cot + phu].to_dict("records"), cot, ts.get("ngay_moc") or [], phu or None)
-            tu_dien = _nhan_tu_dien(thu_muc.parent, study)
+            tu_dien = _nhan_de_tai(thu_muc.parent, study)
             vi = ngon_ngu == "vi"
             BMC.ve_dong_thoi_gian(kq, _them("dong-thoi-gian-ca", (
                 f"Diễn tiến {kq['so_chi_so']} chỉ số lâm sàng qua {kq['so_moc']} mốc theo dõi trong "
@@ -695,7 +795,7 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             hang = [{k: (None if v != v else v) for k, v in r.items()} for r in df[cot].to_dict("records")]
             kq = MDP.phan_tich(hang, cot, int(ts.get("so_vong") or 0), float(ts.get("nguong_dong_thuan") or 0.75),
                                n_moi=ts.get("n_moi"))
-            tu_dien = _nhan_tu_dien(thu_muc.parent, study)
+            tu_dien = _nhan_de_tai(thu_muc.parent, study)
             vi = ngon_ngu == "vi"
             BDP.ve_phan_tram(kq, _them("delphi-phan-tram", (
                 f"Phần trăm thành viên hội đồng chấm 7–9 của {kq['so_muc']} mục qua {kq['so_vong']} vòng Delphi "
@@ -727,8 +827,8 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
                 f"Network geometry: {kq['n_can_thiep']} interventions, {kq['n_thiet_ke']} direct comparisons, "
                 f"{kq['n_nghien_cuu']} two-arm studies; edge width by number of studies — PRISMA-NMA S3")), ngon_ngu)
             BNM.ve_rung(kq, _them("nma-forest", (
-                f"So với {kq['tham_chieu']} (hiệu ứng ngẫu nhiên, τ² mô men của mạng lưới, KTC 95%), sắp theo P-score "
-                "— PRISMA-NMA mục 21") if vi else (
+                f"So với {_giua(kq['tham_chieu'])} (hiệu ứng ngẫu nhiên, τ² mô men của mạng lưới, KTC 95%), sắp theo "
+                "P-score — PRISMA-NMA mục 21") if vi else (
                 f"Versus {kq['tham_chieu']} (random effects, network moment τ², 95% CI), ordered by P-score — "
                 "PRISMA-NMA item 21")), ngon_ngu)
             _hinh_rob(study, nap(study, cot, loc), df, cot[0], {}, thu_muc, _them, ra, ngon_ngu)
@@ -767,14 +867,15 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
 
             a_, b_ = ts["phuong_phap_a"], ts["phuong_phap_b"]
             df = nap(study, [a_, b_], loc)[[a_, b_]].dropna()
-            tu_dien = _nhan_tu_dien(thu_muc.parent, study)
+            tu_dien = _nhan_de_tai(thu_muc.parent, study)
             ten_a = str((tu_dien.get(a_) or {}).get("nhan") or a_)
             ten_b = str((tu_dien.get(b_) or {}).get("nhan") or b_)
             ng = ts.get("nguong_lam_sang")
-            ten = (f"Bland–Altman: {a_} − {b_} theo trung bình hai phép đo (n = {len(df)} người đủ cả hai phép đo); độ "
+            hai_do = f"{_giua(ten_a)} − {_giua(ten_b)}"
+            ten = (f"Bland–Altman: {hai_do} theo trung bình hai phép đo (n = {len(df)} người đủ cả hai phép đo); độ "
                    "chệch, giới hạn đồng thuận 95% và KTC 95% của chúng" + (", đường ±Δ định trước" if ng else "")
                    ) if ngon_ngu == "vi" else (
-                f"Bland–Altman: {a_} − {b_} against the mean of both measurements (n = {len(df)} with both); bias, "
+                f"Bland–Altman: {hai_do} against the mean of both measurements (n = {len(df)} with both); bias, "
                 "95% limits of agreement and their 95% CIs" + (", prespecified ±Δ lines" if ng else ""))
             BL.ve_bland_altman(df[a_].astype(float).to_numpy(), df[b_].astype(float).to_numpy(),
                                _them("bland-altman", ten), ten_1=ten_a, ten_2=ten_b, ngon_ngu=ngon_ngu,
@@ -801,13 +902,28 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
         import bieu_do_song_con as SC  # noqa: PLC0415
 
         g = ts.get("group")
-        cot = [ts["time"], ts["event"], *([g] if g else [])]
-        df = nap(study, cot, loc)[cot].dropna()
+        # 24/12/2026: SAP phân tích theo cụm ⇒ dải tin cậy và KTC của HR trên hình theo cụm, đúng cột cụm hiệu lực mà
+        # quy tắc ít cụm của SAP chọn cho bảng G6
+        cum = ts.get("cot_cum")
+        cot = [ts["time"], ts["event"], *([g] if g else []), *([cum] if cum else [])]
+        df = nap(study, cot, loc)[cot]
+        if cum and ts.get("quy_tac_cum"):
+            import phan_tich_sap_bo_sung as PSB  # noqa: PLC0415
+
+            df, cum, _nk = PSB.ap_quy_tac_cum(df, cum, ts["quy_tac_cum"])
+        # ít cụm ⇒ phương sai cấp người bệnh: người thiếu mã cụm vẫn ở trong phân tích, như bảng G6
+        df = (df if cum or not ts.get("cot_cum") else df.drop(columns=[ts["cot_cum"]])).dropna()
+        ma_cum = np.arange(len(df)) if ts.get("cot_cum") else None
+        if cum:
+            from run_stats_analysis import nhan_cum  # noqa: PLC0415
+
+            ma_cum = df[cum].map(nhan_cum).to_numpy(dtype=str)
         nhom = df[g].astype(str).to_numpy(dtype=object) if g and loai_bien(df[g]) != "lien_tuc" else \
             np.array([""] * len(df), dtype=object)
         t, e = df[ts["time"]].astype(float).to_numpy(), df[ts["event"]].astype(int).to_numpy()
         SC.ve_km(t, e, nhom, _them("km", "Kaplan–Meier"), ngon_ngu=ngon_ngu,
-                 trung_thoi_diem=ts.get("trung_thoi_diem") or "efron")
+                 trung_thoi_diem=ts.get("trung_thoi_diem") or "efron",
+                 cum=ma_cum)
         if vai == "chinh" and len(set(nhom.tolist())) > 1:
             SC.ve_loglog(t, e, nhom, _them("loglog", "log(−log S) — giả định nguy cơ tỷ lệ"), ngon_ngu=ngon_ngu)
         return ra
@@ -841,6 +957,10 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
         import bieu_do_mo_ta as MT  # noqa: PLC0415
 
         cot = list(ts["ty_le"])
+        # 25/12/2026 (đọc bài thí điểm): sáu hình, mỗi hình MỘT cột cho một con số đã có đủ trong câu văn
+        if len(cot) == 1 and vai != "chinh":
+            return [{"loai": "cot-ktc", "trang_thai": "KHONG_CAN",
+                     "ly_do": "chỉ một tỷ lệ, câu văn đã nêu đủ tử số, mẫu số và khoảng tin cậy"}]
         df = nap(study, cot, loc)
         # 22/12/2026: SAP tính tỷ lệ «đạt từ ngưỡng trở lên» cho thang điểm (`nguong_ty_le`) ⇒ hình dùng ĐÚNG ngưỡng đó;
         # trước đây chỉ vẽ biến 0/1 nên đề tài thang điểm luôn thiếu hình tỷ lệ bắt buộc
@@ -876,11 +996,12 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
         ma = (tu_dien.get(c) or {}).get("ma") or {}  # cột có ô thiếu đọc ra số thực ⇒ mã «1» thành «1.0»
         return {**{f"{k}.0": v for k, v in ma.items()}, **ma}
 
+    y_giua, g_giua = _giua(_ten(yt)), _giua(_ten(g))  # tên kết cục và tên nhóm đặt giữa chú thích
     nhan_kem = [f"{_ten(c)}: {_ma(c).get(m, m)}" if dau else _ten(c)
                 for c, dau, m in (t.partition("=") for t in ten_kem)]
     chu_kem, chu_thich = "", ""
     if cov:
-        chu_thich = "; hiệu chỉnh cho " + "; ".join(_ten(c) for c in cov)
+        chu_thich = "; hiệu chỉnh cho " + "; ".join(_giua(_ten(c)) for c in cov)
         if len(cov) > 3:
             chu_kem = f"{len(cov)} hiệp biến (tên ở chú thích)" if ngon_ngu == "vi" else \
                 f"{len(cov)} covariates (listed in the caption)"
@@ -890,24 +1011,30 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
         if thiet_ke == "case_control" and lg == "nhi_phan":
             muc_pn = max(r[g] for r in _dong(df))
             nhan_cc = {"0": "Nhóm chứng", "1": "Nhóm ca bệnh"} if ngon_ngu == "vi" else {"0": "Controls", "1": "Cases"}
-            MT.ve_cot_ktc(_dong(df), g, _them("cot-ktc", f"Tỷ lệ {_ten(g)} ở nhóm ca bệnh và nhóm chứng"),
+            nhan_cc, noi = {**nhan_cc, **_ma(yt)}, "nhóm ca bệnh và nhóm chứng"
+            if tu_doi_chung:  # tên của thiết kế thắng nhãn từ điển: mã 0 là cửa sổ đối chứng, không phải người chứng
+                ca, chung = tu_doi_chung["ca"], tu_doi_chung["chung"]
+                nhan_cc = {"0": chung[:1].upper() + chung[1:], "1": ca[:1].upper() + ca[1:]} if ngon_ngu == "vi" else \
+                    {"0": "Control periods", "1": "Hazard period"}
+                noi = f"{ca} và {chung}"
+            MT.ve_cot_ktc(_dong(df), g, _them("cot-ktc", f"Tỷ lệ {g_giua} ở {noi}"),
                           muc=muc_pn, cot_nhom=yt, ngon_ngu=ngon_ngu, nhan_bien=_ten(g),
-                          nhan_nhom={**nhan_cc, **_ma(yt)}, nhan_muc=_ma(g).get(muc_pn, ""))
+                          nhan_nhom=nhan_cc, nhan_muc=_ma(g).get(muc_pn, ""))
             return ra
-        MT.ve_cot_ktc(_dong(df), yt, _them("cot-ktc", f"Tỷ lệ {_ten(yt)} theo {_ten(g)}"), muc="1", cot_nhom=g,
+        MT.ve_cot_ktc(_dong(df), yt, _them("cot-ktc", f"Tỷ lệ {y_giua} theo {g_giua}"), muc="1", cot_nhom=g,
                       ngon_ngu=ngon_ngu, nhan_bien=_ten(yt), nhan_nhom=_ma(g), nhan_muc=_ma(yt).get("1", ""))
     elif ly in ("nhi_phan", "lien_tuc") and lg == "lien_tuc":
         import bieu_do_hoi_quy as HQ  # noqa: PLC0415
 
         y = df[yt].astype(float).to_numpy()
         HQ.ve_spline(df[g].astype(float).to_numpy(), y if ly == "lien_tuc" else y.astype(int),
-                     _them("spline", f"Đáp ứng liều {_ten(g)} → {_ten(yt)}{chu_thich}"), _ten(g), kem,
+                     _them("spline", f"Đáp ứng liều {g_giua} → {y_giua}{chu_thich}"), _ten(g), kem,
                      4 if len(df) >= 100 else 3, None, ly == "lien_tuc", ngon_ngu, ten_kem=nhan_kem, chu_kem=chu_kem)
     elif ly == "thu_tu" and lg == "lien_tuc":
         import bieu_do_hoi_quy as HQ  # noqa: PLC0415
 
         HQ.ve_xac_suat_thu_tu([str(v) for v in df[yt].tolist()], df[g].astype(float).to_numpy(),
-                              _them("xac-suat-thu-tu", f"Xác suất các mức {_ten(yt)} theo {_ten(g)}{chu_thich}"
+                              _them("xac-suat-thu-tu", f"Xác suất các mức {y_giua} theo {g_giua}{chu_thich}"
                                     + (" (cố định ở giá trị trung bình)" if cov else "")), _ten(g), kem, None, nhan_kem,
                               ngon_ngu, nhan_muc=_ma(yt), chu_kem=chu_kem)
     elif ly == "thu_tu":
@@ -917,13 +1044,13 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
         muc = sorted({r[yt] for r in hang}, key=lambda v: float(v) if v.replace(".", "", 1).isdigit() else v)
         dong = [{f"{g} = {k}": (r[yt] if r[g] == k else "") for k in sorted({r[g] for r in hang})} for r in hang]
         MT.ve_likert(dong, list(dong[0]), [(m, _ma(yt).get(m, m)) for m in muc],
-                     _them("likert", f"Phân bố {_ten(yt)} theo {_ten(g)}"),
+                     _them("likert", f"Phân bố {y_giua} theo {g_giua}"),
                      nhan_cot={c: _ma(g).get(c.split(" = ", 1)[1], c) for c in dong[0]},
                      giu_thu_tu=True, ngon_ngu=ngon_ngu)
     elif ly == "lien_tuc":
         import bieu_do_mo_ta as MT  # noqa: PLC0415
 
-        MT.ve_phan_bo(_dong(df), yt, _them("phan-bo", f"Phân bố {_ten(yt)} theo {_ten(g)}"), g, "hop", ngon_ngu,
+        MT.ve_phan_bo(_dong(df), yt, _them("phan-bo", f"Phân bố {y_giua} theo {g_giua}"), g, "hop", ngon_ngu,
                       nhan_bien=_ten(yt), nhan_nhom=_ma(g))
     if ly == "lien_tuc" and vai == "chinh":
         import bieu_do_hoi_quy as HQ  # noqa: PLC0415
@@ -953,6 +1080,18 @@ def _ten_phan_tich(mo_ta: str, nhan: Dict[str, Dict[str, Any]]) -> str:
 
     s = gon_ten_may_g7(str(mo_ta or ""), nhan)
     return re.sub(r"^(Định nghĩa thay thế: «[^»]*» thay «[^»]*») — .*$", r"\1", s, flags=re.S)
+
+
+def _moi_don_vi(x: Dict[str, Any]) -> str:
+    """« (mỗi 1 độ lệch chuẩn, 6,92 đơn vị)» sau tên phân tích có phơi nhiễm đo bằng số (25/12/2026: hình rừng đặt OR
+    mỗi độ lệch chuẩn cạnh OR của phơi nhiễm có/không mà không nói, người đọc so hai số khác thang)."""
+    from quet_dien_sai_kieu import viet_so  # noqa: PLC0415
+
+    sd = (x.get("don_vi_1sd") or {}).get("sd")
+    k = (x.get("uoc_luong") or {}).get("don_vi_phoi_nhiem")
+    if sd:
+        return f" (mỗi 1 độ lệch chuẩn, {viet_so(sd, 2)} đơn vị)"
+    return f" (mỗi {viet_so(k)} đơn vị)" if k else ""
 
 
 def _bo_or_tho_thua(bang: Dict[str, List[Dict[str, str]]]) -> Dict[str, List[Dict[str, str]]]:
@@ -996,14 +1135,18 @@ def _bang_tho_hieu_chinh(chi_muc: Dict[str, Any]) -> Dict[str, List[Dict[str, st
                    and not u[k].get("loi")), {})
         ten = f"{ten_x} [{x.get('id')}]" if ten_goc.count(ten_x) > 1 else ten_x
         ci_t = tho.get("ci_95") or []
-        if tho.get("uoc_luong") is not None and len(ci_t) == 2:
+        # 24/12/2026: mô hình chỉ có biến nhóm thì số của mô hình ĐÃ là số thô (kèm sai số chuẩn theo cụm nếu có); trước
+        # đó hình vẽ nó dưới nhãn «Hiệu chỉnh» cạnh số thô của bảng 2 × 2, như thể hiệu chỉnh không làm đổi kết quả
+        nc = u.get("nhom_cap") or {}
+        kieu_mh = "Thô" if hc.get("chi_bien_nhom") or nc.get("chi_bien_nhom") else "Hiệu chỉnh"
+        if tho.get("uoc_luong") is not None and len(ci_t) == 2 and kieu_mh != "Thô":
             dong["OR"].append({"bien": ten, "muc": x.get("vai") or "", "uoc_luong": str(tho["uoc_luong"]),
                                "duoi": str(ci_t[0]),
                          "tren": str(ci_t[1]), "p": "" if tho.get("p") is None else str(tho["p"]), "mo_hinh": "Thô"})
         # 22/12/2026 (L15): SAP lấy số gán đa trị làm chính ⇒ hai cột riêng, không trộn với số ca đầy đủ
         cdd = hc.get("ca_day_du") or {}
-        for h, mh in ((hc, "Hiệu chỉnh (gán đa trị)" if hc.get("gan_da_tri") else "Hiệu chỉnh"),
-                      (cdd, "Hiệu chỉnh (ca đầy đủ)")):
+        for h, mh in ((hc, f"{kieu_mh} (gán đa trị)" if hc.get("gan_da_tri") else kieu_mh),
+                      (cdd, f"{kieu_mh} (ca đầy đủ)")):
             if h.get("PR_adj") is not None:
                 _them("PR", ten, x.get("vai") or "", h["PR_adj"], h.get("CI_95"), h.get("p"), mh)
             elif (h.get("OR_adj") or h.get("OR")) is not None:
@@ -1024,9 +1167,9 @@ def _bang_tho_hieu_chinh(chi_muc: Dict[str, Any]) -> Dict[str, List[Dict[str, st
             for c in khoi.get("cap") or []:
                 _them("HR", f"{ten}: {c['nhom']} so với {c['chuan']}", x.get("vai") or "", c.get("HR"), c.get("CI_95"),
                       c.get("p"), f"{kieu_cap} (Cox{duoi})")
-        nc = u.get("nhom_cap") or {}  # 23/12/2026: biến nhóm phân loại — mỗi nhóm so với nhóm tham chiếu một dòng
-        for khoi, mh in ((nc, "Hiệu chỉnh (gán đa trị)" if nc.get("gan_da_tri") else "Hiệu chỉnh"),
-                         (nc.get("ca_day_du") or {}, "Hiệu chỉnh (ca đầy đủ)")):
+        # 23/12/2026: biến nhóm phân loại — mỗi nhóm so với nhóm tham chiếu một dòng
+        for khoi, mh in ((nc, f"{kieu_mh} (gán đa trị)" if nc.get("gan_da_tri") else kieu_mh),
+                         (nc.get("ca_day_du") or {}, f"{kieu_mh} (ca đầy đủ)")):
             for c in khoi.get("cap") or []:
                 _them((nc.get("thuoc_do") or "OR").split()[0], f"{ten}: {c['nhom']} so với {c['chuan']}",
                       x.get("vai") or "", c.get("uoc_luong"), c.get("CI_95"), c.get("p"), mh)
@@ -1107,10 +1250,30 @@ TEP_LUONG = "SO_DO_LUONG_{study}.csv"
 
 
 def _n_phan_tich_chinh(chi_muc: Optional[Dict[str, Any]]) -> Optional[int]:
+    """Số NGƯỜI của phân tích chính: `n_nguoi` khi mỗi người có nhiều dòng (tự đối chứng), không thì `n_total`."""
     for x in (chi_muc or {}).get("phan_tich") or []:
-        if x.get("vai") == "chinh" and isinstance((x.get("uoc_luong") or {}).get("n_total"), int):
-            return int(x["uoc_luong"]["n_total"])
+        u = x.get("uoc_luong") or {}
+        if x.get("vai") == "chinh" and isinstance(u.get("n_total"), int):
+            return int(u.get("n_nguoi") or u["n_total"])
     return None
+
+
+def _n_du_du_lieu_chinh(d: Path, chi_muc: Optional[Dict[str, Any]]) -> Optional[int]:
+    """Số người có đủ các biến của phân tích chính, khi lượt đó chạy trên ca đủ dữ liệu; None khi đã gán đa trị (mọi
+    người đều được phân tích) hoặc tóm tắt không ghi. 24/12/2026: `n_total` là số người của quần thể, nên sơ đồ ghi
+    đúng «thiếu kết cục chính: 5» và số thật sự được phân tích (CONSORT 2025 mục 22) lại bị báo lệch, còn sơ đồ ghi 0
+    người thiếu thì qua."""
+    x = next((x for x in (chi_muc or {}).get("phan_tich") or [] if x.get("vai") == "chinh"), None)
+    if not x:
+        return None
+    try:
+        tt = json.loads((Path(d) / f"{x.get('gate') or 'G6'}_analysis_summary.json").read_text(encoding="utf-8"))
+        # tự đối chứng: đếm người còn cửa sổ đủ dữ liệu trong mô hình có điều kiện, không đếm cửa sổ
+        n = tt["multivariate"]["so_bo_ghep"] if tt.get("tu_doi_chung") else \
+            tt["missing_data"]["bien_phan_tich"]["n_complete_cases"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return n if type(n) is int and not (tt.get("multiple_imputation") or {}).get("results") else None
 
 
 def _n_cuoi_luong(nhanh: Dict[str, List[Dict[str, Any]]]) -> int:
@@ -1170,8 +1333,10 @@ def _so_do_luong(study: str, d: Path, thu_muc: Path, chi_muc: Optional[Dict[str,
         if k["loi"]:
             raise BB.LoiBieuDo("số học không khớp — " + " | ".join(k["loi"]))
         n_g6, n_luong = _n_phan_tich_chinh(chi_muc), _n_cuoi_luong(k["nhanh"])
-        if n_g6 is not None and n_luong != n_g6:
-            raise BB.LoiBieuDo(f"hộp «đưa vào phân tích» = {n_luong} nhưng phân tích chính G6 dùng N = {n_g6}")
+        n_du = _n_du_du_lieu_chinh(d, chi_muc)
+        if n_g6 is not None and n_luong not in (n_g6, n_du):
+            raise BB.LoiBieuDo(f"hộp «đưa vào phân tích» = {n_luong} nhưng phân tích chính G6 dùng N = {n_g6}"
+                               + (f" ({n_du} người đủ dữ liệu)" if n_du not in (None, n_g6) else ""))
         BB.ve_so_do_luong(dong, thu_muc / "g6-so-do-luong", (VB.DANH_MUC.get(tk) or {}).get("chuan", ""), ngon_ngu)
         ket.append({**goc, "tep": f"{THU_MUC}/g6-so-do-luong.png", "trang_thai": "DA_VE",
                     "mo_ta": "Sơ đồ luồng người tham gia/nghiên cứu (số từ "
@@ -1200,30 +1365,38 @@ def _so_do_thiet_ke(d: Path, thu_muc: Path, ket: List[Dict[str, Any]], ngon_ngu:
     try:
         BB.ve_so_do_thiet_ke(moc, thu_muc / "g6-so-do-thiet-ke", ngon_ngu)
         ten = [str(c["nhan"]).strip() for c in moc["cua_so"]]
+        import quyet_dinh_da_chot as QD  # noqa: PLC0415
+
         ket.append({**goc, "tep": f"{THU_MUC}/g6-so-do-thiet-ke.png", "trang_thai": "DA_VE",
-                    "mo_ta": "Sơ đồ thiết kế: " + "; ".join(x[:1].lower() + x[1:] for x in ten)})
+                    "mo_ta": "Sơ đồ thiết kế: " + "; ".join(QD.ha_chu_dau(x) for x in ten)})
     except Exception as e:  # noqa: BLE001 — một hình lỗi không làm hỏng các hình khác
         ket.append({**goc, "trang_thai": "LOI", "ly_do": f"{type(e).__name__}: {str(e)[:300]}"})
+
+
+def _meta_de_tai(d: Path) -> Dict[str, Any]:
+    try:
+        meta = json.loads((Path(d) / "study_meta.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return meta if isinstance(meta, dict) else {}
 
 
 def _thiet_ke_hinh_bien_the(d: Path) -> Optional[str]:
     """Danh mục hình riêng của biến thể thiết kế đề tài khai (`bien_the_thiet_ke.thiet_ke_hinh`); None ⇒ mã chuỗi."""
     import bien_the_thiet_ke as BT  # noqa: PLC0415
 
-    try:
-        meta = json.loads((Path(d) / "study_meta.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-    return BT.thiet_ke_hinh(meta if isinstance(meta, dict) else {})
+    return BT.thiet_ke_hinh(_meta_de_tai(d))
 
 
 def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Optional[Dict[str, Any]] = None,
          thiet_ke: Optional[str] = None, nap: Optional[Callable] = None, ngon_ngu: str = "vi") -> Dict[str, Any]:
+    import bien_the_thiet_ke as BT  # noqa: PLC0415
     import bieu_do_mo_ta as MT  # noqa: PLC0415
     import ve_bieu_do as VB  # noqa: PLC0415
     from dien_giai_ket_qua import THIET_KE_HIEU_SO_NGUY_CO  # noqa: PLC0415
 
     nap = nap or _nap_mac_dinh
+    tu_doi_chung = BT.tu_doi_chung(_meta_de_tai(d))
     thu_muc = Path(d) / THU_MUC
     thu_muc.mkdir(parents=True, exist_ok=True)
     ket: List[Dict[str, Any]] = []
@@ -1231,7 +1404,7 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
         if pt.get("chua_tu_dong"):
             continue
         try:
-            for h in hinh_cua_phan_tich(study, pt, thu_muc, nap, ngon_ngu, thiet_ke):
+            for h in hinh_cua_phan_tich(study, pt, thu_muc, nap, ngon_ngu, thiet_ke, tu_doi_chung):
                 if pt.get("mo_ta") and h.get("mo_ta"):  # chú thích nói rõ hình thuộc phân tích SAP nào
                     h = {**h, "mo_ta": f"{pt['mo_ta']} — {h['mo_ta']}"}
                 ket.append({"id": pt["id"], "vai": pt.get("vai"), "trang_thai": "DA_VE", **h})
@@ -1240,7 +1413,7 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
                         "ly_do": f"{type(e).__name__}: {str(e)[:300]}"})
     nhan_bien = _nhan_de_tai(Path(d), study)
     bang_do = _bang_tho_hieu_chinh({"phan_tich": [
-        {**x, "mo_ta": _ten_phan_tich(x.get("mo_ta") or x.get("id") or "", nhan_bien)}
+        {**x, "mo_ta": _ten_phan_tich(x.get("mo_ta") or x.get("id") or "", nhan_bien) + _moi_don_vi(x)}
         for x in (chi_muc or {}).get("phan_tich") or [] if isinstance(x, dict)]})
     if thiet_ke in THIET_KE_HIEU_SO_NGUY_CO:
         bang_do = _bo_or_tho_thua(bang_do)

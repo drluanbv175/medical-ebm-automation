@@ -77,7 +77,7 @@
    "ma": "SK-G6-PHU-GOI",
    "chot": "[SAP khớp đặc tả G6 23/12] cửa kiểm đặc tả không hỏi kết cục phụ",
    "tep": "tools/chay_sap_g6.py",
-   "cu": "        loi += HD.kiem_ket_cuc_phu_sap(ds, hd_so, _bien_da_khai(d))",
+   "cu": "        loi += HD.kiem_ket_cuc_phu_sap(ds, hd_so, bien_dt, MT.bien_ngoai_bang1(d, bien_dt))",
    "moi": "        loi += []",
    "test": "tests/test_sap_khop_dac_ta_g6_20261223.py::test_kiem_dac_ta_chan_ca_hai_loai_lech"
   },
@@ -125,8 +125,8 @@
    "ma": "SK-G7-MI-KHONG-THIEU",
    "chot": "[SAP khớp đặc tả G6 23/12] gán đa trị bỏ qua vì lý do khác mà ca đầy đủ đứng thay",
    "tep": "tools/run_g7_auto.py",
-   "cu": "mi.get(\"khong_co_o_thieu\") is True",
-   "moi": "bool(mi.get(\"skipped\"))",
+   "cu": "khong_thieu = isinstance(mi, dict) and mi.get(\"khong_co_o_thieu\") is True",
+   "moi": "khong_thieu = isinstance(mi, dict) and bool(mi.get(\"skipped\"))",
    "test": "tests/test_sap_khop_dac_ta_g6_20261223.py::test_ban_thao_khong_co_o_thieu_thi_mo_hinh_tren_moi_quan_sat_la_ket_qua_chinh"
   },
   {

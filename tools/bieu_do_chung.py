@@ -22,8 +22,10 @@ import re
 import sys
 import tempfile
 import textwrap
+from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Any, Dict, Iterable, Iterator, List, Mapping, Optional, Sequence, Tuple
 
 for _luong in (sys.stdout, sys.stderr):
     try:
@@ -74,6 +76,70 @@ def xuong_dong(chu: str, rong: int) -> str:
     """Ngắt nhãn dài thành nhiều dòng ở khoảng trắng (không cắt cụt, không bẻ từ) — chữ có sẵn xuống dòng được giữ."""
     return "\n".join(textwrap.fill(d, rong, break_long_words=False, break_on_hyphens=False) if d else d
                      for d in str(chu).split("\n"))
+
+
+#: {tên cột: nhãn} của đề tài đang vẽ — đặt bằng `dung_nhan_bien`, dùng ở `luu` (mọi chữ trên hình) và ở chú thích hình
+_NHAN_BIEN: "ContextVar[Dict[str, str]]" = ContextVar("nhan_bien_tren_hinh", default={})
+
+
+@contextmanager
+def dung_nhan_bien(nhan_cot: Mapping[str, str]) -> Iterator[None]:
+    """Hình vẽ trong khối này in nhãn của biến thay tên cột. Khối lồng nhau thì nhãn của khối trong thắng."""
+    moi = {str(k): str(v) for k, v in nhan_cot.items() if v and str(v) != str(k)}
+    dat = _NHAN_BIEN.set({**_NHAN_BIEN.get(), **moi})
+    try:
+        yield
+    finally:
+        _NHAN_BIEN.reset(dat)
+
+
+def nhan_giua_cau(nhan: str, truoc: str = "của ") -> str:
+    """Nhãn của biến đặt sau `truoc`: giữa câu thì hạ chữ đầu theo luật chung của bài
+    (`quyet_dinh_da_chot.nhan_giua_cau`), đầu dòng và sau gạch ngang thì giữ nguyên."""
+    import quyet_dinh_da_chot as QD  # noqa: PLC0415
+
+    return QD.nhan_giua_cau(nhan, truoc)
+
+
+def thay_ten_cot(chu: str) -> str:
+    """Đổi tên cột đứng trong `chu` sang nhãn của biến; nhãn rơi vào giữa câu thì hạ chữ đầu (25/12/2026: «Phân bố Số
+    liều thuốc hạ áp bỏ lỡ…»).
+
+    25/12/2026 (đọc hình của 60 bài): khoảng 45 hình in «thang_thu», «diem_xu_huong», «loang_xuong» trên trục, vì nhiều
+    hàm vẽ lấy thẳng tên cột làm chữ. Tên có gạch dưới thay ở mọi chỗ. Tên một từ («tuoi», «thang») chỉ thay khi đứng
+    trong «…», đứng riêng, hoặc mở đầu chữ rồi tới dấu câu — chữ thường trong câu có thể trùng tên cột."""
+    nhan_cot = _NHAN_BIEN.get()
+    if not nhan_cot or not chu:
+        return chu
+    ghep = sorted((k for k in nhan_cot if "_" in k), key=len, reverse=True)
+    if ghep:
+        chu = re.sub(rf"(?<!\w)({'|'.join(map(re.escape, ghep))})(?!\w)",
+                     lambda m: nhan_giua_cau(nhan_cot[m[1]], m.string[:m.start()]), chu)
+    chu = re.sub(r"(?<=«)([A-Za-z]\w*)(?=»)", lambda m: nhan_cot.get(m[1], m[1]), chu)
+    m = re.match(r"[A-Za-z][A-Za-z0-9]*(?=$| ?[(=:]| —)", chu)
+    return nhan_cot[m[0]] + chu[m.end():] if m and m[0] in nhan_cot else chu
+
+
+def _dat_nhan_len_hinh(fig) -> None:
+    """Thay tên cột bằng nhãn ở nhãn trục, tiêu đề, chú giải, chữ trong hình và nhãn vạch; chữ không có tên cột thì giữ
+    nguyên từng ký tự. Nhãn dài được ngắt dòng."""
+    if not _NHAN_BIEN.get():
+        return
+    chu_hinh: List[Tuple[Any, int]] = [(t, 90) for t in fig.texts]
+    for ax in fig.axes:
+        chu_hinh += [(ax.xaxis.label, 60), (ax.yaxis.label, 48), (ax.title, 70), *((t, 60) for t in ax.texts)]
+        for truc in (ax.xaxis, ax.yaxis):
+            vi_tri, cu = list(truc.get_ticklocs()), [t.get_text() for t in truc.get_ticklabels()]
+            moi = [thay_ten_cot(c) for c in cu]
+            if len(vi_tri) == len(cu) and moi != cu:
+                truc.set_ticks(vi_tri, labels=[xuong_dong(m, 34) if m != c else c for m, c in zip(moi, cu)])
+    for chu_giai in [*fig.legends, *(ax.get_legend() for ax in fig.axes)]:
+        if chu_giai is not None:
+            chu_hinh += [(t, 48) for t in (*chu_giai.get_texts(), chu_giai.get_title())]
+    for t, rong in chu_hinh:
+        moi_t = thay_ten_cot(t.get_text())
+        if moi_t != t.get_text():
+            t.set_text(xuong_dong(moi_t, rong))
 
 
 def kiem_ngon_ngu(ngon_ngu: str) -> str:
@@ -206,6 +272,7 @@ def luu(fig, dich: Path, dinh_dang: Sequence[str] = ("png", "pdf"),
     # Chỉ bỏ ĐUÔI ẢNH cuối rồi NỐI đuôi mới — không dùng `with_suffix` cho tên nhiều dấu chấm: tên tạm
     # «bieu-do-5-1.tam-ve-lai.png» mà qua `with_suffix` sẽ thành «bieu-do-5-1.png» và ghi đè ảnh thật.
     goc = dich.with_suffix("") if dich.suffix.lstrip(".").lower() in _DUOI_HINH else dich
+    _dat_nhan_len_hinh(fig)
     ra: List[Path] = []
     for dd in dinh_dang:
         p = goc.with_name(goc.name + "." + dd)
@@ -290,6 +357,17 @@ def doi_chieu(python: Dict[str, float], r: Dict[str, Any], dung_sai: float = 1e-
 
 def r_vec(xs: Iterable[float]) -> str:
     return "c(" + ", ".join(repr(float(x)) for x in xs) + ")"
+
+
+def do_dai_ktc(diem: Sequence[float], duoi: Sequence[float], tren: Sequence[float]) -> List[List[float]]:
+    """Độ dài hai phía của thanh sai số (`xerr`/`yerr`). 25/12/2026: nhóm có tỷ lệ đúng 0% hoặc 100% thì một cận trùng
+    điểm ước lượng, sai số làm tròn cho −1e−16 và matplotlib từ chối vẽ, mất cả hình ⇒ lệch cỡ làm tròn tính là 0;
+    điểm nằm ngoài khoảng tin cậy thật thì vẫn báo lỗi."""
+    ra = [[a - b for a, b in zip(diem, duoi, strict=True)], [c - a for a, c in zip(diem, tren, strict=True)]]
+    for a, *phia in zip(diem, *ra, strict=True):
+        if min(phia) < -1e-9 * max(1.0, abs(a)):
+            raise LoiBieuDo(f"điểm ước lượng {a} nằm ngoài khoảng tin cậy của nó")
+    return [[max(0.0, h) for h in phia] for phia in ra]
 
 
 def mui_ten_vuot(ax, y: float, x_min: float, x_max: float, lo: float, hi: float, log: bool) -> Tuple[float, float]:

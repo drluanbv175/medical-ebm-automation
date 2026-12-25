@@ -42,6 +42,8 @@ BASE = Path(__file__).resolve().parents[1]
 if str(BASE / "tools") not in sys.path:
     sys.path.insert(0, str(BASE / "tools"))
 
+import chuan_trinh_bay as CTB  # noqa: E402
+
 TEN = "DE_CUONG_NOP_HOI_DONG_{study}"
 DAU_MAY = "<!-- sinh-de-cuong-nop-hoi-dong: bản máy soạn từ quyết định đã chốt — chủ nhiệm biên tập trước khi nộp -->"
 CHAM = "………"
@@ -163,10 +165,9 @@ _BIEN_BANG_MOT = re.compile(r"`([a-z][a-z0-9_]*)`\s*=\s*1\b(?![.,]?\d)")
 def _nhan_giua_cau(nhan: str) -> str:
     """Nhãn biến lồng vào giữa câu: hạ chữ đầu thường, GIỮ từ viết tắt (17/11/2026 — bản cũ `.lower()` cả nhãn ⇒
     «acei/arb theo kdigo 2022», «uacr», «mt3» trong đề cương BTM)."""
-    nhan = str(nhan or "").strip()
-    if len(nhan) > 1 and nhan[0].isupper() and not nhan[1].isupper():
-        return nhan[0].lower() + nhan[1:]
-    return nhan
+    import quyet_dinh_da_chot as QD  # noqa: PLC0415
+
+    return QD.ha_chu_dau(str(nhan or "").strip())
 
 
 def lam_sach(x: Any) -> str:
@@ -218,10 +219,11 @@ def _ha_hoa_nhan_manh(s: str) -> str:
         w = m.group(0)
         # 18/11/2026: cụm IN HOA có chữ số là MÃ (ĐN2, MT1…), không phải chữ nhấn mạnh — bản cũ hạ «ĐN2» (có «Đ» ngoài
         # ASCII) thành «Đn2» trong đề cương BTM, lệch nhãn «ĐN2» của kế hoạch phân tích.
-        return w if w in _GIU_HOA or w.isascii() or any(c.isdigit() for c in w) else w.lower()
+        viet_tat = any(CTB.giu_hoa_viet_tat(m.string, m.start(), p) for p in w.split("-") if p)
+        return w if viet_tat or w.isascii() or any(c.isdigit() for c in w) else w.lower()
     return re.sub(r"(?<![\w-])[A-ZÀ-ỸĐ][A-ZÀ-ỸĐ0-9-]+(?![\w-])",
                   lambda m: _mot(m) if m.group(0) == m.group(0).upper() and m.group(0) != m.group(0).lower()
-                  else m.group(0), s)
+                  else m.group(0), CTB.ha_ve_khong_dau(s))
 
 
 def _cau(x: Any) -> str:
@@ -229,20 +231,17 @@ def _cau(x: Any) -> str:
     s = _ha_hoa_nhan_manh(lam_sach(x))
     if not s:
         return ""
-    s = s[0].upper() + s[1:]
+    s = CTB.hoa_dau(s)
     return s if s[-1] in ".!?…" else s + "."
 
 
 def _thuong(x: Any) -> str:
-    """Hạ chữ cái đầu để lồng cụm vào giữa câu (giữ từ viết tắt toàn hoa)."""
-    s = _ha_hoa_nhan_manh(lam_sach(x)).rstrip(".")
-    if len(s) > 1 and s[0].isupper() and not s[1].isupper():
-        return s[0].lower() + s[1:]
-    return s
+    """Hạ chữ cái đầu để lồng cụm vào giữa câu (giữ từ viết tắt)."""
+    return _nhan_giua_cau(_ha_hoa_nhan_manh(lam_sach(x)).rstrip("."))
 
 
 def _hoa_dau(s: str) -> str:
-    return s[:1].upper() + s[1:] if s else s
+    return CTB.hoa_dau(s)
 
 
 def _co(x: Any) -> bool:
@@ -564,7 +563,9 @@ def tieu_de_sap(sap_text: str) -> Dict[int, str]:
             ra[int(m.group(1))] = ""
             continue
         t = {"TRUSTWORTHINESS": "Độ tin cậy của kết quả định tính"}.get(t.upper(), t)
-        ra[int(m.group(1))] = (t[:1] + t[1:].lower()) if t.isupper() else t
+        if t.isupper():
+            t = _hoa_dau(re.sub(r"[\wÀ-ỹ]+", lambda x: x[0] if x[0] in _GIU_HOA else x[0].lower(), t))
+        ra[int(m.group(1))] = t
     return ra
 
 
@@ -751,7 +752,7 @@ def bang_bien_so(n: Nguon) -> List[str]:
             ma = f"{_so_hien(lo)}–{_so_hien(hi)}" if lo and hi else ("dd/mm/yyyy" if "date" in (r.get(
                 "Text Validation Type OR Show Slider Number") or "") else "Giá trị ghi nhận")
         nguon = lam_sach((vai.get(ten) or {}).get("cong_cu", "")) or "Phiếu thu thập số liệu"
-        nguon = nguon[:1].upper() + nguon[1:]
+        nguon = CTB.hoa_dau(nguon)
         dong.append(f"| {ten} | {lam_sach(r.get('Field Label') or '')} | {_loai_bien(r)} | {ma} | {nguon} |")
     return dong
 
@@ -1172,10 +1173,57 @@ _QUAN_SAT_TU_KHAI = re.compile(
     r"\s+(?:study|analysis|survey)\b", re.I)
 
 
+#: 24/12/2026: tiêu đề chứa chữ «randomised/trial» mà không phải thử nghiệm ngẫu nhiên
+_KHONG_NGAU_NHIEN = re.compile(r"\bnon-?\s?randomi[sz]ed|mendelian randomi[sz]ation|"
+                               r"(?:target|hypothetical) trial emulation|"
+                               r"emulat\w+ (?:an? |the )?(?:\w+ )?target trial", re.I)
+_BAI_DE_CUONG = re.compile(r"\b(?:study|trial|review) protocol\b|\bprotocol (?:for|of) (?:an? |the )|"
+                           r"\bdesign and rationale\b|\brationale and design\b|\bstatistical analysis plan for\b|"
+                           # 25/12/2026: «… Study Design of the TAMIS T…», «Design of the … Trial»
+                           r"\b(?:study|trial) design of (?:an? |the )|"
+                           r"(?:^|[:.]\s*)(?:rationale,? )?(?:and )?design of (?:an? |the )[^:.]{0,80}"
+                           r"\b(?:trial|study)\b", re.I)
+LOAI_DE_CUONG = "Đề cương nghiên cứu (chưa có kết quả)"
+
+
+def la_bai_de_cuong(tieu_de: Any) -> bool:
+    """Tên bài tự nói là đề cương, kế hoạch phân tích hoặc mô tả thiết kế: chưa có kết quả để làm bằng chứng."""
+    return bool(_BAI_DE_CUONG.search(str(tieu_de or "")))
+
+
+def la_quan_sat_tu_khai(tieu_de: Any) -> bool:
+    """Tên bài tự khai thiết kế quan sát hoặc không ngẫu nhiên. PubMed gắn «Randomized Controlled Trial» cả cho phân
+    tích thứ cấp và số liệu nền của thử nghiệm, nên nhãn đó không đủ để gọi bài «… : a cohort study» là thử nghiệm."""
+    t = str(tieu_de or "")
+    return bool(_QUAN_SAT_TU_KHAI.search(t) or _KHONG_NGAU_NHIEN.search(t))
+
+
+#: tên bài tự nói là tài liệu phương pháp hoặc chuẩn báo cáo. Không dò tên viết tắt của chuẩn (TARGET, CARE, RECORD…)
+#: vì nhiều thử nghiệm lâm sàng cũng mang các tên ấy
+_TIEU_DE_PHUONG_PHAP = re.compile(
+    r"statistical analysis plans\b|\bsample sizes?\b|\bstatistical power\b|\bpower calculations?\b|"
+    r"risk[- ]of[- ]bias\b[^:]{0,60}\btool\b|\btool\b[^:]{0,60}\brisk[- ]of[- ]bias\b|critical appraisal tool|"
+    r"\breporting (?:guidelines?|standards?|checklists?|items)\b|"
+    r"\bguid(?:elines?|ance) (?:for|on) (?:the )?reporting\b|"
+    r"explanation and elaboration", re.I)
+GHI_CHU_LOAI_NGHIEN_CUU = ("*Ghi chú: cột “Loại nghiên cứu” ghi theo phân loại xuất bản của PubMed hoặc theo tên bài, "
+                           "chưa đối chiếu với toàn văn.*")
+
+
+def la_tai_lieu_phuong_phap(n: Any, pmid: Any) -> bool:
+    """Tài liệu PHƯƠNG PHÁP hoặc chuẩn báo cáo, không phải bằng chứng của chủ đề (24/12/2026): PMID hệ dẫn trong các
+    mô-đun phương pháp, hoặc tên bài tự nói. Các bài này đứng ở mục cỡ mẫu và phương pháp, không vào bảng bằng chứng."""
+    p = str(pmid)
+    return p in _pmid_phuong_phap_hoc() or bool(
+        _TIEU_DE_PHUONG_PHAP.search(str((n.td.md.get(p) or {}).get("title") or "")))
+
+
 def _loai_bai(n: Nguon, pmid: str) -> str:
     """Loại tài liệu: dấu hiệu hướng dẫn MẠNH ở tiêu đề trước, rồi nhánh tìm của G0 (lọc publication type của PubMed);
     ngoài các nhánh ⇒ suy từ tiêu đề."""
     tieu_de = str((n.td.md.get(pmid) or {}).get("title") or "")
+    if _BAI_DE_CUONG.search(tieu_de):
+        return LOAI_DE_CUONG
     if _DONG_THUAN.search(tieu_de):
         return LOAI_DONG_THUAN
     if _HUONG_DAN_MANH.search(tieu_de) and not _DO_TUAN_THU.search(tieu_de):
@@ -1185,6 +1233,9 @@ def _loai_bai(n: Nguon, pmid: str) -> str:
     # G0. Đo trên giả lập cắt ngang: phân tích số liệu nền của một thử nghiệm (PubMed gắn «Randomized Controlled Trial»)
     # từng bị bảng 3.1 ghi «Thử nghiệm ngẫu nhiên» — sai mức bằng chứng của chính bài được dẫn.
     if _QUAN_SAT_TU_KHAI.search(tieu_de):
+        return _LOAI_BAI[3][1]
+    if _KHONG_NGAU_NHIEN.search(tieu_de) and not re.search(r"systematic review|meta-analys|umbrella review", tieu_de,
+                                                           re.I):
         return _LOAI_BAI[3][1]
     for k, nhan in _LOAI_BAI:
         if any(isinstance(x, dict) and str(x.get("pmid")) == pmid for x in n.g0raw.get(k) or []):
@@ -1202,15 +1253,9 @@ def _loai_bai(n: Nguon, pmid: str) -> str:
 
 
 def tai_lieu_bang_31(n: Any, loai_nhan: Sequence[str]) -> List[str]:
-    """Ứng viên bảng 3.1: đúng loại tài liệu, TRỪ tài liệu chuẩn/phương pháp hệ chèn (SPIRIT 2025, CONSORT, Piaggio…)
+    """Ứng viên bảng 3.1: đúng loại tài liệu, TRỪ tài liệu chuẩn/phương pháp (SPIRIT 2025, CONSORT, Piaggio…)
     — 17/11/2026 (phản biện máy, 6/16 đề tài): chúng không phải bằng chứng của chủ đề mà từng chiếm suất «hướng dẫn»."""
-    try:
-        import protocol_checklist_items as PCI  # noqa: PLC0415
-
-        he_thong = {str(v) for v in PCI.cap_doi_pmid_he_thong().values()}
-    except Exception:  # noqa: BLE001 — thiếu bảng thì giữ hành vi cũ
-        he_thong = set()
-    return [p for p in n.ung_vien if _loai_bai(n, p) in loai_nhan and str(p) not in he_thong]
+    return [p for p in n.ung_vien if _loai_bai(n, p) in loai_nhan and not la_tai_lieu_phuong_phap(n, p)]
 
 
 def _tac_gia_to_chuc(tieu_de: str) -> str:
@@ -1423,7 +1468,7 @@ def chuong_tong_quan(n: Nguon, con_lai: Sequence[str] = ()) -> List[str]:
             ten_tg = f"{tg.split(' ')[0]} và cộng sự" if tg else _tac_gia_to_chuc(str(m.get("title") or ""))
             dong.append(f"| {ten_tg} [{k}] | {str(m.get('year') or '')[:4]} | {_loai_bai(n, p)} | "
                         f"{lam_sach(str(m.get('title') or '')).rstrip('.')} |")
-        dong.append("")
+        dong += ["", GHI_CHU_LOAI_NGHIEN_CUU, ""]
     # 20/11/2026 (bác sĩ: hoàn thiện tổng quan; phản biện BTM mục O13): câu cũ «Các tổng quan, nghiên cứu và hướng dẫn
     # liên quan khác đã được rà soát … [15–36]» là khối trích dẫn gộp — không tài liệu nào đỡ một câu cụ thể, Hội đồng
     # coi là trích dẫn độn (K12 chặn). Máy không đọc bài nên không viết thay nhận định; mỗi tài liệu còn lại vì vậy đứng
@@ -1444,6 +1489,8 @@ def chuong_tong_quan(n: Nguon, con_lai: Sequence[str] = ()) -> List[str]:
                  "",
                  f"**Bảng {sb}. Các tài liệu liên quan khác đã được rà soát**", "",
                  "| Tài liệu | Năm | Loại nghiên cứu | Tên bài (nguyên văn) |", "|---|---|---|---|"] + dong_con + [""]
+        if not chinh:
+            dong += [GHI_CHU_LOAI_NGHIEN_CUU, ""]
     muc("Khoảng trống nghiên cứu và đóng góp của đề tài")
     moi = n.g0.get("novelty_justification")
     for x in ((moi,) if _co(moi) else (n.g1.get("knowledge_gap") or n.s("rationale", "evidence_gap"),)):
@@ -1531,7 +1578,7 @@ def huong_dan_phong_van(n: Nguon, g: Optional[Dict[str, Any]] = None) -> List[st
         mo_dau = f"Anh/chị có thể kể lại câu chuyện của mình {boi}?".replace("  ", " ").replace(" ?", "?")
         cau.append({"chu_de": "Mở đầu", "cau_hoi": mo_dau, "goi_mo": ["Lúc đó anh/chị nghĩ gì, cảm thấy thế nào?"]})
         for k in [x.strip() for x in re.split(r"\s+và\s+|,\s*", khia) if x.strip()]:
-            cau.append({"chu_de": k[:1].upper() + k[1:], "cau_hoi": f"Anh/chị có thể chia sẻ về {_thuong(k)} {boi}?",
+            cau.append({"chu_de": CTB.hoa_dau(k), "cau_hoi": f"Anh/chị có thể chia sẻ về {_thuong(k)} {boi}?",
                         "goi_mo": ["Anh/chị có thể cho một ví dụ cụ thể không?",
                                    "Điều gì khiến anh/chị cảm thấy như vậy?"]})
         cau.append({"chu_de": "Kết thúc", "cau_hoi": "Còn điều gì anh/chị muốn chia sẻ thêm mà chúng tôi chưa hỏi?",
@@ -1720,6 +1767,8 @@ def doan_co_mau(n: Nguon) -> List[str]:
         cach = _cau(td.thay(str(g3.get("confirmed_n_method") or "")))
         dong.append(f"{cach} Cỡ mẫu được chốt là {_n(chot)} người." if cach else
                     f"Cỡ mẫu được chốt là {_n(chot)} người.")
+    elif isinstance(c.get("ghep_ca_the"), dict) and c.get("p0") and c.get("n_total"):
+        dong.append(_co_mau_ghep_ca_the(n, c, an, luc, _p0, _hq))
     elif loai in ("RR", "OR") and c.get("p0"):
         p0 = float(c["p0"])
         hq = float(c.get("effect_val") or g3.get("effect_size") or 0)
@@ -1738,7 +1787,7 @@ def doan_co_mau(n: Nguon) -> List[str]:
             + (f" theo {_p0()}" if not cung_nguon and _p0() else "")
             + f" và {ten_hq} kỳ vọng là {_so(hq)} (tương ứng {_pt(p1)} ở {nhom})"
             + (f", dựa trên {_hq()}" if _hq() else "") + ". "
-            + f"Cỡ mẫu tính được là {_n(c.get('n_per_group'))} người mỗi nhóm (tổng {_n(c.get('n_total'))} người).")
+            + _co_mau_tinh_duoc(n, c))
     elif loai == "NI_PROPORTION":
         # 17/11/2026 (phản biện máy): «tỷ lệ tỷ lệ …» khi tên kết cục đã mở đầu bằng «tỷ lệ»
         ty_le_kc = ket_cuc if ket_cuc.startswith("tỷ lệ") else "tỷ lệ " + (ket_cuc or "kết cục")
@@ -1750,7 +1799,7 @@ def doan_co_mau(n: Nguon) -> List[str]:
             # CONSORT mở rộng NI mục 2b/7a: lý do chọn biên do thống kê viên/chủ nhiệm chốt ở G3
             + (f"Lý do chọn biên: {_thuong(td.thay(str(g3.get('margin_justification'))))}. "
                if _co(g3.get("margin_justification")) else "")
-            + f"Cỡ mẫu tính được là {_n(c.get('n_per_group'))} người mỗi nhóm (tổng {_n(c.get('n_total'))} người).")
+            + _co_mau_tinh_duoc(n, c))
     elif loai == "HR":
         dong.append(
             f"Cỡ mẫu được tính theo phương pháp Schoenfeld cho kiểm định log-rank, với α = {an} (hai phía), lực mẫu "
@@ -1792,7 +1841,9 @@ def doan_co_mau(n: Nguon) -> List[str]:
             + f"Cần {_n(c.get('n_benh'))} người bệnh và {_n(c.get('n_khong_benh'))} người không bệnh "
             f"(tổng {_n(c.get('n_total'))} người).")
     else:
-        cong_thuc = lam_sach(re.sub(r"\[CẦN[^\]]*\]\.?", "", str(c.get("formula_used") or "")))
+        import co_mau_bien_the as CMB  # noqa: PLC0415
+
+        cong_thuc = lam_sach(CMB.cong_thuc_viet(re.sub(r"\[CẦN[^\]]*\]\.?", "", str(c.get("formula_used") or ""))))
         dong.append(f"Cỡ mẫu được tính theo {_thuong(cong_thuc)}, với α = {an} và lực mẫu {luc}."
                     if cong_thuc else f"Cỡ mẫu: {CHAM}")
     de = c.get("design_effect")
@@ -1821,6 +1872,43 @@ def doan_co_mau(n: Nguon) -> List[str]:
     elif chot and not n_dc and n.thiet_ke != "prediction":
         dong.append(f"Cỡ mẫu được chốt là {_n(chot)} người.")
     return [" ".join(dong)]
+
+
+def _co_mau_tinh_duoc(n: "Nguon", c: Dict[str, Any]) -> str:
+    """Câu «Cỡ mẫu tính được là …» theo đúng cách chia N của bộ tính (`co_mau_bien_the.chia_cua_checkpoint`)."""
+    import co_mau_bien_the as CMB  # noqa: PLC0415
+
+    chia, tong = CMB.chia_cua_checkpoint({"design_code": n.thiet_ke, **c}), c.get("n_total")
+    so = CMB.so_tung_nhom(chia, tong) if isinstance(tong, int) else None
+    if chia.get("kieu") == "deu" and so and len(so) == 2:
+        return f"Cỡ mẫu tính được là {_n(so[0])} người mỗi nhóm (tổng {_n(tong)} người)."
+    ve = CMB.cau_chia(chia, tong, n.thiet_ke) if so or chia.get("kieu") == "tu_doi_chung" else ""
+    return f"Cỡ mẫu tính được là {_n(tong)} người" + (f" ({ve})." if ve else ".")
+
+
+def _co_mau_ghep_ca_the(n: "Nguon", c: Dict[str, Any], an: str, luc: str, nguon_p0: Any, nguon_hq: Any) -> str:
+    """Đoạn cỡ mẫu của bệnh–chứng ghép cặp cá thể và ca bắt chéo (24/12/2026). G3 tính theo Dupont 1988 (số chứng mỗi
+    ca, tương quan phơi nhiễm trong bộ ghép φ) mà đề cương nộp hội đồng viết «công thức so sánh hai tỷ lệ … 248 người
+    mỗi nhóm»: khai sai phương pháp và bỏ mất tham số φ (STROBE mục 10)."""
+    ghep = c["ghep_ca_the"]
+    tu = ghep.get("tu_doi_chung") if isinstance(ghep.get("tu_doi_chung"), dict) else {}
+    p0, hq = float(c["p0"]), float(c.get("effect_val") or n.g3.get("effect_size") or 0)
+    ten = (f"nghiên cứu ca bắt chéo, coi mỗi {tu['nguoi']} là một bộ ghép" if tu else
+           "nghiên cứu bệnh–chứng ghép cặp cá thể")
+    cau = n.td.thay(f"Cỡ mẫu được tính theo công thức cho {ten} (Dupont 1988, PMID 3233252)")
+    cum_phi, mo_ta_phi = n.td.nguon(n.g3.get("phi_source"))
+    # «Giả định φ = 0,2 (lý do) — …»: câu trước đã nêu φ bằng bao nhiêu ⇒ câu này chỉ nói lý do
+    ly_do = re.sub(r"^giả định\s+φ\s*=\s*\d+(?:[.,]\d+)?\s*(?:\(([^()]*)\))?", r"\1", mo_ta_phi.strip(), flags=re.I)
+    ly_do = re.sub(r"\s+[—–]\s+", "; ", ly_do).strip(" .;")
+    mo_dau = "Giá trị φ là giả định" if re.match(r"\s*giả định\b", mo_ta_phi, re.I) else "Cơ sở của φ"
+    so_chung = f"{_n(ghep.get('so_chung_moi_ca'))} {tu.get('chung', 'chứng')} cho mỗi {tu.get('ca', 'ca')}"
+    cho = f"các {tu['chung']}" if tu else "nhóm chứng"
+    return (f"{cau}, với mức ý nghĩa α = {an} (hai phía), lực mẫu {luc}, {so_chung} và hệ số tương quan phơi nhiễm "
+            f"trong bộ ghép φ = {_so(ghep.get('phi'))}" + (f" theo {cum_phi}" if cum_phi else "") + ". "
+            + (f"{mo_dau}: {_thuong(ly_do)}. " if ly_do else "") +
+            f"Giả định tỷ lệ phơi nhiễm ở {cho} là {_pt(p0)}" + (f" theo {nguon_p0()}" if nguon_p0() else "")
+            + f" và tỷ số chênh kỳ vọng là {_so(hq)}" + (f", dựa trên {nguon_hq()}" if nguon_hq() else "") + ". "
+            + _co_mau_tinh_duoc(n, c))
 
 
 def bang_sai_lech(ds: Any) -> List[str]:
@@ -1862,10 +1950,20 @@ def _tach_ly_do(s: str) -> Tuple[str, str]:
 
 def nhom_benh_chung(n: "Nguon") -> List[str]:
     """STROBE 6a/6b (bệnh–chứng): định nghĩa và cách xác định ca, nguồn và cách chọn chứng (gồm tiêu chí ghép, số chứng
-    mỗi ca), lý do chọn — từ G1 case_definition/control_source. Lý do chỉ lấy khi PI đã viết; không có ⇒ ô trống."""
+    mỗi ca), lý do chọn — từ G1 case_definition/control_source. Lý do chỉ lấy khi PI đã viết; không có ⇒ ô trống.
+
+    Thiết kế tự đối chứng (24/12/2026 — ca bắt chéo): đối chứng là các cửa sổ thời gian của chính người bệnh, không gọi
+    là «nhóm chứng»."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
     chung, ly_do = _tach_ly_do(lam_sach(n.td.thay(str(n.g1.get("control_source") or ""))))
     if not ly_do:
         _, ly_do = _tach_ly_do(lam_sach(n.g1.get("case_definition")))
+    tu = BTTK.tu_doi_chung(getattr(n, "meta", None))
+    if tu:
+        return [f"- Ca bệnh (định nghĩa và cách xác định ca): {_cau(n.g1.get('case_definition')) or CHAM}",
+                f"- {CTB.hoa_dau(tu['chung'])} (nguồn và cách chọn): {_cau(chung) or CHAM}",
+                f"- Lý do chọn {tu['chung']}: {_cau(ly_do) or CHAM}"]
     return [f"- Nhóm bệnh (định nghĩa và cách xác định ca): {_cau(n.g1.get('case_definition')) or CHAM}",
             f"- Nhóm chứng (nguồn và cách chọn): {_cau(chung) or CHAM}",
             f"- Lý do chọn nhóm bệnh và nhóm chứng: {_cau(ly_do) or CHAM}"]
@@ -1969,8 +2067,11 @@ def do_luong_nhu_nhau(n: "Nguon") -> List[str]:
         # 06/12/2026 (M7, `cohort_quasi`): can thiệp có nhóm chứng không ngẫu nhiên chạy trên mã chuỗi thuần tập nhưng
         # hai nhóm là nhóm can thiệp và nhóm chứng (cùng tên mục «Can thiệp và nhóm chứng»), không phải phơi nhiễm
         a, b = _NHOM_SO_SANH["rct" if ma_bien_the(n) == "quasi_experimental" else n.thiet_ke]
-        ra.append(f"- Đo lường như nhau giữa các nhóm: {a} và {b} được thu thập bằng cùng một phiếu (Phụ lục C), cùng "
-                  "định nghĩa biến (Phụ lục D) và theo cùng lịch thu thập.")
+        tu = BTTK.tu_doi_chung(n.meta)  # ca bắt chéo: so các cửa sổ của cùng một người, không có nhóm chứng
+        if tu:
+            a, b = tu["ca"], tu["chung"]
+        ra.append(f"- Đo lường như nhau giữa {'các cửa sổ' if tu else 'các nhóm'}: {a} và {b} được thu thập bằng "
+                  "cùng một phiếu (Phụ lục C), cùng định nghĩa biến (Phụ lục D) và theo cùng lịch thu thập.")
     elif n.thiet_ke != "sr_ma":
         # 11/12/2026 (YC-06, gộp mạng lưới): tổng quan hệ thống không có người tham gia — vai «phoi_nhiem» của gộp mạng
         # lưới là CỘT can thiệp của từng so sánh, không phải nhóm người; câu STROBE 8 «mọi người tham gia… cùng phiếu»
@@ -2203,7 +2304,7 @@ def so_do_chon(n: "Nguon") -> Tuple[List[str], List[str]]:
              else truc).append(b)
     cot = list(theo_nhanh.values())
     # phần sau dấu « / » viết thường chữ đầu (câu dùng nhãn giữa dòng: «… / điểm thời gian sau can thiệp»)
-    gop = [" / ".join(x if j == 0 else x[:1].lower() + x[1:]
+    gop = [" / ".join(x if j == 0 else _nhan_giua_cau(x)
                       for j, x in enumerate(dict.fromkeys(c[i] for c in cot if i < len(c))))
            for i in range(max(map(len, cot), default=0))]
     chinh = list(dict.fromkeys(truc + gop))
@@ -2573,9 +2674,15 @@ def loc_muc_18_da_in(n: "Nguon", muc18: Sequence[Tuple[str, str]]) -> List[Tuple
     da_in |= {nhan.lower() for khoa, nhan in bt.get("muc", ()) if khoa not in _muc_phan_tich(bt)}
     if co_mau_bien_the_dung(n):
         da_in |= {"cỡ mẫu theo thiết kế biến thể", "bộ tính của hệ tính lại (tools/co_mau_bien_the.py)"}
+    if bt.get("co_mau") == "chuoi":  # 24/12/2026: «theo công thức của mã chuỗi» là chữ của hệ; cỡ mẫu đã có mục riêng
+        da_in.add("cỡ mẫu")
     ra: List[Tuple[str, str]] = []
     bo_cha = False
     for nh, nd in muc18:
+        if (nh or "").strip().rstrip(":").lower() == "nguồn phương pháp":
+            # 24/12/2026: SAP chép trọn thư mục, đề cương đã có danh mục tài liệu ⇒ chỉ giữ tên ngắn kèm số trích dẫn
+            gon = [f"{ten} (PMID {pmid})" for ten, _mo_ta, pmid in bt.get("nguon_phuong_phap", ()) if str(pmid) in nd]
+            nd = "; ".join(gon) or nd
         if nh == "•":
             if not bo_cha:
                 ra.append((nh, nd))
@@ -2834,7 +2941,11 @@ def chuong_phuong_phap(n: Nguon) -> List[str]:
         dong += ([f"### 4.{so[0]}.3. Tiêu chuẩn chọn cụm", ""] + [f"- {_cau(x)}" for x in tc_cum] + [""] if tc_cum
                  else [f"- Tiêu chuẩn chọn cụm: {CHAM}", ""])
     if tk == "case_control":  # STROBE 6a/6b thuộc mục đối tượng (trước 21/11/2026 nằm ở mục riêng, chuẩn không tìm)
-        dong += [f"### 4.{so[0]}.3. Nhóm bệnh và nhóm chứng", ""] + nhom_benh_chung(n) + [""]
+        import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+        tu = BTTK.tu_doi_chung(n.meta)
+        dong += [f"### 4.{so[0]}.3. " + (f"Ca bệnh và {tu['chung']}" if tu else "Nhóm bệnh và nhóm chứng"), ""] + \
+            nhom_benh_chung(n) + [""]
     # Cỡ mẫu
     muc("Cỡ mẫu và phương pháp chọn mẫu")
     dong += [f"### 4.{so[0]}.1. Cỡ mẫu", ""] + doan_co_mau(n) + [""] + _cau_phuong_phap_hoc(n)
@@ -3053,7 +3164,7 @@ _TEN_MUC_SAP = {1: "Quần thể phân tích", 3: "Thống kê mô tả", 4: "Ph
                 10: "Phần mềm", 16: "Đánh giá kinh tế",
                 # 01/12/2026: §18 yếu tố riêng của biến thể thiết kế ngoài 8 mã (tools/bien_the_thiet_ke.py) — đề cương
                 # nộp mô tả đúng thiết kế thật (stepped-wedge, ITS, tổng quan phạm vi…), không chỉ mã chuỗi
-                18: "Yếu tố riêng của biến thể thiết kế"}
+                18: "Yếu tố riêng của thiết kế"}
 _BO_NHAN_SAP = re.compile(r"^(?:Mô tả can thiệp|Cỡ mẫu cuối|Tiêu chí nhận|Tiêu chí loại|Packages|Random seed|"
                           r"Kết cục được coi là kết cục chính|Cảnh báo)", re.IGNORECASE)
 
@@ -3077,11 +3188,55 @@ def phan_tich(n: Nguon) -> List[str]:
             if not ten_sap[so]:
                 continue
             ten = ten_sap[so] if so not in (10,) else ten
+        if so == 18:
+            ten = _ten_muc_bien_the(n) or ten
         cac = _ve_muc_sap(td, loc_muc_18_da_in(n, muc[so]) if so == 18 else muc[so])
         if not cac:
             continue
         dong += [f"**{ten}.**", ""] + cac + [""]
     return dong
+
+
+def _ten_muc_bien_the(n: "Nguon") -> str:
+    """Tiêu đề khối yếu tố riêng của biến thể trong đề cương nộp (24/12/2026): lấy tên từ sổ biến thể để giữ chữ hoa
+    của tên riêng (Mendel, Delphi, N-of-1). Trước đó tiêu đề SAP viết HOA bị hạ thường và gạch ngang thành dấu chấm:
+    «Yếu tố riêng của biến thể thiết kế. ca bắt chéo.»"""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    ma = ma_bien_the(n)
+    ten = str(BTTK.BIEN_THE[ma]["ten"]).split(" (")[0].replace(" — ", ", ").strip() if ma else ""
+    return f"Yếu tố riêng của thiết kế: {ten}" if ten else ""
+
+
+_NHAN_BIEN_CAU_TRUC = "Biến cấu trúc của phân tích"
+
+
+def bien_cau_truc_van_xuoi(nd: str) -> str:
+    """«biến cụm `ma_pk` (phòng khám (cụm ngẫu nhiên hoá))» của SAP §4 ⇒ «biến cụm là phòng khám (cụm ngẫu nhiên hoá)»
+    (24/12/2026). SAP giữ mã biến cho thống kê viên; đề cương nộp thay mã bằng nhãn nên từng in lặp «Biến bộ ghép mã
+    bộ ghép (Bộ ghép (…))», «Biến thời gian theo dõi Tháng thứ của chuỗi»."""
+    than = re.sub(r"\s*\*\([^*]*\)\*\s*$", "", str(nd).strip()).rstrip(". ")
+    muc, sau, dau = [], 0, 0
+    for i, ch in enumerate(than):
+        sau += {"(": 1, ")": -1}.get(ch, 0)
+        if ch == ";" and sau == 0:
+            muc.append(than[dau:i])
+            dau = i + 1
+    ra = []
+    for x in [*muc, than[dau:]]:
+        m = re.match(r"^([^`]+?)\s*`([^`]+)`\s*\((.*)\)$", x.strip(), re.S)
+        if not m or m[2] == m[3]:
+            ra.append(x.strip())
+            continue
+        nhan, kn = m[1].strip(), _thuong(m[3])
+        danh = re.sub(r"^biến\s+", "", nhan)
+        if kn.lower() in (nhan.lower(), danh.lower()):
+            ra.append(nhan)
+        elif kn.lower().startswith(f"{danh.lower()} (") and kn.endswith(")"):
+            ra.append(nhan + kn[len(danh):])
+        else:
+            ra.append(f"{nhan} là {kn}")
+    return "; ".join(x for x in ra if x)
 
 
 def _ve_muc_sap(td: "TrichDan", muc_so: Sequence[Tuple[str, str]]) -> List[str]:
@@ -3091,7 +3246,7 @@ def _ve_muc_sap(td: "TrichDan", muc_so: Sequence[Tuple[str, str]]) -> List[str]:
         nh and nh != "•" and i + 1 < len(cac) and cac[i + 1][0] == "•")]
     dong: List[str] = []
     for nh, nd in cac:
-        noi = _cau(td.thay(nd))
+        noi = _cau(td.thay(bien_cau_truc_van_xuoi(nd) if nh == _NHAN_BIEN_CAU_TRUC else nd))
         if nh == "•":
             dong.append(f"  - {noi}")
         elif nh and not _co(nd):
@@ -3440,18 +3595,54 @@ def cam_ket_cong_bo_moi_ket_qua(n: Nguon, da_co: Sequence[str]) -> List[str]:
     return [f"- {CAM_KET_CONG_BO_DINH_TINH if n.thiet_ke == 'qualitative' else CAM_KET_CONG_BO}"]
 
 
+#: Vai trò biến (`ma_tran_muc_tieu_bien.VAI_TRO`) ⇒ (tên vai, cách phân tích) ở Phụ lục A. 24/12/2026: chỉ nửa số vai có
+#: tên nên khoảng 45 đề cương giả lập in «Biến khác, Theo kế hoạch phân tích» cho mã cụm, mã bộ ghép, biến dùng để ghép,
+#: định nghĩa thay thế, lần đo trước…; phép thử nay đòi MỌI vai có tên. Cách phân tích rỗng ⇒ phương pháp chính của SAP.
+VAI_PHU_LUC_A: Dict[str, Tuple[str, str]] = {
+    "ket_cuc_chinh": ("Kết cục chính", ""),
+    "ket_cuc_phu": ("Kết cục phụ", "Theo mục Xử lý và phân tích số liệu; diễn giải thăm dò"),
+    "phoi_nhiem": ("Phơi nhiễm/nhóm so sánh", "Biến so sánh của mô hình chính"),
+    "yeu_to": ("Yếu tố liên quan", "Đưa vào mô hình yếu tố liên quan"),
+    "hiep_bien": ("Biến hiệu chỉnh", "Đưa vào mô hình hiệu chỉnh"),
+    "mo_ta": ("Biến mô tả", "Thống kê mô tả"),
+    "ton_hai": ("Tổn hại (biến cố bất lợi)", "Số và tỷ lệ người có biến cố theo từng nhóm (mô tả)"),
+    "tuan_thu_de_cuong": ("Tuân thủ đề cương", "Xác định quần thể phân tích theo đề cương (phân tích độ nhạy)"),
+    "dinh_nghia_thay_the": ("Định nghĩa thay thế", "Thay định nghĩa chính ở phân tích độ nhạy"),
+    "phan_tang": ("Biến phân tầng", "Phân tích theo tầng (nhóm nhỏ hoặc độ nhạy)"),
+    "thoi_gian": ("Biến thời gian", "Đưa vào mô hình chính (thời gian hoặc mẫu số của tỷ suất)"),
+    "su_kien": ("Biến cố", "Chỉ báo biến cố của phân tích sống còn"),
+    "cum": ("Cụm", "Tính tương quan giữa người cùng cụm vào sai số của ước lượng"),
+    "trong_so": ("Trọng số", "Trọng số của từng người trong ước lượng"),
+    "bo_ghep": ("Mã bộ ghép", "Điều kiện hoá mô hình chính theo bộ ghép"),
+    "bien_ghep": ("Biến dùng để ghép", "Không vào mô hình có điều kiện; dùng khi gán đa trị và mô tả mẫu"),
+    "do_truoc": ("Lần đo trước", "So với lần đo sau của cùng người"),
+    "lan_do": ("Lần đo sớm hơn của kết cục", "Phân tích cùng kết cục theo thứ tự các lần đo"),
+    "phep_do_so_sanh": ("Giá trị đo bằng phương pháp so sánh",
+                        "Hiệu số với phương pháp cần đánh giá trên cùng người (Bland–Altman)"),
+    "giai_doan": ("Giai đoạn tuyển", "Áp quy tắc dừng của thiết kế hai giai đoạn"),
+    "ma_bien_the": ("Mã biến thể di truyền", "Khoá ghép hai bộ thống kê tóm tắt; không vào mô hình"),
+    "sai_so_phoi_nhiem": ("Sai số chuẩn của liên quan với phơi nhiễm", "Tính thống kê F và trọng số"),
+    "sai_so_ket_cuc": ("Sai số chuẩn của kết cục", "Trọng số nghịch đảo phương sai"),
+    "tieu_thuan_tap": ("Cờ tiểu thuần tập", "Dựng tập nguy cơ có trọng số của mô hình Cox"),
+    # tên vai của ma trận cũ (trước khi chuẩn hoá VAI_TRO) vẫn đọc được
+    "phan_nhom": ("Biến phân nhóm", "Phân tích nhóm nhỏ"),
+    "thoi_gian_den_su_kien": ("Thời gian đến biến cố", "Theo kế hoạch phân tích"),
+    "chi_phi": ("Chi phí", "Theo kế hoạch phân tích"), "du_bao": ("Biến dự báo", "Theo kế hoạch phân tích"),
+    "tham_chieu": ("Tiêu chuẩn tham chiếu", "Theo kế hoạch phân tích"),
+    "xet_nghiem": ("Xét nghiệm đánh giá", "Theo kế hoạch phân tích"),
+    "nhieu": ("Biến nhiễu", "Đưa vào mô hình hiệu chỉnh"),
+    "dieu_chinh": ("Biến điều chỉnh tác động", "Theo kế hoạch phân tích"),
+}
+
+
 def phu_luc_a(n: Nguon) -> List[str]:
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
     dong = ["# PHỤ LỤC A. TÓM TẮT KẾ HOẠCH PHÂN TÍCH THỐNG KÊ", ""]
     if not n.ma_tran:
         return dong + [f"Tóm tắt kế hoạch phân tích: {CHAM}", ""]
-    ten_vai = {"ket_cuc_chinh": "Kết cục chính", "ket_cuc_phu": "Kết cục phụ", "phoi_nhiem": "Phơi nhiễm/nhóm so sánh",
-               "hiep_bien": "Biến hiệu chỉnh", "mo_ta": "Biến mô tả", "phan_nhom": "Biến phân nhóm",
-               "su_kien": "Biến cố", "thoi_gian_den_su_kien": "Thời gian đến biến cố", "chi_phi": "Chi phí",
-               "du_bao": "Biến dự báo", "tham_chieu": "Tiêu chuẩn tham chiếu", "xet_nghiem": "Xét nghiệm đánh giá",
-               # 17/11/2026 (phản biện máy, BTM): «yeu_to» từng in thành «yeu to» không dấu
-               "yeu_to": "Yếu tố liên quan", "nhieu": "Biến nhiễu", "dieu_chinh": "Biến điều chỉnh tác động",
-               "ton_hai": "Tổn hại (biến cố bất lợi)", "tuan_thu_de_cuong": "Tuân thủ đề cương"}
-    pp_chinh = _thuong(n.s("analysis", "primary_method"))
+    ten_vai = {k: v[0] for k, v in VAI_PHU_LUC_A.items()}
+    pp_chinh = _hoa_dau(_thuong(n.s("analysis", "primary_method")))
     # 11/12/2026 (YC-06): loạt N-of-1 — hiệp biến chỉ mô tả (không có mô hình hiệu chỉnh), chu kỳ sớm hơn là phần của
     # kết cục chính, tác hại theo điều kiện (CENT 2015 mục 19); khuôn chung in «Đưa vào mô hình hiệu chỉnh»
     rieng: Dict[str, str] = {}
@@ -3460,18 +3651,22 @@ def phu_luc_a(n: Nguon) -> List[str]:
         rieng = {"hiep_bien": "Mô tả đặc điểm lúc vào; không đưa vào mô hình (mỗi người là đối chứng của chính mình)",
                  "lan_do": "Hiệu B − A của chu kỳ, gộp vào ước lượng từng người và ước lượng quần thể",
                  "ton_hai": "Số và tỷ lệ người có biến cố theo từng điều kiện (mô tả)"}
+    elif ma_bien_the(n) == "ecological":
+        ten_vai["thoi_gian"] = "Mẫu số của tỷ suất"
+        rieng = {"thoi_gian": "Đưa vào mô hình chính làm mẫu số của tỷ suất"}
+    elif BTTK.tu_doi_chung(getattr(n, "meta", None)):
+        ten_vai["bien_ghep"] = "Đặc điểm không đổi của người bệnh"
+        rieng = {"bo_ghep": "Điều kiện hoá mô hình chính theo từng người bệnh",
+                 "bien_ghep": "Tự triệt tiêu trong mô hình có điều kiện; dùng khi gán đa trị và mô tả mẫu"}
     dong += ["| Mục tiêu | Biến | Vai trò | Cách phân tích |", "|---|---|---|---|"]
     for r in n.ma_tran:
-        vai = r.get("vai_tro", "")
-        cach = {"ket_cuc_chinh": pp_chinh or "Mô hình chính", "phoi_nhiem": "Biến so sánh của mô hình chính",
-                "hiep_bien": "Đưa vào mô hình hiệu chỉnh", "mo_ta": "Thống kê mô tả",
-                "yeu_to": "Đưa vào mô hình yếu tố liên quan", "nhieu": "Đưa vào mô hình hiệu chỉnh",
-                "ket_cuc_phu": "Theo mục 4.9; diễn giải thăm dò",
-                "ton_hai": "Số và tỷ lệ người có biến cố theo từng nhóm (mô tả)",
-                "tuan_thu_de_cuong": "Xác định quần thể phân tích theo đề cương (phân tích độ nhạy)",
-                **rieng}.get(vai, "Theo kế hoạch phân tích")
-        dong.append(f"| {lam_sach(r.get('muc_tieu'))} | {lam_sach(r.get('khai_niem'))} | "
-                    f"{ten_vai.get(vai, 'Biến khác')} | {cach} |")
+        vai, ten_bien = r.get("vai_tro", ""), lam_sach(r.get("khai_niem"))
+        cach = (rieng.get(vai) or VAI_PHU_LUC_A.get(vai, ("", "Theo kế hoạch phân tích"))[1] or pp_chinh
+                or "Mô hình chính")
+        if vai == "dinh_nghia_thay_the":  # cùng khái niệm với định nghĩa chính ⇒ nêu biến nào thay (24/12/2026)
+            nhan = lam_sach(NHAN_BIEN.get(str(r.get("bien") or "").strip()))
+            ten_bien += f": {nhan}" if nhan and nhan.casefold() not in ten_bien.casefold() else ""
+        dong.append(f"| {lam_sach(r.get('muc_tieu'))} | {ten_bien} | {ten_vai.get(vai, 'Biến khác')} | {cach} |")
     return dong + [""]
 
 
@@ -3494,7 +3689,7 @@ def thong_tin_chung(n: Nguon) -> List[str]:
              # 22/11/2026 (SPIRIT 2025 mục 3b): địa chỉ liên hệ của đơn vị chủ trì — địa chỉ tổ chức, không phải PII
              *([f"| Địa chỉ liên hệ của đơn vị chủ trì | {lam_sach(adm.get('dia_chi_don_vi_chu_tri')) or CHAM} |"]
                if _co(adm.get("dia_chi_don_vi_chu_tri")) or n.thiet_ke == "rct" else []),
-             f"| Thiết kế | {ten_thiet_ke(n).capitalize() or CHAM} |",
+             f"| Thiết kế | {_hoa_dau(_ha_hoa_nhan_manh(ten_thiet_ke(n))) or CHAM} |",
              *([f"| Nguồn số liệu | {_hoa_dau(nguon_do_chinh(n))} |"] if nguon_do_chinh(n) else []),
              f"| Thời gian thực hiện | {thoi_gian or CHAM} |",
              f"| Kinh phí | {lam_sach(n.meta.get('budget') or n.s('resources', 'budget')) or CHAM} |",
@@ -3542,11 +3737,12 @@ def viet_tat(than: str) -> List[str]:
 
 
 def _pmid_phuong_phap_hoc() -> set:
-    """PMID tài liệu phương pháp/chuẩn mà hệ chèn (protocol_checklist_items.cap_doi_pmid_he_thong)."""
+    """PMID tài liệu phương pháp/chuẩn mà hệ dẫn: bảng căn cứ G3 (`cap_doi_pmid_he_thong`) và mọi mô-đun phương pháp
+    (`pmid_phuong_phap_cua_he`, 24/12/2026)."""
     try:
         import protocol_checklist_items as PCI  # noqa: PLC0415
 
-        return set(PCI.cap_doi_pmid_he_thong().values())
+        return {str(v) for v in PCI.cap_doi_pmid_he_thong().values()} | PCI.pmid_phuong_phap_cua_he()
     except ImportError:
         return set()
 
@@ -3587,9 +3783,8 @@ def dung_de_cuong(n: Nguon) -> str:
     tu_nhien = set(nhap.thu_tu)
     n.td = TrichDan(that.md, that.cho_phep)
     con_lai = [p for p in n.ung_vien if p not in tu_nhien]
-    pp = _pmid_phuong_phap_hoc()
-    n.pp_con_lai = [p for p in con_lai if p in pp]  # tài liệu phương pháp ⇒ mục cỡ mẫu (chương 4)
-    than = _than(n, [p for p in con_lai if p not in pp])
+    n.pp_con_lai = [p for p in con_lai if la_tai_lieu_phuong_phap(n, p)]  # tài liệu phương pháp ⇒ mục cỡ mẫu (chương 4)
+    than = _than(n, [p for p in con_lai if p not in n.pp_con_lai])
     tltk = n.td.danh_muc()
     than += ["# 7. TÀI LIỆU THAM KHẢO", ""] + (tltk or [f"Danh mục tài liệu tham khảo: {CHAM}"]) + [""]
     than += phu_luc_a(n)
@@ -3790,7 +3985,6 @@ def sinh(out_dir: Path, study: str, ghi: bool = False, khuon: Optional[bool] = N
         # 22/11/2026: khối ký bìa phụ theo đơn vị của chủ nhiệm khai trong hồ sơ (Viện/Trung tâm/trực thuộc bệnh viện)
         ket = KDC.chuyen(van, don_vi=KDC.don_vi_ho_so(n.meta))
         van, khuon_bao_cao = ket.md, ket.bao_cao + [f"⚠ {x}" for x in ket.canh_bao]
-    import chuan_trinh_bay as CTB  # noqa: PLC0415
 
     # cửa ra Markdown chung (06/12/2026): cùng lõi chuẩn chữ K11 với Word — .md, dấu bản máy và .docx dựng từ MỘT bản
     van = CTB.chuan_hoa_chu_vn(van)

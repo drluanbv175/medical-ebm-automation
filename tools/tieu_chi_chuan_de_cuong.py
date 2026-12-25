@@ -112,8 +112,12 @@ PP_THONG_KE = (r"hồi quy|kiểm định|chi bình phương|χ²|Mann|Wilcoxon|
                r"|phân tích gộp|hiệu ứng ngẫu nhiên")
 CONG_THUC_CO_MAU = r"công thức|Cochran|lực mẫu|độ chính xác|\bpower\b|Riley|\bEPV\b|n\s*=|toàn bộ|bão hoà|bão hòa"
 #: «điểm thời gian» (04/12/2026): cỡ mẫu của chuỗi thời gian ngắt quãng đếm điểm của chuỗi, không đếm người
-CO_MAU_CUOI = r"\d[\d.,]*\s*(người|bệnh nhân|đối tượng|hồ sơ|lượt|trường hợp|nghiên cứu|phỏng vấn|cặp|điểm thời gian)"
-THAM_SO_NGUON = r"\[\d+|tham khảo|nghiên cứu (trước|thử|của)"
+#: 25/12/2026: chuỗi ca đếm theo CA («N = 104 ca bệnh», «188 ca có biến cố»); «3 ca trực» không phải cỡ mẫu
+CO_MAU_CUOI = (r"\d[\d.,]*\s*(ca\b(?!\s+(?:trực|làm việc|mổ|kíp)\b)|"
+               r"người|bệnh nhân|đối tượng|hồ sơ|lượt|trường hợp|nghiên cứu|phỏng vấn|cặp|điểm thời gian)")
+#: 25/12/2026: «nghiên cứu thử nghiệm», «nghiên cứu của chúng tôi» không phải nguồn của một tham số
+THAM_SO_NGUON = (r"\[\d+|tham khảo|nghiên cứu (?:trước|thí điểm|thử(?!\s+nghiệm)|"
+                 r"của (?!chúng tôi|này|nhóm|đề tài))|PMID\s*:?\s*\d{6,9}|doi\s*:?\s*10\.")
 HAN_CHE = r"hạn chế|sai lệch|sai số"
 SUY_RONG = r"suy rộng|khái quát|giá trị ngoại|tính đại diện|áp dụng cho|chuyển giao"
 SO_DO = r"sơ đồ|lưu đồ"
@@ -126,6 +130,45 @@ CHIA_SE_DU_LIEU = (r"(dữ liệu (cá nhân|đã khử định danh|ở mức c
 CHIA_SE_MA = r"(mã (phân tích|lệnh|nguồn|lập trình)|script|code).{0,160}(chia sẻ|cung cấp|công bố|lưu|theo yêu cầu)"
 DANG_KY = r"ClinicalTrials\.gov|\bICTRP\b|PROSPERO|\bOSF\b|đăng ký (thử nghiệm|nghiên cứu|đề cương|trên)"
 DANG_KY_SO = r"số đăng ký|\bNCT\d|CRD\d|(sẽ|dự kiến) (được )?đăng ký|đăng ký.{0,60}trước khi"
+#: 25/12/2026 — tiêu chí của thử nghiệm ngẫu nhiên từng đạt nhờ khớp nhầm câu (đọc bằng chứng ở 14 kịch bản thử nghiệm):
+#: «người tạo trình tự» nhận mọi chữ «độc lập»/«người không tham gia», nên câu giấu phân bổ «… do người không tham gia
+#: tuyển giữ» là bằng chứng ở 10/14 hồ sơ; «phương pháp tạo» nhận chữ «phần mềm» của phần mềm thống kê; «quần thể phân
+#: tích» nhận «theo đề cương (per-protocol)» của danh sách độ nhạy. Nay người, việc TẠO và trình tự phải ở cùng câu.
+#: Hai lookbehind vì «độc lập» chứa «lập», «đào tạo» chứa «tạo»; người chỉ GIỮ hay MỞ phong bì không phải người tạo.
+_NGUOI_TAO = (r"(?:thống kê viên|nghiên cứu viên|nhân viên|cán bộ|điều phối viên|dược sĩ|kỹ thuật viên|"
+              r"chuyên (?:gia|viên)|người (?!tham gia|bệnh|được|dùng|nhận)|bên thứ ba|bộ phận|"
+              r"(?:đơn vị|trung tâm|phòng|nhóm) (?:thống kê|điều phối|thử nghiệm|quản lý|nghiên cứu|độc lập)|"
+              r"statistician|researcher|investigator|pharmacist|coordinator|programmer|\bstaff\b|\bperson\b|"
+              r"trials? unit|(?:coordinating|data|trial) cent(?:re|er))")
+_VIEC_TAO = (r"(?:\bsinh\b|(?<!đào )\btạo\b|(?<!độc )\blập\b|chuẩn bị|\bgenerat\w+|\bprepar\w+|"
+             r"\bcreat\w+)")
+_TRINH_TU = (r"(?:trình tự|danh sách|chuỗi|lịch (?:chuyển|phân bổ|ngẫu nhiên)|mã (?:phân bổ|ngẫu nhiên)|sequence|"
+             r"\blist\b|schedule)")
+_KHONG_CHI_GIU = r"(?:(?!\bgiữ\b|\bmở\b|\bheld\b|\bkept\b)[^.;\n])"
+NGUOI_TAO_TRINH_TU = (
+    _NGUOI_TAO + _KHONG_CHI_GIU + r"{0,100}?" + _VIEC_TAO + r"[^.;\n]{0,60}?" + _TRINH_TU + "|"
+    + _TRINH_TU + r"[^.;\n]{0,120}?\b(?:do|bởi|được|by)\b[^.;\n]{0,40}?" + _NGUOI_TAO + _KHONG_CHI_GIU + r"{0,80}?"
+    + _VIEC_TAO + "|"
+    + _TRINH_TU + r"[^.;\n]{0,60}?" + _VIEC_TAO + r"[^.;\n]{0,120}?\b(?:bởi|by)\b[^.;\n]{0,40}?" + _NGUOI_TAO)
+_CONG_CU_TAO = (r"(?:phần mềm|máy tính|bảng số ngẫu nhiên|(?:bốc|rút) thăm|computer|software|random[- ]number|"
+                r"(?:bằng|dùng) (?:R|SAS|Stata|SPSS|REDCap|Excel)\b)")
+_VIEC_NGAU_NHIEN = r"(?:ngẫu nhiên|trình tự|danh sách|chuỗi|phân bổ|lịch chuyển|\brandom\w*|allocation)"
+CACH_TAO_TRINH_TU = (_VIEC_NGAU_NHIEN + r"[^.;\n]{0,160}?" + _CONG_CU_TAO + "|"
+                     + _CONG_CU_TAO + r"[^.;\n]{0,120}?" + _VIEC_NGAU_NHIEN)
+GIAU_PHAN_BO = (r"giấu (?:phân bổ|trình tự|thứ tự)|phong bì|phân bổ trung tâm|"
+                r"(?:phân bổ|ngẫu nhiên)[^.;\n]{0,80}?qua (?:điện thoại|hệ thống|mạng|trang web)|"
+                r"qua (?:điện thoại|hệ thống)[^.;\n]{0,60}?(?:phân bổ|ngẫu nhiên)|"
+                r"(?:thứ tự|trình tự)[^.;\n]{0,60}?được giấu")
+#: tên cách phân tích theo quần thể; đứng một mình thì chưa nói đó là phân tích chính hay phân tích độ nhạy
+_THEO_QUAN_THE = r"(?:ý định điều trị|\bITT\b|intention[- ]to[- ]treat|theo đề cương|per[- ]protocol)"
+_MOI_NGUOI = (r"(?:(?:mọi|tất cả|toàn bộ) (?:những |các )?(?:người|đối tượng|bệnh nhân|cụm|phòng khám|cơ sở)|"
+              r"\ball (?:randomi[sz]ed |enrolled )?(?:participants|patients|clusters))")
+QUAN_THE_PHAN_TICH = (
+    r"quần thể phân tích(?: chính)?[\s*]*(?::|\bgồm\b|\blà\b|\bbao gồm\b)[\s*]*\w|"
+    r"(?:phân tích chính|quần thể (?:phân tích )?chính|primary analys[ei]s)[^.;\n]{0,120}?" + _THEO_QUAN_THE + "|"
+    + _THEO_QUAN_THE + r"(?:(?!độ nhạy|nhạy cảm|sensitivity)[^.;\n]){0,100}?(?:kết cục chính|phân tích chính|primary)|"
+    + _MOI_NGUOI + r"[^.;\n]{0,140}?(?:phân tích|analy[sz]\w+)[^.;\n]{0,80}?(?:theo|ở|trong|\bin\b|\bby\b|according)"
+    r"[^.;\n]{0,40}?(?:nhóm|trình tự|điều kiện|thứ tự|nhánh|\bgroups?\b|\barms?\b|sequence)")
 PPI = (r"(người bệnh|người dân|cộng đồng|công chúng|đại diện người bệnh).{0,60}(tham gia|góp ý|tư vấn) (vào |trong |"
        r"khi )?"
        r"(thiết kế|xây dựng|soạn|thực hiện|phổ biến|đề cương|bộ câu hỏi|nội dung|nghiên cứu)|\bPPI\b|"
@@ -320,13 +363,11 @@ _SPIRIT: Dict[str, tuple] = {
     "20": (("chon_mau", "quy_trinh", "co_mau"), "bat_buoc", "Nêu chiến lược tuyển để đạt cỡ mẫu.",
            (_y("chiến lược tuyển", r"tuyển (liên tiếp|chọn|mộ)|chiến lược tuyển|đạt (đủ )?cỡ mẫu"),)),
     "21a": (("ngau_nhien",), "bat_buoc", "Nêu ai tạo trình tự ngẫu nhiên và bằng phương pháp nào.",
-            (_y("phương pháp tạo trình tự", r"(tạo|sinh) (trình tự|danh sách|chuỗi)|phần mềm|máy tính|bảng số ngẫu "
-                                            r"nhiên"),
-             _y("người tạo", r"thống kê viên|người (độc lập|không tham gia)|độc lập"))),
+            (_y("phương pháp tạo trình tự", CACH_TAO_TRINH_TU), _y("người tạo", NGUOI_TAO_TRINH_TU))),
     "21b": (("ngau_nhien",), "bat_buoc", "Nêu kiểu ngẫu nhiên hoá (đơn/giới hạn) và yếu tố phân tầng.",
             (_y("kiểu ngẫu nhiên hoá", r"khối|ngẫu nhiên (đơn|giản đơn)|phân tầng|không phân tầng|tối thiểu hoá"),)),
     "22": (("ngau_nhien",), "bat_buoc", "Nêu cơ chế thực hiện và giấu trình tự phân bổ.",
-           (_y("giấu phân bổ", r"giấu (phân bổ|trình tự)|phong bì|phân bổ trung tâm|qua (điện thoại|hệ thống)"),)),
+           (_y("giấu phân bổ", GIAU_PHAN_BO),)),
     "23": (("ngau_nhien",), "bat_buoc", "Nêu người tuyển và người phân bổ có tiếp cận trình tự hay không.",
            (_y("kiểm soát tiếp cận trình tự", r"(tiếp cận|biết|giữ) (trình tự|danh sách)|người tuyển.{0,120}(không|"
                                               r"chỉ)|"
@@ -361,9 +402,7 @@ _SPIRIT: Dict[str, tuple] = {
     "27a": (("phan_tich",), "bat_buoc", "Nêu phương pháp thống kê so sánh các nhóm cho kết cục chính và phụ.",
             (_y("phương pháp thống kê", PP_THONG_KE), _y("kết cục chính", r"kết cục chính|phân tích chính"))),
     "27b": (("phan_tich",), "bat_buoc", "Định nghĩa quần thể của từng phân tích (vd theo ý định điều trị).",
-            (_y("quần thể phân tích", r"ý định điều trị|\bITT\b|theo đề cương|per[- ]protocol|(mọi|tất cả) (người|đối "
-                                      r"tượng)"
-                                     r" (được )?(ngẫu nhiên|phân bổ)"),)),
+            (_y("quần thể phân tích", QUAN_THE_PHAN_TICH),)),
     "27c": (("phan_tich",), "bat_buoc", "Nêu cách xử lý dữ liệu thiếu trong phân tích.",
             (_y("dữ liệu thiếu", DU_LIEU_THIEU), _y("phương pháp xử lý", XU_LY_THIEU)), None, "", True),
     "27d": (("phan_tich", "du_kien_kq"), "bat_buoc", "Nêu phương pháp các phân tích bổ sung (phân nhóm, độ nhạy).",

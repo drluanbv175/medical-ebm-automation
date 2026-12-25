@@ -223,7 +223,7 @@ def write_g5_toolkit(
                     "Variable / Field Name": name,
                     "Form Name": "research",
                     "Field Type": field_type,
-                    "Field Label": name,
+                    "Field Label": NHAN_BIEN.get(name, name),
                     "Choices, Calculations, OR Slider Labels": choices,
                     "Text Validation Type OR Show Slider Number": validation,
                     "Text Validation Min": minimum,
@@ -326,6 +326,17 @@ def write_g5_toolkit(
     return dictionary_path
 
 
+# 25/12/2026: từ điển của đề tài thật luôn có nhãn. Đồ gá cũ ghi nhãn = tên cột nên bản nộp in «study_subject_id; age;
+# sex…» mà không phép thử nào thấy; G7-AUTO-05 nay đếm tên biến máy trong bản nộp.
+NHAN_BIEN = {
+    "record_id": "Mã bản ghi", "study_subject_id": "Mã người tham gia", "age": "Tuổi (năm)", "sex": "Giới",
+    "group": "Nhóm nghiên cứu", "exposure": "Phơi nhiễm", "exposure_var": "Nhóm can thiệp X hay chăm sóc chuẩn",
+    "primary_outcome": "Điểm số Y tại tuần 12", "outcome_cont": "Kết cục liên tục", "outcome_bin": "Kết cục nhị phân",
+    "outcome_score": "Điểm kết cục", "bmi": "Chỉ số khối cơ thể (kg/m²)", "follow_time": "Thời gian theo dõi (tháng)",
+    "event_flag": "Biến cố",
+}
+
+
 def _ghi_nguon_bien_fixture(out_dir: Path, study: str, rows) -> None:
     """Bộ biến G3 + phiếu thu thập KHỚP từ điển fixture (15/11/2026).
 
@@ -346,7 +357,7 @@ def _ghi_nguon_bien_fixture(out_dir: Path, study: str, rows) -> None:
             hop_le = f"{minimum or '…'}–{maximum or '…'}"
         else:
             hop_le = "—"
-        dong.append(f"| {name} | {name} | {kieu} | {hop_le} |")
+        dong.append(f"| {name} | {NHAN_BIEN.get(name, name)} | {kieu} | {hop_le} |")
     (out_dir / f"G3_BO_BIEN_SO_{study}.md").write_text(
         f"# Bộ biến số G3 — {study} (fixture)\n\n| Tên biến | Nhãn | Loại | Giá trị hợp lệ |\n|---|---|---|---|\n"
         + "\n".join(dong) + "\n",
@@ -606,6 +617,19 @@ def khai_nguong_sai_nhap_lieu(out_dir: Path, nguong: Optional[dict] = None) -> N
     p.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
 
 
+def khai_thoi_gian_thu_thap(out_dir: Path) -> None:
+    """Ghi gate_params.G5.thoi_gian_thu_thap như chủ nhiệm khai trước khi khoá dữ liệu (24/12/2026): kỳ thu thập THẬT
+    nằm sau ngày Hội đồng duyệt ở `ky_g2_hien_dai` và trước ngày khoá; thử nghiệm khai thêm ngày tuyển người cuối.
+    Khoảng dự kiến của đề cương fixture (2027–2028) không được in như kỳ đã diễn ra. Đã khai thì giữ nguyên."""
+    p = Path(out_dir) / "study_meta.json"
+    meta, hom_nay = _doc_json(p), date.today()
+    khai = {"tu": (hom_nay - timedelta(days=20)).isoformat(), "den": (hom_nay - timedelta(days=1)).isoformat()}
+    if _doc_json(Path(out_dir) / "G2_checkpoint.json").get("g2_registration") == DANG_KY_THU_RCT["registration_id"]:
+        khai = {**khai, "tu": DANG_KY_THU_RCT["first_enrolment_date"], "tuyen_den": "2026-05-31"}
+    meta.setdefault("gate_params", {}).setdefault("G5", {}).setdefault("thoi_gian_thu_thap", khai)
+    p.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
+
+
 #: Phán xét ROB-ME 2023 mẫu của nhóm tổng quan cho phép gộp chính (G6-AUTO-18, 15/12/2026) — fixture hợp lệ của
 #: tổng quan có gộp phải khai, như thống kê viên bật mô hình chính; máy không tự gán mức.
 ROB_ME_FIXTURE = [{
@@ -754,6 +778,7 @@ def prepare_locked_g5_study(
         query_resolutions_path=query_resolutions_path,
     )
     out_dir = ctx["out_dir"]
+    khai_thoi_gian_thu_thap(out_dir)
     if truoc_khi_khoa is not None:
         truoc_khi_khoa(out_dir)
     manifest = lock_g5_fixture(study, ctx, exports_root=exports_root, repo_root=repo_root)

@@ -241,7 +241,9 @@ def test_khong_ai_thieu_du_lieu_thi_noi_khong_can_gan(loai):
 
 def test_co_nguoi_bi_loai_ma_sap_dinh_gan_thi_cho_thong_ke_vien():
     van = "\n".join(G7._dong_thieu_dac_thu(_tom_thieu(37), MI_SAP))
-    assert "vì thiếu dữ liệu: 37" in van and "`egfr` (37 người)" in van and "`tuoi`" not in van
+    # 25/12/2026 (STROBE 14b đòi số thiếu của TỪNG biến): biến đủ dữ liệu được nói là không thiếu, không bị kể là thiếu
+    assert "vì thiếu dữ liệu: 37" in van and "`egfr` (37 người)" in van
+    assert "`tuoi` không thiếu" in van and "`tuoi` (" not in van
     assert "[CẦN THỐNG KÊ VIÊN" in van
     assert "[CẦN THỐNG KÊ" not in "\n".join(G7._dong_thieu_dac_thu(_tom_thieu(37), {"du_lieu_thieu": "Ca đầy đủ"}))
     assert G7._dong_thieu_dac_thu(_tom_thieu(37, "gop"), MI_SAP) == []  # loại hình khác có câu riêng
@@ -255,7 +257,7 @@ def test_thiet_ke_quan_sat_dac_thu_ke_du_lieu_thieu_theo_don_vi(loai, don_vi):
     """STROBE 14b: không ai bị loại vẫn phải nói rõ; đơn vị theo hàng dữ liệu của phân tích."""
     khong = "\n".join(G7._dong_thieu_dac_thu(_tom_thieu(0, loai), {"du_lieu_thieu": "Ca đầy đủ"}))
     assert khong.startswith(f"Không {don_vi} nào thiếu dữ liệu ở các biến của phân tích chính")
-    assert re.search(TC._GHI_DE[("STROBE 2007", "14b")]["yeu_to"][0].mau, khong)
+    assert re.search(TC._GHI_DE[("STROBE 2007", "14b")]["yeu_to"][0].mau, khong, re.IGNORECASE)  # như bộ chấm K18
     co = "\n".join(G7._dong_thieu_dac_thu(_tom_thieu(37, loai), {"du_lieu_thieu": "Ca đầy đủ"}))
     assert co.startswith(f"Số {don_vi} không vào phân tích chính vì thiếu dữ liệu: 37") and f"(37 {don_vi})" in co
 
@@ -264,18 +266,32 @@ def test_ket_qua_mang_cau_du_lieu_thieu_va_ten_bang_mo_hinh():
     tt = {**_dac_thu(), **_tom_thieu(0), "table1": {}}
     kq = G7.dung_ket_qua_tu_g6({"hop_le": True, "tom_tat": tt, "nguon": "x", "van_ban": json.dumps(tt)}, sap=MI_SAP)
     assert kq["da_dung"] and any("Không người nào thiếu dữ liệu" in d for d in kq["s1"]), kq
+    # 25/12/2026: sổ luồng kể người bị loại ở bước trước, nên câu «không ai thiếu» phải nói trong số ai
+    assert any(f"trong số {tt['n_total']} người được phân tích" in G7.hien_so_g6(d) for d in kq["s1"]), kq["s1"]
     assert any("tỷ số chênh của từng yếu tố dự báo" in d for d in kq["s3"])
 
 
 @pytest.mark.parametrize("tk, tom_tat, muc", [("prediction", "Predictors", "Yếu tố dự báo"),
                                               ("diagnostic", "Index test", "Xét nghiệm đánh giá"),
-                                              ("cohort", "Intervention/Exposure", "Phơi nhiễm/Can thiệp")])
+                                              ("cohort", "Exposure", "Phơi nhiễm"),
+                                              ("case_control", "Exposure", "Phơi nhiễm"),
+                                              ("rct", "Intervention", "Can thiệp")])
 def test_nhan_phoi_nhiem_theo_thiet_ke(tk, tom_tat, muc):
     from tests.test_g7_khung_thiet_ke_20261123 import _sinh  # noqa: PLC0415 — chung bộ tham số bản thảo tối thiểu
 
     van = _sinh(tk)
     assert f"**{tom_tat}:**" in van and f"**§3 {muc}:**" in van
-    assert ("Mô tả can thiệp/phơi nhiễm" in van) == (tk == "cohort")
+    assert "Mô tả can thiệp/phơi nhiễm" not in van and "Intervention/Exposure" not in van
+
+
+@pytest.mark.parametrize("tk, bt, nhan", [
+    ("cohort", "before_after", "Can thiệp"), ("cohort", "interrupted_time_series", "Can thiệp"),
+    ("cohort", "competing_risks", "Phơi nhiễm"), ("non_randomized", "", "Can thiệp"),
+    ("cross_sectional", "case_series", "Phơi nhiễm/Can thiệp"), ("sr_ma", "", "Phơi nhiễm/Can thiệp")])
+def test_nhan_phoi_nhiem_theo_bien_the(tk, bt, nhan):
+    """25/12/2026: mọi bài thử nghiệm và quan sát từng dùng chung một nhãn «Can thiệp/phơi nhiễm»; đánh giá một chương
+    trình trên mã thuần tập là can thiệp, không phải phơi nhiễm."""
+    assert G7.nhan_phoi_nhiem_g7(tk, bt)[1] == nhan
 
 
 def test_ban_nop_bo_muc_co_che_khong_ap_dung():
@@ -324,6 +340,13 @@ def test_cau_thieu_ket_cuc_vao_ban_thao_theo_thiet_ke(tmp_path, tk, co):
                                        newline="\n")
     han_che = "".join(G7.khoi_chuan_bao_cao_g7(d, "X", tk)["ban_luan_han_che"])
     assert ("66 trong 966 người" in han_che) is co
+
+
+def test_nguoi_thieu_bien_khac_cua_mo_hinh_cung_duoc_ban_o_han_che(tmp_path):
+    ly_do = "Thiếu dữ liệu kết cục chính: 6; Thiếu biến khác của phân tích chính: 10; Lý do khác: 0"
+    d = _so_luong(tmp_path, ly_do, 16, 219)
+    [cau] = G7.han_che_thieu_ket_cuc_g7(d, "X", "")
+    assert cau.startswith("16 trong 219 người") and "và thiếu biến khác của phân tích chính" in cau
 
 
 def test_khong_ai_thieu_ket_cuc_thi_khong_them_cau(tmp_path):
@@ -385,7 +408,7 @@ def test_ten_bang_va_hinh_bo_ly_do_dai():
 
 def test_ten_bien_may_cua_bai_du_bao():
     nhan = {"lvef": {"nhan": "Phân suất tống máu thất trái (%)"}, "ntprobnp": {"nhan": "NT-proBNP (pg/mL)"}}
-    assert BN._doi_khoi_ten_may("Theo lvef (Phân suất tống máu).", nhan, {}) == "Theo Phân suất tống máu."
+    assert BN._doi_khoi_ten_may("Theo lvef (Phân suất tống máu).", nhan, {}) == "Theo phân suất tống máu."
     assert BN._doi_khoi_ten_may("thay thế yếu tố dự báo ntprobnp: bỏ biến", nhan, {}).startswith(
         "thay thế yếu tố dự báo NT-proBNP:")
     assert "yếu tố dự báo creatinin:" in BN._doi_khoi_ten_may("yếu tố dự báo creatinin: bỏ", nhan, {})

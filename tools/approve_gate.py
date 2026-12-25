@@ -449,6 +449,10 @@ def _prepare_g2_attestation(
             and args.g2_registration_date > args.g2_first_enrolment_date
         ):
             errors.append("Ngày đăng ký không được muộn hơn ngày tuyển đầu tiên")
+        if G2Q.tuyen_truoc_chap_thuan(G2Q._parse_iso_date(args.g2_first_enrolment_date),
+                                      G2Q._parse_iso_date(args.g2_approval_date),
+                                      G2Q._g2_meta(GC.load_study_meta(study_dir))):
+            errors.append(G2Q.LOI_TUYEN_TRUOC_CHAP_THUAN)
     if design_code == "sr_ma":
         if not args.g2_first_search_date:
             errors.append("SR/MA phải có --g2-first-search-date")

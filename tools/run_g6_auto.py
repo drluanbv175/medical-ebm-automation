@@ -5033,7 +5033,8 @@ def generate_artifact(study, topic, design_code, reporting_std,
                          + " có trọng số của nhóm")
     elif v.get("nhi_thuc_am"):  # 06/12/2026 (M4): cùng cờ với R_ANALYSIS_MAP_FUNC
         analysis_name = (f"Kết cục đếm — {dac_thu['phuong_phap']}; ước lượng chính là tỷ số tỷ suất (IRR) của nhóm"
-                         + (" hiệu chỉnh " + ", ".join(v.get("covariates")) if v.get("covariates") else ""))
+                         + (" hiệu chỉnh " + ", ".join(f"`{x}`" for x in v["covariates"]) if v.get("covariates")
+                            else ""))
     elif v.get("dong_thuan"):  # 06/12/2026 (M5): cùng cờ với R_ANALYSIS_MAP_FUNC
         analysis_name = (f"Đồng thuận hai phương pháp đo — {dac_thu['phuong_phap']}; ước lượng chính là độ chệch và "
                          "giới hạn đồng thuận 95% kèm KTC")

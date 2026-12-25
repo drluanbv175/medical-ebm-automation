@@ -416,11 +416,12 @@ def ve_spline(x, y, dich: Path, ten_x: str, kem=None, so_nut: int = 4, tham_chie
     ylab = ("Hiệu số so với tham chiếu" if vi else "Difference vs reference") if tuyen_tinh else \
         ("Tỷ số chênh so với tham chiếu (thang log)" if vi else "Odds ratio vs reference (log scale)")
     ax.set_ylabel(ylab)
+    ten_giua = [BC.nhan_giua_cau(t) for t in ten_kem] if vi else ten_kem
     chu = [f"{'Tham chiếu' if vi else 'Reference'}: {ten_x} = {BC.so_gon(s['tham_chieu'], 1, ngon_ngu)}",
            f"{'Phi tuyến' if vi else 'Non-linearity'}: χ² = {so(s['phi_tuyen']['chi2'], 2, ngon_ngu)} "
            f"(df = {s['phi_tuyen']['df']}), {BC.p_chu(s['phi_tuyen']['p'], ngon_ngu)}",
            f"{len(s['nut'])} {'nút (|)' if vi else 'knots (|)'}" + (
-               (f"; {'hiệu chỉnh' if vi else 'adjusted for'}: {chu_kem or ', '.join(ten_kem)}") if ten_kem else "")]
+               (f"; {'hiệu chỉnh' if vi else 'adjusted for'}: {chu_kem or ', '.join(ten_giua)}") if ten_kem else "")]
     # trên khung, không đè lên dải khoảng tin cậy
     ax.text(0.0, 1.02, "\n".join(BC.xuong_dong(c, 96) for c in chu), transform=ax.transAxes, va="bottom", fontsize=7.6)
     axh.hist(x, bins=30, color="#9aa7b5", edgecolor="white", lw=0.3)
@@ -509,9 +510,10 @@ def ve_xac_suat_thu_tu(y_goc: Sequence[str], x, dich: Path, ten_x: str, kem=None
     h, lab = ax.get_legend_handles_labels()
     ax.legend(h[::-1], lab[::-1], frameon=False, fontsize=7.8, loc="center left", bbox_to_anchor=(1.01, 0.5))
     OR = math.exp(m["beta"][0])
-    co_dinh = chu_kem or ", ".join(f"{t} = {so(v, 2, ngon_ngu)}" for t, v in zip(ten_kem, gk))
+    co_dinh = chu_kem or ", ".join(f"{BC.nhan_giua_cau(t) if vi else t} = {so(v, 2, ngon_ngu)}"
+                                     for t, v in zip(ten_kem, gk))
     ax.set_title(BC.xuong_dong(
-        (f"OR chung theo mỗi đơn vị {ten_x} = {so(OR, 3, ngon_ngu)}" if vi else
+        (f"OR chung theo mỗi đơn vị {BC.nhan_giua_cau(ten_x)} = {so(OR, 3, ngon_ngu)}" if vi else
          f"Common OR per unit {ten_x} = {so(OR, 3, ngon_ngu)}")
         + (f"; {'cố định' if vi else 'fixed'} {co_dinh}" if gk.size else ""), 84), fontsize=8.5)
     kq = {"loai": "xac_suat_thu_tu", "muc": muc, "mo_hinh": m, "x": xs.tolist(), "xac_suat": P.tolist(),

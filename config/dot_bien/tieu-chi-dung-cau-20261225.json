@@ -1,0 +1,221 @@
+{
+ "ghi_chu": "25/12/2026 — dấu «đã báo cáo» của bảng chuẩn chỉ đặt trên câu mang nội dung của mục; mỗi đột biến trả lại một cách khớp nhầm đã gặp.",
+ "dot_bien": [
+  {
+   "ma": "DCB-NGUOI-TAO",
+   "chot": "[Bảng chuẩn khớp đúng câu 25/12] người giữ danh sách được nhận là người tạo trình tự",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "\nNGUOI_TAO_TRINH_TU = (",
+   "moi": "\nNGUOI_TAO_TRINH_TU = r\"người không tham gia|\" + (",
+   "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py::test_mau_chi_nhan_cau_mang_noi_dung[NGUOI_TAO_TRINH_TU]"
+  },
+  {
+   "ma": "DCB-CACH-TAO",
+   "chot": "[Bảng chuẩn khớp đúng câu 25/12] máy tính bảng được nhận là cách tạo trình tự",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "\nCACH_TAO_TRINH_TU = (",
+   "moi": "\nCACH_TAO_TRINH_TU = r\"máy tính|phần mềm|\" + (",
+   "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py::test_mau_chi_nhan_cau_mang_noi_dung[CACH_TAO_TRINH_TU]"
+  },
+  {
+   "ma": "DCB-GIAU",
+   "chot": "[Bảng chuẩn khớp đúng câu 25/12] tái khám qua điện thoại được nhận là giấu phân bổ",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "\nGIAU_PHAN_BO = (",
+   "moi": "\nGIAU_PHAN_BO = r\"qua điện thoại|qua hệ thống|\" + (",
+   "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py::test_mau_chi_nhan_cau_mang_noi_dung[GIAU_PHAN_BO]"
+  },
+  {
+   "ma": "DCB-QUAN-THE",
+   "chot": "[Bảng chuẩn khớp đúng câu 25/12] độ nhạy theo đề cương được nhận là quần thể phân tích",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "\nQUAN_THE_PHAN_TICH = (",
+   "moi": "\nQUAN_THE_PHAN_TICH = r\"per-protocol|ngẫu nhiên hoá|\" + (",
+   "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py::test_mau_chi_nhan_cau_mang_noi_dung[QUAN_THE_PHAN_TICH]"
+  },
+  {
+   "ma": "DCB-NGAY-DK",
+   "chot": "[Bảng chuẩn khớp đúng câu 25/12] ngày quyết định đạo đức được nhận là ngày đăng ký",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "\nNGAY_DK = (",
+   "moi": "\nNGAY_DK = r\"đăng ký[^\\n]*?\\d{1,2}/\\d{1,2}/\\d{4}|\" + (",
+   "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py::test_mau_chi_nhan_cau_mang_noi_dung[NGAY_DK]"
+  },
+  {
+   "ma": "DCB-DUONG-DAN",
+   "chot": "[Bảng chuẩn khớp đúng câu 25/12] đường dẫn PubMed được nhận là bản ghi đăng ký",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "\nDUONG_DAN_DK = (",
+   "moi": "\nDUONG_DAN_DK = r\"https?://\\S+|\" + (",
+   "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py::test_mau_chi_nhan_cau_mang_noi_dung[DUONG_DAN_DK]"
+  },
+  {
+   "ma": "DCB-THAM-SO",
+   "chot": "[Bảng chuẩn khớp đúng câu 25/12] cỡ mẫu không dẫn nguồn vẫn đạt",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "\nTHAM_SO_CO_NGUON_BT = (",
+   "moi": "\nTHAM_SO_CO_NGUON_BT = r\"Cỡ mẫu|\" + (",
+   "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py::test_mau_chi_nhan_cau_mang_noi_dung[THAM_SO_CO_NGUON_BT]"
+  },
+  {
+   "ma": "DCB-TAC-HAI",
+   "chot": "[Bảng chuẩn khớp đúng câu 25/12] câu ghi biến cố được nhận là mục tiêu về tác hại",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "\nMUC_TIEU_TAC_HAI = (",
+   "moi": "\nMUC_TIEU_TAC_HAI = r\"biến cố bất lợi|\" + (",
+   "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py::test_mau_chi_nhan_cau_mang_noi_dung[MUC_TIEU_TAC_HAI]"
+  },
+  {
+   "ma": "DCB-LIEU",
+   "chot": "[Bảng chuẩn khớp đúng câu 25/12] can thiệp không nêu liều vẫn đạt",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "\nLIEU_CAN_THIEP = (",
+   "moi": "\nLIEU_CAN_THIEP = r\"nhóm can thiệp nhận|\" + (",
+   "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py::test_mau_chi_nhan_cau_mang_noi_dung[LIEU_CAN_THIEP]"
+  },
+  {
+   "ma": "DCB-LAM-MU",
+   "chot": "[Bảng chuẩn khớp đúng câu 25/12] nói «mù đôi» mà không nói ai không biết vẫn đạt",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "\nAI_LAM_MU = (",
+   "moi": "\nAI_LAM_MU = r\"mù đôi|\" + (",
+   "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py::test_mau_chi_nhan_cau_mang_noi_dung[AI_LAM_MU]"
+  },
+  {
+   "ma": "DCB-PP-CHINH",
+   "chot": "[Bảng chuẩn khớp đúng câu 25/12] tên kết cục chính được nhận là phương pháp phân tích",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "\nPP_KET_CUC_CHINH = (",
+   "moi": "\nPP_KET_CUC_CHINH = r\"Kết cục chính|\" + (",
+   "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py::test_mau_chi_nhan_cau_mang_noi_dung[PP_KET_CUC_CHINH]"
+  },
+  {
+   "ma": "DCB-DINH-TRUOC",
+   "chot": "[Bảng chuẩn khớp đúng câu 25/12] phân nhóm không nói định trước vẫn đạt",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "\nBO_SUNG_DINH_TRUOC = (",
+   "moi": "\nBO_SUNG_DINH_TRUOC = r\"phân nhóm|\" + (",
+   "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py::test_mau_chi_nhan_cau_mang_noi_dung[BO_SUNG_DINH_TRUOC]"
+  },
+  {
+   "ma": "DCB-THUC-HIEN",
+   "chot": "[Bảng chuẩn khớp đúng câu 25/12] độ nhạy lọc theo tuân thủ được nhận là mức tuân thủ thật",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "\nTHUC_HIEN_THUC_TE = (",
+   "moi": "\nTHUC_HIEN_THUC_TE = r\"tuân thủ[^.\\n]*\\d|\" + (",
+   "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py::test_mau_chi_nhan_cau_mang_noi_dung[THUC_HIEN_THUC_TE]"
+  },
+  {
+   "ma": "DCB-BANG-NEN",
+   "chot": "[Bảng chuẩn khớp đúng câu 25/12] bảng một cột được nhận là đặc điểm nền theo nhóm",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "\nBANG_NEN_THEO_NHOM = (",
+   "moi": "\nBANG_NEN_THEO_NHOM = r\"N\\s*=\\s*\\d|\" + (",
+   "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py::test_mau_chi_nhan_cau_mang_noi_dung[BANG_NEN_THEO_NHOM]"
+  },
+  {
+   "ma": "DCB-THIEU",
+   "chot": "[Bảng chuẩn khớp đúng câu 25/12] số người đủ dữ liệu được nhận là số thiếu theo từng biến",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "\nTHIEU_TUNG_BIEN = (",
+   "moi": "\nTHIEU_TUNG_BIEN = r\"dữ liệu thiếu|đủ dữ liệu|\" + (",
+   "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py::test_mau_chi_nhan_cau_mang_noi_dung[THIEU_TUNG_BIEN]"
+  },
+  {
+   "ma": "DCB-THEO-DOI",
+   "chot": "[Bảng chuẩn khớp đúng câu 25/12] nhắc thời gian theo dõi mà không có số vẫn đạt",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "\nTHEO_DOI_CO_SO = (",
+   "moi": "\nTHEO_DOI_CO_SO = r\"thời gian theo dõi|\" + (",
+   "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py::test_mau_chi_nhan_cau_mang_noi_dung[THEO_DOI_CO_SO]"
+  },
+  {
+   "ma": "DCB-BIEN-CO",
+   "chot": "[Bảng chuẩn khớp đúng câu 25/12] nhắc biến cố mà không có số vẫn đạt",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "\nBIEN_CO_CO_SO = (",
+   "moi": "\nBIEN_CO_CO_SO = r\"biến cố|\" + (",
+   "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py::test_mau_chi_nhan_cau_mang_noi_dung[BIEN_CO_CO_SO]"
+  },
+  {
+   "ma": "DCB-THO",
+   "chot": "[Bảng chuẩn khớp đúng câu 25/12] p chưa hiệu chỉnh đa so sánh được nhận là ước lượng thô",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "\nUOC_LUONG_THO = ",
+   "moi": "\nUOC_LUONG_THO = r\"chưa hiệu chỉnh|\" + ",
+   "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py::test_mau_chi_nhan_cau_mang_noi_dung[UOC_LUONG_THO]"
+  },
+  {
+   "ma": "DCB-HIEU-CHINH",
+   "chot": "[Bảng chuẩn khớp đúng câu 25/12] ước lượng chưa hiệu chỉnh được nhận là đã hiệu chỉnh",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "\nUOC_LUONG_HIEU_CHINH = (",
+   "moi": "\nUOC_LUONG_HIEU_CHINH = r\"hiệu chỉnh|adjusted|\" + (",
+   "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py::test_mau_chi_nhan_cau_mang_noi_dung[UOC_LUONG_HIEU_CHINH]"
+  },
+  {
+   "ma": "DCB-BIEN-HC",
+   "chot": "[Bảng chuẩn khớp đúng câu 25/12] hiệu chỉnh đa so sánh được nhận là biến hiệu chỉnh",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "\nBIEN_HIEU_CHINH = (",
+   "moi": "\nBIEN_HIEU_CHINH = r\"hiệu chỉnh cho|\" + (",
+   "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py::test_mau_chi_nhan_cau_mang_noi_dung[BIEN_HIEU_CHINH]"
+  },
+  {
+   "ma": "DCB-RANH-GIOI",
+   "chot": "[Bảng chuẩn khớp đúng câu 25/12] tiêu chuẩn chọn theo tuổi được nhận là ranh giới nhóm",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "\nRANH_GIOI_NHOM = (",
+   "moi": "\nRANH_GIOI_NHOM = r\"nhóm[^\\n]*\\d|\" + (",
+   "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py::test_mau_chi_nhan_cau_mang_noi_dung[RANH_GIOI_NHOM]"
+  },
+  {
+   "ma": "DCB-TUNG-NC",
+   "chot": "[Bảng chuẩn khớp đúng câu 25/12] tổng hợp tường thuật được nhận là trình bày từng nghiên cứu",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "\nBIEU_DIEN_TUNG_NC = (",
+   "moi": "\nBIEU_DIEN_TUNG_NC = r\"kết quả|\" + (",
+   "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py::test_mau_chi_nhan_cau_mang_noi_dung[BIEU_DIEN_TUNG_NC]"
+  },
+  {
+   "ma": "DCB-NGUOI-PT",
+   "chot": "[Bảng chuẩn khớp đúng câu 25/12] nói mã hoá mà không nói mấy người vẫn đạt",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "\nNGUOI_PHAN_TICH_DT = (",
+   "moi": "\nNGUOI_PHAN_TICH_DT = r\"mã hoá|Phân tích|\" + (",
+   "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py::test_mau_chi_nhan_cau_mang_noi_dung[NGUOI_PHAN_TICH_DT]"
+  },
+  {
+   "ma": "DCB-SO-NGUOI",
+   "chot": "[Bảng chuẩn khớp đúng câu 25/12] số người dự kiến được nhận là số người đã tham gia",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "\nSO_NGUOI_DA_THAM_GIA = (",
+   "moi": "\nSO_NGUOI_DA_THAM_GIA = r\"\\d+ người|\" + (",
+   "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py::test_mau_chi_nhan_cau_mang_noi_dung[SO_NGUOI_DA_THAM_GIA]"
+  },
+  {
+   "ma": "DCB-PHAN-NHOM",
+   "chot": "[Bảng chuẩn khớp đúng câu 25/12] phân nhóm theo giới được nhận là chia nhóm biến liên tục",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "\nPHAN_NHOM_LIEN_TUC = (",
+   "moi": "\nPHAN_NHOM_LIEN_TUC = r\"Phân nhóm|tứ phân vị|\" + (",
+   "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py::test_mau_chi_nhan_cau_mang_noi_dung[PHAN_NHOM_LIEN_TUC]"
+  },
+  {
+   "ma": "DCB-CO-MAU-CA",
+   "chot": "[Chuẩn đúng câu 25/12] cỡ mẫu đếm theo ca bệnh cũng là cỡ mẫu cuối cùng",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "CO_MAU_CUOI = (r\"\\d[\\d.,]*\\s*(ca\\b(?!\\s+(?:trực|làm việc|mổ|kíp)\\b)|\"",
+   "moi": "CO_MAU_CUOI = (r\"\\d[\\d.,]*\\s*(\"",
+   "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py"
+  },
+  {
+   "ma": "DCB-CO-MAU-CA-TRUC",
+   "chot": "[Chuẩn đúng câu 25/12] ca trực, ca làm việc không phải cỡ mẫu",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "CO_MAU_CUOI = (r\"\\d[\\d.,]*\\s*(ca\\b(?!\\s+(?:trực|làm việc|mổ|kíp)\\b)|\"",
+   "moi": "CO_MAU_CUOI = (r\"\\d[\\d.,]*\\s*(ca\\b|\"",
+   "test": "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py"
+  }
+ ]
+}

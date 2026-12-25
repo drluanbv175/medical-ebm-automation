@@ -54,7 +54,7 @@ SAI_LECH_PI: Dict[str, List[Dict[str, str]]] = {
          "bien_phap": "Định nghĩa phơi nhiễm bằng ít nhất 80% số ngày có thuốc theo đơn cấp trong 12 tháng",
          "chieu": "Phân loại sai không phân biệt theo kết cục kéo ước lượng về giá trị 1 (thấp hơn thực tế)"},
         {"sai_lech": "Sai lệch thông tin do mã chẩn đoán gãy xương",
-         "bien_phap": "Kiểm 10% hồ sơ biến cố bằng phim X-quang",
+         "bien_phap": "Đối chiếu mã chẩn đoán với phim X-quang trong hồ sơ",
          "chieu": "Ghi mã thiếu như nhau ở hai nhóm làm nguy cơ tương đối được ước lượng thấp hơn thực tế"},
         {"sai_lech": "Sai lệch do mất theo dõi khi người bệnh chuyển nơi khám",
          "bien_phap": "Không loại ai theo thời gian theo dõi; gán đa trị kết cục thiếu; phân tích độ nhạy loại "
@@ -573,10 +573,9 @@ def kich_ban_them(vi: Callable[[str], str], tien_to: str, hom_nay: str = "<HOM_N
                 "confirmed_n": 900, "dropout": 0.05, "alpha": 0.05,
                 "hypothesis_type": "descriptive_precision",
                 "confirmed_n_method": ("pmsampsize theo Riley 2020 (BMJ 2020;368:m441, PMID 32188600), kết cục nhị "
-                                       "phân: 10 tham số dự báo, tỷ lệ biến cố 20%, R²_CS giả định 0,095 (15% R²_CS "
-                                       "tối "
-                                       "đa — khuyến nghị thận trọng khi chưa có mô hình trước), co rút 0,9 ⇒ N tối "
-                                       "thiểu 898 (~180 biến cố, EPP ≈ 18); chốt 900"),
+                                       "phân: 10 tham số dự báo, tỷ lệ biến cố 20%, R² Cox–Snell giả định 0,095 (15% "
+                                       "trị tối đa, mức thận trọng khi chưa có mô hình trước), hệ số co rút 0,9 ⇒ N "
+                                       "tối thiểu 898 (khoảng 180 biến cố, 18 biến cố cho mỗi tham số); chốt 900"),
                 "dropout_source": vi("Giả định 5% mất dấu trong 12 tháng — chưa có nguồn y văn"),
                 **_CO_XAC_NHAN_G3,
                 "powered_for_outcome": kc_db["name"],
@@ -1051,12 +1050,14 @@ def _ho_so_bien_6() -> Dict[str, Dict[str, list]]:
 
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════ hồ sơ trọn vòng
-# Hồ sơ của từng vai sau G3 (G2 trở đi) — dùng bởi `gia_lap_tron_vong.py`. Ngày tương đối «<HOM_NAY>»/«<+30>» thay lúc
-# chạy. Tham số ký của Hội đồng là ô CHỈ CÓ SAU phê duyệt (số, ngày) — giá trị giả lập.
+# Hồ sơ của từng vai sau G3 (G2 trở đi) — dùng bởi `gia_lap_tron_vong.py`. Ngày tương đối «<HOM_NAY>», «<+30>»,
+# «<BAT_DAU-21>» (ngày bắt đầu thu thập của đề tài giả lập trừ 21 ngày) thay lúc chạy. Tham số ký của Hội đồng là ô
+# CHỈ CÓ SAU phê duyệt (số, ngày) — giá trị giả lập.
 def _ky_g2(che_do: str, dang_ky: str, *, mien_icf: bool = False, quyet_dinh: str = "APPROVED",
            registry: str = "", ma_dk: str = "") -> Dict[str, Any]:
-    ky: Dict[str, Any] = {"--g2-ethics-committee-ref": "GIA-LAP-HOI-DONG", "--g2-approval-number": "GL-001/2026",
-                          "--g2-approval-date": "<HOM_NAY>", "--g2-valid-until": "<+730>",
+    ky: Dict[str, Any] = {"--g2-ethics-committee-ref": "GIA-LAP-HOI-DONG",
+                          "--g2-approval-number": "GL-001/<NAM_CHAP_THUAN>",
+                          "--g2-approval-date": "<BAT_DAU-21>", "--g2-valid-until": "<+730>",
                           "--g2-protocol-version": "1.0", "--g2-ethics-decision": quyet_dinh,
                           "--g2-recruitment-mode": che_do, "--g2-registration-status": dang_ky,
                           "--g2-approval-scope": "Toàn bộ đề cương v1.0"}
@@ -1065,9 +1066,9 @@ def _ky_g2(che_do: str, dang_ky: str, *, mien_icf: bool = False, quyet_dinh: str
     else:
         ky["--g2-icf-version"] = "1.0"
     if dang_ky == "REGISTERED":
-        ky.update({"--g2-registry": registry, "--g2-registration-id": ma_dk, "--g2-registration-date": "<HOM_NAY>"})
+        ky.update({"--g2-registry": registry, "--g2-registration-id": ma_dk, "--g2-registration-date": "<BAT_DAU-14>"})
     if che_do == "PROSPECTIVE_NEW_PARTICIPANTS":
-        ky["--g2-first-enrolment-date"] = "<+30>"
+        ky["--g2-first-enrolment-date"] = "<BAT_DAU>"
     return ky
 
 
@@ -1176,7 +1177,7 @@ def ho_so_tron_vong() -> Dict[str, Dict[str, Any]]:
                    "registration_registry": "PROSPERO", "icf_waiver_requested": True},
             "ky_G2": {**_ky_g2("NOT_APPLICABLE", "REGISTERED", mien_icf=True,
                                quyet_dinh="EXEMPT", registry="PROSPERO", ma_dk="CRD42099999999"),
-                      "--g2-first-search-date": "<+15>"},
+                      "--g2-first-search-date": "<BAT_DAU>"},
             # 15/12/2026 (ROB-ME 2023, PMID 37984978 — G6-AUTO-18): nhóm tổng quan khai phán xét nguy cơ sai lệch do
             # thiếu bằng chứng cho phép gộp chính, đủ hai vế (kết quả đã biết vắng · chưa biết vắng) + mức + lý do.
             # Văn bản mô tả QUY TRÌNH của đề tài giả lập, không khẳng định gì về thử nghiệm thật.
@@ -1590,8 +1591,12 @@ def sap_g6_tron_vong() -> Dict[str, Dict[str, Any]]:
                                 # 24/12/2026: đúng dải ngưỡng SAP §4 và phép kiểm spline SAP §5 đã hứa
                                 "nguong_quyet_dinh": [0.1, 0.2, 0.3, 0.4, 0.5],
                                 "kiem_phi_tuyen": ["tuoi", "lvef", "ntprobnp", "egfr"]}},
-                   *[{**x, "tham_so": {**x["tham_so"], "nguong_quyet_dinh": None, "kiem_phi_tuyen": None}}
-                     for x in _nhom_gioi(1, 0)], _CC_DAC_THU,
+                   # 25/12/2026: hiệu năng của CÙNG mô hình ở nam và ở nữ (TRIPOD+AI 14, 23a), không khớp lại trong từng
+                   # giới — hai phân tích lọc theo giới trước đó cho C-statistic của hai mô hình khác
+                   {"id": "NC_gioi", "vai": "nhom_con", "sap_muc": "§7", "sap_neo": "Giới (nam/nữ)", "ke_thua": True,
+                    "mo_ta": "Nhóm nhỏ tiền định: hiệu năng của cùng mô hình ở nam và ở nữ",
+                    "tham_so": {"hieu_nang_theo": ["gioi"], "nguong_quyet_dinh": None, "kiem_phi_tuyen": None}},
+                   _CC_DAC_THU,
                    _sd_khong_ap_dung("mô hình dự báo — định nghĩa thay thế chưa khai cụ thể"),
                    {"id": "DN_bootstrap", "vai": "do_nhay", "sap_muc": "§9",
                     "sap_neo": "Bootstrap 500 lần để hiệu chỉnh lạc quan",
