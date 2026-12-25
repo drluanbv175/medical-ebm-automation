@@ -544,6 +544,14 @@
    "cu": "(?:mất dấu|mất theo dõi|tử vong|rút khỏi|",
    "moi": "(?:mất dấu|tử vong|rút khỏi|",
    "test": "tests/test_viet_tat_ban_nop_20261226.py::test_so_nguoi_het_theo_doi_nhan_mat_theo_doi"
+  },
+  {
+   "ma": "LV-COT-HIEU-CHUAN",
+   "chot": "[Lời văn bản gửi 26/12] cột hiệu chuẩn hoá cùng ba chữ số lẻ",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "hieu_chuan = {}, [j for j, x in enumerate(dau) if _COT_HIEU_CHUAN.match(x)]\n",
+   "moi": "hieu_chuan = {}, []\n",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_cot_hieu_chuan_hoa_cung_ba_chu_so_le"
   }
  ]
 }

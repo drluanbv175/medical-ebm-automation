@@ -184,6 +184,38 @@
    "cu": "    tinh = {**bo_bien, **doc_phai_sinh(Path(out_dir))}\n",
    "moi": "    tinh = {**bo_bien}\n",
    "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_so_do_o_moc_theo_doi_dung_de_tinh_ket_cuc_khong_vao_bang"
+  },
+  {
+   "ma": "B1N-DO-SAU",
+   "chot": "[Bảng 1 đúng biến nền 26/12] hàng đo sau khi vào nghiên cứu không được chú thích",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "                             do_sau=cau_do_sau_khi_vao_g7(thiet_ke, kq[\"bien_bang1\"], nhan_bien))\n",
+   "moi": "                             do_sau=\"\")\n",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_chu_thich_neu_hang_do_sau_khi_vao"
+  },
+  {
+   "ma": "B1N-DO-SAU-CAT-NGANG",
+   "chot": "[Bảng 1 đúng biến nền 26/12] nghiên cứu không theo dõi bị gắn chú thích đo sau khi vào",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if not str(thiet_ke).startswith((\"cohort\", \"rct\", \"prediction\")):\n",
+   "moi": "    if not thiet_ke:\n",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_chu_thich_neu_hang_do_sau_khi_vao"
+  },
+  {
+   "ma": "B1N-DO-SAU-TRUOC",
+   "chot": "[Bảng 1 đúng biến nền 26/12] biến đo trước khi vào bị coi là đo sau",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "            and not re.search(r\"\\btruoc (?:khi|ngay|moc|luc)\\b\", bo_dau(n))]",
+   "moi": "            and n]",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_nhan_biet_bien_do_sau_khi_vao"
+  },
+  {
+   "ma": "B1N-DO-SAU-THANG",
+   "chot": "[Bảng 1 đúng biến nền 26/12] «đo lại ở tháng 6» không được nhận là đo sau khi vào",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "r\"\\b(?:o|tai|sau) (?:tuan|thang) (?:thu )?[1-9]\\d*\\b\")",
+   "moi": "r\"\\b(?:tai) (?:tuan|thang) (?:thu )?[1-9]\\d*\\b\")",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_nhan_biet_bien_do_sau_khi_vao"
   }
  ]
 }

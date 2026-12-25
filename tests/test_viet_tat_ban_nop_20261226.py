@@ -346,6 +346,14 @@ def test_cot_he_so_chuan_hoa_cung_so_chu_so_le():
     assert ra[3] == "| GT2 | 0,905 (0,892–0,917) | 1,031 (1,010–1,053) |"
 
 
+def test_cot_hieu_chuan_hoa_cung_ba_chu_so_le():
+    ra = BN._tron_bang(["| Biến | Hiệu chuẩn hoá sau trọng số | Ước lượng |", "|---|---|---|",
+                        "| Tuổi | −0,0171 | −0,0171 |", "| Corticoid | −0,0075 | −0,0075 |",
+                        "| Giới | −0,0004 | 0,1 |"])
+    assert [d.split("|")[2].strip() for d in ra[2:]] == ["−0,017", "−0,008", "0,000"]
+    assert [d.split("|")[3].strip() for d in ra[2:]] == ["−0,017", "−0,0075", "0,1"], "cột khác giữ luật chung"
+
+
 def test_nhan_ngan_truoc_khoang_tin_cay_van_la_mot_bo_ba():
     assert BN._tron_cau("C-statistic 0,7143 (giới: Nữ; KTC 95% 0,6601–0,7694).") == \
         "C-statistic 0,71 (giới: Nữ; KTC 95% 0,66–0,77)."

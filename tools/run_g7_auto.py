@@ -3900,9 +3900,21 @@ def cau_phep_kiem_bang1(hang: Any) -> str:
     return f"*Giá trị p: {'; '.join(ve)}; không hiệu chỉnh cho nhiều phép so sánh.*  " if ve else ""
 
 
+def cau_do_sau_khi_vao_g7(thiet_ke: str, bien_bang1: Iterable[str], nhan_bien: dict) -> str:
+    """Câu dưới Bảng 1 nêu hàng đo sau khi vào nghiên cứu, vì bảng mang tên «Đặc điểm nền» (STROBE mục 14a, 14c)."""
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    if not str(thiet_ke).startswith(("cohort", "rct", "prediction")):
+        return ""
+    goc = dict.fromkeys(str(b).split("___")[0] for b in bien_bang1)
+    hang = MT.nhan_do_sau_khi_vao(_nhan_gon((nhan_bien.get(b) or {}).get("nhan") or "") for b in goc)
+    return (f"*Hàng {', '.join(f'«{h}»' for h in hang)}: đo sau khi vào nghiên cứu, không phải đặc điểm nền.*  "
+            if hang else "")
+
+
 def chu_giai_bang1_g6(redcap_vars: list, bien_bang1: list, nhan_nhom: Optional[dict] = None,
                       da_gan_nhan: Optional[set] = None, theo_benh: bool = False,
-                      tu_doi_chung: Optional[dict] = None, hang: Any = None) -> str:
+                      tu_doi_chung: Optional[dict] = None, hang: Any = None, do_sau: str = "") -> str:
     """Khối thay khung Bảng 1 khi bảng đã chép từ G6: chú giải tên biến ↔ nhãn từ điển G5 (ngoài khối tự kiểm số —
     nhãn có thể chứa số) + nhắc biến của từ điển không vào Bảng 1 (G6 chọn biến nền theo SAP)."""
     nhan = {str(v.get("variable")): str(v.get("label") or "") for v in redcap_vars or [] if isinstance(v, dict)}
@@ -3914,7 +3926,7 @@ def chu_giai_bang1_g6(redcap_vars: list, bien_bang1: list, nhan_nhom: Optional[d
               f"(phần trăm) của mức nêu ở tên hàng với biến phân loại; phần trăm tính trên {dem} có dữ liệu.*  "]
     else:
         ra = ["*Chú giải Bảng 1 (nhãn từ từ điển G5):* " + ("; ".join(dong) if dong else "—") + "  "]
-    ra += [c for c in [cau_phep_kiem_bang1(hang)] if c]
+    ra += [c for c in [cau_phep_kiem_bang1(hang), do_sau] if c]
     if tu_doi_chung:
         ten = {k: _mot_dong(tu_doi_chung[k]) for k in ("nguoi", "ca", "chung")}
         ra.append(f"*Mỗi {ten['nguoi']} là đối chứng của chính mình nên nghiên cứu không có nhóm chứng (STROBE mục 14a); "
@@ -3930,6 +3942,14 @@ def chu_giai_bang1_g6(redcap_vars: list, bien_bang1: list, nhan_nhom: Optional[d
     ra.append("*Bảng 1 gồm đúng các biến nền G6 đã phân tích (theo SAP/đặc tả G6); biến kết cục/phơi nhiễm của từ điển "
               "nằm ở Bảng 2/3.*")
     return "\n".join(ra)
+
+
+def chu_giai_bang1_de_tai_g7(kq: dict, redcap_vars: list, nhan_bien: dict, thiet_ke: str) -> str:
+    """Chú thích Bảng 1 của đề tài, dữ kiện lấy từ kết quả G6 đã đọc (`dung_ket_qua_tu_g6`)."""
+    return chu_giai_bang1_g6(redcap_vars, kq["bien_bang1"], kq.get("nhan_nhom"), da_gan_nhan=set(nhan_bien),
+                             theo_benh=bool(kq.get("bang1_theo_benh")), tu_doi_chung=kq.get("tu_doi_chung") or None,
+                             hang=(bang1_in_g7(kq.get("tom_tat_g6"))[0] or {}).get("rows"),
+                             do_sau=cau_do_sau_khi_vao_g7(thiet_ke, kq["bien_bang1"], nhan_bien))
 
 
 def _dong_thuan_hai_nguoi_g6(kq: Any) -> list[str]:
@@ -13984,11 +14004,8 @@ def main() -> None:
                         "liệu đã khoá qua G6, mã lựa chọn đổi sang nhãn từ điển G5; số biến cố từng nhánh ở bảng kết quả "
                         "từng nghiên cứu (§3).*")
     elif ket_qua_g6.get("da_dung") and ket_qua_g6.get("bien_bang1"):
-        table1_shell = chu_giai_bang1_g6(redcap_vars, ket_qua_g6["bien_bang1"],   # bảng đã chép từ G6 ở nháp §2
-                                         ket_qua_g6.get("nhan_nhom"), da_gan_nhan=set(nhan_bien),
-                                         theo_benh=bool(ket_qua_g6.get("bang1_theo_benh")),
-                                         tu_doi_chung=ket_qua_g6.get("tu_doi_chung") or None,
-                                         hang=(bang1_in_g7(ket_qua_g6.get("tom_tat_g6"))[0] or {}).get("rows"))
+        table1_shell = chu_giai_bang1_de_tai_g7(ket_qua_g6, redcap_vars, nhan_bien,   # bảng đã chép từ G6 ở nháp §2
+                                                GC.resolve_design_code(out_dir)[0] or "")
     else:
         table1_shell = build_table1_shell(
             redcap_vars, ly_do_vang=ly_do_tu_dien,

@@ -1002,6 +1002,7 @@ _COT_SAI_SO = re.compile(r"^\s*(?:SD|SE|Độ lệch chuẩn|Sai số chuẩn)\s
 #: hệ số nằm giữa −1 và 1, cả cột cùng một thang: mọi hàng cùng số chữ số lẻ. Cột OR, PR thì không, vì hàng «mỗi năm
 #: tuổi» cần nhiều chữ số lẻ hơn hàng «nam so với nữ»
 _COT_CHUAN_HOA = re.compile(r"^\s*(?:Tải|Trọng số|r thô|β hiệu chỉnh|HTMT)\b")
+_COT_HIEU_CHUAN = re.compile(r"^\s*Hiệu chuẩn hoá\b")  # «−0,017» cạnh «−0,0075» trong cùng cột ở 12 bảng cân bằng
 _COT_KHAC = re.compile(r"^\s*(?:n|N|p\b.*|Bậc tự do|df|Nhóm|Nguồn|Ý nghĩa.*)\s*$")
 
 
@@ -1179,7 +1180,7 @@ def _tron_bang(hang: List[str]) -> List[str]:
         m = _BO_BA.match(x.strip())
         return m if m and x.strip()[m.end():] == ")" else None
 
-    chuan_hoa = {}
+    chuan_hoa, hieu_chuan = {}, [j for j, x in enumerate(dau) if _COT_HIEU_CHUAN.match(x)]
     for j in range(1, len(dau)):
         ba = [m for r in than for m in [_ca_o(r[j])] if m] if _COT_CHUAN_HOA.match(dau[j]) else []
         k_ba = [k for m in ba for k in [_chu_so_bo_ba(m["u"], m["a"], m["b"])] if k is not None]
@@ -1192,6 +1193,10 @@ def _tron_bang(hang: List[str]) -> List[str]:
             if m:
                 r[j] = f" {_in_so(m['u'], k)}{m['g']}{_in_so(m['a'], k)}{m['n']}{_in_so(m['b'], k)}) "
             xong.add(j)
+        for j in hieu_chuan:
+            if la_so.match(r[j]):
+                r[j] = f" {_in_so(r[j].strip(), min(3, _so_le(r[j].strip())))} "
+                xong.add(j)
         m = _KTC_LE.match(r[ktc]) if ktc is not None and uoc is not None and la_so.match(r[uoc]) else None
         if m:
             k = _chu_so_bo_ba(r[uoc].strip(), m["a"], m["b"],
