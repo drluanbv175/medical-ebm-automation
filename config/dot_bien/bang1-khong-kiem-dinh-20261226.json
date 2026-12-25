@@ -118,7 +118,7 @@
    "chot": "[Bảng 1 không kiểm định 26/12] bài in nguyên lý do nội bộ của bộ máy dưới Bảng 1",
    "tep": "tools/ban_nop_g7.py",
    "cu": "    (re.compile(r\"^bảng mô tả, kế hoạch phân tích không định kiểm định$\"), \"bảng chỉ mô tả người tham gia\"),\n",
-   "moi": "",
+   "moi": "    (re.compile(r\"^(?!)$\"), \"bảng chỉ mô tả người tham gia\"),\n",
    "test": "tests/test_bang1_khong_kiem_dinh_20261226.py::test_ban_gui_di_bo_cot_p_va_noi_ly_do"
   },
   {
