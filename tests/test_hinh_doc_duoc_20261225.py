@@ -438,6 +438,21 @@ def test_chi_muc_hinh_g6_dem_va_neu_ten_hinh_con_chu_de(plt, tmp_path):
     assert "chữ đè" not in HG.md_bieu_do(kq)
 
 
+def test_luot_sinh_hinh_g6_ghi_ten_hinh_con_chu_de(plt, monkeypatch, tmp_path):
+    def hai_hinh(_study, _pt, thu_muc, *_a):
+        fig, ax = plt.subplots()
+        ax.plot([0, 1], [0, 1])
+        for ten, f in (("hong", _hinh_khong_cuu_duoc(plt)), ("tot", fig)):
+            BC.luu(f, thu_muc / f"{ten}.png", dinh_dang=("png",), so_lieu={"loai": "x"})
+        return [{"loai": "x", "tep": f"{HG.THU_MUC}/{ten}.png", "mo_ta": ten} for ten in ("hong", "tot")]
+
+    monkeypatch.setattr(HG, "hinh_cua_phan_tich", hai_hinh)
+    kq = HG.sinh("x", tmp_path, [{"id": "MT1", "vai": "chinh"}], None, None, nap=lambda *_a: None)
+    theo_ten = {h["mo_ta"]: h for h in kq["hinh"] if h.get("mo_ta") in ("hong", "tot")}
+    assert len(theo_ten["hong"]["hinh_hoc"]) == 1 and "hinh_hoc" not in theo_ten["tot"]
+    assert kq["dem"]["CHU_DE_NHAU"] == 1
+
+
 # ══════════════════════════════ 3. Mọi loại hình trong danh mục, nhãn tiếng Việt dài ══════════════════════════════
 _RNG = np.random.default_rng(20261225)
 _Y = np.repeat([1, 0], [90, 160])
@@ -595,6 +610,20 @@ VE = {
 }
 
 
+_BANG_BA_DONG = [_cong_ty_le(ten, muc, mh, u, u / 1.6, u * 1.7, 0.02) | {"p_tuong_tac": "0.031"} for ten, muc, u in (
+    ("Giới", "Nam", 1.31), ("Giới", "Nữ", 0.92), ("Nhóm tuổi", "Dưới 65 tuổi", 1.12)) for mh in (
+    "Hiệu chỉnh đa biến, gán đa trị 20 bộ, sai số chuẩn theo cụm phòng khám", "Thô, sai số chuẩn theo cụm phòng khám")]
+
+#: ca khó của loại hình đã có: chỗ quen đặt chữ lại đang có đường hoặc chữ khác
+VE_KHO = {
+    "km_it_bien_co": lambda d: SC.ve_km(_T, (np.arange(250) % 9 == 0).astype(int), _NHOM2, d, don_vi="tháng"),
+    "ce_plane_nguong_qua_goc": lambda d: BB.ve_ce_plane(
+        (2e6 + 1.6e6 * np.sin(np.arange(400))).tolist(), (0.05 + 0.04 * np.cos(1.7 * np.arange(400))).tolist(), d,
+        150_000_000.0, "đồng"),
+    "uoc_luong_tieu_de_ba_dong": lambda d: HQ.ve_forest_uoc_luong(_BANG_BA_DONG, "OR", d, nhom_nho=True),
+}
+
+
 def test_moi_loai_hinh_trong_danh_muc_deu_co_mau_do():
     """Thêm loại hình mà không thêm mẫu ở đây thì hình đó chưa ai đo ⇒ đỏ."""
     assert set(VE) == set(VB.HINH)
@@ -627,6 +656,14 @@ def test_hinh_khong_con_chu_de_nhau_voi_nhan_dai(do_hinh, monkeypatch, tmp_path,
     VE[loai](tmp_path / loai)
     assert do_hinh and {k: loi for k, (_f, loi) in do_hinh.items() if loi} == {}
     assert {k: s for k, (f, _loi) in do_hinh.items() if (s := _vach_in_sai(f, loai == "likert"))} == {}
+
+
+@pytest.mark.parametrize("phong", PHONG)
+@pytest.mark.parametrize("ten", sorted(VE_KHO))
+def test_ca_kho_cung_khong_con_chu_de_nhau(do_hinh, monkeypatch, tmp_path, ten, phong):
+    _dat_phong(monkeypatch, phong)
+    VE_KHO[ten](tmp_path / ten)
+    assert do_hinh and {k: loi for k, (_f, loi) in do_hinh.items() if loi} == {}
 
 
 # ══════════════════════════════ 4. Hình khung trong đề cương ══════════════════════════════

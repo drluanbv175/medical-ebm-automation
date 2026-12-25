@@ -263,7 +263,7 @@
    "tep": "tools/hinh_g6.py",
    "cu": "            h[\"hinh_hoc\"] = con_loi",
    "moi": "            pass",
-   "test": "tests/test_hinh_doc_duoc_20261225.py::test_chi_muc_hinh_g6_dem_va_neu_ten_hinh_con_chu_de"
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_luot_sinh_hinh_g6_ghi_ten_hinh_con_chu_de"
   },
   {
    "ma": "HDD-KHUNG-TRAN-O",
@@ -311,23 +311,23 @@
    "tep": "tools/bieu_do_hoi_quy.py",
    "cu": "    them = 0.7 * max(c.count(\"\\n\") for c in dau_cot)",
    "moi": "    them = 0.0",
-   "test": "tests/test_hinh_doc_duoc_20261225.py::test_hinh_khong_con_chu_de_nhau_voi_nhan_dai"
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_ca_kho_cung_khong_con_chu_de_nhau"
   },
   {
    "ma": "HDD-KM-O-CHU",
    "chot": "[Hình đọc được 25/12] ô HR và trung vị nằm trên đường Kaplan–Meier",
    "tep": "tools/bieu_do_song_con.py",
    "cu": "        HH.o_chu(ax, \"\\n\".join(chu), \"lower right\" if dao else \"upper right\", fontsize=7.6)",
-   "moi": "        ax.text(0.3, 0.6, \"\\n\".join(chu), transform=ax.transAxes, fontsize=7.6)",
-   "test": "tests/test_hinh_doc_duoc_20261225.py::test_hinh_khong_con_chu_de_nhau_voi_nhan_dai"
+   "moi": "        ax.text(0.98, 0.98, \"\\n\".join(chu), transform=ax.transAxes, ha=\"right\", va=\"top\", fontsize=7.6)",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_ca_kho_cung_khong_con_chu_de_nhau"
   },
   {
    "ma": "HDD-CE-GOC",
    "chot": "[Hình đọc được 25/12] tỷ lệ bốn góc của mặt phẳng chi phí bị đường ngưỡng chi trả đè lên",
    "tep": "tools/bieu_do_bao_cao.py",
    "cu": "                bbox={\"fc\": \"white\", \"ec\": \"none\", \"pad\": 0.8})  # đường λ đi qua hai góc",
-   "moi": "                zorder=1)",
-   "test": "tests/test_hinh_doc_duoc_20261225.py::test_hinh_khong_con_chu_de_nhau_voi_nhan_dai"
+   "moi": "                zorder=3)",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_ca_kho_cung_khong_con_chu_de_nhau"
   },
   {
    "ma": "HDD-LOC-XOAY-TRUC",

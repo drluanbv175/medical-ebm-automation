@@ -152,6 +152,8 @@ def test_hinh_song_con_lay_ma_nho_nhat_lam_tham_chieu_va_ghi_don_vi(hinh, monkey
 def test_nguy_co_canh_tranh_va_ca_thuan_tap_cung_xep_nhom_theo_ma(monkeypatch, tmp_path, loai, ham):
     df, goi = _song_con(), []
     df["bc1"] = (df["bien_co"] == 1).astype(int)
+    df.loc[0, "tieu_tt"] = 1  # người đầu tiểu thuần tập thuộc nhóm mã 1
+    assert df.loc[0, "thuoc"] == 1
     for h in ("ve_cif", "ve_km", "ve_loglog"):
         monkeypatch.setattr(SC, h, lambda *a, _h=h, **k: goi.append((_h, a, k)))
     ts = {"loai_dac_thu": loai, "thoi_gian": "thoi_gian", "nhom": "thuoc"}
