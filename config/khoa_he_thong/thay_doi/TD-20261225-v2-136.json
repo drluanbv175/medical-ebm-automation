@@ -1,0 +1,38 @@
+{
+ "ma": "TD-20261225-v2-136",
+ "phien_ban": 2,
+ "luc": "2026-12-25T02:53:17Z",
+ "ly_do": "PLS-SEM nêu số người thiếu từng chỉ báo; bài ghép cặp và ca bắt chéo kể đúng phương pháp, đơn vị, số bộ góp",
+ "tep": [
+  ".claude/agents/viet-ban-thao.md",
+  "config/dot_bien/bai-du-bao-nhu-phan-bien-20261224.json",
+  "config/dot_bien/so-luong-thieu-du-lieu-20261225.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_bai_du_bao_nhu_phan_bien_20261224.py",
+  "tests/test_chuan_khau_9_10_20261122.py",
+  "tests/test_gia_lap_8_thiet_ke_tron_vong_20261116.py",
+  "tests/test_ket_qua_da_hua_phai_tinh_20261225.py",
+  "tools/gia_lap_tron_vong.py",
+  "tools/run_g7_auto.py",
+  ".claude/agents/phan-tich-thong-ke.md",
+  "config/dot_bien/bai-ghep-cap-hiem-20261225.json",
+  "config/dot_bien/ca-bat-cheo-dem-nguoi-20261224.json",
+  "tests/test_bai_ghep_cap_hiem_20261225.py",
+  "tools/so_sanh_phan_nhom.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "e2aac166"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "4e70e97f"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

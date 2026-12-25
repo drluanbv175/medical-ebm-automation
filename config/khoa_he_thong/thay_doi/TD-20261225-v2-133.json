@@ -1,0 +1,38 @@
+{
+ "ma": "TD-20261225-v2-133",
+ "phien_ban": 2,
+ "luc": "2026-12-25T02:53:16Z",
+ "ly_do": "Bài ca–thuần tập lồng nói rõ số đếm theo lượt chọn; ca bệnh là đơn vị cỡ mẫu",
+ "tep": [
+  ".claude/agents/phan-tich-thong-ke.md",
+  ".claude/agents/thiet-ke-nghien-cuu.md",
+  "config/dot_bien/benh-chung-long-20261217.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_bien_the_benh_chung_long_20261217.py",
+  "tools/bien_the_thiet_ke.py",
+  "tools/gia_lap_kich_ban_them.py",
+  "tools/run_g7_auto.py",
+  "config/dot_bien/bang-1-dung-bien-nen-20261225.json",
+  "config/dot_bien/tieu-chi-dung-cau-20261225.json",
+  "config/dot_bien_dinh_ky.json",
+  "tests/test_bang1_dung_bien_nen_20261225.py",
+  "tests/test_k18_bien_the_20261205.py",
+  "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py",
+  "tools/tieu_chi_chuan_de_cuong.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "2d5d3aa7"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "fff4d8b1"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

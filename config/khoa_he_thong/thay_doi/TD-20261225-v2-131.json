@@ -1,0 +1,24 @@
+{
+ "ma": "TD-20261225-v2-131",
+ "phien_ban": 2,
+ "luc": "2026-12-25T02:53:16Z",
+ "ly_do": "Giả định bị bác bỏ phải vào Hạn chế; bài n-của-1 nói rõ chiều hiệu",
+ "tep": [
+  "config/dot_bien/doc-bai-dac-thu-20261224.json",
+  "tests/test_ban_thuc_nghiem_gia_lap_20261206.py",
+  "tests/test_doc_bai_dac_thu_20261224.py",
+  "tests/test_k18_bien_the_20261205.py",
+  "tools/run_g7_auto.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "7d07a740"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

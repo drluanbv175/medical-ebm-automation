@@ -1,0 +1,32 @@
+{
+ "ma": "TD-20261225-v2-138",
+ "phien_ban": 2,
+ "luc": "2026-12-25T02:53:17Z",
+ "ly_do": "Tên riêng đứng đầu nhãn giữ chữ hoa khi vào giữa câu; mọi nơi hạ chữ gọi một hàm",
+ "tep": [
+  "config/dot_bien/doc-bai-dac-thu-20261224.json",
+  "config/dot_bien/loi-khai-trich-dan-20261225.json",
+  "config/dot_bien/nhan-giua-cau-20261225.json",
+  "config/dot_bien/yc06-gop-mang-luoi-20261211.json",
+  "tests/test_bai_diem_xu_huong_va_loi_hua_20261224.py",
+  "tests/test_mo_hinh_gop_mang_luoi_20261211.py",
+  "tests/test_nhan_giua_cau_20261225.py",
+  "tools/ban_nop_g7.py",
+  "tools/ho_so_dtcs_bvqy175.py",
+  "tools/ho_so_hdd_bvqy175.py",
+  "tools/khung_bieu_bang.py",
+  "tools/quyet_dinh_da_chot.py",
+  "tools/run_g7_auto.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "ce6bea25"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

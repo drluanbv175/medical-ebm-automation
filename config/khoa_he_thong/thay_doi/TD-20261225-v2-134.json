@@ -1,0 +1,24 @@
+{
+ "ma": "TD-20261225-v2-134",
+ "phien_ban": 2,
+ "luc": "2026-12-25T02:53:16Z",
+ "ly_do": "Bảng đặc điểm nền không in số đo ở mốc theo dõi mà kết cục được tính ra từ đó",
+ "tep": [
+  ".claude/agents/phan-tich-thong-ke.md",
+  "config/dot_bien/bang-1-dung-bien-nen-20261225.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_bang1_dung_bien_nen_20261225.py",
+  "tools/ma_tran_muc_tieu_bien.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "f7659919"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
