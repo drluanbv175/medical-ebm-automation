@@ -3521,8 +3521,9 @@ def cau_doi_chieu_do_nhay_g7(out_dir: Path, study: str, nhan: dict) -> list:
     def _uoc(r: dict) -> str:
         # chép số gốc: rút còn ba chữ số lẻ ở đây rồi bản nộp rút tiếp thì cùng một cận in hai kiểu (1,06 và 1,07)
         so = [_so_g6(round(x, 4)).replace(".", ",") for x in (r["uoc_luong"], *r["ci_95"])]
-        # 25/12/2026: tỷ số chênh 1,39 của «số ngày dùng thuốc» là cho mỗi 6,92 ngày, không phải mỗi ngày
-        moi = f" cho mỗi {_so_g6(round(r['don_vi'], 4)).replace('.', ',')} đơn vị" if r.get("don_vi") else ""
+        # 25/12/2026: tỷ số chênh 1,39 của «số ngày dùng thuốc» là cho mỗi 6,92 ngày, không phải mỗi ngày. 26/12/2026:
+        # «mỗi 7,27 đơn vị» không nói đơn vị gì; «mỗi mức tăng 7,27» đọc theo chính biến vừa nêu tên
+        moi = f" cho mỗi mức tăng {_so_g6(round(r['don_vi'], 4)).replace('.', ',')}" if r.get("don_vi") else ""
         return f"{r['thuoc_do']}{moi} = {so[0]} (95% CI {so[1]}{' đến ' if '-' in so[1] + so[2] else '–'}{so[2]})"
 
     nghia = _nghia_khac_do_nhay_g7(dc)

@@ -163,7 +163,7 @@ NGAY = _pt("DN_ngay", "do_nhay", 1.3859, 0.9552, 2.0111, 6.9169, "Định nghĩa
 
 def test_do_nhay_phoi_nhiem_lien_tuc_noi_cho_moi_bao_nhieu_don_vi(tmp_path, monkeypatch):
     cau = "".join(G7.cau_doi_chieu_do_nhay_g7(_de_tai(tmp_path, monkeypatch, CHINH, NGAY), DE_TAI, {}))
-    assert "OR cho mỗi 6,9169 đơn vị = 1,3859 (95% CI 0,9552–2,0111)" in cau
+    assert "OR cho mỗi mức tăng 6,9169 = 1,3859 (95% CI 0,9552–2,0111)" in cau
     assert "OR = 2,9 (95% CI 1,3–6,8)" in cau  # phơi nhiễm có/không ⇒ không gắn đơn vị
     khac = SPN.doi_chieu_do_nhay([], [CHINH, NGAY])["khac"][0]
     assert khac["do_nhay"]["don_vi"] == 6.9169 and "don_vi" not in khac["chinh"]

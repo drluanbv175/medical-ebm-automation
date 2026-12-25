@@ -503,6 +503,11 @@ def table1_descriptive(df: pd.DataFrame, group_col: str, vars_: list, kiem_dinh_
             # nhóm kia, người đọc không so được. Một biến một cách trình bày: mọi nhóm gần chuẩn mới dùng trung bình.
             cac_nhom = [_finite_only(grp_data[g].dropna())[0] for g in groups]
             normal = all(gan_chuan(x, nguong_do_lech) for x in cac_nhom if not x.empty)
+            # 26/12/2026 (đọc bài bệnh–chứng như phản biện): số ngày dùng thuốc in «0 [0–0]» ở cả hai cột, người đọc
+            # không biết nhóm nào dùng nhiều hơn ⇒ kể thêm số người có giá trị khác giá trị chung đó
+            moc = {q for x in cac_nhom if not x.empty for q in x.quantile([.25, .5, .75])}
+            chung = min(moc) if len(moc) == 1 and not normal else None
+            co_khac = chung is not None and any((x != chung).any() for x in cac_nhom)
             for g in groups:
                 s = grp_data[g].dropna()
                 # SỬA 2026-09-03 (Workflow đối kháng đa-agent vòng 2, phát hiện HIGH):
@@ -523,6 +528,9 @@ def table1_descriptive(df: pd.DataFrame, group_col: str, vars_: list, kiem_dinh_
                     row[f"grp_{g}"] = f"{s.mean():.2f} ± {s.std():.2f}"
                 else:
                     row[f"grp_{g}"] = f"{s.median():.2f} [{s.quantile(.25):.2f}–{s.quantile(.75):.2f}]"
+                    if co_khac:
+                        khac = int((s != chung).sum())
+                        row[f"grp_{g}"] += f"; khác {chung:g}: {khac} ({khac / len(s) * 100:.1f}%)"
                 if n_inf:
                     row[f"grp_{g}"] += f" (⚠loại {n_inf} giá trị Inf)"
             if not kiem_dinh_nen:

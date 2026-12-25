@@ -296,3 +296,21 @@ def test_truoc_sau_hai_mau_doc_lap_thi_khung_so_hai_thoi_ky():
     chu = "\n".join(BTTK.BIEN_THE["before_after"]["sap_g4"]["bang_gia"]["khong_ghep_cap"])
     b1 = chu[chu.index("Bảng 1 —"):chu.index("Bảng 2 —")]
     assert "| Thời kỳ trước | Thời kỳ sau |" in b1 and "Thiếu lần đo sau" not in b1  # cột p bỏ từ 26/12/2026
+
+
+# ── quá ba phần tư số người cùng một giá trị (26/12/2026) ─────────────────────
+def test_o_toan_so_0_ke_them_so_nguoi_co_gia_tri_khac():
+    """Bài bệnh–chứng in «0 [0–0]» ở cả hai cột cho số ngày dùng thuốc: không biết nhóm nào dùng nhiều hơn."""
+    ngay = [0] * 34 + [1, 3, 5, 7, 14, 30] + [0] * 38 + [2, 9]
+    tuoi = [60 + i % 23 + (i % 7) ** 2 for i in range(80)]
+    df = pd.DataFrame({"nhom": [0] * 40 + [1] * 40, "ngay": ngay, "tuoi": tuoi})
+    ngay_, tuoi = RSA.table1_descriptive(df, "nhom", ["ngay", "tuoi"])["rows"]
+    assert ngay_["grp_0"] == "0.00 [0.00–0.00]; khác 0: 6 (15.0%)"
+    assert ngay_["grp_1"] == "0.00 [0.00–0.00]; khác 0: 2 (5.0%)"
+    assert "khác" not in tuoi["grp_0"] + tuoi["grp_1"]
+    # một nhóm có khoảng tứ phân vị khác 0 thì hai trung vị đã so được
+    df.loc[df["nhom"] == 1, "ngay"] = [i % 20 for i in range(40)]
+    assert "khác" not in "".join(str(v) for v in RSA.table1_descriptive(df, "nhom", ["ngay"])["rows"][0].values())
+    # mọi người cùng một giá trị thì không có gì để kể thêm
+    nho = pd.DataFrame({"nhom": [0, 0, 0, 0, 1, 1, 1, 1], "thang": [12] * 8})
+    assert RSA.table1_descriptive(nho, "nhom", ["thang"])["rows"][0]["grp_0"] == "12.00 [12.00–12.00]"

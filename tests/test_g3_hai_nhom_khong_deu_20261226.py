@@ -290,12 +290,12 @@ def test_thuan_tap_chua_khai_thi_in_bang_n_theo_ty_le_va_moi_dong_dung_bang_n_kh
 
 
 def test_thu_nghiem_2_1_lam_tron_theo_vong_phan_bo(tmp_path, monkeypatch):
-    lenh = ("--effect-size", "1.4583", "--effect-type", "RR", "--p0", "0.48", "--dropout", "0.2")
+    lenh = ("--effect-size", "1.4583", "--effect-type", "RR", "--p0", "0.48", "--dropout", "0.1")
     _, van, cp = _chay(tmp_path, monkeypatch, "rct", {}, *lenh, g1={"randomisation": "Ngẫu nhiên tỷ lệ 2:1, khối 6"})
     assert cp["chia_nhom"] == {"kieu": "lech", "ty_le": pytest.approx(2 / 3), "phan_bo": [2, 1]}
-    assert (cp["n_total"], cp["n_adjusted"]) == (192, 240) and cp["n_adjusted"] % 3 == 0
+    assert (cp["n_total"], cp["n_adjusted"]) == (192, 216)  # 192 ÷ 0,9 = 213,3 ⇒ 214, lên 216 cho tròn vòng 3 người
     assert "| Tỷ lệ phân bổ can thiệp:chứng | 2:1 | [CẦN" in van
-    assert "phân bổ can thiệp:chứng là 2:1, 160 người ở nhóm can thiệp và 80 người ở nhóm chứng" in van
+    assert "phân bổ can thiệp:chứng là 2:1, 144 người ở nhóm can thiệp và 72 người ở nhóm chứng" in van
 
 
 def test_theo_cum_va_phan_bo_2_1_thi_bang_do_nhay_van_neo_dung_n(tmp_path, monkeypatch):

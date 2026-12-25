@@ -183,7 +183,7 @@
    "tep": "tools/run_g3_auto.py",
    "cu": "so_nhom=CMBT.boi_so(chia) if chia_khai else so_nhom_ghep(ghep_ca_the), ve_tron",
    "moi": "so_nhom=so_nhom_ghep(ghep_ca_the), ve_tron",
-   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_benh_chung_doc_2_chung_moi_ca_tu_de_cuong"
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_theo_cum_va_phan_bo_2_1_thi_bang_do_nhay_van_neo_dung_n"
   },
   {
    "ma": "HNL-MAIN-MOI",
@@ -263,7 +263,7 @@
    "tep": "tools/co_mau_bien_the.py",
    "cu": "        return sum(int(x) for x in chia[\"phan_bo\"])\n",
    "moi": "        return 1\n",
-   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_n_theo_dung_ty_le_hai_nhom"
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_thu_nghiem_2_1_lam_tron_theo_vong_phan_bo"
   },
   {
    "ma": "HNL-CASE-COHORT",
@@ -271,7 +271,7 @@
    "tep": "tools/co_mau_bien_the.py",
    "cu": "    if ma == \"case_cohort\":\n        # 26/12/2026: N là",
    "moi": "    if ma == \"case_cohort_\":\n        # 26/12/2026: N là",
-   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::tests/test_chia_nhom_co_mau_20261224.py"
+   "test": "tests/test_chia_nhom_co_mau_20261224.py"
   },
   {
    "ma": "HNL-NHOM-CC",
