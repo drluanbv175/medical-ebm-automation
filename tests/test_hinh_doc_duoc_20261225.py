@@ -758,3 +758,7 @@ def test_chu_vua_o_thi_giu_co_chu(ve_khung):
         assert co == {8.0}
     fig, _loi = ve_khung("so_do", PHONG[1])
     assert min(t.get_fontsize() for t in fig.axes[0].texts if t.get_text()) < 8.0
+    ax = BC.plt_chuan().figure(figsize=(7, 5)).add_subplot()  # vẫn phông thay thế: chữ ngắn vừa ô thì không đổi cỡ
+    ax.axis((0, 1, 0, 1))
+    KBB._hop(ax, 0.5, 0.5, "Phân tích")
+    assert ax.texts[0].get_fontsize() == 8.0
