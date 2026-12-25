@@ -266,6 +266,8 @@ def test_ket_qua_mang_cau_du_lieu_thieu_va_ten_bang_mo_hinh():
     tt = {**_dac_thu(), **_tom_thieu(0), "table1": {}}
     kq = G7.dung_ket_qua_tu_g6({"hop_le": True, "tom_tat": tt, "nguon": "x", "van_ban": json.dumps(tt)}, sap=MI_SAP)
     assert kq["da_dung"] and any("Không người nào thiếu dữ liệu" in d for d in kq["s1"]), kq
+    # 25/12/2026: sổ luồng kể người bị loại ở bước trước, nên câu «không ai thiếu» phải nói trong số ai
+    assert any(f"trong số {tt['n_total']} người được phân tích" in G7.hien_so_g6(d) for d in kq["s1"]), kq["s1"]
     assert any("tỷ số chênh của từng yếu tố dự báo" in d for d in kq["s3"])
 
 
@@ -338,6 +340,13 @@ def test_cau_thieu_ket_cuc_vao_ban_thao_theo_thiet_ke(tmp_path, tk, co):
                                        newline="\n")
     han_che = "".join(G7.khoi_chuan_bao_cao_g7(d, "X", tk)["ban_luan_han_che"])
     assert ("66 trong 966 người" in han_che) is co
+
+
+def test_nguoi_thieu_bien_khac_cua_mo_hinh_cung_duoc_ban_o_han_che(tmp_path):
+    ly_do = "Thiếu dữ liệu kết cục chính: 6; Thiếu biến khác của phân tích chính: 10; Lý do khác: 0"
+    d = _so_luong(tmp_path, ly_do, 16, 219)
+    [cau] = G7.han_che_thieu_ket_cuc_g7(d, "X", "")
+    assert cau.startswith("16 trong 219 người") and "và thiếu biến khác của phân tích chính" in cau
 
 
 def test_khong_ai_thieu_ket_cuc_thi_khong_them_cau(tmp_path):

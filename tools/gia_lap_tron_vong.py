@@ -3215,6 +3215,7 @@ class TronVong:
         ctt_dau = self._dem_phan_mau_ctt(ten_nhanh, dt) if n_ctt else {}
         # 23/12/2026: thử nghiệm ngẫu nhiên theo khuôn CONSORT — ba số của từng nhóm đếm từ dữ liệu đã khoá
         dem_rct = self._dem_nhanh_rct(ten_nhanh, n_cuoi, dt)
+        loai_dl = None if ten_nhanh else self._dem_loai_quan_the(n_ds, n_cuoi, dt)
         cuoi.update({t: v["phan_tich"] for t, v in dem_rct.items()})
 
         def _dien(hop: List[Dict[str, str]], n_hop_cuoi: int, nhanh: str = "") -> int:
@@ -3265,10 +3266,13 @@ class TronVong:
                     k = max(0, ctt_dau[nhanh] - cur)
                 elif (any(x in ten for x in self._HOP_LOAI_THEO_DU_LIEU) and not ten_nhanh and n_ds >= cur
                       and hop is truc):
-                    k = n_ds - cur  # số người tham gia có trong dữ liệu khoá nhưng không vào phân tích chính
+                    # số người tham gia có trong dữ liệu khoá nhưng không vào phân tích chính; người ngoài điều kiện lọc
+                    # (không đủ tiêu chuẩn, từ chối) thuộc hộp «Không tham gia» ở trên
+                    k = n_ds - cur - (loai_dl["ngoai"] if loai_dl else 0)
                 else:
                     ty = next((t for khoa, t in self._TY_LE_LOAI_LUONG if khoa in ten), 0.2)
                     k = max(1, round(cur * ty / (1 - ty) * rng.uniform(0.8, 1.2)))
+                    k = max(k, loai_dl["ngoai"]) if loai_dl and hop is truc else k
                 ly = [x.split(":")[0].strip() for x in (r.get("ly_do") or "").split(";") if x.strip()]
                 if ly and its and r.get("nhanh") in its:
                     # điểm loại của ITS đếm từ dữ liệu = điểm THIẾU kết cục ⇒ cả vào lý do đầu (thiếu dữ liệu nguồn)
@@ -3279,6 +3283,10 @@ class TronVong:
                 elif (ly and hop is truc and r["loai"] == "loai" and isinstance(n_thieu, int) and 0 < n_thieu < k
                       and len(ly) == 2 and ly[1].casefold().startswith("thiếu")):
                     r["ly_do"] = f"{ly[0]}: {k - n_thieu}; {ly[1]}: {n_thieu}"
+                elif ly and loai_dl and hop is truc and ten.startswith("loại khỏi phân tích"):
+                    r["ly_do"] = "; ".join([f"{ly[0]}: {loai_dl['kc']}",
+                                            *([f"Thiếu biến khác của phân tích chính: {loai_dl['khac']}"]
+                                              if loai_dl["khac"] else []), *(f"{a}: 0" for a in ly[1:])])
                 elif ly:
                     w = [rng.uniform(0.2, 1.0) * (0.55 ** i) for i in range(len(ly))]
                     so = [int(k * x / sum(w)) for x in w]
@@ -3309,6 +3317,33 @@ class TronVong:
         self.buoc.append({"buoc": "Nghiên cứu viên điền sổ sàng lọc (sơ đồ luồng)", "lenh": "—", "ma": 0,
                           "crash": False, "cuoi": [f"{len(dong)} hộp · n phân tích = {n_cuoi}"]})
         return True
+
+    def _dem_loai_quan_the(self, n_ds: int, n_cuoi: int, dt: Optional[Mapping[str, Any]]) -> Optional[Dict[str, int]]:
+        """Người có trong dữ liệu đã khoá mà không vào phân tích chính, tách theo lý do của CHÍNH dữ liệu: `ngoai` —
+        ngoài điều kiện lọc của quần thể; `kc` — thiếu kết cục chính; `khac` — thiếu biến khác của mô hình. Không cộng
+        khớp với `n_ds`, `n_cuoi` ⇒ None (lùi về cách chia chung). 25/12/2026: lý do từng là số ngẫu nhiên — bài cắt
+        ngang ghi 40 người thiếu kết cục trong khi 62 người ấy không đủ tiêu chuẩn, bài PLS-SEM ghi 15 người trong khi
+        dữ liệu có 6."""
+        ts = next((x.get("tham_so") or {} for x in ((dt or {}).get("phan_tich") or []) if x.get("vai") == "chinh"),
+                  {})
+        tep = next(iter(sorted((self.out / "05_clean_locked").glob("*.csv"))), None)
+        hang = hang_quan_the(tep, ts.get("loc"), self.out, self.study) if tep else []
+        if not hang or not n_cuoi <= len(hang) <= n_ds:
+            return None
+        if ts.get("pls_sem"):
+            mh = (_doc_json(self.out / "G6_analysis_summary.json").get("pls_sem") or {}).get("mo_hinh") or {}
+            muc = {c.get("ma"): list(c.get("muc") or []) for c in mh.get("cau_truc") or []}
+            kc = [m for d in (mh.get("plspredict") or {}).get("dich") or [] for m in muc.get(d, [])]
+            du = [r for r in hang if all(r.get(m) for ds in muc.values() for m in ds)] if muc else []
+        else:
+            kc = [c for c in (ts.get("outcome"), ts.get("time"), ts.get("event")) if c]
+            du = hang_du_bien(hang, ts)
+        if n_cuoi == len(hang):
+            return {"ngoai": n_ds - len(hang), "kc": 0, "khac": 0}
+        if len(du) != n_cuoi:
+            return None
+        thieu_kc = sum(1 for r in hang if any(not r.get(c) for c in kc))
+        return {"ngoai": n_ds - len(hang), "kc": thieu_kc, "khac": len(hang) - n_cuoi - thieu_kc}
 
     def _dem_nhanh_rct(self, ten_nhanh: Sequence[str], n_cuoi: int,
                        dt: Optional[Mapping[str, Any]]) -> Dict[str, Dict[str, Optional[int]]]:

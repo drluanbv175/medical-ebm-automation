@@ -101,6 +101,27 @@ def test_thiet_ke_dac_thu_ke_nguoi_thieu_theo_tung_bien(loai):
     assert "(22 người); các biến còn lại không thiếu" in nhieu
 
 
+def _tom_pls(**tk):
+    return {"n_total": 203, "loai_phan_tich": "pls_sem", "table1": {}, "pls_sem": {"trinh_bay_md": [], "thong_ke_tap": {
+        "n_sau_loc": 219, "n_phan_tich": 203, "cach_xu_ly_thieu": "listwise",
+        "thieu_theo_chi_bao": {"gt_1": 0, "gt_3": 8, "tt_3": 6}, **tk}}}
+
+
+def test_pls_sem_ke_so_nguoi_thieu_tung_chi_bao():
+    """25/12/2026 (lượt có R): bài PLS-SEM chỉ có «loại khỏi phân tích 16 người» ở sơ đồ luồng, STROBE 14b trống."""
+    tt = _tom_pls()
+    kq = G7.dung_ket_qua_tu_g6({"hop_le": True, "tom_tat": tt, "nguon": "x", "van_ban": json.dumps(tt)})
+    cau = next((x for x in kq.get("s1") or [] if "chỉ báo" in x), "")
+    assert "`gt_3` (8 người) · `tt_3` (6 người); các chỉ báo còn lại không thiếu; 203/219 người đủ mọi" in cau, kq
+    assert KC._tim(TB.THIEU_TUNG_BIEN, [(1, cau)]) is not None, "K18 phải đọc được câu này (STROBE 14b)"
+    gan = G7._dong_thieu_pls(_tom_pls(cach_xu_ly_thieu="trung_binh", n_phan_tich=219))[0]
+    assert "thay bằng trung bình của chỉ báo nên không ai bị loại" in gan and "219/219" not in gan
+    du = G7._dong_thieu_pls(_tom_pls(thieu_theo_chi_bao={"gt_1": 0}, n_phan_tich=219))[0]
+    assert du.startswith("Không người nào thiếu chỉ báo nào của mô hình trong số 219 người")
+    assert KC._tim(TB.THIEU_TUNG_BIEN, [(1, du)]) is not None
+    assert G7._dong_thieu_pls({"n_total": 5}) == []
+
+
 TY_LE = {"n_total": 60, "ty_le": [{"cot": "tuan_thu", "n": 30, "co": 25}, {"cot": "con_theo_doi", "n": 60, "co": 52}],
          "dac_ta_phan_tich": {"ty_le": ["tuan_thu", "con_theo_doi"]},
          "missing_data": {"n_total": 60, "bien_phan_tich": {"n_complete_cases": 25, "pct_complete": 41.7}}}

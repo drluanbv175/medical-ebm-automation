@@ -3298,9 +3298,10 @@ def han_che_hao_hut_g7(out_dir: Path, study: str, da_viet: str = "") -> list:
             "lệch, chưa rõ theo hướng nào.  "]
 
 
-#: lý do loại của sổ sàng lọc nghĩa là «đã vào nghiên cứu nhưng không biết kết cục»
+#: lý do loại của sổ sàng lọc nghĩa là «đã vào nghiên cứu nhưng không đủ số liệu để phân tích»
 _KHONG_BIET_KET_CUC = re.compile(r"(?:thiếu|không có|không đo được) (?:dữ liệu )?(?:về )?kết cục|mất (?:theo dõi|liên lạc|dấu)|"
-                                 r"(?:không (?:làm|có)|thiếu) tiêu chuẩn tham chiếu|kết quả không xác định", re.IGNORECASE)
+                                 r"(?:không (?:làm|có)|thiếu) tiêu chuẩn tham chiếu|kết quả không xác định|"
+                                 r"thiếu (?:biến|chỉ báo|hiệp biến)\b", re.IGNORECASE)
 _DA_BAN_THIEU_KET_CUC = re.compile(r"kết cục (?:bị )?thiếu|" + _KHONG_BIET_KET_CUC.pattern, re.IGNORECASE)
 
 
@@ -6898,8 +6899,9 @@ def _cau_khong_gan(tt: dict, md: dict, sap: Optional[dict]) -> list[str]:
     if khong_o or du:
         trung = khong_o and re.search(r"complete[- ]case|ca đầy đủ|ca đủ dữ liệu", str((sap or {}).get("do_nhay") or ""),
                                       re.IGNORECASE)
-        return [f"Không người nào thiếu dữ liệu{'' if du else ' ở các biến của mô hình'}, nên phép gán đa trị định trước "
-                "trong SAP không cần dùng" + (", và phân tích ca đầy đủ trùng với phân tích chính" if trung else "") + ".  "]
+        return [f"Không người nào thiếu dữ liệu{'' if du else ' ở các biến của mô hình'} trong số {_so_g6(md['n_total'])} "
+                "người được phân tích, nên phép gán đa trị định trước trong SAP không cần dùng"
+                + (", và phân tích ca đầy đủ trùng với phân tích chính" if trung else "") + ".  "]
     if tt.get("survival"):
         return ["[CẦN THỐNG KÊ VIÊN — SAP định gán đa trị nhưng mô hình Cox này chỉ dùng ca đủ dữ liệu: chạy bản gán đa "
                 "trị, hoặc ghi thay đổi so với SAP kèm lý do]  "]
@@ -6918,7 +6920,8 @@ def _dong_thieu_dac_thu(tt: dict, sap: Optional[dict]) -> list[str]:
     gan = _sap_dinh_gan(sap)
     dv = _LOAI_KE_THIEU[tt["loai_dac_thu"]]
     if n == 0:
-        return [f"Không {dv} nào thiếu dữ liệu ở các biến của phân tích chính"
+        trong = f" trong số {_so_g6(tt['n_total'])} {dv} được phân tích" if _la_so(tt.get("n_total")) else ""
+        return [f"Không {dv} nào thiếu dữ liệu ở các biến của phân tích chính{trong}"
                 + (", nên phép gán đa trị định trước trong SAP không cần dùng" if gan else "") + ".  "]
     ds = " · ".join(f"`{_mot_dong(k, 60)}` ({_so_g6(v)} {dv})" for k, v in tb.items() if v)
     du = [f"`{_mot_dong(k, 60)}`" for k, v in tb.items() if not v]
@@ -6927,6 +6930,25 @@ def _dong_thieu_dac_thu(tt: dict, sap: Optional[dict]) -> list[str]:
             + f"{con_lai} {NHAN_DOI_CHIEU_G6}  "] + (
         ["[CẦN THỐNG KÊ VIÊN — SAP định gán đa trị nhưng phân tích này chỉ dùng ca đủ dữ liệu: chạy bản gán đa trị, hoặc "
          "ghi thay đổi so với SAP kèm lý do]  "] if gan else [])
+
+
+def _dong_thieu_pls(tt: dict) -> list[str]:
+    """Số người thiếu TỪNG chỉ báo của mô hình PLS-SEM (STROBE 2007 mục 14b), chép từ `thong_ke_tap` của tóm tắt G6.
+    25/12/2026: bài chỉ có «loại khỏi phân tích 16 người» ở sơ đồ luồng, không nói chỉ báo nào thiếu bao nhiêu."""
+    p = tt.get("pls_sem")
+    tk = p.get("thong_ke_tap") if isinstance(p, dict) else None
+    tk = tk if isinstance(tk, dict) else {}
+    tb, n0, n1 = tk.get("thieu_theo_chi_bao"), tk.get("n_sau_loc"), tk.get("n_phan_tich")
+    if not isinstance(tb, dict) or not tb or type(n0) is not int or type(n1) is not int:
+        return []
+    ds = " · ".join(f"`{_mot_dong(k, 60)}` ({_so_g6(v)} người)" for k, v in tb.items() if v)
+    if not ds:
+        return [f"Không người nào thiếu chỉ báo nào của mô hình trong số {_so_g6(n0)} người được phân tích "
+                f"{NHAN_DOI_CHIEU_G6}  "]
+    xu_ly = (f"{_so_g6(n1)}/{_so_g6(n0)} người đủ mọi chỉ báo được phân tích" if tk.get("cach_xu_ly_thieu") == "listwise"
+             else "ô thiếu được thay bằng trung bình của chỉ báo nên không ai bị loại")
+    return [f"Số người thiếu dữ liệu theo từng chỉ báo của mô hình; biến thiếu: {ds}"
+            + ("; các chỉ báo còn lại không thiếu" if not all(tb.values()) else "") + f"; {xu_ly} {NHAN_DOI_CHIEU_G6}  "]
 
 
 def dung_ket_qua_tu_g6(g6: dict, tu_dien: Optional[list] = None, dac_ta_chinh: Optional[dict] = None,
@@ -6967,7 +6989,7 @@ def dung_ket_qua_tu_g6(g6: dict, tu_dien: Optional[list] = None, dac_ta_chinh: O
                   + "; ".join(f"`{c}` {_so_g6(n)}/{_so_g6(tt['n_total'])}" for c, n in mau)
                   + "; mỗi tỷ lệ tính trên đúng số người này"
                   + (", không dùng giá trị gán" if _sap_dinh_gan(sap) else "") + f" {N}  ")
-    s1 += _dong_thieu_dac_thu(tt, sap)
+    s1 += _dong_thieu_dac_thu(tt, sap) + _dong_thieu_pls(tt)
 
     s2: list[str] = []
     n_theo_nhom: Optional[dict] = None

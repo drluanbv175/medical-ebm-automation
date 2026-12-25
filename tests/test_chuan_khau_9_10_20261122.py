@@ -205,6 +205,41 @@ def test_khau9_du_bao_ly_do_thieu_ket_cuc_khop_so_nguoi_g6_loai(tmp_path):
     assert loai["ly_do"].endswith("; Thiếu kết cục: 37") and BB.kiem_so_hoc_luong(_doc(tv))["loi"] == []
 
 
+def _khoa(tv, cot, hang):
+    (tv.out / "05_clean_locked").mkdir()
+    with (tv.out / "05_clean_locked" / "df_clean.abc.csv").open("w", encoding="utf-8", newline="") as f:
+        csv.writer(f).writerows([cot, *hang])
+
+
+def test_khau9_ly_do_loai_dem_tu_du_lieu_khoa(tmp_path):
+    """25/12/2026: bài cắt ngang có 62/490 người không đủ tiêu chuẩn mà sổ ghi «thiếu kết cục chính: 40»."""
+    tv = _tv(tmp_path, "cat_ngang_mo_ta", 490, 428)
+    _khoa(tv, ["record_id", "du", "kc"], [[f"R{i}", int(i >= 62), 1 if i >= 62 else ""] for i in range(490)])
+    assert tv._dien_so_do_luong({"phan_tich": [{"vai": "chinh", "tham_so": {"loc": "du == 1", "ty_le": ["kc"]}}]})
+    r = {x["buoc"]: x for x in _doc(tv)}
+    assert r["Loại khỏi phân tích"]["n"] == "0" and r["Tham gia nghiên cứu"]["n"] == "428"
+    assert int(r["Không tham gia"]["n"]) >= 62 and BB.kiem_so_hoc_luong(_doc(tv))["loi"] == []
+
+
+def test_khau9_ly_do_loai_tach_ket_cuc_voi_bien_khac(tmp_path):
+    tv = _tv(tmp_path / "a", "cat_ngang_mo_ta", 100, 90)
+    _khoa(tv, ["record_id", "kc", "tuoi"],
+          [[f"R{i}", "" if i < 6 else 1, "" if 4 <= i < 10 else 50] for i in range(100)])
+    assert tv._dien_so_do_luong({"phan_tich": [{"vai": "chinh", "tham_so": {"outcome": "kc", "covariates": ["tuoi"]}}]})
+    r = next(x for x in _doc(tv) if x["buoc"] == "Loại khỏi phân tích")
+    assert (r["n"], r["ly_do"]) == ("10", "Thiếu dữ liệu kết cục chính: 6; Thiếu biến khác của phân tích chính: 4; "
+                                    "Lý do khác: 0")
+    # PLS-SEM: kết cục chính là cấu trúc đích của mô hình
+    tv = _tv(tmp_path / "b", "cat_ngang_mo_ta", 50, 45)
+    _khoa(tv, ["record_id", "g1", "t1"], [[f"R{i}", "" if i < 3 else 1, "" if 3 <= i < 5 else 1] for i in range(50)])
+    mh = {"cau_truc": [{"ma": "G", "muc": ["g1"]}, {"ma": "T", "muc": ["t1"]}], "plspredict": {"dich": ["T"]}}
+    (tv.out / "G6_analysis_summary.json").write_text(json.dumps({"pls_sem": {"mo_hinh": mh}}), encoding="utf-8",
+                                                     newline="\n")
+    assert tv._dien_so_do_luong({"phan_tich": [{"vai": "chinh", "tham_so": {"pls_sem": "pls_pm"}}]})
+    r = next(x for x in _doc(tv) if x["buoc"] == "Loại khỏi phân tích")
+    assert r["ly_do"].startswith("Thiếu dữ liệu kết cục chính: 2; Thiếu biến khác của phân tích chính: 3; ")
+
+
 def test_khau9_khong_co_mau_thi_khong_dien(tmp_path):
     tv = TV.TronVong("rct_nhi_phan", tmp_path / "repo")
     tv.out.mkdir(parents=True)
