@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""KIỂM NHANH TRƯỚC KHI ĐẨY — bắt lỗi CƠ HỌC trong vòng 1 phút thay vì chờ CI 40–90 phút (16/12/2026).
+"""KIỂM NHANH TRƯỚC KHI ĐẨY — bắt lỗi CƠ HỌC trong 1–3 phút thay vì chờ CI 40–90 phút (16/12/2026).
 
 VÌ SAO CÓ
 =========
