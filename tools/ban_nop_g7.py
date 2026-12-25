@@ -732,10 +732,15 @@ _MOT_KIEU = (
     # «của đề tài», «đề tài này» là chữ của hồ sơ; tên vai và mã số đề tài giữ nguyên
     (re.compile(r"(?<!chủ nhiệm )(?<!mã )(?<!tên )(?<!mã số )\bđề tài\b(?! (?:cấp|mã|số)\b|:)"), "nghiên cứu"),
     (re.compile(r"\bAUROC\b"), "AUC"),
+    # 26/12/2026: «Hai trục» là chữ của quy trình thẩm định, 29/59 bài chép vào Bàn luận
+    (re.compile(r"\bHai trục được báo tách riêng: (\w)"), lambda m: m[1].upper()),
+    (re.compile(r" ?\bHai trục được báo tách riêng\."), ""),
+    (re.compile(r"\byếu tố ([AB]) = «?Yếu tố \1 — ([^«»,;]+?)»?(?=[,;])"), r"yếu tố \1 là \2"),
     # một thuật ngữ tiếng Việt cho mỗi khái niệm, đúng tên ở từ điển chữ viết tắt (OR: tỷ số chênh, HR: tỷ số nguy cơ
     # tức thời); trước đó cùng một bài viết «odds» ở câu kết luận và «tỷ số chênh» ở chú giải
     (re.compile(r"\blog-odds\b"), "logarit số chênh"),
     (re.compile(r"(?<!proportional )\bodds\b(?! ratio)"), "số chênh"),
+    (re.compile(r"\bOdds\b(?! [Rr]atio)"), "Số chênh"),
     (re.compile(r"\bCox proportional hazards \(HR\) \+ Kaplan–Meier, log-rank\b"),
      "hồi quy Cox nguy cơ tỷ lệ (HR); Kaplan–Meier và kiểm định log-rank"),
     (re.compile(r"\bhazard tỷ lệ\b"), "nguy cơ tỷ lệ"),
@@ -1179,14 +1184,15 @@ def _chu_so_bo_ba(u: str, a: str, b: str, ty_le: bool = False, le_tu: int = 3) -
 
     Đủ để thấy độ rộng của khoảng tin cậy, không hơn: hai chữ số lẻ (một khi ước lượng từ 10 trở lên), ba khi là hiệu số
     tỷ lệ, thêm khi khoảng tin cậy hẹp. Cận không bao giờ được làm tròn cho chạm 0 hoặc 1, vì người đọc không còn biết
-    khoảng tin cậy có chứa giá trị «không khác biệt» hay không."""
+    khoảng tin cậy có chứa giá trị «không khác biệt» hay không. Có số âm thì đó là hiệu số, mốc chỉ là 0 (26/12/2026:
+    «−2,435 (−5,873 đến 1,003)» đứng cạnh «−2,78 (−8,49 đến 2,93)»)."""
     dai = max(map(_so_le, (u, a, b)))
     if dai < le_tu:
         return None
     x = [_so(k) for k in (u, a, b)]
     d = max(1 if abs(x[0]) >= 10 else 2, _tu_le(x[2] - x[1]) + 1, 3 if ty_le and max(map(abs, x)) <= 1 else 0)
     while d < dai and any(k != m == k.quantize(Decimal(1).scaleb(-d), rounding=ROUND_HALF_UP)
-                          for k in x[1:] for m in (Decimal(0), Decimal(1))):
+                          for k in x[1:] for m in ((Decimal(0),) if min(x) < 0 else (Decimal(0), Decimal(1)))):
         d += 1
     return min(d, dai)
 
@@ -1454,17 +1460,24 @@ def _khong_ai_thieu(d: str) -> str:
 def _gon_so_nguoi_phan_tich(dong: List[str], don_vi: str = "người") -> List[str]:
     """Mục Tuyển chọn từng nói một con số ba dòng liền («Đưa vào phân tích: 104 người. / 104 người được đưa vào phân
     tích. / Số người được phân tích: 104», 24/12/2026). Câu ở dòng ngay trên đã kết bằng đúng số đó ⇒ bỏ câu lặp;
-    số theo từng nhóm, số khác, hoặc sổ sàng lọc trống thì giữ."""
+    số theo từng nhóm, số khác, hoặc sổ sàng lọc trống thì giữ. 26/12/2026: câu «N người được đưa vào phân tích» đứng
+    cách vài dòng cũng tính (6/59 bài); «đủ dữ liệu 578/578» ngay trước «không người nào thiếu dữ liệu trong số 578
+    người» thì bỏ (19 bài)."""
     ra: List[str] = []
-    for d in dong:
+    for i, d in enumerate(dong):
         truoc = next((x for x in reversed(ra) if x.strip()), "")
+        sau = next((x for x in dong[i + 1:] if x.strip()), "")
         m = _CAU_CHOT_LUONG.match(d)
         if m and re.search(rf": {re.escape(m[1])} {re.escape(m[2])}\.\s*$", truoc):
             continue
         m = _SO_DUOC_PT.match(d)
-        if m and re.search(rf"(?:: |^){re.escape(m[1])} [^\d]*?(?:\.|phân tích \([^()]*\)\.)\s*$", truoc):
+        if m and (re.search(rf"(?:: |^){re.escape(m[1])} [^\d]*?(?:\.|phân tích \([^()]*\)\.)\s*$", truoc)
+                  or any(re.match(rf"{re.escape(m[1])} \D{{2,30}} được đưa vào phân tích\b", x) for x in ra)):
             continue
         m = _DU_DU_LIEU.match(d)
+        if m and re.match(rf"Không \D{{2,30}} nào thiếu dữ liệu\b.* {re.escape(m[1].split('/')[0])} ", sau) \
+                and len(set(m[1].split("/"))) == 1:
+            continue
         ra.append(f"Đủ dữ liệu ở mọi biến phân tích: {m[1]} {m[2] or don_vi} {m[3]}.  " if m else d)
     return ra
 
@@ -1790,11 +1803,13 @@ def _danh_so_bang(dong: List[str]) -> List[str]:
 
 def _bo_luu_y_lap(ds: List[str]) -> List[str]:
     """24/12/2026 (đọc bài liên quan di truyền): mỗi phân tích in lại cùng một câu «Lưu ý: …», sáu lần trong một bài;
-    giữ lần đầu."""
+    giữ lần đầu. 26/12/2026: Bàn luận đã có câu giới hạn của thiết kế thì lưu ý chung (không mang số nào của bài) là lời
+    diễn giải lặp ở Kết quả, bỏ hẳn."""
     da, ra = set(), []
+    co_o_ban_luan = any(d.strip(" *>").startswith(("Diễn giải thận trọng:", "Giới hạn của thiết kế")) for d in ds)
     for d in ds:
         if d.strip(" *>").startswith("Lưu ý:"):
-            if d.strip() in da:
+            if d.strip() in da or (co_o_ban_luan and not re.search(r"\d,\d", d)):
                 continue
             da.add(d.strip())
         ra.append(d)

@@ -328,6 +328,94 @@
    "cu": "        md = \" và \".join(x for mau, x in _MUC_DICH_NGUON if mau.search(nguon))\n",
    "moi": "        md = \"chăm sóc người bệnh\"\n",
    "test": "tests/test_trich_dan_ban_nop_20261226.py::test_muc_dich_cua_nguon_co_san_doc_tu_loi_khai"
+  },
+  {
+   "ma": "TLD-LUU-Y-BAN-LUAN",
+   "chot": "[Trích dẫn bản gửi 26/12] lưu ý chung đã có ở Bàn luận thì không in ở Kết quả",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    co_o_ban_luan = any(d.strip(\" *>\").startswith((\"Diễn giải thận trọng:\", \"Giới hạn của thiết kế\")) for d in ds)\n",
+   "moi": "    co_o_ban_luan = False\n",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_luu_y_chung_khong_lap_o_ket_qua_khi_ban_luan_da_co"
+  },
+  {
+   "ma": "TLD-LUU-Y-CO-SO",
+   "chot": "[Trích dẫn bản gửi 26/12] lưu ý mang số của bài thì giữ ở Kết quả",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "(co_o_ban_luan and not re.search(r\"\\d,\\d\", d))",
+   "moi": "co_o_ban_luan",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_luu_y_chung_khong_lap_o_ket_qua_khi_ban_luan_da_co"
+  },
+  {
+   "ma": "TLD-DT-CHIEU",
+   "chot": "[Trích dẫn bản gửi 26/12] tác giả đã bàn chiều của lỗi định kiểu gen thì máy không thêm câu thứ hai",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if not re.search(r\"định kiểu gen[^.]*(?:về phía|theo cả hai (?:chiều|hướng))\", da_viet):\n",
+   "moi": "    if True:\n",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_tac_gia_da_ban_chieu_cua_loi_dinh_kieu_gen_thi_may_khong_them"
+  },
+  {
+   "ma": "TLD-DT-O-DAU",
+   "chot": "[Trích dẫn bản gửi 26/12] câu đứng trước kết quả không ghi «ở trên»",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "\"cáo ở phần Kết cục chính, kể cả mô hình",
+   "moi": "\"cáo ở trên, kể cả mô hình",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_tac_gia_da_ban_chieu_cua_loi_dinh_kieu_gen_thi_may_khong_them"
+  },
+  {
+   "ma": "TLD-ODDS-HOA",
+   "chot": "[Trích dẫn bản gửi 26/12] «Odds» đầu câu cũng thành «Số chênh»",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    (re.compile(r\"\\bOdds\\b(?! [Rr]atio)\"), \"Số chênh\"),\n",
+   "moi": "    (re.compile(r\"(?!)\"), \"Số chênh\"),\n",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_odds_viet_hoa_cung_thanh_so_chenh"
+  },
+  {
+   "ma": "TLD-SO-NGUOI-CACH-DONG",
+   "chot": "[Trích dẫn bản gửi 26/12] số người được phân tích nói một lần dù cách vài dòng",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "                  or any(re.match(rf\"{re.escape(m[1])} \\D{{2,30}} được đưa vào phân tích\\b\", x) for x in ra)):\n",
+   "moi": "                  or False):\n",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_so_nguoi_duoc_phan_tich_noi_mot_lan"
+  },
+  {
+   "ma": "TLD-DU-DU-LIEU-LAP",
+   "chot": "[Trích dẫn bản gửi 26/12] «đủ dữ liệu 100%» ngay trước «không người nào thiếu» thì bỏ",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        if m and re.match(rf\"Không \\D{{2,30}} nào thiếu dữ liệu\\b.* {re.escape(m[1].split('/')[0])} \", sau) \\\n",
+   "moi": "        if False and m \\\n",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_so_nguoi_duoc_phan_tich_noi_mot_lan"
+  },
+  {
+   "ma": "TLD-DU-DU-LIEU-THIEU",
+   "chot": "[Trích dẫn bản gửi 26/12] còn người thiếu dữ liệu thì giữ câu đủ dữ liệu",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "                and len(set(m[1].split(\"/\"))) == 1:\n",
+   "moi": "                and True:\n",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_so_nguoi_duoc_phan_tich_noi_mot_lan"
+  },
+  {
+   "ma": "TLD-MOC-HIEU-SO",
+   "chot": "[Trích dẫn bản gửi 26/12] mốc không khác biệt của hiệu số chỉ là 0",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "((Decimal(0),) if min(x) < 0 else (Decimal(0), Decimal(1)))",
+   "moi": "(Decimal(0), Decimal(1))",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_moc_khong_khac_biet_cua_hieu_so_la_0"
+  },
+  {
+   "ma": "TLD-HAI-TRUC",
+   "chot": "[Trích dẫn bản gửi 26/12] chữ của quy trình thẩm định không vào bài",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    (re.compile(r\"\\bHai trục được báo tách riêng: (\\w)\"), lambda m: m[1].upper()),\n",
+   "moi": "    (re.compile(r\"(?!)\"), \"\"),\n",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_chu_cua_quy_trinh_khong_vao_bai"
+  },
+  {
+   "ma": "TLD-YEU-TO-LAP",
+   "chot": "[Trích dẫn bản gửi 26/12] «yếu tố A = Yếu tố A — …» viết gọn",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "»?(?=[,;])\"), r\"yếu tố \\1 là \\2\"),\n",
+   "moi": "»?(?=[,;])\"), r\"\\g<0>\"),\n",
+   "test": "tests/test_trich_dan_ban_nop_20261226.py::test_chu_cua_quy_trinh_khong_vao_bai"
   }
  ]
 }

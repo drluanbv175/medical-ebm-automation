@@ -312,3 +312,59 @@ def test_muc_dich_cua_nguon_co_san_doc_tu_loi_khai(tmp_path, nguon, muc_dich):
                             {"recruitment_mode": "RETROSPECTIVE_SECONDARY_DATA"})
     bl = "\n".join(x for v in ra.values() for x in v)
     assert f"có sẵn ({nguon}), {muc_dich}không thu thập cho câu hỏi nghiên cứu này." in bl, bl
+
+
+# ───────────────────────────── 8. Mỗi ý một lần, chỉ dẫn đúng chỗ ─────────────────────────────
+def test_luu_y_chung_khong_lap_o_ket_qua_khi_ban_luan_da_co():
+    chung = "Lưu ý: liên quan của một biến thể không đồng nghĩa với nhân quả ở mức phân tử [8, 12].  "
+    co_so = "Lưu ý: KTC 95% của tương tác (0,975 đến 23,5) không chứa 0.  "
+    ban_luan = "Diễn giải thận trọng: liên quan của một biến thể không nói về cơ chế nhân quả.  "
+    assert BN._bo_luu_y_lap([chung, co_so, ban_luan]) == [co_so, ban_luan], "lưu ý mang số của bài thì giữ"
+    assert BN._bo_luu_y_lap([chung, co_so]) == [chung, co_so], "Bàn luận chưa có thì giữ ở Kết quả"
+
+
+def test_tac_gia_da_ban_chieu_cua_loi_dinh_kieu_gen_thi_may_khong_them(tmp_path):
+    meta = _meta("genetic_association", nhieu_so_sanh="Một biến thể định trước")
+    ra = _chu(G7._khoi_di_truyen_g7(meta, tmp_path, "lỗi định kiểu gen không phụ thuộc nhóm nên kéo về phía không"))
+    assert "Chiều của sai lệch" not in ra and "Diễn giải thận trọng" in ra
+    ra = _chu(G7._khoi_di_truyen_g7(meta, tmp_path, "chỉ định kiểu gen một biến thể; một cơ sở"))
+    assert "Chiều của sai lệch" in ra
+    assert "được báo cáo ở phần Kết cục chính" in ra and "ở trên" not in ra, "câu này đứng trước kết quả"
+
+
+@pytest.mark.parametrize("vao, ra", [
+    ("| Odds phơi nhiễm ở nhóm bệnh cao hơn |", "| Số chênh phơi nhiễm ở nhóm bệnh cao hơn |"),
+    ("Odds ratio (OR)", "Odds ratio (OR)"),
+])
+def test_odds_viet_hoa_cung_thanh_so_chenh(vao, ra):
+    assert BN._mot_kieu_viet(vao) == ra
+
+
+def test_so_nguoi_duoc_phan_tich_noi_mot_lan():
+    dau = "786 người được đưa vào phân tích (262 người ở nhóm ca bệnh, 524 người ở nhóm chứng).  "
+    giua = "Chứng được chọn theo tập nguy cơ nên một người có thể vào hơn một bộ ghép.  "
+    khong_thieu = "Không người nào thiếu dữ liệu trong số 786 người được phân tích.  "
+    vao = [dau, giua, "Số người được phân tích: 786   ",
+           "Đủ dữ liệu mọi biến phân tích (complete case): 786/786 (100,0%)   ", khong_thieu]
+    assert BN._gon_so_nguoi_phan_tich(vao) == [dau, giua, khong_thieu]
+    khac = [dau, "Số người được phân tích: 780   ", "Đủ dữ liệu mọi biến phân tích (complete case): 780/786 (99,2%)   ",
+            khong_thieu]
+    ra = BN._gon_so_nguoi_phan_tich(khac)
+    assert "Số người được phân tích: 780   " in ra and any("780/786" in d for d in ra), "số khác nhau thì giữ cả hai"
+
+
+@pytest.mark.parametrize("bo_ba, k", [
+    (("−2,435", "−5,873", "1,003"), 2), (("1,535", "0,999", "2,357"), 3), (("−0,512", "−1,204", "0,003"), 3)])
+def test_moc_khong_khac_biet_cua_hieu_so_la_0(bo_ba, k):
+    assert BN._chu_so_bo_ba(*bo_ba) == k
+
+
+@pytest.mark.parametrize("vao, ra", [
+    ("Theo dõi 6 tháng. Hai trục được báo tách riêng: ý nghĩa thống kê không đồng nghĩa với độ lớn lâm sàng.",
+     "Theo dõi 6 tháng. Ý nghĩa thống kê không đồng nghĩa với độ lớn lâm sàng."),
+    ("Theo dõi 6 tháng. Hai trục được báo tách riêng.", "Theo dõi 6 tháng."),
+    ("676 người, yếu tố A = «Yếu tố A — tin nhắn nhắc uống thuốc», yếu tố B = Yếu tố B — tự đo huyết áp, 6 tham số",
+     "676 người, yếu tố A là tin nhắn nhắc uống thuốc, yếu tố B là tự đo huyết áp, 6 tham số"),
+])
+def test_chu_cua_quy_trinh_khong_vao_bai(vao, ra):
+    assert BN._mot_kieu_viet(vao) == ra

@@ -11642,7 +11642,7 @@ def _khoi_giai_thua_g7(meta: dict) -> dict:
     return ra
 
 
-def _khoi_di_truyen_g7(meta: dict, out_dir: Optional[Path] = None) -> dict:
+def _khoi_di_truyen_g7(meta: dict, out_dir: Optional[Path] = None, da_viet: str = "") -> dict:
     """Nghiên cứu liên quan di truyền — 17/12/2026 (loại 12/23, trọn vòng `benh_chung_di_truyen`): bản thảo thiếu phần
     bổ sung STREGA 2009 ở Phương pháp (mục 8b chất lượng định kiểu gen, 12f cân bằng Hardy–Weinberg, 12g không suy
     luận kiểu gen) và K18 Việt Nam DLCN cho dữ liệu di truyền — khuôn bệnh–chứng viết cho phơi nhiễm hỏi bằng phỏng
@@ -11651,7 +11651,8 @@ def _khoi_di_truyen_g7(meta: dict, out_dir: Optional[Path] = None) -> dict:
     Phương pháp chép NGUYÊN VĂN các mục G1 đã khoá; bảo vệ dữ liệu di truyền chép từ quy trình dữ liệu đã chốt. 26/12/2026:
     bản cũ in sẵn «5% số mẫu chạy lặp mù», «không trả kết quả di truyền cho từng cá nhân», «ca và chứng đã ghép theo dân
     tộc» cho mọi đề tài, kể cả đề tài không làm các việc đó. Bàn luận: giới hạn của liên quan một biến thể (mất cân bằng
-    liên kết, phân tầng quần thể còn sót — Price 2006, PMID 16862161) và chiều của sai lệch, viết có điều kiện. Biến thể khác ⇒ rỗng."""
+    liên kết, phân tầng quần thể còn sót — Price 2006, PMID 16862161) và chiều của sai lệch, viết có điều kiện; tác giả
+    đã bàn chiều của lỗi định kiểu gen (`da_viet`, lời Hạn chế) thì không thêm câu thứ hai. Biến thể khác ⇒ rỗng."""
     import bien_the_thiet_ke as BTTK  # noqa: PLC0415
 
     ra: dict = {"phuong_phap_3": [], "ban_luan_han_che": [], "ket_qua": []}
@@ -11675,7 +11676,7 @@ def _khoi_di_truyen_g7(meta: dict, out_dir: Optional[Path] = None) -> dict:
         ra["ket_qua"].append(
             "Xử lý nhiều so sánh (STREGA 2009 mục 16d): theo kế hoạch đã nêu ở Phương pháp (mục 12i), kết quả của mọi "
             "mô hình di truyền đã chạy — cộng tính, trội, lặn và kiểu gen hai bậc tự do — được báo "
-            "cáo ở trên, kể cả mô hình không có ý nghĩa thống kê.  ")
+            "cáo ở phần Kết cục chính, kể cả mô hình không có ý nghĩa thống kê.  ")
     qt = _quy_trinh_du_lieu_g7(out_dir) if out_dir else {}
     bao_ve = [str(qt.get(x) or "").strip(" .") for x in ("an_danh", "huy_bang_noi")]
     ra["phuong_phap_3"] += [_dong_khai("Bảo vệ dữ liệu di truyền, là dữ liệu cá nhân nhạy cảm",
@@ -11684,10 +11685,13 @@ def _khoi_di_truyen_g7(meta: dict, out_dir: Optional[Path] = None) -> dict:
     ra["ban_luan_han_che"] += [
         "Diễn giải thận trọng: liên quan của một biến thể không nói về cơ chế nhân quả ở mức phân tử — biến thể được "
         "báo có thể chỉ là chỉ điểm của một biến thể gây bệnh ở gần do mất cân bằng liên kết, và phân tầng quần thể "
-        "còn sót có thể sinh liên quan giả (Price 2006).  ",
-        "Chiều của sai lệch: lỗi định kiểu gen xảy ra như nhau ở hai nhóm thì kéo ước lượng về phía giá trị không, còn "
-        "lỗi khác nhau giữa hai nhóm có thể lệch theo cả hai chiều; nếu tần số alen của nhóm chứng cao hơn quần thể "
-        "sinh ra ca thì tỷ số chênh bị ước lượng thấp.  ", ""]
+        "còn sót có thể sinh liên quan giả (Price 2006).  "]
+    if not re.search(r"định kiểu gen[^.]*(?:về phía|theo cả hai (?:chiều|hướng))", da_viet):
+        ra["ban_luan_han_che"].append(
+            "Chiều của sai lệch: lỗi định kiểu gen xảy ra như nhau ở hai nhóm thì kéo ước lượng về phía giá trị không, "
+            "còn lỗi khác nhau giữa hai nhóm có thể lệch theo cả hai chiều; nếu tần số alen của nhóm chứng cao hơn quần "
+            "thể sinh ra ca thì tỷ số chênh bị ước lượng thấp.  ")
+    ra["ban_luan_han_che"].append("")
     return ra
 
 
@@ -12133,7 +12137,7 @@ def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_va
     for k, v in _khoi_giai_thua_g7(meta).items():
         ra[k] += v
     # 17/12/2026 (loại 12/23): liên quan di truyền — STREGA 2009 mục 8b, 12f, 12g + K18 Việt Nam DLCN
-    for k, v in _khoi_di_truyen_g7(meta, out_dir).items():
+    for k, v in _khoi_di_truyen_g7(meta, out_dir, da_ban.get("han_che") or "").items():
         ra[k] += v
     # 16/12/2026 (loại 3/23): CARE 2013 của biến thể báo cáo ca (mục 3a, 4, 5–10, 12, 11d, 13)
     for k, v in _khoi_bao_cao_ca_g7(meta).items():

@@ -5,7 +5,7 @@
       "ma": "SBN-CHAM-MOT",
       "chot": "[Đọc bản sạch như phản biện 24/12] cận khoảng tin cậy không được làm tròn cho chạm 0 hoặc 1",
       "tep": "tools/ban_nop_g7.py",
-      "cu": "for k in x[1:] for m in (Decimal(0), Decimal(1))):",
+      "cu": "for k in x[1:] for m in ((Decimal(0),) if min(x) < 0 else (Decimal(0), Decimal(1)))):",
       "moi": "for k in x[1:] for m in ()):",
       "test": "tests/test_so_va_ten_nhom_ban_nop_20261224.py::test_lam_tron_so_trong_cau"
     },

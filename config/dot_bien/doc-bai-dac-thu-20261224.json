@@ -325,8 +325,8 @@
       "ma": "DT-LUU-Y-LAP",
       "chot": "[Đọc bản sạch như phản biện 24/12] câu lưu ý giống nhau chỉ in một lần",
       "tep": "tools/ban_nop_g7.py",
-      "cu": "            if d.strip() in da:\n",
-      "moi": "            if d.strip() in ():\n",
+      "cu": "            if d.strip() in da or (co_o_ban_luan",
+      "moi": "            if d.strip() in () or (co_o_ban_luan",
       "test": "tests/test_doc_bai_dac_thu_20261224.py::test_luu_y_giong_nhau_chi_in_mot_lan"
     },
     {
@@ -565,8 +565,8 @@
       "ma": "DT-TUYEN-CHON-SO-PT",
       "chot": "[Đọc bản sạch như phản biện 24/12] «Số người được phân tích» chỉ bỏ khi câu trên đã kết bằng đúng số đó",
       "tep": "tools/ban_nop_g7.py",
-      "cu": "        if m and re.search(rf\"(?:: |^){re.escape(m[1])} ",
-      "moi": "        if m and truoc or m and re.search(rf\"(?:: |^){re.escape(m[1])} ",
+      "cu": "        if m and (re.search(rf\"(?:: |^){re.escape(m[1])} ",
+      "moi": "        if m and (truoc or re.search(rf\"(?:: |^){re.escape(m[1])} ",
       "test": "tests/test_doc_bai_dac_thu_20261224.py::test_muc_tuyen_chon_khong_noi_mot_so_ba_lan"
     },
     {
