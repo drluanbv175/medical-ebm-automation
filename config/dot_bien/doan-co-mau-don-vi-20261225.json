@@ -29,8 +29,8 @@
    "ma": "DCM-OR-DK",
    "chot": "[Đoạn cỡ mẫu, đơn vị 25/12] OR có điều kiện của bộ tính ghép cặp bị nêu lại ở dạng khác",
    "tep": "tools/run_g7_auto.py",
-   "cu": "(?: có điều kiện \\([^()]*\\))?\\s*=",
-   "moi": "\\s*=",
+   "cu": "(?: có điều kiện \\([^()]*\\))?(?:\\s*=\\s*| )",
+   "moi": "(?:\\s*=\\s*| )",
    "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_hieu_qua_co_mau_khong_neu_hai_cach_lam_tron"
   },
   {
