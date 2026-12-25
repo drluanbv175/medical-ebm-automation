@@ -51,7 +51,7 @@ TD = VT.tu_dien("tăng huyết áp")
     ("Dùng OR (tỷ số chênh) cho mọi mô hình.", "Dùng OR (tỷ số chênh) cho mọi mô hình."),
     ("Đây là pilot/feasibility RCT; một RCT đủ lực sẽ theo sau.",
      "Đây là pilot/feasibility RCT; một thử nghiệm ngẫu nhiên có đối chứng (RCT) đủ lực sẽ theo sau."),
-    ("Câu trả lời là «OR» ở phiếu.", "Câu trả lời là «OR» ở phiếu."),
+    ("Phiếu ghi «tính OR thô» rồi để trống.", "Phiếu ghi «tính OR thô» rồi để trống."),
 ])
 def test_nghia_vao_lan_nhac_dau_dung_ngu_canh(vao, ra):
     assert VT.giai_nghia(vao, TD) == ra
@@ -252,7 +252,7 @@ def test_ten_chan_doan_thong_nhat():
     assert CTB.ten_chan_doan("Xét nghiệm chỉ điểm; tiêu chuẩn tham chiếu / kết quả không xác định; giá trị tiên đoán "
                              "dương") == ("Xét nghiệm đánh giá; chuẩn tham chiếu hoặc kết quả không xác định; giá trị "
                                           "dự báo dương")
-    assert "chuẩn tham chiếu" in BN._mot_kieu_viet("Tiêu chuẩn tham chiếu là sinh thiết").casefold()
+    assert BN._mot_kieu_viet("Tiêu chuẩn tham chiếu là sinh thiết.") == "Chuẩn tham chiếu là sinh thiết."
 
 
 @pytest.mark.parametrize("tk, ngon_ngu, chu", [("diagnostic", "vi", "đánh giá"), ("diagnostic", "en", "chỉ điểm"),
