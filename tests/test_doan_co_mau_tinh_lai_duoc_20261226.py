@@ -187,6 +187,8 @@ def test_muc_sau_dau_cham_phay_viet_thuong():
 @pytest.mark.parametrize("vao, ra", [
     ("tần số alen của nhóm bệnh và nhóm chứng", "tần số alen của nhóm ca bệnh và nhóm chứng"),
     ("ở nhóm bệnh so với nhóm chứng", "ở nhóm ca bệnh so với nhóm chứng"),
+    ("số chênh phơi nhiễm ở nhóm bệnh cao hơn nhóm chứng", "số chênh phơi nhiễm ở nhóm ca bệnh cao hơn nhóm chứng"),
+    ("ở nhóm bệnh ít hơn so với nhóm chứng", "ở nhóm ca bệnh ít hơn so với nhóm chứng"),
     ("| Kiểu gen | Nhóm bệnh | Nhóm chứng |", "| Kiểu gen | Nhóm ca bệnh | Nhóm chứng |"),
     ("theo nhóm bệnh–chứng", "theo nhóm bệnh–chứng"), ("nhóm bệnh tim mạch", "nhóm bệnh tim mạch"),
     ("Được phân bổ nhóm Chỉ A: 185 người", "Được phân bổ nhóm chỉ A: 185 người"),

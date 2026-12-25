@@ -751,7 +751,8 @@ _MOT_KIEU = (
     (re.compile(r"\btỷ số nguy cơ\b(?! tức thời| dưới phân)"), "nguy cơ tương đối"),
     (re.compile(r"(?<![Dd]ấu )(?<![Tt]ín )\b([Hh])iệu nguy cơ\b"), r"\1iệu số nguy cơ"),
     # sáu bài bệnh–chứng viết cả «nhóm bệnh» lẫn «nhóm ca bệnh»; «nhóm bệnh tim mạch» là chuyện khác nên giữ
-    (re.compile(r"\b([Nn])hóm bệnh(?= (?:và|so với) nhóm chứng\b| *\|)"), r"\1hóm ca bệnh"),
+    (re.compile(r"\b([Nn])hóm bệnh(?= (?:và|so với|(?:cao|thấp|lớn|nhỏ|nhiều|ít) hơn(?: so với)?) nhóm chứng\b| *\|)"),
+     r"\1hóm ca bệnh"),
     # tên nhóm giữa câu: «Được phân bổ nhóm Chỉ A», tiêu đề cột «Nhóm Chứng kép». Chỉ các chữ này, vì «nhóm Kinh» là tên
     (re.compile(r"\b([Nn]hóm )(Chỉ|Chứng|Can thiệp|Đối chứng|Ca bệnh)\b"), lambda m: m[1] + m[2].lower()),
     (re.compile(r"\bmất theo dõi \(mất dấu\)"), "mất theo dõi"),

@@ -253,7 +253,7 @@
    "ma": "CMD-NHOM-BENH-KHAC",
    "chot": "[Đoạn Cỡ mẫu 26/12] nhóm bệnh tim mạch không phải nhóm ca bệnh",
    "tep": "tools/ban_nop_g7.py",
-   "cu": "hóm bệnh(?= (?:và|so với) nhóm chứng\\b| *\\|)",
+   "cu": "hóm bệnh(?= (?:và|so với|(?:cao|thấp|lớn|nhỏ|nhiều|ít) hơn(?: so với)?) nhóm chứng\\b| *\\|)",
    "moi": "hóm bệnh(?![–])",
    "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_ten_nhom_mot_cach_goi"
   },
@@ -272,6 +272,14 @@
    "cu": "(\\d,\\d{4,}|1,0)(?![\\d%])",
    "moi": "(\\d,\\d{4,})(?![\\d%])",
    "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_p_bang_mot_co_ba_chu_so_le"
+  },
+  {
+   "ma": "CMD-NHOM-HON",
+   "chot": "[Đoạn Cỡ mẫu 26/12] «nhóm bệnh cao hơn nhóm chứng» cũng gọi là nhóm ca bệnh",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "|(?:cao|thấp|lớn|nhỏ|nhiều|ít) hơn(?: so với)?) nhóm chứng",
+   "moi": ") nhóm chứng",
+   "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_ten_nhom_mot_cach_goi"
   }
  ]
 }
