@@ -1,0 +1,73 @@
+{
+ "ma": "TD-20261225-v2-154",
+ "phien_ban": 2,
+ "luc": "2026-12-25T18:09:45Z",
+ "ly_do": "Lời văn bài gửi đi: chữ viết tắt được giải nghĩa, một khái niệm một cách viết, mỗi ý nói một lần, bảng được nhắc trước khi hiện ra; «PPI» là thuốc thì không áp GRIPP2; phép thử hoàn nguyên so mã băm.",
+ "tep": [
+  "config/phan_cong_cong_cu.json",
+  "tests/fixtures/gia_lap_a12/a12_theo_pmid.json",
+  "tests/test_bien_the_giai_thua_20261217.py",
+  "tests/test_g7_quality_gate_20260728.py",
+  "tools/ban_nop_g7.py",
+  "tools/chuan_trinh_bay.py",
+  "tools/co_mau_bien_the.py",
+  "tools/gia_lap_kich_ban_them.py",
+  "tools/hinh_g6.py",
+  "tools/run_g7_auto.py",
+  "tools/the_le_tap_chi.py",
+  "tools/thu_gui_tap_chi.py",
+  "tools/tieu_chi_ban_thao.py",
+  "tools/viet_tat_ban_nop.py",
+  "config/dot_bien/doc-bai-dac-thu-20261224.json",
+  "config/dot_bien/loi-khai-trich-dan-20261225.json",
+  "config/dot_bien/the-le-tap-chi-20261225.json",
+  "config/dot_bien/viet-tat-ban-nop-20261226.json",
+  "tests/test_de_xuat_g0_g1_20261222.py",
+  "tests/test_the_le_tap_chi_20261225.py",
+  "tests/test_viet_tat_ban_nop_20261226.py",
+  "tools/bang_hinh_ban_nop.py",
+  ".claude/agents/hieu-dinh-song-ngu.md",
+  ".claude/agents/viet-ban-thao.md",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_chuan_bao_cao_mo_rong_dieu_kien_20261213.py",
+  "tools/kiem_chuan_de_cuong_theo_muc.py",
+  ".claude/agents/dieu-phoi-g7.md",
+  "config/dot_bien_dinh_ky.json",
+  "tests/test_its_gia_lap_20261204.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "a2289b4edd286c62e190af8c349b87c534982a6e"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "563da1d430c5a06ce2eee804363c255b2bda7465"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "7dc23f6cc2ae6374ad40a5b9614be669a8f99dbb"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "092531ca336acac749966784f65e405d97160c1e"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "99f30c739e989b3f6eb8a7c741b4712c0212c40a"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "79913a99f36861e770295a890e1398eb635a6bef"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "4bcf089bfaf64b7d30de840f01694d32486438bb"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
