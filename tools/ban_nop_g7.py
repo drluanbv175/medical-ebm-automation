@@ -750,6 +750,10 @@ _MOT_KIEU = (
     (re.compile(r"\bTỷ số nguy cơ\b(?! tức thời| dưới phân)"), "Nguy cơ tương đối"),
     (re.compile(r"\btỷ số nguy cơ\b(?! tức thời| dưới phân)"), "nguy cơ tương đối"),
     (re.compile(r"(?<![Dd]ấu )(?<![Tt]ín )\b([Hh])iệu nguy cơ\b"), r"\1iệu số nguy cơ"),
+    # sáu bài bệnh–chứng viết cả «nhóm bệnh» lẫn «nhóm ca bệnh»; «nhóm bệnh tim mạch» là chuyện khác nên giữ
+    (re.compile(r"\b([Nn])hóm bệnh(?= (?:và|so với) nhóm chứng\b| *\|)"), r"\1hóm ca bệnh"),
+    # tên nhóm giữa câu: «Được phân bổ nhóm Chỉ A», tiêu đề cột «Nhóm Chứng kép». Chỉ các chữ này, vì «nhóm Kinh» là tên
+    (re.compile(r"\b([Nn]hóm )(Chỉ|Chứng|Can thiệp|Đối chứng|Ca bệnh)\b"), lambda m: m[1] + m[2].lower()),
     (re.compile(r"\bmất theo dõi \(mất dấu\)"), "mất theo dõi"),
     (re.compile(r"\b([Mm])ất dấu\b(?! (?:cách|phẩy|vết)\b)"), r"\1ất theo dõi"),
     (re.compile(r"\bphân tích chính là complete case \(([^()\n]+)\)(?: cho dữ liệu thiếu)?"),
@@ -782,6 +786,16 @@ _MOT_KIEU = (
 )
 
 
+#: danh sách viết liền trong một câu: tiêu chí nhận, tiêu chí loại, kết cục phụ
+_DONG_LIET_KE = re.compile(r"^(\*Tiêu chí (?:nhận|loại):\* |\*Kết cục phụ:\* *\n)([^\n]+)", re.M)
+
+
+def _liet_ke_giua_cau(van: str) -> str:
+    """Mục thứ hai trở đi của danh sách viết liền mở bằng chữ thường, vì đứng sau dấu chấm phẩy («Tuổi ≥ 60; Có dùng …»
+    ở 58 trong 59 bài, trong khi Tóm tắt cùng bài viết «Tuổi ≥ 60; có dùng …»). Chữ viết tắt và tên riêng giữ nguyên."""
+    return _DONG_LIET_KE.sub(lambda m: m[1] + re.sub(r"(?<=; )[^;\n]+", lambda x: _ha_dau(x[0]), m[2]), van)
+
+
 def _mot_kieu_viet(van: str) -> str:
     """Hai cách viết của cùng một chữ về một cách; danh mục tài liệu giữ chữ của nguồn. 59/59 bài lẫn «khoá» với
     «khóa», 47 bài gọi cùng một phân tích là «nhóm nhỏ» ở bảng và «phân nhóm» ở lời văn, 41 bài viết cả «N = 786» lẫn
@@ -802,7 +816,7 @@ def _mot_kieu_viet(van: str) -> str:
                 lambda m: f"{m[1]}{f'{m[2][:-1]}; thăm dò)' if m[2].endswith(')') else f'{m[2]} (thăm dò)'}**", chu[i:])
         for mau, thay in _MOT_KIEU:
             chu = mau.sub(thay, chu)
-        return CTB.ten_chan_doan(chu)
+        return CTB.ten_chan_doan(_liet_ke_giua_cau(chu))
 
     return _sua(van[:dau]) + van[dau:het] + _sua(van[het:])
 
@@ -1041,7 +1055,8 @@ def _bang_dien_giai(out_dir: Path, study: str) -> List[str]:
 
 #: lý do dài sau tên «Định nghĩa thay thế: «A» thay «B»» — giữ ở dòng tiêu đề của phân tích, bỏ ở tên bảng và tên hình
 _LY_DO_SAU_TEN = re.compile(r"(Định nghĩa thay thế: «[^»]*» thay «[^»]*»)( — .+)")
-_P_TRONG_CAU = re.compile(r"(?<!\w)(p = )(\d,\d{4,})(?![\d%])")
+#: «p = 1,0» là số tròn của máy (kiểm định chính xác cho đúng 1), cạnh nó mọi giá trị p khác có ba chữ số lẻ
+_P_TRONG_CAU = re.compile(r"(?<!\w)(p = )(\d,\d{4,}|1,0)(?![\d%])")
 
 
 def _p_ba_so(o: str) -> str:

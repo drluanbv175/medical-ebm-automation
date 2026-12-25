@@ -8114,7 +8114,8 @@ def chi_tiet_co_mau_g7(n_adjusted: int, dropout_display: Optional[str], alpha_tx
     `don_vi` đứng ngay sau N («N = 298 người bệnh (bao gồm…)»), thay câu «Cần 298 người bệnh» lặp lại N ở cuối đoạn."""
     if n_adjusted <= 0:
         return "N = [CẦN — từ G3]"
-    bu = ("điểm thời gian (không bù bỏ cuộc — đơn vị là điểm của chuỗi tổng hợp)" if don_vi_diem
+    bu = (("điểm thời gian" if "đơn vị là điểm của chuỗi tổng hợp" in (cong_thuc or "") else
+           "điểm thời gian (không bù bỏ cuộc — đơn vị là điểm của chuỗi tổng hợp)") if don_vi_diem
           else f"({KHONG_BU_THAT_LAC})" if dropout_display == KHONG_BU_THAT_LAC
           else f"(bao gồm bù thất lạc {dropout_display})")
     if don_vi and not don_vi_diem:
@@ -8126,6 +8127,10 @@ def chi_tiet_co_mau_g7(n_adjusted: int, dropout_display: Optional[str], alpha_tx
                                                             f", lực mẫu (power) {dat}{int(round(power * 100))}%")
 
 
+#: bộ tính đã nêu hiệu cần phát hiện của kết cục liên tục («phát hiện hiệu số 5 mmHg», «thay đổi mức 10 điểm phần trăm»)
+_HIEU_DA_NEU = re.compile(r"phát hiện (?:hiệu số|hiệu độ dốc|thay đổi (?:mức|độ dốc|trung bình)) [−-]?(\d+(?:,\d+)?)")
+
+
 def hieu_qua_co_mau_g7(nhan: str, gia_tri: Any, nguon: Any, cong_thuc: str) -> str:
     """Vế «với <hiệu quả> = <số> (theo <nguồn>)» của đoạn cỡ mẫu. 25/12/2026 (đọc đoạn này ở 59 bài thử): câu công thức đã
     nêu «RR = 1,46» mà vế này nêu lại «RR = 1,4583» — hai cách làm tròn của một số; nguồn «PMID … (Zhou 2016,
@@ -8134,6 +8139,14 @@ def hieu_qua_co_mau_g7(nhan: str, gia_tri: Any, nguon: Any, cong_thuc: str) -> s
     co_ma = nguon.upper().startswith(("PMID", "DOI"))
     if co_ma:
         nguon = re.sub(r"^((?:PMID|DOI)\s*:?\s*\S+)\s*\([^()]*\)\s*$", r"\1", nguon, flags=re.IGNORECASE)
+    # 26/12/2026: «phát hiện hiệu số 5 mmHg … với hiệu số trung bình (MD) = 5,0» — một con số nêu hai lần, lần sau mất
+    # đơn vị; bài chuỗi thời gian còn gọi thay đổi mức là «hiệu số trung bình»
+    hieu = _HIEU_DA_NEU.search(str(cong_thuc or "")) if str(nhan).strip().upper() == "MD" else None
+    try:
+        if hieu and float(hieu[1].replace(",", ".")) == abs(float(gia_tri)):
+            return f"với hiệu cần phát hiện lấy theo {nguon if co_ma else _ha_dau(nguon)}"
+    except (TypeError, ValueError):
+        pass
     # «OR có điều kiện (cặp lệch p10/p01)=4,30» của bộ tính ghép cặp cũng là đã nêu
     m = re.search(rf"(?<!\w){re.escape(str(nhan))}(?: có điều kiện \([^()]*\))?\s*=\s*(\d+(?:[.,](\d+))?)", str(cong_thuc or ""))
     try:
@@ -8300,6 +8313,25 @@ def _bien_co_so_ke_hoach_g7(cong_thuc: Any, tt: Any) -> str:
     return (f" Phân tích chính có {n_viet(co)} biến cố, " + (
         f"đạt số biến cố phép tính cỡ mẫu cần ({n_viet(can)})." if co >= can else
         f"ít hơn {n_viet(can)} biến cố mà phép tính cỡ mẫu cần, nên lực thống kê thấp hơn dự kiến."))
+
+
+def cau_lech_so_phan_bo_g7(out_dir: Path, study: str, n: Any) -> str:
+    """Vì sao số người được phân bổ khác cỡ mẫu kế hoạch; bằng nhau, hoặc không phân bổ từng người ⇒ "".
+
+    26/12/2026 (đọc các thử nghiệm giả lập như phản biện): bài giai thừa phân bổ 736 người, cỡ mẫu đã duyệt 676, mà không
+    câu nào nói vì sao. CONSORT 2025, bản giải thích mục 16a (PMID 40228832): số thực tế khác số dự định thì phải giải
+    thích. Tuyển vượt số Hội đồng Đạo đức đã duyệt còn là thay đổi đề cương, nên lý do do người làm khai."""
+    pb = so_phan_bo_ngau_nhien_g7(Path(out_dir), study)
+    if not pb or isinstance(n, bool) or not isinstance(n, int) or n <= 0 or pb["tong"] == n:
+        return ""
+    hon = pb["tong"] - n
+    khai = _gia_tri_chot(((_doc_meta_g7(Path(out_dir)).get("gate_params") or {}).get("G7") or {}).get(
+        "sample_size_deviation_statement"))
+    ly_do = f"vì {_ha_dau(re.sub(r'^[Vv]ì ', '', khai))}." if khai else _o_can(
+        f"lý do số người được phân bổ ({n_viet(pb['tong'])}) khác cỡ mẫu kế hoạch ({n_viet(n)}); tuyển vượt số đã duyệt "
+        "thì nêu cả chấp thuận thay đổi của Hội đồng Đạo đức — tác giả khai ở "
+        "`gate_params.G7.sample_size_deviation_statement`")
+    return f" Số người được phân bổ {'nhiều' if hon > 0 else 'ít'} hơn cỡ mẫu kế hoạch {n_viet(abs(hon))} người {ly_do}"
 
 
 def _dong_co_mau_ke_hoach(n: Any, design_code: str, nguoi_gop: Any = None, don_vi: str = "người tham gia",
@@ -9171,6 +9203,8 @@ KHOA_TAC_GIA_BAN_THAO = ("data_sharing_statement", "funding_declared", "protocol
                          # 15/12/2026 (CONSORT Pilot 2016 mục 14b): lý do thí điểm kết thúc (đủ thời gian theo dõi,
                          # đủ số người) hoặc bị dừng — chỉ nhóm thực hiện biết khi kết thúc; đề cương chỉ có lịch dự kiến
                          "trial_end_statement",
+                         # 26/12/2026 (CONSORT 2025 mục 16a): vì sao số người được phân bổ khác cỡ mẫu kế hoạch
+                         "sample_size_deviation_statement",
                          # 10/12/2026 (PRIOR 2022 mục 18a): mức chất lượng AMSTAR 2 (hoặc ROBIS) của TỪNG tổng quan
                          # đưa vào — phán đoán của hai người đánh giá sau khi đọc tổng quan; đề cương chỉ có công cụ
                          "review_quality_ratings",
@@ -12222,6 +12256,7 @@ def generate_manuscript(
     khoi_tong_quan: Optional[list] = None,  # 22/11/2026: PRISMA 2020 mục 5–15 (`_khoi_tong_quan_g7`)
     tom_tat_tong_quan: Optional[list] = None,  # 22/11/2026: PRISMA 2020 for Abstracts A4/A6/A11 (`_tom_tat_tong_quan_g7`)
     khoi_tuyen_chon: Optional[list] = None,  # 22/11/2026: §1 Tuyển chọn từ sổ sàng lọc đã kiểm (`khoi_tuyen_chon_g7`)
+    cau_lech_phan_bo: Optional[Callable[[Any], str]] = None,  # 26/12/2026: `cau_lech_so_phan_bo_g7` theo N kế hoạch
     boi_canh_vn: Optional[str] = None,
     ban_luan: Optional[dict] = None,  # 23/12/2026: Bàn luận từ bản diễn giải G6.5 (`ban_luan_tu_dien_giai_g7`)
     so_nguoi_tham_gia: str = "",  # 23/12/2026: số người thật cho Tóm tắt (`so_nguoi_tom_tat_g7`)
@@ -12536,7 +12571,8 @@ def generate_manuscript(
             *kq6["s1"],
             *([] if ly_do_khong_co_mau else [_dong_co_mau_ke_hoach(
                 n_ke_hoach, design_code, kq6.get("nguoi_gop"), don_vi_co_mau or "người tham gia",
-                _bien_co_so_ke_hoach_g7(formula_used, kq6.get("tom_tat_g6")))]),
+                (cau_lech_phan_bo(n_ke_hoach) if cau_lech_phan_bo else "")
+                + _bien_co_so_ke_hoach_g7(formula_used, kq6.get("tom_tat_g6")))]),
             *([] if khoi_tuyen_chon else ["*Lý do loại trừ chính:* [CẦN KẾT QUẢ THẬT — liệt kê số/lý do]  "]),
             f"*(Xem {flow_label} — sinh từ kết quả thật)*",
             "",
@@ -14221,6 +14257,7 @@ def main() -> None:
              + khoi_lech_itt_g7(out_dir, study, design_code)
              + _cau_cuoi_luong_g7(out_dir, k))(doc_so_do_luong_g7(out_dir, study)),
             out_dir),
+        cau_lech_phan_bo=((lambda n: cau_lech_so_phan_bo_g7(out_dir, study, n)) if design_code == "rct" else None),
         boi_canh_vn=_boi_canh_vn(out_dir),
         ban_luan=ban_luan_tu_dien_giai_g7(out_dir, study) if ket_qua_g6.get("da_dung") else None,
         so_nguoi_tham_gia=so_nguoi_tom_tat_g7(out_dir, study, design_code, ket_qua_g6, don_vi_tuyen_chon_g7(g3)[0]),

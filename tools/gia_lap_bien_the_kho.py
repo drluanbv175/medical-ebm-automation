@@ -1076,6 +1076,13 @@ def _buoc_thang(cum: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]
 BAT_CHEO = {"n_phan_tich": 66, "n_tuyen": 74, "sd_trong": 8, "hieu_ung": 4, "tuan_gd": 8, "tuan_rua_thai": 2}
 
 
+#: 26/12/2026: sổ sàng lọc của ba kịch bản (bắt chéo, giai thừa, đo lặp) có số người phân bổ lớn hơn cỡ mẫu kế hoạch;
+#: tác giả phải nói vì sao (CONSORT 2025, bản giải thích mục 16a, PMID 40228832)
+LY_DO_TUYEN_BU = ("nhóm nghiên cứu tuyển bù cho người không nhận can thiệp hoặc mất theo dõi để đủ số người phân "
+                  "tích theo kế hoạch; Hội đồng Đạo đức chấp thuận tăng số tuyển trước khi tuyển thêm, và quyết "
+                  "định này không dựa trên kết cục")
+
+
 def _bat_cheo(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[str, Any]:
     """THỬ NGHIỆM NGẪU NHIÊN BẮT CHÉO (04/12/2026 — bác sĩ: «Thực hiện nâng cấp hệ thống tốt nhất theo đề xuất»: biến
     thể thiết kế ngoài 8 mã phải có kịch bản trọn vòng trên CI; việc (b) sau bậc thang).
@@ -1444,6 +1451,7 @@ def _bat_cheo(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[st
                      "viết và công bố 4 tháng"),
         "unblinding_procedure": ("Người đo huyết áp và thống kê viên không biết điều kiện; mở mã trình tự chỉ khi có "
                                  "biến cố cần biết, do PI quyết định và ghi biên bản (SPIRIT 24c)")}
+    hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "sample_size_deviation_statement": LY_DO_TUYEN_BU}
     bt["ho_so_tron_vong"] = hs
     return bt
 
@@ -1804,6 +1812,7 @@ def _giai_thua(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
                         "tham gia rút khỏi nghiên cứu bất kỳ lúc nào"),
         "limitations": ("Một cơ sở; không làm mù người tham gia; không đủ lực phát hiện tương tác; theo dõi 6 tháng; "
                         "chỉ người có điện thoại di động")}
+    hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "sample_size_deviation_statement": LY_DO_TUYEN_BU}
     gt["ho_so_tron_vong"] = hs
     return gt
 
@@ -3902,6 +3911,7 @@ def _do_lap(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  #
                         "chuyển khám ngay"),
         "limitations": ("Một cơ sở; không làm mù người tham gia; theo dõi 6 tháng; giả định quỹ đạo tuyến tính và lần "
                         "đo thiếu là MAR; chỉ người có điện thoại nhận tin nhắn")}
+    hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "sample_size_deviation_statement": LY_DO_TUYEN_BU}
     dl["ho_so_tron_vong"] = hs
     return dl
 

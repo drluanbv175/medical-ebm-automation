@@ -3245,7 +3245,13 @@ def mo_ta_bo_tinh(meta: Optional[Mapping[str, Any]]) -> str:
     if k.get("ma") not in CMB.BIEN_THE_CO_BO_TINH or not isinstance(cm.get("tham_so"), Mapping):
         return ""
     kq = CMB.tinh(str(k["ma"]), _tham_so_bo_tinh(str(k["ma"]), k, cm["tham_so"])[0])
-    return kq["mo_ta"] if kq["ket_qua"] is not None or kq.get("chua_do") else ""
+    return CMB.them_don_vi(kq["mo_ta"], _ket_cuc_chinh(meta)) if kq["ket_qua"] is not None or kq.get("chua_do") else ""
+
+
+def _ket_cuc_chinh(meta: Optional[Mapping[str, Any]]) -> Any:
+    """Kết cục chính khai ở G1 (`gate_params.G1.primary_outcome`); chưa khai thì None."""
+    g1 = ((meta or {}).get("gate_params") or {}).get("G1")
+    return g1.get("primary_outcome") if isinstance(g1, Mapping) else None
 
 
 
@@ -3280,7 +3286,10 @@ def co_mau_cho_g3(meta: Optional[Mapping[str, Any]], he_so: float = 1.0, luc: Op
     cm = k.get("co_mau") if isinstance(k.get("co_mau"), Mapping) else {}
     if ma not in CMB.BIEN_THE_CO_BO_TINH or not isinstance(cm.get("tham_so"), Mapping):
         return None
-    return CMB.n_toi_thieu(ma, _tham_so_bo_tinh(ma, k, cm["tham_so"])[0], he_so=he_so, luc=luc, alpha=alpha)
+    kq = CMB.n_toi_thieu(ma, _tham_so_bo_tinh(ma, k, cm["tham_so"])[0], he_so=he_so, luc=luc, alpha=alpha)
+    if isinstance(kq, dict) and kq.get("mo_ta"):  # đề cương, SAP và bài báo cùng chép câu này: kèm đơn vị từ đây
+        kq["mo_ta"] = CMB.them_don_vi(kq["mo_ta"], _ket_cuc_chinh(meta))
+    return kq
 
 
 def phuong_phap_sap4(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
