@@ -248,6 +248,46 @@
       "cu": "if not _TLTK_DONG.match(d):\n            d = d.replace(\"«\", \"“\")",
       "moi": "if d is not None:\n            d = d.replace(\"«\", \"“\")",
       "test": "tests/test_cau_dan_y_van_20261226.py::test_ngoac_kep_va_so_voi_nhu_de_cuong_nop"
+    },
+    {
+      "ma": "BCL-NOI",
+      "chot": "[Bài bắt chéo 26/12] bản thảo sinh ra không qua bước bỏ dòng lặp",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    lines = [_bo_dong_bat_cheo_lap_g7(\"\\n\".join(lines))]\n",
+      "moi": "    lines = [\"\\n\".join(lines)]\n",
+      "test": "tests/test_doc_bai_bat_cheo_bac_thang_20261224.py::test_ban_thao_sinh_ra_di_qua_buoc_bo_dong_lap"
+    },
+    {
+      "ma": "BCL-BO-DONG",
+      "chot": "[Bài bắt chéo 26/12] dòng nói lại đoạn trên không bị bỏ",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "            van = van[:dong.start()] + van[dong.end():]\n    return van\n\n\ndef _trich_loi_g7",
+      "moi": "            van = van[:]\n    return van\n\n\ndef _trich_loi_g7",
+      "test": "tests/test_doc_bai_bat_cheo_bac_thang_20261224.py::test_bai_bat_cheo_khong_noi_lai_co_mau_va_mo_hinh"
+    },
+    {
+      "ma": "BCL-YEU-TO",
+      "chot": "[Bài bắt chéo 26/12] bỏ dòng dù mục trên chưa nói cách tính trong người",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "if (all(re.search(y.mau, doan[1], re.IGNORECASE) for y in TC._CONSORT_CROSSOVER[ma][3])\n",
+      "moi": "if (bool(TC._CONSORT_CROSSOVER[ma][3])\n",
+      "test": "tests/test_doc_bai_bat_cheo_bac_thang_20261224.py::test_dong_bat_cheo_giu_khi_muc_tren_chua_noi_du"
+    },
+    {
+      "ma": "BCL-PMID",
+      "chot": "[Bài bắt chéo 26/12] bỏ dòng làm mất nguồn của tham số cỡ mẫu",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "<= set(re.findall(r\"\\b\\d{6,9}\\b\", doan[1]))):",
+      "moi": "<= set(re.findall(r\"\\b\\d{6,9}\\b\", van))):",
+      "test": "tests/test_doc_bai_bat_cheo_bac_thang_20261224.py::test_dong_bat_cheo_giu_khi_muc_tren_chua_noi_du"
+    },
+    {
+      "ma": "BCL-O-CAN",
+      "chot": "[Bài bắt chéo 26/12] bỏ dòng còn ô chờ nhà nghiên cứu khai",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "if not (dong and doan) or \"[CẦN\" in dong[0]:",
+      "moi": "if not (dong and doan):",
+      "test": "tests/test_doc_bai_bat_cheo_bac_thang_20261224.py::test_dong_bat_cheo_giu_khi_muc_tren_chua_noi_du"
     }
   ]
 }

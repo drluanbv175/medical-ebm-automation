@@ -10521,6 +10521,30 @@ def _phu_luc_phuong_phap_g7(van: str) -> str:
     return van if not 0 <= dau < cuoi else van[:dau] + _phu_luc_de_cuong_g7(van[dau:cuoi]) + van[cuoi:]
 
 
+#: (nhãn dòng của khối bắt chéo, tên mục Phương pháp nói cùng việc, mục CONSORT crossover 2019)
+_DONG_BAT_CHEO_G7 = (("Cỡ mẫu của thiết kế bắt chéo", "Cỡ mẫu", "7a"),
+                     ("Phân tích của thiết kế bắt chéo", "Phân tích thống kê", "12a"))
+
+
+def _bo_dong_bat_cheo_lap_g7(van: str) -> str:
+    """Bỏ dòng cỡ mẫu, dòng phân tích riêng của khối bắt chéo khi mục Phương pháp ngay trên đã nói đủ. 26/12/2026 (đọc
+    bài `rct_bat_cheo` như phản biện): từ khi G3, SAP §4 dùng phép tính và mô hình trong người, hai dòng này kể lại
+    nguyên công thức Julious và mô hình Hills–Armitage của đoạn ngay trước. «Nói đủ» = đạt mọi yếu tố K17 của mục
+    7a/12a và có đủ PMID của dòng; dòng còn ô [CẦN], hay mục chưa nói đủ ⇒ giữ nguyên."""
+    import tieu_chi_chuan_de_cuong as TC  # noqa: PLC0415
+
+    het = "|".join(re.escape(n) for n, _m, _k in _DONG_BAT_CHEO_G7)
+    for nhan, muc, ma in _DONG_BAT_CHEO_G7:
+        dong = re.search(rf"^\*{re.escape(nhan)}:\*[^\n]*\n\n?", van, re.M)
+        doan = re.search(rf"^\*\*§\d+\w* {re.escape(muc)}:\*\*(.*?)(?=^\*\*§|^\*(?:{het}):\*|\Z)", van, re.M | re.S)
+        if not (dong and doan) or "[CẦN" in dong[0]:
+            continue
+        if (all(re.search(y.mau, doan[1], re.IGNORECASE) for y in TC._CONSORT_CROSSOVER[ma][3])
+                and set(re.findall(r"\b\d{6,9}\b", dong[0])) <= set(re.findall(r"\b\d{6,9}\b", doan[1]))):
+            van = van[:dong.start()] + van[dong.end():]
+    return van
+
+
 def _trich_loi_g7(tep: Path, thu_muc_ban: Path, chu_de: list) -> dict:
     """{"trich": …, "thieu_trich": [chủ đề]} hoặc {"loi_trich": lý do} — trích lời minh hoạ do NHÓM MÃ HOÁ chọn
     (`bang_chung_dinh_tinh.doc_trich_loi`: khớp nguyên văn bản gỡ băng đã khử định danh), mỗi chủ đề ít nhất một lời
@@ -13107,6 +13131,7 @@ def generate_manuscript(
         "---",
     ]
 
+    lines = [_bo_dong_bat_cheo_lap_g7("\n".join(lines))]
     return _phu_luc_phuong_phap_g7("\n".join(lines))
 
 
