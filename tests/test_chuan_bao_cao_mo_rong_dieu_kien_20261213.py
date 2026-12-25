@@ -72,6 +72,7 @@ def _chuan(thiet_ke: str, md: str) -> set:
      "GRIPP2 2017"),
     ("cohort", "Patient and public involvement: a patient panel reviewed the protocol.", "GRIPP2 2017"),
     ("qualitative", "Nhóm tư vấn người bệnh góp ý bộ câu hỏi phỏng vấn.", "GRIPP2 2017"),
+    ("cohort", "Đại diện người bệnh góp ý đề cương (PPI).", "GRIPP2 2017"),
     ("cross_sectional", "Đánh giá độ chính xác của chatbot khi tư vấn sức khoẻ cho người bệnh đái tháo đường.",
      "CHART 2025"),
     ("diagnostic", "We evaluate a conversational agent providing health advice to patients.", "CHART 2025"),
@@ -108,6 +109,8 @@ def test_tong_quan_he_thong_khong_ap_phan_mo_rong_nguoi_tham_gia() -> None:
     ("cross_sectional", "Không phân tích theo giới tính vì cỡ mẫu nhỏ."),
     ("cross_sectional", "Câu trả lời của ChatGPT không được dùng; nghiên cứu khảo sát hài lòng."),
     ("rct", "Kết cục chính là HbA1c sau 24 tuần."),
+    # 26/12/2026: 10 bài thuần tập giả lập về thuốc này từng bị gắn GRIPP2
+    ("cohort", "Phơi nhiễm là dùng thuốc ức chế bơm proton (PPI) liên tục; nhóm so sánh không dùng PPI."),
 ])
 def test_khong_bat_nham(thiet_ke: str, van: str) -> None:
     assert not _chuan(thiet_ke, _dc(van)) & set(MOI), van

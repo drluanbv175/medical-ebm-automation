@@ -43,7 +43,7 @@ TD = VT.tu_dien("tăng huyết áp")
 @pytest.mark.parametrize("vao, ra", [
     ("Tỷ lệ 48,6% (KTC 95% 43,9–53,3%).", "Tỷ lệ 48,6% (khoảng tin cậy [KTC] 95% 43,9–53,3%)."),
     ("Ước lượng là OR (tính bằng hồi quy logistic).", "Ước lượng là tỷ số chênh (OR; tính bằng hồi quy logistic)."),
-    ("RR tăng. Đo lại RR.", "Nguy cơ tương đối (RR) tăng. Đo lại RR."),
+    ("RR tăng. Đo lại RR.\n\nĐoạn sau nêu RR.", "Nguy cơ tương đối (RR) tăng. Đo lại RR.\n\nĐoạn sau nêu RR."),
     ("**Kết cục:** RD là 2%.", "**Kết cục:** Hiệu số nguy cơ (RD) là 2%."),
     ("Suy tim phân độ NYHA II.", "Suy tim phân độ chức năng của Hội Tim New York (NYHA) II."),
     ("Kế hoạch phân tích thống kê (SAP) đã khoá; SAP nêu.", "Kế hoạch phân tích thống kê (SAP) đã khoá; SAP nêu."),

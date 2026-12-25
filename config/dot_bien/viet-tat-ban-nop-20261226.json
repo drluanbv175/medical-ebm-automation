@@ -304,6 +304,14 @@
    "cu": "        return CTB.ten_chan_doan(chu)",
    "moi": "        return chu",
    "test": "tests/test_viet_tat_ban_nop_20261226.py::test_ten_chan_doan_thong_nhat"
+  },
+  {
+   "ma": "LV-PPI-LA-THUOC",
+   "chot": "[Lời văn bản gửi 26/12] «PPI» là thuốc ức chế bơm proton thì không áp GRIPP2",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "        not re.search(r\"bơm proton|proton[- ]pump\", md, re.I) and co_dieu_kien(",
+   "moi": "        co_dieu_kien(",
+   "test": "tests/test_chuan_bao_cao_mo_rong_dieu_kien_20261213.py::test_khong_bat_nham"
   }
  ]
 }
