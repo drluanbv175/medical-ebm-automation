@@ -645,8 +645,8 @@
    "ma": "G7-PHEP-KIEM",
    "chot": "[Thể lệ tạp chí đích 25/12] Bảng 1 có cột p mà không nói phép kiểm",
    "tep": "tools/run_g7_auto.py",
-   "cu": "    ra += [c for c in [cau_phep_kiem_bang1(hang)] if c]",
-   "moi": "    pass",
+   "cu": "    ra += [c for c in [cau_phep_kiem_bang1(hang), do_sau] if c]",
+   "moi": "    ra += [c for c in [do_sau] if c]",
    "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_khong_kiem_dinh_thi_khong_co_cau_ve_gia_tri_p"
   },
   {
@@ -717,8 +717,8 @@
    "ma": "G7-PHEP-KIEM-NOI",
    "chot": "[Thể lệ tạp chí đích 25/12] bộ sinh G7 không chuyển hàng của Bảng 1 cho câu nêu phép kiểm",
    "tep": "tools/run_g7_auto.py",
-   "cu": "                                         hang=(bang1_in_g7(ket_qua_g6.get(\"tom_tat_g6\"))[0] or {}).get(\"rows\"))",
-   "moi": "                                         hang=None)",
+   "cu": "                             hang=(bang1_in_g7(kq.get(\"tom_tat_g6\"))[0] or {}).get(\"rows\"),",
+   "moi": "                             hang=None,",
    "test": "tests/test_g7_tu_dien_ket_qua_g6_20261115.py::test_dau_cuoi_g7_doc_tu_dien_g5_that_va_dung_nhap_tu_g6"
   }
  ]
