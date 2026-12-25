@@ -188,9 +188,12 @@ KQ = MTC.phan_tich(HANG, COT, NGAY, PHU)
 
 def test_g7_khoi_g6_bao_cao_ca_chep_dong_thoi_gian_khong_ktc():
     van = "\n".join(G7._khoi_mo_ta_ca_g6(KQ, "G6_tom_tat.json", ""))
-    # số chép NGUYÊN VĂN tóm tắt G6 (bộ tự kiểm `kiem_so_trich_g6` đòi khớp chuỗi) — không làm tròn ở G7
-    assert "| `a3` | 168.0 (0.0) | 128.0 (180.0) | -40.0 |" in van
-    assert "| `a3` | 3 | 90.0 | `a2` | 134.0 |" in van
+    # số chép NGUYÊN VĂN tóm tắt G6 (bộ tự kiểm `kiem_so_trich_g6` đòi khớp chuỗi) — không làm tròn ở G7; dấu ⟦0⟧
+    # chỉ báo bản nộp in ngày không phần thập phân. Tên chỉ số là MỌI cột của nó: chỉ ghi cột của mốc cuối thì bài gọi
+    # cả dòng thời gian bằng tên của ngày 180 (25/12/2026)
+    assert "| `a0+a1+a2+a3` | 168.0 (0.0⟦0⟧) | 128.0 (180.0⟦0⟧) | -40.0 |" in van
+    assert "| `a0+a1+a2+a3` | 3 | 90.0⟦0⟧ | `a2` | 134.0 |" in van
+    assert "| `a3` | 168.0" not in van
     assert "95%" not in van and "p =" not in van
     assert G7._khoi_dac_thu_g6("mo_ta_ca", KQ, "G6_tom_tat.json")  # nhánh định tuyến họ «mo_ta_ca»
 

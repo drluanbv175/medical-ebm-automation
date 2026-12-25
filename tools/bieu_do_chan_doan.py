@@ -51,6 +51,7 @@ if str(BASE / "tools") not in sys.path:
     sys.path.insert(0, str(BASE / "tools"))
 
 import bieu_do_chung as BC  # noqa: E402
+import bieu_do_hinh_hoc as HH  # noqa: E402
 from bieu_do_chung import LoiBieuDo, nhan, so  # noqa: E402
 
 Z975 = 1.959963984540054
@@ -348,6 +349,7 @@ def ve_roc(y, xs: Dict[str, Any], dich: Path, huong: str = "cao", ngon_ngu: str 
     kq = phan_tich_roc(y, xs, huong)
     fig, ax = plt.subplots(figsize=(5.4, 5.4))
     ax.plot([0, 1], [0, 1], color="#888888", lw=0.8, ls="--", zorder=1)
+    ghi: List[Tuple[float, float, str, str]] = []   # nhãn điểm cắt ghi sau khi đã vẽ mọi đường, ở chỗ còn trống
     for i, (t, r) in enumerate(kq["xet_nghiem"].items()):
         mau = MAU[i % len(MAU)]
         nhan_ct = (f"{t}: AUC = {so(r['auc'], 3, ngon_ngu)} ({nhan('ktc95', ngon_ngu)} {so(r['ktc'][0], 3, ngon_ngu)}–"
@@ -365,11 +367,10 @@ def ve_roc(y, xs: Dict[str, Any], dich: Path, huong: str = "cao", ngon_ngu: str 
             nhi_phan = len(np.unique(np.asarray(xs[t], dtype=float))) == 2  # nhị phân: không có ngưỡng để ghi
             chu = (("" if nhi_phan else BC.so_gon(yd["nguong"], 3, ngon_ngu) + " ")
                    + f"({BC.phan_tram(yd['do_nhay'], 0, ngon_ngu)}; {BC.phan_tram(yd['do_dac_hieu'], 0, ngon_ngu)})")
-            ax.annotate(chu, (1 - yd["do_dac_hieu"], yd["do_nhay"]), xytext=(8, -12 - 11 * i),
-                        textcoords="offset points",
-                        fontsize=7.5, color=mau)
+            ghi.append((1 - yd["do_dac_hieu"], yd["do_nhay"], chu, mau))
     _khung_vuong(ax, ngon_ngu, nhan("mot_tru_dac_hieu", ngon_ngu), nhan("do_nhay", ngon_ngu))
-    ax.legend(loc="lower right", frameon=False, fontsize=8)
+    for x0, y0, chu, mau in ghi:
+        HH.ghi_diem(ax, x0, y0, chu, fontsize=7.5, color=mau, zorder=5, bbox={"fc": "white", "ec": "none", "pad": 0.4})
     dong = []
     for s in kq["so_sanh"]:
         dong.append(f"DeLong {s['a']} – {s['b']}: z = {so(s['z'], 2, ngon_ngu)}, {BC.p_chu(s['p'], ngon_ngu)}")
@@ -379,9 +380,8 @@ def ve_roc(y, xs: Dict[str, Any], dich: Path, huong: str = "cao", ngon_ngu: str 
     elif danh_dau_youden:
         dong.append("○ Youden: ngưỡng (độ nhạy; độ đặc hiệu)" if ngon_ngu == "vi" else
                     "○ Youden: cut-off (sensitivity; specificity)")
-    if dong:
-        ax.text(0.98, 0.32 + 0.0 * len(kq["xet_nghiem"]), "\n".join(dong), transform=ax.transAxes, ha="right",
-                va="bottom", fontsize=7.5)
+    ax.legend(loc="lower right", frameon=False, fontsize=8, title="\n".join(dong) or None, title_fontsize=7.5,
+              alignment="left")
     kq.update({"loai": "roc", "ngon_ngu": ngon_ngu, "so_dong_loai_vi_thieu": so_loai,
                "ghi_chu": "AUC Mann–Whitney; KTC 95% DeLong; điểm cắt Youden tối ưu trên chính mẫu (lạc quan). "
                           "Cần bác sĩ kiểm chứng."})
@@ -447,7 +447,7 @@ def ve_hieu_chuan(y, p, dich: Path, ten: str = "", so_nhom: int = 10, ngon_ngu: 
            (f"Độ dốc hiệu chuẩn = {v(h['do_doc'])} ({v(h['do_doc_ktc'][0])}; {v(h['do_doc_ktc'][1])})" if ngon_ngu ==
             "vi" else f"Calibration slope = {v(h['do_doc'])} ({v(h['do_doc_ktc'][0])}; {v(h['do_doc_ktc'][1])})"),
            f"Emax = {v(h['emax'], 3)}; Eavg = {v(h['eavg'], 3)}"]
-    ax.text(0.03, 0.97, "\n".join(chu), transform=ax.transAxes, va="top", fontsize=7.6)
+    HH.o_chu(ax, "\n".join(chu), "upper left", fontsize=7.6)
     ax.legend(loc="lower right", frameon=False, fontsize=7.6)
     if ten:
         ax.set_title(ten)
@@ -593,7 +593,8 @@ def ve_fagan(tien: float, lr_duong: Optional[float], lr_am: Optional[float], dic
     for lr in (0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000):
         yv = math.log(lr) / 2
         ax.plot([-0.03, 0.03], [yv, yv], color="#222222", lw=0.6)
-        ax.text(0.05, yv, f"{lr:g}".replace(".", "," if ngon_ngu == "vi" else "."), ha="left", va="center", fontsize=7)
+        ax.text(0.05, yv, f"{lr:g}".replace(".", "," if ngon_ngu == "vi" else "."), ha="left", va="center", fontsize=7,
+                bbox={"fc": "white", "ec": "none", "pad": 0.3})  # hai đường nối cắt ngang trục giữa, chữ cần nền
     kq: Dict[str, Any] = {"loai": "fagan", "tien_nghiem": tien}
     for lr, ten, mau, net in ((lr_duong, "LR+", "#a23b2a", "-"), (lr_am, "LR−", "#1f4e79", "--")):
         if lr is None:

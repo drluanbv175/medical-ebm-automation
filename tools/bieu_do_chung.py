@@ -40,6 +40,8 @@ if str(BASE / "tools") not in sys.path:
 DPI = 300
 NGON_NGU = ("vi", "en")
 TRU = "−"  # dấu trừ toán học, không dùng gạch nối
+#: đầu dòng cảnh báo của `luu` khi chữ trên hình còn đè nhau; giả lập trọn vòng đọc dấu này ở đầu ra của mọi công cụ
+DAU_CHU_DE = "⚠ CHỮ ĐÈ TRÊN HÌNH"
 
 # Nhãn chuẩn hai ngôn ngữ — một chỗ để mọi họ biểu đồ dùng chung, không gõ rải rác.
 NHAN: Dict[str, Dict[str, str]] = {
@@ -72,10 +74,22 @@ def nhan(khoa: str, ngon_ngu: str = "vi") -> str:
     return NHAN[khoa]["en" if ngon_ngu == "en" else "vi"]
 
 
+#: số không đứng đầu dòng một mình: dấu so sánh, «KTC», «PMID» đi liền số đứng sau («≥ 12 tháng», «KTC 95%»)
+_CUM_LIEN = re.compile(r"([≥≤<>=±]|\bKTC|\bPMID) (?=[\d−-])")
+
+
+def giu_lien(chu: str) -> str:
+    """Thay khoảng trắng trong các cụm trên bằng khoảng trắng không ngắt, dùng trước khi ngắt dòng."""
+    return _CUM_LIEN.sub("\\1\u00a0", str(chu))
+
+
 def xuong_dong(chu: str, rong: int) -> str:
-    """Ngắt nhãn dài thành nhiều dòng ở khoảng trắng (không cắt cụt, không bẻ từ) — chữ có sẵn xuống dòng được giữ."""
-    return "\n".join(textwrap.fill(d, rong, break_long_words=False, break_on_hyphens=False) if d else d
-                     for d in str(chu).split("\n"))
+    """Ngắt nhãn dài thành nhiều dòng ở khoảng trắng (không cắt cụt, không bẻ từ, không tách cụm của `giu_lien`) — chữ
+    có sẵn xuống dòng được giữ."""
+    chu = str(chu)
+    ra = "\n".join(textwrap.fill(d, rong, break_long_words=False, break_on_hyphens=False) if d else d
+                   for d in giu_lien(chu).split("\n"))
+    return ra if "\u00a0" in chu else ra.replace("\u00a0", " ")
 
 
 #: {tên cột: nhãn} của đề tài đang vẽ — đặt bằng `dung_nhan_bien`, dùng ở `luu` (mọi chữ trên hình) và ở chú thích hình
@@ -224,6 +238,10 @@ def plt_chuan():
     return plt
 
 
+#: phần bề ngang hình mà các ô vẽ chiếm được: lề mặc định của matplotlib (0,125–0,9) trừ khe hở giữa ba ô
+PHAN_KHUNG = 0.76
+
+
 def rong_chu_inch(chu: str, dam: bool = False, co: Optional[float] = None) -> float:
     """Bề ngang (inch) của khối chữ (nhiều dòng: dòng dài nhất) theo ĐÚNG phông đang dùng trên máy."""
     from matplotlib.backends.backend_agg import FigureCanvasAgg  # noqa: PLC0415
@@ -235,24 +253,42 @@ def rong_chu_inch(chu: str, dam: bool = False, co: Optional[float] = None) -> fl
     return float(t.get_window_extent(fig.canvas.get_renderer()).width) / 100
 
 
+def vua_be_ngang(chu: str, rong_inch: float, dam: bool = False, co: Optional[float] = None) -> str:
+    """Ngắt dòng `chu` cho vừa bề ngang (inch), đo bằng phông đang dùng trên máy; từ dài hơn bề ngang thì để nguyên từ.
+    Khoảng trắng không ngắt (U+00A0) giữ hai từ trên một dòng rồi in như khoảng trắng thường."""
+    rong, ra = len(chu), chu
+    while rong > 6 and (thuc := rong_chu_inch(ra, dam, co)) > rong_inch:
+        rong = min(rong - 1, int(rong * rong_inch / thuc) + 1)
+        ra = xuong_dong(chu, rong)
+    return ra.replace("\u00a0", " ")
+
+
+def so_truc(v: float, ngon_ngu: str = "vi") -> str:
+    """Số trên trục: bỏ số 0 thừa, số nguyên từ 10.000 có dấu tách nghìn."""
+    if abs(v) >= 10_000 and float(v).is_integer():
+        return so_nghin(v, ngon_ngu)
+    s = f"{v:.6f}".rstrip("0").rstrip(".")
+    s = (s if s not in ("-0", "") else "0").replace("-", TRU)
+    return s.replace(".", ",") if ngon_ngu == "vi" else s
+
+
+def _so_le_vach(truc, nd: int) -> int:
+    """Số chữ số thập phân để MỌI nhãn vạch đúng với vị trí của vạch, ít nhất `nd`, thêm nhiều nhất hai chữ số.
+    25/12/2026: thang màu tương quan có vạch ở 0,75 và 0,25 mà in «0,8» và «0,2»."""
+    vach = [float(v) for v in truc.get_majorticklocs()]
+    return next((k for k in range(nd, nd + 2) if all(abs(round(v, k) - v) < 1e-9 for v in vach)), nd + 2)
+
+
 def dinh_dang_truc(ax, ngon_ngu: str = "vi", truc: str = "xy", nd: Optional[int] = None) -> None:
-    """Nhãn vạch trục theo ngôn ngữ (dấu phẩy thập phân cho vi). `nd` None ⇒ số chữ số tự gọn (bỏ số 0 thừa)."""
+    """Nhãn vạch trục theo ngôn ngữ (dấu phẩy thập phân cho vi). `nd` None ⇒ số chữ số tự gọn (bỏ số 0 thừa); `nd` có
+    giá trị ⇒ ít nhất chừng ấy chữ số, tự thêm khi vạch rơi vào chỗ lẻ hơn."""
     from matplotlib.ticker import FuncFormatter  # noqa: PLC0415
 
-    def _f(v, _pos):
-        if nd is not None:
-            return so(v, nd, ngon_ngu)
-        if abs(v) >= 10_000 and float(v).is_integer():
-            return so_nghin(v, ngon_ngu)
-        s = f"{v:.6f}".rstrip("0").rstrip(".")
-        s = s if s not in ("-0", "") else "0"
-        s = s.replace("-", TRU)
-        return s.replace(".", ",") if ngon_ngu == "vi" else s
-
-    if "x" in truc:
-        ax.xaxis.set_major_formatter(FuncFormatter(_f))
-    if "y" in truc:
-        ax.yaxis.set_major_formatter(FuncFormatter(_f))
+    for t, tr in (("x", ax.xaxis), ("y", ax.yaxis)):
+        if t in truc:
+            tr.set_major_formatter(FuncFormatter(
+                (lambda v, _pos: so_truc(v, ngon_ngu)) if nd is None else
+                (lambda v, _pos, tr=tr: so(v, _so_le_vach(tr, nd), ngon_ngu))))
 
 
 _DUOI_HINH = frozenset({"png", "pdf", "svg", "eps", "tif", "tiff", "jpg", "jpeg", "json"})
@@ -260,7 +296,10 @@ _DUOI_HINH = frozenset({"png", "pdf", "svg", "eps", "tif", "tiff", "jpg", "jpeg"
 
 def luu(fig, dich: Path, dinh_dang: Sequence[str] = ("png", "pdf"),
         so_lieu: Optional[Dict[str, Any]] = None) -> List[Path]:
-    """Ghi hình ra PNG (300 dpi) + PDF vector cùng tên gốc; `so_lieu` ⇒ thêm `<tên>.json` (số liệu đã vẽ).
+    """Ghi hình ra PNG (300 dpi) + PDF vector cùng tên gốc; `so_lieu` ⇒ thêm `<tên>.json` (số liệu đã vẽ). Chữ trên
+    hình được hoàn thiện trước khi ghi (`bieu_do_hinh_hoc`); chỗ còn đè nhau ghi ở khoá `hinh_hoc` của tệp số liệu và
+    in ra luồng lỗi chuẩn. Hình không kèm số liệu thì KHÔNG tạo tệp `.json`: G7 hiểu tệp đó là «đã đo được số trên hình»
+    khi che ô nhỏ.
 
     Ghi qua tệp tạm rồi đổi tên (không để lại tệp dở nếu lỗi giữa chừng).
 
@@ -272,13 +311,21 @@ def luu(fig, dich: Path, dinh_dang: Sequence[str] = ("png", "pdf"),
     # Chỉ bỏ ĐUÔI ẢNH cuối rồi NỐI đuôi mới — không dùng `with_suffix` cho tên nhiều dấu chấm: tên tạm
     # «bieu-do-5-1.tam-ve-lai.png» mà qua `with_suffix` sẽ thành «bieu-do-5-1.png» và ghi đè ảnh thật.
     goc = dich.with_suffix("") if dich.suffix.lstrip(".").lower() in _DUOI_HINH else dich
+    import bieu_do_hinh_hoc as HH  # noqa: PLC0415 — mô-đun đó dùng lại phép ngắt dòng của tệp này
+
     _dat_nhan_len_hinh(fig)
+    loi = HH.hoan_thien(fig)
+    if loi:
+        print(f"{DAU_CHU_DE}: {goc.name}: {'; '.join(loi)}", file=sys.stderr)
+        if so_lieu is not None:
+            so_lieu["hinh_hoc"] = loi
+    khung = HH.khung_anh(fig)
     ra: List[Path] = []
     for dd in dinh_dang:
         p = goc.with_name(goc.name + "." + dd)
         tam = p.with_name(p.stem + ".tam." + dd)
         meta = {"Software": None} if dd == "png" else {"Creator": None, "Producer": None, "CreationDate": None}
-        fig.savefig(tam, dpi=DPI, bbox_inches="tight", metadata=meta)
+        fig.savefig(tam, dpi=DPI, bbox_inches=khung, metadata=meta)
         os.replace(tam, p)
         ra.append(p)
     if so_lieu is not None:

@@ -61,6 +61,7 @@ if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
 import gia_lap_dinh_ky as GL  # noqa: E402
+from bieu_do_chung import DAU_CHU_DE  # noqa: E402
 
 NHAN_MO_PHONG = "DỮ LIỆU MÔ PHỎNG — không dùng lâm sàng (giả lập trọn vòng)"
 NHOM_KHOA = ("IRB", "STATISTICIAN", "PI", "DATA_MANAGER", "INDEPENDENT_PEER_REVIEWER", "METHODOLOGIST",
@@ -1932,6 +1933,8 @@ class TronVong:
         dong = [x for x in ra.splitlines() if x.strip()]
         self.buoc.append({"buoc": ten_buoc, "lenh": ten_tool, "ma": kq.get("ma"), "crash": bool(kq.get("crash")),
                           "cuoi": dong[-6:]})
+        if de := [x.strip() for x in dong if DAU_CHU_DE in x]:
+            self.du_lieu.setdefault("chu_de_tren_hinh", []).extend(de)
         return {**kq, "dong": dong}
 
     def cham(self, g: str) -> str:

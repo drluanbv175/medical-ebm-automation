@@ -26,6 +26,7 @@ if str(BASE / "tools") not in sys.path:
     sys.path.insert(0, str(BASE / "tools"))
 
 import bieu_do_chung as BC  # noqa: E402
+import bieu_do_hinh_hoc as HH  # noqa: E402
 from bieu_do_chung import LoiBieuDo, so  # noqa: E402
 
 _MAU = "#1f3b73"
@@ -55,13 +56,14 @@ def ve_dong_thoi_gian(kq: Dict[str, Any], dich: Path, ngon_ngu: str = "vi",
         y = [float(m["gia_tri"]) for m in c["chuoi"]]
         mau = _MAU if i == 0 else _MAU_PHU
         ax.plot(x, y, "-o", color=mau, lw=1.2, ms=4)
-        for xx, yy in zip(x, y):
-            ax.annotate(so(yy, 1 if abs(yy) < 100 else 0, ngon_ngu), (xx, yy), textcoords="offset points",
-                        xytext=(0, 5), ha="center", fontsize=7, color=mau)
         ten = str(nhan.get(c["ten"]) or c["ten"])
         ax.set_ylabel(ten, fontsize=8)
         bien = (max(y) - min(y)) or abs(max(y)) or 1.0
         ax.set_ylim(min(y) - 0.15 * bien, max(y) + 0.3 * bien)
+        # cùng một chỉ số thì mọi số cùng số chữ số lẻ, đúng như số liệu (25/12/2026: «88,0» cạnh «210» trên một đường)
+        le = next((k for k in (0, 1, 2) if all(abs(round(v, k) - v) < 1e-9 for v in y)), 2)
+        for xx, yy in zip(x, y):
+            HH.ghi_diem(ax, xx, yy, so(yy, le, ngon_ngu), fontsize=7, color=mau)
         BC.dinh_dang_truc(ax, ngon_ngu, truc="y")
     truc[-1][0].set_xlabel("Số ngày từ lần khám đầu (mốc 0)" if vi else "Days from first visit (time point 0)")
     BC.dinh_dang_truc(truc[-1][0], ngon_ngu, truc="x", nd=0)

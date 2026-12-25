@@ -2388,9 +2388,8 @@ def plot_km(df, time_col, outcome, exposure, out_path):
             event_observed_A=g0[outcome],
             event_observed_B=g1[outcome]
         )
-        ax.text(0.65, 0.08, f"Log-rank: {_BDC.p_chu(float(res.p_value))}",
-                transform=ax.transAxes,
-                bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=0.8))
+        import bieu_do_hinh_hoc as _BHH
+        _BHH.o_chu(ax, f"Log-rank: {_BDC.p_chu(float(res.p_value))}", "lower right")
     # Không đặt tiêu đề trong hình: chú thích hình nằm ở văn bản (chuẩn trình bày hình của hệ).
     ax.set_xlabel("Thời gian theo dõi (tháng)")
     ax.set_ylabel("Xác suất không có biến cố")

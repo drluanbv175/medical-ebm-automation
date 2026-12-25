@@ -1,0 +1,757 @@
+{
+ "ghi_chu": "25/12/2026: chữ trên hình đọc được ở mọi phông (nhãn trục, vạch, chú giải, ô chữ không đè nhau) và hình nói đúng nội dung (nhóm tham chiếu, đơn vị, tên biến, cửa sổ thời gian); chỗ còn đè nhau phải báo ra",
+ "dot_bien": [
+  {
+   "ma": "HDD-NGAT-TRUC",
+   "chot": "[Hình đọc được 25/12] nhãn trục dài hơn trục mà không ngắt dòng",
+   "tep": "tools/bieu_do_hinh_hoc.py",
+   "cu": "            _ngat_nhan_truc(ax)",
+   "moi": "            pass  # không ngắt nhãn trục",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_nhan_truc_dai_hon_truc_thi_ngat_dong_va_khong_mat_chu"
+  },
+  {
+   "ma": "HDD-KHUNG-ANH",
+   "chot": "[Hình đọc được 25/12] một từ quá dài bị cắt mất hai đầu trong tệp ảnh",
+   "tep": "tools/bieu_do_chung.py",
+   "cu": "    khung = HH.khung_anh(fig)",
+   "moi": "    khung = \"tight\"",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_mot_tu_qua_dai_thi_tep_anh_noi_ra_du_chu"
+  },
+  {
+   "ma": "HDD-GIAN-VACH",
+   "chot": "[Hình đọc được 25/12] nhãn vạch dính nhau được để nguyên",
+   "tep": "tools/bieu_do_hinh_hoc.py",
+   "cu": "            _gian_nhan_vach(fig, ax)",
+   "moi": "            pass  # không giãn vạch",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_vach_so_dinh_nhau_thi_bot_vach"
+  },
+  {
+   "ma": "HDD-NHAN-NHOM",
+   "chot": "[Hình đọc được 25/12] nhãn nhóm dính nhau không ngắt dòng, không xoay",
+   "tep": "tools/bieu_do_hinh_hoc.py",
+   "cu": "                _ngat_nhan_nhom(ax, nhan)",
+   "moi": "                break",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_nhan_nhom_dinh_nhau_thi_ngat_dong_hoac_xoay"
+  },
+  {
+   "ma": "HDD-DOI-CHO",
+   "chot": "[Hình đọc được 25/12] chú giải và ô chữ nằm trên đường không được dời",
+   "tep": "tools/bieu_do_hinh_hoc.py",
+   "cu": "            _doi_cho(fig, ax)",
+   "moi": "            pass  # không dời",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_chu_dat_theo_khung_doi_sang_goc_trong"
+  },
+  {
+   "ma": "HDD-LEN-TREN-KHUNG",
+   "chot": "[Hình đọc được 25/12] hết chỗ trong khung mà chữ không được đưa lên trên khung",
+   "tep": "tools/bieu_do_hinh_hoc.py",
+   "cu": "    return ax.transAxes + ScaledTranslation(0, bat_dau / 72, fig.dpi_scale_trans), dung",
+   "moi": "    return ax.transAxes + ScaledTranslation(0, -bat_dau / 24, fig.dpi_scale_trans), dung",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_khung_kin_du_lieu_thi_chu_dua_len_tren_khung_va_khong_de_tieu_de"
+  },
+  {
+   "ma": "HDD-DAY-TIEU-DE",
+   "chot": "[Hình đọc được 25/12] chữ đưa lên trên khung đè lên tiêu đề",
+   "tep": "tools/bieu_do_hinh_hoc.py",
+   "cu": "        ax.set_title(ax.title.get_text(), fontsize=ax.title.get_fontsize(), pad=dung + 6)",
+   "moi": "        pass",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_khung_kin_du_lieu_thi_chu_dua_len_tren_khung_va_khong_de_tieu_de"
+  },
+  {
+   "ma": "HDD-MEP-KY-HIEU",
+   "chot": "[Hình đọc được 25/12] chỉ tính tâm điểm nên chữ lọt giữa hai hàng điểm bị coi là chỗ trống",
+   "tep": "tools/bieu_do_hinh_hoc.py",
+   "cu": "giao.padded(0.7 * r).count_contains(d)",
+   "moi": "giao.count_contains(d)",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_chu_lot_giua_hai_hang_diem_van_la_de_len_du_lieu"
+  },
+  {
+   "ma": "HDD-BAO-GIA",
+   "chot": "[Hình đọc được 25/12] nhãn đứng sát đường của chính nó bị báo lỗi",
+   "tep": "tools/bieu_do_hinh_hoc.py",
+   "cu": "can.dem(h, 0.3 * h.height, trong_cot=True)",
+   "moi": "can.dem(h)",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_chu_dung_cho_thi_khong_bao_gia"
+  },
+  {
+   "ma": "HDD-GIUA-DONG",
+   "chot": "[Hình đọc được 25/12] nét đi qua giữa dòng chữ không bị bắt",
+   "tep": "tools/bieu_do_hinh_hoc.py",
+   "cu": "can.dem(h, 0.3 * h.height, trong_cot=True)",
+   "moi": "0",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_net_di_qua_giua_dong_chu_la_loi"
+  },
+  {
+   "ma": "HDD-CHU-DE-CHU",
+   "chot": "[Hình đọc được 25/12] hai chữ đè nhau ở hai khung vẽ khác nhau không bị bắt",
+   "tep": "tools/bieu_do_hinh_hoc.py",
+   "cu": "    chu = [(t, _hop(t)) for t in chu if _thang(t)]",
+   "moi": "    chu = []",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_hai_chu_de_nhau_o_hai_khung_khac_nhau_cung_bi_bat"
+  },
+  {
+   "ma": "HDD-GHI-DIEM",
+   "chot": "[Hình đọc được 25/12] chữ ghi cạnh điểm luôn đặt phía trên, đè lên điểm khác",
+   "tep": "tools/bieu_do_hinh_hoc.py",
+   "cu": "        if h is None or not (can.dem(h.padded(1.5), 0.0) or any(de_nhau(h, k) for k in khac)):",
+   "moi": "        if True:",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_ghi_diem_tranh_diem_ben_tren_va_gian_deu_giu_khoang_cach"
+  },
+  {
+   "ma": "HDD-GIAN-DEU",
+   "chot": "[Hình đọc được 25/12] nhãn gần nhau không được giãn ra",
+   "tep": "tools/bieu_do_hinh_hoc.py",
+   "cu": "        ra[i] = max(ra[i], ra[i - 1] + cach)",
+   "moi": "        ra[i] = max(ra[i], ra[i - 1])",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_ghi_diem_tranh_diem_ben_tren_va_gian_deu_giu_khoang_cach"
+  },
+  {
+   "ma": "HDD-GIAN-TRAN",
+   "chot": "[Hình đọc được 25/12] nhãn giãn ra vượt quá trần",
+   "tep": "tools/bieu_do_hinh_hoc.py",
+   "cu": "        ra[i] = min(ra[i], tran)",
+   "moi": "        ra[i] = min(ra[i], ra[i])",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_ghi_diem_tranh_diem_ben_tren_va_gian_deu_giu_khoang_cach"
+  },
+  {
+   "ma": "HDD-NET-KHUAT",
+   "chot": "[Hình đọc được 25/12] nét nằm khuất sau cột đặc bị tính là đè lên chữ",
+   "tep": "tools/bieu_do_hinh_hoc.py",
+   "cu": "        khuat = max([tu_lop, *(lop for _c, dac, lop, tron in chua if tron and dac)])",
+   "moi": "        khuat = tu_lop",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_net_khuat_sau_cot_dac_khong_tinh_con_net_ve_len_tren_thi_tinh"
+  },
+  {
+   "ma": "HDD-NEN-TRANG-BO",
+   "chot": "[Hình đọc được 25/12] chữ có nền trắng không bao giờ bị báo, kể cả khi nét vẽ sau đè lên",
+   "tep": "tools/bieu_do_hinh_hoc.py",
+   "cu": "        return bool(can.dem(h, tu_lop=_lop(ax)[id(t)]))",
+   "moi": "        return False",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_chu_nen_trang_chi_bi_che_boi_net_ve_sau_no"
+  },
+  {
+   "ma": "HDD-NEN-TRANG-LOP",
+   "chot": "[Hình đọc được 25/12] chữ có nền trắng bị báo vì nét nằm dưới nền",
+   "tep": "tools/bieu_do_hinh_hoc.py",
+   "cu": "        return bool(can.dem(h, tu_lop=_lop(ax)[id(t)]))",
+   "moi": "        return bool(can.dem(h))",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_chu_nen_trang_chi_bi_che_boi_net_ve_sau_no"
+  },
+  {
+   "ma": "HDD-DUONG-TRUC",
+   "chot": "[Hình đọc được 25/12] chữ vắt qua đường trục không bị bắt",
+   "tep": "tools/bieu_do_hinh_hoc.py",
+   "cu": "    return VatCan(duong, diem, cot, ax.get_window_extent().padded(1.0))",
+   "moi": "    return VatCan(duong, diem, cot, ax.get_window_extent().padded(-1.0))",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_chu_cat_duong_truc_la_loi"
+  },
+  {
+   "ma": "HDD-KHUNG-BEN",
+   "chot": "[Hình đọc được 25/12] chữ của cột tên lấn sang khung vẽ bên cạnh không bị bắt",
+   "tep": "tools/bieu_do_hinh_hoc.py",
+   "cu": "                or any(k.dem(h) for k in khung_ben))",
+   "moi": "                or False)",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_chu_cua_cot_ten_lan_sang_khung_ve_ben_canh_la_loi"
+  },
+  {
+   "ma": "HDD-SAT-NHAU",
+   "chot": "[Hình đọc được 25/12] hai chữ cùng dòng sát nhau đọc liền thành một mà không bị bắt",
+   "tep": "tools/bieu_do_hinh_hoc.py",
+   "cu": "(doc_dong > -2.0 and ngang_dong > 0.6 * cao)",
+   "moi": "(doc_dong > 0.0 and ngang_dong > 0.6 * cao)",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_hai_chu_cung_dong_sat_nhau_doc_lien_thanh_mot"
+  },
+  {
+   "ma": "HDD-CHU-DOC",
+   "chot": "[Hình đọc được 25/12] hai chữ viết dọc đo sai chiều nên báo lỗi oan",
+   "tep": "tools/bieu_do_hinh_hoc.py",
+   "cu": "            if de_nhau(ha, hb, _dung(a) and _dung(b))]",
+   "moi": "            if de_nhau(ha, hb)]",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_hai_chu_viet_doc_canh_nhau_do_theo_chieu_cua_dong"
+  },
+  {
+   "ma": "HDD-XIEN",
+   "chot": "[Hình đọc được 25/12] nhãn vạch xiên chồng nhau không bị bắt",
+   "tep": "tools/bieu_do_hinh_hoc.py",
+   "cu": "for a, b in zip(nv, nv[1:], strict=False) if _xien_de_nhau(a, b)]",
+   "moi": "for a, b in zip(nv, nv[1:], strict=False) if False]",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_nhan_xien_hai_dong_chong_nhau_la_loi"
+  },
+  {
+   "ma": "HDD-XIEN-SO-DONG",
+   "chot": "[Hình đọc được 25/12] nhãn xiên hai dòng đo như một dòng",
+   "tep": "tools/bieu_do_hinh_hoc.py",
+   "cu": "    dong = max(t.get_text().count(\"\\n\") for t in (a, b))",
+   "moi": "    dong = 0",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_nhan_xien_hai_dong_chong_nhau_la_loi"
+  },
+  {
+   "ma": "HDD-GOC-XOAY",
+   "chot": "[Hình đọc được 25/12] nhóm dày mà nhãn vẫn xiên 30°, các dòng chồng nhau",
+   "tep": "tools/bieu_do_hinh_hoc.py",
+   "cu": "    goc_xoay = next((g for g in (30, 45, 60) if khoang * math.sin(math.radians(g)) >= cao), 90)",
+   "moi": "    goc_xoay = 30",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_nhom_cang_day_nhan_cang_dung"
+  },
+  {
+   "ma": "HDD-CUM-SO",
+   "chot": "[Hình đọc được 25/12] ngắt dòng tách «≥» khỏi số, «KTC» khỏi «95%»",
+   "tep": "tools/bieu_do_chung.py",
+   "cu": "    return _CUM_LIEN.sub(\"\\\\1\\u00a0\", str(chu))",
+   "moi": "    return str(chu)",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_ngat_dong_khong_tach_cum_so_va_khong_mat_chu"
+  },
+  {
+   "ma": "HDD-CAN-DONG",
+   "chot": "[Hình đọc được 25/12] nhãn trục ngắt lẻ một chữ ở dòng cuối",
+   "tep": "tools/bieu_do_hinh_hoc.py",
+   "cu": "        ra, rong = hep, rong - 1",
+   "moi": "        break",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_nhan_truc_ngat_thanh_cac_dong_gan_bang_nhau"
+  },
+  {
+   "ma": "HDD-VACH-LE",
+   "chot": "[Hình đọc được 25/12] vạch 0,75 in «0,8»",
+   "tep": "tools/bieu_do_chung.py",
+   "cu": "    return next((k for k in range(nd, nd + 2) if all(abs(round(v, k) - v) < 1e-9 for v in vach)), nd + 2)",
+   "moi": "    return nd if vach else nd",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_vach_o_vi_tri_le_thi_nhan_du_chu_so"
+  },
+  {
+   "ma": "HDD-DIEM-SAT-DUONG",
+   "chot": "[Hình đọc được 25/12] chữ cạnh điểm đặt sát đường kẻ",
+   "tep": "tools/bieu_do_hinh_hoc.py",
+   "cu": "can.dem(h.padded(1.5), 0.0)",
+   "moi": "can.dem(h)",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_ghi_diem_khong_dat_chu_sat_duong_ke"
+  },
+  {
+   "ma": "HDD-THIEU-RONG",
+   "chot": "[Hình đọc được 25/12] hình dữ liệu thiếu nhiều cột có nhãn dài chồng nhau",
+   "tep": "tools/bieu_do_mo_ta.py",
+   "cu": "    rong = max(0.42, 1.15 * 7.5 / 72 * (0.7 + 1.2 * dong_nhan) / math.sin(math.radians(60)))",
+   "moi": "    rong = 0.42",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_hinh_du_lieu_thieu_nhieu_cot_nhan_dai_khong_chong"
+  },
+  {
+   "ma": "HDD-LUU-IN",
+   "chot": "[Hình đọc được 25/12] chữ còn đè nhau mà cửa lưu hình không in cảnh báo",
+   "tep": "tools/bieu_do_chung.py",
+   "cu": "        print(f\"{DAU_CHU_DE}: {goc.name}: {'; '.join(loi)}\", file=sys.stderr)",
+   "moi": "        pass",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_luu_bao_chu_con_de_nhau_o_tep_so_lieu_va_luong_loi"
+  },
+  {
+   "ma": "HDD-LUU-SO-LIEU",
+   "chot": "[Hình đọc được 25/12] chữ còn đè nhau mà tệp số liệu không ghi",
+   "tep": "tools/bieu_do_chung.py",
+   "cu": "            so_lieu[\"hinh_hoc\"] = loi",
+   "moi": "            pass",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_luu_bao_chu_con_de_nhau_o_tep_so_lieu_va_luong_loi"
+  },
+  {
+   "ma": "HDD-LUU-TAO-TEP",
+   "chot": "[Hình đọc được 25/12] hình không kèm số liệu lại tạo tệp số liệu, làm khâu G7 hiểu là đã đo số trên hình",
+   "tep": "tools/bieu_do_chung.py",
+   "cu": "        if so_lieu is not None:\n            so_lieu[\"hinh_hoc\"] = loi",
+   "moi": "        so_lieu = {**(so_lieu or {}), \"hinh_hoc\": loi}",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_hinh_khong_kem_so_lieu_van_bao_loi_ma_khong_tao_tep_so_lieu"
+  },
+  {
+   "ma": "HDD-CHI-MUC",
+   "chot": "[Hình đọc được 25/12] chỉ mục hình không nêu hình còn chữ đè",
+   "tep": "tools/hinh_g6.py",
+   "cu": "            h[\"hinh_hoc\"] = con_loi",
+   "moi": "            pass",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_chi_muc_hinh_g6_dem_va_neu_ten_hinh_con_chu_de"
+  },
+  {
+   "ma": "HDD-KHUNG-TRAN-O",
+   "chot": "[Hình đọc được 25/12] chữ tràn khỏi ô của sơ đồ trong đề cương ở máy dùng phông thay thế",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    if vua < 1:",
+   "moi": "    if vua < 0:",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_hinh_khung_de_cuong_chu_nam_gon_trong_o"
+  },
+  {
+   "ma": "HDD-KHUNG-THU-CHU",
+   "chot": "[Hình đọc được 25/12] chữ đã vừa ô mà vẫn bị thu nhỏ",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    if vua < 1:",
+   "moi": "    if vua < 9:",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_chu_vua_o_thi_giu_co_chu"
+  },
+  {
+   "ma": "HDD-KHUNG-MANG-LUOI",
+   "chot": "[Hình đọc được 25/12] tên can thiệp đè lên vòng tròn trong sơ đồ mạng lưới của đề cương",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "xytext=(19 * x, 19 * y)",
+   "moi": "xytext=(2 * x, 2 * y)",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_hinh_khung_de_cuong_chu_nam_gon_trong_o"
+  },
+  {
+   "ma": "HDD-FOREST-COT",
+   "chot": "[Hình đọc được 25/12] biểu đồ rừng: cột ước lượng và cột trọng số đè nhau ở phông thay thế",
+   "tep": "tools/bieu_do_gop.py",
+   "cu": "    rong_phai = max(2.3, (max(",
+   "moi": "    rong_phai = min(1.2, (max(",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_hinh_khong_con_chu_de_nhau_voi_nhan_dai"
+  },
+  {
+   "ma": "HDD-DTA-COT",
+   "chot": "[Hình đọc được 25/12] biểu đồ rừng chẩn đoán: cột tên đè lên cột số",
+   "tep": "tools/bieu_do_gop.py",
+   "cu": "    w_ten = max(2.0, dam(nhan(\"nghien_cuu\", ngon_ngu))",
+   "moi": "    w_ten = min(0.4, dam(nhan(\"nghien_cuu\", ngon_ngu))",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_hinh_khong_con_chu_de_nhau_voi_nhan_dai"
+  },
+  {
+   "ma": "HDD-UOC-LUONG-DAU-COT",
+   "chot": "[Hình đọc được 25/12] hai tiêu đề cột dài đè lên hàng đầu bảng ước lượng",
+   "tep": "tools/bieu_do_hoi_quy.py",
+   "cu": "    them = 0.7 * max(c.count(\"\\n\") for c in dau_cot)",
+   "moi": "    them = 0.0",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_hinh_khong_con_chu_de_nhau_voi_nhan_dai"
+  },
+  {
+   "ma": "HDD-KM-O-CHU",
+   "chot": "[Hình đọc được 25/12] ô HR và trung vị nằm trên đường Kaplan–Meier",
+   "tep": "tools/bieu_do_song_con.py",
+   "cu": "        HH.o_chu(ax, \"\\n\".join(chu), \"lower right\" if dao else \"upper right\", fontsize=7.6)",
+   "moi": "        ax.text(0.3, 0.6, \"\\n\".join(chu), transform=ax.transAxes, fontsize=7.6)",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_hinh_khong_con_chu_de_nhau_voi_nhan_dai"
+  },
+  {
+   "ma": "HDD-CE-GOC",
+   "chot": "[Hình đọc được 25/12] tỷ lệ bốn góc của mặt phẳng chi phí bị đường ngưỡng chi trả đè lên",
+   "tep": "tools/bieu_do_bao_cao.py",
+   "cu": "                bbox={\"fc\": \"white\", \"ec\": \"none\", \"pad\": 0.8})  # đường λ đi qua hai góc",
+   "moi": "                zorder=1)",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_hinh_khong_con_chu_de_nhau_voi_nhan_dai"
+  },
+  {
+   "ma": "HDD-LOC-XOAY-TRUC",
+   "chot": "[Hình đọc được 25/12] giá trị ở đầu thanh lốc xoáy cắt đường trục",
+   "tep": "tools/bieu_do_bao_cao.py",
+   "cu": "    ax.set_xlim(min(dau) - lan, max(dau) + lan)",
+   "moi": "    ax.set_xlim(min(dau), max(dau))",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_hinh_khong_con_chu_de_nhau_voi_nhan_dai"
+  },
+  {
+   "ma": "HDD-SCREE-O-CHU",
+   "chot": "[Hình đọc được 25/12] ô gợi ý số nhân tố nằm trên đường của biểu đồ sườn dốc",
+   "tep": "tools/bieu_do_do_luong.py",
+   "cu": "\"center right\", fontsize=7.8)",
+   "moi": "\"lower left\", gid=\"co-dinh\", fontsize=7.8)",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_hinh_khong_con_chu_de_nhau_voi_nhan_dai"
+  },
+  {
+   "ma": "HDN-THAM-CHIEU",
+   "chot": "[Hình đọc được 25/12] HR của hình lấy người đầu tệp làm nhóm tham chiếu, ngược chiều bảng G6",
+   "tep": "tools/hinh_g6.py",
+   "cu": "np.array(sorted(range(len(ma)), key=lambda i: PT.khoa_ma_nhom(ma[i])), dtype=int)",
+   "moi": "np.arange(len(ma))",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_nhom_tham_chieu_la_ma_nho_nhat_du_nguoi_dau_tep_thuoc_nhom_khac"
+  },
+  {
+   "ma": "HDN-THAM-CHIEU-COX",
+   "chot": "[Hình đọc được 25/12] hình sống còn của mô hình Cox không xếp nhóm theo mã",
+   "tep": "tools/hinh_g6.py",
+   "cu": "            nhom, tt_ = nhom_theo_ma(df[g].tolist(), g, tu_dien)",
+   "moi": "            nhom, tt_ = nhom_theo_ma(df[g].tolist(), g, tu_dien)[0], np.arange(len(df))",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_hinh_song_con_lay_ma_nho_nhat_lam_tham_chieu_va_ghi_don_vi"
+  },
+  {
+   "ma": "HDN-THAM-CHIEU-CIF",
+   "chot": "[Hình đọc được 25/12] hình nguy cơ cạnh tranh không xếp nhóm theo mã",
+   "tep": "tools/hinh_g6.py",
+   "cu": "            g_nhan, tt_ = nhom_theo_ma(d_[\"Z\"][:, 0], nh, tu_dien)",
+   "moi": "            g_nhan, tt_ = nhom_theo_ma(d_[\"Z\"][:, 0], nh, tu_dien)[0], np.arange(len(d_[\"Z\"]))",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_nguy_co_canh_tranh_va_ca_thuan_tap_cung_xep_nhom_theo_ma"
+  },
+  {
+   "ma": "HDN-THAM-CHIEU-CA-THUAN-TAP",
+   "chot": "[Hình đọc được 25/12] hình ca–thuần tập không xếp nhóm theo mã",
+   "tep": "tools/hinh_g6.py",
+   "cu": "            g_nhan, tt_ = nhom_theo_ma(d_[\"Z\"][m_, 0], nh, tu_dien)",
+   "moi": "            g_nhan, tt_ = nhom_theo_ma(d_[\"Z\"][m_, 0], nh, tu_dien)[0], np.arange(len(d_[\"Z\"][m_, 0]))",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_nguy_co_canh_tranh_va_ca_thuan_tap_cung_xep_nhom_theo_ma"
+  },
+  {
+   "ma": "HDN-DON-VI-TEN-COT",
+   "chot": "[Hình đọc được 25/12] tên cột ghi tháng mà trục thời gian không nêu đơn vị",
+   "tep": "tools/hinh_g6.py",
+   "cu": "                 if (v[0] == m[1] if m else tu in str(cot).split(\"_\"))), \"\")",
+   "moi": "                 if m and v[0] == m[1]), \"\")",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_don_vi_thoi_gian_doc_o_nhan_truoc_ten_cot_sau_khong_doan"
+  },
+  {
+   "ma": "HDN-VAI-TRONG-NGOAC",
+   "chot": "[Hình đọc được 25/12] vai «KẾT CỤC CHÍNH» in lên hình khi ngoặc còn chữ khác",
+   "tep": "tools/hinh_g6.py",
+   "cu": "    return \"\" if _la_vai(trong) else m[0].replace(m[1], trong)",
+   "moi": "    return \"\" if _la_vai(trong) else m[0]",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_bo_nhan_vai_giu_don_vi_va_ten_bien_co"
+  },
+  {
+   "ma": "HDN-DUOI-CHUNG",
+   "chot": "[Hình đọc được 25/12] tên chung của các mốc làm mất cách đo",
+   "tep": "tools/hinh_g6.py",
+   "cu": "(tach[0][2] if len(duoi) == 1 and tach[0][2] else \"\")",
+   "moi": "(\"\" if len(duoi) == 1 and tach[0][2] else \"\")",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_ten_chung_giu_cach_do_dung_sau_dau_phay"
+  },
+  {
+   "ma": "HDN-TACH-TEN-NHOM",
+   "chot": "[Hình đọc được 25/12] tên biến lặp ở từng dòng chú giải của hình sống còn",
+   "tep": "tools/bieu_do_song_con.py",
+   "cu": "    if vi_tri < 1 or any(len(str(k)) <= vi_tri + 2 for k in nhom):",
+   "moi": "    if True:",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_tach_ten_bien_khoi_ten_nhom"
+  },
+  {
+   "ma": "HDN-CHU-SO-THOI-GIAN",
+   "chot": "[Hình đọc được 25/12] trung vị trên thang vài năm chỉ in một chữ số thập phân",
+   "tep": "tools/bieu_do_song_con.py",
+   "cu": "    return 1 if float(max(t)) >= 10 else 2",
+   "moi": "    return 1 if float(max(t)) >= 0 else 2",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_trung_vi_in_du_chu_so_theo_thang_thoi_gian"
+  },
+  {
+   "ma": "HDN-SO-TRUC",
+   "chot": "[Hình đọc được 25/12] số lớn trên trục không có dấu tách nghìn",
+   "tep": "tools/bieu_do_chung.py",
+   "cu": "    if abs(v) >= 10_000 and float(v).is_integer():",
+   "moi": "    if False and float(v).is_integer():",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_so_truc_gon_va_tach_nghin"
+  },
+  {
+   "ma": "HDN-VUA-BE-NGANG",
+   "chot": "[Hình đọc được 25/12] chữ dài hơn bề ngang cột mà không ngắt dòng",
+   "tep": "tools/bieu_do_chung.py",
+   "cu": "    while rong > 6 and (thuc := rong_chu_inch(ra, dam, co)) > rong_inch:",
+   "moi": "    while rong > 6 and (thuc := rong_chu_inch(ra, dam, co)) > 9 * rong_inch:",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_vua_be_ngang_do_bang_phong_that_va_giu_cum"
+  },
+  {
+   "ma": "HDN-VACH-LOG-IT",
+   "chot": "[Hình đọc được 25/12] trục log hẹp chỉ còn hai vạch",
+   "tep": "tools/bieu_do_gop.py",
+   "cu": "    if len(chon) < 3:   # khoảng rất hẹp: HR 0,72–1,05 từng chỉ có hai vạch 0,8 và 1",
+   "moi": "    if len(chon) < 1:",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_vach_log_du_ba_vach_va_co_vach_1"
+  },
+  {
+   "ma": "HDN-VACH-LOG-1",
+   "chot": "[Hình đọc được 25/12] trục log hẹp bỏ mất vạch 1 (không khác biệt)",
+   "tep": "tools/bieu_do_gop.py",
+   "cu": "        if len(chon) > 5:\n            chon = chon[::2] if 1 in chon[::2] else chon[1::2]",
+   "moi": "        if len(chon) > 5:\n            chon = chon[::2] if 1 not in chon[::2] else chon[1::2]",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_vach_log_du_ba_vach_va_co_vach_1"
+  },
+  {
+   "ma": "HDN-SO-TREN-CANH",
+   "chot": "[Hình đọc được 25/12] số nghiên cứu của hai cạnh chéo đè lên nhau ở giữa mạng lưới",
+   "tep": "tools/bieu_do_gop_mang_luoi.py",
+   "cu": "        ra.append(next((p for p in ung if ho(p) >= 0.16), max(ung, key=ho)))",
+   "moi": "        ra.append(ung[0])",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_so_nghien_cuu_tren_hai_canh_cheo_khong_trung_cho"
+  },
+  {
+   "ma": "HDN-CUA-SO-MOC",
+   "chot": "[Hình đọc được 25/12] sơ đồ thiết kế ghi độ dài cửa sổ, in thiếu một ngày",
+   "tep": "tools/bieu_do_bao_cao.py",
+   "cu": "        chu = f\"{_moc(c['tu'])} {den_chu} {_moc(c['den'])} {don_vi}\"",
+   "moi": "        chu = f\"{_moc(dai)} {don_vi}\"",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_so_do_thiet_ke_ghi_hai_moc_khong_ghi_do_dai"
+  },
+  {
+   "ma": "HDN-CE-TEN-HIEU-QUA",
+   "chot": "[Hình đọc được 25/12] trục hoành của mặt phẳng chi phí không nói hiệu quả nào",
+   "tep": "tools/bieu_do_bao_cao.py",
+   "cu": "+ (f\": {ten_e}\" if ten_e else \"\")",
+   "moi": "+ (\"\" if ten_e else \"\")",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_mat_phang_chi_phi_neu_ten_hieu_qua_don_vi_va_giu_bon_goc"
+  },
+  {
+   "ma": "HDN-LOC-XOAY-CO-SO",
+   "chot": "[Hình đọc được 25/12] giá trị cơ sở của lốc xoáy in liền «32000000»",
+   "tep": "tools/bieu_do_bao_cao.py",
+   "cu": "{BC.so_truc(co_so, ngon_ngu)}\")",
+   "moi": "{co_so:g}\")",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_loc_xoay_in_gia_tri_co_so_tach_nghin"
+  },
+  {
+   "ma": "HDN-PHEU-MENDEL",
+   "chot": "[Hình đọc được 25/12] biểu đồ phễu Mendel ghi «a = …» không gọi tên hệ số chặn",
+   "tep": "tools/bieu_do_mr.py",
+   "cu": "{'Hệ số chặn MR-Egger' if vi else 'MR-Egger intercept'}",
+   "moi": "{'a' if vi else 'a'}",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_pheu_mendel_goi_ten_he_so_chan"
+  },
+  {
+   "ma": "HDN-RUNG-MANG-LUOI",
+   "chot": "[Hình đọc được 25/12] biểu đồ rừng mạng lưới không nêu thước đo",
+   "tep": "tools/bieu_do_gop_mang_luoi.py",
+   "cu": "if kq.get(\"ten_hieu_ung\") in TEN_DO else",
+   "moi": "if not kq else",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_rung_mang_luoi_neu_thuoc_do_tham_chieu_va_mo_hinh"
+  },
+  {
+   "ma": "HDN-PHAN-BO-COT",
+   "chot": "[Hình đọc được 25/12] kiểu gen 0/1/2 vẽ histogram kèm đường cong chuẩn",
+   "tep": "tools/bieu_do_mo_ta.py",
+   "cu": "        if all(float(v).is_integer() for v in tat) and max(tat) - min(tat) <= 10:",
+   "moi": "        if not tat:",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_phan_bo_gia_tri_nguyen_it_muc_ve_cot_ty_le"
+  },
+  {
+   "ma": "HDN-PHAN-BO-TY-LE",
+   "chot": "[Hình đọc được 25/12] hai nhóm khác cỡ mẫu so bằng số đếm",
+   "tep": "tools/bieu_do_mo_ta.py",
+   "cu": "100 * v.count(m) / len(v)",
+   "moi": "100 * v.count(m) / 100",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_phan_bo_gia_tri_nguyen_it_muc_ve_cot_ty_le"
+  },
+  {
+   "ma": "HDN-DUONG-CHUAN",
+   "chot": "[Hình đọc được 25/12] phân bố không so với chuẩn vẫn vẽ đường cong chuẩn",
+   "tep": "tools/bieu_do_mo_ta.py",
+   "cu": "                if duong_chuan:",
+   "moi": "                if du:",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_phan_bo_khong_so_voi_chuan_thi_khong_ve_duong_cong"
+  },
+  {
+   "ma": "HDN-CUA-SO-COT",
+   "chot": "[Hình đọc được 25/12] cột trong cửa sổ nguy cơ lẫn ngày kề bên",
+   "tep": "tools/bieu_do_mo_ta.py",
+   "cu": "                bins = np.arange(dau, max(tat) + rong, rong)",
+   "moi": "                bins = np.arange(min(tat), max(tat) + rong, rong)",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_phan_bo_to_dung_khoang_nguy_co_va_moi_cot_rong_bang_khoang"
+  },
+  {
+   "ma": "HDN-COT-NEN-TRANG",
+   "chot": "[Hình đọc được 25/12] đường lưới ngang gạch qua số trên cột",
+   "tep": "tools/bieu_do_mo_ta.py",
+   "cu": "                bbox={\"facecolor\": \"white\", \"edgecolor\": \"none\", \"pad\": 0.5})   # lưới ngang không gạch qua chữ",
+   "moi": "                zorder=3)",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_so_tren_cot_co_nen_trang_de_luoi_ngang_khong_gach_qua"
+  },
+  {
+   "ma": "HDN-CA-CHU-SO",
+   "chot": "[Hình đọc được 25/12] cùng một đường mà in «88,0» cạnh «210»",
+   "tep": "tools/bieu_do_mo_ta_ca.py",
+   "cu": "so(yy, le, ngon_ngu)",
+   "moi": "so(yy, 1, ngon_ngu)",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_dong_thoi_gian_ca_ghi_so_nhu_so_lieu"
+  },
+  {
+   "ma": "HDN-MAU-THU-TU",
+   "chot": "[Hình đọc được 25/12] mức giữa của thang thứ tự gần như trắng",
+   "tep": "tools/bieu_do_hoi_quy.py",
+   "cu": "colormaps[\"Blues\"](0.15 + 0.75 * i / (len(muc) - 1))",
+   "moi": "colormaps[\"RdBu\"](0.15 + 0.75 * i / (len(muc) - 1))",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_mau_cac_muc_thu_tu_dam_dan_va_khong_gan_trang"
+  },
+  {
+   "ma": "HDN-COT-THO",
+   "chot": "[Hình đọc được 25/12] cột «Thô» và cột hiệu chỉnh đổi chỗ, đổi màu theo thứ tự bảng vào",
+   "tep": "tools/bieu_do_hoi_quy.py",
+   "cu": "    mh = sorted(b[\"mo_hinh\"], key=lambda m: not str(m).startswith(\"Thô\"))",
+   "moi": "    mh = list(b[\"mo_hinh\"])",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_rung_uoc_luong_cot_tho_luon_dung_truoc"
+  },
+  {
+   "ma": "HDN-BA-DON-VI",
+   "chot": "[Hình đọc được 25/12] đơn vị lặp trong cả hai tên phép đo",
+   "tep": "tools/bieu_do_do_luong.py",
+   "cu": "    if not don_vi and m1 and m2 and m1[1] == m2[1]:",
+   "moi": "    if don_vi and m1 and m2 and m1[1] == m2[1]:",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_bland_altman_ghi_don_vi_mot_lan_va_nhan_dung_duong"
+  },
+  {
+   "ma": "HDN-BA-NHAN-DUONG",
+   "chot": "[Hình đọc được 25/12] nhãn giới hạn dưới ghi vào đường khác",
+   "tep": "tools/bieu_do_do_luong.py",
+   "cu": "    for (_y, chu, mau), cho in zip(ghi, HH.gian_deu([g[0] for g in ghi], 0.045 * (hi - lo)), strict=True):",
+   "moi": "    for (_y, chu, mau), cho in zip(ghi[::-1], HH.gian_deu([g[0] for g in ghi], 0.045 * (hi - lo)), strict=True):",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_bland_altman_ghi_don_vi_mot_lan_va_nhan_dung_duong"
+  },
+  {
+   "ma": "HDN-ROC-DELONG",
+   "chot": "[Hình đọc được 25/12] so sánh hai AUC rơi khỏi hình",
+   "tep": "tools/bieu_do_chan_doan.py",
+   "cu": "title=\"\\n\".join(dong) or None",
+   "moi": "title=\"\\n\".join(dong[1:]) or None",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_roc_hai_xet_nghiem_dat_so_sanh_auc_trong_chu_giai"
+  },
+  {
+   "ma": "HDN-DELPHI-GIAN",
+   "chot": "[Hình đọc được 25/12] số mục ở cuối đường Delphi đè lên nhau",
+   "tep": "tools/bieu_do_delphi.py",
+   "cu": "    cho = HH.gian_deu(sorted(gop), CACH_NHAN, 103.0)",
+   "moi": "    cho = HH.gian_deu(sorted(gop), 0.0, 103.0)",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_nhan_cuoi_duong_gop_muc_cung_gia_tri_va_gian_ra"
+  },
+  {
+   "ma": "HDN-DELPHI-GOP",
+   "chot": "[Hình đọc được 25/12] mục cùng giá trị cuối chỉ còn một số",
+   "tep": "tools/bieu_do_delphi.py",
+   "cu": "\"chu\": \", \".join(gop[y])",
+   "moi": "\"chu\": gop[y][0]",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_nhan_cuoi_duong_gop_muc_cung_gia_tri_va_gian_ra"
+  },
+  {
+   "ma": "HDN-DELPHI-CHU-THICH",
+   "chot": "[Hình đọc được 25/12] chú thích Delphi không nói số ở cuối đường là gì",
+   "tep": "tools/hinh_g6.py",
+   "cu": "%; số ở cuối đường: thứ tự của mục)",
+   "moi": "%)",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_delphi_chu_thich_noi_so_o_cuoi_duong"
+  },
+  {
+   "ma": "HDN-GIAI-THUA",
+   "chot": "[Hình đọc được 25/12] chú thích thử nghiệm giai thừa không nói A và B là can thiệp nào",
+   "tep": "tools/hinh_g6.py",
+   "cu": "f\"người; {'; '.join(hai_yt)}); hiệu ứng chính",
+   "moi": "f\"người); hiệu ứng chính",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_giai_thua_chu_thich_noi_a_va_b_la_gi"
+  },
+  {
+   "ma": "HDN-KIEU-GEN",
+   "chot": "[Hình đọc được 25/12] vạch của hình di truyền in mã 0, 1, 2 thay cho tên kiểu gen",
+   "tep": "tools/hinh_g6.py",
+   "cu": "nhan_muc=(_nhan_de_tai(thu_muc.parent, study).get(g_) or {}).get(\"ma\"))",
+   "moi": "nhan_muc=None)",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_di_truyen_ghi_ten_kieu_gen_tren_vach"
+  },
+  {
+   "ma": "HDN-CUA-SO-NGUY-CO",
+   "chot": "[Hình đọc được 25/12] khoảng tô cửa sổ nguy cơ hụt nửa ngày mỗi đầu",
+   "tep": "tools/hinh_g6.py",
+   "cu": "vung=(a_ - 0.5, b_ + 0.5,",
+   "moi": "vung=(a_, b_,",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_tu_doi_chung_to_dung_cua_so_nguy_co"
+  },
+  {
+   "ma": "HDN-SMR-CHUAN",
+   "chot": "[Hình đọc được 25/12] tỷ số chuẩn hoá theo khu vực vẽ kèm đường cong chuẩn",
+   "tep": "tools/hinh_g6.py",
+   "cu": "duong_chuan=False, nhan_dem=\"Số khu vực\"",
+   "moi": "duong_chuan=True, nhan_dem=\"Số khu vực\"",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_so_dem_va_ty_so_chuan_hoa_khong_ve_kem_duong_chuan"
+  },
+  {
+   "ma": "HDN-SO-DEM-CHUAN",
+   "chot": "[Hình đọc được 25/12] số biến cố vẽ kèm đường cong chuẩn",
+   "tep": "tools/hinh_g6.py",
+   "cu": "duong_chuan=False, nhan_dem=\"Số người\" if ngon_ngu == \"vi\" else \"Number of people\")",
+   "moi": "duong_chuan=True, nhan_dem=\"Số người\" if ngon_ngu == \"vi\" else \"Number of people\")",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_so_dem_va_ty_so_chuan_hoa_khong_ve_kem_duong_chuan"
+  },
+  {
+   "ma": "HDN-KINH-TE-TEN",
+   "chot": "[Hình đọc được 25/12] khâu G6 không đưa tên hiệu quả vào hình chi phí–hiệu quả",
+   "tep": "tools/hinh_g6.py",
+   "cu": "ten_e=_giua(str((tu_dien.get(ts[\"hieu_qua\"]) or {}).get(\"nhan\") or \"\")))",
+   "moi": "ten_e=\"\")",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_chi_phi_hieu_qua_dua_ten_hieu_qua_va_don_vi_tien_vao_hinh"
+  },
+  {
+   "ma": "HDN-UOC-LUONG-LAP",
+   "chot": "[Hình đọc được 25/12] biểu đồ ước lượng in thước đo hai lần",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "h[0] if h[4] in h[0] else f\"{h[0]} [{h[4]}]\"",
+   "moi": "h[0] if h[4] == h[0] else f\"{h[0]} [{h[4]}]\"",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_bieu_do_uoc_luong_khong_lap_thuoc_do_khong_in_ten_cot"
+  },
+  {
+   "ma": "HDN-UOC-LUONG-TEN-COT",
+   "chot": "[Hình đọc được 25/12] biểu đồ ước lượng in điều kiện lọc bằng tên cột",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "            mo_ta = re.sub(r\": chỉ người có [a-z][a-z0-9_]* = \\d+$\", \"\", mo_ta)",
+   "moi": "            mo_ta = re.sub(r\": chỉ người có [A-Z][a-z0-9_]* = \\d+$\", \"\", mo_ta)",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_bieu_do_uoc_luong_khong_lap_thuoc_do_khong_in_ten_cot"
+  },
+  {
+   "ma": "HDN-TACH-BANG",
+   "chot": "[Hình đọc được 25/12] câu đứng liền dưới bảng thành một hàng của bảng",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "                and ra[-1].lstrip().startswith(\"|\")):",
+   "moi": "                and ra[-1].lstrip().startswith(\"||\")):",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_cau_dung_lien_sau_bang_duoc_tach_khoi_bang"
+  },
+  {
+   "ma": "HDN-TACH-BANG-MA",
+   "chot": "[Hình đọc được 25/12] khối mã bị chèn dòng trống",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        trong_ma ^= dong.lstrip().startswith(\"```\")",
+   "moi": "        trong_ma ^= dong.lstrip().startswith(\"~~~\")",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_cau_dung_lien_sau_bang_duoc_tach_khoi_bang"
+  },
+  {
+   "ma": "HDN-TACH-BANG-NOI-DAY",
+   "chot": "[Hình đọc được 25/12] bản thảo ghi ra không qua bước tách câu khỏi bảng",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    artifact = tach_cau_khoi_bang(manuscript",
+   "moi": "    artifact = str(manuscript",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_ban_thao_ghi_ra_da_tach_cau_khoi_bang"
+  },
+  {
+   "ma": "HDN-NGAY-NGUYEN",
+   "chot": "[Hình đọc được 25/12] ngày của báo cáo ca in «180,0»",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "(\"⟦0⟧\" if isinstance(v, float) and v.is_integer() else \"\")",
+   "moi": "(\"⟦0⟧\" if isinstance(v, str) else \"\")",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_bang_bao_cao_ca_goi_ten_chung_cua_cac_moc_va_ngay_la_so_nguyen"
+  },
+  {
+   "ma": "HDN-CA-TEN-COT",
+   "chot": "[Hình đọc được 25/12] cả dòng thời gian mang tên của mốc cuối",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "\"+\".join(map(str, c.get(\"cot\") or [c.get(\"ten\")]))",
+   "moi": "str(c.get(\"ten\"))",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_bang_bao_cao_ca_goi_ten_chung_cua_cac_moc_va_ngay_la_so_nguyen"
+  },
+  {
+   "ma": "HDN-CA-TEN-CHUNG",
+   "chot": "[Hình đọc được 25/12] tên nhiều cột không đổi được thành tên chung của các mốc",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if len(cac_moc) > 1:  # một đại lượng đo ở nhiều mốc",
+   "moi": "    if len(cac_moc) > 99:  # một đại lượng đo ở nhiều mốc",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_bang_bao_cao_ca_goi_ten_chung_cua_cac_moc_va_ngay_la_so_nguyen"
+  },
+  {
+   "ma": "HDN-SO-DO-CAT-TU",
+   "chot": "[Hình đọc được 25/12] tiêu đề sơ đồ chủ đề bị cắt giữa từ",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "\"goc\": _cat_ranh_gioi_tu(_hoa_dau(ten_mt), 200)}",
+   "moi": "\"goc\": _hoa_dau(ten_mt)[:80]}",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_so_do_chu_de_khong_cat_giua_tu"
+  },
+  {
+   "ma": "HDN-KM-KHAU-PHAN-TICH",
+   "chot": "[Hình đọc được 25/12] ô Log-rank của khâu phân tích nằm trên đường",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "                HH.o_chu(ax, f\"Log-rank: {BDC.p_chu(result['logrank_p'])}\", \"lower right\")",
+   "moi": "                ax.text(0.3, 0.5, f\"Log-rank: {BDC.p_chu(result['logrank_p'])}\", transform=ax.transAxes)",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_kaplan_meier_cua_khau_phan_tich_khong_de_chu_len_duong"
+  },
+  {
+   "ma": "HDN-GIA-LAP-GOM",
+   "chot": "[Hình đọc được 25/12] lượt giả lập không gom cảnh báo chữ đè",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        if de := [x.strip() for x in dong if DAU_CHU_DE in x]:",
+   "moi": "        if de := [x.strip() for x in dong if DAU_CHU_DE == x]:",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_gia_lap_gom_canh_bao_hinh_va_bo_phan_cham_do"
+  },
+  {
+   "ma": "HDN-GIA-LAP-CHAM",
+   "chot": "[Hình đọc được 25/12] giả lập vẫn đạt khi hình còn chữ đè",
+   "tep": "tools/kiem_gia_lap_16.py",
+   "cu": "    de = sorted(set((j.get(\"du_lieu\") or {}).get(\"chu_de_tren_hinh\") or []))",
+   "moi": "    de = []",
+   "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_gia_lap_gom_canh_bao_hinh_va_bo_phan_cham_do"
+  }
+ ]
+}

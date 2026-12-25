@@ -3444,6 +3444,7 @@ def kaplan_meier_summary(df: pd.DataFrame, time_col: str, event_col: str,
             # Chuẩn trình bày chung của hình (06/12/2026): phông có chân, dấu phẩy thập phân, p theo K9, không tiêu
             # đề trong hình (chú thích hình nằm ở văn bản), lưu qua cửa ra `bieu_do_chung.luu` — không savefig rời.
             import bieu_do_chung as BDC  # noqa: PLC0415
+            import bieu_do_hinh_hoc as HH  # noqa: PLC0415
 
             plt = BDC.plt_chuan()
             fig, ax = plt.subplots(figsize=(7, 4.6))
@@ -3451,9 +3452,7 @@ def kaplan_meier_summary(df: pd.DataFrame, time_col: str, event_col: str,
             for (g, kmf), color in zip(fitted.items(), colors):
                 kmf.plot_survival_function(ax=ax, color=color, ci_show=not cluster_col)  # dải Greenwood bỏ qua cụm
             if "logrank_p" in result:
-                ax.text(0.65, 0.08, f"Log-rank: {BDC.p_chu(result['logrank_p'])}",
-                        transform=ax.transAxes,
-                        bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=0.8))
+                HH.o_chu(ax, f"Log-rank: {BDC.p_chu(result['logrank_p'])}", "lower right")
             ax.set_xlabel("Thời gian theo dõi")
             ax.set_ylabel("Xác suất không có biến cố")
             ax.legend(title=str(group_col))

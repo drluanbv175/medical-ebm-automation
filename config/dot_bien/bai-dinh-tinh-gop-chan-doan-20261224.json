@@ -189,8 +189,8 @@
       "ma": "DTG-NHAN-VAI",
       "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] nhãn biến bỏ ghi chú dành cho người nhập liệu",
       "tep": "tools/hinh_g6.py",
-      "cu": "lambda m: \"\" if m[1] == m[1].upper()",
-      "moi": "lambda m: m[0] if m[1] == m[1].upper()",
+      "cu": "    return \"\" if _la_vai(trong) else m[0].replace(m[1], trong)",
+      "moi": "    return m[0]",
       "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_nhan_bien_bo_ghi_chu_cho_nguoi_nhap_lieu"
     },
     {

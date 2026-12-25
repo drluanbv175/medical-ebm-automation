@@ -263,20 +263,33 @@ def ve_so_do_thiet_ke(moc: Dict[str, Any], dich: Path, ngon_ngu: str = "vi") -> 
     def _moc(v: float) -> str:
         return so(v, 0 if float(v).is_integer() else 1, ngon_ngu)
 
+    ax.set_xlim(trai - 0.03 * (phai - trai), phai + 0.03 * (phai - trai))
+    inch = ax.get_position().width * fig.get_figwidth() / (1.06 * (phai - trai))   # số inch của một đơn vị thời gian
+    den_chu = "to" if ngon_ngu == "en" else "đến"
     for i, c in enumerate(cua):
         y = len(cua) - 1 - i
         dai = c["den"] - c["tu"]
         ax.barh(y, dai, left=c["tu"], height=0.5, color=MAU[0] if c["tu"] >= 0 else "#8a97a5")
-        if dai >= 0.14 * (phai - trai):   # thanh ngắn không đủ chỗ cho chữ; mốc đầu và cuối đã có trên trục
-            ax.text(c["tu"] + dai / 2, y, f"{_moc(dai)} {don_vi}", ha="center", va="center", color="white",
-                    fontsize=8)
+        # 25/12/2026: ghi hai mốc của cửa sổ, không ghi độ dài — cửa sổ −365 đến −1 có 365 ngày mà hình in «364 ngày»
+        chu = f"{_moc(c['tu'])} {den_chu} {_moc(c['den'])} {don_vi}"
+        rong = BC.rong_chu_inch(chu, co=8) + 0.08
+        if rong <= dai * inch:
+            ax.text(c["tu"] + dai / 2, y, chu, ha="center", va="center", color="white", fontsize=8)
+        else:   # thanh ngắn: ghi cạnh thanh, về phía còn chỗ và không vượt qua đường mốc 0
+            trai_du = c["den"] <= 0 and rong <= (c["tu"] - ax.get_xlim()[0]) * inch
+            ax.annotate(chu, (c["tu"] if trai_du else max(c["den"], 0), y), xytext=(-3 if trai_du else 3, 0),
+                        textcoords="offset points", ha="right" if trai_du else "left", va="center", fontsize=8,
+                        color="#333333")
     ax.axvline(0, color=MAU[1], lw=1.2)
     ax.annotate(f"{ten_moc}: {str(moc['moc_0']).strip()}", xy=(0, 1), xytext=(0, 4), textcoords="offset points",
                 xycoords=("data", "axes fraction"), ha="center", va="bottom", color=MAU[1], fontsize=8.5)
     ax.set_yticks(range(len(cua)), [str(c["nhan"]).strip() for c in reversed(cua)])
-    vach = sorted({0, *(c["tu"] for c in cua), *(c["den"] for c in cua)})
+    vach: List[float] = []   # mốc 0 và hai đầu trước; mốc sát mốc đã có thì đọc ở chữ của thanh
+    for v in (0, trai, phai, *sorted({m for c in cua for m in (c["tu"], c["den"])}, key=abs)):
+        if all(abs(v - k) * inch >= 0.06 + max(BC.rong_chu_inch(_moc(m)) for m in (v, k)) for k in vach):
+            vach.append(v)
+    vach.sort()
     ax.set_xticks(vach, [_moc(v) for v in vach])
-    ax.set_xlim(trai - 0.03 * (phai - trai), phai + 0.03 * (phai - trai))
     ax.set_ylim(-0.6, len(cua) - 0.4)
     ax.tick_params(axis="y", length=0)
     ax.spines["left"].set_visible(False)
@@ -402,7 +415,9 @@ def goc_phan_tu(dc: Sequence[float], de: Sequence[float]) -> Dict[str, float]:
 
 
 def ve_ce_plane(dc, de, dich: Path, lam: float, don_vi_c: str = "", don_vi_e: str = "",
-                ngon_ngu: str = "vi") -> Dict[str, Any]:
+                ngon_ngu: str = "vi", ten_e: str = "") -> Dict[str, Any]:
+    """Mặt phẳng chi phí–hiệu quả. `ten_e`: tên của hiệu quả (25/12/2026: trục hoành chỉ in «ΔE», không nói là hiệu quả
+    nào)."""
     BC.kiem_ngon_ngu(ngon_ngu)
     plt = BC.plt_chuan()
     vi = ngon_ngu == "vi"
@@ -411,11 +426,13 @@ def ve_ce_plane(dc, de, dich: Path, lam: float, don_vi_c: str = "", don_vi_e: st
     fig, ax = plt.subplots(figsize=(5.8, 4.8))
     ax.scatter(de, dc, s=5, color="#1f4e79", alpha=0.25, lw=0)
     ax.scatter([me], [mc], s=50, color="#a23b2a", edgecolor="black", zorder=4,
-               label=f"{'Trung bình' if vi else 'Mean'}: ICER = {BC.so_nghin(icer, ngon_ngu) if icer == icer else '—'}")
+               label=f"{'Trung bình' if vi else 'Mean'}: ICER = {BC.so_nghin(icer, ngon_ngu) if icer == icer else '—'}"
+                     + (f" {don_vi_c}" if don_vi_c and icer == icer else ""))
     xl = max(abs(min(de)), abs(max(de))) * 1.1
     yl = max(abs(min(dc)), abs(max(dc)), abs(lam * xl)) * 1.05
     ax.plot([-xl, xl], [-lam * xl, lam * xl], color="#2e7d32", lw=1.0, ls="--",
-            label=f"λ = {BC.so_nghin(lam, ngon_ngu)}" + (f" {don_vi_c}/{don_vi_e}" if don_vi_c and don_vi_e else ""))
+            label=f"λ = {BC.so_nghin(lam, ngon_ngu)}" + (f" {don_vi_c}" if don_vi_c else "")
+                  + (f"/{don_vi_e}" if don_vi_c and don_vi_e else ""))
     ax.axhline(0, color="#555555", lw=0.7)
     ax.axvline(0, color="#555555", lw=0.7)
     ax.set_xlim(-xl, xl)
@@ -424,9 +441,11 @@ def ve_ce_plane(dc, de, dich: Path, lam: float, don_vi_c: str = "", don_vi_e: st
     for (x, y, k) in ((0.97, 0.97, "DB_dat_hon_hieu_qua_hon"), (0.97, 0.03, "TN_re_hon_hieu_qua_hon_troi"),
                       (0.03, 0.97, "TB_dat_hon_kem_hon_bi_troi"), (0.03, 0.03, "TN_re_hon_kem_hon")):
         ax.text(x, y, so(gp[k], 1, ngon_ngu) + "%", transform=ax.transAxes, ha="right" if x > 0.5 else "left",
-                va="top" if y > 0.5 else "bottom", fontsize=8, color="#555555")
+                va="top" if y > 0.5 else "bottom", fontsize=8, color="#555555",
+                bbox={"fc": "white", "ec": "none", "pad": 0.8})  # đường λ đi qua hai góc
     p_ce = ceac(dc, de, [lam])[0]
-    ax.set_xlabel(("Hiệu quả tăng thêm ΔE" if vi else "Incremental effect ΔE") + (f" ({don_vi_e})" if don_vi_e else ""))
+    ax.set_xlabel(("Hiệu quả tăng thêm ΔE" if vi else "Incremental effect ΔE") + (f": {ten_e}" if ten_e else "")
+                  + (f" ({don_vi_e})" if don_vi_e else ""))
     ax.set_ylabel(("Chi phí tăng thêm ΔC" if vi else "Incremental cost ΔC") + (f" ({don_vi_c})" if don_vi_c else ""))
     BC.dinh_dang_truc(ax, ngon_ngu, "xy")
     ax.legend(frameon=False, fontsize=7.8, loc="upper left", bbox_to_anchor=(0.0, 0.9))
@@ -534,13 +553,18 @@ def ve_tornado(dong, dich: Path, co_so: float, ten_kq: str = "", ngon_ngu: str =
         for gt, x in ((h["gt_thap"], h["thap"]), (h["gt_cao"], h["cao"])):
             if gt:
                 ax.text(x, i, f" {gt} ", va="center", ha="left" if x >= co_so else "right", fontsize=7.2)
+    dau = [h[c] for h in hang for c in ("thap", "cao")]
+    cho = max([BC.rong_chu_inch(f" {h[c]} ", co=7.2) for h in hang for c in ("gt_thap", "gt_cao") if h[c]], default=0.0)
+    khung = ax.get_position().width * fig.get_figwidth()
+    lan = (max(dau) - min(dau)) * (cho + 0.05) / max(khung - 2 * cho - 0.1, 0.5)   # bề ngang của chữ, theo đơn vị trục
+    ax.set_xlim(min(dau) - lan, max(dau) + lan)
     ax.axvline(co_so, color="#222222", lw=0.9)
     ax.set_yticks(range(len(hang)))
     ax.set_yticklabels([h["tham_so"] for h in hang])
     BC.dinh_dang_truc(ax, ngon_ngu, "x")
     vi = ngon_ngu == "vi"
-    ax.set_xlabel((ten_kq or ("Kết quả" if vi else "Outcome")) + (f" ({'cơ sở' if vi else 'base'} = "
-                                                                 f"{so(co_so, 0, ngon_ngu)})"))
+    ax.set_xlabel((ten_kq or ("Kết quả" if vi else "Outcome"))
+                  + f"; {'giá trị cơ sở' if vi else 'base case'} {BC.so_truc(co_so, ngon_ngu)}")
     import matplotlib.patches as mp  # noqa: PLC0415
 
     ax.legend(handles=[mp.Patch(color="#1f4e79", label="Giá trị thấp của tham số" if vi else "Low parameter value"),

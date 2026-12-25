@@ -1100,6 +1100,25 @@ def _so_g6(v: Any) -> str:
     return _mot_dong(v)
 
 
+def tach_cau_khoi_bang(van: str) -> str:
+    """Chèn dòng trống giữa hàng cuối của bảng và câu đứng liền sau (ngoài khối mã): không có dòng trống, trình đọc
+    markdown lấy câu ấy làm một hàng của bảng (25/12/2026: chín câu ở bốn bài nằm lọt trong ô đầu của bảng)."""
+    ra: list[str] = []
+    trong_ma = False
+    for dong in van.split("\n"):
+        if (not trong_ma and dong.strip() and not dong.lstrip().startswith("|") and ra
+                and ra[-1].lstrip().startswith("|")):
+            ra.append("")
+        trong_ma ^= dong.lstrip().startswith("```")
+        ra.append(dong)
+    return "\n".join(ra)
+
+
+def _ngay_g6(v: Any) -> str:
+    """Ngày của một mốc: số nguyên in không phần thập phân (25/12/2026: bảng của bài báo cáo ca in «168,0 (0,0)»)."""
+    return _so_g6(v) + ("⟦0⟧" if isinstance(v, float) and v.is_integer() else "")
+
+
 def _p_g6(v: Any) -> str:
     """p của G6 nguyên văn; G6 làm tròn về 0 (N15) ⇒ thêm chỉ dẫn báo cáo theo ngưỡng, KHÔNG tự đổi con số."""
     s = _so_g6(v)
@@ -2870,6 +2889,12 @@ def _ten_bien_doc_duoc(ten: str, nhan: dict, gia: Any = (), mo_ho: Any = ()) -> 
         return None
     if ten in mo_ho:
         return None
+    cac_moc = ten.split("+")
+    if len(cac_moc) > 1:  # một đại lượng đo ở nhiều mốc (`ha_0+ha_14+ha_180`): tên chung của các mốc
+        from hinh_g6 import ten_chung_lan_do  # noqa: PLC0415
+
+        nh = [str((nhan.get(c) or {}).get("nhan") or "") for c in cac_moc]
+        return _nhan_gon(ten_chung_lan_do(nh) or nh[-1]) if all(nh) else None
     if ten in nhan and ten not in gia:
         return _nhan_gon(nhan[ten].get("nhan") or ten)
     # 25/12/2026: ô chọn nhiều của REDCap `<biến>___<mã>` (Bảng 1: mức được đếm 1 = có chọn) — bản nháp từng in tên máy
@@ -4977,24 +5002,30 @@ def _khoi_mo_ta_ca_g6(kq: dict, nguon: str, vai: str) -> list[str]:
     tóm tắt (bộ tự kiểm `kiem_so_trich_g6`)."""
     N = NHAN_DOI_CHIEU_G6
     cs = [c for c in kq.get("chi_so") or [] if isinstance(c, dict)]
+
+    def _ten(c: dict) -> str:
+        # 25/12/2026: tên chỉ số là cột của mốc cuối nên bảng gọi cả dòng thời gian là «Huyết áp … ngày 180» ⇒ ghi mọi cột
+        # của chỉ số, `_ten_bien_doc_duoc` đổi thành tên chung của các mốc
+        return _mot_dong("+".join(map(str, c.get("cot") or [c.get("ten")])), 2000)
+
     ra = [f"Báo cáo ca (G6, `{nguon}`): {_so_g6(kq.get('n_nguoi'))} người bệnh; {_so_g6(kq.get('so_moc'))} mốc trên "
-          f"dòng thời gian; thời gian theo dõi {_so_g6(kq.get('thoi_gian_theo_doi'))} ngày kể từ lần khám đầu; "
+          f"dòng thời gian; thời gian theo dõi {_ngay_g6(kq.get('thoi_gian_theo_doi'))} ngày kể từ lần khám đầu; "
           f"{_so_g6(kq.get('so_chi_so'))} chỉ số; {_phuong_phap_g6(kq)} {N}  ", "",
           f"*Diễn tiến từng chỉ số{vai} (mô tả, không kiểm định)* {N}  ", "",
           "| Chỉ số | Đầu (ngày) | Cuối (ngày) | Thay đổi | Thay đổi (%) | Nhỏ nhất (ngày) | Lớn nhất (ngày) |",
           "|---|---|---|---|---|---|---|",
-          *[f"| `{_mot_dong(c.get('ten'), 40)}` | {_so_g6(c.get('dau'))} ({_so_g6(c.get('ngay_dau'))}) | "
-            f"{_so_g6(c.get('cuoi'))} ({_so_g6(c.get('ngay_cuoi'))}) | {_so_g6(c.get('thay_doi'))} | "
+          *[f"| `{_ten(c)}` | {_so_g6(c.get('dau'))} ({_ngay_g6(c.get('ngay_dau'))}) | "
+            f"{_so_g6(c.get('cuoi'))} ({_ngay_g6(c.get('ngay_cuoi'))}) | {_so_g6(c.get('thay_doi'))} | "
             + (f"{_so_g6(c.get('thay_doi_pt'))} | " if c.get("thay_doi_pt") is not None else "— | ")
-            + f"{_so_g6(c.get('nho_nhat'))} ({_so_g6(c.get('ngay_nho_nhat'))}) | "
-            f"{_so_g6(c.get('lon_nhat'))} ({_so_g6(c.get('ngay_lon_nhat'))}) |" for c in cs]]
+            + f"{_so_g6(c.get('nho_nhat'))} ({_ngay_g6(c.get('ngay_nho_nhat'))}) | "
+            f"{_so_g6(c.get('lon_nhat'))} ({_ngay_g6(c.get('ngay_lon_nhat'))}) |" for c in cs]]
     hang = [(c, x) for c in cs for x in c.get("chuoi") or [] if isinstance(x, dict)]
     if hang:
         # không dùng «:» trong chú thích — bộ đếm ô lấy phần sau dấu hai chấm làm nhãn, hai bảng (chính + độ nhạy) cùng
         # nhãn sẽ bị tính là hỏi lặp
         ra += ["", f"*Dòng thời gian — giá trị từng chỉ số ở từng mốc{vai}* {N}  ", "",
                "| Chỉ số | Mốc | Ngày | Biến | Giá trị |", "|---|---|---|---|---|",
-               *[f"| `{_mot_dong(c.get('ten'), 40)}` | {_so_g6(x.get('moc'))} | {_so_g6(x.get('ngay'))} | "
+               *[f"| `{_ten(c)}` | {_so_g6(x.get('moc'))} | {_ngay_g6(x.get('ngay'))} | "
                  f"`{_mot_dong(x.get('cot'), 40)}` | {_so_g6(x.get('gia_tri'))} |" for c, x in hang]]
     ra += [f"Ghi chú của G6: {_loi_van(kq.get('ghi_chu'))} {N}  "] if kq.get("ghi_chu") else []
     return ra
@@ -14050,11 +14081,11 @@ def main() -> None:
     )
 
     # Ghép toàn bộ artifact
-    artifact = manuscript + "\n" + word_table + "\n" + checklist_md + (
+    artifact = tach_cau_khoi_bang(manuscript + "\n" + word_table + "\n" + checklist_md + (
         "\n---\n"
         "\n*[BẢN NHÁP TỰ ĐỘNG — DRAFT G7] "
         "Cần bác sĩ kiểm chứng và điền kết quả thật trước khi nộp tạp chí.*\n"
-    )
+    ))
 
     # ── Bước 6: Lưu Markdown ──
     print("\n💾 Bước 5/8: Lưu A8 Markdown...")

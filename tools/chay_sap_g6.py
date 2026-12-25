@@ -3585,6 +3585,7 @@ def ve_forest_g6(cm: dict, d: Path) -> str | None:
             vai = {"chinh": "Phân tích chính", "phu": "Phân tích phụ", "nhom_con": "Nhóm nhỏ",
                    "do_nhay": "Độ nhạy"}.get(x.get("vai"), x.get("vai") or "")
             mo_ta = re.sub(r"\s+", " ", str(x.get("mo_ta") or "")).split(" — ")[-1].strip()
+            mo_ta = re.sub(r": chỉ người có [a-z][a-z0-9_]* = \d+$", "", mo_ta)  # điều kiện lọc của máy, đã nêu ở SAP
             lap = vai and mo_ta.lower().startswith(vai.lower())  # «Nhóm nhỏ: Nhóm nhỏ tiền định: nam»
             ten = vai or x["id"] if x.get("vai") == "chinh" or not mo_ta else mo_ta if lap else f"{vai}: {mo_ta}"
             hang.append((ten, float(ts[1]),  # khung vẽ tự ngắt dòng
@@ -3595,7 +3596,7 @@ def ve_forest_g6(cm: dict, d: Path) -> str | None:
     if len(hang) < 2:
         return None
     if len({h[4] for h in hang}) > 1:
-        hang, truc = [(f"{h[0]} [{h[4]}]", *h[1:]) for h in hang], "Tỷ số"
+        hang, truc = [(h[0] if h[4] in h[0] else f"{h[0]} [{h[4]}]", *h[1:]) for h in hang], "Tỷ số"
     else:
         truc = hang[0][4]
     try:

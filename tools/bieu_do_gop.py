@@ -59,6 +59,7 @@ if str(BASE / "tools") not in sys.path:
     sys.path.insert(0, str(BASE / "tools"))
 
 import bieu_do_chung as BC  # noqa: E402
+import bieu_do_hinh_hoc as HH  # noqa: E402
 from bieu_do_chung import LoiBieuDo, nhan, so  # noqa: E402
 
 Z975 = 1.959963984540054
@@ -587,6 +588,10 @@ def _vach_log(lo: float, hi: float) -> List[float]:
         chon = [v for v in (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 1, 1.25, 1.5, 2, 3, 4, 5, 10) if lo <= v <= hi]
         if len(chon) > 7:
             chon = chon[::2] if 1 in chon[::2] else chon[1::2]
+    if len(chon) < 3:   # khoảng rất hẹp: HR 0,72–1,05 từng chỉ có hai vạch 0,8 và 1
+        chon = [v for v in (0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1, 1.05, 1.1, 1.15, 1.2, 1.3, 1.4) if lo <= v <= hi]
+        if len(chon) > 5:
+            chon = chon[::2] if 1 in chon[::2] else chon[1::2]
     return chon or [1]
 
 
@@ -714,9 +719,31 @@ def ve_forest(ds: Sequence[Dict[str, Any]], do: str, dich: Path, phuong_phap: st
     x_min, x_max = _gioi_han_truc(lo_all, hi_all, log, ref)
 
     n_hang = len(hang)
-    rong_trai = 2.6 + (1.5 if (co_2x2 or co_n) else 0)
-    fig = plt.figure(figsize=(rong_trai + 3.2 + 2.3, 0.24 * (n_hang + 2.6) + 0.5))
-    gs = fig.add_gridspec(1, 3, width_ratios=[rong_trai, 3.2, 2.3], wspace=0.02)
+    # 25/12/2026: cột tên với cột n/N, cột ước lượng với cột trọng số đè nhau trên máy dùng phông thay thế, hoặc khi tên
+    # nghiên cứu và tên nhánh dài ⇒ nới theo bề ngang chữ thật
+    ten_nc = {id(e): e["nghien_cuu"] + (f" {e['nam']}" if e.get("nam") and e["nam"] not in e["nghien_cuu"] else "")
+              for e in ds}
+    cot_so: List[Tuple[str, Dict[int, str]]] = []  # hai nhánh: (đầu cột, chữ của từng nghiên cứu)
+    if co_2x2 or co_n:
+        mau_cot = "n/N" if co_2x2 else "n"
+        for i in (1, 2):
+            ten_c = ten_nhanh[i - 1] or f"({i})"
+            cot_so.append((f"{ten_c}\n{mau_cot}" if any(ten_nhanh) else f"{mau_cot} {ten_c}", {
+                id(e): f"{e[f'su_kien_{i}']}/{e[f'tong_{i}']}" if co_2x2 else str(e[f"n_{i}"]) for e in ds}))
+    rong_so = [max(BC.rong_chu_inch(dau, dam=True), *map(BC.rong_chu_inch, o.values())) for dau, o in cot_so]
+    can_ten = max(BC.rong_chu_inch(nhan("nghien_cuu", ngon_ngu), dam=True), *(
+        0.1 + BC.rong_chu_inch(c) for c in ten_nc.values())) + 0.12
+    o_trai = max((2.6 + (1.5 if cot_so else 0)) * BC.PHAN_KHUNG, can_ten + sum(r + 0.12 for r in rong_so))
+    rong_trai = o_trai / BC.PHAN_KHUNG
+    tam_so = [1 - (sum(rong_so[i:]) - rong_so[i] / 2 + 0.12 * (len(rong_so) - i)) / o_trai for i in range(len(rong_so))]
+    dau_uoc = f"{do if do != 'GEN' else ''} [{nhan('ktc95', ngon_ngu)}]".strip()
+    chu_uoc = [_chu_ktc(e["yi"], e["yi"] - Z975 * e["sei"], e["yi"] + Z975 * e["sei"], log, ngon_ngu) for e in ds]
+    chu_uoc += [_chu_ktc(g["mu"], *g["ktc"], log, ngon_ngu) for g in (g_tong, *ket_nhom.values())]
+    rong_phai = max(2.3, (max(BC.rong_chu_inch(c, dam=True) for c in (dau_uoc, *chu_uoc)) + 0.15 + max(
+        BC.rong_chu_inch(c, dam=True) for c in (nhan("trong_so", ngon_ngu), so(100.0, 1, ngon_ngu) + "%")))
+        / (0.94 * BC.PHAN_KHUNG))
+    fig = plt.figure(figsize=(rong_trai + 3.2 + rong_phai, 0.24 * (n_hang + 2.6) + 0.5))
+    gs = fig.add_gridspec(1, 3, width_ratios=[rong_trai, 3.2, rong_phai], wspace=0.02)
     ax_t, ax, ax_p = fig.add_subplot(gs[0]), fig.add_subplot(gs[1]), fig.add_subplot(gs[2])
     for a in (ax_t, ax_p):
         a.axis("off")
@@ -725,13 +752,12 @@ def ve_forest(ds: Sequence[Dict[str, Any]], do: str, dich: Path, phuong_phap: st
     for a in (ax_t, ax, ax_p):
         a.set_ylim(-0.6, y_tren + 0.6)
     ax_t.text(0.0, y_tren, nhan("nghien_cuu", ngon_ngu), weight="bold", va="center")
-    if co_2x2 or co_n:
-        mau_cot = "n/N" if co_2x2 else "n"
-        for x_c, ten_c in ((0.62, ten_nhanh[0] or "(1)"), (0.86, ten_nhanh[1] or "(2)")):
-            ax_t.text(x_c, y_tren, f"{ten_c}\n{mau_cot}" if any(ten_nhanh) else f"{mau_cot} {ten_c}", weight="bold",
-                      va="center", ha="center", linespacing=0.95)
-    ax_p.text(0.04, y_tren, f"{do if do != 'GEN' else ''} [{nhan('ktc95', ngon_ngu)}]".strip(), weight="bold",
-              va="center")
+    for x_c, (dau, _o) in zip(tam_so, cot_so, strict=True):
+        dong_dau = dau.split("\n")
+        for j, chu in enumerate(dong_dau):   # đặt theo chân chữ: chữ có dấu mũ cao hơn không làm hai cột so le
+            ax_t.annotate(chu, (x_c, y_tren), xytext=(0, 5.7 * (len(dong_dau) - 1) - 11.4 * j - 3.3),
+                          textcoords="offset points", weight="bold", va="baseline", ha="center")
+    ax_p.text(0.04, y_tren, dau_uoc, weight="bold", va="center")
     ax_p.text(0.98, y_tren, nhan("trong_so", ngon_ngu), weight="bold", va="center", ha="right")
     so_lieu_hang = []
     max_w = max(g_tong["trong_so_pt"]) or 1.0
@@ -743,14 +769,9 @@ def ve_forest(ds: Sequence[Dict[str, Any]], do: str, dich: Path, phuong_phap: st
             e = h["e"]
             lo, hi = e["yi"] - Z975 * e["sei"], e["yi"] + Z975 * e["sei"]
             w = trong_so[id(e)]
-            nam = e.get("nam")
-            ax_t.text(0.03, y, e["nghien_cuu"] + (f" {nam}" if nam and nam not in e["nghien_cuu"] else ""), va="center")
-            if co_2x2:
-                ax_t.text(0.62, y, f"{e['su_kien_1']}/{e['tong_1']}", va="center", ha="center")
-                ax_t.text(0.86, y, f"{e['su_kien_2']}/{e['tong_2']}", va="center", ha="center")
-            elif co_n:
-                ax_t.text(0.62, y, str(e["n_1"]), va="center", ha="center")
-                ax_t.text(0.86, y, str(e["n_2"]), va="center", ha="center")
+            ax_t.text(0.03, y, ten_nc[id(e)], va="center")
+            for x_c, (_dau, o_nc) in zip(tam_so, cot_so, strict=True):
+                ax_t.text(x_c, y, o_nc[id(e)], va="center", ha="center")
             l2, h2 = BC.mui_ten_vuot(ax, y, x_min, x_max, tf(lo), tf(hi), log)
             ax.plot([l2, h2], [y, y], color="#222222", lw=0.9, solid_capstyle="butt")
             if x_min <= tf(e["yi"]) <= x_max:
@@ -779,7 +800,10 @@ def ve_forest(ds: Sequence[Dict[str, Any]], do: str, dich: Path, phuong_phap: st
             ax_t.text(0.03, y, nhan("khoang_du_bao", ngon_ngu), va="center", style="italic")
             ax_p.text(0.04, y, f"[{so(tf(lo), 2, ngon_ngu)}; {so(tf(hi), 2, ngon_ngu)}]", va="center", style="italic")
         elif h["loai"] == "chu":
-            ax_t.text(0.0, y, h["chu"], va="center", fontsize=8 if h.get("nho") else None, clip_on=False)
+            # dòng thống kê dài hơn cột tên: nền trắng để hai đường dọc của khung vẽ không gạch qua chữ
+            ax_t.text(0.0, y, h["chu"], va="center", fontsize=8 if h.get("nho") else None, clip_on=False,
+                      bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.8})
+    ax_t.set_zorder(1)
     ax.axvline(ref, color="#555555", lw=0.8, zorder=0)
     ax.axvline(tf(g_tong["mu"]), color="#777777", lw=0.7, ls=(0, (4, 3)), zorder=0)
     if log:
@@ -865,7 +889,7 @@ def ve_pheu(ds: Sequence[Dict[str, Any]], do: str, dich: Path, phuong_phap: str 
         phia = ("trái" if tfk["phia"] == "left" else "phải") if ngon_ngu == "vi" else tfk["phia"]
         chu += ("\n" if chu else "") + f"Trim-and-fill: k0 = {tfk['k0']} ({phia})"
     if chu:
-        ax.text(0.02, 0.02, chu, transform=ax.transAxes, fontsize=8, va="bottom")
+        HH.o_chu(ax, chu, "lower left", fontsize=8)
     if duong_vien or (tfk and tfk["k0"]):
         import matplotlib.patches as mp  # noqa: PLC0415
         from matplotlib.lines import Line2D  # noqa: PLC0415
@@ -983,11 +1007,28 @@ def ve_dta_forest(ds: Sequence[Dict[str, Any]], dich: Path, ngon_ngu: str = "vi"
     while hang and hang[-1][0] == "trong":
         hang.pop()
     n = len(hang)
-    dai = max([len(r["nghien_cuu"]) + (len(r.get("nam") or "") + 1) for r in ds] + [28])
-    w_ten = 0.072 * dai + 0.15  # inch — cột tên theo tên dài nhất (phông 9,5 pt ≈ 0,072 inch/ký tự)
-    w_t = w_ten + 4 * 0.42 + 1.45
-    fig = plt.figure(figsize=(w_t + 1.45 + 2.1 + 0.35 + 2.1, 0.23 * (n + 2.5) + 0.6))
-    gs = fig.add_gridspec(1, 5, width_ratios=[w_t, 1.45, 2.1, 0.35, 2.1], wspace=0.0)
+    ten_nc = {id(r): r["nghien_cuu"] + (f" {r['nam']}" if r.get("nam") and r["nam"] not in r["nghien_cuu"] else "")
+              for r in ds}
+    tom_chu = "Tóm tắt (mô hình hai biến)" if ngon_ngu == "vi" else "Summary (bivariate model)"
+    o_se, o_sp = {}, {}   # chữ «ước lượng [KTC]» của từng nghiên cứu
+    khoang = {}
+    for r in ds:
+        khoang[id(r)] = (clopper_pearson(r["tp"], r["tp"] + r["fn"]), clopper_pearson(r["tn"], r["tn"] + r["fp"]))
+        for o, u, k in ((o_se, r["tp"] / (r["tp"] + r["fn"]), 0), (o_sp, r["tn"] / (r["tn"] + r["fp"]), 1)):
+            lo, hi = khoang[id(r)][k]
+            o[id(r)] = f"{so(u, 2, ngon_ngu)} [{so(lo, 2, ngon_ngu)}; {so(hi, 2, ngon_ngu)}]"
+    dam = lambda c: BC.rong_chu_inch(c, dam=True)  # noqa: E731
+    tom = [v for loai, v in hang if loai == "tom_tat"]
+    # 25/12/2026: bề ngang từng cột (inch) đo theo chữ thật; hệ số 0,072 inch mỗi ký tự làm cột dính nhau ở phông khác
+    w_ten = max(2.0, dam(nhan("nghien_cuu", ngon_ngu)), *([dam(tom_chu)] if tom else []),
+                *map(dam, nhom_ds), *map(BC.rong_chu_inch, ten_nc.values())) + 0.1
+    w_so = [max(dam(c.upper()), *(BC.rong_chu_inch(str(r[c])) for r in ds)) + 0.14 for c in ("tp", "fp", "fn", "tn")]
+    w_se, w_sp = (max(dam(nhan(k, ngon_ngu)), *map(BC.rong_chu_inch, o.values()), *(dam(_chu_p(m[k], ngon_ngu))
+                                                                                    for m in tom)) + 0.2
+                  for k, o in (("do_nhay", o_se), ("do_dac_hieu", o_sp)))
+    w_t = w_ten + sum(w_so) + w_se
+    fig = plt.figure(figsize=(w_t + w_sp + 1.65 + 0.3 + 1.65, 0.23 * (n + 2.5) + 0.6))
+    gs = fig.add_gridspec(1, 5, left=0, right=1, width_ratios=[w_t, w_sp, 1.65, 0.3, 1.65], wspace=0.0)
     ax_t, ax_g = fig.add_subplot(gs[0]), fig.add_subplot(gs[1])
     ax_se, ax_sp = fig.add_subplot(gs[2]), fig.add_subplot(gs[4])
     for a in (ax_t, ax_g):
@@ -995,8 +1036,8 @@ def ve_dta_forest(ds: Sequence[Dict[str, Any]], dich: Path, ngon_ngu: str = "vi"
         a.set_xlim(0, 1)
     for a in (ax_t, ax_g, ax_se, ax_sp):
         a.set_ylim(-0.6, n + 1.6)
-    xc = {c: (w_ten + 0.42 * (i + 1) - 0.04) / w_t for i, c in enumerate(("tp", "fp", "fn", "tn"))}
-    x_se = (w_ten + 4 * 0.42 + 0.72) / w_t
+    xc = {c: (w_ten + sum(w_so[:i + 1])) / w_t for i, c in enumerate(("tp", "fp", "fn", "tn"))}
+    x_se = 1 - (w_se / 2 - 0.05) / w_t
     for x, chu, ha in ((0.0, nhan("nghien_cuu", ngon_ngu), "left"), (xc["tp"], "TP", "right"),
                        (xc["fp"], "FP", "right"), (xc["fn"], "FN", "right"), (xc["tn"], "TN", "right"),
                        (x_se, nhan("do_nhay", ngon_ngu), "center")):
@@ -1009,18 +1050,13 @@ def ve_dta_forest(ds: Sequence[Dict[str, Any]], dich: Path, ngon_ngu: str = "vi"
             ax_t.text(0.0, y, v, weight="bold", style="italic", va="center")
         elif loai == "nc":
             r = v
-            se_lo, se_hi = clopper_pearson(r["tp"], r["tp"] + r["fn"])
-            sp_lo, sp_hi = clopper_pearson(r["tn"], r["tn"] + r["fp"])
+            (se_lo, se_hi), (sp_lo, sp_hi) = khoang[id(r)]
             se_u, sp_u = r["tp"] / (r["tp"] + r["fn"]), r["tn"] / (r["tn"] + r["fp"])
-            nam = r.get("nam")
-            ax_t.text(0.02, y, r["nghien_cuu"] + (f" {nam}" if nam and nam not in r["nghien_cuu"] else ""),
-                      va="center")
+            ax_t.text(0.08 / w_t, y, ten_nc[id(r)], va="center")
             for c in ("tp", "fp", "fn", "tn"):
                 ax_t.text(xc[c], y, str(r[c]), va="center", ha="right")
-            ax_t.text(x_se, y, f"{so(se_u, 2, ngon_ngu)} [{so(se_lo, 2, ngon_ngu)}; {so(se_hi, 2, ngon_ngu)}]",
-                      va="center", ha="center")
-            ax_g.text(0.5, y, f"{so(sp_u, 2, ngon_ngu)} [{so(sp_lo, 2, ngon_ngu)}; {so(sp_hi, 2, ngon_ngu)}]",
-                      va="center", ha="center")
+            ax_t.text(x_se, y, o_se[id(r)], va="center", ha="center")
+            ax_g.text(0.5, y, o_sp[id(r)], va="center", ha="center")
             for a, u, lo, hi in ((ax_se, se_u, se_lo, se_hi), (ax_sp, sp_u, sp_lo, sp_hi)):
                 a.plot([lo, hi], [y, y], color="#222222", lw=0.9)
                 a.plot([u], [y], marker="s", ms=4.2, color="#333333")
@@ -1031,8 +1067,7 @@ def ve_dta_forest(ds: Sequence[Dict[str, Any]], dich: Path, ngon_ngu: str = "vi"
             for a, khoa in ((ax_se, "do_nhay"), (ax_sp, "do_dac_hieu")):
                 u, (lo, hi) = m[khoa]["uoc_luong"], m[khoa]["ktc"]
                 a.add_patch(mp.Polygon([(lo, y), (u, y + 0.32), (hi, y), (u, y - 0.32)], closed=True, fc="#1f1f1f"))
-            ax_t.text(0.02, y, "Tóm tắt (mô hình hai biến)" if ngon_ngu == "vi" else "Summary (bivariate model)",
-                      va="center", weight="bold")
+            ax_t.text(0.0, y, tom_chu, va="center", weight="bold")
             ax_t.text(x_se, y, _chu_p(m["do_nhay"], ngon_ngu), va="center", ha="center", weight="bold")
             ax_g.text(0.5, y, _chu_p(m["do_dac_hieu"], ngon_ngu), va="center", ha="center", weight="bold")
     for a, ten in ((ax_se, nhan("do_nhay", ngon_ngu)), (ax_sp, nhan("do_dac_hieu", ngon_ngu))):
@@ -1072,7 +1107,7 @@ def ve_sroc(ds: Sequence[Dict[str, Any]], dich: Path, kieu: str = "rutter-gatson
         tpr = [r["tp"] / (r["tp"] + r["fn"]) for r in cac]
         n_ = [r["tp"] + r["fp"] + r["fn"] + r["tn"] for r in cac]
         ax.scatter(fpr, tpr, s=[12 + 110 * x / n_max for x in n_], facecolor="none", edgecolor=mau, lw=0.8,
-                   marker=dau, alpha=0.85, zorder=2)
+                   marker=dau, alpha=0.85, zorder=2.6, clip_on=False)
         muc: Dict[str, Any] = {"k": len(cac), "nghien_cuu": [
             {"nghien_cuu": r["nghien_cuu"], "fpr": f, "tpr": t, "n": m} for r, f, t, m in zip(cac, fpr, tpr, n_)]}
         if len(cac) >= 4:
@@ -1136,11 +1171,11 @@ def ve_deeks(ds: Sequence[Dict[str, Any]], dich: Path, ngon_ngu: str = "vi") -> 
     ax.set_xscale("log")
     ax.set_ylim(yv.max() * 1.08, 0)
     ax.set_xlabel("Tỷ số chênh chẩn đoán (DOR, thang log)" if ngon_ngu == "vi" else "Diagnostic odds ratio (log scale)")
-    ax.set_ylabel("1/√ESS")
+    ax.set_ylabel("1/√(cỡ mẫu hiệu dụng, ESS)" if ngon_ngu == "vi" else "1/√(effective sample size, ESS)")
     BC.dinh_dang_truc(ax, ngon_ngu, "y")
     ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _p: _nhan_vach(v, ngon_ngu)))
-    ax.text(0.02, 0.02, f"Deeks: t = {so(d['t'], 2, ngon_ngu)} (df = {d['df']}), {BC.p_chu(d['p'], ngon_ngu)}",
-            transform=ax.transAxes, fontsize=8)
+    HH.o_chu(ax, f"Deeks: t = {so(d['t'], 2, ngon_ngu)} (df = {d['df']}), {BC.p_chu(d['p'], ngon_ngu)}", "lower left",
+             fontsize=8)
     so_lieu = {"loai": "deeks", **d, "ghi_chu": "p < 0,10 gợi ý bất đối xứng (Deeks 2005). Cần bác sĩ kiểm chứng."}
     BC.luu(fig, dich, so_lieu=so_lieu)
     return so_lieu

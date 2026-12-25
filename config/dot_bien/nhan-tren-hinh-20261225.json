@@ -109,8 +109,8 @@
       "ma": "NTH-DON-VI",
       "chot": "[Chữ trên hình 25/12] các lần đo khác đơn vị vẫn ghi đơn vị của lần đầu",
       "tep": "tools/hinh_g6.py",
-      "cu": "if len(don_vi) == 1 and tach[0][2] else",
-      "moi": "if tach[0][2] else",
+      "cu": "if len(don_vi) == 1 and tach[0][3] else",
+      "moi": "if tach[0][3] else",
       "test": "tests/test_nhan_tren_hinh_20261225.py::test_ten_chung_cua_cac_lan_do"
     },
     {
@@ -189,8 +189,8 @@
       "ma": "NTH-TRUC-MANG",
       "chot": "[Chữ trên hình 25/12] trục mạng lưới viết hoa tên can thiệp tham chiếu",
       "tep": "tools/bieu_do_gop_mang_luoi.py",
-      "cu": "f\" so với {BC.nhan_giua_cau(ref)}, ngẫu nhiên",
-      "moi": "f\" so với {ref}, ngẫu nhiên",
+      "cu": "f\" so với {BC.nhan_giua_cau(ref)} (mô hình",
+      "moi": "f\" so với {ref} (mô hình",
       "test": "tests/test_nhan_tren_hinh_20261225.py::test_chu_tren_hinh_bland_altman_mang_luoi_va_hoi_quy_ha_chu_dau_giua_cau"
     },
     {

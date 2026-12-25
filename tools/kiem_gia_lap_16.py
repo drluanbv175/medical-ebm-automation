@@ -237,6 +237,10 @@ def kiem_mot(p: Path) -> List[str]:
                 loi.append(f"biểu đồ LỖI: {str(bd.get('loi'))[:200]}")
             if bd.get("thieu_bat_buoc"):
                 loi.append(f"thiếu hình bắt buộc theo chuẩn báo cáo: {', '.join(map(str, bd['thieu_bat_buoc']))}")
+    # 25/12/2026 (nhìn từng hình): chữ đè nhau hoặc đè lên dữ liệu không làm hình «LỖI» nên trước đây không ai đỏ
+    de = sorted(set((j.get("du_lieu") or {}).get("chu_de_tren_hinh") or []))
+    if de:
+        loi.append(f"{len(de)} hình còn chữ đè nhau hoặc đè lên dữ liệu: {' | '.join(de[:4])[:500]}")
     # 22/11/2026 (bác sĩ: «tất cả phải đúng chuẩn»): mọi văn bản đề tài đạt luật trình bày số đo K11
     sd = j.get("so_do_sai") or []
     if sd:

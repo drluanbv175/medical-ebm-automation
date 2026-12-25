@@ -27,6 +27,7 @@ if str(BASE / "tools") not in sys.path:
     sys.path.insert(0, str(BASE / "tools"))
 
 import bieu_do_chung as BC  # noqa: E402
+import bieu_do_hinh_hoc as HH  # noqa: E402
 from bieu_do_chung import LoiBieuDo, so  # noqa: E402
 
 Z975 = 1.959963984540054
@@ -81,7 +82,7 @@ def ve_phan_tan(kq: Dict[str, Any], dich: Path, ngon_ngu: str = "vi") -> Dict[st
     ax.set_ylabel("Liên quan SNP–kết cục (β)" if vi else "SNP effect on outcome (β)")
     BC.dinh_dang_truc(ax, ngon_ngu)
     ax.legend(loc="upper left", frameon=False)
-    ax.text(0.98, 0.02, f"{len(ds)} SNP", transform=ax.transAxes, ha="right", va="bottom", fontsize=8)
+    HH.o_chu(ax, f"{len(ds)} SNP", "lower right", fontsize=8)
     so_lieu = {"loai": "mr_phan_tan", "ngon_ngu": ngon_ngu, "n_snp": len(ds),
                "ivw_beta": i_["beta"], "egger_beta": e_["beta"], "egger_chan": e_["chan"], "trung_vi_beta": w_["beta"],
                "nguon": "Hemani 2018 (PMID 29846171); Bowden 2015 (PMID 26050253)"}
@@ -146,10 +147,9 @@ def ve_pheu(kq: Dict[str, Any], dich: Path, ngon_ngu: str = "vi") -> Dict[str, A
     ax.set_ylabel("Độ chính xác (1 / SE tỷ số Wald)" if vi else "Precision (1 / SE of the Wald ratio)")
     BC.dinh_dang_truc(ax, ngon_ngu)
     ax.legend(loc="upper right", frameon=False)
-    chu = (f"hệ số chặn MR-Egger {so(kq['egger']['chan'], 4, ngon_ngu)}, {BC.p_chu(kq['egger']['p_chan'], ngon_ngu)}"
-           if vi else f"MR-Egger intercept {so(kq['egger']['chan'], 4, ngon_ngu)}, "
-                      f"{BC.p_chu(kq['egger']['p_chan'], ngon_ngu)}")
-    ax.text(0.02, 0.02, chu, transform=ax.transAxes, fontsize=8, va="bottom")
+    chu = (f"{'Hệ số chặn MR-Egger' if vi else 'MR-Egger intercept'}: {so(kq['egger']['chan'], 4, ngon_ngu)}; "
+           f"{BC.p_chu(kq['egger']['p_chan'], ngon_ngu)}")
+    HH.o_chu(ax, chu, "lower left", fontsize=8)
     so_lieu = {"loai": "mr_pheu", "ngon_ngu": ngon_ngu, "n_snp": len(ds), "ivw_beta": kq["ivw"]["beta"],
                "egger_beta": kq["egger"]["beta"], "egger_chan": kq["egger"]["chan"],
                "egger_p_chan": kq["egger"]["p_chan"], "nguon": "Bowden 2015 (PMID 26050253)"}

@@ -77,8 +77,8 @@
       "ma": "MIH-FOREST-CAT",
       "chot": "[L14] forest chỉ mục cắt 42 ký tự",
       "tep": "tools/chay_sap_g6.py",
-      "cu": "            mo_ta = re.sub(r\"\\s+\", \" \", str(x.get(\"mo_ta\") or \"\")).split(\" — \")[-1].strip()\n            lap =",
-      "moi": "            mo_ta = re.sub(r\"\\s+\", \" \", str(x.get(\"mo_ta\") or \"\")).split(\" — \")[-1].strip()[:42]\n            lap =",
+      "cu": "            mo_ta = re.sub(r\"\\s+\", \" \", str(x.get(\"mo_ta\") or \"\")).split(\" — \")[-1].strip()\n            mo_ta = re.sub(",
+      "moi": "            mo_ta = re.sub(r\"\\s+\", \" \", str(x.get(\"mo_ta\") or \"\")).split(\" — \")[-1].strip()[:42]\n            mo_ta = re.sub(",
       "test": "tests/test_g6_gan_da_tri_va_hinh_20261222.py"
     },
     {
@@ -117,8 +117,8 @@
       "ma": "MIH-XUONG-DONG",
       "chot": "[L14] ngắt nhãn dài hỏng",
       "tep": "tools/bieu_do_chung.py",
-      "cu": "    return \"\\n\".join(textwrap.fill(d, rong, break_long_words=False, break_on_hyphens=False) if d else d\n",
-      "moi": "    return \"\\n\".join(d[:rong] if d else d\n",
+      "cu": "    ra = \"\\n\".join(textwrap.fill(d, rong, break_long_words=False, break_on_hyphens=False) if d else d\n",
+      "moi": "    ra = \"\\n\".join(d[:rong] if d else d\n",
       "test": "tests/test_g6_gan_da_tri_va_hinh_20261222.py"
     },
     {

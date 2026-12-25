@@ -1867,7 +1867,7 @@ def _khung_dinh_tinh(nc: NguCanh, k: int, ten_mt: str) -> List[Khung]:
     return [Khung("bang", f"Các chủ đề và chủ đề phụ rút ra từ phân tích (Mục tiêu {k})", cot, dong,
                   ["Trích dẫn đã khử định danh, ghi mã người tham gia; chủ đề được hình thành từ dữ liệu."]),
             Khung("bieu_do", f"Sơ đồ chủ đề và mối liên hệ giữa các chủ đề (Mục tiêu {k})",
-                  dac_ta={"kieu": "so_do_chu_de", "goc": _hoa_dau(ten_mt)[:60]},
+                  dac_ta={"kieu": "so_do_chu_de", "goc": _cat_ranh_gioi_tu(_hoa_dau(ten_mt), 200)},
                   ghi_chu=["Sơ đồ minh hoạ cấu trúc chủ đề; tên chủ đề điền theo kết quả phân tích."])]
 
 
@@ -1990,7 +1990,7 @@ def _khung_pls(nc: NguCanh, k: int, ten_mt: str) -> List[Khung]:
 
     def _chi_bao(m: str) -> str:
         b = nc.bien.get(m)
-        return (b.nhan if b and b.nhan else m)[:80]
+        return _cat_ranh_gioi_tu(b.nhan if b and b.nhan else m, 110)
 
     kh: List[Khung] = []
     a = [c for c in ct if str(c.get("mode") or "A").upper() == "A"]
@@ -2435,9 +2435,11 @@ def _truc_so_viet(ax, truc: str) -> None:
 def _ngat(s: str, rong: int = 34) -> str:
     import textwrap  # noqa: PLC0415
 
+    import bieu_do_chung as BDC  # noqa: PLC0415
+
     # «(n = …)» luôn đứng liền một dòng (20/11/2026: ô «Thiếu dữ liệu kết cục chính (n =» / «…)» bị tách đôi).
     s = re.sub(r"\(n = ([^()]*)\)", lambda m: "(n = " + m.group(1).replace(" ", " ") + ")", str(s))
-    return "\n".join(textwrap.fill(d, rong, break_on_hyphens=False) if d else d for d in s.split("\n"))
+    return "\n".join(textwrap.fill(d, rong, break_on_hyphens=False) if d else d for d in BDC.giu_lien(s).split("\n"))
 
 
 def ve_hinh(kh: Khung, dich: Path, du_lieu: Optional[Dict[str, Any]] = None) -> Path:
@@ -2588,7 +2590,10 @@ def ve_hinh(kh: Khung, dich: Path, du_lieu: Optional[Dict[str, Any]] = None) -> 
                 ax.plot([xy[i][0], xy[j][0]], [xy[i][1], xy[j][1]], color="#888888", lw=0.9, ls="--", zorder=1)
         for (x, y), nh in zip(xy, nhan):
             ax.scatter([x], [y], s=900, color="white", edgecolors="#222222", linewidths=1.0, zorder=2)
-            ax.text(x * 1.32, y * 1.22, _ngat(nh, 16), ha="center", va="center", fontsize=8)
+            # tên nằm hẳn ngoài vòng tròn (bán kính 15 điểm in), căn theo hướng của nút
+            ax.annotate(_ngat(nh, 16), (x, y), xytext=(19 * x, 19 * y), textcoords="offset points", fontsize=8,
+                        ha="center" if abs(x) < 0.35 else "left" if x > 0 else "right",
+                        va="center" if abs(y) < 0.35 else "bottom" if y > 0 else "top")
         ax.set_xlim(-1.7, 1.7)
         ax.set_ylim(-1.5, 1.5)
         ax.set_aspect("equal")
@@ -2611,7 +2616,15 @@ def _hop(ax, x, y, chu, rong=0.36, cao=None, co=8):
     cao = cao or _cao_hop_in(chu, rong, co) / cao_hinh
     ax.add_patch(mp.FancyBboxPatch((x - rong / 2, y - cao / 2), rong, cao, boxstyle="square,pad=0.004",
                                    fc="white", ec="#222222", lw=0.8))
-    ax.text(x, y, _ngat(chu, rong_chu), ha="center", va="center", fontsize=co)
+    t = ax.text(x, y, _ngat(chu, rong_chu), ha="center", va="center", fontsize=co)
+    # Ô tính theo số ký tự của phông Times New Roman; máy không có phông đó dùng phông thay thế rộng hơn khoảng một
+    # phần tư, chữ tràn viền ⇒ thu cỡ chữ cho vừa ô. Chữ đã vừa thì giữ nguyên cỡ (ảnh cũ vẽ lại không đổi). Hộp chữ
+    # gồm cả khoảng trống trên dòng đầu và dưới dòng cuối nên cao hơn ô tới một phần mười vẫn là vừa.
+    (x0, y0), (x1, y1) = ax.transData.transform([(x - rong / 2, y - cao / 2), (x + rong / 2, y + cao / 2)])
+    h = t.get_window_extent()
+    vua = min((x1 - x0) / h.width, 1.1 * (y1 - y0) / h.height)
+    if vua < 1:
+        t.set_fontsize(co * 0.95 * vua)
     return cao
 
 
@@ -2706,11 +2719,11 @@ def _ve_so_do_chu_de(plt, goc: str):
     ax.set_axis_off()
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
-    _hop(ax, 0.5, 0.82, goc, rong=0.5)
+    duoi = 0.82 - _hop(ax, 0.5, 0.82, goc, rong=0.62) / 2
     for j, x in enumerate((0.18, 0.5, 0.82), 1):
         _hop(ax, x, 0.46, f"Chủ đề {j}", rong=0.24)
-        _mui_ten(ax, 0.5, 0.75, x, 0.5)
-        for dx in (-0.06, 0.06):
+        _mui_ten(ax, 0.5, duoi, x, 0.5)
+        for dx in (-0.065, 0.065):
             _hop(ax, x + dx, 0.15, "Chủ đề phụ", rong=0.11, co=7)
             _mui_ten(ax, x, 0.42, x + dx, 0.18)
     return fig

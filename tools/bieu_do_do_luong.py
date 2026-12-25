@@ -30,6 +30,7 @@ Mã thoát: 0 xong · 2 dữ liệu sai/thiếu · 3 tham số sai.
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
@@ -39,6 +40,7 @@ if str(BASE / "tools") not in sys.path:
     sys.path.insert(0, str(BASE / "tools"))
 
 import bieu_do_chung as BC  # noqa: E402
+import bieu_do_hinh_hoc as HH  # noqa: E402
 from bieu_do_chung import LoiBieuDo, so  # noqa: E402
 from bieu_do_mo_ta import THIEU, doc_csv, so_hoc  # noqa: E402
 
@@ -97,9 +99,8 @@ def ve_scree(X, ten_cot: Sequence[str], dich: Path, lap: int = 500, hat_giong: i
     ax.set_ylabel("Trị riêng" if vi else "Eigenvalue")
     BC.dinh_dang_truc(ax, ngon_ngu, "y")
     ax.legend(frameon=False, fontsize=8)
-    ax.text(0.98, 0.55, (f"Gợi ý số nhân tố — song song: {so_nt}; Kaiser: {kaiser}" if vi else
-                         f"Suggested factors — parallel: {so_nt}; Kaiser: {kaiser}"), transform=ax.transAxes,
-            ha="right", fontsize=7.8)
+    HH.o_chu(ax, (f"Gợi ý số nhân tố — song song: {so_nt}; Kaiser: {kaiser}" if vi else
+                  f"Suggested factors — parallel: {so_nt}; Kaiser: {kaiser}"), "center right", fontsize=7.8)
     kq = {"loai": "scree", "n": n, "p": p, "cau_hoi": list(ten_cot), "tri_rieng": ev, "song_song_p95": pa,
           "so_nhan_to_song_song": so_nt, "so_nhan_to_kaiser": kaiser, "lap": lap, "hat_giong": hat_giong,
           "ty_le_phuong_sai": [e / p for e in ev],
@@ -267,34 +268,42 @@ def ve_bland_altman(a, b, dich: Path, ten_1: str = "Phép đo 1", ten_2: str = "
     plt = BC.plt_chuan()
     vi = ngon_ngu == "vi"
     ba = bland_altman(a, b)
+    # 25/12/2026: đơn vị nằm trong cả hai tên phép đo ⇒ ghi một lần ở cuối nhãn trục
+    m1, m2 = (re.search(r"\s*\(([^()]{1,30})\)$", t) for t in (ten_1, ten_2))
+    if not don_vi and m1 and m2 and m1[1] == m2[1]:
+        ten_1, ten_2, don_vi = ten_1[:m1.start()], ten_2[:m2.start()], m1[1]
     fig, ax = plt.subplots(figsize=(5.8, 4.2))
     ax.scatter(ba["trung_binh"], ba["hieu_so"], s=16, color="#1f4e79", alpha=0.75, zorder=3)
     x0, x1 = min(ba["trung_binh"]), max(ba["trung_binh"])
+    ghi = []  # (giá trị, chữ, màu) của nhãn từng đường
     for y, (k_lo, k_hi), ten, net in ((ba["bias"], ba["bias_ktc"], "Độ chệch" if vi else "Bias", "-"),
                                 (ba["loa"][0], ba["loa_duoi_ktc"], "−1,96 ĐLC" if vi else "−1.96 SD", "--"),
                                 (ba["loa"][1], ba["loa_tren_ktc"], "+1,96 ĐLC" if vi else "+1.96 SD", "--")):
         ax.axhline(y, color="#a23b2a" if net == "--" else "#222222", lw=1.0, ls=net)
         ax.axhspan(k_lo, k_hi, color="#a23b2a" if net == "--" else "#555555", alpha=0.10, lw=0)
-        ax.text(x1, y, f" {ten}: {so(y, 2, ngon_ngu)}", va="bottom", ha="right", fontsize=7.6)
+        ghi.append((y, f"{ten}: {so(y, 2, ngon_ngu)}", "#a23b2a" if net == "--" else "#222222"))
     ax.axhline(0, color="#999999", lw=0.6, ls=":")
     if nguong is not None and float(nguong) > 0:
         for y in (-float(nguong), float(nguong)):
             ax.axhline(y, color="#2e7d32", lw=1.0, ls="-.")
-        ax.text(x0, float(nguong), (f" ±Δ = {so(float(nguong), 2, ngon_ngu)} (ngưỡng định trước)" if vi else
-                                    f" ±Δ = {so(float(nguong), 2, ngon_ngu)} (prespecified limit)"),
-                va="bottom", ha="left", fontsize=7.6, color="#2e7d32")
+            ghi.append((y, f"{'−' if y < 0 else '+'}Δ {'định trước' if vi else 'prespecified'}: {so(y, 2, ngon_ngu)}",
+                        "#2e7d32"))
         ba["nguong_lam_sang"] = float(nguong)
     ax.set_xlim(x0 - 0.04 * (x1 - x0), x1 + 0.04 * (x1 - x0))
+    # 25/12/2026: nhãn của từng đường đứng trong khung bị điểm đè ⇒ đặt ở lề phải, giãn khi hai đường gần nhau
+    ghi.sort()
+    lo, hi = ax.get_ylim()
+    for (_y, chu, mau), cho in zip(ghi, HH.gian_deu([g[0] for g in ghi], 0.045 * (hi - lo)), strict=True):
+        ax.text(1.01, cho, chu, transform=ax.get_yaxis_transform(), va="center", ha="left", fontsize=7.6, color=mau)
     dv = f" ({don_vi})" if don_vi else ""
     giua_1, giua_2 = (BC.nhan_giua_cau(ten_1), BC.nhan_giua_cau(ten_2)) if vi else (ten_1, ten_2)
     ax.set_xlabel((f"Trung bình {giua_1} và {giua_2}" if vi else f"Mean of {ten_1} and {ten_2}") + dv)
     ax.set_ylabel(f"{ten_1} − {giua_2}" + dv)
     BC.dinh_dang_truc(ax, ngon_ngu, "xy")
-    ax.text(0.02, 0.02, (f"Chệch tỷ lệ: độ dốc = {so(ba['chech_ty_le']['do_doc'], 3, ngon_ngu)}, "
-                         f"{BC.p_chu(ba['chech_ty_le']['p'], ngon_ngu)}; ngoài giới hạn: {ba['ngoai_loa']}/{ba['n']}")
-            if vi else (f"Proportional bias: slope = {so(ba['chech_ty_le']['do_doc'], 3, ngon_ngu)}, "
-                        f"{BC.p_chu(ba['chech_ty_le']['p'], ngon_ngu)}; outside LoA: {ba['ngoai_loa']}/{ba['n']}"),
-            transform=ax.transAxes, fontsize=7.6)
+    do_doc, p_doc = so(ba["chech_ty_le"]["do_doc"], 3, ngon_ngu), BC.p_chu(ba["chech_ty_le"]["p"], ngon_ngu)
+    HH.o_chu(ax, (f"Chệch tỷ lệ: độ dốc = {do_doc}, {p_doc}; ngoài giới hạn: {ba['ngoai_loa']}/{ba['n']}" if vi else
+                  f"Proportional bias: slope = {do_doc}, {p_doc}; outside LoA: {ba['ngoai_loa']}/{ba['n']}"),
+             "lower left", fontsize=7.6)
     ba.update({"loai": "bland_altman", "ghi_chu": "Dải mờ: KTC 95% của độ chệch và của từng giới hạn đồng thuận "
                                                   "(Bland & Altman 1999). Ngưỡng chấp nhận lâm sàng do bác sĩ định "
                                                   "trước. Cần bác sĩ kiểm chứng."})
