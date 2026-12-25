@@ -376,8 +376,9 @@ def ve_km(t, e, g, dich: Path, ktc: str = "log-log", moc: Optional[Sequence[floa
         x = np.r_[x, max(float(t[m].max()), float(x[-1]))]
         yv, lo, hi = np.r_[yv, yv[-1]], np.r_[lo, lo[-1]], np.r_[hi, hi[-1]]
         f = (lambda a: 1 - a) if dao else (lambda a: a)
-        ten = (f"{ngan[k]} (n = {km['n']}; {km['tong_bien_co']} {'biến cố' if vi else 'events'})" if co_nhom else
-               (f"n = {km['n']}; {km['tong_bien_co']} {'biến cố' if vi else 'events'}"))
+        dem = f"n = {BC.so_dem(km['n'], ngon_ngu)}; {BC.so_dem(km['tong_bien_co'], ngon_ngu)} " + (
+            "biến cố" if vi else "events")
+        ten = f"{ngan[k]} ({dem})" if co_nhom else dem
         ax.step(x, f(yv), where="post", color=mau, ls=net, lw=1.5, label=ten, zorder=3)
         ax.fill_between(x, f(lo), f(hi), step="post", color=mau, alpha=0.13, lw=0, zorder=1)
         cd = km["kiem_duyet"]
@@ -403,7 +404,9 @@ def ve_km(t, e, g, dich: Path, ktc: str = "log-log", moc: Optional[Sequence[floa
         kq["cox"] = cx
         for k, h in cx["hr"].items():
             u, lo, hi = BC.bo_ba(h["hr"], *h["ktc"], ngon_ngu)
-            chu.append(BC.xuong_dong(f"HR ({ngan[k]} {'so với' if vi else 'vs'} {ngan[cx['tham_chieu']]}): "
+            # 25/12/2026: mô hình ở hình này chỉ có biến nhóm, còn HR trong bài đã hiệu chỉnh ⇒ nói rõ đây là HR thô
+            chu.append(BC.xuong_dong(f"{'HR thô' if vi else 'Crude HR'} ({ngan[k]} {'so với' if vi else 'vs'} "
+                                     f"{ngan[cx['tham_chieu']]}): "
                                      f"{u} ({lo}–{hi}), {BC.p_chu(h['p'], ngon_ngu)}", 62))
     nd = _chu_so_thoi_gian(t)
     for k, v in kq["nhom"].items():
@@ -439,7 +442,7 @@ def ve_km(t, e, g, dich: Path, ktc: str = "log-log", moc: Optional[Sequence[floa
     for i, k in enumerate(nhom):
         yb = len(nhom) - 1 - i
         for mm in kq["nhom"][k]["tai_moc"]:
-            axb.text(mm["moc"], yb, str(mm["n_nguy_co"]), ha="center", va="center", fontsize=8,
+            axb.text(mm["moc"], yb, BC.so_dem(mm["n_nguy_co"], ngon_ngu), ha="center", va="center", fontsize=8,
                      color=MAU[i % len(MAU)])
         axb.get_yticklabels()[yb].set_color(MAU[i % len(MAU)])
     axb.set_title(BC.xuong_dong(("Số đối tượng còn nguy cơ" if vi else "Number at risk")

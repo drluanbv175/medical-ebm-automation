@@ -164,8 +164,9 @@ def ve_cot_ktc(dong, bien: str, dich: Path, muc: Optional[str] = None, cot_nhom:
                 ecolor="#111111", capsize=4, lw=0.9)
     for i, k in enumerate(nhom_ds):
         v = kq["nhom"][k]
-        chu = (f"{so(v['trung_binh'], 1, ngon_ngu)}\n(n = {v['n']})" if trung_binh else
-               f"{so(100 * v['ty_le'], 1, ngon_ngu)}%\n({v['k']}/{v['n']})")
+        n = BC.so_dem(v["n"], ngon_ngu)
+        chu = (f"{so(v['trung_binh'], 1, ngon_ngu)}\n(n = {n})" if trung_binh else
+               f"{so(100 * v['ty_le'], 1, ngon_ngu)}%\n({BC.so_dem(v['k'], ngon_ngu)}/{n})")
         ax.text(i, hi[i] + (max(hi) * 0.02 if max(hi) > 0 else 0.5), chu, ha="center", va="bottom", fontsize=7.6,
                 bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.5})   # lưới ngang không gạch qua chữ
     ax.set_xticks(x)
@@ -246,7 +247,7 @@ def ve_likert(dong, cot: Sequence[str], muc: Sequence[Tuple[str, str]], dich: Pa
     ax.axvline(0, color="#333333", lw=0.8, zorder=0)
     ax.set_yticks(range(len(thu_tu)))
     ax.tick_params(axis="y", length=0)
-    ax.set_yticklabels([f"{(nhan_cot or {}).get(c, c)} (n = {tl[c]['n']})" for c in thu_tu])
+    ax.set_yticklabels([f"{(nhan_cot or {}).get(c, c)} (n = {BC.so_dem(tl[c]['n'], ngon_ngu)})" for c in thu_tu])
     lim = max(max(tl[c]["thuan_loi"] + (tl[c]["pt"][ma[giua]] / 2 if giua is not None else 0),
                   tl[c]["bat_loi"] + (tl[c]["pt"][ma[giua]] / 2 if giua is not None else 0)) for c in cot)
     lim = min(100, math.ceil(lim / 10) * 10 + 5)
@@ -361,8 +362,8 @@ def ve_phan_bo(dong, bien: str, dich: Path, cot_nhom: Optional[str] = None, kieu
     if kieu == "hist":
         fig, ax = plt.subplots(figsize=(5.4, 3.9))
         tat = [v for vv in du.values() for v in vv]
-        ten_nhom = {k: f"{(nhan_nhom or {}).get(k, k) or ('Toàn mẫu' if vi else 'All')} (n = {len(v)})"
-                    for k, v in du.items()}
+        ten_nhom = {k: f"{(nhan_nhom or {}).get(k, k) or ('Toàn mẫu' if vi else 'All')} "
+                       f"(n = {BC.so_dem(len(v), ngon_ngu)})" for k, v in du.items()}
         if all(float(v).is_integer() for v in tat) and max(tat) - min(tat) <= 10:
             muc = range(int(min(tat)), int(max(tat)) + 1)
             be = 0.8 / len(du)
@@ -409,7 +410,7 @@ def ve_phan_bo(dong, bien: str, dich: Path, cot_nhom: Optional[str] = None, kieu
                    medianprops={"color": "#222222", "lw": 1.3})
         ax.set_xticks(range(1, len(v_ds) + 1))
         ax.set_xticklabels([BC.xuong_dong((nhan_nhom or {}).get(k, k) or ("Toàn mẫu" if vi else "All"), 20)
-                            + f"\n(n = {len(du[k])})" for k in du])
+                            + f"\n(n = {BC.so_dem(len(du[k]), ngon_ngu)})" for k in du])
         ax.set_ylabel(ten_truc)
         BC.dinh_dang_truc(ax, ngon_ngu, "y")
     kq = {"loai": "phan_bo", "kieu": kieu, "bien": bien, "thong_ke": tk, "thieu": sum(1 for v in x if v is None),

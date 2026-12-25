@@ -138,7 +138,7 @@ def test_hinh_song_con_lay_ma_nho_nhat_lam_tham_chieu_va_ghi_don_vi(hinh, monkey
     _ve_phan_tich(monkeypatch, tmp_path, {"time": "thoi_gian", "event": "bc1", "group": "thuoc"}, df)
     km, loglog = (f for ten, f in hinh.items() if "km" in ten or "loglog" in ten)
     chu = "\n".join(t.get_text() for t in km.axes[0].texts).replace("\n", " ")
-    hr = float(re.search(r"HR \(Có so với Không\): (\d+,\d+)", chu)[1].replace(",", "."))
+    hr = float(re.search(r"HR thô \(Có so với Không\): (\d+,\d+)", chu)[1].replace(",", "."))
     assert hr == pytest.approx(SC.cox_nhom(df["thoi_gian"].to_numpy(), df["bc1"].to_numpy(),
                                            np.where(df["thuoc"] == 1, "Có", "Không"), "Không")["hr"]["Có"]["hr"],
                                abs=0.005) and hr > 1

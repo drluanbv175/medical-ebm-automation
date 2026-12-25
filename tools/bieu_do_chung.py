@@ -187,6 +187,12 @@ def so_nghin(x: float, ngon_ngu: str = "vi") -> str:
     return s.replace(",", ".") if ngon_ngu == "vi" else s
 
 
+def so_dem(n: int, ngon_ngu: str = "vi") -> str:
+    """Số đếm in trên hình: từ 10.000 có dấu tách nghìn, dưới đó viết liền, như bài (`run_g7_auto._n_nghin`).
+    25/12/2026: hình ghi «n = 42420» trong khi bài ghi «42.420»."""
+    return so_nghin(n, ngon_ngu) if abs(n) >= 10_000 else str(n)
+
+
 def _nua_len(x: float, nd: int) -> Decimal:
     """x làm tròn nửa lên còn `nd` chữ số lẻ, tính trên cách viết thập phân của x: 1,095 ⇒ 1,10. Định dạng thường tính
     trên trị nhị phân nên ra 1,09."""

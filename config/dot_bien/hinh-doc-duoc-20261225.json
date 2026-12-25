@@ -669,8 +669,8 @@
    "ma": "HDN-KINH-TE-TEN",
    "chot": "[Hình đọc được 25/12] khâu G6 không đưa tên hiệu quả vào hình chi phí–hiệu quả",
    "tep": "tools/hinh_g6.py",
-   "cu": "ten_e=_giua(str((tu_dien.get(ts[\"hieu_qua\"]) or {}).get(\"nhan\") or \"\")))",
-   "moi": "ten_e=\"\")",
+   "cu": "ten_e=_giua(str((tu_dien.get(ts[\"hieu_qua\"]) or {}).get(\"nhan\") or \"\")),",
+   "moi": "ten_e=\"\",",
    "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_chi_phi_hieu_qua_dua_ten_hieu_qua_va_don_vi_tien_vao_hinh"
   },
   {
@@ -1008,6 +1008,286 @@
    "cu": "        diem = -np.round(cph.predict_log_partial_hazard(data[cols]).to_numpy(float), 10)\n",
    "moi": "        diem = -cph.predict_log_partial_hazard(data[cols]).to_numpy(float)\n",
    "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_chi_so_c_cua_cox_giu_hang_trung"
+  },
+  {
+   "ma": "SHB-DEM-TACH",
+   "chot": "[Số trên hình 25/12] số đếm từ 10.000 có dấu tách nghìn như bài",
+   "tep": "tools/bieu_do_chung.py",
+   "cu": "    return so_nghin(n, ngon_ngu) if abs(n) >= 10_000 else str(n)\n",
+   "moi": "    return str(n)\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_so_dem_viet_nhu_bai"
+  },
+  {
+   "ma": "SHB-DEM-NGUONG",
+   "chot": "số đếm dưới 10.000 viết liền như bài",
+   "tep": "tools/bieu_do_chung.py",
+   "cu": "if abs(n) >= 10_000 else str(n)\n",
+   "moi": "if abs(n) >= 1_000 else str(n)\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_so_dem_viet_nhu_bai"
+  },
+  {
+   "ma": "SHB-DEM-LUONG",
+   "chot": "sơ đồ luồng tách nghìn theo ngôn ngữ của hình",
+   "tep": "tools/bieu_do_bao_cao.py",
+   "cu": "return f\" (n = {BC.so_dem(d['n'], ngon_ngu)})\"",
+   "moi": "return f\" (n = {d['n']})\"",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_so_dem_tu_muoi_nghin_tach_hang_nghin_tren_moi_hinh"
+  },
+  {
+   "ma": "SHB-DEM-LUONG-LOAI",
+   "chot": "hộp loại trừ của sơ đồ luồng theo ngôn ngữ của hình",
+   "tep": "tools/bieu_do_bao_cao.py",
+   "cu": "\"chu\": _chu_hop(x, ngon_ngu), \"trai\": True}",
+   "moi": "\"chu\": _chu_hop(x), \"trai\": True}",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_so_dem_tu_muoi_nghin_tach_hang_nghin_tren_moi_hinh"
+  },
+  {
+   "ma": "SHB-DEM-LUONG-NGU",
+   "chot": "ngôn ngữ của sơ đồ luồng tới được chữ trong hộp",
+   "tep": "tools/bieu_do_bao_cao.py",
+   "cu": "    dt = dan_trang_luong(k, ngon_ngu)\n",
+   "moi": "    dt = dan_trang_luong(k)\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_so_dem_tu_muoi_nghin_tach_hang_nghin_tren_moi_hinh"
+  },
+  {
+   "ma": "SHB-DEM-CHU-DE",
+   "chot": "số bản gỡ băng ở cạnh thanh tách nghìn",
+   "tep": "tools/bieu_do_bao_cao.py",
+   "cu": "f\"{BC.so_dem(h['n'], ngon_ngu)}/{BC.so_dem(n, ngon_ngu)}\"",
+   "moi": "f\"{h['n']}/{n}\"",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_so_dem_tu_muoi_nghin_tach_hang_nghin_tren_moi_hinh"
+  },
+  {
+   "ma": "SHB-DEM-CHU-DE-TRUC",
+   "chot": "tên trục của hình chủ đề tách nghìn",
+   "tep": "tools/bieu_do_bao_cao.py",
+   "cu": "(trong {BC.so_dem(n)} bản)",
+   "moi": "(trong {n} bản)",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_so_dem_tu_muoi_nghin_tach_hang_nghin_tren_moi_hinh"
+  },
+  {
+   "ma": "SHB-DEM-KM",
+   "chot": "cỡ nhóm ở chú giải Kaplan–Meier tách nghìn theo ngôn ngữ",
+   "tep": "tools/bieu_do_song_con.py",
+   "cu": "        dem = f\"n = {BC.so_dem(km['n'], ngon_ngu)}; ",
+   "moi": "        dem = f\"n = {km['n']}; ",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_so_dem_tu_muoi_nghin_tach_hang_nghin_tren_moi_hinh"
+  },
+  {
+   "ma": "SHB-DEM-KM-BIEN-CO",
+   "chot": "số biến cố ở chú giải Kaplan–Meier tách nghìn",
+   "tep": "tools/bieu_do_song_con.py",
+   "cu": "{BC.so_dem(km['tong_bien_co'], ngon_ngu)} \" + (\n",
+   "moi": "{km['tong_bien_co']} \" + (\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_so_dem_tu_muoi_nghin_tach_hang_nghin_tren_moi_hinh"
+  },
+  {
+   "ma": "SHB-DEM-NGUY-CO",
+   "chot": "bảng số còn nguy cơ tách nghìn",
+   "tep": "tools/bieu_do_song_con.py",
+   "cu": "BC.so_dem(mm[\"n_nguy_co\"], ngon_ngu)",
+   "moi": "str(mm[\"n_nguy_co\"])",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_so_dem_tu_muoi_nghin_tach_hang_nghin_tren_moi_hinh"
+  },
+  {
+   "ma": "SHB-DEM-COT",
+   "chot": "cỡ mẫu trên hình cột tách nghìn",
+   "tep": "tools/bieu_do_mo_ta.py",
+   "cu": "        n = BC.so_dem(v[\"n\"], ngon_ngu)\n",
+   "moi": "        n = v[\"n\"]\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_so_dem_tu_muoi_nghin_tach_hang_nghin_tren_moi_hinh"
+  },
+  {
+   "ma": "SHB-DEM-COT-TU",
+   "chot": "tử số trên hình cột tách nghìn",
+   "tep": "tools/bieu_do_mo_ta.py",
+   "cu": "({BC.so_dem(v['k'], ngon_ngu)}/{n})\")",
+   "moi": "({v['k']}/{n})\")",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_so_dem_tu_muoi_nghin_tach_hang_nghin_tren_moi_hinh"
+  },
+  {
+   "ma": "SHB-DEM-LIKERT",
+   "chot": "cỡ mẫu từng câu hỏi trên hình Likert tách nghìn",
+   "tep": "tools/bieu_do_mo_ta.py",
+   "cu": "(n = {BC.so_dem(tl[c]['n'], ngon_ngu)})\"",
+   "moi": "(n = {tl[c]['n']})\"",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_so_dem_tu_muoi_nghin_tach_hang_nghin_tren_moi_hinh"
+  },
+  {
+   "ma": "SHB-DEM-PHAN-BO",
+   "chot": "cỡ nhóm trên hình phân bố tách nghìn",
+   "tep": "tools/bieu_do_mo_ta.py",
+   "cu": "f\"(n = {BC.so_dem(len(v), ngon_ngu)})\" for k, v in du.items()}",
+   "moi": "f\"(n = {len(v)})\" for k, v in du.items()}",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_so_dem_tu_muoi_nghin_tach_hang_nghin_tren_moi_hinh"
+  },
+  {
+   "ma": "SHB-DEM-PHAN-BO-HOP",
+   "chot": "cỡ nhóm dưới hình hộp tách nghìn",
+   "tep": "tools/bieu_do_mo_ta.py",
+   "cu": "(n = {BC.so_dem(len(du[k]), ngon_ngu)})\" for k in du])",
+   "moi": "(n = {len(du[k])})\" for k in du])",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_so_dem_tu_muoi_nghin_tach_hang_nghin_tren_moi_hinh"
+  },
+  {
+   "ma": "SHB-DEM-HIEU-CHUAN",
+   "chot": "số người có và không có kết cục ở hình hiệu chuẩn tách nghìn",
+   "tep": "tools/bieu_do_chan_doan.py",
+   "cu": "(BC.so_dem(int((y == v).sum()), ngon_ngu) for v in (1, 0))",
+   "moi": "(int((y == v).sum()) for v in (1, 0))",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_so_dem_tu_muoi_nghin_tach_hang_nghin_tren_moi_hinh"
+  },
+  {
+   "ma": "SHB-DEM-HIEU-CHUAN-NHOM",
+   "chot": "cỡ phân nhóm ở hình hiệu chuẩn tách nghìn",
+   "tep": "tools/bieu_do_chan_doan.py",
+   "cu": "(n = {BC.so_dem(h['n'], ngon_ngu)}): C = ",
+   "moi": "(n = {h['n']}): C = ",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_so_dem_tu_muoi_nghin_tach_hang_nghin_tren_moi_hinh"
+  },
+  {
+   "ma": "SHB-DEM-CHAN-DOAN",
+   "chot": "cỡ nhóm ở hình phân bố xét nghiệm tách nghìn",
+   "tep": "tools/bieu_do_chan_doan.py",
+   "cu": "(n = {BC.so_dem(len(v), ngon_ngu)})\" for ten_n, v in",
+   "moi": "(n = {len(v)})\" for ten_n, v in",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_so_dem_tu_muoi_nghin_tach_hang_nghin_tren_moi_hinh"
+  },
+  {
+   "ma": "SHB-DEM-BLAND",
+   "chot": "số cặp đo ở hình Bland–Altman tách nghìn",
+   "tep": "tools/bieu_do_do_luong.py",
+   "cu": "/{BC.so_dem(ba['n'], ngon_ngu)}\"\n",
+   "moi": "/{ba['n']}\"\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_so_dem_tu_muoi_nghin_tach_hang_nghin_tren_moi_hinh"
+  },
+  {
+   "ma": "SHB-DEM-RUNG",
+   "chot": "số biến cố và cỡ nhánh ở hình rừng gộp tách nghìn",
+   "tep": "tools/bieu_do_gop.py",
+   "cu": "\"/\".join(BC.so_dem(e[f\"{k}_{i}\"], ngon_ngu) for k in",
+   "moi": "\"/\".join(str(e[f\"{k}_{i}\"]) for k in",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_so_dem_tu_muoi_nghin_tach_hang_nghin_tren_moi_hinh"
+  },
+  {
+   "ma": "SHB-DEM-RUNG-CHAN-DOAN",
+   "chot": "bốn ô 2 × 2 ở hình rừng chẩn đoán tách nghìn",
+   "tep": "tools/bieu_do_gop.py",
+   "cu": "y, BC.so_dem(r[c], ngon_ngu), va=\"center\", ha=\"right\")",
+   "moi": "y, str(r[c]), va=\"center\", ha=\"right\")",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_so_dem_tu_muoi_nghin_tach_hang_nghin_tren_moi_hinh"
+  },
+  {
+   "ma": "SHB-DEM-BAN-DO",
+   "chot": "số nguồn ở hình bản đồ chứng cứ tách nghìn",
+   "tep": "tools/bieu_do_ban_do.py",
+   "cu": "f\"{BC.so_dem(g['n'], ngon_ngu)}/{BC.so_dem(n_tong, ngon_ngu)}\"",
+   "moi": "f\"{g['n']}/{n_tong}\"",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_so_dem_tu_muoi_nghin_tach_hang_nghin_tren_moi_hinh"
+  },
+  {
+   "ma": "SHB-CE-DIEM",
+   "chot": "mặt phẳng chi phí in ICER của bảng kết quả, không in trung bình các lần lặp",
+   "tep": "tools/bieu_do_bao_cao.py",
+   "cu": "    if diem is not None:\n        mc, me, icer = diem\n",
+   "moi": "    if diem is not None:\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_mat_phang_chi_phi_in_uoc_luong_diem_cua_bang"
+  },
+  {
+   "ma": "SHB-CE-TEN",
+   "chot": "nói rõ chấm đỏ là ước lượng điểm hay trung bình các lần lặp",
+   "tep": "tools/bieu_do_bao_cao.py",
+   "cu": "        ten_diem = \"Ước lượng điểm\" if vi else \"Point estimate\"\n",
+   "moi": "        pass\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_mat_phang_chi_phi_in_uoc_luong_diem_cua_bang"
+  },
+  {
+   "ma": "SHB-CE-KHONG-ICER",
+   "chot": "không có ICER thì không in đơn vị tiền sau dấu gạch",
+   "tep": "tools/bieu_do_bao_cao.py",
+   "cu": "if don_vi_c and icer is not None else \"\"))\n",
+   "moi": "if don_vi_c else \"\"))\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_mat_phang_chi_phi_in_uoc_luong_diem_cua_bang"
+  },
+  {
+   "ma": "SHB-CE-GHI-CHU",
+   "chot": "số liệu kèm hình nói đúng ICER lấy từ đâu",
+   "tep": "tools/bieu_do_bao_cao.py",
+   "cu": "của các lần lặp.\" if diem is None else\n",
+   "moi": "của các lần lặp.\" if dc else\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_mat_phang_chi_phi_in_uoc_luong_diem_cua_bang"
+  },
+  {
+   "ma": "SHB-CE-GOI",
+   "chot": "khâu G6 đưa ước lượng điểm của bảng vào mặt phẳng chi phí",
+   "tep": "tools/hinh_g6.py",
+   "cu": "diem=(kt[\"delta_c\"], kt[\"delta_e\"], kt[\"icer\"]))",
+   "moi": "diem=None)",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_khau_g6_dua_uoc_luong_diem_vao_mat_phang_chi_phi"
+  },
+  {
+   "ma": "SHB-CE-NUA-LEN",
+   "chot": "0,8525 trên mặt phẳng chi phí in 85,3% như bài",
+   "tep": "tools/bieu_do_bao_cao.py",
+   "cu": "return so(BC._nua_len(round(p, 6), 1), 1, ngon_ngu) + \"%\"",
+   "moi": "return so(p, 1, ngon_ngu) + \"%\"",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_phan_tram_tren_mat_phang_chi_phi_lam_tron_nua_len_nhu_bai"
+  },
+  {
+   "ma": "SHB-HR-THO",
+   "chot": "HR của hình Kaplan–Meier được gọi đúng là HR thô",
+   "tep": "tools/bieu_do_song_con.py",
+   "cu": "{'HR thô' if vi else 'Crude HR'} (",
+   "moi": "HR (",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_hr_tren_hinh_kaplan_meier_noi_ro_la_hr_tho"
+  },
+  {
+   "ma": "SHB-TAC-HAI",
+   "chot": "tác hại vẽ bằng hiệu số nguy cơ, không vẽ OR kèm p",
+   "tep": "tools/hinh_g6.py",
+   "cu": "        if rd := x.get(\"hieu_so_tac_hai\"):",
+   "moi": "        if rd := x.get(\"khong_co\"):",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_hinh_rung_tac_hai_la_hieu_so_nguy_co_cua_bang"
+  },
+  {
+   "ma": "SHB-TAC-HAI-CUM",
+   "chot": "tác hại của thử nghiệm theo cụm lấy khoảng tin cậy đã tính cụm",
+   "tep": "tools/hinh_g6.py",
+   "cu": "if isinstance(cu, dict) else (\n",
+   "moi": "if cu == 1 else (\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_hinh_rung_tac_hai_la_hieu_so_nguy_co_cua_bang"
+  },
+  {
+   "ma": "SHB-TAC-HAI-SAP",
+   "chot": "chỉ phân tích neo SAP §15 mới đổi sang hiệu số nguy cơ",
+   "tep": "tools/hinh_g6.py",
+   "cu": "    if not _la_ton_hai(x) or any(",
+   "moi": "    if any(",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_phan_tich_khac_giu_thuoc_do_cua_mo_hinh"
+  },
+  {
+   "ma": "SHB-TAC-HAI-HIEP-BIEN",
+   "chot": "tác hại có hiệp biến giữ số đã hiệu chỉnh",
+   "tep": "tools/hinh_g6.py",
+   "cu": "or any(not m.get(\"chi_bien_nhom\") for m in mh):\n",
+   "moi": ":\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_phan_tich_khac_giu_thuoc_do_cua_mo_hinh"
+  },
+  {
+   "ma": "SHB-OR-CUM",
+   "chot": "OR thô trong chỉ mục là số theo cụm khi SAP phân tích theo cụm",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "    elif isinstance(pc.get(\"cum\"), dict) and pc.get(\"or_crude\") is not None:\n",
+   "moi": "    elif pc.get(\"khong_co\"):\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_or_tho_trong_chi_muc_la_so_theo_cum_khi_sap_phan_tich_theo_cum"
+  },
+  {
+   "ma": "SHB-OR-CUM-KHONG",
+   "chot": "không ước lượng được theo cụm thì chỉ mục không có OR thô",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        if cu.get(\"or_cum\") is not None:\n",
+   "moi": "        if cu.get(\"or_cum\", 1) is not None:\n",
+   "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_or_tho_trong_chi_muc_la_so_theo_cum_khi_sap_phan_tich_theo_cum"
   }
  ]
 }

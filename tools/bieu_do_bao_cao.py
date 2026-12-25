@@ -132,18 +132,18 @@ def kiem_so_hoc_luong(dong: Sequence[Dict[str, str]]) -> Dict[str, Any]:
     return {"nhanh": nhanh, "loi": loi}
 
 
-def _chu_n(d: Dict[str, Any]) -> str:
+def _chu_n(d: Dict[str, Any], ngon_ngu: str = "vi") -> str:
     """« (n = 412)»; ô đã che theo quy tắc công bố (`che_o_nho.che_luong`) ⇒ « (n < 5)» hoặc « (n: không nêu)»; lý do
     chỉ kể tên ⇒ rỗng."""
     if d.get("che"):
         return f" (n < {d['nguong']})" if d["che"] == "nho" else " (n: không nêu)"
-    return f" (n = {d['n']})" if d["n"] is not None else ""
+    return f" (n = {BC.so_dem(d['n'], ngon_ngu)})" if d["n"] is not None else ""
 
 
-def _chu_hop(b: Dict[str, Any]) -> str:
-    chu = f"{b['buoc']}{_chu_n(b)}"
+def _chu_hop(b: Dict[str, Any], ngon_ngu: str = "vi") -> str:
+    chu = f"{b['buoc']}{_chu_n(b, ngon_ngu)}"
     if b["ly_do"]:
-        chu += "\n" + "\n".join(f"• {d['ly_do']}{_chu_n(d)}" for d in b["ly_do"])
+        chu += "\n" + "\n".join(f"• {d['ly_do']}{_chu_n(d, ngon_ngu)}" for d in b["ly_do"])
     return chu
 
 
@@ -153,16 +153,16 @@ def _kich_thuoc(chu: str, w_min: float = 2.2) -> tuple:
     return max(w_min, 0.064 * max(len(d) for d in dong) + 0.3), 0.16 + 0.15 * len(dong)
 
 
-def dan_trang_luong(k: Dict[str, Any]) -> Dict[str, Any]:
+def dan_trang_luong(k: Dict[str, Any], ngon_ngu: str = "vi") -> Dict[str, Any]:
     """Lượt 1: toạ độ (inch) mọi hộp và mũi tên. Trục chung: hộp chính dọc giữa, hộp loại trừ bên phải nằm trong
     khoảng giữa hai hộp chính; nhánh: mọi hộp xếp dọc nối tiếp (kiểu CONSORT), mũi tên nối đáy hộp trước – đỉnh hộp
     sau (không xuyên qua hộp)."""
     chung = k["nhanh"].get("", [])
     nhanh = [t for t in k["nhanh"] if t]
     hop, ten_nhanh, mui = [], [], []
-    w_chinh = max([_kich_thuoc(_chu_hop(b))[0] for b in chung if b["loai"] == "chinh"] + [2.4])
-    w_loai = max([_kich_thuoc(_chu_hop(b))[0] for b in chung if b["loai"] != "chinh"] + [0.0])
-    w_nhanh = max([_kich_thuoc(_chu_hop(b))[0] for t in nhanh for b in k["nhanh"][t]] + [2.2])
+    w_chinh = max([_kich_thuoc(_chu_hop(b, ngon_ngu))[0] for b in chung if b["loai"] == "chinh"] + [2.4])
+    w_loai = max([_kich_thuoc(_chu_hop(b, ngon_ngu))[0] for b in chung if b["loai"] != "chinh"] + [0.0])
+    w_nhanh = max([_kich_thuoc(_chu_hop(b, ngon_ngu))[0] for t in nhanh for b in k["nhanh"][t]] + [2.2])
     rong = max(w_chinh + (0.5 + w_loai) * 2 if w_loai else w_chinh, (w_nhanh + 0.5) * max(len(nhanh), 1)) + 0.4
     xc = rong / 2
     y = 0.0
@@ -171,22 +171,23 @@ def dan_trang_luong(k: Dict[str, Any]) -> Dict[str, Any]:
     while i < len(chung):
         b = chung[i]
         if b["loai"] == "chinh":
-            w, h = w_chinh, _kich_thuoc(_chu_hop(b))[1]
+            w, h = w_chinh, _kich_thuoc(_chu_hop(b, ngon_ngu))[1]
             if day_truoc is not None:
                 mui.append(((xc, day_truoc), (xc, y)))
-            hop.append({"x": xc, "y": y, "w": w, "h": h, "chu": _chu_hop(b), "trai": False})
+            hop.append({"x": xc, "y": y, "w": w, "h": h, "chu": _chu_hop(b, ngon_ngu), "trai": False})
             day_truoc = y - h
             y = day_truoc
             loai_sau = []
             while i + 1 < len(chung) and chung[i + 1]["loai"] != "chinh":  # hộp loại + hộp ghi nhận (bên phải)
                 i += 1
                 loai_sau.append(chung[i])
-            khe = max(0.45, sum(_kich_thuoc(_chu_hop(x))[1] for x in loai_sau) + 0.18 * (len(loai_sau) + 1))
-            yy = y - (khe - sum(_kich_thuoc(_chu_hop(x))[1] for x in loai_sau) - 0.18 * (len(loai_sau) - 1)) / 2
+            cao = sum(_kich_thuoc(_chu_hop(x, ngon_ngu))[1] for x in loai_sau)
+            khe = max(0.45, cao + 0.18 * (len(loai_sau) + 1))
+            yy = y - (khe - cao - 0.18 * (len(loai_sau) - 1)) / 2
             for x in loai_sau:
-                hx = _kich_thuoc(_chu_hop(x))[1]
+                hx = _kich_thuoc(_chu_hop(x, ngon_ngu))[1]
                 xl = xc + w_chinh / 2 + 0.5 + w_loai / 2
-                hop.append({"x": xl, "y": yy, "w": w_loai, "h": hx, "chu": _chu_hop(x), "trai": True})
+                hop.append({"x": xl, "y": yy, "w": w_loai, "h": hx, "chu": _chu_hop(x, ngon_ngu), "trai": True})
                 mui.append(((xc, yy - hx / 2), (xl - w_loai / 2, yy - hx / 2)))
                 yy -= hx + 0.18
             y -= khe
@@ -197,10 +198,10 @@ def dan_trang_luong(k: Dict[str, Any]) -> Dict[str, Any]:
         ten_nhanh.append({"x": xj, "y": y_nhanh + 0.25, "chu": t, "mau": j})
         yy, day = y_nhanh, day_truoc
         for n_, b in enumerate(k["nhanh"][t]):
-            w, h = w_nhanh, _kich_thuoc(_chu_hop(b))[1]
+            w, h = w_nhanh, _kich_thuoc(_chu_hop(b, ngon_ngu))[1]
             if day is not None:
                 mui.append(((xc if n_ == 0 else xj, day), (xj, yy)))
-            hop.append({"x": xj, "y": yy, "w": w, "h": h, "chu": _chu_hop(b), "trai": b["loai"] != "chinh"})
+            hop.append({"x": xj, "y": yy, "w": w, "h": h, "chu": _chu_hop(b, ngon_ngu), "trai": b["loai"] != "chinh"})
             day = yy - h
             yy = day - 0.35
         y = min(y, yy)
@@ -220,7 +221,7 @@ def ve_so_do_luong(dong, dich: Path, chuan: str = "", ngon_ngu: str = "vi", bo_k
     if nhanh_cong_bo is not None:
         k = {**k, "nhanh": nhanh_cong_bo}
     plt = BC.plt_chuan()
-    dt = dan_trang_luong(k)
+    dt = dan_trang_luong(k, ngon_ngu)
     fig = plt.figure(figsize=(dt["rong"], dt["cao"]))
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, dt["rong"])
@@ -415,19 +416,25 @@ def goc_phan_tu(dc: Sequence[float], de: Sequence[float]) -> Dict[str, float]:
 
 
 def ve_ce_plane(dc, de, dich: Path, lam: float, don_vi_c: str = "", don_vi_e: str = "",
-                ngon_ngu: str = "vi", ten_e: str = "") -> Dict[str, Any]:
+                ngon_ngu: str = "vi", ten_e: str = "", diem: Optional[Sequence[Optional[float]]] = None
+                ) -> Dict[str, Any]:
     """Mặt phẳng chi phí–hiệu quả. `ten_e`: tên của hiệu quả (25/12/2026: trục hoành chỉ in «ΔE», không nói là hiệu quả
-    nào)."""
+    nào). `diem`: (ΔC, ΔE, ICER) của bảng kết quả G6; có thì hình in đúng số đó. 25/12/2026: trung bình các lần lặp cho
+    ICER 3.247.421 trong khi bài in 3.249.763. PSA nhập từ tệp không có ước lượng điểm thì dùng trung bình."""
     BC.kiem_ngon_ngu(ngon_ngu)
     plt = BC.plt_chuan()
     vi = ngon_ngu == "vi"
     mc, me = sum(dc) / len(dc), sum(de) / len(de)
-    icer = mc / me if me != 0 else float("nan")
+    icer = mc / me if me != 0 else None
+    ten_diem = "Trung bình" if vi else "Mean"
+    if diem is not None:
+        mc, me, icer = diem
+        ten_diem = "Ước lượng điểm" if vi else "Point estimate"
     fig, ax = plt.subplots(figsize=(5.8, 4.8))
     ax.scatter(de, dc, s=5, color="#1f4e79", alpha=0.25, lw=0)
     ax.scatter([me], [mc], s=50, color="#a23b2a", edgecolor="black", zorder=4,
-               label=f"{'Trung bình' if vi else 'Mean'}: ICER = {BC.so_nghin(icer, ngon_ngu) if icer == icer else '—'}"
-                     + (f" {don_vi_c}" if don_vi_c and icer == icer else ""))
+               label=f"{ten_diem}: ICER = {'—' if icer is None else BC.so_nghin(icer, ngon_ngu)}"
+                     + (f" {don_vi_c}" if don_vi_c and icer is not None else ""))
     xl = max(abs(min(de)), abs(max(de))) * 1.1
     yl = max(abs(min(dc)), abs(max(dc)), abs(lam * xl)) * 1.05
     ax.plot([-xl, xl], [-lam * xl, lam * xl], color="#2e7d32", lw=1.0, ls="--",
@@ -438,9 +445,13 @@ def ve_ce_plane(dc, de, dich: Path, lam: float, don_vi_c: str = "", don_vi_e: st
     ax.set_xlim(-xl, xl)
     ax.set_ylim(-yl, yl)
     gp = goc_phan_tu(dc, de)
+
+    def _pt(p: float) -> str:  # nửa lên trên trị thập phân, như bài: 0,8525 là 85,3%, không phải 85,2%
+        return so(BC._nua_len(round(p, 6), 1), 1, ngon_ngu) + "%"
+
     for (x, y, k) in ((0.97, 0.97, "DB_dat_hon_hieu_qua_hon"), (0.97, 0.03, "TN_re_hon_hieu_qua_hon_troi"),
                       (0.03, 0.97, "TB_dat_hon_kem_hon_bi_troi"), (0.03, 0.03, "TN_re_hon_kem_hon")):
-        ax.text(x, y, so(gp[k], 1, ngon_ngu) + "%", transform=ax.transAxes, ha="right" if x > 0.5 else "left",
+        ax.text(x, y, _pt(gp[k]), transform=ax.transAxes, ha="right" if x > 0.5 else "left",
                 va="top" if y > 0.5 else "bottom", fontsize=8, color="#555555",
                 bbox={"fc": "white", "ec": "none", "pad": 0.8})  # đường λ đi qua hai góc
     p_ce = ceac(dc, de, [lam])[0]
@@ -449,11 +460,13 @@ def ve_ce_plane(dc, de, dich: Path, lam: float, don_vi_c: str = "", don_vi_e: st
     ax.set_ylabel(("Chi phí tăng thêm ΔC" if vi else "Incremental cost ΔC") + (f" ({don_vi_c})" if don_vi_c else ""))
     BC.dinh_dang_truc(ax, ngon_ngu, "xy")
     ax.legend(frameon=False, fontsize=7.8, loc="upper left", bbox_to_anchor=(0.0, 0.9))
-    ax.set_title((f"Có hiệu quả chi phí tại λ: {so(100 * p_ce, 1, ngon_ngu)}% lần lặp" if vi else
-                  f"Cost-effective at λ: {so(100 * p_ce, 1, ngon_ngu)}% of iterations"), fontsize=8.5)
-    kq = {"loai": "ce_plane", "lap": len(dc), "tb_d_chi_phi": mc, "tb_d_hieu_qua": me, "icer": icer, "lambda": lam,
+    ax.set_title((f"Có hiệu quả chi phí tại λ: {_pt(100 * p_ce)} lần lặp" if vi else
+                  f"Cost-effective at λ: {_pt(100 * p_ce)} of iterations"), fontsize=8.5)
+    kq = {"loai": "ce_plane", "lap": len(dc), "diem_d_chi_phi": mc, "diem_d_hieu_qua": me, "icer": icer, "lambda": lam,
           "goc_phan_tu_pt": gp, "p_hieu_qua_chi_phi": p_ce,
-          "ghi_chu": "ICER = TB(ΔC)/TB(ΔE). Ngưỡng λ do bác sĩ/nhà quản lý chọn theo bối cảnh. Cần bác sĩ kiểm chứng."}
+          "ghi_chu": ("ICER = TB(ΔC)/TB(ΔE) của các lần lặp." if diem is None else
+                      "ΔC, ΔE, ICER là ước lượng điểm của bảng kết quả G6; đám mây là các lần lặp bootstrap.")
+          + " Ngưỡng λ do bác sĩ/nhà quản lý chọn theo bối cảnh. Cần bác sĩ kiểm chứng."}
     BC.luu(fig, dich, so_lieu=kq)
     return kq
 
@@ -600,12 +613,14 @@ def ve_chu_de(dong, cot: str, dich: Path, ngon_ngu: str = "vi", nhan: str = "") 
     y = list(range(len(hang)))[::-1]
     ax.barh(y, [h["n"] for h in hang], height=0.6, color="#1f4e79", alpha=0.85)
     for yy, h in zip(y, hang):
-        ax.text(h["n"] + 0.01 * n, yy, f"{h['n']}/{n}", va="center", fontsize=7.4)
+        ax.text(h["n"] + 0.01 * n, yy, f"{BC.so_dem(h['n'], ngon_ngu)}/{BC.so_dem(n, ngon_ngu)}", va="center",
+                fontsize=7.4)
     ax.set_yticks(y)
     ax.set_yticklabels([h["chu_de"] for h in hang], fontsize=8)
     ax.set_xlim(0, n * 1.08)
     ax.xaxis.get_major_locator().set_params(integer=True)
-    ax.set_xlabel(f"Số bản gỡ băng có chủ đề (trong {n} bản)" if vi else f"Transcripts with the theme (of {n})")
+    ax.set_xlabel(f"Số bản gỡ băng có chủ đề (trong {BC.so_dem(n)} bản)" if vi else
+                  f"Transcripts with the theme (of {BC.so_dem(n, ngon_ngu)})")
     if nhan:
         ax.set_title(nhan, fontsize=9)
     BC.dinh_dang_truc(ax, ngon_ngu, "x")

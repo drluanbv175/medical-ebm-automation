@@ -301,8 +301,9 @@ def ve_bland_altman(a, b, dich: Path, ten_1: str = "Phép đo 1", ten_2: str = "
     ax.set_ylabel(f"{ten_1} − {giua_2}" + dv)
     BC.dinh_dang_truc(ax, ngon_ngu, "xy")
     do_doc, p_doc = so(ba["chech_ty_le"]["do_doc"], 3, ngon_ngu), BC.p_chu(ba["chech_ty_le"]["p"], ngon_ngu)
-    HH.o_chu(ax, (f"Chệch tỷ lệ: độ dốc = {do_doc}, {p_doc}; ngoài giới hạn: {ba['ngoai_loa']}/{ba['n']}" if vi else
-                  f"Proportional bias: slope = {do_doc}, {p_doc}; outside LoA: {ba['ngoai_loa']}/{ba['n']}"),
+    ngoai = f"{BC.so_dem(ba['ngoai_loa'], ngon_ngu)}/{BC.so_dem(ba['n'], ngon_ngu)}"
+    HH.o_chu(ax, (f"Chệch tỷ lệ: độ dốc = {do_doc}, {p_doc}; ngoài giới hạn: {ngoai}" if vi else
+                  f"Proportional bias: slope = {do_doc}, {p_doc}; outside LoA: {ngoai}"),
              "lower left", fontsize=7.6)
     ba.update({"loai": "bland_altman", "ghi_chu": "Dải mờ: KTC 95% của độ chệch và của từng giới hạn đồng thuận "
                                                   "(Bland & Altman 1999). Ngưỡng chấp nhận lâm sàng do bác sĩ định "

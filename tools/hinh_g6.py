@@ -978,7 +978,8 @@ def _ve_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Callable, 
             dv_tien = dv[1] if dv else ""
             BB.ve_ce_plane(dc, de, _them("ce-plane", "Mặt phẳng chi phí – hiệu quả (bootstrap như G6)"),
                            float(ts["nguong_wtp"]), don_vi_c=dv_tien, ngon_ngu=ngon_ngu,
-                           ten_e=_giua(str((tu_dien.get(ts["hieu_qua"]) or {}).get("nhan") or "")))
+                           ten_e=_giua(str((tu_dien.get(ts["hieu_qua"]) or {}).get("nhan") or "")),
+                           diem=(kt["delta_c"], kt["delta_e"], kt["icer"]))
             BB.ve_ceac(dc, de, _them("ceac", "Đường cong chấp nhận chi phí – hiệu quả"),
                        3 * max(float(ts["nguong_wtp"]), 1.0), dv_tien, ngon_ngu=ngon_ngu)
         return ra
@@ -1200,6 +1201,29 @@ def _chu_thich_uoc_luong(do: str, bang: List[Dict[str, str]]) -> str:
     return f"{TEN_THUOC_DO.get(do, do)}{' ' + ' và '.join(kieu) if kieu else ''}, khoảng tin cậy 95%: {chu}"
 
 
+def _hieu_so_tac_hai(d: Path, x: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Hiệu số nguy cơ kèm KTC 95% của một phân tích tác hại (SAP §15) không có hiệp biến, lấy ở bảng kết quả G6; phân
+    tích khác, có hiệp biến, hoặc chưa có số ⇒ None.
+
+    25/12/2026: SAP ghi tác hại báo bằng hiệu số nguy cơ, mang tính mô tả, và bài bỏ OR lẫn p ở khối tác hại; hình rừng
+    lại vẽ OR thô kèm một giá trị p không có trong bài. Phân tích theo cụm chỉ lấy khoảng tin cậy đã tính cụm."""
+    from run_g7_auto import _la_ton_hai  # noqa: PLC0415 — một luật «tác hại» cho bài và cho hình
+
+    u = x.get("uoc_luong") or {}
+    mh = [u[k] for k in ("da_bien", "thu_tu", "poisson_pr") if isinstance(u.get(k), dict) and not u[k].get("loi")]
+    if not _la_ton_hai(x) or any(not m.get("chi_bien_nhom") for m in mh):
+        return None
+    try:
+        pc = json.loads((Path(d) / f"{x.get('gate') or 'G6'}_analysis_summary.json").read_text(encoding="utf-8"))[
+            "primary_outcome"]
+        cu = pc.get("cum")
+        ul, ci = (cu.get("risk_diff_cum"), cu.get("risk_diff_ci_95_cum")) if isinstance(cu, dict) else (
+            pc.get("risk_diff"), pc.get("risk_diff_ci_95"))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+    return {"uoc_luong": ul, "ci_95": ci} if ul is not None and ci else None
+
+
 def _bang_tho_hieu_chinh(chi_muc: Dict[str, Any]) -> Dict[str, List[Dict[str, str]]]:
     """Bảng ước lượng từ chỉ mục G6 (đúng số G6 đã ghi), TÁCH theo thước đo — OR (thô + hiệu chỉnh logistic/thứ tự),
     PR (Poisson), HR (Cox) và β (hồi quy tuyến tính, trục cộng) không bao giờ chung một trục."""
@@ -1222,6 +1246,9 @@ def _bang_tho_hieu_chinh(chi_muc: Dict[str, Any]) -> Dict[str, List[Dict[str, st
         hc = next((u[k] for k in ("da_bien", "thu_tu", "poisson_pr") if isinstance(u.get(k), dict)
                    and not u[k].get("loi")), {})
         ten = f"{ten_x} [{x.get('id')}]" if ten_goc.count(ten_x) > 1 else ten_x
+        if rd := x.get("hieu_so_tac_hai"):  # tác hại: hiệu số nguy cơ như bài, không p, không OR
+            _them("RD", ten, x["vai"], rd["uoc_luong"], rd["ci_95"], None, "Thô")
+            continue
         ci_t = tho.get("ci_95") or []
         # 24/12/2026: mô hình chỉ có biến nhóm thì số của mô hình ĐÃ là số thô (kèm sai số chuẩn theo cụm nếu có); trước
         # đó hình vẽ nó dưới nhãn «Hiệu chỉnh» cạnh số thô của bảng 2 × 2, như thể hiệu chỉnh không làm đổi kết quả
@@ -1514,7 +1541,8 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
                         "ly_do": f"{type(e).__name__}: {str(e)[:300]}"})
     nhan_bien = _nhan_de_tai(Path(d), study)
     bang_do = _bang_tho_hieu_chinh({"phan_tich": [
-        {**x, "mo_ta": _ten_phan_tich(x.get("mo_ta") or x.get("id") or "", nhan_bien) + _moi_don_vi(x)}
+        {**x, "mo_ta": _ten_phan_tich(x.get("mo_ta") or x.get("id") or "", nhan_bien) + _moi_don_vi(x),
+         "hieu_so_tac_hai": _hieu_so_tac_hai(d, x)}
         for x in (chi_muc or {}).get("phan_tich") or [] if isinstance(x, dict)]})
     if thiet_ke in THIET_KE_HIEU_SO_NGUY_CO:
         bang_do = _bo_or_tho_thua(bang_do)

@@ -93,8 +93,8 @@
    "ma": "DVP-HINH",
    "chot": "[Đoạn cỡ mẫu, đơn vị 25/12] hình rừng không nói ước lượng tính trên mỗi bao nhiêu đơn vị",
    "tep": "tools/hinh_g6.py",
-   "cu": "nhan_bien) + _moi_don_vi(x)}",
-   "moi": "nhan_bien)}",
+   "cu": "nhan_bien) + _moi_don_vi(x),",
+   "moi": "nhan_bien),",
    "test": "tests/test_uoc_luong_bien_co_hiem_20261224.py::test_hinh_noi_uoc_luong_tinh_tren_moi_bao_nhieu_don_vi"
   },
   {

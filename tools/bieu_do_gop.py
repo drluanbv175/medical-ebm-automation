@@ -731,7 +731,8 @@ def ve_forest(ds: Sequence[Dict[str, Any]], do: str, dich: Path, phuong_phap: st
         for i in (1, 2):
             ten_c = ten_nhanh[i - 1] or f"({i})"
             cot_so.append((f"{ten_c}\n{mau_cot}" if any(ten_nhanh) else f"{mau_cot} {ten_c}", {
-                id(e): f"{e[f'su_kien_{i}']}/{e[f'tong_{i}']}" if co_2x2 else str(e[f"n_{i}"]) for e in ds}))
+                id(e): "/".join(BC.so_dem(e[f"{k}_{i}"], ngon_ngu) for k in (("su_kien", "tong") if co_2x2 else ("n",)))
+                for e in ds}))
     rong_so = [max(BC.rong_chu_inch(dau, dam=True), *map(BC.rong_chu_inch, o.values())) for dau, o in cot_so]
     can_ten = max(BC.rong_chu_inch(nhan("nghien_cuu", ngon_ngu), dam=True), *(
         0.1 + BC.rong_chu_inch(c) for c in ten_nc.values())) + 0.12
@@ -1027,7 +1028,8 @@ def ve_dta_forest(ds: Sequence[Dict[str, Any]], dich: Path, ngon_ngu: str = "vi"
     # 25/12/2026: bề ngang từng cột (inch) đo theo chữ thật; hệ số 0,072 inch mỗi ký tự làm cột dính nhau ở phông khác
     w_ten = max(2.0, dam(nhan("nghien_cuu", ngon_ngu)), *([dam(tom_chu)] if tom else []),
                 *map(dam, nhom_ds), *map(BC.rong_chu_inch, ten_nc.values())) + 0.1
-    w_so = [max(dam(c.upper()), *(BC.rong_chu_inch(str(r[c])) for r in ds)) + 0.14 for c in ("tp", "fp", "fn", "tn")]
+    w_so = [max(dam(c.upper()), *(BC.rong_chu_inch(BC.so_dem(r[c], ngon_ngu)) for r in ds)) + 0.14
+            for c in ("tp", "fp", "fn", "tn")]
     w_se, w_sp = (max(dam(nhan(k, ngon_ngu)), *map(BC.rong_chu_inch, o.values()), *(dam(_chu_p(m[k], ngon_ngu))
                                                                                     for m in tom)) + 0.2
                   for k, o in (("do_nhay", o_se), ("do_dac_hieu", o_sp)))
@@ -1059,7 +1061,7 @@ def ve_dta_forest(ds: Sequence[Dict[str, Any]], dich: Path, ngon_ngu: str = "vi"
             se_u, sp_u = r["tp"] / (r["tp"] + r["fn"]), r["tn"] / (r["tn"] + r["fp"])
             ax_t.text(0.08 / w_t, y, ten_nc[id(r)], va="center")
             for c in ("tp", "fp", "fn", "tn"):
-                ax_t.text(xc[c], y, str(r[c]), va="center", ha="right")
+                ax_t.text(xc[c], y, BC.so_dem(r[c], ngon_ngu), va="center", ha="right")
             ax_t.text(x_se, y, o_se[id(r)], va="center", ha="center")
             ax_g.text(0.5, y, o_sp[id(r)], va="center", ha="center")
             for a, u, lo, hi in ((ax_se, se_u, se_lo, se_hi), (ax_sp, sp_u, sp_lo, sp_hi)):

@@ -2399,6 +2399,13 @@ def _tom_tat_uoc_luong(tom: dict, ts: dict | None = None) -> dict:
         if tho:
             ra["or_tho"] = {"uoc_luong": tho["OR_adj"], "ci_95": tho.get("CI_95"), "p": tho.get("p"),
                             "co_dieu_kien": True}
+    elif isinstance(pc.get("cum"), dict) and pc.get("or_crude") is not None:
+        # 25/12/2026: SAP phân tích theo cụm mà chỉ mục chép OR thô của bảng 2 × 2 kèm khoảng tin cậy coi người bệnh là
+        # độc lập (hẹp giả), trong khi bài in OR thô theo cụm. Không ước lượng được theo cụm ⇒ không có OR thô
+        cu = pc["cum"]
+        if cu.get("or_cum") is not None:
+            ra["or_tho"] = {"uoc_luong": cu["or_cum"], "ci_95": cu.get("ci_95_cum"), "p": cu.get("p_cum"),
+                            "theo_cum": True}
     elif pc.get("or_crude") is not None:
         ra["or_tho"] = {"uoc_luong": pc["or_crude"], "ci_95": pc.get("ci_95"), "p": pc.get("p_value")}
     elif pc.get("md_crude") is not None:

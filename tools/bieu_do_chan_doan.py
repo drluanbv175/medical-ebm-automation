@@ -484,10 +484,10 @@ def ve_hieu_chuan(y, p, dich: Path, ten: str = "", so_nhom: int = 10, ngon_ngu: 
     axh.set_yticks([])
     axh.spines["left"].set_visible(False)
     vi = ngon_ngu == "vi"
-    axh.text(0.99, 0.98, (f"có kết cục (n = {int(y.sum())})" if vi else f"with outcome (n = {int(y.sum())})"),
+    n_co, n_khong = (BC.so_dem(int((y == v).sum()), ngon_ngu) for v in (1, 0))
+    axh.text(0.99, 0.98, f"có kết cục (n = {n_co})" if vi else f"with outcome (n = {n_co})",
              transform=axh.transAxes, ha="right", va="top", fontsize=7)
-    axh.text(0.99, 0.02, (f"không có kết cục (n = {int((y == 0).sum())})" if vi else
-                          f"without outcome (n = {int((y == 0).sum())})"),
+    axh.text(0.99, 0.02, f"không có kết cục (n = {n_khong})" if vi else f"without outcome (n = {n_khong})",
              transform=axh.transAxes, ha="right", va="bottom", fontsize=7)
     BC.dinh_dang_truc(axh, ngon_ngu, "x", nd=1)
     axh.set_xlabel("Nguy cơ dự báo" if ngon_ngu == "vi" else "Predicted risk")
@@ -534,7 +534,7 @@ def ve_hieu_chuan_theo_nhom(y, p, nhom, dich: Path, ten_nhom: Optional[Dict[str,
     v = lambda x, nd=2: so(x, nd, ngon_ngu)  # noqa: E731
     for i, (m, h) in enumerate(kq.items()):
         ax.plot(h["lowess"]["x"], h["lowess"]["y"], color=MAU[i], lw=1.5, ls=NET[i],
-                label=f"{ten[m]} (n = {BC.so_nghin(h['n'], ngon_ngu)}): C = {v(h['c'], 3)}; "
+                label=f"{ten[m]} (n = {BC.so_dem(h['n'], ngon_ngu)}): C = {v(h['c'], 3)}; "
                       + (f"độ dốc = {v(h['do_doc'])}" if vi else f"slope = {v(h['do_doc'])}")
                       + f"; O/E = {v(1 / h['e_tren_o'])}")
         if diem:
@@ -663,7 +663,7 @@ def ve_phan_bo(y, x, ten: str, dich: Path, diem_cat: Optional[float] = None, ngo
                 ha="right", fontsize=7.5, color="#a23b2a", zorder=5,
                 bbox={"fc": "white", "ec": "none", "alpha": 0.8, "pad": 0.6})
     ax.set_xticks([1, 2])
-    ax.set_xticklabels([f"{n0}\n(n = {len(du[0])})", f"{n1}\n(n = {len(du[1])})"])
+    ax.set_xticklabels([f"{ten_n}\n(n = {BC.so_dem(len(v), ngon_ngu)})" for ten_n, v in zip((n0, n1), du)])
     ax.set_ylabel(ten)
     BC.dinh_dang_truc(ax, ngon_ngu, "y")
     kq = {"loai": "phan_bo", "nhom": tk, "diem_cat": diem_cat, "so_dong_loai_vi_thieu": so_loai}
