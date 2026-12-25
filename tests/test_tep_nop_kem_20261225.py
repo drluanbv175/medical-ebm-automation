@@ -309,6 +309,18 @@ def test_strobe_15_benh_chung_nhan_so_viet_thanh_cau(cau, dat):
     assert (_muc("STROBE 2007", "15", _bai_kq(cau), "case_control").trang_thai == "dat") is dat
 
 
+@pytest.mark.parametrize("dong, dat", [
+    ("Tỷ lệ kiểm soát huyết áp là 48,5%.", True), ("Số người đạt đích: 97 (48,5%).", True),
+    ("Liên quan SNP–kết cục: 97 SNP.", True), ("| Điểm tuân thủ trung bình 3 câu (1–5) | 3,04 ± 0,79 |", True),
+    ("Tổng điểm hài lòng là 78,2 (KTC 95% 76,9–79,5).", True), ("| Điểm trung bình | 3 [2–4] |", True),
+    ("Số người theo nhóm: 203.", False), ("Số người thiếu dữ liệu theo từng chỉ báo: 8.", False),
+    ("Điểm tuân thủ trung bình trình bày ở Hình 1.", False), ("Thời điểm đo trung bình 12 ± 3 tháng.", False),
+    ("| Đặc điểm | Trung bình 62 ± 10 |", False)])
+def test_strobe_15_cat_ngang_doi_so_cua_ket_cuc(dong, dat):
+    """STROBE 15: số biến cố hoặc số đo tóm tắt CỦA KẾT CỤC; cỡ của nhóm, số người thiếu dữ liệu thì không phải."""
+    assert (_muc("STROBE 2007", "15", _bai_kq(dong), "cross_sectional").trang_thai == "dat") is dat
+
+
 @pytest.mark.parametrize("cau, dat", [
     ("theo nhóm giới, chỉ số C là 0,77 ở nữ và 0,79 ở nam.", True),
     ("hiệu năng ở từng phân nhóm trình bày ở Bảng 3 (SAP §7.2).", False)])

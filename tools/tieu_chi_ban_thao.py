@@ -450,6 +450,15 @@ HANG_HAI_NHOM_CO_SO = rf"^\|[^|\n]+\|(?:{_O_SO_NHOM}{_O_SO_NHOM}|{_O_TOM_TAT_NHO
 CAU_HAI_NHOM_CO_SO = (r"\d+\s*/\s*\d[\d.]*\s*(?:người\s+)?ca\b[^\n|]{0,60}?\d+\s*/\s*\d[\d.]*\s*(?:người\s+)?chứng\b|"
                       r"\d(?:,\d+|\s*%)[^\n|;]{0,20}?ở\s+(?:nhóm\s+)?ca\b[^\n|]{0,80}?\d(?:,\d+|\s*%)[^\n|;]{0,20}?"
                       r"ở\s+(?:nhóm\s+)?chứng\b")
+#: STROBE 15, nghiên cứu cắt ngang: «numbers of outcome events or summary measures». Số người theo nhóm, số người thiếu
+#: dữ liệu là số của quần thể phân tích, không phải của kết cục; điểm trung bình hay tổng điểm thì là số đo tóm tắt.
+#: 26/12/2026: bài PLS-SEM đạt mục này nhờ «Số người theo nhóm: 203», còn «Điểm tuân thủ trung bình | 3,04 ± 0,79» của
+#: chính kết cục lại không được nhận
+_SO_QUAN_THE = r"(?!\s+(?:theo nhóm|thiếu|đủ|loại|không tham gia|tham gia|được (?:tiếp cận|mời|sàng lọc|phân tích)))"
+_SO_TOM_TAT = r"\d[\d.,]*\s*(?:±|\[|\((?:KTC|độ lệch chuẩn|khoảng tứ phân vị))"
+KET_CUC_CAT_NGANG = (rf"(?:tỷ lệ|số ca|số người{_SO_QUAN_THE})[^.\n]{{0,80}}\d|"
+                     r"liên quan SNP[\s–-]*kết cục[^.\n\[]{0,80}\d|"
+                     rf"(?<!thời )(?<!đặc )(?:tổng điểm|\bđiểm\b[^|.\n]{{0,60}}trung bình)[^.\n]{{0,60}}?{_SO_TOM_TAT}")
 #: STROBE 16a — «chưa hiệu chỉnh đa so sánh», «hiệu chỉnh liên tục Yates» không phải hiệu chỉnh yếu tố nhiễu
 _KHONG_PHAI_NHIEU = r"(?!\s+(?:đa|nhiều|bội|liên tục|cho (?:đa|nhiều|bội|so sánh)))"
 UOC_LUONG_THO = r"\bthô\b|chưa hiệu chỉnh" + _KHONG_PHAI_NHIEU + r"|đơn biến|crude|unadjusted"
@@ -740,10 +749,8 @@ _GHI_DE: Dict[tuple, dict] = {
                                                 f"{HANG_HAI_NHOM_CO_SO}|{CAU_HAI_NHOM_CO_SO}", so_lieu=True))),
     # 10/12/2026 (YC-06, ngẫu nhiên Mendel hai mẫu trên thống kê tóm tắt): «summary measures» của STROBE 15 là liên quan
     # SNP–kết cục của từng biến công cụ (STROBE-MR 11a) — không có ca/tỷ lệ người; phải kèm SỐ ngay sau cụm
-    ("STROBE 2007", "15", "cat_ngang"): _g(("ket_qua",), "Báo cáo số ca/tỷ lệ kết cục.",
-                                           (_y("số ca/tỷ lệ kết cục có số", r"(tỷ lệ|số (ca|người))[^.\n]{0,80}\d|"
-                                                                           r"liên quan SNP[\s–-]*kết cục[^.\n\[]{0,80}"
-                                                                           r"\d"),)),
+    ("STROBE 2007", "15", "cat_ngang"): _g(("ket_qua",), "Báo cáo số ca, tỷ lệ hoặc số đo tóm tắt của kết cục.",
+                                           (_y("số ca, tỷ lệ hoặc số đo tóm tắt của kết cục", KET_CUC_CAT_NGANG),)),
     ("STROBE 2007", "16a"): _g(("ket_qua",), "Trình bày ước lượng thô và hiệu chỉnh kèm KTC; nêu biến đã hiệu "
                                               "chỉnh.",
                                (_y("ước lượng thô", UOC_LUONG_THO),

@@ -1519,6 +1519,7 @@
   "tests/test_tep_nop_kem_20261225.py::test_strobe_13a_dem_don_vi_khong_phai_nguoi": 2.5,
   "tests/test_tep_nop_kem_20261225.py::test_strobe_15_benh_chung_doi_so_o_ca_hai_nhom": 2.5,
   "tests/test_tep_nop_kem_20261225.py::test_strobe_15_benh_chung_nhan_so_viet_thanh_cau": 2.5,
+  "tests/test_tep_nop_kem_20261225.py::test_strobe_15_cat_ngang_doi_so_cua_ket_cuc": 4.7,
   "tests/test_tep_nop_kem_20261225.py::test_strobe_16c_chi_xet_so_do_tuong_doi_cua_ket_qua": 2.5,
   "tests/test_tep_nop_kem_20261225.py::test_ten_thiet_ke_giu_thiet_ke_goc": 2.5,
   "tests/test_tep_nop_kem_20261225.py::test_ten_tong_quan_gop_khong_con_gach_cheo": 2.5,

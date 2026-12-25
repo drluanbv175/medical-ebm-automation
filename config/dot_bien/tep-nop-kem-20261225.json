@@ -464,6 +464,38 @@
    "cu": "_y(\"hiệu ứng tương đối (kết cục nhị phân)\", DO_LUONG_TUONG_DOI, khi=KET_CUC_NHI_PHAN))),",
    "moi": "_y(\"hiệu ứng tương đối (kết cục nhị phân)\", DO_LUONG_TUONG_DOI, khi=r\"binary\"))),",
    "test": "tests/test_tep_nop_kem_20261225.py::test_muc_26_chi_doi_hieu_ung_tuong_doi_cua_ket_cuc_duoc_phan_tich"
+  },
+  {
+   "ma": "NK-S15-CO-QUAN-THE",
+   "chot": "[Tệp nộp kèm bài 25/12] số người theo nhóm bị coi là số liệu của kết cục",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "số người{_SO_QUAN_THE})",
+   "moi": "số người)",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_strobe_15_cat_ngang_doi_so_cua_ket_cuc"
+  },
+  {
+   "ma": "NK-S15-TOM-TAT",
+   "chot": "[Tệp nộp kèm bài 25/12] điểm trung bình của kết cục có số mà vẫn báo thiếu",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "|\\bđiểm\\b[^|.\\n]{{0,60}}trung bình)",
+   "moi": "|\\bđiểm\\b[^|.\\n]{{0,60}}trung vị)",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_strobe_15_cat_ngang_doi_so_cua_ket_cuc"
+  },
+  {
+   "ma": "NK-S15-THOI-DIEM",
+   "chot": "[Tệp nộp kèm bài 25/12] thời điểm đo bị coi là điểm số của kết cục",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "(?<!thời )(?<!đặc )(?:tổng điểm",
+   "moi": "(?<!đặc )(?:tổng điểm",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_strobe_15_cat_ngang_doi_so_cua_ket_cuc"
+  },
+  {
+   "ma": "NK-S15-CHO-HINH",
+   "chot": "[Tệp nộp kèm bài 25/12] câu chỉ trỏ tới hình được tính là có số",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "{{0,60}}?{_SO_TOM_TAT}\")",
+   "moi": "{{0,60}}?\\d\")",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_strobe_15_cat_ngang_doi_so_cua_ket_cuc"
   }
  ]
 }
