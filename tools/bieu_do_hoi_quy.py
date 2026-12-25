@@ -151,7 +151,7 @@ def ve_forest_uoc_luong(dong, do: str, dich: Path, ngon_ngu: str = "vi", nhom_nh
     if nhom_nho:
         ax_t.text(0.97, y_dau, "n", weight="bold", va="center", ha="right")
     for j, chu_dau in enumerate(dau_cot):
-        ax_p.text((j + 0.04) / len(mh), y_dau, chu_dau, weight="bold", va="center", fontsize=8.5, linespacing=1.05,
+        ax_p.text((j + 0.04) / len(mh), y_dau, chu_dau, weight="bold", va="center", fontsize=8.5,
                   color=MAU[j % len(MAU)] if len(mh) > 1 else "#222222")
     lo_all, hi_all = [ref], [ref]
     for _, v in hang:
@@ -167,13 +167,13 @@ def ve_forest_uoc_luong(dong, do: str, dich: Path, ngon_ngu: str = "vi", nhom_nh
         y = tam[i]
         if loai == "bien":
             _ten_b, p_tt = v
-            ax_t.text(0, y, chu_hang[i], weight="bold", va="center", linespacing=1.05)
+            ax_t.text(0, y, chu_hang[i], weight="bold", va="center")
             if p_tt is not None:
                 ax_p.text(0.98, y, f"{'p tương tác' if vi else 'p interaction'} {BC.p_chu(p_tt, ngon_ngu)[2:]}",
                           va="center", ha="right", fontsize=7.8, style="italic")
             continue
         ten_m, theo_mh = v
-        ax_t.text(0.05, y, chu_hang[i], va="center", linespacing=1.05)
+        ax_t.text(0.05, y, chu_hang[i], va="center")
         for j, m in enumerate(mh):
             e = theo_mh.get(m)
             if e is None:

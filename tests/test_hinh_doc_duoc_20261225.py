@@ -610,18 +610,50 @@ VE = {
 }
 
 
-_BANG_BA_DONG = [_cong_ty_le(ten, muc, mh, u, u / 1.6, u * 1.7, 0.02) | {"p_tuong_tac": "0.031"} for ten, muc, u in (
-    ("Giới", "Nam", 1.31), ("Giới", "Nữ", 0.92), ("Nhóm tuổi", "Dưới 65 tuổi", 1.12)) for mh in (
-    "Hiệu chỉnh đa biến, gán đa trị 20 bộ, sai số chuẩn theo cụm phòng khám", "Thô, sai số chuẩn theo cụm phòng khám")]
+_BANG_DAI = [_cong_ty_le(ten, muc, mh, u, u / 1.6, u * 1.7, 0.02) | {"p_tuong_tac": "0.031"} for ten, muc, u in (
+    ("Giới", "Nam", 1.31), ("Giới", "Nữ", 0.92),
+    ("Tiền sử xuất huyết tiêu hoá trên có xác nhận nội soi trong mười hai tháng trước khi vào nghiên cứu",
+     "Có, đang dùng đồng thời thuốc chống kết tập tiểu cầu và thuốc chống viêm không steroid", 1.12)) for mh in (
+    "Hiệu chỉnh theo trọng số nghịch đảo xác suất điều trị, gán đa trị 20 bộ, sai số chuẩn theo cụm phòng khám",
+    "Thô, sai số chuẩn theo cụm phòng khám")]
 
 #: ca khó của loại hình đã có: chỗ quen đặt chữ lại đang có đường hoặc chữ khác
 VE_KHO = {
-    "km_it_bien_co": lambda d: SC.ve_km(_T, (np.arange(250) % 9 == 0).astype(int), _NHOM2, d, don_vi="tháng"),
+    "km_it_bien_co": lambda d: SC.ve_km(  # hai đường nằm sát mép trên tới hết kỳ theo dõi
+        np.where(np.arange(250) % 11 == 0, 3 + np.arange(250) % 50, 60.0), (np.arange(250) % 11 == 0).astype(int),
+        _NHOM2, d, don_vi="tháng"),
     "ce_plane_nguong_qua_goc": lambda d: BB.ve_ce_plane(
         (2e6 + 1.6e6 * np.sin(np.arange(400))).tolist(), (0.05 + 0.04 * np.cos(1.7 * np.arange(400))).tolist(), d,
         150_000_000.0, "đồng"),
-    "uoc_luong_tieu_de_ba_dong": lambda d: HQ.ve_forest_uoc_luong(_BANG_BA_DONG, "OR", d, nhom_nho=True),
+    "uoc_luong_ten_dai": lambda d: HQ.ve_forest_uoc_luong(_BANG_DAI, "OR", d, nhom_nho=True),
 }
+
+
+def _dong_cham_nhau(fig) -> list:
+    """Hai dòng liền nhau trong MỘT ô chữ mà mực gần như chạm nhau. Phép đo hộp chữ không thấy lỗi này: cả ô là một hộp.
+    25/12/2026: tiêu đề cột đặt giãn dòng 1,05 nên dấu của «số» chạm dấu nặng của «bộ» ở dòng trên."""
+    from matplotlib.text import Text
+    from matplotlib.textpath import TextPath
+
+    sai, r = [], fig.canvas.get_renderer()
+    for t in (t for t in fig.findobj(Text) if "\n" in t.get_text() and t.get_visible() and not t.get_rotation() % 360):
+        co, em, muc = t.get_fontsize(), t.get_fontsize() * fig.dpi / 72, []
+        for dong, *_giua, o in t._get_layout(r)[1]:
+            y = o[1] if isinstance(o, tuple) else o
+            e = TextPath((0, 0), dong, size=co, prop=t.get_fontproperties()).get_extents() if dong.strip() else None
+            muc.append((dong, y / em + e.y0 / co, y / em + e.y1 / co) if e is not None else None)
+        sai += [(a[0], b[0]) for a, b in zip(muc, muc[1:]) if a and b and a[1] - b[2] < 0.05]
+    return sai
+
+
+def test_phep_do_thay_hai_dong_cua_mot_o_chu_cham_nhau(plt):
+    fig, ax = plt.subplots()
+    t = ax.text(0.5, 0.5, "Hiệu chỉnh 20 bộ\nsai số chuẩn", linespacing=1.0)
+    fig.canvas.draw()
+    assert _dong_cham_nhau(fig) == [("Hiệu chỉnh 20 bộ", "sai số chuẩn")]
+    t.set_linespacing(1.2)
+    fig.canvas.draw()
+    assert _dong_cham_nhau(fig) == []
 
 
 def test_moi_loai_hinh_trong_danh_muc_deu_co_mau_do():
@@ -656,6 +688,7 @@ def test_hinh_khong_con_chu_de_nhau_voi_nhan_dai(do_hinh, monkeypatch, tmp_path,
     VE[loai](tmp_path / loai)
     assert do_hinh and {k: loi for k, (_f, loi) in do_hinh.items() if loi} == {}
     assert {k: s for k, (f, _loi) in do_hinh.items() if (s := _vach_in_sai(f, loai == "likert"))} == {}
+    assert {k: s for k, (f, _loi) in do_hinh.items() if (s := _dong_cham_nhau(f))} == {}
 
 
 @pytest.mark.parametrize("phong", PHONG)
@@ -664,6 +697,7 @@ def test_ca_kho_cung_khong_con_chu_de_nhau(do_hinh, monkeypatch, tmp_path, ten, 
     _dat_phong(monkeypatch, phong)
     VE_KHO[ten](tmp_path / ten)
     assert do_hinh and {k: loi for k, (_f, loi) in do_hinh.items() if loi} == {}
+    assert {k: s for k, (f, _loi) in do_hinh.items() if (s := _dong_cham_nhau(f))} == {}
 
 
 # ══════════════════════════════ 4. Hình khung trong đề cương ══════════════════════════════
@@ -706,7 +740,7 @@ def test_hinh_khung_de_cuong_chu_nam_gon_trong_o(ve_khung, ten):
     46 sơ đồ; tên can thiệp của sơ đồ mạng lưới đè lên vòng tròn ở mọi phông."""
     for phong in PHONG:
         fig, loi = ve_khung(ten, phong)
-        assert loi == [], phong
+        assert loi == [] and _dong_cham_nhau(fig) == [], phong
         if ten == "mang_luoi":
             continue
         ax = fig.axes[0]

@@ -314,6 +314,22 @@
    "test": "tests/test_hinh_doc_duoc_20261225.py::test_ca_kho_cung_khong_con_chu_de_nhau"
   },
   {
+   "ma": "HDD-UOC-LUONG-GIAN-DONG",
+   "chot": "[Hình đọc được 25/12] hai dòng của tiêu đề cột ước lượng chạm dấu nhau",
+   "tep": "tools/bieu_do_hoi_quy.py",
+   "cu": "y_dau, chu_dau, weight=\"bold\", va=\"center\", fontsize=8.5,",
+   "moi": "y_dau, chu_dau, weight=\"bold\", va=\"center\", fontsize=8.5, linespacing=1.05,",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_ca_kho_cung_khong_con_chu_de_nhau"
+  },
+  {
+   "ma": "HDD-UOC-LUONG-GIAN-TEN",
+   "chot": "[Hình đọc được 25/12] hai dòng của tên biến ở hình ước lượng chạm dấu nhau",
+   "tep": "tools/bieu_do_hoi_quy.py",
+   "cu": "ax_t.text(0, y, chu_hang[i], weight=\"bold\", va=\"center\")",
+   "moi": "ax_t.text(0, y, chu_hang[i], weight=\"bold\", va=\"center\", linespacing=0.95)",
+   "test": "tests/test_hinh_doc_duoc_20261225.py::test_ca_kho_cung_khong_con_chu_de_nhau"
+  },
+  {
    "ma": "HDD-KM-O-CHU",
    "chot": "[Hình đọc được 25/12] ô HR và trung vị nằm trên đường Kaplan–Meier",
    "tep": "tools/bieu_do_song_con.py",
