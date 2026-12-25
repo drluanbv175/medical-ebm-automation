@@ -526,3 +526,19 @@ def test_dong_dinh_nghia_bien_co_khong_chep_lai_ket_cuc_chinh(tmp_path, monkeypa
     assert ra.count("dưới 140/90 mmHg") == 1 and "Định nghĩa biến cố" not in ra and "*Kết cục phụ:* không" in ra
     monkeypatch.setattr(QD, "ma_tran", lambda *_a: [])
     assert "*Định nghĩa biến cố:* huyết áp dưới 140/90 mmHg" in G7.lap_o_da_chot_g7(van, tmp_path, MA)[0]
+
+
+@pytest.mark.parametrize("cau, doi", [
+    ("Kết cục phụ không được phân tích: Tỷ lệ người không bỏ liều nào trong thời gian theo dõi.", False),
+    ("Không phân tích 1 kết cục phụ đã nêu trong đề cương (Tỷ lệ người không bỏ liều nào).", False),
+    ("Kết cục phụ: Tỷ lệ người không bỏ liều nào trong thời gian theo dõi.", True),
+    ("Kết cục chính là biến nhị phân.", True),
+])
+def test_muc_26_chi_doi_hieu_ung_tuong_doi_cua_ket_cuc_duoc_phan_tich(cau, doi):
+    """25/12/2026, giả lập thử nghiệm phân tích theo hai giới: bài nói rõ một kết cục phụ dạng tỷ lệ không được
+    phân tích mà bộ chấm vẫn đòi hiệu ứng tương đối của chính kết cục đó, nên cổng G7 chặn một bài đúng."""
+    bai = ("# Thử nghiệm ngẫu nhiên\n\n## PHƯƠNG PHÁP\n\nThử nghiệm ngẫu nhiên có đối chứng.\n\n## KẾT QUẢ\n\n"
+           "Phân tích 708 người, n = 354 mỗi nhóm; tỷ số tỷ suất 0,85 (KTC 95% 0,73–0,99).\n\n" + cau + "\n")
+    muc = [r for r in KCM.doi_chieu(bai, "rct", che_do="ban_thao", co_so_lieu=True)["ket_qua"]
+           if r.chuan == "CONSORT 2025" and r.ma == "26"][0]
+    assert ("hiệu ứng tương đối (kết cục nhị phân)" in " ".join(muc.thieu)) is doi

@@ -342,6 +342,11 @@ PHAN_NHOM_LIEN_TUC = (r"nhóm tuổi|chia (?:thành|làm|theo)\s*(?:\d+|hai|ba|b
 RANH_GIOI = (r"[<>≤≥]\s*\d|\d+\s*[–-]\s*\d+\s*(tuổi|năm|kg|mmol|mg|%|mmHg)|từ \d+[,.]?\d*\s*(đến|tới)\s*\d+|"
              r"(dưới|trên|từ)\s*\d+[,.]?\d*\s*(tuổi|năm|kg|mmol|mg|%|mmHg|lần)")
 DO_LUONG_TUONG_DOI = r"\b(OR|PR|RR|HR)\b|tỷ số (chênh|nguy cơ|tỷ lệ hiện mắc)|nguy cơ tương đối"
+#: CONSORT 2025 mục 26: kết cục chính hoặc phụ dạng tỷ lệ ĐƯỢC phân tích thì bài cho cả hiệu ứng tuyệt đối và tương
+#: đối. 25/12/2026 (giả lập `rct_nhi_thuc_am`): «Kết cục phụ không được phân tích: Tỷ lệ người không bỏ liều nào …»
+#: từng đòi hiệu ứng tương đối của một kết cục không có kết quả nào.
+KET_CUC_NHI_PHAN = (r"kết cục (chính|phụ)(?:(?!không (?:được )?phân tích)[^.\n]){0,120}(tỷ lệ|nhị phân)|"
+                    r"binary")
 NGUY_CO_TUYET_DOI = (r"nguy cơ tuyệt đối|hiệu số (nguy cơ|tỷ lệ)|chênh lệch (tỷ lệ|nguy cơ)|\bNNT\b|\bNNH\b|"
                      r"\bARR\b|risk difference|absolute risk")
 PHAN_TICH_KHAC = (r"phân tích (độ nhạy|nhạy cảm)|phân tích (nhóm nhỏ|phân nhóm)|nhóm nhỏ (tiền định|định trước)|"
@@ -1756,9 +1761,8 @@ _CONSORT: Dict[str, tuple] = {
            (_y("số được phân tích theo nhóm", r"\bn\s*=\s*\d|\d+\s*/\s*\d+|\d+ người"),
             _y("ước lượng hiệu ứng kèm KTC", r"KTC|khoảng tin cậy|\bCI\b"),
             _y("hiệu ứng tuyệt đối (kết cục nhị phân)", NGUY_CO_TUYET_DOI + r"|\bRD\b",
-               khi=r"kết cục (chính|phụ)[^.\n]{0,120}(tỷ lệ|nhị phân)|binary"),
-            _y("hiệu ứng tương đối (kết cục nhị phân)", DO_LUONG_TUONG_DOI,
-               khi=r"kết cục (chính|phụ)[^.\n]{0,120}(tỷ lệ|nhị phân)|binary"))),
+               khi=KET_CUC_NHI_PHAN),
+            _y("hiệu ứng tương đối (kết cục nhị phân)", DO_LUONG_TUONG_DOI, khi=KET_CUC_NHI_PHAN))),
     "27": (("ket_qua",), "Báo cáo mọi tác hại hoặc biến cố ngoài ý muốn ở mỗi nhóm.",
            (_y("tác hại theo nhóm kèm số", TAC_HAI_CO_SO_BT),)),
     "28": (("ket_qua",), "Báo cáo các phân tích khác (nhóm nhỏ, độ nhạy), phân biệt định trước với hậu kiểm.",
