@@ -1273,7 +1273,8 @@ def _tron_bang(hang: List[str]) -> List[str]:
     la_so = re.compile(rf"^\s*{_N}\s*$")
     than = [r for r in o[1:] if not re.fullmatch(r"[\s:|-]*", "".join(r)) and len(r) == len(dau)]
     # mốc thời gian là số nguyên mà tệp máy ghi «12.0»
-    moc = [j for j, x in enumerate(dau) if x.strip() == "Mốc" and all(re.search(r"\d,0 $", r[j]) for r in than)]
+    moc = [j for j, x in enumerate(dau) if re.match(r"\s*Mốc(?: \([^|]*\))?\s*$", x)
+           and all(re.search(r"\d,0 $", r[j]) for r in than)]
     sd = [r[j].strip() for r in than for j in sai if tb and la_so.match(r[j])]
     k_sd = min(map(_chu_so_le, sd)) if any(_so_le(x) >= 3 for x in sd) else None
     def _ca_o(x: str) -> "Optional[re.Match[str]]":
@@ -1318,6 +1319,8 @@ def _tron_bang(hang: List[str]) -> List[str]:
         for j, x in enumerate(r):
             if j not in xong:
                 r[j] = _tron_cau(x)
+            if "KTC 95%" in dau[j]:  # tiêu đề cột đã nói KTC 95% thì ô không nói lại
+                r[j] = r[j].replace("(KTC 95% ", "(")
             if not _COT_MA.search(dau[j]):
                 r[j] = _NGHIN_TRON.sub(lambda m: f"{int(m[0]):,}".replace(",", "."), r[j])
     moi = iter(than)
@@ -1452,8 +1455,12 @@ def _khong_ai_thieu(d: str) -> str:
     muc = [_THIEU_0.match(x.strip()) for x in bien.split(" · ")]
     if not all(muc) or re.search(r"\d", duoi):
         return d
-    ten = [f"«{x[1].strip('`')}»" for x in muc]
-    noi = " hoặc ".join(filter(None, [", ".join(ten[:-1]), ten[-1]]))
+    ten = [x[1].strip("`") for x in muc]
+    # 26/12/2026: mã của bản ghi không phải số liệu; từ ba biến thì nói gộp (bài gộp mạng lưới từng kể đủ chín tên cột)
+    ten = [f"«{t}»" for t in ten if not re.match(r"Mã\b", t)] or [f"«{t}»" for t in ten]
+    if len(ten) > 2:
+        return f"Dữ liệu thiếu: không {muc[0][2]} nào thiếu dữ liệu ở các biến của phân tích này.  "
+    noi = " hoặc ".join(ten)
     return f"Dữ liệu thiếu: không {muc[0][2]} nào thiếu {noi}.  "
 
 

@@ -4061,8 +4061,8 @@ def _canh_tranh(sc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
         "muc_4": ("Điểm mạnh: mô hình hoá tử vong là biến cố cạnh tranh, báo cả SHR lẫn HR theo nguyên nhân như "
                   "khuyến cáo (Latouche 2013, PMID 23415868), cỡ mẫu {n} người. Hạn chế: nhiễu do chỉ định và nhiễu "
                   "tồn dư của thiết kế hồi cứu có thể làm SHR cao hơn thực tế; SHR gộp tác động lên cả gãy xương lẫn "
-                  "tử vong nên không đọc theo hướng nguyên nhân; giả định hazard dưới phân phối tỷ lệ; kết quả chỉ "
-                  "khái quát cho người từ 60 tuổi khám ngoại trú ở cơ sở tương tự."),
+                  "tử vong nên không đọc theo hướng nguyên nhân; ước lượng dựa trên giả định hazard dưới phân phối tỷ "
+                  "lệ; kết quả chỉ khái quát cho người từ 60 tuổi khám ngoại trú ở cơ sở tương tự."),
         "muc_5": ("Hàm ý cho thực hành: cân nhắc rà soát chỉ định PPI kéo dài ở người cao tuổi có nguy cơ gãy xương; "
                   "chưa đủ để đổi khuyến cáo khi chưa có thử nghiệm ngừng thuốc. Hướng tiếp: thuần tập nhiều cơ sở có "
                   "dữ liệu mật độ xương.")}

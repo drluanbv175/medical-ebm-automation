@@ -1930,8 +1930,8 @@ def _tinh_iptw(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
         return {"loi": [f"bộ tính không chạy được: {exc}"], "ket_qua": None, "mo_ta": "", "can_co": []}
     hieu = (f"tỷ lệ kết cục {_vs(ts['p1'])} so với {_vs(ts['p0'])}" if ket_cuc == "nhi_phan"
             else f"hiệu trung bình {_vs(ts['hieu_ung'])} (độ lệch chuẩn {_vs(ts['sd'])})")
-    b1 = f"; Bảng 1 của bài cho {_vn(kq['vif_bang_1'], 3)}" if kq["vif_bang_1"] is not None else \
-        "; ngoài miền Bảng 1 của bài"
+    b1 = f"; bảng tra của bài đó cho {_vn(kq['vif_bang_1'], 3)}" if kq["vif_bang_1"] is not None else \
+        "; ngoài miền bảng tra của bài đó"
     canh = (" — cảnh báo: VIF ≥ 2, cỡ mẫu hiệu dụng còn dưới một nửa (Austin 2021 Hình 2)" if kq["vif"] >= 2 else "")
     mo_ta = (f"{_nghin(kq['n'])} người (khoảng {_nghin(kq['n_dieu_tri'])} người điều trị), tính theo Austin 2021: cỡ "
              f"mẫu thử nghiệm ngẫu nhiên hai nhóm cùng tỷ lệ điều trị {_vs(so['ty_le_dieu_tri'])} là "

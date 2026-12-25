@@ -189,6 +189,11 @@ def test_ten_bang_khong_phai_loi_nhac():
     assert BH.nhac_ngoai_ten("*Bảng 1. Đặc điểm*\n*Bảng 1: một dòng mỗi nghiên cứu*\n**Hình 2. X**") == set()
     assert BH.nhac_ngoai_ten("Biến kết cục không nằm trong Bảng 1.") == set()
     assert BH.nhac_ngoai_ten("Đặc điểm nền trình bày ở Bảng 1.") == {"Bảng 1"}
+    # 26/12/2026: bảng, hình của tài liệu được dẫn không phải bảng của bài này; ba bài điểm xu hướng vì thế không nhắc
+    # Bảng 1 của chính mình
+    assert BH.nhac_ngoai_ten("giải tích 1,275; Bảng 1 của bài cho 1,214") == set()
+    assert BH.nhac_ngoai_ten("còn dưới một nửa (Austin 2021 Hình 2)") == set()
+    assert BH.nhac_ngoai_ten("từ năm 2021 trình bày ở Bảng 2") == {"Bảng 2"}
 
 
 BAI = """## III. KẾT QUẢ

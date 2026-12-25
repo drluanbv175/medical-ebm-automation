@@ -4217,7 +4217,9 @@ def _khoi_canh_tranh_g6(kq: dict, nguon: str, vai: str) -> list[str]:
     if nhom_cif:
         ra += ["", "*Tỷ lệ mắc tích luỹ Aalen–Johansen theo mốc thời gian (biến cố cạnh tranh không coi là kiểm "
                    "duyệt):*  ", "",
-               "| Nhóm | Mốc | Số người còn nguy cơ | Biến cố quan tâm | 95% CI | Biến cố cạnh tranh | 95% CI |",
+               # 26/12/2026: cột mốc từng in «12 | 24 | 36» không nói là tháng hay năm; đơn vị lấy từ nhãn của cột thời gian
+               "| Nhóm | Mốc" + (f" (đơn vị của biến `{_mot_dong(cot['thoi_gian'], 60)}`)" if cot.get("thoi_gian") else "")
+               + " | Số người còn nguy cơ | Biến cố quan tâm | 95% CI | Biến cố cạnh tranh | 95% CI |",
                "|---|---|---|---|---|---|---|"]
         for g in ("0", "1"):
             for m in nhom_cif.get(g) or []:

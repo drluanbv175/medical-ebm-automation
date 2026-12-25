@@ -321,8 +321,11 @@ def _la_ten(d: str) -> bool:
 
 
 def nhac_ngoai_ten(chu: str) -> set:
-    """Bảng, hình được nhắc ở lời văn; câu «biến … không nằm trong Bảng 1» không phải lời dẫn tới bảng."""
+    """Bảng, hình được nhắc ở lời văn; câu «biến … không nằm trong Bảng 1» không phải lời dẫn tới bảng, và «Bảng 1 của
+    bài» là bảng của tài liệu được dẫn (26/12/2026: ba bài điểm xu hướng vì thế không nhắc Bảng 1 của chính mình)."""
     chu = "\n".join(d for d in chu.split("\n") if not _la_ten(d))
+    chu = re.sub(r"\b(?:Bảng|Hình) S?\d+ (?:của|trong) bài\b|\b[^\W\d_][\w-]+ (?:19|20)\d\d,? (?:Bảng|Hình) S?\d+",
+                 "", chu)
     return duoc_nhac(re.sub(r"\bkhông (?:nằm |có )?(?:trong|ở) Bảng S?\d+", "", chu))
 
 
