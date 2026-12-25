@@ -5,8 +5,8 @@
    "ma": "G7K-CAT-PHU-LUC",
    "chot": "[G7 K18 chế độ nộp] chỉ chấm THÂN bài (cắt phụ lục bảng kiểm)",
    "tep": "tools/g7_quality_gate.py",
-   "cu": "    than = (\"\\n\" + (text or \"\")).split(_MOC_PHU_LUC_BANG_KIEM, 1)[0][1:]",
-   "moi": "    than = text or \"\"",
+   "cu": "        return dict(KB.k18(TCB.than_bai(text), ma, nop=True, bien_the=bien_the))",
+   "moi": "        return dict(KB.k18(text or \"\", ma, nop=True, bien_the=bien_the))",
    "test": "tests/test_g7_k18_nop_20261208.py::test_cham_k18_goi_che_do_nop_tren_than_bai_cat_phu_luc"
   },
   {
@@ -29,16 +29,16 @@
    "ma": "G7K-CHE-DO-NOP",
    "chot": "[G7 K18 chế độ nộp] K18 gọi ở chế độ nộp",
    "tep": "tools/g7_quality_gate.py",
-   "cu": "        return dict(KB.k18(than, ma, nop=True, bien_the=bien_the))",
-   "moi": "        return dict(KB.k18(than, ma, nop=False, bien_the=bien_the))",
+   "cu": "        return dict(KB.k18(TCB.than_bai(text), ma, nop=True, bien_the=bien_the))",
+   "moi": "        return dict(KB.k18(TCB.than_bai(text), ma, nop=False, bien_the=bien_the))",
    "test": "tests/test_g7_k18_nop_20261208.py::test_cham_k18_goi_che_do_nop_tren_than_bai_cat_phu_luc"
   },
   {
    "ma": "G7K-MA-CHUAN-HOA",
    "chot": "[G7 K18 chế độ nộp] K18 nhận mã đã chuẩn hoá",
    "tep": "tools/g7_quality_gate.py",
-   "cu": "        return dict(KB.k18(than, ma, nop=True, bien_the=bien_the))",
-   "moi": "        return dict(KB.k18(than, str(design_code), nop=True, bien_the=bien_the))",
+   "cu": "        return dict(KB.k18(TCB.than_bai(text), ma, nop=True, bien_the=bien_the))",
+   "moi": "        return dict(KB.k18(TCB.than_bai(text), str(design_code), nop=True, bien_the=bien_the))",
    "test": "tests/test_g7_k18_nop_20261208.py::test_cham_k18_chuan_hoa_ma_thiet_ke"
   },
   {
@@ -157,7 +157,7 @@
    "ma": "G7K-STUDY-NOI-DAY",
    "chot": "[G7 K18 chế độ nộp] evaluate_study chấm K18 từ đĩa",
    "tep": "tools/g7_quality_gate.py",
-   "cu": "        k18_nop=cham_k18_nop(text, _dc_live, meta) if text.strip() else None,",
+   "cu": "        k18_nop=them_k18_ban_gui(cham_k18_nop(text, _dc_live, meta), out_dir, study, text, _dc_live,\n                                 meta) if text.strip() else None,",
    "moi": "        k18_nop=None,",
    "test": "tests/test_g7_k18_nop_20261208.py::test_evaluate_study_cham_k18_tren_ban_thao_tren_dia"
   },
@@ -165,16 +165,16 @@
    "ma": "G7K-STUDY-THIET-KE-SONG",
    "chot": "[G7 K18 chế độ nộp] dùng thiết kế SỐNG",
    "tep": "tools/g7_quality_gate.py",
-   "cu": "        k18_nop=cham_k18_nop(text, _dc_live, meta) if text.strip() else None,",
-   "moi": "        k18_nop=cham_k18_nop(text, \"cohort\", meta) if text.strip() else None,",
+   "cu": "        k18_nop=them_k18_ban_gui(cham_k18_nop(text, _dc_live, meta), out_dir, study, text, _dc_live,\n                                 meta) if text.strip() else None,",
+   "moi": "        k18_nop=them_k18_ban_gui(cham_k18_nop(text, \"cohort\", meta), out_dir, study, text, _dc_live,\n                                 meta) if text.strip() else None,",
    "test": "tests/test_g7_k18_nop_20261208.py::test_evaluate_study_cham_k18_tren_ban_thao_tren_dia"
   },
   {
    "ma": "G7K-STUDY-VANG-BAN-THAO",
    "chot": "[G7 K18 chế độ nộp] vắng bản thảo không chấm K18",
    "tep": "tools/g7_quality_gate.py",
-   "cu": "        k18_nop=cham_k18_nop(text, _dc_live, meta) if text.strip() else None,",
-   "moi": "        k18_nop=cham_k18_nop(text, _dc_live, meta),",
+   "cu": "        k18_nop=them_k18_ban_gui(cham_k18_nop(text, _dc_live, meta), out_dir, study, text, _dc_live,\n                                 meta) if text.strip() else None,",
+   "moi": "        k18_nop=them_k18_ban_gui(cham_k18_nop(text, _dc_live, meta), out_dir, study, text, _dc_live,\n                                 meta),",
    "test": "tests/test_g7_k18_nop_20261208.py::test_evaluate_study_khong_ban_thao_thi_khong_cham_k18"
   },
   {

@@ -137,6 +137,7 @@ trỏ `nguon_bat_dong` = id biên bản đánh giá.
   được; máy KHÔNG ký thay — chữ ký G8 là của người. Khi dùng đường API, gói ký G8 nêu rõ người phản biện là Claude API
   và G9 khai việc dùng AI; bản nhận xét bằng API là bình duyệt nội bộ trước nộp, không thay phản biện của tạp chí.
 - A9 nhúng băm bản thảo + bản nhận xét; sửa bản thảo sau G8 ⇒ G8 hết hiệu lực.
+- Phần 2 của A9 (25/12/2026) chấm chuẩn báo cáo trên BẢN GỬI ĐI, cùng bộ chấm với G7: mục đạt ghi nơi báo cáo, mục thiếu ghi yếu tố thiếu, mọi chuẩn áp thêm có bảng riêng. Bản thảo còn ô [CẦN] thì chấm bản làm việc.
 - Nhãn đạt KHÔNG mang chữ «ĐỘC LẬP» (HMAC đối xứng).
 
 **Giả lập trọn vòng như đề tài thật (15/11/2026):**

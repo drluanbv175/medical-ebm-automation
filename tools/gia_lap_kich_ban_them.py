@@ -1545,6 +1545,7 @@ def sap_g6_tron_vong() -> Dict[str, Dict[str, Any]]:
                            "ai_use_declared": True, "ai_tools": "bộ giả lập trọn vòng của hệ",
                            "ai_purpose": "soạn nháp và kiểm dây chuyền; tác giả đọc lại toàn văn",
                            "ai_declared_in_cover_letter": True, "ipd_sharing": False,
+                           "preprint_statement": "Bài chưa đăng ở kho bản thảo trước công bố",
                            **{k: True for k in ("cover_letter_no_duplicate_submission", "cover_letter_coi_declared",
                                                 "cover_letter_all_authors_approved",
                                                 "cover_letter_corresponding_contact", "cover_letter_preprint_status")}},

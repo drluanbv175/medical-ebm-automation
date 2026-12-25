@@ -791,6 +791,45 @@ def _package_files(
     return files
 
 
+#: khoá ở G9_checkpoint.json giữ băm các tệp nộp kèm mà `run_g9_auto.dung_tep_nop_kem` đã dựng: {tên tệp .md: băm}
+KHOA_BAM_NOP_KEM = "tep_nop_kem_may_dung_sha256"
+
+
+def tep_nop_kem_lech(study: str, out_dir: Path, files: Mapping[str, Optional[Path]],
+                     checkpoint: Mapping[str, Any]) -> list[str]:
+    """Tệp nộp kèm (bảng kiểm, thư gửi tạp chí) không còn khớp bài hiện tại, hoặc bản Word cũ hơn bản .md ⇒ câu báo. Tệp
+    tác giả tự soạn thì chỉ so bản Word (25/12/2026)."""
+    import ban_nop_g7 as BN  # noqa: PLC0415 — import lười
+    import thu_gui_tap_chi as TGTC  # noqa: PLC0415
+
+    bam = checkpoint.get(KHOA_BAM_NOP_KEM)
+    bam, ban_thao, ra = bam if isinstance(bam, Mapping) else {}, files.get("manuscript"), []
+    tap_chi = str(checkpoint.get("target_journal") or "")
+    bo_ngay = re.compile(r"\A[^\n]*\n")  # dòng đầu của thư là ngày viết
+
+    def dung(khoa: str) -> str:
+        if khoa == "cover_letter":
+            return TGTC.dung_thu(out_dir, study, tap_chi)
+        return BN.bang_kiem_nop_kem(ban_thao.read_text(encoding="utf-8"), out_dir, study)
+
+    for khoa, ten in (("reporting_checklist", "bảng kiểm"), ("cover_letter", "thư gửi tạp chí")):
+        tep = files.get(khoa)
+        if not (tep and ban_thao and tep.is_file() and ban_thao.is_file()):
+            continue
+        try:
+            cu = tep.read_text(encoding="utf-8")
+            if bam.get(tep.name) == _sha256(tep):
+                moi = dung(khoa)
+                if bo_ngay.sub("", moi) != bo_ngay.sub("", cu):
+                    ra.append(f"{ten} dựng từ bản thảo cũ hơn bản đang có")
+            word = tep.with_suffix(".docx")
+            if word.is_file() and BN.dau_trong_word(word) and BN.dau_trong_word(word) != BN.dau_ban_md(cu):
+                ra.append(f"bản Word của {ten} cũ hơn bản .md")
+        except Exception as exc:  # noqa: BLE001 — không dựng lại được ≠ khớp
+            ra.append(f"{ten}: không dựng lại được để so ({type(exc).__name__})")
+    return ra
+
+
 def _manifest(out_dir: Path, files: Mapping[str, Optional[Path]]) -> Dict[str, Any]:
     rows: Dict[str, Any] = {}
     for key, path in files.items():
@@ -1312,6 +1351,11 @@ def evaluate_study(
     )
     files = _package_files(study, out_dir, readiness)
     docs_ok, docs_evidence, internal_trace = _documents_clean(files)
+    lech = tep_nop_kem_lech(study, out_dir, files, checkpoint)
+    if lech:
+        docs_ok, docs_evidence = False, (f"{docs_evidence}; {'; '.join(lech)} — chạy python3 tools/run_g9_auto.py "
+                                         f"--study {study} --chi-tep-nop-kem (chỉ dựng lại hai tệp này, giữ gói liêm "
+                                         "chính tác giả đã điền)")
     rows.append(
         _criterion(
             "G9-AUTO-05",

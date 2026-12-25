@@ -3975,6 +3975,20 @@
     "nt:tai_lap": "mỗi trạng thái khoá đã neo truy lại được bằng commit git chứa neo"
    }
   },
+  "thu_gui_tap_chi.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "nop-bai-phan-hoi",
+   "cong": ["G9"],
+   "nhiem_vu": ["G9-T1"],
+   "viec": "dựng thư gửi tạp chí từ chính bài đã sinh, bằng ngôn ngữ của tạp chí",
+   "nguoi_dung_phu": ["co-van-tac-gia"],
+   "nguoi_kiem": ["dieu-phoi-g9"],
+   "chot_kiem": ["tests/test_tep_nop_kem_20261225.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "câu về bình duyệt, chấp thuận, công cụ AI chỉ lấy từ chỗ bài đã khai; chưa khai thì để ô chờ",
+    "nt:kiem_soat_cl": "số từ, số bảng, số hình, số tài liệu đếm trên bản gửi đi"
+   }
+  },
   "thu_muc_test_exports.py": {
    "pham_vi": "ngoai_pham_vi",
    "ly_do": "vệ sinh cây làm việc (F7 21/12/2026): nhận diện thư mục PYTEST-*/TEST-* trong exports/ để bộ quét cổng bỏ qua, dời thư mục test sót ra ngoài OneDrive có chạy thử; không phải công cụ một nhiệm vụ G0–G10, không đọc/ghi đề tài thật"

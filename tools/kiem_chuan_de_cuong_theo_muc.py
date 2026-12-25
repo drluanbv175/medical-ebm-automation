@@ -250,6 +250,7 @@ class KetQua:
     vi_tri: List[str] = field(default_factory=list)
     ly_do: str = ""
     nguyen_van: Optional[str] = None
+    noi_bao_cao: str = ""  # (K18) chương và đoạn báo cáo mục này — cột của bảng kiểm nộp kèm bài
 
 
 # ───────────────────────────── mẫu dùng chung ─────────────────────────────
@@ -1597,17 +1598,25 @@ def _tim(mau: str, don_vi: Sequence[Tuple[int, str]], nhan: bool = False, de_muc
     `khong_cung_cap_thong_tin`, luật dùng chung 23/11/2026) — trừ yếu tố NHÃN cấu trúc (`nhan`).
 
     02/12/2026: so khớp và xét mệnh đề trên DÒNG LOGIC (`phang_hoa_ngat_dong` — ngắt dòng mềm thành dấu cách, cùng
-    độ dài); số dòng của bằng chứng là dòng VẬT LÝ nơi lần khớp bắt đầu; `chi_o_nhan` vẫn xét cấu trúc dòng gốc."""
+    độ dài); số dòng của bằng chứng là dòng VẬT LÝ nơi lần khớp bắt đầu; `chi_o_nhan` vẫn xét cấu trúc dòng gốc.
+    25/12/2026: lần khớp bị loại vì mở ở một nhãn trống thì dò tiếp ngay sau chỗ mở đó, không nhảy qua hết lần khớp:
+    «**Kết cục nghiên cứu:**» rồi «*Kết cục chính:* … định nghĩa: …» từng bị coi là không có định nghĩa kết cục."""
+    bt = re.compile(mau, _C)
     for so, chu in don_vi:
         phang = phang_hoa_ngat_dong(chu)
-        for m in re.finditer(mau, phang, _C):
+        tu = 0
+        while tu <= len(phang) and (m := bt.search(phang, tu)):
+            tu = m.end() if m.end() > m.start() else m.end() + 1
             vi_tri = m.start() + (len(m.group(0)) - len(m.group(0).lstrip()))
             n = chu.count("\n", 0, vi_tri)
             dau_dong = phang.rfind("\n", 0, vi_tri) + 1
             cuoi_dong = phang.find("\n", vi_tri)
             dong_day = phang[dau_dong:cuoi_dong if cuoi_dong >= 0 else len(phang)]
             vt_dong = vi_tri - dau_dong
-            if not nhan and (o_trong_quanh(dong_day, vt_dong) or chi_o_nhan(chu, vi_tri, de_muc)
+            if not nhan and chi_o_nhan(chu, vi_tri, de_muc):
+                tu = vi_tri + 1
+                continue
+            if not nhan and (o_trong_quanh(dong_day, vt_dong)
                              or khong_cung_cap_thong_tin(dong_day, vt_dong, vt_dong + len(m.group(0).strip()))):
                 continue
             return f"dòng {so + n}: «{dong_day.split(chr(9) + '⟦')[0].strip()[:140]}»"

@@ -66,7 +66,7 @@ def _chay_g9(goc: Path, study: str, monkeypatch, *them: str) -> tuple[int, str]:
     ma, buf = 0, io.StringIO()
     try:
         with contextlib.redirect_stdout(buf):
-            G9A.main()
+            ma = int(G9A.main() or 0)
     except SystemExit as exc:
         ma = int(exc.code or 0)
     CS.xoa_dem()
@@ -110,6 +110,10 @@ def _de_tai_g9_that(tmp_path: Path, monkeypatch, thiet_ke: str = "cohort",
         p = out / ten
         _ghi(p, _dien_nhu_nguoi_that(p.read_text(encoding="utf-8")))
     ghi_checklist_bao_cao(out, study)
+    # 25/12/2026: tác giả sửa thư, bảng kiểm xong thì dựng lại hai bản Word; gói A10 đã điền phải còn nguyên
+    a10 = (out / f"G9_A10_AUTHOR_INTEGRITY_{study}.md").read_text(encoding="utf-8")
+    ma, _in = _chay_g9(goc, study, monkeypatch, "--chi-tep-nop-kem")
+    assert ma == 0 and (out / f"G9_A10_AUTHOR_INTEGRITY_{study}.md").read_text(encoding="utf-8") == a10, _in
     # A12 metadata: chạy check_citation_metadata như bước thật (chuỗi G7 đã có receipt rút bài cho PMID gốc).
     monkeypatch.setattr(CCM, "REPO_ROOT", goc)
     # 16/11/2026: A12 phủ MỌI PMID của tệp gói tới G9 (bản thảo, bản nhận xét, A9, SAP, tệp G9 — vd bảng kiểm chuẩn báo

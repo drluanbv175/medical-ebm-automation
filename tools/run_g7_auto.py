@@ -53,7 +53,7 @@ import unicodedata
 from datetime import datetime
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Iterable, Optional
 
 for _s_r4 in (_sys_r4.stdout, _sys_r4.stderr):
     try:
@@ -7928,6 +7928,10 @@ def lap_o_da_chot_g7(van: str, out_dir: Path, study: str) -> tuple[str, list[str
         if gia_tri and o in van:
             van = van.replace(o, gia_tri)
             da.append(ten)
+    if dong_kc and dong_kc in van:
+        # 25/12/2026: dòng kết cục chính đã ghi «định nghĩa: …» thì dòng «Định nghĩa biến cố» chỉ chép lại nguyên câu đó
+        # (55 trên 59 bài giả lập), kể cả ở bài mà kết cục là một số đo chứ không phải biến cố
+        van = re.sub(r"(?m)^\*Định nghĩa biến cố:\* " + re.escape(dinh_nghia) + r"[ \t.]*\n?", "", van)
     if phoi and re.match(r"không áp dụng\b", phoi, re.IGNORECASE):
         # 25/12/2026: nghiên cứu mô tả không có phơi nhiễm ⇒ Tóm tắt bỏ dòng này; lý do đã nêu ở Phương pháp §3
         van = re.sub(r"(?m)^\*\*(?:Intervention/Exposure|Intervention|Exposure):\*\* " + re.escape(phoi) + r"[ \t]*\n\n?", "",
@@ -8945,6 +8949,16 @@ def ha_chu_ten_thiet_ke_g7(ten: str) -> str:
     for rieng in _TEN_RIENG_THIET_KE:
         ra = re.sub(rf"(?<!\w){re.escape(rieng.lower())}(?!\w)", rieng, ra)
     return ra
+
+
+#: tên thiết kế tự nó đã là một loại nghiên cứu; thêm chữ «nghiên cứu» đằng trước là thừa
+_TEN_DA_LA_LOAI_RE = re.compile(r"\s*(?:thử nghiệm|tổng quan|phân tích gộp|báo cáo ca)\b", re.I)
+
+
+def loai_nghien_cuu_g7(ten: str) -> str:
+    """Cụm đứng sau «Đây là …» ở mục Loại nghiên cứu (25/12/2026): «nghiên cứu đoàn hệ», «thử nghiệm ngẫu nhiên đối
+    chứng». Bài từng in «Đây là nghiên cứu thử nghiệm…», «Đây là nghiên cứu tổng quan…» ở 20 trên 59 bài giả lập."""
+    return ("" if _TEN_DA_LA_LOAI_RE.match(ten) else "nghiên cứu ") + ten.strip()
 
 
 def _ha_dau_giua_cau(x: str) -> str:
@@ -12681,7 +12695,7 @@ def generate_manuscript(
         "",
         "**§1 Loại nghiên cứu và chuẩn báo cáo:**  ",
         # 22/11/2026: design_primary đã mở bằng «Nghiên cứu …» — câu cũ in «Đây là nghiên cứu Nghiên cứu Đoàn hệ…»
-        f"Đây là nghiên cứu {_ten_thiet_ke}, báo cáo theo chuẩn {reporting_std}{chuan_kem} "
+        f"Đây là {loai_nghien_cuu_g7(_ten_thiet_ke)}, báo cáo theo chuẩn {reporting_std}{chuan_kem} "
         f"(xem Phụ lục — Checklist {reporting_std}).  ",
         *([hon_hop_cau + "  "] if hon_hop_cau else []),
         "",
@@ -12989,12 +13003,17 @@ def ten_thiet_ke_g7(design_primary: str, bien_the: Optional[str], theo_cum: bool
     chuỗi của biến thể chỉ là KHUÔN phân tích (can thiệp có nhóm chứng không ngẫu nhiên chạy trên khuôn thuần tập), nên
     bản thảo từng tự gọi nghiên cứu bán thực nghiệm là «đoàn hệ (Cohort)» — sai tên thiết kế (STROBE 4, TREND 1).
     Biến thể có tên trong sổ `bien_the_thiet_ke.BIEN_THE` ⇒ dùng tên đó (viết hoa chữ đầu); không có ⇒ giữ tên G1.
+    Biến thể chỉ là phép phân tích (`ten_ghep`: đo lặp, nguy cơ cạnh tranh) ⇒ tên G1 rồi tới cụm đó (25/12/2026: bài
+    thuần tập có nguy cơ cạnh tranh không nêu mình là thuần tập, bài ngẫu nhiên đo lặp không nêu mình là ngẫu nhiên).
     `theo_cum` (23/12/2026): thử nghiệm ngẫu nhiên theo cụm phải tự gọi đúng tên (CONSORT cụm mục 1a, 1b)."""
     import bien_the_thiet_ke as BTTK  # noqa: PLC0415
 
     if theo_cum:
         return BTTK.RCT_THEO_CUM["ten"]
-    ten = str((BTTK.BIEN_THE.get(str(bien_the or "").strip()) or {}).get("ten") or "").strip()
+    muc = BTTK.BIEN_THE.get(str(bien_the or "").strip()) or {}
+    if muc.get("ten_ghep") and str(design_primary or "").strip():
+        return f"{str(design_primary).strip()}, {muc['ten_ghep']}"
+    ten = str(muc.get("ten") or "").strip()
     return CTB.hoa_dau(ten) if ten else design_primary
 
 
@@ -13039,11 +13058,10 @@ def ket_qua_k18_g7(md: str, design_code: str, bien_the: Optional[str] = None) ->
     Kết quả/Bàn luận «chưa đo»). Chỉ chấm THÂN bài: cắt từ phụ lục bảng kiểm trở đi (ô/ghi chú của chính phụ lục không
     được làm bản nộp thành «bản nháp»). K18 lỗi ⇒ {} (mọi dòng ghi «chưa đo được», không bao giờ ☑). `bien_the`: mã biến
     thể thiết kế (`bien_the_g7`) — chuẩn riêng của biến thể được chấm cùng."""
-    than = re.split(r"\n## PHỤ LỤC — CHECKLIST", "\n" + (md or ""), maxsplit=1)[0][1:]
     try:
         import tieu_chi_ban_thao as TCB  # noqa: PLC0415
 
-        kq = TCB.doi_chieu_ban_thao(than, design_code, bien_the=bien_the)
+        kq = TCB.doi_chieu_ban_thao(TCB.than_bai(md), design_code, bien_the=bien_the)
     except Exception:  # noqa: BLE001 — bảng kiểm không được chặn việc sinh bản thảo; vắng K18 ⇒ không đánh dấu đạt
         return {}
     ra: dict = {}
@@ -13053,8 +13071,10 @@ def ket_qua_k18_g7(md: str, design_code: str, bien_the: Optional[str] = None) ->
 
 
 def _k18_cua_muc(ds: Optional[dict], ma: str, chuan: str = "") -> list:
-    """Mục K18 ứng với mã bảng kiểm G7: trùng mã; SRQR «n» ⇔ «Sn»; mã gộp «6» ⇔ mọi mục con «6a», «6b»…"""
+    """Mục K18 ứng với mã bảng kiểm G7: trùng mã; SRQR «n» ⇔ «Sn»; mã gộp «6» ⇔ mọi mục con «6a», «6b»…; mã của phần mở
+    rộng không kém hơn «2a-NI» ⇔ «2a» (25/12/2026)."""
     ds = ds or {}
+    ma = re.sub(r"-NI$", "", ma)
     if ma in ds:
         return [ds[ma]]
     if chuan.startswith("SRQR") and f"S{ma}" in ds:
@@ -13078,7 +13098,8 @@ def o_trang_thai_k18(ds_kq: list) -> tuple[str, str]:
     if tt <= {"khong_ap_dung"}:
         return _DAU_KAD_K18, _ghi_chu_bang_kiem(ds_kq[0].ly_do or "K18: không áp dụng")
     if tt <= {"dat", "khong_ap_dung"}:
-        return DAU_DAT_K18, "K18: đạt trên bản thảo này"
+        noi = "; ".join(dict.fromkeys(r.noi_bao_cao for r in ds_kq if r.noi_bao_cao))
+        return DAU_DAT_K18, _ghi_chu_bang_kiem(noi) or "K18: đạt trên bản thảo này"
     if tt & {"thieu", "canh_bao"}:
         thieu = "; ".join(x for r in ds_kq for x in r.thieu) or "chưa đủ yếu tố"
         return _DAU_THIEU_K18, _ghi_chu_bang_kiem("K18 thiếu: " + thieu)
@@ -13098,7 +13119,7 @@ def _render_checklist_block(items: list, reporting_std: str, std_total_items: in
     header = (
         f"\n## PHỤ LỤC — CHECKLIST {reporting_std} "
         f"({std_total_items} mục tổng | trạng thái do K18 chấm trên bản thảo)\n\n"
-        "| Mục | Nội dung yêu cầu | Trạng thái (K18) | Ghi chú |\n"
+        "| Mục | Nội dung yêu cầu | Trạng thái (K18) | Nơi báo cáo, ghi chú |\n"
         "|-----|------------------|:------------:|--------|\n"
     )
     dem = {DAU_DAT_K18: 0, _DAU_THIEU_K18: 0, _DAU_KAD_K18: 0, _DAU_CHUA_DO_K18: 0}
@@ -13140,18 +13161,162 @@ def _render_checklist_block(items: list, reporting_std: str, std_total_items: in
 # PARAPHRASE (không chép nguyên văn — tránh vi phạm bản quyền JAMA) đúng các
 # mục Piaggio 2012 đã sửa/thêm so với CONSORT 2010 gốc.
 CONSORT_NI_EXTENSION_ITEMS: list[tuple[str, str, bool]] = [
-    ("1a-NI", "Tiêu đề PHẢI ghi rõ đây là thử nghiệm non-inferiority/equivalence (không chỉ 'randomised trial')", False),
-    ("1b-NI", "Tóm tắt nêu rõ giả thuyết NI/equivalence + margin, và kết quả diễn giải THEO margin đó", False),
-    ("2a-NI", "Bối cảnh: lý do CHỌN thiết kế NI/equivalence + bằng chứng điều trị đối chứng đã có hiệu quả", False),
-    ("2b-NI", "Mục tiêu: nêu rõ giả thuyết NI/equivalence, margin Δ VÀ biện minh lâm sàng cho margin đó", False),
-    ("4a-NI", "Người tham gia: đối chiếu quần thể thử nghiệm này với quần thể (các) thử nghiệm đã xác lập hiệu quả điều trị đối chứng", False),
-    ("5-NI",  "Can thiệp: điều trị đối chứng ở đây có GIỐNG (hoặc rất gần) với điều trị đối chứng trong (các) thử nghiệm đã xác lập hiệu quả không", False),
-    ("6a-NI", "Kết cục: nêu rõ kết cục nào kiểm định NI/equivalence, kết cục nào (nếu có) vẫn kiểm định superiority", False),
-    ("7a-NI", "Cỡ mẫu: NÊU RÕ cỡ mẫu tính theo tiêu chí NI/equivalence, margin Δ dùng để tính, VÀ nguồn/biện minh margin (KHÔNG bịa margin)", False),
-    ("12a-NI","Phương pháp thống kê: nêu rõ dùng khoảng tin cậy MỘT phía hay HAI phía để kết luận NI/equivalence", False),
-    ("17a-NI","Kết quả: trình bày khoảng tin cậy của kết cục NI/equivalence SO VỚI margin (khuyến nghị có hình minh họa CI-vs-margin)", False),
-    ("22-NI", "Diễn giải: bàn kết quả THEO giả thuyết NI/equivalence; nếu chuyển sang kết luận superiority, PHẢI biện minh rõ lý do chuyển", False),
+    # 25/12/2026: thêm mục 7b (Piaggio 2012 sửa 12 mục, bảng cũ có 11) và viết lại bằng tiếng Việt — khối này nằm trong
+    # phụ lục gửi kèm bài
+    ("1a-NI", "Tiêu đề ghi rõ đây là thử nghiệm không kém hơn hoặc tương đương", False),
+    ("1b-NI", "Tóm tắt nêu giả thuyết không kém hơn hoặc tương đương, biên, và diễn giải kết quả theo biên đó", False),
+    ("2a-NI", "Bối cảnh: lý do chọn thiết kế không kém hơn hoặc tương đương; bằng chứng điều trị đối chứng đã có hiệu "
+              "quả", False),
+    ("2b-NI", "Mục tiêu: giả thuyết không kém hơn hoặc tương đương, biên Δ và lý do lâm sàng của biên", False),
+    ("4a-NI", "Người tham gia có tương tự quần thể của thử nghiệm đã xác lập hiệu quả của điều trị đối chứng không",
+     False),
+    ("5-NI", "Điều trị đối chứng có giống (hoặc rất gần) điều trị ở thử nghiệm đã xác lập hiệu quả không", False),
+    ("6a-NI", "Kết cục nào kiểm định không kém hơn hoặc tương đương, kết cục nào kiểm định vượt trội; kết cục có giống "
+              "thử nghiệm đã xác lập hiệu quả không", False),
+    ("7a-NI", "Cỡ mẫu tính theo tiêu chí không kém hơn hoặc tương đương; biên Δ đã dùng và nguồn của biên", False),
+    ("7b-NI", "Phân tích giữa kỳ (nếu có): quy tắc dừng áp cho kết cục nào, có theo giả thuyết không kém hơn không",
+     False),
+    ("12a-NI", "Phương pháp thống kê: dùng khoảng tin cậy một phía hay hai phía để kết luận", False),
+    ("17a-NI", "Kết quả: khoảng tin cậy của kết cục so với biên (nên có hình)", False),
+    ("22-NI", "Diễn giải theo giả thuyết không kém hơn hoặc tương đương; nếu chuyển sang kết luận vượt trội thì nêu lý "
+              "do", False),
 ]
+#: khối bảng kiểm mà tiêu đề không mang tên chuẩn của K18 ⇒ tên chuẩn K18. 25/12/2026: khối không kém hơn không nối với
+#: K18 nên cả 11 dòng in «chưa đo được», trong khi K18 có tiêu chí cho phần mở rộng này từ 22/11/2026.
+_TEN_KHOI_SANG_K18 = (("Non-inferiority/Equivalence Extension", "CONSORT NI 2012"),)
+#: nhóm mục K18 không phải một chuẩn báo cáo có bảng kiểm gốc ⇒ không in thành khối gửi tạp chí
+KHONG_IN_KHOI = frozenset({"Việt Nam"})
+
+
+def chuan_cua_khoi_g7(tieu_de: str, ten_k18: Iterable[str]) -> str:
+    """Tên chuẩn K18 của một khối «## PHỤ LỤC — CHECKLIST …»; "" khi không có chuẩn nào ứng với tiêu đề."""
+    return (next((c for dau, c in _TEN_KHOI_SANG_K18 if dau in tieu_de), "")
+            or next((t for t in ten_k18 if t in tieu_de), ""))
+
+
+def _khoi_mo_rong_g7(chuan: str, loi: str, nguon: str, ds: Optional[dict]) -> str:
+    """Một khối «Bảng kiểm mở rộng bắt buộc» — cùng tiêu đề để `cap_nhat_bang_kiem_k18` chấm lại khi gỡ khung."""
+    than = "\n".join(_dong_bang_kiem_mo_rong(chuan, ds)) + "\n"
+    return (
+        "\n---\n"
+        f"\n### 📋 Bảng kiểm mở rộng bắt buộc: {chuan}\n"
+        f"\n> {loi} — trạng thái từng mục do K18 chấm trên bản thảo; đối chiếu thêm BẢNG KIỂM GỐC của {chuan}; KHÔNG "
+        "thay checklist chính ở trên.\n"
+        f"> Nguồn: {nguon or '[CẦN KIỂM CHỨNG NGUỒN CHÍNH THỨC — chưa có trích dẫn đã kiểm cho chuẩn này]'}\n"
+        f"\n| Mục bảng kiểm {chuan} (theo bảng kiểm gốc) | Ghi chú K18 | Trạng thái |\n"
+        "|---|---|---|\n"
+        + than
+    )
+
+
+#: 25/12/2026: tên đọc của chuẩn ở bài gửi đi và bảng kiểm gửi kèm. Tên trong máy («CONSORT Cluster 2012») không phải tên
+#: mà tạp chí hay nhóm tác giả chuẩn dùng; chuẩn không có ở đây giữ tên gốc (STROBE 2007, SQUIRE 2.0, CENT 2015…).
+TEN_DOC_CHUAN = {ten: f"phần mở rộng CONSORT 2010 cho {cho}" for ten, cho in (
+    ("CONSORT Cluster 2012", "thử nghiệm theo cụm"),
+    ("CONSORT NI 2012", "thử nghiệm không kém hơn và tương đương"),
+    ("CONSORT-SW 2018", "thử nghiệm bậc thang theo cụm"),
+    ("CONSORT crossover 2019", "thử nghiệm bắt chéo"),
+    ("CONSORT factorial 2023", "thử nghiệm giai thừa"),
+    ("CONSORT Pilot 2016", "thử nghiệm thí điểm và tính khả thi"))}
+
+
+def ten_doc_chuan_g7(chuan: str) -> str:
+    """Tên chuẩn viết trong bài gửi tạp chí."""
+    return TEN_DOC_CHUAN.get(chuan, chuan)
+
+
+def nguon_chuan_g7(chuan: str) -> str:
+    """Trích dẫn đã kiểm của một chuẩn báo cáo; "" khi sổ chưa có."""
+    import kiem_chuan_de_cuong_theo_muc as KCM  # noqa: PLC0415
+    import tieu_chi_ban_thao as TCB  # noqa: PLC0415
+    import tieu_chi_chuan_de_cuong as TC  # noqa: PLC0415
+
+    return KCM.NGUON_CHUAN.get(chuan) or TC.NGUON_CHUAN_THEM.get(chuan) or TCB.NGUON_CHUAN_BAN_THAO.get(chuan, "")
+
+
+def chuan_ban_gui_g7(k18: dict, design_code: str, bien_the: Optional[str] = None) -> list:
+    """Các chuẩn báo cáo áp cho bài theo thứ tự in: chuẩn chính của thiết kế trước, rồi các chuẩn áp thêm."""
+    chinh = chuan_bai_bao_bien_the_g7(design_code, bien_the) or CHUAN_K18_BANG_KIEM.get(design_code, "")
+    ten = [c for c in k18 if c not in KHONG_IN_KHOI]
+    return [c for c in ten if c == chinh] + [c for c in ten if c != chinh]
+
+
+def chuan_khai_chua_cham_g7(out_dir: Path, k18: dict, design_code: str, bien_the: Optional[str] = None) -> list:
+    """Chuẩn mở rộng đề tài đã khai ở G1 (`reporting_extensions`) mà K18 không chấm trên bài: chưa có tiêu chí."""
+    g1 = (_doc_json_g7(Path(out_dir) / "G1_checkpoint.json").get("design") or {}).get("reporting_extensions") or []
+    co = {**dict.fromkeys(k18, {"": None}), **dict.fromkeys(chuan_bi_thay_g7(design_code, bien_the), {"": None})}
+    return [str(c) for c in g1 if not _k18_chuan_mo_rong(str(c), co)]
+
+
+def _o_noi_bao_cao(r: Any) -> str:
+    """Ô cuối của bảng kiểm gửi tạp chí: nơi báo cáo, lý do không áp dụng, hoặc phần còn thiếu — viết cho biên tập
+    viên, không có chữ của bộ chấm."""
+    if r.trang_thai == "dat":
+        return r.noi_bao_cao or "Đã báo cáo"
+    if r.trang_thai == "khong_ap_dung":
+        khi = re.sub(r"^văn bản không có điều kiện: (?:khi )?", "", r.ly_do or "")
+        return f"Không áp dụng (mục dành cho trường hợp: {khi})" if khi else "Không áp dụng"
+    if r.trang_thai == "canh_bao":
+        return "Không báo cáo (chuẩn ghi mục này là khuyến nghị)"
+    if r.trang_thai == "thieu":
+        return "CHƯA BÁO CÁO: " + ("; ".join(r.thieu) or "chưa đủ yếu tố")
+    return "Tác giả đối chiếu mục này"
+
+
+#: phần của trích dẫn chuẩn chỉ để người trong hệ đối chiếu: PMID, bản giải thích đi kèm, ghi chú đính chính
+_GHI_CHU_NGUON_RE = re.compile(r"\s*\(PMID[^()]*\)|; (?:E&E|Publisher Correction)\b.*$")
+
+
+def bang_kiem_ban_gui_g7(k18: dict, design_code: str, bien_the: Optional[str] = None, cap: str = "###") -> str:
+    """Bảng kiểm của bản gửi tạp chí: mỗi chuẩn đúng một bảng, dựng thẳng từ K18 chấm trên chính bản đó (25/12/2026).
+
+    Vì sao không sửa lại phụ lục của bản làm việc: vá từng dòng làm 27/59 bài giả lập in hai lần một chuẩn (tiêu đề khối
+    đã đổi chữ nên bộ vá tưởng còn thiếu). Bảng kiểm gốc của CONSORT, STROBE, PRISMA có ba cột: mục, nội dung, nơi báo
+    cáo ⇒ bảng ở đây cũng vậy. Chuẩn đề tài đã khai mà K18 chưa có tiêu chí (tập mục rỗng, `chuan_khai_chua_cham_g7`) ⇒
+    một dòng nói rõ tác giả điền bảng kiểm gốc ở tệp riêng."""
+    ra: list = []
+    for chuan in chuan_ban_gui_g7(k18, design_code, bien_the):
+        ds, nguon = k18[chuan], _GHI_CHU_NGUON_RE.sub("", nguon_chuan_g7(chuan))
+        ra += [f"{cap} {CTB.hoa_dau(ten_doc_chuan_g7(chuan))}", ""] + ([f"Nguồn: {nguon}.", ""] if nguon else [])
+        if not ds:
+            ra += ["Bảng kiểm của chuẩn này do tác giả điền theo bản gốc, gửi ở tệp riêng.", ""]
+            continue
+        ra += ["| Mục | Nội dung yêu cầu | Nơi báo cáo trong bài |", "|---|---|---|"]
+        ra += [f"| {ma} | {_ghi_chu_bang_kiem(r.tieu_chi)} | {_ghi_chu_bang_kiem(_o_noi_bao_cao(r))} |"
+               for ma, r in ds.items()]
+        ad = [r for r in ds.values() if r.trang_thai != "khong_ap_dung"]
+        dat, kad = sum(r.trang_thai == "dat" for r in ad), len(ds) - len(ad)
+        ra += ["", f"Đã báo cáo {dat}/{len(ad)} mục áp dụng" + (f"; {kad} mục không áp dụng" if kad else "") + ".", ""]
+    return "\n".join(ra)
+
+
+def khoi_bang_kiem_con_thieu(k18: Optional[dict], phu_luc: str, chuan_chinh: str = "") -> str:
+    """Khối bảng kiểm cho mọi chuẩn K18 ĐÃ CHẤM trên bài mà phụ lục chưa in (25/12/2026, đo 59 bài giả lập: bài theo cụm
+    không có bảng CONSORT cho cụm, bài kèm phân tích chi phí không có CHEERS, bài định tính không có COREQ, bài hỗn hợp
+    thiếu cả GRAMMS, SRQR, COREQ — cổng G7 có chấm nhưng người đọc bài không thấy bảng kiểm). `chuan_chinh`: chuẩn của
+    khối ĐẦU phụ lục, vì tiêu đề khối đó có khi không mang tên K18 («STROBE + RECORD», «TRIPOD+AI»)."""
+    ten = [c for c in (k18 or {}) if c not in KHONG_IN_KHOI]
+    da_in = {chuan_chinh}
+    for d in phu_luc.split("\n"):
+        if d.startswith("## PHỤ LỤC — CHECKLIST"):
+            da_in.add(chuan_cua_khoi_g7(d, ten))
+        elif d.startswith("### 📋 Bảng kiểm mở rộng bắt buộc:"):
+            ngan = d.split(":", 1)[1].strip()
+            da_in |= {c for c in ten if _k18_chuan_mo_rong(ngan, {c: {"": None}})}
+    ra = ""
+    for c in ten:
+        if c not in da_in:
+            ra += _khoi_mo_rong_g7(c, "Chuẩn báo cáo áp thêm cho bài theo nội dung phần Phương pháp",
+                                   nguon_chuan_g7(c), k18[c])
+    return ra
+
+
+def chuan_bi_thay_g7(design_code: str, bien_the: Optional[str]) -> set:
+    """Chuẩn mà chuẩn riêng của biến thể thay hẳn (TARGET 2025 thay STROBE, RECORD): K18 không chấm nên không in khối."""
+    import tieu_chi_ban_thao as TCB  # noqa: PLC0415
+
+    return {x for ten, _n in chuan_bien_the_ban_thao(design_code, bien_the)
+            for x in TCB.THAY_BAI_BAO_BOI_BIEN_THE.get(ten, ())}
 
 
 def generate_checklist(
@@ -13210,7 +13375,8 @@ def generate_checklist(
     if "economic" in specialist_modules and design_code != "economic":
         econ_std, econ_total = REPORTING_CHECKLISTS["economic"]
         econ_items = CHECKLIST_ITEMS["economic"]
-        econ_block, _econ_auto, _econ_total = _render_checklist_block(econ_items, econ_std, econ_total)
+        econ_block, _econ_auto, _econ_total = _render_checklist_block(econ_items, econ_std, econ_total,
+                                                                      k18.get(econ_std), econ_std)
         block += (
             "\n---\n"
             "\n> ℹ️ Đề tài có cấu phần **kinh tế y tế** cộng thêm (specialist_modules "
@@ -13223,7 +13389,7 @@ def generate_checklist(
         ni_block, _ni_auto, _ni_total = _render_checklist_block(
             CONSORT_NI_EXTENSION_ITEMS,
             "CONSORT Non-inferiority/Equivalence Extension (Piaggio 2012, JAMA;308(24):2594-2604)",
-            len(CONSORT_NI_EXTENSION_ITEMS),
+            len(CONSORT_NI_EXTENSION_ITEMS), k18.get("CONSORT NI 2012"), "CONSORT NI 2012",
         )
         # 24/11/2026 (giả lập rct_ni, G7-AUTO-09): biên in theo quy ước số tiếng Việt («Δ=0,1»), không float thô
         margin_note = (f"margin Δ={QDSK.viet_so(margin)}" if margin is not None
@@ -13236,9 +13402,13 @@ def generate_checklist(
         )
         block += ni_block
 
-    block += khoi_bang_kiem_mo_rong(reporting_extensions or [], k18)
-    block += khoi_bang_kiem_bien_the(design_code, bien_the, k18, [*(reporting_extensions or []), chuan_chinh])
-    return block
+    # 25/12/2026: chuẩn khai ở G1 mà chuẩn của biến thể đã thay (RECORD khi bài theo TARGET 2025) ⇒ không in khối: bản
+    # thảo từng kèm một bảng RECORD chỉ có dòng «chưa đo được»
+    thay = dict.fromkeys(chuan_bi_thay_g7(design_code, bien_the), {"": None})
+    mo_rong = [c for c in reporting_extensions or [] if not _k18_chuan_mo_rong(str(c), thay)]
+    block += khoi_bang_kiem_mo_rong(mo_rong, k18)
+    block += khoi_bang_kiem_bien_the(design_code, bien_the, k18, [*mo_rong, chuan_chinh])
+    return block + khoi_bang_kiem_con_thieu(k18, block, chuan_chinh)
 
 
 def chuan_bien_the_ban_thao(design_code: str, bien_the: Optional[str]) -> list:
@@ -13272,17 +13442,8 @@ def khoi_bang_kiem_bien_the(design_code: str, bien_the: Optional[str], k18: Opti
     for chuan, nguon in chuan_bien_the_ban_thao(design_code, bien_the):
         if chuan.casefold() in co:
             continue
-        than = "\n".join(_dong_bang_kiem_mo_rong(chuan, _k18_chuan_mo_rong(chuan, k18))) + "\n"
-        ra += (
-            "\n---\n"
-            f"\n### 📋 Bảng kiểm mở rộng bắt buộc: {chuan}\n"
-            f"\n> Chuẩn báo cáo RIÊNG của biến thể thiết kế «{ten_bt}» (G1 `bien_the_thiet_ke`) — trạng thái từng mục do "
-            f"K18 chấm trên bản thảo; đối chiếu thêm BẢNG KIỂM GỐC của {chuan}; KHÔNG thay checklist chính ở trên.\n"
-            f"> Nguồn: {nguon or '[CẦN KIỂM CHỨNG NGUỒN CHÍNH THỨC — chưa có trích dẫn đã kiểm cho chuẩn này]'}\n"
-            f"\n| Mục bảng kiểm {chuan} (theo bảng kiểm gốc) | Ghi chú K18 | Trạng thái |\n"
-            "|---|---|---|\n"
-            + than
-        )
+        ra += _khoi_mo_rong_g7(chuan, f"Chuẩn báo cáo RIÊNG của biến thể thiết kế «{ten_bt}» (G1 `bien_the_thiet_ke`)",
+                               nguon, _k18_chuan_mo_rong(chuan, k18))
     return ra
 
 
@@ -13329,7 +13490,7 @@ def cap_nhat_bang_kiem_k18(md: str, design_code: str, bien_the: Optional[str] = 
         if d.startswith("## "):
             khoi = None
             if d.startswith("## PHỤ LỤC — CHECKLIST"):
-                ten = chuan_chinh if not da_gap_chinh else next((t for t in k18 if t in d), "")
+                ten = chuan_chinh if not da_gap_chinh else chuan_cua_khoi_g7(d, k18)
                 khoi, da_gap_chinh, dem = ("chinh", ten), True, {}
         elif d.startswith("### 📋 Bảng kiểm mở rộng bắt buộc:"):
             khoi = ("mo_rong", d.split(":", 1)[1].strip())
@@ -13367,7 +13528,13 @@ def cap_nhat_bang_kiem_k18(md: str, design_code: str, bien_the: Optional[str] = 
             continue
         ra.append(d)
         i += 1
-    return "\n".join(ra), doi
+    moi = "\n".join(ra)
+    them = khoi_bang_kiem_con_thieu(k18, moi, chuan_chinh) if da_gap_chinh else ""
+    if them:  # đặt trước dòng kết của bản thảo («---», «Cần bác sĩ kiểm chứng.»), sau khối bảng kiểm cuối
+        m = re.search(r"\n+---\n+(?:\*\[BẢN NHÁP TỰ ĐỘNG[^\n]*|Cần bác sĩ kiểm chứng\.?)\s*$", moi)
+        vi = m.start() if m else len(moi.rstrip("\n"))
+        moi, doi = moi[:vi] + "\n" + them.rstrip("\n") + moi[vi:], doi + them.count("\n| ")
+    return moi, doi
 
 
 def khoi_bang_kiem_mo_rong(reporting_extensions: list, k18: Optional[dict] = None) -> str:
@@ -13381,18 +13548,8 @@ def khoi_bang_kiem_mo_rong(reporting_extensions: list, k18: Optional[dict] = Non
     ra = ""
     for chuan in reporting_extensions:
         nguon = _S.NGUON_CHUAN_MO_RONG.get(str(chuan).upper())
-        ds = _k18_chuan_mo_rong(str(chuan), k18)
-        than = "\n".join(_dong_bang_kiem_mo_rong(str(chuan), ds)) + "\n"
-        ra += (
-            "\n---\n"
-            f"\n### 📋 Bảng kiểm mở rộng bắt buộc: {chuan}\n"
-            "\n> Chuẩn báo cáo CỦA ĐỀ TÀI (G1 `reporting_extensions`) — trạng thái từng mục do K18 chấm trên bản thảo; "
-            f"đối chiếu thêm BẢNG KIỂM GỐC của {chuan}; KHÔNG thay checklist chính ở trên.\n"
-            f"> Nguồn: {nguon or '[CẦN KIỂM CHỨNG NGUỒN CHÍNH THỨC — chưa có trích dẫn đã kiểm cho chuẩn này]'}\n"
-            f"\n| Mục bảng kiểm {chuan} (theo bảng kiểm gốc) | Ghi chú K18 | Trạng thái |\n"
-            "|---|---|---|\n"
-            + than
-        )
+        ra += _khoi_mo_rong_g7(str(chuan), "Chuẩn báo cáo CỦA ĐỀ TÀI (G1 `reporting_extensions`)", nguon or "",
+                               _k18_chuan_mo_rong(str(chuan), k18))
     return ra
 
 

@@ -451,7 +451,7 @@ HOP_DONG_VAO: Dict[str, Dict[str, Truong]] = {
         "ai_use_declared": _CO, "ai_declared_in_cover_letter": _CO, "ipd_sharing": _CO,
         "cover_letter_all_authors_approved": _CO, "cover_letter_coi_declared": _CO,
         "cover_letter_corresponding_contact": _CO, "cover_letter_no_duplicate_submission": _CO,
-        "cover_letter_preprint_status": _CO,
+        "cover_letter_preprint_status": _CO,  # câu khai cụ thể ở `preprint_statement` (chữ, in vào thư gửi tạp chí)
     },
     "G9": {
         "n_authors": _nguyen(1, "run_g9_auto (so sánh n_authors > 1)"),

@@ -983,6 +983,9 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
     # chuỗi (MD hai mẫu ở một thời điểm bỏ phí các lần đo lặp và tương quan trong người).
     "repeated_measures": {
         "ten": "nghiên cứu có kết cục đo lặp lại (repeated measures — mô hình hỗn hợp)",
+        # 25/12/2026: đây là tên phép phân tích, chưa phải tên thiết kế. Bản thảo ghép cụm này sau tên thiết kế của
+        # mã chuỗi (`run_g7_auto.ten_thiet_ke_g7`): CONSORT 1a và STROBE 4 đòi nêu đúng tên thiết kế
+        "ten_ghep": "kết cục đo lặp lại (mô hình hỗn hợp)",
         "ma_chuoi": ("rct", "cohort"),
         "chuan_bao_cao": (),
         "ghi_chu_chuan": ("báo cáo theo chuẩn của mã chuỗi (CONSORT 2025 cho thử nghiệm ngẫu nhiên; STROBE cho "
@@ -1435,6 +1438,7 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
     # duyệt; 1 − Kaplan–Meier ước lượng QUÁ tỷ lệ mắc tích luỹ — Austin 2016, PMID 26858290).
     "competing_risks": {
         "ten": "nghiên cứu thời gian đến biến cố có nguy cơ cạnh tranh (competing risks — mô hình Fine–Gray)",
+        "ten_ghep": "phân tích thời gian đến biến cố có nguy cơ cạnh tranh (mô hình Fine–Gray)",
         "ma_chuoi": ("cohort", "rct"),
         "chuan_bao_cao": (),
         "ghi_chu_chuan": ("báo cáo theo chuẩn của mã chuỗi (STROBE cho thuần tập; CONSORT 2025 cho thử nghiệm ngẫu "
@@ -2323,13 +2327,13 @@ BIEN_THE["genetic_association"] = {
                                   "(STREGA 2009 mục 12g)"),
             # 17/12/2026 — ba mục của Bảng 1 STREGA đối chiếu ở bản Eur J Epidemiol (PMC2764094): mục 3, 12i/16d/17b,
             # 12j (STREGA rời mức «chỉ cảnh báo», K17 chặn)
-            ("bao_cao_dau_hay_nhan_rong", "Báo cáo đầu tiên hay nhân rộng — nêu rõ nghiên cứu là báo cáo ĐẦU TIÊN về "
-                                          "liên quan di truyền này, một nỗ lực NHÂN RỘNG liên quan đã công bố, hay cả "
+            ("bao_cao_dau_hay_nhan_rong", "Báo cáo đầu tiên hay nhân rộng — nêu rõ nghiên cứu là báo cáo đầu tiên về "
+                                          "liên quan di truyền này, một nỗ lực nhân rộng liên quan đã công bố, hay cả "
                                           "hai; nhân rộng thì nêu tiêu chí coi là nhân rộng thành công (STREGA 2009 "
                                           "mục 3)"),
             ("nhieu_so_sanh", "Nhiều so sánh và dương tính giả — cách kiểm soát nguy cơ dương tính giả khi có nhiều "
                               "kiểm định (từ nhiều mô hình di truyền, hoặc từ việc khảo sát hơn một biến thể), "
-                              "hoặc nêu rõ không hiệu chỉnh và lý do; kế hoạch báo cáo kết quả của MỌI mô hình đã chạy "
+                              "hoặc nêu rõ không hiệu chỉnh và lý do; kế hoạch báo cáo kết quả của mọi mô hình đã chạy "
                               "(STREGA 2009 mục 12i, 16d, 17b)"),
             ("quan_he_ho_hang", "Quan hệ họ hàng giữa các đối tượng — cách đánh giá, hiệu chỉnh hoặc loại trừ người "
                                 "có quan hệ huyết thống với nhau, kèm lý do (STREGA 2009 mục 12j)")),

@@ -87,7 +87,7 @@ _NOI_DUNG: Dict[str, Dict[str, str]] = {
         "dõi của họ được kiểm duyệt (censor) ở lần liên lạc cuối."),
     "case_control": _strobe(
         "bệnh–chứng", "OR hiệu chỉnh", "2,10 (KTC 95% 1,30–3,40)",
-        "Số ca và số chứng theo từng mức phơi nhiễm trình bày ở Bảng 2.",
+        "Phơi nhiễm gặp ở 2/3 ca (66,7%) và 1/3 chứng (33,3%).",
         "Đây là nghiên cứu bệnh–chứng với ca bệnh mới mắc, hồi cứu phơi nhiễm trước khi mắc bệnh. Tiêu chuẩn chọn: "
         "người từ 18 tuổi điều trị ngoại trú. Ca bệnh được xác định "
         "theo định nghĩa ca (chẩn đoán bệnh Z xác nhận tại phòng khám); nhóm chứng được chọn từ người đến khám cùng cơ "
@@ -202,7 +202,7 @@ _NOI_DUNG: Dict[str, Dict[str, str]] = {
         "ket_qua": "\n\n".join((
             "Sơ đồ luồng người tham gia trình bày số người có và không có kết cục.",
             "Số biến cố trong tập phát triển trình bày ở Bảng 2.",
-            "Chỉ số C 0,78 (KTC 95% 0,70–0,86); hiệu năng theo nhóm giới và tuổi trình bày ở Bảng 3.")),
+            "Chỉ số C 0,78 (KTC 95% 0,70–0,86); theo nhóm giới, chỉ số C là 0,77 ở nữ và 0,79 ở nam.")),
         "ban_luan": "\n\n".join((
             "Trong nghiên cứu này, chỉ số C của mô hình là 0,78 (KTC 95% 0,70–0,86), tương tự các mô hình đã công "
             "bố [2,3].",
