@@ -676,18 +676,20 @@ def test_i2_mang_luoi_in_phan_tram():
 
 
 @pytest.mark.parametrize("giu", ["RoB 2 hai người", "HbA1c dưới 7%", "McNemar bắt cặp", "SMS nhắc", "A so với B",
-                                 "T-score", "ĐN2", "PubMed và Embase"])
+                                 "T-score", "ĐN2", "PubMed và Embase", "Charlson (điểm)", "Cox có trọng số",
+                                 "Helicobacter pylori", "Việt Nam"])
 def test_mot_ham_ha_chu_dau_cho_moi_noi(giu):
     """25/12/2026: năm trong sáu hàm hạ chữ in «hbA1c», «roB 2»; nay cả sáu gọi `quyet_dinh_da_chot.ha_chu_dau`."""
     import ban_nop_g7 as BN
     import hop_dong_sap as HD
+    import khung_bieu_bang as KBB
     import quyet_dinh_da_chot as QD
     import run_g2_auto as G2
     import run_g7_auto as G7
     import sinh_de_cuong_nop_hoi_dong as SDC
 
     for ham in (QD.ha_chu_dau, G7._ha_chu_dau, G2._chu_thuong_dau, SDC._nhan_giua_cau, SDC._thuong, HD._ha_chu_dau,
-                BN._ha_dau):
+                BN._ha_dau, G7._ha_dau, KBB._thuong_dau):
         assert ham(giu) == giu, ham
         assert ham("Can thiệp chính") == "can thiệp chính" and ham("Ở nhóm nữ") == "ở nhóm nữ" and ham("") == ""
 

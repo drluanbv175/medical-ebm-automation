@@ -1079,7 +1079,7 @@ def _phuong_phap_g6(kq: dict, dau_cau: bool = False) -> str:
         t = t[:900].rsplit("; ", 1)[0]
     if dau_cau:
         return t[:1].upper() + t[1:]
-    return _ha_chu_dau(t) if any(c.isalpha() and ord(c) > 127 for c in t.split(" ", 1)[0].replace("–", "")) else t
+    return _ha_chu_dau(t)
 
 
 def _dong_canh_bao_g6(*nguon: Any, nhan: str = "G6 cảnh báo gắn với số ở trên") -> list[str]:
@@ -8909,11 +8909,9 @@ def _bo_ve_khoang_trong_lap(boi_canh: str, khoang_trong: str) -> str:
 
 
 def _ha_dau(x: str) -> str:
-    """Hạ chữ hoa đầu câu khi ghép vào giữa câu — trừ từ viết tắt/tên riêng có chữ hoa SAU ký tự đầu («RoB 2»,
-    «PubMed», «McNemar»: 11/12/2026, lượt trọn vòng NMA in «roB 2 hai người độc lập» ở bảng kiểm soát sai lệch)."""
-    x = str(x or "").strip()
-    dau = x.split(maxsplit=1)[0] if x else ""
-    return x[0].lower() + x[1:] if (len(x) > 1 and x[0].isupper() and not any(c.isupper() for c in dau[1:])) else x
+    """Hạ chữ hoa đầu câu khi ghép vào giữa câu, giữ từ viết tắt và tên riêng («RoB 2», «PubMed», «McNemar»: 11/12/2026,
+    lượt trọn vòng NMA in «roB 2 hai người độc lập» ở bảng kiểm soát sai lệch). 25/12/2026: gọi hàm chung."""
+    return _ha_chu_dau(x)
 
 
 #: tên người, tên kỹ thuật trong tên thiết kế — giữ chữ hoa khi hạ chữ thường cả cụm (24/12/2026: bài ngẫu nhiên Mendel

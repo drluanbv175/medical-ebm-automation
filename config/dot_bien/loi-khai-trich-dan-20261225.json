@@ -197,7 +197,7 @@
    "ma": "LKD-LUOI-CUT",
    "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] câu văn kết bằng «chữ…» bị báo",
    "tep": "tools/ban_nop_g7.py",
-   "cu": "\n                       or not chu.lstrip().startswith(\"|\") and _CAU_CUT.search(chu)):",
+   "cu": "\n                       or _CAU_CUT.search(chu)):",
    "moi": "):",
    "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_luoi_chan_bat_ten_bien_may_va_cau_cut"
   },
@@ -205,8 +205,8 @@
    "ma": "LKD-LUOI-CUT-BANG",
    "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] «…» trong ô bảng không bị báo",
    "tep": "tools/ban_nop_g7.py",
-   "cu": "or not chu.lstrip().startswith(\"|\") and _CAU_CUT",
-   "moi": "or _CAU_CUT",
+   "cu": "_CAU_CUT = re.compile(r\"\\w…\\s*[*_]*$\")",
+   "moi": "_CAU_CUT = re.compile(r\"\\w…\")",
    "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_luoi_chan_bat_ten_bien_may_va_cau_cut"
   },
   {

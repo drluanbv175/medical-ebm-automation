@@ -1506,7 +1506,7 @@ def _ma_phan_tich(out_dir: Path) -> List[str]:
 
 
 _CHU_KHONG_DAU = re.compile(r"uo|ie|ye|uu|eu|^gioi$")
-_CAU_CUT = re.compile(r"\w…\s*[*_]*$")
+_CAU_CUT = re.compile(r"\w…\s*[*_]*$")  # dòng bảng kết bằng «|» nên không khớp
 
 
 def _ten_bien_may(out_dir: Path, study: str) -> List[str]:
@@ -1538,7 +1538,7 @@ def chu_cua_he_con_lai(sach: str, ma: Sequence[str] = ()) -> List[str]:
             bo = d.startswith(TIEU_DE_TLTK)
         chu = re.sub(r"\]\([^()\s]+\)", "]", d)
         if not bo and (_CHU_CUA_HE.search(chu) or bt_ma and bt_ma.search(chu)
-                       or not chu.lstrip().startswith("|") and _CAU_CUT.search(chu)):
+                       or _CAU_CUT.search(chu)):
             ra.append(d.strip())
     return ra
 

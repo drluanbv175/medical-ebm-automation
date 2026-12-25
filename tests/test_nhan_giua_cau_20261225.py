@@ -41,6 +41,34 @@ def test_luat_ha_chu_dau_theo_vi_tri(truoc, nhan, dung):
     assert QD.nhan_giua_cau(nhan, truoc) == dung
 
 
+@pytest.mark.parametrize("nhan", [
+    "Morisky (điểm)", "Charlson", "Barthel", "Rankin sửa đổi", "Bristol", "Helicobacter pylori", "Doppler động mạch",
+    "Cox có trọng số", "Poisson vững", "«Charlson»", "Việt Nam", "Hoa Kỳ", "Nhật Bản", "Hà Nội", "pH máu", "K+ máu"])
+def test_ten_rieng_giua_cau_giu_chu_hoa(nhan):
+    """Bản sửa sáng 25/12 hạ chữ đầu của mọi nhãn giữa câu, nên tên người, tên loài sẽ in «charlson», «helicobacter»."""
+    assert QD.ha_chu_dau(nhan) == nhan and QD.nhan_giua_cau(nhan, "hiệu chỉnh theo ") == nhan
+
+
+@pytest.mark.parametrize("nhan", [
+    "Natri máu", "Kali máu", "Hemoglobin (g/dL)", "Cholesterol toàn phần", "Metformin", "Statin", "Empagliflozin",
+    "Alen còn lại", "Vắc-xin cúm", "Logistic đa biến", "Bootstrap 1000 lần",  # từ mượn, tên chất
+    "Odds dùng thuốc", "Hazard tỷ lệ", "Log-odds tuyến tính", "Palindrome không xác định được", "Lipoprotein(a)",
+    # danh từ đứng trước tên riêng
+    "Miền Bắc", "Người Kinh", "Thứ Hai", "Bệnh Parkinson", "Thang Morisky", "Điểm Apgar", "Nhóm A",
+    # âm tiết nhiều nguyên âm
+    "Khuỷu tay", "Nghiêng trái", "Xoáy", "Quyết định", "Giết mổ", "Ý định bỏ thuốc", "Ưu tiên",
+    "Tuổi ≥ 18; Đái tháo đường típ 2"])
+def test_danh_tu_chung_giua_cau_viet_thuong(nhan):
+    assert QD.ha_chu_dau(nhan) == nhan[:1].lower() + nhan[1:]
+
+
+def test_ho_so_hoi_dong_ha_chu_bang_ham_chung():
+    """Hai bộ sinh hồ sơ Hội đồng từng tự hạ chữ cái đầu: «BVQY175 cấp» thành «bVQY175 cấp»."""
+    for tep in ("ho_so_hdd_bvqy175.py", "ho_so_dtcs_bvqy175.py"):
+        van = (ROOT / "tools" / tep).read_text(encoding="utf-8")
+        assert "[0].lower() +" not in van and "QD.ha_chu_dau(" in van, tep
+
+
 def test_ban_nhap_g7_ha_nhan_giua_cau_va_giu_o_dau_o_bang():
     ra = G7.gan_ten_bien(["Mô hình hiệu chỉnh theo `tuoi`, `gioi` và `ha_vao`.", "| `tuoi` | 1,03 |",
                           "`tuoi` là yếu tố tiên lượng."], NHAN)

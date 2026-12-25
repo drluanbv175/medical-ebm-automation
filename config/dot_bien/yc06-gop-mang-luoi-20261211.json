@@ -501,8 +501,8 @@
    "ma": "NMA-HA-DAU",
    "chot": "[G7] hạ chữ đầu câu không hạ từ viết tắt («RoB 2»)",
    "tep": "tools/run_g7_auto.py",
-   "cu": "not any(c.isupper() for c in dau[1:])",
-   "moi": "not x[1].isupper()",
+   "cu": "    return _ha_chu_dau(x)\n",
+   "moi": "    return str(x or \"\")[:1].lower() + str(x or \"\")[1:]\n",
    "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
   },
   {

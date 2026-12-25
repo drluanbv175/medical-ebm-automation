@@ -104,14 +104,54 @@ def _gp(meta: Mapping[str, Any], cong: str) -> Dict[str, Any]:
     return dict(v) if isinstance(v, Mapping) else {}
 
 
+_AM_TIET_VIET = re.compile(
+    r"(?:ngh|ng|nh|gh|gi|kh|ph|qu|th|tr|ch|[bcdđghklmnpqrstvx])?"
+    r"[aàáảãạăằắẳẵặâầấẩẫậeèéẻẽẹêềếểễệiìíỉĩịoòóỏõọôồốổỗộơờớởỡợuùúủũụưừứửữựyỳýỷỹỵ]{1,3}(?:ch|ng|nh|[cmnpt])?",
+    re.IGNORECASE)
+#: chất, thuốc, thuật ngữ và từ mượn là danh từ chung dù không viết theo âm tiết tiếng Việt ⇒ giữa câu vẫn viết thường
+_TU_MUON_CHUNG = frozenset(
+    "natri kali canxi calci clo clorua magie magnesi phospho phosphat bicarbonat oxy acid axit alen alel gen "
+    "enzym virus cholesterol glucose lactat creatinin creatinine albumin hematocrit bilirubin troponin fibrinogen "
+    "insulin vitamin hormon homocystein procalcitonin amylase lipase transaminase aspirin metformin warfarin "
+    "heparin digoxin morphin opioid paracetamol corticoid stress test video laser stent catheter vaccin vaccine "
+    "marker biomarker robot internet email online web app smartphone chatbot placebo protocol biopsy palindrome "
+    "genotype haplotype odds hazard log risk rate ratio bias logistic spline probit logit bootstrap jackknife "
+    "kappa alpha beta gamma delta sigma tau lambda meta baseline propensity score per post intention complete "
+    "case control cluster cohort trial crossover washout block run sandwich forest funnel plot nomogram lasso "
+    "ridge boosting gradient dataset data software".split())
+_DUOI_TEN_CHAT = re.compile(
+    r"[a-z]*(?:protein|lipid|glycerid|globine?|ferritin|steroid|statin|sartan|pril|olol|dipine?|gliptin|gliflozin|glutide?"
+    r"|prazole?|xaban|gatran|cillin|mycin|floxacin)", re.IGNORECASE)
+_HAI_CHU_DAU = re.compile(r"\s*([^\W\d_]+(?:[-–/][^\W\d_]+)*)(?:\s+([^\W\d_]+))?")
+#: danh từ đứng trước tên riêng («Miền Bắc», «Người Kinh», «Thứ Hai») ⇒ chính nó là từ thường, giữa câu viết thường
+_DANH_TU_DUNG_TRUOC = frozenset(
+    "miền vùng phía khu tỉnh thành quận huyện xã phường khoa phòng ban viện trường tuyến nhóm người dân tiếng thuốc "
+    "thang điểm bệnh giới loại mức kiểu thứ chủ quý tháng mùa đạo hội".split())
+
+
+def _la_ten_rieng(dau: str, hai: str) -> bool:
+    """Cụm mở đầu bằng tên người, tên loài hay tên nơi. Nhận theo hình: chữ đầu không phải âm tiết tiếng Việt cũng không
+    phải từ mượn chung («Charlson», «Helicobacter», «Cox»), hoặc hai âm tiết đầu cùng viết hoa («Việt Nam», «Hoa Kỳ»).
+    Chữ lạ thì giữ như người khai đã viết: thừa một chữ hoa nhẹ hơn viết sai tên người."""
+    la = [m for m in re.split(r"[-–/]", dau) if not _AM_TIET_VIET.fullmatch(m)]
+    if la:
+        return not any(m.casefold() in _TU_MUON_CHUNG or _DUOI_TEN_CHAT.fullmatch(m) for m in la)
+    return (len(hai) > 1 and hai[0].isupper() and hai[1:].islower() and bool(_AM_TIET_VIET.fullmatch(hai))
+            and dau.lower() not in _DANH_TU_DUNG_TRUOC)
+
+
 def ha_chu_dau(cum: Any) -> str:
     """Hạ chữ đầu để ghép cụm vào giữa câu. GIỮ khi từ đầu là chữ viết tắt hoặc tên riêng có chữ hoa hay chữ số bên
-    trong («SMS», «HbA1c», «RoB 2», «McNemar», «ĐN2»), là nhãn một chữ cái («A so với B») hay dạng «T-score».
+    trong («SMS», «HbA1c», «RoB 2», «McNemar», «ĐN2»), là nhãn một chữ cái («A so với B») hay dạng «T-score», hoặc là
+    tên riêng («Charlson», «Việt Nam» — `_la_ten_rieng`).
 
     25/12/2026 (đọc bài gộp mạng lưới như phản biện: «roB 2 hai người độc lập»): sáu hàm hạ chữ ở năm tệp mỗi hàm một
     luật, năm hàm in «hbA1c», «roB 2»; bảy chỗ khác hạ vô điều kiện nên in cả «sMS». Nay một hàm cho mọi nơi."""
     x = str(cum or "")
     tu = x.split(maxsplit=1)[0] if x.strip() else ""
+    chu = _HAI_CHU_DAU.match(unicodedata.normalize("NFC", x[:80]))
+    if chu and tu[:1].isupper() and _la_ten_rieng(chu[1], chu[2] or ""):
+        return x
     giu = any(c.isupper() or c.isdigit() for c in tu[1:]) or (tu[:1].isascii() and not tu[1:2].isalpha())
     return x if giu else x[:1].lower() + x[1:]
 

@@ -455,10 +455,9 @@ def _ten_phan_tich(s: str) -> str:
 
 def _thuong_dau(s: str) -> str:
     """Hạ chữ cái đầu khi nó không mở đầu một viết tắt («Việc không…» → «việc không…»; «UACR…» giữ nguyên)."""
-    s = str(s or "")
-    dau = s.split(" ", 1)[0]
-    s = s[:1].lower() + s[1:] if len(dau) > 1 and dau.isalpha() and dau[1:].islower() else s
-    return s.replace("chủ Nhật", "chủ nhật")  # nhãn mức «Chủ Nhật» của bộ biến
+    import quyet_dinh_da_chot as QD  # noqa: PLC0415
+
+    return QD.ha_chu_dau(s).replace("chủ Nhật", "chủ nhật")  # nhãn mức «Chủ Nhật» của bộ biến
 
 
 def _bo_ngoac_noi_bo(s: str) -> str:

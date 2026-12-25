@@ -213,8 +213,8 @@
       "ma": "DT-PP-TEN-RIENG",
       "chot": "[Đọc bản sạch như phản biện 24/12] giữ chữ hoa của tên riêng đầu câu phương pháp",
       "tep": "tools/run_g7_auto.py",
-      "cu": "return _ha_chu_dau(t) if any(c.isalpha() and ord(c) > 127 for c in t.split(\" \", 1)[0].replace(\"–\", \"\")) else t",
-      "moi": "return _ha_chu_dau(t)",
+      "cu": "    return _ha_chu_dau(t)\n",
+      "moi": "    return t[:1].lower() + t[1:]\n",
       "test": "tests/test_doc_bai_dac_thu_20261224.py::test_cau_phuong_phap_tron_menh_de"
     },
     {

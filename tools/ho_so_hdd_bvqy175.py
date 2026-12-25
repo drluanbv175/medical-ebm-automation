@@ -116,6 +116,7 @@ import can_cu_dao_duc as CCDD  # noqa: E402
 import chuan_trinh_bay as CTB  # noqa: E402 — cửa ra Word chung (06/12/2026)
 import ho_so_nguon_chung as HSC  # noqa: E402
 import md2docx_vn as M2D  # noqa: E402
+import quyet_dinh_da_chot as QD  # noqa: E402
 
 try:
     import docx  # type: ignore
@@ -1167,7 +1168,7 @@ def ap_nguon_chung(du_lieu: dict, n: HSC.NguonDeTai, nguon: dict[str, str], ghi_
     ttc = n.thong_tin_chung
     noi, tgian = HSC.co(ttc.get("Đơn vị thực hiện")), HSC.co(ttc.get("Thời gian thực hiện"))
     if noi and tgian:
-        dat("don_mau4.dia_diem_thoi_gian", f"{noi}; {tgian[0].lower() + tgian[1:]}",
+        dat("don_mau4.dia_diem_thoi_gian", f"{noi}; {QD.ha_chu_dau(tgian)}",
             "đề cương nộp — Thông tin chung về đề tài")
 
     if n.chu_nhiem_ho_ten:

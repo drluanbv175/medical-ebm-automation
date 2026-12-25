@@ -96,6 +96,70 @@
    "cu": "    return QD.ha_chu_dau(nhan)\n",
    "moi": "    return nhan\n",
    "test": "tests/test_nhan_giua_cau_20261225.py::test_chu_thich_hinh_ha_nhan_giua_cau"
+  },
+  {
+   "ma": "NGC-TEN-RIENG",
+   "chot": "[Nhãn giữa câu 25/12] tên người, tên loài đứng đầu nhãn giữ chữ hoa",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "tu[:1].isupper() and _la_ten_rieng(chu[1], chu[2] or \"\")",
+   "moi": "False",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_ten_rieng_giua_cau_giu_chu_hoa"
+  },
+  {
+   "ma": "NGC-TU-MUON",
+   "chot": "[Nhãn giữa câu 25/12] tên chất và từ mượn vẫn viết thường giữa câu",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "        return not any(m.casefold() in _TU_MUON_CHUNG or _DUOI_TEN_CHAT.fullmatch(m) for m in la)\n",
+   "moi": "        return True\n",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_danh_tu_chung_giua_cau_viet_thuong"
+  },
+  {
+   "ma": "NGC-TEN-NUOC",
+   "chot": "[Nhãn giữa câu 25/12] tên nước hai âm tiết giữ chữ hoa",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "    return (len(hai) > 1 and hai[0].isupper()",
+   "moi": "    return (False and hai[0].isupper()",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_ten_rieng_giua_cau_giu_chu_hoa"
+  },
+  {
+   "ma": "NGC-DANH-TU-TRUOC",
+   "chot": "[Nhãn giữa câu 25/12] «Miền Bắc», «Người Kinh» giữa câu viết «miền», «người»",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "dau.lower() not in _DANH_TU_DUNG_TRUOC",
+   "moi": "dau",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_danh_tu_chung_giua_cau_viet_thuong"
+  },
+  {
+   "ma": "NGC-AM-TIET",
+   "chot": "[Nhãn giữa câu 25/12] âm tiết ba nguyên âm vẫn là tiếng Việt",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "yỳýỷỹỵ]{1,3}(?:",
+   "moi": "yỳýỷỹỵ]{1,2}(?:",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_danh_tu_chung_giua_cau_viet_thuong"
+  },
+  {
+   "ma": "NGC-HO-SO-HDD",
+   "chot": "[Nhãn giữa câu 25/12] hồ sơ Hội đồng hạ chữ bằng hàm chung",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "{QD.ha_chu_dau(tgian)}",
+   "moi": "{tgian[0].lower() + tgian[1:]}",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_ho_so_hoi_dong_ha_chu_bang_ham_chung"
+  },
+  {
+   "ma": "NGC-DUOI-CHAT",
+   "chot": "[Nhãn giữa câu 25/12] tên thuốc nhận theo đuôi (-gliflozin, -statin…) viết thường giữa câu",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "m.casefold() in _TU_MUON_CHUNG or _DUOI_TEN_CHAT.fullmatch(m)",
+   "moi": "m.casefold() in _TU_MUON_CHUNG",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_danh_tu_chung_giua_cau_viet_thuong"
+  },
+  {
+   "ma": "NGC-CHU-LIEN",
+   "chot": "[Nhãn giữa câu 25/12] «Tuổi ≥ 18; Đái tháo đường» không phải tên riêng hai âm tiết",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "(?:\\s+([^\\W\\d_]+))?\")",
+   "moi": "(?:[\\W\\d]+([^\\W\\d_]+))?\")",
+   "test": "tests/test_nhan_giua_cau_20261225.py::test_danh_tu_chung_giua_cau_viet_thuong"
   }
  ]
 }
