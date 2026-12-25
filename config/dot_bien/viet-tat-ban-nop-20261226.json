@@ -77,8 +77,8 @@
    "ma": "LV-DOC-NGUOC-NGOAC",
    "chot": "[Lời văn bản gửi 26/12] đọc ngược cả dạng «(OR; KTC 95%)»",
    "tep": "tools/viet_tat_ban_nop.py",
-   "cu": "            chu = re.sub(rf\"(?i:{n}) \\({v}; \", f\"{vt} (\", chu)\n",
-   "moi": "",
+   "cu": "            chu = re.sub(rf\"(?i:{n}) \\({v}; \", f\"{vt} (\", chu)",
+   "moi": "            chu = str(chu)",
    "test": "tests/test_viet_tat_ban_nop_20261226.py::test_doc_nguoc_ra_dung_cau_cua_bo_sinh"
   },
   {

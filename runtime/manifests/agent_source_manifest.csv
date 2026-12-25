@@ -60,7 +60,7 @@ path,sha256,size_bytes
 
 .claude/agents/giam-khao-cong.md,4d2d4d8a5a543d022a9e7476eeea5571cc4e2fbb6f4869226c492a4d4d5c56b2,15824
 
-.claude/agents/hieu-dinh-song-ngu.md,962b893be1a77672e072aa20e53df68f4057aa027acbb31d9f2fa0bfc3ad21aa,22501
+.claude/agents/hieu-dinh-song-ngu.md,ce0fa8a078cee9dffb0cf4540f4a505959c21a41fefd234eee2568d802765cc3,22703
 
 .claude/agents/huong-dan-lam-sang.md,f5eb4584221f51edbb01583728148d014984046917886b08c2675355f0b6f9e4,26263
 
@@ -134,4 +134,4 @@ path,sha256,size_bytes
 
 .claude/agents/trong-tai-tranh-bien.md,f1d2453110afe19d45aaf22a0cf67b0b6d30e48617019723fb54b67b9a8b7bd6,14071
 
-.claude/agents/viet-ban-thao.md,34dcf14ce58b11c3d91b2ef705c1ed6864f286803e60813b5769240b6b51bf33,153066
+.claude/agents/viet-ban-thao.md,2e296f27865311fafd54e3133516df2a477291edb1ae04dc562525aca5542908,153879
