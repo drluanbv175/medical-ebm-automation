@@ -1,0 +1,30 @@
+{
+ "ma": "TD-20261225-v2-145",
+ "phien_ban": 2,
+ "luc": "2026-12-25T09:18:49Z",
+ "ly_do": "Mẫu khó cho phép đo hình và phép thử cho ba chỗ đã sửa của bộ vẽ (tên cách đặt trọng số ca–thuần tập, nhãn chỉ báo dài, ô Log-rank của khuôn lệnh G6), để đột biến của các chỗ này đều bị bắt ở cả hai phông",
+ "tep": [
+  "config/dot_bien/hinh-doc-duoc-20261225.json",
+  "tests/test_hinh_doc_duoc_20261225.py",
+  "tests/test_hinh_dung_noi_dung_20261225.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "24c44651"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "68bf8da7"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "79810e65"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

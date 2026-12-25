@@ -1,0 +1,28 @@
+{
+ "ma": "TD-20261225-v2-143",
+ "phien_ban": 2,
+ "luc": "2026-12-25T09:18:49Z",
+ "ly_do": "Bộ kiểm nhanh trước khi đẩy nạp cả bộ phép thử trong điều kiện giấu R và SPSS như máy chạy CI, khi có tệp .py đổi hoặc xoá; không thu được phép thử nào thì báo chưa đo được",
+ "tep": [
+  "config/dot_bien/kiem-nhanh-truoc-day-20261216.json",
+  "tests/test_kiem_nhanh_truoc_day_20261216.py",
+  "tools/kiem_nhanh_truoc_day.py",
+  ".claude/agents/dieu-phoi-nghien-cuu.md",
+  "runtime/manifests/agent_source_manifest.csv"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "08620197"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "f2cd59c9"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
