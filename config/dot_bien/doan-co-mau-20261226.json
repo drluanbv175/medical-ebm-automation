@@ -30,7 +30,7 @@
    "chot": "[Đoạn Cỡ mẫu 26/12] ngoặc không phải đơn vị thì không nhận",
    "tep": "tools/co_mau_bien_the.py",
    "cu": "_DON_VI_KHAI = re.compile(r\"\\((%|điểm",
-   "moi": "_DON_VI_KHAI = re.compile(r\"\\(([A-Z]{5}|%|điểm",
+   "moi": "_DON_VI_KHAI = re.compile(r\"\\(([^()]+|%|điểm",
    "test": "tests/test_doan_co_mau_tinh_lai_duoc_20261226.py::test_don_vi_doc_tu_loi_khai"
   },
   {

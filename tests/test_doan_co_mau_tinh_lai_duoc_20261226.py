@@ -40,7 +40,10 @@ KIEM_SOAT = {"name": "Kiểm soát huyết áp", "measure": "Huyết áp trung b
     (HA, ("mmHg", "tháng")), (TY_LE_THANG, ("điểm phần trăm", "tháng")), (LIEU, ("", "ngày")),
     (KIEM_SOAT, ("", "tháng")), ({"measure": "Điểm hài lòng", "type": "liên tục"}, ("", "")), (None, ("", "")),
     ({"measure": "Lọc cầu thận ước tính (mL/phút/1,73 m²)", "type": "liên tục"}, ("mL/phút/1,73 m²", "")),
-    ({"measure": "Mô hình hiệu chỉnh giá trị nền (ANCOVA)", "type": "liên tục"}, ("", ""))])
+    ({"measure": "Mô hình hiệu chỉnh giá trị nền (ANCOVA)", "type": "liên tục"}, ("", "")),
+    # kết cục nhị phân dựng trên một số đo có đơn vị: hiệu số là hiệu hai tỷ lệ, không phải mmHg
+    ({"measure": "Người có huyết áp tâm thu dưới 140 (mmHg)", "type": "nhị phân", "timepoint": "Tháng 6"},
+     ("", "tháng"))])
 def test_don_vi_doc_tu_loi_khai(kc, ra):
     assert CMB.don_vi_ket_cuc(kc) == ra
 
