@@ -127,7 +127,7 @@ def test_danh_dau_phan_nhom_la_yeu_to_du_bao_ke_ca_qua_bien_gia():
     assert P.du_bao(hang, "y", CHIEU, theo_nhom=["tinh"])["hieu_nang_theo_nhom"][0]["trong_mo_hinh"] is False
 
 
-@pytest.mark.skipif(CR.tim_r() is None, reason="máy không có R")
+@pytest.mark.skipif(not CR.ung_vien_rscript(), reason="máy không có Rscript")
 def test_doi_chieu_voi_r_that(tmp_path):
     """Mọi số của bảng (C, O/E, Brier, độ dốc ở từng mức, kể cả người thiếu phân nhóm) phải khớp pROC và glm của R."""
     hang = [{**h, "gioi": None if i % 50 == 0 else h["gioi"]} for i, h in enumerate(_hang())]
