@@ -43,6 +43,7 @@ BASE = TOOLS.parent
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
+import chuan_trinh_bay as CTB  # noqa: E402
 import hop_dong_sap as HD  # noqa: E402 — bộ đọc SAP duy nhất
 
 KHOA_NGUON = "_nguon_quyet_dinh_da_chot"
@@ -104,10 +105,7 @@ def _gp(meta: Mapping[str, Any], cong: str) -> Dict[str, Any]:
     return dict(v) if isinstance(v, Mapping) else {}
 
 
-_AM_TIET_VIET = re.compile(
-    r"(?:ngh|ng|nh|gh|gi|kh|ph|qu|th|tr|ch|[bcdđghklmnpqrstvx])?"
-    r"[aàáảãạăằắẳẵặâầấẩẫậeèéẻẽẹêềếểễệiìíỉĩịoòóỏõọôồốổỗộơờớởỡợuùúủũụưừứửữựyỳýỷỹỵ]{1,3}(?:ch|ng|nh|[cmnpt])?",
-    re.IGNORECASE)
+_AM_TIET_VIET = CTB.AM_TIET_VIET
 #: chất, thuốc, thuật ngữ và từ mượn là danh từ chung dù không viết theo âm tiết tiếng Việt ⇒ giữa câu vẫn viết thường
 _TU_MUON_CHUNG = frozenset(
     "natri kali canxi calci clo clorua magie magnesi phospho phosphat bicarbonat oxy acid axit alen alel gen "

@@ -1561,7 +1561,7 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         },
     },
     "count_outcome": {
-        "ten": "thử nghiệm ngẫu nhiên kết cục ĐẾM (số biến cố mỗi người) phân tích bằng hồi quy nhị thức âm",
+        "ten": "thử nghiệm ngẫu nhiên kết cục đếm (số biến cố mỗi người) phân tích bằng hồi quy nhị thức âm",
         "ma_chuoi": ("rct",),
         "chuan_bao_cao": (),
         "ghi_chu_chuan": "báo cáo theo CONSORT 2025 của mã chuỗi",
@@ -1611,7 +1611,7 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         },
     },
     "method_agreement": {
-        "ten": "nghiên cứu cắt ngang ĐỒNG THUẬN hai phương pháp đo (Bland–Altman, ngưỡng chấp nhận định trước)",
+        "ten": "nghiên cứu cắt ngang đồng thuận hai phương pháp đo (Bland–Altman, ngưỡng chấp nhận định trước)",
         "ma_chuoi": ("cross_sectional",),
         "chuan_bao_cao": (_GRRAS,),
         "ghi_chu_chuan": "báo cáo theo GRRAS 2011 kèm phần áp dụng của STROBE (cắt ngang) của mã chuỗi",

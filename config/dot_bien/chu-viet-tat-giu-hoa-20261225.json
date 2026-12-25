@@ -1,0 +1,109 @@
+{
+ "ghi_chu": "25/12/2026 — hạ chữ in hoa nhấn mạnh không làm hỏng chữ viết tắt và tên riêng: một hàm chung cho cửa ra, bản thảo, đề cương nộp; bảng đầu đề cương giữ Fine–Gray, IPTW, Delphi.",
+ "dot_bien": [
+  {
+   "ma": "VT-HAI-LA-CHU-VIET-TAT",
+   "chot": "[Chữ viết tắt 25/12] «HAI» đứng riêng là chữ viết tắt",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": " )|(?<=TRONG ))HAI|HAI(?= \" + _SAU_SO_HAI + r\")\"",
+   "moi": " )|(?<=TRONG ))HAI|HAI\"",
+   "test": "tests/test_giu_chu_viet_tat_20261225.py::test_hai_bo_sinh_giu_chu_viet_tat"
+  },
+  {
+   "ma": "VT-THU-TU",
+   "chot": "[Chữ viết tắt 25/12] «THỨ TƯ» là số thứ tự",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "r\"|(?<=[Tt][Hh][Ứứ] )TƯ|GIAI",
+   "moi": "r\"|GIAI",
+   "test": "tests/test_giu_chu_viet_tat_20261225.py::test_hai_bo_sinh_giu_chu_viet_tat"
+  },
+  {
+   "ma": "VT-KHONG-PHAI-AM-TIET",
+   "chot": "[Chữ viết tắt 25/12] từ không đọc được thành âm tiết là chữ viết tắt",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "_VIET_TAT_GIONG_AM_TIET or not am_tiet.fullmatch(tu)",
+   "moi": "_VIET_TAT_GIONG_AM_TIET",
+   "test": "tests/test_giu_chu_viet_tat_20261225.py::test_hai_bo_sinh_giu_chu_viet_tat"
+  },
+  {
+   "ma": "VT-DANH-SACH",
+   "chot": "[Chữ viết tắt 25/12] chữ viết tắt trùng mặt chữ một âm tiết",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "    return tu in _VIET_TAT_GIONG_AM_TIET or not am_tiet",
+   "moi": "    return not am_tiet",
+   "test": "tests/test_giu_chu_viet_tat_20261225.py::test_cua_ra_chung_giu_chu_viet_tat"
+  },
+  {
+   "ma": "VT-KHONG-AI",
+   "chot": "[Chữ viết tắt 25/12] «KHÔNG AI» là đại từ",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "if _VE_KHONG_DAU_RE.match(s, i) or (tu == \"AI\" and",
+   "moi": "if _VE_KHONG_DAU_RE.match(s, i) or (tu == \"\" and",
+   "test": "tests/test_giu_chu_viet_tat_20261225.py::test_cua_ra_chung_giu_chu_viet_tat"
+  },
+  {
+   "ma": "VT-VAN-KHONG-DAU",
+   "chot": "[Chữ viết tắt 25/12] vần không dấu của tiếng Việt",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "_AM_TIET_KHONG_DAU if tu.replace(\"Đ\", \"D\").isascii() else AM_TIET_VIET",
+   "moi": "AM_TIET_VIET",
+   "test": "tests/test_giu_chu_viet_tat_20261225.py::test_cua_ra_chung_giu_chu_viet_tat"
+  },
+  {
+   "ma": "VT-CUA-RA",
+   "chot": "[Chữ viết tắt 25/12] cửa ra chung xét từng từ trong cụm",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "            if giu_hoa_viet_tat(s2, i, t[0]):",
+   "moi": "            if False:",
+   "test": "tests/test_giu_chu_viet_tat_20261225.py::test_cua_ra_chung_giu_chu_viet_tat"
+  },
+  {
+   "ma": "VT-HO-TEN",
+   "chot": "[Chữ viết tắt 25/12] họ tên viết hoa có chữ CAO",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": " or (neo == {\"CAO\"} and len(tu) > 1 and tu[0] in _HO_VIET):",
+   "moi": ":",
+   "test": "tests/test_giu_chu_viet_tat_20261225.py::test_cua_ra_chung_giu_chu_viet_tat"
+  },
+  {
+   "ma": "VT-DAU-CAU",
+   "chot": "[Chữ viết tắt 25/12] đầu câu giữ chữ hoa",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "if s2[i + k] != ch and not (dau_cau and i + k == m.start()):",
+   "moi": "if s2[i + k] != ch:",
+   "test": "tests/test_giu_chu_viet_tat_20261225.py::test_cua_ra_chung_giu_chu_viet_tat"
+  },
+  {
+   "ma": "VT-BAN-THAO",
+   "chot": "[Chữ viết tắt 25/12] bản thảo giữ chữ viết tắt có chữ Đ, Ư",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if not m[0].isascii() and CTB.giu_hoa_viet_tat(van, m.start(), m[0]):",
+   "moi": "        if False:",
+   "test": "tests/test_giu_chu_viet_tat_20261225.py::test_hai_bo_sinh_giu_chu_viet_tat"
+  },
+  {
+   "ma": "VT-DE-CUONG",
+   "chot": "[Chữ viết tắt 25/12] đề cương nộp giữ chữ viết tắt có chữ Đ",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "return w if viet_tat or w.isascii()",
+   "moi": "return w if w.isascii()",
+   "test": "tests/test_giu_chu_viet_tat_20261225.py::test_hai_bo_sinh_giu_chu_viet_tat"
+  },
+  {
+   "ma": "VT-BANG-DAU",
+   "chot": "[Chữ viết tắt 25/12] bảng đầu đề cương giữ tên riêng của thiết kế",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "{_hoa_dau(_ha_hoa_nhan_manh(ten_thiet_ke(n))) or CHAM}",
+   "moi": "{ten_thiet_ke(n).capitalize() or CHAM}",
+   "test": "tests/test_giu_chu_viet_tat_20261225.py::test_bang_dau_de_cuong_giu_ten_rieng_cua_thiet_ke"
+  },
+  {
+   "ma": "VT-TIEU-DE-SAP",
+   "chot": "[Chữ viết tắt 25/12] tiêu đề kế hoạch phân tích giữ chữ viết tắt",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "lambda x: x[0] if x[0] in _GIU_HOA else x[0].lower(), t)",
+   "moi": "lambda x: x[0].lower(), t)",
+   "test": "tests/test_giu_chu_viet_tat_20261225.py::test_tieu_de_ke_hoach_phan_tich_giu_chu_viet_tat"
+  }
+ ]
+}

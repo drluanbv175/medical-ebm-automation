@@ -7516,6 +7516,8 @@ def ha_chu_nhan_manh_g7(van: str) -> str:
     def _ha(m: Any) -> str:
         if any(a <= m.start() < b for a, b in bo):
             return m.group(0)
+        if not m[0].isascii() and CTB.giu_hoa_viet_tat(van, m.start(), m[0]):
+            return m.group(0)
         truoc = van[:m.start()].rstrip(" *«“\"(")
         w = m.group(0).lower()
         return w[:1].upper() + w[1:] if not truoc or truoc[-1] in ".!?\n" else w

@@ -132,7 +132,7 @@
   {
    "ma": "NGC-AM-TIET",
    "chot": "[Nhãn giữa câu 25/12] âm tiết ba nguyên âm vẫn là tiếng Việt",
-   "tep": "tools/quyet_dinh_da_chot.py",
+   "tep": "tools/chuan_trinh_bay.py",
    "cu": "yỳýỷỹỵ]{1,3}(?:",
    "moi": "yỳýỷỹỵ]{1,2}(?:",
    "test": "tests/test_nhan_giua_cau_20261225.py::test_danh_tu_chung_giua_cau_viet_thuong"

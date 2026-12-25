@@ -219,7 +219,8 @@ def _ha_hoa_nhan_manh(s: str) -> str:
         w = m.group(0)
         # 18/11/2026: cụm IN HOA có chữ số là MÃ (ĐN2, MT1…), không phải chữ nhấn mạnh — bản cũ hạ «ĐN2» (có «Đ» ngoài
         # ASCII) thành «Đn2» trong đề cương BTM, lệch nhãn «ĐN2» của kế hoạch phân tích.
-        return w if w in _GIU_HOA or w.isascii() or any(c.isdigit() for c in w) else w.lower()
+        viet_tat = any(CTB.giu_hoa_viet_tat(m.string, m.start(), p) for p in w.split("-") if p)
+        return w if viet_tat or w.isascii() or any(c.isdigit() for c in w) else w.lower()
     return re.sub(r"(?<![\w-])[A-ZÀ-ỸĐ][A-ZÀ-ỸĐ0-9-]+(?![\w-])",
                   lambda m: _mot(m) if m.group(0) == m.group(0).upper() and m.group(0) != m.group(0).lower()
                   else m.group(0), CTB.ha_ve_khong_dau(s))
@@ -562,7 +563,9 @@ def tieu_de_sap(sap_text: str) -> Dict[int, str]:
             ra[int(m.group(1))] = ""
             continue
         t = {"TRUSTWORTHINESS": "Độ tin cậy của kết quả định tính"}.get(t.upper(), t)
-        ra[int(m.group(1))] = (t[:1] + t[1:].lower()) if t.isupper() else t
+        if t.isupper():
+            t = _hoa_dau(re.sub(r"[\wÀ-ỹ]+", lambda x: x[0] if x[0] in _GIU_HOA else x[0].lower(), t))
+        ra[int(m.group(1))] = t
     return ra
 
 
@@ -3686,7 +3689,7 @@ def thong_tin_chung(n: Nguon) -> List[str]:
              # 22/11/2026 (SPIRIT 2025 mục 3b): địa chỉ liên hệ của đơn vị chủ trì — địa chỉ tổ chức, không phải PII
              *([f"| Địa chỉ liên hệ của đơn vị chủ trì | {lam_sach(adm.get('dia_chi_don_vi_chu_tri')) or CHAM} |"]
                if _co(adm.get("dia_chi_don_vi_chu_tri")) or n.thiet_ke == "rct" else []),
-             f"| Thiết kế | {ten_thiet_ke(n).capitalize() or CHAM} |",
+             f"| Thiết kế | {_hoa_dau(_ha_hoa_nhan_manh(ten_thiet_ke(n))) or CHAM} |",
              *([f"| Nguồn số liệu | {_hoa_dau(nguon_do_chinh(n))} |"] if nguon_do_chinh(n) else []),
              f"| Thời gian thực hiện | {thoi_gian or CHAM} |",
              f"| Kinh phí | {lam_sach(n.meta.get('budget') or n.s('resources', 'budget')) or CHAM} |",
