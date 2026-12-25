@@ -351,6 +351,9 @@ def test_so_nguoi_duoc_phan_tich_noi_mot_lan():
             khong_thieu]
     ra = BN._gon_so_nguoi_phan_tich(khac)
     assert "Số người được phân tích: 780   " in ra and any("780/786" in d for d in ra), "số khác nhau thì giữ cả hai"
+    con_thieu = ["Đủ dữ liệu mọi biến phân tích (complete case): 780/786 (99,2%)   ",
+                 "Không người nào thiếu dữ liệu ở các biến của mô hình trong số 780 người được phân tích.  "]
+    assert any("780/786" in d for d in BN._gon_so_nguoi_phan_tich(con_thieu)), "sáu người thiếu thì phải còn nói"
 
 
 @pytest.mark.parametrize("bo_ba, k", [
