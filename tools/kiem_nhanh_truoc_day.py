@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""KIỂM NHANH TRƯỚC KHI ĐẨY — bắt lỗi CƠ HỌC trong vòng 1 phút thay vì chờ CI 40–90 phút (16/12/2026).
+"""KIỂM NHANH TRƯỚC KHI ĐẨY — bắt lỗi CƠ HỌC trong 1–3 phút thay vì chờ CI 40–90 phút (16/12/2026).
 
 VÌ SAO CÓ
 =========
@@ -25,10 +25,12 @@ LÀM GÌ
        `config/dot_bien/*.json`: khoá đủ, mã duy nhất, mỗi `cu` khớp ĐÚNG MỘT chỗ) · manifest
        (`scripts/regenerate_agent_manifest.py --check`) · quan_tri_agent (hai bước đầu của
        `scripts/run_offline_ci.sh`) · kiem_soat_thay_doi (`khoa_he_thong.kiem_thay_doi`, cùng tập trạng thái
-       chấp nhận với `tests/test_khoa_he_thong_rang_buoc_20261210.py`) · he_that (các test «hệ THẬT» từng
+       chấp nhận với `tests/test_khoa_he_thong_rang_buoc_20261210.py`) · nap_test (`pytest --collect-only` cả bộ như
+       CI, giấu R và SPSS: một tệp không nạp được làm dừng cả mảnh bộ thử) · he_that (các test «hệ THẬT» từng
        làm CI đỏ: sổ phân công công cụ, tiêu chuẩn agent, nguyên tắc cổng, sổ chuẩn, manifest, sổ đột biến).
      • goc: bien_dich · da_nen (`tools/kiem_tuong_thich_da_nen.py`, đỏ khi mã ≥ 2 như CI) · dinh_tuyen_agent
-       (`tools/verify_agent_routing.py --strict`) · suc_khoe_agent (`tools/kiem_suc_khoe_agent.py`) · ban_sao (nhắc
+       (`tools/verify_agent_routing.py --strict`) · suc_khoe_agent (`tools/kiem_suc_khoe_agent.py`) · quet_cay (các
+       phép thử quét CẢ CÂY mã: đỏ vì một tệp mới bất kỳ, nên chạy «phép thử liên quan» không gặp) · ban_sao (nhắc
        🟡 khi bản công cụ này ở hai repo lệch nhau — KHÔNG chặn).
   4. Fail-closed: công cụ con chết/hết giờ ⇒ ĐỎ; công cụ con in dấu lỗi (🔴, «✗ », «SỔ LỆCH», Traceback) mà mã thoát 0
      ⇒ ĐỎ (bắt lớp lỗi «kiểm sổ in lỗi mà mã thoát 0»). Công cụ/test vắng ở commit được kiểm, thiếu ruff/pytest, không
@@ -131,8 +133,27 @@ NUT_HE_THAT_Y_KHOA = (
     "tests/test_doi_chieu_nguon_g0_20261216.py::test_chot_noi_dung_g0_khong_keo_thu_vien_api_vao_chuoi_cong",
 )
 
+# Phép thử của repo gốc quét CẢ CÂY mã. Một tệp mới ở đâu cũng làm chúng đỏ, mà tên chúng không dính gì tới tệp đó, nên
+# người sửa chạy «phép thử liên quan» sẽ không gặp. 25/12/2026: PR gốc 952 đỏ cả ba lane vì đúng một phép thử loại này
+# (công cụ mới ghi cứng `~/.claude`). Cả danh sách chạy khoảng 10 giây.
+NUT_QUET_CAY_GOC = (
+    "tools/test_thu_muc_claude_20261222.py::test_khong_con_cho_nao_ghi_cung_thu_muc_cau_hinh",
+    "tools/test_email_lien_he_20260927.py::test_khong_email_ca_nhan_viet_cung_trong_ma",
+    "tools/test_an09_khong_track_trang_thai_harness_20261003.py::test_khong_tep_trang_thai_harness_nao_bi_track",
+    "tools/test_kin_mang_mo_rong_20261212.py::test_khong_tep_nao_o_tools_nhap_socket_c_truc_tiep",
+    "tools/test_kin_mang_chot_ket_noi_20261212.py::test_moi_tep_trong_so_chot_va_ho_ket_noi_deu_kin_mang",
+    "tools/test_endnote_ket_noi_20261019.py::test_khong_chuoi_lenh_nao_chua_delete_record",
+    "tools/test_endnote_doc_khong_khoa_20261222.py::test_khong_cong_cu_nao_khac_mo_thang_thu_vien",
+    "tools/test_cong_toan_van_tuong_phi_20261015.py::test_moi_noi_goi_truyen_nguyen_van_html",
+    "tools/test_lenh_kiem_rut_bai_co_co_20261223.py::test_moi_huong_dan_deu_mang_co",
+    "tools/test_obsidian_bases_20261202.py::"
+    "test_khong_cong_cu_hay_chot_nao_con_noi_duong_dan_vault_bang_ten_thu_muc_cu",
+)
+
 # Môi trường hermetic giống `scripts/run_offline_ci.sh` (không khoá API, chặn mạng, nguồn giả).
 MOI_TRUONG_OFFLINE = {"MRAQ_OFFLINE_CI": "1", "USE_MOCK_SOURCES": "true", "ANTHROPIC_API_KEY": "", "OPENAI_API_KEY": ""}
+# Máy CI không có R và SPSS. Trỏ hai biến này vào chỗ không có để máy đã cài cũng nạp phép thử trong điều kiện đó.
+GIAU_R_SPSS = {"EBM_RSCRIPT": "/khong-co/Rscript", "EBM_SPSS_PYTHON": "/khong-co/python"}
 
 
 @dataclass
@@ -390,6 +411,28 @@ def b_kiem_soat_thay_doi(bc: BoiCanh) -> KetQua:
                   "--can-cu pr:<repo#số> — ghi NGAY TRONG PR (cẩn thận số TD trùng PR song song chưa gộp)")
 
 
+def b_nap_test(bc: BoiCanh) -> KetQua:
+    """Nạp cả bộ phép thử như CI, giấu R và SPSS. 25/12/2026: một phép thử gọi hàm tìm R trong điều kiện `skipif` làm ba
+    mảnh bộ thử trên CI dừng ở bước nạp (lượt 51737073468), còn máy đã cài R thì không thấy gì."""
+    if bc.doi is None:
+        return KetQua(CHUA_DO, ["không xác định được nền ⇒ không biết tệp đổi"])
+    if not any(p.endswith(".py") for _, p in bc.doi):
+        return KetQua(BO_QUA, ["không có tệp .py đổi"])
+    ma_pt, _ = chay_lenh([bc.python, "-c", "import pytest"], cwd=bc.goc)
+    if ma_pt != 0:
+        return KetQua(CHUA_DO, [f"{bc.python} không có pytest"])
+    ma, out = chay_lenh([bc.python, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", "--no-header"],
+                        cwd=bc.goc, them_env={**MOI_TRUONG_OFFLINE, **GIAU_R_SPSS})
+    if ma == 0:
+        return KetQua(XANH, [f"{(duoi(out, 1) or ['?'])[0].strip()} (không R, không SPSS)"])
+    if ma == 5:
+        return KetQua(CHUA_DO, ["pytest không thu được phép thử nào"])
+    hong = [d.strip() for d in out.splitlines() if d.startswith("ERROR ")][:12]
+    return KetQua(DO, hong or duoi(out),
+                  "sửa tệp không nạp được; điều kiện bỏ qua phải dùng hàm không ném lỗi khi thiếu phần mềm "
+                  "(`cau_noi_r.ung_vien_rscript()`, không phải `tim_r()`)")
+
+
 def nut_co_that(goc: Path, nut: str) -> bool:
     """Node pytest `tệp::tên` có tồn tại ở commit được kiểm (tệp có, có dòng `def tên(`)."""
     tep, _, ten = nut.partition("::")
@@ -419,6 +462,14 @@ def b_he_that(bc: BoiCanh, nut: Sequence[str] = NUT_HE_THAT_Y_KHOA) -> KetQua:
     return KetQua(DO, (hong or duoi(out)) + ghi_vang,
                   "chạy lại đúng node đỏ: python -m pytest -q <node> — thường do quên ghi sổ (phan_cong_cong_cu.json, "
                   "sổ chuẩn, nguyên tắc cổng, manifest) khi thêm công cụ/agent/tiêu chí")
+
+
+def b_quet_cay(bc: BoiCanh) -> KetQua:
+    """Phép thử quét cả cây mã của repo gốc (`NUT_QUET_CAY_GOC`), chạy trên đúng commit sắp đẩy."""
+    kq = b_he_that(bc, NUT_QUET_CAY_GOC)
+    if kq.trang_thai == DO:
+        kq.goi_y = "sửa tệp mà phép thử nêu tên (thường là tệp vừa thêm): python -m pytest -q <node>"
+    return kq
 
 
 def b_da_nen(bc: BoiCanh) -> KetQua:
@@ -489,6 +540,7 @@ HO_SO: Dict[str, List[Buoc]] = {
         ("manifest", b_manifest),
         ("quan_tri_agent", b_quan_tri_agent),
         ("kiem_soat_thay_doi", b_kiem_soat_thay_doi),
+        ("nap_test", b_nap_test),
         ("he_that", b_he_that),
     ],
     "goc": [
@@ -500,6 +552,7 @@ HO_SO: Dict[str, List[Buoc]] = {
         ("suc_khoe_agent", _buoc_lenh("tools/kiem_suc_khoe_agent.py",
                                       goi_y="python tools/enforce_agent_guardrails.py → "
                                             "python tools/kiem_suc_khoe_agent.py")),
+        ("quet_cay", b_quet_cay),
         ("ban_sao", b_ban_sao),
     ],
 }

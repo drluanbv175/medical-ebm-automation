@@ -136,6 +136,54 @@
    "cu": "  echo \"  Dat EBM_WORKSPACE_ROOT toi thu muc repo goc (chua .claude/agents va .githooks/pre-commit).\" >&2\n  exit 1",
    "moi": "  echo \"  Dat EBM_WORKSPACE_ROOT toi thu muc repo goc (chua .claude/agents va .githooks/pre-commit).\" >&2\n  exit 0",
    "test": "tests/test_kiem_nhanh_truoc_day_20261216.py"
+  },
+  {
+   "ma": "KN-NAP-TEST-GIAU-R",
+   "chot": "[kiem_nhanh] nạp phép thử không giấu R nên máy có R không thấy lỗi của máy CI",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "        cwd=bc.goc, them_env={**MOI_TRUONG_OFFLINE, **GIAU_R_SPSS})",
+   "moi": "        cwd=bc.goc, them_env={**MOI_TRUONG_OFFLINE})",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_nap_ca_bo_phep_thu_trong_dieu_kien_khong_co_r"
+  },
+  {
+   "ma": "KN-NAP-TEST-MA-2",
+   "chot": "[kiem_nhanh] tệp phép thử không nạp được mà bước nạp vẫn xanh",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "    if ma == 0:\n        return KetQua(XANH, [f\"{(duoi(out, 1) or ['?'])[0].strip()} (không R, không SPSS)\"])",
+   "moi": "    if ma in (0, 2):\n        return KetQua(XANH, [f\"{(duoi(out, 1) or ['?'])[0].strip()} (không R, không SPSS)\"])",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_nap_ca_bo_phep_thu_trong_dieu_kien_khong_co_r"
+  },
+  {
+   "ma": "KN-NAP-TEST-CHI-TEP-DOI",
+   "chot": "[kiem_nhanh] chỉ nạp tệp thử có đổi, bỏ sót phép thử dùng mô-đun đã đổi",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "    ma, out = chay_lenh([bc.python, \"-m\", \"pytest\", \"--collect-only\", \"-q\", \"-p\", \"no:cacheprovider\", \"--no-header\"],",
+   "moi": "    ma, out = chay_lenh([bc.python, \"-m\", \"pytest\", \"--collect-only\", \"-q\", \"-p\", \"no:cacheprovider\", \"--no-header\",\n                         *[p for _, p in bc.doi if p.startswith(\"tests/\")]] + [\"tests/test_chot.py\"],",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_nap_ca_phep_thu_khong_doi_khi_mo_dun_no_dung_da_doi"
+  },
+  {
+   "ma": "KN-NAP-TEST-BO-XOA",
+   "chot": "[kiem_nhanh] xoá mô-đun mà không nạp lại phép thử",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "    if not any(p.endswith(\".py\") for _, p in bc.doi):\n        return KetQua(BO_QUA, [\"không có tệp .py đổi\"])\n    ma_pt",
+   "moi": "    if not any(p.endswith(\".py\") and t != \"D\" for t, p in bc.doi):\n        return KetQua(BO_QUA, [\"không có tệp .py đổi\"])\n    ma_pt",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_nap_ca_phep_thu_khong_doi_khi_mo_dun_no_dung_da_doi"
+  },
+  {
+   "ma": "KN-QUET-CAY-BUOC",
+   "chot": "[kiem_nhanh] hồ sơ repo gốc không còn bước chạy các phép thử quét cả cây",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "        (\"quet_cay\", b_quet_cay),\n",
+   "moi": "        (\"quet_cay\", b_ban_sao),\n",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_repo_goc_chay_phep_thu_quet_ca_cay_truoc_khi_day"
+  },
+  {
+   "ma": "KN-QUET-CAY-DANH-SACH",
+   "chot": "[kiem_nhanh] bước quét cả cây không chạy đúng danh sách phép thử",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "    kq = b_he_that(bc, NUT_QUET_CAY_GOC)\n",
+   "moi": "    kq = b_he_that(bc, ())\n",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_repo_goc_chay_phep_thu_quet_ca_cay_truoc_khi_day"
   }
  ]
 }

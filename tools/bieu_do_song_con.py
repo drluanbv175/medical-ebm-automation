@@ -37,15 +37,17 @@ from __future__ import annotations
 import argparse
 import csv
 import math
+import os
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 BASE = Path(__file__).resolve().parents[1]
 if str(BASE / "tools") not in sys.path:
     sys.path.insert(0, str(BASE / "tools"))
 
 import bieu_do_chung as BC  # noqa: E402
+import bieu_do_hinh_hoc as HH  # noqa: E402
 from bieu_do_chung import LoiBieuDo, so  # noqa: E402
 
 Z975 = 1.959963984540054
@@ -322,6 +324,23 @@ def _bac_thang(t, S, t0: float = 0.0, y0: float = 1.0):
     return np.r_[t0, t], np.r_[y0, S]
 
 
+def tach_ten_nhom(nhom: Sequence[str]) -> Tuple[str, Dict[str, str]]:
+    """(tên biến, {nhóm: tên mức}) khi mọi nhóm viết «<biến>: <mức>» của cùng một biến; không thì ("", tên nguyên).
+    25/12/2026: tên biến dài lặp ở từng dòng chú giải, HR và bảng số nguy cơ, nên chữ đè lên đường."""
+    chung = os.path.commonprefix([str(k) for k in nhom]) if len(nhom) > 1 else ""
+    vi_tri = chung.rfind(": ")
+    if vi_tri < 1 or any(len(str(k)) <= vi_tri + 2 for k in nhom):
+        return "", {k: str(k) for k in nhom}
+    return chung[:vi_tri], {k: str(k)[vi_tri + 2:] for k in nhom}
+
+
+def _chu_so_thoi_gian(t) -> int:
+    """Số chữ số thập phân khi in một mốc thời gian: số nguyên giữ nguyên, thang ngắn (vài năm) cần hai chữ số."""
+    if all(float(x).is_integer() for x in t):
+        return 0
+    return 1 if float(max(t)) >= 10 else 2
+
+
 def ve_km(t, e, g, dich: Path, ktc: str = "log-log", moc: Optional[Sequence[float]] = None, don_vi: str = "",
           tham_chieu: Optional[str] = None, dao: bool = False, ngon_ngu: str = "vi",
           so_loai: int = 0, trung_thoi_diem: str = "efron", cum=None) -> Dict[str, Any]:
@@ -337,7 +356,10 @@ def ve_km(t, e, g, dich: Path, ktc: str = "log-log", moc: Optional[Sequence[floa
     nhom = list(dict.fromkeys(g.tolist()))
     moc = list(moc) if moc else _moc_mac_dinh(float(t.max()))
     co_nhom = len(nhom) > 1
-    cao_bang = 0.32 * (len(nhom) + 1.2)
+    ten_bien, ngan = tach_ten_nhom(nhom)
+    nhan_bang = {k: BC.xuong_dong(ngan[k], 30) for k in nhom}
+    cao_dong = max(0.32, 0.17 * max(v.count("\n") + 1 for v in nhan_bang.values()))
+    cao_bang = cao_dong * (len(nhom) + 1.2)
     fig = plt.figure(figsize=(6.4, 4.4 + cao_bang))
     gs = fig.add_gridspec(2, 1, height_ratios=[4.4, cao_bang], hspace=0.42)
     ax, axb = fig.add_subplot(gs[0]), fig.add_subplot(gs[1])
@@ -354,15 +376,18 @@ def ve_km(t, e, g, dich: Path, ktc: str = "log-log", moc: Optional[Sequence[floa
         x = np.r_[x, max(float(t[m].max()), float(x[-1]))]
         yv, lo, hi = np.r_[yv, yv[-1]], np.r_[lo, lo[-1]], np.r_[hi, hi[-1]]
         f = (lambda a: 1 - a) if dao else (lambda a: a)
-        ten = (f"{k} (n = {km['n']}; {km['tong_bien_co']} {'biến cố' if vi else 'events'})" if co_nhom else
-               (f"n = {km['n']}; {km['tong_bien_co']} {'biến cố' if vi else 'events'}"))
+        dem = f"n = {BC.so_dem(km['n'], ngon_ngu)}; {BC.so_dem(km['tong_bien_co'], ngon_ngu)} " + (
+            "biến cố" if vi else "events")
+        ten = f"{ngan[k]} ({dem})" if co_nhom else dem
         ax.step(x, f(yv), where="post", color=mau, ls=net, lw=1.5, label=ten, zorder=3)
         ax.fill_between(x, f(lo), f(hi), step="post", color=mau, alpha=0.13, lw=0, zorder=1)
         cd = km["kiem_duyet"]
         if len(cd):
             idx = np.searchsorted(km["t"], cd, side="right") - 1
             sc = np.where(idx < 0, 1.0, km["S"][np.clip(idx, 0, None)])
-            ax.plot(cd, f(sc), ls="none", marker="|", ms=5, mew=0.9, color=mau, zorder=4)
+            thua = len(cd) <= 60  # nhiều người kiểm duyệt: vạch dày chồng nhau thành một dải che đường
+            ax.plot(cd, f(sc), ls="none", marker="|", ms=5 if thua else 3.5, mew=0.9 if thua else 0.4, color=mau,
+                    zorder=4)
         if tv["trung_vi"] is not None and not dao:
             ax.plot([0, tv["trung_vi"]], [0.5, 0.5], color="#999999", lw=0.6, ls=":")
             ax.plot([tv["trung_vi"]] * 2, [0, 0.5], color=mau, lw=0.6, ls=":")
@@ -378,17 +403,21 @@ def ve_km(t, e, g, dich: Path, ktc: str = "log-log", moc: Optional[Sequence[floa
         cx = cox_nhom(t, e, g, tham_chieu, trung_thoi_diem, cum)
         kq["cox"] = cx
         for k, h in cx["hr"].items():
-            chu.append(f"HR {k} vs {cx['tham_chieu']}: {so(h['hr'], 2, ngon_ngu)} ({so(h['ktc'][0], 2, ngon_ngu)}–"
-                       f"{so(h['ktc'][1], 2, ngon_ngu)}), {BC.p_chu(h['p'], ngon_ngu)}")
+            u, lo, hi = BC.bo_ba(h["hr"], *h["ktc"], ngon_ngu)
+            # 25/12/2026: mô hình ở hình này chỉ có biến nhóm, còn HR trong bài đã hiệu chỉnh ⇒ nói rõ đây là HR thô
+            chu.append(BC.xuong_dong(f"{'HR thô' if vi else 'Crude HR'} ({ngan[k]} {'so với' if vi else 'vs'} "
+                                     f"{ngan[cx['tham_chieu']]}): "
+                                     f"{u} ({lo}–{hi}), {BC.p_chu(h['p'], ngon_ngu)}", 62))
+    nd = _chu_so_thoi_gian(t)
     for k, v in kq["nhom"].items():
         tv = v["trung_vi"]
         if tv["trung_vi"] is not None:
-            ktc_tv = (f"{so(tv['duoi'], 0, ngon_ngu) if tv['duoi'] is not None else '—'}–"
-                      f"{so(tv['tren'], 0, ngon_ngu) if tv['tren'] is not None else ('chưa đạt' if vi else 'NR')}")
-            chu.append(f"{'Trung vị' if vi else 'Median'}{(' ' + k) if co_nhom else ''}: "
-                       f"{so(tv['trung_vi'], 0, ngon_ngu)} ({ktc_tv})")
-    ax.text(0.98, 0.98 if dao is False else 0.02, "\n".join(chu), transform=ax.transAxes, ha="right",
-            va="top" if not dao else "bottom", fontsize=7.6)
+            ktc_tv = (f"{so(tv['duoi'], nd, ngon_ngu) if tv['duoi'] is not None else '—'}–"
+                      f"{so(tv['tren'], nd, ngon_ngu) if tv['tren'] is not None else ('chưa đạt' if vi else 'NR')}")
+            chu.append(f"{'Trung vị' if vi else 'Median'}{f' ({ngan[k]})' if co_nhom else ''}: "
+                       f"{so(tv['trung_vi'], nd, ngon_ngu)}{f' {don_vi}' if don_vi else ''} ({ktc_tv})")
+    if chu:
+        HH.o_chu(ax, "\n".join(chu), "lower right" if dao else "upper right", fontsize=7.6)
     ax.set_ylim(0, 1.02)
     ax.set_xlim(0, max(moc[-1], float(t.max())) * 1.01)
     ax.set_xticks(moc)
@@ -398,24 +427,26 @@ def ve_km(t, e, g, dich: Path, ktc: str = "log-log", moc: Optional[Sequence[floa
     ax.set_ylabel(("Tỷ lệ tích luỹ có biến cố" if vi else "Cumulative incidence") if dao else
                   ("Xác suất sống còn (chưa có biến cố)" if vi else "Survival probability"))
     ax.set_xlabel(("Thời gian" if vi else "Time") + (f" ({don_vi})" if don_vi else ""))
-    ax.legend(loc="lower left" if not dao else "upper left", frameon=False, fontsize=8)
+    ax.legend(loc="lower left" if not dao else "upper left", frameon=False, fontsize=8, title_fontsize=8,
+              title=BC.xuong_dong(ten_bien, 48) or None, alignment="left")
     # bảng số nguy cơ
     axb.set_xlim(ax.get_xlim())
     axb.set_ylim(-0.5, len(nhom) - 0.5)
     axb.set_xticks(moc)
     axb.tick_params(axis="x", length=0, labelbottom=False)
     axb.set_yticks(range(len(nhom)))
-    axb.set_yticklabels(nhom[::-1] if co_nhom else ["N"])
+    axb.set_yticklabels([nhan_bang[k] for k in nhom[::-1]] if co_nhom else ["N"])
     axb.tick_params(axis="y", length=0, pad=18)
     for s in ("top", "right", "bottom", "left"):
         axb.spines[s].set_visible(False)
     for i, k in enumerate(nhom):
         yb = len(nhom) - 1 - i
         for mm in kq["nhom"][k]["tai_moc"]:
-            axb.text(mm["moc"], yb, str(mm["n_nguy_co"]), ha="center", va="center", fontsize=8,
+            axb.text(mm["moc"], yb, BC.so_dem(mm["n_nguy_co"], ngon_ngu), ha="center", va="center", fontsize=8,
                      color=MAU[i % len(MAU)])
         axb.get_yticklabels()[yb].set_color(MAU[i % len(MAU)])
-    axb.set_title("Số đối tượng còn nguy cơ" if vi else "Number at risk", fontsize=8.5, loc="left")
+    axb.set_title(BC.xuong_dong(("Số đối tượng còn nguy cơ" if vi else "Number at risk")
+                                + (f" — {ten_bien}" if ten_bien else ""), 78), fontsize=8.5, loc="left")
     ps = ("Greenwood" if cum is None else "Greenwood (HR: sandwich cấp người bệnh)" if tung_nguoi else
           "infinitesimal jackknife theo cụm (HR: sandwich theo cụm)")
     kq["ghi_chu"] = (f"KM, phương sai {ps}, KTC 95% kiểu {ktc}; HR từ Cox ({trung_thoi_diem.capitalize()}); "
@@ -432,11 +463,12 @@ def ve_loglog(t, e, g, dich: Path, don_vi: str = "", ngon_ngu: str = "vi") -> Di
     plt = BC.plt_chuan()
     fig, ax = plt.subplots(figsize=(5.4, 4.2))
     kq: Dict[str, Any] = {"loai": "loglog", "nhom": {}}
-    for i, k in enumerate(dict.fromkeys(g.tolist())):
+    ten_bien, ngan = tach_ten_nhom(list(dict.fromkeys(g.tolist())))
+    for i, k in enumerate(ngan):
         km = kaplan_meier(t[g == k], e[g == k])
         ok = (km["S"] > 0) & (km["S"] < 1)
         x, y = km["t"][ok], np.log(-np.log(km["S"][ok]))
-        ax.step(x, y, where="post", color=MAU[i % len(MAU)], ls=NET[i % len(NET)], lw=1.4, label=str(k))
+        ax.step(x, y, where="post", color=MAU[i % len(MAU)], ls=NET[i % len(NET)], lw=1.4, label=ngan[k])
         kq["nhom"][k] = {"t": x.tolist(), "log_minus_log_S": y.tolist()}
     ax.set_xscale("log")
     from matplotlib.ticker import FuncFormatter  # noqa: PLC0415
@@ -446,9 +478,9 @@ def ve_loglog(t, e, g, dich: Path, don_vi: str = "", ngon_ngu: str = "vi") -> Di
     vi = ngon_ngu == "vi"
     ax.set_xlabel(("Thời gian, thang log" if vi else "Time, log scale") + (f" ({don_vi})" if don_vi else ""))
     ax.set_ylabel("log(−log S(t))")
-    ax.legend(frameon=False, fontsize=8)
-    ax.text(0.98, 0.02, "Hai đường song song → phù hợp giả định nguy cơ tỷ lệ" if vi else
-            "Parallel curves support proportional hazards", transform=ax.transAxes, ha="right", fontsize=7.5)
+    ax.legend(frameon=False, fontsize=8, title_fontsize=8, title=BC.xuong_dong(ten_bien, 48) or None, alignment="left")
+    HH.o_chu(ax, "Các đường song song → phù hợp giả định nguy cơ tỷ lệ" if vi else
+             "Parallel curves support proportional hazards", "lower right", fontsize=7.5)
     kq["ghi_chu"] = ("Kiểm trực quan giả định nguy cơ tỷ lệ; nên kèm kiểm định Schoenfeld (cox.zph). "
                      "Cần bác sĩ kiểm chứng.")
     BC.luu(fig, dich, so_lieu=kq)
@@ -464,6 +496,7 @@ def ve_cif(t, ma, g, dich: Path, nhan_su_kien: Optional[Dict[int, str]] = None, 
     moc = list(moc) if moc else _moc_mac_dinh(float(t.max()))
     fig, ax = plt.subplots(figsize=(6.2, 4.4))
     kq: Dict[str, Any] = {"loai": "cif", "nhom": {}, "moc": moc, "so_dong_loai_vi_thieu": so_loai}
+    ten_bien, ngan = tach_ten_nhom(nhom)
     for i, k in enumerate(nhom):
         aj = aalen_johansen(t[g == k], ma[g == k])
         duong = {}
@@ -472,7 +505,7 @@ def ve_cif(t, ma, g, dich: Path, nhan_su_kien: Optional[Dict[int, str]] = None, 
             duong[c] = {"t": x.tolist(), "cif": y.tolist()}  # hình vẽ đúng đường ghi vào JSON
             ten_c = (nhan_su_kien or {}).get(c, f"{'Sự kiện' if vi else 'Event'} {c}")
             ax.step(duong[c]["t"], duong[c]["cif"], where="post", color=MAU[i % len(MAU)], ls=NET[j % len(NET)],
-                    lw=1.5, label=f"{ten_c}{(' — ' + str(k)) if len(nhom) > 1 else ''}")
+                    lw=1.5, label=f"{ten_c}{(' — ' + ngan[k]) if len(nhom) > 1 else ''}")
         kq["nhom"][k] = {"tai_moc": cif_tai_moc(aj, moc), "nguyen_nhan": aj["nguyen_nhan"], "duong": duong}
     ax.set_xlim(0, max(moc[-1], float(t.max())) * 1.01)
     ax.set_ylim(0, None)
@@ -481,7 +514,8 @@ def ve_cif(t, ma, g, dich: Path, nhan_su_kien: Optional[Dict[int, str]] = None, 
     BC.dinh_dang_truc(ax, ngon_ngu, "y", nd=2)
     ax.set_xlabel(("Thời gian" if vi else "Time") + (f" ({don_vi})" if don_vi else ""))
     ax.set_ylabel("Tần suất tích luỹ (Aalen–Johansen)" if vi else "Cumulative incidence (Aalen–Johansen)")
-    ax.legend(frameon=False, fontsize=8, loc="upper left")
+    ax.legend(frameon=False, fontsize=8, loc="upper left", title_fontsize=8, alignment="left",
+              title=BC.xuong_dong(ten_bien, 48) or None)
     kq["ghi_chu"] = ("Aalen–Johansen, có tính biến cố cạnh tranh; chưa có kiểm định Gray (cần cmprsk). Cần bác sĩ "
                      "kiểm chứng.")
     BC.luu(fig, dich, so_lieu=kq)

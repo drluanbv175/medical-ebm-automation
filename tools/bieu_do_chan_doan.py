@@ -51,6 +51,7 @@ if str(BASE / "tools") not in sys.path:
     sys.path.insert(0, str(BASE / "tools"))
 
 import bieu_do_chung as BC  # noqa: E402
+import bieu_do_hinh_hoc as HH  # noqa: E402
 from bieu_do_chung import LoiBieuDo, nhan, so  # noqa: E402
 
 Z975 = 1.959963984540054
@@ -336,22 +337,38 @@ def _khung_vuong(ax, ngon_ngu: str, xlab: str, ylab: str) -> None:
     ax.set_ylabel(ylab)
 
 
+def _auc_cua_bang(auc: float, ktc: Sequence[float], bang: Dict[str, Any], ten: str) -> Dict[str, Any]:
+    """AUC và khoảng tin cậy để in: lấy của bảng kết quả (`bang` = {"auc", "ci_95"} do G6 ghi), khoảng DeLong giữ ở số
+    liệu kèm hình. 25/12/2026: hình tự tính khoảng DeLong còn bảng và bài in khoảng Hanley–McNeil, nên một AUC mang hai
+    khoảng tin cậy (0,437–0,762 và 0,43–0,77) mà không nơi nào nói vì sao. AUC của dữ liệu đang vẽ khác bảng ⇒ lỗi."""
+    if abs(auc - bang["auc"]) > 1e-6:
+        raise LoiBieuDo(f"{ten}: AUC của dữ liệu đang vẽ là {auc:.6f}, bảng kết quả ghi {bang['auc']:.6f}; hình và "
+                        "bảng không cùng dữ liệu, chạy lại phân tích rồi vẽ lại")
+    return {"auc": float(bang["auc"]), "ktc": tuple(map(float, bang["ci_95"])), "ktc_delong": tuple(ktc)}
+
+
 def ve_roc(y, xs: Dict[str, Any], dich: Path, huong: str = "cao", ngon_ngu: str = "vi", danh_dau_youden: bool = True,
-           so_loai: int = 0, diem_cat: Optional[float] = None) -> Dict[str, Any]:
+           so_loai: int = 0, diem_cat: Optional[float] = None,
+           cua_bang: Optional[Dict[str, Dict[str, Any]]] = None) -> Dict[str, Any]:
     """24/12/2026: hai ngưỡng liền nhau nối bằng đoạn THẲNG, đúng diện tích hình thang của AUC. Vẽ bậc thang thì xét
     nghiệm nhị phân (hoặc nhiều giá trị trùng) hiện độ nhạy 76% ngay ở dương tính giả 0%, trái với AUC in trên hình.
-    `diem_cat` (dương tính khi x ≥ điểm cắt, SAP định trước) ⇒ đánh dấu điểm đó thay điểm Youden (chọn từ dữ liệu)."""
+    `diem_cat` (dương tính khi x ≥ điểm cắt, SAP định trước) ⇒ đánh dấu điểm đó thay điểm Youden (chọn từ dữ liệu).
+    `cua_bang` = {xét nghiệm: {"auc", "ci_95"}} của bảng kết quả ⇒ hình in đúng hai số ấy (`_auc_cua_bang`)."""
     import numpy as np  # noqa: PLC0415
 
     BC.kiem_ngon_ngu(ngon_ngu)
     plt = BC.plt_chuan()
     kq = phan_tich_roc(y, xs, huong)
+    for t, b in (cua_bang or {}).items():
+        r = kq["xet_nghiem"][t]
+        r.update(_auc_cua_bang(r["auc"], r["ktc"], b, t))
     fig, ax = plt.subplots(figsize=(5.4, 5.4))
     ax.plot([0, 1], [0, 1], color="#888888", lw=0.8, ls="--", zorder=1)
+    ghi: List[Tuple[float, float, str, str]] = []   # nhãn điểm cắt ghi sau khi đã vẽ mọi đường, ở chỗ còn trống
     for i, (t, r) in enumerate(kq["xet_nghiem"].items()):
         mau = MAU[i % len(MAU)]
-        nhan_ct = (f"{t}: AUC = {so(r['auc'], 3, ngon_ngu)} ({nhan('ktc95', ngon_ngu)} {so(r['ktc'][0], 3, ngon_ngu)}–"
-                   f"{so(r['ktc'][1], 3, ngon_ngu)})")
+        u, lo, hi = BC.bo_ba(r["auc"], *r["ktc"], ngon_ngu)
+        nhan_ct = f"{t}: AUC = {u} ({nhan('ktc95', ngon_ngu)} {lo}–{hi})"
         ax.plot(r["fpr"], r["tpr"], color=mau, lw=1.4, ls=NET[i % len(NET)], label=nhan_ct, zorder=3)
         if danh_dau_youden or diem_cat is not None:
             yd = r["youden"]
@@ -365,11 +382,10 @@ def ve_roc(y, xs: Dict[str, Any], dich: Path, huong: str = "cao", ngon_ngu: str 
             nhi_phan = len(np.unique(np.asarray(xs[t], dtype=float))) == 2  # nhị phân: không có ngưỡng để ghi
             chu = (("" if nhi_phan else BC.so_gon(yd["nguong"], 3, ngon_ngu) + " ")
                    + f"({BC.phan_tram(yd['do_nhay'], 0, ngon_ngu)}; {BC.phan_tram(yd['do_dac_hieu'], 0, ngon_ngu)})")
-            ax.annotate(chu, (1 - yd["do_dac_hieu"], yd["do_nhay"]), xytext=(8, -12 - 11 * i),
-                        textcoords="offset points",
-                        fontsize=7.5, color=mau)
+            ghi.append((1 - yd["do_dac_hieu"], yd["do_nhay"], chu, mau))
     _khung_vuong(ax, ngon_ngu, nhan("mot_tru_dac_hieu", ngon_ngu), nhan("do_nhay", ngon_ngu))
-    ax.legend(loc="lower right", frameon=False, fontsize=8)
+    for x0, y0, chu, mau in ghi:
+        HH.ghi_diem(ax, x0, y0, chu, fontsize=7.5, color=mau, zorder=5, bbox={"fc": "white", "ec": "none", "pad": 0.4})
     dong = []
     for s in kq["so_sanh"]:
         dong.append(f"DeLong {s['a']} – {s['b']}: z = {so(s['z'], 2, ngon_ngu)}, {BC.p_chu(s['p'], ngon_ngu)}")
@@ -379,12 +395,11 @@ def ve_roc(y, xs: Dict[str, Any], dich: Path, huong: str = "cao", ngon_ngu: str 
     elif danh_dau_youden:
         dong.append("○ Youden: ngưỡng (độ nhạy; độ đặc hiệu)" if ngon_ngu == "vi" else
                     "○ Youden: cut-off (sensitivity; specificity)")
-    if dong:
-        ax.text(0.98, 0.32 + 0.0 * len(kq["xet_nghiem"]), "\n".join(dong), transform=ax.transAxes, ha="right",
-                va="bottom", fontsize=7.5)
+    ax.legend(loc="lower right", frameon=False, fontsize=8, title="\n".join(dong) or None, title_fontsize=7.5,
+              alignment="left")
     kq.update({"loai": "roc", "ngon_ngu": ngon_ngu, "so_dong_loai_vi_thieu": so_loai,
-               "ghi_chu": "AUC Mann–Whitney; KTC 95% DeLong; điểm cắt Youden tối ưu trên chính mẫu (lạc quan). "
-                          "Cần bác sĩ kiểm chứng."})
+               "ghi_chu": "AUC Mann–Whitney; KTC 95% " + ("của bảng kết quả G6" if cua_bang else "DeLong")
+                          + "; điểm cắt Youden tối ưu trên chính mẫu (lạc quan). Cần bác sĩ kiểm chứng."})
     BC.luu(fig, dich, so_lieu=kq)
     return kq
 
@@ -411,13 +426,17 @@ def ve_pr(y, xs: Dict[str, Any], dich: Path, ngon_ngu: str = "vi", so_loai: int 
     return kq
 
 
-def ve_hieu_chuan(y, p, dich: Path, ten: str = "", so_nhom: int = 10, ngon_ngu: str = "vi",
-                  so_loai: int = 0) -> Dict[str, Any]:
+def ve_hieu_chuan(y, p, dich: Path, ten: str = "", so_nhom: int = 10, ngon_ngu: str = "vi", so_loai: int = 0,
+                  cua_bang: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """`cua_bang` = {"auc", "ci_95"} của thống kê C ở bảng kết quả ⇒ hình in đúng hai số ấy (`_auc_cua_bang`)."""
     import numpy as np  # noqa: PLC0415
 
     BC.kiem_ngon_ngu(ngon_ngu)
     plt = BC.plt_chuan()
     h = hieu_chuan(y, p, so_nhom)
+    if cua_bang:
+        c = _auc_cua_bang(h["c"], h["c_ktc"], cua_bang, "Thống kê C")
+        h.update({"c": c["auc"], "c_ktc": c["ktc"], "c_ktc_delong": c["ktc_delong"]})
     fig = plt.figure(figsize=(5.2, 6.6))
     gs = fig.add_gridspec(2, 1, height_ratios=[4.6, 1.3], hspace=0.08)
     ax = fig.add_subplot(gs[0])
@@ -440,14 +459,15 @@ def ve_hieu_chuan(y, p, dich: Path, ten: str = "", so_nhom: int = 10, ngon_ngu: 
     ax.set_ylabel("Tỷ lệ quan sát" if ngon_ngu == "vi" else "Observed proportion")
     BC.dinh_dang_truc(ax, ngon_ngu, "y", nd=1)
     v = lambda x, nd=2: so(x, nd, ngon_ngu)  # noqa: E731
-    chu = [f"C = {v(h['c'], 3)} ({v(h['c_ktc'][0], 3)}–{v(h['c_ktc'][1], 3)})",
+    c_u, c_lo, c_hi = BC.bo_ba(h["c"], *h["c_ktc"], ngon_ngu)
+    chu = [f"C = {c_u} ({c_lo}–{c_hi})",
            f"Brier = {v(h['brier'], 3)}", f"O/E = {v(1 / h['e_tren_o'])}",
            ("Chặn hiệu chuẩn (CITL)" if ngon_ngu == "vi" else "Calibration-in-the-large")
            + f" = {v(h['citl'])} ({v(h['citl_ktc'][0])}; {v(h['citl_ktc'][1])})",
            (f"Độ dốc hiệu chuẩn = {v(h['do_doc'])} ({v(h['do_doc_ktc'][0])}; {v(h['do_doc_ktc'][1])})" if ngon_ngu ==
             "vi" else f"Calibration slope = {v(h['do_doc'])} ({v(h['do_doc_ktc'][0])}; {v(h['do_doc_ktc'][1])})"),
            f"Emax = {v(h['emax'], 3)}; Eavg = {v(h['eavg'], 3)}"]
-    ax.text(0.03, 0.97, "\n".join(chu), transform=ax.transAxes, va="top", fontsize=7.6)
+    HH.o_chu(ax, "\n".join(chu), "upper left", fontsize=7.6)
     ax.legend(loc="lower right", frameon=False, fontsize=7.6)
     if ten:
         ax.set_title(ten)
@@ -464,10 +484,10 @@ def ve_hieu_chuan(y, p, dich: Path, ten: str = "", so_nhom: int = 10, ngon_ngu: 
     axh.set_yticks([])
     axh.spines["left"].set_visible(False)
     vi = ngon_ngu == "vi"
-    axh.text(0.99, 0.98, (f"có kết cục (n = {int(y.sum())})" if vi else f"with outcome (n = {int(y.sum())})"),
+    n_co, n_khong = (BC.so_dem(int((y == v).sum()), ngon_ngu) for v in (1, 0))
+    axh.text(0.99, 0.98, f"có kết cục (n = {n_co})" if vi else f"with outcome (n = {n_co})",
              transform=axh.transAxes, ha="right", va="top", fontsize=7)
-    axh.text(0.99, 0.02, (f"không có kết cục (n = {int((y == 0).sum())})" if vi else
-                          f"without outcome (n = {int((y == 0).sum())})"),
+    axh.text(0.99, 0.02, f"không có kết cục (n = {n_khong})" if vi else f"without outcome (n = {n_khong})",
              transform=axh.transAxes, ha="right", va="bottom", fontsize=7)
     BC.dinh_dang_truc(axh, ngon_ngu, "x", nd=1)
     axh.set_xlabel("Nguy cơ dự báo" if ngon_ngu == "vi" else "Predicted risk")
@@ -514,7 +534,7 @@ def ve_hieu_chuan_theo_nhom(y, p, nhom, dich: Path, ten_nhom: Optional[Dict[str,
     v = lambda x, nd=2: so(x, nd, ngon_ngu)  # noqa: E731
     for i, (m, h) in enumerate(kq.items()):
         ax.plot(h["lowess"]["x"], h["lowess"]["y"], color=MAU[i], lw=1.5, ls=NET[i],
-                label=f"{ten[m]} (n = {BC.so_nghin(h['n'], ngon_ngu)}): C = {v(h['c'], 3)}; "
+                label=f"{ten[m]} (n = {BC.so_dem(h['n'], ngon_ngu)}): C = {v(h['c'], 3)}; "
                       + (f"độ dốc = {v(h['do_doc'])}" if vi else f"slope = {v(h['do_doc'])}")
                       + f"; O/E = {v(1 / h['e_tren_o'])}")
         if diem:
@@ -593,7 +613,8 @@ def ve_fagan(tien: float, lr_duong: Optional[float], lr_am: Optional[float], dic
     for lr in (0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000):
         yv = math.log(lr) / 2
         ax.plot([-0.03, 0.03], [yv, yv], color="#222222", lw=0.6)
-        ax.text(0.05, yv, f"{lr:g}".replace(".", "," if ngon_ngu == "vi" else "."), ha="left", va="center", fontsize=7)
+        ax.text(0.05, yv, f"{lr:g}".replace(".", "," if ngon_ngu == "vi" else "."), ha="left", va="center", fontsize=7,
+                bbox={"fc": "white", "ec": "none", "pad": 0.3})  # hai đường nối cắt ngang trục giữa, chữ cần nền
     kq: Dict[str, Any] = {"loai": "fagan", "tien_nghiem": tien}
     for lr, ten, mau, net in ((lr_duong, "LR+", "#a23b2a", "-"), (lr_am, "LR−", "#1f4e79", "--")):
         if lr is None:
@@ -642,7 +663,7 @@ def ve_phan_bo(y, x, ten: str, dich: Path, diem_cat: Optional[float] = None, ngo
                 ha="right", fontsize=7.5, color="#a23b2a", zorder=5,
                 bbox={"fc": "white", "ec": "none", "alpha": 0.8, "pad": 0.6})
     ax.set_xticks([1, 2])
-    ax.set_xticklabels([f"{n0}\n(n = {len(du[0])})", f"{n1}\n(n = {len(du[1])})"])
+    ax.set_xticklabels([f"{ten_n}\n(n = {BC.so_dem(len(v), ngon_ngu)})" for ten_n, v in zip((n0, n1), du)])
     ax.set_ylabel(ten)
     BC.dinh_dang_truc(ax, ngon_ngu, "y")
     kq = {"loai": "phan_bo", "nhom": tk, "diem_cat": diem_cat, "so_dong_loai_vi_thieu": so_loai}

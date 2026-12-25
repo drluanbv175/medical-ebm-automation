@@ -215,6 +215,20 @@
     "nt:kiem_soat_cl": "một chuẩn trình bày cho mọi họ biểu đồ"
    }
   },
+  "bieu_do_hinh_hoc.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "sửa và đo chữ trên mọi hình trước khi ghi tệp: ngắt nhãn trục dài, giãn nhãn vạch, dời chú giải và ô chữ khỏi đường, điểm, cột; chỗ còn đè nhau thì nêu tên",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/ve_bieu_do.py", "tests/test_hinh_doc_duoc_20261225.py"],
+   "nguyen_tac": {
+    "nt:kiem_soat_cl": "mọi hình qua cùng một phép đo ở cửa lưu chung; lượt giả lập đỏ khi hình còn chữ đè nhau",
+    "nt:trung_thuc": "không cắt chữ, không bớt số liệu để hình gọn; chỗ không sửa được thì báo ra"
+   }
+  },
   "bieu_do_do_luong.py": {
    "pham_vi": "nghien_cuu",
    "chu": "cong-cu-do-luong",

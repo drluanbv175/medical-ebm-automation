@@ -3048,6 +3048,7 @@ def survival_model(df: pd.DataFrame, time_col: str, event_col: str,
             "note": "[CẦN BỔ SUNG — phân tích sống còn cần lifelines]",
         }
     from lifelines import CoxPHFitter
+    from lifelines.utils import concordance_index
 
     avail_covs = DV.hiep_bien_co(covariates, df.columns)
     essential = list(dict.fromkeys([time_col, event_col, group_col] + avail_covs
@@ -3112,9 +3113,13 @@ def survival_model(df: pd.DataFrame, time_col: str, event_col: str,
             ly_do.extend(_ly_do_tu_uoc_luong(
                 str(ten), s.loc[ten, "coef"], s.loc[ten, "se(coef)"],
                 s.loc[ten, "coef lower 95%"], s.loc[ten, "coef upper 95%"]))
+        # 25/12/2026: `cph.concordance_index_` xếp hạng trên điểm chưa bỏ nhiễu số học, hai người cùng hiệp biến có thể
+        # khác hạng; mô hình toàn biến phân loại vì thế lệch chỉ số C ở chữ số lẻ thứ ba, thứ tư
+        diem = -np.round(cph.predict_log_partial_hazard(data[cols]).to_numpy(float), 10)
+        c_index = concordance_index(data[time_col], diem, data[event_col])
         return _gan_co_khong_hoi_tu({
             "HR": round(hr, 3), "CI_95": [round(ci_low, 3), round(ci_up, 3)],
-            "p": round(p, 4), "concordance": round(float(cph.concordance_index_), 4),
+            "p": round(p, 4), "concordance": round(float(c_index), 4),
             "schoenfeld": _schoenfeld(cph, cols),
         }, ly_do, ("HR", "CI_95", "p", "concordance"))
 
@@ -3203,7 +3208,8 @@ def _cox_cach_tinh_sap(result: dict, data: pd.DataFrame, time_col: str, event_co
         for i in range(len(b)):
             ten = group_col if i < k_nhom else hiep_bien[i - k_nhom]
             ly_do.extend(_ly_do_tu_uoc_luong(ten, b[i], se[i], b[i] - _Z_975 * se[i], b[i] + _Z_975 * se[i]))
-        chung = {"concordance": round(float(concordance_index(t, -(X @ b), e)), 4),
+        # 25/12/2026: hai người cùng hiệp biến phải cùng hạng; X·b có thể cho họ hai số khác nhau ở bit cuối
+        chung = {"concordance": round(float(concordance_index(t, -np.round(X @ b, 10), e)), 4),
                  "schoenfeld": _schoenfeld(kq, hiep_bien)}
         if not chung_nhom:
             from scipy import stats as st  # noqa: PLC0415
@@ -3444,6 +3450,7 @@ def kaplan_meier_summary(df: pd.DataFrame, time_col: str, event_col: str,
             # Chuẩn trình bày chung của hình (06/12/2026): phông có chân, dấu phẩy thập phân, p theo K9, không tiêu
             # đề trong hình (chú thích hình nằm ở văn bản), lưu qua cửa ra `bieu_do_chung.luu` — không savefig rời.
             import bieu_do_chung as BDC  # noqa: PLC0415
+            import bieu_do_hinh_hoc as HH  # noqa: PLC0415
 
             plt = BDC.plt_chuan()
             fig, ax = plt.subplots(figsize=(7, 4.6))
@@ -3451,9 +3458,7 @@ def kaplan_meier_summary(df: pd.DataFrame, time_col: str, event_col: str,
             for (g, kmf), color in zip(fitted.items(), colors):
                 kmf.plot_survival_function(ax=ax, color=color, ci_show=not cluster_col)  # dải Greenwood bỏ qua cụm
             if "logrank_p" in result:
-                ax.text(0.65, 0.08, f"Log-rank: {BDC.p_chu(result['logrank_p'])}",
-                        transform=ax.transAxes,
-                        bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=0.8))
+                HH.o_chu(ax, f"Log-rank: {BDC.p_chu(result['logrank_p'])}", "lower right")
             ax.set_xlabel("Thời gian theo dõi")
             ax.set_ylabel("Xác suất không có biến cố")
             ax.legend(title=str(group_col))

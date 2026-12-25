@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261225-v2-149",
+ "phien_ban": 2,
+ "luc": "2026-12-25T12:29:20Z",
+ "ly_do": "Bộ kiểm trước khi đẩy của repo gốc chạy thêm mười phép thử quét cả cây mã, loại phép thử từng làm PR gốc 952 đỏ ở cả ba lane mà lượt «phép thử liên quan» ở máy không gặp",
+ "tep": [
+  "config/dot_bien/kiem-nhanh-truoc-day-20261216.json",
+  "tests/test_kiem_nhanh_truoc_day_20261216.py",
+  "tools/kiem_nhanh_truoc_day.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "e012acf5"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

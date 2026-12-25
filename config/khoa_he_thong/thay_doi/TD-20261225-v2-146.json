@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261225-v2-146",
+ "phien_ban": 2,
+ "luc": "2026-12-25T09:18:50Z",
+ "ly_do": "Biểu đồ ước lượng trả về giãn dòng mặc định vì hai dòng của cùng một tiêu đề cột chạm dấu nhau; phép thử đo khoảng hở mực giữa từng cặp dòng ở mọi loại hình, hai phông",
+ "tep": [
+  "config/dot_bien/hinh-doc-duoc-20261225.json",
+  "tests/test_hinh_doc_duoc_20261225.py",
+  "tools/bieu_do_hoi_quy.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "0527b837"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

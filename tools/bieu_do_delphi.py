@@ -27,14 +27,29 @@ if str(BASE / "tools") not in sys.path:
     sys.path.insert(0, str(BASE / "tools"))
 
 import bieu_do_chung as BC  # noqa: E402
+import bieu_do_hinh_hoc as HH  # noqa: E402
 from bieu_do_chung import LoiBieuDo, so  # noqa: E402
 
 #: màu theo phân loại vòng cuối (đưa vào · loại · chưa đồng thuận)
 _MAU = {"dua_vao": "#1f3b73", "loai": "#a23b2a", "chua_dong_thuan": "#8a8a8a"}
-_NHAN = {"vi": {"dua_vao": "đưa vào", "loai": "loại", "chua_dong_thuan": "chưa đồng thuận"},
-         "en": {"dua_vao": "included", "loai": "excluded", "chua_dong_thuan": "no consensus"}}
+_NHAN = {"vi": {"dua_vao": "Đưa vào", "loai": "Loại", "chua_dong_thuan": "Chưa đồng thuận"},
+         "en": {"dua_vao": "Included", "loai": "Excluded", "chua_dong_thuan": "No consensus"}}
 #: trần số mục vẽ được trên một hình — nhiều hơn thì đường chồng lên nhau, dùng bảng kết quả từng mục của G6
 SO_MUC_TOI_DA = 40
+
+
+#: khoảng cách ít nhất (điểm phần trăm) giữa hai nhãn số mục ở cuối đường
+CACH_NHAN = 4.0
+
+
+def nhan_cuoi_duong(cuoi: Sequence[float], ten: Sequence[str]) -> List[Dict[str, Any]]:
+    """Nhãn số mục ở cuối đường: mục cùng giá trị chung một nhãn («2, 4»), nhãn gần nhau giãn ra đủ đọc. 25/12/2026:
+    mười hai mục dồn về 90–100% nên các số đè lên nhau."""
+    gop: Dict[float, List[str]] = {}
+    for y, t in zip(cuoi, ten, strict=True):
+        gop.setdefault(round(float(y), 1), []).append(str(t))
+    cho = HH.gian_deu(sorted(gop), CACH_NHAN, 103.0)
+    return [{"y": y, "chu": ", ".join(gop[y]), "y_nhan": c} for y, c in zip(sorted(gop), cho, strict=True)]
 
 
 def ve_phan_tram(kq: Dict[str, Any], dich: Path, ngon_ngu: str = "vi",
@@ -62,17 +77,19 @@ def ve_phan_tram(kq: Dict[str, Any], dich: Path, ngon_ngu: str = "vi",
         ax.plot(x, y, "-o", color=_MAU[tt], lw=1.0, ms=3, alpha=0.9,
                 label=None if tt in da_chu else _NHAN[ngon_ngu][tt])
         da_chu.add(tt)
-        ax.annotate(str(m["muc"]), (x[-1], y[-1]), textcoords="offset points", xytext=(5, 0), va="center", fontsize=6,
-                    color=_MAU[tt])
-    ax.axhline(100 * nguong, color="#444444", ls="--", lw=0.9)
-    ax.annotate((f"ngưỡng {so(100 * nguong, 0, ngon_ngu)}%" if vi else f"threshold {so(100 * nguong, 0, ngon_ngu)}%"),
-                (x[0], 100 * nguong), textcoords="offset points", xytext=(0, 4), fontsize=7, color="#444444")
+    for o in nhan_cuoi_duong([100 * float(m["vong"][-1]["p_dong_y"]) for m in muc], [m["muc"] for m in muc]):
+        ax.annotate(o["chu"], (x[-1], o["y"]), xytext=(x[-1] + 0.09, o["y_nhan"]), textcoords="data", va="center",
+                    fontsize=7.5, color="#222222", bbox={"fc": "white", "ec": "none", "pad": 0.6},
+                    arrowprops={"arrowstyle": "-", "lw": 0.4, "color": "#999999", "shrinkA": 0, "shrinkB": 3})
+    ax.axhline(100 * nguong, color="#444444", ls="--", lw=0.9,
+               label=(f"Ngưỡng {so(100 * nguong, 0, ngon_ngu)}%" if vi else
+                      f"Threshold {so(100 * nguong, 0, ngon_ngu)}%"))
     ax.set_xticks(x)
     ax.set_xticklabels([(f"Vòng {r}" if vi else f"Round {r}") for r in x])
     ax.set_xlim(0.8, R + 0.35)
     ax.set_ylim(0, 105)
     ax.set_ylabel("% thành viên chấm 7–9" if vi else "% of panellists rating 7–9", fontsize=8)
-    ax.legend(fontsize=7, frameon=False, loc="lower left")
+    ax.legend(fontsize=7.5, frameon=False, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=4, columnspacing=1.2)
     BC.dinh_dang_truc(ax, ngon_ngu, truc="y", nd=0)
     so_lieu = {"loai": "delphi_phan_tram", "n_thanh_vien": kq.get("n_thanh_vien"), "n_moi": kq.get("n_moi"),
                "so_vong": R, "nguong": nguong,

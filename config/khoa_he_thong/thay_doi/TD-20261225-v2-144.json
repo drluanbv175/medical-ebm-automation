@@ -1,0 +1,51 @@
+{
+ "ma": "TD-20261225-v2-144",
+ "phien_ban": 2,
+ "luc": "2026-12-25T09:18:49Z",
+ "ly_do": "Hình kết quả nói đúng như bảng và đọc được ở cả phông Times lẫn phông của máy chạy CI: mọi hình lấy cùng nhóm tham chiếu với bảng G6, dòng thời gian của báo cáo ca gọi đủ tên các mốc, sơ đồ thiết kế đếm cả ngày cuối, thang màu tương quan in đúng vạch, trục mạng lưới nêu thước đo; bản thảo tách câu khỏi bảng đứng ngay trên nó. Công cụ mới bieu_do_hinh_hoc đo hộp chữ sau khi vẽ, dời hoặc ngắt nhãn, còn đè nhau thì in cảnh báo và bài giả lập đỏ",
+ "tep": [
+  ".claude/agents/phan-tich-thong-ke.md",
+  "config/dot_bien/bai-dinh-tinh-gop-chan-doan-20261224.json",
+  "config/dot_bien/g6-mi-va-hinh-20261222.json",
+  "config/dot_bien/hinh-doc-duoc-20261225.json",
+  "config/dot_bien/nhan-tren-hinh-20261225.json",
+  "config/phan_cong_cong_cu.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_bien_the_bao_cao_ca_20261216.py",
+  "tests/test_hinh_doc_duoc_20261225.py",
+  "tests/test_hinh_dung_noi_dung_20261225.py",
+  "tests/test_nhan_tren_hinh_20261225.py",
+  "tools/bieu_do_bao_cao.py",
+  "tools/bieu_do_chan_doan.py",
+  "tools/bieu_do_chung.py",
+  "tools/bieu_do_delphi.py",
+  "tools/bieu_do_do_luong.py",
+  "tools/bieu_do_gop.py",
+  "tools/bieu_do_gop_mang_luoi.py",
+  "tools/bieu_do_hinh_hoc.py",
+  "tools/bieu_do_hoi_quy.py",
+  "tools/bieu_do_mo_ta.py",
+  "tools/bieu_do_mo_ta_ca.py",
+  "tools/bieu_do_mr.py",
+  "tools/bieu_do_song_con.py",
+  "tools/chay_sap_g6.py",
+  "tools/gia_lap_tron_vong.py",
+  "tools/hinh_g6.py",
+  "tools/khung_bieu_bang.py",
+  "tools/kiem_gia_lap_16.py",
+  "tools/run_g6_auto.py",
+  "tools/run_g7_auto.py",
+  "tools/run_stats_analysis.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "16034ab4"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

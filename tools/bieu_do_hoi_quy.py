@@ -47,6 +47,7 @@ if str(BASE / "tools") not in sys.path:
     sys.path.insert(0, str(BASE / "tools"))
 
 import bieu_do_chung as BC  # noqa: E402
+import bieu_do_hinh_hoc as HH  # noqa: E402
 from bieu_do_chung import LoiBieuDo, so  # noqa: E402
 from bieu_do_mo_ta import THIEU, doc_csv, so_hoc  # noqa: E402
 
@@ -85,8 +86,11 @@ def doc_bang_uoc_luong(dong: Sequence[Dict[str, str]], do: str) -> Dict[str, Any
     return {"bien": bien, "mo_hinh": mo_hinh}
 
 
-#: phần bề ngang hình mà các ô vẽ chiếm được: lề mặc định của matplotlib (0,125–0,9) trừ khe hở giữa ba ô
-_PHAN_KHUNG = 0.76
+def _chu_uoc_luong(e: Dict[str, Any], ngon_ngu: str, do: str = "") -> str:
+    """«1,52 [1,18; 1,95]; p = 0,001», làm tròn như bản nộp (`BC.bo_ba`)."""
+    u, lo, hi = BC.bo_ba(e["u"], e["lo"], e["hi"], ngon_ngu, ty_le=do == "RD")
+    chu = f"{u} [{lo}; {hi}]"
+    return chu + (f"; {BC.p_chu(e['p'], ngon_ngu)}" if e.get("p") is not None else "")
 
 
 def ve_forest_uoc_luong(dong, do: str, dich: Path, ngon_ngu: str = "vi", nhom_nho: bool = False,
@@ -97,7 +101,8 @@ def ve_forest_uoc_luong(dong, do: str, dich: Path, ngon_ngu: str = "vi", nhom_nh
     plt = BC.plt_chuan()
     vi = ngon_ngu == "vi"
     b = doc_bang_uoc_luong(dong, do)
-    mh = b["mo_hinh"]
+    # 25/12/2026: cột thô luôn đứng trước — thứ tự theo bảng vào làm màu của «Thô» và «Hiệu chỉnh» đổi chỗ giữa các bài
+    mh = sorted(b["mo_hinh"], key=lambda m: not str(m).startswith("Thô"))
     log = do in TY_SO
     ref = 1.0 if log else 0.0
     hang: List[Tuple[str, Any]] = []
@@ -115,7 +120,17 @@ def ve_forest_uoc_luong(dong, do: str, dich: Path, ngon_ngu: str = "vi", nhom_nh
     for c in cao:
         tam.append(dinh - c / 2)
         dinh -= c
-    rong_chu = 2.2 * len(mh)
+    o_uoc = {(i, m): _chu_uoc_luong(e, ngon_ngu, do) for i, (_loai, v) in enumerate(hang) if isinstance(v[1], dict)
+             for m, e in v[1].items() if e["u"] is not None}
+    # 25/12/2026: khoảng tin cậy rộng («13,22 [2,61; 130,52]; p = 0,001») tràn sang cột bên trên máy dùng phông thay thế
+    rong_cot = max([2.2, *((BC.rong_chu_inch(c, co=8) + 0.12) / BC.PHAN_KHUNG for c in o_uoc.values())])
+    rong_chu = rong_cot * len(mh)
+    # 25/12/2026: hai tiêu đề cột dài («Hiệu chỉnh (ca–thuần tập, Prentice) [KTC 95%]») đè nhau ở 11 bài ⇒ ngắt dòng vừa
+    # bề ngang của cột; mỗi dòng thêm nới đầu bảng 0,7 đơn vị trục
+    ktc_mot_dong = BC.nhan("ktc95", ngon_ngu).replace(" ", "\u00a0")
+    dau_cot = [BC.vua_be_ngang((("■ ", "● ", "◆ ")[j % 3] if len(mh) > 1 else "") + f"{m or do} [{ktc_mot_dong}]",
+                               rong_cot * BC.PHAN_KHUNG - 0.12, dam=True, co=8.5) for j, m in enumerate(mh)]
+    them = 0.7 * max(c.count("\n") for c in dau_cot)
     dai = max(len(dg) for c in chu_hang for dg in c.split("\n"))
     # 24/12/2026: trần 3,8 inch cắt mất chữ của nhãn 52 ký tự in đậm; nhãn đã ngắt dòng nên trần theo đúng độ dài đó
     rong_trai = min(4.7, 0.075 * dai + 0.7 + (0.4 if nhom_nho else 0))
@@ -123,22 +138,22 @@ def ve_forest_uoc_luong(dong, do: str, dich: Path, ngon_ngu: str = "vi", nhom_nh
     # nới khi chữ không vừa, nên hình trên máy có Times New Roman giữ nguyên
     rong_that = max(BC.rong_chu_inch(c, dam=loai == "bien") / (1.0 if loai == "bien" else 0.95)
                     for c, (loai, _v) in zip(chu_hang, hang))
-    rong_trai = max(rong_trai, (rong_that + (0.4 if nhom_nho else 0)) / _PHAN_KHUNG)
-    fig = plt.figure(figsize=(rong_trai + 3.2 + rong_chu, 0.26 * (n + 2) + 0.7))
+    rong_trai = max(rong_trai, (rong_that + (0.4 if nhom_nho else 0)) / BC.PHAN_KHUNG)
+    fig = plt.figure(figsize=(rong_trai + 3.2 + rong_chu, 0.26 * (n + 2 + them) + 0.7))
     gs = fig.add_gridspec(1, 3, width_ratios=[rong_trai, 3.2, rong_chu], wspace=0.03)
     ax_t, ax, ax_p = fig.add_subplot(gs[0]), fig.add_subplot(gs[1]), fig.add_subplot(gs[2])
     for a in (ax_t, ax_p):
         a.axis("off")
         a.set_xlim(0, 1)
     for a in (ax_t, ax, ax_p):
-        a.set_ylim(-0.6, n + 0.9)
-    ax_t.text(0, n + 0.4, ten_cot or ("Biến / mức" if vi else "Variable / level"), weight="bold", va="center")
+        a.set_ylim(-0.6, n + 0.9 + them)
+    y_dau = n + 0.4 + them / 2
+    ax_t.text(0, y_dau, ten_cot or ("Biến / mức" if vi else "Variable / level"), weight="bold", va="center")
     if nhom_nho:
-        ax_t.text(0.97, n + 0.4, "n", weight="bold", va="center", ha="right")
-    for j, m in enumerate(mh):
-        dau = ("■ ", "● ", "◆ ")[j % 3] if len(mh) > 1 else ""
-        ax_p.text((j + 0.04) / len(mh), n + 0.4, dau + (m or do) + f" [{BC.nhan('ktc95', ngon_ngu)}]", weight="bold",
-                  va="center", fontsize=8.5, color=MAU[j % len(MAU)] if len(mh) > 1 else "#222222")
+        ax_t.text(0.97, y_dau, "n", weight="bold", va="center", ha="right")
+    for j, chu_dau in enumerate(dau_cot):
+        ax_p.text((j + 0.04) / len(mh), y_dau, chu_dau, weight="bold", va="center", fontsize=8.5,
+                  color=MAU[j % len(MAU)] if len(mh) > 1 else "#222222")
     lo_all, hi_all = [ref], [ref]
     for _, v in hang:
         if isinstance(v[1], dict):
@@ -153,13 +168,13 @@ def ve_forest_uoc_luong(dong, do: str, dich: Path, ngon_ngu: str = "vi", nhom_nh
         y = tam[i]
         if loai == "bien":
             _ten_b, p_tt = v
-            ax_t.text(0, y, chu_hang[i], weight="bold", va="center", linespacing=1.05)
+            ax_t.text(0, y, chu_hang[i], weight="bold", va="center")
             if p_tt is not None:
                 ax_p.text(0.98, y, f"{'p tương tác' if vi else 'p interaction'} {BC.p_chu(p_tt, ngon_ngu)[2:]}",
                           va="center", ha="right", fontsize=7.8, style="italic")
             continue
         ten_m, theo_mh = v
-        ax_t.text(0.05, y, chu_hang[i], va="center", linespacing=1.05)
+        ax_t.text(0.05, y, chu_hang[i], va="center")
         for j, m in enumerate(mh):
             e = theo_mh.get(m)
             if e is None:
@@ -176,11 +191,8 @@ def ve_forest_uoc_luong(dong, do: str, dich: Path, ngon_ngu: str = "vi", nhom_nh
             l2, h2 = BC.mui_ten_vuot(ax, yy, x_min, x_max, e["lo"], e["hi"], log)
             ax.plot([l2, h2], [yy, yy], color=MAU[j % len(MAU)], lw=1.0)
             ax.plot([e["u"]], [yy], marker=("s", "o", "D")[j % 3], ms=4.6, color=MAU[j % len(MAU)])
-            chu = f"{so(e['u'], 2, ngon_ngu)} [{so(e['lo'], 2, ngon_ngu)}; {so(e['hi'], 2, ngon_ngu)}]"
-            if e.get("p") is not None:
-                chu += f"; {BC.p_chu(e['p'], ngon_ngu)}"
-            ax_p.text((j + 0.04) / len(mh), y, chu, va="center", fontsize=8, color=MAU[j % len(MAU)] if len(mh) > 1
-                      else "#222222")
+            ax_p.text((j + 0.04) / len(mh), y, o_uoc[i, m], va="center", fontsize=8,
+                      color=MAU[j % len(MAU)] if len(mh) > 1 else "#222222")
             so_lieu.append({"muc": ten_m, "mo_hinh": m, "uoc_luong": e["u"], "ktc": (e["lo"], e["hi"]), "p": e["p"]})
     ax.axvline(ref, color="#555555", lw=0.8, zorder=0)
     if log:
@@ -498,9 +510,9 @@ def ve_xac_suat_thu_tu(y_goc: Sequence[str], x, dich: Path, ten_x: str, kem=None
     fig, ax = plt.subplots(figsize=(6.0, 4.2))
     from matplotlib import colormaps  # noqa: PLC0415
 
-    cmap = colormaps["RdBu"]
-    mau = [cmap(0.1 + 0.8 * i / (len(muc) - 1)) for i in range(len(muc))]
-    ax.stackplot(xs, P.T, colors=mau, alpha=0.9, labels=[(nhan_muc or {}).get(v, v) for v in muc], lw=0)
+    # một sắc đậm dần theo mức, có viền: thang hai màu để mức giữa gần như trắng, và tô đỏ mức thấp dù đó là mức tốt
+    mau = [colormaps["Blues"](0.15 + 0.75 * i / (len(muc) - 1)) for i in range(len(muc))]
+    ax.stackplot(xs, P.T, colors=mau, labels=[(nhan_muc or {}).get(v, v) for v in muc], edgecolor="#555555", lw=0.5)
     ax.set_xlim(float(xs[0]), float(xs[-1]))
     ax.set_ylim(0, 1)
     BC.dinh_dang_truc(ax, ngon_ngu, "x")
@@ -586,7 +598,7 @@ def ve_chan_doan_lm(X, y, dich: Path, ngon_ngu: str = "vi") -> Dict[str, Any]:
     a.set_xlabel("Đòn bẩy (leverage)" if vi else "Leverage")
     a.set_ylabel("Phần dư chuẩn hoá" if vi else "Standardised residuals")
     for i in np.argsort(-ck)[:3]:
-        a.annotate(str(i + 1), (h[i], r[i]), fontsize=7, xytext=(3, 3), textcoords="offset points")
+        HH.ghi_diem(a, h[i], r[i], str(i + 1), fontsize=7)
     for a in axs.ravel():
         BC.dinh_dang_truc(a, ngon_ngu, "xy")
     fig.tight_layout()

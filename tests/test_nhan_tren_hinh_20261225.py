@@ -269,13 +269,13 @@ def test_chu_tren_hinh_bland_altman_mang_luoi_va_hoi_quy_ha_chu_dau_giua_cau(tmp
 
     a, b = [120.0 + i % 11 for i in range(40)], [121.0 + i % 9 for i in range(40)]
     BL.ve_bland_altman(a, b, tmp_path / "ba", "Huyết áp máy cổ tay (mmHg)", "Huyết áp máy bắp tay (mmHg)")
-    x_ba, y_ba = hinh_da_luu[-1]["truc"][:2]
-    assert x_ba == "Trung bình huyết áp máy cổ tay (mmHg) và huyết áp máy bắp tay (mmHg)"
-    assert y_ba == "Huyết áp máy cổ tay (mmHg) − huyết áp máy bắp tay (mmHg)"
+    x_ba, y_ba = (t.replace("\n", " ") for t in hinh_da_luu[-1]["truc"][:2])
+    assert x_ba == "Trung bình huyết áp máy cổ tay và huyết áp máy bắp tay (mmHg)"  # đơn vị chung ghi một lần
+    assert y_ba == "Huyết áp máy cổ tay − huyết áp máy bắp tay (mmHg)"
     BNM.ve_rung({"tham_chieu": "Giả dược", "p_score": {"A": 0.9, "B": 0.4, "Giả dược": 0.1}, "thang": "log",
                  "ngau_nhien": [{"can_thiep": c, "doi_chung": "Giả dược", "te": -0.2, "ci_95": [-0.4, 0.0]}
                                 for c in "AB"]}, tmp_path / "nma")
-    assert "so với giả dược, ngẫu nhiên" in hinh_da_luu[-1]["truc"][0]
+    assert "so với giả dược (mô hình hiệu ứng ngẫu nhiên" in hinh_da_luu[-1]["truc"][0].replace("\n", " ")
     rng = np.random.default_rng(20261225)
     x, kem = rng.normal(60, 9, 240), np.column_stack([rng.normal(24, 3, 240), rng.integers(0, 2, 240)])
     y = (rng.random(240) < 1 / (1 + np.exp(-(x - 60) / 9))).astype(int)

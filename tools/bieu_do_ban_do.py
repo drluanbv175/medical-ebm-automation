@@ -55,7 +55,7 @@ def ve_nhom(kq: Dict[str, Any], dich: Path, ngon_ngu: str = "vi") -> Dict[str, A
     ax.errorbar(u, y, xerr=BC.do_dai_ktc(u, lo, hi), fmt="none",
                 ecolor="#222222", elinewidth=0.9, capsize=3)
     for yy, g, h in zip(y, nhom, hi):
-        ax.text(h + 1.5, yy, f"{g['n']}/{n_tong}", va="center", fontsize=8.5)
+        ax.text(h + 1.5, yy, f"{BC.so_dem(g['n'], ngon_ngu)}/{BC.so_dem(n_tong, ngon_ngu)}", va="center", fontsize=8.5)
     ax.set_yticks(y)
     ax.set_yticklabels([str(g.get("nhan") or g["ma"]) for g in nhom])
     ax.set_xlim(0, min(100.0, max(hi) + 14))

@@ -442,6 +442,15 @@ def auc_mann_whitney(y: Sequence[int], x: Sequence[float]) -> Dict[str, Any]:
             "n_co_benh": n1, "n_khong_benh": n0}
 
 
+def diem_tuyen_tinh(X, b):
+    """X·b của mô hình logistic, bỏ nhiễu số học ở chữ số lẻ thứ 11 trở đi (25/12/2026). Hai người cùng giá trị ở mọi
+    yếu tố phải cùng hạng; phép nhân ma trận lại có thể cho họ hai số khác nhau ở bit cuối, tuỳ cách xếp ma trận và tuỳ
+    máy. Khi mô hình chỉ có biến phân loại, chừng đó đủ làm thống kê C lệch ở chữ số lẻ thứ tư."""
+    import numpy as np  # noqa: PLC0415
+
+    return np.round(np.asarray(X, dtype=float) @ np.asarray(b, dtype=float), 10)
+
+
 def ma_01(gia_tri: Sequence[Any], cot: str, vai: str) -> List[int]:
     """Cột nhị phân ⇒ danh sách 0/1; giá trị khác ⇒ TuChoi nêu mã gặp phải (23/12/2026). Trước đó chuẩn tham chiếu mã
     1/2 (1 = có, 2 = không) vẫn chạy: AUC đảo chiều còn 0,23, độ đặc hiệu trống, không một dòng báo."""
@@ -586,7 +595,7 @@ def bootstrap_lac_quan(y, X, B: int, hat_giong: int = HAT_GIONG_BOOT,
     rng = np.random.default_rng(hat_giong)
     n = len(y)
     m0 = sm.Logit(y, X).fit(disp=0, maxiter=200, method="newton", tol=1e-12)
-    bieu_kien = chi_so(y, X @ m0.params)
+    bieu_kien = chi_so(y, diem_tuyen_tinh(X, m0.params))
     lq, bo = [], 0
     for _ in range(B):
         idx = rng.integers(0, n, n)
@@ -602,7 +611,7 @@ def bootstrap_lac_quan(y, X, B: int, hat_giong: int = HAT_GIONG_BOOT,
         if not mb.mle_retvals.get("converged", True):
             bo += 1
             continue
-        lq.append(chi_so(yb, xb @ mb.params) - chi_so(y, X @ mb.params))
+        lq.append(chi_so(yb, diem_tuyen_tinh(xb, mb.params)) - chi_so(y, diem_tuyen_tinh(X, mb.params)))
     lq = np.asarray(lq)
     tb = lq.mean(axis=0)
     mc = lq.std(axis=0, ddof=1) / np.sqrt(len(lq))
@@ -704,9 +713,10 @@ def du_bao(hang: List[Dict[str, Any]], outcome: str, covariates: List[str], B: i
         m = sm.Logit(y, X).fit(disp=0, maxiter=200, method="newton", tol=1e-12)
     except (np.linalg.LinAlgError, OverflowError) as e:
         raise TuChoi(DU_BAO_TACH) from e
-    p = m.predict(X)
+    lp = diem_tuyen_tinh(X, m.params)
+    p = 1 / (1 + np.exp(-lp))
     ci = m.conf_int()
-    if not m.mle_retvals.get("converged", True) or not np.isfinite(ci).all() or np.max(np.abs(X @ m.params)) > 30:
+    if not m.mle_retvals.get("converged", True) or not np.isfinite(ci).all() or np.max(np.abs(lp)) > 30:
         raise TuChoi(DU_BAO_TACH)
     he_so = [{"bien": ten, "beta": float(b), "or": float(math.exp(b)),
               "ci_95": [float(math.exp(lo)), float(math.exp(hi))], "p": float(pv)}
@@ -728,7 +738,7 @@ def du_bao(hang: List[Dict[str, Any]], outcome: str, covariates: List[str], B: i
             raise TuChoi(f"dự báo — kiem_phi_tuyen nêu biến không có trong mô hình: {', '.join(la)}")
         ra["phi_tuyen"] = kiem_phi_tuyen(y, X, covariates, list(phi_tuyen), float(m.llf))
     if theo_nhom:
-        ra["hieu_nang_theo_nhom"] = hieu_nang_theo_nhom(hang, y, X @ m.params, list(theo_nhom), covariates)
+        ra["hieu_nang_theo_nhom"] = hieu_nang_theo_nhom(hang, y, lp, list(theo_nhom), covariates)
     if B:
         ra["bootstrap"] = bootstrap_lac_quan(y, X, int(B), int(hat_giong), [float(v) for v in nguong])
         ra["ghi_chu"] = (f"C-statistic trong mẫu (lạc quan) + hiệu chỉnh lạc quan bằng bootstrap {int(B)} lần "

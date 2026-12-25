@@ -153,6 +153,21 @@ def test_nhan_ho_so():
     assert KN.nhan_ho_so(ROOT) == "y_khoa"
 
 
+def test_repo_goc_chay_phep_thu_quet_ca_cay_truoc_khi_day(tmp_path, monkeypatch):
+    """25/12/2026: PR gốc 952 đỏ ở cả ba lane vì một phép thử quét cả cây mã; tên nó không dính gì tới tệp mới nên lượt
+    «phép thử liên quan» chạy ở máy không gặp."""
+    assert dict(KN.HO_SO["goc"])["quet_cay"] is KN.b_quet_cay
+    _ghi(tmp_path / "tools" / "test_quet.py", "from pathlib import Path\n\n\ndef test_cam():\n"
+         "    assert [p.name for p in Path(__file__).parent.glob('moi*.py') if 'CAM' in p.read_text()] == []\n")
+    monkeypatch.setattr(KN, "NUT_QUET_CAY_GOC", ("tools/test_quet.py::test_cam",))
+    bc = KN.BoiCanh(goc=tmp_path, ho_so="goc", sha="x", nen="y", doi=[("A", "tools/moi.py")])
+    _ghi(tmp_path / "tools" / "moi.py", "X = 'CAM'\n")
+    kq = KN.b_quet_cay(bc)
+    assert kq.trang_thai == KN.DO and "test_cam" in " ".join(kq.chi_tiet) and "tệp" in kq.goi_y
+    _ghi(tmp_path / "tools" / "moi.py", "X = 'duoc'\n")
+    assert KN.b_quet_cay(bc).trang_thai == KN.XANH
+
+
 # ───────────── tích hợp trên repo git giả ─────────────
 
 @can_git
@@ -231,6 +246,49 @@ def test_ruff_bat_loi_tep_doi(repo_gia):
     sha = _commit(repo_gia, "import thừa")
     kq = KN.kiem_mot(repo_gia, sha, None, None, ["ruff"], False)
     assert kq["buoc"][0]["trang_thai"] == KN.DO and "F401" in " ".join(kq["buoc"][0]["chi_tiet"])
+
+
+@can_git
+def test_nap_ca_bo_phep_thu_trong_dieu_kien_khong_co_r(repo_gia, monkeypatch):
+    """25/12/2026: phép thử dò R lúc nạp chỉ hỏng trên máy không có R, nên bước này phải giấu R mới bắt được."""
+    monkeypatch.delenv("EBM_RSCRIPT", raising=False)
+    _ghi(repo_gia / "tests" / "test_can_r.py",
+         "import os\nfrom pathlib import Path\n\nif not Path(os.environ.get('EBM_RSCRIPT') or os.sep).exists():\n"
+         "    raise RuntimeError('khong co Rscript')\n\n\ndef test_a():\n    pass\n")
+    kq = KN.kiem_mot(repo_gia, _commit(repo_gia, "phép thử dò R lúc nạp"), None, None, ["nap_test"], False)
+    b = kq["buoc"][0]
+    assert b["trang_thai"] == KN.DO and "tests/test_can_r.py" in " ".join(b["chi_tiet"]) and "tim_r" in b["goi_y"]
+    _ghi(repo_gia / "tests" / "test_can_r.py", "def test_a():\n    pass\n")
+    kq2 = KN.kiem_mot(repo_gia, _commit(repo_gia, "sửa"), None, None, ["nap_test"], False)
+    assert _tt(kq2) == {"nap_test": KN.XANH} and "2 tests collected" in kq2["buoc"][0]["chi_tiet"][0]
+
+
+@can_git
+@pytest.mark.parametrize("cach", ["doi_ten_ham", "xoa_mo_dun"])
+def test_nap_ca_phep_thu_khong_doi_khi_mo_dun_no_dung_da_doi(repo_gia, cach):
+    """CI nạp cả bộ: mô-đun đổi hoặc bị xoá làm hỏng phép thử KHÔNG nằm trong tệp đổi."""
+    _ghi(repo_gia / "tests" / "conftest.py",
+         "import sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).parents[1] / 'tools'))\n")
+    _ghi(repo_gia / "tests" / "test_dung_chot.py",
+         "from chot import chot\n\n\ndef test_c():\n    assert chot(1)\n")
+    _git(repo_gia, "update-ref", f"refs/remotes/origin/{NHANH}", _commit(repo_gia, "nền mới"))
+    if cach == "doi_ten_ham":
+        _ghi(repo_gia / "tools" / "chot.py", "def chot_moi(x):\n    return x > 0\n")
+    else:
+        (repo_gia / "tools" / "chot.py").unlink()
+    kq = KN.kiem_mot(repo_gia, _commit(repo_gia, "đổi"), None, None, ["nap_test"], False)
+    b = kq["buoc"][0]
+    assert b["trang_thai"] == KN.DO and "tests/test_dung_chot.py" in " ".join(b["chi_tiet"])
+
+
+@can_git
+def test_nap_test_bo_qua_khi_khong_doi_ma_va_chua_do_khi_khong_co_phep_thu(repo_gia):
+    _ghi(repo_gia / "docs" / "ghi.md", "chữ\n")
+    assert _tt(KN.kiem_mot(repo_gia, _commit(repo_gia, "chữ"), None, None, ["nap_test"], False)) == {
+        "nap_test": KN.BO_QUA}
+    (repo_gia / "tests" / "test_chot.py").unlink()
+    assert _tt(KN.kiem_mot(repo_gia, _commit(repo_gia, "bỏ phép thử"), None, None, ["nap_test"], False)) == {
+        "nap_test": KN.CHUA_DO}
 
 
 @can_git

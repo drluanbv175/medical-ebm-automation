@@ -24,7 +24,7 @@ import csv
 import math
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 BASE = Path(__file__).resolve().parents[1]
 if str(BASE / "tools") not in sys.path:
@@ -32,9 +32,32 @@ if str(BASE / "tools") not in sys.path:
 
 import bieu_do_chung as BC  # noqa: E402
 from bieu_do_chung import LoiBieuDo, so  # noqa: E402
+from bieu_do_gop import TEN_DO, _gioi_han_truc, _truc_log  # noqa: E402
 
+Diem = Tuple[float, float]
 _MAU = "#1f3b73"
 _MAU_CANH = "#7a8fb8"
+
+
+def _cach_doan(p: Diem, a: Diem, b: Diem) -> float:
+    """Khoảng cách từ điểm p tới đoạn thẳng ab."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
+
+
+def cho_dat_so(canh: Sequence[Tuple[Diem, Diem]]) -> List[Diem]:
+    """Điểm đặt số nghiên cứu trên từng cạnh: giữa cạnh, trừ khi cạnh khác hoặc số khác nằm quá gần thì lùi về phía một
+    đầu. 25/12/2026: hai cạnh chéo cắt nhau đúng giữa nên nền trắng của số này che số kia."""
+    ra: List[Diem] = []
+    for i, (a, b) in enumerate(canh):
+        def ho(p: Diem, i: int = i) -> float:
+            return min([9.0, *(_cach_doan(p, *c) for j, c in enumerate(canh) if j != i),
+                        *(math.dist(p, q) for q in ra)])
+
+        ung = [(a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])) for t in (0.5, 0.4, 0.6, 0.3, 0.7)]
+        ra.append(next((p for p in ung if ho(p) >= 0.16), max(ung, key=ho)))
+    return ra
 
 
 def ve_mang_luoi(kq: Dict[str, Any], dich: Path, ngon_ngu: str = "vi") -> Dict[str, Any]:
@@ -57,15 +80,20 @@ def ve_mang_luoi(kq: Dict[str, Any], dich: Path, ngon_ngu: str = "vi") -> Dict[s
     plt = BC.plt_chuan()
     fig, ax = plt.subplots(figsize=(5.6, 5.0))
     n_max = max(n for _a, _b, n in cap)
-    for a, b, n in cap:
+    for (a, b, n), p in zip(cap, cho_dat_so([(xy[a], xy[b]) for a, b, _n in cap]), strict=True):
         (x1, y1), (x2, y2) = xy[a], xy[b]
         ax.plot([x1, x2], [y1, y2], color=_MAU_CANH, lw=1.0 + 5.0 * n / n_max, zorder=1, solid_capstyle="round")
-        ax.text((x1 + x2) / 2, (y1 + y2) / 2, str(n), fontsize=8, ha="center", va="center", zorder=3,
+        ax.text(*p, str(n), fontsize=8, ha="center", va="center", zorder=3,
                 bbox={"boxstyle": "round,pad=0.15", "fc": "white", "ec": "none"})
     b_max = max(bac.values()) or 1
     for t, (x, y) in xy.items():
-        ax.scatter([x], [y], s=180 + 900 * bac[t] / b_max, color=_MAU, zorder=2)
-        ax.text(1.28 * x, 1.2 * y, t, fontsize=9, ha="center", va="center")
+        co = 180 + 900 * bac[t] / b_max
+        ax.scatter([x], [y], s=co, color=_MAU, zorder=2)
+        # tên đứng ngoài nút theo hướng của nút: bán kính nút (point) cộng khoảng hở, căn về phía nút
+        ra = math.sqrt(co / math.pi) + 4
+        ax.annotate(BC.xuong_dong(t, 24), (x, y), xytext=(ra * x, ra * y), textcoords="offset points", fontsize=9,
+                    ha="center" if abs(x) < 0.3 else "left" if x > 0 else "right",
+                    va="center" if abs(y) < 0.3 else "bottom" if y > 0 else "top")
     ax.set_xlim(-1.75, 1.75)
     ax.set_ylim(-1.5, 1.5)
     ax.set_aspect("equal")
@@ -103,18 +131,23 @@ def ve_rung(kq: Dict[str, Any], dich: Path, ngon_ngu: str = "vi", nhan_kq: Optio
         tat_ca += [lo, hi]
     ax.axvline(1.0 if luy_thua else 0.0, color="#555555", lw=0.8, ls="--")
     if luy_thua:
-        ax.set_xscale("log")
-        ax.set_xlim(min(tat_ca) / 1.15, max(tat_ca) * 1.15)
+        # 25/12/2026: vạch mặc định của trục log in «6 × 10⁻¹» ⇒ vạch và nhãn chung với các biểu đồ rừng khác
+        lo, hi = _gioi_han_truc(tat_ca, tat_ca, True, 1.0)
+        _truc_log(ax, lo, hi, ngon_ngu)
+        ax.set_xlim(lo, hi)
     else:
         rong = max(abs(min(tat_ca)), abs(max(tat_ca))) * 1.1 or 1.0
         ax.set_xlim(-rong, rong)
+        BC.dinh_dang_truc(ax, ngon_ngu, truc="x")
     ax.set_yticks(yy)
     ax.set_yticklabels([f"{r['can_thiep']}  (P-score {so(float(ps[r['can_thiep']]), 2, ngon_ngu)})" for r in dong],
                        fontsize=8)
     ax.set_ylim(0.3, len(dong) + 0.7)
-    ax.set_xlabel((nhan_kq or ("Hiệu ứng" if vi else "Effect")) + (
-        f" so với {BC.nhan_giua_cau(ref)}, ngẫu nhiên, KTC 95%" if vi else f" versus {ref}, random effects, 95% CI"))
-    BC.dinh_dang_truc(ax, ngon_ngu, truc="x")
+    # 25/12/2026: trục từng chỉ ghi «Hiệu ứng», người đọc không biết là HR hay hiệu số dù đặc tả đã khai thước đo
+    thuoc_do = nhan_kq or (TEN_DO[kq["ten_hieu_ung"]][ngon_ngu] if kq.get("ten_hieu_ung") in TEN_DO else
+                           "Hiệu ứng" if vi else "Effect")
+    ax.set_xlabel(thuoc_do + (f" so với {BC.nhan_giua_cau(ref)} (mô hình hiệu ứng ngẫu nhiên, KTC 95%)" if vi else
+                              f" versus {ref} (random-effects model, 95% CI)"))
     so_lieu = {"loai": "nma_forest", "tham_chieu": ref, "thang": "log" if luy_thua else "cong",
                "so_voi_tham_chieu": [{"can_thiep": r["can_thiep"], "te": r["te"], "ci_95": r["ci_95"],
                                       "hien_thi": [f(float(r["te"])), f(float(r["ci_95"][0])),

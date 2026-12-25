@@ -47,6 +47,7 @@ if str(BASE / "tools") not in sys.path:
     sys.path.insert(0, str(BASE / "tools"))
 
 import bieu_do_chung as BC  # noqa: E402
+import bieu_do_hinh_hoc as HH  # noqa: E402
 from bieu_do_chung import LoiBieuDo, so  # noqa: E402
 
 MAU = ("#1f4e79", "#a23b2a", "#2e7d32", "#6a3d9a", "#b8860b", "#00838f")
@@ -163,9 +164,11 @@ def ve_cot_ktc(dong, bien: str, dich: Path, muc: Optional[str] = None, cot_nhom:
                 ecolor="#111111", capsize=4, lw=0.9)
     for i, k in enumerate(nhom_ds):
         v = kq["nhom"][k]
-        chu = (f"{so(v['trung_binh'], 1, ngon_ngu)}\n(n = {v['n']})" if trung_binh else
-               f"{so(100 * v['ty_le'], 1, ngon_ngu)}%\n({v['k']}/{v['n']})")
-        ax.text(i, hi[i] + (max(hi) * 0.02 if max(hi) > 0 else 0.5), chu, ha="center", va="bottom", fontsize=7.6)
+        n = BC.so_dem(v["n"], ngon_ngu)
+        chu = (f"{so(v['trung_binh'], 1, ngon_ngu)}\n(n = {n})" if trung_binh else
+               f"{so(100 * v['ty_le'], 1, ngon_ngu)}%\n({BC.so_dem(v['k'], ngon_ngu)}/{n})")
+        ax.text(i, hi[i] + (max(hi) * 0.02 if max(hi) > 0 else 0.5), chu, ha="center", va="bottom", fontsize=7.6,
+                bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.5})   # lưới ngang không gạch qua chữ
     ax.set_xticks(x)
     ax.set_xticklabels([BC.xuong_dong((nhan_nhom or {}).get(k, k) or ("Toàn mẫu" if vi else "Overall"), 20)
                         for k in nhom_ds])
@@ -244,7 +247,7 @@ def ve_likert(dong, cot: Sequence[str], muc: Sequence[Tuple[str, str]], dich: Pa
     ax.axvline(0, color="#333333", lw=0.8, zorder=0)
     ax.set_yticks(range(len(thu_tu)))
     ax.tick_params(axis="y", length=0)
-    ax.set_yticklabels([f"{(nhan_cot or {}).get(c, c)} (n = {tl[c]['n']})" for c in thu_tu])
+    ax.set_yticklabels([f"{(nhan_cot or {}).get(c, c)} (n = {BC.so_dem(tl[c]['n'], ngon_ngu)})" for c in thu_tu])
     lim = max(max(tl[c]["thuan_loi"] + (tl[c]["pt"][ma[giua]] / 2 if giua is not None else 0),
                   tl[c]["bat_loi"] + (tl[c]["pt"][ma[giua]] / 2 if giua is not None else 0)) for c in cot)
     lim = min(100, math.ceil(lim / 10) * 10 + 5)
@@ -319,8 +322,7 @@ def ve_qq(x: Sequence[float], ten: str, dich: Path, ngon_ngu: str = "vi") -> Dic
     ax.set_xlabel("Phân vị lý thuyết (phân phối chuẩn)" if ngon_ngu == "vi" else "Theoretical normal quantiles")
     ax.set_ylabel(ten)
     if q["shapiro_p"] is not None:
-        ax.text(0.03, 0.97, f"Shapiro–Wilk: {BC.p_chu(q['shapiro_p'], ngon_ngu)} (n = {q['n']})",
-                transform=ax.transAxes, va="top", fontsize=7.6)
+        HH.o_chu(ax, f"Shapiro–Wilk: {BC.p_chu(q['shapiro_p'], ngon_ngu)} (n = {q['n']})", "upper left", fontsize=7.6)
     q.update({"loai": "qq", "ghi_chu": "Điểm lý thuyết như qqnorm; đường như qqline; dải 95% từng điểm. Cần bác sĩ "
                                        "kiểm chứng."})
     BC.luu(fig, dich, so_lieu=q)
@@ -329,7 +331,13 @@ def ve_qq(x: Sequence[float], ten: str, dich: Path, ngon_ngu: str = "vi") -> Dic
 
 def ve_phan_bo(dong, bien: str, dich: Path, cot_nhom: Optional[str] = None, kieu: str = "hist",
                ngon_ngu: str = "vi", don_vi: str = "", nhan_bien: str = "",
-               nhan_nhom: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
+               nhan_nhom: Optional[Dict[str, str]] = None, duong_chuan: bool = True, nhan_dem: str = "",
+               vung: Optional[Tuple[float, float, str]] = None,
+               nhan_muc: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
+    """Phân bố một biến theo nhóm. 25/12/2026: kiểu gen 0/1/2 và số biến cố từng vẽ thành histogram kèm đường cong
+    chuẩn ⇒ kiểu «hist» với giá trị nguyên trải không quá 10 đơn vị vẽ cột tỷ lệ của từng giá trị. `duong_chuan=False`
+    cho phân bố không so với phân phối chuẩn; `nhan_dem`: đơn vị đếm ở trục dọc; `vung` = (từ, đến, tên) tô một khoảng
+    của trục ngang; `nhan_muc` = {giá trị: nhãn}."""
     import numpy as np  # noqa: PLC0415
     from scipy import stats  # noqa: PLC0415
 
@@ -350,20 +358,45 @@ def ve_phan_bo(dong, bien: str, dich: Path, cot_nhom: Optional[str] = None, kieu
         tk[k] = {**ktc_trung_binh(v), "trung_vi": float(md), "q1": float(q1), "q3": float(q3), "min": min(v),
                  "max": max(v)}
     ten_truc = BC.xuong_dong((nhan_bien or bien) + (f" ({don_vi})" if don_vi else ""), 60)
+    ty_le: Dict[str, Dict[str, float]] = {}
     if kieu == "hist":
         fig, ax = plt.subplots(figsize=(5.4, 3.9))
         tat = [v for vv in du.values() for v in vv]
-        bins = np.histogram_bin_edges(tat, bins="fd" if len(tat) > 30 else "sturges")
-        for i, (k, v) in enumerate(du.items()):
-            ax.hist(v, bins=bins, color=MAU[i % len(MAU)], alpha=0.45 if len(du) > 1 else 0.75, edgecolor="white",
-                    lw=0.4, label=f"{(nhan_nhom or {}).get(k, k) or ('Toàn mẫu' if vi else 'All')} (n = {len(v)})")
-            xx = np.linspace(bins[0], bins[-1], 200)
-            ax.plot(xx, stats.norm.pdf(xx, tk[k]["trung_binh"], tk[k]["dlc"]) * len(v) * (bins[1] - bins[0]),
-                    color=MAU[i % len(MAU)], lw=1.2)
+        ten_nhom = {k: f"{(nhan_nhom or {}).get(k, k) or ('Toàn mẫu' if vi else 'All')} "
+                       f"(n = {BC.so_dem(len(v), ngon_ngu)})" for k, v in du.items()}
+        if all(float(v).is_integer() for v in tat) and max(tat) - min(tat) <= 10:
+            muc = range(int(min(tat)), int(max(tat)) + 1)
+            be = 0.8 / len(du)
+            for i, (k, v) in enumerate(du.items()):
+                ty_le[k] = {str(m): 100 * v.count(m) / len(v) for m in muc}
+                ax.bar([j + (i - (len(du) - 1) / 2) * be for j in range(len(muc))], list(ty_le[k].values()),
+                       width=0.92 * be, color=MAU[i % len(MAU)], alpha=0.85, label=ten_nhom[k])
+            ax.set_xticks(range(len(muc)), labels=[(nhan_muc or {}).get(str(m)) or so(m, 0, ngon_ngu) for m in muc])
+            ax.set_ylabel(("Tỷ lệ trong nhóm (%)" if vi else "Percentage within group") if len(du) > 1 else
+                          ("Tỷ lệ (%)" if vi else "Percentage"))
+            BC.dinh_dang_truc(ax, ngon_ngu, "y")
+        else:
+            bins = np.histogram_bin_edges(tat, bins="fd" if len(tat) > 30 else "sturges")
+            if vung and (max(tat) - min(tat)) / (vung[1] - vung[0]) <= 120:  # mỗi cột rộng đúng bằng khoảng tô nền
+                rong = vung[1] - vung[0]
+                dau = vung[0] - math.ceil((vung[0] - min(tat)) / rong) * rong
+                bins = np.arange(dau, max(tat) + rong, rong)
+            for i, (k, v) in enumerate(du.items()):
+                cot = ax.hist(v, bins=bins, color=MAU[i % len(MAU)], alpha=0.45 if len(du) > 1 else 0.75,
+                              edgecolor="white", lw=0.4, label=ten_nhom[k])[2]
+                for c in cot if vung and len(du) == 1 else ():
+                    if vung[0] - 1e-6 <= c.get_x() and c.get_x() + c.get_width() <= vung[1] + 1e-6:
+                        c.set_facecolor("#c9851a")
+                if duong_chuan:
+                    xx = np.linspace(bins[0], bins[-1], 200)
+                    ax.plot(xx, stats.norm.pdf(xx, tk[k]["trung_binh"], tk[k]["dlc"]) * len(v) * (bins[1] - bins[0]),
+                            color=MAU[i % len(MAU)], lw=1.2)
+            if vung:
+                ax.axvspan(vung[0], vung[1], color="#e0a030", alpha=0.25, lw=0, zorder=0, label=vung[2])
+            ax.set_ylabel(nhan_dem or ("Số đối tượng" if vi else "Count"))
+            BC.dinh_dang_truc(ax, ngon_ngu, "x")
         ax.set_xlabel(ten_truc)
-        ax.set_ylabel("Số đối tượng" if vi else "Count")
         ax.legend(frameon=False, fontsize=8)
-        BC.dinh_dang_truc(ax, ngon_ngu, "x")
     else:
         fig, ax = plt.subplots(figsize=(max(3.6, 1.2 * len(du) + 1.6), 4.2))
         v_ds = list(du.values())
@@ -377,12 +410,15 @@ def ve_phan_bo(dong, bien: str, dich: Path, cot_nhom: Optional[str] = None, kieu
                    medianprops={"color": "#222222", "lw": 1.3})
         ax.set_xticks(range(1, len(v_ds) + 1))
         ax.set_xticklabels([BC.xuong_dong((nhan_nhom or {}).get(k, k) or ("Toàn mẫu" if vi else "All"), 20)
-                            + f"\n(n = {len(du[k])})" for k in du])
+                            + f"\n(n = {BC.so_dem(len(du[k]), ngon_ngu)})" for k in du])
         ax.set_ylabel(ten_truc)
         BC.dinh_dang_truc(ax, ngon_ngu, "y")
     kq = {"loai": "phan_bo", "kieu": kieu, "bien": bien, "thong_ke": tk, "thieu": sum(1 for v in x if v is None),
-          "ghi_chu": "Hộp: trung vị, tứ phân vị, râu 1,5·KTPV; histogram kèm mật độ chuẩn cùng TB/ĐLC. Cần bác sĩ "
-                     "kiểm chứng."}
+          "ghi_chu": ("Cột: tỷ lệ phần trăm của từng giá trị trong nhóm." if ty_le else
+                      "Hộp: trung vị, tứ phân vị, râu 1,5·KTPV; histogram kèm mật độ chuẩn cùng TB/ĐLC." if duong_chuan
+                      else "Histogram.") + " Cần bác sĩ kiểm chứng."}
+    if ty_le:
+        kq["ty_le_muc"] = ty_le
     BC.luu(fig, dich, so_lieu=kq)
     return kq
 
@@ -463,8 +499,12 @@ def ve_thieu(dong, dich: Path, cot: Optional[Sequence[str]] = None, ngon_ngu: st
     pt = {c: 100 * sum(1 for r in dong if r[c] in THIEU) / N for c in cot}
     mau = Counter(tuple(r[c] in THIEU for c in cot) for r in dong)
     to_hop = mau.most_common(so_to_hop)
-    fig = plt.figure(figsize=(max(6.0, 0.42 * len(cot) + 3.2), 2.6 + 0.24 * len(to_hop)))
-    gs = fig.add_gridspec(2, 2, width_ratios=[0.42 * len(cot) + 0.6, 1.6],
+    ten_cot = [BC.xuong_dong((nhan or {}).get(c) or c, 30) for c in cot]
+    # nhãn xiên 60°: các dòng của một nhãn phải nằm gọn trong khoảng cách hai cột, nếu không hai nhãn chồng nhau
+    dong_nhan = max((t.count("\n") for t in ten_cot), default=0)
+    rong = max(0.42, 1.15 * 7.5 / 72 * (0.7 + 1.2 * dong_nhan) / math.sin(math.radians(60)))
+    fig = plt.figure(figsize=(max(6.0, rong * len(cot) + 3.2), 2.6 + 0.24 * len(to_hop)))
+    gs = fig.add_gridspec(2, 2, width_ratios=[rong * len(cot) + 0.6, 1.6],
                           height_ratios=[1.2, 0.24 * len(to_hop) + 0.4], hspace=0.08, wspace=0.05)
     axb, axm, axn = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[1, 0]), fig.add_subplot(gs[1, 1])
     axb.bar(range(len(cot)), [pt[c] for c in cot], color="#a23b2a", width=0.6)
@@ -484,8 +524,7 @@ def ve_thieu(dong, dich: Path, cot: Optional[Sequence[str]] = None, ngon_ngu: st
     axm.set_xlim(-0.5, len(cot) - 0.5)
     axm.set_ylim(len(to_hop) - 0.5, -0.5)
     axm.set_xticks(range(len(cot)))
-    axm.set_xticklabels([BC.xuong_dong((nhan or {}).get(c) or c, 30) for c in cot], rotation=60, ha="right",
-                        rotation_mode="anchor", va="center", fontsize=7.5)
+    axm.set_xticklabels(ten_cot, rotation=60, ha="right", rotation_mode="anchor", va="center", fontsize=7.5)
     axm.set_yticks([])
     for s in axm.spines.values():
         s.set_visible(False)

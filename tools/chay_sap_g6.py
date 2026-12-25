@@ -2399,6 +2399,13 @@ def _tom_tat_uoc_luong(tom: dict, ts: dict | None = None) -> dict:
         if tho:
             ra["or_tho"] = {"uoc_luong": tho["OR_adj"], "ci_95": tho.get("CI_95"), "p": tho.get("p"),
                             "co_dieu_kien": True}
+    elif isinstance(pc.get("cum"), dict) and pc.get("or_crude") is not None:
+        # 25/12/2026: SAP phân tích theo cụm mà chỉ mục chép OR thô của bảng 2 × 2 kèm khoảng tin cậy coi người bệnh là
+        # độc lập (hẹp giả), trong khi bài in OR thô theo cụm. Không ước lượng được theo cụm ⇒ không có OR thô
+        cu = pc["cum"]
+        if cu.get("or_cum") is not None:
+            ra["or_tho"] = {"uoc_luong": cu["or_cum"], "ci_95": cu.get("ci_95_cum"), "p": cu.get("p_cum"),
+                            "theo_cum": True}
     elif pc.get("or_crude") is not None:
         ra["or_tho"] = {"uoc_luong": pc["or_crude"], "ci_95": pc.get("ci_95"), "p": pc.get("p_value")}
     elif pc.get("md_crude") is not None:
@@ -3585,6 +3592,7 @@ def ve_forest_g6(cm: dict, d: Path) -> str | None:
             vai = {"chinh": "Phân tích chính", "phu": "Phân tích phụ", "nhom_con": "Nhóm nhỏ",
                    "do_nhay": "Độ nhạy"}.get(x.get("vai"), x.get("vai") or "")
             mo_ta = re.sub(r"\s+", " ", str(x.get("mo_ta") or "")).split(" — ")[-1].strip()
+            mo_ta = re.sub(r": chỉ người có [a-z][a-z0-9_]* = \d+$", "", mo_ta)  # điều kiện lọc của máy, đã nêu ở SAP
             lap = vai and mo_ta.lower().startswith(vai.lower())  # «Nhóm nhỏ: Nhóm nhỏ tiền định: nam»
             ten = vai or x["id"] if x.get("vai") == "chinh" or not mo_ta else mo_ta if lap else f"{vai}: {mo_ta}"
             hang.append((ten, float(ts[1]),  # khung vẽ tự ngắt dòng
@@ -3595,7 +3603,7 @@ def ve_forest_g6(cm: dict, d: Path) -> str | None:
     if len(hang) < 2:
         return None
     if len({h[4] for h in hang}) > 1:
-        hang, truc = [(f"{h[0]} [{h[4]}]", *h[1:]) for h in hang], "Tỷ số"
+        hang, truc = [(h[0] if h[4] in h[0] else f"{h[0]} [{h[4]}]", *h[1:]) for h in hang], "Tỷ số"
     else:
         truc = hang[0][4]
     try:
