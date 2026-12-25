@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261225-v2-151",
+ "phien_ban": 2,
+ "luc": "2026-12-25T16:37:39Z",
+ "ly_do": "Tiêu chí CONSORT 2025 mục 26 không đòi hiệu ứng tương đối của kết cục mà bài đã nói rõ là không được phân tích; kết cục tỷ lệ được phân tích vẫn phải cho cả hiệu ứng tuyệt đối và tương đối",
+ "tep": [
+  "config/dot_bien/tep-nop-kem-20261225.json",
+  "tests/test_tep_nop_kem_20261225.py",
+  "tools/tieu_chi_ban_thao.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "b2958278"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
