@@ -6916,8 +6916,9 @@ def _cau_theo_doi_g6(td: Any) -> list[str]:
     kh = td.get("khoang") if isinstance(td.get("khoang"), list) and len(td["khoang"]) == 2 else [None, None]
     nhom = "; ".join(f"nhóm {_mot_dong(g, 60)}: {_so_g6(x.get('trung_vi'))}" for g, x in (td.get("nhom") or {}).items()
                      if isinstance(x, dict))
-    return [f"Tổng thời gian theo dõi là {_so_g6(td['tong'])} (đơn vị của `{_mot_dong(td.get('cot'), 60)}`); trung vị "
-            f"thời gian quan sát tới biến cố hoặc kiểm duyệt là {_so_g6(td.get('trung_vi'))}"
+    dv = f" (đơn vị của `{_mot_dong(td.get('cot'), 60)}`)"
+    return [f"Tổng thời gian theo dõi là {_so_g6(td['tong'])}{dv}; trung vị "
+            f"thời gian quan sát tới biến cố hoặc kiểm duyệt là {_so_g6(td.get('trung_vi'))}{dv}"
             f"{f' ({nhom})' if nhom else ''}, khoảng {_so_g6(kh[0])} đến {_so_g6(kh[1])} {NHAN_DOI_CHIEU_G6}  ", ""]
 
 

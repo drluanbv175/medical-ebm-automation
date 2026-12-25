@@ -57,6 +57,7 @@ def test_phoi_nhiem_dinh_luong_van_noi_thoi_gian_theo_doi_chung():
 def test_cau_cua_ban_thao_co_tong_trung_vi_khoang_va_tung_nhom():
     cau = G7._cau_theo_doi_g6(TD)[0]
     assert "Tổng thời gian theo dõi là 22" in cau and "kiểm duyệt là 4" in cau
+    assert cau.count("(đơn vị của `tg`)") == 2, "tổng và trung vị đều kèm đơn vị"
     assert "nhóm 0: 2" in cau and "nhóm 1: 5" in cau and "khoảng 1" in cau and "đến 9" in cau
     assert G7._cau_theo_doi_g6(None) == [] == G7._cau_theo_doi_g6({"tong": None})
 

@@ -40,6 +40,14 @@
    "cu": "                        {\"uoc_luong\": y.get(\"trung_vi\")}, tran=0.0051))\n",
    "moi": "                        {\"uoc_luong\": x[\"trung_vi\"]}, tran=0.0051))\n",
    "test": "tests/test_thoi_gian_theo_doi_20261225.py::test_doi_chieu_voi_r_tung_nhom_va_bat_lech"
+  },
+  {
+   "ma": "TGD-DON-VI-TRUNG-VI",
+   "chot": "[Thời gian theo dõi 25/12] trung vị thời gian theo dõi thiếu đơn vị",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "kiểm duyệt là {_so_g6(td.get('trung_vi'))}{dv}\"",
+   "moi": "kiểm duyệt là {_so_g6(td.get('trung_vi'))}\"",
+   "test": "tests/test_thoi_gian_theo_doi_20261225.py::test_cau_cua_ban_thao_co_tong_trung_vi_khoang_va_tung_nhom"
   }
  ]
 }

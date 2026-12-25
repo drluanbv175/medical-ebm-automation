@@ -176,7 +176,7 @@ def test_loi_o_ban_gui_khong_bao_lai_loi_cua_ban_lam_viec():
     gui = "# Tên bài\n\n" + lam_viec
     assert G7Q._quet_dien_sai_kieu(lam_viec) and G7Q.loi_chi_o_ban_gui(lam_viec, gui) == []
     assert len(G7Q.loi_chi_o_ban_gui(lam_viec, gui + "\nThời gian là 2.5 năm.\n")) == 1
-    anh = gui + "\n## ABSTRACT\n\n**Results:** The mean score was 3.5 points in the trial of this study.\n"
+    anh = gui + "\n## ABSTRACT\n\n**Results:** Adjusted RR 1.39 (95% CI 1.10–1.75).\n"
     assert G7Q.loi_chi_o_ban_gui(lam_viec, anh) == [], "tóm tắt tiếng Anh dùng dấu chấm thập phân"
 
 
