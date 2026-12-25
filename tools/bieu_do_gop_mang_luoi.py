@@ -112,8 +112,8 @@ def ve_rung(kq: Dict[str, Any], dich: Path, ngon_ngu: str = "vi", nhan_kq: Optio
     ax.set_yticklabels([f"{r['can_thiep']}  (P-score {so(float(ps[r['can_thiep']]), 2, ngon_ngu)})" for r in dong],
                        fontsize=8)
     ax.set_ylim(0.3, len(dong) + 0.7)
-    ax.set_xlabel((nhan_kq or ("Hiệu ứng" if vi else "Effect")) + (f" so với {ref}, ngẫu nhiên, KTC 95%" if vi else
-                                                                    f" versus {ref}, random effects, 95% CI"))
+    ax.set_xlabel((nhan_kq or ("Hiệu ứng" if vi else "Effect")) + (
+        f" so với {BC.nhan_giua_cau(ref)}, ngẫu nhiên, KTC 95%" if vi else f" versus {ref}, random effects, 95% CI"))
     BC.dinh_dang_truc(ax, ngon_ngu, truc="x")
     so_lieu = {"loai": "nma_forest", "tham_chieu": ref, "thang": "log" if luy_thua else "cong",
                "so_voi_tham_chieu": [{"can_thiep": r["can_thiep"], "te": r["te"], "ci_95": r["ci_95"],

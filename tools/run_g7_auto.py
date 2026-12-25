@@ -7996,10 +7996,7 @@ def don_vi_co_mau_g7(out_dir: Path, g3: Any) -> str:
     vực, bài ngẫu nhiên Mendel in «Cỡ mẫu kế hoạch: 42.420» cạnh 97 SNP mà không nói 42.420 là người của GWAS nào)."""
     import bien_the_thiet_ke as BTTK  # noqa: PLC0415
 
-    bt = g3.get("bien_the_co_mau") if isinstance(g3, dict) else None
-    khu_vuc = isinstance(bt, dict) and bt.get("don_vi") == "khu_vuc"
-    return BTTK.ban_thao_g7(_doc_meta_g7(Path(out_dir)), "don_vi_co_mau") or (
-        "khu vực" if khu_vuc else don_vi_n_g7(don_vi_diem_g3(g3)))
+    return BTTK.ban_thao_g7(_doc_meta_g7(Path(out_dir)), "don_vi_co_mau") or don_vi_n_g7(don_vi_diem_g3(g3))
 
 
 def don_vi_dem_g7(out_dir: Path) -> str:

@@ -380,9 +380,9 @@
     {
       "ma": "DT-DV-KHU-VUC",
       "chot": "[Đọc bản sạch như phản biện 24/12] N kế hoạch của bài sinh thái đếm khu vực",
-      "tep": "tools/run_g7_auto.py",
-      "cu": "        \"khu vực\" if khu_vuc else don_vi_n_g7(don_vi_diem_g3(g3)))",
-      "moi": "        don_vi_n_g7(don_vi_diem_g3(g3)))",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "\"don_vi_luong\": \"khu vực\", \"don_vi_co_mau\": \"khu vực\",",
+      "moi": "\"don_vi_luong\": \"khu vực\",",
       "test": "tests/test_doc_bai_dac_thu_20261224.py::test_don_vi_dem_theo_loai_nghien_cuu"
     },
     {

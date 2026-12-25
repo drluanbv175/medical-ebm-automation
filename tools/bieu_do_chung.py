@@ -93,8 +93,17 @@ def dung_nhan_bien(nhan_cot: Mapping[str, str]) -> Iterator[None]:
         _NHAN_BIEN.reset(dat)
 
 
+def nhan_giua_cau(nhan: str, truoc: str = "của ") -> str:
+    """Nhãn của biến đặt sau `truoc`: giữa câu thì hạ chữ đầu theo luật chung của bài
+    (`quyet_dinh_da_chot.nhan_giua_cau`), đầu dòng và sau gạch ngang thì giữ nguyên."""
+    import quyet_dinh_da_chot as QD  # noqa: PLC0415
+
+    return QD.nhan_giua_cau(nhan, truoc)
+
+
 def thay_ten_cot(chu: str) -> str:
-    """Đổi tên cột đứng trong `chu` sang nhãn của biến.
+    """Đổi tên cột đứng trong `chu` sang nhãn của biến; nhãn rơi vào giữa câu thì hạ chữ đầu (25/12/2026: «Phân bố Số
+    liều thuốc hạ áp bỏ lỡ…»).
 
     25/12/2026 (đọc hình của 60 bài): khoảng 45 hình in «thang_thu», «diem_xu_huong», «loang_xuong» trên trục, vì nhiều
     hàm vẽ lấy thẳng tên cột làm chữ. Tên có gạch dưới thay ở mọi chỗ. Tên một từ («tuoi», «thang») chỉ thay khi đứng
@@ -104,7 +113,8 @@ def thay_ten_cot(chu: str) -> str:
         return chu
     ghep = sorted((k for k in nhan_cot if "_" in k), key=len, reverse=True)
     if ghep:
-        chu = re.sub(rf"(?<!\w)({'|'.join(map(re.escape, ghep))})(?!\w)", lambda m: nhan_cot[m[1]], chu)
+        chu = re.sub(rf"(?<!\w)({'|'.join(map(re.escape, ghep))})(?!\w)",
+                     lambda m: nhan_giua_cau(nhan_cot[m[1]], m.string[:m.start()]), chu)
     chu = re.sub(r"(?<=«)([A-Za-z]\w*)(?=»)", lambda m: nhan_cot.get(m[1], m[1]), chu)
     m = re.match(r"[A-Za-z][A-Za-z0-9]*(?=$| ?[(=:]| —)", chu)
     return nhan_cot[m[0]] + chu[m.end():] if m and m[0] in nhan_cot else chu

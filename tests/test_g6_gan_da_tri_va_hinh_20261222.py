@@ -187,7 +187,7 @@ def test_it_hiep_bien_thi_liet_ke_ngay_trong_hinh(tmp_path, monkeypatch):
     pt = {"id": "P", "vai": "chinh", "tham_so": {"outcome": "dat", "group": "gio_cho", "outcome_type": "binary",
                                                    "covariates": ["hb0", "hb1"]}}
     H.hinh_cua_phan_tich("X", pt, d / "hinh", lambda _s, cot, _l: df)
-    assert "hiệu chỉnh: Hiệp biến số 0, Hiệp biến số 1" in "\n".join(chu)
+    assert "hiệu chỉnh: hiệp biến số 0, hiệp biến số 1" in "\n".join(chu)
 
 
 def test_nhan_bien_phai_sinh_thang_ten_may_va_dac_ta_hong_khong_lam_mat_hinh(tmp_path):
