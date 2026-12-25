@@ -1,0 +1,33 @@
+{
+ "ma": "TD-20261225-v2-148",
+ "phien_ban": 2,
+ "luc": "2026-12-25T12:29:19Z",
+ "ly_do": "Bốn con số trên hình lấy đúng số của bảng: ICER và hai hiệu số trên mặt phẳng chi phí là ước lượng điểm của G6, phần trăm làm tròn nửa lên như bản nộp; tác hại neo SAP §15 vẽ hiệu số nguy cơ của bảng (thử nghiệm theo cụm lấy khoảng tin cậy đã tính cụm); HR thô ghi rõ là thô; số đếm từ 10.000 có dấu tách nghìn theo ngôn ngữ của hình. Chỉ mục kết quả lấy OR thô đã tính theo cụm",
+ "tep": [
+  "config/dot_bien/doan-co-mau-don-vi-20261225.json",
+  "config/dot_bien/hinh-doc-duoc-20261225.json",
+  "tests/test_hinh_dung_noi_dung_20261225.py",
+  "tests/test_so_tren_hinh_nhu_bang_20261225.py",
+  "tools/bieu_do_ban_do.py",
+  "tools/bieu_do_bao_cao.py",
+  "tools/bieu_do_chan_doan.py",
+  "tools/bieu_do_chung.py",
+  "tools/bieu_do_do_luong.py",
+  "tools/bieu_do_gop.py",
+  "tools/bieu_do_mo_ta.py",
+  "tools/bieu_do_song_con.py",
+  "tools/chay_sap_g6.py",
+  "tools/hinh_g6.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "29364c7d"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "ma": "TD-20261225-v2-147",
+ "phien_ban": 2,
+ "luc": "2026-12-25T12:29:18Z",
+ "ly_do": "Số in trên hình là số của bảng: ước lượng và hai cận in qua một hàm chung cùng cách làm tròn với bản nộp, AUC và khoảng tin cậy đọc từ tệp kết quả G6 và dừng khi dữ liệu đang vẽ cho AUC khác bảng. Điểm tuyến tính làm tròn mười chữ số lẻ trước khi xếp hạng ở mô hình dự báo, bootstrap, hiệu năng theo nhóm và chỉ số C của Cox, để hai người cùng hiệp biến luôn cùng hạng trên mọi máy",
+ "tep": [
+  ".claude/agents/phan-tich-thong-ke.md",
+  "config/dot_bien/hiep-bien-dac-thu-20261223.json",
+  "config/dot_bien/hinh-doc-duoc-20261225.json",
+  "config/dot_bien/hinh-hon-hop-spss-20261224.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_so_tren_hinh_nhu_bang_20261225.py",
+  "tools/bieu_do_chan_doan.py",
+  "tools/bieu_do_chung.py",
+  "tools/bieu_do_gop.py",
+  "tools/bieu_do_hoi_quy.py",
+  "tools/bieu_do_song_con.py",
+  "tools/hinh_g6.py",
+  "tools/phan_tich_thiet_ke_dac_thu.py",
+  "tools/run_stats_analysis.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "5945bd2a"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
