@@ -448,6 +448,22 @@
    "cu": "(?<=[Ll][Ii][Êê][Nn] )QUAN",
    "moi": "(?<=LIÊN )QUAN",
    "test": "tests/test_tep_nop_kem_20261225.py::test_ve_khong_dau_cua_loi_nhan_manh"
+  },
+  {
+   "ma": "NK-KET-CUC-BO-PHAN-TICH",
+   "chot": "[Tệp nộp kèm bài 25/12] đòi hiệu ứng tương đối của kết cục không được phân tích",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "KET_CUC_NHI_PHAN = (r\"kết cục (chính|phụ)(?:(?!không (?:được )?phân tích)[^.\\n]){0,120}",
+   "moi": "KET_CUC_NHI_PHAN = (r\"kết cục (chính|phụ)(?:[^.\\n]){0,120}",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_muc_26_chi_doi_hieu_ung_tuong_doi_cua_ket_cuc_duoc_phan_tich"
+  },
+  {
+   "ma": "NK-KET-CUC-TY-LE-DOI-DU",
+   "chot": "[Tệp nộp kèm bài 25/12] kết cục tỷ lệ được phân tích mà không đòi hiệu ứng tương đối",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "_y(\"hiệu ứng tương đối (kết cục nhị phân)\", DO_LUONG_TUONG_DOI, khi=KET_CUC_NHI_PHAN))),",
+   "moi": "_y(\"hiệu ứng tương đối (kết cục nhị phân)\", DO_LUONG_TUONG_DOI, khi=r\"binary\"))),",
+   "test": "tests/test_tep_nop_kem_20261225.py::test_muc_26_chi_doi_hieu_ung_tuong_doi_cua_ket_cuc_duoc_phan_tich"
   }
  ]
 }
