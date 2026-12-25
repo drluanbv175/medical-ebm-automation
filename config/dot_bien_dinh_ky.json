@@ -3901,16 +3901,16 @@
    "ma": "KC-ITS-BANG1-KHONG-KD",
    "chot": "[G6·Bảng 1] chuỗi thời gian không kiểm định hai giai đoạn",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "kiem_dinh_nen=not (chuoi or rct or ct), nhieu_muc=lua_chon)",
-   "moi": "kiem_dinh_nen=not (rct or ct), nhieu_muc=lua_chon)",
+   "cu": "(not (chuoi or rct or ct) and RSA.sap_dinh_kiem_nen(study))",
+   "moi": "(not (rct or ct) and RSA.sap_dinh_kiem_nen(study))",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
    "ma": "KC-ITS-BANG1-NHAN-KD",
    "chot": "[G6·Bảng 1] lý do không kiểm định của chuỗi (không phải nhãn RCT)",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "                r[\"test\"] = KHONG_KIEM_DINH_CHUOI",
-   "moi": "                pass",
+   "cu": "        ly_do = (KHONG_KIEM_DINH_CHUOI if chuoi else KHONG_KIEM_DINH_CT if ct",
+   "moi": "        ly_do = (KHONG_KIEM_DINH_CT if ct",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
