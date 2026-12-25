@@ -190,7 +190,7 @@
    "chot": "[kiem_nhanh 26/12] bộ kiểm nhanh không chạy phép thử trần giờ của mảnh đột biến",
    "tep": "tools/kiem_nhanh_truoc_day.py",
    "cu": "    \"tests/test_can_manh_thoi_gian_20261210.py::test_manh_nang_nhat_du_bao_duoi_tran_job\",\n",
-   "moi": "",
+   "moi": "    # bỏ phép thử trần giờ\n",
    "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_he_that_gom_phep_thu_can_manh_dot_bien"
   }
  ]
