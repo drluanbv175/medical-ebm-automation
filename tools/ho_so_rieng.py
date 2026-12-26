@@ -527,7 +527,7 @@ def chup_goi(ly_do: str, tep: Sequence[str], ghi: bool, goc: Path = BASE) -> int
             print("🔴 chốt chặn, không lưu:" + "".join(f"\n    • {x}" for x in loi))
             return 1
         if not ghi:
-            print("Chạy khô — thêm --ghi để commit và đẩy.")
+            print("Chạy khô — thêm --ghi để lưu và đẩy.")
             return 0
         ma = _ghi_nhanh(k, env, NHANH_GOI, [ban] if ban else [], ly_do + "\n")
         print(f"🟢 đã lưu và đẩy {ma[:8]} (nhánh {NHANH_GOI}). Kho gốc: nêu đích danh tệp ở .gitignore rồi "
