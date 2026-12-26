@@ -1,0 +1,31 @@
+{
+ "ma": "TD-20261226-v2-196",
+ "phien_ban": 2,
+ "luc": "2026-12-26T20:06:57Z",
+ "ly_do": "Mọi câu lệnh hệ in ra cho người dùng phải đúng cú pháp: thêm công cụ kiểm trong khung chỉ đọc, sửa bảy câu in sai, gồm lệnh khoá dữ liệu ở G5",
+ "tep": [
+  "tools/kiem_lenh_in_ra.py",
+  "tools/audit_research_gates.py",
+  "tools/capa.py",
+  "tools/run_g10_assemble.py",
+  "tools/run_stats_analysis.py",
+  "tools/lock_analysis_dataset.py",
+  "tools/buoc_dang_mo.py",
+  "tools/governor_nghien_cuu.py",
+  "tools/nhap_lieu_excel.py",
+  "tests/test_kiem_lenh_in_ra_20261226.py",
+  "config/dot_bien/lenh-in-ra-dung-cu-phap-20261226.json",
+  "config/phan_cong_cong_cu.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "ecf590d3"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
