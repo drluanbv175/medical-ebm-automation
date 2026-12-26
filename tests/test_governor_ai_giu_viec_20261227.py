@@ -24,6 +24,7 @@ for _p in (str(ROOT / "tools"), str(ROOT / "tests")):
 
 import capa as C  # noqa: E402
 import governor_nghien_cuu as G  # noqa: E402
+import nguyen_tac_cong as N  # noqa: E402
 import nhat_quan_xuyen_cong as NQ  # noqa: E402
 import so_khoa as K  # noqa: E402
 import tam_nguyen_tac_de_cuong as T  # noqa: E402
@@ -247,3 +248,20 @@ def test_thieu_so_chi_tieu_goc_la_chua_do_duoc(goc):
 
 def test_cau_chi_tieu_goc_theo_dung_loi_bac_si_o_so_khoa():
     assert K.CHI_TIEU_GOC.startswith("0 lần mở khoá do lỗi hệ thống")
+
+
+# ───────────────────────────────────────────────────── lệnh kiểm trước khi ký: chỉ chờ cổng trước thì nói là chờ
+def _in_trinh_ky(*ly_do):
+    return N.in_trinh_ky(ST, {"gate": "G3", "trang_thai": "CHUA_DUOC_TRINH", "ly_do_chan": list(ly_do),
+                              "viec_cua_nguoi": [], "trung_thuc": [], "nguyen_tac": []})
+
+
+def test_cong_chi_cho_cong_truoc_khong_bi_ghi_la_he_con_viec():
+    cho = f"{N.TIEN_TO_CONG_TIEN_DE} G3-AUTO-01 — chờ G1"
+    chu = _in_trinh_ky(cho)
+    assert "⏳ CHƯA TỚI LƯỢT" in chu and cho in chu and "hệ còn việc" not in chu and "để hệ làm tiếp" not in chu
+    assert "QUYỀN CỦA BÁC SĨ" in chu and "cho-qua" in chu
+    for khac in ("hệ còn việc: G3-AUTO-09 — tính lại", "CAPA CAPA-1 (chinh, MO) còn mở ở G3", "sổ khoá: G3 bị sửa"):
+        chu = _in_trinh_ky(cho, khac)
+        assert "🔔 THÔNG BÁO: CỔNG ĐANG CHẶN — hệ còn việc" in chu and "CHƯA TỚI LƯỢT" not in chu and khac in chu
+    assert N.ma_thoat_trinh_ky({"trang_thai": "CHUA_DUOC_TRINH"}) == 3

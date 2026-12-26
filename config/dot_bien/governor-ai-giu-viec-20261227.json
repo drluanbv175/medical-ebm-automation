@@ -112,6 +112,22 @@
    "cu": "    if isinstance(n, bool) or not isinstance(n, int) or not isinstance(dat, bool):\n",
    "moi": "    if not isinstance(g, dict):\n",
    "test": "tests/test_governor_ai_giu_viec_20261227.py"
+  },
+  {
+   "ma": "GOVGV-TRINH-KY-CHO-CONG-TRUOC",
+   "chot": "[ai giữ việc 27/12] cổng chỉ chờ cổng trước mà lệnh trình ký in «hệ còn việc»",
+   "tep": "tools/nguyen_tac_cong.py",
+   "cu": "    cho_truoc = chi_chan_vi_cong_truoc(kq)\n",
+   "moi": "    cho_truoc = False\n",
+   "test": "tests/test_governor_ai_giu_viec_20261227.py"
+  },
+  {
+   "ma": "GOVGV-TRINH-KY-GIAU-VIEC",
+   "chot": "[ai giữ việc 27/12] cổng còn lý do chặn khác mà lệnh trình ký in «chưa tới lượt» — giấu việc",
+   "tep": "tools/nguyen_tac_cong.py",
+   "cu": "    cho_truoc = chi_chan_vi_cong_truoc(kq)\n",
+   "moi": "    cho_truoc = bool(kq[\"ly_do_chan\"])\n",
+   "test": "tests/test_governor_ai_giu_viec_20261227.py"
   }
  ]
 }

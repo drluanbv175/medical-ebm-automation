@@ -528,12 +528,17 @@ def in_trinh_ky(study: str, kq: Dict[str, Any]) -> str:
                "BAC_SI_CHO_QUA": "✅ BÁC SĨ ĐÃ CHO QUA — quyết định của bác sĩ trên đúng bộ lý do chặn dưới đây",
                "CHUA_DUOC_TRINH": "🔔 THÔNG BÁO: CỔNG ĐANG CHẶN — hệ còn việc; mở/cho qua cổng là QUYỀN CỦA BÁC SĨ",
                "KHONG_DO_DUOC": "🔔 THÔNG BÁO: KHÔNG ĐO ĐƯỢC — không trình; quyết định là của bác sĩ"}[kq["trang_thai"]]
+    # 27/12/2026: chỉ còn chờ cổng trước thì cổng này không còn việc của hệ — cùng luật «chưa tới lượt» của `thong_bao`.
+    cho_truoc = chi_chan_vi_cong_truoc(kq)
+    if cho_truoc:
+        tieu_de = "⏳ CHƯA TỚI LƯỢT — cổng này chỉ còn chờ cổng trước; cho qua cổng là QUYỀN CỦA BÁC SĨ"
     dong = [f"GÓI KÝ {g} — {study} · nguyên tắc {MA_XN} «xác nhận chỉ là bước thông qua»", tieu_de]
     if kq["ly_do_chan"]:
-        dong.append("Lý do chặn:")
+        dong.append("Đang chờ:" if cho_truoc else "Lý do chặn:")
         dong += [f"  • {x}" for x in kq["ly_do_chan"]]
     if kq["trang_thai"] == "CHUA_DUOC_TRINH":
-        dong.append("Bác sĩ quyết: (a) để hệ làm tiếp cho tới khi hết chặn, hoặc (b) cho qua — agent chỉ GHI NGUYÊN "
+        lam_tiep = "chờ cổng trước xong rồi chạy lại lệnh này" if cho_truoc else "để hệ làm tiếp cho tới khi hết chặn"
+        dong.append(f"Bác sĩ quyết: (a) {lam_tiep}, hoặc (b) cho qua — agent chỉ GHI NGUYÊN "
                     f"VĂN lời bác sĩ: `python3 tools/nguyen_tac_cong.py cho-qua --study {study} --cong {g} --ma <mã> "
                     "--loi \"<nguyên văn>\"`. Agent KHÔNG tự mở, KHÔNG tự cho qua.")
     if kq.get("quyet_dinh_bac_si"):
