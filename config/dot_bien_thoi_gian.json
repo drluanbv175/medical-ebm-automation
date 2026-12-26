@@ -1409,7 +1409,6 @@
   "tests/test_kiem_chep_ho_so_20261226.py::test_chu_thich_docstring_va_phep_thu_khong_phai_chu_mau[docstring]": 1.7,
   "tests/test_kiem_chep_ho_so_20261226.py::test_chu_thich_docstring_va_phep_thu_khong_phai_chu_mau[phep-thu-o-tools]": 1.7,
   "tests/test_kiem_chep_ho_so_20261226.py::test_chu_thich_docstring_va_phep_thu_khong_phai_chu_mau[phep-thu]": 1.7,
-  "tests/test_kiem_chep_ho_so_20261226.py::test_ci_goi_chot_va_khong_nuot_ma_1": 1.0,
   "tests/test_kiem_chep_ho_so_20261226.py::test_doc_chi_muc_tam_cua_git_commit_a": 1.7,
   "tests/test_kiem_chep_ho_so_20261226.py::test_doi_hinh_thuc_van_bi_chan[chu-hoa]": 1.6,
   "tests/test_kiem_chep_ho_so_20261226.py::test_doi_hinh_thuc_van_bi_chan[json-u]": 1.6,

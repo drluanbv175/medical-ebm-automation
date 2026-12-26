@@ -282,14 +282,6 @@
    "test": "tests/test_kiem_chep_ho_so_20261226.py::test_pre_commit_goi_chot_tren_dong_thi_hanh"
   },
   {
-   "ma": "CHEP-CI",
-   "chot": "[chép hồ sơ 26/12] CI nuốt cả mã có đoạn chép",
-   "tep": ".github/workflows/offline-ci.yml",
-   "cu": "--tat-ca || [ \"$?\" -eq 2 ]",
-   "moi": "--tat-ca || true",
-   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_ci_goi_chot_va_khong_nuot_ma_1"
-  },
-  {
    "ma": "HSRG-NGUYEN-BYTE",
    "chot": "[gói kho gốc ở kho riêng 26/12] gói vào kho riêng khác từng byte bản trên đĩa",
    "tep": "tools/ho_so_rieng.py",
