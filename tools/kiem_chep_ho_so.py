@@ -636,7 +636,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print(f"      {d.tep}:{dong} · {d.so_tu} từ trùng, {n} từ riêng · {d.de_tai}")
     if len(kq) > TOI_DA_IN:
         print(f"      … (+{len(kq) - TOI_DA_IN})")
-    print("      viết lại bằng câu tự đặt giữ đúng cấu trúc, hoặc để tệp ở kho riêng rồi git rm --cached -- <tệp>")
+    print("      viết lại bằng câu tự đặt giữ đúng cấu trúc; gói trình bác sĩ ở kho gốc thì lưu vào kho riêng bằng\n"
+          "      ho_so_rieng.py chup-goi, nêu đích danh ở .gitignore, rồi git rm --cached -- <tệp>")
     return 1
 
 

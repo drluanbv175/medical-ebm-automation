@@ -288,6 +288,150 @@
    "cu": "--tat-ca || [ \"$?\" -eq 2 ]",
    "moi": "--tat-ca || true",
    "test": "tests/test_kiem_chep_ho_so_20261226.py::test_ci_goi_chot_va_khong_nuot_ma_1"
+  },
+  {
+   "ma": "HSRG-NGUYEN-BYTE",
+   "chot": "[gói kho gốc ở kho riêng 26/12] gói vào kho riêng khác từng byte bản trên đĩa",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "[\"--empty\"]), env=env)\n        giu_nguyen_byte(k)\n",
+   "moi": "[\"--empty\"]), env=env)\n",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_goi_luu_dung_tung_byte_va_khong_dung_nhanh_ho_so"
+  },
+  {
+   "ma": "HSRG-CHAY-KHO",
+   "chot": "[gói kho gốc ở kho riêng 26/12] chạy khô mà vẫn ghi và đẩy",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "            return 0\n        ma = _ghi_nhanh(",
+   "moi": "            pass\n        ma = _ghi_nhanh(",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_goi_luu_dung_tung_byte_va_khong_dung_nhanh_ho_so"
+  },
+  {
+   "ma": "HSRG-KIEM-NOI",
+   "chot": "[gói kho gốc ở kho riêng 26/12] `kiem` không còn so gói của kho gốc",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "        goi = _kiem_goi(k, goc, toi_da)\n",
+   "moi": "        goi = 0\n",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_kiem_bao_goi_doi_mat_va_chi_luu_goi_neu_ten"
+  },
+  {
+   "ma": "HSRG-KIEM-MA",
+   "chot": "[gói kho gốc ở kho riêng 26/12] `kiem` in lệch gói mà mã thoát vẫn đạt",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "return 1 if goi == 1 else ma or goi",
+   "moi": "return ma",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_kiem_bao_goi_doi_mat_va_chi_luu_goi_neu_ten"
+  },
+  {
+   "ma": "HSRG-KIEM-DOI",
+   "chot": "[gói kho gốc ở kho riêng 26/12] gói đã sửa mà báo trùng",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "if d[\"mat\"] or d[\"doi\"] or not day:",
+   "moi": "if d[\"mat\"] or not day:",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_kiem_bao_goi_doi_mat_va_chi_luu_goi_neu_ten"
+  },
+  {
+   "ma": "HSRG-KIEM-MAT",
+   "chot": "[gói kho gốc ở kho riêng 26/12] gói mất trên đĩa mà báo trùng",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "if d[\"mat\"] or d[\"doi\"] or not day:",
+   "moi": "if d[\"doi\"] or not day:",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_kiem_bao_goi_doi_mat_va_chi_luu_goi_neu_ten"
+  },
+  {
+   "ma": "HSRG-KIEM-CHUA-DAY",
+   "chot": "[gói kho gốc ở kho riêng 26/12] gói chưa lên GitHub mà báo trùng",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "if d[\"mat\"] or d[\"doi\"] or not day:",
+   "moi": "if d[\"mat\"] or d[\"doi\"]:",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_goi_day_hong_thi_day_not_va_lech_hai_phia_thi_dung"
+  },
+  {
+   "ma": "HSRG-GIU-GOI-KHAC",
+   "chot": "[gói kho gốc ở kho riêng 26/12] lưu một gói thì gói khác biến khỏi kho riêng",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "*([ban] if ban else [\"--empty\"])",
+   "moi": "\"--empty\"",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_kiem_bao_goi_doi_mat_va_chi_luu_goi_neu_ten"
+  },
+  {
+   "ma": "HSRG-NOI-TIEP",
+   "chot": "[gói kho gốc ở kho riêng 26/12] lượt lưu sau không nối tiếp lượt trước",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "[ban] if ban else [], ly_do",
+   "moi": "[], ly_do",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_kiem_bao_goi_doi_mat_va_chi_luu_goi_neu_ten"
+  },
+  {
+   "ma": "HSRG-CAY-CHINH",
+   "chot": "[gói kho gốc ở kho riêng 26/12] worktree của kho gốc bị coi là mất gói",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "return cay if Path(chinh).expanduser().resolve() == cay.resolve() else None",
+   "moi": "return cay",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_goi_khong_thay_cay_chinh_la_chua_do"
+  },
+  {
+   "ma": "HSRG-LA-GOC",
+   "chot": "[gói kho gốc ở kho riêng 26/12] thư mục không phải kho gốc bị coi là mất gói",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "if not goc_ebm.la_goc_ebm(cay):",
+   "moi": "if False:",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_goi_khong_thay_cay_chinh_la_chua_do"
+  },
+  {
+   "ma": "HSRG-NGOAI-AUDIT",
+   "chot": "[gói kho gốc ở kho riêng 26/12] đường dẫn chui ra ngoài audit/ vẫn được nhận",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "phan[0] != \"audit\" or \"..\" in phan:",
+   "moi": "phan[0] != \"audit\":",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_goi_tu_choi"
+  },
+  {
+   "ma": "HSRG-CAM",
+   "chot": "[gói kho gốc ở kho riêng 26/12] sổ cái, con dấu ở audit/ lên được GitHub",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "if CAM_LEN_KHO.search(\"/\".join(phan[1:])):",
+   "moi": "if False:",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_goi_tu_choi"
+  },
+  {
+   "ma": "HSRG-BI-MAT",
+   "chot": "[gói kho gốc ở kho riêng 26/12] gói dính bí mật vẫn được lưu và đẩy",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "loi = _chot(env, goc, chi_bi_mat=True)",
+   "moi": "loi = []",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_goi_dinh_bi_mat_thi_khong_luu"
+  },
+  {
+   "ma": "HSRG-CHI-BI-MAT",
+   "chot": "[gói kho gốc ở kho riêng 26/12] gói phải qua cả chốt của hồ sơ nên không bao giờ lưu được",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "    if chi_bi_mat:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_goi_chi_chay_chot_bi_mat"
+  },
+  {
+   "ma": "HSRG-LECH",
+   "chot": "[gói kho gốc ở kho riêng 26/12] hai máy cùng lưu gói thì ghi đè nhau",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "if not _theo_xa(k, NHANH_GOI):",
+   "moi": "if False:",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_goi_day_hong_thi_day_not_va_lech_hai_phia_thi_dung"
+  },
+  {
+   "ma": "HSRG-DAY-NOT",
+   "chot": "[gói kho gốc ở kho riêng 26/12] gói lưu lúc mất mạng không bao giờ lên GitHub",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "if ghi and ban != _ma(",
+   "moi": "if False and ban != _ma(",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_goi_day_hong_thi_day_not_va_lech_hai_phia_thi_dung"
+  },
+  {
+   "ma": "HSRG-DONG-LENH",
+   "chot": "[gói kho gốc ở kho riêng 26/12] gọi không có --ghi mà vẫn ghi",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "return chup_goi(a.ly_do, a.tep, a.ghi)",
+   "moi": "return chup_goi(a.ly_do, a.tep, True)",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_dong_lenh_chup_goi"
   }
  ]
 }
