@@ -77,7 +77,7 @@
       "ma": "BG24-10",
       "chot": "Cổng bắt tỷ số còn lại cạnh ô đã che",
       "tep": "tools/che_o_nho.py",
-      "cu": "                    lo == \"khac\" and _khop_ty_so_tho(b.chuan_cot[j], b.hang[i][j], b._hai_nhom(i), k)):\n",
+      "cu": "                    lo == \"khac\" and _khop_ty_so_tho(b.chuan_cot[j], b.hang[i][j], b._hai_nhom(i), k, con_lai)):\n",
       "moi": "                    False):\n",
       "test": "tests/test_bang_gop_don_bien_20261224.py::test_cong_bat_ty_so_con_lai_canh_o_da_che"
     },

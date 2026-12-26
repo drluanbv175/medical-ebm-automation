@@ -1,0 +1,37 @@
+{
+ "ghi_chu": "Bộ tính lực của chuỗi thời gian ngắt quãng chạy nhiều luồng, số ra không đổi (26/12/2026).",
+ "dot_bien": [
+  {
+   "ma": "ITS-NL-MOT-LUONG",
+   "chot": "[mô phỏng ITS nhiều luồng 26/12] các khối quay về chạy tuần tự",
+   "tep": "tools/hoi_quy_phan_doan.py",
+   "cu": "    with ThreadPoolExecutor(SO_LUONG_MO_PHONG) as ex:\n",
+   "moi": "    with ThreadPoolExecutor(1) as ex:\n",
+   "test": "tests/test_its_mo_phong_nhieu_luong_20261226.py::test_cac_khoi_chay_cung_luc"
+  },
+  {
+   "ma": "ITS-NL-DAO",
+   "chot": "[mô phỏng ITS nhiều luồng 26/12] p của chuỗi có hiệu ứng và chuỗi không hiệu ứng bị đổi chỗ",
+   "tep": "tools/hoi_quy_phan_doan.py",
+   "cu": "[k + tin_hieu for k in cac_khoi] + cac_khoi",
+   "moi": "cac_khoi + [k + tin_hieu for k in cac_khoi]",
+   "test": "tests/test_its_mo_phong_nhieu_luong_20261226.py::test_so_ra_trung_voi_tinh_tuan_tu"
+  },
+  {
+   "ma": "ITS-NL-THIEU-KHOI",
+   "chot": "[mô phỏng ITS nhiều luồng 26/12] khối cuối bị bỏ rơi khi số chuỗi không chia hết cho khối",
+   "tep": "tools/hoi_quy_phan_doan.py",
+   "cu": "for dau in range(0, so_lan, KHOI_MO_PHONG)]",
+   "moi": "for dau in range(0, so_lan - KHOI_MO_PHONG + 1, KHOI_MO_PHONG)]",
+   "test": "tests/test_its_mo_phong_nhieu_luong_20261226.py::test_so_ra_trung_voi_tinh_tuan_tu"
+  },
+  {
+   "ma": "ITS-NL-TRAN",
+   "chot": "[mô phỏng ITS nhiều luồng 26/12] số luồng không còn trần",
+   "tep": "tools/hoi_quy_phan_doan.py",
+   "cu": "SO_LUONG_MO_PHONG = max(1, min(4, os.cpu_count() or 1))",
+   "moi": "SO_LUONG_MO_PHONG = max(1, os.cpu_count() or 1)",
+   "test": "tests/test_its_mo_phong_nhieu_luong_20261226.py::test_so_luong_theo_may_va_co_tran"
+  }
+ ]
+}

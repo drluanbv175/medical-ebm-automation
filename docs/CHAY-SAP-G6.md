@@ -115,12 +115,20 @@ Mẫu câu máy đọc được (con số là ví dụ, người soạn SAP ch�
 | Không có câu nào | Không đổi con số nào |
 | Có một ngưỡng k | Ô 1 đến k−1 người ghi «< k»; số 0 ghi 0; n/N ghi «< k/N», bỏ tỷ lệ và khoảng tin cậy |
 | Có chữ «gộp» | Mức ít người gộp với mức liền kề (biến thứ bậc) hoặc với mức «khác»; lý do loại ít người vào «lý do khác» |
+| Có câu áp cả cho phần còn lại của nhóm (N − n) | «17/20» thành «không nêu/20», bỏ tỷ lệ và khoảng tin cậy, vì 3 người còn lại dưới ngưỡng; hình có số đếm như vậy không được nhúng |
+| Ghi rõ không xét phần còn lại, hoặc không nói gì về nó | «17/20» giữ nguyên |
 | Có câu bỏ tổng hàng, tổng cột | Chống tính ngược bằng cách bỏ tổng; không có câu này thì ẩn thêm ô («không nêu») và giữ tổng |
-| Hai ngưỡng khác nhau, hoặc nhắc ô nhỏ mà không có số | Không che; cổng ghi «chưa đo được» |
+| Hai ngưỡng khác nhau, nhắc ô nhỏ mà không có số, hoặc vừa đòi vừa bỏ phần còn lại | Không che; cổng ghi «chưa đo được» |
+
+Mẫu câu cho phần còn lại của nhóm (26/12/2026):
+
+> Quy tắc áp cho cả tử số và phần còn lại của nhóm: khi một trong hai dưới 5 người thì che số đếm, tỷ lệ và khoảng tin cậy đi kèm.
+
+Cân nhắc trước khi chọn câu này: kết cục có tỷ lệ cao thì nhóm nhỏ thường bị ẩn. Với tỷ lệ 85%, nhóm 20 người có khoảng 79% khả năng còn lại 1 đến 4 người, nhóm 50 người còn khoảng 11%. Vì vậy nên định trước luôn cách gộp nhóm nhỏ.
 
 Chỗ không giấu được bằng cách nào (ví dụ hai ô nhỏ có tổng đã in ở bảng khác) thì bản thảo có ô `[CẦN CHỦ NHIỆM QUYẾT — quy tắc công bố ô nhỏ: …]`. Nhật ký `G7_CHE_O_NHO_<mã>.json` ghi ô nào bị gộp hay che và câu SAP làm căn cứ, không ghi số thật.
 
-Bốn giới hạn: giá trị p tính từ bảng nhỏ vẫn được giữ; phần còn lại của mẫu số (N − n) không được bảo vệ khi bảng không ghi nó thành ô; OR và hiệu số nguy cơ thô cạnh ô đã che được giữ và cổng ghi «chưa đo được» để người quyết; hình còn nhóm dưới k người không được nhúng, phải gộp mức rồi vẽ lại.
+Năm giới hạn: giá trị p tính từ bảng nhỏ vẫn được giữ; phần còn lại của mẫu số (N − n) chỉ được bảo vệ khi SAP đòi; tỷ lệ đứng một mình trong câu, không kèm số đếm, không được đo; OR và hiệu số nguy cơ thô cạnh ô đã che được giữ và cổng ghi «chưa đo được» để người quyết; hình còn nhóm dưới k người không được nhúng, phải gộp mức rồi vẽ lại.
 
 ## Những gì đổi kèm F3
 

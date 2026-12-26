@@ -1,0 +1,21 @@
+{
+ "ma": "TD-20261226-v2-184",
+ "phien_ban": 2,
+ "luc": "2026-12-26T03:57:07Z",
+ "ly_do": "Sửa câu nói quá trong lời dặn của agent thống kê viên phản biện và trong hướng dẫn chạy SAP ở G6: khi che phần còn lại của nhóm, nhóm nhỏ thường bị ẩn chứ không phải lúc nào cũng bị ẩn, nên kế hoạch phân tích cần định trước cách gộp mức.",
+ "tep": [
+  ".claude/agents/thong-ke-vien-phan-bien.md",
+  "runtime/manifests/agent_source_manifest.csv"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "0dcfc9ee"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

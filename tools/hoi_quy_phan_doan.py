@@ -30,6 +30,8 @@ trên 18 chuỗi (6–72 điểm, ρ −0,2…0,7): ước lượng, sai số ch
 from __future__ import annotations
 
 import math
+import os
+from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from typing import Any, Dict, List
 
@@ -47,6 +49,10 @@ GIOI_HAN_RHO = 0.99
 N_SAU_TOI_DA = 600
 #: Số chuỗi mỗi khối vector hoá (giới hạn bộ nhớ R × n × 4).
 KHOI_MO_PHONG = 500
+#: Số luồng chạy các khối mô phỏng cùng lúc. Chuỗi sai số sinh một lần trước khi chia khối, mỗi khối tính riêng và ghép
+#: lại đúng thứ tự ⇒ số ra trùng từng bit với một luồng (26/12/2026: kịch bản giả lập dùng bộ tính này từng chạy 36
+#: phút trên máy GitHub, trần 40; bảng độ nhạy của G3 mô phỏng khoảng 60 lượt).
+SO_LUONG_MO_PHONG = max(1, min(4, os.cpu_count() or 1))
 
 
 def _np():
@@ -213,13 +219,15 @@ def luc_mo_phong(n_truoc: int, n_sau: int, sd: float, rho: float, muc: float = 0
     c = np.array([0.0, 0.0, 1.0, 0.0]) if he_so == "muc" else np.array([0.0, 0.0, 0.0, 1.0])
     e = _sai_so_ar1(np.random.default_rng(hat), so_lan, n_truoc + n_sau, rho, sd)
     tin_hieu = X @ np.array([0.0, 0.0, muc, doc])
-    p_h1, p_h0 = [], []
-    for dau in range(0, so_lan, KHOI_MO_PHONG):
-        khoi = e[dau:dau + KHOI_MO_PHONG]
-        for Y, dich in ((khoi + tin_hieu, p_h1), (khoi, p_h0)):
-            r = reml_ar1_nhieu(X, Y, c)
-            dich.append(2 * stats.t.sf(np.abs(r["uoc"] / r["se"]), r["df"]))  # p < α ⇔ |t| > t_{1−α/2, df}
-    p1, p0 = np.concatenate(p_h1), np.concatenate(p_h0)
+    cac_khoi = [e[dau:dau + KHOI_MO_PHONG] for dau in range(0, so_lan, KHOI_MO_PHONG)]
+
+    def p_hai_phia(Y):
+        r = reml_ar1_nhieu(X, Y, c)
+        return 2 * stats.t.sf(np.abs(r["uoc"] / r["se"]), r["df"])  # p < α ⇔ |t| > t_{1−α/2, df}
+
+    with ThreadPoolExecutor(SO_LUONG_MO_PHONG) as ex:
+        ps = list(ex.map(p_hai_phia, [k + tin_hieu for k in cac_khoi] + cac_khoi))
+    p1, p0 = np.concatenate(ps[:len(cac_khoi)]), np.concatenate(ps[len(cac_khoi):])
     p_sao = float(np.sort(p0)[int(math.floor(alpha * so_lan))])  # đúng ⌊α·R⌋ giá trị p dưới H0 nhỏ hơn p*
     nguong = min(alpha, p_sao)
     luc = float(np.mean(p1 < nguong))

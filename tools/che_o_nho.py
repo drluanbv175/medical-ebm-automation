@@ -23,9 +23,15 @@ Bảng chẩn đoán (Se/Sp/giá trị tiên đoán dạng k/n) giải theo quan
 toán đồ Fagan đều cho tính ngược nên cùng bị ẩn. Hộp của sơ đồ PRISMA, chuỗi thời gian đếm bản ghi, báo cáo, điểm thời
 gian — không đếm người — nên không bị che.
 
+Phần còn lại của nhóm (26/12/2026): «17/20 người» cho biết ngay 3 người còn lại. SAP nói rõ quy tắc áp cả cho phần còn
+lại (N − n) thì khoá `phan_con_lai` bật: ô có 1 đến k−1 người còn lại ghi «không nêu», bỏ tỷ lệ và khoảng tin cậy, và
+bộ giải chống tính ngược coi N − n là một ô ảo dưới k người. SAP không nói, hoặc nói không xét ⇒ giữ như cũ.
+
 Giới hạn (nói rõ, không giả vờ):
   • giá trị p tính từ bảng nhỏ vẫn được giữ;
-  • phần còn lại của mẫu số (N − n, gồm âm tính giả, dương tính giả) và số thiếu không phải là ô khi bảng không ghi nó;
+  • SAP không đòi thì phần còn lại của mẫu số (N − n, gồm âm tính giả, dương tính giả) không phải là ô khi bảng không
+    ghi nó; số thiếu cũng vậy;
+  • tỷ lệ đứng một mình trong câu, không kèm số đếm hay mẫu số, không được đo;
   • OR, RD thô cạnh tử số đã che được GIỮ (bỏ là mất kết quả tác hại) ⇒ cổng báo «chưa đo được» để người quyết;
   • không đối chiếu chéo mọi cặp bảng; hình có số đếm dưới k không được nhúng, phải gộp mức rồi vẽ lại;
   • cột không nhận ra là cột đếm người thì báo «chưa đo được» chứ không tự coi là sạch.
@@ -34,6 +40,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import math
 import re
 import unicodedata
 from collections import Counter
@@ -85,13 +92,19 @@ def _cau(dong: str) -> List[str]:
 
 _CHO_GOP_RE = re.compile(r"(?<!không )(?<!không được )\bgộp")
 _BO_TONG_RE = re.compile(r"(?:không\s+(?:được\s+)?(?:trình bày|công bố|nêu|in|ghi)|bỏ)\s+(?:cả\s+)?tổng\b")
+#: Phần còn lại của nhóm: SAP đòi che cả khi N − n quá ít người, hoặc nói rõ là không xét phần đó
+_PHAN_CON_LAI = r"(?:phần (?:còn lại|bù)\b|\bn\s*[−–-]\s*n\b)"
+_CON_LAI_RE = re.compile(_PHAN_CON_LAI)
+_KHONG_CON_LAI_RE = re.compile(r"\bkhông\s+(?:cần\s+|phải\s+)?(?:xét|áp|tính|gồm|bao gồm|kể|che|bảo vệ)\b[^.;]{0,60}?"
+                               + _PHAN_CON_LAI)
 
 
 def doc_quy_tac(sap: Any) -> Dict[str, Any]:
-    """Quy tắc công bố ô nhỏ của SAP: {trang_thai, nguong, cau, ly_do, gop, bo_tong}.
+    """Quy tắc công bố ô nhỏ của SAP: {trang_thai, nguong, cau, ly_do, gop, bo_tong, phan_con_lai}.
 
     `gop`: SAP cho gộp mức quá ít người (không cho ⇒ chỉ che); `bo_tong`: SAP chọn cách bỏ tổng hàng, tổng cột để ô nhỏ
-    không tính ngược được (không nêu ⇒ giữ tổng, ẩn thêm ô chi tiết).
+    không tính ngược được (không nêu ⇒ giữ tổng, ẩn thêm ô chi tiết); `phan_con_lai`: SAP đòi áp ngưỡng cả cho phần còn
+    lại của nhóm (N − n). Câu vừa đòi vừa bỏ phần còn lại ⇒ «chưa đo được».
 
     KHONG_CO        SAP không có câu nào định ngưỡng ô nhỏ khi công bố ⇒ người gọi không đổi gì;
     CO              một ngưỡng k duy nhất (k ≥ 2), kèm nguyên câu SAP;
@@ -103,6 +116,7 @@ def doc_quy_tac(sap: Any) -> Dict[str, Any]:
     nguong: Dict[int, List[str]] = {}
     cach: List[str] = []
     nhac: List[str] = []
+    con_lai: Dict[bool, List[str]] = {True: [], False: []}
     for d in _dong_sap(sap):
         dong_cong_bo, truoc = bool(_NGU_CANH_RE.search(d)), sum(map(len, nguong.values()))
         la_hang_bang = d.lstrip().startswith("|")
@@ -116,22 +130,36 @@ def doc_quy_tac(sap: Any) -> Dict[str, Any]:
                 nguong.setdefault(_SO_CHU.get(s) or int(s), []).append(c)
             if not so and ngu_canh and _NHAC_O_NHO_RE.search(c):
                 nhac.append(c)
-        if sum(map(len, nguong.values())) > truoc:
+        co_nguong = sum(map(len, nguong.values())) > truoc
+        if co_nguong:
             cach += [c for c in _cau(d) if _CHO_GOP_RE.search(c) or _BO_TONG_RE.search(c)]
+        for c in _cau(d):
+            khong = bool(_KHONG_CON_LAI_RE.search(c))
+            if (_CON_LAI_RE.search(c) and "mô hình" not in c and (not la_hang_bang or _NGU_CANH_RE.search(c))
+                    and (co_nguong or khong or _HANH_DONG_RE.search(c))):
+                con_lai[not khong].append(c)
+    nhac += con_lai[True]       # đòi che phần còn lại mà cả SAP không có con số ⇒ «chưa đo được», không im lặng
+    if len(nguong) == 1 and con_lai[True] and con_lai[False]:
+        return {"trang_thai": KHONG_DOC_DUOC, "nguong": None, "cau": con_lai[True] + con_lai[False],
+                "phan_con_lai": False, "ly_do": "SAP có câu đòi che phần còn lại của nhóm và có câu không xét phần đó"}
     if len(nguong) == 1:
         k, cau = next(iter(nguong.items()))
         cau = [*cau, *cach]
         if k >= 2:
-            return {"trang_thai": CO, "nguong": k, "cau": list(dict.fromkeys(cau)), "ly_do": "",
-                    "gop": any(_CHO_GOP_RE.search(c) for c in cau), "bo_tong": any(_BO_TONG_RE.search(c) for c in cau)}
-        return {"trang_thai": KHONG_DOC_DUOC, "nguong": None, "cau": cau, "ly_do": f"ngưỡng {k} không có nghĩa"}
+            return {"trang_thai": CO, "nguong": k, "ly_do": "",
+                    "cau": list(dict.fromkeys([*cau, *con_lai[True], *con_lai[False]])),
+                    "gop": any(_CHO_GOP_RE.search(c) for c in cau), "bo_tong": any(_BO_TONG_RE.search(c) for c in cau),
+                    "phan_con_lai": bool(con_lai[True])}
+        return {"trang_thai": KHONG_DOC_DUOC, "nguong": None, "cau": cau, "ly_do": f"ngưỡng {k} không có nghĩa",
+                "phan_con_lai": False}
     if nguong:
         return {"trang_thai": KHONG_DOC_DUOC, "nguong": None, "cau": [c for ds in nguong.values() for c in ds],
+                "phan_con_lai": False,
                 "ly_do": "SAP ghi nhiều ngưỡng công bố khác nhau: " + ", ".join(map(str, sorted(nguong)))}
     if nhac:
-        return {"trang_thai": KHONG_DOC_DUOC, "nguong": None, "cau": nhac,
+        return {"trang_thai": KHONG_DOC_DUOC, "nguong": None, "cau": nhac, "phan_con_lai": False,
                 "ly_do": "SAP nhắc gộp hoặc che nhóm ít người khi công bố nhưng không nêu con số"}
-    return {"trang_thai": KHONG_CO, "nguong": None, "cau": [], "ly_do": ""}
+    return {"trang_thai": KHONG_CO, "nguong": None, "cau": [], "ly_do": "", "phan_con_lai": False}
 
 
 # ════════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -265,6 +293,22 @@ def chon_o_che(gia_tri: Mapping[Any, int], quan_he: Sequence[QuanHe], k: int, co
     return che, o_tinh_nguoc_duoc(quan_he, gia_tri, che, k)
 
 
+_CON = "con:"              # ô ảo «phần còn lại» của ô đếm (hàng, cột, phần) là (hàng, cột, «con:» + phần + số thứ tự)
+
+
+def con_lai_it_nguoi(n: int, mau: Sequence[int], k: int) -> int:
+    """Số người còn lại N − n khi chắc chắn từ 1 đến k−1 với MỌI mẫu số `mau` người đọc suy ra được (lấy mẫu số lớn
+    nhất); không chắc, hoặc ô đã dưới k người (có quy tắc riêng) ⇒ 0."""
+    return max(mau) - n if n >= k and mau and min(mau) > n and max(mau) - n < k else 0
+
+
+def _mau_tu_ty_le(n: int, x: Optional[Tuple[float, float]]) -> Sequence[int]:
+    """Các mẫu số khớp với «n người» và tỷ lệ in cạnh nó (tỷ lệ, sai số làm tròn); không suy được ⇒ rỗng."""
+    if not x or n <= 0 or x[0] <= x[1]:
+        return ()
+    return range(max(n, math.ceil(n / (x[0] + x[1]))), math.floor(n / (x[0] - x[1])) + 1)
+
+
 # ════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 # 3. ĐỌC Ô BẢNG
 # ════════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -368,8 +412,8 @@ class Bang:
     """Một bảng Markdown đã đọc: loại từng cột, giá trị đếm từng ô, các tổng người đọc biết."""
 
     def __init__(self, dong: Sequence[str], k: int, ngu_canh: str = "", kiem: bool = False,
-                 n_khoi: Optional[int] = None):
-        self.k, self.kiem, self.ngu_canh, self.n_khoi = k, kiem, ngu_canh, n_khoi
+                 n_khoi: Optional[int] = None, con_lai: bool = False):
+        self.k, self.kiem, self.ngu_canh, self.n_khoi, self.con_lai = k, kiem, ngu_canh, n_khoi, con_lai
         self.dau = tach_hang(dong[0])
         self.gach = dong[1] if len(dong) > 1 else ""
         self.hang = [tach_hang(d) for d in dong[2:]]
@@ -519,11 +563,6 @@ class Bang:
                                                             self._hang_so([(i, j, "mau") for i, _, _ in o]), None)]
                 else:
                     ds.append((o, n_cot if n_cot is not None or self.loai[j] != "la" else self._hang_so(o), None))
-            if self.loai[j] == "phan_so":                    # hai hàng cùng mẫu số bù nhau (có / không)
-                for a, b in itertools.combinations(thuong, 2):
-                    ma, mb = self.o.get((a, j, "mau")), self.o.get((b, j, "mau"))
-                    if ma and ma == mb and ma[0] == "so" and (a, j, "tu") in self.o and (b, j, "tu") in self.o:
-                        ds.append(([(a, j, "tu"), (b, j, "tu")], ma[1], None))
         # bảng cặp trước–sau: tỷ lệ mỗi lần đo cho ra tổng hàng
         if any(c.startswith("lần đo") for c in self.chuan_cot):
             for i in thuong:
@@ -540,6 +579,21 @@ class Bang:
                 hang_so = 0
             if self._kha_di(he, hang_so):
                 ra.append((he, hang_so))
+        return ra if self.kiem else ra + self.bu_nhau()
+
+    def bu_nhau(self) -> List[QuanHe]:
+        """Hai hàng cùng mẫu số có thể là «có» và «không» của một nhóm: a + b = N. Khi dựng, số thật cho biết đúng hay
+        không. Khi kiểm thì chỉ là ĐOÁN: cổng bỏ cặp trái với các tổng, rồi xét riêng từng cặp, không trộn (26/12/2026:
+        hai bàn khám cùng 40 người bị đoán là bù nhau ⇒ cổng báo sai trên chính bài đã che đúng)."""
+        ra: List[QuanHe] = []
+        thuong = [i for i, h in enumerate(self.hang) if not _HANG_TONG.match(_chuan(h[0]))]
+        for j in (j for j, lo in enumerate(self.loai) if lo == "phan_so" and not self.o_chan_doan()):
+            for a, b in itertools.combinations(thuong, 2):
+                ma, mb = self.o.get((a, j, "mau")), self.o.get((b, j, "mau"))
+                if ma and ma == mb and ma[0] == "so" and (a, j, "tu") in self.o and (b, j, "tu") in self.o:
+                    he: Dict[tuple, int] = {(a, j, "tu"): 1, (b, j, "tu"): 1}
+                    if self._kha_di(he, ma[1] or 0):
+                        ra.append((he, ma[1] or 0))
         return ra
 
     def _n_cot(self, j: int) -> Optional[int]:
@@ -585,6 +639,74 @@ class Bang:
         if not any(self.o[o][0] != "so" for o in he):
             return con == 0
         return lo <= con and (vo or con <= hi)
+
+    # ── phần còn lại của nhóm ──
+    def _ty_le_canh(self, i: int, j: int) -> Optional[Tuple[float, float]]:
+        """(tỷ lệ, sai số làm tròn) in cạnh số đếm: trong chính ô «17 (85%)», hoặc ở cột tỷ lệ khi hàng có một ô đếm."""
+        o = self.hang[i][j]
+        m = _O_DEM_PT.match(o)
+        if m:
+            return _so_don(m.group("pt") + "%")
+        m = _O_DEM_TY_LE.match(o)
+        if m:
+            return _so_don(m.group("pt"))
+        if sum(x[0] == i and x[2] == "tu" for x in self.o) != 1:
+            return None
+        ds = [_so_don(x + ("%" if "%" in c and "%" not in x else ""))
+              for x, c, lo in zip(self.hang[i], self.chuan_cot, self.loai) if lo == "phu"]
+        return next((x for x in ds if x), None)
+
+    def mau_so(self, o: tuple, n: int) -> Sequence[int]:
+        """Các mẫu số người đọc suy ra được cho ô đếm «n người»: mẫu số hoặc tỷ lệ in cạnh số đếm, N của cột hay của
+        biến. Tỷ lệ in cạnh không khớp N của cột (có người thiếu số liệu) thì theo tỷ lệ."""
+        i, j, phan = o
+        if phan in ("mau", "thieu"):
+            return ()
+        if (i, j, "mau") in self.o:
+            kieu, so = self.o[(i, j, "mau")]
+            return (so,) if kieu == "so" and so else ()
+        if phan.startswith("muc"):
+            pt, tong = self.muc[(i, j)][int(phan[3:])]["pt"], self._tong_muc(i, j)
+            ds = _mau_tu_ty_le(n, _so_don(f"{pt}%") if pt else None)
+        else:
+            ds, tong = _mau_tu_ty_le(n, self._ty_le_canh(i, j)), self._n_cot(j)
+        return (tong,) if tong and (not ds or tong in ds) else ds
+
+    def _tong_ba_muc(self) -> Dict[tuple, List[Tuple[Optional[tuple], int]]]:
+        """Ô đếm của bảng chéo → (ô tổng hoặc None, hằng số) của những hàng, cột có từ ba mức cộng thành tổng: 17, 2, 1
+        trên tổng 20 vẫn lộ 3 người còn lại dù hai ô kia ghi «< 5». Hai mức thì mức kia đã là một ô, khỏi xét."""
+        ra: Dict[tuple, List[Tuple[Optional[tuple], int]]] = {}
+        for he, hang in () if self.o_chan_doan() else self.quan_he():
+            cong, tru = [o for o, c in he.items() if c > 0], [o for o, c in he.items() if c < 0]
+            if len(cong) >= 3 and all(o[2] == "tu" and self.loai[o[1]] != "phan_so" for o in cong):
+                for o in cong:
+                    ra.setdefault(o, []).append((tru[0] if tru else None, hang))
+        return ra
+
+    def cac_nhom(self, o: tuple, n: int,
+                 ba_muc: Mapping[tuple, Sequence[Tuple[Optional[tuple], int]]]) -> List[Tuple[Optional[tuple], int]]:
+        """(ô tổng hoặc None, số người còn lại) của mỗi nhóm mà ô đếm «n người» để lộ 1 đến k−1 người còn lại."""
+        mau = (o[0], o[1], "mau")
+        ds: List[Tuple[Optional[tuple], Sequence[int]]] = [(mau if mau in self.o else None, self.mau_so(o, n))]
+        for t, hang in ba_muc.get(o, ()):
+            kieu, so = self.o[t] if t else ("so", hang)
+            ds.append((t, (so,) if kieu == "so" and so else ()))
+        return [(t, con) for t, m in ds for con in [con_lai_it_nguoi(n, m, self.k)] if con]
+
+    def _o_con_lai(self, gt: Mapping[tuple, int]) -> Tuple[Dict[tuple, int], List[QuanHe], set]:
+        """Ô ảo N − n của mỗi ô đếm mà phần còn lại chỉ có 1 đến k−1 người, kèm phương trình n + (N − n) = N: in n cạnh
+        N là người đọc trừ ra ngay, nên bộ giải coi nó như một ô nhỏ không bao giờ được in. Trả thêm các ô đếm đó."""
+        ao: Dict[tuple, int] = {}
+        qh: List[QuanHe] = []
+        vi: set = set()
+        ba_muc = self._tong_ba_muc() if self.con_lai else {}
+        for o, n in gt.items() if self.con_lai else ():
+            for t, con in self.cac_nhom(o, n, ba_muc):
+                x = (o[0], o[1], f"{_CON}{o[2]}:{len(ao)}")
+                ao[x] = con
+                vi.add(o)
+                qh.append(({o: 1, x: 1, t: -1}, 0) if t in gt else ({o: 1, x: 1}, n + con))
+        return ao, qh, vi
 
     def hinh_chu_nhat(self, o: tuple) -> List[tuple]:
         """Bộ ba ô khép hình chữ nhật với ô `o` của bảng chéo (giữ nguyên mọi tổng hàng, tổng cột)."""
@@ -687,8 +809,10 @@ class Bang:
 
     def tong_da_biet(self, da_in: Mapping[str, int]) -> Dict[tuple, int]:
         """Ô tổng của bảng chéo mà số đã in ở một bảng khác cùng nhãn mức ({nhãn: n}) — bỏ ở đây cũng không giấu
-        được."""
+        được. Bảng một cột đếm là nơi in ra các số đó, không phải bảng chéo."""
         ra: Dict[tuple, int] = {}
+        if sum(lo in ("dem", "nhom", "tong") for lo in self.loai) == 1:
+            return ra
         for (i, j, phan) in self.o:
             hang_tong = bool(_HANG_TONG.match(_chuan(self.hang[i][0])))
             if phan == "tu" and (self.loai[j] == "tong") != hang_tong:
@@ -728,14 +852,17 @@ class Bang:
         gia = {o: 0.5 for o in gt if self.loai[o[1]] == "tong" or o[0] in hang_tong}
         # bảng chẩn đoán: bỏ số người test dương/âm trước, giữ số người bệnh và không bệnh (STARD 2015 mục 20)
         gia.update({cd[x]: g for x, g in (("duong", 0.5), ("am", 0.5), ("benh", 3), ("khong_benh", 3)) if x in cd})
-        qh = self.quan_he()
-        che_so, con = chon_o_che(gt, qh, self.k, co_dinh, gia, self.hinh_chu_nhat)
+        ao, qh_ao, vi_con_lai = self._o_con_lai(gt)
+        qh, du = self.quan_he() + qh_ao, {**gt, **ao}
+        an_san = () if cd else vi_con_lai                           # bảng chẩn đoán để bộ giải chọn ô rẻ nhất
+        che_so, con = chon_o_che(du, qh, self.k, co_dinh, gia, self.hinh_chu_nhat, an_san)
         if con:     # giữ mọi tổng thì không giấu được ô nhỏ (hàng chỉ còn ô 0) ⇒ bỏ cả tổng hàng, tổng cột
-            che_so, con = chon_o_che(gt, qh, self.k, luon, gia, self.hinh_chu_nhat)
-        che.update(che_so)
+            che_so, con = chon_o_che(du, qh, self.k, luon, gia, self.hinh_chu_nhat, an_san)
+        che.update({o: v for o, v in che_so.items() if o not in ao})
         nk = []
         for (i, j, phan), v in sorted(che.items(), key=str):
             nk.append({"hang": self.hang[i][0], "cot": self.dau[j], "cach": f"ghi «< {self.k}»" if v == "nho" else
+                       f"ghi «{AN}» vì phần còn lại của nhóm dưới {self.k} người" if (i, j, phan) in vi_con_lai else
                        f"ghi «{AN}» để không tính ngược được ô dưới {self.k} người",
                        **({"o": self.muc[(i, j)][int(phan[3:])]["ten"]} if phan.startswith("muc") else {})})
         for (i, j) in {(i, j) for i, j, _ in che}:
@@ -803,14 +930,23 @@ def _so_don(o: str) -> Optional[Tuple[float, float]]:
     return float(f"{m.group(1)}.{m.group(2) or 0}") / tram, 0.51 * 10 ** -le / tram
 
 
-def _tra_lai_o(x: Tuple[float, float], tu: Tuple[str, Optional[int]], mau: Tuple[str, Optional[int]], k: int) -> bool:
-    """Tỷ lệ còn in cạnh ô che có trả lại đúng tử hoặc mẫu không (tử, mẫu dạng (kiểu, số) của `_doc_dem`)."""
+def _tu_con_lai(mau: Optional[int], k: int) -> Sequence[int]:
+    """Các tử số «không nêu» khả dĩ khi biết phần còn lại của nhóm `mau` người có từ 1 đến k−1 người."""
+    return range(max(k, mau - k + 1), mau) if mau else ()
+
+
+def _tra_lai_o(x: Tuple[float, float], tu: Tuple[str, Optional[int]], mau: Tuple[str, Optional[int]], k: int,
+               con_lai: bool = False) -> bool:
+    """Tỷ lệ còn in cạnh ô che có trả lại đúng tử hoặc mẫu không (tử, mẫu dạng (kiểu, số) của `_doc_dem`). `con_lai`:
+    SAP che cả phần còn lại của nhóm ⇒ xét thêm tử số «không nêu»."""
     p, sai = x
     if not 0 < p <= 1:
         return False
     if tu[0] == "so":
         n = (tu[1] or 0) / p
         return n > 0 and mau[0] != "so" and abs(n - round(n)) <= n * sai / p
+    if con_lai and tu[0] == "an" and mau[0] == "so":
+        return any(abs(a / (mau[1] or 1) - p) <= sai for a in _tu_con_lai(mau[1], k))
     ds_mau = [mau[1]] if mau[0] == "so" and mau[1] else range(1, k) if mau[0] == "nho" else []
     return any(abs(a / b - p) <= sai for b in ds_mau for a in range(1, k) if a <= b)
 
@@ -819,23 +955,26 @@ _COT_TY_SO_THO = re.compile(r"\b(or|pr|rr|rd)\b")
 
 
 def _khop_ty_so_tho(cot: str, o: str, cap: Sequence[Tuple[Tuple[str, Optional[int]], Tuple[str, Optional[int]]]],
-                    k: int) -> bool:
+                    k: int, con_lai: bool = False) -> bool:
     """Ô OR, PR, RR, RD có đúng là tỷ số thô của hai nhóm in cùng hàng không. Ô còn số thì so thẳng; ô đã ghi «< k» thì
     thử mọi số người từ 1 tới k − 1: có giá trị khớp tức là người đọc tính ngược được (24/12/2026: bảng đơn biến gộp
-    che «< 5/40» mà để nguyên OR cạnh «30/60»)."""
+    che «< 5/40» mà để nguyên OR cạnh «30/60»). `con_lai`: tử số «không nêu» cạnh mẫu số đã in cũng được thử, trong
+    khoảng phần còn lại có 1 đến k − 1 người."""
     m = _COT_TY_SO_THO.search(cot)
     x = _so_don(o.strip().lstrip("-−–"))
     if not m or x is None or len(cap) != 2 or all(z[0] == "an" for c in cap for z in c):
         return False
     v = -x[0] if o.strip()[:1] in "-−–" else x[0]
 
-    def kha_di(z: Tuple[str, Optional[int]]) -> Sequence[int]:
+    def kha_di(z: Tuple[str, Optional[int]], mau: Optional[Tuple[str, Optional[int]]] = None) -> Sequence[int]:
+        if con_lai and mau and z[0] == "an" and mau[0] == "so":
+            return _tu_con_lai(mau[1], k)
         return [z[1]] if z[0] == "so" and z[1] is not None else range(1, k) if z[0] == "nho" else []
 
     for (a, n), (b, l0) in (cap, cap[::-1]):
-        for a1 in kha_di(a):
+        for a1 in kha_di(a, n):
             for n1 in kha_di(n):
-                for b1 in kha_di(b):
+                for b1 in kha_di(b, l0):
                     for l1 in kha_di(l0):
                         if not (0 < a1 <= n1 and 0 < b1 <= l1):
                             continue
@@ -891,6 +1030,13 @@ def _ty_le_nhu(mau: str, p: float) -> str:
 # ════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 _CAU_PHAN_SO = re.compile(rf"(?<![\w./,<–-])(?P<a>{_SO})\s*/\s*(?P<b>{_SO})(?![\d/]|[.,]\d)"
                           r"(?P<kq>\s*=\s*\d+(?:[.,]\d+)?\s*%?)?(?P<ng>\s*\((?:[^()]|\([^()]*\))*\))?")
+# tỷ lệ đứng trước phân số: «85,0% (17/20; KTC 95% 64,0–94,8)»
+_CAU_PT_PHAN_SO = re.compile(rf"(?<![\w.,<–-])\d+(?:[.,]\d+)?\s*%\s*\(\s*(?P<a>{_SO})\s*/\s*(?P<b>{_SO})"
+                             r"(?![\d/]|[.,]\d)(?:[^()]|\([^()]*\))*\)")
+# tử số đã che mà tỷ lệ hoặc khoảng tin cậy của nó còn đứng cạnh
+_LA_CON_LAI = re.compile(rf"\(?{AN}")       # chữ thay vì phần còn lại của nhóm: «không nêu/20», «(không nêu số người)»
+_CAU_CHE_CON_TY_LE = re.compile(rf"(?:<\s*\d+|{AN})\s*/\s*(?:{_SO})\s*[=(]\s*\d+(?:[.,]\d+)?\s*%|"
+                                rf"\d+(?:[.,]\d+)?\s*%\s*\(\s*(?:<\s*\d+|{AN})\s*/\s*(?:{_SO})")
 _CAU_DEM_PT = re.compile(rf"(?<![\w./,<–-])(?P<n>{_SO})(?P<dv>\s+{_NGUOI})?\s*\((?P<pt>\d+(?:[.,]\d+)?)\s*%"
                          r"(?!\s*(?:CI|KTC|khoảng|PI))[^()]*\)")
 _CAU_NGUOI = re.compile(rf"(?<![\w./,<≥≤>–-])(?P<n>\d+)(?P<dv>\s+(?:số\s+)?{_NGUOI})(?![\w-]|\s+(?:trích|đánh giá|"
@@ -922,8 +1068,9 @@ def _ngoai_o_cho(d: str) -> List[Tuple[int, int]]:
     return [m.span() for m in _O_CHO.finditer(d)]
 
 
-def _vi_pham_cau(d: str, k: int) -> List[Tuple[int, int, str, str]]:
-    """Các chỗ trong một dòng văn in số người từ 1 đến k−1: (đầu, cuối, chữ cũ, chữ thay)."""
+def _vi_pham_cau(d: str, k: int, con_lai: bool = False) -> List[Tuple[int, int, str, str]]:
+    """Các chỗ trong một dòng văn in số người từ 1 đến k−1 (`con_lai`: hoặc in số người mà phần còn lại của nhóm chỉ có
+    1 đến k−1 người): (đầu, cuối, chữ cũ, chữ thay)."""
     ra: List[Tuple[int, int, str, str]] = []
     cho = _ngoai_o_cho(d)
     tieu_de = d.startswith("**`")    # tiêu đề một phân tích SAP: nhãn do SAP đặt, chỉ «n = số» là số người
@@ -933,20 +1080,38 @@ def _vi_pham_cau(d: str, k: int) -> List[Tuple[int, int, str, str]]:
             return
         ra.append((a, b, d[a:b], moi))
 
-    for m in _CAU_PHAN_SO.finditer("" if tieu_de else d):
+    def phan_so(m: Any) -> Tuple[str, str]:
+        """(chữ thay cho a/b, lý do) khi tử số hoặc phần còn lại quá ít người; không phải ⇒ ("", "")."""
         a, b = _i(m.group("a")), _i(m.group("b"))
-        if (not (1 <= a < k and a <= b) or _NGAY_TRUOC.search(d[:m.start()])
-                or _DON_VI_KHONG_NGUOI.match(d[m.end("b"):])):
+        if _DON_VI_KHONG_NGUOI.match(d[m.end("b"):]):
+            return "", ""
+        if 1 <= a < k and a <= b:
+            return f"< {k}/" + (f"< {k}" if b < k else m.group("b")), f"ô dưới {k} người"
+        if con_lai and con_lai_it_nguoi(a, (b,), k):
+            return f"{AN}/{m.group('b')}", f"phần còn lại của nhóm dưới {k} người"
+        return "", ""
+
+    for m in _CAU_PT_PHAN_SO.finditer("" if tieu_de else d):
+        moi, ly = phan_so(m)
+        if moi:
+            nhan(m.start(), m.end(), f"{moi} (tỷ lệ và khoảng tin cậy không nêu vì {ly})")
+    for m in _CAU_PHAN_SO.finditer("" if tieu_de else d):
+        moi, ly = phan_so(m)
+        if not moi or _NGAY_TRUOC.search(d[:m.start()]):
             continue
         ng = m.group("ng") or ""
         uoc = bool(m.group("kq"))
         bo_ng = bool(re.search(r"%|CI|KTC|tin cậy|\d[.,]\d", ng))
-        mau = f"< {k}" if b < k else m.group("b")
-        moi = f"< {k}/{mau}" + (f" (tỷ lệ và khoảng tin cậy không nêu vì ô dưới {k} người)" if uoc else "")
+        moi += f" (tỷ lệ và khoảng tin cậy không nêu vì {ly})" if uoc else ""
         nhan(m.start(), m.end() if bo_ng else (m.end("kq") if uoc else m.end("b")), moi)
     for m in _CAU_DEM_PT.finditer("" if tieu_de else d):
-        if 1 <= _i(m.group("n")) < k and not _NGOAI_LE_TRUOC.search(d[:m.start()]):
-            nhan(m.start(), m.end(), f"< {k}{m.group('dv') or ''}")
+        n, dv = _i(m.group("n")), m.group("dv") or ""
+        if _NGOAI_LE_TRUOC.search(d[:m.start()]):
+            continue
+        if 1 <= n < k:
+            nhan(m.start(), m.end(), f"< {k}{dv}")
+        elif con_lai and con_lai_it_nguoi(n, _mau_tu_ty_le(n, _so_don(m.group("pt") + "%")), k):
+            nhan(m.start(), m.end(), f"({AN}{' số' + dv if dv else ''})")
     for m in _CAU_NGUOI.finditer("" if tieu_de else d):
         if 1 <= int(m.group("n")) < k and not _NGOAI_LE_TRUOC.search(d[:m.start()]):
             nhan(m.start(), m.end(), f"< {k}{m.group('dv')}")
@@ -959,10 +1124,10 @@ def _vi_pham_cau(d: str, k: int) -> List[Tuple[int, int, str, str]]:
     return sorted(ra)
 
 
-def che_cau(d: str, k: int) -> Tuple[str, List[str]]:
+def che_cau(d: str, k: int, con_lai: bool = False) -> Tuple[str, List[str]]:
     """Một dòng văn đã che + các chữ cũ dạng tỷ lệ đã thay (để thay cùng chữ ở Bàn luận, Kết luận)."""
     cu = []
-    for a, b, truoc, moi in reversed(_vi_pham_cau(d, k)):
+    for a, b, truoc, moi in reversed(_vi_pham_cau(d, k, con_lai)):
         d = d[:a] + moi + d[b:]
         cu.append(truoc)
     return d, cu
@@ -1154,8 +1319,21 @@ def _qh_dap_ung(g: Mapping[str, int]) -> List[QuanHe]:
     return [(dict(he), 0) for he in _DAP_UNG_QH if all(x in g for x in he) and not sum(c * g[x] for x, c in he.items())]
 
 
-def che_dap_ung(so: Mapping[str, Any], k: int) -> Dict[str, Any]:
+def _con_lai_dap_ung(g: Mapping[Any, int], k: int) -> Tuple[Dict[Any, int], List[QuanHe]]:
+    """Ô ảo «phần còn lại» của từng tỷ lệ đáp ứng (mẫu − tử) khi phần đó có 1 đến k−1 người, kèm phương trình."""
+    ao: Dict[Any, int] = {}
+    qh: List[QuanHe] = []
+    for tu, mau in TY_LE_DAP_UNG.values():
+        con = con_lai_it_nguoi(g[tu], (g[mau],), k) if tu in g and mau in g else 0
+        if con:
+            ao[(_CON, tu, mau)] = con
+            qh.append(({mau: 1, tu: -1, (_CON, tu, mau): -1}, 0))
+    return ao, qh
+
+
+def che_dap_ung(so: Mapping[str, Any], k: int, con_lai: bool = False) -> Dict[str, Any]:
     """Một mặt nạ chung cho mọi chỗ in số tiếp cận (câu tuyển chọn, bảng kết quả tiếp cận, bảng tỷ lệ đáp ứng).
+    `con_lai`: SAP che cả phần còn lại của nhóm ⇒ không tỷ lệ đáp ứng nào để lộ 1 đến k−1 người còn lại.
 
     Trả {"che": {khoá: «nho»|«an»}, "so": mọi số kể cả số suy ra, "con", "so_an"}. Số suy ra được khi biết đủ vế ⇒ coi
     như người đọc luôn tính được (kể cả khi bản thảo không in). Thiếu số nào thì bỏ các tổng cần số đó."""
@@ -1167,9 +1345,10 @@ def che_dap_ung(so: Mapping[str, Any], k: int) -> Dict[str, Any]:
             v = -sum(c * g[x] for x, c in he.items() if x in g) * he[an[0]]
             if v >= 0:
                 g[an[0]] = v
-    qh = _qh_dap_ung(g)
+    ao, qh_ao = _con_lai_dap_ung(g, k) if con_lai else ({}, [])
     # tỷ lệ đáp ứng chung là kết quả bắt buộc của khảo sát (CROSS 2021 mục 11c) ⇒ giấu mẫu số của nó là lựa chọn cuối
-    che, con = chon_o_che(g, qh, k, ("phieu_hop_le",), {"mau_dap_ung": 4, "duoc_chon": 2})
+    che, con = chon_o_che({**g, **ao}, _qh_dap_ung(g) + qh_ao, k, ("phieu_hop_le",), {"mau_dap_ung": 4, "duoc_chon": 2})
+    che = {x: v for x, v in che.items() if x not in ao}
     hien = {v for x, v in g.items() if x not in che}
     return {"che": che, "so": g, "con": list(con),
             "so_an": sorted({g[x] for x, v in che.items() if v == "an" and g[x] not in hien})}
@@ -1199,9 +1378,11 @@ def o_cho(ly_do: str) -> str:
     return f"{_DAU_CHO} {ly_do}; gộp nhóm, gộp mức hoặc bỏ phần này khỏi bản công bố]"
 
 
-def ghi_chu_quy_tac(k: int) -> str:
+def ghi_chu_quy_tac(k: int, con_lai: bool = False) -> str:
+    vi = f"ô có phần còn lại của nhóm dưới {k} người hoặc " if con_lai else ""
     return (f"*Theo quy tắc công bố định trước trong kế hoạch phân tích: ô có từ 1 đến {k - 1} người ghi «< {k}» "
-            f"hoặc được gộp với mức liền kề; «{AN}» là ô được ẩn thêm để không tính ngược được ô dưới {k} người.*  ")
+            f"hoặc được gộp với mức liền kề; «{AN}» là {vi}ô được ẩn thêm để không tính ngược được ô dưới {k} "
+            "người.*  ")
 
 
 def _khoi(dong: Sequence[str]):
@@ -1282,10 +1463,12 @@ def _da_in(dong: Sequence[str], k: int) -> Dict[str, int]:
 
 
 def che_ban_thao(md: str, k: int, dap_ung: Optional[Mapping[str, Any]] = None, gop: bool = True,
-                 bo_tong: bool = False, da_che_san: bool = False) -> Tuple[str, List[Dict[str, Any]]]:
+                 bo_tong: bool = False, da_che_san: bool = False,
+                 con_lai: bool = False) -> Tuple[str, List[Dict[str, Any]]]:
     """Bản công bố của bản thảo: che bảng và câu ở Tóm tắt, Kết quả; chữ tỷ lệ đã che mà lặp ở Bàn luận, Kết luận được
-    thay theo. `da_che_san`: bộ dựng đã in ô che ở câu luồng người tham gia ⇒ vẫn phải có chú thích. Trả (bản thảo mới,
-    nhật ký). Không ô nào phải che ⇒ trả nguyên văn, không thêm chú thích."""
+    thay theo. `da_che_san`: bộ dựng đã in ô che ở câu luồng người tham gia ⇒ vẫn phải có chú thích. `con_lai`: SAP che
+    cả khi phần còn lại của nhóm dưới k người. Trả (bản thảo mới, nhật ký). Không ô nào phải che ⇒ trả nguyên văn, không
+    thêm chú thích."""
     dong = md.split("\n")
     nk: List[Dict[str, Any]] = []
     thay: Dict[int, List[str]] = {}
@@ -1301,7 +1484,7 @@ def che_ban_thao(md: str, k: int, dap_ung: Optional[Mapping[str, Any]] = None, g
                 x = _che_bang_dap_ung(t, kieu, dap_ung, k)  # type: ignore[arg-type]
                 them: List[str] = []
             else:
-                b = Bang(t, k, truoc, n_khoi=_n_khoi(dong, i))
+                b = Bang(t, k, truoc, n_khoi=_n_khoi(dong, i), con_lai=con_lai)
                 x = b.gop() if gop and not b.o_chan_doan() else []
                 che, con = b.che(bo_tong, da_in)
                 x, them, lr_che = x + che, [], _che_do_nhay(b)
@@ -1330,12 +1513,14 @@ def che_ban_thao(md: str, k: int, dap_ung: Optional[Mapping[str, Any]] = None, g
                 thay[i] = [_TY_SO_KHA_DI.sub(f"LR+ và LR− không nêu vì cho tính ngược ô dưới {k} người", dong[i])]
                 nk.append({"cau": thay[i][0].strip()[:160], "cach": "bỏ tỷ số khả dĩ", "so_cho": 1})
                 continue
-            m, chu_cu = che_cau(dong[i], k)
+            m, chu_cu = che_cau(dong[i], k, con_lai)
             if chu_cu:
-                goc = _vi_pham_cau(dong[i], k)
+                goc = _vi_pham_cau(dong[i], k, con_lai)
                 cu.update({a: b for _, _, a, b in goc if "/" in a or "%" in a})
                 thay[i] = [m]
-                nk.append({"cau": m.strip()[:160], "cach": f"ghi «< {k}»", "so_cho": len(chu_cu)})
+                nk.append({"cau": m.strip()[:160], "so_cho": len(chu_cu),
+                           "cach": f"ghi «{AN}» vì phần còn lại của nhóm dưới {k} người"
+                           if all(_LA_CON_LAI.match(x[3]) for x in goc) else f"ghi «< {k}»"})
     if cu:
         for muc, loai, i, j, _ in _khoi(dong):
             if muc == "bl" and loai == "van" and not _TRICH_DAN.search(dong[i]):
@@ -1350,8 +1535,8 @@ def che_ban_thao(md: str, k: int, dap_ung: Optional[Mapping[str, Any]] = None, g
     ra: List[str] = []
     for i, d in enumerate(dong):
         ra += thay.get(i, [d])
-        if _DAU_KET_QUA.match(d) and ghi_chu_quy_tac(k) not in dong:
-            ra += ["", ghi_chu_quy_tac(k)]
+        if _DAU_KET_QUA.match(d) and ghi_chu_quy_tac(k, con_lai) not in dong:
+            ra += ["", ghi_chu_quy_tac(k, con_lai)]
     return "\n".join(ra), nk
 
 
@@ -1359,17 +1544,20 @@ def che_ban_thao(md: str, k: int, dap_ung: Optional[Mapping[str, Any]] = None, g
 # 7. ĐO LẠI TRÊN BẢN THẢO (cổng G7)
 # ════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 def _kiem_bang(t: Sequence[str], k: int, truoc: str, da_in: Mapping[str, int],
-               n_khoi: Optional[int] = None) -> Tuple[List[str], List[str], int, bool]:
+               n_khoi: Optional[int] = None, con_lai: bool = False) -> Tuple[List[str], List[str], int, bool]:
     """(vi phạm, chưa đo được, số ô đếm, có ô che) của một bảng."""
-    b = Bang(t, k, truoc, kiem=True, n_khoi=n_khoi)
+    b = Bang(t, k, truoc, kiem=True, n_khoi=n_khoi, con_lai=con_lai)
     ten = re.sub(r"[*`_]", "", truoc).strip()[:80] or b.dau[0]
     loi, che = [], {o: v for o, (v, _) in b.o.items() if v != "so"}
+    ba_muc = b._tong_ba_muc() if con_lai else {}
     for (i, j, phan), (kieu, so) in b.o.items():
         noi = f"{ten} — hàng «{b.hang[i][0]}», cột «{b.dau[j]}»"
         if kieu == "so" and 1 <= (so or 0) < k:
             loi.append(f"{noi}: in {so} người")
         elif kieu == "nho" and so != k:
             loi.append(f"{noi}: ghi «< {so}» khác ngưỡng {k} của SAP")
+        elif con_lai and kieu == "so" and b.cac_nhom((i, j, phan), so or 0, ba_muc):
+            loi.append(f"{noi}: in {so} người, phần còn lại của nhóm dưới {k} người")
     for d, c, lo in zip(b.dau, b.chuan_cot, b.loai):
         m = _COT_CO_N.search(c) if lo in ("nhom", "tong") else None
         if m and not m.group("n").startswith("<") and 1 <= _i(m.group("n")) < k:
@@ -1377,9 +1565,16 @@ def _kiem_bang(t: Sequence[str], k: int, truoc: str, da_in: Mapping[str, int],
     biet = {o: n for o, n in b.tong_da_biet(da_in).items() if che.get(o) == "an"}   # tổng ẩn ở đây nhưng in ở bảng khác
     b.o.update({o: ("so", n) for o, n in biet.items()})
     che = {o: v for o, v in che.items() if o not in biet}
-    for o in o_tinh_nguoc_duoc(b.quan_he(), {o: s for o, (v, s) in b.o.items() if v == "so"}, che, k):
+    qh, hien = b.quan_he(), {o: s for o, (v, s) in b.o.items() if v == "so"}
+    for o, (lo, hi) in khoang_kha_di(qh, hien, che, k).items() if con_lai and che else ():
+        if che[o] == "an" and lo == hi and b.cac_nhom(o, lo, ba_muc):
+            loi.append(f"{ten} — hàng «{b.hang[o[0]][0]}», cột «{b.dau[o[1]]}»: ô «{AN}» tính ngược được, lộ phần còn "
+                       f"lại dưới {k} người")
+    doan = [[y] for y in b.bu_nhau() if all(lo <= hi for lo, hi in khoang_kha_di([*qh, y], hien, che, k).values())]
+    for o in [x for q in (qh, *doan) for x in o_tinh_nguoc_duoc(q, hien, che, k)]:  # type: ignore[arg-type]
         loi.append(f"{ten} — hàng «{b.hang[o[0]][0]}», cột «{b.dau[o[1]]}»: tính ngược được ô «< {k}» từ các tổng")
-    for i in {o[0] for o, v in che.items() if v == "nho" and o[2] != "thieu"}:
+    for i in {o[0] for o, v in che.items() if o[2] != "thieu"
+              and (v == "nho" or con_lai and (b.loai[o[1]] != "tong" or len(b.dau) <= 3))}:
         con = [b.dau[j] for j, lo in enumerate(b.loai) if lo == "phu" and re.search(r"\d", b.hang[i][j])]
         so_cot = sum(b.loai[o[1]] in ("dem", "nhom", "phan_so", "la") for o in b.o if o[0] == i and o[2] == "tu")
         if con and so_cot == 1:
@@ -1388,14 +1583,15 @@ def _kiem_bang(t: Sequence[str], k: int, truoc: str, da_in: Mapping[str, int],
         cap = [(b.o[o], b.o[(i, o[1], "mau")]) for o in b.o if o[0] == i and o[2] == "tu" and (i, o[1], "mau") in b.o]
         for j, lo in enumerate(b.loai):
             x = _so_don(b.hang[i][j]) if lo == "khac" and _COT_TY_LE_DON.search(b.chuan_cot[j]) else None
-            if (x and any(_tra_lai_o(x, tu, mau, k) for tu, mau in cap)) or (
-                    lo == "khac" and _khop_ty_so_tho(b.chuan_cot[j], b.hang[i][j], b._hai_nhom(i), k)):
+            if (x and any(_tra_lai_o(x, tu, mau, k, con_lai) for tu, mau in cap)) or (
+                    lo == "khac" and _khop_ty_so_tho(b.chuan_cot[j], b.hang[i][j], b._hai_nhom(i), k, con_lai)):
                 loi.append(f"{ten} — hàng «{b.hang[i][0]}»: ô đã che mà «{b.dau[j]}» {b.hang[i][j]} cho tính ngược")
     return loi, [f"{ten} — {c}" for c in b.chua_do], len(b.o), bool(che)
 
 
-def kiem_ban_thao(md: str, k: int) -> Dict[str, Any]:
-    """Đo bản thảo theo ngưỡng k, độc lập với bộ dựng: {vi_pham, chua_do, so_o, co_che}."""
+def kiem_ban_thao(md: str, k: int, con_lai: bool = False) -> Dict[str, Any]:
+    """Đo bản thảo theo ngưỡng k, độc lập với bộ dựng: {vi_pham, chua_do, so_o, co_che}. `con_lai`: SAP áp ngưỡng cả cho
+    phần còn lại của nhóm."""
     dong = md.split("\n")
     loi: List[str] = []
     chua: List[str] = []
@@ -1403,7 +1599,7 @@ def kiem_ban_thao(md: str, k: int) -> Dict[str, Any]:
     for muc, loai, i, j, truoc in _khoi(dong):
         if loai == "bang":
             if muc == "kq":
-                a, b, n, c = _kiem_bang(dong[i:j], k, truoc, da_in, _n_khoi(dong, i))
+                a, b, n, c = _kiem_bang(dong[i:j], k, truoc, da_in, _n_khoi(dong, i), con_lai)
                 loi, chua, so_o, co_che = loi + a, chua + b, so_o + n, co_che or c
                 lr_che = _che_do_nhay(Bang(dong[i:j], k, truoc, kiem=True))
             che_gan = False
@@ -1418,9 +1614,13 @@ def kiem_ban_thao(md: str, k: int) -> Dict[str, Any]:
             lr_che = che_gan = False
         if lr_che and _TY_SO_KHA_DI.search(d):
             loi.append(f"câu «{d.strip()[:80]}»: tỷ số khả dĩ cho tính ngược ô đã che của bảng trên")
-        loi += [f"câu «…{d[max(0, a - 40):b].strip()}»: in số người dưới {k}" for a, b, _, _ in _vi_pham_cau(d, k)]
+        loi += [f"câu «…{d[max(0, a - 40):b].strip()}»: "
+                + (f"phần còn lại của nhóm dưới {k} người" if _LA_CON_LAI.match(moi) else f"in số người dưới {k}")
+                for a, b, _, moi in _vi_pham_cau(d, k, con_lai)]
+        loi += [f"câu «…{m.group(0)}…»: tử số đã che mà còn tỷ lệ hoặc khoảng tin cậy"
+                for m in _CAU_CHE_CON_TY_LE.finditer(d)]
         so_o += len(_CAU_PHAN_SO.findall(d)) + len(_CAU_DEM_PT.findall(d)) + len(_CAU_NGUOI.findall(d))
-        che_o_dong = bool(re.search(rf"<\s*{k}/(?:{_SO})", d))
+        che_o_dong = bool(re.search(rf"(?:<\s*{k}|{AN})/(?:{_SO})", d))
         if che_gan and _UOC_LUONG_THO.search(d) and re.search(r"=\s*[-−]?\d", d):
             chua.append("ước lượng thô đứng cạnh tử số đã che có thể cho tính ngược — người quyết giữ hay bỏ: "
                         f"«{d.strip()[:100]}»")
@@ -1435,8 +1635,27 @@ _HINH_KHONG_DEM_NGUOI = re.compile(r"^(?:forest|pheu|deeks|sroc|dta_|nma_|mr_|ro
                                    r"chuoi_thoi_gian)", re.IGNORECASE)
 
 
-def so_nho_trong_hinh(js: Any, k: int) -> List[str]:
-    """Đường dẫn các trường số người từ 1 đến k−1 trong JSON cạnh hình (`bieu-bang/*.json`)."""
+def _con_lai_trong_hinh(x: Any, k: int, duong: str = "") -> List[str]:
+    """Đường dẫn các số đếm mà phần còn lại của nhóm (mẫu số `n`, `N` cùng mục) chỉ có 1 đến k−1 người."""
+    ra: List[str] = []
+    if isinstance(x, (list, tuple)):
+        return [y for i, b in enumerate(x) for y in _con_lai_trong_hinh(b, k, f"{duong}[{i}]")]
+    if not isinstance(x, Mapping):
+        return ra
+    n = x.get("n", x.get("N"))
+    if type(n) is int:
+        cap = {a: x.get(a) for a in ("k", "bien_co", "so_bien_co", "tong_bien_co", "du_lieu_day_du")}
+        cap.update({f"dem.{a}": b for a, b in (x["dem"].items() if isinstance(x.get("dem"), Mapping) else ())})
+        cap.update({f"chu_de[{i}].n": d.get("n") for i, d in enumerate(x.get("chu_de") or ()) if isinstance(d, Mapping)}
+                   if isinstance(x.get("chu_de"), list) else {})
+        ra += [f"{duong + '.' if duong else ''}{a}: phần còn lại" for a, b in cap.items()
+               if type(b) is int and con_lai_it_nguoi(b, (n,), k)]
+    return ra + [y for a, b in x.items() for y in _con_lai_trong_hinh(b, k, f"{duong}.{a}" if duong else str(a))]
+
+
+def so_nho_trong_hinh(js: Any, k: int, con_lai: bool = False) -> List[str]:
+    """Đường dẫn các trường số người từ 1 đến k−1 trong JSON cạnh hình (`bieu-bang/*.json`); `con_lai`: kể cả số đếm có
+    phần còn lại của nhóm từ 1 đến k−1 người."""
     if not isinstance(js, Mapping) or _HINH_KHONG_DEM_NGUOI.match(str(js.get("loai") or "")) or (
             js.get("loai") == "so_do_luong" and isinstance(js.get("nhanh"), Mapping)
             and not luong_dem_nguoi(js["nhanh"])):
@@ -1455,12 +1674,13 @@ def so_nho_trong_hinh(js: Any, k: int) -> List[str]:
             ra.append(duong)
 
     di(js, "", "")
-    return ra
+    return ra + (_con_lai_trong_hinh(js, k) if con_lai else [])
 
 
-def ty_so_da_an(js: Any, out_dir: Path, k: int) -> List[str]:
+def ty_so_da_an(js: Any, out_dir: Path, k: int, con_lai: bool = False) -> List[str]:
     """Toán đồ Fagan mang LR+ và LR− của một phân tích có số dương thật hoặc âm thật dưới k người (hay nhóm bệnh, nhóm
-    không bệnh dưới k) — cùng con số mà bản thảo đã bỏ vì cho tính ngược. Dò trong các tóm tắt G6 của đề tài."""
+    không bệnh dưới k; `con_lai`: hay số dương giả, âm giả dưới k) — cùng con số mà bản thảo đã bỏ vì cho tính ngược. Dò
+    trong các tóm tắt G6 của đề tài."""
     if not isinstance(js, Mapping) or js.get("loai") != "fagan":
         return []
     lr = [(js.get(x) or {}).get("lr") if isinstance(js.get(x), Mapping) else None for x in ("lr_duong", "lr_am")]
@@ -1475,7 +1695,7 @@ def ty_so_da_an(js: Any, out_dir: Path, k: int) -> List[str]:
         o = [b.get(x) for x in ("tp", "fp", "fn", "tn")]
         if all(type(x) is int for x in o):
             tp, fp, fn, tn = o
-            if any(1 <= x < k for x in (tp, tn, tp + fn, fp + tn, tp + fp, fn + tn)):
+            if any(1 <= x < k for x in (tp, tn, tp + fn, fp + tn, tp + fp, fn + tn, *((fp, fn) if con_lai else ()))):
                 return [f"tỷ số khả dĩ của {p.name}"]
     return []
 
@@ -1551,7 +1771,7 @@ def mat_na(out_dir: Path, study: str, nhanh: Optional[Mapping[str, Any]] = None)
     if qt["trang_thai"] != CO:
         return {"quy_tac": qt, "dap_ung": None, "luong": None}
     k, so = qt["nguong"], so_tiep_can(out_dir)
-    du = che_dap_ung(so, k) if so else None
+    du = che_dap_ung(so, k, qt["phan_con_lai"]) if so else None
     in_san = {v for x, v in du["so"].items() if x not in du["che"]} if du else set()
     return {"quy_tac": qt, "dap_ung": du,
             "luong": che_luong(nhanh, k, in_san, du["so_an"] if du else ())
@@ -1578,7 +1798,7 @@ def _dong_luong(dong: Sequence[str]) -> List[str]:
 
 
 def _doi_chieu_nguon(md: str, k: int, nhanh: Optional[Mapping[str, Any]], so: Mapping[str, int],
-                     so_hinh: Iterable[int] = ()) -> List[str]:
+                     so_hinh: Iterable[int] = (), con_lai: bool = False) -> List[str]:
     """So bản thảo với số THẬT của sổ luồng và phân tích đáp ứng: hộp dưới k người mà các số NGƯỜI đã in (câu về luồng
     của phần Kết quả, hai bảng đáp ứng, hình luồng) cộng trừ ra được, và lý do loại dưới k người còn in số."""
     dong = md.split("\n")
@@ -1613,15 +1833,17 @@ def _doi_chieu_nguon(md: str, k: int, nhanh: Optional[Mapping[str, Any]], so: Ma
                     loi.append(f"luồng người tham gia — lý do «{d['ly_do']}»: in {d['n']} người")
     if so and (van or bang):
         g = che_dap_ung(so, k)["so"]
-        do(g, _qh_dap_ung(g), ["phieu_hop_le"] if "phieu_hop_le" in g else [],
-           lambda o: next((n for n, x in NHAN_DAP_UNG.items() if x == o), o))
+        ao, qh_ao = _con_lai_dap_ung(g, k) if con_lai else ({}, [])
+        ten = {x: n for n, x in reversed(NHAN_DAP_UNG.items())}
+        do({**g, **ao}, _qh_dap_ung(g) + qh_ao, ["phieu_hop_le"] if "phieu_hop_le" in g else [],
+           lambda o: f"phần còn lại của {ten.get(o[1], o[1])}" if o in ao else ten.get(o, o))
     return loi
 
 
 _ANH = re.compile(r"!\[[^\n]*?\]\((?P<tep>[^()\s]+)\)")
 
 
-def _kiem_hinh(out_dir: Path, md: str, k: int) -> Tuple[List[str], List[str], List[int], int]:
+def _kiem_hinh(out_dir: Path, md: str, k: int, con_lai: bool = False) -> Tuple[List[str], List[str], List[int], int]:
     """Hình đã nhúng: (vi phạm, chưa đo được, số in trên hình luồng, số hình) — đọc tệp số liệu JSON cạnh hình."""
     loi: List[str] = []
     chua: List[str] = []
@@ -1634,8 +1856,8 @@ def _kiem_hinh(out_dir: Path, md: str, k: int) -> Tuple[List[str], List[str], Li
         except (OSError, ValueError):
             chua.append(f"hình {ten}: không có tệp số liệu cạnh hình")
             continue
-        nho = so_nho_trong_hinh(js, k)
-        loi += [f"hình {ten}: {x} cho tính ngược ô đã che" for x in ty_so_da_an(js, out_dir, k)]
+        nho = so_nho_trong_hinh(js, k, con_lai)
+        loi += [f"hình {ten}: {x} cho tính ngược ô đã che" for x in ty_so_da_an(js, out_dir, k, con_lai)]
         if nho:
             loi.append(f"hình {ten}: còn {len(nho)} số người dưới {k} (vd {nho[0]})")
         if isinstance(js, dict) and js.get("loai") == "so_do_luong":
@@ -1660,12 +1882,13 @@ def cham(out_dir: Path, study: str, md: str, nhanh: Optional[Mapping[str, Any]] 
                 + "; ".join(che[:3])} if che else None
     if qt["trang_thai"] == KHONG_DOC_DUOC:
         return {"status": "REVIEW", "evidence": f"quy tắc công bố ô nhỏ: chưa đo được — {qt['ly_do']}"}
-    k = qt["nguong"]
-    kq = kiem_ban_thao(md, k)
-    loi_hinh, chua_hinh, so_hinh, n_hinh = _kiem_hinh(out_dir, md, k)
-    loi = kq["vi_pham"] + loi_hinh + _doi_chieu_nguon(md, k, nhanh, so_tiep_can(out_dir), so_hinh)
+    k, con_lai = qt["nguong"], qt["phan_con_lai"]
+    kq = kiem_ban_thao(md, k, con_lai)
+    loi_hinh, chua_hinh, so_hinh, n_hinh = _kiem_hinh(out_dir, md, k, con_lai)
+    loi = kq["vi_pham"] + loi_hinh + _doi_chieu_nguon(md, k, nhanh, so_tiep_can(out_dir), so_hinh, con_lai)
     chua = kq["chua_do"] + chua_hinh
-    dau = f"quy tắc công bố của SAP (ô dưới {k} người phải gộp hoặc che)"
+    dau = (f"quy tắc công bố của SAP (ô dưới {k} người phải gộp hoặc che"
+           + ("; áp cả cho phần còn lại của nhóm" if con_lai else "") + ")")
     if loi:
         return {"status": "BLOCK", "evidence": f"{dau}: {len(loi)} chỗ vi phạm — " + "; ".join(loi[:4])
                 + (f"; và {len(loi) - 4} chỗ khác" if len(loi) > 4 else "")}

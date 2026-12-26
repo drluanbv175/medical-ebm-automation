@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261226-v2-185",
+ "phien_ban": 2,
+ "luc": "2026-12-26T04:12:48Z",
+ "ly_do": "Bộ tính lực của chuỗi thời gian ngắt quãng chạy các khối mô phỏng cùng lúc, tối đa bốn luồng, vì kịch bản giả lập cải tiến chất lượng từng chạy 36 phút trên máy GitHub, trần 40. Chuỗi sai số sinh một lần trước khi chia khối nên lực, sai lầm loại I và số điểm tối thiểu trùng từng bit với một luồng.",
+ "tep": [
+  "config/dot_bien/its-nhieu-luong-20261226.json",
+  "tests/test_its_mo_phong_nhieu_luong_20261226.py",
+  "tools/hoi_quy_phan_doan.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "d698f5ba"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
