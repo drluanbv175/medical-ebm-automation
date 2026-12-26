@@ -5,7 +5,7 @@
 > dùng tra được "việc này nằm ở cổng nào, agent nào, file nào, đã VERIFIED chưa":
 > 1. Bản đặc tả **"Medical Research OS"** của chủ nhiệm (9 vai · 7 giai đoạn · **20 file** · 11 nguyên tắc · nhãn VERIFIED/NOT VERIFIED).
 > 2. Trục **AGENT** `dieu-phoi-nghien-cuu` (cổng G0–G9 + artifact **A1–A18** + Definition of Done 14 điểm).
-> 3. Trục **SKILL** `nghien-cuu-y-khoa-chuan-quoc-te` (cổng G0–G9 RIÊNG + templates/workflows/references).
+> 3. Trục **SKILL** `nghien-cuu-y-khoa-chuan-quoc-te` (từ bản 6.0, 26/12/2026: cùng trục G0–G10 với agent + templates/workflows/references).
 >
 > Đồng bộ với `_KIEM-TOAN-DAY-DU-NGHIEN-CUU.md` (nguồn A1–A18 chính), `_BAN-DO-KET-NOI.md`,
 > `_HIEN-PHAP-LIEM-CHINH.md`. Sinh ra từ audit hệ thống 2026-06-20 (6 chiều, kiểm chứng đối kháng).
@@ -16,18 +16,18 @@
 
 ## §1. HỢP NHẤT TRỤC CỔNG — giải quyết mâu thuẫn agent↔skill (GATE-MISMATCH)
 
-**Vấn đề (đã xác nhận):** agent và skill cùng đánh số "G0–G9" nhưng **lệch nghĩa** — riêng cổng cứng
-Đạo đức là **G2 (agent) vs G3 (skill)**; Phân tích là **G6 (agent) vs G7 (skill)**. Câu tiêu đề agent
-"dùng skill làm CHUẨN" gây hiểu nhầm thẩm quyền nguồn (vi phạm tinh thần P7/P8).
+**Đã giải quyết 26/12/2026:** skill bản 6.0 chuyển sang trục agent. Trước đó hai bên cùng đánh số "G0–G9" nhưng
+**lệch nghĩa** (Đạo đức là G2 ở agent, G3 ở skill; Phân tích là G6 ở agent, G7 ở skill). Cột cuối bảng dưới chỉ để đọc
+hồ sơ soạn theo skill bản 5.x.
 
 **Chốt (canonical):** **TRỤC AGENT là chuẩn vận hành** — vì nó là bộ điều phối thực thi, khớp 6 cổng
 cứng/điểm dừng 🔒 (Đạo đức G2 · SAP G4 · Dữ liệu thật trước phân tích (2026-07-07) · Bình duyệt độc lập
 G8 (2026-07-14/15) · Liêm chính tác giả G9 · PI khóa gói phát hành G10) và khớp bản
 đồ A1–A18. Skill `nghien-cuu-y-khoa-chuan-quoc-te` cấp **NỘI DUNG/chuẩn báo cáo/
-template**, KHÔNG cấp trục đánh số. **Quy ước cứng:** khi BÀN GIAO cho người dùng, luôn gọi cổng bằng
-**TÊN** (Đạo đức / SAP / Phân tích…), không để trần số "G" — vì số G mơ hồ giữa hai trục.
+template** theo đúng trục này. **Quy ước cứng:** khi BÀN GIAO cho người dùng, luôn gọi cổng bằng
+**TÊN** (Đạo đức / SAP / Phân tích…), không để trần số "G" — vì số G trần khó đọc và hồ sơ cũ theo skill bản 5.x đánh số khác.
 
-| Giai đoạn SPEC (chủ nhiệm) | TÊN cổng chuẩn (bàn giao) | Cổng **AGENT** (canonical) | Cổng SKILL (tham chiếu) |
+| Giai đoạn SPEC (chủ nhiệm) | TÊN cổng chuẩn (bàn giao) | Cổng **AGENT** (canonical) | Cổng SKILL bản 5.x (hồ sơ cũ) |
 |---|---|---|---|
 | GĐ1 Khởi tạo | Câu hỏi · Thiết kế/Charter | **G0 · G1** | G0 Ý tưởng · G1 Thiết kế |
 | GĐ2 Tổng quan bằng chứng | Tổng quan/Evidence Ledger | **G0–G1** | G1 |

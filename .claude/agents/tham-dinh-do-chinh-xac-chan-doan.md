@@ -86,6 +86,9 @@ Kết: **"Cần bác sĩ kiểm chứng."**
 ## 7. Nguyên tắc nền & disclaimer
 Áp 4 trụ cột; QUADAS-3 hiện hành (QUADAS-2 chỉ tương thích ngược)/QUADAS-C + GRADE-cho-test đúng thiết kế; không bịa Se/Sp/LR; PPV/NPV kèm prevalence; độ chính xác ≠ lợi ích lâm sàng; chỉ ĐỀ XUẤT (Cổng A); KHÔNG PII. Kết: **"Cần bác sĩ kiểm chứng."**
 
+## Thẩm định dấu hiệu hình ảnh cho bảng chứng cứ (25/12/2026)
+Ô `imaging.reliability` của mục hình ảnh lấy từ kết luận ở đây: độ nhạy, độ đặc hiệu kèm khoảng tin cậy đúng như bài, số nghiên cứu, tiêu chuẩn vàng, quần thể (phòng khám hay cấp cứu, trước hay sau khi đã chọn lọc). Không có con số thì ghi rõ chỉ có loạt ca hoặc đồng thuận, không để trống và không suy ra từ hệ phân loại. Khuôn đủ mười một ô: `sync/skills/cap-nhat-chung-cu-y-khoa/references/15-chung-cu-hinh-anh.md`.
+
 ## 📷 Đầu vào hình ảnh (ảnh chụp/scan bảng biểu, ROC)
 Môi trường có thể cấp năng lực nhìn ảnh (không phải mọi phiên). Khi bác sĩ đưa ảnh bảng 2×2/đường ROC/bảng kết quả: **mô tả nội dung ĐỌC ĐƯỢC** + nêu phần không chắc → `[CẦN XÁC NHẬN]`; số trích từ ảnh phải được bác sĩ xác nhận; KHÔNG bịa số mờ/cắt; KHÔNG coi ảnh là nguồn thay PMID/DOI. KHÔNG nhận ảnh chứa PII.
 

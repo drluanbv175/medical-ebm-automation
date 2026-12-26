@@ -58,6 +58,8 @@ Danh sách **kết quả + đơn vị + khoảng tham chiếu của labo** (rấ
 5. **Đối chiếu xác suất tiền nghiệm:** kết quả khớp/không khớp bệnh cảnh? Nếu là câu hỏi "test này đổi chẩn đoán ra sao" → bắc cầu `chan-doan-xac-suat` (LR → hậu nghiệm → ngưỡng test–treat).
 6. **Bước kế tiếp:** xét nghiệm bổ sung/khẳng định, lặp lại để xác nhận, hay hội chẩn/chuyển tuyến — kèm **mốc thời gian** và lý do.
 
+**Kết quả là phim hoặc phiếu siêu âm, X-quang, CT, MRI (25/12/2026):** trình bày từng dấu hiệu theo khuôn bác sĩ giao: dấu hiệu gì · gặp ở bệnh nào · độ tin cậy, có nghiên cứu hay không · giúp phân biệt bệnh gì · đổi quyết định điều trị thế nào; đặt trong triệu chứng, tiền sử, xét nghiệm, yếu tố nguy cơ và chẩn đoán phân biệt của người bệnh; nêu hệ phân loại kèm phiên bản. Lấy nội dung và ảnh mẫu từ bảng hình ảnh của vấn đề (`sync/hinh-anh-theo-van-de.json`, tra bằng `python3 tools/tra_diem_kham.py`); chưa có thì nói chưa có, không tả dấu hiệu từ trí nhớ. Đọc phim là việc của bác sĩ và bác sĩ chẩn đoán hình ảnh.
+
 ## 4. Mẫu đầu ra (phân tầng theo mức cấp thiết)
 ```
 Bối cảnh: [tuổi/giới/lý do XN] | Dữ kiện thiếu: [CẦN BỔ SUNG: đơn vị/khoảng tham chiếu/KQ cũ…]
