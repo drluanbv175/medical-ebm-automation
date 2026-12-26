@@ -1296,7 +1296,7 @@ def hinh_cong_bo_g7(out_dir: Path, hinh: list, ve: bool = True) -> tuple[list, l
     mn = mat_na_g7(out_dir, out_dir.name)
     if mn["quy_tac"]["trang_thai"] != CON.CO:
         return hinh, [], []
-    k, giu, bo, nk = mn["quy_tac"]["nguong"], [], [], []
+    k, con_lai, giu, bo, nk = mn["quy_tac"]["nguong"], mn["quy_tac"]["phan_con_lai"], [], [], []
     for h in hinh:
         ten = str(h.get("mo_ta") or h.get("loai"))
         js = _doc_json_g7((out_dir / str(h["tep"])).with_suffix(".json"))
@@ -1315,7 +1315,7 @@ def hinh_cong_bo_g7(out_dir: Path, hinh: list, ve: bool = True) -> tuple[list, l
                 nk.append({"hinh": h["tep"], "cach": "vẽ bản công bố đã gộp và che, thay hình G6"})
             giu.append(h)
             continue
-        nho, ty_so = CON.so_nho_trong_hinh(js, k), CON.ty_so_da_an(js, out_dir, k)
+        nho, ty_so = CON.so_nho_trong_hinh(js, k, con_lai), CON.ty_so_da_an(js, out_dir, k, con_lai)
         if js and not nho and not ty_so:
             giu.append(h)
             continue
@@ -13327,14 +13327,15 @@ def che_o_nho_g7(md: str, out_dir: Path, study: str) -> tuple[str, str]:
 
     mn = mat_na_g7(out_dir, study)
     qt, p = mn["quy_tac"], Path(out_dir) / CON.TEP_NHAT_KY.format(study=study)
-    ghi = {"study": study, "trang_thai": qt["trang_thai"], "nguong": qt["nguong"], "cau_sap": qt["cau"],
-           "ly_do": qt["ly_do"], "nguon_sap": HD.ten_sap(study)}
+    ghi = {"study": study, "trang_thai": qt["trang_thai"], "nguong": qt["nguong"], "phan_con_lai": qt["phan_con_lai"],
+           "cau_sap": qt["cau"], "ly_do": qt["ly_do"], "nguon_sap": HD.ten_sap(study)}
     bao = f"Quy tắc công bố ô nhỏ của SAP: chưa đọc được ngưỡng — {qt['ly_do']}"
     if qt["trang_thai"] == CON.CO:
         luong = mn["luong"]["nhat_ky"] if mn["luong"] else []
         o_luong = [o for ds in (mn["luong"]["nhanh"] if luong else {}).values() for b in ds for o in (b, *b["ly_do"])]
         md, nk = CON.che_ban_thao(md, qt["nguong"], mn["dap_ung"], qt["gop"], qt["bo_tong"],
-                                  da_che_san=any(o.get("che") for o in o_luong) or bool((mn["dap_ung"] or {}).get("che")))
+                                  da_che_san=any(o.get("che") for o in o_luong) or bool((mn["dap_ung"] or {}).get("che")),
+                                  con_lai=qt["phan_con_lai"])
         bd = G7Q._read_json(Path(out_dir) / "G6_bieu_do.json")
         hinh = [x for x in (bd.get("hinh") or []) if isinstance(x, dict) and x.get("trang_thai") == "DA_VE" and x.get("tep")]
         ghi.update(bang_va_cau=nk, luong_nguoi_tham_gia=luong, hinh=hinh_cong_bo_g7(out_dir, hinh, ve=False)[2])

@@ -293,8 +293,8 @@
    "ma": "ON-CONG-CAU",
    "chot": "[ô nhỏ công bố 23/12] cổng không thấy câu văn in số người dưới ngưỡng",
    "tep": "tools/che_o_nho.py",
-   "cu": "for a, b, _, _ in _vi_pham_cau(d, k)]\n        so_o +=",
-   "moi": "for a, b, _, _ in []]\n        so_o +=",
+   "cu": "                for a, b, _, moi in _vi_pham_cau(d, k, con_lai)]\n",
+   "moi": "                for a, b, _, moi in []]\n",
    "test": "tests/test_che_o_nho_20261223.py"
   },
   {
@@ -357,7 +357,7 @@
    "ma": "ON-CHAM-LUONG",
    "chot": "[ô nhỏ công bố 23/12] số luồng đã in cộng trừ ra bước ít người mà cổng không thấy",
    "tep": "tools/che_o_nho.py",
-   "cu": " + _doi_chieu_nguon(md, k, nhanh, so_tiep_can(out_dir), so_hinh)",
+   "cu": " + _doi_chieu_nguon(md, k, nhanh, so_tiep_can(out_dir), so_hinh, con_lai)",
    "moi": " + []",
    "test": "tests/test_g7_che_o_nho_20261223.py::test_cong_do_ca_so_luong_con_lo_trong_cau_va_hinh_thieu_tep_so_lieu"
   },
@@ -373,7 +373,7 @@
    "ma": "ON-CHAM-FAGAN",
    "chot": "[ô nhỏ công bố 23/12] toán đồ Fagan mang tỷ số khả dĩ đã ẩn mà cổng không thấy",
    "tep": "tools/che_o_nho.py",
-   "cu": "        loi += [f\"hình {ten}: {x} cho tính ngược ô đã che\" for x in ty_so_da_an(js, out_dir, k)]",
+   "cu": "        loi += [f\"hình {ten}: {x} cho tính ngược ô đã che\" for x in ty_so_da_an(js, out_dir, k, con_lai)]",
    "moi": "        loi += []",
    "test": "tests/test_g7_che_o_nho_20261223.py::test_ty_so_kha_di_tren_hinh_fagan_cung_bi_an"
   },

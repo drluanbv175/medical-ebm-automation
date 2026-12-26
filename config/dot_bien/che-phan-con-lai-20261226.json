@@ -1,0 +1,293 @@
+{
+ "ghi_chu": "Quy tắc công bố của SAP áp cả cho phần còn lại của nhóm (N − n), 26/12/2026: đọc câu SAP, bảng, câu văn, số tiếp cận, hình, khâu dựng bài và cổng G7.",
+ "dot_bien": [
+  {
+   "ma": "CL-DOC",
+   "chot": "[phần còn lại của nhóm 26/12] câu của SAP đòi che phần còn lại của nhóm bị bỏ qua",
+   "tep": "tools/che_o_nho.py",
+   "cu": "                con_lai[not khong].append(c)\n",
+   "moi": "                pass\n",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_doc_cau_phan_con_lai_cua_sap"
+  },
+  {
+   "ma": "CL-KHONG-XET",
+   "chot": "[phần còn lại của nhóm 26/12] SAP nói rõ không xét phần còn lại mà máy vẫn che",
+   "tep": "tools/che_o_nho.py",
+   "cu": "            khong = bool(_KHONG_CON_LAI_RE.search(c))\n",
+   "moi": "            khong = False\n",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_doc_cau_phan_con_lai_cua_sap"
+  },
+  {
+   "ma": "CL-MO-HINH",
+   "chot": "[phần còn lại của nhóm 26/12] «phần còn lại» của mô hình bị đọc thành quy tắc công bố",
+   "tep": "tools/che_o_nho.py",
+   "cu": "            if (_CON_LAI_RE.search(c) and \"mô hình\" not in c and",
+   "moi": "            if (_CON_LAI_RE.search(c) and",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_doc_cau_phan_con_lai_cua_sap"
+  },
+  {
+   "ma": "CL-LICH-SU",
+   "chot": "[phần còn lại của nhóm 26/12] hàng của bảng lịch sử sửa đổi bị đọc thành quy tắc",
+   "tep": "tools/che_o_nho.py",
+   "cu": "and (not la_hang_bang or _NGU_CANH_RE.search(c))\n",
+   "moi": "\n",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_doc_cau_phan_con_lai_cua_sap"
+  },
+  {
+   "ma": "CL-TRAI",
+   "chot": "[phần còn lại của nhóm 26/12] SAP vừa đòi vừa bỏ phần còn lại mà máy tự chọn một câu",
+   "tep": "tools/che_o_nho.py",
+   "cu": "    if len(nguong) == 1 and con_lai[True] and con_lai[False]:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_sap_trai_nhau_hoac_thieu_con_so_thi_chua_do_duoc"
+  },
+  {
+   "ma": "CL-KHONG-SO",
+   "chot": "[phần còn lại của nhóm 26/12] SAP đòi che phần còn lại mà không có con số thì im lặng",
+   "tep": "tools/che_o_nho.py",
+   "cu": "    nhac += con_lai[True] ",
+   "moi": "    nhac += []  # ",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_sap_trai_nhau_hoac_thieu_con_so_thi_chua_do_duoc"
+  },
+  {
+   "ma": "CL-CHAC-CHAN",
+   "chot": "[phần còn lại của nhóm 26/12] tỷ lệ làm tròn 100,0% bị coi là còn người",
+   "tep": "tools/che_o_nho.py",
+   "cu": "if n >= k and mau and min(mau) > n and max(mau) - n < k else 0",
+   "moi": "if n >= k and mau and max(mau) - n < k else 0",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_ty_le_lam_tron_chi_an_khi_chac_chan_duoi_k"
+  },
+  {
+   "ma": "CL-BIEN-K",
+   "chot": "[phần còn lại của nhóm 26/12] phần còn lại đúng bằng ngưỡng cũng bị ẩn",
+   "tep": "tools/che_o_nho.py",
+   "cu": "min(mau) > n and max(mau) - n < k else 0",
+   "moi": "min(mau) > n and max(mau) - n <= k else 0",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_ty_le_lam_tron_chi_an_khi_chac_chan_duoi_k"
+  },
+  {
+   "ma": "CL-THEO-TY-LE",
+   "chot": "[phần còn lại của nhóm 26/12] người thiếu số liệu: lấy N đầu cột thay cho mẫu số của tỷ lệ in cạnh",
+   "tep": "tools/che_o_nho.py",
+   "cu": "        return (tong,) if tong and (not ds or tong in ds) else ds\n",
+   "moi": "        return (tong,) if tong else ds\n",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_mau_so_doc_tu_dau_cot_tu_ty_le_va_tu_cot_ty_le"
+  },
+  {
+   "ma": "CL-N-COT",
+   "chot": "[phần còn lại của nhóm 26/12] không có tỷ lệ cạnh số đếm thì bỏ qua N ở đầu cột",
+   "tep": "tools/che_o_nho.py",
+   "cu": "        return (tong,) if tong and (not ds or tong in ds) else ds\n",
+   "moi": "        return ds\n",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_mau_so_doc_tu_dau_cot_tu_ty_le_va_tu_cot_ty_le"
+  },
+  {
+   "ma": "CL-COT-PHAN-TRAM",
+   "chot": "[phần còn lại của nhóm 26/12] cột «Tỷ lệ (%)» ghi 95,0 không được đọc thành phần trăm",
+   "tep": "tools/che_o_nho.py",
+   "cu": "_so_don(x + (\"%\" if \"%\" in c and \"%\" not in x else \"\"))",
+   "moi": "_so_don(x)",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_mau_so_doc_tu_dau_cot_tu_ty_le_va_tu_cot_ty_le"
+  },
+  {
+   "ma": "CL-MUC",
+   "chot": "[phần còn lại của nhóm 26/12] ô nhiều mức của một biến không được xét",
+   "tep": "tools/che_o_nho.py",
+   "cu": "        if phan in (\"mau\", \"thieu\"):\n            return ()\n",
+   "moi": "        if phan in (\"mau\", \"thieu\") or phan.startswith(\"muc\"):\n            return ()\n",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_muc_khong_gop_van_an_muc_lon_khi_cac_muc_kia_cong_lai_duoi_k"
+  },
+  {
+   "ma": "CL-O-AO",
+   "chot": "[phần còn lại của nhóm 26/12] ẩn tử số mà không giữ kín trước hàng tổng",
+   "tep": "tools/che_o_nho.py",
+   "cu": "        qh, du = self.quan_he() + qh_ao, {**gt, **ao}\n",
+   "moi": "        qh, du = self.quan_he(), dict(gt)\n",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_hang_tong_khong_cho_tru_nguoc"
+  },
+  {
+   "ma": "CL-BA-MUC",
+   "chot": "[phần còn lại của nhóm 26/12] bảng chéo 17, 2, 1 trên tổng 20 để lộ 3 người còn lại",
+   "tep": "tools/che_o_nho.py",
+   "cu": "            if len(cong) >= 3 and all(o[2]",
+   "moi": "            if False and all(o[2]",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_liet_ke_bang_cheo_ba_muc"
+  },
+  {
+   "ma": "CL-BA-MUC-TY-LE",
+   "chot": "[phần còn lại của nhóm 26/12] tổng tử số của cột n/N bị coi là một nhóm",
+   "tep": "tools/che_o_nho.py",
+   "cu": "all(o[2] == \"tu\" and self.loai[o[1]] != \"phan_so\" for o in cong)",
+   "moi": "all(o[2] == \"tu\" for o in cong)",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_nhom_la_mau_so_cua_hang_khong_phai_tong_tu_so_cua_cot"
+  },
+  {
+   "ma": "CL-TOAN-MAU",
+   "chot": "[phần còn lại của nhóm 26/12] bảng một cột «Toàn mẫu» coi số của chính nó là đã in ở nơi khác",
+   "tep": "tools/che_o_nho.py",
+   "cu": "        if sum(lo in (\"dem\", \"nhom\", \"tong\") for lo in self.loai) == 1:\n            return ra\n",
+   "moi": "        if False:\n            return ra\n",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_ty_le_lam_tron_chi_an_khi_chac_chan_duoi_k"
+  },
+  {
+   "ma": "CL-CAU-PHAN-SO",
+   "chot": "[phần còn lại của nhóm 26/12] câu «17/20 = 85,0%» không được che",
+   "tep": "tools/che_o_nho.py",
+   "cu": "        if con_lai and con_lai_it_nguoi(a, (b,), k):\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_cau_van_co_phan_con_lai_duoi_k"
+  },
+  {
+   "ma": "CL-CAU-NGUOI",
+   "chot": "[phần còn lại của nhóm 26/12] câu «996 người (99,6%)» không được che",
+   "tep": "tools/che_o_nho.py",
+   "cu": "        elif con_lai and con_lai_it_nguoi(n, _mau_tu_ty_le(",
+   "moi": "        elif False and con_lai_it_nguoi(n, _mau_tu_ty_le(",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_cau_van_co_phan_con_lai_duoi_k"
+  },
+  {
+   "ma": "CL-TY-LE-TRUOC",
+   "chot": "[phần còn lại của nhóm 26/12] «15,0% (3/20)» còn giữ tỷ lệ đứng trước",
+   "tep": "tools/che_o_nho.py",
+   "cu": "    for m in _CAU_PT_PHAN_SO.finditer(\"\" if tieu_de else d):\n",
+   "moi": "    for m in ():\n",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_ty_le_dung_truoc_phan_so_cung_bi_bo_khi_tu_so_duoi_k"
+  },
+  {
+   "ma": "CL-CONG-CON-TY-LE",
+   "chot": "[phần còn lại của nhóm 26/12] cổng không thấy tỷ lệ còn đứng cạnh tử số đã che",
+   "tep": "tools/che_o_nho.py",
+   "cu": "                for m in _CAU_CHE_CON_TY_LE.finditer(d)]\n",
+   "moi": "                for m in ()]\n",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_cong_thay_tu_so_da_che_ma_con_ty_le"
+  },
+  {
+   "ma": "CL-CONG-O",
+   "chot": "[phần còn lại của nhóm 26/12] cổng không thấy ô có phần còn lại dưới k người",
+   "tep": "tools/che_o_nho.py",
+   "cu": "        elif con_lai and kieu == \"so\" and b.cac_nhom(",
+   "moi": "        elif False and b.cac_nhom(",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_tu_so_canh_mau_so_an_ca_ty_le_va_khoang_tin_cay"
+  },
+  {
+   "ma": "CL-CONG-NGUOC",
+   "chot": "[phần còn lại của nhóm 26/12] cổng không thấy ô «không nêu» tính ngược được từ hàng tổng",
+   "tep": "tools/che_o_nho.py",
+   "cu": "        if che[o] == \"an\" and lo == hi and b.cac_nhom(o, lo, ba_muc):\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_hang_tong_khong_cho_tru_nguoc"
+  },
+  {
+   "ma": "CL-CONG-TY-LE",
+   "chot": "[phần còn lại của nhóm 26/12] cổng không thấy tỷ lệ còn đứng cạnh ô «không nêu»",
+   "tep": "tools/che_o_nho.py",
+   "cu": "              and (v == \"nho\" or con_lai and (b.loai[o[1]] != \"tong\" or len(b.dau) <= 3))}:\n",
+   "moi": "              and v == \"nho\"}:\n",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_tu_so_canh_mau_so_an_ca_ty_le_va_khoang_tin_cay"
+  },
+  {
+   "ma": "CL-CONG-UOC-LUONG",
+   "chot": "[phần còn lại của nhóm 26/12] cổng không thấy ước lượng trả lại tử số «không nêu»",
+   "tep": "tools/che_o_nho.py",
+   "cu": "    if con_lai and tu[0] == \"an\" and mau[0] == \"so\":\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_uoc_luong_canh_tu_so_an_cho_tinh_nguoc"
+  },
+  {
+   "ma": "CL-CONG-TY-SO",
+   "chot": "[phần còn lại của nhóm 26/12] cổng không thấy OR thô trả lại tử số «không nêu»",
+   "tep": "tools/che_o_nho.py",
+   "cu": "        if con_lai and mau and z[0] == \"an\" and mau[0] == \"so\":\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_ty_so_tho_canh_tu_so_an_cung_bi_bo_va_cong_thay_neu_con"
+  },
+  {
+   "ma": "CL-DOAN-TRAI",
+   "chot": "[phần còn lại của nhóm 26/12] cặp hàng đoán là bù nhau trái với hàng tổng vẫn được dùng",
+   "tep": "tools/che_o_nho.py",
+   "cu": "    doan = [[y] for y in b.bu_nhau() if all(lo <= hi for lo, hi in khoang_kha_di([*qh, y], hien, che, k).values())]\n",
+   "moi": "    doan = [[y] for y in b.bu_nhau()]\n",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_liet_ke_bang_ty_le_co_hang_tong"
+  },
+  {
+   "ma": "CL-DOAN-BO",
+   "chot": "[phần còn lại của nhóm 26/12] bỏ hẳn phép xét hai hàng bù nhau «Có < 5/40, Không 37/40»",
+   "tep": "tools/che_o_nho.py",
+   "cu": "    for o in [x for q in (qh, *doan) for x in",
+   "moi": "    for o in [x for q in (qh,) for x in",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_hai_hang_cung_mau_so_khong_bi_doan_la_bu_nhau_khi_trai_hang_tong"
+  },
+  {
+   "ma": "CL-DAP-UNG",
+   "chot": "[phần còn lại của nhóm 26/12] tỷ lệ đáp ứng để lộ 1 đến k−1 phiếu còn lại",
+   "tep": "tools/che_o_nho.py",
+   "cu": "    ao, qh_ao = _con_lai_dap_ung(g, k) if con_lai else ({}, [])\n    # tỷ lệ",
+   "moi": "    ao, qh_ao = {}, []\n    # tỷ lệ",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_ty_le_dap_ung_khong_de_lo_phan_con_lai"
+  },
+  {
+   "ma": "CL-DAP-UNG-O-AO",
+   "chot": "[phần còn lại của nhóm 26/12] ô ảo lọt ra mặt nạ số tiếp cận",
+   "tep": "tools/che_o_nho.py",
+   "cu": "    che = {x: v for x, v in che.items() if x not in ao}\n",
+   "moi": "    che = dict(che)\n",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_ty_le_dap_ung_khong_de_lo_phan_con_lai"
+  },
+  {
+   "ma": "CL-DOI-CHIEU",
+   "chot": "[phần còn lại của nhóm 26/12] số tiếp cận viết tay để lộ phần còn lại mà cổng không thấy",
+   "tep": "tools/che_o_nho.py",
+   "cu": "        ao, qh_ao = _con_lai_dap_ung(g, k) if con_lai else ({}, [])\n        ten",
+   "moi": "        ao, qh_ao = {}, []\n        ten",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_so_tiep_can_viet_tay_de_lo_phan_con_lai_thi_cong_thay"
+  },
+  {
+   "ma": "CL-HINH",
+   "chot": "[phần còn lại của nhóm 26/12] tệp số liệu cạnh hình có số đếm để lộ phần còn lại",
+   "tep": "tools/che_o_nho.py",
+   "cu": "    return ra + (_con_lai_trong_hinh(js, k) if con_lai else [])\n",
+   "moi": "    return ra\n",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_hinh_mang_so_dem_co_phan_con_lai_duoi_k"
+  },
+  {
+   "ma": "CL-FAGAN",
+   "chot": "[phần còn lại của nhóm 26/12] toán đồ Fagan cho tính ngược số âm tính giả dưới k",
+   "tep": "tools/che_o_nho.py",
+   "cu": "*((fp, fn) if con_lai else ())",
+   "moi": "*()",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_toan_do_fagan_co_am_tinh_gia_duoi_k"
+  },
+  {
+   "ma": "CL-GHI-CHU",
+   "chot": "[phần còn lại của nhóm 26/12] chú thích dưới Kết quả không nói vì sao có ô «không nêu»",
+   "tep": "tools/che_o_nho.py",
+   "cu": "    vi = f\"ô có phần còn lại của nhóm dưới {k} người hoặc \" if con_lai else \"\"\n",
+   "moi": "    vi = \"\"\n",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_tu_so_canh_mau_so_an_ca_ty_le_va_khoang_tin_cay"
+  },
+  {
+   "ma": "CL-CHAM",
+   "chot": "[phần còn lại của nhóm 26/12] cổng G7 không dùng câu phần còn lại của SAP",
+   "tep": "tools/che_o_nho.py",
+   "cu": "    k, con_lai = qt[\"nguong\"], qt[\"phan_con_lai\"]\n",
+   "moi": "    k, con_lai = qt[\"nguong\"], False\n",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_cong_g7_theo_dung_cau_cua_sap"
+  },
+  {
+   "ma": "CL-G7-BAI",
+   "chot": "[phần còn lại của nhóm 26/12] khâu dựng bài không che phần còn lại",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "                                  con_lai=qt[\"phan_con_lai\"])\n",
+   "moi": "                                  con_lai=False)\n",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_dau_cuoi_bai_word_va_cong"
+  },
+  {
+   "ma": "CL-G7-HINH",
+   "chot": "[phần còn lại của nhóm 26/12] khâu dựng bài nhúng hình để lộ phần còn lại",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "CON.so_nho_trong_hinh(js, k, con_lai)",
+   "moi": "CON.so_nho_trong_hinh(js, k)",
+   "test": "tests/test_che_phan_con_lai_20261226.py::test_hinh_co_so_dem_lo_phan_con_lai_khong_duoc_nhung"
+  }
+ ]
+}
