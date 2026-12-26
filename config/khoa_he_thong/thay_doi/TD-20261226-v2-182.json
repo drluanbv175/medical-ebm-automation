@@ -1,0 +1,29 @@
+{
+ "ma": "TD-20261226-v2-182",
+ "phien_ban": 2,
+ "luc": "2026-12-26T02:26:34Z",
+ "ly_do": "Kế hoạch phân tích đòi áp ngưỡng công bố ô nhỏ cho cả phần còn lại của nhóm (N − n) thì trước đây máy chỉ đọc ngưỡng, bỏ qua câu đó: «17/20, 85,0%» vẫn được in dù 3 người còn lại dưới ngưỡng, và cổng G7 không báo. Nay bộ dựng bài ghi «không nêu/20», bỏ tỷ lệ và khoảng tin cậy ở bảng, câu văn, số tiếp cận, bảng chẩn đoán; hình mang số đếm như vậy không được nhúng; cổng G7-AUTO-08 đo lại và bắt cả trường hợp tính ngược được. Kế hoạch không nói tới hoặc nói rõ không xét phần còn lại thì mọi thứ như cũ; vừa đòi vừa bỏ thì cổng ghi chưa đo được. Sửa kèm: tỷ lệ đứng trước phân số bị che nay cũng bị bỏ; cổng thấy tỷ lệ còn nằm cạnh tử số đã che; cổng không báo sai khi hai nhóm cùng mẫu số bị đoán là «có» và «không» của một nhóm. Kiểm: 61 phép thử mới, 36 mã đột biến mới; cả 103 mã của bộ che số và bảng gộp đều bị bắt.",
+ "tep": [
+  ".claude/agents/phan-tich-thong-ke.md",
+  ".claude/agents/thong-ke-vien-phan-bien.md",
+  ".claude/agents/viet-ban-thao.md",
+  "config/dot_bien/bang-gop-don-bien-20261224.json",
+  "config/dot_bien/che-phan-con-lai-20261226.json",
+  "config/dot_bien/g7-che-o-nho-20261223.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_che_phan_con_lai_20261226.py",
+  "tools/che_o_nho.py",
+  "tools/run_g7_auto.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "11e6cb69"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
