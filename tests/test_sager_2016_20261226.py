@@ -635,7 +635,8 @@ def test_rut_lui_phai_cong_khop_voi_so():
                 {**khai, "Chứng": {"nam": "6", "nu": 6}}, {**khai, "Chứng": {"nam": 13, "nu": -1}}):
         assert "nhóm «Chứng»" in GTS.rut_lui(_nhanh(9, 12), sai)["lech"], sai
     mot = {"": [{"buoc": "Không có số liệu", "n": 3, "loai": "loai", "ly_do": [{"ly_do": "bỏ cuộc", "n": 3}]}]}
-    assert GTS.rut_lui(mot, {"": {"nam": 1, "nu": 2}}) == {"so": {"": (1, 2)}}, "sổ không chia nhóm, dò cả lý do"
+    assert GTS.rut_lui(mot, {"": {"nam": 1, "nu": 2}}) == {"so": {"": (1, 2)}}, "sổ không chia nhóm"
+    assert "sổ dòng người có 3" in GTS.rut_lui(mot, {"": {"nam": 1, "nu": 1}})["lech"], "nhận ra hộp qua cả lý do"
 
 
 def test_so_khong_co_hop_mat_theo_doi_thi_theo_loi_khai():
