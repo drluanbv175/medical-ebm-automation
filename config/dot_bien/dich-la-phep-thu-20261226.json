@@ -1,0 +1,53 @@
+{
+ "ghi_chu": "26/12/2026 — 238 mã của chín tệp chậm trỏ thẳng vào phép thử bắt nó («tệp::phép thử»); bộ kiểm chứng hệ thống so nguyên chuỗi đích với tên tệp đã khai nên báo oan «test không nằm trong test khai» và tính vân tay theo một đường dẫn không có trong git. Nay lấy TỆP chứa phép thử.",
+ "dot_bien": [
+  {
+   "ma": "KCD-DICH-YK",
+   "chot": "[Đích là phép thử 26/12] đích «tệp::phép thử» của tệp đã khai là hợp lệ",
+   "tep": "tools/kiem_chung_he_thong.py",
+   "cu": "if tep_cua_dich(m.get(\"test\")) not in test:",
+   "moi": "if m.get(\"test\") not in test:",
+   "test": "tests/test_kiem_chung_he_thong_20261203.py"
+  },
+  {
+   "ma": "KCD-DICH-GOC",
+   "chot": "[Đích là phép thử 26/12] như trên, cho mã khai kèm của repo gốc",
+   "tep": "tools/kiem_chung_he_thong.py",
+   "cu": "if tep_cua_dich(m[\"test\"]) not in test_goc:",
+   "moi": "if m[\"test\"] not in test_goc:",
+   "test": "tests/test_kiem_chung_he_thong_20261203.py"
+  },
+  {
+   "ma": "KCD-TEP-KHAC-YK",
+   "chot": "[Đích là phép thử 26/12] phép thử của tệp không khai vẫn bị báo",
+   "tep": "tools/kiem_chung_he_thong.py",
+   "cu": "if tep_cua_dich(m.get(\"test\")) not in test:",
+   "moi": "if \"::\" not in str(m.get(\"test\")) and m.get(\"test\") not in test:",
+   "test": "tests/test_kiem_chung_he_thong_20261203.py"
+  },
+  {
+   "ma": "KCD-TEP-KHAC-GOC",
+   "chot": "[Đích là phép thử 26/12] như trên, cho mã khai kèm của repo gốc",
+   "tep": "tools/kiem_chung_he_thong.py",
+   "cu": "if tep_cua_dich(m[\"test\"]) not in test_goc:",
+   "moi": "if \"::\" not in m[\"test\"] and m[\"test\"] not in test_goc:",
+   "test": "tests/test_kiem_chung_he_thong_20261203.py"
+  },
+  {
+   "ma": "KCD-VAN-TAY-YK",
+   "chot": "[Đích là phép thử 26/12] vân tay tính theo tệp chứa phép thử, không theo tên phép thử",
+   "tep": "tools/kiem_chung_he_thong.py",
+   "cu": "yk.update(x for x in (m.get(\"tep\"), tep_cua_dich(m.get(\"test\"))) if x)",
+   "moi": "yk.update(x for x in (m.get(\"tep\"), m.get(\"test\")) if x)",
+   "test": "tests/test_kiem_chung_he_thong_20261203.py"
+  },
+  {
+   "ma": "KCD-VAN-TAY-GOC",
+   "chot": "[Đích là phép thử 26/12] như trên, cho mã khai kèm của repo gốc",
+   "tep": "tools/kiem_chung_he_thong.py",
+   "cu": "gp.update(x for x in (m.get(\"tep\"), tep_cua_dich(m.get(\"test\"))) if x)",
+   "moi": "gp.update(x for x in (m.get(\"tep\"), m.get(\"test\")) if x)",
+   "test": "tests/test_kiem_chung_he_thong_20261203.py"
+  }
+ ]
+}

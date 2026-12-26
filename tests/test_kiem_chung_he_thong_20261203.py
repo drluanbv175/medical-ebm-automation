@@ -174,6 +174,42 @@ def test_test_cua_dot_bien_phai_nam_trong_test_khai(tmp_path):
     assert any("không nằm trong test khai" in x for x in _tt(kq)["ly_do"])
 
 
+def _doi_dich(repo, dich, dich_goc=None):
+    """Đổi đích của mã đột biến trong repo tạm: `dich` cho sổ của repo này, `dich_goc` cho mã khai kèm của repo gốc."""
+    tep = repo / "config" / "dot_bien_dinh_ky.json"
+    so = json.loads(tep.read_text(encoding="utf-8"))
+    so["dot_bien"][0]["test"] = dich
+    tep.write_text(json.dumps(so), encoding="utf-8", newline="\n")
+    if dich_goc is not None:
+        ch_tep = repo / "config" / "kiem_chung_he_thong.json"
+        ch = json.loads(ch_tep.read_text(encoding="utf-8"))
+        ch["yeu_cau"]["R-02"]["dot_bien_goc"][0]["test"] = dich_goc
+        ch_tep.write_text(json.dumps(ch), encoding="utf-8", newline="\n")
+
+
+def test_dich_la_mot_phep_thu_cua_tep_da_khai_thi_hop_le(tmp_path):
+    """26/12/2026: 238 mã của chín tệp chậm trỏ thẳng vào phép thử bắt nó («tệp::phép thử»). Phép thử nằm trong tệp đã
+    khai thì vẫn là phép kiểm của yêu cầu đó, ở cả hai repo; vân tay vẫn tính theo TỆP (git không có blob phép thử)."""
+    repo, goc = _repo(tmp_path, them_r2=True), _goc(tmp_path)
+    _doi_dich(repo, "tests/test_a.py::test_a", "tools/test_goc.py::test_g")
+    ch, yc, so = KC.doc_nguon(repo)
+    loi, thieu, khong_do = KC.kiem_cau_truc(ch, yc, so, repo, goc)
+    assert loi == [] and thieu == {"R-01": [], "R-02": []} and not any(khong_do.values())
+    assert KC.tep_lien_quan(yc[0], ch["yeu_cau"]["R-01"], so)[0] == {"tests/test_a.py", "tools/cong_cu.py"}
+    assert KC.tep_lien_quan(yc[1], ch["yeu_cau"]["R-02"], so)[1] == {"tools/test_goc.py", "tools/goc.py"}
+
+
+def test_dich_la_phep_thu_cua_tep_khac_van_bao(tmp_path):
+    """Trỏ vào phép thử của tệp KHÔNG khai thì vẫn là đo lệch chỗ, ở cả hai repo."""
+    repo, goc = _repo(tmp_path, them_r2=True), _goc(tmp_path)
+    _doi_dich(repo, "tests/test_khac.py::test_a", "tools/test_khac.py::test_g")
+    ch, yc, so = KC.doc_nguon(repo)
+    _, thieu, _ = KC.kiem_cau_truc(ch, yc, so, repo, goc)
+    assert any("KC-1: test của đột biến (tests/test_khac.py::test_a) không nằm trong test khai" in x
+               for x in thieu["R-01"])
+    assert any("KG-1: test của đột biến không nằm trong test_goc" in x for x in thieu["R-02"])
+
+
 def test_khong_co_dot_bien_la_thieu(tmp_path):
     repo = _repo(tmp_path, cau_hinh={"schema": KC.SCHEMA, "yeu_cau": {"R-01": {"test": ["tests/test_a.py"]}}})
     kq = KC.danh_gia(repo, KHONG_GOC, git=GitGia(), bay_gio=LUC)
