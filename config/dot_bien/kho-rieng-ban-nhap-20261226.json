@@ -1,0 +1,133 @@
+{
+ "ghi_chu": "Bản nháp của hồ sơ đề tài thật ở kho riêng (26/12/2026): hồ sơ mở qua CAPA chờ duyệt vẫn có phiên bản lưu, bí mật vẫn chặn cứng, bản nháp không bao giờ được coi là bản đạt.",
+ "dot_bien": [
+  {
+   "ma": "HSRN-BI-MAT",
+   "chot": "[bản nháp kho riêng 26/12] bản nháp cho qua cả bí mật và dữ liệu định danh",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "chan = [x for x in loi if x.startswith(CHOT_BI_MAT)] if nhap else loi",
+   "moi": "chan = [] if nhap else loi",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_ban_nhap_van_chan_cung_bi_mat"
+  },
+  {
+   "ma": "HSRN-CHO-DUYET",
+   "chot": "[bản nháp kho riêng 26/12] hồ sơ chờ duyệt vẫn không lưu được phiên bản nào",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "chan = [x for x in loi if x.startswith(CHOT_BI_MAT)] if nhap else loi",
+   "moi": "chan = loi",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_ban_nhap_luu_duoc_khi_cho_duyet_ma_main_khong_doi"
+  },
+  {
+   "ma": "HSRN-GHI-CHOT",
+   "chot": "[bản nháp kho riêng 26/12] bản nháp giấu chốt chưa đạt, đọc lại tưởng là bản đạt",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "\"\\n\".join(f\"- {x}\" for x in loi) if loi\n",
+   "moi": "\"\\n\".join(f\"- {x}\" for x in loi) if False\n",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_ban_nhap_luu_duoc_khi_cho_duyet_ma_main_khong_doi"
+  },
+  {
+   "ma": "HSRN-KIEM-DAT",
+   "chot": "[bản nháp kho riêng 26/12] có bản nháp thì `kiem` báo hồ sơ đã chụp",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "    if nhap:\n        print(nhap)\n",
+   "moi": "    if nhap:\n        ma = 0\n        print(nhap)\n",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_ban_nhap_luu_duoc_khi_cho_duyet_ma_main_khong_doi"
+  },
+  {
+   "ma": "HSRN-DIA-THEM",
+   "chot": "[bản nháp kho riêng 26/12] đĩa đã đổi tiếp mà báo trùng bản nháp",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "khac = len(d[\"mat\"]) + len(d[\"doi\"])",
+   "moi": "khac = 0",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_ban_nhap_luu_duoc_khi_cho_duyet_ma_main_khong_doi"
+  },
+  {
+   "ma": "HSRN-GOI-Y",
+   "chot": "[bản nháp kho riêng 26/12] chốt đỏ mà không chỉ lối lưu bản nháp",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "+ (\"\" if nhap else \"\\n    hồ sơ đang mở, chờ bác sĩ duyệt thì lưu bản nháp: thêm --nhap\"))",
+   "moi": "+ \"\")",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_ban_nhap_luu_duoc_khi_cho_duyet_ma_main_khong_doi"
+  },
+  {
+   "ma": "HSRN-NEN",
+   "chot": "[bản nháp kho riêng 26/12] bản nháp sau rơi mất tệp mới của bản nháp trước",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "nen = (nhap_moi_hon(k) if nhap else \"\") or NHANH",
+   "moi": "nen = NHANH",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_ban_nhap_noi_tiep_giu_tep_moi_va_di_tiep_khi_main_da_di"
+  },
+  {
+   "ma": "HSRN-HAI-CHA",
+   "chot": "[bản nháp kho riêng 26/12] nháp mới không nối nháp cũ nên muốn đẩy phải ghi đè lịch sử",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "else [x for x in (cu, chinh) if x]",
+   "moi": "else [chinh]",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_ban_nhap_noi_tiep_giu_tep_moi_va_di_tiep_khi_main_da_di"
+  },
+  {
+   "ma": "HSRN-MOI-HON",
+   "chot": "[bản nháp kho riêng 26/12] nháp cũ vẫn được coi là mới hơn bản đã duyệt",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "\"merge-base\", chinh, nhap).decode().strip() == chinh else \"\"",
+   "moi": "\"merge-base\", chinh, nhap).decode().strip() else \"\"",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_lay_lay_tu_ban_nhap_chi_khi_no_moi_hon_main"
+  },
+  {
+   "ma": "HSRN-LAY",
+   "chot": "[bản nháp kho riêng 26/12] lấy lại tệp mất thì âm thầm lùi về trước lượt sửa đang chờ duyệt",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "d = so_dia(k, vao, nhap or NHANH)\n    blob = tep_kho(k, nhap or NHANH)",
+   "moi": "d = so_dia(k, vao, NHANH)\n    blob = tep_kho(k, NHANH)",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_lay_lay_tu_ban_nhap_chi_khi_no_moi_hon_main"
+  },
+  {
+   "ma": "HSRN-LAY-NOI-RO",
+   "chot": "[bản nháp kho riêng 26/12] lấy từ bản nháp mà không nói là bản chưa qua đủ chốt",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "chưa qua đủ chốt)\" if nhap else \"\")",
+   "moi": "chưa qua đủ chốt)\" if False else \"\")",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_lay_lay_tu_ban_nhap_chi_khi_no_moi_hon_main"
+  },
+  {
+   "ma": "HSRN-THEO-XA",
+   "chot": "[bản nháp kho riêng 26/12] bỏ qua bản nháp máy khác đã đẩy",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "((NHANH, NHANH_NHAP) if nhap else (NHANH,))",
+   "moi": "((NHANH,))",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_ban_nhap_may_khac_da_day_truoc"
+  },
+  {
+   "ma": "HSRN-DONG-LENH",
+   "chot": "[bản nháp kho riêng 26/12] gõ --nhap mà lệnh không nhận",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "nhap=a.nhap)",
+   "moi": "nhap=False)",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_dong_lenh_chuyen_dung_co_nhap"
+  },
+  {
+   "ma": "HSRN-TEN-CHOT",
+   "chot": "[bản nháp kho riêng 26/12] đổi tên chốt bí mật ở một nơi làm mất chốt chặn cứng của bản nháp",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "(CHOT_BI_MAT, env, [str(bi_mat)",
+   "moi": "(\"bí mật và PII\", env, [str(bi_mat)",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_chot_chay_du_nam_buoc_va_phep_thu_khong_nhan_bien_git"
+  },
+  {
+   "ma": "HSRN-DAY-NOT",
+   "chot": "[bản nháp kho riêng 26/12] lần trước đẩy hỏng thì bản lưu nằm mãi ở máy",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "if ghi and _ma(k, f\"refs/heads/{nh}\") != _ma(",
+   "moi": "if False and _ma(k, f\"refs/heads/{nh}\") != _ma(",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_lan_truoc_day_hong_thi_lan_sau_day_not"
+  },
+  {
+   "ma": "HSRN-CHUA-DAY",
+   "chot": "[bản nháp kho riêng 26/12] bản nháp mới nằm ở máy mà `kiem` không nói",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "== nhap else \" · CHƯA đẩy lên GitHub\"",
+   "moi": "== nhap else \"\"",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_lan_truoc_day_hong_thi_lan_sau_day_not"
+  }
+ ]
+}

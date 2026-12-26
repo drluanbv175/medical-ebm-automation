@@ -21,7 +21,7 @@ Nguồn đã tra PubMed (28/09/2026):
   - Polit, Beck & Owen 2007 (PMID 17654487, doi:10.1002/nur.20199): kappa hiệu chỉnh; I-CVI ≥ 0,78 với ≥ 3 chuyên
     gia là bằng chứng giá trị nội dung tốt (nêu trong tóm tắt).
   - Polit & Beck 2006 (PMID 16977646, doi:10.1002/nur.20147): hai cách tính S-CVI (/UA và /Ave) phải nói rõ cách
-    dùng. Ngưỡng S-CVI/Ave ≥ 0,90 KHÔNG nằm trong tóm tắt ⇒ in kèm [CẦN ĐỐI CHIẾU NGUYÊN VĂN].
+    dùng; phần kết luận khuyến nghị S-CVI/Ave từ 0,90 trở lên (đối chiếu toàn văn 26/12/2026).
 
 Ranh giới: công cụ KHÔNG quyết định giữ/bỏ/sửa mục — hội đồng chuyên gia và chủ nhiệm quyết định; KHÔNG kết luận
 công cụ «hợp lệ». Cần bác sĩ kiểm chứng.
@@ -71,7 +71,7 @@ for _s in (sys.stdout, sys.stderr):
         pass
 
 NGUON_POLIT_2007 = "Polit, Beck & Owen 2007, PMID 17654487"
-NGUON_POLIT_2006 = "Polit & Beck 2006, PMID 16977646 [CẦN ĐỐI CHIẾU NGUYÊN VĂN]"
+NGUON_POLIT_2006 = "Polit & Beck 2006, PMID 16977646"
 NGUON_F5 = "đề cương C1a mục 4.4.2, tiêu chí F5"
 I_CVI_NGUONG = 0.78
 S_CVI_AVE_NGUONG = 0.90

@@ -2413,12 +2413,15 @@ def _vi_tri_hang_forest(nhan: Sequence[str]) -> Tuple[List[float], float]:
 
 
 def _pham_vi_forest_log(du_lieu: Dict[str, Any]) -> Tuple[float, float, List[float]]:
-    """(mép trái, mép phải, vạch chia) của trục tỷ số thang log. Mặc định 0,2–5; mọi điểm ước lượng phải nằm trong
-    trục, còn khoảng tin cậy thì nới tới 0,1–10, quá nữa vẽ mũi tên (một khoảng rất dài không ép các hàng khác lại)."""
+    """(mép trái, mép phải, vạch chia) của trục tỷ số thang log. Mặc định 0,2–5, thu về 0,5–2 khi mọi khoảng nằm gọn
+    trong đó; mọi điểm ước lượng phải nằm trong trục, còn khoảng tin cậy thì nới tới 0,1–10, quá nữa vẽ mũi tên (một
+    khoảng rất dài không ép các hàng khác lại)."""
     diem = [v for v in du_lieu.get("uoc_luong") or [] if v and v > 0]
     khoang = [v for k in ("duoi", "tren") for v in du_lieu.get(k) or [] if v and v > 0]
     bac = [(0.2, 5, [0.25, 0.5, 1, 2, 4]), (0.1, 10, [0.1, 0.25, 0.5, 1, 2, 4, 10]),
            (0.01, 100, [0.01, 0.1, 1, 10, 100]), (0.0001, 10000, [0.0001, 0.01, 1, 100, 10000])]
+    if diem and all(0.5 <= v <= 2 for v in diem + khoang):  # 26/12/2026: khoảng hẹp trên trục 0,2–5 dồn vào một chỗ
+        return 0.5, 2, [0.5, 0.7, 1, 1.4, 2]
     if all(bac[0][0] <= v <= bac[0][1] for v in diem + khoang):
         return bac[0]
     return next((b for b in bac[1:] if all(b[0] < v < b[1] for v in diem)), bac[-1])

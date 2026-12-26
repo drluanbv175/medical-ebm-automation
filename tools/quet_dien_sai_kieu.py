@@ -360,14 +360,20 @@ def _la_dong_tieng_anh(goc: str) -> bool:
     return len(tu) >= 4
 
 
+def khong_the_nhom_nghin(so: str) -> bool:
+    """Số viết dấu chấm không thể đọc thành nhóm nghìn («0.0006», «14.25», «0.0») ⇒ dấu chấm của nó là dấu thập phân."""
+    return "." in so and not _NHOM_NGHIN_RE.fullmatch(so)
+
+
 def _so_can_doi(s: str, goc: str, de_muc: bool, ca_so_dai: bool = False,
-                du_lieu_may: bool = False) -> Iterable["re.Match[str]"]:
+                du_lieu_may: bool = False, bang_chung: bool = False) -> Iterable["re.Match[str]"]:
     """Các số thập phân viết dấu chấm của MỘT dòng tiếng Việt phải đổi sang dấu phẩy (Q4) — đã trừ nhóm nghìn, số hiệu
     tham chiếu/phiên bản, số mục đầu dòng/đầu ô bảng, ô công thức. `ca_so_dai` = gồm cả số ≥ 5 chữ số lẻ (Q3 báo riêng,
     nhưng bộ đổi `viet_hoa_so` cũng phải đổi); `du_lieu_may` = số máy chép từ dữ liệu: số dạng nhóm nghìn («1.536»)
     là THẬP PHÂN khi dòng có bằng chứng kiểu dấu chấm thập phân (một số dấu chấm không thể là nhóm nghìn — «0.0006»,
     «14.25») hoặc đứng sau nhãn ước lượng/mô tả («trung bình 132.418 (SD 14.207)»); không có bằng chứng thì giữ — G6
-    đã trình bày kiểu Việt («| Chi phí gia tăng ΔC | 649.953 |» là 649 953 đồng)."""
+    đã trình bày kiểu Việt («| Chi phí gia tăng ΔC | 649.953 |» là 649 953 đồng). `bang_chung` = bên gọi đã thấy một số
+    như vậy ở chính dòng này nhưng đã đổi nó sang dạng in."""
     if de_muc or _la_dong_tieng_anh(goc) or _DANH_SO_DAU_RE.match(s):
         return
     s = re.sub(r"\bif\s*\([^)]*\)", lambda m: " " * len(m.group(0)), _bo_o_khong_xet(s))
@@ -380,7 +386,8 @@ def _so_can_doi(s: str, goc: str, de_muc: bool, ca_so_dai: bool = False,
 
     # bằng chứng cả dòng (chỉ dữ liệu máy): một số dấu chấm không thể là nhóm nghìn, hoặc một số có nhãn ước lượng —
     # «OR = 2.783 (95% CI 1.536–5.043)» ⇒ cả KTC cũng là thập phân
-    bang_chung_dong = du_lieu_may and any(not _NHOM_NGHIN_RE.fullmatch(x.group(0)) or _co_nhan(x) for x in tat_ca)
+    bang_chung_dong = bang_chung or du_lieu_may and any(
+        khong_the_nhom_nghin(x.group(0)) or _co_nhan(x) for x in tat_ca)
     dong_phan_mem = bool(_DONG_PHAN_MEM_RE.search(goc))
     for m in tat_ca:
         so = m.group(0)
@@ -436,17 +443,17 @@ def viet_so_mu(chuoi: str) -> str:
     return viet_so(round(gt, LE_TOI_DA))
 
 
-def viet_hoa_so(van: str) -> str:
+def viet_hoa_so(van: str, bang_chung: bool = False) -> str:
     """Đổi số trong khối văn bản do MÁY dựng từ dữ liệu (vd số G6 bản thảo G7 chép SAU khi đã tự kiểm nguyên văn)
     sang quy ước tiếng Việt: dấu phẩy thập phân, làm tròn tối đa LE_TOI_DA chữ số lẻ. Dữ liệu máy luôn dùng dấu chấm
     thập phân ⇒ «1.536» là MỘT PHẨY NĂM BA SÁU (không phải nhóm nghìn như chữ người viết). Cùng phạm vi với Q3/Q4 —
     số hiệu tham chiếu, phiên bản, mã `…`, URL/DOI/PMID, dòng tiếng Anh giữ nguyên; dòng không có số cần đổi giữ
-    nguyên từng ký tự."""
+    nguyên từng ký tự. `bang_chung`: xem `_so_can_doi`."""
     ra = []
     for d in unicodedata.normalize("NFC", van or "").split("\n"):
         s = _sach(d)
         de_muc = bool(_DE_MUC_RE.match(d))
-        doi = list(_so_can_doi(s, d, de_muc, ca_so_dai=True, du_lieu_may=True))
+        doi = list(_so_can_doi(s, d, de_muc, ca_so_dai=True, du_lieu_may=True, bang_chung=bang_chung))
         doi_dai = [m for m in _THAP_PHAN_DAI_RE.finditer(s) if "," in m.group(0)
                    and not _la_tham_chieu(s[max(0, m.start() - 40):m.start()]) and not de_muc]
         mu = [] if de_muc or _la_dong_tieng_anh(d) else list(_SO_MU_RE.finditer(s))
