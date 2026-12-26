@@ -4217,6 +4217,14 @@ MODE <- stats::setNames(vapply(CT, function(c) c$mode, ""), TEN)
 DD <- lapply(CH$duong_dan, function(p) c(p[[1]], p[[2]]))
 NOI_SINH <- unique(vapply(DD, `[`, "", 2))
 B <- as.integer(CH$bootstrap); SEED <- as.integer(CH$seed); ALPHA <- as.numeric(CH$alpha)
+# Số tiến trình cho hai phép lấy mẫu lặp (26/12/2026: kịch bản giả lập bốn mô hình × 5.000 mẫu chạy 38–39 phút trên máy
+# GitHub một nhân, rồi bị cắt ở phút 40). Số ra KHÔNG phụ thuộc số nhân: seminr gieo set.seed(seed + i) từng mẫu, cSEM
+# gieo một dòng số riêng cho từng mẫu (future.seed) — đo: 1 nhân và 4 nhân trùng đủ 1.469 trường kết quả. Biến
+# EBM_R_SO_NHAN đặt số khác (1 = chạy tuần tự); tối đa 4 để chừa máy cho việc khác.
+SO_NHAN <- suppressWarnings(as.integer(Sys.getenv("EBM_R_SO_NHAN", "")))
+if (is.na(SO_NHAN)) SO_NHAN <- parallel::detectCores()
+SO_NHAN <- if (is.na(SO_NHAN)) 1L else max(1L, min(4L, SO_NHAN))
+options(mc.cores = SO_NHAN)
 kq$n <- nrow(D)
 TEN_DD <- function(p) paste(p[1], "->", p[2])
 so <- function(x) if (is.null(x) || length(x) == 0 || is.na(x)) NA_real_ else as.numeric(x)
@@ -4287,8 +4295,14 @@ kq$seminr <- tryCatch(withCallingHandlers({
   ra$tuong_quan_tho <- stats::setNames(lapply(DD, function(p) so(stats::cor(CS[, p[1]], CS[, p[2]]))),
                                        vapply(DD, TEN_DD, ""))
   # Bootstrap — KTC phân vị (1 − α) cho đường dẫn/trọng số/tải; HTMT KTC 90% hai phía (= một phía 95%, Hair 2021 ch.4)
-  set.seed(SEED)
-  invisible(utils::capture.output(b <- seminr::bootstrap_model(seminr_model = m, nboot = B, cores = 1, seed = SEED)))
+  lap_mau <- function(nhan) {
+    set.seed(SEED)
+    invisible(utils::capture.output(x <- seminr::bootstrap_model(seminr_model = m, nboot = B, cores = nhan,
+                                                                 seed = SEED)))
+    x
+  }
+  b <- tryCatch(lap_mau(SO_NHAN), error = function(e) NULL)
+  if (is.null(b$boot_paths)) b <- lap_mau(1L)  # không mở được cụm tiến trình ⇒ chạy tuần tự, số ra như nhau
   invisible(utils::capture.output(sb <- summary(b, alpha = ALPHA)))
   invisible(utils::capture.output(sb10 <- summary(b, alpha = 0.10)))
   bang <- function(tb) {
@@ -4425,6 +4439,7 @@ if (isTRUE(CH$kiem_cheo)) kq$csem <- tryCatch(withCallingHandlers({
   }))
   rb <- goi(.disattenuate = FALSE, .resample_method = "bootstrap", .R = B, .seed = SEED,
             .handle_inadmissibles = "replace",
+            .eval_plan = if (SO_NHAN > 1L && parallelly::supportsMulticore()) "multicore" else "sequential",
             .user_funs = list(HTA = function(.object) hta(as.matrix(.object$Information$Data))))
   inf <- cSEM::infer(rb, .quantity = c("sd", "CI_percentile"), .alpha = ALPHA)
   bt <- function(khoi, doi_ten) {
