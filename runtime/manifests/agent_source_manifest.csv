@@ -26,7 +26,7 @@ path,sha256,size_bytes
 
 .claude/agents/dien-giai-can-lam-sang.md,23a4c04388edb4ef883fc133458dc1329ec804fd48dc4d98dc140b6948d3a1a0,24201
 
-.claude/agents/dien-giai-ket-qua.md,ef20d59f036e50e930fadbc8fe8e9f77dc45cdc876ccad41f2c8f61bf0cb1762,39190
+.claude/agents/dien-giai-ket-qua.md,1d84b7e78d78e1c82c354012ea061aa56696e5ff9d801cfdbc7dec7e792a16ff,39708
 
 .claude/agents/dieu-phoi-chung-cu.md,f2bf22354f1fa9c33312132ef16eef42af61778f5fb210acef91945e655babff,20064
 
@@ -44,7 +44,7 @@ path,sha256,size_bytes
 
 .claude/agents/dieu-phoi-g5.md,a103159bfb6ec97f600ea7b910581574c38719f1314e8e2cb1db2bb9aec1d26b,34728
 
-.claude/agents/dieu-phoi-g6.md,f6d0036856bb561ebc489ef70616b14d1066b6ae76efbefcb7f6d3f67665a195,38372
+.claude/agents/dieu-phoi-g6.md,d69926a197843897de44fdd1cd7cfc8a54d75ff04c548060a7509bec0a599fce,38570
 
 .claude/agents/dieu-phoi-g7.md,fb26bf9e4936fc0ff59cfcbbf8378e2d2ff52fb37101f1ba8828406d81e964e5,35839
 
@@ -92,7 +92,7 @@ path,sha256,size_bytes
 
 .claude/agents/phan-bien-tranh-bien.md,0bf0c8f8d3fc68e57225e2ffdf8be743e6c03358831ce3862abdb2e2997b713e,12746
 
-.claude/agents/phan-tich-thong-ke.md,579a4dce57dd82de583643da588063ac4fea07a641729253dd3bb811eeecc7c5,204258
+.claude/agents/phan-tich-thong-ke.md,c4e9677b907b55fbff4c319aa066b966e9b5d65dca8396310bf96158d8c912c2,205793
 
 .claude/agents/pico-lam-sang.md,f5e105b48421c24edc3c3e952f551e5260f2d38d04cc6230c3cc501a5b22c328,18093
 
@@ -118,9 +118,9 @@ path,sha256,size_bytes
 
 .claude/agents/theo-doi-benh-man.md,c24609e03deef88cf345d3de0d4121ec7c2b636526574034702b808ca305e2e4,25915
 
-.claude/agents/thiet-ke-nghien-cuu.md,24dc398cf7753443878a1b87d2d0d17edeed7e28b5c16ccc56555458a17c529d,188977
+.claude/agents/thiet-ke-nghien-cuu.md,6808b0adf01eb53b2247fdf9b289fc13d3815928ae8abfc2d5045f8075df2945,190358
 
-.claude/agents/thong-ke-vien-phan-bien.md,fd4d22427d7d5a96f9cb6abbb844acbceb6fe0d6b0557f6b217463c79e2a4a57,35019
+.claude/agents/thong-ke-vien-phan-bien.md,4a9af755595d456d52b17bf7b747db9ceafec607cc67fa2a7b8fd8a907a8cd20,35691
 
 .claude/agents/thu-thu-tai-lieu.md,ca3140de0d70b1cc4f1cb64e683ebf14f1188883f6298520afdc22d7e0f3771a,34352
 

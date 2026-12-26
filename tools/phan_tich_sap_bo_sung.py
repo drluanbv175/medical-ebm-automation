@@ -25,7 +25,10 @@ Loại (cấu hình bắt buộc / tuỳ chọn — `LOAI`):
                        hạn chế đo lường theo SAP).
     tin_cay            Cronbach α + KTC Feldt từng thang; Spearman cho thang hai câu; omega (mô hình một nhân tố ba câu,
                        nghiệm đóng) + KTC bootstrap.
-    tuong_quan         Spearman (KTC Fisher z, sai số Bonett–Wright) và Pearson (KTC Fisher z).
+    tuong_quan         Spearman (KTC Fisher z, sai số Bonett–Wright) và Pearson (KTC Fisher z). Khai `cum` (26/12/2026)
+                       ⇒ KTC bootstrap bách phân vị lấy lại cả cụm, không báo p (p coi các cặp là độc lập).
+    chan_doan_logistic chẩn đoán một mô hình logistic hai mức đã định trước (26/12/2026): Box–Tidwell từng biến liên tục
+                       và hiệu chuẩn trên chính mẫu phân tích — chỉ báo cáo, không đổi mô hình.
     poisson_chia_nhom  Poisson log + sai số vững: biến liên tục chia theo tứ phân vị quan sát (điểm cắt trùng thì gộp,
                        nhóm thấp nhất tham chiếu) so với mô hình tuyến tính — CÙNG tập ca đầy đủ.
   R (kịch bản `kich_ban_bo_sung` của cầu nối R `cau_noi_r.py` — một cầu nối R cho mọi đường G6)
@@ -89,7 +92,7 @@ THOI_HAN_R = 3600
 #: phân loại: mã làm nhóm tham chiếu} (vắng ⇒ mã nhỏ nhất); `quy_tac_cum` = {"thieu_ma": "cum_rieng"}
 _CHUNG_MO_HINH = ("tham_chieu", "quy_tac_cum")
 #: loại làm được TRỌN quy tắc cụm (ngưỡng ít cụm, cụm chiếm đa số…); loại khác chỉ xếp người thiếu mã thành cụm riêng
-LOAI_DU_QUY_TAC_CUM = ("poisson_chia_nhom",)
+LOAI_DU_QUY_TAC_CUM = ("poisson_chia_nhom", "tuong_quan", "chan_doan_logistic")
 
 #: loại → (khoá cấu hình bắt buộc, khoá tuỳ chọn)
 LOAI: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {
@@ -103,11 +106,13 @@ LOAI: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {
     "dap_ung": (("tep_so", "dieu_kien_hop_le", "so_sanh"), ("tep_rut", "khoa_rut")),
     "phan_bo_diem": (("bien", "san", "tran"), ("nguong_san_tran",)),
     "tin_cay": (("thang",), ("cap_spearman", "omega", "ma_thieu", "so_lap", "hat_giong")),
-    "tuong_quan": (("x", "y"), ()),
+    "tuong_quan": (("x", "y"), ("cum", "so_lap", "hat_giong", "quy_tac_cum")),
     "poisson_chia_nhom": (("outcome", "group", "covariates", "chia_nhom"),
                           ("hiep_bien_phan_loai", "don_vi_phoi_nhiem", "so_nhom", "quy_tac_epv", "cum",
                            "quy_tac_cum")),
     "vif": (("bien",), ("phan_loai", "outcome", "quy_tac_epv")),
+    "chan_doan_logistic": (("outcome", "bien"), ("phan_loai", "lien_tuc", "cum", "quy_tac_cum", "so_nhom",
+                                                "nguong_epv")),
     "ty_le_theo_muc": (("bien", "ket_cuc"), ()),
     "dong_thuan": (("tep_a", "tep_b", "khoa", "bien_phan_loai", "bien_dem"),
                    ("nhom_phu", "bo_cot", "so_lap", "hat_giong", "dieu_kien_a")),
@@ -140,7 +145,7 @@ QUAN_THE_RIENG = ("dap_ung", "so_sanh_hai_nhom", "dong_thuan")
 KHOA_TEN = ("hang", "cot", "bien", "x", "y", "outcome", "group", "cum", "z", "m", "bien_ngay", "bien_khung",
             "khoa_khung", "khoa_rut", "ket_cuc", "khoa")
 KHOA_DS_TEN = ("covariates", "phan_loai", "hiep_bien_phan_loai", "chia_nhom", "bien_phan_loai", "bien_lien_tuc",
-               "bien_dem", "yeu_to_phan_loai", "yeu_to_lien_tuc", "bo_cot")
+               "bien_dem", "yeu_to_phan_loai", "yeu_to_lien_tuc", "bo_cot", "lien_tuc")
 KIEU_KET_CUC = ("thu_tu", "lien_tuc", "nhi_phan")
 #: tệp đầu vào của đề tài được phép đọc (đường dẫn tương đối, trong thư mục đề tài)
 TEP_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_./-]*\.(csv|json)$")
@@ -189,9 +194,16 @@ def kiem_cau_hinh(loai: Any, ch: Any) -> List[str]:
     for k in KHOA_TEN:
         if k in ch and k not in ("bien",) and not _la_ten(ch[k]):
             loi.append(f"cau_hinh.{k}: cần một tên cột hợp lệ")
-    if loai in ("vif", "ty_le_theo_muc") and not (isinstance(ch.get("bien"), list) and ch["bien"]
-                                                  and all(map(_la_ten, ch["bien"]))):
+    if loai in ("vif", "ty_le_theo_muc", "chan_doan_logistic") and not (
+            isinstance(ch.get("bien"), list) and ch["bien"] and all(map(_la_ten, ch["bien"]))):
         loi.append("cau_hinh.bien: cần danh sách tên cột")
+    elif loai == "chan_doan_logistic":
+        for k in ("phan_loai", "lien_tuc"):
+            la = [b for b in ch.get(k) or [] if b not in ch["bien"]] if isinstance(ch.get(k) or [], list) else []
+            if la:
+                loi.append(f"cau_hinh.{k} nêu biến không có trong mô hình: {', '.join(map(str, la))}")
+        if hai := [b for b in ch.get("lien_tuc") or [] if b in (ch.get("phan_loai") or [])]:
+            loi.append(f"cau_hinh: {', '.join(map(str, hai))} vừa khai phân loại vừa khai liên tục")
     if loai == "don_bien" and ch.get("kieu_ket_cuc") not in KIEU_KET_CUC:
         loi.append(f"cau_hinh.kieu_ket_cuc phải thuộc {KIEU_KET_CUC}")
     if loai == "don_bien" and not (ch.get("yeu_to_phan_loai") or ch.get("yeu_to_lien_tuc")):
@@ -264,7 +276,10 @@ def kiem_cau_hinh(loai: Any, ch: Any) -> List[str]:
                 loi.append("cau_hinh.cum: phuong_phap «bootstrap_cum» cần cột cụm (vd ma_ban_kham)")
             if sl is not None and (not isinstance(sl, int) or isinstance(sl, bool) or sl < 200):  # vắng ⇒ 1000
                 loi.append(f"cau_hinh.so_lap: {sl} — bootstrap theo cụm cần ít nhất 200 lần lặp (KTC bách phân vị)")
-    if loai == "firth" and isinstance(sl, int) and not isinstance(sl, bool) and 1 <= sl < 200:
+    if loai == "tuong_quan" and not ch.get("cum") and {"so_lap", "hat_giong"} & set(ch):
+        loi.append("cau_hinh.so_lap, hat_giong: chỉ dùng kèm cum — tương quan không khai cụm lấy khoảng tin cậy Fisher "
+                   "z, không lấy lại mẫu")
+    if loai in ("firth", "tuong_quan") and isinstance(sl, int) and not isinstance(sl, bool) and 1 <= sl < 200:
         # cùng sàn với firth_bootstrap_cum của engine: KTC bách phân vị 2,5 %/97,5 % cần đủ lần lặp ở hai đuôi
         loi.append(f"cau_hinh.so_lap: {sl} — KTC bootstrap bách phân vị 95 % cần ít nhất 200 lần lặp")
     for k in KHOA_TEP:
@@ -771,10 +786,73 @@ def _fisher_ci(r: float, n: int, se: float) -> List[Optional[float]]:
     return [math.tanh(z - Z * se), math.tanh(z + Z * se)]
 
 
-def tuong_quan(df: Any, x: str, y: str) -> Dict[str, Any]:
+#: tỷ lệ lần lặp hỏng tối đa của bootstrap tương quan (mẫu lặp có một biến hằng); vượt ⇒ không báo khoảng tin cậy
+TRAN_LAP_HONG = 0.05
+KHONG_P_THEO_CUM = ("không báo p: kiểm định tương quan bằng 0 coi các cặp là độc lập, không đúng khi người cùng cụm "
+                    "giống nhau")
+
+
+def _tuong_quan_theo_cum(df: Any, x: str, y: str, cum: str, so_lap: Optional[int], hat_giong: Optional[int],
+                         quy_tac_cum: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """Tương quan khi các cặp cùng cụm giống nhau: ước lượng như thường, KTC 95% bootstrap bách phân vị lấy lại CẢ cụm
+    (Field & Welsh 2007, DOI 10.1111/j.1467-9868.2007.00593.x). Quy tắc ít cụm của SAP chuyển về cấp người bệnh ⇒ lấy
+    lại từng người. Dưới 2 cụm hoặc quá 5% lần lặp hỏng ⇒ chỉ báo ước lượng, nói rõ lý do."""
+    import numpy as np  # noqa: PLC0415
     import pandas as pd  # noqa: PLC0415
     from scipy import stats  # noqa: PLC0415
 
+    df, cum_dung, nk = ap_quy_tac_cum(df, cum, quy_tac_cum)
+    d = df[[x, y]].apply(pd.to_numeric, errors="coerce").dropna()
+    if cum_dung:  # người thiếu mã cụm (khi SAP không cho cụm riêng) bị loại, như các mô hình có cụm
+        d = d.assign(_cum=df.loc[d.index, cum_dung]).dropna(subset=["_cum"])
+    n = int(len(d))
+    if n < 4:
+        raise TuChoi(f"tương quan cần ≥ 4 cặp đủ dữ liệu (đang có {n})")
+    X = d[[x, y]].to_numpy(dtype=float)
+
+    def _hai_he_so(Z: Any) -> Tuple[float, float]:
+        with np.errstate(invalid="ignore", divide="ignore"):
+            hang = np.column_stack([stats.rankdata(Z[:, 0]), stats.rankdata(Z[:, 1])])
+            return float(np.corrcoef(hang.T)[0, 1]), float(np.corrcoef(Z.T)[0, 1])
+
+    rs, rp = _hai_he_so(X)
+    lap, hat = int(so_lap or 1000), int(hat_giong or 1)
+    ma = pd.factorize(d["_cum"].astype(str))[0] if cum_dung else np.arange(n)
+    vi_tri = [np.flatnonzero(ma == g) for g in range(int(ma.max()) + 1)]
+    bs: Dict[str, Any] = {"cum": cum_dung, "so_cum": len(vi_tri) if cum_dung else None, "so_lap": lap, "hat_giong": hat}
+    can = None
+    if cum_dung and (len(vi_tri) < 2 or nk.get("khong_ktc")):
+        bs["ly_do_khong_ktc"] = f"dưới 2 cụm có mã ở cột «{cum_dung}» — không ước lượng được độ dao động giữa các cụm"
+    else:
+        rng = np.random.default_rng(hat)
+        mau = np.array([_hai_he_so(X[np.concatenate([vi_tri[g] for g in rng.integers(0, len(vi_tri), len(vi_tri))])])
+                        for _ in range(lap)])
+        dung = mau[np.isfinite(mau).all(axis=1)]
+        bs |= {"dung": int(len(dung)), "hong": int(lap - len(dung))}
+        if bs["hong"] > TRAN_LAP_HONG * lap:
+            bs["ly_do_khong_ktc"] = (f"{bs['hong']}/{lap} lần lặp không tính được hệ số (một biến gần như hằng) — "
+                                     "khoảng tin cậy trên các lần còn lại bị chọn lọc")
+        else:
+            can = np.percentile(dung, [2.5, 97.5], axis=0)
+    cach = "bootstrap bách phân vị, mỗi lần lấy lại " + (f"cả cụm «{cum_dung}»" if cum_dung else "từng người")
+    nk["cach_ktc"] = f"khoảng tin cậy {cach}"
+
+    def _dong(khoa: str, he_so: float, i: int) -> Dict[str, Any]:
+        return {khoa: he_so, "p": None, "ci_95": None if can is None else [float(can[0, i]), float(can[1, i])],
+                "cach_ktc": cach}
+
+    return {"n": n, "spearman": _dong("rho", rs, 0), "pearson": _dong("r", rp, 1), "bootstrap": bs,
+            "quy_tac_cum": nk, "khong_p": KHONG_P_THEO_CUM}
+
+
+def tuong_quan(df: Any, x: str, y: str, cum: Optional[str] = None, so_lap: Optional[int] = None,
+               hat_giong: Optional[int] = None, quy_tac_cum: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Spearman và Pearson kèm KTC 95%. Không khai `cum` ⇒ Fisher z và p (các cặp độc lập); khai ⇒ theo cụm."""
+    import pandas as pd  # noqa: PLC0415
+    from scipy import stats  # noqa: PLC0415
+
+    if cum:
+        return _tuong_quan_theo_cum(df, x, y, cum, so_lap, hat_giong, quy_tac_cum)
     d = df[[x, y]].apply(pd.to_numeric, errors="coerce").dropna()
     n = int(len(d))
     if n < 4:
@@ -1021,6 +1099,115 @@ def he_so_phong_dai_phuong_sai(df: Any, bien: Sequence[str], phan_loai: Sequence
         g = np.linalg.det(R[np.ix_(i, i)]) * np.linalg.det(R[np.ix_(j, j)]) / np.linalg.det(R)
         gvif[b] = {"gvif": float(g), "gvif_chuan_hoa": float(g ** (1 / (2 * len(i))))}
     return {"n": int(len(d)), "vif": vif, "vif_tren_5": sorted(c for c, v in vif.items() if v > 5), "gvif": gvif}
+
+
+def khop_logistic_chan_doan(df: Any, ch: Dict[str, Any]) -> Dict[str, Any]:
+    """Mô hình logistic của phép chẩn đoán, trên tập ca đầy đủ: kết cục, ma trận, xác suất dự báo và hàm khớp lại khi
+    thêm cột. Hình hiệu chuẩn (`hinh_g6`) gọi lại hàm này nên vẽ đúng các xác suất đã chấm ở bảng."""
+    import dau_vao_mo_hinh as DV  # noqa: PLC0415
+    import pandas as pd  # noqa: PLC0415
+    import run_stats_analysis as RSA  # noqa: PLC0415
+    import statsmodels.api as sm  # noqa: PLC0415
+
+    yk, bien, q = ch["outcome"], list(ch["bien"]), ch.get("quy_tac_cum")
+    cum, nk, ma = None, None, None
+    if ch.get("cum"):
+        df, cum, nk = ap_quy_tac_cum(df, ch["cum"], q)
+    DV.kiem_01(df[yk], yk, "chẩn đoán mô hình logistic — kết cục")
+    d = df[[yk, *bien]].apply(pd.to_numeric, errors="coerce").dropna()
+    if cum:  # người thiếu mã cụm (khi SAP không cho cụm riêng) bị loại, như chính mô hình logistic
+        ma = df.loc[d.index, cum].dropna().astype(str)
+        d = d.loc[ma.index]
+    d2, bg = RSA.mo_rong_bien_gia(d, [b for b in ch.get("phan_loai") or [] if b in bien])
+    X, y = d2[RSA.mo_rong_hiep_bien(bien, bg)].astype(float), d2[yk].astype(float)
+    if y.nunique() < 2:
+        raise RuntimeError(f"kết cục «{yk}» chỉ có một giá trị trên {len(y)} người đủ dữ liệu")
+    if loi := DV.loi_thieu_hang(X):
+        raise RuntimeError(loi)
+    g = g_ps = None
+    if cum:
+        g = g_ps = int(ma.nunique())
+        if la_quy_tac_moi_so_cum(q):
+            g, g_ps = RSA.so_cum_co_ma(ma)
+    kieu = ({"cov_type": "cluster", "cov_kwds": {"groups": pd.factorize(ma)[0]}} if cum and g_ps >= 2 else
+            {"cov_type": "HC0"} if nk else {})  # quy tắc ít cụm chuyển về cấp người bệnh ⇒ sai số vững
+
+    def khop(Xm: Any) -> Tuple[Any, List[str]]:
+        m, canh = RSA._chay_fit_bat_canh_bao(
+            lambda: sm.Logit(y, sm.add_constant(Xm, has_constant="add")).fit(disp=False, maxiter=200, **kieu))
+        ly_do = RSA._ly_do_tu_canh_bao(canh)
+        if not m.mle_retvals.get("converged", True):
+            ly_do.append("không hội tụ")
+        ktc = m.conf_int()
+        for v in m.params.index:
+            ly_do += RSA._ly_do_tu_uoc_luong(str(v), m.params[v], m.bse[v], ktc.loc[v, 0], ktc.loc[v, 1],
+                                             kiem_do_lon=(v != "const"))
+        return m, ly_do
+
+    def p_wald(m: Any, ten: str) -> Optional[float]:
+        """p hai phía của một hệ số: t(G − 1) khi sai số theo cụm (cùng quy ước mô hình chính), chuẩn khi không."""
+        from scipy import stats  # noqa: PLC0415
+
+        if cum and g < 2:
+            return None
+        se = float(m.bse[ten])
+        if cum:
+            se *= math.sqrt(RSA.he_so_phuong_sai_cum(g, g_ps))
+            return float(2 * stats.t.sf(abs(float(m.params[ten]) / se), g - 1))
+        return float(2 * stats.norm.sf(abs(float(m.params[ten]) / se)))
+
+    return {"d": d, "X": X, "y": y, "khop": khop, "p_wald": p_wald, "so_cum": g, "quy_tac_cum": nk}
+
+
+def chan_doan_logistic(df: Any, ch: Dict[str, Any]) -> Dict[str, Any]:
+    """Chẩn đoán một mô hình logistic hai mức ĐÃ ĐỊNH TRƯỚC (26/12/2026: SAP hứa Box–Tidwell và hiệu chuẩn mà không loại
+    phân tích nào của G6 chạy được):
+      • quan hệ tuyến tính với logit — Box & Tidwell 1962 (DOI 10.1080/00401706.1962.10490038): lần lượt từng biến liên
+        tục, thêm X·ln X vào mô hình rồi kiểm hệ số ấy bằng 0; biến có trị 0 thì cộng 1 trước khi lấy logarit;
+      • hiệu chuẩn trên CHÍNH mẫu phân tích — các nhóm theo xác suất dự báo và độ lệch so với đường lowess. Độ dốc và
+        chệch hiệu chuẩn không báo: trên mẫu dựng mô hình hai số đó luôn là 1 và 0.
+    Chỉ để BÁO CÁO: không bỏ biến, không đổi dạng biến, không chọn mô hình theo kết quả. `nguong_epv` (tuỳ chọn): dưới
+    ngưỡng thì mô hình logistic thường không được dùng nên không có mô hình để chẩn đoán."""
+    import bieu_do_chan_doan as CD  # noqa: PLC0415
+    import numpy as np  # noqa: PLC0415
+
+    mh = khop_logistic_chan_doan(df, ch)
+    d, X, y = mh["d"], mh["X"], mh["y"]
+    it, k = int(min(y.sum(), len(y) - y.sum())), X.shape[1]
+    ra: Dict[str, Any] = {"n": int(len(y)), "so_bien_co": int(y.sum()), "so_it_hon": it, "so_tham_so": k,
+                          "so_cum": mh["so_cum"], "quy_tac_cum": mh["quy_tac_cum"], "canh_bao": []}
+    if ch.get("nguong_epv") and it < float(ch["nguong_epv"]) * k:
+        return {"khong_chay": {"ma": "khong_ap_dung", "ly_do": (
+            f"nhóm kết cục ít người hơn có {it} người cho {k} tham số, dưới {float(ch['nguong_epv']):g} người mỗi tham "
+            "số — hồi quy logistic thường không được dùng, nên không có mô hình để chẩn đoán")}, **ra}
+    goc, ly_do = mh["khop"](X)
+    if ly_do:
+        raise RuntimeError("mô hình logistic không ước lượng được: " + "; ".join(dict.fromkeys(ly_do)))
+    if it < 10 * k:
+        ra["canh_bao"].append(f"nhóm kết cục ít người hơn có {it} người cho {k} tham số (dưới 10 người mỗi tham số) — "
+                              "các phép chẩn đoán kém tin cậy")
+    pl = ch.get("phan_loai") or []
+    dong = []
+    for b in ch.get("lien_tuc") or [b for b in ch["bien"] if b not in pl and d[b].nunique() > 2]:
+        x = d[b].astype(float)
+        if x.min() < 0 or x.nunique() < 3:
+            dong.append({"bien": b, "khong_tinh": "có trị âm" if x.min() < 0 else "dưới ba trị khác nhau"})
+            continue
+        cong = 1 if x.min() == 0 else 0
+        u = (x + cong) / float((x + cong).mean())  # chia cho trung bình: p không đổi, ma trận bớt cộng tuyến
+        m, ly_do = mh["khop"](X.assign(_x_ln_x=u * np.log(u)))
+        dong.append({"bien": b, "cong_them": cong} | (
+            {"khong_tinh": "mô hình thêm thành phần X·ln X không ước lượng được"} if ly_do else
+            {"p": mh["p_wald"](m, "_x_ln_x")}))
+    if not dong:
+        ra["canh_bao"].append("mô hình không có biến liên tục nào để kiểm quan hệ tuyến tính với logit")
+    h = CD.hieu_chuan(y.to_numpy(), goc.predict().astype(float), int(ch.get("so_nhom") or 10))
+    ra["tuyen_tinh"] = dong
+    ra["hieu_chuan"] = {"so_nhom": len(h["nhom"]), "lech_trung_binh": h["eavg"], "lech_p90": h["e90"],
+                        "lech_lon_nhat": h["emax"],
+                        "nhom": [{"n": x["n"], "du_bao": x["du_bao_tb"], "quan_sat": x["quan_sat"]} for x in h["nhom"]]}
+    ra["chi_bao_cao"] = "chỉ báo cáo: không bỏ biến, không đổi dạng biến, không chọn mô hình theo kết quả này"
+    return ra
 
 
 def ty_le_theo_muc(df: Any, bien: Sequence[str], ket_cuc: str) -> Dict[str, Any]:
@@ -1744,7 +1931,7 @@ def dong_quy_tac_cum(nk: Dict[str, Any]) -> str:
         cau = (f"Cụm «{nk['cot']}»: {nk['so_cum']} cụm có mã, cụm lớn nhất {nk['co_cum_lon_nhat']}/{nk['n']} người, "
                f"{nk['so_thieu_ma']} người thiếu mã cụm"
                + (" (mỗi người là một cụm gồm một người khi tính phương sai, không đếm vào số cụm)"
-                  if nk["so_thieu_ma"] else "") + f"; sai số chuẩn {nk['sai_so_chuan']}")
+                  if nk["so_thieu_ma"] else "") + f"; {nk.get('cach_ktc') or 'sai số chuẩn ' + nk['sai_so_chuan']}")
         if nk.get("khong_ktc"):
             cau += " — chỉ báo ước lượng, không báo khoảng tin cậy"
         elif nk.get("bien_chi_mo_ta"):
@@ -1755,7 +1942,7 @@ def dong_quy_tac_cum(nk: Dict[str, Any]) -> str:
            + (f", {nk['so_thieu_ma']} người thiếu mã cụm"
               + (" (mỗi người một cụm riêng)" if qt.get("thieu_ma") == CUM_RIENG else "")
               if nk.get("so_thieu_ma") else "")
-           + f"; sai số chuẩn {nk['sai_so_chuan']}")
+           + f"; {nk.get('cach_ktc') or 'sai số chuẩn ' + nk['sai_so_chuan']}")
     if nk.get("kich_hoat"):
         cau += (f" theo quy tắc ít cụm của SAP ({'; '.join(nk['ly_do'])}) — hạn chế: tương quan giữa người bệnh cùng "
                 "cụm không được hiệu chỉnh, khoảng tin cậy có thể hẹp hơn thực tế")
@@ -2066,7 +2253,8 @@ def tinh(study: str, loai: str, ch: Dict[str, Any], loc: Optional[str], gate: st
     elif loai == "tin_cay":
         kq = tin_cay(df, ch)
     elif loai == "tuong_quan":
-        kq = tuong_quan(df, ch["x"], ch["y"])
+        kq = tuong_quan(df, ch["x"], ch["y"], ch.get("cum"), ch.get("so_lap"), ch.get("hat_giong"),
+                        ch.get("quy_tac_cum"))
     elif loai == "poisson_chia_nhom":
         kq = poisson_chia_nhom(df, ch, _df_chon_mo_hinh(study, loai, ch, loc))
     elif loai == "vif":
@@ -2081,6 +2269,8 @@ def tinh(study: str, loai: str, ch: Dict[str, Any], loc: Optional[str], gate: st
               else he_so_phong_dai_phuong_sai(df, bien, pl))
         if nk_epv:
             kq["quy_tac_epv"] = nk_epv
+    elif loai == "chan_doan_logistic":
+        kq = chan_doan_logistic(df, ch)
     elif loai == "ty_le_theo_muc":
         kq = ty_le_theo_muc(df, ch["bien"], ch["ket_cuc"])
     elif loai == "don_bien":

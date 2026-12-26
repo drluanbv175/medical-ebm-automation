@@ -2358,6 +2358,34 @@ def _khoi_po_tung_phan_g7(pp: Any, N: str) -> list[str]:
     return dong + [""]
 
 
+def _khoi_or_tung_nguong_g7(k: Any, N: str) -> list[str]:
+    """26/12/2026 — SAP §5 đòi LUÔN trình bày tỷ số chênh của phơi nhiễm theo từng ngưỡng, không phụ thuộc Brant (khối
+    `ordinal.or_tung_nguong`). Bảng không có giá trị p: kiểm định chính vẫn là tỷ số chênh chung. Các ngưỡng khác nhau rõ ⇒
+    nói rõ tỷ số chênh chung chỉ là trung bình qua các ngưỡng (Long 2025, PMID 40997285). Chỉ CHÉP số của G6."""
+    if not isinstance(k, dict):
+        return []
+    if k.get("error") or not k.get("results"):
+        return [f"Tỷ số chênh theo từng ngưỡng (kế hoạch phân tích đòi luôn trình bày): [CẦN THỐNG KÊ VIÊN — G6 báo lỗi: "
+                f"{_trong_o(k.get('error') or 'không có kết quả')}]  ", ""]
+    import mo_hinh_po_tung_phan as PPO  # noqa: PLC0415
+
+    kt = k.get("ktc") or {}
+    lap = f", {_so_g6(kt['dung'])}/{_so_g6(kt['so_lap'])} lần lặp dùng được" if kt.get("so_lap") else ""
+    dong = [f"*Tỷ số chênh của phơi nhiễm theo từng ngưỡng của kết cục, trình bày kèm theo kế hoạch phân tích và không phụ "
+            f"thuộc kiểm định Brant; 95% CI: {_mot_dong(kt.get('ten') or '?')}{lap}; n = {_so_g6(k.get('n'))}* {N}  ", "",
+            "| Biến | Ngưỡng | OR | 95% CI |", "|---|---|---|---|"]
+    for r in k["results"]:
+        dong += [f"| `{_mot_dong(r.get('variable', '?'))}` | {_mot_dong(t.get('nguong'))} | {_so_g6(t.get('OR'))} | "
+                 f"{_ci_g6(t.get('CI_95'))} |" for t in r.get("theo_nguong") or []]
+    p = "; ".join(_p_g6((r.get("wald_bang_nhau") or {}).get("p")) for r in k["results"])
+    cau = ("Các tỷ số chênh theo ngưỡng khác nhau rõ (kiểm định mọi ngưỡng bằng nhau: p = {p}), nên kết quả được đọc theo "
+           "từng ngưỡng; tỷ số chênh chung ở bảng trên chỉ là giá trị trung bình qua các ngưỡng"
+           if PPO.khac_nhau_theo_nguong(k) else
+           "Không thấy các tỷ số chênh theo ngưỡng khác nhau rõ (kiểm định mọi ngưỡng bằng nhau: p = {p})")
+    return dong + ["", cau.format(p=p) + f". Kiểm định của phân tích chính là tỷ số chênh chung, không đổi theo kết quả này "
+                   f"{N}  ", *_dong_canh_bao_g6(k.get("canh_bao")), ""]
+
+
 def _khoi_xu_ly_ph_g7(xl: Any, N: str) -> list[str]:
     """07/12/2026 — Schoenfeld bác bỏ nguy cơ tỷ lệ của biến nhóm và SAP định trước cách xử lý ⇒ G6 chạy Cox hệ số theo
     log t + RMST (`survival.xu_ly_ph`); bản thảo phải báo HR THEO THỜI ĐIỂM và hiệu RMST, không chỉ một HR chung của mô
@@ -6324,10 +6352,24 @@ def _khoi_bs_tin_cay(b: dict, tt: dict, gate: str) -> list[str]:
 
 def _khoi_bs_tuong_quan(b: dict, tt: dict, gate: str) -> list[str]:
     ch, s, r = _cau_hinh_bs(tt), b.get("spearman") or {}, b.get("pearson") or {}
+    bs = b.get("bootstrap") if isinstance(b.get("bootstrap"), dict) else None
+
+    def _mot(ten: str, he_so: Any, x: dict) -> str:
+        cau = f"{ten} = {_le_g6(he_so)}"
+        if bs and bs.get("ly_do_khong_ktc"):
+            return cau
+        cau += f" (95% CI {_ci_le_g6(x.get('ci_95'))})"
+        return cau if bs else f"{cau}, p = {_pbs(x.get('p'))}"
+
+    duoi = ""
+    if bs:  # 26/12/2026: KTC theo cụm — cách lấy KTC, số cụm và lý do không có p phải đi cùng con số
+        duoi = (f". Không báo khoảng tin cậy: {_mot_dong(bs['ly_do_khong_ktc'], 240)}" if bs.get("ly_do_khong_ktc") else
+                f". Khoảng tin cậy bootstrap bách phân vị {_so_g6(bs.get('dung'))} lần, mỗi lần lấy lại "
+                + (f"cả cụm ({_so_g6(bs.get('so_cum'))} cụm `{_mot_dong(bs['cum'], 80)}`)" if bs.get("cum") else
+                   "từng người")) + "; không báo p vì phép kiểm định coi các người bệnh là độc lập"
     return [f"Tương quan giữa `{_mot_dong(ch.get('x', '?'), 80)}` và `{_mot_dong(ch.get('y', '?'), 80)}` (n = "
-            f"{_so_g6(b.get('n'))}): Spearman ρ = {_le_g6(s.get('rho'))} (95% CI {_ci_le_g6(s.get('ci_95'))}), p = "
-            f"{_pbs(s.get('p'))}; Pearson r = {_le_g6(r.get('r'))} (95% CI {_ci_le_g6(r.get('ci_95'))}), p = "
-            f"{_pbs(r.get('p'))} {NHAN_DOI_CHIEU_G6}  ", ""]
+            f"{_so_g6(b.get('n'))}): {_mot('Spearman ρ', s.get('rho'), s)}; {_mot('Pearson r', r.get('r'), r)}{duoi} "
+            f"{NHAN_DOI_CHIEU_G6}  ", ""]
 
 
 def _dong_epv_bs(q: Any) -> list[str]:
@@ -6422,6 +6464,22 @@ def _khoi_bs_vif(b: dict, tt: dict, gate: str) -> list[str]:
                     for k, v in (b.get("gvif") or {}).items()])
     return ra + [(f"Biến vượt ngưỡng báo cáo của SAP: {', '.join(f'`{_mot_dong(x, 80)}`' for x in vuot)}" if vuot else
                   "Không biến nào vượt ngưỡng báo cáo của SAP") + f" {NHAN_DOI_CHIEU_G6}  ", ""]
+
+
+def _khoi_bs_chan_doan_logistic(b: dict, tt: dict, gate: str) -> list[str]:
+    """Quan hệ tuyến tính với logit và hiệu chuẩn nội bộ của mô hình hai mức (26/12/2026) — báo cáo, không đổi mô hình."""
+    hang = [[f"`{_mot_dong(x.get('bien'), 80)}`" + (" (cộng 1 trước khi lấy logarit)" if x.get("cong_them") else ""),
+             f"không tính được: {_loi_van(x['khong_tinh'])}" if x.get("khong_tinh") else _pbs(x.get("p"))]
+            for x in b.get("tuyen_tinh") or []]
+    ra = _td_bs(f"Quan hệ tuyến tính với logit của biến liên tục (Box–Tidwell), mô hình có {_so_g6(b.get('so_tham_so'))} tham "
+                f"số; n = {_so_g6(b.get('n'))}") + _bang_md(["Biến", "p của thành phần X·ln X"], hang) if hang else []
+    h = b.get("hieu_chuan") or {}
+    return ra + _td_bs("Hiệu chuẩn trên chính mẫu phân tích, chia nhóm theo xác suất dự báo") + _bang_md(
+        ["n", "Xác suất dự báo trung bình", "Tỷ lệ quan sát"],
+        [[_so_g6(x.get("n")), _pt_g6(x.get("du_bao")), _pt_g6(x.get("quan_sat"))] for x in h.get("nhom") or []]) + [
+        f"So với đường làm trơn, xác suất dự báo lệch trung bình {_pt_g6(h.get('lech_trung_binh'))}, lớn nhất "
+        f"{_pt_g6(h.get('lech_lon_nhat'))}. Các phép này chỉ để báo cáo, mô hình giữ nguyên dạng đã định trước "
+        f"{NHAN_DOI_CHIEU_G6}  ", ""] + _dong_canh_bao_g6(b.get("canh_bao"))
 
 
 def _khoi_bs_ty_le_theo_muc(b: dict, tt: dict, gate: str) -> list[str]:
@@ -6716,6 +6774,7 @@ KHOI_BO_SUNG_G7: dict[str, Callable[[dict, dict, str], list[str]]] = {
     "so_sanh_hai_nhom": _khoi_bs_hai_nhom, "dap_ung": _khoi_bs_dap_ung, "phan_bo_diem": _khoi_bs_phan_bo_diem,
     "tin_cay": _khoi_bs_tin_cay, "tuong_quan": _khoi_bs_tuong_quan, "poisson_chia_nhom": _khoi_bs_poisson_chia_nhom,
     "vif": _khoi_bs_vif, "ty_le_theo_muc": _khoi_bs_ty_le_theo_muc, "dong_thuan": _khoi_bs_dong_thuan,
+    "chan_doan_logistic": _khoi_bs_chan_doan_logistic,
     "don_bien": _khoi_bs_don_bien, "thu_tu": _khoi_bs_thu_tu, "ppo": _khoi_bs_ppo, "hon_hop": _khoi_bs_hon_hop,
     "firth": _khoi_bs_firth, "trong_so": _khoi_bs_trong_so, "trung_gian": _khoi_bs_trung_gian}
 
@@ -6880,6 +6939,7 @@ def _khoi_uoc_luong_g6(tt: dict, nguon: str, tien_to: str = "G6", chinh: Optiona
         if cb_br:
             s3 += cb_br + [""]
         s3 += _khoi_po_tung_phan_g7(tt["ordinal"].get("po_tung_phan"), N)
+        s3 += _khoi_or_tung_nguong_g7(tt["ordinal"].get("or_tung_nguong"), N)
     s3 += _khoi_cox_g6(tt.get("survival"), nhan[0] if chinh == "cox" else "")
     if chinh == "cox" and nhan[0] == NHAN_UOC_LUONG_CHINH[0]:
         s3 += _dong_nguy_co_ty_le_g7(tt.get("survival"))
@@ -12146,6 +12206,9 @@ def _cau_xay_dung_mo_hinh_g7(out_dir: Path, study: str) -> str:
     gd = _gop_mot_dong((hd.get("gia_dinh") or {}).get("nguyen_van") or "").strip(" .")
     if isinstance((tt.get("brant") or {}).get("tong"), dict):
         cau += " Giả định tỷ lệ chênh tỷ lệ được kiểm bằng kiểm định Brant và bằng tỷ số chênh theo từng ngưỡng của kết cục."
+        if isinstance(tt.get("or_tung_nguong"), dict):
+            cau += (" Kết quả kiểm định này không quyết định mô hình: kiểm định chính luôn là tỷ số chênh chung, và tỷ số "
+                    "chênh theo từng ngưỡng luôn được trình bày kèm.")
     elif gd:
         cau += f" Giả định và độ phù hợp của mô hình được kiểm theo kế hoạch phân tích đã khoá: {_ha_dau(gd)}."
     return cau + "  "

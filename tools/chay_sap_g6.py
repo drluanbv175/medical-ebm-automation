@@ -118,6 +118,8 @@ THAM_SO = {
     # gia_dinh_mo_hinh.XU_LY_QUA_CO — partial_po, cox_thoi_gian). `kiem` đối chiếu hai chiều với hợp đồng SAP
     # (kiem_xu_ly_gia_dinh_sap).
     "xu_ly_gia_dinh": ("--xu-ly-gia-dinh", "xu_ly_gd"),
+    # 26/12/2026: số lần lặp bootstrap cho KTC của tỷ số chênh theo từng ngưỡng (chỉ đi cùng mã or_tung_nguong)
+    "so_lap_nguong": ("--so-lap-nguong", "nguyen"),
     # 07/12/2026: τ của RMST khi SAP định trước (đơn vị của cột thời gian); vắng ⇒ quy tắc mặc định survRM2, ghi nguồn τ
     "rmst_tau": ("--rmst-tau", "so"),
     # 23/12/2026 (đối chứng dữ liệu công khai: bài PROSPECT, bài polyphenol): cách tính SAP §4 ĐỊNH TRƯỚC — trùng thời
@@ -438,6 +440,7 @@ KHOANG_NGUYEN = {"bootstrap": (0, 5000), "hat_giong": (0, 2**31 - 1),
                  # 10/12/2026 (ngẫu nhiên Mendel): bootstrap tham số trung vị có trọng số — dưới 100 lần sai số Monte
                  # Carlo quá lớn (bộ máy từ chối), trên 10.000 lần không thêm độ chính xác có ý nghĩa
                  "so_lan_bootstrap": (100, 10000),
+                 "so_lap_nguong": (200, 10000),  # dưới 200 lần lặp thì hai bách phân vị 2,5% và 97,5% không ổn định
                  # 16/12/2026 (loại 4/23 — Delphi): 2–10 vòng (một vòng không có phản hồi nhóm — không phải Delphi);
                  # số được mời trần 5000 = trần của bộ tính G3 (`co_mau_bien_the.DELPHI_MOI_TOI_DA`)
                  "so_vong": (2, 10), "n_moi": (1, 5000),
@@ -735,6 +738,8 @@ def nguon_khong_chay(pt: dict) -> str:
         ra.append("ty_le_huu_han.mo_duoc")
     if ts.get("loai_bo_sung") == "poisson_chia_nhom" and isinstance(ch.get("quy_tac_epv"), dict):
         ra.append("poisson_chia_nhom")
+    if ts.get("loai_bo_sung") == "chan_doan_logistic" and ch.get("nguong_epv"):
+        ra.append("chan_doan_logistic.nguong_epv")
     return ", ".join(dict.fromkeys(ra))
 
 
@@ -960,6 +965,7 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None, xet_neo: bool
         loi += kiem_du_lieu_thieu_sap(ds, hd_so)
         loi += kiem_nguong_sap(ds, hd_so)
         loi += kiem_cum_sap(ds, hd_so)
+        loi += kiem_box_tidwell_sap(ds, hd_so)
         import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
 
         bien_dt = _bien_da_khai(d)
@@ -1089,9 +1095,16 @@ def kiem_xu_ly_gia_dinh_sap(ds: list, sap) -> list[str]:
     trước ⇒ LỖI (xử lý ngoài SAP không được tự chọn); (2) SAP định trước tỷ lệ odds từng phần ⇒ MỌI hồi quy thứ tự có
     kết cục phải khai «partial_po» — thiếu thì Brant bác bỏ sẽ bị chặn mà bộ máy không chạy cách xử lý đã định; (3) SAP
     định trước cách xử lý vi phạm nguy cơ tỷ lệ ⇒ MỌI phân tích sống còn (time + event) phải khai «cox_thoi_gian»;
-    `rmst_tau` chỉ hợp lệ khi đã khai «cox_thoi_gian»."""
-    sap_xl = set((_noi_dung(sap).get("gia_dinh") or {}).get("xu_ly") or [])
+    `rmst_tau` chỉ hợp lệ khi đã khai «cox_thoi_gian»; (4) 26/12/2026: SAP đòi LUÔN trình bày tỷ số chênh theo từng
+    ngưỡng ⇒ phân tích CHÍNH thứ tự phải khai «or_tung_nguong», số lần lặp bootstrap đúng SAP; SAP có cả luật này lẫn
+    «Brant bác bỏ thì đổi mô hình» ⇒ LỖI: không luật nào quyết định kết luận, phải chọn sau khi thấy số."""
+    gd_sap = _noi_dung(sap).get("gia_dinh") or {}
+    sap_xl = set(gd_sap.get("xu_ly") or [])
+    lap_sap = so_lap_bootstrap_sap(gd_sap.get("nguyen_van"))
     loi = []
+    if {"or_tung_nguong", "partial_po"} <= sap_xl:
+        loi.append("SAP §5 «Giả định» có HAI luật cho tỷ lệ odds: đổi mô hình khi Brant bác bỏ, và giữ mô hình chính "
+                   "kèm tỷ số chênh theo từng ngưỡng bất kể Brant — sửa SAP còn một luật trước khi chạy")
     for pt in ds:
         ts = pt.get("tham_so") if isinstance(pt, dict) else None
         if not isinstance(ts, dict):
@@ -1104,6 +1117,17 @@ def kiem_xu_ly_gia_dinh_sap(ds: list, sap) -> list[str]:
             loi.append(f"{pt.get('id')}: SAP §5 định trước tỷ lệ odds từng phần khi Brant bác bỏ nhưng hồi quy thứ tự "
                        "không khai xu_ly_gia_dinh [\"partial_po\"] — vi phạm sẽ bị chặn mà bộ máy không chạy cách "
                        "xử lý")
+        if ("or_tung_nguong" in sap_xl and pt.get("vai") == "chinh" and ts.get("outcome_type") == "ordinal"
+                and ts.get("outcome") and "or_tung_nguong" not in khai):
+            loi.append(f"{pt.get('id')}: SAP §5 đòi LUÔN trình bày tỷ số chênh theo từng ngưỡng nhưng phân tích chính "
+                       "không khai xu_ly_gia_dinh [\"or_tung_nguong\"]")
+        lap = ts.get("so_lap_nguong")
+        if lap is not None and "or_tung_nguong" not in khai:
+            loi.append(f"{pt.get('id')}: so_lap_nguong chỉ có nghĩa khi khai xu_ly_gia_dinh [\"or_tung_nguong\"]")
+        elif "or_tung_nguong" in khai and lap_sap is not None and lap != (lap_sap or lap or 0):
+            loi.append(f"{pt.get('id')}: SAP §5 định trước khoảng tin cậy bootstrap"
+                       + (f" {lap_sap} lần" if lap_sap else "") + " cho tỷ số chênh theo từng ngưỡng — đặc tả khai "
+                       f"so_lap_nguong = {lap}")
         if "cox_thoi_gian" in sap_xl and ts.get("time") and ts.get("event") and "cox_thoi_gian" not in khai:
             loi.append(f"{pt.get('id')}: SAP §5 định trước cách xử lý vi phạm nguy cơ tỷ lệ nhưng phân tích sống còn "
                        "không khai xu_ly_gia_dinh [\"cox_thoi_gian\"] — Schoenfeld bác bỏ sẽ bị chặn mà bộ máy không "
@@ -1111,6 +1135,19 @@ def kiem_xu_ly_gia_dinh_sap(ds: list, sap) -> list[str]:
         if ts.get("rmst_tau") is not None and "cox_thoi_gian" not in khai:
             loi.append(f"{pt.get('id')}: rmst_tau chỉ có nghĩa khi khai xu_ly_gia_dinh [\"cox_thoi_gian\"]")
     return loi
+
+
+_SO_LAP_RE = re.compile(r"(\d{1,3}(?:\.\d{3})+|\d+)\s*(?:lần|mẫu|lượt)")
+
+
+def so_lap_bootstrap_sap(nguyen_van: str | None) -> int | None:
+    """Số lần lặp bootstrap ở ô «Giả định» của SAP: số khai trong cùng mệnh đề với «bootstrap»; 0 = có nói bootstrap mà
+    không khai số; None = không nói tới."""
+    md = next((x for x in re.split(r"[;\n]|\.(?=\s|$)", str(nguyen_van or "")) if "bootstrap" in x.casefold()), None)
+    if md is None:
+        return None
+    m = _SO_LAP_RE.search(md)
+    return int(m.group(1).replace(".", "")) if m else 0
 
 
 def ap_dung_cach_tinh(ts: dict) -> tuple[str, ...]:
@@ -1691,12 +1728,15 @@ def kiem_do_lap_thuong_nguon(d: Path, ts: dict) -> list[str]:
 
 
 #: phân tích bổ sung là MÔ HÌNH hồi quy có sai số chuẩn (khoá cột cụm nằm ở cau_hinh.cum)
-MO_HINH_BO_SUNG = ("thu_tu", "ppo", "hon_hop", "firth", "trong_so", "trung_gian", "poisson_chia_nhom")
+MO_HINH_BO_SUNG = ("thu_tu", "ppo", "hon_hop", "firth", "trong_so", "trung_gian", "poisson_chia_nhom",
+                   "chan_doan_logistic")
 _CUM_SAP_RE = re.compile(r"sai số chuẩn[^.;`]{0,90}?theo (?:cụm|chùm)[^.;`]{0,60}`([^\W\d]\w*)`")
 _IT_CUM_RE = re.compile(r"dưới\s+(\d+)\s+(?:cụm|chùm)")
 _CUM_LON_RE = re.compile(r"một (?:cụm|chùm) chiếm (?:hơn|trên|quá) (?:một nửa|50\s*%)")
 _THIEU_MA_CUM_RE = re.compile(r"thiếu mã[^.;]{0,60}(?:cụm|chùm) riêng")
 _KHONG_CUM_RE = re.compile(r"(?:không|bỏ)\s+(?:hiệu chỉnh|tính|xét)[^.;]{0,40}(?:cụm|chùm)")
+#: câu SAP của một phép tương quan đòi khoảng tin cậy theo cụm («khoảng tin cậy bootstrap theo cụm…»)
+_KTC_THEO_CUM_RE = re.compile(r"theo\s+(?:cụm|chùm)")
 # 23/12/2026 — kiểu «sai số theo cụm ở mọi số cụm» (PSB.LUON_THEO_CUM)
 _MOI_SO_CUM_RE = re.compile(r"(?:được dùng|áp dụng|dùng) ở mọi số (?:cụm|chùm)")
 _G_DUOI_RE = re.compile(r"\bkhi g dưới\s+(\d+)\s+hoặc")
@@ -1776,6 +1816,10 @@ def kiem_cum_sap(ds: list, sap) -> list[str]:
         bo_sung = ts.get("loai_bo_sung")
         if bo_sung in MO_HINH_BO_SUNG:
             noi, cot, qt = "cau_hinh.cum", ch.get("cum"), ch.get("quy_tac_cum")
+        elif bo_sung == "tuong_quan" and (ch.get("cum") or any(
+                _KTC_THEO_CUM_RE.search(n.casefold()) for n in neo_cua(pt))):
+            # 26/12/2026: tương quan không phải mô hình nên chỉ xét khi chữ SAP hoặc đặc tả nói «theo cụm»
+            noi, cot, qt = "cau_hinh.cum", ch.get("cum"), ch.get("quy_tac_cum")
         elif ts.get("outcome") and ts.get("group") and not any(
                 ts.get(k) for k in ("loai_bo_sung", "loai_dac_thu", "pls_sem", "phan_tich_nhan_to", "bang_chung")):
             noi, cot, qt = "cot_cum", ts.get("cot_cum"), ts.get("quy_tac_cum")
@@ -1811,6 +1855,23 @@ def kiem_cum_sap(ds: list, sap) -> list[str]:
                 loi.append(f"{pid}: quy tắc cụm của SAP là {_viet_quy_tac(khai['quy_tac'])} nhưng đặc tả khai "
                            f"{_viet_quy_tac(qt)} — khai quy_tac_cum đúng SAP")
     return loi
+
+
+_KHONG_TIDWELL_RE = re.compile(r"không\s+(?:dùng|làm|chạy|áp dụng|kiểm)[^.;]{0,40}tidwell")
+
+
+def kiem_box_tidwell_sap(ds: list, sap) -> list[str]:
+    """SAP nêu Box–Tidwell mà không phân tích nào của đặc tả làm phép đó ⇒ LỖI (26/12/2026). Lời hứa này nằm trong ô giả
+    định, không có gạch đầu dòng riêng, nên phép đối chiếu phủ từng mục không thấy."""
+    if not any("tidwell" in x and not _KHONG_TIDWELL_RE.search(x) for x in _dong_sap(sap, tuple("23456789"))):
+        return []
+    for pt in ds:
+        ts = pt.get("tham_so") if isinstance(pt, dict) and isinstance(pt.get("tham_so"), dict) else {}
+        if ts.get("loai_bo_sung") == "chan_doan_logistic" or (
+                isinstance(pt, dict) and any("tidwell" in n.casefold() for n in neo_cua(pt))):
+            return []
+    return ["SAP nêu phép Box–Tidwell nhưng không phân tích nào của đặc tả làm phép đó — thêm phân tích loai_bo_sung "
+            "«chan_doan_logistic» cho mô hình logistic hai mức"]
 
 
 def _viet_quy_tac(q) -> str:

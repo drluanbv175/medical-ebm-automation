@@ -3623,8 +3623,12 @@ def se_cr0_fisher_thu_tu(model, X: pd.DataFrame, ma_y: np.ndarray, nhom_cum: np.
 
 
 def ordinal_model(df: pd.DataFrame, outcome_col: str, group_col: str, covariates: list,
-                  cluster_col: str | None = None, po_tung_phan: bool = False, *, nhom_gia: dict | None = None) -> dict:
+                  cluster_col: str | None = None, po_tung_phan: bool = False, *, nhom_gia: dict | None = None,
+                  or_tung_nguong: dict | None = None) -> dict:
     """Hồi quy logistic thứ tự (proportional odds, statsmodels OrderedModel) → OR hiệu chỉnh + KTC 95%.
+
+    `or_tung_nguong` (26/12/2026) = {so_lap, hat_giong}: SAP §5 đòi LUÔN trình bày kèm tỷ số chênh của phơi nhiễm theo
+    từng ngưỡng, không phụ thuộc Brant (mo_hinh_po_tung_phan.tung_nguong). None ⇒ không chạy.
 
     Có cluster_col ⇒ sai số chuẩn sandwich theo cụm (cov_type='cluster'). Kèm bảng KIỂM GIẢ ĐỊNH
     tỷ lệ odds: OR của từng biến trong các mô hình logistic nhị phân tách tại TỪNG ngưỡng (Y > k) —
@@ -3720,6 +3724,12 @@ def ordinal_model(df: pd.DataFrame, outcome_col: str, group_col: str, covariates
     if po_tung_phan:  # 07/12/2026: SAP §5 định trước tỷ lệ odds từng phần khi Brant bác bỏ (G6-AUTO-15)
         out["po_tung_phan"] = chay_po_tung_phan(y_num, X, out["brant"],
                                                 data[cluster_col] if cluster_col else None)
+    if or_tung_nguong is not None:
+        import mo_hinh_po_tung_phan as PPO  # noqa: PLC0415 — chỉ nạp khi SAP định trước
+
+        out["or_tung_nguong"] = PPO.tung_nguong(
+            y_num, X, _cot_nhom(group_col, nhom_gia), cum=list(data[cluster_col]) if cluster_col else None,
+            so_lap=or_tung_nguong.get("so_lap"), hat_giong=or_tung_nguong.get("hat_giong"))
     return out
 
 
@@ -4171,6 +4181,9 @@ def format_ordinal_text(od: dict) -> str:
         else:
             import mo_hinh_po_tung_phan as PPO  # noqa: PLC0415
             lines += PPO.format_text(pp)
+    if isinstance(od.get("or_tung_nguong"), dict):
+        import mo_hinh_po_tung_phan as PPO  # noqa: PLC0415
+        lines += PPO.dong_tung_nguong(od["or_tung_nguong"])
     return "\n".join(lines)
 
 
@@ -5186,7 +5199,11 @@ def main():
     parser.add_argument("--xu-ly-gia-dinh", default=None,
                         help="07/12/2026: cách xử lý vi phạm giả định SAP §5 ĐỊNH TRƯỚC, cách nhau dấu phẩy — "
                              "partial_po (Brant bác bỏ ⇒ tỷ lệ odds từng phần) · cox_thoi_gian (Schoenfeld bác bỏ ⇒ "
-                             "Cox hệ số theo log t + RMST). chay_sap_g6 truyền từ đặc tả; mã lạ ⇒ dừng")
+                             "Cox hệ số theo log t + RMST) · or_tung_nguong (luôn trình bày tỷ số chênh theo từng "
+                             "ngưỡng, không phụ thuộc Brant). chay_sap_g6 truyền từ đặc tả; mã lạ ⇒ dừng")
+    parser.add_argument("--so-lap-nguong", type=int, default=None,
+                        help="26/12/2026: số lần lặp bootstrap cho KTC của tỷ số chênh theo từng ngưỡng (đi cùng "
+                             "--xu-ly-gia-dinh or_tung_nguong; có --cot-cum ⇒ lấy lại cả cụm). Vắng ⇒ sai số vững")
     parser.add_argument("--rmst-tau", type=float, default=None,
                         help="07/12/2026: τ của RMST SAP định trước (đơn vị thời gian của --time); vắng ⇒ quy tắc "
                              "mặc định min theo nhóm của thời gian theo dõi lớn nhất (survRM2)")
@@ -5748,6 +5765,7 @@ def main():
         "bien_co_hiem": args.bien_co_hiem,  # 23/11/2026: phương pháp biến cố hiếm SAP §5 (khi rào EPV chặn)
         # 07/12/2026: cách xử lý vi phạm giả định SAP §5 định trước mà lượt chạy được giao (vết truy nguyên)
         "xu_ly_gia_dinh": sorted(xu_ly_gia_dinh_cli(args.xu_ly_gia_dinh)),
+        **({"so_lap_nguong": args.so_lap_nguong} if args.so_lap_nguong else {}),
         "bo_ghep": (args.bo_ghep or "").strip() or None,  # 23/11/2026: mã bộ ghép ⇒ logistic có điều kiện
         # 23/11/2026: biến dùng để ghép — vào mô hình GÁN (không vào mô hình có điều kiện)
         "bien_ghep": [c.strip() for c in (args.bien_ghep or "").split(",") if c.strip()],
@@ -5947,7 +5965,9 @@ def main():
             sys.exit(1)
         df_mh = ap_don_vi_phoi_nhiem(df, args.group, args.don_vi_phoi_nhiem)
         od = ordinal_model(df_mh, args.outcome, args.group, covariates_mh, cot_cum,
-                           po_tung_phan="partial_po" in xu_ly_gia_dinh_cli(args.xu_ly_gia_dinh), nhom_gia=nhom_gia)
+                           po_tung_phan="partial_po" in xu_ly_gia_dinh_cli(args.xu_ly_gia_dinh), nhom_gia=nhom_gia,
+                           or_tung_nguong={"so_lap": args.so_lap_nguong, "hat_giong": args.hat_giong}
+                           if "or_tung_nguong" in xu_ly_gia_dinh_cli(args.xu_ly_gia_dinh) else None)
         if args.don_vi_phoi_nhiem:
             od["don_vi_phoi_nhiem"] = {"cot": args.group, "don_vi": args.don_vi_phoi_nhiem,
                                        "dien_giai": f"OR cho MỖI {args.don_vi_phoi_nhiem:g} đơn vị «{args.group}»"}

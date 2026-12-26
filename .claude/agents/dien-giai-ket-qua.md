@@ -60,7 +60,12 @@ Ba luật cứng khi diễn giải cOR:
 1. CHỈ diễn giải cOR sau khi kiểm proportional odds (Brant/so sánh
    log-likelihood) KHÔNG vi phạm — vi phạm ở biến nào thì báo hệ số theo
    TỪNG ranh giới cắt cho biến đó (partial proportional odds), KHÔNG lấy
-   một cOR duy nhất làm kết luận chính.
+   một cOR duy nhất làm kết luận chính. NGOẠI LỆ (26/12/2026): SAP định trước
+   «giữ kiểm định của tỷ số chênh chung bất kể Brant, luôn trình bày kèm tỷ số
+   chênh theo từng ngưỡng» (Long 2025, PMID 40997285) ⇒ kết luận CÓ/KHÔNG liên
+   quan theo cOR; còn MÔ TẢ độ lớn thì theo bảng từng ngưỡng: các ngưỡng khác
+   nhau rõ ⇒ nói hiệu ứng ở từng ngưỡng, gọi cOR là giá trị trung bình qua các
+   ngưỡng, không gọi là «hiệu ứng» của mọi mức.
 2. KHÔNG tính NNT/NNH trực tiếp từ cOR — NNT cần kết cục NHỊ PHÂN; chỉ được
    lấy từ nhánh độ nhạy gộp nhị phân (khi SAP cho phép và đủ ≥10 biến cố/
    tham số), và phải nói rõ đó là ESTIMAND KHÁC với mô hình thứ bậc chính.
