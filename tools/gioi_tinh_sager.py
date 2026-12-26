@@ -222,8 +222,6 @@ def dong_ban_thao(meta: Any, dong_sap7: Iterable[str], o_cho: Callable[[str], st
     import tieu_chi_chuan_de_cuong as TC  # noqa: PLC0415
 
     khai, chot = loi_khai(meta), phan_nhom_trong(dong_sap7)
-    if chot is None and not khai:
-        return {}
     g1 = ((meta or {}).get("gate_params") or {}).get("G1") or {}
     khai.setdefault("tuyen_chon", _cau_tuyen_chon(g1, meta) if chot else "")
     can = {"du_kien", "khai_niem", *(("ly_do_loai_co_thai",) if _co(TC.CO_THAI, g1.get("exclusion_criteria")) else ())}

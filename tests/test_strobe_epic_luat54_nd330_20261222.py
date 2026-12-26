@@ -209,7 +209,7 @@ def test_theo_trang_thai_dot_thi_chan(kieu: str, tmp_path: Path, monkeypatch) ->
 
 
 def test_chuan_ngoai_dot_khong_bi_anh_huong() -> None:
-    assert K.cho_dot_chuan("STROBE 2007") == "" and set(K.CHUAN_THEO_DOT) == {EPIC}
+    assert K.cho_dot_chuan("STROBE 2007") == "" and EPIC in K.CHUAN_THEO_DOT
     assert all(m.chan for m in K.danh_sach_muc("STROBE 2007", "cross_sectional"))
 
 

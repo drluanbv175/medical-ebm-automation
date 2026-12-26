@@ -1965,13 +1965,22 @@ _SG_KTC = r"\bKTC\b|\bCI\b|khoảng tin cậy|±|(?:ở|của|trong|với) (?:c�
 _SG_SO = r"(?:\d+[.,]\d+|\d+ ?%|\d+/\d+(?!\d| ?mm))"
 
 
-def _sg_so_lieu(gioi: str, kia: str) -> str:
+#: hai giới nêu thành một cặp: số đứng cạnh cặp là số của cặp, chưa phải của giới nào
+_SG_NOI_CAP = tuple(f"{noi}{o}" for noi in ("và ", "với ", "so với ", "hay ", "hoặc ")
+                    for o in ("", "ở ", "cho ", "của "))
+#: «ở nam và nữ lần lượt là 46,4% và 54,1%»: đủ số của cả hai; «chênh lệch giữa nam và nữ lần lượt là…» thì không
+_SG_LAN_LUOT = (rf"^(?!\s*\|)(?=[^\n]*?(?:lần lượt|tương ứng|respectively))(?=[^\n]*?(?<!giữa ){K._NAM_VA_NU})"
+                rf"[^\n]*?{_SG_SO}[^\n]*?{_SG_SO}")
+
+
+def _sg_so_lieu(gioi: str, kia: str, ten_kia: str) -> str:
     """Số liệu kết quả của một giới: số đứng cạnh giới đó trong câu văn mà không bị giới kia xen giữa («chênh lệch giữa
-    nam và nữ là 1,2» chưa phải số của nam), hoặc hàng bảng kết quả của giới đó; hàng «Giới: nam, n (%)» của bảng đặc
-    điểm chỉ là cơ cấu mẫu. 26/12/2026: tên phân tích «… ở nam và ở nữ, n = 900» từng được tính là số liệu của cả hai
-    giới."""
+    nam và nữ là 1,2» chưa phải số của nam hay của nữ), hoặc hàng bảng kết quả của giới đó; hàng «Giới: nam, n (%)» của
+    bảng đặc điểm chỉ là cơ cấu mẫu. 26/12/2026: tên phân tích «… ở nam và ở nữ, n = 900» từng được tính là số liệu của
+    cả hai giới."""
     gan = rf"(?:(?!{kia})[^\n]){{0,80}}?"
-    return (rf"^(?!\s*\|)(?=[^\n]*?(?:{_SG_KTC}))[^\n]*?(?:{gioi}{gan}{_SG_SO}|{_SG_SO}{gan}{gioi})|"
+    rieng = "".join(f"(?<!{t} {noi})" for t in (ten_kia, f"{ten_kia} giới") for noi in _SG_NOI_CAP) + gioi
+    return (rf"^(?!\s*\|)(?=[^\n]*?(?:{_SG_KTC}))[^\n]*?(?:{rieng}{gan}{_SG_SO}|{_SG_SO}{gan}{rieng})|{_SG_LAN_LUOT}|"
             rf"^\s*\|(?!\s*[*`]*(?:giới|gioi|sex|gender))[^|\n]*?{gioi}[^|\n]*\|[^\n]*?\d")
 
 
@@ -2025,14 +2034,15 @@ _GHI_DE.update({
          replace(TC._SAGER["B2.9"][3][1])),),
     ("SAGER 2016", "B1.7a"): _g(
         ("ket_qua",), "Trình bày số liệu kết quả tách theo giới tính.",
-        (_y("số liệu kết quả của nam", _sg_so_lieu(_SG_NAM, _SG_NU), so_lieu=True),
-         _y("số liệu kết quả của nữ", _sg_so_lieu(_SG_NU, _SG_NAM), so_lieu=True))),
+        (_y("số liệu kết quả của nam", _sg_so_lieu(_SG_NAM, _SG_NU, "nữ"), so_lieu=True),
+         _y("số liệu kết quả của nữ", _sg_so_lieu(_SG_NU, _SG_NAM, "nam"), so_lieu=True))),
     ("SAGER 2016", "B1.7b"): _g(
         ("ket_qua",), "Báo cáo phân tích theo giới tính dù có hay không thấy khác biệt.",
         (_y("kết quả so sánh nam với nữ, kể cả khi không thấy khác biệt",
             TC.cau_co(TC.HAI_GIOI, r"khác (?:biệt|nhau)|tương tác|chênh|hiệu (?:số|giữa)|tỷ số|so với|interaction|"
                                    r"differ", r"\d")
-            + "|" + TC.cau_co(TC.HAI_GIOI, r"không (?:định trước|đặt trước|có) (?:phép |việc )?(?:so sánh|kiểm định)"),
+            + "|" + TC.cau_co(TC.HAI_GIOI, r"không (?:định trước|đặt trước|có) (?:phép |việc )?(?:so sánh|kiểm định)")
+            + "|" + SG_KHONG_PHAN_TICH,  # không làm được cũng là đã báo cáo; lý do và hệ quả là việc của B1.8b, B1.8c
             so_lieu=True),)),
     ("SAGER 2016", "B1.7c"): _g(
         ("ket_qua",), "Thử nghiệm lâm sàng: báo cáo số người rút lui, bỏ cuộc theo giới tính.",

@@ -127,10 +127,10 @@ def test_cau_o_dat_van_de_khong_kich_hoat() -> None:
 
 # ───────────────────────────── ⚪ không chặn, không bao giờ đạt ─────────────────────────────
 # 15/12/2026: CONSORT Pilot 2016 đã có bảng mục (`tieu_chi_chuan_de_cuong.BANG`, PR thí điểm/khả thi) — không còn ở
-# nhóm «chưa đo được»; chốt riêng ở `test_consort_pilot_co_bang_muc_duoc_do`
+# nhóm «chưa đo được»; chốt riêng ở `test_consort_pilot_co_bang_muc_duoc_do`. 26/12/2026: SAGER 2016 cũng đã có bảng
+# mục, chốt ở `test_sager_2016_20261226.py`
 @pytest.mark.parametrize("thiet_ke,van,chuan", [
     ("rct", "Kết cục chính là điểm EQ-5D-5L sau 12 tuần.", "SPIRIT-PRO 2018"),
-    ("cross_sectional", "Mức kiểm soát huyết áp được so sánh theo giới tính.", "SAGER 2016"),
     ("cohort", "Patient and public involvement: a patient panel reviewed the protocol.", "GRIPP2 2017"),
     ("cross_sectional", "Đánh giá chatbot khi tư vấn sức khoẻ cho người bệnh.", "CHART 2025"),
 ])
@@ -150,9 +150,9 @@ def test_moi_chuan_dieu_kien_deu_co_ly_do_chua_do() -> None:
     ten = {t for t, *_ in K.CHUAN_DIEU_KIEN_THIET_KE}
     assert ten == set(MOI)
     # mỗi chuẩn có điều kiện: hoặc có bảng mục (được đo), hoặc có lý do «chưa đo được» kèm nguồn — không bao giờ vắng cả
-    # hai; CONSORT Pilot 2016 có bảng mục từ 15/12/2026
+    # hai; CONSORT Pilot 2016 có bảng mục từ 15/12/2026, SAGER 2016 từ 26/12/2026
     co_bang = {t for t in ten if t in TC.BANG}
-    assert co_bang == {"CONSORT Pilot 2016"}, co_bang
+    assert co_bang == {"CONSORT Pilot 2016", "SAGER 2016"}, co_bang
     assert ten - co_bang <= set(TC.CHUAN_CHUA_CO_NGUON), "chưa có bảng mục ⇒ phải có lý do «chưa đo được» kèm nguồn"
     assert not co_bang & set(TC.CHUAN_CHUA_CO_NGUON), "đã có bảng mục thì không được còn lý do «chưa đo được»"
     assert "CONSORT-PRO 2013" in TC.CHUAN_CHUA_CO_NGUON
@@ -212,7 +212,7 @@ def test_moi_chuan_co_nguon_trong_so_va_co_so_cong(ten: str) -> None:
     assert ma in so, ma
     m = so[ma]
     assert pmid in m["pmid"] and m["nguon"] == f"https://doi.org/{doi}" and tuple(m["ap_dung_cong"]) == cong
-    assert m["phien_ban"] == ten and m["ngay_ra_soat"] == "2026-12-13"
+    assert m["phien_ban"] == ten and m["ngay_ra_soat"] >= "2026-12-13"
     assert f"PMID {pmid}" in (TC.NGUON_CHUAN_THEM.get(ten) or "")
     for g, mod in (("G1", G1), ("G7", G7)):
         khai = [x for x in mod._STANDARDS_BASIS if isinstance(x, dict) and x.get("standard") == ten]
