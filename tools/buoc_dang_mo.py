@@ -257,7 +257,7 @@ def _ap_so_khoa(gate: str, khoa: Optional[bool], ly: str, mo: Dict[str, str],
 def ghi_chu_tu_choi_khoa(study: str, gate: str, ly: str) -> str:
     """Việc tại khâu bị chuẩn khoá từ chối: hệ làm cho đạt mọi chuẩn (ô 🔴 sửa tại nguồn, ô ⚪ đo cho được) → chup."""
     return (f"chuẩn khoá TỪ CHỐI khoá ({ly}) — việc HỆ: sửa ô 🔴 tại nguồn, đo cho được ô ⚪ "
-            f"(`python3 tools/chuan_khoa.py kiem --study {study} --gate {gate}`), rồi khoá: `python3 tools/so_khoa.py "
+            f"(`python3 tools/chuan_khoa.py kiem --study {study} --cong {gate}`), rồi khoá: `python3 tools/so_khoa.py "
             f"chup --study {study} --ghi --vai he_thong --ma so_khoa`; cổng sau chỉ trình ký khi khâu này đã khoá")
 
 

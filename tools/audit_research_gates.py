@@ -39,6 +39,7 @@ sys.path.insert(0, str(TOOLS))
 
 import cong_song as CS  # noqa: E402
 import gate_contract as GC  # noqa: E402
+import lock_analysis_dataset as LAD  # noqa: E402
 import pipeline_freshness as FRESH  # noqa: E402
 import placeholder_contract as PC  # noqa: E402
 import skill_standards as S  # noqa: E402
@@ -1641,13 +1642,7 @@ def _data_pipeline(meta: Dict[str, Any], study: str,
             "artifact": lock.get("locked_dataset_path"),
             "blockers": lock.get("blockers") or [],
             **_data_step_dependencies("data_lock", signals),
-            "next_action": (
-                f"python3 tools/lock_analysis_dataset.py --study {study} "
-                "--clean-data <df_clean.csv> --query-log <query_log.csv> "
-                "--lock-date <YYYY-MM-DD> --approved-by <PI> --sap-version <x.y> "
-                "--confirm-deidentified --confirm-clean-copy --confirm-no-open-query "
-                "--confirm-sap-locked"
-            ),
+            "next_action": LAD.lenh_mau(study),
         },
     ]
 

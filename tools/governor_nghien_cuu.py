@@ -710,7 +710,7 @@ def do_mot_de_tai(st: str, chay: ChayLenh, cong_chan: Optional[List[Dict[str, An
         for d in out.splitlines():
             if d.strip():
                 kq["viec_he"].append(_viec("capa", f"CAPA đang mở: {d.strip()[:160]}",
-                                           f"python3 tools/capa.py xem --study {st} --ma {d.split()[0]}"))
+                                           f"python3 tools/capa.py xem {d.split()[0]} --study {st}"))
     else:
         kq["khong_do"].append(_viec("capa", f"không đọc được CAPA (mã {rc}) {err.strip()[:120]}"))
     # ⑤ Nhất quán xuyên cổng: lệch cứng ⇒ vỡ chuỗi; lệch mềm/chưa đủ ⇒ việc hệ; cần xem ⇒ người xem.

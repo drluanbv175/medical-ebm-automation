@@ -821,7 +821,7 @@ def lock_dataset(
     return manifest
 
 
-def main() -> int:
+def _bo_doc_tham_so() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Khóa dataset phân tích đã làm sạch cho nghiên cứu y khoa.")
     parser.add_argument("--study", required=True, help="Mã đề tài")
@@ -869,7 +869,27 @@ def main() -> int:
     parser.add_argument("--confirm-audit-trail-reviewed", action="store_true",
                         help="Đã rà soát audit trail (mọi chỉnh sửa có lý do, người, thời điểm) — G5-07")
     parser.add_argument("--max-scan-rows", type=int, default=5000)
-    args = parser.parse_args()
+    return parser
+
+
+_CHO_DIEN = {"--study": "<MÃ>", "--clean-data": "<df_clean.csv>", "--query-log": "<query_log.csv>",
+             "--lock-date": "<YYYY-MM-DD>", "--reviewer-role": "<DATA_MANAGER|PI>",
+             "--reviewer-ref": "<mã-tham-chiếu>", "--sap-version": "<x.y>"}
+
+
+def lenh_mau(study: str = "<MÃ>") -> str:
+    """Câu lệnh khoá dữ liệu đầy đủ, dựng từ chính bộ đọc tham số ở trên nên không lệch cú pháp.
+
+    26/12/2026: ba nơi (kiểm cổng, gói G10, chốt khoá của bước phân tích) tự chép câu lệnh và còn cờ `--approved-by`
+    đã bỏ, thiếu sáu cờ xác nhận ⇒ người khoá dữ liệu chép ra chạy chỉ thấy lỗi cú pháp."""
+    co = [a.option_strings[0] for a in _bo_doc_tham_so()._actions if a.option_strings]
+    dien = {**_CHO_DIEN, "--study": study}
+    return " ".join(["python3 tools/lock_analysis_dataset.py", *(f"{c} {dien[c]}" for c in co if c in dien),
+                     *(c for c in co if c.startswith("--confirm-"))])
+
+
+def main() -> int:
+    args = _bo_doc_tham_so().parse_args()
 
     manifest = lock_dataset(
         args.study,

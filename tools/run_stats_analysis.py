@@ -5150,10 +5150,9 @@ def _require_locked_analysis_dataset(study: str, data_arg: str) -> dict:
         for blocker in blockers:
             print(f"   - {blocker}")
         print("   Khóa dữ liệu bằng:")
-        print("     python tools/lock_analysis_dataset.py --study <MÃ> --clean-data <df_clean.csv> "
-              "--query-log <query_log.csv> --lock-date <YYYY-MM-DD> --approved-by <PI> "
-              "--sap-version <x.y> --confirm-deidentified --confirm-clean-copy "
-              "--confirm-no-open-query --confirm-sap-locked")
+        import lock_analysis_dataset as LAD  # noqa: PLC0415 — chỉ cần khi chưa khoá
+
+        print("     " + LAD.lenh_mau())
         sys.exit(1)
 
     print(f"✓ DATA LOCK: dùng dataset đã khóa ({locked_rel}); checksum khớp.")
