@@ -261,8 +261,8 @@
       "ma": "BCL-BO-DONG",
       "chot": "[Bài bắt chéo 26/12] dòng nói lại đoạn trên không bị bỏ",
       "tep": "tools/run_g7_auto.py",
-      "cu": "            van = van[:dong.start()] + van[dong.end():]\n    return van\n\n\ndef _trich_loi_g7",
-      "moi": "            van = van[:]\n    return van\n\n\ndef _trich_loi_g7",
+      "cu": "            van = van[:dong.start()] + van[dong.end():]\n    hai, tung = ",
+      "moi": "            van = van[:]\n    hai, tung = ",
       "test": "tests/test_doc_bai_bat_cheo_bac_thang_20261224.py::test_bai_bat_cheo_khong_noi_lai_co_mau_va_mo_hinh"
     },
     {

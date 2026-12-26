@@ -9965,8 +9965,8 @@
    "ma": "K18-GRRAS15-NOI",
    "chot": "[K18 GRRAS 15] nhận «tài liệu bổ sung» là nơi cung cấp kết quả chi tiết",
    "tep": "tools/tieu_chi_ban_thao.py",
-   "cu": "NOI_BO_SUNG = r\"tài liệu bổ sung|phụ lục|",
-   "moi": "NOI_BO_SUNG = r\"tài liệu bổ sung khác|phụ lục|",
+   "cu": "NOI_BO_SUNG = (r\"tài liệu bổ sung|",
+   "moi": "NOI_BO_SUNG = (r\"tài liệu bổ sung khác|",
    "test": "tests/test_tron_vong_dong_thuan_20261206.py"
   },
   {
