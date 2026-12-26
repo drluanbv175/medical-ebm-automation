@@ -1618,7 +1618,7 @@
    "pham_vi": "nghien_cuu",
    "chu": "dieu-phoi-nghien-cuu",
    "cong": ["*"],
-   "viec": "giữ hồ sơ đề tài thật ở kho git riêng tư: chặn đưa hồ sơ lên kho công khai (pre-commit), đối chiếu đĩa với kho riêng, chụp phiên bản mới sau năm chốt, lấy lại tệp thiếu (không ghi đè)",
+   "viec": "giữ hồ sơ đề tài thật ở kho git riêng tư: chặn đưa hồ sơ lên kho công khai (pre-commit), đối chiếu đĩa với kho riêng, chụp phiên bản mới sau năm chốt, lấy lại tệp thiếu (không ghi đè); giữ gói của repo gốc có chép nguyên văn hồ sơ ở nhánh goc",
    "nguoi_dung_phu": [],
    "nguoi_kiem": [],
    "chot_kiem": ["tests/test_ho_so_rieng_20261223.py"],
@@ -1899,6 +1899,20 @@
    "nguyen_tac": {
     "tong:kiem_chung": "phần mềm thứ hai độc lập tính lại kết quả",
     "nt:tai_lap": "lệch giữa hai phần mềm bị báo"
+   }
+  },
+  "kiem_chep_ho_so.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "tìm đoạn từ 14 từ liên tiếp chép nguyên văn hồ sơ đề tài thật trong hai repo công khai: dòng đang chờ commit (pre-commit) và mọi tệp đang theo dõi (trước khi đẩy); chỉ in vị trí, không in chữ của hồ sơ",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_kiem_chep_ho_so_20261226.py", ".github/workflows/offline-ci.yml"],
+   "nguyen_tac": {
+    "nt:dao_duc": "câu của đề cương, kế hoạch phân tích và hồ sơ đạo đức của đề tài chưa công bố không ra kho công khai qua gói, nhật ký, phép thử hay chú thích trong mã",
+    "nt:trung_thuc": "máy không có kho riêng thì nói chưa đo được, không báo sạch",
+    "tong:kiem_chung": "đo bằng băm từng chuỗi từ với mọi phiên bản hồ sơ, không dựa vào người viết nhớ đã chép từ đâu"
    }
   },
   "kiem_chi_tiet_he_nghien_cuu.py": {
