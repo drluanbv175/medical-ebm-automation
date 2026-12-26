@@ -1152,6 +1152,110 @@
    "cu": "KHÔNG đề nghị thêm chỉ để đủ SAGER",
    "moi": "nên đề nghị thêm",
    "test": "tests/test_sager_2016_20261226.py::test_ba_agent_duoc_day_dung_khoa_va_dung_lenh_cam"
+  },
+  {
+   "ma": "SG-PLS-SEM",
+   "chot": "[SAGER 27/12] bài PLS-SEM có số của nam cạnh số của nữ",
+   "tep": "tools/gioi_tinh_sager.py",
+   "cu": "    for d in (ul.get(\"pls_sem\") or {}).get(\"duong_dan\") or []:",
+   "moi": "    for d in []:",
+   "test": "tests/test_sager_2016_20261226.py::test_bai_pls_sem_dat_he_so_duong_dan_canh_nhau"
+  },
+  {
+   "ma": "SG-PLS-MUI-TEN",
+   "chot": "[SAGER 27/12] đường dẫn viết bằng mũi tên như bảng của bài",
+   "tep": "tools/gioi_tinh_sager.py",
+   "cu": ".replace('->', '→')",
+   "moi": ".replace('->', '->')",
+   "test": "tests/test_sager_2016_20261226.py::test_bai_pls_sem_dat_he_so_duong_dan_canh_nhau"
+  },
+  {
+   "ma": "SG-KHOI-MOI-PHAI-KHAI",
+   "chot": "[SAGER 27/12] loại ước lượng mới ở G6 phải có chỗ ở câu theo giới tính",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        ra[\"nhan_to\"] = {",
+   "moi": "        ra[\"nhan_to_moi\"] = {",
+   "test": "tests/test_sager_2016_20261226.py::test_moi_khoi_uoc_luong_cua_g6_da_co_cho_o_cau_theo_gioi"
+  },
+  {
+   "ma": "SG-MO-HINH-MOI-PHAI-KHAI",
+   "chot": "[SAGER 27/12] mô hình hồi quy mới ở G6 phải có chỗ ở câu theo giới tính",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "(\"ordinal\", \"thu_tu\"), (\"poisson_pr\", \"poisson_pr\")):",
+   "moi": "(\"ordinal\", \"thu_tu_moi\"), (\"poisson_pr\", \"poisson_pr\")):",
+   "test": "tests/test_sager_2016_20261226.py::test_moi_khoi_uoc_luong_cua_g6_da_co_cho_o_cau_theo_gioi"
+  },
+  {
+   "ma": "SG-DOC-LA-DOC",
+   "chot": "[SAGER 27/12] thay đổi độ dốc không lấy nhầm số của thay đổi mức",
+   "tep": "tools/gioi_tinh_sager.py",
+   "cu": "\"chuoi_thoi_gian.doc\"",
+   "moi": "\"chuoi_thoi_gian.muc\"",
+   "test": "tests/test_sager_2016_20261226.py::test_tung_khoi_uoc_luong_ra_dung_dong[chuoi_thoi_gian]"
+  },
+  {
+   "ma": "SG-MOT-NHANH-PHAN-TRAM",
+   "chot": "[SAGER 27/12] tỷ lệ đáp ứng in bằng phần trăm",
+   "tep": "tools/gioi_tinh_sager.py",
+   "cu": "\"mot_nhanh\", \"ty_le\", \"ci_95_cp\", 100)",
+   "moi": "\"mot_nhanh\", \"ty_le\", \"ci_95_cp\", 1)",
+   "test": "tests/test_sager_2016_20261226.py::test_tung_khoi_uoc_luong_ra_dung_dong[mot_nhanh]"
+  },
+  {
+   "ma": "SG-BO-SUNG-DONG-PHU",
+   "chot": "[SAGER 27/12] phân tích bổ sung chỉ nêu ước lượng chính",
+   "tep": "tools/gioi_tinh_sager.py",
+   "cu": "        if not d.get(\"phu\"):",
+   "moi": "        if True:",
+   "test": "tests/test_sager_2016_20261226.py::test_tung_khoi_uoc_luong_ra_dung_dong[bo_sung]"
+  },
+  {
+   "ma": "SG-BO-SUNG-PHAN-TRAM",
+   "chot": "[SAGER 27/12] tỷ lệ của phân tích bổ sung in bằng phần trăm",
+   "tep": "tools/gioi_tinh_sager.py",
+   "cu": "                   100 if pt else 1)",
+   "moi": "                   1)",
+   "test": "tests/test_sager_2016_20261226.py::test_tung_khoi_uoc_luong_ra_dung_dong[bo_sung]"
+  },
+  {
+   "ma": "SG-BO-SUNG-TEN-TY-LE",
+   "chot": "[SAGER 27/12] tên tỷ lệ của phân tích bổ sung không lặp chữ «tỷ lệ»",
+   "tep": "tools/gioi_tinh_sager.py",
+   "cu": "if pt and not ten.startswith(\"tỷ lệ\") else ten",
+   "moi": "if pt else ten",
+   "test": "tests/test_sager_2016_20261226.py::test_tung_khoi_uoc_luong_ra_dung_dong[bo_sung]"
+  },
+  {
+   "ma": "SG-CHU-HOA-IPTW",
+   "chot": "[SAGER 27/12] tên phương pháp viết hoa giữ nguyên chữ hoa",
+   "tep": "tools/gioi_tinh_sager.py",
+   "cu": "if mh[1:2].islower() else mh",
+   "moi": "if mh else mh",
+   "test": "tests/test_sager_2016_20261226.py::test_tung_khoi_uoc_luong_ra_dung_dong[diem_xu_huong]"
+  },
+  {
+   "ma": "SG-HAI-YEU-TO",
+   "chot": "[SAGER 27/12] thử nghiệm giai thừa nêu đủ hai yếu tố",
+   "tep": "tools/gioi_tinh_sager.py",
+   "cu": "loai = (h[\"thuoc_do\"], SPN._hang_uu_tien(h))",
+   "moi": "loai = ten",
+   "test": "tests/test_sager_2016_20261226.py::test_tung_khoi_uoc_luong_ra_dung_dong[giai_thua]"
+  },
+  {
+   "ma": "SG-KHONG-LAP-CAP",
+   "chot": "[SAGER 27/12] tên cặp so sánh không viết hai lần",
+   "tep": "tools/gioi_tinh_sager.py",
+   "cu": "if h[\"cap\"] and h[\"cap\"] not in ten else \"\"",
+   "moi": "if h[\"cap\"] else \"\"",
+   "test": "tests/test_sager_2016_20261226.py::test_tung_khoi_uoc_luong_ra_dung_dong[giai_thua]"
+  },
+  {
+   "ma": "SG-TEN-SAU-GACH",
+   "chot": "[SAGER 27/12] tên ước lượng bỏ phần tên thiết kế đứng trước dấu gạch",
+   "tep": "tools/gioi_tinh_sager.py",
+   "cu": "h[\"mo_hinh\"].split(\" — \")[-1]",
+   "moi": "h[\"mo_hinh\"]",
+   "test": "tests/test_sager_2016_20261226.py::test_tung_khoi_uoc_luong_ra_dung_dong[di_truyen]"
   }
  ]
 }

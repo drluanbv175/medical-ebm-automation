@@ -11,6 +11,7 @@ phép thử khoá một hành vi:
   · mục chỉ dành cho thử nghiệm theo thiết kế đã khai, không theo chữ «ngẫu nhiên» trong bài;
   · bộ viết chỉ nói điều kế hoạch đã định trước, chủ nhiệm đã khai và G6 đã làm; kế hoạch không định trước phân nhóm
     nam, nữ thì không câu nào được thêm;
+  · loại ước lượng nào của G6 cũng có chỗ ở câu đặt số của nam cạnh số của nữ, hoặc nêu lý do không có;
   · số người rút lui theo giới tính phải cộng khớp với sổ dòng người, và không lộ ô ít người;
   · mức chặn theo đợt chuẩn; bài mẫu giả lập phải đủ cả mục của đợt đang dự thảo.
 
@@ -36,6 +37,7 @@ for _p in (str(ROOT / "tools"), str(ROOT / "tests"), str(ROOT)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+import chay_sap_g6 as CSG  # noqa: E402
 import chuan_bien_the_items as CBT  # noqa: E402
 import de_xuat_g0_g1 as DX  # noqa: E402
 import dot_chuan as DC  # noqa: E402
@@ -712,6 +714,115 @@ def test_chi_neu_mot_loai_uoc_luong_loai_theo_ke_hoach():
         "PR hiệu chỉnh": ((0.88, [0.71, 1.08]), (0.67, [0.46, 0.98]))}
     ds[1]["uoc_luong"].pop("poisson_pr")
     assert list(GTS.theo_gioi({"phan_tich": ds}, _nhan)["uoc_luong"]) == ["OR thô"], "nữ chỉ có số thô thì so số thô"
+
+
+KTC = [0.9, 1.6]
+#: khối ước lượng ở chỉ mục G6 → (một mẫu, các dòng mà câu theo giới tính phải nêu)
+KHOI_G6 = {
+    "or_tho": ({"uoc_luong": 1.25, "ci_95": KTC, "p": 0.2}, {"OR thô": (1.25, KTC)}),
+    "md_tho": ({"uoc_luong": -4.27, "p": 0.09}, {"hiệu số trung bình thô": (-4.27, None)}),
+    "da_bien": ({"OR_adj": 1.25, "CI_95": KTC, "p": 0.2}, {"OR hiệu chỉnh": (1.25, KTC)}),
+    "thu_tu": ({"OR_adj": 1.25, "CI_95": KTC, "p": 0.2}, {"OR hiệu chỉnh": (1.25, KTC)}),
+    "poisson_pr": ({"PR_adj": 1.25, "CI_95": KTC, "p": 0.2}, {"PR hiệu chỉnh": (1.25, KTC)}),
+    "nhom_cap": ({"thuoc_do": "OR", "cap": [{"nhom": "B", "chuan": "A", "uoc_luong": 1.25, "CI_95": KTC, "p": 0.2}]},
+                 {"OR hiệu chỉnh (B so với A)": (1.25, KTC)}),
+    "hr_hieu_chinh": ({"HR": 1.25, "CI_95": KTC, "p": 0.2}, {"HR hiệu chỉnh (Cox)": (1.25, KTC)}),
+    "hr_cap": ({"mo_hinh": "hiệu chỉnh", "cap": [{"nhom": "B", "chuan": "A", "HR": 1.25, "CI_95": KTC, "p": 0.2}]},
+               {"HR hiệu chỉnh (Cox) (B so với A)": (1.25, KTC)}),
+    "ty_le": ([{"cot": "dat", "ty_le": 46.4, "ci_95": [40.9, 52.0]}], {"tỷ lệ `dat`": (46.4, [40.9, 52.0])}),
+    "chan_doan": ({"auc": 0.75, "ci_95": [0.5, 1.0]}, {"AUC": (0.75, [0.5, 1.0])}),
+    "do_lap": ({"uoc_luong": 1.25, "ci_95": KTC, "p": 0.2}, {"β đo lặp": (1.25, KTC)}),
+    "canh_tranh": ({"shr": 1.25, "shr_ci_95": KTC, "p": 0.2, "hiep_bien": ["tuoi"]},
+                   {"SHR hiệu chỉnh (Fine–Gray)": (1.25, KTC)}),
+    "ca_thuan_tap": ({"hr": 1.25, "hr_ci_95": KTC, "p": 0.2, "hr_phu": 1.5, "hr_phu_ci_95": KTC},
+                     {"HR thô (ca–thuần tập, Prentice)": (1.25, KTC)}),
+    "sinh_thai": ({"rr": 1.25, "rr_ci_95": KTC, "p": 0.2, "delta": 10, "rr_qp": 1.5, "rr_qp_ci_95": KTC},
+                  {"IRR nhị thức âm (mỗi 10 đơn vị phơi nhiễm)": (1.25, KTC)}),
+    "giai_thua": ({"hieu_a": 1.25, "ci_a": KTC, "p_a": 0.2, "hieu_b": 1.5, "ci_b": KTC, "p_b": 0.1,
+                   "tuong_tac": 0.1, "ci_tuong_tac": KTC, "p_tuong_tac": 0.8},
+                  {"MD hiệu ứng chính yếu tố A (hồi quy tuyến tính, hiệu chỉnh nền)": (1.25, KTC),
+                   "MD hiệu ứng chính yếu tố B (hồi quy tuyến tính, hiệu chỉnh nền)": (1.5, KTC)}),
+    "di_truyen": ({"or_moi_alen": 1.25, "or_ci_95": KTC, "p": 0.2},
+                  {"OR logistic cộng tính (mỗi bản sao alen thứ yếu)": (1.25, KTC)}),
+    "sccs": ({"irr": 1.25, "irr_ci_95": KTC, "p": 0.2, "cua_so": {"dau": 1, "cuoi": 28}},
+             {"IRR chuỗi ca tự đối chứng (cửa sổ ngày 1–28)": (1.25, KTC)}),
+    "diem_xu_huong": ({"hieu": 0.12, "ci_95": [0.01, 0.2], "p": 0.02, "kieu_ket_cuc": "nhi_phan", "uoc_luong": "ATE",
+                       "rr": 1.25, "rr_ci_95": KTC}, {"RD IPTW (ATE)": (0.12, [0.01, 0.2])}),
+    "nhi_thuc_am": ({"irr": 1.25, "ci_95": KTC, "p": 0.2}, {"IRR thô (nhị thức âm)": (1.25, KTC)}),
+    "dong_thuan": ({"do_chech": 1.25, "ci_95": KTC}, {"độ chệch giữa hai phép đo": (1.25, KTC)}),
+    "mot_nhanh": ({"ty_le": 0.25, "ci_95_cp": [0.125, 0.5]}, {"tỷ lệ đáp ứng": (25.0, [12.5, 50.0])}),
+    "truoc_sau": ({"hieu_tb": 1.25, "ci_95": KTC, "hieu_ty_le": 0.12},
+                  {"hiệu tỷ lệ ghép cặp (sau − trước)": (0.12, KTC),
+                   "hiệu trung bình ghép cặp (sau − trước)": (1.25, KTC)}),
+    "chuoi_thoi_gian": ({"muc": {"uoc_luong": 1.25, "ci_95": KTC}, "doc": {"uoc_luong": 0.12, "ci_95": [0.01, 0.2]}},
+                        {"thay đổi mức ngay sau can thiệp": (1.25, KTC),
+                         "thay đổi độ dốc sau can thiệp (mỗi khoảng đo)": (0.12, [0.01, 0.2])}),
+    "n_cua_1": ({"tb": 1.25, "ci_95": KTC}, {"hiệu trung bình quần thể B − A": (1.25, KTC)}),
+    "gop": ({"rr": 1.25, "ci_95": KTC}, {"RR gộp": (1.25, KTC)}),
+    "mr": ({"ivw": {"beta": 1.25, "ci_95": KTC}}, {"ước lượng nhân quả theo IVW (β)": (1.25, KTC)}),
+    "pls_sem": ({"duong_dan": [{"duong_dan": "GT -> NT", "he_so": 0.282, "ktc": [0.143, 0.427]},
+                               {"duong_dan": "NT -> TT", "he_so": 0.313, "ktc": [0.107, 0.486]}]},
+                {"hệ số đường dẫn GT → NT": (0.282, [0.143, 0.427]),
+                 "hệ số đường dẫn NT → TT": (0.313, [0.107, 0.486])}),
+    "bo_sung": ({"dong": [
+        {"nhan": "OR chung hiệu chỉnh", "kieu": "ty_so", "uoc_luong": 1.25, "ci_95": KTC},
+        {"nhan": "gán đa trị m = 20", "kieu": "ty_so", "uoc_luong": 1.5, "ci_95": KTC, "phu": True},
+        {"nhan": "đã đo UACR", "kieu": "phan_tram", "uoc_luong": 0.25, "ci_95": [0.125, 0.5]},
+        {"nhan": "tỷ lệ có trọng số", "kieu": "phan_tram", "uoc_luong": 0.5, "ci_95": [0.25, 0.75]},
+        {"nhan": "đã điều trị", "kieu": "dem", "tu": 2, "mau": 4}]},
+        {"OR chung hiệu chỉnh": (1.25, KTC), "tỷ lệ đã đo UACR": (25.0, [12.5, 50.0]),
+         "tỷ lệ có trọng số": (50.0, [25.0, 75.0])}),
+}
+#: khối còn lại của chỉ mục, và lý do câu theo giới tính không nêu
+KHONG_NEU = {
+    **dict.fromkeys(("loc", "quy_tac_cum", "n_nguoi", "don_vi_phoi_nhiem", "cach_tinh", "mi_khong_chay"),
+                    "bối cảnh của phân tích, không phải ước lượng"),
+    "du_bao": "một mô hình, hiệu năng ở nam và nữ đọc từ `hieu_nang_theo_nhom`",
+    "gop_mang_luoi": "nhiều phép so trong một mạng lưới, đọc ở bảng riêng",
+    **dict.fromkeys(("kinh_te", "nhan_to"), "chỉ mục không ghi khoảng tin cậy"),
+    **dict.fromkeys(("ban_do", "mo_ta_ca", "delphi", "dinh_tinh"), "đếm hoặc mô tả từng ca, không ước lượng quần thể"),
+}
+
+
+def _khoi_chi_muc() -> set:
+    """Mọi khối mà G6 ghi vào ước lượng của một phân tích, đọc từ mã nguồn của chính các hàm ghi."""
+    ra: set = set()
+    for ham in (CSG._tom_tat_uoc_luong, CSG._uu_tien_gan_da_tri, CSG._uu_tien_gan_da_tri_cox,
+                CSG._uoc_luong_bien_co_hiem):
+        for n in ast.walk(ast.parse(inspect.getsource(ham))):
+            if isinstance(n, ast.Subscript) and isinstance(n.ctx, ast.Store) and getattr(n.value, "id", "") == "ra" \
+                    and isinstance(n.slice, ast.Constant):
+                ra.add(n.slice.value)
+            if isinstance(n, ast.For) and [getattr(x, "id", "") for x in getattr(n.target, "elts", [])] == ["khoa",
+                                                                                                               "nhan"]:
+                ra |= {nhan for _khoa, nhan in ast.literal_eval(n.iter)}  # `ra[nhan]` của ba mô hình hồi quy
+    return ra
+
+
+def _hai_gioi(ul: dict) -> list:
+    return [{**_ty_le(ma, 0, 0, 0), "uoc_luong": ul} for ma in ("NC_nam", "NC_nu")]
+
+
+def test_moi_khoi_uoc_luong_cua_g6_da_co_cho_o_cau_theo_gioi():
+    """CI 27/12/2026: chỉ mục của bài PLS-SEM ghi hệ số đường dẫn mà bộ viết không đọc, nên câu đặt số của nam cạnh số
+    của nữ mất im lặng. Khối mới ở G6 phải vào một trong hai bảng trên."""
+    assert _khoi_chi_muc() == set(KHOI_G6) | set(KHONG_NEU) and not set(KHOI_G6) & set(KHONG_NEU)
+
+
+@pytest.mark.parametrize("khoi", KHOI_G6)
+def test_tung_khoi_uoc_luong_ra_dung_dong(khoi):
+    mau, dong = KHOI_G6[khoi]
+    assert GTS.theo_gioi({"phan_tich": _hai_gioi({khoi: mau})}, _nhan)["uoc_luong"] == {
+        ten: (so, so) for ten, so in dong.items()}
+
+
+def test_bai_pls_sem_dat_he_so_duong_dan_canh_nhau(tmp_path, monkeypatch):
+    ds = _hai_gioi({"pls_sem": KHOI_G6["pls_sem"][0]})
+    van = " ".join(G7.khoi_mo_ta_theo_gioi_g7(_g7(tmp_path, monkeypatch, {"phan_tich": ds})))
+    assert "hệ số đường dẫn GT → NT là 0,282 (95% CI 0,143–0,427) ở nam và 0,282" in van
+    assert "không định trước phép so sánh" in van and "[CẦN THỐNG KÊ" not in van
+    dem = _dem(_cham(_bai(**{"B1.7a nam": van, "B1.7a nữ": "", "B1.7b": ""}), che_do="ban_thao"), *THIEU)
+    assert not {"B1.7a", "B1.7b"} & set(dem)
 
 
 def test_nhieu_ket_cuc_thi_ghep_dung_cap():

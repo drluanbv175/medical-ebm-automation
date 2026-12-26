@@ -23,6 +23,7 @@ import math
 import re
 import sys
 import unicodedata
+from functools import reduce
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, Iterator, List, Mapping, Optional, Tuple
 
@@ -318,21 +319,56 @@ def _cap_nam_nu(nam: List[Mapping[str, Any]], nu: List[Mapping[str, Any]]) \
     return [(_ten(x), x, theo[_ten(x)]) for x in nam if _ten(x) in theo]
 
 
-def _uoc_luong_rieng(x: Mapping[str, Any]) -> Dict[str, Tuple[Any, Any, str]]:
+#: số của một phân nhóm mà hình rừng không vẽ: (tên như bài đã in, khối ở chỉ mục G6, khoá của số, khoá của khoảng tin
+#: cậy 95%, hệ số đổi sang phần trăm)
+_NGOAI_HINH_RUNG: Tuple[Tuple[str, str, str, str, int], ...] = (
+    ("AUC", "chan_doan", "auc", "ci_95", 1),
+    ("độ chệch giữa hai phép đo", "dong_thuan", "do_chech", "ci_95", 1),
+    ("tỷ lệ đáp ứng", "mot_nhanh", "ty_le", "ci_95_cp", 100),
+    ("hiệu tỷ lệ ghép cặp (sau − trước)", "truoc_sau", "hieu_ty_le", "ci_95", 1),
+    ("hiệu trung bình ghép cặp (sau − trước)", "truoc_sau", "hieu_tb", "ci_95", 1),
+    ("thay đổi mức ngay sau can thiệp", "chuoi_thoi_gian.muc", "uoc_luong", "ci_95", 1),
+    ("thay đổi độ dốc sau can thiệp (mỗi khoảng đo)", "chuoi_thoi_gian.doc", "uoc_luong", "ci_95", 1),
+    ("hiệu trung bình quần thể B − A", "n_cua_1", "tb", "ci_95", 1),
+    ("RR gộp", "gop", "rr", "ci_95", 1),
+    ("ước lượng nhân quả theo IVW (β)", "mr.ivw", "beta", "ci_95", 1),
+)
+
+
+def _so_mo_ta(ul: Mapping[str, Any]) -> Iterator[Tuple[str, Any, Any, int]]:
+    """(tên, số, khoảng tin cậy 95%, hệ số đổi sang phần trăm) của một phân nhóm, ngoài các dòng của hình rừng. Tên bắt
+    đầu bằng «tỷ lệ» thì bài in số kèm dấu phần trăm."""
+    for t in ul.get("ty_le") or []:  # chỉ mục G6 đã ghi phần trăm
+        yield f"tỷ lệ `{t.get('cot')}`", t.get("ty_le"), t.get("ci_95"), 1
+    for ten, khoi, so, ci, nhan in _NGOAI_HINH_RUNG:
+        k = reduce(lambda d, khoa: d.get(khoa) or {}, khoi.split("."), ul)
+        yield ten, k.get(so), k.get(ci), nhan
+    for d in (ul.get("pls_sem") or {}).get("duong_dan") or []:
+        yield f"hệ số đường dẫn {str(d.get('duong_dan')).replace('->', '→')}", d.get("he_so"), d.get("ktc"), 1
+    for d in (ul.get("bo_sung") or {}).get("dong") or []:
+        if not d.get("phu"):
+            ten, pt = str(d.get("nhan")), d.get("kieu") == "phan_tram"
+            yield (f"tỷ lệ {ten}" if pt and not ten.startswith("tỷ lệ") else ten, d.get("uoc_luong"), d.get("ci_95"),
+                   100 if pt else 1)
+
+
+def _uoc_luong_rieng(x: Mapping[str, Any]) -> Dict[str, Tuple[Any, Any, Any]]:
     """{thước đo: (ước lượng, khoảng tin cậy 95%, loại)} của một phân nhóm đã chạy; loại rỗng là số mô tả, còn lại là
-    ước lượng hiệu quả hoặc mối liên quan. Tỷ lệ ở chỉ mục G6 đã là phần trăm; hiệu thô ở chỉ mục không kèm khoảng tin
-    cậy (khoảng đó in ở khối của chính phân nhóm)."""
+    ước lượng hiệu quả hoặc mối liên quan, lấy cùng nguồn với hình rừng. Hiệu thô ở chỉ mục không kèm khoảng tin cậy
+    (khoảng đó in ở khối của chính phân nhóm)."""
     import so_sanh_phan_nhom as SPN  # noqa: PLC0415
 
     ul = x.get("uoc_luong") if x.get("trang_thai") == "DA_CHAY" and isinstance(x.get("uoc_luong"), Mapping) else {}
-    ra = {f"tỷ lệ `{t.get('cot')}`": (t.get("ty_le"), t.get("ci_95"), "") for t in ul.get("ty_le") or []}
-    ra["AUC"] = (*((ul.get("chan_doan") or {}).get(k) for k in ("auc", "ci_95")), "")
-    ra["độ chệch giữa hai phép đo"] = (*((ul.get("dong_thuan") or {}).get(k) for k in ("do_chech", "ci_95")), "")
-    ra = {k: v for k, v in ra.items() if v[0] is not None and v[1] and None not in v[1]}
+    ra: Dict[str, Tuple[Any, Any, Any]] = {
+        ten: (nhan * so, [nhan * c for c in ci], "") for ten, so, ci, nhan in _so_mo_ta(ul)
+        if so is not None and ci and None not in ci}
     hang = [h for h in SPN._hang({**x, "uoc_luong": ul}) if all(map(math.isfinite, (h["uoc_luong"], *h["ci_95"])))]
     for h in sorted(hang, key=SPN._hang_uu_tien):
-        loai = f"{h['thuoc_do']} {h['mo_hinh'][:1].lower()}{h['mo_hinh'][1:]}"
-        ra[loai + (f" ({h['cap']})" if h["cap"] else "")] = (h["uoc_luong"], h["ci_95"], loai)
+        # «Giai thừa 2 × 2 — hiệu ứng chính yếu tố A» ⇒ «MD hiệu ứng chính yếu tố A»; «IPTW (ATE)» giữ chữ hoa
+        mh = h["mo_hinh"].split(" — ")[-1]
+        ten = f"{h['thuoc_do']} {mh[:1].lower() + mh[1:] if mh[1:2].islower() else mh}"
+        loai = (h["thuoc_do"], SPN._hang_uu_tien(h))  # hai yếu tố của thử nghiệm giai thừa là cùng một loại
+        ra[ten + (f" ({h['cap']})" if h["cap"] and h["cap"] not in ten else "")] = (h["uoc_luong"], h["ci_95"], loai)
     if (tho := (ul.get("md_tho") or {}).get("uoc_luong")) is not None:
         ra["hiệu số trung bình thô"] = (tho, None, "thô")
     return ra
