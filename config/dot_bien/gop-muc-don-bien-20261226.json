@@ -1,0 +1,157 @@
+{
+ "ghi_chu": "Bảng đơn biến gộp mức thưa theo chuỗi định trước, và phép so trong từng cụm không bị hai chốt đòi hai điều ngược nhau (26/12/2026).",
+ "dot_bien": [
+  {
+   "ma": "GMD-THU-TU",
+   "chot": "[Gộp mức và phép so trong cụm 26/12] gộp từ mức ngoài cùng, không theo thứ tự mã",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "for m in sorted(chuoi, key=lambda m: (-len(chuoi[m]), _khoa_sap(m))):",
+   "moi": "for m in sorted(chuoi, key=_khoa_sap):",
+   "test": "tests/test_gop_muc_don_bien_va_trong_cum_20261226.py::test_gop_theo_chuoi_tu_muc_ngoai_cung"
+  },
+  {
+   "ma": "GMD-MUC-VANG",
+   "chot": "[Gộp mức và phép so trong cụm 26/12] mức nhận chưa có người vẫn được gộp tiếp",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "    chuoi |= {m: _chuoi_gop(dich, m) for c in list(chuoi.values()) for m in c}\n",
+   "moi": "    chuoi |= {}\n",
+   "test": "tests/test_gop_muc_don_bien_va_trong_cum_20261226.py::test_gop_theo_chuoi_tu_muc_ngoai_cung"
+  },
+  {
+   "ma": "GMD-GOM",
+   "chot": "[Gộp mức và phép so trong cụm 26/12] người đã gộp vào mức trung gian đi theo mức đó",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "con.setdefault(d, []).extend([*gom, m])",
+   "moi": "con.setdefault(d, []).extend([m])",
+   "test": "tests/test_gop_muc_don_bien_va_trong_cum_20261226.py::test_gop_theo_chuoi_tu_muc_ngoai_cung"
+  },
+  {
+   "ma": "GMD-CON-THUA",
+   "chot": "[Gộp mức và phép so trong cụm 26/12] mức còn thưa mà không có mức nhận phải được nói ra",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "thua.append(f\"mức {m} còn n = {n} < {toi_thieu}, quy tắc không nêu mức nhận\")",
+   "moi": "thua += []",
+   "test": "tests/test_gop_muc_don_bien_va_trong_cum_20261226.py::test_gop_theo_chuoi_tu_muc_ngoai_cung"
+  },
+  {
+   "ma": "GMD-VONG",
+   "chot": "[Gộp mức và phép so trong cụm 26/12] chuỗi gộp quay vòng bị từ chối",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "elif vong := next((c for m in q[\"dich\"] if m != \"*\" and (c := _chuoi_gop(q[\"dich\"], m))[-1] in c[:-1]), None):",
+   "moi": "elif vong := None:",
+   "test": "tests/test_gop_muc_don_bien_va_trong_cum_20261226.py::test_quy_tac_khong_co_muc_nhan_cuoi_bi_tu_choi"
+  },
+  {
+   "ma": "GMD-DICH-SO",
+   "chot": "[Gộp mức và phép so trong cụm 26/12] mã đích không phải số bị từ chối trước khi chạy",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "elif any(_khoa_sap(_ma(m))[0] for m in q[\"dich\"].values()):",
+   "moi": "elif False:",
+   "test": "tests/test_gop_muc_don_bien_va_trong_cum_20261226.py::test_quy_tac_khong_co_muc_nhan_cuoi_bi_tu_choi"
+  },
+  {
+   "ma": "GMD-BANG",
+   "chot": "[Gộp mức và phép so trong cụm 26/12] bảng đơn biến thực hiện quy tắc gộp",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "    if ch.get(\"gop_muc_thua\"):\n        df, ch, ra[\"gop_muc_thua\"]",
+   "moi": "    if False:\n        df, ch, ra[\"gop_muc_thua\"]",
+   "test": "tests/test_gop_muc_don_bien_va_trong_cum_20261226.py::test_bang_don_bien_gop_truoc_khi_tinh_moi_so"
+  },
+  {
+   "ma": "GMD-THAM-CHIEU",
+   "chot": "[Gộp mức và phép so trong cụm 26/12] nhóm tham chiếu bị gộp thì mức nhận làm tham chiếu",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "tc[b] = int(float(anh[_ma(tc[b])]))",
+   "moi": "tc[b] = tc[b]",
+   "test": "tests/test_gop_muc_don_bien_va_trong_cum_20261226.py::test_nhom_tham_chieu_bi_gop_thi_muc_nhan_lam_tham_chieu"
+  },
+  {
+   "ma": "GMD-BIEN-LA",
+   "chot": "[Gộp mức và phép so trong cụm 26/12] khai gộp cho biến không có trong bảng bị từ chối",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "for b in ch[\"gop_muc_thua\"] if b not in (ch.get(\"yeu_to_phan_loai\") or [])]",
+   "moi": "for b in ch[\"gop_muc_thua\"] if False]",
+   "test": "tests/test_gop_muc_don_bien_va_trong_cum_20261226.py::test_khai_gop_cho_bien_khong_co_trong_bang_bi_tu_choi"
+  },
+  {
+   "ma": "GMD-SAP",
+   "chot": "[Gộp mức và phép so trong cụm 26/12] SAP định ngưỡng mà đặc tả không khai hoặc khai khác là lỗi",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        if khai != [nguong]:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_gop_muc_don_bien_va_trong_cum_20261226.py::test_ke_hoach_dinh_nguong_gop_thi_dac_ta_phai_khai"
+  },
+  {
+   "ma": "GMD-SAP-DAU-CHAM",
+   "chot": "[Gộp mức và phép so trong cụm 26/12] dấu chấm trong «Bảng 3.5» không cắt câu",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "r\"đơn biến(?:[^.;]|(?<=\\d)\\.(?=\\d)){0,160}?",
+   "moi": "r\"đơn biến[^.;]{0,160}?",
+   "test": "tests/test_gop_muc_don_bien_va_trong_cum_20261226.py::test_ke_hoach_dinh_nguong_gop_thi_dac_ta_phai_khai"
+  },
+  {
+   "ma": "GMD-SAP-CAU-KHAC",
+   "chot": "[Gộp mức và phép so trong cụm 26/12] quy tắc ở câu khác không bị gán cho bảng đơn biến",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "r\"đơn biến(?:[^.;]|(?<=\\d)\\.(?=\\d)){0,160}?",
+   "moi": "r\"đơn biến.{0,160}?",
+   "test": "tests/test_gop_muc_don_bien_va_trong_cum_20261226.py::test_cau_khong_noi_ve_bang_don_bien_thi_khong_doi"
+  },
+  {
+   "ma": "GMD-DAY-NOI",
+   "chot": "[Gộp mức và phép so trong cụm 26/12] lệnh kiểm gọi chốt gộp mức",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        loi += kiem_gop_muc_don_bien_sap(ds, hd_so)\n",
+   "moi": "        loi += []\n",
+   "test": "tests/test_gop_muc_don_bien_va_trong_cum_20261226.py::test_ca_ke_hoach_va_dac_ta_qua_cung_mot_lan_kiem"
+  },
+  {
+   "ma": "GMD-G7",
+   "chot": "[Gộp mức và phép so trong cụm 26/12] bản thảo nói mức nào đã gộp",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    ra += _dong_tien_xu_ly_bs({\"gop_muc_thua\": b.get(\"gop_muc_thua\")})\n",
+   "moi": "    ra += []\n",
+   "test": "tests/test_gop_muc_don_bien_va_trong_cum_20261226.py::test_bang_don_bien_gop_truoc_khi_tinh_moi_so"
+  },
+  {
+   "ma": "TRC-MIEN-THIEU-MA",
+   "chot": "[Gộp mức và phép so trong cụm 26/12] phép so trong cụm không bị đòi quy tắc nó không dùng được",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        if bo_sung and ch.get(\"bien_the\") == \"trong_cum\":\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_gop_muc_don_bien_va_trong_cum_20261226.py::test_tach_trong_cum_khong_bi_doi_quy_tac_no_khong_dung_duoc"
+  },
+  {
+   "ma": "TRC-MIEN-HET",
+   "chot": "[Gộp mức và phép so trong cụm 26/12] chỉ miễn vế thiếu mã, quy tắc ít cụm vẫn phải báo",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "for k, v in khai[\"quy_tac\"].items() if k != \"thieu_ma\"})",
+   "moi": "for k, v in khai[\"quy_tac\"].items() if False})",
+   "test": "tests/test_gop_muc_don_bien_va_trong_cum_20261226.py::test_tach_trong_cum_khong_bi_doi_quy_tac_no_khong_dung_duoc"
+  },
+  {
+   "ma": "TRC-DEM-THIEU-MA",
+   "chot": "[Gộp mức và phép so trong cụm 26/12] đếm người thiếu mã cụm rời phép so trong cụm",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "\"so_thieu_ma_cum\": thieu_ma}",
+   "moi": "\"so_thieu_ma_cum\": 0}",
+   "test": "tests/test_gop_muc_don_bien_va_trong_cum_20261226.py::test_phep_so_trong_cum_dem_nguoi_thieu_ma"
+  },
+  {
+   "ma": "TRC-G7-THIEU-MA",
+   "chot": "[Gộp mức và phép so trong cụm 26/12] bản thảo nói số người thiếu mã cụm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if kd.get(\"so_thieu_ma_cum\") else \"\")",
+   "moi": "if False else \"\")",
+   "test": "tests/test_gop_muc_don_bien_va_trong_cum_20261226.py::test_phep_so_trong_cum_dem_nguoi_thieu_ma"
+  },
+  {
+   "ma": "GMD-NHAM-NGUONG",
+   "chot": "[Gộp mức và phép so trong cụm 26/12] ngưỡng gộp của bảng đơn biến không bị đọc nhầm thành ngưỡng chọn mô hình",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "    vb = _GOP_DON_BIEN_RE.sub(\" \", vb)",
+   "moi": "    vb = str(vb)",
+   "test": "tests/test_gop_muc_don_bien_va_trong_cum_20261226.py::test_ca_ke_hoach_va_dac_ta_qua_cung_mot_lan_kiem"
+  }
+ ]
+}

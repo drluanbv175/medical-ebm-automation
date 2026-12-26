@@ -21,7 +21,9 @@ Luật theo họ mô hình (họ do `g6_quality_gate.ho_mo_hinh_tom_tat` nhận 
     Pearson ghi thông tin; mô hình không hội tụ ⇒ vi phạm không có cách xử lý.
   • thứ bậc — Brant (tỷ lệ odds); vi phạm ⇒ SAP định trước tỷ lệ odds từng phần. Từ 07/12/2026 bộ máy CHẠY ĐƯỢC
     (`mo_hinh_po_tung_phan`, cờ `--xu-ly-gia-dinh partial_po`; biến thả = Brant riêng p < 0,05): tóm tắt có khối
-    `ordinal.po_tung_phan` hợp lệ ⇒ đã xử lý; khối lỗi/vắng ⇒ chặn.
+    `ordinal.po_tung_phan` hợp lệ ⇒ đã xử lý; khối lỗi/vắng ⇒ chặn. Từ 26/12/2026 SAP có thể định trước cách khác: giữ
+    kiểm định của mô hình chính bất kể Brant và LUÔN trình bày tỷ số chênh theo từng ngưỡng (mã `or_tung_nguong`, Long
+    2025, PMID 40997285) ⇒ khối `ordinal.or_tung_nguong` phải dùng được KỂ CẢ khi Brant không bác bỏ.
   • Cox — Schoenfeld của biến nhóm (nguy cơ tỷ lệ); vi phạm ⇒ SAP định trước phân tầng/hệ số theo thời gian/RMST. Từ
     07/12/2026 bộ máy chạy (`--xu-ly-gia-dinh cox_thoi_gian`, cox_vi_pham_ph) Cox hệ số theo log t + RMST; đã xử lý khi
     khối `survival.xu_ly_ph` có cách hợp lệ TRÙNG cách SAP định trước (hop_dong_sap.cach_cox_sap). SAP chỉ khai phân
@@ -75,6 +77,7 @@ KET_QUA = ("dat", "vi_pham", "khong_ap_dung", "chua_do", "thong_tin")
 XU_LY: Dict[str, Tuple[str, bool]] = {
     "hc3": ("sai số chuẩn vững HC3", True),
     "partial_po": ("tỷ lệ odds từng phần / logit thứ tự tổng quát", True),
+    "or_tung_nguong": ("giữ mô hình tỷ lệ odds, luôn trình bày tỷ số chênh theo từng ngưỡng", True),
     "cox_thoi_gian": ("Cox phân tầng / hệ số thay đổi theo thời gian / RMST", True),
     "bien_co_hiem": ("phương pháp biến cố hiếm SAP §5", True),
     # 17/12/2026 (loại 10/23): `mo_hinh_sccs` luôn ước lượng mô hình có cửa sổ trước tách riêng (mô hình phụ hoặc chính)
@@ -82,7 +85,7 @@ XU_LY: Dict[str, Tuple[str, bool]] = {
 }
 #: 07/12/2026 — mã cách xử lý truyền tới bộ máy qua cờ `run_stats_analysis --xu-ly-gia-dinh` (đặc tả chay_sap_g6
 #: khoá `tham_so.xu_ly_gia_dinh`). hc3 bộ máy luôn tính; bien_co_hiem có cờ riêng `--bien-co-hiem`.
-XU_LY_QUA_CO = ("partial_po", "cox_thoi_gian")
+XU_LY_QUA_CO = ("partial_po", "cox_thoi_gian", "or_tung_nguong")
 #: cách con của «cox_thoi_gian» bộ máy chạy được khi vi phạm PH là của BIẾN NHÓM (hop_dong_sap.CACH_COX)
 CACH_COX_CHAY = ("tt", "rmst")
 CAN_KIEM = "Cần bác sĩ kiểm chứng."
@@ -212,11 +215,33 @@ def _thu_bac(od: dict) -> List[Dict[str, Any]]:
     if p is None:
         return [_kiem("ordinal", "ty_le_odds", ten, "chua_do", ghi_chu=str(br.get("loi") or "không có p Brant"))]
     canh = "; ".join(br.get("canh_bao") or [])
+    nguong = _tung_nguong(od)
     if p >= NGUONG_P:
-        return [_kiem("ordinal", "ty_le_odds", ten, "dat", f"p = {_so(p)}", ghi_chu=canh)] + _cum("ordinal", od)
-    da, ghi = _po_tung_phan_da_chay(od, canh)
-    return [_kiem("ordinal", "ty_le_odds", ten, "vi_pham", f"p = {_so(p)}", "partial_po", da, ghi)] + \
-        _cum("ordinal", od)
+        return ([_kiem("ordinal", "ty_le_odds", ten, "dat", f"p = {_so(p)}", ghi_chu=canh)] + nguong
+                + _cum("ordinal", od))
+    if nguong:
+        can, da, ghi = "or_tung_nguong", "or_tung_nguong" if nguong[0]["ket_qua"] == "thong_tin" else None, canh
+    else:
+        can, (da, ghi) = "partial_po", _po_tung_phan_da_chay(od, canh)
+    return ([_kiem("ordinal", "ty_le_odds", ten, "vi_pham", f"p = {_so(p)}", can, da, ghi)] + nguong
+            + _cum("ordinal", od))
+
+
+def _tung_nguong(od: dict) -> List[Dict[str, Any]]:
+    """26/12/2026 — dòng «tỷ số chênh theo từng ngưỡng» khi lượt chạy có khối `or_tung_nguong` (SAP định trước): dùng
+    được ⇒ thông tin (kèm Wald mọi ngưỡng bằng nhau); lỗi/rỗng ⇒ CHƯA ĐO ĐƯỢC, kể cả khi Brant không bác bỏ — SAP hứa
+    LUÔN báo."""
+    k = od.get("or_tung_nguong")
+    if not isinstance(k, dict):
+        return []
+    ten = "Tỷ số chênh theo từng ngưỡng (SAP: luôn trình bày kèm)"
+    if k.get("error") or not k.get("results"):
+        return [_kiem("ordinal", "or_tung_nguong", ten, "chua_do",
+                      ghi_chu=f"khối không dùng được: {str(k.get('error') or 'không có kết quả')[:200]}")]
+    w = [(r.get("variable"), _p((r.get("wald_bang_nhau") or {}).get("p"))) for r in k["results"]]
+    return [_kiem("ordinal", "or_tung_nguong", ten, "thong_tin",
+                  "; ".join(f"{v}: mọi ngưỡng bằng nhau p = {_so(x)}" for v, x in w),
+                  ghi_chu="kiểm định chính giữ nguyên ở tỷ số chênh chung, không đổi theo Brant")]
 
 
 def _po_tung_phan_da_chay(od: dict, canh: str) -> Tuple[Optional[str], str]:
@@ -1137,6 +1162,10 @@ def phan_quyet(kiem: List[Dict[str, Any]], sap: Optional[Dict[str, Any]]) -> Tup
                     else:
                         loi.append(f"{dau} — lượt chạy chỉ có {sorted(k.get('cach_da_chay') or []) or 'không cách nào'}"
                                    f" hợp lệ, SAP định trước {sorted(sap_cach) or 'không rõ cách'}")
+    if ("or_tung_nguong" in ((sap or {}).get("xu_ly") or []) and any(k["kiem"] == "ty_le_odds" for k in kiem)
+            and not any(k["kiem"] == "or_tung_nguong" for k in kiem)):
+        loi.append("ordinal · SAP §5 đòi LUÔN trình bày tỷ số chênh theo từng ngưỡng nhưng lượt chạy không có — đặc tả "
+                   "phân tích chính phải khai xu_ly_gia_dinh [\"or_tung_nguong\"] rồi chạy lại")
     if loi:
         return False, loi
     if any(k["ket_qua"] == "chua_do" for k in kiem):

@@ -200,7 +200,7 @@ Thước đo hiệu ứng: ☐ MD (95%CI) ☐ OR (95%CI) ☐ RR (95%CI) ☐ HR (
 Giả định kiểm tra: ___
 Phần mềm + lệnh: ___
 ```
-> **Kết cục chính là MỘT mục thứ tự đơn có khả năng hiệu ứng trần — mặc định mô hình thứ tự (2026-07-07):** khi kết cục chính là một mục Likert/thứ tự ĐƠN (vd một câu hỏi "hài lòng chung" 5 mức, không phải điểm tổng nhiều mục), mô hình phân tích CHÍNH mặc định là **hồi quy thứ tự** (proportional-odds/ordinal logistic — KHÔNG phải hồi quy tuyến tính trên điểm thô), kèm kiểm định giả định tỷ số chênh song song (proportional-odds assumption, vd Brant test); giả định không thỏa → chuyển **partial-proportional-odds** hoặc **generalized ordered logit**. Hồi quy tuyến tính trên điểm thô CHỈ dùng làm phân tích **NHẠY CẢM** có gắn nhãn rõ (SAP §9), không phải phân tích xác nhận chính.
+> **Kết cục chính là MỘT mục thứ tự đơn có khả năng hiệu ứng trần — mặc định mô hình thứ tự (2026-07-07):** khi kết cục chính là một mục Likert/thứ tự ĐƠN (vd một câu hỏi "hài lòng chung" 5 mức, không phải điểm tổng nhiều mục), mô hình phân tích CHÍNH mặc định là **hồi quy thứ tự** (proportional-odds/ordinal logistic — KHÔNG phải hồi quy tuyến tính trên điểm thô), kèm kiểm định giả định tỷ số chênh song song (proportional-odds assumption, vd Brant test); giả định không thỏa → chuyển **partial-proportional-odds** hoặc **generalized ordered logit**. Khuyến nghị từ 26/12/2026: đừng để Brant chọn phép kiểm — giữ tỷ số chênh chung làm kiểm định DUY NHẤT của mục tiêu, và LUÔN trình bày kèm tỷ số chênh theo từng ngưỡng (Long 2025, PMID 40997285: kiểm trước giả định rồi mới chọn phép kiểm làm tăng sai lầm loại I; giả định chỉ quyết định cách MÔ TẢ hiệu ứng). SAP chỉ được mang MỘT trong hai luật; mang cả hai thì `chay_sap_g6.py kiem` báo lỗi. Hồi quy tuyến tính trên điểm thô CHỈ dùng làm phân tích **NHẠY CẢM** có gắn nhãn rõ (SAP §9), không phải phân tích xác nhận chính.
 
 ### SAP §5 — Phân tích ĐA BIẾN cho Mục tiêu 2 (nếu có)
 ```
@@ -308,6 +308,12 @@ tới τ = …» (τ định trước, không thì quy tắc mặc định survR
 chặn — phân tầng chỉ xử lý được hiệp biến được phân tầng. Agent này là NGƯỜI KIỂM của `tools/gia_dinh_mo_hinh.py` (sổ
 công cụ): đối chiếu mục «Giả định của mô hình chính (SAP §5)» trong `G6_SAP_ket_qua.md` với đúng ô §5 đã khoá —
 cách xử lý máy ghi «đã áp dụng» phải là cách SAP định trước, không phải cách chọn sau khi xem dữ liệu.
+**Ba phép thêm 26/12/2026 — viết vào SAP thì đặc tả G6 phải khai, thiếu là LỖI:** (a) «dù Brant ra sao, luôn trình bày
+kèm tỷ số chênh theo từng ngưỡng, khoảng tin cậy bootstrap 1.000 lần» ⇒ phân tích chính khai `xu_ly_gia_dinh:
+["or_tung_nguong"]` và `so_lap_nguong: 1000`; (b) tương quan trong mẫu có cụm: viết «khoảng tin cậy bootstrap theo cụm»
+⇒ `tuong_quan` khai `cum`, không có giá trị p (nói rõ xét điểm ước lượng hay cận dưới khi so với ngưỡng); (c) «Box–Tidwell»
+cho mô hình logistic hai mức ⇒ một phân tích `loai_bo_sung: chan_doan_logistic` (kèm hiệu chuẩn nội bộ). VIF, Box–Tidwell,
+hiệu chuẩn là phép BÁO CÁO: SAP viết thẳng «không dùng để bỏ biến hay đổi dạng biến», không viết lửng «thì xử lý».
 
 ### SAP §9 — Phân tích nhạy cảm
 ```

@@ -1,0 +1,253 @@
+{
+ "ghi_chu": "Ba phép kế hoạch phân tích hứa mà G6 chưa chạy được (26/12/2026): tỷ số chênh theo từng ngưỡng không phụ thuộc Brant, khoảng tin cậy theo cụm của tương quan, Box–Tidwell và hiệu chuẩn nội bộ của mô hình logistic hai mức.",
+ "dot_bien": [
+  {
+   "ma": "ORN-CUM",
+   "chot": "[Phép theo SAP 26/12] bootstrap lấy lại cả cụm, không lấy từng người",
+   "tep": "tools/mo_hinh_po_tung_phan.py",
+   "cu": "vi_tri = [np.flatnonzero(nhom == g) for g in range(G)] if G else None\n",
+   "moi": "vi_tri, G = None, None\n",
+   "test": "tests/test_or_tung_nguong_20261226.py::test_ktc_theo_cum_rong_hon_va_lap_lai_duoc"
+  },
+  {
+   "ma": "ORN-HONG",
+   "chot": "[Phép theo SAP 26/12] quá 5% lần lặp hỏng thì không báo khoảng tin cậy",
+   "tep": "tools/mo_hinh_po_tung_phan.py",
+   "cu": "        if hong > TY_LE_LAP_HONG * so_lap:\n",
+   "moi": "        if hong > so_lap:\n",
+   "test": "tests/test_or_tung_nguong_20261226.py::test_lan_lap_hong_qua_5_phan_tram_thi_khong_bao"
+  },
+  {
+   "ma": "ORN-MOT-CUM",
+   "chot": "[Phép theo SAP 26/12] một cụm thì không có khoảng tin cậy theo cụm",
+   "tep": "tools/mo_hinh_po_tung_phan.py",
+   "cu": "        if G < 2:\n            return {\"error\": f\"cột cụm chỉ có",
+   "moi": "        if G < 1:\n            return {\"error\": f\"cột cụm chỉ có",
+   "test": "tests/test_or_tung_nguong_20261226.py::test_khong_du_dieu_kien_thi_loi"
+  },
+  {
+   "ma": "ORN-LUON",
+   "chot": "[Phép theo SAP 26/12] «vi phạm thì báo theo ngưỡng» không phải luật «luôn»",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "rf\"luôn{_TRONG_MD}{{0,160}}?{_OR_TUNG_NGUONG}|\"",
+   "moi": "rf\"{_OR_TUNG_NGUONG}|\"",
+   "test": "tests/test_or_tung_nguong_20261226.py::test_bo_doc_phan_biet_hai_kieu_xu_ly"
+  },
+  {
+   "ma": "ORN-CACH-TINH",
+   "chot": "[Phép theo SAP 26/12] tên mô hình từng phần chỉ nói cách tính thì không phải luật đổi mô hình",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "        xu_ly.remove(\"partial_po\")\n",
+   "moi": "        pass\n",
+   "test": "tests/test_or_tung_nguong_20261226.py::test_bo_doc_phan_biet_hai_kieu_xu_ly"
+  },
+  {
+   "ma": "ORN-HAI-LUAT",
+   "chot": "[Phép theo SAP 26/12] kế hoạch có hai luật cho cùng giả định thì báo lỗi",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "    if {\"or_tung_nguong\", \"partial_po\"} <= sap_xl:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_or_tung_nguong_20261226.py::test_dac_ta_lech_ke_hoach_thi_loi"
+  },
+  {
+   "ma": "ORN-CHINH",
+   "chot": "[Phép theo SAP 26/12] phân tích chính phải khai luật mà kế hoạch viết",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        if (\"or_tung_nguong\" in sap_xl and pt.get(\"vai\") == \"chinh\"",
+   "moi": "        if (False and pt.get(\"vai\") == \"chinh\"",
+   "test": "tests/test_or_tung_nguong_20261226.py::test_dac_ta_lech_ke_hoach_thi_loi"
+  },
+  {
+   "ma": "ORN-SO-LAP",
+   "chot": "[Phép theo SAP 26/12] số lần lặp phải đúng con số của kế hoạch",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        elif \"or_tung_nguong\" in khai and lap_sap is not None and lap != (lap_sap or lap or 0):\n",
+   "moi": "        elif False:\n",
+   "test": "tests/test_or_tung_nguong_20261226.py::test_dac_ta_lech_ke_hoach_thi_loi"
+  },
+  {
+   "ma": "ORN-G6-THIEU",
+   "chot": "[Phép theo SAP 26/12] G6 chặn khi kế hoạch đòi mà lượt chạy không có khối, kể cả khi Brant không bác bỏ",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "    if (\"or_tung_nguong\" in ((sap or {}).get(\"xu_ly\") or [])",
+   "moi": "    if (False and ((sap or {}).get(\"xu_ly\") or [])",
+   "test": "tests/test_or_tung_nguong_20261226.py::test_g6_van_doi_khoi_khi_brant_khong_bac_bo"
+  },
+  {
+   "ma": "ORN-G6-LOI",
+   "chot": "[Phép theo SAP 26/12] khối lỗi là chưa đo được, không phải thông tin",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "        return [_kiem(\"ordinal\", \"or_tung_nguong\", ten, \"chua_do\",\n",
+   "moi": "        return [_kiem(\"ordinal\", \"or_tung_nguong\", ten, \"thong_tin\",\n",
+   "test": "tests/test_or_tung_nguong_20261226.py::test_g6_dat_khi_co_khoi_va_chan_khi_thieu_hoac_loi"
+  },
+  {
+   "ma": "ORN-DAY-RSA",
+   "chot": "[Phép theo SAP 26/12] lệnh chạy truyền cờ xuống mô hình thứ tự",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "                           if \"or_tung_nguong\" in xu_ly_gia_dinh_cli(args.xu_ly_gia_dinh) else None,",
+   "moi": "                           if False else None,",
+   "test": "tests/test_tuong_quan_theo_cum_chan_doan_logistic_20261226.py::test_chay_tron_tu_dac_ta_toi_tom_tat"
+  },
+  {
+   "ma": "ORN-G7",
+   "chot": "[Phép theo SAP 26/12] bản thảo in bảng theo từng ngưỡng",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        s3 += _khoi_or_tung_nguong_g7(tt[\"ordinal\"].get(\"or_tung_nguong\"), N)\n",
+   "moi": "        s3 += []\n",
+   "test": "tests/test_or_tung_nguong_20261226.py::test_ban_thao_in_bang_theo_nguong_va_noi_ro_kiem_dinh_chinh"
+  },
+  {
+   "ma": "ORN-G7-TB",
+   "chot": "[Phép theo SAP 26/12] các ngưỡng khác nhau rõ thì nói tỷ số chênh chung chỉ là trung bình",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "           if PPO.khac_nhau_theo_nguong(k) else\n",
+   "moi": "           if False else\n",
+   "test": "tests/test_or_tung_nguong_20261226.py::test_ban_thao_in_bang_theo_nguong_va_noi_ro_kiem_dinh_chinh"
+  },
+  {
+   "ma": "TQC-CUM",
+   "chot": "[Phép theo SAP 26/12] lấy lại cả cụm, không lấy từng người",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "    ma = pd.factorize(d[\"_cum\"].astype(str))[0] if cum_dung else np.arange(n)\n",
+   "moi": "    ma = np.arange(n)\n",
+   "test": "tests/test_tuong_quan_theo_cum_chan_doan_logistic_20261226.py::test_tuong_quan_theo_cum_cung_uoc_luong_ktc_rong_hon_khong_p"
+  },
+  {
+   "ma": "TQC-KHONG-P",
+   "chot": "[Phép theo SAP 26/12] không báo p của phép kiểm coi người bệnh độc lập",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "        return {khoa: he_so, \"p\": None,",
+   "moi": "        return {khoa: he_so, \"p\": 0.01,",
+   "test": "tests/test_tuong_quan_theo_cum_chan_doan_logistic_20261226.py::test_tuong_quan_theo_cum_cung_uoc_luong_ktc_rong_hon_khong_p"
+  },
+  {
+   "ma": "TQC-HONG",
+   "chot": "[Phép theo SAP 26/12] quá 5% lần lặp hỏng thì nói lý do, không báo khoảng",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "        if bs[\"hong\"] > TRAN_LAP_HONG * lap:\n",
+   "moi": "        if bs[\"hong\"] > lap:\n",
+   "test": "tests/test_tuong_quan_theo_cum_chan_doan_logistic_20261226.py::test_khong_uoc_luong_duoc_thi_noi_ly_do_khong_bao_khoang"
+  },
+  {
+   "ma": "TQC-MOT-CUM",
+   "chot": "[Phép theo SAP 26/12] dưới hai cụm thì không báo khoảng",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "    if cum_dung and (len(vi_tri) < 2 or nk.get(\"khong_ktc\")):\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_tuong_quan_theo_cum_chan_doan_logistic_20261226.py::test_khong_uoc_luong_duoc_thi_noi_ly_do_khong_bao_khoang"
+  },
+  {
+   "ma": "TQC-THIEU-CUM",
+   "chot": "[Phép theo SAP 26/12] số lần lặp khai mà không có cột cụm là lỗi",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "    if loai == \"tuong_quan\" and not ch.get(\"cum\") and {\"so_lap\", \"hat_giong\"} & set(ch):\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_tuong_quan_theo_cum_chan_doan_logistic_20261226.py::test_cau_hinh_tuong_quan_sai_bi_bat"
+  },
+  {
+   "ma": "TQC-SAP",
+   "chot": "[Phép theo SAP 26/12] kế hoạch viết khoảng tin cậy theo cụm thì đặc tả phải khai cụm",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        elif bo_sung == \"tuong_quan\" and (ch.get(\"cum\") or any(\n",
+   "moi": "        elif bo_sung == \"tuong_quan\" and (ch.get(\"cum\") and any(\n",
+   "test": "tests/test_tuong_quan_theo_cum_chan_doan_logistic_20261226.py::test_sap_doi_khoang_tin_cay_theo_cum_thi_tuong_quan_phai_khai"
+  },
+  {
+   "ma": "TQC-G7",
+   "chot": "[Phép theo SAP 26/12] bản thảo không in p khi khoảng tin cậy theo cụm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        return cau if bs else f\"{cau}, p = {_pbs(x.get('p'))}\"\n",
+   "moi": "        return f\"{cau}, p = {_pbs(x.get('p'))}\"\n",
+   "test": "tests/test_tuong_quan_theo_cum_chan_doan_logistic_20261226.py::test_ban_thao_noi_ro_cach_lay_khoang_va_vi_sao_khong_co_p"
+  },
+  {
+   "ma": "CDL-CONG-1",
+   "chot": "[Phép theo SAP 26/12] biến có trị 0 thì cộng 1 trước khi lấy logarit",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "        cong = 1 if x.min() == 0 else 0\n",
+   "moi": "        cong = 1\n",
+   "test": "tests/test_tuong_quan_theo_cum_chan_doan_logistic_20261226.py::test_box_tidwell_khop_r_doc_lap_va_theo_cum"
+  },
+  {
+   "ma": "CDL-CUM",
+   "chot": "[Phép theo SAP 26/12] sai số theo cụm",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "    kieu = ({\"cov_type\": \"cluster\", \"cov_kwds\": {\"groups\": pd.factorize(ma)[0]}} if cum and g_ps >= 2 else\n",
+   "moi": "    kieu = ({} if cum and g_ps >= 2 else\n",
+   "test": "tests/test_tuong_quan_theo_cum_chan_doan_logistic_20261226.py::test_box_tidwell_khop_r_doc_lap_va_theo_cum"
+  },
+  {
+   "ma": "CDL-T",
+   "chot": "[Phép theo SAP 26/12] phân phối t với số cụm trừ một bậc tự do",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "            return float(2 * stats.t.sf(abs(float(m.params[ten]) / se), g - 1))\n",
+   "moi": "            return float(2 * stats.norm.sf(abs(float(m.params[ten]) / se)))\n",
+   "test": "tests/test_tuong_quan_theo_cum_chan_doan_logistic_20261226.py::test_box_tidwell_khop_r_doc_lap_va_theo_cum"
+  },
+  {
+   "ma": "CDL-AM",
+   "chot": "[Phép theo SAP 26/12] biến có trị âm thì nói không tính được",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "        if x.min() < 0 or x.nunique() < 3:\n",
+   "moi": "        if x.nunique() < 3:\n",
+   "test": "tests/test_tuong_quan_theo_cum_chan_doan_logistic_20261226.py::test_bien_khong_lay_logarit_duoc_thi_noi_ro"
+  },
+  {
+   "ma": "CDL-EPV",
+   "chot": "[Phép theo SAP 26/12] dưới ngưỡng của kế hoạch thì không chạy",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "    if ch.get(\"nguong_epv\") and it < float(ch[\"nguong_epv\"]) * k:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_tuong_quan_theo_cum_chan_doan_logistic_20261226.py::test_it_bien_co_thi_khong_chay_theo_ke_hoach_hoac_canh_bao"
+  },
+  {
+   "ma": "CDL-CAN-CU",
+   "chot": "[Phép theo SAP 26/12] chỉ được «không chạy» khi đặc tả khai ngưỡng",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "    if ts.get(\"loai_bo_sung\") == \"chan_doan_logistic\" and ch.get(\"nguong_epv\"):\n",
+   "moi": "    if ts.get(\"loai_bo_sung\") == \"chan_doan_logistic\":\n",
+   "test": "tests/test_tuong_quan_theo_cum_chan_doan_logistic_20261226.py::test_it_bien_co_thi_khong_chay_theo_ke_hoach_hoac_canh_bao"
+  },
+  {
+   "ma": "CDL-SAP",
+   "chot": "[Phép theo SAP 26/12] kế hoạch nêu Box–Tidwell mà không phân tích nào làm là lỗi",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        loi += kiem_box_tidwell_sap(ds, hd_so)\n",
+   "moi": "        loi += []\n",
+   "test": "tests/test_tuong_quan_theo_cum_chan_doan_logistic_20261226.py::test_chay_tron_tu_dac_ta_toi_tom_tat"
+  },
+  {
+   "ma": "CDL-SAP-PHU-DINH",
+   "chot": "[Phép theo SAP 26/12] «không dùng Box–Tidwell» không phải lời hứa",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "if not any(\"tidwell\" in x and not _KHONG_TIDWELL_RE.search(x) for x in",
+   "moi": "if not any(\"tidwell\" in x for x in",
+   "test": "tests/test_tuong_quan_theo_cum_chan_doan_logistic_20261226.py::test_dac_ta_phai_lam_phep_ma_sap_neu_va_khai_bien_nhieu_muc"
+  },
+  {
+   "ma": "CDL-NHIEU-MUC",
+   "chot": "[Phép theo SAP 26/12] biến nhiều mức phải khai phân loại",
+   "tep": "tools/nhom_nhieu_muc.py",
+   "cu": "    if loai_pt in (\"vif\", \"chan_doan_logistic\"):\n",
+   "moi": "    if loai_pt in (\"vif\",):\n",
+   "test": "tests/test_tuong_quan_theo_cum_chan_doan_logistic_20261226.py::test_dac_ta_phai_lam_phep_ma_sap_neu_va_khai_bien_nhieu_muc"
+  },
+  {
+   "ma": "CDL-HINH-NOI-BO",
+   "chot": "[Phép theo SAP 26/12] hình nội bộ không in chỉ số luôn đẹp",
+   "tep": "tools/hinh_g6.py",
+   "cu": "int(ch.get(\"so_nhom\") or 10), ngon_ngu, noi_bo=True)",
+   "moi": "int(ch.get(\"so_nhom\") or 10), ngon_ngu)",
+   "test": "tests/test_tuong_quan_theo_cum_chan_doan_logistic_20261226.py::test_hinh_hieu_chuan_dung_mo_hinh_cua_bang"
+  },
+  {
+   "ma": "CDL-CHU-NOI-BO",
+   "chot": "[Phép theo SAP 26/12] chữ của hình nội bộ chỉ nói độ lệch",
+   "tep": "tools/bieu_do_chan_doan.py",
+   "cu": "    if noi_bo:\n        chu = (",
+   "moi": "    if False:\n        chu = (",
+   "test": "tests/test_tuong_quan_theo_cum_chan_doan_logistic_20261226.py::test_hinh_noi_bo_khong_in_chi_so_luon_dep"
+  }
+ ]
+}

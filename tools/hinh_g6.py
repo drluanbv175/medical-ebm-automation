@@ -16,6 +16,7 @@ CÙNG quần thể phân tích (dữ liệu khoá + biến phái sinh đã duy�
   kết cục liên tục (phân tích chính)      → bốn đồ thị chẩn đoán hồi quy tuyến tính
   thời gian + biến cố                     → Kaplan–Meier (+ log(−log S) cho phân tích chính có nhóm)
   tỷ lệ mô tả (ty_le)                     → cột tỷ lệ các chỉ số
+  chẩn đoán mô hình logistic hai mức      → hiệu chuẩn trên chính mẫu phân tích
   đặc thù: chẩn đoán → ROC + phân bố + Fagan · dự báo → hiệu chuẩn + ROC + DCA · gộp → forest (+ phễu khi ≥ 10, bỏ
   từng nghiên cứu) · kinh tế → mặt phẳng CE + CEAC (CÙNG các lần lặp bootstrap, cùng hạt giống của G6)
 Thêm: forest ước lượng thô/hiệu chỉnh từ chỉ mục G6; kiểu dữ liệu thiếu của các biến phân tích chính; cuối cùng kiểm
@@ -345,6 +346,21 @@ def _ve_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Callable, 
     def _them(loai: str, mo_ta: str):
         ra.append({"tep": f"{THU_MUC}/{_ten_tep(pid, loai)}.png", "loai": loai, "mo_ta": mo_ta})
         return thu_muc / _ten_tep(pid, loai)
+
+    if ts.get("loai_bo_sung") == "chan_doan_logistic":
+        import bieu_do_chan_doan as CD  # noqa: PLC0415
+        import phan_tich_sap_bo_sung as PSB  # noqa: PLC0415
+
+        ch = ts.get("cau_hinh") or {}
+        df = nap(study, PSB.cot_can("chan_doan_logistic", ch), loc)
+        kq = PSB.chan_doan_logistic(df, ch)
+        if kq.get("khong_chay"):
+            return [{"loai": "hieu-chuan", "trang_thai": "KHONG_CAN", "ly_do": kq["khong_chay"]["ly_do"]}]
+        mh = PSB.khop_logistic_chan_doan(df, ch)  # đúng mô hình, đúng người của bảng
+        CD.ve_hieu_chuan(mh["y"].to_numpy(), mh["khop"](mh["X"])[0].predict().astype(float),
+                         _them("hieu-chuan", "Hiệu chuẩn trên mẫu phân tích của mô hình logistic hai mức"), "",
+                         int(ch.get("so_nhom") or 10), ngon_ngu, noi_bo=True)
+        return ra
 
     dac_thu = ts.get("loai_dac_thu")
     if dac_thu:

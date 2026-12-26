@@ -312,7 +312,7 @@ def _kiem_bo_sung(loai_pt: str, ch: dict, loc, loai: dict, dong) -> list[str]:
     """Lỗi khai biến của một phân tích `loai_bo_sung` (cấu hình riêng, không có `hiep_bien_so`)."""
     pl = [*(ch.get("phan_loai") or []), *(ch.get("hiep_bien_phan_loai") or [])]
     cov = ch.get("covariates") if isinstance(ch.get("covariates"), list) else []
-    if loai_pt == "vif":
+    if loai_pt in ("vif", "chan_doan_logistic"):
         cov = ch.get("bien") if isinstance(ch.get("bien"), list) else []
     if not cov:
         return []  # bảng chéo, tỷ lệ, tương quan…: không có mô hình hồi quy

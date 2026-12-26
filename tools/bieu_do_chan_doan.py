@@ -427,8 +427,10 @@ def ve_pr(y, xs: Dict[str, Any], dich: Path, ngon_ngu: str = "vi", so_loai: int 
 
 
 def ve_hieu_chuan(y, p, dich: Path, ten: str = "", so_nhom: int = 10, ngon_ngu: str = "vi", so_loai: int = 0,
-                  cua_bang: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    """`cua_bang` = {"auc", "ci_95"} của thống kê C ở bảng kết quả ⇒ hình in đúng hai số ấy (`_auc_cua_bang`)."""
+                  cua_bang: Optional[Dict[str, Any]] = None, noi_bo: bool = False) -> Dict[str, Any]:
+    """`cua_bang` = {"auc", "ci_95"} của thống kê C ở bảng kết quả ⇒ hình in đúng hai số ấy (`_auc_cua_bang`).
+    `noi_bo` (26/12/2026) = chẩn đoán mô hình giải thích trên chính mẫu dựng mô hình ⇒ chỉ in độ lệch so với đường
+    lowess: O/E, chặn và độ dốc hiệu chuẩn ở đó luôn là 1, 0 và 1, in ra dễ bị đọc thành bằng chứng mô hình tốt."""
     import numpy as np  # noqa: PLC0415
 
     BC.kiem_ngon_ngu(ngon_ngu)
@@ -451,8 +453,9 @@ def ve_hieu_chuan(y, p, dich: Path, ten: str = "", so_nhom: int = 10, ngon_ngu: 
     gy = [n["quan_sat"] for n in h["nhom"]]
     ax.errorbar(gx, gy, yerr=BC.do_dai_ktc(gy, *zip(*(n["ktc"] for n in h["nhom"]), strict=True)),
                 fmt="s", ms=4, color="#a23b2a", ecolor="#a23b2a", elinewidth=0.8, capsize=2.5,
-                label=(f"{len(h['nhom'])} nhóm theo nguy cơ dự báo (KTC 95%)" if ngon_ngu == "vi" else
-                       f"{len(h['nhom'])} risk groups (95% CI)"))
+                label=(f"{len(h['nhom'])} nhóm theo {'xác suất' if noi_bo else 'nguy cơ'} dự báo (KTC 95%)"
+                       if ngon_ngu == "vi" else
+                       f"{len(h['nhom'])} {'predicted-probability' if noi_bo else 'risk'} groups (95% CI)"))
     ax.set_xlim(lo, hi)
     ax.set_ylim(lo, hi)
     ax.tick_params(labelbottom=False)
@@ -467,6 +470,10 @@ def ve_hieu_chuan(y, p, dich: Path, ten: str = "", so_nhom: int = 10, ngon_ngu: 
            (f"Độ dốc hiệu chuẩn = {v(h['do_doc'])} ({v(h['do_doc_ktc'][0])}; {v(h['do_doc_ktc'][1])})" if ngon_ngu ==
             "vi" else f"Calibration slope = {v(h['do_doc'])} ({v(h['do_doc_ktc'][0])}; {v(h['do_doc_ktc'][1])})"),
            f"Emax = {v(h['emax'], 3)}; Eavg = {v(h['eavg'], 3)}"]
+    if noi_bo:
+        chu = ([f"Lệch trung bình (Eavg) = {v(h['eavg'], 3)}", f"Lệch lớn nhất (Emax) = {v(h['emax'], 3)}"]
+               if ngon_ngu == "vi" else
+               [f"Mean deviation (Eavg) = {v(h['eavg'], 3)}", f"Largest deviation (Emax) = {v(h['emax'], 3)}"])
     HH.o_chu(ax, "\n".join(chu), "upper left", fontsize=7.6)
     ax.legend(loc="lower right", frameon=False, fontsize=7.6)
     if ten:
@@ -485,12 +492,16 @@ def ve_hieu_chuan(y, p, dich: Path, ten: str = "", so_nhom: int = 10, ngon_ngu: 
     axh.spines["left"].set_visible(False)
     vi = ngon_ngu == "vi"
     n_co, n_khong = (BC.so_dem(int((y == v).sum()), ngon_ngu) for v in (1, 0))
-    axh.text(0.99, 0.98, f"có kết cục (n = {n_co})" if vi else f"with outcome (n = {n_co})",
-             transform=axh.transAxes, ha="right", va="top", fontsize=7)
-    axh.text(0.99, 0.02, f"không có kết cục (n = {n_khong})" if vi else f"without outcome (n = {n_khong})",
-             transform=axh.transAxes, ha="right", va="bottom", fontsize=7)
+    # kết cục thường gặp ⇒ cột dồn về bên phải và nhãn nhóm đè lên cột: đặt nhãn ở phía ít người hơn (26/12/2026)
+    ba, tong = len(c1) // 3, c1 + c0
+    vt, canh = (0.01, "left") if tong[-ba:].sum() > tong[:ba].sum() else (0.99, "right")
+    axh.text(vt, 0.98, f"có kết cục (n = {n_co})" if vi else f"with outcome (n = {n_co})",
+             transform=axh.transAxes, ha=canh, va="top", fontsize=7)
+    axh.text(vt, 0.02, f"không có kết cục (n = {n_khong})" if vi else f"without outcome (n = {n_khong})",
+             transform=axh.transAxes, ha=canh, va="bottom", fontsize=7)
     BC.dinh_dang_truc(axh, ngon_ngu, "x", nd=1)
-    axh.set_xlabel("Nguy cơ dự báo" if ngon_ngu == "vi" else "Predicted risk")
+    axh.set_xlabel(("Xác suất dự báo" if noi_bo else "Nguy cơ dự báo") if vi else
+                   ("Predicted probability" if noi_bo else "Predicted risk"))
     h.update({"loai": "hieu_chuan", "ngon_ngu": ngon_ngu, "so_dong_loai_vi_thieu": so_loai,
               "ghi_chu": "Chỉ số như rms::val.prob; CITL ước lượng với độ dốc cố định 1 (offset). Hiệu chuẩn trên "
                          "chính mẫu phát triển mô hình luôn đẹp — cần kiểm định nội (bootstrap) hoặc ngoài. Cần bác sĩ "

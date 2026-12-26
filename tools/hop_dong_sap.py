@@ -1201,6 +1201,10 @@ def da_so_sanh_sap(sap8: str) -> Dict[str, Any]:
 
 # ─── §5 «Giả định» (v5, 05/12/2026 — G6-AUTO-15, NTC-G6-6; SAMPL, Lang & Altman 2015, PMID 25441757) ───
 NHAN_GIA_DINH = "Giả định"
+#: một ký tự trong CÙNG mệnh đề — dấu chấm giữa hai chữ số («1.000 lần») không kết thúc mệnh đề
+_TRONG_MD = r"(?:[^.;\n]|\.(?=\d))"
+_OR_TUNG_NGUONG = (r"(?:tỷ\s+số\s+chênh|tỷ\s+lệ\s+odds|odds\s+ratio|(?<![a-z])c?or(?![a-z]))" + _TRONG_MD
+                   + r"{0,60}?(?:từng|mỗi)\s+ngưỡng")
 #: cách XỬ LÝ khi giả định của mô hình chính bị vi phạm mà SAP có thể định trước — mã ↔ cụm chữ (casefold, giữ dấu để
 #: dùng chung `bi_phu_dinh`). Mã là hợp đồng với `gia_dinh_mo_hinh.XU_LY` (bộ máy G6 đã/chưa chạy được cách xử lý đó).
 XU_LY_GIA_DINH: Dict[str, re.Pattern] = {
@@ -1209,6 +1213,10 @@ XU_LY_GIA_DINH: Dict[str, re.Pattern] = {
     # vi phạm tỷ lệ odds (Brant) ⇒ tỷ lệ odds từng phần / logit thứ tự tổng quát
     "partial_po": re.compile(r"partial\s+proportional|generali[sz]ed\s+ordered|gologit"
                              r"|tỷ\s*(?:lệ|số)\s+(?:odds|chênh)\s+(?:tương\s+xứng\s+)?(?:từng|một)\s+phần"),
+    # 26/12/2026: giữ kiểm định của mô hình tỷ lệ odds BẤT KỂ Brant và LUÔN trình bày tỷ số chênh theo từng ngưỡng (Long
+    # 2025, PMID 40997285). «Luôn» phải đứng cùng mệnh đề: «vi phạm thì báo OR theo từng ngưỡng» là luật khác
+    "or_tung_nguong": re.compile(rf"luôn{_TRONG_MD}{{0,160}}?{_OR_TUNG_NGUONG}|"
+                                 rf"{_OR_TUNG_NGUONG}{_TRONG_MD}{{0,160}}?luôn"),
     # vi phạm nguy cơ tỷ lệ (Schoenfeld) ⇒ phân tầng / hệ số thay đổi theo thời gian / RMST
     "cox_thoi_gian": re.compile(r"phân\s+tầng|strata|stratif|tương\s+tác\s+(?:với\s+)?(?:log\s*)?(?:thời\s+gian|time)"
                                 r"|time[\s-]?varying|thay\s+đổi\s+theo\s+thời\s+gian|(?<![a-z])rmst(?![a-z])"),
@@ -1232,6 +1240,11 @@ CACH_COX: Dict[str, re.Pattern] = {
 }
 
 
+#: «vi phạm/bác bỏ/không thoả … ⇒ tỷ lệ odds từng phần» trong CÙNG mệnh đề: luật đổi mô hình theo kết quả Brant
+_PPO_KHI_VI_PHAM_RE = re.compile(r"(?:vi\s+phạm|bác\s+bỏ|không\s+(?:thoả|thỏa|đạt|giữ))" + _TRONG_MD + r"{0,200}?(?:"
+                                 + XU_LY_GIA_DINH["partial_po"].pattern + ")")
+
+
 def cach_cox_sap(nguyen_van: Optional[str]) -> List[str]:
     """Các cách xử lý vi phạm PH SAP §5 định trước, từ `gia_dinh.nguyen_van` của hợp đồng (bộ đọc DUY NHẤT — G6 không dò
     chữ SAP). Cụm đứng sau phủ định của CÙNG mệnh đề không tính (như `gia_dinh_sap`)."""
@@ -1250,6 +1263,10 @@ def gia_dinh_sap(sap5: str) -> Dict[str, Any]:
     cf = van.casefold()
     xu_ly = sorted(ma for ma, mau in XU_LY_GIA_DINH.items()
                    if any(not bi_phu_dinh(cf, m.start()) for m in mau.finditer(cf)))
+    if {"or_tung_nguong", "partial_po"} <= set(xu_ly) and not _PPO_KHI_VI_PHAM_RE.search(cf):
+        # 26/12/2026: tên mô hình từng phần chỉ nói CÁCH TÍNH tỷ số chênh theo ngưỡng, không phải luật «vi phạm thì đổi
+        # mô hình». Có cả hai luật thật thì giữ cả hai mã để `chay_sap_g6 kiem` từ chối (kết luận tuỳ người chạy)
+        xu_ly.remove("partial_po")
     return {"nguyen_van": _sach(van)[:600] or None, "xu_ly": xu_ly, "o_trong": not van}
 
 

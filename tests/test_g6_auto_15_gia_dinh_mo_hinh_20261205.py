@@ -107,8 +107,9 @@ def test_ma_xu_ly_bo_may_khop_bo_doc():
     # bộ máy G6 chạy được HC3 + biến cố hiếm + (07/12/2026) tỷ lệ odds từng phần + xử lý vi phạm PH (Cox theo log t,
     # RMST); mọi mã chạy được qua cờ phải là mã chạy được
     # + (17/12/2026, loại 10/23) chuỗi ca tự đối chứng: mô hình có cửa sổ trước phơi nhiễm tách riêng
+    # + (26/12/2026) mô hình thứ tự: giữ kiểm định chính, luôn kèm tỷ số chênh từng ngưỡng (Long 2025, PMID 40997285)
     assert {m for m, (_t, chay) in GD.XU_LY.items() if chay} == {"hc3", "bien_co_hiem", "partial_po", "cox_thoi_gian",
-                                                                 "sccs_cua_so_truoc"}
+                                                                 "sccs_cua_so_truoc", "or_tung_nguong"}
     assert set(GD.XU_LY_QUA_CO) <= {m for m, (_t, chay) in GD.XU_LY.items() if chay}
 
 
