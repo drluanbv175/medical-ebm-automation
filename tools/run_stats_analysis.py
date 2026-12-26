@@ -5965,9 +5965,9 @@ def main():
             sys.exit(1)
         df_mh = ap_don_vi_phoi_nhiem(df, args.group, args.don_vi_phoi_nhiem)
         od = ordinal_model(df_mh, args.outcome, args.group, covariates_mh, cot_cum,
-                           po_tung_phan="partial_po" in xu_ly_gia_dinh_cli(args.xu_ly_gia_dinh), nhom_gia=nhom_gia,
                            or_tung_nguong={"so_lap": args.so_lap_nguong, "hat_giong": args.hat_giong}
-                           if "or_tung_nguong" in xu_ly_gia_dinh_cli(args.xu_ly_gia_dinh) else None)
+                           if "or_tung_nguong" in xu_ly_gia_dinh_cli(args.xu_ly_gia_dinh) else None,
+                           po_tung_phan="partial_po" in xu_ly_gia_dinh_cli(args.xu_ly_gia_dinh), nhom_gia=nhom_gia)
         if args.don_vi_phoi_nhiem:
             od["don_vi_phoi_nhiem"] = {"cot": args.group, "don_vi": args.don_vi_phoi_nhiem,
                                        "dien_giai": f"OR cho MỖI {args.don_vi_phoi_nhiem:g} đơn vị «{args.group}»"}

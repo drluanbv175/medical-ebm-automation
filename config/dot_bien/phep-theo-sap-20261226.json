@@ -85,8 +85,8 @@
    "ma": "ORN-DAY-RSA",
    "chot": "[Phép theo SAP 26/12] lệnh chạy truyền cờ xuống mô hình thứ tự",
    "tep": "tools/run_stats_analysis.py",
-   "cu": "                           if \"or_tung_nguong\" in xu_ly_gia_dinh_cli(args.xu_ly_gia_dinh) else None)",
-   "moi": "                           if False else None)",
+   "cu": "                           if \"or_tung_nguong\" in xu_ly_gia_dinh_cli(args.xu_ly_gia_dinh) else None,",
+   "moi": "                           if False else None,",
    "test": "tests/test_tuong_quan_theo_cum_chan_doan_logistic_20261226.py::test_chay_tron_tu_dac_ta_toi_tom_tat"
   },
   {
