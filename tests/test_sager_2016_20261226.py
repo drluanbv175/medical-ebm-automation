@@ -104,8 +104,8 @@ def test_bo_doc_bang_goc_khong_doan():
     assert vi_tri["B1.7b"] == CBT.SAGER_2016_VI_TRI["B1.7b"] and vi_tri["B2.12"] == CBT.SAGER_2016_VI_TRI["B2.12"]
     thieu_mot = [d for d in _B2 if "Question 5?" not in d]
     la = [d.replace("Ethics", "Ethics\tnội dung lạ") for d in _B2]
-    for b1, b2 in ((_B1[:-2] + [""], _B2), (_B1, thieu_mot), (_B1, la)):
-        with pytest.raises(ValueError):
+    for b1, b2, loi in ((_B1[:-2] + [""], _B2, "Bảng 1 có 9 mục"), (_B1, thieu_mot, "Bảng 2 có"), (_B1, la, "hàng lạ")):
+        with pytest.raises(ValueError, match=loi):  # lời báo phải chỉ đúng bảng sai
             SCB.doc_sager("\n".join([*b1, "Lời giữa", "", *b2]))
 
 
@@ -220,6 +220,8 @@ def test_muc_co_dieu_kien_cua_de_cuong():
     assert _dem(_cham(_de_cuong(**mot)), *THIEU) == {"B1.4"}
     ten = _de_cuong(ten="HIỆU QUẢ CỦA TIN NHẮN Ở PHỤ NỮ TĂNG HUYẾT ÁP", **mot)
     assert _cham(ten)["B1.4"].thieu == ["tóm tắt nêu giới tính"], "tên và tóm tắt là hai chỗ riêng"
+    bia = ten.replace("# TÓM TẮT", "Đối tượng: phụ nữ từ 40 tuổi.\n\n# TÓM TẮT", 1)
+    assert _cham(bia)["B1.4"].thieu == ["tóm tắt nêu giới tính"], "lời ở trang bìa không thay cho tóm tắt"
     assert _dem(_cham(ten.replace("tin nhắn nhắc thuốc.", "tin nhắn ở phụ nữ.", 1)), *THIEU) == set()
 
 
@@ -265,6 +267,7 @@ def test_bo_tung_cau_bai_bao_thi_dung_muc_do_thieu(bo):
     ("Đích huyết áp dưới 140/90 mmHg ở nam và ở nữ.", "", ["nam", "nữ"]),
     ("Chênh lệch giữa nam và nữ là 1,2 (95% CI 0,9–1,5).", "", ["nam", "nữ"]),                 # số của chênh lệch
     ("Mẫu có 120 nam và 80 nữ.", "", ["nam", "nữ"]),                                           # cơ cấu mẫu
+    ("Nam chiếm 60,0% và nữ chiếm 40,0% mẫu.", "", ["nam", "nữ"]),
     ("| Giới: nam, n (%) | 120 (60%) |", "| Giới: nữ, n (%) | 80 (40%) |", ["nam", "nữ"]),
     ("| Nam | 0,88 (0,71–1,08) |", "| Nữ | 0,67 (0,46–0,98) |", []),
     ("Tỷ lệ là 46,4% (95% CI 40,9–52,0%) ở nam và 54,1% (95% CI 45,3–62,7%) ở nữ.", "", []),
@@ -733,6 +736,16 @@ def test_chu_nhiem_gia_lap_khai_dung_kich_ban_co_phan_nhom():
         assert ("ly_do_loai_co_thai" in k) is loai, t
     with pytest.raises(KeyError, match="chưa khai chủ đề"):
         GGT.chu_de("kich_ban_moi", {"kich_ban_moi": {}})
+
+
+def test_loi_khai_theo_tieu_chuan_loai_cua_chinh_kich_ban():
+    kb = copy.deepcopy(GL.KICH_BAN["rct_nhi_phan"])
+    chu_de = GGT.chu_de("rct_nhi_phan", GL.KICH_BAN)
+    co = GGT.khoi(chu_de, kb)
+    assert co["ly_do_loai_co_thai"] and co["dao_duc"] == GGT.DAO_DUC_CO_THAI
+    kb["pi"]["G1"]["exclusion_criteria"] = ["Suy tim nặng"]
+    khong = GGT.khoi(chu_de, kb)
+    assert "ly_do_loai_co_thai" not in khong and khong["dao_duc"] == GGT.DAO_DUC_CHUNG
 
 
 def test_bien_the_khong_giu_loi_khai_cua_kich_ban_goc():

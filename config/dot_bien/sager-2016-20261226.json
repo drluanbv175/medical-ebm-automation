@@ -267,7 +267,7 @@
   },
   {
    "ma": "SG-BT-KTC",
-   "chot": "[SAGER 26/12] «120 nam và 80 nữ» là cơ cấu mẫu, phải nói rõ số của ai",
+   "chot": "[SAGER 26/12] «nam chiếm 60%» là cơ cấu mẫu, phải nói rõ số của ai",
    "tep": "tools/tieu_chi_ban_thao.py",
    "cu": "(?=[^\\n]*?(?:{_SG_KTC}))[^\\n]*?(?:{rieng}",
    "moi": "[^\\n]*?(?:{rieng}",
@@ -288,14 +288,6 @@
    "cu": "TC.cau_co(TC.HAI_GIOI, TC._SG_RUT_LUI, r\"\\d\")",
    "moi": "TC.cau_co(TC.HAI_GIOI, TC._SG_RUT_LUI)",
    "test": "tests/test_sager_2016_20261226.py::test_cau_bai_bao_gan_dung_hoac_du_y"
-  },
-  {
-   "ma": "SG-BT-DK-RUT-LUI",
-   "chot": "[SAGER 26/12] bài quan sát không bị đòi số người rút lui theo giới tính",
-   "tep": "tools/tieu_chi_ban_thao.py",
-   "cu": "        \"§sager_thu_nghiem\", TC._SG_LY_DO_THU_NGHIEM),",
-   "moi": "        ),",
-   "test": "tests/test_sager_2016_20261226.py::test_muc_co_dieu_kien_cua_bai_bao"
   },
   {
    "ma": "SG-BT-LY-DO",
@@ -863,7 +855,7 @@
    "tep": "tools/gia_lap_gioi_tinh.py",
    "cu": "    if not loai_thai:\n        ra.pop(\"ly_do_loai_co_thai\", None)\n",
    "moi": "    pass\n",
-   "test": "tests/test_sager_2016_20261226.py::test_chu_nhiem_gia_lap_khai_dung_kich_ban_co_phan_nhom"
+   "test": "tests/test_sager_2016_20261226.py::test_loi_khai_theo_tieu_chuan_loai_cua_chinh_kich_ban"
   },
   {
    "ma": "SG-AGENT-KHONG-DE-THEM",

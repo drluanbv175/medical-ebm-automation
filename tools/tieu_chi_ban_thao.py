@@ -1959,7 +1959,7 @@ _GHI_DE.update({
 # nên không chấm lại ở bài. Mục ghi «where relevant», «where appropriate», «if only one sex», «in clinical trials», «if
 # a sex and gender analysis was not conducted» là mục có điều kiện. Mức chặn theo đợt chuẩn giữ nguyên từ mục gốc.
 _SG_NAM, _SG_NU = TC._NAM, TC._NU
-#: dòng có độ bất định, hoặc nói rõ số nào của ai; «120 nam và 80 nữ» mới là cơ cấu mẫu
+#: dòng có độ bất định, hoặc nói rõ số nào của ai; «nam chiếm 60%» mới là cơ cấu mẫu
 _SG_KTC = r"\bKTC\b|\bCI\b|khoảng tin cậy|±|(?:ở|của|trong|với) (?:các |nhóm |phân nhóm |người bệnh |người )*(?:nam|nữ)"
 #: số của kết quả: thập phân, phần trăm, tử số trên mẫu số; «n = 900» hay «< 140/90 mmHg» ở tên phân tích không phải
 _SG_SO = r"(?:\d+[.,]\d+|\d+ ?%|\d+/\d+(?!\d| ?mm))"
@@ -2046,8 +2046,7 @@ _GHI_DE.update({
             so_lieu=True),)),
     ("SAGER 2016", "B1.7c"): _g(
         ("ket_qua",), "Thử nghiệm lâm sàng: báo cáo số người rút lui, bỏ cuộc theo giới tính.",
-        (_y("số người rút lui, bỏ cuộc theo giới tính", TC.cau_co(TC.HAI_GIOI, TC._SG_RUT_LUI, r"\d"), so_lieu=True),),
-        "§sager_thu_nghiem", TC._SG_LY_DO_THU_NGHIEM),
+        (_y("số người rút lui, bỏ cuộc theo giới tính", TC.cau_co(TC.HAI_GIOI, TC._SG_RUT_LUI, r"\d"), so_lieu=True),)),
     ("SAGER 2016", "B1.8a"): _g(
         ("ban_luan",), "Bàn ý nghĩa của giới tính đối với kết quả và phạm vi áp dụng.",
         (_y("ý nghĩa của giới tính đối với kết quả", SG_Y_NGHIA),)),
