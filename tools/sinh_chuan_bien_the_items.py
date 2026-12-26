@@ -24,6 +24,13 @@ Chuẩn đã chép (đối chiếu giấy phép 02/12/2026, công cụ PubMed `g
     dòng). Bảng này ghi phần kèm dấu hai chấm («Introduction:»), chủ đề kèm dấu chú thích †/‡ (mục CONSORT đã sửa/giữ
     nguyên) và KHÔNG có hàng phần «Title and abstract» ⇒ bộ đọc bỏ «:», bỏ †‡ khỏi tên chủ đề, và lấy chủ đề «Title»/
     «Abstract» làm tên phần.
+  - SAGER 2016 — Heidari S et al. Res Integr Peer Rev 2016;1:2 (PMID 29451543; PMC5793986; DOI
+    10.1186/s41073-016-0007-6), CC BY 4.0, «© The Author(s) 2016» (nguồn pmc; đối chiếu 26/12/2026 cùng công cụ) — nhất
+    quán. Phần mở rộng CÓ ĐIỀU KIỆN, không phải biến thể thiết kế, nhưng cùng kênh nguồn nên nằm chung bộ sinh. Bài
+    gốc KHÔNG đánh số mục ⇒ mã do hệ đặt theo vị trí trong bảng: B1.<hàng> cho Bảng 1 (khuyến cáo theo chương của bài
+    báo; ô nhiều câu tách a, b, c vì mỗi câu có điều kiện áp dụng riêng) và B2.<ý> cho Bảng 2 ở Phụ lục 2 (câu hỏi tự
+    kiểm khi lập đề cương). `SAGER_2016_VI_TRI` ghi vị trí đọc được của từng mã. Bản đính chính 2024 (PMID 39707570,
+    CC BY-NC-ND) đọc 26/12/2026: chỉ bổ sung báo cáo phản biện bị sót, không đổi mục nào ⇒ không chép.
 KHÔNG chép (chỉ mã mục, chủ đề ngắn tiếng Anh, tiêu chí do hệ viết — ở `tieu_chi_chuan_de_cuong.py`):
   - STROBE-MR 2021: bài statement JAMA (PMID 34698778) không có bản PMC mở; bản E&E BMJ 2021;375:n2233 (PMID
     34702754; PMC8546498) có khối CC BY 4.0 nhưng dòng bản quyền ghi «No commercial re-use» — MÂU THUẪN ⇒ theo tiền lệ
@@ -75,6 +82,16 @@ NGUON: Dict[str, Tuple[str, str, str, str, int, str, str]] = {
                           "crossover trials",
                           37, "CONSORT_CROSSOVER_2019_ITEMS", "CONSORT crossover 2019 Table 1"),
 }
+
+#: SAGER 2016 (26/12/2026): hai bảng, bố cục riêng ⇒ bộ đọc riêng (`doc_sager`). (khoá, PMCID, PMID, DOI, tiền tố tiêu
+#: đề Bảng 1, tiền tố tiêu đề Bảng 2, số mục kỳ vọng của từng bảng, tên biến dữ liệu, chú thích)
+SAGER_KHOA = "SAGER"
+SAGER_NGUON = ("PMC5793986", "29451543", "10.1186/s41073-016-0007-6",
+               "Table 1 Sex and Gender Equity in Research (SAGER) guidelines",
+               "Table 2 Authors’ checklist for gender-sensitive reporting", (12, 12), "SAGER_2016_ITEMS",
+               "SAGER 2016 Bảng 1 và Bảng 2 (Phụ lục 2)")
+#: hàng nhóm của Bảng 1 SAGER chỉ dẫn sang các hàng theo chương — không phải mục
+_SAGER_HANG_DAN = "Recommendations per section of the article"
 
 #: dấu chú thích sau tên chủ đề (Dwan 2019: † mục CONSORT đã sửa, ‡ giữ nguyên) — không thuộc tên chủ đề
 _DAU_CHU_THICH_CHU_DE = re.compile(r"[\u2020\u2021]+$")
@@ -144,6 +161,77 @@ def muc_bang_4_cot(hang: List[List[str]]) -> List[Tuple[str, str, str, str]]:
     return ra
 
 
+def hang_bang(toan_van: str, tieu_de: str) -> List[List[str]]:
+    """Mọi hàng (danh sách ô) của bảng KHÔNG có hàng tiêu đề cột: từ dòng trống sau tiêu đề tới dòng trống kế tiếp.
+    Gạch đầu dòng «•» của ô nhiều ý nằm ở dòng riêng, không có TAB đứng trước — vẫn là một hàng."""
+    i = toan_van.find(tieu_de)
+    if i < 0:
+        raise ValueError(f"không thấy bảng «{tieu_de[:60]}…»")
+    than = toan_van[i:].split("\n\n", 2)
+    if len(than) < 2 or not than[1].strip():
+        raise ValueError(f"bảng «{tieu_de[:60]}…» không có hàng")
+    return [[_sach(o) for o in d.split("\t")] for d in than[1].split("\n") if d.strip()]
+
+
+def tach_cau(o: str) -> List[str]:
+    """Các câu của một ô (tách ở dấu chấm + chữ hoa) — mỗi câu của Bảng 1 SAGER có điều kiện áp dụng riêng."""
+    return [c.strip() for c in re.split(r"(?<=\.)\s+(?=[A-Z])", o) if c.strip()]
+
+
+def doc_sager(toan_van: str) -> Tuple[List[Tuple[str, str, str, str]], Dict[str, str]]:
+    """([(mã, phần, chủ đề, nguyên văn)], {mã: vị trí trong bài}) từ hai bảng của Heidari 2016.
+
+    Bảng 1: gạch đầu dòng dưới «General principles» là một mục mỗi gạch; hàng theo chương là một mục, ô nhiều câu tách
+    a, b, c. Bảng 2: mỗi dấu ✓ là một ý dưới tên nhóm. Sai bố cục ⇒ ValueError (không đoán)."""
+    _pmc, _pmid, _doi, td1, td2, ky_vong, _bien, _ct = SAGER_NGUON
+    ra: List[Tuple[str, str, str, str]] = []
+    vi_tri: Dict[str, str] = {}
+
+    def them(ma: str, phan: str, chu_de: str, van: str, cho: str) -> None:
+        ra.append((ma, phan, chu_de, van))
+        vi_tri[ma] = f"SAGER {ma}: {cho}"
+
+    so, phan = 0, ""
+    for o in hang_bang(toan_van, td1):
+        dau, noi_dung = o[0], (o[1] if len(o) > 1 else "")
+        if dau.startswith("•"):
+            if phan != "General principles":
+                raise ValueError(f"gạch đầu dòng ngoài «General principles»: {dau[:60]!r}")
+            so += 1
+            them(f"B1.{so}", phan, phan, dau.lstrip("• ").strip(), f"Bảng 1, hàng «{phan}», gạch đầu dòng {so}")
+        elif not noi_dung:
+            if dau not in ("General principles", _SAGER_HANG_DAN):
+                raise ValueError(f"hàng lạ của Bảng 1: {dau[:60]!r}")
+            phan = dau
+        else:
+            if dau not in PHAN_LON:
+                raise ValueError(f"Bảng 1 có chương lạ: {dau[:60]!r}")
+            so += 1
+            cau = tach_cau(noi_dung)
+            for k, c in enumerate(cau):
+                them(f"B1.{so}" + (chr(ord("a") + k) if len(cau) > 1 else ""), dau, dau, c,
+                     f"Bảng 1, hàng «{dau}»" + (f", câu {k + 1}" if len(cau) > 1 else ""))
+    if len(ra) != ky_vong[0]:
+        raise ValueError(f"Bảng 1 có {len(ra)} mục, kỳ vọng {ky_vong[0]}")
+    so, phan = 0, ""
+    for o in hang_bang(toan_van, td2):
+        noi_dung = o[1] if len(o) > 1 else ""
+        if noi_dung.startswith("✓"):
+            if not phan or o[0]:
+                raise ValueError(f"ý của Bảng 2 không nằm dưới tên nhóm: {o!r}")
+            so += 1
+            them(f"B2.{so}", phan, phan, noi_dung.lstrip("✓ ").strip(), f"Bảng 2 (Phụ lục 2), nhóm «{phan}», ý {so}")
+        elif o[0].startswith("Source:"):
+            break
+        elif o[0] and not noi_dung:
+            phan = o[0].rstrip("✓ ").strip()
+        else:
+            raise ValueError(f"hàng lạ của Bảng 2: {o!r}")
+    if len(ra) != sum(ky_vong):
+        raise ValueError(f"Bảng 2 có {len(ra) - ky_vong[0]} ý, kỳ vọng {ky_vong[1]}")
+    return ra, vi_tri
+
+
 def doc_giay_phep(thu_muc: Path) -> Dict[str, str]:
     """{PMCID: chuỗi giấy phép} từ `giay_phep_mcp.json` (kết quả `get_copyright_status`)."""
     d = json.loads((thu_muc / TEP_GIAY_PHEP).read_text(encoding="utf-8"))
@@ -166,7 +254,8 @@ def la_cc_nhat_quan(phep: str) -> bool:
 
 
 def doc_tat_ca(thu_muc: Path) -> Tuple[Dict[str, list], Dict[str, str], Dict[str, str], List[str]]:
-    """(dữ liệu theo khoá, giấy phép theo khoá, sha256 tệp nguồn theo khoá, lỗi)."""
+    """(dữ liệu theo khoá, giấy phép theo khoá, sha256 tệp nguồn theo khoá, lỗi). Khoá `SAGER_KHOA` mang cặp (mục, vị
+    trí trong bài)."""
     du: Dict[str, list] = {}
     phep: Dict[str, str] = {}
     bam: Dict[str, str] = {}
@@ -192,6 +281,19 @@ def doc_tat_ca(thu_muc: Path) -> Tuple[Dict[str, list], Dict[str, str], Dict[str
         bam[khoa] = hashlib.sha256(p.read_bytes()).hexdigest()
         if len(du[khoa]) != ky_vong:
             loi.append(f"{khoa}: {len(du[khoa])} dòng, kỳ vọng {ky_vong} — bố cục nguồn có thể đã đổi")
+    p = thu_muc / f"mcp_{SAGER_NGUON[0]}.json"
+    phep[SAGER_KHOA] = gp.get(SAGER_NGUON[0], "")
+    if not p.is_file():
+        loi.append(f"{SAGER_KHOA}: thiếu {p.name}")
+    elif not la_cc_nhat_quan(phep[SAGER_KHOA]):
+        loi.append(f"{SAGER_KHOA}: giấy phép không phải Creative Commons nhất quán ({phep[SAGER_KHOA][:80]!r}) — không "
+                   "chép")
+    else:
+        try:
+            du[SAGER_KHOA] = list(doc_sager(doc_toan_van(p, SAGER_NGUON[0])))
+            bam[SAGER_KHOA] = hashlib.sha256(p.read_bytes()).hexdigest()
+        except (OSError, ValueError) as e:
+            loi.append(f"{SAGER_KHOA}: {e}")
     return du, phep, bam, loi
 
 
@@ -207,14 +309,24 @@ def dung_mo_dun(du: Dict[str, list], phep: Dict[str, str], bam: Dict[str, str]) 
         "#: giấy phép theo chuẩn (chuỗi từ get_copyright_status)",
         f"GIAY_PHEP = {phep!r}",
         "#: chuẩn → (PMCID, PMID, DOI, sha256 tệp JSON nguồn)",
-        "NGUON = " + repr({k: (NGUON[k][0], NGUON[k][1], NGUON[k][2], bam[k]) for k in NGUON}),
+        "NGUON = " + repr({**{k: (NGUON[k][0], NGUON[k][1], NGUON[k][2], bam[k]) for k in NGUON},
+                           SAGER_KHOA: (*SAGER_NGUON[:3], bam[SAGER_KHOA])}),
         "",
     ]
     for khoa, (_pmc, _pmid, _doi, _td, _kv, bien, chu_thich) in NGUON.items():
         dong += [f"# {chu_thich}: (mã, phần, chủ đề, nguyên văn)", f"{bien} = ("]
         dong += [f"    {tuple(x)!r}," for x in du[khoa]]
         dong += [")", ""]
-    dong += ["assert (" + "\n        and ".join(f"len({NGUON[k][5]}) == {len(du[k])}" for k in NGUON) + ")", ""]
+    muc, vi_tri = du[SAGER_KHOA]
+    bien, chu_thich = SAGER_NGUON[6], SAGER_NGUON[7]
+    dong += [f"# {chu_thich}: (mã, phần, chủ đề, nguyên văn)", f"{bien} = ("]
+    dong += [f"    {tuple(x)!r}," for x in muc]
+    dong += [")", "", "#: vị trí trong bài của từng mã SAGER (bài gốc không đánh số mục)", "SAGER_2016_VI_TRI = {"]
+    dong += [f"    {ma!r}: {cho!r}," for ma, cho in vi_tri.items()]
+    dong += ["}", ""]
+    dem = [f"len({NGUON[k][5]}) == {len(du[k])}" for k in NGUON]
+    dem += [f"len({bien}) == {len(muc)}", f"[x[0] for x in {bien}] == list(SAGER_2016_VI_TRI)"]
+    dong += ["assert (" + "\n        and ".join(dem) + ")", ""]
     return "\n".join(dong)
 
 
@@ -227,6 +339,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     for k in NGUON:
         if k in du:
             print(f"{k}: {len(du[k])} dòng · giấy phép {phep.get(k, '')[:70]}")
+    if SAGER_KHOA in du:
+        print(f"{SAGER_KHOA}: {len(du[SAGER_KHOA][0])} mục · giấy phép {phep.get(SAGER_KHOA, '')[:70]}")
     if loi:
         print("KHÔNG ghi:\n  " + "\n  ".join(loi))
         return 1

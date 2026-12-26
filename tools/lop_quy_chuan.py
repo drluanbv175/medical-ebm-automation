@@ -100,6 +100,9 @@ MAU: Dict[str, List[re.Pattern]] = {
     "EU-GMP-ANNEX-11": [re.compile(r"Annex\s*11\s*§\s*(\d+)")],
     "ICH-E6R3": [re.compile(r"E6\(R3\)[\s,]{0,3}(?:mục|section|§)\s*(\d+(?:\.\d+)*)")],
     "ICH-E9R1": [re.compile(r"E9\(R1\)[\s,]{0,3}(?:mục|section|§)\s*([A-Z](?:\.\d+)+|\d+(?:\.\d+)*)")],
+    # 26/12/2026: SAGER không đánh số mục — mã «B1.x»/«B2.x» do hệ đặt theo thứ tự in ở Bảng 1 và Bảng 2 (Phụ lục 2),
+    # vị trí từng mã ở `chuan_bien_the_items.SAGER_2016_VI_TRI`
+    "SAGER-2016": [re.compile(r"SAGER\s+(B[12]\.\d+[a-c]?)(?![\w.]*\d)")],
 }
 _TACH_SO = re.compile(r"\d+")
 

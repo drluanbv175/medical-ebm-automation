@@ -6,9 +6,9 @@ chuẩn KHÔNG chép và lý do: docstring của bộ sinh.
 """
 
 #: giấy phép theo chuẩn (chuỗi từ get_copyright_status)
-GIAY_PHEP = {'CONSORT_SW': 'CC BY-NC 4.0 · https://creativecommons.org/licenses/by-nc/4.0/ · Published by the BMJ Publishing Group Limited. For permission to use (where not already granted under a licence) please go to · nguồn pmc', 'PRIOR': 'Creative Commons · © Author(s) (or their employer(s)) 2019. Re-use permitted under CC BY-NC. No commercial re-use. See rights and permissions. Published by BMJ. · nguồn pubmed', 'CONSORT_CROSSOVER': 'CC BY-NC 4.0 · https://creativecommons.org/licenses/by-nc/4.0/ · Published by the BMJ Publishing Group Limited. For permission to use (where not already granted under a licence) please go to · nguồn pmc'}
+GIAY_PHEP = {'CONSORT_SW': 'CC BY-NC 4.0 · https://creativecommons.org/licenses/by-nc/4.0/ · Published by the BMJ Publishing Group Limited. For permission to use (where not already granted under a licence) please go to · nguồn pmc', 'PRIOR': 'Creative Commons · © Author(s) (or their employer(s)) 2019. Re-use permitted under CC BY-NC. No commercial re-use. See rights and permissions. Published by BMJ. · nguồn pubmed', 'CONSORT_CROSSOVER': 'CC BY-NC 4.0 · https://creativecommons.org/licenses/by-nc/4.0/ · Published by the BMJ Publishing Group Limited. For permission to use (where not already granted under a licence) please go to · nguồn pmc', 'SAGER': 'CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · © The Author(s) 2016 · nguồn pmc'}
 #: chuẩn → (PMCID, PMID, DOI, sha256 tệp JSON nguồn)
-NGUON = {'CONSORT_SW': ('PMC6225589', '30413417', '10.1136/bmj.k1614', '67f51bce1fd15e7ff11913774dd42263d81e52e9dd91a5f8359dcfbc7c2970c3'), 'PRIOR': ('PMC9361065', '35944924', '10.1136/bmj-2022-070849', 'b6df781fc9ee0d574b4919d1c5293dd998adee946ca0295c7b5ea1341e1ec7e4'), 'CONSORT_CROSSOVER': ('PMC6667942', '31366597', '10.1136/bmj.l4378', '2afe225ff6a91fbf8a01788d3b9d01b6f85b79229ea436984cb2b8db0b561d77')}
+NGUON = {'CONSORT_SW': ('PMC6225589', '30413417', '10.1136/bmj.k1614', '67f51bce1fd15e7ff11913774dd42263d81e52e9dd91a5f8359dcfbc7c2970c3'), 'PRIOR': ('PMC9361065', '35944924', '10.1136/bmj-2022-070849', 'b6df781fc9ee0d574b4919d1c5293dd998adee946ca0295c7b5ea1341e1ec7e4'), 'CONSORT_CROSSOVER': ('PMC6667942', '31366597', '10.1136/bmj.l4378', '2afe225ff6a91fbf8a01788d3b9d01b6f85b79229ea436984cb2b8db0b561d77'), 'SAGER': ('PMC5793986', '29451543', '10.1186/s41073-016-0007-6', '16b073312158e5df5a70c801c808bd3411c01b0a36cff7283a1b2ce06d34f3af')}
 
 # CONSORT-SW 2018 Table 3: (mã, phần, chủ đề, nguyên văn)
 CONSORT_SW_2018_ITEMS = (
@@ -145,6 +145,64 @@ CONSORT_CROSSOVER_2019_ITEMS = (
     ('25', 'Other information', 'Funding', 'Sources of funding and other support (such as supply of drugs), role of funders'),
 )
 
+# SAGER 2016 Bảng 1 và Bảng 2 (Phụ lục 2): (mã, phần, chủ đề, nguyên văn)
+SAGER_2016_ITEMS = (
+    ('B1.1', 'General principles', 'General principles', 'Authors should use the terms sex and gender carefully in order to avoid confusing both terms.'),
+    ('B1.2', 'General principles', 'General principles', 'Where the subjects of research comprise organisms capable of differentiation by sex, the research should be designed and conducted in a way that can reveal sex-related differences in the results, even if these were not initially expected.'),
+    ('B1.3', 'General principles', 'General principles', 'Where subjects can also be differentiated by gender (shaped by social and cultural circumstances), the research should be conducted similarly at this additional level of distinction.'),
+    ('B1.4', 'Title and abstract', 'Title and abstract', 'If only one sex is included in the study, or if the results of the study are to be applied to only one sex or gender, the title and the abstract should specify the sex of animals or any cells, tissues and other material derived from these and the sex and gender of human participants.'),
+    ('B1.5', 'Introduction', 'Introduction', 'Authors should report, where relevant, whether sex and/or gender differences may be expected.'),
+    ('B1.6', 'Methods', 'Methods', 'Authors should report how sex and gender were taken into account in the design of the study, whether they ensured adequate representation of males and females, and justify the reasons for any exclusion of males or females.'),
+    ('B1.7a', 'Results', 'Results', 'Where appropriate, data should be routinely presented disaggregated by sex and gender.'),
+    ('B1.7b', 'Results', 'Results', 'Sex- and gender-based analyses should be reported regardless of positive or negative outcome.'),
+    ('B1.7c', 'Results', 'Results', 'In clinical trials, data on withdrawals and dropouts should also be reported disaggregated by sex.'),
+    ('B1.8a', 'Discussion', 'Discussion', 'The potential implications of sex and gender on the study results and analyses should be discussed.'),
+    ('B1.8b', 'Discussion', 'Discussion', 'If a sex and gender analysis was not conducted, the rationale should be given.'),
+    ('B1.8c', 'Discussion', 'Discussion', 'Authors should further discuss the implications of the lack of such analysis on the interpretation of the results.'),
+    ('B2.1', 'Research approaches', 'Research approaches', 'Are the concepts of gender and/or sex used in your research project?'),
+    ('B2.2', 'Research approaches', 'Research approaches', 'If yes, have you explicitly defined the concepts of gender and/or sex? Is it clear what aspects of gender and/or sex are being examined in your study?'),
+    ('B2.3', 'Research approaches', 'Research approaches', 'If no, do you consider this to be a significant limitation? Given existing knowledge in the relevant literature, are there plausible gender and/or sex factors that should have been considered? If you consider sex and/or gender to be highly relevant to your proposed research, the research design should reflect this'),
+    ('B2.4', 'Research questions and hypotheses', 'Research questions and hypotheses', 'Does your research question(s) or hypothesis/es make reference to gender and/or sex, or relevant groups or phenomena? (e.g., differences between males and females, differences among women, seeking to understand a gendered phenomenon such as masculinity)'),
+    ('B2.5', 'Literature review', 'Literature review', 'Does your literature review cite prior studies that support the existence (or lack) of significant differences between women and men, boys and girls, or males and females?'),
+    ('B2.6', 'Literature review', 'Literature review', 'Does your literature review point to the extent to which past research has taken gender or sex into account?'),
+    ('B2.7', 'Research methods', 'Research methods', 'Is your sample appropriate to capture gender and/or sex-based factors?'),
+    ('B2.8', 'Research methods', 'Research methods', 'Is it possible to collect data that are disaggregated by sex and/or gender?'),
+    ('B2.9', 'Research methods', 'Research methods', 'Are the inclusion and exclusion criteria well justified with respect to sex and/or gender? (Note: this pertains to human and animal subjects and biological systems that are not whole organisms)'),
+    ('B2.10', 'Research methods', 'Research methods', 'Is the data collection method proposed in your study appropriate for investigation of sex and/or gender?'),
+    ('B2.11', 'Research methods', 'Research methods', 'Is your analytic approach appropriate and rigorous enough to capture gender and/or sex-based factors?'),
+    ('B2.12', 'Ethics', 'Ethics', 'Does your study design account for the relevant ethical issues that might have particular significance with respect to gender and/or sex? (e.g., inclusion of pregnant women in clinical trials)'),
+)
+
+#: vị trí trong bài của từng mã SAGER (bài gốc không đánh số mục)
+SAGER_2016_VI_TRI = {
+    'B1.1': 'SAGER B1.1: Bảng 1, hàng «General principles», gạch đầu dòng 1',
+    'B1.2': 'SAGER B1.2: Bảng 1, hàng «General principles», gạch đầu dòng 2',
+    'B1.3': 'SAGER B1.3: Bảng 1, hàng «General principles», gạch đầu dòng 3',
+    'B1.4': 'SAGER B1.4: Bảng 1, hàng «Title and abstract»',
+    'B1.5': 'SAGER B1.5: Bảng 1, hàng «Introduction»',
+    'B1.6': 'SAGER B1.6: Bảng 1, hàng «Methods»',
+    'B1.7a': 'SAGER B1.7a: Bảng 1, hàng «Results», câu 1',
+    'B1.7b': 'SAGER B1.7b: Bảng 1, hàng «Results», câu 2',
+    'B1.7c': 'SAGER B1.7c: Bảng 1, hàng «Results», câu 3',
+    'B1.8a': 'SAGER B1.8a: Bảng 1, hàng «Discussion», câu 1',
+    'B1.8b': 'SAGER B1.8b: Bảng 1, hàng «Discussion», câu 2',
+    'B1.8c': 'SAGER B1.8c: Bảng 1, hàng «Discussion», câu 3',
+    'B2.1': 'SAGER B2.1: Bảng 2 (Phụ lục 2), nhóm «Research approaches», ý 1',
+    'B2.2': 'SAGER B2.2: Bảng 2 (Phụ lục 2), nhóm «Research approaches», ý 2',
+    'B2.3': 'SAGER B2.3: Bảng 2 (Phụ lục 2), nhóm «Research approaches», ý 3',
+    'B2.4': 'SAGER B2.4: Bảng 2 (Phụ lục 2), nhóm «Research questions and hypotheses», ý 4',
+    'B2.5': 'SAGER B2.5: Bảng 2 (Phụ lục 2), nhóm «Literature review», ý 5',
+    'B2.6': 'SAGER B2.6: Bảng 2 (Phụ lục 2), nhóm «Literature review», ý 6',
+    'B2.7': 'SAGER B2.7: Bảng 2 (Phụ lục 2), nhóm «Research methods», ý 7',
+    'B2.8': 'SAGER B2.8: Bảng 2 (Phụ lục 2), nhóm «Research methods», ý 8',
+    'B2.9': 'SAGER B2.9: Bảng 2 (Phụ lục 2), nhóm «Research methods», ý 9',
+    'B2.10': 'SAGER B2.10: Bảng 2 (Phụ lục 2), nhóm «Research methods», ý 10',
+    'B2.11': 'SAGER B2.11: Bảng 2 (Phụ lục 2), nhóm «Research methods», ý 11',
+    'B2.12': 'SAGER B2.12: Bảng 2 (Phụ lục 2), nhóm «Ethics», ý 12',
+}
+
 assert (len(CONSORT_SW_2018_ITEMS) == 40
         and len(PRIOR_2022_ITEMS) == 46
-        and len(CONSORT_CROSSOVER_2019_ITEMS) == 37)
+        and len(CONSORT_CROSSOVER_2019_ITEMS) == 37
+        and len(SAGER_2016_ITEMS) == 24
+        and [x[0] for x in SAGER_2016_ITEMS] == list(SAGER_2016_VI_TRI))
