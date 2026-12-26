@@ -580,7 +580,9 @@ KTC_CO_SO_BT = r"(khoảng tin cậy|\bKTC\b|\bCI\b)(\s*95\s*%)?(?!\s*95\s*%)[^.
 #: (GRRAS 2011 mục 15) kết quả chi tiết — số đo từng cặp/từng người đo — và nơi cung cấp: tài liệu bổ sung, trực tuyến
 KET_QUA_CHI_TIET = (r"(kết quả|số liệu|dữ liệu|số đo|bảng)[^.\n]{0,40}(chi tiết|đầy đủ|từng (cặp|đối tượng|người|"
                     r"lần đo|phép đo))|detailed (results|data)|individual(-level)? (data|measurements)")
-NOI_BO_SUNG = r"tài liệu bổ sung|phụ lục|trực tuyến|\bonline\b|supplement|appendix|kho (dữ liệu|lưu trữ)|repository"
+#: 26/12/2026: bản gửi đi viết «Kết quả chi tiết của từng phân tích trình bày ở phần Kết quả bổ sung (Bảng S1 …)»
+NOI_BO_SUNG = (r"tài liệu bổ sung|(?:phần|mục) kết quả bổ sung|phụ lục|trực tuyến|\bonline\b|supplement|appendix|"
+               r"kho (dữ liệu|lưu trữ)|repository")
 
 
 #: (24/12/2026) số đếm hoặc tỷ lệ trong lời khai kết quả: «56 người», «56/4412», «1,3%», hoặc nói rõ không có ai. «Trước
@@ -766,7 +768,11 @@ _GHI_DE: Dict[tuple, dict] = {
     ("STROBE 2007", "16c"): _g(("ket_qua", "ban_luan"), "Cân nhắc chuyển nguy cơ tương đối thành nguy cơ tuyệt đối.",
                                # 25/12/2026: chỉ xét số đo tương đối trong kết quả của chính bài, không xét tỷ số giả
                                # định ở phần cỡ mẫu («với RR = 1,667» của thử nghiệm một nhánh có kết cục là tỷ lệ)
-                               (_y("nguy cơ tuyệt đối", NGUY_CO_TUYET_DOI),), "@ket_qua:" + DO_LUONG_TUONG_DOI,
+                               # 26/12/2026: bản giải thích STROBE (PMID 17941715) nêu số ca thêm mỗi đơn vị thời
+                               # gian dùng là số đo tuyệt đối ⇒ chênh lệch tỷ suất kèm số là đạt
+                               (_y("nguy cơ tuyệt đối", NGUY_CO_TUYET_DOI + r"|(?:chênh lệch|hiệu số) tỷ suất"
+                                                                            r"[^.\n]{0,90}\d"),),
+                               "@ket_qua:" + DO_LUONG_TUONG_DOI,
                                "có báo cáo số đo tương đối (OR/PR/RR/HR)", chan=False, ly_do_khong_chan=_CONSIDER),
     ("STROBE 2007", "17"): _g(("ket_qua",), "Báo cáo các phân tích khác đã làm (nhóm nhỏ, tương tác, độ nhạy).",
                               (_y("kết quả phân tích khác", PHAN_TICH_KHAC),), PHAN_TICH_KHAC,

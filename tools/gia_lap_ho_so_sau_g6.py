@@ -608,7 +608,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
              "lệch công bố. Quy trình tổng quan này chỉ dùng số liệu cấp nghiên cứu, không có dữ liệu cá thể, nên "
              "không xét được tác dụng theo chức năng thận."),
             ("Hàm ý cho thực hành: chứng cứ gộp ủng hộ cân nhắc SGLT2i ở người đái tháo đường típ 2 có nguy cơ tim "
-             "mạch để giảm nhập viện vì suy tim; khuyến cáo 10.42 của Hiệp hội Đái tháo đường Hoa Kỳ 2027 cũng nêu "
+             "mạch để giảm nhập viện vì suy tim; khuyến cáo 10.42 của Hiệp hội Đái tháo đường Hoa Kỳ cũng nêu "
              "SGLT2i cho người đái tháo đường típ 2 có bệnh tim mạch do xơ vữa, nhiều yếu tố nguy cơ hoặc bệnh thận "
              "mạn (PMID 43183014). Hướng tiếp: phân tích dữ liệu cá thể theo chức năng thận và nguy cơ nền."),
         ),

@@ -318,6 +318,8 @@ def phan_tich(hang: List[Dict[str, Any]], thoi_gian: str, bien_co: str, tieu_thu
         "n_ca": dem["tong"]["ca"], "n_ca_trong": dem["tong"]["ca_trong"], "n_ca_ngoai": d["n_ca_ngoai"],
         "dem": dem, "thoi_gian_khoang": [float(t.min()), float(t.max())], "theo_doi": theo_doi,
         "ty_suat": ty_suat, "he_so_ty_suat": HE_SO_TY_SUAT, "he_so": ten, "epv": epv,
+        # số ca thêm mỗi đơn vị người–thời gian — số đo tuyệt đối cạnh HR (STROBE 2007 mục 16c)
+        "chenh_ty_suat": ty_suat["1"]["ty_suat"] - ty_suat["0"]["ty_suat"],
         "prentice": _bang(ten, kq["prentice"]["beta"], kq["prentice"]["var_vung"]),
         "barlow": _bang(ten, kq["barlow"]["beta"], kq["barlow"]["var_vung"]),
         "phuong_phap_chinh": chinh, "uoc_luong_chinh": f"{chinh}.nhom",

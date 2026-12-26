@@ -8167,7 +8167,7 @@ def _ho_so_sau_g6_tong_quan_o(hs: Dict[str, Any]) -> None:
              "tổng quan tìm muộn hơn có thêm thử nghiệm."),
             ("Hàm ý cho thực hành: chứng cứ tổng hợp từ các tổng quan ủng hộ cân nhắc SGLT2i ở người đái tháo đường "
              "típ 2 có nguy cơ tim mạch để giảm nhập viện vì suy tim; khuyến cáo 10.42 của Hiệp hội Đái tháo đường Hoa "
-             "Kỳ 2027 cũng nêu SGLT2i cho người đái tháo đường típ 2 có bệnh tim mạch do xơ vữa, nhiều yếu tố nguy cơ "
+             "Kỳ cũng nêu SGLT2i cho người đái tháo đường típ 2 có bệnh tim mạch do xơ vữa, nhiều yếu tố nguy cơ "
              "hoặc bệnh thận mạn (PMID 43183014). Hướng tiếp: cập nhật khi có tổng quan mới và đánh giá lại mức chắc "
              "chắn GRADE cho từng kết cục."),
         ),
@@ -8883,7 +8883,7 @@ def _ho_so_sau_g6_gop_mang_luoi(hs: Dict[str, Any]) -> None:
              "chứng minh mạng lưới nhất quán."),
             ("Hàm ý cho thực hành: ở người đái tháo đường típ 2 không có suy tim, chứng cứ mạng lưới ủng hộ ưu tiên "
              "cân nhắc SGLT2i khi mục tiêu là giảm nhập viện vì suy tim; khuyến cáo 10.42 của Hiệp hội Đái tháo đường "
-             "Hoa Kỳ 2027 nêu cả SGLT2i và GLP-1 RA cho người có bệnh tim mạch do xơ vữa, nhiều yếu tố nguy cơ hoặc "
+             "Hoa Kỳ nêu cả SGLT2i và GLP-1 RA cho người có bệnh tim mạch do xơ vữa, nhiều yếu tố nguy cơ hoặc "
              "bệnh thận mạn (PMID 43183014). Hướng tiếp: thử nghiệm đối đầu SGLT2i với GLP-1 RA và cập nhật mạng lưới "
              "khi có thử nghiệm mới."),
         ),

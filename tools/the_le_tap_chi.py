@@ -226,6 +226,9 @@ _PHAN_CUA_NHAN = {
     "Nguồn dữ liệu": "phuong_phap", "Nguy cơ sai lệch": "phuong_phap", "Xây dựng mô hình": "phuong_phap",
     "Cách phân bổ": "phuong_phap", "Thiết kế bắt chéo": "phuong_phap", "Thiết kế bậc thang": "phuong_phap",
     "Chiến lược triển khai": "phuong_phap", "Cụm": "phuong_phap",
+    # 26/12/2026: các dòng này nay đứng trước «Kết quả» trong Tóm tắt của bộ sinh, nhưng là số của phần kết quả
+    "Nghiên cứu được đưa vào": "ket_qua", "Số người được phân bổ và được phân tích": "ket_qua",
+    "Số người được phân tích": "ket_qua",
     "Kết luận": "ket_luan", "Hạn chế": "ket_luan", "Đăng ký": "ket_luan", "Tài trợ": "ket_luan"}
 #: nhãn nêu lại ở đầu câu trong tóm tắt bốn phần (nhãn khác: câu tự đủ nghĩa)
 _DAN = {"Mục tiêu": "Mục tiêu: ", "Đối tượng": "Đối tượng: ", "Can thiệp": "Can thiệp: ", "Phơi nhiễm": "Phơi nhiễm: ",
@@ -466,6 +469,9 @@ def ghep(ds: Sequence[Manh], kieu: str) -> str:
         # «**Kết cục:** Kết cục chính: xuất huyết …» ⇒ «**Kết cục chính:** Xuất huyết …»; «eGFR …» giữ chữ thường
         ra = [re.sub(r"^\*\*Kết cục:\*\* Kết cục chính: (\w)(?=(\w?))",
                      lambda m: f"**Kết cục chính:** {m[1] if m[2].isupper() else m[1].upper()}", x) for x in ra]
+        # mảnh «74 người được phân tích» đã bỏ vì câu Kết quả nói rồi thì nhãn không hứa số đó nữa (26/12/2026)
+        ra = [x if x.count("được phân tích") > 1 else x.replace("**Số người được phân bổ và được phân tích:**",
+                                                                "**Số người được phân bổ:**") for x in ra]
         return "\n\n".join(ra)  # mỗi nhãn một đoạn: xuống dòng mềm thì cả tóm tắt thành một đoạn «Mục tiêu»
     thu_tu = sorted(khoi, key=lambda k: -1 if k[1] in _DAU_PHAN else 1 if k[1] in _CUOI_PHAN else 0)
     phan_chu = [(ten, " ".join(c for k in thu_tu if k[0] == p for c in khoi[k])) for p, ten, _en in BON_PHAN]

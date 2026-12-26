@@ -330,10 +330,13 @@ def _doi_khoi_ten_may(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) 
 
     d = re.sub(r"^(- )`[A-Za-z0-9_]+` — ", r"\1", d)
     # 24/12/2026: mốc và tổng thời gian theo dõi mang đơn vị của cột thời gian — lấy từ ngoặc cuối của nhãn từ điển
-    d = re.sub(r"(\d\S*)? \(đơn vị của `([A-Za-z0-9_]+)`\)", lambda m: _kem_don_vi(m[1], _nhan(m[2]), m[2]), d)
+    d = re.sub(r"(\d\S*)? \(đơn vị của (?:biến )?`([A-Za-z0-9_]+)`\)",
+               lambda m: _kem_don_vi(m[1], _nhan(m[2]), m[2]), d)
     # bản thảo G7 đã thay tên cột bằng nhãn trước bước này: «32 (đơn vị của Thời gian đến gãy xương (tháng))»
     d = re.sub(r"(\d\S*)? \(đơn vị của (?:biến )?((?!`)[^()|]+\([^()\d]{1,20}\))\)",
                lambda m: _kem_don_vi(m[1], m[2], m[2]), d)
+    # 26/12/2026: «mỗi 1000 đơn vị người–thời gian (tháng)» ⇒ «mỗi 1000 người–tháng»
+    d = re.sub(r"(?:đơn vị )?\b([Nn])gười–thời gian \((ngày|tuần|tháng|năm)\)", r"\1gười–\2", d)
     d = re.sub(r"\s*\((?:G6|G5)(?:, `[^`]+`)+\)", "", d)
     d = re.sub(r"\((?:G6|G5)(?:, `[^`]+`)+;\s*", "(", d)
     d = re.sub(r"\s*— mô hình `([A-Za-z0-9_]+)`(, n = [\d.]+)?",
@@ -1220,7 +1223,7 @@ def _chu_so_le(x: str) -> int:
     return min(_so_le(x), 1 if v >= 10 else 2 if v >= 1 else max(3, _tu_le(v) + 1))
 
 
-_MOI_N_DON_VI = re.compile(r"(\bmỗi [\d.]+),0(?= đơn vị)")
+_MOI_N_DON_VI = re.compile(r"(\bmỗi [\d.]+),0(?= (?:đơn vị|người–))")
 
 
 def _tron_cau(d: str, le_tu: int = 3) -> str:
@@ -1304,6 +1307,11 @@ def _tron_bang(hang: List[str]) -> List[str]:
         k_ba = [k for m in ba for k in [_chu_so_bo_ba(m["u"], m["a"], m["b"])] if k is not None]
         if k_ba and len(ba) == sum(bool(r[j].strip()) for r in than) == len(k_ba):
             chuan_hoa[j] = max(k_ba)
+    # 26/12/2026: bảng một trung bình mỗi người (loạt N-of-1) — mọi hàng cùng một số đo nên cùng số chữ số lẻ
+    k_tb = None
+    if uoc is not None and ktc is not None and dau[uoc].strip() == "Trung bình":
+        k_tb = min((k for r in than for m in [_KTC_LE.match(r[ktc])] if m and la_so.match(r[uoc])
+                    for k in [_chu_so_bo_ba(r[uoc].strip(), m["a"], m["b"])] if k is not None), default=None)
     for r in than:
         xong = set(cot_p)
         for j, k in chuan_hoa.items():
@@ -1319,6 +1327,7 @@ def _tron_bang(hang: List[str]) -> List[str]:
         if m:
             k = _chu_so_bo_ba(r[uoc].strip(), m["a"], m["b"],
                               bool(_COT_TY_LE.search(dau[uoc]) or do is not None and _COT_TY_LE.search(r[do])))
+            k = k if k_tb is None else k_tb
             if k is not None:
                 r[ktc] = f" {_in_so(m['a'], k)}{m['n']}{_in_so(m['b'], k)} "
                 for j in [uoc, *(j for j in sai if not tb and la_so.match(r[j]))]:
@@ -1333,6 +1342,12 @@ def _tron_bang(hang: List[str]) -> List[str]:
         for j in moc:
             r[j] = r[j].replace(",0 ", " ")
         r[1:] = _tron_mo_ta(r[1:])
+        # 26/12/2026: «87,8 (SD 10,1)» cạnh «81,14 (SD 9,36)» trên cùng một hàng — các ô trung bình (SD) của một hàng
+        # cùng số chữ số lẻ
+        cap = [m for x in r[1:] for m in _TB_SD.finditer(x) if max(_so_le(m["m"]), _so_le(m["s"])) >= 3]
+        k_o = min((_chu_so_le(m["s"]) for m in cap), default=None)
+        if k_o is not None:
+            r[1:] = [_TB_SD.sub(lambda m, k=k_o: f"{_in_so(m['m'], k)} (SD {_in_so(m['s'], k)})", x) for x in r[1:]]
         for j, x in enumerate(r):
             if j not in xong:
                 r[j] = _tron_cau(x)
@@ -1854,6 +1869,21 @@ def _mot_don_vi(van: str) -> str:
     return KHOI_TAC_GIA.sub(gon, van, count=1)
 
 
+def _ten_ket_cuc_chinh(tom: Any, out_dir: Path, study: str) -> str:
+    """Tên kết cục của phân tích chính theo từ điển đề tài; bệnh–chứng: bệnh của nhóm ca («Nhóm (xuất huyết tiêu hoá
+    trên)» ⇒ «xuất huyết tiêu hoá trên»). Không có nhãn, hay nhãn chỉ nói nhóm hoặc cửa sổ thời gian ⇒ «»."""
+    import quyet_dinh_da_chot as QD  # noqa: PLC0415
+    import run_g7_auto as G7  # noqa: PLC0415 — mô-đun lớn, chỉ nạp khi cần
+
+    dt = tom.get("dac_ta_phan_tich") if isinstance(tom, dict) else None
+    dt = dt if isinstance(dt, dict) else {}
+    nhan = (G7.nhan_bien_g7(out_dir, study).get(str(dt.get("event") or dt.get("outcome") or "")) or {}).get("nhan")
+    ten = G7._nhan_gon(nhan or "")
+    m = re.fullmatch(r"Nhóm \((.+)\)", ten)
+    ten = m[1] if m else ten
+    return "" if re.match(r"(?:Nhóm|Cửa sổ)\b", ten) else QD.ha_chu_dau(ten)
+
+
 def ban_sach(van: str, out_dir: Path, study: str, the_le: bool = True) -> Tuple[str, List[str]]:
     """(bản sạch gửi tạp chí dạng Markdown, tài liệu trong danh mục mà thân bài không dẫn). `the_le`: viết theo thể lệ
     của tạp chí đích (`the_le_tap_chi.ap_dung`); thư gửi tạp chí đọc nhãn của Tóm tắt nên lấy bản chưa rút gọn."""
@@ -1912,7 +1942,8 @@ def ban_sach(van: str, out_dir: Path, study: str, the_le: bool = True) -> Tuple[
     moi = re.sub(r"\n{3,}", "\n\n", _CO_CHE_BO.sub("", _gop_trich_dan(_dan_gon(moi)))).strip() + "\n"
     # bảng nguồn sai lệch vừa thành đoạn văn: chữ hoa nhấn mạnh trong đó giờ mới hạ được
     moi = G7.ha_chu_nhan_manh_g7(_van_xuoi_phuong_phap(_mot_don_vi(moi)))
-    moi = _dan_nguon_chuan(_mot_kieu_viet(BH.hoan_thien(_dau_tru(_mot_ten_thiet_ke(_cham_cuoi_doan(moi))))),
+    moi = _dan_nguon_chuan(_mot_kieu_viet(BH.hoan_thien(_dau_tru(_mot_ten_thiet_ke(_cham_cuoi_doan(moi))),
+                                                        _ten_ket_cuc_chinh(tom, Path(out_dir), study))),
                            Path(out_dir))
     if the_le:
         import the_le_tap_chi as TL  # noqa: PLC0415 — hai mô-đun gọi nhau
