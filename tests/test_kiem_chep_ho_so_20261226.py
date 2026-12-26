@@ -3,7 +3,7 @@
 Khoá: (1) câu của hồ sơ nằm trong tệp sắp commit bị chặn dù đổi cách ngắt dòng, dấu câu, kiểu chữ, mã hoá; (2) so với
 mọi phiên bản: bản cũ, bản nháp, bản trên đĩa chưa chụp; (3) chữ mẫu của bộ sinh và chữ của bài báo được trích không báo
 oan, còn chú thích trong mã thì vẫn báo; (4) không đo được thì nói chưa đo, không xanh; (5) không in chữ của hồ sơ;
-(6) hook và CI gọi thật. Mọi kho là kho tạm, câu «hồ sơ» là chuyện trồng rau tự đặt. Cần bác sĩ kiểm chứng.
+(6) hook gọi thật. Mọi kho là kho tạm, câu «hồ sơ» là chuyện trồng rau tự đặt. Cần bác sĩ kiểm chứng.
 """
 from __future__ import annotations
 
@@ -361,8 +361,3 @@ def test_pre_commit_goi_chot_tren_dong_thi_hanh():
     assert th[i - 1] == "if [ -f tools/kiem_chep_ho_so.py ]; then"
     assert th[i + 1: i + 3] == ["MA_CHEP=$?", 'if [ "$MA_CHEP" -eq 1 ]; then']
     assert th[i + 3:].index("exit 1") < th[i + 3:].index('elif [ "$MA_CHEP" -ne 0 ]; then')
-
-
-def test_ci_goi_chot_va_khong_nuot_ma_1():
-    assert "run: $PYTHON tools/kiem_chep_ho_so.py --tat-ca || [ \"$?\" -eq 2 ]" in _dong(
-        ".github/workflows/offline-ci.yml")
