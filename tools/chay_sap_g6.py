@@ -1806,7 +1806,7 @@ def kiem_cum_sap(ds: list, sap) -> list[str]:
 
     23/12/2026 (đọc bản thảo thử nghiệm cụm): SAP chỉ nói «sai số chuẩn theo cụm» mà không ghi tên cột thì cột cụm lấy
     theo phân tích chính — trước đây luật im lặng và so sánh tác hại giữa hai nhóm chạy như quan sát độc lập."""
-    khai = cum_sap(sap)
+    khai = khai_sap = cum_sap(sap)
     cum_chinh = "" if khai else _cum_phan_tich_chinh(ds)
     loi: list[str] = []
     for pt in ds:
@@ -1839,25 +1839,26 @@ def kiem_cum_sap(ds: list, sap) -> list[str]:
             continue
         if not cot and any(_KHONG_CUM_RE.search(n.casefold()) for n in neo_cua(pt)):
             continue
-        # 26/12/2026: phép tách trong cụm chỉ gồm người có mã cụm ⇒ vế «thiếu mã là cụm riêng» không có ai để áp; trước
-        # đây chốt này đòi khai còn chốt đặc tả từ chối, SAP có cả hai thì không đặc tả nào qua được
-        q_sap = {k: v for k, v in khai["quy_tac"].items()
-                 if not (k == "thieu_ma" and bo_sung and ch.get("bien_the") == "trong_cum")}
+        khai = khai_sap
+        if bo_sung and ch.get("bien_the") == "trong_cum":
+            # 26/12/2026: phép tách trong cụm chỉ gồm người có mã cụm ⇒ vế «thiếu mã là cụm riêng» không có ai để áp;
+            # trước đây chốt này đòi khai còn chốt đặc tả từ chối, SAP có cả hai thì không đặc tả nào qua được
+            khai = dict(khai, quy_tac={k: v for k, v in khai["quy_tac"].items() if k != "thieu_ma"})
         if str(cot or "").casefold() != khai["cot"]:
             loi.append(f"{pid}: SAP khai sai số chuẩn theo cụm `{khai['cot']}` cho mô hình nhưng {noi} = "
                        f"{cot or 'trống'} — lệch SAP")
             continue
         # tên biến gắn với cụm không suy được từ chữ SAP («biến phòng khám») ⇒ so các khoá còn lại, đòi khai không rỗng
         so = {k: v for k, v in (qt or {}).items() if k != "bien_gan_cum"}
-        if q_sap.get("kieu") and so == q_sap and not (qt or {}).get("bien_gan_cum"):
+        if khai["quy_tac"].get("kieu") and so == khai["quy_tac"] and not (qt or {}).get("bien_gan_cum"):
             loi.append(f"{pid}: SAP định ước lượng của biến gắn với cụm chỉ được mô tả khi ít cụm — khai tên các biến "
                        "đó ở quy_tac_cum.bien_gan_cum")
-        if so != q_sap:
-            if q_sap and bo_sung and not _lam_duoc_quy_tac_cum(bo_sung, q_sap):
-                loi.append(f"{pid}: SAP định quy tắc cụm {_viet_quy_tac(q_sap)} nhưng phân tích «{bo_sung}» "
+        if so != khai["quy_tac"]:
+            if khai["quy_tac"] and bo_sung and not _lam_duoc_quy_tac_cum(bo_sung, khai["quy_tac"]):
+                loi.append(f"{pid}: SAP định quy tắc cụm {_viet_quy_tac(khai['quy_tac'])} nhưng phân tích «{bo_sung}» "
                            "chưa thực hiện được quy tắc này — không chạy với cách khác SAP")
             else:
-                loi.append(f"{pid}: quy tắc cụm của SAP là {_viet_quy_tac(q_sap)} nhưng đặc tả khai "
+                loi.append(f"{pid}: quy tắc cụm của SAP là {_viet_quy_tac(khai['quy_tac'])} nhưng đặc tả khai "
                            f"{_viet_quy_tac(qt)} — khai quy_tac_cum đúng SAP")
     return loi
 

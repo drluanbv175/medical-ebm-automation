@@ -117,16 +117,16 @@
    "ma": "TRC-MIEN-THIEU-MA",
    "chot": "[Gộp mức và phép so trong cụm 26/12] phép so trong cụm không bị đòi quy tắc nó không dùng được",
    "tep": "tools/chay_sap_g6.py",
-   "cu": "if not (k == \"thieu_ma\" and bo_sung and ch.get(\"bien_the\") == \"trong_cum\")}",
-   "moi": "if True}",
+   "cu": "        if bo_sung and ch.get(\"bien_the\") == \"trong_cum\":\n",
+   "moi": "        if False:\n",
    "test": "tests/test_gop_muc_don_bien_va_trong_cum_20261226.py::test_tach_trong_cum_khong_bi_doi_quy_tac_no_khong_dung_duoc"
   },
   {
    "ma": "TRC-MIEN-HET",
    "chot": "[Gộp mức và phép so trong cụm 26/12] chỉ miễn vế thiếu mã, quy tắc ít cụm vẫn phải báo",
    "tep": "tools/chay_sap_g6.py",
-   "cu": "if not (k == \"thieu_ma\" and bo_sung and ch.get(\"bien_the\") == \"trong_cum\")}",
-   "moi": "if not (bo_sung and ch.get(\"bien_the\") == \"trong_cum\")}",
+   "cu": "for k, v in khai[\"quy_tac\"].items() if k != \"thieu_ma\"})",
+   "moi": "for k, v in khai[\"quy_tac\"].items() if False})",
    "test": "tests/test_gop_muc_don_bien_va_trong_cum_20261226.py::test_tach_trong_cum_khong_bi_doi_quy_tac_no_khong_dung_duoc"
   },
   {
