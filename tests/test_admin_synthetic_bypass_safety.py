@@ -410,7 +410,7 @@ def test_mark_refuses_study_carrying_real_institution_org_lines():
     try:
         (d / "study_meta.json").write_text(json.dumps({
             "title": "Bí danh giả lập mang danh viện thật",
-            "org_lines": ["BỆNH VIỆN QUÂN Y 175", "TRUNG TÂM KHÁM BỆNH VÀ ĐIỀU TRỊ THEO YÊU CẦU C1"],
+            "org_lines": ["BỆNH VIỆN QUÂN Y 175", "KHOA KHÁM BỆNH"],
         }, ensure_ascii=False), encoding="utf-8", newline="\n")
         res = _run_mark(study, "--i-confirm-this-is-synthetic-test-data-not-a-real-study")
         assert res.returncode != 0

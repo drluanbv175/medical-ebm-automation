@@ -255,8 +255,8 @@ RISK_PROFILES = {
         "icf_required": True,
         "icf_waiver_eligible": True,
         "risks": [
-            # SỬA 15/10/2026 (C1a): hai câu cũ là câu mẫu ghép mọi kịch bản («khuyết danh hoàn toàn nếu không cần
-            # theo dõi; mã hóa nếu cần liên kết», «tự điền hoặc qua điện thoại/email») chép thẳng vào ICF thành lời hứa
+            # SỬA 15/10/2026 (C1a): hai câu mẫu cũ ghép mọi kịch bản (vừa hứa khuyết danh vừa hứa mã hóa; vừa tự điền
+            # vừa hỏi qua điện thoại, thư điện tử) chép thẳng vào ICF thành lời hứa
             # sai bối cảnh với người tham gia. Nay chỉ nêu biện pháp đúng cho mọi khảo sát cắt ngang.
             ("Rò rỉ thông tin từ bộ câu hỏi", "Rất thấp", "Nhẹ",
              "Phiếu không ghi thông tin định danh; liên kết dữ liệu (nếu có) chỉ qua mã nghiên cứu"),

@@ -93,9 +93,10 @@ def test_don_vi_ho_so_bo_o_cho_dien():
 def test_khoi_ky_bia_phu_theo_don_vi_that(don_vi, co, khong):
     kq = K.chuyen(_cu(don_vi), nam=2026)
     bp = _bia_phu(kq.md)
-    assert "**CHỦ NHIỆM ĐỀ TÀI**\n\n(Họ tên và chữ ký)\n\n**CHỦ NHIỆM KHOA**\n\n(Họ tên và chữ ký)" in bp
+    ky = "\n\n(Họ tên và chữ ký)\n\n"
+    assert f"**CHỦ NHIỆM ĐỀ TÀI**{ky}**CHỦ NHIỆM KHOA**{ky.rstrip()}" in bp
     if co:
-        assert f"{co}\n\n(Họ tên và chữ ký)\n\n**THÀNH PHỐ HỒ CHÍ MINH, 2026**" in bp
+        assert f"{co}{ky}**THÀNH PHỐ HỒ CHÍ MINH, 2026**" in bp
     for x in (khong if isinstance(khong, tuple) else (khong,)):
         assert x not in kq.md
     assert "nếu" not in bp and "—" not in bp  # không lời hướng dẫn của khuôn

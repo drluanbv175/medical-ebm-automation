@@ -37,8 +37,7 @@ Mô tả.
 1. Bộ Y tế. Quyết định số 56/QĐ-BYT ban hành Hướng dẫn phương pháp đo lường sự hài lòng. Hà Nội: Bộ Y tế; 2024.
 """
 TRANG_OCR = ["BỘ Y TẾ\nSố: 56/QĐ-BYT",
-             "c) Chỉ tiêu thực hiện\n- Hằng năm, 100% các cơ sở khám chữa bệnh công lập và trạm y tế "
-             "thực hiện đo lường"]
+             "c) Yêu cầu\n- Mỗi năm một lần, 100% bệnh viện công và trạm y tế đo lường"]
 
 
 def _de_tai(tmp_path: Path, monkeypatch, lop_chu: dict | None = None):

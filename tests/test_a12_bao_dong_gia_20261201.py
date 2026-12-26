@@ -23,27 +23,22 @@ import api_claude_nc as API  # noqa: E402
 import kiem_noi_dung_trich_dan as K  # noqa: E402
 import kiem_trich_dan_toan_van as TV  # noqa: E402
 
-# Nguyên dạng Crossref trả về cho doi:10.52163/yhc.v64i1.573 (đo 01/12/2026): dấu cách ở chỗ xuống dòng bị nuốt.
-ABSTRACT_MAT_CACH = ("Kết quả nghiên cứu: Điểm trung bình hài lòng chung của người bệnh (NB) là 3,54 ± 0,54, thuộcmức "
-                     "hài lòng. Trong 9 nội dung về đặc điểm đối tượng nghiên cứu, điểm số hài lòng trung bình "
-                     "khácbiệt "
-                     "có ý nghĩa thống kê giữa các nhóm có trình độ học vấn, nghề nghiệp và khoảng cách tới bệnhviện "
-                     "khác nhau (p < 0.05).")
-TRICH_DUNG = ("khác biệt có ý nghĩa thống kê giữa các nhóm có trình độ học vấn, nghề nghiệp và khoảng cách tới bệnh "
-              "viện khác nhau")
+# Dạng Crossref trả về cho một bài báo tiếng Việt (đo 01/12/2026): dấu cách ở chỗ xuống dòng bị nuốt. Câu tự đặt.
+ABSTRACT_MAT_CACH = ("Kết quả: Điểm trung bình của bộ câu hỏi (BCH) là 3,54 ± 0,54, thuộcmức khá. Trong 7 yếu tố đã "
+                     "xét, điểm trung bình khácbiệt có ý nghĩa thống kê giữa các nhóm có tuổi, nơi ở và số lần khám "
+                     "trongnăm khác nhau (p < 0.05).")
+TRICH_DUNG = "khác biệt có ý nghĩa thống kê giữa các nhóm có tuổi, nơi ở và số lần khám trong năm khác nhau"
 
 
 # ── 1. So trích nguyên văn khi nguồn mất dấu cách ─────────────────────────────────────────────────────────────────
 def test_trich_dung_khop_du_nguon_mat_dau_cach():
     assert API.co_nguyen_van(TRICH_DUNG, ABSTRACT_MAT_CACH)
-    assert API.co_nguyen_van("Điểm trung bình hài lòng chung của người bệnh (NB) là 3,54 ± 0,54, thuộc mức hài lòng",
-                             ABSTRACT_MAT_CACH)
+    assert API.co_nguyen_van("Điểm trung bình của bộ câu hỏi (BCH) là 3,54 ± 0,54, thuộc mức khá", ABSTRACT_MAT_CACH)
 
 
 def test_dien_dat_lai_van_bi_loai():
-    assert not API.co_nguyen_van("hài lòng khác nhau theo học vấn, nghề nghiệp và khoảng cách tới bệnh viện",
-                                 ABSTRACT_MAT_CACH)
-    assert not API.co_nguyen_van("điểm hài lòng chung là 3,64 ± 0,54", ABSTRACT_MAT_CACH)  # sai một chữ số
+    assert not API.co_nguyen_van("điểm khác nhau theo tuổi, nơi ở và số lần khám trong năm", ABSTRACT_MAT_CACH)
+    assert not API.co_nguyen_van("bộ câu hỏi (BCH) là 3,64 ± 0,54", ABSTRACT_MAT_CACH)  # sai một chữ số
 
 
 def test_trich_ngan_khong_so_bo_khoang_trang():
@@ -96,7 +91,7 @@ def test_1_73_khong_kem_m2_van_la_so_lieu():
 
 # ── 3. Ngưỡng p quy ước ─────────────────────────────────────────────────────────────────────────────────────────
 def test_nguong_p_quy_uoc_khong_la_so_lieu():
-    assert K.so_lieu("nếu vi phạm (kiểm định Brant cho biến đó có p < 0,05), dùng mô hình khác [16]") == []
+    assert K.so_lieu("giả định bị bác (phép thử Brant của biến ấy cho p < 0,05) thì đổi mô hình [16]") == []
     assert K.so_lieu("mức ý nghĩa α = 0,05, p ≤ 0,01 hoặc p<0,001 [3]") == []
 
 
@@ -107,12 +102,10 @@ def test_gia_tri_p_cu_the_van_la_so_lieu():
     assert K.so_lieu("chỉ số stop < 0,05 [3]") == ["0.05"]   # «p» cuối một từ không phải ký hiệu p
 
 
-def test_doan_that_c1a_c105_va_btm_c019_het_co_gia():
-    c105 = ("Giả định tỷ số chênh tương xứng được kiểm định (kiểm định Brant hoặc so sánh log-likelihood) trước khi "
-            "diễn giải; nếu vi phạm (kiểm định Brant cho biến đó có p < 0,05), dùng mô hình tỷ số chênh tương xứng "
-            "từng phần [16].")
-    c019 = ("Bệnh thận mạn là biến chứng thường gặp: trong mẫu người ĐTĐ típ 2 ở tuyến chăm sóc ban đầu của năm nước "
-            "châu Âu, 34,8% có bằng chứng bệnh thận do ĐTĐ ở một lần đánh giá lúc tuyển (eGFR ≤ 60 mL/phút/1,73 m² "
-            "và/hoặc albumin niệu) [28].")
-    assert "0.05" not in K.so_lieu(K.phan_cua_tai_lieu(c105))
-    assert K.so_lieu(K.phan_cua_tai_lieu(c019)) == ["34.8"]
+def test_doan_dung_dang_da_bao_oan_het_co_gia():
+    nguong_p = ("Trước khi đọc kết quả, nhóm thử xem tỷ số chênh có đều giữa các mức hay không (phép thử Brant); biến "
+                "nào bị bác (p < 0,05) thì chuyển sang mô hình nới giả định cho riêng biến ấy [16].")
+    don_vi = ("Giảm lọc cầu thận gặp nhiều ở phòng khám nội tiết: khảo sát tại ba nước Nam Âu thấy 41,2% người được đo "
+              "có dấu hiệu tổn thương ngay lần khám đầu (eGFR ≤ 60 mL/phút/1,73 m² hoặc protein niệu) [28].")
+    assert "0.05" not in K.so_lieu(K.phan_cua_tai_lieu(nguong_p))
+    assert K.so_lieu(K.phan_cua_tai_lieu(don_vi)) == ["41.2"]

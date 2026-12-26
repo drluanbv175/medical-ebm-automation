@@ -28,8 +28,8 @@ import sinh_de_cuong_nop_hoi_dong as SD  # noqa: E402
     ("quy trình trích SOP-TR-01 (chủ nhiệm duyệt C1–C3)", "duyệt", "quy trình trích SOP-TR-01"),
     ("(< 7% / ≥ 7%; biến `hba1c_3muc`, chủ nhiệm chọn tham chiếu 15/11/2026), đang dùng insulin",
      "15/11/2026", "đang dùng insulin"),
-    ("chỉ trên người có đơn thuốc hạ glucose (G1; cách đo xem điểm S6 của phiếu đề xuất).", "phiếu đề xuất",
-     "đơn thuốc hạ glucose."),
+    ("chỉ ở người đang có đơn thuốc hạ áp (G1; cách đo xem điểm S3 của phiếu đề xuất).", "phiếu đề xuất",
+     "đơn thuốc hạ áp."),
     ("Python 3.14.6 qua công cụ phân tích của hệ thống (`tools/run_stats_analysis.py`) và script phân tích",
      "công cụ phân tích", "Python 3.14.6 và script phân tích"),
     ("biến giải thích như gate_params.G0.intervention; phân tích thăm dò", "intervention",
@@ -56,9 +56,9 @@ def _td():
 
 
 def test_ghi_chu_sau_pmid_duoc_giu_canh_so_trich_dan():
-    ra = _td().thay("ngưỡng sơ bộ EPV ≥ 10 (Ogundimu 2016, PMID 26964707: EPV nên dựa vào dữ liệu, không phải "
-                    "quy tắc cứng). Nếu EPV < 10")
-    assert ra == "ngưỡng sơ bộ EPV ≥ 10 (EPV nên dựa vào dữ liệu, không phải quy tắc cứng [1]). Nếu EPV < 10"
+    ra = _td().thay("mốc ban đầu EPV ≥ 10 (Ogundimu 2016, PMID 26964707: số biến cố cần có tuỳ bộ số liệu, chưa có mốc "
+                    "chung). Khi EPV < 10")
+    assert ra == "mốc ban đầu EPV ≥ 10 (số biến cố cần có tuỳ bộ số liệu, chưa có mốc chung [1]). Khi EPV < 10"
 
 
 def test_ngoac_chi_co_pmid_van_thanh_so_tran_va_doi_kem_bi_bo():

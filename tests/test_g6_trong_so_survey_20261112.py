@@ -50,7 +50,7 @@ SAP_KIEU_C1A = """\
 ### §4 PHÂN TÍCH CHÍNH
 - Phương pháp: hồi quy logistic THỨ TỰ (`MASS::polr`); exposure `thoigian_cho` báo theo mỗi 15 phút.
 - Trọng số: tầng h = ngày trong tuần × khung giờ khám. Tầng có nₕ < 10 được gộp với khung giờ liền kề. Kích hoạt khi
-  có BẤT KỲ tầng nào lệch quá 20% so với tỷ lệ lưu lượng thực.
+  có tầng lệch quá 20% so với lượt khám đếm được.
   - Mục tiêu 1: `survey::svydesign(ids = ~ma_ban_kham, data = …)` rồi
     `postStratify(…, strata = ~tang, population = <Nₕ>)`
   - Mục tiêu 2: mô hình CÓ trọng số `survey::svyolr` là độ nhạy

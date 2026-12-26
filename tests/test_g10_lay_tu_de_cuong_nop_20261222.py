@@ -38,8 +38,8 @@ Không liên quan tới tạp chí.
 
 ## Đăng ký nghiên cứu và phổ biến kết quả
 
-Đề tài được đăng ký trên OSF Registries trước khi lập khung mẫu (Helsinki 2024, đoạn 35; mục 2.7). Kết quả được công bố
-trên Tạp chí Y Dược Z ở dạng tổng hợp (mục 2.7).
+Bản kế hoạch được đăng ký trên OSF Registries ngay khi có quyết định phê duyệt (Helsinki 2024, đoạn 35; mục 2.7).
+Kết quả được gửi Tạp chí Y Dược Z, chỉ nêu số gộp (mục 2.7).
 
 ---
 
@@ -71,10 +71,11 @@ def _phu(out: Path):
 # ═══════════════════ đề cương nộp: phổ biến kết quả · đăng ký · tài liệu tiếng Việt ═══════════════════
 def test_lay_dung_ba_muc_cua_de_cuong_nguoi_viet(tmp_path):
     moi, ng = _phu(_de_tai(tmp_path))
-    assert moi["dissemination_plan"] == "Kết quả được công bố trên Tạp chí Y Dược Z ở dạng tổng hợp"
+    assert moi["dissemination_plan"] == "Kết quả được gửi Tạp chí Y Dược Z, chỉ nêu số gộp"
     assert "«Đăng ký nghiên cứu và phổ biến kết quả»" in ng["dissemination_plan"]
-    assert moi["registration_plan"] == ("Không bắt buộc đăng ký (PI chốt ở G2); đề tài tự nguyện đăng ký. Đề tài được "
-                                        "đăng ký trên OSF Registries trước khi lập khung mẫu (Helsinki 2024, đoạn 35)")
+    assert moi["registration_plan"] == ("Không bắt buộc đăng ký (PI chốt ở G2); đề tài tự nguyện đăng ký. Bản kế "
+                                        "hoạch được đăng ký trên OSF Registries ngay khi có quyết định phê duyệt "
+                                        "(Helsinki 2024, đoạn 35)")
     assert moi["vietnamese_references"] == ["Nguyễn Văn A. Bài thứ nhất. Tạp chí X. 2024;1:1-2.",
                                             "Trần Thị B. Bài thứ hai. Tạp chí Y. 2025;2:3-4."]
 

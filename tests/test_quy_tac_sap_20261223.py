@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
 import _so_cai_g4_thu  # noqa: E402
 import bien_phai_sinh as BPS  # noqa: E402
+import cau_noi_r as CNR  # noqa: E402
 import chay_sap_g6 as CS  # noqa: E402
 import g6_quality_gate as G6Q  # noqa: E402
 import phan_tich_sap_bo_sung as P  # noqa: E402
@@ -262,7 +263,7 @@ def test_hai_ket_qua_cung_ngay_lay_theo_sap_khong_theo_thu_tu_nhap(tmp_path):
         BPS.phan_tich('gt_moi_nhat([g_1, g_2], [n_1, n_2], trung_ngay="bat_ky")')
 
 
-@pytest.mark.skipif(shutil.which("Rscript") is None, reason="máy không có Rscript")
+@pytest.mark.skipif(not CNR.ung_vien_rscript(), reason="máy không có Rscript")
 def test_that_hai_ket_qua_cung_ngay_python_khop_r(tmp_path):
     p, kq, dm = _kq_cung_ngay(tmp_path)
     rk = BPS.chay_r(kq, list(MONG), p, dm, tmp_path)
@@ -323,7 +324,7 @@ def _phan_tich() -> list[dict]:
 
 
 P5_TRON = P5 + """
-- Mô hình chỉ được chạy khi nhóm kết cục ít người hơn có từ 60 người. Nếu EPV < 10, giảm tham số theo thứ tự.
+- Chạy mô hình khi nhóm kết cục ít người hơn có từ 60 người. Với EPV < 10 thì bớt dần tham số.
 - Biến thiếu trên 50% không vào mô hình. Mức có dưới 10 người được gộp.
 - Mẫu số dưới 10 người thì chỉ báo n/N; từ 10 đến dưới 30 người thì chỉ diễn giải mô tả."""
 

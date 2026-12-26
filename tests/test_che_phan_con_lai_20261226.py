@@ -33,11 +33,10 @@ from test_g7_tu_dien_ket_qua_g6_20261115 import _ghi_tom_tat, _manifest, _tom_ta
 from tests import de_tai_mau as DTM  # noqa: E402
 
 K = 5
-QUY_TAC = ("- Trong mọi bảng và hình công bố, mức hoặc nhóm có dưới 5 người được gộp với mức liền kề hoặc ghi "
-           "«< 5».")
+QUY_TAC = "- Ở bảng và hình công bố, hàng nào có dưới 5 người thì gộp sang hàng kế bên, không thì ghi «< 5»."
 CON_LAI = ("- Quy tắc áp cho cả tử số và phần còn lại của nhóm: khi một trong hai dưới 5 người thì che số đếm, tỷ lệ "
            "và khoảng tin cậy đi kèm.")
-KHONG_XET = "không xét phần còn lại của mẫu số khi phần đó không được ghi trong bảng."
+KHONG_XET = "không xét phần còn lại của mẫu số nếu bảng để trống phần ấy."
 
 
 def _che(khoi: str, con_lai: bool = True, **kw) -> tuple[str, list]:

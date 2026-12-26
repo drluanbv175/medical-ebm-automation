@@ -30,7 +30,7 @@ CHU_DE_GIA_LAP = ("Hiệu quả của tin nhắn nhắc uống thuốc so với 
 CHU_DE_KHONG_KHAI_RCT = ("Hiệu quả của tin nhắn nhắc uống thuốc so với chăm sóc thường quy lên tỷ lệ kiểm soát huyết "
                          "áp ở người tăng huyết áp điều trị ngoại trú")
 # Kiểu chủ đề của nhánh C1a (cắt ngang mô tả + yếu tố liên quan) — không được hồi quy.
-CHU_DE_KIEU_C1A = "Tỷ lệ hài lòng của người bệnh ngoại trú và một số yếu tố liên quan tại bệnh viện quân y"
+CHU_DE_KIEU_C1A = "Tỷ lệ người bệnh hài lòng và yếu tố liên quan ở phòng khám mắt"
 
 # Nền bằng chứng G0 của đề tài giả ở lượt 4 (27 SR/MA, 70 RCT — nhánh «bão hoà» của câu hỏi điều trị).
 _PM_GIA_LAP = {"total_found": 44, "n_pmids": 44, "all_pmids": [], "n_sr": 27, "n_rct": 70, "n_guideline": 0,

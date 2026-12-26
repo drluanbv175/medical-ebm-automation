@@ -29,18 +29,18 @@ LY_DO_SAI = [
     ("phụ nữ sau sinh", "phụ nữ"),
 ]
 
-#: Nguyên văn lý do HIỆN HÀNH của hai đề tài thật (đúng thang) — có nêu nơi chốn/quần thể nhưng nêu cả khái niệm khác,
+#: Lý do ĐÚNG thang, giữ dáng các lý do đã gặp — có nêu nơi chốn/quần thể nhưng nêu cả khái niệm khác,
 #: hoặc không nêu nơi chốn ⇒ quy tắc không bắt.
 LY_DO_DUNG = [
-    "cựu binh Hoa Kỳ (VHA) — khớp chữ «Vietnam»; khái niệm khác: cảm giác thuộc về và việc giữ lịch hẹn/tham gia chăm "
-    "sóc, không đo hài lòng hay chất lượng chăm sóc",
-    "cùng bệnh viện và quần thể, khái niệm chính là thuốc hạ glucose và kiểm soát đường huyết [phân xử 2026-11-21]",
-    "quần thể con suy thận, khái niệm chính là tính phù hợp thuốc hạ glucose",
+    "cựu binh Hoa Kỳ (VHA) — chỉ trùng chữ «Vietnam»; khái niệm khác: gắn bó với nơi khám và đi khám đúng hẹn, không "
+    "có thang điểm dịch vụ",
+    "bệnh viện cùng tỉnh, cùng nhóm tuổi, khái niệm chính là liều statin và đích LDL [phân xử 2026-01-02]",
+    "quần thể con người trên 80 tuổi, khái niệm chính là liều statin",
     "Khảo sát nhân viên y tế, không đo kết cục ở người bệnh; nhất quán với PMID 41512580 (21/11).",
     "Loãng xương ở nam cao tuổi — lạc đề.",
     # nêu quần thể/nơi chốn NHƯNG kèm phán «lạc đề» (khái niệm) ⇒ không bắt
     "Loãng xương ở phụ nữ Hoa Kỳ — lạc đề.",
-    "Khác khái niệm chính — lựa chọn nơi khám (VHLSS 2006–2020), không đo hài lòng hay thời gian chờ",
+    "Khác khái niệm chính — vì sao người dân chọn nơi khám, không hỏi mức hài lòng",
     "Khớp chữ «Vietnam» trong truy vấn, khác hẳn chủ đề.",
     "dược lâm sàng từ xa (telepharmacy), khác chủ đề",
     "lọc máu và chất lượng dịch lọc",

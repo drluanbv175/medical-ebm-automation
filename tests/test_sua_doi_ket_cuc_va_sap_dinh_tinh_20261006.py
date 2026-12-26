@@ -213,7 +213,7 @@ def test_g6_rut_bien_chi_tu_dong_khai_va_dong_noi_tiep():
     assert G6Q.ket_cuc_chinh_sap(noi_tiep) == "shlnbchung_tructiep"
     con = "- **Kết cục chính:** Mức hài lòng chung\n  - Biến: `muc_hai_long`\n- **Kết cục phụ 1:** `x_phu`\n"
     assert G6Q.ket_cuc_chinh_sap(con) == "muc_hai_long", "gạch đầu dòng CON thụt sâu hơn vẫn thuộc dòng khai"
-    c1a = "- **Kết cục chính:** G1 — mức hài lòng chung, hỏi trực tiếp (biến SHLNBChung_TrucTiep), Phần 3 phiếu\n"
+    c1a = "- **Kết cục chính:** G1 — điểm hài lòng chung (biến SHLNBChung_TrucTiep), hỏi ở Phần 3\n"
     assert G6Q.ket_cuc_chinh_sap(c1a) == "shlnbchung_tructiep"
 
 
