@@ -53,8 +53,8 @@
    "ma": "LIR-GOVERNOR-LENH-CAPA",
    "chot": "danh sách việc in lại lệnh xem CAPA bằng cờ không có ⇒ đỏ",
    "tep": "tools/governor_nghien_cuu.py",
-   "cu": "f\"python3 tools/capa.py xem {d.split()[0]} --study {st}\"",
-   "moi": "f\"python3 tools/capa.py xem --study {st} --ma {d.split()[0]}\"",
+   "cu": "f\"python3 tools/capa.py xem {ma} --study {st}\"",
+   "moi": "f\"python3 tools/capa.py xem --study {st} --ma {ma}\"",
    "test": "tests/test_kiem_lenh_in_ra_20261226.py"
   },
   {
