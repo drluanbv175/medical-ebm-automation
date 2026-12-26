@@ -28,6 +28,7 @@ import annex2_quality_gate as A2X
 import bien_the_thiet_ke as _BT
 import cong_song as CS
 import g0_tong_hop as GT
+import gioi_tinh_sager as GTS
 import hon_hop as _HH
 import ket_cuc_consort as KCC
 import khung_de_tai as KD
@@ -713,7 +714,7 @@ def build_protocol_core(
 - Vấn đề nghiên cứu và gánh nặng liên quan: {_text(g1.get("background_problem"))}
 - Bằng chứng hiện có và giới hạn: {_text(g1.get("evidence_summary"))}
 - Khoảng trống, tính mới và lý do cần nghiên cứu: {khoang_trong}
-- Cân bằng lợi ích, nguy cơ và tính hợp lý khoa học: {_text(g1.get("benefit_risk_rationale"))}
+- Cân bằng lợi ích, nguy cơ và tính hợp lý khoa học: {_text(g1.get("benefit_risk_rationale"))}{GTS.dong_g1(meta)}
 
 ### 0.3 Mục tiêu, câu hỏi và giả thuyết
 - Mục tiêu: {joined(_objectives(meta))}

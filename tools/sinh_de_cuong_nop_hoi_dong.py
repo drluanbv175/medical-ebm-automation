@@ -473,6 +473,8 @@ class Nguon:
         md, sach = _trich_dan(self.out)
         self.td = TrichDan(md, sach)
         self.ung_vien = self._ung_vien()
+        #: câu theo SAGER 2016 còn thiếu, theo chỗ đặt — `dung_de_cuong` đo sau lượt dựng đầu (`gioi_tinh_sager`)
+        self.gioi: Dict[str, List[Tuple[str, str]]] = {}
 
     def _ung_vien(self) -> List[str]:
         """PMID mà TLTK đề cương nộp phải phủ: tài liệu của đề tài (StudySpec), nguồn dẫn ở SAP, đề cương lắp G10, tham
@@ -1105,6 +1107,7 @@ def chuong_muc_tieu(n: Nguon) -> List[str]:
         don_vi = "điều kiện can thiệp" if ma_bien_the(n) in ("crossover", "n_of_1") else "nhóm"
         dong += [f"Bên cạnh mục tiêu trên, nghiên cứu mô tả tác hại (biến cố bất lợi) ở từng {don_vi} theo định nghĩa "
                  "định trước trong kế hoạch phân tích thống kê.", ""]
+    dong += _cau_gioi(n, "muc_tieu")
     cau_hoi = _cau(n.g1.get("research_question") or n.s("question", "text"))
     if cau_hoi:
         dong += ["## 2.2. Câu hỏi nghiên cứu", "", cau_hoi, ""]
@@ -1432,7 +1435,7 @@ def chuong_tong_quan(n: Nguon, con_lai: Sequence[str] = ()) -> List[str]:
     for x in (n.g1.get("evidence_summary") or n.s("literature", "summary"), n.s("literature", "disagreements")):
         if _co(x):
             dong += [_cau(td.thay(str(x))), ""]
-    dong += cau_bang_chung_g0(n)
+    dong += cau_bang_chung_g0(n) + _cau_gioi(n, "tong_quan")
     thu_tu = [_LOAI_BAI[0][1], _LOAI_BAI[1][1], LOAI_DONG_THUAN, _LOAI_BAI[2][1], _LOAI_BAI[3][1], "Nghiên cứu khác"]
     chinh = tai_lieu_bang_31(n, thu_tu[:4])
     chinh.sort(key=lambda p: (thu_tu.index(_loai_bai(n, p)),
@@ -2505,6 +2508,20 @@ def _khai(n: "Nguon", *khoa: str) -> Any:
     return None
 
 
+def _cau_gioi(n: "Nguon", cho: str) -> List[str]:
+    """Đoạn văn về giới tính đặt ở `cho` (SAGER 2016 — `gioi_tinh_sager.cau_de_cuong`); không còn thiếu câu nào ⇒ []."""
+    muc = (getattr(n, "gioi", None) or {}).get(cho) or []
+    van = " ".join(_cau(n.td.thay(c)) if c else f"{nhan}: {CHAM}" for nhan, c in muc)
+    return [van, ""] if van else []
+
+
+def _dong_gioi(n: "Nguon", cho: str, nhan: str) -> List[str]:
+    """Như `_cau_gioi`, in thành một gạch đầu dòng mang nhãn chung `nhan`; mỗi ô trống đứng riêng một dòng."""
+    muc = (getattr(n, "gioi", None) or {}).get(cho) or []
+    van = " ".join(_cau(n.td.thay(c)) for _nhan, c in muc if c)
+    return ([f"- {nhan}: {van}"] if van else []) + [f"- {nh}: {CHAM}" for nh, c in muc if not c]
+
+
 def _dong_khai(n: "Nguon", nhan: str, v: Any, bat_buoc: bool) -> List[str]:
     """«- <nhãn>: <câu>» khi đã khai; chưa khai ⇒ ô «………» nếu chuẩn của thiết kế đòi, không thì bỏ dòng."""
     if _co(v):
@@ -2961,6 +2978,7 @@ def chuong_phuong_phap(n: Nguon) -> List[str]:
     muc("Đối tượng nghiên cứu" if tk != "sr_ma" else "Tiêu chuẩn lựa chọn nghiên cứu")
     if tk != "sr_ma":
         dong += [_cau(n.g1.get("population") or n.s("population", "description")) or CHAM, ""]
+        dong += _cau_gioi(n, "doi_tuong")
     # 04/12/2026 (CONSORT cụm/bậc thang mục 4a): thử nghiệm cụm có HAI bộ tiêu chuẩn — tiêu đề phải nói rõ bộ nào
     dong += [f"### 4.{so[0]}.1. Tiêu chuẩn lựa chọn" + (" người tham gia" if la_thu_nghiem_cum(n) else ""), ""]
     dong += [f"- {_cau(x)}" for x in _danh_sach(n.g1.get("inclusion_criteria") or n.s("population", "inclusion"))]
@@ -2980,7 +2998,7 @@ def chuong_phuong_phap(n: Nguon) -> List[str]:
             nhom_benh_chung(n) + [""]
     # Cỡ mẫu
     muc("Cỡ mẫu và phương pháp chọn mẫu")
-    dong += [f"### 4.{so[0]}.1. Cỡ mẫu", ""] + doan_co_mau(n) + [""] + _cau_phuong_phap_hoc(n)
+    dong += [f"### 4.{so[0]}.1. Cỡ mẫu", ""] + doan_co_mau(n) + [""] + _cau_gioi(n, "co_mau") + _cau_phuong_phap_hoc(n)
     chon = "" if tk == "sr_ma" else _cau(n.g1.get("recruitment_strategy") or n.s("population", "recruitment")
                                          or n.s("population", "sampling"))
     if tk == "rct":
@@ -3131,7 +3149,7 @@ def chuong_phuong_phap(n: Nguon) -> List[str]:
     dong += bien_dieu_chinh_tac_dong(n)
     # 16/12/2026 (SQUIRE 2.0 mục 10a, 10b — K17 chấm ở Biến số): thước đo quá trình–kết cục–cân bằng và cách đánh giá
     # bối cảnh liên tục của biến thể kế thừa
-    dong += dong_muc_bien_the(n, "muc_tai_bien_so")
+    dong += dong_muc_bien_the(n, "muc_tai_bien_so") + _dong_gioi(n, "bien_so", "Giới tính")
     if tk == "prediction":
         dong += _dong_khai(n, "Điều trị của người tham gia và cách xử lý khi xây dựng mô hình",
                            _khai(n, "model_treatment_handling"), True)
@@ -3326,7 +3344,7 @@ def bo_sung_phan_tich_theo_chuan(n: "Nguon") -> List[str]:
                   "bổ, nhận can thiệp, mất theo dõi hoặc bị loại ở cả mức cụm và mức cá nhân, và được đưa vào phân "
                   "tích theo từng nhóm; đặc điểm nền trình bày ở mức cụm và mức cá nhân; báo cáo hệ số tương quan nội "
                   "cụm ước tính cho kết cục chính.")
-    return ra
+    return ra + _dong_gioi(n, "phan_tich", "Báo cáo phân nhóm")
 
 
 def _muc_nguy_co(x: Any) -> str:
@@ -3417,7 +3435,7 @@ def dao_duc(n: Nguon) -> List[str]:
                     ("Đăng ký nghiên cứu", n.s("registration_dissemination", "plan"))):
         if _co(x):
             dong.append(f"- {nhan}: {_thuong(td.thay(str(x)))}.")
-    dong += _muc_an_toan(muc_sap(n.sap_text))
+    dong += _muc_an_toan(muc_sap(n.sap_text)) + _dong_gioi(n, "dao_duc", "Vấn đề riêng theo giới tính")
     # 22/11/2026 (hội đồng đề tài, F35): câu cũ in cứng «nhóm nghiên cứu cam kết không có xung đột lợi ích» cho MỌI
     # đề tài — tức khai thay người ký, trái hồ sơ khi chủ nhiệm là bác sĩ của đơn vị được đánh giá. Nay đọc xung đột
     # theo hồ sơ + biện pháp quản lý từ study_meta (tools/xung_dot_loi_ich.py, cùng nguồn với hồ sơ G2).
@@ -3808,11 +3826,20 @@ def dung_de_cuong(n: Nguon) -> str:
 
     Hai lượt: lượt 1 biết nguồn nào được nhắc tự nhiên trong văn; nguồn ứng viên còn lại (SAP, đề cương lắp, tham số
     G3, danh mục trích dẫn) được dẫn MỘT câu cuối phần bằng chứng ở lượt 2 — số Vancouver theo thứ tự xuất hiện."""
+    import gioi_tinh_sager as GTS  # noqa: PLC0415 — nạp trễ: mô-đun đó đọc lại tệp này
+
     nhap = TrichDan(n.td.md, n.td.cho_phep)
     that, n.td = n.td, nhap
-    n.pp_con_lai = ()
-    _than(n, ())
+    n.pp_con_lai, n.gioi = (), {}
+    than = _than(n, ())
     tu_nhien = set(nhap.thu_tu)
+    # 26/12/2026 (SAGER 2016): đề cương có phân tích theo giới tính mà lượt đầu còn thiếu câu nào của chuẩn thì viết câu
+    # đó đúng chỗ; đo bằng chính bộ chấm K17. Câu thêm có thể mang trích dẫn ⇒ gom lại nguồn được nhắc trong văn
+    n.gioi = GTS.cau_de_cuong(n, "\n".join([*than, "# PHỤ LỤC D. BẢNG BIẾN SỐ VÀ MÃ HOÁ", "", *bang_bien_so(n)]))
+    if n.gioi:
+        n.td, ve, n.ve_anh = TrichDan(that.md, that.cho_phep), getattr(n, "ve_anh", False), False
+        _than(n, ())
+        tu_nhien, n.ve_anh = set(n.td.thu_tu), ve
     n.td = TrichDan(that.md, that.cho_phep)
     con_lai = [p for p in n.ung_vien if p not in tu_nhien]
     n.pp_con_lai = [p for p in con_lai if la_tai_lieu_phuong_phap(n, p)]  # tài liệu phương pháp ⇒ mục cỡ mẫu (chương 4)

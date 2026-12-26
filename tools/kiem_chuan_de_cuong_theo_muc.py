@@ -1920,16 +1920,16 @@ def _do_tac_dong_chuan(chuan: str, khong_ap_dung: str, study: str, gate: str, ou
 
 def do_tac_dong_strobe_epic(study: str, gate: str, out_dir: Path, ban_luu: str) -> Dict[str, object]:
     """Phép đo của đợt DC-20261222-STROBE-EPIC (`_do_tac_dong_chuan`)."""
-    return _do_tac_dong_chuan("STROBE-EPIC 2026", "mục tiêu không ước lượng tỷ lệ hiện mắc/mới mắc — STROBE-EPIC "
-                                                  "không áp "
-                              "dụng", study, gate, out_dir, ban_luu)
+    return _do_tac_dong_chuan(
+        "STROBE-EPIC 2026", "mục tiêu không ước lượng tỷ lệ hiện mắc/mới mắc — STROBE-EPIC không áp dụng", study, gate,
+        out_dir, ban_luu)
 
 
 def do_tac_dong_sager(study: str, gate: str, out_dir: Path, ban_luu: str) -> Dict[str, object]:
     """Phép đo của đợt DC-20261226-SAGER-2016 (`_do_tac_dong_chuan`)."""
-    return _do_tac_dong_chuan("SAGER 2016", "đề cương không phân tích hoặc so sánh theo giới tính — SAGER không áp "
-                                            "dụng",
-                              study, gate, out_dir, ban_luu)
+    return _do_tac_dong_chuan(
+        "SAGER 2016", "đề cương không phân tích hoặc so sánh theo giới tính — SAGER không áp dụng", study, gate,
+        out_dir, ban_luu)
 
 
 # ───────────────────────────── CLI ─────────────────────────────

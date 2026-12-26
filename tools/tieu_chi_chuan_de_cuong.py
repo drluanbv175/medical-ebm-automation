@@ -4056,9 +4056,10 @@ _STROBE_EPIC: Dict[str, tuple] = {
 _SG_CAU = r"(?:[^.;|\n]|\.(?=\S))"
 
 
-def cau_co(*mau: str) -> str:
-    """Biểu thức nhận MỘT câu (hoặc một vế ngăn bằng «;», một ô bảng) chứa đủ mọi mẫu, thứ tự bất kỳ."""
-    dau = r"(?:^(?!\s*\|)|(?<=[.;|!?]\s))"
+def cau_co(*mau: str, tru: str = "") -> str:
+    """Biểu thức nhận MỘT câu (hoặc một vế ngăn bằng «;», một ô bảng) chứa đủ mọi mẫu, thứ tự bất kỳ; câu có `tru` thì
+    bỏ qua."""
+    dau = r"(?:^(?!\s*\|)|(?<=[.;|!?]\s))" + (f"(?!{_SG_CAU}*?(?:{tru}))" if tru else "")
     return dau + "".join(f"(?={_SG_CAU}*?(?:{m}))" for m in mau[:-1]) + f"{_SG_CAU}*?(?:{mau[-1]})"
 
 
@@ -4074,18 +4075,16 @@ CO_THAI = r"(?:có|mang) thai|cho con bú|thai phụ|sản phụ|tránh thai|pre
 CHI_MOT_GIOI = (r"(?<![\w-])chỉ (?:tuyển|chọn|nhận|gồm|bao gồm|đưa vào|nghiên cứu (?:trên|ở))"
                 rf"(?!{_SG_CAU}{{0,80}}(?:nam{_SG_CAU}{{1,40}}nữ|nữ{_SG_CAU}{{1,40}}nam))"
                 rf"{_SG_CAU}{{0,60}}?(?:{_NAM}|{_NU}|{CO_THAI})")
-_SG_KHAC = (r"khác (?:biệt|nhau)|không khác|(?:cao|thấp|nhiều|ít|tốt|kém|sớm|muộn|lớn|nhỏ) hơn|gấp|tương đương|như "
-            r"nhau|"
-            r"tương tự|không (?:thấy|có|tìm thấy|ghi nhận) (?:sự |bằng chứng )?(?:về )?(?:sự )?khác")
+_SG_KHAC = (r"khác (?:biệt|nhau)|không khác|(?:cao|thấp|nhiều|ít|tốt|kém|sớm|muộn|lớn|nhỏ) hơn|gấp|tương đương|"
+            r"như nhau|tương tự|không (?:thấy|có|tìm thấy|ghi nhận) (?:sự |bằng chứng )?(?:về )?(?:sự )?khác")
 #: nghĩa đang dùng của «giới tính» (sinh học) hoặc «giới» (xã hội, văn hoá, bản dạng)
 _SG_NGHIA = (r"sinh học|ghi (?:nhận )?(?:khi|lúc) sinh|nhiễm sắc thể|xã hội|văn ho[áa]|văn hóa|bản dạng|vai trò giới|"
              r"biological|assigned at birth|identity")
 #: «không thu thập giới theo nghĩa xã hội» là lời khai có thật: chữ phủ định nằm trong lần khớp nên vẫn là bằng chứng
 _SG_KHONG_XET = r"(?:không|chưa) (?:được )?(?:xét|thu thập|đo|đánh giá|phân tích|khảo sát|hỏi|gồm|bao gồm)"
-_SG_CACH_XAC_DINH = (r"tự (?:khai|báo cáo|nhận)|người (?:bệnh|tham gia) (?:khai|trả lời)|hồ sơ|bệnh án|căn cước|giấy "
-                     r"tờ|"
-                     r"hành chính|khám (?:lâm sàng|thực thể|trực tiếp)|xét nghiệm|nhiễm sắc thể|di truyền|phỏng vấn|"
-                     r"self-?report|medical records?|genetic")
+_SG_CACH_XAC_DINH = (r"tự (?:khai|báo cáo|nhận)|người (?:bệnh|tham gia) (?:khai|trả lời)|hồ sơ|bệnh án|căn cước|"
+                     r"giấy tờ|hành chính|khám (?:lâm sàng|thực thể|trực tiếp)|xét nghiệm|nhiễm sắc thể|di truyền|"
+                     r"phỏng vấn|self-?report|medical records?|genetic")
 _SG_DINH_TRUOC = (r"định trước|tiền định|trước khi (?:xem|mở|khoá|khóa|phân tích|thu)|thăm dò|hậu nghiệm|bổ sung|"
                   r"pre-?specified|exploratory|post[- ]hoc")
 _SG_DU_MAU = (r"đủ (?:lực|mẫu|cỡ mẫu|số|người)|không (?:được )?tính (?:riêng )?(?:cho|để|theo)|tính (?:riêng )?(?:cho|"
@@ -4139,17 +4138,17 @@ _SAGER: Dict[str, tuple] = {
     "B1.5": ((), "bao_cao", "Phần mở đầu của bài báo nêu có dự kiến khác biệt theo giới tính hay không; đề cương đo ở "
                             "B2.4, B2.5.", ()),
     "B1.6": ((), "bao_cao", "Phần phương pháp của bài báo nêu cách tính tới giới tính, tính đại diện của nam và nữ, "
-                            "lý do "
-                            "loại; đề cương đo ở B2.7, B2.9, B2.11.", ()),
+                            "lý do loại; đề cương đo ở B2.7, B2.9, B2.11.", ()),
     "B1.7a": (("du_kien_kq", "phan_tich"), "ke_hoach", "Lên kế hoạch trình bày kết quả tách theo giới tính.",
+              # số người rút lui theo giới tính là việc của B1.7c, không phải kết quả
               (_y("kết quả tách theo giới tính", cau_co(r"trình bày|báo cáo|\bbảng\b|công bố", HAI_GIOI,
                                                        r"(?:riêng|tách|theo|từng|cho|của) (?:từng |hai |mỗi |cả )?"
-                                                       r"(?:giới|nam|nhóm)")),)),
+                                                       r"(?:giới|nam|nhóm)", tru=_SG_RUT_LUI)),)),
     "B1.7b": (("du_kien_kq", "phan_tich"), "ke_hoach",
               "Cam kết báo cáo phân tích theo giới tính dù có hay không thấy khác biệt.",
               (_y("báo cáo dù có hay không thấy khác biệt", cau_co(HAI_GIOI, r"báo cáo|trình bày|công bố",
-                                                                  r"(?<![\w-])(?:dù|bất kể|bất luận|kể "
-                                                                  r"cả)(?![\w-])")),)),
+                                                                  r"(?<![\w-])(?:dù|bất kể|bất luận|kể cả)"
+                                                                  r"(?![\w-])")),)),
     "B1.7c": (("du_kien_kq", "phan_tich", "quy_trinh", "giam_sat"), "ke_hoach",
               "Thử nghiệm: lên kế hoạch báo cáo số người rút lui, bỏ cuộc theo giới tính.",
               (_y("rút lui, bỏ cuộc theo giới tính", cau_co(HAI_GIOI, _SG_RUT_LUI)),),
@@ -4172,8 +4171,7 @@ _SAGER: Dict[str, tuple] = {
              (_y("giới tính trong mục tiêu, câu hỏi hoặc giả thuyết", HAI_GIOI),)),
     "B2.5": (("tong_quan", "dat_van_de"), "bat_buoc",
              "Tổng quan dẫn nghiên cứu trước cho thấy có hoặc không có khác biệt giữa nam và nữ, hoặc nêu đã tìm ở "
-             "đâu mà "
-             "chưa thấy.",
+             "đâu mà chưa thấy.",
              (_y("nghiên cứu trước về khác biệt giữa nam và nữ, có trích dẫn",
                  cau_co(HAI_GIOI, _SG_KHAC, r"\[\d+") + "|" + _SG_CHUA_CO),)),
     "B2.6": (("tong_quan", "dat_van_de"), "bat_buoc",
@@ -4186,14 +4184,12 @@ _SAGER: Dict[str, tuple] = {
              (_y("cỡ mẫu đối với so sánh theo giới tính", cau_co(HAI_GIOI, _SG_DU_MAU)),)),
     "B2.8": (("bien_so", "bang_bien", "phieu", "cong_cu"), "bat_buoc",
              "Số liệu tách được theo giới tính: giới tính được ghi cho từng người tham gia.",
-             (_y("giới tính ghi cho từng người", cau_co(GIOI_TINH, r"(?:từng|mỗi|mọi) (?:người|đối tượng|bệnh "
-                                                                   r"nhân|hồ sơ|"
-                                                                  r"ca|cặp|đơn vị)")
+             (_y("giới tính ghi cho từng người",
+                 cau_co(GIOI_TINH, r"(?:từng|mỗi|mọi) (?:người|đối tượng|bệnh nhân|hồ sơ|ca|cặp|đơn vị)")
                  + rf"|(?:{GIOI_TINH})[^\n]{{0,160}}?\b[012]\s*[=.]\s*(?:nam|nữ)"),)),
     "B2.9": (("doi_tuong", "chon_mau"), "bat_buoc",
              "Tiêu chuẩn chọn và loại được biện minh về giới tính: tuyển cả nam và nữ, hoặc nêu lý do chỉ tuyển một "
-             "giới "
-             "hay loại phụ nữ có thai.",
+             "giới hay loại phụ nữ có thai.",
              (_y("tuyển cả hai giới, hoặc lý do chỉ tuyển một giới",
                  cau_co(r"(?:tuyển|chọn|nhận|gồm|loại|phân biệt|giới hạn)",
                         rf"(?:cả )?nam (?:và|lẫn) nữ|(?:cả )?(?:hai|mọi) giới|không {_SG_CAU}{{0,40}}?theo giới")
@@ -4236,8 +4232,8 @@ NGUOI_DOC_THEO_CHUAN: Dict[str, Dict[str, str]] = {"SAGER 2016": SAGER_NGUOI_DOC
 def _sager_loai_co_thai(md: str) -> bool:
     """Tiêu chuẩn loại (hoặc câu loại trừ) của đề tài có phụ nữ có thai, cho con bú."""
     return co_dieu_kien(rf"(?:loại(?: trừ)?|không (?:tuyển|nhận|chọn)){_SG_CAU}{{0,80}}?(?:{CO_THAI})|"
-                        rf"^[ \t]*[-*+][ \t]+{_SG_CAU}{{0,60}}?(?:(?:có|mang) thai|cho con "
-                        rf"bú)", van_thiet_ke_de_tai(md))
+                        rf"^[ \t]*[-*+][ \t]+{_SG_CAU}{{0,60}}?(?:(?:có|mang) thai|cho con bú)",
+                        van_thiet_ke_de_tai(md))
 
 
 DIEU_KIEN_HAM["sager_loai_co_thai"] = _sager_loai_co_thai

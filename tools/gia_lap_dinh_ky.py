@@ -94,6 +94,7 @@ TOOLS = REPO_ROOT / "tools"
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
+import gia_lap_gioi_tinh  # noqa: E402
 from gia_lap_kich_ban_them import (  # noqa: E402
     SAI_LECH_PI,
     bien_so_them,
@@ -505,6 +506,8 @@ _THU_THAP = {
 for _ma, _tt in _THU_THAP.items():
     if _ma in KICH_BAN:
         KICH_BAN[_ma]["pi"]["G1"].setdefault("data_collection_method", _tt)
+# 26/12/2026 (SAGER 2016): kịch bản định trước phân nhóm nam, nữ thì chủ nhiệm giả lập khai điều chuẩn đòi về giới tính
+gia_lap_gioi_tinh.gan(KICH_BAN)
 # 08/12/2026 (G0-HUMAN-09, NTC-G0-6 — bác sĩ duyệt gói G0 (b) phần (iii)): một G0 chốt hợp lệ có kết quả tra bộ kết cục
 # cốt lõi (COMET Handbook v1.0, PMID 28681707) + vì sao kết cục chính quan trọng với người bệnh. PI GIẢ LẬP không tra
 # COMET thật ⇒ khai «chua_co» và nói rõ là giả lập (không phải nhận định về y văn); kịch bản tự khai thì giữ.
