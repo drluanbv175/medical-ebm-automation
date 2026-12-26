@@ -864,6 +864,38 @@
    "cu": "    if not loai_thai:\n        ra.pop(\"ly_do_loai_co_thai\", None)\n",
    "moi": "    pass\n",
    "test": "tests/test_sager_2016_20261226.py::test_chu_nhiem_gia_lap_khai_dung_kich_ban_co_phan_nhom"
+  },
+  {
+   "ma": "SG-AGENT-KHONG-DE-THEM",
+   "chot": "[SAGER 26/12] agent thiết kế không thêm phân nhóm nam, nữ chỉ để đủ SAGER",
+   "tep": ".claude/agents/thiet-ke-nghien-cuu.md",
+   "cu": "**KHÔNG thêm phân nhóm nam, nữ chỉ để đủ SAGER**",
+   "moi": "**Nên có phân nhóm nam, nữ**",
+   "test": "tests/test_sager_2016_20261226.py::test_ba_agent_duoc_day_dung_khoa_va_dung_lenh_cam"
+  },
+  {
+   "ma": "SG-AGENT-KHOA-KHAI",
+   "chot": "[SAGER 26/12] agent thiết kế nêu đủ khoá chủ nhiệm khai",
+   "tep": ".claude/agents/thiet-ke-nghien-cuu.md",
+   "cu": "`ly_do_loai_co_thai`",
+   "moi": "lý do loại người có thai",
+   "test": "tests/test_sager_2016_20261226.py::test_ba_agent_duoc_day_dung_khoa_va_dung_lenh_cam"
+  },
+  {
+   "ma": "SG-AGENT-RUT-LUI",
+   "chot": "[SAGER 26/12] agent viết bản thảo biết khoá số người rút lui",
+   "tep": ".claude/agents/viet-ban-thao.md",
+   "cu": "khai ở `gate_params.G7.withdrawals_by_sex`",
+   "moi": "khai ở phần kết quả",
+   "test": "tests/test_sager_2016_20261226.py::test_ba_agent_duoc_day_dung_khoa_va_dung_lenh_cam"
+  },
+  {
+   "ma": "SG-AGENT-PHAN-BIEN",
+   "chot": "[SAGER 26/12] agent phản biện thống kê không đề nghị thêm phân tích sau khi có dữ liệu",
+   "tep": ".claude/agents/thong-ke-vien-phan-bien.md",
+   "cu": "KHÔNG đề nghị thêm chỉ để đủ SAGER",
+   "moi": "nên đề nghị thêm",
+   "test": "tests/test_sager_2016_20261226.py::test_ba_agent_duoc_day_dung_khoa_va_dung_lenh_cam"
   }
  ]
 }

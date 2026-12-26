@@ -803,3 +803,22 @@ def test_bai_mau_thieu_muc_cua_dot_du_thao_thi_truot(tmp_path):
         _ghi(p, {"du_lieu": {"de_cuong_nop": {"ma": 0, "thieu_theo_dot": dot}}})
         kq[ten] = [x for x in KGL.kiem_mot(p) if "đợt dự thảo" in x]
     assert kq["du"] == [] and f"{SG} B2.2" in kq["thieu"][0]
+
+
+# ═════════════════════════════════════ 10. Ba agent ═════════════════════════════════════
+def _doan_agent(ten: str) -> str:
+    ds = (ROOT / ".claude" / "agents" / f"{ten}.md").read_text(encoding="utf-8").splitlines()
+    ra = [d for d in ds if "29451543" in d]
+    assert len(ra) == 1, f"{ten}: đoạn dạy SAGER 2016 phải có đúng một chỗ"
+    return ra[0]
+
+
+def test_ba_agent_duoc_day_dung_khoa_va_dung_lenh_cam():
+    tk, vb, tv = map(_doan_agent, ("thiet-ke-nghien-cuu", "viet-ban-thao", "thong-ke-vien-phan-bien"))
+    assert [k for k in GTS.NOI_DUNG if f"`{k}`" not in tk] == [], "agent phải nêu đủ các khoá chủ nhiệm khai"
+    assert f"gate_params.G1.{GTS.KHOA}" in tk and f"gate_params.G7.{GTS.KHOA_RUT_LUI}" in vb
+    cam = re.compile(r"KHÔNG (?:đề nghị )?thêm [^.;]*đủ SAGER")
+    assert all(map(cam.search, (tk, vb, tv))), "không tự đẻ thêm phân tích theo giới tính"
+    assert DOT in tk and DOT in vb
+    so = {10: "mười"}[len(TC.SAGER_NGUOI_DOC)]
+    assert f"{so} điều phải người đọc" in tk and f"{so.capitalize()} điều phải đọc" in tv
