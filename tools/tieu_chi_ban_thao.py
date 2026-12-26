@@ -1959,25 +1959,33 @@ _GHI_DE.update({
 # nên không chấm lại ở bài. Mục ghi «where relevant», «where appropriate», «if only one sex», «in clinical trials», «if
 # a sex and gender analysis was not conducted» là mục có điều kiện. Mức chặn theo đợt chuẩn giữ nguyên từ mục gốc.
 _SG_NAM, _SG_NU = TC._NAM, TC._NU
+#: dòng có độ bất định, hoặc nói rõ số nào của ai; «120 nam và 80 nữ» mới là cơ cấu mẫu
 _SG_KTC = r"\bKTC\b|\bCI\b|khoảng tin cậy|±|(?:ở|của|trong|với) (?:các |nhóm |phân nhóm |người bệnh |người )*(?:nam|nữ)"
-#: một dòng văn có số của cả nam lẫn nữ, kèm độ bất định hoặc nói rõ số nào của ai; «120 nam và 80 nữ» mới là cơ cấu mẫu
-_SG_DONG_HAI_GIOI = (rf"^(?!\s*\|)(?=[^\n]*?{_SG_NAM})(?=[^\n]*?{_SG_NU})(?=[^\n]*?(?:{_SG_KTC}))"
-                     r"[^\n]*?\d[^\n]*?\d")
+#: số của kết quả: thập phân, phần trăm, tử số trên mẫu số; «n = 900» hay «< 140/90 mmHg» ở tên phân tích không phải
+_SG_SO = r"(?:\d+[.,]\d+|\d+ ?%|\d+/\d+(?!\d| ?mm))"
 
 
-def _sg_hang(gioi: str) -> str:
-    """Hàng bảng kết quả của một giới; hàng «Giới: nam, n (%)» của bảng đặc điểm chỉ là cơ cấu mẫu."""
-    return rf"^\s*\|(?!\s*[*`]*(?:giới|gioi|sex|gender))[^|\n]*?{gioi}[^|\n]*\|[^\n]*?\d"
+def _sg_so_lieu(gioi: str, kia: str) -> str:
+    """Số liệu kết quả của một giới: số đứng cạnh giới đó trong câu văn mà không bị giới kia xen giữa («chênh lệch giữa
+    nam và nữ là 1,2» chưa phải số của nam), hoặc hàng bảng kết quả của giới đó; hàng «Giới: nam, n (%)» của bảng đặc
+    điểm chỉ là cơ cấu mẫu. 26/12/2026: tên phân tích «… ở nam và ở nữ, n = 900» từng được tính là số liệu của cả hai
+    giới."""
+    gan = rf"(?:(?!{kia})[^\n]){{0,80}}?"
+    return (rf"^(?!\s*\|)(?=[^\n]*?(?:{_SG_KTC}))[^\n]*?(?:{gioi}{gan}{_SG_SO}|{_SG_SO}{gan}{gioi})|"
+            rf"^\s*\|(?!\s*[*`]*(?:giới|gioi|sex|gender))[^|\n]*?{gioi}[^|\n]*\|[^\n]*?\d")
 
 
 GIOI_XA_HOI = (r"bản dạng giới|vai trò giới|chuẩn mực giới|định kiến giới|bất bình đẳng giới|"
                r"giới theo nghĩa (?:văn ho[áa]|văn hóa|xã hội|vai trò)|gender (?:identit|roles?|norms?|relations)")
 #: phần theo giới tính KHÔNG được làm; lời cam kết «không thêm phân tích theo giới tính nào ngoài kế hoạch» không tính
-_SG_KHONG_PHAN_TICH = (r"(?:không|chưa) (?:thực hiện |tiến hành |được |thể |có )?(?:phép |việc )?(?:phân tích|so sánh|"
+SG_KHONG_PHAN_TICH = (r"(?:không|chưa) (?:thực hiện |tiến hành |được |thể |có )?(?:phép |việc )?(?:phân tích|so sánh|"
                        r"kiểm định|ước lượng|tách|báo cáo)[^.;|\n]{0,60}?(?:theo|giữa|riêng cho) (?:từng |hai )?"
                        r"(?:giới|nam)")
+#: câu bàn ý nghĩa của giới tính đối với kết quả (B1.8a); `run_g7_auto.ban_luan_theo_gioi_g7` hỏi lại cùng tiêu chí
+SG_Y_NGHIA = TC.cau_co(TC.HAI_GIOI, r"suy rộng|áp dụng|hàm ý|ý nghĩa|diễn giải|ảnh hưởng|giải thích|thận trọng|"
+                                    r"kết luận|generali[sz]|implication|interpret")
 _SG_LY_DO_KHONG_PT = "có phần không phân tích theo giới tính"
-_SG_DIEU_KIEN_KHONG_PT = "@phuong_phap,ket_qua:" + _SG_KHONG_PHAN_TICH
+_SG_DIEU_KIEN_KHONG_PT = "@phuong_phap,ket_qua:" + SG_KHONG_PHAN_TICH
 _GHI_DE.update({
     ("SAGER 2016", "B1.1"): _g(
         ("phuong_phap", "gioi_thieu"),
@@ -2017,8 +2025,8 @@ _GHI_DE.update({
          replace(TC._SAGER["B2.9"][3][1])),),
     ("SAGER 2016", "B1.7a"): _g(
         ("ket_qua",), "Trình bày số liệu kết quả tách theo giới tính.",
-        (_y("số liệu kết quả của nam", _SG_DONG_HAI_GIOI + "|" + _sg_hang(_SG_NAM), so_lieu=True),
-         _y("số liệu kết quả của nữ", _SG_DONG_HAI_GIOI + "|" + _sg_hang(_SG_NU), so_lieu=True))),
+        (_y("số liệu kết quả của nam", _sg_so_lieu(_SG_NAM, _SG_NU), so_lieu=True),
+         _y("số liệu kết quả của nữ", _sg_so_lieu(_SG_NU, _SG_NAM), so_lieu=True))),
     ("SAGER 2016", "B1.7b"): _g(
         ("ket_qua",), "Báo cáo phân tích theo giới tính dù có hay không thấy khác biệt.",
         (_y("kết quả so sánh nam với nữ, kể cả khi không thấy khác biệt",
@@ -2032,18 +2040,16 @@ _GHI_DE.update({
         "§sager_thu_nghiem", TC._SG_LY_DO_THU_NGHIEM),
     ("SAGER 2016", "B1.8a"): _g(
         ("ban_luan",), "Bàn ý nghĩa của giới tính đối với kết quả và phạm vi áp dụng.",
-        (_y("ý nghĩa của giới tính đối với kết quả",
-            TC.cau_co(TC.HAI_GIOI, r"suy rộng|áp dụng|hàm ý|ý nghĩa|diễn giải|ảnh hưởng|giải thích|thận trọng|kết luận|"
-                                   r"generali[sz]|implication|interpret")),)),
+        (_y("ý nghĩa của giới tính đối với kết quả", SG_Y_NGHIA),)),
     ("SAGER 2016", "B1.8b"): _g(
         ("ban_luan", "phuong_phap"), "Phần nào không phân tích theo giới tính thì nêu lý do.",
         (_y("lý do không phân tích theo giới tính",
-            TC.cau_co(_SG_KHONG_PHAN_TICH, r"(?<![\w-])(?:vì|do|bởi|lý do)(?![\w-])")),),
+            TC.cau_co(SG_KHONG_PHAN_TICH, r"(?<![\w-])(?:vì|do|bởi|lý do)(?![\w-])")),),
         _SG_DIEU_KIEN_KHONG_PT, _SG_LY_DO_KHONG_PT),
     ("SAGER 2016", "B1.8c"): _g(
         ("ban_luan",), "Phần nào không phân tích theo giới tính thì bàn hệ quả đối với việc diễn giải kết quả.",
         (_y("hệ quả của việc không phân tích theo giới tính",
-            TC.cau_co(_SG_KHONG_PHAN_TICH, r"nên|không (?:thể )?(?:kết luận|biết|suy|loại trừ|cho biết)|"
+            TC.cau_co(SG_KHONG_PHAN_TICH, r"nên|không (?:thể )?(?:kết luận|biết|suy|loại trừ|cho biết)|"
                                            r"chưa (?:rõ|biết)|hạn chế|thận trọng")),),
         _SG_DIEU_KIEN_KHONG_PT, _SG_LY_DO_KHONG_PT),
     # Bảng 2 (Phụ lục 2) là câu hỏi cho người soạn đề cương; bài báo đo bằng Bảng 1

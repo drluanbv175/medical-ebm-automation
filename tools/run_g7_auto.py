@@ -2092,7 +2092,8 @@ def dung_phan_nhom_g6(out_dir: Path) -> Optional[list[str]]:
         "Mô hình dự báo (G6, ", "Mô hình dự báo khớp lại riêng trong phân nhóm này, không phải hiệu năng của mô hình "
                                 "chính (G6, ") for d in khac or []]
     tat_ca = [*(dong or []), *(khac[2:] if dong else khac)]
-    return ["**§3b Phân nhóm tiền định (SAP):**  ", *tat_ca, *khoi_so_sanh_phan_nhom_g7(out_dir)] if tat_ca else None
+    return ["**§3b Phân nhóm tiền định (SAP):**  ", *tat_ca, *khoi_so_sanh_phan_nhom_g7(out_dir),
+            *khoi_mo_ta_theo_gioi_g7(out_dir)] if tat_ca else None
 
 
 _CHUA_CHAY_MO_HINH = re.compile(r": \[CẦN THỐNG KÊ VIÊN — G6 không chạy mô hình: ([^\[\]]+)\]")
@@ -2152,6 +2153,45 @@ def khoi_so_sanh_phan_nhom_g7(out_dir: Path) -> list[str]:
         theo = f" theo `{x['bien']}`" if x.get("bien") else ""
         ra.append(f"Không so sánh được ước lượng giữa các phân nhóm{theo}: {_loi_van(x.get('ly_do'))}.  ")
     return [*dau, *ra]
+
+
+def _theo_gioi_g7(out_dir: Path) -> dict:
+    """G6 đã so sánh, chỉ mô tả riêng, hay không so sánh được nam với nữ (`gioi_tinh_sager.theo_gioi`). Chỉ mục G6 không
+    chạy trên bản dữ liệu đang khoá ⇒ {}: không diễn giải kết quả của lượt cũ."""
+    import gioi_tinh_sager as GTS  # noqa: PLC0415
+
+    out_dir = Path(out_dir)
+    cm, khoa = (_doc_json_g7(out_dir / t) for t in (TEP_SAP_KET_QUA_G6, "DATA_LOCK_manifest.json"))
+    sha = str(khoa.get("sha256") or "").strip().lower()
+    if khoa.get("status") != "LOCKED_FOR_ANALYSIS" or not sha or sha != str(
+            (cm.get("du_lieu_khoa") or {}).get("sha256") or "").strip().lower():
+        return {}
+    nhan = nhan_bien_g7(out_dir, out_dir.name)
+    return GTS.theo_gioi(cm, lambda bien, muc: ((nhan.get(bien) or {}).get("ma") or {}).get(
+        re.sub(r"[.,]0$", "", muc), muc))
+
+
+def khoi_mo_ta_theo_gioi_g7(out_dir: Path) -> list[str]:
+    """Đoạn cuối phần phân nhóm khi SAP §7 không định trước phép so sánh (26/12/2026, SAGER 2016 B1.7): hai ước lượng của
+    nam và nữ cạnh nhau, và câu nói chúng chỉ để mô tả. Trước đó người đọc phải tự ghép hai khối số cách nhau cả trang rồi
+    tự suy ra có khác biệt hay không. Số chép từ chỉ mục G6, tự kiểm nguyên văn như mọi số khác; SAP có định trước phép so
+    sánh, hoặc không phân nhóm theo giới tính ⇒ []."""
+    import gioi_tinh_sager as GTS  # noqa: PLC0415
+
+    do = _theo_gioi_g7(out_dir).get("uoc_luong") or {}
+
+    def _so(ten: str, v: tuple) -> str:
+        phan_tram = ten.startswith("tỷ lệ")
+        le, dv = (1, "%") if phan_tram else (3, "")
+        return f"{_le_g6(v[0], le)}{dv} (95% CI {_ci_le_g6(v[1], le)}{dv})"
+
+    so = [(ten, _so(ten, nam), _so(ten, nu)) for ten, (nam, nu) in do.items()]
+    lech = kiem_so_trich_g6(" ".join(x for d in so for x in d[1:]), json.dumps(do, ensure_ascii=False))
+    if lech:
+        return ["", f"[CẦN THỐNG KÊ VIÊN — tự kiểm: số theo giới tính không có nguyên văn trong {TEP_SAP_KET_QUA_G6}: "
+                    f"{', '.join(lech[:6])}]  "]
+    van = hien_so_g6(GTS.cau_mo_ta_rieng(so))
+    return ["", f"{van} {NHAN_DOI_CHIEU_G6}  "] if van else []
 
 
 def dung_mo_ta_g6(out_dir: Path) -> Optional[list[str]]:
@@ -3402,6 +3442,31 @@ def khoi_lech_itt_g7(out_dir: Path, study: str, design_code: str) -> list:
     return [f"Kế hoạch phân tích chốt quần thể chính theo ý định điều trị, tức mọi người đã phân bổ; {cau_lech_itt_g7(lech)}, nên "
             "kết quả chính là của những người còn lại, xếp theo nhóm đã phân bổ, chưa phải phân tích ý định điều trị đầy đủ.  "
             ] if lech else []
+
+
+def khoi_rut_lui_theo_gioi_g7(out_dir: Path, study: str, design_code: str, nhan_nhanh: str = "nhóm") -> list:
+    """Câu của mục Tuyển chọn nêu số người mất theo dõi hoặc ngừng tham gia theo giới tính (26/12/2026, SAGER 2016 B1.7c) —
+    chỉ thử nghiệm mà SAP §7 định trước phân nhóm nam, nữ. Sổ dòng người không tách giới tính, nên số do tác giả khai ở
+    `gate_params.G7.withdrawals_by_sex` và phải cộng khớp với sổ. Chưa khai ⇒ ô chờ, chỉ khi đợt chuẩn đã có hiệu lực; khai
+    lệch sổ ⇒ ô chờ nêu chỗ lệch."""
+    import gioi_tinh_sager as GTS  # noqa: PLC0415
+    import hop_dong_sap as HD  # noqa: PLC0415
+    import kiem_chuan_de_cuong_theo_muc as KCM  # noqa: PLC0415
+
+    out_dir = Path(out_dir)
+    so = _so_do_luong_goc_g7(out_dir, study) if design_code == "rct" else None
+    if not so or GTS.phan_nhom_trong(HD.dong(_hop_dong_sap(out_dir, study), 7)) is None:
+        return []
+    g7 = (_doc_meta_g7(out_dir).get("gate_params") or {}).get("G7") or {}
+    kq = GTS.rut_lui(so["nhanh"], g7.get(GTS.KHOA_RUT_LUI))
+    if "so" in kq:
+        qt = CON.doc_quy_tac_de_tai(out_dir, study)
+        return [GTS.cau_rut_lui({f"{nhan_nhanh} {_ha_chu_dau(t)}" if t else "": c for t, c in kq["so"].items()},
+                                qt["nguong"] if qt["trang_thai"] == CON.CO else None) + "  "]
+    can = "số nam và số nữ mất theo dõi hoặc ngừng tham gia ở từng nhóm"
+    if kq.get("lech"):
+        return [_o_can(f"{can}: {kq['lech']}") + "  "]
+    return [_o_can(can) + "  "] if kq.get("thieu") and not KCM.cho_dot_chuan(GTS.CHUAN) else []
 
 
 def han_che_lech_itt_g7(out_dir: Path, study: str) -> list:
@@ -8844,7 +8909,18 @@ def _khoi_doi_tuong_g7(out_dir: Path) -> list[str]:
     theo_doi = BTTK.ban_thao_g7(_doc_meta_g7(out_dir), "theo_doi")
     if theo_doi:
         dong.append(f"*Cách theo dõi:* {_ha_dau(theo_doi)}.  ")
-    return dong
+    gioi = _gioi_tinh_g7(out_dir).get("doi_tuong")
+    return [*dong, f"*Giới tính của người tham gia:* {gioi}  "] if gioi else dong
+
+
+def _gioi_tinh_g7(out_dir: Path) -> dict:
+    """Đoạn về giới tính của phần Giới thiệu và phần Đối tượng (26/12/2026, SAGER 2016 B1.1, B1.5, B1.6) từ lời khai G1 và
+    SAP §7 đã khoá (`gioi_tinh_sager.dong_ban_thao`); đề tài không phân nhóm nam, nữ và không khai ⇒ {}."""
+    import gioi_tinh_sager as GTS  # noqa: PLC0415
+    import hop_dong_sap as HD  # noqa: PLC0415
+
+    out_dir = Path(out_dir)
+    return GTS.dong_ban_thao(_doc_meta_g7(out_dir), HD.dong(_hop_dong_sap(out_dir, out_dir.name), 7), _o_can)
 
 
 #: 24/12/2026: nghiên cứu chẩn đoán và mô hình dự báo không có «can thiệp/phơi nhiễm» — (nhãn Tóm tắt, tiêu đề §3)
@@ -9413,6 +9489,9 @@ KHOA_TAC_GIA_BAN_THAO = ("data_sharing_statement", "funding_declared", "protocol
                          "trial_end_statement",
                          # 26/12/2026 (CONSORT 2025 mục 16a): vì sao số người được phân bổ khác cỡ mẫu kế hoạch
                          "sample_size_deviation_statement",
+                         # 26/12/2026 (SAGER 2016 B1.7c): {tên nhóm: {"nam": n, "nu": n}} người mất theo dõi hoặc ngừng
+                         # tham gia — sổ dòng người không tách giới tính
+                         "withdrawals_by_sex",
                          # 10/12/2026 (PRIOR 2022 mục 18a): mức chất lượng AMSTAR 2 (hoặc ROBIS) của TỪNG tổng quan
                          # đưa vào — phán đoán của hai người đánh giá sau khi đọc tổng quan; đề cương chỉ có công cụ
                          "review_quality_ratings",
@@ -12256,6 +12335,20 @@ def _khoi_bo_cau_hoi_g7(out_dir: Path, study: str) -> dict:
     return {"phuong_phap_3": ["**§3b Bộ câu hỏi và đặc tính đo lường:**  ", *[x for d in ra for x in (d, "")]] if ra else []}
 
 
+def ban_luan_theo_gioi_g7(out_dir: Path, da_viet: str) -> list[str]:
+    """Câu Bàn luận về phạm vi áp dụng theo giới tính (26/12/2026, SAGER 2016 B1.8), suy từ điều G6 đã làm với nam và nữ.
+    Tác giả đã bàn (`da_viet` khớp chính tiêu chí K18 của mục) ⇒ []; riêng khi không so sánh được thì tác giả phải bàn
+    đúng việc đó."""
+    import gioi_tinh_sager as GTS  # noqa: PLC0415
+    import tieu_chi_ban_thao as TCB  # noqa: PLC0415
+
+    tg = _theo_gioi_g7(out_dir)
+    da_ban = TCB.SG_KHONG_PHAN_TICH if tg.get("cach") == "khong_so" else TCB.SG_Y_NGHIA
+    if not tg or re.search(da_ban, da_viet, re.IGNORECASE):
+        return []
+    return ["", GTS.cau_ap_dung({**tg, "ly_do": _ha_chu_dau(_loi_van(tg.get("ly_do")))}) + "  ", ""]
+
+
 def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_vars: Optional[list] = None,
                           reporting_extensions: Optional[list] = None) -> dict:
     """Dòng bản thảo cho các mục chuẩn báo cáo theo thiết kế mà K18 còn báo thiếu (22/11/2026, chiều), theo chỗ đặt:
@@ -12443,6 +12536,10 @@ def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_va
     if nguon_dt:
         for k, v in khoi_dinh_tinh_g7(out_dir, meta, nguon_dt).items():
             ra[k] += v
+    # 26/12/2026 (SAGER 2016): dự kiến khác biệt ở Giới thiệu, phạm vi áp dụng theo giới tính ở Bàn luận
+    gioi = _gioi_tinh_g7(out_dir).get("gioi_thieu")
+    ra["gioi_thieu"] += [f"Khác biệt theo giới tính: {gioi}  "] if gioi else []
+    ra["ban_luan_ap_dung"] += ban_luan_theo_gioi_g7(out_dir, " ".join(str(v) for v in da_ban.values()))
     # 05/12/2026 (lượt trọn vòng 5, K18 STROBE 12d): xử lý mất theo dõi của biến thể (ITS: không có cá thể để mất theo
     # dõi — đơn vị phân tích là điểm thời gian)
     import bien_the_thiet_ke as BTTK  # noqa: PLC0415
@@ -14519,6 +14616,8 @@ def main() -> None:
                                           _cau_phan_bo_luong_g7(out_dir))
              + khoi_so_sanh_chinh_giai_thua_g7(k) + khoi_dinh_kieu_gen_g7(k)
              + khoi_lech_itt_g7(out_dir, study, design_code)
+             + khoi_rut_lui_theo_gioi_g7(out_dir, study, design_code,
+                                         _nhan_nhanh_luong_g7(out_dir, don_vi_tuyen_chon_g7(g3)[1]))
              + _cau_cuoi_luong_g7(out_dir, k))(doc_so_do_luong_g7(out_dir, study)),
             out_dir),
         cau_lech_phan_bo=((lambda n: cau_lech_so_phan_bo_g7(out_dir, study, n)) if design_code == "rct" else None),

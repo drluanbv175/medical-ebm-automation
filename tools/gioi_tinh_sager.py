@@ -2,15 +2,17 @@
 """Câu về giới tính theo SAGER 2016 cho đề cương nộp và bản thảo — 26/12/2026.
 
 K17, K18 chấm SAGER 2016 (Heidari 2016, PMID 29451543) khi đề tài tự nêu phân tích theo giới tính. Mô-đun này là nơi DUY
-NHẤT soạn các câu mà chuẩn đòi, từ hai nguồn:
+NHẤT soạn các câu mà chuẩn đòi, từ ba nguồn:
 
   · SUY TỪ PHẦN ĐÃ CHỐT: kế hoạch phân tích §7 đã định trước phân nhóm nam, nữ ⇒ mục tiêu, tiêu chuẩn chọn, cỡ mẫu và
     cách trình bày kết quả nói đúng điều đó. Kế hoạch không định trước thì không câu nào được suy ra: SAGER không khuyến
     khích phân tích theo giới tính khi thiết kế không đủ để kết luận, nên máy không mở thêm phân tích;
   · LỜI KHAI của chủ nhiệm ở `study_meta.json → gate_params.G1.gioi_tinh` (`NOI_DUNG`): khái niệm đang dùng, cách xác
-    định, điều nghiên cứu trước đã thấy (kèm PMID), vấn đề đạo đức, ý nghĩa khi áp dụng.
+    định, điều nghiên cứu trước đã thấy (kèm PMID), vấn đề đạo đức;
+  · KẾT QUẢ G6 trên dữ liệu đã khoá (chỉ bản thảo): G6 đã so sánh, chỉ mô tả riêng, hay không so sánh được nam với nữ
+    (`theo_gioi`) ⇒ phần Kết quả và Bàn luận nói đúng điều đó, không nói quá.
 
-Mục nào văn bản đã có thì không viết thêm: đo bằng chính bộ chấm của K17 (`K.cham_muc`). Thiếu lời khai thì để ô trống
+Mục nào đề cương đã có thì không viết thêm: đo bằng chính bộ chấm của K17 (`K.cham_muc`). Thiếu lời khai thì để ô trống
 cho chủ nhiệm điền, và chỉ khi đợt chuẩn đã có hiệu lực. Mỗi ý một câu riêng để người đọc và máy đều chỉ ra được câu
 nào thiếu. Cần bác sĩ kiểm chứng.
 """
@@ -19,8 +21,9 @@ from __future__ import annotations
 
 import re
 import sys
+import unicodedata
 from pathlib import Path
-from typing import Any, Dict, Iterator, List, Mapping, Optional, Tuple
+from typing import Any, Callable, Dict, Iterable, Iterator, List, Mapping, Optional, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -37,7 +40,6 @@ NOI_DUNG: Dict[str, str] = {
     "ly_do_loai_co_thai": "lý do loại người mang thai hoặc cho con bú, khi tiêu chuẩn loại trừ có nêu",
     "co_mau": "cỡ mẫu có đủ để so sánh nam với nữ hay không",
     "dao_duc": "vấn đề đạo đức gắn với giới tính",
-    "ham_y": "ý nghĩa của giới tính đối với việc áp dụng kết quả",
 }
 #: mục SAGER → (chỗ đặt câu trong đề cương, nhãn của ô trống, khoá lời khai thay cho câu suy ra)
 _MUC_DE_CUONG: Tuple[Tuple[str, str, str, str], ...] = (
@@ -100,17 +102,23 @@ def _co(mau: str, *van: Any) -> bool:
     return any(re.search(mau, s, re.IGNORECASE | re.MULTILINE) for v in van for s in _chuoi(v))
 
 
-def phan_nhom_da_chot(sap_text: str) -> Optional[Dict[str, bool]]:
-    """Kế hoạch phân tích §7 có định trước phân nhóm theo giới tính không: None ⇒ không; có ⇒ {tham_do: …}."""
-    import sinh_de_cuong_nop_hoi_dong as SDC  # noqa: PLC0415 — nạp trễ: mô-đun đó gọi lại tệp này
+def phan_nhom_trong(dong: Iterable[str]) -> Optional[Dict[str, bool]]:
+    """Các dòng «nhãn: nội dung» của SAP §7 có định trước phân nhóm theo giới tính không: None ⇒ không; có ⇒
+    {tham_do: …}."""
     import tieu_chi_chuan_de_cuong as TC  # noqa: PLC0415
 
-    dong = SDC.muc_sap(sap_text or "").get(7, [])
-    nhom = [nd for nh, nd in dong if re.search(r"nhóm nhỏ|phân nhóm", nh or "", re.I)
-            and not re.match(r"\W*không\b", nd, re.I)]
-    if not _co(TC.HAI_GIOI, nhom):
-        return None
-    return {"tham_do": _co(r"thăm dò|exploratory", [f"{nh} {nd}" for nh, nd in dong])}
+    dong = [re.sub(r"^\s*[-•]\s*|\*\*", "", unicodedata.normalize("NFC", str(d))) for d in dong]
+    tach = [m for d in dong if (m := re.match(r"([^:]{0,80}):\s*(.+)", d))]
+    nhom = [m[2] for m in tach if re.search(r"nhóm nhỏ|phân nhóm|dưới nhóm", m[1], re.I)
+            and not re.match(r"\W*không\b", m[2], re.I)]
+    return {"tham_do": _co(r"thăm dò|exploratory", dong)} if _co(TC.HAI_GIOI, nhom) else None
+
+
+def phan_nhom_da_chot(sap_text: str) -> Optional[Dict[str, bool]]:
+    """`phan_nhom_trong` trên văn bản SAP (đường của đề cương nộp; bản thảo đọc hợp đồng SAP máy đọc)."""
+    import sinh_de_cuong_nop_hoi_dong as SDC  # noqa: PLC0415 — nạp trễ: mô-đun đó gọi lại tệp này
+
+    return phan_nhom_trong(f"{nh}: {nd}" for nh, nd in SDC.muc_sap(sap_text or "").get(7, []))
 
 
 def _hoi_cuu(meta: Any) -> bool:
@@ -118,16 +126,16 @@ def _hoi_cuu(meta: Any) -> bool:
     return str(g2.get("recruitment_mode") or "").strip().upper() == "RETROSPECTIVE_SECONDARY_DATA"
 
 
-def _cau_tuyen_chon(n: Any) -> str:
+def _cau_tuyen_chon(g1: Mapping[str, Any], meta: Any) -> str:
     """«Tuyển cả nam và nữ» suy từ phân nhóm đã chốt; quần thể hay tiêu chuẩn đã nói gì về nam, nữ (ngoài người mang
     thai) thì để chủ nhiệm viết."""
     import tieu_chi_chuan_de_cuong as TC  # noqa: PLC0415
 
-    noi = [s for k in ("population", "inclusion_criteria", "exclusion_criteria") for s in _chuoi(n.g1.get(k))
+    noi = [s for k in ("population", "inclusion_criteria", "exclusion_criteria") for s in _chuoi(g1.get(k))
            if not re.search(TC.CO_THAI, s, re.I)]
     if _co(f"{TC._NAM}|{TC._NU}", noi):
         return ""
-    return "Nghiên cứu chọn hồ sơ của cả nam và nữ" if _hoi_cuu(n.meta) else "Nghiên cứu tuyển cả nam và nữ"
+    return "Nghiên cứu chọn hồ sơ của cả nam và nữ" if _hoi_cuu(meta) else "Nghiên cứu tuyển cả nam và nữ"
 
 
 def _cau_co_mau(n: Any, tham_do: bool) -> str:
@@ -152,7 +160,7 @@ def _suy_ra(n: Any, ma: str, chot: Optional[Dict[str, bool]]) -> List[str]:
         return [f"Kế hoạch phân tích thống kê định trước {loai}: {gi} được ước lượng riêng ở nam và ở nữ",
                 "Đây không phải mục tiêu chính của nghiên cứu"]
     if ma == "B2.9":
-        return [c for c in (_cau_tuyen_chon(n),) if c]
+        return [c for c in (_cau_tuyen_chon(n.g1, n.meta),) if c]
     if ma == "B2.7":
         return [c for c in (_cau_co_mau(n, chot["tham_do"]),) if c]
     return {"B1.7a": ["Kết quả được trình bày riêng cho nam và cho nữ, kèm khoảng tin cậy 95% của từng nhóm"],
@@ -197,3 +205,171 @@ def cau_de_cuong(n: Any, van: str) -> Dict[str, List[Cau]]:
         if cau or de_trong:
             ra.setdefault(cho, []).extend([(nhan, c) for c in cau] or [(nhan, "")])
     return ra
+
+
+# ─────────────────────────────────────────── bản thảo ───────────────────────────────────────────
+HAI = ("nam", "nữ")
+#: khoá `gate_params.G7`: số người rút lui theo giới tính, {tên nhóm: {"nam": n, "nu": n}}; sổ không chia nhóm ⇒ khoá ""
+KHOA_RUT_LUI = "withdrawals_by_sex"
+#: hộp mất theo dõi, ngừng, rút, bỏ cuộc của sổ sơ đồ dòng người (dò cả tên hộp lẫn lý do của hộp)
+_HOP_RUT_LUI = re.compile(r"mất (?:theo dõi|liên lạc|dấu)|bỏ cuộc|rút (?:lui|khỏi|đồng ý)|(?<![\w-])ngừng", re.I)
+
+
+def dong_ban_thao(meta: Any, dong_sap7: Iterable[str], o_cho: Callable[[str], str]) -> Dict[str, str]:
+    """{chỗ đặt: đoạn văn} của phần Giới thiệu và phần Đối tượng, từ lời khai và phần đã chốt. SAP không định trước phân
+    nhóm nam, nữ mà chủ nhiệm cũng không khai ⇒ {}. Thiếu lời khai ⇒ ô `o_cho`, chỉ khi đợt chuẩn đã có hiệu lực."""
+    import kiem_chuan_de_cuong_theo_muc as K  # noqa: PLC0415
+    import tieu_chi_chuan_de_cuong as TC  # noqa: PLC0415
+
+    khai, chot = loi_khai(meta), phan_nhom_trong(dong_sap7)
+    if chot is None and not khai:
+        return {}
+    g1 = ((meta or {}).get("gate_params") or {}).get("G1") or {}
+    khai.setdefault("tuyen_chon", _cau_tuyen_chon(g1, meta) if chot else "")
+    can = {"du_kien", "khai_niem", *(("ly_do_loai_co_thai",) if _co(TC.CO_THAI, g1.get("exclusion_criteria")) else ())}
+    de_trong = chot is not None and not K.cho_dot_chuan(CHUAN)
+
+    def _doan(*khoa: str) -> str:
+        cau = [khai.get(k) or (o_cho(NOI_DUNG[k]) if de_trong and k in can else "") for k in khoa]
+        # lời khai viết cho đề cương: «Đề tài dự kiến…» ở bài báo là «Nghiên cứu này dự kiến…»
+        return " ".join(re.sub(r"^Đề tài(?= )", "Nghiên cứu này", c.rstrip(".")) + "." for c in cau if c)
+
+    ra = {"gioi_thieu": _doan("khac_biet_da_biet", "du_kien"),
+          "doi_tuong": _doan("khai_niem", "cach_xac_dinh", "tuyen_chon", "ly_do_loai_co_thai")}
+    return {k: v for k, v in ra.items() if v}
+
+
+def gioi_cua(ten: Any) -> str:
+    """«nam» hoặc «nữ» khi tên phân nhóm chỉ nói một giới tính; tên khác ⇒ chuỗi rỗng."""
+    import tieu_chi_chuan_de_cuong as TC  # noqa: PLC0415
+
+    nam, nu = (bool(re.search(m, str(ten or ""), re.IGNORECASE)) for m in (TC._NAM, TC._NU))
+    return "" if nam == nu else HAI[nu]
+
+
+def theo_gioi(cm: Any, ten_muc: Callable[[str, str], str]) -> Dict[str, Any]:
+    """G6 đã làm gì với nam và nữ, đọc từ chỉ mục SAP (`G6_SAP_ket_qua.json`). `ten_muc(biến, mã)` đổi mã của biến ra
+    nhãn («1» ⇒ «Nam»).
+
+      {"cach": "so_sanh", "khac": bool}     có phép so sánh nam với nữ mà SAP §7 định trước;
+      {"cach": "hieu_nang", "khac": bool}   một mô hình dự báo, hiệu năng đo riêng ở nam và nữ kèm chênh lệch;
+      {"cach": "khong_so", "ly_do": …}      SAP định trước mà số liệu không cho so sánh;
+      {"cach": "mo_ta", "uoc_luong": {thước đo: (của nam, của nữ)}}   SAP chỉ mô tả riêng từng giới tính.
+
+    Không có phân nhóm theo giới tính ⇒ {}."""
+    import so_sanh_phan_nhom as SPN  # noqa: PLC0415
+
+    cm = cm if isinstance(cm, Mapping) else {}
+    kh = cm.get("phan_nhom") if isinstance(cm.get("phan_nhom"), Mapping) else {}
+    alpha = (cm.get("da_so_sanh") or {}).get("alpha")
+    ss = [x for x in kh.get("so_sanh") or [] if {gioi_cua(m.get("ten")) for m in x.get("muc") or []} >= set(HAI)]
+    if ss:
+        return {"cach": "so_sanh", "khac": any(SPN.khac_nhau(x, alpha) for x in ss)}
+    rieng: Dict[str, List[Mapping[str, Any]]] = {}
+    for x in cm.get("phan_tich") or []:
+        if not isinstance(x, Mapping) or x.get("vai") != "nhom_con":
+            continue
+        for h in ((x.get("uoc_luong") or {}).get("du_bao") or {}).get("hieu_nang_theo_nhom") or []:
+            ci = (h.get("hieu_c") or {}).get("ci_95")
+            muc = {gioi_cua(ten_muc(str(h.get("bien")), str(m.get("muc")))) for m in h.get("nhom") or []}
+            if ci and muc >= set(HAI):
+                return {"cach": "hieu_nang", "khac": not ci[0] <= 0 <= ci[1]}
+        if gioi := gioi_cua(SPN.ten_muc(dict(x))):
+            rieng.setdefault(gioi, []).append(x)
+    if not rieng:
+        return {}
+    tat_ca = [x for ds in rieng.values() for x in ds]
+    ma = {str(x.get("id")) for x in tat_ca}
+    ly_do = [k.get("ly_do") for k in kh.get("khong_so") or [] if ma & {str(i) for i in k.get("id") or []}]
+    ly_do += [x.get("ly_do") or "có phân tích không chạy được" for x in tat_ca if x.get("trang_thai") != "DA_CHAY"]
+    ly_do += ["chỉ có số liệu của một giới tính"] if len(rieng) < 2 else []
+    if ly_do:
+        return {"cach": "khong_so", "ly_do": str(ly_do[0])}
+    ra: Dict[str, Tuple[Any, Any]] = {}
+    for nam, nu in zip(*(map(_uoc_luong_mo_ta, rieng[g]) for g in HAI)):
+        for do in nam.keys() & nu.keys():
+            ra.setdefault(do, (nam[do], nu[do]))
+    return {"cach": "mo_ta", "uoc_luong": ra}
+
+
+def _uoc_luong_mo_ta(x: Mapping[str, Any]) -> Dict[str, Tuple[Any, Any]]:
+    """{thước đo: (ước lượng, khoảng tin cậy 95%)} của một phân nhóm chỉ mô tả; tỷ lệ ở chỉ mục G6 đã là phần trăm."""
+    ul = x.get("uoc_luong") if isinstance(x.get("uoc_luong"), Mapping) else {}
+    ra = {f"tỷ lệ `{t.get('cot')}`": (t.get("ty_le"), t.get("ci_95")) for t in ul.get("ty_le") or []}
+    ra["AUC"] = tuple((ul.get("chan_doan") or {}).get(k) for k in ("auc", "ci_95"))
+    ra["độ chệch giữa hai phép đo"] = tuple((ul.get("dong_thuan") or {}).get(k) for k in ("do_chech", "ci_95"))
+    return {k: v for k, v in ra.items() if v[0] is not None and v[1] and None not in v[1]}
+
+
+def cau_mo_ta_rieng(so: Iterable[Tuple[str, str, str]]) -> str:
+    """Hai câu cuối phần phân nhóm khi SAP không định trước phép so sánh: ước lượng của nam và nữ cạnh nhau, và cách
+    đọc. `so`: (tên thước đo, số của nam đã định dạng, số của nữ đã định dạng)."""
+    cau = "; ".join(f"{ten} là {nam} ở nam và {nu} ở nữ" for ten, nam, nu in so)
+    return (f"Theo giới tính, {cau}. Kế hoạch phân tích không định trước phép so sánh giữa nam và nữ, nên các ước "
+            "lượng này chỉ để mô tả, chưa đủ để kết luận có khác biệt hay không.") if cau else ""
+
+
+def cau_ap_dung(tg: Mapping[str, Any]) -> str:
+    """Câu Bàn luận về phạm vi áp dụng theo giới tính, suy từ điều G6 đã làm (`theo_gioi`)."""
+    if tg.get("cach") == "khong_so":
+        return (f"Về giới tính, không so sánh được ước lượng giữa nam và nữ vì {tg['ly_do'].rstrip('.')}, nên chưa "
+                "biết kết quả có áp dụng như nhau cho nam và nữ hay không.")
+    if tg.get("cach") == "mo_ta":
+        return ("Về giới tính, nghiên cứu chỉ mô tả ước lượng riêng ở nam và ở nữ, không định trước phép so sánh, nên "
+                "chưa kết luận được kết quả có áp dụng như nhau cho nam và nữ hay không.")
+    if not tg:
+        return ""
+    gi = "hiệu năng của mô hình" if tg["cach"] == "hieu_nang" else "ước lượng"
+    if tg["khac"]:
+        return (f"Về giới tính, {gi} có thể khác nhau giữa nam và nữ, nên cần thận trọng khi áp dụng kết quả chung cho "
+                "từng giới tính cho tới khi có nghiên cứu khác xác nhận.")
+    return (f"Về giới tính, phép so sánh chưa cho thấy {gi} khác nhau giữa nam và nữ, nhưng điều đó không chứng minh "
+            "hai nhóm như nhau, nên cần thận trọng khi áp dụng kết quả chung cho từng giới tính.")
+
+
+def tong_rut_lui(nhanh: Mapping[str, Any]) -> Dict[str, int]:
+    """{nhóm: số người mất theo dõi hoặc ngừng tham gia} theo sổ dòng người `nhanh` = {nhóm: các hộp}. Sổ có chia nhóm
+    thì chỉ xét hộp của từng nhóm: hộp chung đứng trước khi phân bổ. Sổ không có hộp nào loại này ⇒ {}."""
+    tong: Dict[str, int] = {}
+    for ten, ds in nhanh.items():
+        for b in ds if ten or len(nhanh) == 1 else ():
+            chu = "; ".join(str(x) for x in (b.get("buoc"), *(d.get("ly_do") for d in b.get("ly_do") or [])))
+            if b.get("loai") != "chinh" and _HOP_RUT_LUI.search(chu):
+                tong[ten] = tong.get(ten, 0) + int(b["n"])
+    return tong
+
+
+def rut_lui(nhanh: Mapping[str, Any], khai: Any) -> Dict[str, Any]:
+    """Số người rút lui theo giới tính của từng nhóm (B1.7c): sổ ghi 0 ở mọi nhóm ⇒ 0 nam, 0 nữ; còn lại lấy lời khai
+    `KHOA_RUT_LUI`, tổng nam và nữ của từng nhóm phải bằng số của sổ (`tong_rut_lui`).
+
+    Trả {"so": {nhóm: (nam, nữ)}} · {"lech": …} khi lời khai không khớp sổ · {"thieu": True} khi chưa khai · {} khi sổ
+    không có hộp nào loại này."""
+    tong = tong_rut_lui(nhanh)
+    if not tong:
+        return {}
+    if not any(tong.values()):
+        return {"so": dict.fromkeys(tong, (0, 0))}
+    if not isinstance(khai, Mapping) or not khai:
+        return {"thieu": True}
+    so: Dict[str, Tuple[int, int]] = {}
+    for ten, n in tong.items():
+        d = khai.get(ten) if isinstance(khai.get(ten), Mapping) else {}
+        nam, nu = d.get("nam"), d.get("nu")
+        if type(nam) is not int or type(nu) is not int or min(nam, nu) < 0 or nam + nu != n:
+            return {"lech": f"{f'nhóm «{ten}» ' if ten else ''}khai nam {nam}, nữ {nu} trong khi sổ dòng người có {n}"}
+        so[ten] = (nam, nu)
+    return {"so": so}
+
+
+def cau_rut_lui(so: Mapping[str, Tuple[int, int]], nguong: Optional[int] = None) -> str:
+    """Câu Kết quả về số người rút lui theo giới tính; `so` = {tên nhóm viết trong câu: (nam, nữ)}. `nguong`: SAP cấm
+    in ô dưới bấy nhiêu người. Có ô như vậy thì không nêu số nào: tổng của nhóm đã in ở sơ đồ dòng người, nên nêu số
+    của một giới tính là lộ số của giới tính kia."""
+    dau = "Số người mất theo dõi hoặc ngừng tham gia theo giới tính"
+    if not any(sum(c) for c in so.values()):
+        return f"{dau}: 0 người nam và 0 người nữ."
+    if nguong and any(0 < v < nguong for c in so.values() for v in c):
+        return f"{dau} không nêu ở đây vì có ô dưới {nguong} người (quy tắc công bố của kế hoạch phân tích)."
+    ve = [f"{f'{ten} có ' if ten else ''}{nam} người nam và {nu} người nữ" for ten, (nam, nu) in so.items()]
+    return f"{dau}: {', '.join(ve)}."

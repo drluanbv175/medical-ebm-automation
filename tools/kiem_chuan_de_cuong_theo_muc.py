@@ -1893,6 +1893,12 @@ def canh_bao_k17(md: str, thiet_ke: str, bien_the: Optional[str] = None) -> List
     return ra
 
 
+def thieu_theo_dot(kq: Dict[str, object]) -> List[str]:
+    """Mục còn thiếu của chuẩn thuộc đợt đang dự thảo («SAGER 2016 B1.5»). Ở đề tài thật đó là cảnh báo; bài mẫu của bộ
+    giả lập thì phải đủ, vì đợt bật chặn là mọi bài mẫu trượt cùng lúc (26/12/2026)."""
+    return sorted(f"{r.chuan} {r.ma}" for r in kq["ket_qua"] if r.trang_thai == "canh_bao" and cho_dot_chuan(r.chuan))
+
+
 def _do_tac_dong_chuan(chuan: str, khong_ap_dung: str, study: str, gate: str, out_dir: Path,
                        ban_luu: str) -> Dict[str, object]:
     """Phép đo chung của các đợt chuẩn cộng thêm một CHUẨN BÁO CÁO vào K17 cho `dot_chuan.py tac-dong`. Chỉ đọc.
