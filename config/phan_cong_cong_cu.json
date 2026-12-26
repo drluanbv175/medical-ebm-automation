@@ -3722,7 +3722,8 @@
    "viec": "Research Governor: kiểm hiến chương P→R→F và lượt giám sát mọi đề tài thật (vỡ khoá · việc hệ · việc người · gói ký ba trục · bảng điểm · quản trị dữ liệu · tác động), mỗi phép đo có vết — chỉ đọc",
    "nguoi_dung_phu": [],
    "nguoi_kiem": [],
-   "chot_kiem": ["tests/test_governor_nghien_cuu_20261201.py", "tests/test_governor_hieu_luc_khoa_20261203.py"],
+   "chot_kiem": ["tests/test_governor_nghien_cuu_20261201.py", "tests/test_governor_hieu_luc_khoa_20261203.py",
+                 "tests/test_governor_ai_giu_viec_20261227.py"],
    "nguyen_tac": {
     "tong:dat_chuan": "chỉ trình gói ký đủ ba trục; khâu chưa đạt thì hệ làm tiếp, không chuyển bước",
     "tong:dao_duc": "không ký, không cho qua cổng, không mở khoá — cho qua cổng là quyền bác sĩ",

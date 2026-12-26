@@ -136,6 +136,7 @@ trỏ `nguon_bat_dong` = id biên bản đánh giá.
 
 ## 7. Lưu ý riêng của cổng G3
 - **Cổng đang KHOÁ mà thượng nguồn mới hơn (22/12/2026):** KHÔNG sinh lại, KHÔNG mở khoá chỉ để hết «cũ». Đo lại chuẩn khoá trên thượng nguồn hiện tại: `python3 tools/so_khoa.py ghi-can-cu --study <mã> --cong G3 --ghi --vai he_thong --ma so_khoa` (`chay_xuyen_suot.py` tự chạy trước khi mời ký và trước khi lắp G10). Đạt ⇒ độ tươi tính theo lần đo lại; không đạt ⇒ nội dung khoá không còn đứng vững với cổng trước: mở phiên bản mới qua CAPA, sửa tại nguồn.
+- **Rà thống kê TRỌN BỘ trước khi trình xác nhận G3 (27/12/2026):** đề tài có phân tích số liệu thì TRƯỚC khi trình người xác nhận G3, giao `thong-ke-vien-phan-bien` một lượt rà trên bốn phần cùng lúc: đề cương lõi G1; cỡ mẫu kèm số người dự kiến của từng mục tiêu phụ (PHẦN 3b của A4); bộ biến cùng công thức phái sinh; bản nháp kế hoạch phân tích G4 (chưa có thì rà phần phân tích thống kê của đề cương). Lỗi ở phần nào sửa tại khâu nguồn của phần đó; còn lỗi Lớn thì chưa trình. Phần nào đổi sau lượt rà thì rà lại đúng phần đó, và trước khi trình ký G4 chỉ rà lại chỗ đã đổi. Vì sao: chờ tới trước khi ký G4 mới rà thì lỗi nằm ở nội dung G1, G3 đã khoá, phải mở lại hai khâu (đã xảy ra 23/12/2026).
 - KHÔNG bịa effect size — nguồn PMID/DOI/pilot/MCID.
 - Chẩn đoán: AUC Hanley–McNeil 1982 (PMID 7063747) + tỷ lệ hiện mắc bắt buộc.
 - Loại giả thuyết G3 phải khớp G0 `test_type` và SAP §12.
