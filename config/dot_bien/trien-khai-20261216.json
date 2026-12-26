@@ -7,7 +7,7 @@
    "tep": "tools/bien_the_thiet_ke.py",
    "cu": "    \"chuan_bao_cao\": (_STARI,),\n",
    "moi": "    \"chuan_bao_cao\": (),\n",
-   "test": "tests/test_bien_the_trien_khai_20261216.py"
+   "test": "tests/test_bien_the_trien_khai_20261216.py::test_trien_khai_ke_thua_bo_may_its_va_them_yeu_to_stari"
   },
   {
    "ma": "TK-DAT-CHO-TONG-QUAN",
@@ -15,7 +15,7 @@
    "tep": "tools/bien_the_thiet_ke.py",
    "cu": "    \"muc_tai_tong_quan\": (\"khung_trien_khai\",),\n",
    "moi": "    \"muc_tai_tong_quan\": (),\n",
-   "test": "tests/test_bien_the_trien_khai_20261216.py"
+   "test": "tests/test_bien_the_trien_khai_20261216.py::test_nhom_dat_cho_stari_dung_phan_chuan_cham"
   },
   {
    "ma": "TK-DAT-CHO-CAU-HOI",
@@ -23,7 +23,7 @@
    "tep": "tools/bien_the_thiet_ke.py",
    "cu": "    \"muc_tai_cau_hoi\": (\"muc_tieu_trien_khai\",),\n",
    "moi": "    \"muc_tai_cau_hoi\": (),\n",
-   "test": "tests/test_bien_the_trien_khai_20261216.py"
+   "test": "tests/test_bien_the_trien_khai_20261216.py::test_nhom_dat_cho_stari_dung_phan_chuan_cham"
   },
   {
    "ma": "TK-DAT-CHO-TIEU-CHUAN",
@@ -31,7 +31,7 @@
    "tep": "tools/bien_the_thiet_ke.py",
    "cu": "    \"muc_tieu_chuan_chon\": (\"diem_trien_khai\",),\n",
    "moi": "    \"muc_tieu_chuan_chon\": (),\n",
-   "test": "tests/test_bien_the_trien_khai_20261216.py"
+   "test": "tests/test_bien_the_trien_khai_20261216.py::test_nhom_dat_cho_stari_dung_phan_chuan_cham"
   },
   {
    "ma": "TK-DAT-CHO-PHOI-NHIEM",
@@ -39,7 +39,7 @@
    "tep": "tools/bien_the_thiet_ke.py",
    "cu": "    \"muc_tai_phoi_nhiem\": (\"chien_luoc_trien_khai\", \"can_thiep_bang_chung\"),\n",
    "moi": "    \"muc_tai_phoi_nhiem\": (),\n",
-   "test": "tests/test_bien_the_trien_khai_20261216.py"
+   "test": "tests/test_bien_the_trien_khai_20261216.py::test_nhom_dat_cho_stari_dung_phan_chuan_cham"
   },
   {
    "ma": "TK-DAT-CHO-BIEN-SO",
@@ -47,7 +47,7 @@
    "tep": "tools/bien_the_thiet_ke.py",
    "cu": "    \"muc_tai_bien_so\": (\"ket_cuc_trien_khai\", \"danh_gia_qua_trinh\"),\n",
    "moi": "    \"muc_tai_bien_so\": (),\n",
-   "test": "tests/test_bien_the_trien_khai_20261216.py"
+   "test": "tests/test_bien_the_trien_khai_20261216.py::test_nhom_dat_cho_stari_dung_phan_chuan_cham"
   },
   {
    "ma": "TK-DAT-CHO-BAN-LUAN",
@@ -55,7 +55,7 @@
    "tep": "tools/bien_the_thiet_ke.py",
    "cu": "    \"muc_tai_ban_luan\": (\"trung_thanh_thich_ung\", \"tac_hai_ngoai_y_muon\", \"mo_rong_ben_vung\"),\n",
    "moi": "    \"muc_tai_ban_luan\": (),\n",
-   "test": "tests/test_bien_the_trien_khai_20261216.py"
+   "test": "tests/test_bien_the_trien_khai_20261216.py::test_nhom_dat_cho_stari_dung_phan_chuan_cham"
   },
   {
    "ma": "TK-LOI-KHAI-KET-QUA",
@@ -63,7 +63,7 @@
    "tep": "tools/bien_the_thiet_ke.py",
    "cu": "                                               \"định trước (StaRI 2017 mục 18)\", \"ket_qua\"),\n",
    "moi": "                                               \"định trước (StaRI 2017 mục 18)\", \"ban_luan_ap_dung\"),\n",
-   "test": "tests/test_bien_the_trien_khai_20261216.py"
+   "test": "tests/test_bien_the_trien_khai_20261216.py::test_nhom_dat_cho_stari_dung_phan_chuan_cham"
   },
   {
    "ma": "TK-BI-DANH",
@@ -71,7 +71,7 @@
    "tep": "tools/bien_the_thiet_ke.py",
    "cu": "                \"nghien_cuu_trien_khai\": \"implementation\", \"stari\": \"implementation\"})\n",
    "moi": "                \"nghien_cuu_trien_khai\": \"implementation\"})\n",
-   "test": "tests/test_bien_the_trien_khai_20261216.py"
+   "test": "tests/test_bien_the_trien_khai_20261216.py::test_bi_danh_trien_khai"
   },
   {
    "ma": "TK-ICMJE",
@@ -79,7 +79,7 @@
    "tep": "tools/bien_the_thiet_ke.py",
    "cu": "BIEN_THE_CAN_KHAI_ICMJE = BIEN_THE_CAN_KHAI_ICMJE | {\"implementation\"}\n",
    "moi": "BIEN_THE_CAN_KHAI_ICMJE = BIEN_THE_CAN_KHAI_ICMJE | set()\n",
-   "test": "tests/test_bien_the_trien_khai_20261216.py"
+   "test": "tests/test_bien_the_trien_khai_20261216.py::test_icmje_trien_khai_pi_phai_khai_phan_bo_tien_cuu"
   },
   {
    "ma": "TK-CO-BO-TINH",
@@ -87,7 +87,7 @@
    "tep": "tools/co_mau_bien_the.py",
    "cu": "BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + (\"implementation\",)\n",
    "moi": "BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ()\n",
-   "test": "tests/test_bien_the_trien_khai_20261216.py"
+   "test": "tests/test_bien_the_trien_khai_20261216.py::test_bo_tinh_g3_trien_khai_ra_dung_so_cua_its"
   },
   {
    "ma": "TK-G7-MUC-TIEU-GIOI-THIEU",
@@ -95,7 +95,7 @@
    "tep": "tools/run_g7_auto.py",
    "cu": "    tai_gt = set(bt.get(\"muc_tai_tong_quan\", ())) | set(bt.get(\"muc_tai_cau_hoi\", ()))\n",
    "moi": "    tai_gt = set(bt.get(\"muc_tai_tong_quan\", ()))\n",
-   "test": "tests/test_bien_the_trien_khai_20261216.py"
+   "test": "tests/test_bien_the_trien_khai_20261216.py::test_g7_gioi_thieu_co_khung_va_muc_tieu_trien_khai_ket_qua_co_loi_khai"
   },
   {
    "ma": "TK-K18-MUC-1",
@@ -103,7 +103,7 @@
    "tep": "tools/tieu_chi_ban_thao.py",
    "cu": "    (\"StaRI 2017\", \"1\"): _g((\"tieu_de\",), ",
    "moi": "    (\"StaRI 2017\", \"1x\"): _g((\"tieu_de\",), ",
-   "test": "tests/test_bien_the_trien_khai_20261216.py"
+   "test": "tests/test_bien_the_trien_khai_20261216.py::test_k18_stari_ghi_de_muc_chi_co_o_bai_bao"
   },
   {
    "ma": "TK-K18-MUC-2",
@@ -111,7 +111,7 @@
    "tep": "tools/tieu_chi_ban_thao.py",
    "cu": "    (\"StaRI 2017\", \"2\"): _g((\"tom_tat\",), ",
    "moi": "    (\"StaRI 2017\", \"2x\"): _g((\"tom_tat\",), ",
-   "test": "tests/test_bien_the_trien_khai_20261216.py"
+   "test": "tests/test_bien_the_trien_khai_20261216.py::test_k18_stari_2_doi_ca_nghien_cuu_trien_khai_lan_chien_luoc_trien_khai"
   },
   {
    "ma": "TK-K18-MUC-5",
@@ -119,7 +119,7 @@
    "tep": "tools/tieu_chi_ban_thao.py",
    "cu": "    (\"StaRI 2017\", \"5\"): _g((\"gioi_thieu\", \"tom_tat\"), ",
    "moi": "    (\"StaRI 2017\", \"5x\"): _g((\"gioi_thieu\", \"tom_tat\"), ",
-   "test": "tests/test_bien_the_trien_khai_20261216.py"
+   "test": "tests/test_bien_the_trien_khai_20261216.py::test_k18_stari_ghi_de_muc_chi_co_o_bai_bao"
   },
   {
    "ma": "TK-K18-MUC-21",
@@ -127,7 +127,7 @@
    "tep": "tools/tieu_chi_ban_thao.py",
    "cu": "    (\"StaRI 2017\", \"21\"): _g((\"ket_qua\",), ",
    "moi": "    (\"StaRI 2017\", \"21x\"): _g((\"ket_qua\",), ",
-   "test": "tests/test_bien_the_trien_khai_20261216.py"
+   "test": "tests/test_bien_the_trien_khai_20261216.py::test_k18_stari_ghi_de_muc_chi_co_o_bai_bao"
   },
   {
    "ma": "TK-KB-K10",
@@ -135,7 +135,7 @@
    "tep": "tools/gia_lap_bien_the_kho.py",
    "cu": "\"đủ: rà soát nội bộ cho thấy nhiều lần khám có huyết áp chưa đạt không được đo lại \"",
    "moi": "\"đủ: rà soát nội bộ cho thấy 45% lần khám có huyết áp chưa đạt không được đo lại \"",
-   "test": "tests/test_bien_the_trien_khai_20261216.py"
+   "test": "tests/test_bien_the_trien_khai_20261216.py::test_kich_ban_dat_van_de_khong_con_so_khong_nguon_va_neu_khoang_cach"
   },
   {
    "ma": "TK-KB-LOI-KHAI",
@@ -143,7 +143,7 @@
    "tep": "tools/gia_lap_bien_the_kho.py",
    "cu": "        \"ket_qua_trien_khai\": (\"Theo nhật ký hồ sơ điện tử",
    "moi": "        \"ket_qua_trien_khai_x\": (\"Theo nhật ký hồ sơ điện tử",
-   "test": "tests/test_bien_the_trien_khai_20261216.py"
+   "test": "tests/test_bien_the_trien_khai_20261216.py::test_g7_gioi_thieu_co_khung_va_muc_tieu_trien_khai_ket_qua_co_loi_khai"
   },
   {
    "ma": "TK-PHAM-VI",
@@ -151,7 +151,7 @@
    "tep": "config/pham_vi_loai_nghien_cuu.json",
    "cu": "\"duong\": {\"loai\": \"bien_the\", \"ma\": \"implementation\"}, \"kich_ban\": [\"cohort_trien_khai\"]}",
    "moi": "\"duong\": null, \"kich_ban\": []}",
-   "test": "tests/test_bien_the_trien_khai_20261216.py"
+   "test": "tests/test_bien_the_trien_khai_20261216.py::test_so_pham_vi_do_trien_khai_tron_vong"
   },
   {
    "ma": "TK-G7-TOM-TAT-SO",
@@ -159,7 +159,7 @@
    "tep": "tools/bien_the_thiet_ke.py",
    "cu": "    \"muc_tai_tom_tat\": (\"chien_luoc_trien_khai\",),\n",
    "moi": "    \"muc_tai_tom_tat\": (),\n",
-   "test": "tests/test_bien_the_trien_khai_20261216.py"
+   "test": "tests/test_bien_the_trien_khai_20261216.py::test_g7_tom_tat_co_dong_chien_luoc_trien_khai_va_dat_stari_2"
   },
   {
    "ma": "TK-G7-TOM-TAT-NOI",
@@ -167,7 +167,7 @@
    "tep": "tools/run_g7_auto.py",
    "cu": "        if khoa in tai_tt:\n",
    "moi": "        if khoa in ():\n",
-   "test": "tests/test_bien_the_trien_khai_20261216.py"
+   "test": "tests/test_bien_the_trien_khai_20261216.py::test_g7_tom_tat_co_dong_chien_luoc_trien_khai_va_dat_stari_2"
   }
  ]
 }

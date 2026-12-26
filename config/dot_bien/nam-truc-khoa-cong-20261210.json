@@ -151,7 +151,7 @@
    "tep": "tools/g4_quality_gate.py",
    "cu": "\"standard\": \"Singapore Statement on Research Integrity (2010)\",",
    "moi": "\"standard\": \"Tuyên bố liêm chính (bỏ)\",",
-   "test": "tests/test_lop_quy_chuan_20261203.py"
+   "test": "tests/test_lop_quy_chuan_20261203.py::test_so_that_khop_ma_song"
   },
   {
    "ma": "KDT-NAM-TRUC",

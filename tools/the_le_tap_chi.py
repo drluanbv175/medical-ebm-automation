@@ -39,6 +39,7 @@ if str(TOOLS) not in sys.path:
 import bang_hinh_ban_nop as BH  # noqa: E402
 import cap_trich_dan as CTD  # noqa: E402
 import md2docx_vn as M2D  # noqa: E402
+import quet_dien_sai_kieu as QDS  # noqa: E402
 import quyet_dinh_da_chot as QD  # noqa: E402
 import viet_tat_ban_nop as VT  # noqa: E402
 
@@ -211,6 +212,7 @@ _KHOI_TOM_TAT = re.compile(r"^## TÓM TẮT[^\n]*\n(.*?)(?=^## |\Z)", re.M | re.
 _NHAN_DONG = re.compile(r"^\*\*([^*]+?):?\*\*:?\s*(.*)$")
 _CAU_DEM_LUOT_TIM = re.compile(r"^Lượt tìm tài liệu của nghiên cứu này ghi nhận .*?\. Tuy nhiên, (.+)$", re.S)
 _CAU_CHUAN_BC = re.compile(r"\s*Báo cáo theo chuẩn [^\n]*$")
+_CHUAN_TRONG_CAU = re.compile(r", báo cáo theo [^;.]*")
 _TIEU_CHI_TUOI = re.compile(r"(?:người )?(?:từ \d+ tuổi|tuổi\b|\D{0,12}≥ \d+ tuổi)", re.I)
 _NGOAC_ANH = re.compile(r" \([A-Za-z][A-Za-z /–-]*\)")
 _DUOI_DANG_KY = re.compile(r",\s*https?://\S+|\s*\(đăng ký ngày [^)]*\)")
@@ -224,6 +226,9 @@ _PHAN_CUA_NHAN = {
     "Nguồn dữ liệu": "phuong_phap", "Nguy cơ sai lệch": "phuong_phap", "Xây dựng mô hình": "phuong_phap",
     "Cách phân bổ": "phuong_phap", "Thiết kế bắt chéo": "phuong_phap", "Thiết kế bậc thang": "phuong_phap",
     "Chiến lược triển khai": "phuong_phap", "Cụm": "phuong_phap",
+    # 26/12/2026: các dòng này nay đứng trước «Kết quả» trong Tóm tắt của bộ sinh, nhưng là số của phần kết quả
+    "Nghiên cứu được đưa vào": "ket_qua", "Số người được phân bổ và được phân tích": "ket_qua",
+    "Số người được phân tích": "ket_qua",
     "Kết luận": "ket_luan", "Hạn chế": "ket_luan", "Đăng ký": "ket_luan", "Tài trợ": "ket_luan"}
 #: nhãn nêu lại ở đầu câu trong tóm tắt bốn phần (nhãn khác: câu tự đủ nghĩa)
 _DAN = {"Mục tiêu": "Mục tiêu: ", "Đối tượng": "Đối tượng: ", "Can thiệp": "Can thiệp: ", "Phơi nhiễm": "Phơi nhiễm: ",
@@ -340,6 +345,17 @@ def _manh_noi_chon(phan: str, chu: str, tong_quan: bool) -> List[Manh]:
     return ra
 
 
+def _manh_dinh_tinh(phan: str, nhan: str, chu: str, ket_luan: str) -> List[Manh]:
+    """«Thiết kế hỗn hợp …, báo cáo theo GRAMMS và COREQ; 17 người được phỏng vấn; người đạt … nêu …; người không đạt …»
+    — tên thiết kế, số người và kết quả mà câu kết luận dựa vào luôn giữ, kết quả khác bỏ sau cùng. Tên chuẩn báo cáo để
+    ở phần Phương pháp."""
+    ds = _tach_ngoai(_CHUAN_TRONG_CAU.sub("", chu).rstrip(" ."), "; ")
+    kq = [x for x in ds if not re.match(r"Thiết kế hỗn hợp\b|\S+ người được phỏng vấn$", x)]
+    chinh = max(kq, key=lambda x: _gan(x, ket_luan), default="")
+    return [Manh(phan, nhan, 0, x, "; " if i else "", "ket_qua_sau" if x in kq and x != chinh else "")
+            for i, x in enumerate(ds)]
+
+
 def _manh_chung(phan: str, nhan: str, chu: str, muc_tieu: str) -> List[Manh]:
     """Đoạn khác: câu đầu giữ, các mảnh sau dấu chấm phẩy và các câu sau bỏ được. Nguồn thông tin của tổng quan là một
     khối: bớt tên cơ sở dữ liệu là nói sai phạm vi tìm. Câu chỉ nhắc lại mục tiêu bỏ được sớm."""
@@ -410,6 +426,8 @@ def tach_manh(tom_tat: str, ten_bai: str = "", loai: str = "") -> List[Manh]:
             rieng = _manh_noi_chon(phan, chu, loai == "tong_quan")
         elif nhan == "Kết cục phụ":
             rieng = [Manh(phan, nhan, 0, _ha_sau_dan(chu.rstrip(" .;")), "", "ket_cuc_phu")]
+        elif nhan == "Cấu phần định tính":
+            rieng = _manh_dinh_tinh(phan, nhan, chu, " ".join(c for n, c in doan if n == "Kết luận"))
         elif nhan == "Thiết kế":
             chu = _NGOAC_ANH.sub("", _CAU_CHUAN_BC.sub("", chu)).rstrip(" .")
             rieng = [Manh(phan, nhan, 0, "Thiết kế:", "", "lap" if co_thiet_ke_rieng else "chu_dan"),
@@ -419,6 +437,10 @@ def tach_manh(tom_tat: str, ten_bai: str = "", loai: str = "") -> List[Manh]:
             chu = m[1][:1].upper() + m[1][1:] if m else chu
             rieng = []
         ra += rieng or _manh_chung(phan, nhan, chu, muc_tieu)
+    if "Cấu phần định tính" in ten_doan:
+        # bài hỗn hợp: câu kết luận trả lời cấu phần định tính không bỏ (26/12/2026, bản gửi đi mất câu này ở Tóm tắt)
+        i = next((i for i, m in enumerate(ra) if m.nhan == "Kết luận" and QDS.NHAC_DINH_TINH.search(m.chu)), None)
+        ra = [replace(m, bo="") if j == i else m for j, m in enumerate(ra)]
     return [replace(m, bo="lap") if loai == "ca_lam_sang" and m.phan == "phuong_phap" else m for m in ra]
 
 
@@ -447,6 +469,9 @@ def ghep(ds: Sequence[Manh], kieu: str) -> str:
         # «**Kết cục:** Kết cục chính: xuất huyết …» ⇒ «**Kết cục chính:** Xuất huyết …»; «eGFR …» giữ chữ thường
         ra = [re.sub(r"^\*\*Kết cục:\*\* Kết cục chính: (\w)(?=(\w?))",
                      lambda m: f"**Kết cục chính:** {m[1] if m[2].isupper() else m[1].upper()}", x) for x in ra]
+        # mảnh «74 người được phân tích» đã bỏ vì câu Kết quả nói rồi thì nhãn không hứa số đó nữa (26/12/2026)
+        ra = [x if x.count("được phân tích") > 1 else x.replace("**Số người được phân bổ và được phân tích:**",
+                                                                "**Số người được phân bổ:**") for x in ra]
         return "\n\n".join(ra)  # mỗi nhãn một đoạn: xuống dòng mềm thì cả tóm tắt thành một đoạn «Mục tiêu»
     thu_tu = sorted(khoi, key=lambda k: -1 if k[1] in _DAU_PHAN else 1 if k[1] in _CUOI_PHAN else 0)
     phan_chu = [(ten, " ".join(c for k in thu_tu if k[0] == p for c in khoi[k])) for p, ten, _en in BON_PHAN]

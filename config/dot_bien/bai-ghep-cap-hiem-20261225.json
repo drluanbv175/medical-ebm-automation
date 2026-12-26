@@ -109,8 +109,8 @@
    "ma": "GCH-DON-VI-CAU",
    "chot": "[Bài ghép cặp biến cố hiếm 25/12] câu đối chiếu độ nhạy nói tỷ số cho mỗi bao nhiêu đơn vị",
    "tep": "tools/run_g7_auto.py",
-   "cu": "đơn vị\" if r.get(\"don_vi\") else \"\"\n",
-   "moi": "đơn vị\" if False else \"\"\n",
+   "cu": "'.', ',')}\" if r.get(\"don_vi\") else \"\"\n",
+   "moi": "'.', ',')}\" if False else \"\"\n",
    "test": "tests/test_bai_ghep_cap_hiem_20261225.py::test_do_nhay_phoi_nhiem_lien_tuc_noi_cho_moi_bao_nhieu_don_vi"
   },
   {
@@ -133,7 +133,7 @@
    "ma": "GCH-HAN-CHE-CHUA",
    "chot": "[Bài ghép cặp biến cố hiếm 25/12] khoảng tin cậy chứa giá trị không có liên quan thì Hạn chế không nói «khác phía»",
    "tep": "tools/run_g7_auto.py",
-   "cu": "    nghia = _nghia_khac_do_nhay_g7(dc)  # 25/12/2026",
+   "cu": "    nghia = _nghia_khac_do_nhay_g7(dc, khong)  # 25/12/2026",
    "moi": "    nghia = \"khác phía với phân tích chính\"  # 25/12/2026",
    "test": "tests/test_bai_ghep_cap_hiem_20261225.py::test_han_che_noi_dung_kieu_lech_cua_khoang_tin_cay"
   },

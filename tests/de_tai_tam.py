@@ -164,6 +164,8 @@ class CanhTenTam:
             return
         if cha != self.exports or os.path.lexists(tuyet_doi):
             return
+        if not os.path.isdir(self.exports):  # bản sao mới tinh: lần này hỏng, `parents=True` gọi lại sau khi tạo cha
+            return
         ten = os.path.basename(tuyet_doi)
         if not ten_rieng_moi_luot(ten):
             self.vi_pham.append(ViPhamTen(self.test_dang_chay, ten, LY_DO_CO_DINH))

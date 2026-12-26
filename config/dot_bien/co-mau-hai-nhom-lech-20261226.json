@@ -1,0 +1,685 @@
+{
+ "ghi_chu": "26/12/2026 — cỡ mẫu theo đúng tỷ lệ hai nhóm: đọc tỷ lệ từ lời khai G3 hoặc đề cương G1, công thức hai nhóm lệch nhau (đối chiếu Hmisc::bsamsize và lực đúng bằng liệt kê), cổng G3 đòi nguồn của tỷ lệ, cửa vào nhận «2:1», đổi tỷ lệ thì tính lại, đề cương nộp và bản thảo nói đúng số người từng nhóm.",
+ "dot_bien": [
+  {
+   "ma": "HNL-DOC-2-1",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] «2:1» đọc ngược thành phần của nhóm chứng",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "w = (int(m2[1]) / (int(m2[1]) + int(m2[2])) if m2",
+   "moi": "w = (int(m2[2]) / (int(m2[1]) + int(m2[2])) if m2",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_doc_ty_le_nhom"
+  },
+  {
+   "ma": "HNL-DOC-PHAY",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] «0,35» dấu phẩy coi như chưa khai",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "_coerce_pinned_float(tho.replace(\",\", \".\") if isinstance(tho, str) else tho, \"ty_le_nhom\"))",
+   "moi": "_coerce_pinned_float(tho, \"ty_le_nhom\"))",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_doc_ty_le_nhom"
+  },
+  {
+   "ma": "HNL-DOC-MIEN",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] tỷ lệ ngoài khoảng 0 tới 1 không bị chặn",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "    if w is not None and not 0 < w < 1:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_ty_le_nhom_ngoai_mien_thi_bao_loi"
+  },
+  {
+   "ma": "HNL-GHEP-G1",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] ghép cặp cá thể không đọc số chứng từ đề cương",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "if g3_pinned.get(\"so_chung_moi_ca\") is not None else KDT.so_chung_moi_ca_g1(g1)\n",
+   "moi": "if g3_pinned.get(\"so_chung_moi_ca\") is not None else None\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_ghep_cap_ca_the_cung_doc_so_chung_tu_g1"
+  },
+  {
+   "ma": "HNL-CC-G1",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] bệnh–chứng không đọc số chứng từ đề cương",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "if g3_pinned.get(\"so_chung_moi_ca\") is not None else KDT.so_chung_moi_ca_g1(g1 or {})\n",
+   "moi": "if g3_pinned.get(\"so_chung_moi_ca\") is not None else None\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_benh_chung_doc_2_chung_moi_ca_tu_de_cuong"
+  },
+  {
+   "ma": "HNL-CC-NGUYEN",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] 1,5 chứng mỗi ca vẫn tính",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "        if m_ is not None and not (m_ >= 1 and float(m_).is_integer()):\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_loi_khai_o_g3_thang_loi_g1"
+  },
+  {
+   "ma": "HNL-CC-MOT",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] 1 chứng mỗi ca bị coi là hai nhóm lệch",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "\"so_chung\": int(m_)} if m_ is not None and m_ > 1 else None",
+   "moi": "\"so_chung\": int(m_)} if m_ is not None and m_ >= 1 else None",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_loi_khai_o_g3_thang_loi_g1"
+  },
+  {
+   "ma": "HNL-RCT-G1",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] thử nghiệm không đọc tỷ lệ phân bổ từ đề cương",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "    if tho is None and design_code == \"rct\" and (pb",
+   "moi": "    if False and (pb",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_thu_nghiem_2_1_lam_tron_theo_vong_phan_bo"
+  },
+  {
+   "ma": "HNL-TT-G1",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] thuần tập lấy nhầm tỷ lệ phân bổ làm tỷ lệ phơi nhiễm",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "    if tho is None and design_code == \"rct\" and (pb",
+   "moi": "    if tho is None and design_code in (\"rct\", \"cohort\") and (pb",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_loi_khai_o_g3_thang_loi_g1"
+  },
+  {
+   "ma": "HNL-DEU",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] tỷ lệ một nửa bị coi là hai nhóm lệch",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "        if w is None or abs(w - 0.5) < 1e-9:\n",
+   "moi": "        if w is None:\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_loi_khai_o_g3_thang_loi_g1"
+  },
+  {
+   "ma": "HNL-MOT-NHOM",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] thiết kế một nhóm cũng nhận tỷ lệ hai nhóm",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "    if design_code in (\"rct\", \"cohort\") and tho is not None:\n",
+   "moi": "    if tho is not None:\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_loi_khai_o_g3_thang_loi_g1"
+  },
+  {
+   "ma": "HNL-PB",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] phân bổ 2:1 mất bội số của vòng phân bổ",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "            if design_code == \"rct\" and abs(float(ty) - w) < 1e-3 else {}\n",
+   "moi": "            if False else {}\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_loi_khai_o_g3_thang_loi_g1"
+  },
+  {
+   "ma": "HNL-FLEISS",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] bỏ hiệu chỉnh liên tục khi hai nhóm lệch",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "    return n1 / 4 * (1 + math.sqrt(1 + 2 * (r + 1) / (n1 * r * abs(p1 - p2)))) ** 2 / ty_le, True\n",
+   "moi": "    return n, True\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_n_co_hieu_chinh_dat_dung_luc_da_dat"
+  },
+  {
+   "ma": "HNL-NHOM-NHO",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] điều kiện hiệu chỉnh xét cả mẫu thay vì nhóm nhỏ hơn",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "min(ty_le, 1 - ty_le) * n < 100)",
+   "moi": "n < 200)",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_hieu_chinh_lien_tuc_theo_nhom_nho_hon"
+  },
+  {
+   "ma": "HNL-BIEN",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] tỷ lệ gần biên không hiệu chỉnh",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "    if not (min(p1, p2, 1 - p1, 1 - p2) < 0.10 or min(ty_le",
+   "moi": "    if not (False or min(ty_le",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_ty_le_mot_nua_ra_dung_cong_thuc_hai_nhom_bang_nhau"
+  },
+  {
+   "ma": "HNL-NI",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] không kém hơn: hoán tỷ lệ của hai nhóm",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "(p_test * (1 - p_test) / ty_le + p_control * (1 - p_control) / (1 - ty_le)) / denom ** 2",
+   "moi": "(p_test * (1 - p_test) / (1 - ty_le) + p_control * (1 - p_control) / ty_le) / denom ** 2",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_khong_kem_hon_va_hai_trung_binh_tinh_lai_bang_tay"
+  },
+  {
+   "ma": "HNL-LOGRANK",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] số biến cố bỏ hệ số nhóm lệch",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "n_events = math.ceil(4 * he_so_nhom_lech(ty_le) * (za + zb) ** 2",
+   "moi": "n_events = math.ceil(4 * (za + zb) ** 2",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_so_bien_co_cua_log_rank_theo_ty_le_nhom"
+  },
+  {
+   "ma": "HNL-HR",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] sống còn vẫn tính hai nhóm bằng nhau",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "p_event, 0.5 if lech is None else lech)",
+   "moi": "p_event)",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_n_theo_dung_ty_le_hai_nhom"
+  },
+  {
+   "ma": "HNL-ARR",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] hiệu nguy cơ đặt nhóm can thiệp vào chỗ nhóm chứng",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "n_hai_ty_le_lech(p1, p2, 1 - lech, alpha, power))",
+   "moi": "n_hai_ty_le_lech(p1, p2, lech, alpha, power))",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_arr_dat_nhom_can_thiep_dung_cho"
+  },
+  {
+   "ma": "HNL-MD",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] hai trung bình vẫn tính hai nhóm bằng nhau",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "{\"sd\": sd, \"hieu_ung\": effect_val}, lech, alpha, power))",
+   "moi": "{\"sd\": sd, \"hieu_ung\": effect_val}, 0.5, alpha, power))",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_n_theo_dung_ty_le_hai_nhom"
+  },
+  {
+   "ma": "HNL-BOI",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] N không là bội số của vòng phân bổ",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "        boi = CMBT.boi_so(chia)  # M chứng mỗi ca",
+   "moi": "        boi = 1  # M chứng mỗi ca",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_n_theo_dung_ty_le_hai_nhom"
+  },
+  {
+   "ma": "HNL-LOI-CT",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] câu công thức không nói tỷ lệ hai nhóm",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "    ve = f\"; {CMBT.ve_nhom_lech(chia, design_code)}\" if lech is not None else \"\"\n",
+   "moi": "    ve = \"\"\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_n_theo_dung_ty_le_hai_nhom"
+  },
+  {
+   "ma": "HNL-MAIN-FPC",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] sau hệ số cụm N làm tròn theo hai nhóm bằng nhau",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "so_nhom=CMBT.boi_so(chia) if chia_khai else so_nhom_ghep(ghep_ca_the), ve_tron",
+   "moi": "so_nhom=so_nhom_ghep(ghep_ca_the), ve_tron",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_theo_cum_va_phan_bo_2_1_thi_bang_do_nhay_van_neo_dung_n"
+  },
+  {
+   "ma": "HNL-MAIN-MOI",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] hai nhóm lệch mà vẫn ghi một số «mỗi nhóm»",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "            n_per_group = CMBT.n_moi_nhom(chia, n_total)  # hai nhóm lệch nhau",
+   "moi": "            pass  # hai nhóm lệch nhau",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_benh_chung_doc_2_chung_moi_ca_tu_de_cuong"
+  },
+  {
+   "ma": "HNL-NHAY",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] bảng độ nhạy tính theo hai nhóm bằng nhau",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "ghep_ca_the=ghep_ca_the,\n            chia=chia_khai)",
+   "moi": "ghep_ca_the=ghep_ca_the)",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_benh_chung_doc_2_chung_moi_ca_tu_de_cuong"
+  },
+  {
+   "ma": "HNL-NGUON-G1",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] nguồn của tỷ lệ ghi nhầm là G3 khi đọc từ đề cương",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "        nguon_tham_so[_k_chia] = \"study_meta\" if _g3_pinned.get(_k_chia) is not None else NGUON_LOI_G1\n",
+   "moi": "        nguon_tham_so[_k_chia] = \"study_meta\"\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_benh_chung_doc_2_chung_moi_ca_tu_de_cuong"
+  },
+  {
+   "ma": "HNL-THAM-SO",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] bảng thông số đầu vào thiếu dòng tỷ lệ hai nhóm",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "        if not _bt_ok and ghep_ca_the is None and (_tl :=",
+   "moi": "        if False and (_tl :=",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_thuan_tap_khai_35_phan_tram_phoi_nhiem"
+  },
+  {
+   "ma": "HNL-BANG-PSI",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] bảng tỷ lệ phơi nhiễm in cùng một N cho mọi dòng",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "chia = {\"kieu\": \"lech\", \"ty_le\": psi} if psi != 0.5 else None",
+   "moi": "chia = None",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_thuan_tap_chua_khai_thi_in_bang_n_theo_ty_le_va_moi_dong_dung_bang_n_khi_khai"
+  },
+  {
+   "ma": "HNL-BANG-HR",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] chỉ đề tài sống còn mới có bảng tỷ lệ phơi nhiễm",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "effect_type in (\"HR\", \"OR\", \"RR\", \"MD\", \"ARR%\") and not bien_the\n",
+   "moi": "effect_type == \"HR\" and not bien_the\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_thuan_tap_chua_khai_thi_in_bang_n_theo_ty_le_va_moi_dong_dung_bang_n_khi_khai"
+  },
+  {
+   "ma": "HNL-BANG-KHAI",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] đã khai tỷ lệ mà vẫn in bảng «khi hai nhóm không bằng nhau»",
+   "tep": "tools/run_g3_auto.py",
+   "cu": " and CMBT.ty_le_nhom_dau(chia) is None):\n",
+   "moi": "):\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_thuan_tap_khai_35_phan_tram_phoi_nhiem"
+  },
+  {
+   "ma": "HNL-CHIA-KHAI",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] tỷ lệ đã khai không vào cách chia N",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "    return dict(hai_nhom) if hai_nhom else {\"kieu\": \"deu\", \"so_nhom\": 2}\n",
+   "moi": "    return {\"kieu\": \"deu\", \"so_nhom\": 2}\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_benh_chung_doc_2_chung_moi_ca_tu_de_cuong"
+  },
+  {
+   "ma": "HNL-CA-CHUNG",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] phần của ca tính ngược thành phần của chứng",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "return 1 / (1 + float(chia[\"so_chung\"])) if chia.get(\"kieu\") == \"ca_chung\" else None",
+   "moi": "return 1 - 1 / (1 + float(chia[\"so_chung\"])) if chia.get(\"kieu\") == \"ca_chung\" else None",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_n_theo_dung_ty_le_hai_nhom"
+  },
+  {
+   "ma": "HNL-BOI-PB",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] dự phòng không theo vòng phân bổ 2:1",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "        return sum(int(x) for x in chia[\"phan_bo\"])\n",
+   "moi": "        return 1\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_thu_nghiem_2_1_lam_tron_theo_vong_phan_bo"
+  },
+  {
+   "ma": "HNL-CASE-COHORT",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] ca–thuần tập chia N theo tỷ lệ của cả thuần tập",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "_KHOA_TY_LE_NHOM = {\"competing_risks\": \"ty_le_nhom\",",
+   "moi": "_KHOA_TY_LE_NHOM = {\"case_cohort\": \"ty_le_nhom\", \"competing_risks\": \"ty_le_nhom\",",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_ca_thuan_tap_khong_chia_nhom_thi_cong_khong_nhan_doi"
+  },
+  {
+   "ma": "HNL-NHOM-CC",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] số ca và số chứng bị hoán chỗ",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "        return f\"{_nghin(so[0])} ca và {_nghin(so[1])} chứng\"\n    a, b",
+   "moi": "        return f\"{_nghin(so[1])} ca và {_nghin(so[0])} chứng\"\n    a, b",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_so_nguoi_tung_nhom_cua_ban_thao"
+  },
+  {
+   "ma": "HNL-NHOM-BON",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] thử nghiệm bốn nhóm không nói có bốn nhóm",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "                + (f\", {_CHU_SO.get(len(so), len(so))} nhóm\" if len(so) > 2 else \"\"))\n    if kieu in (\"bo_ghep\"",
+   "moi": "                + \"\")\n    if kieu in (\"bo_ghep\"",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_so_nguoi_tung_nhom_cua_ban_thao"
+  },
+  {
+   "ma": "HNL-CT-ARR",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] câu hai tỷ lệ của hiệu nguy cơ mất vế tỷ lệ hai nhóm",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "tỷ lệ kỳ vọng {m[1]} và {m[2]}{m[3] or ''}.\", s)",
+   "moi": "tỷ lệ kỳ vọng {m[1]} và {m[2]}.\", s)",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_cau_hieu_nguy_co_giu_ve_ty_le_hai_nhom"
+  },
+  {
+   "ma": "HNL-G1-HAI-SO",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] đề cương nói hai số chứng khác nhau mà vẫn chọn một",
+   "tep": "tools/khung_de_tai.py",
+   "cu": "    return so.pop() if len(so) == 1 and min(so) >= 1 else None\n",
+   "moi": "    return so.pop() if so else None\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_so_chung_moi_ca_doc_tu_loi_g1"
+  },
+  {
+   "ma": "HNL-G1-BA-NHOM",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] tỷ lệ ba nhóm đọc như hai nhóm",
+   "tep": "tools/khung_de_tai.py",
+   "cu": "    return a if len(a) == 2 and 1 <= min(a) and max(a) <= 10 else None\n",
+   "moi": "    return a[:2] if len(a) >= 2 and 1 <= min(a) and max(a) <= 10 else None\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_ty_le_phan_bo_doc_tu_loi_g1"
+  },
+  {
+   "ma": "HNL-G1-GIO",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] giờ «08:30» đọc thành tỷ lệ phân bổ",
+   "tep": "tools/khung_de_tai.py",
+   "cu": "    return a if len(a) == 2 and 1 <= min(a) and max(a) <= 10 else None\n",
+   "moi": "    return a if len(a) == 2 and 1 <= min(a) else None\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_ty_le_phan_bo_doc_tu_loi_g1"
+  },
+  {
+   "ma": "HNL-CONG-NUA",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] thuần tập chưa khai tỷ lệ phơi nhiễm mà cổng im",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "chia_cp.get(\"kieu\") == \"lech\" or design_code == \"cohort\" and chia_cp.get(\"kieu\") == \"deu\")",
+   "moi": "chia_cp.get(\"kieu\") == \"lech\")",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_cong_doi_nguon_cua_ty_le_hai_nhom"
+  },
+  {
+   "ma": "HNL-CONG-LECH",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] tỷ lệ lệch không có nguồn mà cổng im",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "chia_cp.get(\"kieu\") == \"lech\" or design_code == \"cohort\" and chia_cp.get(\"kieu\") == \"deu\")",
+   "moi": "design_code == \"cohort\" and chia_cp.get(\"kieu\") == \"deu\")",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_cong_doi_nguon_cua_ty_le_hai_nhom"
+  },
+  {
+   "ma": "HNL-CONG-BT",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] cổng hỏi lại tỷ lệ mà bộ tính biến thể đã khai",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "    if (n_total and not bien_the_ap and not _present(g3.get(\"ty_le_nhom_source\"))",
+   "moi": "    if (n_total and not _present(g3.get(\"ty_le_nhom_source\"))",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_bo_tinh_bien_the_khai_ty_le_rieng_thi_cong_khong_hoi_lai"
+  },
+  {
+   "ma": "HNL-CONG-CC",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] số chứng khác đề cương mà cổng im",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "and float(chia.get(\"so_chung\") or 1) != m:\n",
+   "moi": "and False:\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_cong_bat_ty_le_khac_loi_de_cuong"
+  },
+  {
+   "ma": "HNL-CONG-RCT",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] tỷ lệ phân bổ khác đề cương mà cổng im",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "        if abs(pb[0] / sum(pb) - w) > 1e-3:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_cong_bat_ty_le_khac_loi_de_cuong"
+  },
+  {
+   "ma": "HNL-CONG-BON",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] thử nghiệm bốn nhóm bị báo lệch tỷ lệ 2:1",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "chia.get(\"kieu\") == \"deu\" and chia.get(\"so_nhom\") == 2):\n",
+   "moi": "chia.get(\"kieu\") == \"deu\"):\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_cong_bat_ty_le_khac_loi_de_cuong"
+  },
+  {
+   "ma": "HNL-CONG-GOI",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] cổng không gọi phép so tỷ lệ với đề cương",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "        consistency += lech_ty_le_nhom_voi_g1(checkpoint, g1_params, design_code)\n",
+   "moi": "        pass\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_cong_bat_ty_le_khac_loi_de_cuong"
+  },
+  {
+   "ma": "HNL-CUA-2-1",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] cửa vào chặn cách ghi «2:1»",
+   "tep": "tools/cua_vao_cong.py",
+   "cu": "            if tr.chuan_hoa is not None and isinstance(v, str) and \":\" in v:",
+   "moi": "            if False:",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_cua_vao_nhan_ty_le_nhom_dang_so_va_dang_2_1"
+  },
+  {
+   "ma": "HNL-CUA-SAI",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] cửa vào cho qua «1:0»",
+   "tep": "tools/cua_vao_cong.py",
+   "cu": "                if tr.chuan_hoa(v) is None:\n                    them(LOI, \"không đọc được thành tỷ lệ hai nhóm\"",
+   "moi": "                if False:\n                    them(LOI, \"không đọc được thành tỷ lệ hai nhóm\"",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_cua_vao_chan_ty_le_nhom_ghi_sai"
+  },
+  {
+   "ma": "HNL-DOI",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] đổi tỷ lệ hai nhóm mà G3 không chạy lại",
+   "tep": "tools/run_pipeline.py",
+   "cu": "        if moi is not None and cu is not None and moi != cu:\n            _them(f\"gate_params.G3.{khoa_tl}\"",
+   "moi": "        if False:\n            _them(f\"gate_params.G3.{khoa_tl}\"",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_doi_ty_le_hai_nhom_thi_g3_phai_chay_lai"
+  },
+  {
+   "ma": "HNL-DOI-BT",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] bộ tính biến thể bị đòi chạy lại vì khoá nó không đọc",
+   "tep": "tools/run_pipeline.py",
+   "cu": "g3.get(khoa_tl) is not None and not cp.get(\"bien_the_co_mau\"):\n",
+   "moi": "g3.get(khoa_tl) is not None:\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_doi_ty_le_hai_nhom_thi_g3_phai_chay_lai"
+  },
+  {
+   "ma": "HNL-DAU-VAN",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] dấu vân tay đầu vào không gồm tỷ lệ hai nhóm",
+   "tep": "tools/run_pipeline.py",
+   "cu": "    \"so_chung_moi_ca\", \"ty_le_nhom\")\n",
+   "moi": "    )\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_doi_ty_le_hai_nhom_thi_ban_ghi_khong_ap_duoc_het_hieu_luc"
+  },
+  {
+   "ma": "HNL-CHU-KY",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] chữ ký lượt tính không gồm cách chia nhóm",
+   "tep": "tools/run_pipeline.py",
+   "cu": "    \"formula_used\", \"nguon_tham_so\", \"nguon_hieu_qua\", \"chia_nhom\",\n",
+   "moi": "    \"formula_used\", \"nguon_tham_so\", \"nguon_hieu_qua\",\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_chu_ky_luot_tinh_g3_gom_cach_chia_hai_nhom"
+  },
+  {
+   "ma": "HNL-DC-CAU",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] đề cương nộp không nói tỷ lệ hai nhóm và lý do",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    dong += _cau_ty_le_nhom(n, c)\n",
+   "moi": "    dong += []\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_doan_co_mau_cua_de_cuong_noi_dung_ty_le_hai_nhom"
+  },
+  {
+   "ma": "HNL-DC-HR",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] đề cương sống còn vẫn ghi «hai nhóm bằng nhau»",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "if _hai_nhom_lech(n, c) else\n               f\", tính theo hai nhóm bằng nhau.",
+   "moi": "if False else\n               f\", tính theo hai nhóm bằng nhau.",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_doan_co_mau_cua_de_cuong_noi_dung_ty_le_hai_nhom"
+  },
+  {
+   "ma": "HNL-DC-BT",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] đề cương nhắc lại tỷ lệ mà bộ tính biến thể đã nói",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    if c.get(\"bien_the_co_mau\") or c.get(\"ghep_ca_the\"):\n        return None\n    chia = CMB",
+   "moi": "    if False:\n        return None\n    chia = CMB",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_de_cuong_khong_nhac_ty_le_khi_bo_tinh_hay_ghep_cap_da_noi"
+  },
+  {
+   "ma": "HNL-DC-LY-DO",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] phân bổ 2:1 không nêu lý do trong đề cương nộp",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    if chia.get(\"phan_bo\"):\n        return [f\"Lý do phân bổ",
+   "moi": "    if False:\n        return [f\"Lý do phân bổ",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_de_cuong_noi_ty_le_hai_nhom_va_ly_do"
+  },
+  {
+   "ma": "HNL-G7-KC",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] main G7 không đưa kết cục làm căn cứ tính cỡ mẫu",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        ket_cuc_co_mau=ket_cuc_co_mau_g7(out_dir),\n",
+   "moi": "        ket_cuc_co_mau=\"\",\n",
+   "test": "tests/test_trich_dan_gioi_thieu_tom_tat_20261224.py::test_main_dua_nhom_bai_cua_luot_tim_g0_vao_ban_thao"
+  },
+  {
+   "ma": "HNL-G7-NHOM",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] main G7 không đưa số người từng nhóm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        nhom_co_mau=nhom_co_mau_g7(g3, n_adjusted, design_code),\n",
+   "moi": "        nhom_co_mau=\"\",\n",
+   "test": "tests/test_trich_dan_gioi_thieu_tom_tat_20261224.py::test_main_dua_nhom_bai_cua_luot_tim_g0_vao_ban_thao"
+  },
+  {
+   "ma": "HNL-G7-CAU-KC",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] bản thảo bỏ kết cục khỏi câu cỡ mẫu",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "cau_co_mau_g7(formula_used, sample_size_detail, effect_text, ket_cuc_co_mau, co_so_co_mau)",
+   "moi": "cau_co_mau_g7(formula_used, sample_size_detail, effect_text, \"\", co_so_co_mau)",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_ban_thao_in_ket_cuc_va_so_nguoi_tung_nhom"
+  },
+  {
+   "ma": "HNL-G7-CAU-NHOM",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] bản thảo bỏ số người từng nhóm khỏi câu cỡ mẫu",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "don_vi_co_mau or don_vi_n_g7(don_vi_diem), nhom_co_mau)",
+   "moi": "don_vi_co_mau or don_vi_n_g7(don_vi_diem))",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_ban_thao_in_ket_cuc_va_so_nguoi_tung_nhom"
+  },
+  {
+   "ma": "HNL-G7-LAP",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] số người từng nhóm lặp lại lời công thức",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    nhom = f\"{nhom}; \" if nhom and not _da_neu_tung_nhom(nhom, cong_thuc or \"\") else \"\"\n",
+   "moi": "    nhom = f\"{nhom}; \" if nhom else \"\"\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_doan_co_mau_neu_so_nguoi_tung_nhom_mot_lan"
+  },
+  {
+   "ma": "HNL-G7-LAP-SO",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] số cụm trùng số người mỗi nhóm thì mất số người",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "(?:người )?(?:mỗi|ca\\b|chứng\\b|ở\\b|thuộc\\b|điều trị\\b)\", cong_thuc)",
+   "moi": "\", cong_thuc)",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_doan_co_mau_neu_so_nguoi_tung_nhom_mot_lan"
+  },
+  {
+   "ma": "HNL-G7-CHINH",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] kết cục phụ bị gọi là kết cục chính",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "{' chính' if ten.casefold() == chinh.casefold() else ''}",
+   "moi": "{' chính'}",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_ket_cuc_lam_can_cu_tinh_co_mau"
+  },
+  {
+   "ma": "HNL-G7-NGOAC",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] tên kết cục trong câu cỡ mẫu còn ngoặc lồng ngoặc",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    gon = re.sub(r\"\\s*\\([^()]*\\)\", \"\", ten).strip()\n    return f\" cho kết cục",
+   "moi": "    gon = ten\n    return f\" cho kết cục",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_ket_cuc_lam_can_cu_tinh_co_mau"
+  },
+  {
+   "ma": "HNL-BN-TEN",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] bản nộp giữ tên bộ tính của hệ khi câu có kết cục",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "(?:cho kết cục(?: chính)? \\([^()]*\\) )?)theo bộ tính",
+   "moi": ")theo bộ tính",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_ban_nop_van_bo_ten_bo_tinh_khi_co_ket_cuc"
+  },
+  {
+   "ma": "HNL-SC-CAU",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] câu sống còn nêu N hai lần bằng ký hiệu",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "    s = re.sub(r\"^Schoenfeld log-rank(.*?): d = ",
+   "moi": "    s = re.sub(r\"^KHONG-KHOP(.*?): d = ",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_cau_song_con_neu_n_mot_lan_bang_chu"
+  },
+  {
+   "ma": "HNL-SC-CHOT",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] N của bài nối tiếp N của công thức bằng dấu phẩy",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "                               r\", tương ứng [\\d.]+ người$\")\n",
+   "moi": "                               r\", KHONG-KHOP$\")\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_cau_song_con_neu_n_mot_lan_bang_chu"
+  },
+  {
+   "ma": "HNL-NHOM-CHUNG",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] câu công thức gọi nhóm chứng bằng hai tên",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "                         + m[6].split(\"/\")[0], s)",
+   "moi": "                         + m[6], s)",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_nhom_chung_cua_thu_nghiem_goi_mot_ten"
+  },
+  {
+   "ma": "HNL-TRON-LOI",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] lý do làm tròn của phân bổ 2:1 ghi «chia đều 3 nhóm»",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "        return \"chia đúng tỷ lệ phân bổ \" + \":\".join(str(x) for x in chia[\"phan_bo\"])\n",
+   "moi": "        pass\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_ly_do_lam_tron_n"
+  },
+  {
+   "ma": "HNL-TRON-CA",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] lý do làm tròn của bộ ca–chứng ghi như chia đều",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "    if chia.get(\"kieu\") in (\"bo_ghep\", \"ca_chung\"):\n        return f\"đủ",
+   "moi": "    if False:\n        return f\"đủ",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_ly_do_lam_tron_n"
+  },
+  {
+   "ma": "HNL-TRON-NHAY",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] có hệ số cụm thì bảng độ nhạy làm tròn theo hai nhóm bằng nhau",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "icc, cluster_size, cluster_cv,\n                               so_nhom=CMBT.boi_so(chia) if chia else so_nhom_ghep(ghep_ca_the))[0]\n",
+   "moi": "icc, cluster_size, cluster_cv)[0]\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_theo_cum_va_phan_bo_2_1_thi_bang_do_nhay_van_neo_dung_n"
+  },
+  {
+   "ma": "HNL-TRON-CHAM",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] câu hiệu chỉnh theo cụm dính vào câu công thức",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "(\"\" if formula_used.rstrip().endswith((\".\", \"]\")) else \".\") + _fpc_cluster_note",
+   "moi": "_fpc_cluster_note",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_theo_cum_va_phan_bo_2_1_thi_bang_do_nhay_van_neo_dung_n"
+  },
+  {
+   "ma": "HNL-CTT-CONG",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] cổng G3 nhân đôi N của ca–thuần tập",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "           \"case_cohort\": 1,\n",
+   "moi": "           \"case_cohort\": 2,\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_ca_thuan_tap_khong_chia_nhom_thi_cong_khong_nhan_doi"
+  },
+  {
+   "ma": "HNL-DC-NGHIN",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] đề cương nộp viết «4.281» cạnh «1498»",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    ve = re.sub(r\"(?<![\\d.,:])\\d{4}(?![\\d:]|[.,]\\d)\", lambda m: _n(m[0]), ve)",
+   "moi": "    ve = ve",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_doan_co_mau_cua_de_cuong_noi_dung_ty_le_hai_nhom"
+  },
+  {
+   "ma": "HNL-CS-GD",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] giả định của tác giả viết như dữ kiện có nguồn",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    return (f\" {nhan} là giả định: \" if gia_dinh else f\" {nhan}: \")",
+   "moi": "    return (f\" {nhan}: \")",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_cau_noi_co_so_cua_mot_gia_dinh"
+  },
+  {
+   "ma": "HNL-CS-BO-TINH",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] lời dặn cho bộ tính lọt vào bài",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    ng = re.sub(r\"\\s*;\\s*dùng cho bộ\\b.*$\", \"\", ng, flags=re.S)",
+   "moi": "    ng = ng",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_cau_noi_co_so_cua_mot_gia_dinh"
+  },
+  {
+   "ma": "HNL-CS-KHONG-PHAI",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] «Không phải tỷ lệ ước lượng» in thành cơ sở",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if not ng or ng.lower().startswith(\"không phải\"):\n",
+   "moi": "    if not ng:\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_cau_noi_co_so_cua_mot_gia_dinh"
+  },
+  {
+   "ma": "HNL-CS-NGOAC",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] hai cặp ngoặc đứng liền nhau",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    them = f\"; {them}\" if them and than.endswith(\")\") else",
+   "moi": "    them =",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_cau_noi_co_so_cua_mot_gia_dinh"
+  },
+  {
+   "ma": "HNL-CS-BT",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] p0 của bộ tính biến thể bị gọi là tỷ lệ ở nhóm chứng",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "            not ma_bt or ma_bt in _BIEN_THE_CO_P0_NHOM_CHUNG),\n",
+   "moi": "            True),\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_ban_thao_neu_co_so_cua_gia_dinh_dung_cong_thuc"
+  },
+  {
+   "ma": "HNL-CS-TU-CHUNG",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] ca bắt chéo bị gọi là có nhóm chứng",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    nhom_0 = f\"các {tu['chung']}\" if tu.get(\"chung\") else nhom_0\n",
+   "moi": "    nhom_0 = str(nhom_0)\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_ban_thao_neu_co_so_cua_gia_dinh_dung_cong_thuc"
+  },
+  {
+   "ma": "HNL-CS-TY-LE",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] hai nhóm bằng nhau vẫn nêu cơ sở của tỷ lệ nhóm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    ty_le = CMBT.ty_le_nhom_dau(chia) is not None and chia[\"kieu\"] == \"lech\" and not ma_bt\n",
+   "moi": "    ty_le = True\n",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_ban_thao_neu_co_so_cua_gia_dinh_dung_cong_thuc"
+  },
+  {
+   "ma": "HNL-CS-CAU",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] câu cỡ mẫu bỏ cơ sở của giả định",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "{chi_tiet}, {hieu_qua}.{co_so}  \"",
+   "moi": "{chi_tiet}, {hieu_qua}.  \"",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_ban_thao_neu_co_so_cua_gia_dinh_dung_cong_thuc"
+  },
+  {
+   "ma": "HNL-CS-MAIN",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] main G7 không đưa cơ sở của giả định",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        co_so_co_mau=co_so_gia_dinh_co_mau_g7(out_dir, g3, design_code),\n",
+   "moi": "        co_so_co_mau=\"\",\n",
+   "test": "tests/test_trich_dan_gioi_thieu_tom_tat_20261224.py::test_main_dua_nhom_bai_cua_luot_tim_g0_vao_ban_thao"
+  },
+  {
+   "ma": "HNL-CS-SINH",
+   "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] bộ sinh bản thảo không in cơ sở của giả định",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "effect_text, ket_cuc_co_mau, co_so_co_mau)",
+   "moi": "effect_text, ket_cuc_co_mau)",
+   "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_ban_thao_in_ket_cuc_va_so_nguoi_tung_nhom"
+  }
+ ]
+}

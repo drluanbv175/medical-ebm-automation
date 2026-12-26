@@ -1,0 +1,38 @@
+{
+ "ma": "TD-20261226-v2-171",
+ "phien_ban": 2,
+ "luc": "2026-12-26T00:33:00Z",
+ "ly_do": "Câu dẫn y văn, hướng dẫn phải có số tham khảo: Giới thiệu xét chặt, Phương pháp và Bàn luận chỉ xét câu nói về tài liệu khác, số liệu của chính bài không đòi nguồn; cổng G7 chấm cả bản gửi đi",
+ "tep": [
+  ".claude/agents/viet-ban-thao.md",
+  "config/dot_bien/cau-dan-y-van-20261226.json",
+  "config/dot_bien/g7-k18-nop-20261208.json",
+  "config/dot_bien/hinh-hon-hop-spss-20261224.json",
+  "config/dot_bien/tep-nop-kem-20261225.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/fixtures/gia_lap_a12/a12_theo_pmid.json",
+  "tests/test_cau_dan_y_van_20261226.py",
+  "tests/test_g7_hoan_thien_20261004.py",
+  "tools/ban_nop_g7.py",
+  "tools/g7_quality_gate.py",
+  "tools/gia_lap_bien_the_kho.py",
+  "tools/gia_lap_ho_so_sau_g6.py",
+  "tools/gia_lap_kich_ban_them.py",
+  "tools/kiem_ban_thao_tap_chi.py",
+  "tools/kiem_de_cuong_nop_hoi_dong.py",
+  "tools/quet_dien_sai_kieu.py",
+  "tools/run_g7_auto.py",
+  "tools/the_le_tap_chi.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "345cd72e215bde1d8723019a9f22411b8ab3b349"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

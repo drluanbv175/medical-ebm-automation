@@ -62,7 +62,7 @@ for _s in (sys.stdout, sys.stderr):
 
 _CAN_RE = re.compile(r"\[CẦN[^\]]*\]")
 #: tóm tắt tiếng Anh: dấu chấm thập phân là đúng
-_ABSTRACT_RE = re.compile(r"^#{1,2} ABSTRACT[^\n]*\n(?:(?!#{1,2} )[^\n]*\n?)*", re.M)
+TOM_TAT_ANH = re.compile(r"^#{1,2} ABSTRACT[^\n]*\n(?:(?!#{1,2} )[^\n]*\n?)*", re.M)
 _DE_MUC_RE = re.compile(r"(?m)^(#{1,6})\s+(.+?)\s*$")
 _TRICH_GOP_RE = re.compile(r"\[\d+\s*(?:[,;–-]\s*\d+)+\]")
 _TRICH_RE = re.compile(r"\[\d+(?:,\s*\d+)?\]")
@@ -242,7 +242,7 @@ def do_the_le(md: str, gh: Dict) -> Dict:
     return {"so_do": so, "vi_pham": vi_pham}
 
 
-def do_ban_thao(md: str, gh: Dict) -> Dict:
+def do_ban_thao(md: str, gh: Dict, giao_thuc: bool = False) -> Dict:
     """Đo mọi chỉ số đọc được từ Markdown; trả dict có danh sách vi phạm và ghi chú."""
     kq = do_the_le(md, gh)
     so, vi_pham, ghi_chu = kq["so_do"], kq["vi_pham"], []
@@ -252,14 +252,16 @@ def do_ban_thao(md: str, gh: Dict) -> Dict:
     if k8:
         vi_pham.extend(k8)
     # K10 (bác sĩ 20/11/2026): số liệu ở đặt vấn đề/bàn luận phải tự mang trích dẫn — ô [CẦN…] chờ kết quả thật đã bỏ.
-    vi_pham.extend(K.loi_k10(khong_o))
+    # Bài đã có kết quả thì số liệu của chính bài không cần trích dẫn (26/12/2026); bài báo giao thức chưa có kết quả.
+    bai_bao = not giao_thuc and TCB.co_so_lieu_tu_dong(md)
+    vi_pham.extend(K.loi_k10(khong_o, bai_bao))
     # K11 (bác sĩ 20/11/2026): chuẩn trình bày tiếng Việt — số, ngày, ngoặc kép, chữ viết tắt… như đề cương nộp.
     vi_pham.extend(K.loi_k11(khong_o))
     # K15 (21/11/2026): khẳng định mơ hồ không nguồn ở đặt vấn đề/bàn luận (K16 phạm vi tìm chạy ở `kiem`).
-    vi_pham.extend(K.loi_k15(khong_o))
+    vi_pham.extend(K.loi_k15(khong_o, bai_bao))
     # K22 (23/11/2026): điền sai kiểu — chốt chung với đề cương nộp (số đứng lẻ, mã số ở ô hỏi người, số chưa làm tròn,
     # dấu chấm thập phân, ký hiệu nội bộ)
-    vi_pham.extend(K.loi_k22(_ABSTRACT_RE.sub("", khong_o)))
+    vi_pham.extend(K.loi_k22(TOM_TAT_ANH.sub("", khong_o)))
     so["o_can"] = len(_CAN_RE.findall(md))
     if so["o_can"]:
         ghi_chu.append(f"Còn {so['o_can']} ô [CẦN…] chờ điền")
@@ -391,12 +393,12 @@ def kiem(md_path: Path, tap_chi: str, docx: Optional[Path] = None, dem_trang: bo
 
         gh = TL.cua_de_tai(md_path.parent, tap_chi) or gh
         md = TCB.than_bai(BN.ban_sach(md, md_path.parent, md_path.parent.name)[0])
-    kq = do_ban_thao(md, gh)
+    gt = la_bai_giao_thuc(md_path, md) if giao_thuc is None else giao_thuc
+    kq = do_ban_thao(md, gh, gt)
     # K16 (21/11/2026): phạm vi tìm nêu trong bản thảo phải khớp nhật ký PRISMA-S của đề tài (cùng thư mục).
     kq["vi_pham"].extend(K.loi_k16(md_path.parent, md))
     # K18 (22/11/2026): chuẩn báo cáo theo từng mục, theo thiết kế
     tk = thiet_ke if thiet_ke else thiet_ke_cua(md_path)
-    gt = la_bai_giao_thuc(md_path, md) if giao_thuc is None else giao_thuc
     bt = bien_the_cua(md_path)
     k = k18(md, tk, nop=nop, giao_thuc=gt, bien_the=bt)
     kq["vi_pham"].extend(k["vi_pham"])

@@ -227,6 +227,12 @@ def ten_bang(ten: str, cot_dau: str = "") -> str:
     return CTB.hoa_dau(ten.strip())
 
 
+def _kem_ket_cuc(ten: str, ket_cuc: str) -> str:
+    """Bảng của phân tích chính nêu thêm kết cục: «Phân tích chính: hồi quy … đa biến, n = 218; kết cục: kiểm soát huyết
+    áp tháng 6 (< 140/90 mmHg)». 26/12/2026: 20 bài có bảng chính chỉ nêu mô hình; ICMJE đòi bảng tự hiểu được."""
+    return f"{ten}; kết cục: {ket_cuc}" if ket_cuc and ten.startswith("Phân tích chính: ") else ten
+
+
 def _bang(dong: Sequence[str], i: int) -> int:
     """Chỉ số dòng ngay sau bảng bắt đầu ở dòng `i`."""
     j = i
@@ -425,8 +431,9 @@ def so_bang_phuong_phap(van: str) -> str:
     return re.sub(r"\bBảng (\d+)(?=[.\s,;:)])", lambda m: f"Bảng {moi.get(m[1], m[1])}", than) + sau
 
 
-def hoan_thien(van: str) -> str:
-    """Bước cuối trên bản đã đánh số: gọn tên bảng, bỏ cột trống, thêm câu dẫn."""
+def hoan_thien(van: str, ket_cuc: str = "") -> str:
+    """Bước cuối trên bản đã đánh số: gọn tên bảng, bỏ cột trống, thêm câu dẫn. `ket_cuc`: tên kết cục của phân tích
+    chính, đặt vào tên bảng của nó."""
     dong, ra, i, trong = so_bang_phuong_phap(van).split("\n"), [], 0, False
     while i < len(dong):
         d = dong[i]
@@ -435,7 +442,7 @@ def hoan_thien(van: str) -> str:
         m = _TEN_BANG.match(d)
         if m:
             k = next((j for j in range(i + 1, min(i + 6, len(dong))) if dong[j].startswith("|")), None)
-            d = f"*Bảng {m[1]}. {ten_bang(m[2], _o(dong[k])[0] if k is not None else '')}*  "
+            d = f"*Bảng {m[1]}. {_kem_ket_cuc(ten_bang(m[2], _o(dong[k])[0] if k is not None else ''), ket_cuc)}*  "
         if trong and d.startswith("|"):
             j = _bang(dong, i)
             ra += bo_cot_trong(dong[i:j])
@@ -447,6 +454,10 @@ def hoan_thien(van: str) -> str:
 
 
 # ───────────────────────────── tự kiểm ─────────────────────────────
+#: «Bảng 2b»: số bảng kèm chữ cái là số của bản nháp, bản gửi đi chỉ có số trần hoặc «S» kèm số
+_NHAC_SO_CHU = re.compile(r"\b(?:Bảng|Hình) S?\d+[a-z]\b")
+
+
 def loi_bang_hinh(sach: str) -> List[str]:
     """Lỗi trình bày bảng, hình mà phản biện sẽ gạch: bảng hay hình không được nhắc trong bài; bảng của phần chính không
     có số và tên. Phụ lục bảng kiểm không tính."""
@@ -459,6 +470,11 @@ def loi_bang_hinh(sach: str) -> List[str]:
     thieu = [x for x in dict.fromkeys(ten) if x not in co]
     if thieu:
         ra.append("bảng, hình chưa được nhắc trong bài: " + ", ".join(thieu))
+    # 26/12/2026 (đọc bài bắt chéo): câu «… ở Bảng 2b» đi nguyên vào bản gửi tạp chí, bài không có bảng nào mang số đó
+    chu = set(_NHAC_SO_CHU.findall(van))
+    la = [x for x in sorted(co | chu) if x not in ten and not any(y[:-1] == x for y in chu)]
+    if la:
+        ra.append("câu nhắc tới bảng, hình không có trong bài: " + ", ".join(la))
     muc, khong_ten = "", []
     for i, d in enumerate(dong):
         if d.startswith("## "):

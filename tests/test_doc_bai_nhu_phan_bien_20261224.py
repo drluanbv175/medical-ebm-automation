@@ -294,6 +294,9 @@ def test_cau_co_mau_la_cau_van():
      "với HR = 1,33 (theo PMID: 26462494)"),
     ("OR", 1.84, "PMID: 23137151", "so sánh hai tỷ lệ (OR = 2,10)", "với OR = 1,84 (theo PMID: 23137151)"),
     ("HR", 1.33, "PMID: 26462494", "phát hiện SHR = 1,33", "với HR = 1,33 (theo PMID: 26462494)"),
+    ("HR", 1.33, "PMID: 26462494", "lực mẫu 80,0% phát hiện HR 1,33 với tỷ lệ biến cố 0,08",
+     "với giá trị HR lấy theo PMID: 26462494"),
+    ("HR", 1.33, "PMID: 26462494", "phát hiện SHR 1,33", "với HR = 1,33 (theo PMID: 26462494)"),
     # giả định không có mã nguồn: giữ nguyên lý do
     ("tỷ lệ ước tính", 0.5, "Giả định p = 0,5 khi chưa có ước tính", "tỷ lệ ước tính = 0,50",
      "với tỷ lệ ước tính = 0,5 (giả định p = 0,5 khi chưa có ước tính)"),
@@ -304,6 +307,11 @@ def test_cau_co_mau_la_cau_van():
      "với giá trị OR lấy theo PMID: 17099194"),
     ("OR", 4.3, "PMID: 17099194", "OR có điều kiện (cặp lệch p10/p01)=3,40, p0=0,15",
      "với OR = 4,3 (theo PMID: 17099194)"),
+    # bài không kém hơn: lời công thức đã nêu tỷ lệ kỳ vọng của nhóm can thiệp
+    (G7.NHAN_KY_VONG_CAN_THIEP, 0.6, "PMID: 35342691", "tỷ lệ kỳ vọng 0,60 ở nhóm can thiệp và 0,60 ở nhóm chứng",
+     "với tỷ lệ kỳ vọng ở nhóm can thiệp lấy theo PMID: 35342691"),
+    (G7.NHAN_KY_VONG_CAN_THIEP, 0.6, "PMID: 35342691", "tỷ lệ kỳ vọng 0,55 ở nhóm can thiệp và 0,60 ở nhóm chứng",
+     "với tỷ lệ kỳ vọng ở nhóm can thiệp = 0,6 (theo PMID: 35342691)"),
 ])
 def test_hieu_qua_co_mau_khong_neu_hai_cach_lam_tron(nhan, so, nguon, cong_thuc, dung):
     assert G7.hieu_qua_co_mau_g7(nhan, so, nguon, cong_thuc) == dung

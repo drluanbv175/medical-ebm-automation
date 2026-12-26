@@ -1,0 +1,421 @@
+{
+ "ghi_chu": "Đọc bản gửi đi của 59 bài thử như phản biện (26/12/2026): thứ tự Tóm tắt, tên kết cục, câu trỏ bảng, bài bắt chéo, số lẻ một bảng, chênh lệch tuyệt đối của ca–thuần tập.",
+ "dot_bien": [
+  {
+   "ma": "TTX-SAU",
+   "chot": "[Thứ tự Tóm tắt 26/12] dòng nói về kết quả, giới hạn đứng sau Results",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "dich = sau if m[1] in TOM_TAT_SAU_KET_QUA_G7 else cuoi",
+   "moi": "dich = truoc if m[1] in TOM_TAT_SAU_KET_QUA_G7 else cuoi",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_tom_tat_xep_phuong_phap_truoc_ket_qua_va_tai_tro_canh_dang_ky"
+  },
+  {
+   "ma": "TTX-CUOI",
+   "chot": "[Thứ tự Tóm tắt 26/12] tài trợ đứng sau Conclusions",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "else cuoi if m[1] in TOM_TAT_KHAI_BAO_G7 else truoc",
+   "moi": "else truoc",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_tom_tat_xep_phuong_phap_truoc_ket_qua_va_tai_tro_canh_dang_ky"
+  },
+  {
+   "ma": "TTX-RAP-TRUOC",
+   "chot": "[Thứ tự Tóm tắt 26/12] bản thảo in nhóm đứng trước",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        *_tt_truoc,\n",
+   "moi": "        *[],\n",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_tom_tat_xep_phuong_phap_truoc_ket_qua_va_tai_tro_canh_dang_ky"
+  },
+  {
+   "ma": "TTX-RAP-SAU",
+   "chot": "[Thứ tự Tóm tắt 26/12] bản thảo in nhóm đứng sau",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        *_tt_sau,\n",
+   "moi": "        *[],\n",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_tom_tat_xep_phuong_phap_truoc_ket_qua_va_tai_tro_canh_dang_ky"
+  },
+  {
+   "ma": "TTX-RAP-CUOI",
+   "chot": "[Thứ tự Tóm tắt 26/12] bản thảo in nhóm khai báo",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        *_tt_cuoi,\n",
+   "moi": "        *[],\n",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_tom_tat_xep_phuong_phap_truoc_ket_qua_va_tai_tro_canh_dang_ky"
+  },
+  {
+   "ma": "TTX-TONG-QUAN",
+   "chot": "[Thứ tự Tóm tắt 26/12] dòng của tổng quan cùng được chia",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "chia_tom_tat_g7([*(tom_tat_tong_quan or []), *(_kt.get(\"tom_tat\") or [])])",
+   "moi": "chia_tom_tat_g7(_kt.get(\"tom_tat\"))",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_tom_tat_xep_phuong_phap_truoc_ket_qua_va_tai_tro_canh_dang_ky"
+  },
+  {
+   "ma": "TTX-BON-PHAN",
+   "chot": "[Thứ tự Tóm tắt 26/12] tóm tắt bốn phần xếp số người vào kết quả",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "    \"Nghiên cứu được đưa vào\": \"ket_qua\", \"Số người được phân bổ và được phân tích\": \"ket_qua\",\n    \"Số người được phân tích\": \"ket_qua\",\n",
+   "moi": "    \"zz\": \"ket_qua\",\n",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_tom_tat_bon_phan_xep_so_nguoi_vao_ket_qua_du_dong_dung_truoc"
+  },
+  {
+   "ma": "TTX-NHAN-HUA",
+   "chot": "[Thứ tự Tóm tắt 26/12] nhãn không hứa số phân tích đã bỏ",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "x if x.count(\"được phân tích\") > 1 else x.replace(",
+   "moi": "x if x else x.replace(",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_nhan_khong_hua_so_phan_tich_da_bo"
+  },
+  {
+   "ma": "TTX-NHAN-CON",
+   "chot": "[Thứ tự Tóm tắt 26/12] còn số phân tích thì giữ nhãn",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "x if x.count(\"được phân tích\") > 1 else x.replace(",
+   "moi": "x if not x else x.replace(",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_nhan_khong_hua_so_phan_tich_da_bo"
+  },
+  {
+   "ma": "TKC-CUA-SO",
+   "chot": "[Tên kết cục 26/12] câu đếm theo cửa sổ cũng nêu tên",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "_CAU_THEO_NHOM_RE = re.compile(r\"^(?:Nhóm|Cửa sổ)\\b[^\\n]*?: (?:n = )?\\d\")",
+   "moi": "_CAU_THEO_NHOM_RE = re.compile(r\"^(?:Nhóm)\\b[^\\n]*?: (?:n = )?\\d\")",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_cau_dem_theo_nhom_neu_ten_ket_cuc"
+  },
+  {
+   "ma": "TKC-TRUNG-BINH",
+   "chot": "[Tên kết cục 26/12] câu trung bình theo nhóm cũng nêu tên",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "_CAU_THEO_NHOM_RE = re.compile(r\"^(?:Nhóm|Cửa sổ)\\b[^\\n]*?: (?:n = )?\\d\")",
+   "moi": "_CAU_THEO_NHOM_RE = re.compile(r\"^(?:Nhóm|Cửa sổ)\\b[^\\n]*?: \\d\")",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_cau_dem_theo_nhom_neu_ten_ket_cuc"
+  },
+  {
+   "ma": "TKC-CO-SO",
+   "chot": "[Tên kết cục 26/12] chỉ câu có số đếm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "_CAU_THEO_NHOM_RE = re.compile(r\"^(?:Nhóm|Cửa sổ)\\b[^\\n]*?: (?:n = )?\\d\")",
+   "moi": "_CAU_THEO_NHOM_RE = re.compile(r\"^(?:Nhóm|Cửa sổ)\\b[^\\n]*?: (?:n = )?\")",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_khong_co_nhan_hay_khong_phai_cau_dem_thi_giu_nguyen"
+  },
+  {
+   "ma": "TKC-BENH-CHUNG",
+   "chot": "[Tên kết cục 26/12] bệnh–chứng nêu tên phơi nhiễm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "dt.get(\"group\" if benh_chung else \"outcome\")",
+   "moi": "dt.get(\"outcome\")",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_benh_chung_neu_ten_phoi_nhiem_thay_chu_co_phoi_nhiem"
+  },
+  {
+   "ma": "TKC-BO-CHU",
+   "chot": "[Tên kết cục 26/12] bệnh–chứng bỏ chữ «có phơi nhiễm» đã thừa",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if benh_chung else dong[i]",
+   "moi": "if not benh_chung else dong[i]",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_benh_chung_neu_ten_phoi_nhiem_thay_chu_co_phoi_nhiem"
+  },
+  {
+   "ma": "TKC-MUC",
+   "chot": "[Tên kết cục 26/12] giữ tên mức phơi nhiễm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "\" có phơi nhiễm(?! ở mức)\"",
+   "moi": "\" có phơi nhiễm\"",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_benh_chung_neu_ten_phoi_nhiem_thay_chu_co_phoi_nhiem"
+  },
+  {
+   "ma": "TKC-HA-CHU",
+   "chot": "[Tên kết cục 26/12] hạ chữ đầu sau tên kết cục",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "f\"{ten} — {_ha_chu_dau(cau)}\"",
+   "moi": "f\"{ten} — {cau.rstrip()}\"",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_cau_dem_theo_nhom_neu_ten_ket_cuc"
+  },
+  {
+   "ma": "TKC-XUONG-DONG",
+   "chot": "[Tên kết cục 26/12] giữ dấu xuống dòng của câu",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "+ (\"  \" if cau.endswith(\"  \") else \"\")\n    return dong",
+   "moi": "+ \"\"\n    return dong",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_cau_dem_theo_nhom_neu_ten_ket_cuc"
+  },
+  {
+   "ma": "TKC-MAIN",
+   "chot": "[Tên kết cục 26/12] main nối bước nêu tên kết cục",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "neu_ten_ket_cuc_g7(ket_qua_g6[\"s3\"], ket_qua_g6.get(\"tom_tat_g6\"),\n                                                                  nhan_bien_g7(out_dir, study))",
+   "moi": "ket_qua_g6[\"s3\"]",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_ham_main_neu_ten_ket_cuc_cua_muc_ket_cuc_chinh"
+  },
+  {
+   "ma": "KCB-NHOM",
+   "chot": "[Tên kết cục 26/12] bệnh–chứng lấy tên bệnh của nhóm ca",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    ten = m[1] if m else ten\n",
+   "moi": "    ten = ten or \"\"\n",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_ten_ket_cuc_cua_bang_chinh"
+  },
+  {
+   "ma": "KCB-BIEN-CO",
+   "chot": "[Tên kết cục 26/12] bài sống còn lấy cột biến cố",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "str(dt.get(\"event\") or dt.get(\"outcome\") or \"\")",
+   "moi": "str(dt.get(\"outcome\") or \"\")",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_ten_ket_cuc_cua_bang_chinh"
+  },
+  {
+   "ma": "KCB-CUA-SO",
+   "chot": "[Tên kết cục 26/12] nhãn chỉ nói cửa sổ thời gian thì bỏ",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "r\"(?:Nhóm|Cửa sổ)\\b\", ten) else",
+   "moi": "r\"(?:Nhóm)\\b\", ten) else",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_ten_ket_cuc_cua_bang_chinh"
+  },
+  {
+   "ma": "KCB-NOI",
+   "chot": "[Tên kết cục 26/12] bản gửi đi đưa tên kết cục vào bảng chính",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "_ten_ket_cuc_chinh(tom, Path(out_dir), study))),",
+   "moi": "\"\")),",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_ban_sach_dua_ten_ket_cuc_vao_bang_chinh"
+  },
+  {
+   "ma": "KCB-CHI-CHINH",
+   "chot": "[Tên kết cục 26/12] chỉ bảng phân tích chính",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "if ket_cuc and ten.startswith(\"Phân tích chính: \") else ten",
+   "moi": "if ket_cuc else ten",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_ten_bang_chinh_kem_ket_cuc_bang_khac_thi_khong"
+  },
+  {
+   "ma": "NBK-CHU",
+   "chot": "[Câu trỏ bảng không có 26/12] bắt số bảng kèm chữ cái",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "chu = set(_NHAC_SO_CHU.findall(van))",
+   "moi": "chu = set()",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_tu_kiem_bao_cau_nhac_bang_khong_co"
+  },
+  {
+   "ma": "NBK-SO",
+   "chot": "[Câu trỏ bảng không có 26/12] bắt số bảng vượt quá bảng có thật",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "for x in sorted(co | chu)",
+   "moi": "for x in sorted(chu)",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_tu_kiem_bao_cau_nhac_bang_khong_co"
+  },
+  {
+   "ma": "NBK-GOC",
+   "chot": "[Câu trỏ bảng không có 26/12] không báo kèm số trần của cùng lời nhắc",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": " and not any(y[:-1] == x for y in chu)]",
+   "moi": "]",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_tu_kiem_bao_cau_nhac_bang_khong_co"
+  },
+  {
+   "ma": "BCT-BANG-2B",
+   "chot": "[Bài bắt chéo 26/12] không trỏ Bảng 2b",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "là giá trị đo trước giai đoạn 1.  \"]",
+   "moi": "là giá trị đo trước giai đoạn 1; kết cục chính ở Bảng 2b.  \"]",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_bai_bat_cheo_khong_tro_bang_khong_co_va_moi_trinh_tu_mot_ten"
+  },
+  {
+   "ma": "BCT-TEN-MA",
+   "chot": "[Bài bắt chéo 26/12] có tên trình tự thì không kèm mã",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "ten_ma = lambda g: nhan.get(g) or f\"`{g}`\"",
+   "moi": "ten_ma = lambda g: f\"{nhan[g]} (`{g}`)\" if g in nhan else f\"`{g}`\"",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_bai_bat_cheo_khong_tro_bang_khong_co_va_moi_trinh_tu_mot_ten"
+  },
+  {
+   "ma": "BCT-HAI-TEN",
+   "chot": "[Bài bắt chéo 26/12] Phương pháp nối hai tên của một trình tự",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "trinh_tu + hai_ten,",
+   "moi": "trinh_tu,",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_bai_bat_cheo_khong_tro_bang_khong_co_va_moi_trinh_tu_mot_ten"
+  },
+  {
+   "ma": "BCT-HAI-TEN-NHAN",
+   "chot": "[Bài bắt chéo 26/12] thiếu nhãn thì không nối",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if trinh_tu and nhan.get(\"0\") and nhan.get(\"1\") else \"\")",
+   "moi": "if trinh_tu else \"\")",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_bai_bat_cheo_khong_co_nhan_thi_giu_ma_va_khong_noi_hai_ten"
+  },
+  {
+   "ma": "BCT-LUONG",
+   "chot": "[Bài bắt chéo 26/12] hai câu số người thay hai đoạn liệt kê",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "van = van[:vi] + \"\".join(hai) + van[vi:]",
+   "moi": "van = van[:vi] + van[vi:]",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_so_nguoi_theo_trinh_tu_chi_ke_mot_lan"
+  },
+  {
+   "ma": "BCT-LUONG-BO",
+   "chot": "[Bài bắt chéo 26/12] bỏ hai đoạn liệt kê",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "for d in (*hai, *tung):",
+   "moi": "for d in hai:",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_so_nguoi_theo_trinh_tu_chi_ke_mot_lan"
+  },
+  {
+   "ma": "BCT-LUONG-CAN",
+   "chot": "[Bài bắt chéo 26/12] sổ còn ô chờ thì giữ đoạn cũ",
+   "tep": "tools/run_g7_auto.py",
+   "cu": " and \"[CẦN\" not in \"\".join(hai):",
+   "moi": ":",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_so_sang_loc_chua_du_thi_giu_doan_liet_ke"
+  },
+  {
+   "ma": "BCT-LUONG-DU",
+   "chot": "[Bài bắt chéo 26/12] thiếu một câu thì giữ đoạn cũ",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if len(hai) == 2 and len(tung) == 2",
+   "moi": "if hai and len(tung) == 2",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_so_sang_loc_chua_du_thi_giu_doan_liet_ke"
+  },
+  {
+   "ma": "GTK-RCT",
+   "chot": "[Giá trị trung tính 26/12] thử nghiệm nói «không khác biệt»",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "return (\"giá trị không khác biệt\" if GC.",
+   "moi": "return (\"giá trị không có liên quan\" if GC.",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_thu_nghiem_noi_khong_khac_biet_quan_sat_noi_khong_lien_quan"
+  },
+  {
+   "ma": "GTK-CAU",
+   "chot": "[Giá trị trung tính 26/12] câu mọi độ nhạy cùng phía",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "f\"chính so với {_gia_tri_khong_g7(out_dir)}.  \"",
+   "moi": "\"chính so với giá trị không có liên quan.  \"",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_thu_nghiem_noi_khong_khac_biet_quan_sat_noi_khong_lien_quan"
+  },
+  {
+   "ma": "GTK-NGHIA",
+   "chot": "[Giá trị trung tính 26/12] câu độ nhạy lệch",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "nghia = _nghia_khac_do_nhay_g7(dc, _gia_tri_khong_g7(out_dir))",
+   "moi": "nghia = _nghia_khac_do_nhay_g7(dc)",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_thu_nghiem_noi_khong_khac_biet_quan_sat_noi_khong_lien_quan"
+  },
+  {
+   "ma": "GTK-HAN-CHE",
+   "chot": "[Giá trị trung tính 26/12] câu hạn chế",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "nghia = _nghia_khac_do_nhay_g7(dc, khong)",
+   "moi": "nghia = _nghia_khac_do_nhay_g7(dc)",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_thu_nghiem_noi_khong_khac_biet_quan_sat_noi_khong_lien_quan"
+  },
+  {
+   "ma": "GTK-HAN-CHE-PHIA",
+   "chot": "[Giá trị trung tính 26/12] câu hạn chế khi khác phía",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "else f\" so với {khong}\"",
+   "moi": "else \" so với giá trị không có liên quan\"",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_thu_nghiem_noi_khong_khac_biet_quan_sat_noi_khong_lien_quan"
+  },
+  {
+   "ma": "SLB-HANG",
+   "chot": "[Số lẻ một bảng 26/12] các ô trung bình của một hàng",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        if k_o is not None:\n",
+   "moi": "        if k_o is not None and k_o < 0:\n",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_cac_o_trung_binh_cua_mot_hang_cung_so_chu_so_le"
+  },
+  {
+   "ma": "SLB-N1",
+   "chot": "[Số lẻ một bảng 26/12] bảng một trung bình mỗi người",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "k = k if k_tb is None else k_tb",
+   "moi": "k = k if k_tb is None else k",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_bang_mot_trung_binh_moi_nguoi_cung_so_chu_so_le"
+  },
+  {
+   "ma": "SLB-N1-COT",
+   "chot": "[Số lẻ một bảng 26/12] chỉ bảng có cột «Trung bình»",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": " and dau[uoc].strip() == \"Trung bình\":",
+   "moi": ":",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_bang_nhieu_bien_van_lam_tron_theo_tung_hang"
+  },
+  {
+   "ma": "CTT-CHENH-VAI",
+   "chot": "[Ca–thuần tập 26/12] chênh lệch chỉ in ở phân tích chính",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if kq.get(\"chenh_ty_suat\") is not None and (not vai or NHAN_UOC_LUONG_CHINH[0] in vai):",
+   "moi": "if kq.get(\"chenh_ty_suat\") is not None:",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_ca_thuan_tap_neu_chenh_lech_ty_suat_theo_nguoi_thang"
+  },
+  {
+   "ma": "CTT-CHENH-RONG",
+   "chot": "[Ca–thuần tập 26/12] bản G6 cũ chưa có số thì không có câu",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if kq.get(\"chenh_ty_suat\") is not None and (not vai or NHAN_UOC_LUONG_CHINH[0] in vai):",
+   "moi": "if not vai or NHAN_UOC_LUONG_CHINH[0] in vai:",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_ca_thuan_tap_neu_chenh_lech_ty_suat_theo_nguoi_thang"
+  },
+  {
+   "ma": "CTT-DON-VI",
+   "chot": "[Ca–thuần tập 26/12] tỷ suất mang đơn vị thời gian",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "dv = f\" (đơn vị của biến `{_mot_dong(cot['thoi_gian'], 60)}`)\" if cot.get(\"thoi_gian\") else \"\"",
+   "moi": "dv = \"\"",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_ca_thuan_tap_neu_chenh_lech_ty_suat_theo_nguoi_thang"
+  },
+  {
+   "ma": "CTT-NGUOI-THANG",
+   "chot": "[Ca–thuần tập 26/12] «người–thời gian (tháng)» thành «người–tháng»",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "r\"\\1gười–\\2\", d)",
+   "moi": "r\"\\1gười–thời gian (\\2)\", d)",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_ca_thuan_tap_neu_chenh_lech_ty_suat_theo_nguoi_thang"
+  },
+  {
+   "ma": "CTT-NGHIN",
+   "chot": "[Ca–thuần tập 26/12] «mỗi 1000,0» thành «mỗi 1000»",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "(?= (?:đơn vị|người–))",
+   "moi": "(?= đơn vị)",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_ca_thuan_tap_neu_chenh_lech_ty_suat_theo_nguoi_thang"
+  },
+  {
+   "ma": "CTT-G6",
+   "chot": "[Ca–thuần tập 26/12] chênh lệch là nhóm 1 trừ nhóm 0",
+   "tep": "tools/mo_hinh_ca_thuan_tap.py",
+   "cu": "\"chenh_ty_suat\": ty_suat[\"1\"][\"ty_suat\"] - ty_suat[\"0\"][\"ty_suat\"],",
+   "moi": "\"chenh_ty_suat\": ty_suat[\"0\"][\"ty_suat\"] - ty_suat[\"1\"][\"ty_suat\"],",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_g6_tinh_chenh_lech_ty_suat"
+  },
+  {
+   "ma": "CTT-16C",
+   "chot": "[Ca–thuần tập 26/12] STROBE 16c nhận chênh lệch tỷ suất",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "r\"|(?:chênh lệch|hiệu số) tỷ suất\"",
+   "moi": "r\"|(?:zz) tỷ suất\"",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_strobe_16c_nhan_chenh_lech_ty_suat_kem_so"
+  },
+  {
+   "ma": "CTT-16C-SO",
+   "chot": "[Ca–thuần tập 26/12] STROBE 16c đòi có số",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "r\"[^.\\n]{0,90}\\d\"),),",
+   "moi": "r\"\"),),",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_strobe_16c_nhan_chenh_lech_ty_suat_kem_so"
+  },
+  {
+   "ma": "GRRAS-15-KQBS",
+   "chot": "[GRRAS 15 26/12] phần Kết quả bổ sung là nơi cung cấp kết quả chi tiết",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "(?:phần|mục) kết quả bổ sung|",
+   "moi": "zz bổ sung|",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_grras_15_nhan_phan_ket_qua_bo_sung"
+  },
+  {
+   "ma": "NAM-HUONG-DAN",
+   "chot": "[Câu mẫu 26/12] năm của hướng dẫn không bị bộ giả lập đổi",
+   "tep": "tools/gia_lap_ho_so_sau_g6.py",
+   "cu": "Đái tháo đường Hoa Kỳ cũng nêu ",
+   "moi": "Đái tháo đường Hoa Kỳ 2027 cũng nêu ",
+   "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_cau_dan_tai_lieu_khong_mang_nam_bi_doi_lich"
+  }
+ ]
+}

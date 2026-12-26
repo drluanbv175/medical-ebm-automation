@@ -1,0 +1,23 @@
+{
+ "ma": "TD-20261226-v2-172",
+ "phien_ban": 2,
+ "luc": "2026-12-26T00:33:01Z",
+ "ly_do": "Trung vị thời gian theo dõi của bài sống còn kèm đơn vị",
+ "tep": [
+  "config/dot_bien/thoi-gian-theo-doi-20261225.json",
+  "tests/test_cau_dan_y_van_20261226.py",
+  "tests/test_thoi_gian_theo_doi_20261225.py",
+  "tools/run_g7_auto.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "b93fe1666803f1193cef1433a20eb318df1b13fa"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

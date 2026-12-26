@@ -55,7 +55,7 @@
    "tep": "tools/g5_quality_gate.py",
    "cu": "any(tok in norm for tok in RDI.PII_HEADER_CONTAINS)",
    "moi": "any(False for tok in RDI.PII_HEADER_CONTAINS)",
-   "test": "tests/test_g5_hoan_thien_20261004.py"
+   "test": "tests/test_g5_hoan_thien_20261004.py::test_g5_06_co_identifier_cua_bo_bien_rieng_toi_duoc_dictionary_va_auto02_block"
   },
   {
    "ma": "G5M-BATBUOC-CHECKBOX",
@@ -63,7 +63,7 @@
    "tep": "tools/g5_quality_gate.py",
    "cu": "if _normalise_key(n) not in ten_cot and str(n).strip().casefold() not in con_checkbox]",
    "moi": "if _normalise_key(n) not in ten_cot and False]",
-   "test": "tests/test_g5_hoan_thien_20261004.py"
+   "test": "tests/test_g5_hoan_thien_20261004.py::test_g5_03_bo_cham_cot_ngoai_dictionary_hoac_thieu_bien_bat_buoc_thi_block"
   },
   {
    "ma": "G5M-DICT-HEADER",
@@ -167,7 +167,7 @@
    "tep": "tools/g5_quality_gate.py",
    "cu": "    if payload.get(\"schema_version\") != OPERATIONAL_SCHEMA_VERSION:",
    "moi": "    if False:",
-   "test": "tests/test_g5_hoan_thien_20261004.py"
+   "test": "tests/test_g5_hoan_thien_20261004.py::test_g5_07_bang_chung_rong_hoac_thieu_ra_audit_trail_la_loi"
   },
   {
    "ma": "G5M-OPS-QUYEN-TOI-THIEU",
@@ -207,7 +207,7 @@
    "tep": "tools/g5_quality_gate.py",
    "cu": "    if audit.get(\"completed\") is not True:\n        issues.append(\"audit_trail_not_reviewed\")",
    "moi": "    if False:\n        issues.append(\"audit_trail_not_reviewed\")",
-   "test": "tests/test_g5_hoan_thien_20261004.py"
+   "test": "tests/test_g5_hoan_thien_20261004.py::test_g5_07_bang_chung_rong_hoac_thieu_ra_audit_trail_la_loi"
   },
   {
    "ma": "G5M-OPS-BANG-CHUNG",
@@ -263,7 +263,7 @@
    "tep": "tools/g5_quality_gate.py",
    "cu": "            if nhan is not None and tok.casefold() in nhan.casefold():",
    "moi": "            if tok.casefold() in line.casefold():",
-   "test": "tests/test_g5_hoan_thien_20261004.py"
+   "test": "tests/test_g5_hoan_thien_20261004.py::test_g5_01_nhan_trong_cau_van_khong_phai_neo_tieu_de_va_gach_dau_dong_dam_moi_la_neo"
   },
   {
    "ma": "G5M-DMP-NGUONG",
@@ -287,7 +287,7 @@
    "tep": "tools/g5_quality_gate.py",
    "cu": "            ly_do.append(f\"DMP còn nhãn bản nháp: {line.strip()[:90]!r}\")",
    "moi": "            pass",
-   "test": "tests/test_g5_hoan_thien_20261004.py"
+   "test": "tests/test_g5_hoan_thien_20261004.py::test_g5_01_dmp_nhap_cua_bo_sinh_chua_hoan_tat_cho_thoi_diem_khoa"
   },
   {
    "ma": "G5M-DMP-KHONG-KHOI",
@@ -303,7 +303,7 @@
    "tep": "tools/g5_quality_gate.py",
    "cu": "        ly_do.append(\"mục KHÓA CƠ SỞ DỮ LIỆU còn ô trống: \" + \" | \".join(o_trong[:3]))",
    "moi": "        pass",
-   "test": "tests/test_g5_hoan_thien_20261004.py"
+   "test": "tests/test_g5_hoan_thien_20261004.py::test_g5_01_dmp_nhap_cua_bo_sinh_chua_hoan_tat_cho_thoi_diem_khoa"
   },
   {
    "ma": "G5M-DMP-TICK",
@@ -311,7 +311,7 @@
    "tep": "tools/g5_quality_gate.py",
    "cu": "    chua_tick = [ln.strip() for ln in khoi.splitlines() if re.match(r\"^\\s*[-*]\\s+\\[\\s\\]\", ln)]",
    "moi": "    chua_tick = []",
-   "test": "tests/test_g5_hoan_thien_20261004.py"
+   "test": "tests/test_g5_hoan_thien_20261004.py::test_g5_01_dmp_nhap_cua_bo_sinh_chua_hoan_tat_cho_thoi_diem_khoa"
   },
   {
    "ma": "G5M-MOC-DIA-PHUONG",
@@ -327,7 +327,7 @@
    "tep": "tools/g5_quality_gate.py",
    "cu": "    if moc.microsecond == 0:\n        moc_ky = moc_ky.replace(microsecond=0)",
    "moi": "    if False:\n        moc_ky = moc_ky.replace(microsecond=0)",
-   "test": "tests/test_g5_hoan_thien_20261004.py"
+   "test": "tests/test_g5_hoan_thien_20261004.py::test_g5_02_so_moc_theo_do_chinh_xac_cua_moc_nap"
   },
   {
    "ma": "G5M-SO-CAI-APPROVED",
@@ -351,7 +351,7 @@
    "tep": "tools/g5_quality_gate.py",
    "cu": "            issues.append(f\"{tid}:bam_lech\")",
    "moi": "            pass",
-   "test": "tests/test_g5_hoan_thien_20261004.py"
+   "test": "tests/test_g5_hoan_thien_20261004.py::test_g5_08_danh_gia_ban_go_bang_cac_duong_chan"
   },
   {
    "ma": "G5M-TR-CHI-DOC",
@@ -359,7 +359,7 @@
    "tep": "tools/g5_quality_gate.py",
    "cu": "            issues.append(f\"{tid}:chua_chi_doc\")",
    "moi": "            pass",
-   "test": "tests/test_g5_hoan_thien_20261004.py"
+   "test": "tests/test_g5_hoan_thien_20261004.py::test_g5_08_danh_gia_ban_go_bang_cac_duong_chan"
   },
   {
    "ma": "G5M-TR-KHU-DINH-DANH",
@@ -367,7 +367,7 @@
    "tep": "tools/g5_quality_gate.py",
    "cu": "            issues.append(f\"{tid}:chua_khu_dinh_danh\")",
    "moi": "            pass",
-   "test": "tests/test_g5_hoan_thien_20261004.py"
+   "test": "tests/test_g5_hoan_thien_20261004.py::test_g5_08_danh_gia_ban_go_bang_cac_duong_chan"
   },
   {
    "ma": "G5M-TR-PII",
@@ -375,7 +375,7 @@
    "tep": "tools/g5_quality_gate.py",
    "cu": "                issues.append(f\"{tid}:pii_{ten}\")",
    "moi": "                pass",
-   "test": "tests/test_g5_hoan_thien_20261004.py"
+   "test": "tests/test_g5_hoan_thien_20261004.py::test_g5_08_danh_gia_ban_go_bang_cac_duong_chan"
   },
   {
    "ma": "G5M-TR-CHUA-KHAI",
@@ -383,7 +383,7 @@
    "tep": "tools/g5_quality_gate.py",
    "cu": "            issues.append(f\"transcript_chua_co_trong_manifest:{thieu[:10]}\")",
    "moi": "            pass",
-   "test": "tests/test_g5_hoan_thien_20261004.py"
+   "test": "tests/test_g5_hoan_thien_20261004.py::test_g5_08_danh_gia_ban_go_bang_cac_duong_chan"
   },
   {
    "ma": "G5M-TR-RONG",
@@ -391,7 +391,7 @@
    "tep": "tools/g5_quality_gate.py",
    "cu": "        issues.append(\"manifest_khong_co_ban_go_bang\")",
    "moi": "        pass",
-   "test": "tests/test_g5_hoan_thien_20261004.py"
+   "test": "tests/test_g5_hoan_thien_20261004.py::test_g5_08_danh_gia_ban_go_bang_cac_duong_chan"
   },
   {
    "ma": "G5M-TR-KHONG-COT",
@@ -399,7 +399,7 @@
    "tep": "tools/g5_quality_gate.py",
    "cu": "                issues.append(\"dataset_thieu_cot_transcript_id\")",
    "moi": "                pass",
-   "test": "tests/test_g5_hoan_thien_20261004.py"
+   "test": "tests/test_g5_hoan_thien_20261004.py::test_g5_08_danh_gia_ban_go_bang_cac_duong_chan"
   },
   {
    "ma": "G5M-O-TRONG-CAN",
@@ -575,7 +575,7 @@
    "tep": "tools/g5_quality_gate.py",
    "cu": "    elif khoa_chua_xong:",
    "moi": "    elif False:",
-   "test": "tests/test_g5_hoan_thien_20261004.py"
+   "test": "tests/test_g5_hoan_thien_20261004.py::test_g5_01_dmp_doi_thanh_draft_sau_khoa_thi_auto03_block"
   },
   {
    "ma": "G5M-A03-MUC-SONG",
@@ -583,7 +583,7 @@
    "tep": "tools/g5_quality_gate.py",
    "cu": "    elif muc_song:",
    "moi": "    elif False:",
-   "test": "tests/test_g5_hoan_thien_20261004.py"
+   "test": "tests/test_g5_hoan_thien_20261004.py::test_g5_01_muc_song_con_o_trong_review_roi_hoan_tat_va_khoa_lai_thi_ready"
   },
   {
    "ma": "G5M-A04-CO-DU-LIEU",
@@ -639,7 +639,7 @@
    "tep": "tools/g5_quality_gate.py",
    "cu": "                if moc is not None and _som_hon(moc, dau_tien):",
    "moi": "                if False:",
-   "test": "tests/test_g5_hoan_thien_20261004.py"
+   "test": "tests/test_g5_hoan_thien_20261004.py::test_g5_02_nap_truoc_lan_ky_g2_dau_tien_thi_block"
   },
   {
    "ma": "G5M-A05B-SUA-DOI-SAP",
@@ -647,7 +647,7 @@
    "tep": "tools/g5_quality_gate.py",
    "cu": "                if not co_sua_doi:",
    "moi": "                if False:",
-   "test": "tests/test_g5_hoan_thien_20261004.py"
+   "test": "tests/test_g5_hoan_thien_20261004.py::test_g5_02_sap_ky_lai_sau_khi_nap_thi_review_tru_khi_co_sap_amendment"
   },
   {
    "ma": "G5M-A05B-KHONG-MOC",
@@ -727,7 +727,7 @@
    "tep": "tools/g5_quality_gate.py",
    "cu": "    elif ngoai_dict or thieu_bat_buoc:",
    "moi": "    elif thieu_bat_buoc:",
-   "test": "tests/test_g5_hoan_thien_20261004.py"
+   "test": "tests/test_g5_hoan_thien_20261004.py::test_g5_03_bo_cham_cot_ngoai_dictionary_hoac_thieu_bien_bat_buoc_thi_block"
   },
   {
    "ma": "G5M-A07B-BAT-BUOC",
@@ -735,7 +735,7 @@
    "tep": "tools/g5_quality_gate.py",
    "cu": "    elif ngoai_dict or thieu_bat_buoc:",
    "moi": "    elif ngoai_dict:",
-   "test": "tests/test_g5_hoan_thien_20261004.py"
+   "test": "tests/test_g5_hoan_thien_20261004.py::test_g5_03_bo_cham_cot_ngoai_dictionary_hoac_thieu_bien_bat_buoc_thi_block"
   },
   {
    "ma": "G5M-A07B-KHONG-HEADER",
@@ -775,7 +775,7 @@
    "tep": "tools/g5_quality_gate.py",
    "cu": "        qr_sha and qr_sha == cleaning.get(\"query_resolutions_sha256\"))",
    "moi": "        True)",
-   "test": "tests/test_g5_hoan_thien_20261004.py"
+   "test": "tests/test_g5_hoan_thien_20261004.py::test_g5_04_xac_nhan_dung_co_ly_do_thi_khoa_duoc_va_tep_giai_quyet_gan_bam"
   },
   {
    "ma": "G5M-A09-XAC-NHAN",
@@ -791,7 +791,7 @@
    "tep": "tools/g5_quality_gate.py",
    "cu": "        \"audit_trail_reviewed\",\n    }",
    "moi": "    }",
-   "test": "tests/test_g5_hoan_thien_20261004.py"
+   "test": "tests/test_g5_hoan_thien_20261004.py::test_g5_07_ban_khoa_khong_ghi_xac_nhan_ra_audit_trail_thi_khong_ready"
   },
   {
    "ma": "G5M-A09-VAI",
@@ -895,7 +895,7 @@
    "tep": "tools/g5_quality_gate.py",
    "cu": "    if thiet_ke_g5 == \"qualitative\" and has_real_data:",
    "moi": "    if False:",
-   "test": "tests/test_g5_hoan_thien_20261004.py"
+   "test": "tests/test_g5_hoan_thien_20261004.py::test_g5_08_dinh_tinh_dau_cuoi_sua_ban_go_bang_sau_khoa_thi_block_khoa_lai_moi_ready"
   },
   {
    "ma": "G5M-A10-DOI-SAU-KHOA",
@@ -903,7 +903,7 @@
    "tep": "tools/g5_quality_gate.py",
    "cu": "            tr[\"issues\"].append(\"manifest_ban_go_bang_doi_sau_khi_khoa\")",
    "moi": "            pass",
-   "test": "tests/test_g5_hoan_thien_20261004.py"
+   "test": "tests/test_g5_hoan_thien_20261004.py::test_g5_08_dinh_tinh_dau_cuoi_sua_ban_go_bang_sau_khoa_thi_block_khoa_lai_moi_ready"
   },
   {
    "ma": "G5M-A11-LECH-CUNG",
@@ -967,7 +967,7 @@
    "tep": "tools/g5_quality_gate.py",
    "cu": "    elif con_review:\n        status = STATUS_DRAFT_REVIEW",
    "moi": "    elif False:\n        status = STATUS_DRAFT_REVIEW",
-   "test": "tests/test_g5_hoan_thien_20261004.py"
+   "test": "tests/test_g5_hoan_thien_20261004.py::test_g5_01_muc_song_con_o_trong_review_roi_hoan_tat_va_khoa_lai_thi_ready"
   },
   {
    "ma": "G5M-CP-KHONG-GHI-SAU-KY",

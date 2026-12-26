@@ -21,16 +21,16 @@
    "ma": "CM-NHOM-LECH-CUM",
    "chot": "[Cỡ mẫu đọc lại được 24/12] bảng nhóm lệch bỏ hệ số cụm",
    "tep": "tools/run_g3_auto.py",
-   "cu": "math.ceil(math.ceil(d / p_event - 1e-9) / 2), \"cohort\", **cum)[0]",
-   "moi": "math.ceil(math.ceil(d / p_event - 1e-9) / 2), \"cohort\")[0]",
+   "cu": "chia=chia)[\"n_total\"], \"cohort\", so_nhom=1 if chia else 2, **cum)[0]",
+   "moi": "chia=chia)[\"n_total\"], \"cohort\", so_nhom=1 if chia else 2)[0]",
    "test": "tests/test_cong_thuc_co_mau_doc_lai_duoc_20261224.py::test_bang_nhom_lech_ap_cung_he_so_cum"
   },
   {
    "ma": "CM-NHOM-LECH-IN",
    "chot": "[Cỡ mẫu đọc lại được 24/12] A4 thuần tập không in bảng nhóm lệch",
    "tep": "tools/run_g3_auto.py",
-   "cu": "if design_code == \"cohort\" and effect_type == \"HR\" and not bien_the:",
-   "moi": "if False and effect_type == \"HR\" and not bien_the:",
+   "cu": "if (design_code == \"cohort\" and effect_type in (\"HR\", \"OR\", \"RR\", \"MD\", \"ARR%\") and not bien_the",
+   "moi": "if (False and effect_type in (\"HR\", \"OR\", \"RR\", \"MD\", \"ARR%\") and not bien_the",
    "test": "tests/test_cong_thuc_co_mau_doc_lai_duoc_20261224.py::test_ho_so_co_mau_thuan_tap_co_bang_nhom_lech_con_thu_nghiem_thi_khong"
   },
   {

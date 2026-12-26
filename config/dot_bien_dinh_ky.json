@@ -863,7 +863,7 @@
    "tep": "tools/lop_quy_chuan.py",
    "cu": "            loi.append(f\"G{i}: cổng chưa khai cơ sở chuẩn (STANDARDS_BASIS)\")",
    "moi": "            pass",
-   "test": "tests/test_lop_quy_chuan_20261203.py"
+   "test": "tests/test_lop_quy_chuan_20261203.py::test_q1_cong_khong_khai_co_so_chuan_la_loi"
   },
   {
    "ma": "KC-R24-Q2-NGUON",
@@ -871,7 +871,7 @@
    "tep": "tools/lop_quy_chuan.py",
    "cu": "    return url.startswith(\"https://\") or pmid.isdigit() or doi.startswith(\"10.\")",
    "moi": "    return True",
-   "test": "tests/test_lop_quy_chuan_20261203.py"
+   "test": "tests/test_lop_quy_chuan_20261203.py::test_q1_muc_khong_truy_duoc_nguon_la_loi"
   },
   {
    "ma": "KC-R24-Q3-MO-COI",
@@ -879,7 +879,7 @@
    "tep": "tools/lop_quy_chuan.py",
    "cu": "                loi.append(f\"{ma} {dk}: trích dẫn trong mã ({vt}) nhưng sổ chưa đăng ký — mồ côi\")",
    "moi": "                pass",
-   "test": "tests/test_lop_quy_chuan_20261203.py"
+   "test": "tests/test_lop_quy_chuan_20261203.py::test_q3_mo_coi_va_mat_chot_la_loi"
   },
   {
    "ma": "KC-R24-Q3-MAT-CHOT",
@@ -887,7 +887,7 @@
    "tep": "tools/lop_quy_chuan.py",
    "cu": "                loi.append(f\"{ma} {dk}: đã đăng ký nhưng không còn trong mã công cụ nào — mất chốt\")",
    "moi": "                pass",
-   "test": "tests/test_lop_quy_chuan_20261203.py"
+   "test": "tests/test_lop_quy_chuan_20261203.py::test_q3_mo_coi_va_mat_chot_la_loi"
   },
   {
    "ma": "KC-R24-Q4-CHUOI",
@@ -895,7 +895,7 @@
    "tep": "tools/lop_quy_chuan.py",
    "cu": "            if not any(str(x.get(\"chuoi\")) in s for _, s in th):",
    "moi": "            if False:",
-   "test": "tests/test_lop_quy_chuan_20261203.py"
+   "test": "tests/test_lop_quy_chuan_20261203.py::test_q4_phien_ban_phai_nam_trong_chuoi_thi_hanh"
   },
   {
    "ma": "KC-R24-QUET-CHU-THICH",
@@ -903,7 +903,7 @@
    "tep": "tools/lop_quy_chuan.py",
    "cu": "            (chu_thich if id(nut) in doc else thi_hanh).append((nut.lineno, nut.value))",
    "moi": "            thi_hanh.append((nut.lineno, nut.value))",
-   "test": "tests/test_lop_quy_chuan_20261203.py"
+   "test": "tests/test_lop_quy_chuan_20261203.py::test_quet_tach_thi_hanh_voi_chu_thich_va_docstring"
   },
   {
    "ma": "KC-R24-Q5-HAN",
@@ -911,7 +911,7 @@
    "tep": "tools/lop_quy_chuan.py",
    "cu": "        if tuoi > han:",
    "moi": "        if False:",
-   "test": "tests/test_lop_quy_chuan_20261203.py"
+   "test": "tests/test_lop_quy_chuan_20261203.py::test_q5_chua_ra_qua_han_thieu_can_cu_la_viec"
   },
   {
    "ma": "KC-R24-Q5-CHUA-RA",
@@ -919,7 +919,7 @@
    "tep": "tools/lop_quy_chuan.py",
    "cu": "        if not ngay:",
    "moi": "        if False:",
-   "test": "tests/test_lop_quy_chuan_20261203.py"
+   "test": "tests/test_lop_quy_chuan_20261203.py::test_q5_chua_ra_qua_han_thieu_can_cu_la_viec"
   },
   {
    "ma": "KC-R24-MA-VIEC",
@@ -927,7 +927,7 @@
    "tep": "tools/lop_quy_chuan.py",
    "cu": "    ma = 1 if tong[LOI] or tong[VIEC] else (2 if tong[KHONG_DO] else 0)",
    "moi": "    ma = 1 if tong[LOI] else (2 if tong[KHONG_DO] else 0)",
-   "test": "tests/test_lop_quy_chuan_20261203.py"
+   "test": "tests/test_lop_quy_chuan_20261203.py::test_chi_con_viec_ra_soat_van_la_ma_1"
   },
   {
    "ma": "KC-R24-Q6-CONG-THUA",
@@ -935,7 +935,7 @@
    "tep": "tools/lop_quy_chuan.py",
    "cu": "        for g in sorted(co - gan, key=lambda x: int(x[1:])):",
    "moi": "        for g in []:",
-   "test": "tests/test_lop_quy_chuan_20261203.py"
+   "test": "tests/test_lop_quy_chuan_20261203.py::test_q6_cong_khai_ma_so_chua_gan_la_loi"
   },
   {
    "ma": "KC-R24-Q6-SO-THUA",
@@ -943,7 +943,7 @@
    "tep": "tools/lop_quy_chuan.py",
    "cu": "        for g in sorted((gan - co) & set(ten_cong), key=lambda x: int(x[1:])):",
    "moi": "        for g in []:",
-   "test": "tests/test_lop_quy_chuan_20261203.py"
+   "test": "tests/test_lop_quy_chuan_20261203.py::test_q6_so_gan_ma_cong_khong_khai_la_loi"
   },
   {
    "ma": "KC-R24-Q3-CHUOI-NOI",
@@ -6815,7 +6815,7 @@
    "tep": "tools/lop_quy_chuan.py",
    "cu": "do_q7(so, nguyen_tac), do_q8(so, nap)]",
    "moi": "do_q8(so, nap)]",
-   "test": "tests/test_lop_quy_chuan_20261203.py"
+   "test": "tests/test_lop_quy_chuan_20261203.py::test_so_that_khop_ma_song"
   },
   {
    "ma": "LQ-PMID-DOI-G10",
@@ -8863,7 +8863,7 @@
    "tep": "tools/co_mau_bien_the.py",
    "cu": "\"vif\": max(giai_tich, bang_1 or 0.0)",
    "moi": "\"vif\": giai_tich",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_vif_lay_gia_tri_lon_hon"
   },
   {
    "ma": "TV3-CM-ATE-W",
@@ -8871,7 +8871,7 @@
    "tep": "tools/co_mau_bien_the.py",
    "cu": "sum(w * (1 / ei + 1 / (1 - ei)) for w, ei",
    "moi": "sum(w * (1 / ei) for w, ei",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_vif_giai_tich_khop_mo_phong_kish"
   },
   {
    "ma": "TV3-CM-ATT-W",
@@ -8879,7 +8879,7 @@
    "tep": "tools/co_mau_bien_the.py",
    "cu": "sum(w * ei * ei / (1 - ei) for w, ei",
    "moi": "sum(w * ei / (1 - ei) for w, ei",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_vif_bang_1_khi_khong_nhieu"
   },
   {
    "ma": "TV3-CM-PBAR",
@@ -8887,7 +8887,7 @@
    "tep": "tools/co_mau_bien_the.py",
    "cu": "        pb = pi * p1 + (1 - pi) * p0\n        return ((za",
    "moi": "        pb = (p1 + p0) / 2\n        return ((za",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_co_mau_kich_ban_va_n_nho_nhat_dat_luc"
   },
   {
    "ma": "TV3-CM-TRON-LEN",
@@ -8895,7 +8895,7 @@
    "tep": "tools/co_mau_bien_the.py",
    "cu": "    n = max(4, math.ceil(thuc - 1e-9))\n    if n > N_IPTW_TOI_DA:",
    "moi": "    n = max(4, int(thuc))\n    if n > N_IPTW_TOI_DA:",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_co_mau_kich_ban_va_n_nho_nhat_dat_luc"
   },
   {
    "ma": "TV3-CM-LUC-HD",
@@ -8903,7 +8903,7 @@
    "tep": "tools/co_mau_bien_the.py",
    "cu": "\"luc\": luc_rct_iptw(n / v[\"vif\"], ket_cuc",
    "moi": "\"luc\": luc_rct_iptw(n, ket_cuc",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_co_mau_kich_ban_va_n_nho_nhat_dat_luc"
   },
   {
    "ma": "TV3-CM-KET-CUC",
@@ -8911,7 +8911,7 @@
    "tep": "tools/co_mau_bien_the.py",
    "cu": "    if ket_cuc not in (\"nhi_phan\", \"lien_tuc\"):\n        # báo cùng lượt",
    "moi": "    if False:\n        # báo cùng lượt",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_tinh_ket_cuc_la_bao_loi_dung_khoa"
   },
   {
    "ma": "TV3-BT-HINH",
@@ -8919,7 +8919,7 @@
    "tep": "tools/bien_the_thiet_ke.py",
    "cu": "        \"thiet_ke_hinh\": \"diem_xu_huong\",",
    "moi": "        \"thiet_ke_hinh\": \"cohort\",",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_danh_muc_hinh_iptw_bat_buoc_can_bang_va_forest"
   },
   {
    "ma": "TV3-G6-HB",
@@ -8927,7 +8927,7 @@
    "tep": "tools/run_g6_auto.py",
    "cu": "    if not hb:\n        return (\"SAP §4 khoá IPTW",
    "moi": "    if False:\n        return (\"SAP §4 khoá IPTW",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_ap_diem_xu_huong_dung_khi_sai"
   },
   {
    "ma": "TV3-G6-MA01",
@@ -8935,7 +8935,7 @@
    "tep": "tools/run_g6_auto.py",
    "cu": "    if ma and {m for m in ma} != {\"0\", \"1\"}:\n        return (f\"biến nhóm `{g}` của từ điển G5 có mã",
    "moi": "    if False:\n        return (f\"biến nhóm `{g}` của từ điển G5 có mã",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_ap_diem_xu_huong_dung_khi_sai"
   },
   {
    "ma": "TV3-G6-ATT",
@@ -8943,7 +8943,7 @@
    "tep": "tools/run_g6_auto.py",
    "cu": "m_uoc = re.search(r\"\\b(ATE|ATT)\\b\"",
    "moi": "m_uoc = re.search(r\"\\b(ATE)\\b\"",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_ap_diem_xu_huong_lay_uoc_luong_dich_tu_g1"
   },
   {
    "ma": "TV3-G6-HIEU-UNG",
@@ -8951,7 +8951,7 @@
    "tep": "tools/run_g6_auto.py",
    "cu": "    elif effect_type == \"MD\":\n        kieu = \"lien_tuc\"\n    else:\n        return (f\"SAP §4 khoá IPTW",
    "moi": "    else:\n        kieu = \"lien_tuc\"\n    if False:\n        return (f\"SAP §4 khoá IPTW",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_ap_diem_xu_huong_dung_khi_hieu_ung_khong_ho_tro"
   },
   {
    "ma": "TV3-G6-MAP",
@@ -8959,7 +8959,7 @@
    "tep": "tools/run_g6_auto.py",
    "cu": "        return _r03_diem_xu_huong_with_vars(v)",
    "moi": "        pass",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_ban_do_khuon_r_chon_iptw_khi_sap_khoa_ho"
   },
   {
    "ma": "TV3-G6-SETUP",
@@ -8967,7 +8967,7 @@
    "tep": "tools/run_g6_auto.py",
    "cu": "    return HAM_R_DIEM_XU_HUONG if v.get(\"diem_xu_huong\") else \"\"",
    "moi": "    return \"\"",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_ban_do_khuon_r_chon_iptw_khi_sap_khoa_ho"
   },
   {
    "ma": "TV3-HG-RD",
@@ -8975,7 +8975,7 @@
    "tep": "tools/hinh_g6.py",
    "cu": "_them(\"RD\" if dx.get(\"kieu_ket_cuc\") == \"nhi_phan\" else \"MD\"",
    "moi": "_them(\"MD\" if dx.get(\"kieu_ket_cuc\") == \"nhi_phan\" else \"RD\"",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_forest_iptw_rd_rr_tach_cot_ate_att"
   },
   {
    "ma": "TV3-HG-COT",
@@ -8983,7 +8983,7 @@
    "tep": "tools/hinh_g6.py",
    "cu": "mh = f\"IPTW ({dx.get('uoc_luong') or 'ATE'})\"",
    "moi": "mh = \"IPTW\"",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_forest_iptw_rd_rr_tach_cot_ate_att"
   },
   {
    "ma": "TV3-HG-QT",
@@ -8991,7 +8991,7 @@
    "tep": "tools/hinh_g6.py",
    "cu": "[cot_g6 + cot_kem].dropna(subset=cot_g6).to_dict(\"records\"), ts)",
    "moi": "[cot_g6 + cot_kem].fillna(0).to_dict(\"records\"), ts)",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_hinh_iptw_cung_quan_the_va_so_voi_g6"
   },
   {
    "ma": "TV3-HQ-LECH",
@@ -8999,7 +8999,7 @@
    "tep": "tools/bieu_do_hoi_quy.py",
    "cu": "lech = [h[0] for h in hang if abs(h[2]) >= nguong]",
    "moi": "lech = [h[0] for h in hang if abs(h[1]) >= nguong]",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_ve_can_bang_ghi_dung_smd_va_bien_lech"
   },
   {
    "ma": "TV3-HQ-SAP",
@@ -9007,7 +9007,7 @@
    "tep": "tools/bieu_do_hoi_quy.py",
    "cu": "hang.sort(key=lambda h: abs(h[1]))",
    "moi": "hang.sort(key=lambda h: h[1])",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_ve_can_bang_ghi_dung_smd_va_bien_lech"
   },
   {
    "ma": "TV3-VB-BB",
@@ -9015,7 +9015,7 @@
    "tep": "tools/ve_bieu_do.py",
    "cu": "\"bat_buoc\": [\"so_do_luong\", \"can_bang\", \"forest_uoc_luong\"]",
    "moi": "\"bat_buoc\": [\"so_do_luong\", \"forest_uoc_luong\"]",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_danh_muc_hinh_iptw_bat_buoc_can_bang_va_forest"
   },
   {
    "ma": "TV3-K17-TLTK-CHUAN",
@@ -9023,7 +9023,7 @@
    "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
    "cu": "    md_dk = van_bo_tai_lieu_tham_khao(md)  # điều kiện",
    "moi": "    md_dk = md  # điều kiện",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_k17_chuan_dieu_kien_khong_doc_tltk"
   },
   {
    "ma": "TV3-K17-TLTK-HAM",
@@ -9031,7 +9031,7 @@
    "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
    "cu": "    return co_dieu_kien(mau, van_bo_tai_lieu_tham_khao(md))",
    "moi": "    return co_dieu_kien(mau, md)",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_k17_ghep_cap_chi_trong_tltk_khong_kich_hoat_6b"
   },
   {
    "ma": "TV3-K17-TLTK-PHAM-VI",
@@ -9039,7 +9039,7 @@
    "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
    "cu": "        return co_dieu_kien(mau, van_bo_tai_lieu_tham_khao(\n            _bo_chuong_mo_dau(",
    "moi": "        return co_dieu_kien(mau, (\n            _bo_chuong_mo_dau(",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_k17_dieu_kien_ham_khong_doc_tltk"
   },
   {
    "ma": "TV3-PT-RD-DIEM",
@@ -9047,7 +9047,7 @@
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
    "cu": "    rd = kq[\"hieu_qua\"].get(\"rd\") if nhi else None",
    "moi": "    rd = None",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_ket_qua_iptw_in_hieu_nguy_co_diem_phan_tram"
   },
   {
    "ma": "TV3-PT-THO",
@@ -9055,7 +9055,7 @@
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
    "cu": "           _dong_ket_cuc_tho(kq, so, nhi),\n",
    "moi": "           \"\",\n",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_ket_cuc_tho_iptw_dung_dem_tay_va_toi_g7_strobe_15"
   },
   {
    "ma": "TV3-MDX-THO-BC",
@@ -9063,7 +9063,7 @@
    "tep": "tools/mo_hinh_diem_xu_huong.py",
    "cu": "\"bien_co\": int(y[t == float(g)].sum())",
    "moi": "\"bien_co\": int((t == float(g)).sum())",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_ket_cuc_tho_iptw_dung_dem_tay_va_toi_g7_strobe_15"
   },
   {
    "ma": "TV3-G7-THO",
@@ -9071,7 +9071,7 @@
    "tep": "tools/run_g7_auto.py",
    "cu": "    if th:\n        # STROBE 15",
    "moi": "    if False:\n        # STROBE 15",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_ket_cuc_tho_iptw_dung_dem_tay_va_toi_g7_strobe_15"
   },
   {
    "ma": "TV3-G7-16A",
@@ -9079,7 +9079,7 @@
    "tep": "tools/run_g7_auto.py",
    "cu": "mọi ước lượng có trọng số dưới đây là ước lượng hiệu \"\n                  f\"chỉnh theo các biến này",
    "moi": "mọi ước lượng có trọng số dưới đây là ước lượng có \"\n                  f\"trọng số theo các biến này",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_khoi_g7_iptw_neu_ro_bien_hieu_chinh_strobe_16a"
   },
   {
    "ma": "TV3-G7-CHINH-HB",
@@ -9087,7 +9087,7 @@
    "tep": "tools/run_g7_auto.py",
    "cu": "return \"diem_xu_huong\" if cung and cung_hb and cung_uoc else None",
    "moi": "return \"diem_xu_huong\" if cung and cung_uoc else None",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_phan_tich_chinh_g6_iptw_doi_bien_hiep_bien_va_uoc_luong_dich"
   },
   {
    "ma": "TV3-G7-CHINH-UOC",
@@ -9095,7 +9095,7 @@
    "tep": "tools/run_g7_auto.py",
    "cu": "return \"diem_xu_huong\" if cung and cung_hb and cung_uoc else None",
    "moi": "return \"diem_xu_huong\" if cung and cung_hb else None",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_phan_tich_chinh_g6_iptw_doi_bien_hiep_bien_va_uoc_luong_dich"
   },
   {
    "ma": "TV3-G7-NVIET",
@@ -9103,7 +9103,7 @@
    "tep": "tools/run_g7_auto.py",
    "cu": "        return f\"{b['buoc']}: {n_viet(b['n'])}{dv}.\"",
    "moi": "        return f\"{b['buoc']}: {b['n']}{dv}.\"",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_khoi_tuyen_chon_g7_nhom_nghin_k11"
   },
   {
    "ma": "TV3-G7-NVIET-LD",
@@ -9111,7 +9111,7 @@
    "tep": "tools/run_g7_auto.py",
    "cu": "f\"{_ha_chu_dau(d['ly_do'])} ({n_viet(d['n'])})\"",
    "moi": "f\"{_ha_chu_dau(d['ly_do'])} ({d['n']})\"",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_khoi_tuyen_chon_g7_nhom_nghin_k11"
   },
   {
    "ma": "TV3-SINH-RR",
@@ -9119,7 +9119,7 @@
    "tep": "tools/gia_lap_tron_vong.py",
    "cu": "(rr if r[nhom] else 1.0)",
    "moi": "(1.0)",
-   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py::test_bo_sinh_tao_nhieu_do_chi_dinh_va_iptw_keo_ve_rr_sinh"
   },
   {
    "ma": "TV4-CM-V1-1CONG",
@@ -9423,7 +9423,7 @@
    "tep": "tools/co_mau_bien_the.py",
    "cu": "return math.sqrt(3 / n)",
    "moi": "return math.sqrt(1 / n)",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_co_mau_kich_ban_148_nho_nhat_dat_luc"
   },
   {
    "ma": "TV5-CM-SE-LU",
@@ -9431,7 +9431,7 @@
    "tep": "tools/co_mau_bien_the.py",
    "cu": "z * z / (2 * (n - 1))",
    "moi": "z / (2 * (n - 1))",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_tai_hien_vi_du_lu_2016_medcalc_83_nguoi"
   },
   {
    "ma": "TV5-CM-K-T",
@@ -9439,7 +9439,7 @@
    "tep": "tools/co_mau_bien_the.py",
    "cu": "k = z + float(stats.t.ppf(1 - alpha / 2, df)) * _he_so_se(n, z, se_gioi_han)",
    "moi": "k = z + float(stats.norm.ppf(1 - alpha / 2)) * _he_so_se(n, z, se_gioi_han)",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_tai_hien_vi_du_lu_2016_medcalc_83_nguoi"
   },
   {
    "ma": "TV5-CM-SM",
@@ -9447,7 +9447,7 @@
    "tep": "tools/co_mau_bien_the.py",
    "cu": "sm = sd_hieu / math.sqrt(n)",
    "moi": "sm = sd_hieu",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_tai_hien_vi_du_lu_2016_medcalc_83_nguoi"
   },
   {
    "ma": "TV5-CM-U-MAX",
@@ -9455,7 +9455,7 @@
    "tep": "tools/co_mau_bien_the.py",
    "cu": "u_max = df * (nguong / (sd_hieu * k)) ** 2",
    "moi": "u_max = df * (nguong / (sd_hieu * k))",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_co_mau_kich_ban_148_nho_nhat_dat_luc"
   },
   {
    "ma": "TV5-CM-CHIA-DOI",
@@ -9463,7 +9463,7 @@
    "tep": "tools/co_mau_bien_the.py",
    "cu": "thap, cao = (thap, giua) if dat(giua) else (giua, cao)",
    "moi": "thap, cao = (giua, cao) if dat(giua) else (thap, giua)",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_tai_hien_vi_du_lu_2016_medcalc_83_nguoi"
   },
   {
    "ma": "TV5-CM-VO-NGHIEM",
@@ -9471,7 +9471,7 @@
    "tep": "tools/co_mau_bien_the.py",
    "cu": "if abs(chech) + z * sd_hieu >= nguong:",
    "moi": "if abs(chech) + z * sd_hieu >= nguong * 2:",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_bo_tinh_tu_choi_tham_so_sai"
   },
   {
    "ma": "TV5-CM-SE-TEN",
@@ -9479,7 +9479,7 @@
    "tep": "tools/co_mau_bien_the.py",
    "cu": "    if se_k not in SE_GIOI_HAN:\n        return {\"loi\": [f\"co_mau.tham_so.se_gioi_han",
    "moi": "    if False:\n        return {\"loi\": [f\"co_mau.tham_so.se_gioi_han",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_se_gioi_han_la_bi_tu_choi"
   },
   {
    "ma": "TV5-CM-THIEU-LUC",
@@ -9487,7 +9487,7 @@
    "tep": "tools/co_mau_bien_the.py",
    "cu": "            if luc_khai < luc:\n                loi.append(f\"n={int(n_khai)} chỉ đạt lực {_pt(luc_khai)} < {_pt(luc, 0)} (Lu 2016)",
    "moi": "            if luc_khai < luc - 0.5:\n                loi.append(f\"n={int(n_khai)} chỉ đạt lực {_pt(luc_khai)} < {_pt(luc, 0)} (Lu 2016)",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_tinh_method_agreement_va_bao_thieu_luc_khi_n_khai_nho"
   },
   {
    "ma": "TV5-CM-DANG-KY",
@@ -9495,7 +9495,7 @@
    "tep": "tools/co_mau_bien_the.py",
    "cu": "    if ma == \"method_agreement\":\n        return _tinh_dong_thuan(tham_so)",
    "moi": "    if ma == \"method_agreement_x\":\n        return _tinh_dong_thuan(tham_so)",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_se_gioi_han_la_bi_tu_choi"
   },
   {
    "ma": "TV5-CM-KHOANG-DEM",
@@ -9503,7 +9503,7 @@
    "tep": "tools/co_mau_bien_the.py",
    "cu": "ts[\"nguong_lam_sang\"] = gioi_han + (d - gioi_han) * he_so",
    "moi": "ts[\"nguong_lam_sang\"] = d * he_so",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_n_toi_thieu_nhan_he_so_tren_khoang_dem"
   },
   {
    "ma": "TV5-CM-LUC-MAU",
@@ -9511,7 +9511,7 @@
    "tep": "tools/co_mau_bien_the.py",
    "cu": "{SE_GIOI_HAN[se_k]}); lực mẫu {_pt(kq['luc'])}",
    "moi": "{SE_GIOI_HAN[se_k]}); lực {_pt(kq['luc'])}",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_mo_ta_bo_tinh_neu_cong_thuc_va_luc_mau_cho_strobe_10"
   },
   {
    "ma": "TV5-CM-CLI",
@@ -9519,7 +9519,7 @@
    "tep": "tools/co_mau_bien_the.py",
    "cu": "if a.lenh == \"dong-thuan\":",
    "moi": "if a.lenh == \"dong-thuan-x\":",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_cli_dong_thuan"
   },
   {
    "ma": "TV5-G3-BT-OK",
@@ -9527,7 +9527,7 @@
    "tep": "tools/run_g3_auto.py",
    "cu": "elif effect_type == \"PREVALENCE\" and not _bt_ok:",
    "moi": "elif effect_type == \"PREVALENCE\":",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_run_g3_auto_bang_do_nhay_theo_bo_tinh_dong_thuan_khi_ma_chuoi_cat_ngang_ty_le"
   },
   {
    "ma": "TV5-G3-NHAN",
@@ -9535,7 +9535,7 @@
    "tep": "tools/run_g3_auto.py",
    "cu": "_tham = _THAM_BANG_BIEN_THE[bien_the[\"ma\"]]",
    "moi": "_tham = \"ES\"",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_run_g3_auto_bang_do_nhay_theo_bo_tinh_dong_thuan_khi_ma_chuoi_cat_ngang_ty_le"
   },
   {
    "ma": "TV5-TV-LAM-TRON",
@@ -9543,7 +9543,7 @@
    "tep": "tools/gia_lap_tron_vong.py",
    "cu": "s2 = (float(dt[\"sd_hieu\"]) ** 2 - 1 / 6) / 2",
    "moi": "s2 = float(dt[\"sd_hieu\"]) ** 2 / 2",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_bo_sinh_hieu_chinh_phuong_sai_lam_tron_khi_sd_hieu_nho"
   },
   {
    "ma": "TV5-TV-CHECH",
@@ -9551,7 +9551,7 @@
    "tep": "tools/gia_lap_tron_vong.py",
    "cu": "r[dt[\"phuong_phap_a\"]] = int(round(t + mu + rng.gauss(0, s)))",
    "moi": "r[dt[\"phuong_phap_a\"]] = int(round(t + rng.gauss(0, s)))",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_bo_sinh_do_chech_va_do_lech_chuan_cua_hieu_sau_lam_tron"
   },
   {
    "ma": "TV5-TV-KET-LUAN",
@@ -9559,7 +9559,7 @@
    "tep": "tools/gia_lap_tron_vong.py",
    "cu": "            if nl.get(\"ktc_trong_nguong\"):\n                gt[\"dt_ket_luan\"]",
    "moi": "            if nl.get(\"gioi_han_trong_nguong\"):\n                gt[\"dt_ket_luan\"]",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_loi_van_kich_ban_dong_thuan_ba_nhanh_ket_luan"
   },
   {
    "ma": "TV5-TV-P",
@@ -9567,7 +9567,7 @@
    "tep": "tools/gia_lap_tron_vong.py",
    "cu": "gt[\"dt_ct_p\"] = \"p < 0,001\" if ct[\"p\"] < 0.001 else",
    "moi": "gt[\"dt_ct_p\"] = \"p < 0,001\" if ct[\"p\"] < 0.0001 else",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_loi_van_kich_ban_dong_thuan_ba_nhanh_ket_luan"
   },
   {
    "ma": "TV5-TV-THUOC-DO",
@@ -9575,7 +9575,7 @@
    "tep": "tools/gia_lap_tron_vong.py",
    "cu": "\"dt_loa_tren\", \"dt_icc\", \"mn_ty_le\", \"mr_ivw\"",
    "moi": "\"dt_loa_tren\", \"mn_ty_le\", \"mr_ivw\"",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_khoa_dong_thuan_trong_thuoc_do"
   },
   {
    "ma": "TV5-KB-KHUNG",
@@ -9583,7 +9583,7 @@
    "tep": "tools/khung_bieu_bang.py",
    "cu": "if nc.bien_the == \"method_agreement\" and any((r.get(\"vai_tro\") or \"\") == \"phep_do_so_sanh\"",
    "moi": "if nc.bien_the == \"method_agreement_x\" and any((r.get(\"vai_tro\") or \"\") == \"phep_do_so_sanh\"",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_khung_dong_thuan_bang_gia_tri_bang_chi_so_va_bland_altman"
   },
   {
    "ma": "TV5-KB-NGUOI-DO",
@@ -9591,7 +9591,7 @@
    "tep": "tools/khung_bieu_bang.py",
    "cu": "    if nc.bien_the != \"method_agreement\":\n        return None\n    a, b = _cap_dong_thuan(nc, [])",
    "moi": "    if False:\n        return None\n    a, b = _cap_dong_thuan(nc, [])",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_bang_nguoi_do_chi_cho_bien_the_dong_thuan"
   },
   {
    "ma": "TV5-KB-NGUOI-DO-MUC",
@@ -9599,7 +9599,7 @@
    "tep": "tools/khung_bieu_bang.py",
    "cu": "_bang_dac_diem(nc), _bang_nguoi_do(nc), _bang_bien_co(nc)",
    "moi": "_bang_dac_diem(nc), _bang_bien_co(nc)",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_bang_nguoi_do_chi_cho_bien_the_dong_thuan"
   },
   {
    "ma": "TV5-KB-SE",
@@ -9607,7 +9607,7 @@
    "tep": "tools/khung_bieu_bang.py",
    "cu": "\"√(3s²/n), s là ĐLC của hiệu (Bland và Altman 1999)",
    "moi": "\"√(s²/n), s là ĐLC của hiệu (Bland và Altman 1999)",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_khung_dong_thuan_bang_gia_tri_bang_chi_so_va_bland_altman"
   },
   {
    "ma": "TV5-KB-DELTA",
@@ -9615,7 +9615,7 @@
    "tep": "tools/khung_bieu_bang.py",
    "cu": "d_chu = f\"±{_so_gon(d)}{(' ' + dv) if dv else ''}\" if d else \"±Δ\"",
    "moi": "d_chu = f\"±{_so_gon(d)}{(' ' + dv) if dv else ''}\" if d else \"\"",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_khung_dong_thuan_khong_nguong_ghi_delta"
   },
   {
    "ma": "TV5-SD-BO-MA",
@@ -9623,7 +9623,7 @@
    "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
    "cu": "van = re.sub(r\"`[^`\\n]*`\", \" \", _bo_tltk(than))",
    "moi": "van = _bo_tltk(than)",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_viet_tat_bo_o_ma_va_icc_noi_lop"
   },
   {
    "ma": "TV5-SD-ICC",
@@ -9631,7 +9631,7 @@
    "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
    "cu": "(intraclass correlation coefficient)\" if k == \"ICC\" else v)",
    "moi": "(intraclass correlation coefficient)\" if k == \"ICC_x\" else v)",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_viet_tat_bo_o_ma_va_icc_noi_lop"
   },
   {
    "ma": "TV5-GL-BAK",
@@ -9639,7 +9639,7 @@
    "tep": "tools/gia_lap_dinh_ky.py",
    "cu": "p.name not in cua_agent and \".bak-\" not in p.name:",
    "moi": "p.name not in cua_agent:",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_luu_nen_g0_bo_ban_luu_bak"
   },
   {
    "ma": "TV5-VB-BA",
@@ -9647,7 +9647,7 @@
    "tep": "tools/ve_bieu_do.py",
    "cu": "\"bat_buoc\": [\"so_do_luong\", \"bland_altman\"], \"khuyen_nghi\": [\"thieu\"],",
    "moi": "\"bat_buoc\": [\"so_do_luong\"], \"khuyen_nghi\": [\"thieu\"],",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_danh_muc_hinh_dong_thuan"
   },
   {
    "ma": "TV5-VB-LUONG",
@@ -9655,7 +9655,7 @@
    "tep": "tools/ve_bieu_do.py",
    "cu": "MAU_SO_DO_LUONG[\"dong_thuan\"] = MAU_SO_DO_LUONG[\"cross_sectional\"]",
    "moi": "MAU_SO_DO_LUONG[\"dong_thuan_x\"] = MAU_SO_DO_LUONG[\"cross_sectional\"]",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_danh_muc_hinh_dong_thuan"
   },
   {
    "ma": "TV5-BL-NGUONG",
@@ -9663,7 +9663,7 @@
    "tep": "tools/bieu_do_do_luong.py",
    "cu": "ba[\"nguong_lam_sang\"] = float(nguong)",
    "moi": "pass",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_ve_bland_altman_ve_duong_nguong_dinh_truoc"
   },
   {
    "ma": "TV5-TC-GRRAS4",
@@ -9671,7 +9671,7 @@
    "tep": "tools/tieu_chi_chuan_de_cuong.py",
    "cu": "NGUOI_DO, \"đề cương có người đo/đọc/đánh giá\"),",
    "moi": "None, \"đề cương có người đo/đọc/đánh giá\"),",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_grras_muc_4_khong_ap_dung_khi_do_tu_dong_khong_nguoi_do"
   },
   {
    "ma": "TV5-TC-GRRAS5",
@@ -9679,7 +9679,7 @@
    "tep": "tools/tieu_chi_chuan_de_cuong.py",
    "cu": "CHI_SO_DONG_THUAN + r\"|Bland|đồng thuận|độ tin cậy\"),\n           _y(\"trích dẫn nguồn\", TRICH_DAN),",
    "moi": "CHI_SO_DONG_THUAN + r\"|Bland|đồng thuận|độ tin cậy\"),\n           _y(\"trích dẫn nguồn\", r\"\\w\"),",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_grras_bo_yeu_to_thi_muc_thieu"
   },
   {
    "ma": "TV5-TC-GRRAS6",
@@ -9687,7 +9687,7 @@
    "tep": "tools/tieu_chi_chuan_de_cuong.py",
    "cu": "_y(\"số lần đo lặp lại\", LAN_DO_LAP))),",
    "moi": "_y(\"số lần đo lặp lại\", r\"\\w\"))),",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_grras_bo_yeu_to_thi_muc_thieu"
   },
   {
    "ma": "TV5-TC-GRRAS-DANG-KY",
@@ -9695,7 +9695,7 @@
    "tep": "tools/tieu_chi_chuan_de_cuong.py",
    "cu": "\"GRRAS 2011\": (_GRRAS, lambda: _chi_chu_de(_GRRAS_CHU_DE)),",
    "moi": "\"GRRAS 2011 x\": (_GRRAS, lambda: _chi_chu_de(_GRRAS_CHU_DE)),",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_grras_dat_tren_de_cuong_dong_thuan_mau"
   },
   {
    "ma": "TV5-K10-GHDT",
@@ -9703,7 +9703,7 @@
    "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
    "cu": "|mức ý nghĩa|giới hạn đồng thuận)\\s*(?:là\\s*)?",
    "moi": "|mức ý nghĩa)\\s*(?:là\\s*)?",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_k10_giu_gioi_han_dong_thuan_95_la_quy_uoc_nhung_bat_khi_co_can_so"
   },
   {
    "ma": "TV5-K10-CAN-SO",
@@ -9711,7 +9711,7 @@
    "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
    "cu": "\\s?%\"\n    r\"(?!\\s*[:=]?\\s*\\(?\\s*[−-]?\\d)\"\n",
    "moi": "\\s?%\"\n",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_k10_giu_gioi_han_dong_thuan_95_la_quy_uoc_nhung_bat_khi_co_can_so"
   },
   {
    "ma": "TV5-KHO-N",
@@ -9719,7 +9719,7 @@
    "tep": "tools/gia_lap_bien_the_kho.py",
    "cu": "DONG_THUAN = {\"n_phan_tich\": 148,",
    "moi": "DONG_THUAN = {\"n_phan_tich\": 140,",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_kich_ban_kho_dong_thuan_cung_bo_tinh"
   },
   {
    "ma": "TV5-KHO-SE",
@@ -9727,7 +9727,7 @@
    "tep": "tools/gia_lap_bien_the_kho.py",
    "cu": "                            \"se_gioi_han\": \"bland_altman_1999\"}}}})",
    "moi": "                            \"se_gioi_han\": \"lu_2016\"}}}})",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_kich_ban_kho_dong_thuan_cung_bo_tinh"
   },
   {
    "ma": "TV5-KHO-SAI-LECH",
@@ -9735,7 +9735,7 @@
    "tep": "tools/gia_lap_bien_the_kho.py",
    "cu": "{\"sai_lech\": \"Sai lệch đo lường do thứ tự đo",
    "moi": "{\"sai_lech\": \"Lệch do thứ tự đo",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_kich_ban_dat_van_de_va_sai_lech_neu_tam_quan_trong_va_loai_sai_lech"
   },
   {
    "ma": "TV5-KHO-TAM-QUAN-TRONG",
@@ -9743,7 +9743,7 @@
    "tep": "tools/gia_lap_bien_the_kho.py",
    "cu": "\"lệch có nguy cơ dẫn tới chỉnh thuốc",
    "moi": "\"lệch có thể dẫn tới chỉnh thuốc",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_kich_ban_dat_van_de_va_sai_lech_neu_tam_quan_trong_va_loai_sai_lech"
   },
   {
    "ma": "TV5-BT-NHIEU-G10",
@@ -9751,7 +9751,7 @@
    "tep": "tools/bien_the_thiet_ke.py",
    "cu": "\"nhieu_g10\": (\"Không áp dụng — hai phương pháp đo trên cùng người",
    "moi": "\"nhieu_g10_x\": (\"Không áp dụng — hai phương pháp đo trên cùng người",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_g10_yeu_to_nhieu_va_yeu_to_chinh_cua_dong_thuan"
   },
   {
    "ma": "TV5-QD-MA",
@@ -9759,7 +9759,7 @@
    "tep": "tools/quyet_dinh_da_chot.py",
    "cu": "if str(BT.khoi(meta).get(\"ma\") or \"\") == \"method_agreement\":",
    "moi": "if str(BT.khoi(meta).get(\"ma\") or \"\") == \"method_agreement_x\":",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_g10_yeu_to_nhieu_va_yeu_to_chinh_cua_dong_thuan"
   },
   {
    "ma": "TV5-QD-VAI",
@@ -9767,7 +9767,7 @@
    "tep": "tools/quyet_dinh_da_chot.py",
    "cu": "ss = [r for r in mt if r.get(\"vai_tro\") == \"phep_do_so_sanh\" and r.get(\"bien\")]",
    "moi": "ss = [r for r in mt if r.get(\"vai_tro\") == \"ket_cuc_chinh\" and r.get(\"bien\")]",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_g10_yeu_to_nhieu_va_yeu_to_chinh_cua_dong_thuan"
   },
   {
    "ma": "TV5-G6-CAP",
@@ -9775,7 +9775,7 @@
    "tep": "tools/run_g6_auto.py",
    "cu": "a, b = v.get(\"outcome\"), vt.get(\"phep_do_so_sanh\")",
    "moi": "a, b = v.get(\"outcome\"), vt.get(\"phoi_nhiem\")",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_g6_ap_dong_thuan_lay_cap_theo_ma_tran_va_nguong_g1"
   },
   {
    "ma": "TV5-G6-CUNG-BIEN",
@@ -9783,7 +9783,7 @@
    "tep": "tools/run_g6_auto.py",
    "cu": "    if str(a).lower() == str(b).lower():\n        return f\"kết cục chính và phương pháp so sánh",
    "moi": "    if str(a) == str(b):\n        return f\"kết cục chính và phương pháp so sánh",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_g6_ap_dong_thuan_dung_khi_thieu_cap"
   },
   {
    "ma": "TV5-G6-TU-DIEN",
@@ -9791,7 +9791,7 @@
    "tep": "tools/run_g6_auto.py",
    "cu": "vang = [x for x in (a, b) if co and str(x).lower() not in co]",
    "moi": "vang = []",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_g6_ap_dong_thuan_dung_khi_thieu_cap"
   },
   {
    "ma": "TV5-G6-NGUONG",
@@ -9799,7 +9799,7 @@
    "tep": "tools/run_g6_auto.py",
    "cu": "v[\"dt_nguong\"] = float(nl) if isinstance(nl, (int, float)) and nl > 0 else None",
    "moi": "v[\"dt_nguong\"] = None",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_g6_ap_dong_thuan_lay_cap_theo_ma_tran_va_nguong_g1"
   },
   {
    "ma": "TV5-G6-HIEP-BIEN",
@@ -9807,7 +9807,7 @@
    "tep": "tools/run_g6_auto.py",
    "cu": "    v[\"covariates\"] = []\n    v.setdefault(\"detection_log\", []).append(\n        f\"✅ Đồng thuận THEO MA TRẬN",
    "moi": "    v[\"covariates\"] = v.get(\"covariates\") or []\n    v.setdefault(\"detection_log\", []).append(\n        f\"✅ Đồng thuận THEO MA TRẬN",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_g6_ap_dong_thuan_lay_cap_theo_ma_tran_va_nguong_g1"
   },
   {
    "ma": "TV5-G6-NHAN-HB",
@@ -9815,7 +9815,7 @@
    "tep": "tools/run_g6_auto.py",
    "cu": "    if dong_thuan:  # 06/12/2026 (trọn vòng M5)",
    "moi": "    if False:  # 06/12/2026 (trọn vòng M5)",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_g6_nhan_hiep_bien_dac_thu_va_bang_a7_dong_thuan"
   },
   {
    "ma": "TV5-G6-BANG-DELTA",
@@ -9823,7 +9823,7 @@
    "tep": "tools/run_g6_auto.py",
    "cu": "f\"cận dưới KTC so −{ng:g}\" if ng else \"—\"",
    "moi": "f\"cận dưới KTC so {ng:g}\" if ng else \"—\"",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_g6_nhan_hiep_bien_dac_thu_va_bang_a7_dong_thuan"
   },
   {
    "ma": "TV5-G6-DAC-THU",
@@ -9831,7 +9831,7 @@
    "tep": "tools/run_g6_auto.py",
    "cu": "+ (f\"; so cận ngoài KTC với ngưỡng ±{ng:g} định trước\" if ng else \"\")",
    "moi": "+ \"\"",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_g6_nhan_hiep_bien_dac_thu_va_bang_a7_dong_thuan"
   },
   {
    "ma": "TV5-G7-NGUONG",
@@ -9839,7 +9839,7 @@
    "tep": "tools/run_g7_auto.py",
    "cu": "nằm trong ±\" + d if nl.get(\"ktc_trong_nguong\") else",
    "moi": "nằm trong ±\" + d if nl.get(\"gioi_han_trong_nguong\") else",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_khoi_g7_dong_thuan_chep_nguyen_van_grras_13_va_qua_tu_kiem"
   },
   {
    "ma": "TV5-G7-CHINH",
@@ -9847,7 +9847,7 @@
    "tep": "tools/run_g7_auto.py",
    "cu": "for k in (\"phuong_phap_a\", \"phuong_phap_b\")) else None",
    "moi": "for k in (\"phuong_phap_a\",)) else None",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_phan_tich_chinh_g6_dong_thuan_doi_cap_phuong_phap"
   },
   {
    "ma": "TV5-G7-NHAN-CHINH",
@@ -9855,7 +9855,7 @@
    "tep": "tools/run_g7_auto.py",
    "cu": "_khoi_dong_thuan_g6(kq, nguon, f\" — {nhan[0]}\" if chinh == \"dong_thuan\" else \"\", tom)",
    "moi": "_khoi_dong_thuan_g6(kq, nguon, f\" — {nhan[0]}\" if chinh == \"x\" else \"\", tom)",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_khoi_g7_dong_thuan_chep_nguyen_van_grras_13_va_qua_tu_kiem"
   },
   {
    "ma": "TV5-G7-1-96",
@@ -9863,7 +9863,7 @@
    "tep": "tools/run_g7_auto.py",
    "cu": "\"*Giới hạn đồng thuận 95% và KTC 95% của từng giới hạn:*  \"",
    "moi": "\"*Giới hạn đồng thuận 95% (độ chệch ± 1,96 × độ lệch chuẩn của hiệu) và KTC 95% của từng giới hạn:*  \"",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_khoi_g7_dong_thuan_chep_nguyen_van_grras_13_va_qua_tu_kiem"
   },
   {
    "ma": "TV5-NQ-DISPATCH",
@@ -9871,7 +9871,7 @@
    "tep": "tools/nhat_quan_xuyen_cong.py",
    "cu": "    if isinstance(bt, dict) and bt.get(\"n\") and not bt.get(\"loi\"):\n        return _truc_tinh_lai_co_mau_bien_the(",
    "moi": "    if False:\n        return _truc_tinh_lai_co_mau_bien_the(",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_nhat_quan_tinh_lai_co_mau_bang_bo_tinh_bien_the"
   },
   {
    "ma": "TV5-NQ-BO-CUOC",
@@ -9879,7 +9879,7 @@
    "tep": "tools/nhat_quan_xuyen_cong.py",
    "cu": "n_can = n_loi if diem else CMB.n_sau_du_phong(n_loi, drop, boi)",
    "moi": "n_can = n_loi",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_nhat_quan_tinh_lai_co_mau_bang_bo_tinh_bien_the"
   },
   {
    "ma": "TV5-NQ-CHOT",
@@ -9887,7 +9887,7 @@
    "tep": "tools/nhat_quan_xuyen_cong.py",
    "cu": "    if n_chot is not None and n_chot < n_can:\n        (mem if _co_that(_gp(meta, \"G3\")",
    "moi": "    if n_chot is not None and n_chot < n_can - 10:\n        (mem if _co_that(_gp(meta, \"G3\")",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_nhat_quan_tinh_lai_co_mau_bang_bo_tinh_bien_the"
   },
   {
    "ma": "TV5-NQ-VAN-BAN",
@@ -9895,7 +9895,7 @@
    "tep": "tools/nhat_quan_xuyen_cong.py",
    "cu": "(mem if _co_that(_gp(meta, \"G3\").get(\"underpowered_acceptance_justification\")) else cung).append(\n            f\"N đã chốt {n_chot} < N cần {n_can}\")\n    _so_n_toi_thieu_van_ban(out_dir, study, sap_text, n_can, nguon, mem)",
    "moi": "(mem if _co_that(_gp(meta, \"G3\").get(\"underpowered_acceptance_justification\")) else cung).append(\n            f\"N đã chốt {n_chot} < N cần {n_can}\")",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_nhat_quan_tinh_lai_co_mau_bang_bo_tinh_bien_the"
   },
   {
    "ma": "TV5-CS-VAI",
@@ -9903,7 +9903,7 @@
    "tep": "tools/cau_noi_spss.py",
    "cu": "\"phep_do_so_sanh\": \"TARGET\",",
    "moi": "\"phep_do_so_sanh\": \"INPUT\",",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_vai_phep_do_so_sanh_trong_spss_va_sap_g4"
   },
   {
    "ma": "TV5-MT-VAI",
@@ -9911,7 +9911,7 @@
    "tep": "tools/ma_tran_muc_tieu_bien.py",
    "cu": "\"bien_ghep\", \"do_truoc\", \"ton_hai\", \"lan_do\", \"phep_do_so_sanh\", \"giai_doan\", \"ma_bien_the\",",
    "moi": "\"bien_ghep\", \"do_truoc\", \"ton_hai\", \"lan_do\", \"giai_doan\", \"ma_bien_the\",",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_ma_tran_nhan_vai_phep_do_so_sanh"
   },
   {
    "ma": "TV5-MT-TU-DONG",
@@ -9919,7 +9919,7 @@
    "tep": "tools/ma_tran_muc_tieu_bien.py",
    "cu": "\"tuan_thu_de_cuong\", \"bo_ghep\", \"phep_do_so_sanh\",\n                   \"giai_doan\", \"ma_bien_the\"",
    "moi": "\"tuan_thu_de_cuong\", \"bo_ghep\",\n                   \"giai_doan\", \"ma_bien_the\"",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_ma_tran_nhan_vai_phep_do_so_sanh"
   },
   {
    "ma": "TV5-G4-VAI",
@@ -9927,7 +9927,7 @@
    "tep": "tools/run_g4_auto.py",
    "cu": "(\"bo_ghep\", \"biến bộ ghép\"),\n                          (\"phep_do_so_sanh\", \"biến đo bằng phương pháp so sánh\"),",
    "moi": "(\"bo_ghep\", \"biến bộ ghép\"),",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_vai_phep_do_so_sanh_trong_spss_va_sap_g4"
   },
   {
    "ma": "TV5-G6-THIEU-TRUOC-LOAI",
@@ -9935,7 +9935,7 @@
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
    "cu": "{str(c): int(bang[c].isna().sum()) for c in can})",
    "moi": "{str(c): int(du[c].isna().sum()) for c in can})",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_g6_doc_du_lieu_dem_thieu_theo_tung_cot_truoc_khi_loai"
   },
   {
    "ma": "TV5-G6-THIEU-TOM",
@@ -9943,7 +9943,7 @@
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
    "cu": "**({\"thieu_theo_bien\": thieu_theo_bien} if thieu_theo_bien is not None else {}),",
    "moi": "**({}),",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_g6_chay_dong_thuan_ghi_thieu_theo_bien_vao_tom_tat"
   },
   {
    "ma": "K18-GRRAS15-CHAN",
@@ -9951,7 +9951,7 @@
    "tep": "tools/tieu_chi_ban_thao.py",
    "cu": "chan=False, ly_do_khong_chan=\"GRRAS 15 ghi",
    "moi": "chan=True, ly_do_khong_chan=\"GRRAS 15 ghi",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_k18_grras_15_ket_qua_chi_tiet_bo_sung_chi_canh_bao"
   },
   {
    "ma": "K18-GRRAS15-CHUONG",
@@ -9959,15 +9959,15 @@
    "tep": "tools/tieu_chi_ban_thao.py",
    "cu": "(\"GRRAS 2011\", \"15\"): _g((\"ket_qua\", \"phu_luc\", \"cuoi\"),",
    "moi": "(\"GRRAS 2011\", \"15\"): _g((\"ket_qua\", \"phu_luc\", \"cuoi\", \"ban_luan\"),",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_k18_grras_15_ket_qua_chi_tiet_bo_sung_chi_canh_bao"
   },
   {
    "ma": "K18-GRRAS15-NOI",
    "chot": "[K18 GRRAS 15] nhận «tài liệu bổ sung» là nơi cung cấp kết quả chi tiết",
    "tep": "tools/tieu_chi_ban_thao.py",
-   "cu": "NOI_BO_SUNG = r\"tài liệu bổ sung|phụ lục|",
-   "moi": "NOI_BO_SUNG = r\"tài liệu bổ sung khác|phụ lục|",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "cu": "NOI_BO_SUNG = (r\"tài liệu bổ sung|",
+   "moi": "NOI_BO_SUNG = (r\"tài liệu bổ sung khác|",
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_k18_grras_15_ket_qua_chi_tiet_bo_sung_chi_canh_bao"
   },
   {
    "ma": "G7-GRRAS-NOI",
@@ -9975,7 +9975,7 @@
    "tep": "tools/run_g7_auto.py",
    "cu": "    for k, v in _khoi_grras_g7(meta, design_code).items():",
    "moi": "    for k, v in {}.items():",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_khoi_chuan_bao_cao_g7_noi_khoi_grras"
   },
   {
    "ma": "G7-GRRAS-MUC2",
@@ -9983,7 +9983,7 @@
    "tep": "tools/run_g7_auto.py",
    "cu": "_dong_khai(\"Phương pháp đo cần đánh giá\", c(\"phuong_phap_thu\"),",
    "moi": "_dong_khai(\"Phương pháp đo cần đánh giá\", \"\",",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_khoi_grras_g7_chep_phuong_phap_g1_va_loi_khai_thuc_te"
   },
   {
    "ma": "G7-GRRAS-THUC-TE",
@@ -9991,7 +9991,7 @@
    "tep": "tools/run_g7_auto.py",
    "cu": "_gia_tri_chot(g7.get(\"measurement_conduct_actual\"))",
    "moi": "_gia_tri_chot(g7.get(\"nguoi_do_lap_lai\"))",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_khoi_grras_g7_chep_phuong_phap_g1_va_loi_khai_thuc_te"
   },
   {
    "ma": "KB-DT-THUC-TE",
@@ -9999,7 +9999,7 @@
    "tep": "tools/gia_lap_bien_the_kho.py",
    "cu": "hs[\"tac_gia_G7\"] = {**(hs.get(\"tac_gia_G7\") or {}), \"measurement_conduct_actual\": (",
    "moi": "hs[\"tac_gia_G7_bo\"] = {**(hs.get(\"tac_gia_G7\") or {}), \"measurement_conduct_actual\": (",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_kich_ban_dong_thuan_khai_trien_khai_do_thuc_te"
   },
   {
    "ma": "TV5-G7-14B",
@@ -10007,7 +10007,7 @@
    "tep": "tools/run_g7_auto.py",
    "cu": "    if isinstance(tb, dict) and tb:\n        ra.append(\"Dữ liệu thiếu theo từng phép đo",
    "moi": "    if False:\n        ra.append(\"Dữ liệu thiếu theo từng phép đo",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_khoi_g7_dong_thuan_bao_thieu_theo_tung_phep_do_strobe_14b"
   },
   {
    "ma": "TV5-G7-14B-TOM",
@@ -10015,7 +10015,7 @@
    "tep": "tools/run_g7_auto.py",
    "cu": "chinh=chinh, nhan=nhan, tom=tt)",
    "moi": "chinh=chinh, nhan=nhan)",
-   "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+   "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_khoi_g7_dong_thuan_bao_thieu_theo_tung_phep_do_strobe_14b"
   },
   {
    "ma": "KC-R29-GOV-NGUOI-MAT",

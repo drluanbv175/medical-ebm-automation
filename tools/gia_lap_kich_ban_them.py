@@ -246,6 +246,10 @@ def kich_ban_them(vi: Callable[[str], str], tien_to: str, hom_nay: str = "<HOM_N
                                   "(KTC 95% 1,15–1,54)"),
                 "p0_source": vi("Giả định 8% gãy xương mọi vị trí trong 3 năm ở người từ 60 tuổi không dùng PPI — "
                                 "chưa có số liệu tại cơ sở"),
+                # 26/12/2026: tỷ lệ phơi nhiễm do quần thể quyết định, vào thẳng công thức hai nhóm không bằng nhau
+                "ty_le_nhom": 0.35,
+                "ty_le_nhom_source": vi("Giả định 35% người đủ tiêu chuẩn dùng PPI kéo dài — chưa có số liệu tại cơ "
+                                        "sở"),
                 "dropout_source": vi("Giả định 10% hồ sơ thiếu dữ liệu theo dõi — chưa có nguồn y văn"),
                 **_CO_XAC_NHAN_G3,
                 "powered_for_outcome": kc_tt["name"],
@@ -534,9 +538,10 @@ def kich_ban_them(vi: Callable[[str], str], tien_to: str, hom_nay: str = "<HOM_N
                 "candidate_predictors": ["Tuổi", "Giới", "Phân suất tống máu thất trái", "NYHA", "NT-proBNP",
                                          "eGFR", "Natri máu", "Hemoglobin", "Đái tháo đường",
                                          "Nhập viện vì suy tim trong 12 tháng trước"],
-                "predictor_selection": vi("Mô hình chính gồm bốn yếu tố liên tục có vai trò tiên lượng rõ nhất trong y "
-                                          "văn và đo được ở mọi lần khám (tuổi, phân suất tống máu thất trái, "
-                                          "NT-proBNP, eGFR), chốt trước khi xem dữ liệu; sáu yếu tố còn lại chỉ mô tả; "
+                "predictor_selection": vi("Mô hình chính gồm bốn yếu tố liên tục thuộc nhóm yếu tố tiên lượng được các "
+                                          "mô hình suy tim báo nhất quán nhất (PMID 25194291) và đo được ở mọi lần "
+                                          "khám (tuổi, phân suất tống máu thất trái, NT-proBNP, eGFR), chốt trước khi "
+                                          "xem dữ liệu; sáu yếu tố còn lại chỉ mô tả; "
                                           "cỡ mẫu tính cho đủ mười yếu tố nên dư cho bốn yếu tố"),
                 "prediction_horizon": "12 tháng kể từ lần khám tuyển",
                 "recruitment_strategy": "Tuyển liên tiếp người bệnh đủ tiêu chuẩn đến khám",
@@ -1388,8 +1393,8 @@ _TRA_LOI_G7_THUAN_TAP: List[Tuple[str, str]] = [
     (r"khong chay gan da tri", "Không có dữ liệu thiếu ở 5 biến phân tích nên không gán đa trị; phân tích ca đầy đủ "
      "là phân tích chính (khớp SAP §6)"),
     (r"dien sau khi co section iii|tom tat phat hien chinh", "{muc_2}"),
-    (r"giai thich sinh hoc", "Một giả thuyết được nêu trong y văn là PPI làm giảm hấp thu canxi; nghiên cứu này không "
-     "đánh giá cơ chế"),
+    (r"giai thich sinh hoc", "Một giả thuyết được nêu trong y văn là PPI làm giảm hấp thu canxi (PMID 18254877); "
+     "nghiên cứu này không đánh giá cơ chế"),
     (r"diem manh khac", "Phân tích theo đúng kế hoạch đã khoá trước khi có kết quả"),
     (r"liet ke han che", "{muc_4}"),
     (r"tac dong voi thuc hanh|khuyen cao", "{muc_5}"),

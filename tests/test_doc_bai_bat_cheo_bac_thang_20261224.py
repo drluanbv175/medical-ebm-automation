@@ -130,3 +130,38 @@ def test_loi_dap_gia_lap_bat_cheo_khong_noi_thang_3_thang_6():
     khoi = van[van.index("def _bat_cheo("):]
     dap = re.search(r"cai thien va theo doi tuan thu\", (.+?)\),\n", khoi, re.DOTALL)[1]
     assert "tháng 3" not in dap and "giai đoạn" in dap
+
+
+# ───────────────────────────── hai dòng bắt chéo nói lại đoạn ngay trên (26/12/2026) ─────────────────────────────
+_CM_BC = ("Cỡ mẫu tính theo thiết kế bắt chéo (Julious 2004, PMID 15195324): 66 người; độ lệch chuẩn trong người "
+          "8 mmHg lấy theo PMID: 3042353.  ")
+_PT_BC = "Hồi quy tuyến tính của nửa hiệu số giữa hai giai đoạn: so sánh trong người, đã loại hiệu ứng giai đoạn.  "
+_D_CM = ("*Cỡ mẫu của thiết kế bắt chéo:* Julious 2004 — độ lệch chuẩn trong người; nguồn tham số: PMID 15195324, "
+         "PMID 3042353.  ")
+_D_PT = "*Phân tích của thiết kế bắt chéo:* hồi quy của nửa hiệu số, so sánh trong người, loại hiệu ứng giai đoạn.  "
+
+
+def _bai_bc(cm=_CM_BC, pt=_PT_BC, d_cm=_D_CM, d_pt=_D_PT) -> str:
+    return (f"## II. PHƯƠNG PHÁP\n\n**§5 Cỡ mẫu:**  \n{cm}\n\n**§6 Phân tích thống kê:**  \n{pt}\n\n{d_cm}\n\n"
+            f"{d_pt}\n\n**§7 Đạo đức và đăng ký:**  \nX.\n")
+
+
+def test_bai_bat_cheo_khong_noi_lai_co_mau_va_mo_hinh():
+    van = G7._bo_dong_bat_cheo_lap_g7(_bai_bc())
+    assert "của thiết kế bắt chéo:*" not in van and _CM_BC in van and _PT_BC in van
+    assert "\n\n\n" not in van and van.endswith("**§7 Đạo đức và đăng ký:**  \nX.\n")
+
+
+@pytest.mark.parametrize("doi, con", [
+    ({"cm": "Cỡ mẫu 74 người.  "}, _D_CM),   # mục Cỡ mẫu chưa nói phép tính của thiết kế bắt chéo
+    ({"pt": "Hồi quy tuyến tính theo trình tự.  "}, _D_PT),   # mục Phân tích chưa nói trong người, giai đoạn
+    ({"cm": _CM_BC.replace("3042353", "đã nêu")}, _D_CM),   # bỏ dòng thì mất nguồn của độ lệch chuẩn
+    ({"d_pt": "*Phân tích của thiết kế bắt chéo:* [CẦN NHÀ NGHIÊN CỨU KHAI mô hình]"}, "[CẦN NHÀ NGHIÊN CỨU KHAI")])
+def test_dong_bat_cheo_giu_khi_muc_tren_chua_noi_du(doi, con):
+    assert con in G7._bo_dong_bat_cheo_lap_g7(_bai_bc(**doi))
+
+
+def test_ban_thao_sinh_ra_di_qua_buoc_bo_dong_lap():
+    import inspect
+    dong = [d.strip() for d in inspect.getsource(G7.generate_manuscript).splitlines()]
+    assert 'lines = [_bo_dong_bat_cheo_lap_g7("\\n".join(lines))]' in dong

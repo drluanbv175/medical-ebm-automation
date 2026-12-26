@@ -345,8 +345,8 @@ SO_NHOM = {"stepped_wedge": 2, "single_arm": 1, "mendelian_randomization": 1, "c
            "case_report": 1,
            # đồng thuận Delphi: một hội đồng chuyên gia, không có nhóm so sánh
            "consensus_delphi": 1,
-           # ca–thuần tập: phơi nhiễm hai mức (tỷ lệ γ, không cân bằng) — như nguy cơ cạnh tranh
-           "case_cohort": 2,
+           # ca–thuần tập: N là tiểu thuần tập cộng mọi ca ở ngoài, không chia theo phơi nhiễm (xem `phan_bo`)
+           "case_cohort": 1,
            # chuỗi ca tự đối chứng: một chuỗi ca, mỗi ca tự đối chứng — không có nhóm so sánh
            "self_controlled_case_series": 1,
            # nghiên cứu sinh thái: một tập khu vực, phơi nhiễm liên tục — không có nhóm so sánh
@@ -405,9 +405,10 @@ def n_sau_du_phong(n_total: int, bo_cuoc: Optional[float], so_nhom: int = 1) -> 
 KIEU_CHIA = ("deu", "lech", "bo_ghep", "tu_doi_chung", "trinh_tu", "buoc_thang", "ca_chung", "khong_chia")
 #: Mã thiết kế chuỗi không chia người ra hai nhóm so sánh lúc lập cỡ mẫu (tổng quan gộp: N là số người cộng dồn).
 MA_MOT_NHOM = frozenset({"cross_sectional", "diagnostic", "prediction", "qualitative", "sr_ma"})
-#: Bộ tính nhận tỷ lệ nhóm phơi nhiễm/điều trị (mặc định một nửa).
-_KHOA_TY_LE_NHOM = {"competing_risks": "ty_le_nhom", "case_cohort": "ty_le_nhom",
-                    "propensity_weighting": "ty_le_dieu_tri"}
+#: Bộ tính nhận tỷ lệ nhóm phơi nhiễm/điều trị (mặc định một nửa). Không có ca–thuần tập (26/12/2026): N của nó là tiểu
+#: thuần tập cộng mọi ca ở ngoài nên tỷ lệ phơi nhiễm của N khác `ty_le_nhom` của cả thuần tập; lời bộ tính đã kể số
+#: người của hai phần.
+_KHOA_TY_LE_NHOM = {"competing_risks": "ty_le_nhom", "propensity_weighting": "ty_le_dieu_tri"}
 _CHU_SO = {3: "ba", 4: "bốn", 5: "năm", 6: "sáu"}
 
 
@@ -441,8 +442,9 @@ def phan_bo(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
 
 
 def cach_chia(bien_the: Optional[Mapping[str, Any]] = None, ghep_ca_the: Optional[Mapping[str, Any]] = None,
-              mot_nhom: bool = False) -> Dict[str, Any]:
-    """Cách chia N của đề tài: bộ tính biến thể quyết trước, rồi ghép cặp cá thể, rồi một nhóm, còn lại hai nhóm đều.
+              mot_nhom: bool = False, hai_nhom: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
+    """Cách chia N của đề tài: bộ tính biến thể quyết trước, rồi ghép cặp cá thể, rồi một nhóm, rồi tỷ lệ hai nhóm đã
+    khai (`hai_nhom` — `run_g3_auto.chia_hai_nhom_khai`), còn lại hai nhóm đều.
 
     `bien_the`: kết quả bộ tính (`n_toi_thieu`, checkpoint `bien_the_co_mau`) — bản cũ chưa mang `phan_bo` ⇒ không chia
     (chỉ nói tổng). `ghep_ca_the`: {"so_chung" | "so_chung_moi_ca": M, "tu_doi_chung": nhãn} — có nhãn tự đối chứng thì
@@ -456,7 +458,40 @@ def cach_chia(bien_the: Optional[Mapping[str, Any]] = None, ghep_ca_the: Optiona
             nhan = ghep_ca_the.get("tu_doi_chung")
             return ({"kieu": "tu_doi_chung", "so_chung": m, "nhan": dict(nhan)} if isinstance(nhan, Mapping) and nhan
                     else {"kieu": "bo_ghep", "so_chung": m})
-    return {"kieu": "khong_chia"} if mot_nhom else {"kieu": "deu", "so_nhom": 2}
+    if mot_nhom:
+        return {"kieu": "khong_chia"}
+    return dict(hai_nhom) if hai_nhom else {"kieu": "deu", "so_nhom": 2}
+
+
+def ty_le_nhom_dau(chia: Optional[Mapping[str, Any]]) -> Optional[float]:
+    """Phần người thuộc nhóm phơi nhiễm, can thiệp hoặc ca khi hai nhóm lệch nhau ngay trong kế hoạch; None khi hai nhóm
+    bằng nhau hoặc thiết kế không chia nhóm. Công thức hai nhóm của G3 đọc số này (26/12/2026)."""
+    chia = chia if isinstance(chia, Mapping) else {}
+    if chia.get("kieu") == "lech":
+        return float(chia["ty_le"])
+    return 1 / (1 + float(chia["so_chung"])) if chia.get("kieu") == "ca_chung" else None
+
+
+def tham_so_chia(chia: Optional[Mapping[str, Any]], design_code: str) -> Optional[tuple]:
+    """(nhãn, giá trị) của tỷ lệ hai nhóm lệch nhau ở bảng thông số đầu vào G3; None khi hai nhóm bằng nhau."""
+    if ty_le_nhom_dau(chia) is None:
+        return None
+    if chia["kieu"] == "ca_chung":
+        return "Số chứng cho mỗi ca", _vs(float(chia["so_chung"]))
+    if chia.get("phan_bo"):
+        return "Tỷ lệ phân bổ can thiệp:chứng", ":".join(str(x) for x in chia["phan_bo"])
+    return f"Tỷ lệ người thuộc {ten_hai_nhom(design_code)[0]}", phan_tram(float(chia["ty_le"]))
+
+
+def ve_nhom_lech(chia: Optional[Mapping[str, Any]], design_code: str) -> str:
+    """Vế nói hai nhóm lệch nhau bao nhiêu trong câu công thức; rỗng khi hai nhóm bằng nhau."""
+    if ty_le_nhom_dau(chia) is None:
+        return ""
+    if chia["kieu"] == "ca_chung":
+        return f"{_vs(float(chia['so_chung']))} chứng cho mỗi ca"
+    if chia.get("phan_bo"):
+        return "phân bổ can thiệp:chứng là " + ":".join(str(x) for x in chia["phan_bo"])
+    return f"{phan_tram(float(chia['ty_le']))} người thuộc {ten_hai_nhom(design_code)[0]}"
 
 
 def chia_cua_checkpoint(g3: Optional[Mapping[str, Any]]) -> Dict[str, Any]:
@@ -478,7 +513,18 @@ def boi_so(chia: Mapping[str, Any]) -> int:
         return int(chia.get("so_nhom") or 1)
     if kieu == "bo_ghep" or (kieu == "ca_chung" and m and float(m).is_integer()):
         return 1 + int(m or 0)
+    if chia.get("phan_bo"):  # thử nghiệm phân bổ 2:1 ⇒ mỗi vòng phân bổ 3 người
+        return sum(int(x) for x in chia["phan_bo"])
     return 1
+
+
+def ve_lam_tron(chia: Mapping[str, Any]) -> str:
+    """Vế «cho …» của câu làm tròn N lên bội số `boi_so` (26/12/2026: phân bổ 2:1 từng ghi «cho chia đều 3 nhóm»)."""
+    if chia.get("phan_bo"):
+        return "chia đúng tỷ lệ phân bổ " + ":".join(str(x) for x in chia["phan_bo"])
+    if chia.get("kieu") in ("bo_ghep", "ca_chung"):
+        return f"đủ {_vs(float(chia['so_chung']))} chứng cho mỗi ca"
+    return f"chia đều {boi_so(chia)} nhóm"
 
 
 def so_tung_nhom(chia: Mapping[str, Any], n: int) -> Optional[List[int]]:
@@ -561,6 +607,9 @@ def cau_chia(chia: Mapping[str, Any], n: int, design_code: str) -> str:
         return f"{dau}{_nghin(so[0])} mỗi nhóm"
     if kieu == "trinh_tu":
         return f"chia đều {_nghin(so[0])} mỗi trình tự"
+    if kieu == "lech" and chia.get("phan_bo"):
+        a, b = ten_hai_nhom(design_code)
+        return f"{ve_nhom_lech(chia, design_code)}, {_nghin(so[0])} người ở {a} và {_nghin(so[1])} người ở {b}"
     if kieu == "lech":
         ty_le = phan_tram(float(chia["ty_le"]))
         return f"tính với {ty_le} thuộc {ten_hai_nhom(design_code)[0]}, khoảng {_nghin(so[0])} người"
@@ -574,6 +623,25 @@ def cau_chia(chia: Mapping[str, Any], n: int, design_code: str) -> str:
     if kieu == "buoc_thang":
         return "mọi cụm lần lượt nhận cả hai điều kiện"
     return ""
+
+
+def cau_tung_nhom(chia: Mapping[str, Any], n: int, design_code: str) -> str:
+    """Số người từng nhóm khi tổng là `n`, đứng trong ngoặc sau N của bài báo (26/12/2026 — CONSORT 2025, bản giải thích
+    mục 16a: cỡ mẫu đích của mỗi nhóm so sánh); rỗng khi thiết kế không chia nhóm. Tỷ lệ hai nhóm đã có ở lời công thức
+    nên không nhắc lại."""
+    kieu, so = chia.get("kieu"), so_tung_nhom(chia, n)
+    if not so:
+        return ""
+    if kieu in ("deu", "trinh_tu"):
+        return (f"{'' if len(set(so)) == 1 else 'khoảng '}{_nghin(so[0])} người mỗi "
+                + ("nhóm" if kieu == "deu" else "trình tự")
+                + (f", {_CHU_SO.get(len(so), len(so))} nhóm" if len(so) > 2 else ""))
+    if kieu in ("bo_ghep", "ca_chung"):
+        return f"{_nghin(so[0])} ca và {_nghin(so[1])} chứng"
+    a, b = ten_hai_nhom(design_code)
+    if chia.get("phan_bo"):
+        return f"{_nghin(so[0])} người ở {a} và {_nghin(so[1])} người ở {b}"
+    return f"khoảng {_nghin(so[0])} người thuộc {a}"
 
 
 def cau_can(chia: Mapping[str, Any], n: int, design_code: str, don_vi: str = "người") -> str:
@@ -612,14 +680,19 @@ def cong_thuc_viet(f: str) -> str:
     gọi xử."""
     s = _CONG_THUC_NI_RE.sub(_cong_thuc_ni, str(f or ""))
     s = re.sub(r"^Two-proportion \([a-z_-]+, ", "công thức so sánh hai tỷ lệ (", s).replace(" vs ", " so với ")
-    s = re.sub(r"^Two-proportion z-test: p1=([\d.,]+\d), p2=([\d.,]+\d)",
-               r"công thức so sánh hai tỷ lệ (kiểm định z), tỷ lệ kỳ vọng \1 và \2.", s)
+    s = re.sub(r"^Two-proportion z-test: p1=([\d.,]+\d), p2=([\d.,]+\d)(?:(; [^.]*)\.)?",
+               lambda m: f"công thức so sánh hai tỷ lệ (kiểm định z), tỷ lệ kỳ vọng {m[1]} và {m[2]}{m[3] or ''}.", s)
     s = re.sub(r"^Two-sample continuous \(([^()]*)\): n=2×\(SD/MD\)²×\(zα/2\+zβ\)² với MD=([\d.,-]+\d), SD=([\d.,]+\d)",
                r"công thức so sánh hai trung bình (\1), n = 2 × (SD/MD)² × (zα/2 + zβ)² với MD = \2, SD = \3", s)
     # «OR=1,84 → tỷ lệ phơi nhiễm ca≈0,25 so với chứng=0,15» là ghi chép của bộ tính, không phải câu văn
     s = re.sub(r"\b(OR|RR|HR)=([\d.,]+\d) → (tỷ lệ [^≈=()]*?)\s+(ca|phơi nhiễm|can thiệp)≈([\d.,]+\d) so với "
                r"([^=()]+?)=([\d.,]+\d)",
-               lambda m: f"{m[1]} = {m[2]}; {m[3]} khoảng {m[5]} ở nhóm {m[4]} và {m[7]} ở nhóm {m[6]}", s)
+               lambda m: f"{m[1]} = {m[2]}; {m[3]} khoảng {m[5]} ở nhóm {m[4]} và {m[7]} ở nhóm "
+                         + m[6].split("/")[0], s)  # «chứng/không can thiệp» của bộ tính là nhóm chứng
+    # 26/12/2026: «= 425 biến cố → N=4250, N = 4723 người» nêu N hai lần, lần đầu bằng ký hiệu ghi chép
+    s = re.sub(r"^Schoenfeld log-rank(.*?): d = (.+? biến cố) → N=(\d+)",
+               lambda m: f"phương pháp Schoenfeld cho kiểm định log-rank{m[1]}: cần d = {m[2]}, tương ứng "
+                         f"{_nghin(int(m[3]))} người", s)
     for mau, thay in ((r"^Cỡ mẫu ước lượng ", "công thức ước lượng "),
                       (r"^Cỡ thông tin cần thiết ", "cỡ thông tin cần thiết "),
                       (r"^Ca bắt chéo, ", "công thức cho thiết kế ca bắt chéo, "),

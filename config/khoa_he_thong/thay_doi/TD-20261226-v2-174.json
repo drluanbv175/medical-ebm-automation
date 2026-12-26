@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261226-v2-174",
+ "phien_ban": 2,
+ "luc": "2026-12-26T00:33:01Z",
+ "ly_do": "Bài bắt chéo không kể lại cỡ mẫu và mô hình của đoạn ngay trên khi mục trên đã đủ yếu tố CONSORT crossover 2019",
+ "tep": [
+  "config/dot_bien/cau-dan-y-van-20261226.json",
+  "tests/test_doc_bai_bat_cheo_bac_thang_20261224.py",
+  "tools/run_g7_auto.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "ecf791a9853e5dd12f6ea608cce1218e35607e82"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

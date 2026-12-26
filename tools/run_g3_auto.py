@@ -13,6 +13,7 @@ import sys
 import sys as _sys_r4
 import time
 from datetime import datetime
+from fractions import Fraction
 from pathlib import Path
 
 for _s_r4 in (_sys_r4.stdout, _sys_r4.stderr):
@@ -30,6 +31,7 @@ import bien_the_thiet_ke as BTTK  # noqa: E402  (biến thể thiết kế — c
 import co_mau_bien_the as CMBT  # noqa: E402  (bù mất theo dõi theo từng nhóm — 24/12/2026)
 import g3_quality_gate as G3Q  # noqa: E402  (hợp đồng CHẤT LƯỢNG riêng G3)
 import gate_contract as GC  # noqa: E402  (hợp đồng DỪNG dùng chung)
+import khung_de_tai as KDT  # noqa: E402  (kiểu ghép, số chứng mỗi ca, tỷ lệ phân bổ đọc từ lời G1)
 import pipeline_freshness as PF  # noqa: E402  (mốc sinh checkpoint — luật độ tươi, 05/12/2026)
 import quet_dien_sai_kieu as QDSK  # noqa: E402  (quy ước số tiếng Việt — chốt «điền sai kiểu», 23/11/2026)
 import skill_standards as S  # noqa: E402  (bản đồ chuẩn báo cáo theo thiết kế)
@@ -205,24 +207,69 @@ def n_ghep_cap_dupont(p0, odds_ratio, so_chung, phi, alpha=0.05, power=0.80):
     return (z(alpha / 2) * math.sqrt(v_1) + z(1 - power) * math.sqrt(v_psi)) ** 2 / (e_1 - e_psi) ** 2
 
 
+#: nhãn nguồn của số chứng mỗi ca, tỷ lệ phân bổ mà đề cương G1 đã viết thành lời
+NGUON_LOI_G1 = "đọc từ lời thiết kế ở G1"
+
+
 def tham_so_ghep_ca_the(design_code, study_meta, g3_pinned):
     """{"so_chung": M, "phi": φ} khi đề tài BỆNH–CHỨNG đã chốt ghép cặp CÁ THỂ ở G1 (khung_de_tai.kieu_ghep_benh_chung —
-    cùng hàm cổng G1-AUTO-04c và khuôn SAP G4 dùng); M, φ lấy từ gate_params.G3 (vắng ⇒ None, để công thức báo «[CẦN
-    …]»). Thiết kế khác hoặc ghép theo tần suất/không ghép ⇒ None (công thức hai tỷ lệ như cũ)."""
+    cùng hàm cổng G1-AUTO-04c và khuôn SAP G4 dùng); M, φ lấy từ gate_params.G3, M vắng thì đọc lời G1 (26/12/2026); vẫn
+    vắng ⇒ None, để công thức báo «[CẦN …]». Thiết kế khác hoặc ghép theo tần suất/không ghép ⇒ None (công thức hai tỷ
+    lệ)."""
     if design_code != "case_control":
         return None
-    import khung_de_tai as KD  # noqa: PLC0415
-
-    if KD.kieu_ghep_benh_chung(((study_meta or {}).get("gate_params") or {}).get("G1") or {})[0] != "ca_the":
+    g1 = ((study_meta or {}).get("gate_params") or {}).get("G1") or {}
+    if KDT.kieu_ghep_benh_chung(g1)[0] != "ca_the":
         return None
     g3_pinned = g3_pinned or {}
     m_ = _coerce_pinned_float(g3_pinned.get("so_chung_moi_ca"), "so_chung_moi_ca") \
-        if g3_pinned.get("so_chung_moi_ca") is not None else None
+        if g3_pinned.get("so_chung_moi_ca") is not None else KDT.so_chung_moi_ca_g1(g1)
     phi = _coerce_pinned_float(g3_pinned.get("phi"), "phi") if g3_pinned.get("phi") is not None else None
     # 24/12/2026: ca bắt chéo — mỗi ca là đối chứng của chính mình ⇒ N đếm NGƯỜI, không đếm cửa sổ thời gian
     nhan = BTTK.tu_doi_chung(study_meta)
     return {"so_chung": int(m_) if m_ is not None and float(m_).is_integer() else m_, "phi": phi,
             **({"tu_doi_chung": nhan} if nhan else {})}
+
+
+def doc_ty_le_nhom(tho):
+    """Phần người thuộc nhóm phơi nhiễm hoặc can thiệp, đọc từ «0,35», 0.35 hoặc «2:1» (can thiệp : chứng). Ô còn chờ ⇒
+    None; số ngoài (0; 1) ⇒ InvalidEffectSizeError."""
+    m2 = re.fullmatch(r"\s*(\d+)\s*:\s*(\d+)\s*", str(tho))
+    w = (int(m2[1]) / (int(m2[1]) + int(m2[2])) if m2 and int(m2[1]) + int(m2[2]) else
+         _coerce_pinned_float(tho.replace(",", ".") if isinstance(tho, str) else tho, "ty_le_nhom"))
+    if w is not None and not 0 < w < 1:
+        raise InvalidEffectSizeError("ty_le_nhom là phần người thuộc nhóm phơi nhiễm hoặc can thiệp, ghi 0.35 hay "
+                                     f"\"2:1\", nhận được {tho}")
+    return w
+
+
+def chia_hai_nhom_khai(design_code, g3_pinned, g1=None):
+    """Cách chia hai nhóm KHÔNG bằng nhau của đề tài (dạng `co_mau_bien_the.KIEU_CHIA`), None khi hai nhóm bằng nhau hoặc
+    chưa khai. Lời khai ở gate_params.G3 thắng; vắng thì đọc lời G1 (`khung_de_tai`): số chứng mỗi ca, tỷ lệ phân bổ.
+    Bệnh–chứng: `so_chung_moi_ca`. Thuần tập, thử nghiệm: `ty_le_nhom`, phần người thuộc nhóm phơi nhiễm hoặc can thiệp.
+
+    26/12/2026 (đọc bài bệnh–chứng thử như phản biện): đề cương chọn 2 chứng cho mỗi ca mà N = 578 tính như hai nhóm bằng
+    nhau; 193 ca và 385 chứng chỉ có lực 78,6%, thấp hơn mức 80% bài khai. Thuần tập 35% phơi nhiễm và thử nghiệm phân bổ
+    2:1 cũng vậy: công thức chung không có chỗ nhận tỷ lệ nhóm."""
+    g3_pinned = g3_pinned or {}
+    if design_code == "case_control":
+        m_ = _coerce_pinned_float(g3_pinned.get("so_chung_moi_ca"), "so_chung_moi_ca") \
+            if g3_pinned.get("so_chung_moi_ca") is not None else KDT.so_chung_moi_ca_g1(g1 or {})
+        if m_ is not None and not (m_ >= 1 and float(m_).is_integer()):
+            raise InvalidEffectSizeError(f"so_chung_moi_ca phải là số nguyên ≥ 1, nhận được {m_}")
+        return {"kieu": "ca_chung", "so_chung": int(m_)} if m_ is not None and m_ > 1 else None
+    tho = g3_pinned.get("ty_le_nhom")
+    if tho is None and design_code == "rct" and (pb := KDT.ty_le_phan_bo_g1(g1 or {})):
+        tho = f"{pb[0]}:{pb[1]}"
+    if design_code in ("rct", "cohort") and tho is not None:
+        w = doc_ty_le_nhom(tho)
+        if w is None or abs(w - 0.5) < 1e-9:
+            return None
+        ty = Fraction(w).limit_denominator(20)
+        phan_bo = {"phan_bo": [ty.numerator, ty.denominator - ty.numerator]} \
+            if design_code == "rct" and abs(float(ty) - w) < 1e-3 else {}
+        return {"kieu": "lech", "ty_le": float(ty) if phan_bo else w, **phan_bo}
+    return None
 
 
 def so_nhom_ghep(ghep_ca_the) -> int:
@@ -249,6 +296,20 @@ def n_two_proportion_auto(p1, p2, alpha=0.05, power=0.80):
     if near_boundary or small_n:
         return n_two_proportion(p1, p2, alpha, power, continuity_correction=True), True
     return n_base, False
+
+def n_hai_ty_le_lech(p1, p2, ty_le, alpha=0.05, power=0.80):
+    """(N TỔNG dạng số thực, đã hiệu chỉnh liên tục?) khi nhóm 1 chiếm phần `ty_le` của mẫu — Fleiss, Tytun & Ury 1980
+    (Biometrics 36:343–6, PMID 26625475), cùng hàm bộ tính điểm xu hướng dùng. Hiệu chỉnh liên tục theo đúng hai điều
+    kiện của `n_two_proportion_auto`: n₁' = n₁/4·[1 + √(1 + 2(r + 1)/(n₁·r·|p₁ − p₂|))]² với r = n₂/n₁; r = 1 là công thức
+    hai nhóm bằng nhau. Đối chiếu ngoài: Hmisc::bsamsize của R (tests/test_g3_hai_nhom_khong_deu_20261226.py)."""
+    if not (0 < p1 < 1) or not (0 < p2 < 1) or abs(p1 - p2) < 0.001:
+        raise InvalidEffectSizeError(f"p1, p2 phải trong (0,1) và khác nhau, nhận được p1={p1}, p2={p2}")
+    n = CMBT.n_rct_iptw("nhi_phan", {"p0": p2, "p1": p1}, ty_le, alpha, power)
+    if not (min(p1, p2, 1 - p1, 1 - p2) < 0.10 or min(ty_le, 1 - ty_le) * n < 100):  # nhóm nhỏ hơn dưới 100 người
+        return n, False
+    n1, r = n * ty_le, (1 - ty_le) / ty_le
+    return n1 / 4 * (1 + math.sqrt(1 + 2 * (r + 1) / (n1 * r * abs(p1 - p2)))) ** 2 / ty_le, True
+
 
 class InvalidEffectSizeError(ValueError):
     """Effect size/tham số nằm ngoài miền công thức có thể tính hợp lệ."""
@@ -279,8 +340,10 @@ def chuan_hoa_chieu_ket_cuc(raw):
     return _BI_DANH_CHIEU.get(key)
 
 
-def n_two_proportion_ni(p_test, p_control, margin, alpha=0.05, power=0.80, outcome_direction="higher_better"):
-    """Cỡ mẫu MỖI NHÓM cho kiểm định NON-INFERIORITY hai tỷ lệ (one-sided).
+def n_two_proportion_ni(p_test, p_control, margin, alpha=0.05, power=0.80, outcome_direction="higher_better",
+                        ty_le=None):
+    """Cỡ mẫu MỖI NHÓM cho kiểm định NON-INFERIORITY hai tỷ lệ (one-sided); khai `ty_le` (phần người thuộc nhóm thử
+    nghiệm khi hai nhóm lệch nhau) thì trả N TỔNG dạng số thực.
 
     VÁ 04/10/2026 (soát từng cổng, G3-01): công thức cũ chỉ đúng khi tỷ lệ CAO là tốt (tỷ lệ đáp ứng) trong khi CLI,
     needs_input và doctrine gọi tham số là «tỷ lệ biến cố» — với biến cố bất lợi N bị ước lượng thấp ~5 lần
@@ -327,6 +390,8 @@ def n_two_proportion_ni(p_test, p_control, margin, alpha=0.05, power=0.80, outco
             "ngay ở giá trị kỳ vọng). Kiểm tra lại chiều kết cục/margin/p_test hoặc chọn margin khác có biện minh "
             "lâm sàng."
         )
+    if ty_le is not None:  # hai nhóm lệch nhau: N TỔNG dạng số thực, nơi gọi làm tròn theo cách chia
+        return (za + zb) ** 2 * (p_test * (1 - p_test) / ty_le + p_control * (1 - p_control) / (1 - ty_le)) / denom ** 2
     variance_term = p_test * (1 - p_test) + p_control * (1 - p_control)
     return math.ceil((za + zb) ** 2 * variance_term / denom ** 2)
 
@@ -371,9 +436,9 @@ def apply_fpc_and_cluster_de(n_total, population_n=None, icc=None, cluster_size=
     return math.ceil(n), note
 
 
-def n_log_rank(hr, alpha=0.05, power=0.80, p_event=0.30):
+def n_log_rank(hr, alpha=0.05, power=0.80, p_event=0.30, ty_le=0.5):
     """
-    Số biến cố (Schoenfeld) + cỡ mẫu từ tỷ lệ biến cố.
+    Số biến cố (Schoenfeld) + cỡ mẫu từ tỷ lệ biến cố. `ty_le`: phần người thuộc nhóm phơi nhiễm hoặc can thiệp.
     SỬA: hr=1.0 → log(1)=0 → chia cho 0 → OverflowError khi ép sang int;
     hr âm → log(số âm) → ValueError. Cả hai trước đây làm crash toàn bộ G3
     không ghi lại artifact/checkpoint nào. Nay validate trước, báo lỗi rõ
@@ -393,7 +458,7 @@ def n_log_rank(hr, alpha=0.05, power=0.80, p_event=0.30):
     # (và do đó N) bị đánh giá thấp đúng 4 lần. Kiểm chứng: HR=0.5,
     # alpha=0.05, power=80% → thiếu hệ số 4 cho d≈16 (sai); có hệ số 4
     # cho d≈65 (khớp textbook Machin/Campbell).
-    n_events = math.ceil(4 * (za + zb) ** 2 / (math.log(hr)) ** 2)
+    n_events = math.ceil(4 * he_so_nhom_lech(ty_le) * (za + zb) ** 2 / (math.log(hr)) ** 2)
     if p_event is None or p_event <= 0:
         raise InvalidEffectSizeError(f"Tỷ lệ biến cố (p_event) phải dương, nhận được p_event={p_event}")
     n_total = math.ceil(n_events / p_event)
@@ -444,23 +509,28 @@ def he_so_nhom_lech(ty_le_nhom):
     return 1 / (4 * ty_le_nhom * (1 - ty_le_nhom))
 
 
-def dong_nhom_lech(hr, alpha, power, p_event, **cum):
+def dong_nhom_lech(effect_val, alpha, power, p_event, effect_type="HR", p0=0.30, sd=None, **cum):
     """24/12/2026 — thuần tập không phân bổ hai nhóm bằng nhau như thử nghiệm, mà N ở trên giả định hai nhóm bằng nhau.
-    In thẳng số biến cố và N phải có khi nhóm phơi nhiễm ít hơn, để chủ nhiệm chọn theo tỷ lệ phơi nhiễm dự kiến."""
-    ev = hr if hr < 1.0 else 1 / hr
-    lam = (z(alpha / 2) + z(1 - power)) ** 2 / math.log(ev) ** 2
+    In thẳng N phải có khi nhóm phơi nhiễm ít hơn, để chủ nhiệm khai tỷ lệ phơi nhiễm dự kiến. 26/12/2026: cho mọi kết
+    cục so sánh hai nhóm, không riêng sống còn; mỗi dòng là đúng N mà G3 tính khi khai tỷ lệ đó ở `ty_le_nhom`."""
+    hr = effect_type == "HR"
     dong = ["", "**Khi hai nhóm không bằng nhau.** N ở trên giả định một nửa số người có phơi nhiễm. Trong thuần tập, tỷ lệ "
-            "này do quần thể quyết định; càng lệch thì càng cần nhiều biến cố, theo d = (zα/2+zβ)²/[ψ(1−ψ)·ln(HR)²] với ψ "
-            "là tỷ lệ người có phơi nhiễm:", "",
-            "| Tỷ lệ người có phơi nhiễm (ψ) | Số biến cố cần có | N trước bù mất dấu | So với hai nhóm bằng nhau |",
+            "này do quần thể quyết định; càng lệch thì càng cần nhiều "
+            + ("biến cố, theo d = (zα/2+zβ)²/[ψ(1−ψ)·ln(HR)²] với ψ là tỷ lệ người có phơi nhiễm:" if hr else
+               "người (ψ là tỷ lệ người có phơi nhiễm):"), "",
+            f"| Tỷ lệ người có phơi nhiễm (ψ) | {'Số biến cố cần có' if hr else 'Số người có phơi nhiễm'} | "
+            "N trước bù mất dấu | So với hai nhóm bằng nhau |",
             "|---|---|---|---|"]
+    n_deu = 0
     for psi in (0.5, 0.4, 0.3, 0.2, 0.1):
-        # làm tròn đúng như tinh_n_loi (chẵn cho hai nhóm) và cùng FPC/cụm ⇒ dòng 50% bằng N chính
-        d = math.ceil(4 * lam * he_so_nhom_lech(psi) - 1e-9)
-        n = ap_fpc_cum(2 * math.ceil(math.ceil(d / p_event - 1e-9) / 2), "cohort", **cum)[0]
-        dong.append(f"| {_v(psi * 100, 0)}% | {d} | {n} | × {_v(he_so_nhom_lech(psi), 2)} |")
-    return dong + ["", "Nếu tỷ lệ phơi nhiễm dự kiến dưới 40%, chốt N theo dòng tương ứng (`gate_params.G3.confirmed_n`) và "
-                   "ghi nguồn của tỷ lệ đó."]
+        chia = {"kieu": "lech", "ty_le": psi} if psi != 0.5 else None  # dòng 50% là N chính
+        n = ap_fpc_cum(tinh_n_loi("cohort", effect_type, effect_val, alpha, power, p0=p0, p_event=p_event, sd=sd,
+                                  chia=chia)["n_total"], "cohort", so_nhom=1 if chia else 2, **cum)[0]
+        n_deu = n_deu or n
+        cot = n_log_rank(effect_val, alpha, power, p_event, psi)[1] if hr else round(psi * n)
+        dong.append(f"| {_v(psi * 100, 0)}% | {cot} | {n} | × {_v(he_so_nhom_lech(psi) if hr else n / n_deu, 2)} |")
+    return dong + ["", "Khai tỷ lệ phơi nhiễm dự kiến ở `gate_params.G3.ty_le_nhom` kèm `ty_le_nhom_source` thì N được tính "
+                   "theo đúng tỷ lệ đó."]
 
 
 def n_prevalence(p, e=0.05, alpha=0.05):
@@ -619,7 +689,7 @@ ONE_GROUP_DESIGNS = CMBT.MA_MOT_NHOM
 
 def tinh_n_loi(design_code, effect_type, effect_val, alpha, power, *, p0=0.30, p_event=0.30, sd=None,
                precision=0.05, prevalence=None, hypothesis_type="superiority", margin=None,
-               outcome_direction=None, ghep_ca_the=None):
+               outcome_direction=None, ghep_ca_the=None, chia=None):
     """MỘT nơi tính cỡ mẫu LÕI (trước FPC/cụm/dropout) cho mọi nhánh — main() và bảng độ nhạy cùng gọi.
 
     VÁ 04/10/2026 (soát từng cổng, G3-06): trước đây bảng độ nhạy tự tính lại theo cách riêng (không Fleiss, không làm
@@ -627,8 +697,17 @@ def tinh_n_loi(design_code, effect_type, effect_val, alpha, power, *, p0=0.30, p
     vĩnh viễn ở nhiều đường hợp lệ. Trả dict: n_per_group, n_total, formula, missing_sd, n_benh, n_khong_benh.
     Ném InvalidEffectSizeError khi tham số ngoài miền (không kẹp im lặng).
     `ghep_ca_the` (23/11/2026) = {"so_chung": M, "phi": φ} ⇒ bệnh–chứng ghép cặp CÁ THỂ tính theo Dupont 1988 (n_per_group
-    = số ca = số bộ ghép, n_total = số ca × (1 + M)), không dùng công thức hai tỷ lệ không ghép."""
+    = số ca = số bộ ghép, n_total = số ca × (1 + M)), không dùng công thức hai tỷ lệ không ghép.
+    `chia` (26/12/2026): cách chia hai nhóm lệch nhau (`chia_hai_nhom_khai`) ⇒ công thức theo đúng tỷ lệ đó, n_per_group
+    là None vì không có một con số «mỗi nhóm»; vắng ⇒ hai nhóm bằng nhau."""
     kq = {"n_per_group": 0, "n_total": 0, "formula": "", "missing_sd": False, "n_benh": None, "n_khong_benh": None}
+    lech = CMBT.ty_le_nhom_dau(chia) if ghep_ca_the is None else None
+    ve = f"; {CMBT.ve_nhom_lech(chia, design_code)}" if lech is not None else ""
+
+    def _lech(n_thuc):
+        boi = CMBT.boi_so(chia)  # M chứng mỗi ca ⇒ N là bội của 1 + M
+        kq.update(n_per_group=None, n_total=boi * math.ceil(n_thuc / boi - 1e-9))
+
     if hypothesis_type in ("non_inferiority", "equivalence"):
         if margin is None or margin <= 0:
             raise InvalidEffectSizeError(
@@ -649,14 +728,17 @@ def tinh_n_loi(design_code, effect_type, effect_val, alpha, power, *, p0=0.30, p
                 "TRỰC TIẾP bằng phần mềm đó. KHÔNG bịa N ở đây.]"
             )
             return kq
-        n = n_two_proportion_ni(effect_val, p0, margin, alpha, power, outcome_direction)
-        kq.update(n_per_group=n, n_total=n * 2)
+        n = n_two_proportion_ni(effect_val, p0, margin, alpha, power, outcome_direction, ty_le=lech)
+        if lech is not None:
+            _lech(n)
+        else:
+            kq.update(n_per_group=n, n_total=n * 2)
         _chieu = ("tỷ lệ CAO là tốt — đáp ứng" if outcome_direction == "higher_better"
                   else "tỷ lệ THẤP là tốt — biến cố bất lợi")
         kq["formula"] = (
             f"Non-inferiority two-proportion (one-sided, Wald): p_test={_v(effect_val, 2)}, "
             f"p_control={_v(p0, 2)}, margin={_v(margin, 2)}, chiều kết cục={outcome_direction} ({_chieu}), "
-            f"zα(một phía)={_v(z(alpha), 3)}. [CẦN — --margin PHẢI có biện minh lâm sàng "
+            f"zα(một phía)={_v(z(alpha), 3)}{ve}. [CẦN — --margin PHẢI có biện minh lâm sàng "
             "(không phải giá trị thống kê thuận tiện) và được Hội đồng/thống kê viên "
             "xác nhận TRƯỚC khi khóa SAP.]"
         )
@@ -665,7 +747,12 @@ def tinh_n_loi(design_code, effect_type, effect_val, alpha, power, *, p0=0.30, p
         return kq
     if design_code in ("cohort", "rct") and effect_type == "HR":
         ev = effect_val if effect_val < 1.0 else 1 / effect_val
-        n_total_raw, n_events = n_log_rank(ev, alpha, power, p_event)
+        n_total_raw, n_events = n_log_rank(ev, alpha, power, p_event, 0.5 if lech is None else lech)
+        if lech is not None:
+            _lech(n_total_raw)
+            kq["formula"] = (f"Schoenfeld log-rank ({ve[2:]}): d = (zα/2+zβ)²/[{_v(lech, 2)} × {_v(1 - lech, 2)} × "
+                             f"ln(HR)²] = {n_events} biến cố → N={kq['n_total']}")
+            return kq
         n = math.ceil(n_total_raw / 2)
         kq.update(n_per_group=n, n_total=n * 2)
         # 24/12/2026: câu in ra từng ghi «(zα/2+zβ)²/ln(HR)²», thiếu hệ số 4 mà n_log_rank có nhân: người đọc thay số vào
@@ -683,12 +770,16 @@ def tinh_n_loi(design_code, effect_type, effect_val, alpha, power, *, p0=0.30, p
                 raise InvalidEffectSizeError(
                     f"RR={effect_val} × p0={p0} = {p1:.3f} — tỷ lệ nhóm {'phơi nhiễm' if design_code == 'cohort' else 'can thiệp'} "
                     "ngoài (0,1). Kiểm lại RR/p0, hoặc dùng OR.")
-        n, fleiss = n_two_proportion_auto(p1, p0, alpha, power)
-        kq.update(n_per_group=n, n_total=n * 2)
+        n, fleiss = (n_two_proportion_auto(p1, p0, alpha, power) if lech is None else
+                     n_hai_ty_le_lech(p1, p0, lech, alpha, power))
+        if lech is not None:
+            _lech(n)
+        else:
+            kq.update(n_per_group=n, n_total=n * 2)
         _g = "phơi nhiễm" if design_code == "cohort" else "can thiệp"
         _g0 = "không phơi nhiễm" if design_code == "cohort" else "chứng/không can thiệp"
         kq["formula"] = (f"Two-proportion ({design_code}, {effect_type}={_v(effect_val, 2)} → "
-                         f"tỷ lệ biến cố {_g}≈{_v(p1, 2)} vs {_g0}={_v(p0, 2)})."
+                         f"tỷ lệ biến cố {_g}≈{_v(p1, 2)} vs {_g0}={_v(p0, 2)}{ve})."
                          + (" Đã áp hiệu chỉnh liên tục Fleiss (cỡ mẫu nhỏ/tỷ lệ gần biên)." if fleiss else "")
                          + f" [CẦN — --p0 ở đây là TỶ LỆ BIẾN CỐ NỀN của nhóm {_g0}; nếu đề tài "
                          "thật sự có dữ liệu thời gian-đến-biến-cố và effect size là HR "
@@ -722,10 +813,14 @@ def tinh_n_loi(design_code, effect_type, effect_val, alpha, power, *, p0=0.30, p
     elif design_code == "case_control" and effect_type in ("OR", "RR", "HR"):
         odds1 = effect_val * (p0 / (1 - p0))
         p1 = odds1 / (1 + odds1)
-        n, fleiss = n_two_proportion_auto(p1, p0, alpha, power)
-        kq.update(n_per_group=n, n_total=n * 2)
+        n, fleiss = (n_two_proportion_auto(p1, p0, alpha, power) if lech is None else
+                     n_hai_ty_le_lech(p1, p0, lech, alpha, power))
+        if lech is not None:
+            _lech(n)
+        else:
+            kq.update(n_per_group=n, n_total=n * 2)
         kq["formula"] = (f"Two-proportion (case-control, {effect_type}={_v(effect_val, 2)} → "
-                         f"tỷ lệ phơi nhiễm ca≈{_v(p1, 2)} vs chứng={_v(p0, 2)})."
+                         f"tỷ lệ phơi nhiễm ca≈{_v(p1, 2)} vs chứng={_v(p0, 2)}{ve})."
                          + (" Đã áp hiệu chỉnh liên tục Fleiss (cỡ mẫu nhỏ/tỷ lệ gần biên)." if fleiss else "")
                          + " [CẦN — --p0 ở đây được diễn giải là TỶ LỆ PHƠI NHIỄM NỀN của "
                          "nhóm chứng (không phải tỷ lệ biến cố như ở cohort/RCT); bác sĩ "
@@ -739,6 +834,12 @@ def tinh_n_loi(design_code, effect_type, effect_val, alpha, power, *, p0=0.30, p
                              "PMID/DOI) — hệ KHÔNG bịa SD.]")
             return kq
         n = n_continuous_md(effect_val, sd, alpha, power)
+        if lech is not None:
+            _lech(CMBT.n_rct_iptw("lien_tuc", {"sd": sd, "hieu_ung": effect_val}, lech, alpha, power))
+            kq["formula"] = (f"công thức so sánh hai trung bình khi hai nhóm không bằng nhau, N = (SD/MD)² × (zα/2 + zβ)² × "
+                             f"[1/p + 1/(1 − p)] với MD = {_v(effect_val, 2)}, SD = {_v(sd, 2)} và p = {_v(lech, 2)} là phần "
+                             f"người thuộc {CMBT.ten_hai_nhom(design_code)[0]}{ve if chia.get('phan_bo') else ''}")
+            return kq
         kq.update(n_per_group=n, n_total=n * 2)
         kq["formula"] = (f"Two-sample continuous (Machin/Campbell/Fayers): "
                          f"n=2×(SD/MD)²×(zα/2+zβ)² với MD={_v(effect_val, 2)}, SD={_v(sd, 2)}")
@@ -748,9 +849,14 @@ def tinh_n_loi(design_code, effect_type, effect_val, alpha, power, *, p0=0.30, p
         if not (0 < p2 < 1):
             raise InvalidEffectSizeError(
                 f"ARR%={effect_val} với p0={p0:.2f} cho p2={p2:.3f} ngoài (0,1) — kiểm lại ARR%/p0.")
-        n, fleiss = n_two_proportion_auto(p1, p2, alpha, power)
-        kq.update(n_per_group=n, n_total=n * 2)
-        kq["formula"] = (f"Two-proportion z-test: p1={_v(p1, 2)}, p2={_v(p2, 2)}"
+        # p1 là tỷ lệ ở nhóm chứng, p2 ở nhóm can thiệp hoặc phơi nhiễm ⇒ phần của nhóm đứng trước là 1 − lech
+        n, fleiss = (n_two_proportion_auto(p1, p2, alpha, power) if lech is None else
+                     n_hai_ty_le_lech(p1, p2, 1 - lech, alpha, power))
+        if lech is not None:
+            _lech(n)
+        else:
+            kq.update(n_per_group=n, n_total=n * 2)
+        kq["formula"] = (f"Two-proportion z-test: p1={_v(p1, 2)}, p2={_v(p2, 2)}{ve + '.' if ve else ''}"
                          + (" Đã áp hiệu chỉnh liên tục Fleiss (cỡ mẫu nhỏ/tỷ lệ gần biên)." if fleiss else ""))
     elif design_code == "cross_sectional" and effect_type == "PLS_PATH":
         # 23/11/2026 (PLS-SEM): phương pháp căn bậc hai nghịch đảo — Kock & Hadaya 2018 (Inf Syst J 28(1):227-261,
@@ -952,10 +1058,11 @@ def tinh_kich_ban_muc_tieu_phu(cfg, n, alpha=0.05):
             "ghi_chu": [str(x) for x in (cfg.get("ghi_chu") or [])]}
 
 
-def ap_fpc_cum(n_total, design_code, population_n=None, icc=None, cluster_size=None, cluster_cv=None, so_nhom=2):
+def ap_fpc_cum(n_total, design_code, population_n=None, icc=None, cluster_size=None, cluster_cv=None, so_nhom=2,
+               ve_tron=None):
     """(n_total sau FPC/cụm, n_per_group tương ứng, ghi chú, design_effect hoặc None, số cụm hoặc None,
     N NGAY TRƯỚC khi nhân DE — tức sau FPC nếu có). `so_nhom` (23/11/2026): bệnh–chứng ghép cặp cá thể 1:M ⇒ 1 + M
-    (n_per_group = số ca = số bộ ghép), mặc định 2 nhóm bằng nhau."""
+    (n_per_group = số ca = số bộ ghép), mặc định 2 nhóm bằng nhau. `ve_tron`: lý do làm tròn (`CMBT.ve_lam_tron`)."""
     if not n_total or not (population_n or (icc is not None and cluster_size)):
         return n_total, (n_total if design_code in ONE_GROUP_DESIGNS else math.ceil(n_total / so_nhom)), "", None, \
             None, n_total
@@ -964,7 +1071,7 @@ def ap_fpc_cum(n_total, design_code, population_n=None, icc=None, cluster_size=N
         # 24/12/2026: 174 × 1,35 = 235 rồi in «118 người mỗi nhóm (N tổng = 235)» — làm tròn lên cho chia tròn nhóm
         n_le, n2 = n2, so_nhom * math.ceil(n2 / so_nhom)
         if n2 != n_le:
-            note += f" Làm tròn {n_le} lên {n2} cho chia đều {so_nhom} nhóm."
+            note += f" Làm tròn {n_le} lên {n2} cho {ve_tron or f'chia đều {so_nhom} nhóm'}."
     de = he_so_thiet_ke(icc, cluster_size, cluster_cv) if (icc is not None and cluster_size) else None
     so_cum = math.ceil(n2 / cluster_size) if de is not None else None
     n_truoc_de = math.ceil(n_total / (1 + n_total / population_n)) if population_n else n_total
@@ -995,7 +1102,7 @@ def bien_thien_hieu_ung(effect_val, effect_type, m):
 def sensitivity_table(design_code, base_n, effect_val, effect_type, alpha, p_event=0.30, p0=0.30, sd=None, *,
                       power=0.80, precision=0.05, prevalence=None, hypothesis_type="superiority", margin=None,
                       outcome_direction=None, population_n=None, icc=None, cluster_size=None, cluster_cv=None,
-                      ghep_ca_the=None):
+                      ghep_ca_the=None, chia=None):
     """Bảng độ nhạy N tổng (TRƯỚC dropout, SAU FPC/cụm như N chính): hàng = power, cột = biến thiên tham số chính.
 
     Superiority: ES × 0,8/1,0/1,2 (AUC: biến thiên phần vượt 0,5; tỷ số OR/RR/HR: biến thiên trên thang log, ES^m —
@@ -1016,12 +1123,13 @@ def sensitivity_table(design_code, base_n, effect_val, effect_type, alpha, p_eve
             try:
                 kq = tinh_n_loi(design_code, effect_type, ev, alpha, pwr, p0=p0, p_event=p_event, sd=sd,
                                 precision=precision, prevalence=prevalence, hypothesis_type=hypothesis_type,
-                                margin=mg, outcome_direction=outcome_direction, ghep_ca_the=ghep_ca_the)
+                                margin=mg, outcome_direction=outcome_direction, ghep_ca_the=ghep_ca_the, chia=chia)
                 n = kq["n_total"]
                 if not n:
                     row.append("N/A")
                     continue
-                n = ap_fpc_cum(n, design_code, population_n, icc, cluster_size, cluster_cv)[0]
+                n = ap_fpc_cum(n, design_code, population_n, icc, cluster_size, cluster_cv,
+                               so_nhom=CMBT.boi_so(chia) if chia else so_nhom_ghep(ghep_ca_the))[0]
             except (InvalidEffectSizeError, ValueError, ZeroDivisionError, OverflowError):
                 row.append("N/A")
                 continue
@@ -1469,6 +1577,10 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
                     "nhóm không phơi nhiễm" if design_code == "cohort" else "nhóm chứng")
             lines.append(f"| Tỷ lệ {'phơi nhiễm' if design_code == 'case_control' else 'kết cục'} ở {_cho} (p0) | {_v(p0, 2)} | "
                          f"{_nguon_rieng('p0')} |")
+        if not _bt_ok and ghep_ca_the is None and (_tl := CMBT.tham_so_chia(chia, design_code)):
+            lines.append(f"| {_tl[0]} | {_tl[1]} | " + (_nguon("so_chung_moi_ca") if design_code == "case_control" else
+                                                       _nguon_rieng("ty_le_nhom", "[CẦN — nguồn hoặc lý do của tỷ lệ "
+                                                                                  "này]")) + " |")
         if (ghep_ca_the or {}).get("phi") is not None:
             lines.append(f"| Tương quan phơi nhiễm trong bộ ghép (φ) | {_v(ghep_ca_the['phi'], 2)} | {_nguon_rieng('phi')} |")
         if icc is not None and cluster_size:
@@ -1528,9 +1640,10 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
             f"**KẾT LUẬN:** Nghiên cứu cần {dong_tu} **{QDSK.viet_so(n_adjusted)} {don_vi_day_du}**"
             f"{_chia_nhom_sau_du_phong(design_code, chia, n_adjusted, dropout, ten_mat)}.",
         ]
-        if design_code == "cohort" and effect_type == "HR" and not bien_the:
-            lines += dong_nhom_lech(effect_val, alpha, power, p_event, population_n=population_n, icc=icc,
-                                    cluster_size=cluster_size, cluster_cv=cluster_cv)
+        if (design_code == "cohort" and effect_type in ("HR", "OR", "RR", "MD", "ARR%") and not bien_the
+                and hypothesis_type not in ("non_inferiority", "equivalence") and CMBT.ty_le_nhom_dau(chia) is None):
+            lines += dong_nhom_lech(effect_val, alpha, power, p_event, effect_type, p0, sd, population_n=population_n,
+                                    icc=icc, cluster_size=cluster_size, cluster_cv=cluster_cv)
         if design_ambiguous and not mot_nhom:
             lines += [
                 "",
@@ -2316,7 +2429,19 @@ def main():
     ghep_ca_the = tham_so_ghep_ca_the(design_code, _study_meta, _g3_pinned)
     for _k, _kg in (("so_chung_moi_ca", "so_chung"), ("phi", "phi")):
         if ghep_ca_the and ghep_ca_the.get(_kg) is not None:
-            nguon_tham_so[_k] = "study_meta"
+            nguon_tham_so[_k] = "study_meta" if _g3_pinned.get(_k) is not None else NGUON_LOI_G1
+
+    # 26/12/2026: hai nhóm không bằng nhau (M chứng mỗi ca, tỷ lệ phơi nhiễm dự kiến, phân bổ 2:1) — công thức theo đúng
+    # tỷ lệ đề tài khai ở G3 hoặc đã viết ở G1; không nói ⇒ hai nhóm bằng nhau như trước
+    try:
+        chia_khai = chia_hai_nhom_khai(design_code, _g3_pinned, (_study_meta.get("gate_params") or {}).get("G1")) \
+            if ghep_ca_the is None else None
+    except InvalidEffectSizeError as e:
+        print(f"❌ LỖI: {e}")
+        sys.exit(1)
+    if chia_khai:
+        _k_chia = "so_chung_moi_ca" if chia_khai["kieu"] == "ca_chung" else "ty_le_nhom"
+        nguon_tham_so[_k_chia] = "study_meta" if _g3_pinned.get(_k_chia) is not None else NGUON_LOI_G1
 
     # Validate tham số đầu vào — SỬA: dropout=1.0 gây ZeroDivisionError,
     # dropout gần 1.0 (vd 0.99) không crash nhưng âm thầm nhân N lên gấp
@@ -2467,7 +2592,7 @@ def main():
             kq = tinh_n_loi(design_code, effect_type, effect_val, alpha, power, p0=args.p0, p_event=p_event,
                             sd=args.sd, precision=precision, prevalence=args.prevalence,
                             hypothesis_type=args.hypothesis_type, margin=args.margin,
-                            outcome_direction=args.outcome_direction, ghep_ca_the=ghep_ca_the)
+                            outcome_direction=args.outcome_direction, ghep_ca_the=ghep_ca_the, chia=chia_khai)
             n_per_group, n_total = kq["n_per_group"], kq["n_total"]
             formula_used, missing_sd = kq["formula"], kq["missing_sd"]
             n_benh, n_khong_benh = kq["n_benh"], kq["n_khong_benh"]
@@ -2499,11 +2624,14 @@ def main():
     # FPC → cụm → dropout (đúng thứ tự doctrine). VÁ 04/10/2026 (G3-02): tham số cụm/quần thể hữu hạn lấy cả từ
     # study_meta (không chỉ CLI) và được GHI vào checkpoint (design_effect, N trước DE, số cụm) để cổng kiểm số học.
     if n_total:
+        chia = CMBT.cach_chia(None, ghep_ca_the, design_code in ONE_GROUP_DESIGNS, chia_khai)
         n_total, n_per_group, _fpc_cluster_note, design_effect, n_clusters, n_total_truoc_de = ap_fpc_cum(
             n_total, design_code, args.population_n, args.icc, args.cluster_size, args.cluster_cv,
-            so_nhom=so_nhom_ghep(ghep_ca_the))
-        formula_used += _fpc_cluster_note
-        chia = CMBT.cach_chia(None, ghep_ca_the, design_code in ONE_GROUP_DESIGNS)
+            so_nhom=CMBT.boi_so(chia) if chia_khai else so_nhom_ghep(ghep_ca_the), ve_tron=CMBT.ve_lam_tron(chia))
+        if chia_khai:
+            n_per_group = CMBT.n_moi_nhom(chia, n_total)  # hai nhóm lệch nhau: không có một con số «mỗi nhóm»
+        if _fpc_cluster_note:  # lời công thức chưa hết câu («… → N=824 Đã áp design effect») thì thêm dấu chấm
+            formula_used += ("" if formula_used.rstrip().endswith((".", "]")) else ".") + _fpc_cluster_note
         n_adjusted = CMBT.n_sau_du_phong(n_total, dropout, CMBT.boi_so(chia))
         if _fpc_cluster_note:
             print(f"  → Sau FPC/cluster DE: {_ke_n(chia, n_total, n_adjusted, design_code)}")
@@ -2511,7 +2639,8 @@ def main():
             design_code, n_total, effect_val, effect_type, alpha, p_event, args.p0, args.sd, power=power,
             precision=precision, prevalence=args.prevalence, hypothesis_type=args.hypothesis_type,
             margin=args.margin, outcome_direction=args.outcome_direction, population_n=args.population_n,
-            icc=args.icc, cluster_size=args.cluster_size, cluster_cv=args.cluster_cv, ghep_ca_the=ghep_ca_the)
+            icc=args.icc, cluster_size=args.cluster_size, cluster_cv=args.cluster_cv, ghep_ca_the=ghep_ca_the,
+            chia=chia_khai)
         print(f"  → {_ke_n(chia, n_total, n_adjusted, design_code)}")
 
     # 04/12/2026 (kịch bản trọn vòng bậc thang): G1 khai BIẾN THỂ có bộ tính của hệ (stepped-wedge · Simon hai giai
@@ -2553,7 +2682,8 @@ def main():
         n_khong_benh=n_khong_benh, population_n=args.population_n, icc=args.icc, cluster_size=args.cluster_size,
         cluster_cv=args.cluster_cv,
         nguon_mo_ta={k: _g3_pinned.get(k) for k in ("effect_source", "prevalence_source", "margin_source", "sd_source",
-                                                    "p0_source", "p_event_source", "phi_source", "icc_source")},
+                                                    "p0_source", "p_event_source", "phi_source", "icc_source",
+                                                    "ty_le_nhom_source")},
         luc_phu=luc_phu, bien_the=(bien_the_g3 or {}).get("ket_qua"), ly_do_khong_co_mau=_ly_do_kcm,
         kich_ban_phu=kich_ban_phu, xac_nhan=xac_nhan,
         chia=chia, cau_co_mau=BTTK.cau_co_mau(_study_meta), phia=BTTK.sap_g4(_study_meta, "alpha_phia"),

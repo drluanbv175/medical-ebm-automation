@@ -774,6 +774,25 @@ def n_khong_chia_het(checkpoint: Mapping[str, Any], n_total: Any, n_adjusted: An
     return [f"{k}={v} không chia hết cho {boi} ({ten})" for k, v in so if boi > 1 and v and int(v) % boi]
 
 
+def lech_ty_le_nhom_voi_g1(checkpoint: Mapping[str, Any], g1: Mapping[str, Any], design_code: str) -> list[str]:
+    """N dùng tỷ lệ hai nhóm khác lời đề cương G1 (26/12/2026) — [] khi khớp hoặc G1 không nói. Bài bệnh–chứng thử chọn
+    2 chứng cho mỗi ca mà N = 578 tính như hai nhóm bằng nhau, nên lực thật 78,6% thay vì 80%."""
+    import co_mau_bien_the as CMB  # noqa: PLC0415
+    import khung_de_tai as KDT  # noqa: PLC0415
+
+    chia = CMB.chia_cua_checkpoint(checkpoint)
+    m = KDT.so_chung_moi_ca_g1(g1) if design_code == "case_control" else None
+    if m and chia.get("kieu") in ("deu", "ca_chung", "bo_ghep") and float(chia.get("so_chung") or 1) != m:
+        return [f"G1 chọn {m} chứng cho mỗi ca nhưng N tính theo {float(chia.get('so_chung') or 1):g} chứng mỗi ca"]
+    pb = KDT.ty_le_phan_bo_g1(g1) if design_code == "rct" else None
+    if pb and (chia.get("kieu") == "lech" or chia.get("kieu") == "deu" and chia.get("so_nhom") == 2):
+        w = CMB.ty_le_nhom_dau(chia) or 0.5
+        if abs(pb[0] / sum(pb) - w) > 1e-3:
+            return [f"G1 phân bổ can thiệp:chứng là {pb[0]}:{pb[1]} nhưng N tính với {CMB.phan_tram(w)} người thuộc "
+                    "nhóm can thiệp"]
+    return []
+
+
 def kiem_bien_the_co_mau(meta: Mapping[str, Any], checkpoint: Mapping[str, Any], n_total: int, n_adjusted: int,
                          dropout: Optional[float], alpha: Optional[float],
                          power: Optional[float]) -> tuple[Optional[str], str, bool]:
@@ -871,6 +890,7 @@ def evaluate_g3_quality(
     # 11/12/2026 (YC-06 — trọn vòng tổng quan phạm vi): biến thể không gộp hiệu ứng ⇒ không có N (lý do của sổ biến thể,
     # CÙNG hàm bộ sinh dùng). Chỉ áp cho mã chuỗi không dùng công thức lực (sr_ma) — biến thể khác vẫn đòi N/RIS.
     import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+    import co_mau_bien_the as CMB  # noqa: PLC0415
 
     ly_do_kcm = BTTK.ly_do_khong_co_mau(meta) if n_not_applicable else None
 
@@ -1194,6 +1214,16 @@ def evaluate_g3_quality(
     ghep = checkpoint.get("ghep_ca_the") if isinstance(checkpoint.get("ghep_ca_the"), Mapping) else None
     if ghep and ghep.get("phi") is not None and not _present(g3.get("phi_source")):
         nuisance_missing.append("φ (tương quan phơi nhiễm giữa ca và chứng cùng bộ ghép — Dupont 1988)")
+    # 26/12/2026: tỷ lệ hai nhóm vào thẳng công thức. Thuần tập: tỷ lệ phơi nhiễm do quần thể quyết định, chưa khai thì
+    # N ngầm lấy một nửa (35% phơi nhiễm mà tính như một nửa thì thiếu người); thử nghiệm phân bổ không bằng nhau phải
+    # nêu lý do (CONSORT 2025, bản giải thích, mục 16a)
+    chia_cp = CMB.chia_cua_checkpoint(checkpoint)
+    if (n_total and not bien_the_ap and not _present(g3.get("ty_le_nhom_source"))
+            and (chia_cp.get("kieu") == "lech" or design_code == "cohort" and chia_cp.get("kieu") == "deu")):
+        nuisance_missing.append(
+            "tỷ lệ người thuộc nhóm phơi nhiễm (ty_le_nhom" + (")" if chia_cp.get("kieu") == "lech" else
+                                                               "; chưa khai nên N lấy một nửa)")
+            if design_code == "cohort" else "lý do phân bổ hai nhóm không bằng nhau (ty_le_nhom)")
     # Chỉ đòi nguồn cho dropout khi nó THỰC SỰ được áp (n_adjusted suy từ
     # n_total). Với sr_ma/prediction/qualitative, n_total=0 nên giá trị dropout
     # mặc định nằm trong checkpoint mà không vào phép tính nào — bắt lỗi ở đây
@@ -1240,6 +1270,8 @@ def evaluate_g3_quality(
                 f"thiết kế một nhóm nhưng n_per_group={n_per_group} ≠ n_total={n_total}"
             )
     consistency += n_khong_chia_het(checkpoint, n_total, n_adjusted)
+    if n_total and not bien_the_ap:
+        consistency += lech_ty_le_nhom_voi_g1(checkpoint, g1_params, design_code)
     if n_total and n_adjusted and dropout is not None and dropout > 0:
         if n_adjusted < n_total:
             consistency.append(
@@ -1277,7 +1309,8 @@ def evaluate_g3_quality(
             "Các con số trong artifact nhất quán với nhau",
             "REVIEW" if consistency else "PASS",
             "; ".join(consistency) if consistency else "N, bảng độ nhạy và dropout khớp nhau",
-            "Sinh lại artifact sau khi sửa; bảng độ nhạy phải neo vào chính N đã kết luận.",
+            "Sinh lại artifact sau khi sửa; bảng độ nhạy phải neo vào chính N đã kết luận; tỷ lệ hai nhóm khai ở "
+            "gate_params.G3 (so_chung_moi_ca, ty_le_nhom) phải là tỷ lệ đề cương G1 đã chọn.",
         )
     )
 

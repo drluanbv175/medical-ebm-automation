@@ -77,7 +77,7 @@
       "ma": "HTH-TOM-TAT",
       "chot": "[Hình tổng hợp, bài hỗn hợp 24/12] kết quả định tính đứng trước Results",
       "tep": "tools/run_g7_auto.py",
-      "cu": "        *(_kt.get(\"tom_tat\") or []),\n        \"**Conclusions:**",
+      "cu": "        *_tt_sau,\n        \"**Conclusions:**",
       "moi": "        \"**Conclusions:**",
       "test": "tests/test_hinh_uoc_luong_va_bai_hon_hop_20261224.py::test_tom_tat_dinh_tinh_dung_sau_results"
     },

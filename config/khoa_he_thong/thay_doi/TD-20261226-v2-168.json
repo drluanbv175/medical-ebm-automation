@@ -1,0 +1,53 @@
+{
+ "ma": "TD-20261226-v2-168",
+ "phien_ban": 2,
+ "luc": "2026-12-26T00:33:00Z",
+ "ly_do": "Cỡ mẫu tính theo đúng tỷ lệ hai nhóm mà đề cương đã chọn (bệnh–chứng nhiều chứng, thuần tập phơi nhiễm không đều, thử nghiệm phân bổ 2:1): bộ tính, cổng G3, đề cương nộp và bản thảo cùng một tỷ lệ; cổng báo lệch khi N dùng tỷ lệ khác đề cương",
+ "tep": [
+  ".claude/agents/co-mau-nghien-cuu.md",
+  ".claude/agents/viet-ban-thao.md",
+  "config/dot_bien/chia-nhom-co-mau-20261224.json",
+  "config/dot_bien/co-mau-doc-lai-20261224.json",
+  "config/dot_bien/co-mau-hai-nhom-lech-20261226.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/_chuoi_da_chot.py",
+  "tests/test_chia_nhom_co_mau_20261224.py",
+  "tests/test_g3_hai_nhom_khong_deu_20261226.py",
+  "tests/test_trich_dan_gioi_thieu_tom_tat_20261224.py",
+  "tools/ban_nop_g7.py",
+  "tools/co_mau_bien_the.py",
+  "tools/cua_vao_cong.py",
+  "tools/g3_quality_gate.py",
+  "tools/gia_lap_bien_the_kho.py",
+  "tools/gia_lap_kich_ban_them.py",
+  "tools/khung_de_tai.py",
+  "tools/run_g3_auto.py",
+  "tools/run_g7_auto.py",
+  "tools/run_pipeline.py",
+  "tools/sinh_de_cuong_nop_hoi_dong.py",
+  "config/dot_bien/doan-co-mau-don-vi-20261225.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "50dafff77caf0ec6e329bf3a7ef4ef9e240ae1f3"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "c370d06c677c72315fb85a6e0aaad6af232d7f0e"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "f747f67594ac7aff42356fc731e7e022ebf117eb"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "e7ce64049f769156c27dbdd7449464eab80615a1"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

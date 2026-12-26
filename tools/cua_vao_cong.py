@@ -331,6 +331,15 @@ def _chuan_outcome_direction(v: Any) -> Optional[str]:
     return R3.chuan_hoa_chieu_ket_cuc(v)
 
 
+def _chuan_ty_le_nhom(v: Any) -> Optional[str]:
+    import run_g3_auto as R3  # noqa: PLC0415
+    try:
+        w = R3.doc_ty_le_nhom(v)
+    except R3.InvalidEffectSizeError:
+        return None
+    return None if w is None else str(w)
+
+
 def _chuan_ni_framework(v: Any) -> Optional[str]:
     import g3_quality_gate as G3Q  # noqa: PLC0415 — G3 đọc .strip().upper() trong _NI_FRAMEWORKS
     k = str(v).strip().upper()
@@ -350,7 +359,8 @@ class Truong:
 
     kieu: so · nguyen · ngay · thoi_diem · co_khong · lua_chon · loai_can_thiep.
     mien (so): (dưới, trên, gồm_dưới, gồm_trên) — None là không chặn phía đó. toi_thieu (nguyen): giá trị nhỏ nhất.
-    chuan_hoa (lua_chon): hàm của cổng trả mã chuẩn hoặc None. hop_le: liệt kê mã hợp lệ cho thông điệp.
+    chuan_hoa: hàm của cổng trả mã chuẩn hoặc None (lua_chon; ở trường `so` là hàm đọc cách ghi «2:1» của tỷ lệ hai
+    nhóm). hop_le: liệt kê mã hợp lệ cho thông điệp.
     can_cu: chỗ trong mã đang đọc trường này (để người bảo trì đối chiếu khi cổng đổi luật)."""
 
     kieu: str
@@ -422,6 +432,9 @@ HOP_DONG_VAO: Dict[str, Dict[str, Truong]] = {
         "design_effect": _so(1.0, None, True, False, "g3_quality_gate"),
         "cluster_size": _nguyen(2), "n_clusters": _nguyen(2), "confirmed_n": _nguyen(1),
         "so_chung_moi_ca": _nguyen(1), "population_n": _nguyen(1),
+        "ty_le_nhom": Truong("so", mien=(0.0, 1.0, False, False), chuan_hoa=_chuan_ty_le_nhom,
+                             can_cu="run_g3_auto.doc_ty_le_nhom",
+                             hop_le="phần người thuộc nhóm phơi nhiễm hoặc can thiệp (0.35) hoặc tỷ lệ phân bổ (2:1)"),
         "effect_type": Truong("lua_chon", chuan_hoa=_chuan_effect_type,
                               can_cu="run_g3_auto._canonicalize_pinned_effect_type · g3_quality_gate",
                               hop_le="HR/OR/RR/ARR%/MD/AUC/PREVALENCE/PLS_PATH/NI_PROPORTION"),
@@ -514,6 +527,10 @@ def _kiem_truong(cong: str, ten: str, tr: Truong, v: Any, ra: List[PhatHien]) ->
 
     try:
         if tr.kieu == "so":
+            if tr.chuan_hoa is not None and isinstance(v, str) and ":" in v:  # tỷ lệ hai nhóm «2:1» (26/12/2026)
+                if tr.chuan_hoa(v) is None:
+                    them(LOI, "không đọc được thành tỷ lệ hai nhóm", tr.hop_le)
+                return
             x = doc_so(v)
             if isinstance(v, str):
                 them(CANH_BAO, "số ghi dạng chuỗi — bộ sinh vẫn đọc được, cách ghi chuẩn là số JSON", _so_json(x))

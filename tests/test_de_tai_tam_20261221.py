@@ -103,6 +103,23 @@ def test_chot_bat_ca_makedirs_va_ten_cua_luot_khac(tmp_path):
         DTT.huy_dang_ky(c)
 
 
+def test_exports_chua_co_thi_lan_tao_hong_khong_tinh_la_tao_lai(tmp_path):
+    """26/12/2026: bản sao mới tinh chưa có exports/ ⇒ `mkdir(parents=True)` gọi os.mkdir hai lần cho cùng một tên (lần
+    đầu hỏng vì thiếu thư mục cha), chốt đếm cả lần hỏng nên phép thử đầu tiên tạo đề tài bị đánh đỏ oan."""
+    ex = tmp_path / "exports"
+    c = DTT.dang_ky(DTT.CanhTenTam(ex))
+    try:
+        c.test_dang_chay = "t::dau"
+        ten = DTT.ten_tam("PYTEST-DAU")
+        (ex / ten).mkdir(parents=True)
+        assert c.rut_tat_ca() == []
+        os.rmdir(ex / ten)
+        (ex / ten).mkdir()
+        assert [v.ly_do for v in c.rut_tat_ca()] == [DTT.LY_DO_LAP]
+    finally:
+        DTT.huy_dang_ky(c)
+
+
 def test_don_thu_muc_sot_chi_xoa_dung_khuon_cua_luot_khac_va_da_cu(tmp_path):
     ex = tmp_path / "exports"
     ex.mkdir()

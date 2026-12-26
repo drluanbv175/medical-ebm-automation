@@ -1,0 +1,26 @@
+{
+ "ma": "TD-20261226-v2-170",
+ "phien_ban": 2,
+ "luc": "2026-12-26T00:33:00Z",
+ "ly_do": "Đoạn cỡ mẫu của bản thảo nêu tỷ lệ kỳ vọng, HR, SHR một lần",
+ "tep": [
+  "config/dot_bien/doan-co-mau-20261226.json",
+  "tests/test_doc_bai_nhu_phan_bien_20261224.py",
+  "tools/run_g7_auto.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "670eb6e9426501e411a5df2c5c56a041b013a5ec"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "310b2cd460f59854c75c1fa7705ccc95191c397f"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

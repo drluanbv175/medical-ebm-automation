@@ -15,6 +15,7 @@ sys.path.insert(0, str(GOC / "tools"))
 import ban_nop_g7 as BN  # noqa: E402
 import chay_sap_g6 as CS6  # noqa: E402
 import khung_bieu_bang as KBB  # noqa: E402
+import run_g7_auto as G7  # noqa: E402
 
 
 def _muc(ma: str, vai: str, mo_ta: str, khoa: str = "poisson_pr", **x) -> dict:
@@ -120,11 +121,11 @@ def test_khoang_trong_truc_khong_co_mui_ten(tmp_path, monkeypatch):
 
 # ─────────────────────────── bài hỗn hợp, bản nộp ───────────────────────────
 def test_tom_tat_dinh_tinh_dung_sau_results():
-    ma = (GOC / "tools" / "run_g7_auto.py").read_text(encoding="utf-8").splitlines()
-    dong = [i for i, d in enumerate(ma) if d.strip().startswith('*(_kt.get("tom_tat") or [])')]
-    results = [i for i, d in enumerate(ma) if d.strip().startswith('"**Results:** [CẦN KẾT QUẢ THẬT')]
-    ket_luan = [i for i, d in enumerate(ma) if d.strip().startswith('"**Conclusions:** [CẦN KẾT QUẢ THẬT')]
-    assert len(dong) == 1 and any(r < dong[0] < k for r in results for k in ket_luan if 0 < k - r < 12)
+    """26/12/2026: đo trên bản thảo sinh ra thay vì soi dòng mã; thứ tự các dòng khác ở `test_bai_gui_trinh_bay`."""
+    from tests.test_its_gia_lap_20261204 import _kw_ban_thao  # noqa: PLC0415
+
+    van = G7.generate_manuscript(**_kw_ban_thao(khoi_chuan={"tom_tat": ["**Cấu phần định tính:** hai chủ đề.  ", ""]}))
+    assert van.index("**Results:**") < van.index("**Cấu phần định tính:**") < van.index("**Conclusions:**")
 
 
 def test_ban_nop_nhac_nguon_chua_doc(capsys):

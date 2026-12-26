@@ -232,7 +232,9 @@ G3_DA_CHOT_RCT: Dict[str, Any] = {
 G3_THEO_THIET_KE: Dict[str, tuple] = {
     "rct": (G3_ARGV_RCT, {}),
     "cohort": (["--effect-size", "0.7", "--effect-type", "RR", "--p0", "0.3", "--dropout", "0.1"],
-               {"p0_source": "PMID: 30560792 — tỷ lệ biến cố nhóm không phơi nhiễm 30%"}),
+               {"p0_source": "PMID: 30560792 — tỷ lệ biến cố nhóm không phơi nhiễm 30%",
+                # 26/12/2026: thuần tập khai tỷ lệ phơi nhiễm dự kiến kèm nguồn (G3-AUTO-08)
+                "ty_le_nhom": 0.5, "ty_le_nhom_source": "PMID: 30560792 — khoảng một nửa số người có phơi nhiễm"}),
     "case_control": (["--effect-size", "2.0", "--effect-type", "OR", "--p0", "0.2", "--dropout", "0.1"],
                      {"p0_source": "PMID: 30560792 — tỷ lệ phơi nhiễm ở nhóm chứng 20%"}),
     "cross_sectional": (["--prevalence", "0.5", "--precision", "0.05", "--dropout", "0.1"],

@@ -120,6 +120,10 @@ def test_main_dua_nhom_bai_cua_luot_tim_g0_vao_ban_thao(tmp_path, monkeypatch):
     monkeypatch.setattr(G7, "generate_manuscript", _bat)
     _chay_g7(goc, study, monkeypatch)
     assert nhan["nhom_bai"] == {"33": {"sr_ma"}, "22": {"rct"}, "11": {"observational"}}
+    # 26/12/2026: câu cỡ mẫu nêu kết cục làm căn cứ (G3 `powered_for_outcome`) và số người từng nhóm của N kế hoạch
+    assert nhan["ket_cuc_co_mau"] == " cho kết cục chính (thay đổi điểm số Y)"
+    assert (nhan["n_adjusted"], nhan["nhom_co_mau"]) == (816, "408 người mỗi nhóm")
+    assert nhan["co_so_co_mau"] == " Tỷ lệ kết cục ở nhóm không phơi nhiễm lấy theo PMID: 30560792."
 
 
 @pytest.mark.parametrize("vao, ra", [

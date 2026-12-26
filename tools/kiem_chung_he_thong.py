@@ -120,6 +120,15 @@ def _dem(p: Path, cu: str) -> int:
         return -1
 
 
+def tep_cua_dich(test: Any) -> str:
+    """Tệp chứa đích của một mã đột biến: «tests/a.py» và «tests/a.py::test_b» cùng thuộc «tests/a.py».
+
+    Sổ đột biến cho phép trỏ thẳng vào phép thử bắt được mã (đỡ chạy cả tệp chậm); phép thử nằm trong tệp đã khai thì
+    vẫn là phép kiểm của yêu cầu đó.
+    """
+    return str(test or "").split("::", 1)[0]
+
+
 def kiem_cau_truc(ch: Any, yeu_cau: Any, so: Any, repo: Path, goc: Optional[Path]
                   ) -> Tuple[List[str], Dict[str, List[str]], Dict[str, List[str]]]:
     """(lỗi chung, thiếu phép kiểm theo R, chưa đo được theo R). Chỉ đọc tệp, không chạy gì."""
@@ -156,7 +165,7 @@ def kiem_cau_truc(ch: Any, yeu_cau: Any, so: Any, repo: Path, goc: Optional[Path
             if not m:
                 t.append(f"mã đột biến {ma} không có trong sổ đột biến")
                 continue
-            if m.get("test") not in test:
+            if tep_cua_dich(m.get("test")) not in test:
                 t.append(f"{ma}: test của đột biến ({m.get('test')}) không nằm trong test khai")
             n = _dem(repo / str(m.get("tep")), str(m.get("cu")))
             if n != 1:
@@ -171,7 +180,7 @@ def kiem_cau_truc(ch: Any, yeu_cau: Any, so: Any, repo: Path, goc: Optional[Path
             if not isinstance(m, dict) or not all(m.get(k) for k in ("ma", "tep", "cu", "moi", "test")):
                 t.append("dot_bien_goc thiếu khoá ma/tep/cu/moi/test")
                 continue
-            if m["test"] not in test_goc:
+            if tep_cua_dich(m["test"]) not in test_goc:
                 t.append(f"{m['ma']}: test của đột biến không nằm trong test_goc")
             n = _dem(Path(goc) / m["tep"], m["cu"])
             if n != 1:
@@ -185,9 +194,9 @@ def tep_lien_quan(r: Dict[str, Any], e: Dict[str, Any], so: Dict[str, Any]) -> T
     gp: Set[str] = set(e.get("test_goc") or [])
     for ma in e.get("dot_bien") or []:
         m = so.get(ma) or {}
-        yk.update(x for x in (m.get("tep"), m.get("test")) if x)
+        yk.update(x for x in (m.get("tep"), tep_cua_dich(m.get("test"))) if x)
     for m in e.get("dot_bien_goc") or []:
-        gp.update(x for x in (m.get("tep"), m.get("test")) if x)
+        gp.update(x for x in (m.get("tep"), tep_cua_dich(m.get("test"))) if x)
     for d in r.get("do_bang") or []:
         (gp.add(d[3:]) if str(d).startswith("../") else yk.add(str(d)))
     return yk, gp

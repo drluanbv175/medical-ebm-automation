@@ -519,7 +519,7 @@ _HUA_BANG_TICH_HOP = re.compile(r"bằng bảng tích hợp|\(joint display\)", 
 _BANG_TICH_HOP = re.compile(r"^\|\s*Nội dung tích hợp\s*\|", re.MULTILINE)
 _KET_LUAN_TOM_TAT = re.compile(r"^\*\*(?:Conclusions?|Kết luận):\*\*(.*)$", re.MULTILINE)
 _MUC_KET_LUAN = re.compile(r"^## (?:V\. )?KẾT LUẬN[^\n]*\n(.*?)(?=^## |\Z)", re.MULTILINE | re.DOTALL)
-_NHAC_DINH_TINH = re.compile(r"định tính|phỏng vấn|nhóm tiêu điểm|người (?:bệnh|tham gia|đạt|không đạt)[^.;]{0,80}?"
+NHAC_DINH_TINH = re.compile(r"định tính|phỏng vấn|nhóm tiêu điểm|người (?:bệnh|tham gia|đạt|không đạt)[^.;]{0,80}?"
                              r"(?: kể| nêu| cho biết)|trải nghiệm|rào cản|lý do", re.IGNORECASE)
 
 
@@ -556,7 +556,7 @@ def _q6_hon_hop(van: str) -> List[Tuple[int, str]]:
         return ra
     for ten, mau in (("Kết luận của Tóm tắt", _KET_LUAN_TOM_TAT), ("mục Kết luận", _MUC_KET_LUAN)):
         k = mau.search(van)
-        if k and k[1].strip() and "[CẦN" not in k[1] and not _NHAC_DINH_TINH.search(k[1]):
+        if k and k[1].strip() and "[CẦN" not in k[1] and not NHAC_DINH_TINH.search(k[1]):
             ra.append((van.count("\n", 0, k.start()) + 1,
                        f"{ten} không nói gì về cấu phần định tính của thiết kế hỗn hợp"))
     return ra

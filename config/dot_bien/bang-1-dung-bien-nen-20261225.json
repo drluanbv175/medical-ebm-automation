@@ -216,6 +216,30 @@
    "cu": "r\"\\b(?:o|tai|sau) (?:tuan|thang) (?:thu )?[1-9]\\d*\\b\")",
    "moi": "r\"\\b(?:tai) (?:tuan|thang) (?:thu )?[1-9]\\d*\\b\")",
    "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_nhan_biet_bien_do_sau_khi_vao"
+  },
+  {
+   "ma": "B1N-KHAC-CHUNG",
+   "chot": "[Bảng 1 đúng biến nền 26/12] ô «0 [0–0]» không kể số người có giá trị khác 0",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "                    if co_khac:\n",
+   "moi": "                    if False:\n",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_o_toan_so_0_ke_them_so_nguoi_co_gia_tri_khac"
+  },
+  {
+   "ma": "B1N-KHAC-MOT-MOC",
+   "chot": "[Bảng 1 đúng biến nền 26/12] hai trung vị đã khác nhau vẫn kể thêm số người khác 0",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "chung = min(moc) if len(moc) == 1 and not normal else None",
+   "moi": "chung = min(moc) if moc and not normal else None",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_o_toan_so_0_ke_them_so_nguoi_co_gia_tri_khac"
+  },
+  {
+   "ma": "B1N-KHAC-RONG",
+   "chot": "[Bảng 1 đúng biến nền 26/12] biến một giá trị vẫn in «khác 12: 0 người»",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "co_khac = chung is not None and any((x != chung).any() for x in cac_nhom)",
+   "moi": "co_khac = chung is not None",
+   "test": "tests/test_bang1_dung_bien_nen_20261225.py::test_o_toan_so_0_ke_them_so_nguoi_co_gia_tri_khac"
   }
  ]
 }

@@ -7,7 +7,7 @@
    "tep": "tools/bien_the_thiet_ke.py",
    "cu": "    return str(BIEN_THE.get(m, {}).get(\"bo_may\") or m)\n",
    "moi": "    return m\n",
-   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py::test_cai_tien_chat_luong_ke_thua_bo_may_its_va_them_yeu_to_squire"
   },
   {
    "ma": "QI-KE-THUA-MUC",
@@ -15,7 +15,7 @@
    "tep": "tools/bien_the_thiet_ke.py",
    "cu": "    ra[\"muc\"] = tuple(rieng.get(\"muc\") or ()) + tuple(BIEN_THE[goc][\"muc\"])\n",
    "moi": "    ra[\"muc\"] = tuple(rieng.get(\"muc\") or ())\n",
-   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py::test_cai_tien_chat_luong_ke_thua_bo_may_its_va_them_yeu_to_squire"
   },
   {
    "ma": "QI-CHUAN-SQUIRE",
@@ -23,7 +23,7 @@
    "tep": "tools/bien_the_thiet_ke.py",
    "cu": "    \"chuan_bao_cao\": (_SQUIRE,),\n",
    "moi": "    \"chuan_bao_cao\": (),\n",
-   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py::test_cai_tien_chat_luong_ke_thua_bo_may_its_va_them_yeu_to_squire"
   },
   {
    "ma": "QI-BI-DANH-SQUIRE",
@@ -31,7 +31,7 @@
    "tep": "tools/bien_the_thiet_ke.py",
    "cu": "\"squire\": \"quality_improvement\"})",
    "moi": "})",
-   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py::test_bi_danh_cai_tien_chat_luong"
   },
   {
    "ma": "QI-ICMJE",
@@ -39,7 +39,7 @@
    "tep": "tools/bien_the_thiet_ke.py",
    "cu": "BIEN_THE_CAN_KHAI_ICMJE = BIEN_THE_CAN_KHAI_ICMJE | {\"quality_improvement\"}",
    "moi": "BIEN_THE_CAN_KHAI_ICMJE = BIEN_THE_CAN_KHAI_ICMJE | set()",
-   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py::test_icmje_cai_tien_chat_luong_pi_phai_khai_phan_bo_tien_cuu"
   },
   {
    "ma": "QI-THAM-SO-BO-MAY",
@@ -47,7 +47,7 @@
    "tep": "tools/bien_the_thiet_ke.py",
    "cu": "_THAM_SO_TU_KHOI.get(bo_may(ma), ())",
    "moi": "_THAM_SO_TU_KHOI.get(ma, ())",
-   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py::test_khoi_kich_ban_dat_va_thieu_yeu_to_squire_thi_bao"
   },
   {
    "ma": "QI-CMB-CO-BO-TINH",
@@ -55,7 +55,7 @@
    "tep": "tools/co_mau_bien_the.py",
    "cu": "BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + (\"quality_improvement\",)",
    "moi": "BIEN_THE_CO_BO_TINH = BIEN_THE_CO_BO_TINH + ()",
-   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py::test_moi_bien_the_ke_thua_tro_toi_goc_co_that_khong_long_va_co_bo_tinh_khi_goc_co"
   },
   {
    "ma": "QI-CMB-GOC-TINH",
@@ -63,7 +63,7 @@
    "tep": "tools/co_mau_bien_the.py",
    "cu": "    ma = _goc(ma)\n    loi: List[str] = []\n",
    "moi": "    ma = str(ma)\n    loi: List[str] = []\n",
-   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py::test_bo_tinh_g3_cua_bien_the_ke_thua_ra_dung_so_cua_goc_va_bao_ma_da_khai"
   },
   {
    "ma": "QI-CMB-GOC-NTT",
@@ -71,7 +71,7 @@
    "tep": "tools/co_mau_bien_the.py",
    "cu": "ma_khai, ma = ma, _goc(ma)",
    "moi": "ma_khai, ma = ma, ma",
-   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py::test_bo_tinh_g3_cua_bien_the_ke_thua_ra_dung_so_cua_goc_va_bao_ma_da_khai"
   },
   {
    "ma": "QI-KHUNG-BO-MAY",
@@ -79,7 +79,7 @@
    "tep": "tools/khung_bieu_bang.py",
    "cu": "bien_the=BTTK.bo_may(bt), ghep_cap=ghep,",
    "moi": "bien_the=str(bt or \"\"), ghep_cap=ghep,",
-   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py::test_khung_de_cuong_cai_tien_chat_luong_dung_khuon_diem_thoi_gian"
   },
   {
    "ma": "QI-KB-DANG-KY",
@@ -87,7 +87,7 @@
    "tep": "tools/gia_lap_bien_the_kho.py",
    "cu": "kb[\"thuan_tap_cai_tien_cl\"] = _cai_tien_chat_luong(kb[\"thuan_tap_its\"], vi)",
    "moi": "pass",
-   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py::test_cai_tien_chat_luong_ke_thua_bo_may_its_va_them_yeu_to_squire"
   },
   {
    "ma": "QI-NGOAI-4-1",
@@ -95,7 +95,7 @@
    "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
    "cu": "        if any(khoa in bt.get(nhom, ()) for nhom in NHOM_NGOAI_4_1):\n",
    "moi": "        if False:\n",
-   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py::test_de_cuong_nop_bo_muc_dat_cho_khoi_4_1_va_in_dung_nhom"
   },
   {
    "ma": "QI-IN-TONG-QUAN",
@@ -103,7 +103,7 @@
    "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
    "cu": "    bt_tq = [x for d in dong_muc_bien_the(n, \"muc_tai_tong_quan\", gach_dau=False) for x in (d, \"\")]\n",
    "moi": "    bt_tq = []\n",
-   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py::test_chuong_de_cuong_that_in_muc_squire_o_tong_quan_can_thiep_bien_so"
   },
   {
    "ma": "QI-IN-PHOI-NHIEM",
@@ -111,7 +111,7 @@
    "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
    "cu": "        dong += dong_muc_bien_the(n, \"muc_tai_phoi_nhiem\") + [\"\"]\n",
    "moi": "        dong += [\"\"]\n",
-   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py::test_chuong_de_cuong_that_in_muc_squire_o_tong_quan_can_thiep_bien_so"
   },
   {
    "ma": "QI-IN-BIEN-SO",
@@ -119,7 +119,7 @@
    "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
    "cu": "    dong += dong_muc_bien_the(n, \"muc_tai_bien_so\")\n",
    "moi": "    dong += []\n",
-   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py::test_chuong_de_cuong_that_in_muc_squire_o_tong_quan_can_thiep_bien_so"
   },
   {
    "ma": "QI-IN-BAN-LUAN",
@@ -127,7 +127,7 @@
    "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
    "cu": "    rieng = dong_muc_bien_the(n, \"muc_tai_ban_luan\")\n",
    "moi": "    rieng = []\n",
-   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py::test_de_cuong_nop_ban_luan_co_tieu_muc_rieng_cua_thiet_ke"
   },
   {
    "ma": "QI-G7-NOI-KHOI",
@@ -135,7 +135,7 @@
    "tep": "tools/run_g7_auto.py",
    "cu": "    for k, v in _khoi_bien_the_ke_thua_g7(meta, design_code, out_dir).items():\n",
    "moi": "    for k, v in {}.items():\n",
-   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py::test_g7_noi_khoi_bien_the_ke_thua_vao_khoi_chuan_bao_cao"
   },
   {
    "ma": "QI-G7-MUC-RIENG",
@@ -143,7 +143,7 @@
    "tep": "tools/run_g7_auto.py",
    "cu": "    rieng = BTTK.muc_rieng(ma)\n",
    "moi": "    rieng = tuple(BTTK.BIEN_THE.get(ma, {}).get(\"muc\", ()))\n",
-   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py::test_g7_khoi_bien_the_ke_thua_chep_muc_rieng_va_loi_khai_tac_gia"
   },
   {
    "ma": "QI-G7-LOI-KHAI",
@@ -151,7 +151,7 @@
    "tep": "tools/run_g7_auto.py",
    "cu": "        ra[chuong] += [_dong_khai(ten, khai,\n",
    "moi": "        ra[chuong] += [_dong_khai(ten, \"\",\n",
-   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py::test_g7_khoi_bien_the_ke_thua_chep_muc_rieng_va_loi_khai_tac_gia"
   },
   {
    "ma": "QI-G7-KHOA-KHAI",
@@ -159,7 +159,7 @@
    "tep": "tools/run_g7_auto.py",
    "cu": "                         \"bien_the_bao_cao\")\n",
    "moi": "                         )\n",
-   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py::test_g7_thieu_loi_khai_thi_o_can_va_its_khong_co_khoi"
   },
   {
    "ma": "QI-K18-MUC-6",
@@ -167,7 +167,7 @@
    "tep": "tools/tieu_chi_ban_thao.py",
    "cu": "    (\"SQUIRE 2.0\", \"6\"): _g((\"gioi_thieu\", \"tom_tat\"), \"Nêu mục đích của dự án và của bài báo.\",\n",
    "moi": "    (\"SQUIRE 2.0\", \"6-tat\"): _g((\"gioi_thieu\", \"tom_tat\"), \"Nêu mục đích của dự án và của bài báo.\",\n",
-   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py::test_k18_squire_6_cham_cau_muc_tieu_van_xuoi_cua_bai_bao"
   },
   {
    "ma": "QI-MUC-RIENG",
@@ -175,7 +175,7 @@
    "tep": "tools/bien_the_thiet_ke.py",
    "cu": "    return tuple((k, n) for k, n in bt.get(\"muc\", ()) if k not in cua_goc)\n",
    "moi": "    return tuple(bt.get(\"muc\", ()))\n",
-   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py"
+   "test": "tests/test_bien_the_cai_tien_chat_luong_20261216.py::test_cai_tien_chat_luong_ke_thua_bo_may_its_va_them_yeu_to_squire"
   }
  ]
 }

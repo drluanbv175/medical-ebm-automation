@@ -1805,8 +1805,9 @@ def doan_co_mau(n: Nguon) -> List[str]:
             f"Cỡ mẫu được tính theo phương pháp Schoenfeld cho kiểm định log-rank, với α = {an} (hai phía), lực mẫu "
             f"{luc}, tỷ số rủi ro kỳ vọng HR = {_so(c.get('effect_val'))}"
             + (f" dựa trên {_hq()}" if _hq() else "")
-            + f" và tỷ lệ biến cố dự kiến trong thời gian theo dõi là {_pt(c.get('p_event'))}, tính theo hai nhóm bằng "
-            + f"nhau. Cỡ mẫu tính được là {_n(c.get('n_total'))} người.")
+            + f" và tỷ lệ biến cố dự kiến trong thời gian theo dõi là {_pt(c.get('p_event'))}"
+            + (f". {_co_mau_tinh_duoc(n, c)}" if _hai_nhom_lech(n, c) else
+               f", tính theo hai nhóm bằng nhau. Cỡ mẫu tính được là {_n(c.get('n_total'))} người."))
     elif loai in ("PREVALENCE", "PROPORTION") or c.get("precision"):
         p = c.get("prevalence") or c.get("effect_val") or 0.5
         # 24/11/2026 (đề tài đối chứng công khai): p ≠ 0,5 lấy từ y văn ⇒ in nguồn đã chốt ở G3 (prevalence_source) như
@@ -1846,6 +1847,7 @@ def doan_co_mau(n: Nguon) -> List[str]:
         cong_thuc = lam_sach(CMB.cong_thuc_viet(re.sub(r"\[CẦN[^\]]*\]\.?", "", str(c.get("formula_used") or ""))))
         dong.append(f"Cỡ mẫu được tính theo {_thuong(cong_thuc)}, với α = {an} và lực mẫu {luc}."
                     if cong_thuc else f"Cỡ mẫu: {CHAM}")
+    dong += _cau_ty_le_nhom(n, c)
     de = c.get("design_effect")
     if isinstance(de, (int, float)) and float(de) > 1:
         nguon_icc, mo_ta_icc = td.nguon(g3.get("icc_source"))
@@ -1874,6 +1876,35 @@ def doan_co_mau(n: Nguon) -> List[str]:
     return [" ".join(dong)]
 
 
+def _hai_nhom_lech(n: "Nguon", c: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Cách chia khi N của công thức chung tính theo hai nhóm không bằng nhau (26/12/2026); None ở mọi trường hợp khác,
+    gồm bộ tính của biến thể và ghép cặp cá thể (hai loại đó đã nói tỷ lệ trong câu phương pháp của mình)."""
+    import co_mau_bien_the as CMB  # noqa: PLC0415
+
+    if c.get("bien_the_co_mau") or c.get("ghep_ca_the"):
+        return None
+    chia = CMB.chia_cua_checkpoint({"design_code": n.thiet_ke, **c})
+    return chia if CMB.ty_le_nhom_dau(chia) is not None else None
+
+
+def _cau_ty_le_nhom(n: "Nguon", c: Dict[str, Any]) -> List[str]:
+    """Câu nói tỷ lệ hai nhóm mà công thức đã dùng, kèm nguồn hoặc lý do (CONSORT 2025, bản giải thích, mục 16a: phân bổ
+    không bằng nhau phải nêu lý do; STROBE 6b, 10: số chứng cho mỗi ca, tham số của phép tính)."""
+    import co_mau_bien_the as CMB  # noqa: PLC0415
+
+    chia = _hai_nhom_lech(n, c)
+    if not chia:
+        return []
+    if chia["kieu"] == "ca_chung":
+        return [f"Phép tính dùng {CMB.ve_nhom_lech(chia, n.thiet_ke)}."]
+    trich, mo_ta = n.td.nguon(n.g3.get("ty_le_nhom_source"))
+    can_cu = trich or (_thuong(mo_ta).rstrip(".") if _co(mo_ta) else CHAM)
+    if chia.get("phan_bo"):
+        return [f"Lý do phân bổ can thiệp:chứng theo tỷ lệ {':'.join(str(x) for x in chia['phan_bo'])}: {can_cu}."]
+    ten = CMB.ten_hai_nhom(n.thiet_ke)[0]
+    return [f"Tỷ lệ người thuộc {ten} dự kiến là {CMB.phan_tram(float(chia['ty_le']))}, căn cứ: {can_cu}."]
+
+
 def _co_mau_tinh_duoc(n: "Nguon", c: Dict[str, Any]) -> str:
     """Câu «Cỡ mẫu tính được là …» theo đúng cách chia N của bộ tính (`co_mau_bien_the.chia_cua_checkpoint`)."""
     import co_mau_bien_the as CMB  # noqa: PLC0415
@@ -1883,6 +1914,7 @@ def _co_mau_tinh_duoc(n: "Nguon", c: Dict[str, Any]) -> str:
     if chia.get("kieu") == "deu" and so and len(so) == 2:
         return f"Cỡ mẫu tính được là {_n(so[0])} người mỗi nhóm (tổng {_n(tong)} người)."
     ve = CMB.cau_chia(chia, tong, n.thiet_ke) if so or chia.get("kieu") == "tu_doi_chung" else ""
+    ve = re.sub(r"(?<![\d.,:])\d{4}(?![\d:]|[.,]\d)", lambda m: _n(m[0]), ve)  # cùng cách viết số với tổng: 1.498
     return f"Cỡ mẫu tính được là {_n(tong)} người" + (f" ({ve})." if ve else ".")
 
 
