@@ -1,0 +1,27 @@
+{
+ "ma": "TD-20261226-v2-169",
+ "phien_ban": 2,
+ "luc": "2026-12-26T00:33:00Z",
+ "ly_do": "Bảng 1 kể số người khác 0 khi mọi mốc tứ phân vị bằng 0 ở cả hai nhóm; đơn vị của OR ở bài ghép cặp ghi một lần",
+ "tep": [
+  "config/dot_bien/bai-ghep-cap-hiem-20261225.json",
+  "config/dot_bien/bang-1-dung-bien-nen-20261225.json",
+  "config/dot_bien/co-mau-hai-nhom-lech-20261226.json",
+  "tests/test_bai_ghep_cap_hiem_20261225.py",
+  "tests/test_bang1_dung_bien_nen_20261225.py",
+  "tests/test_g3_hai_nhom_khong_deu_20261226.py",
+  "tools/run_g7_auto.py",
+  "tools/run_stats_analysis.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "d8b87b3a90c5bd7c6e51e1dff4264f9917ab968f"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

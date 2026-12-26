@@ -1,0 +1,44 @@
+{
+ "ma": "TD-20261226-v2-175",
+ "phien_ban": 2,
+ "luc": "2026-12-26T00:33:01Z",
+ "ly_do": "Bản gửi đi: Tóm tắt đúng thứ tự (phương pháp trước Kết quả, khai báo sau Kết luận), câu số liệu nêu kết cục nào, không nhắc bảng hay hình không có trong bài, ca–thuần tập nêu chênh lệch tỷ suất (STROBE 16c); agent viết bản thảo học theo",
+ "tep": [
+  "config/dot_bien/bai-gui-trinh-bay-20261226.json",
+  "tests/test_bai_gui_trinh_bay_20261226.py",
+  "tests/test_hinh_uoc_luong_va_bai_hon_hop_20261224.py",
+  "tools/ban_nop_g7.py",
+  "tools/bang_hinh_ban_nop.py",
+  "tools/gia_lap_bien_the_kho.py",
+  "tools/gia_lap_ho_so_sau_g6.py",
+  "tools/mo_hinh_ca_thuan_tap.py",
+  "tools/run_g7_auto.py",
+  "tools/the_le_tap_chi.py",
+  "tools/tieu_chi_ban_thao.py",
+  ".claude/agents/viet-ban-thao.md",
+  "runtime/manifests/agent_source_manifest.csv",
+  "config/dot_bien/bai-ghep-cap-hiem-20261225.json",
+  "config/dot_bien/cau-dan-y-van-20261226.json",
+  "config/dot_bien/hinh-tong-hop-hon-hop-20261224.json",
+  "config/dot_bien_dinh_ky.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "adfcacfa74c99a3124df4b048243a82d98764cf0"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "8d764e9efd6dfcc73f2391f7bfd9c7158bc3defd"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "bbd9e109568202c74697f212788ac389b8dabd92"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
