@@ -1,0 +1,26 @@
+{
+ "ma": "TD-20261226-v2-178",
+ "phien_ban": 2,
+ "luc": "2026-12-26T01:12:27Z",
+ "ly_do": "Chốt đề tài tạm của bộ thử không đếm lần tạo thư mục hỏng khi exports/ chưa có, nên phép thử chạy một mình trên bản mới tải không bị đánh đỏ oan",
+ "tep": [
+  "config/dot_bien/de-tai-tam-ten-rieng-20261221.json",
+  "tests/de_tai_tam.py",
+  "tests/test_de_tai_tam_20261221.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "25cff6c32398c9b5d043298a063012fe0f94078f"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "0f6dd9842859de70918bcf3531b3abce8be142f4"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "ma": "TD-20261226-v2-179",
+ "phien_ban": 2,
+ "luc": "2026-12-26T01:12:27Z",
+ "ly_do": "238 mã đột biến của chín tệp chậm trỏ thẳng vào phép thử bắt được nó; mã nguồn, đoạn thay, số mã giữ nguyên",
+ "tep": [
+  "config/dot_bien/cai-tien-chat-luong-20261216.json",
+  "config/dot_bien/ci-giam-hang-doi-20261216.json",
+  "config/dot_bien/g5-khoa-he-20261208.json",
+  "config/dot_bien/hoan-thien-f2-f6-f7-20261221.json",
+  "config/dot_bien/khoa-he-thong-toan-dien-20261211.json",
+  "config/dot_bien/nam-truc-khoa-cong-20261210.json",
+  "config/dot_bien/trien-khai-20261216.json",
+  "config/dot_bien_dinh_ky.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "6306725dd2f7169b854be509b6520e0cd686e992"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
