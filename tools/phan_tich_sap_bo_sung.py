@@ -117,7 +117,7 @@ LOAI: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {
     "dong_thuan": (("tep_a", "tep_b", "khoa", "bien_phan_loai", "bien_dem"),
                    ("nhom_phu", "bo_cot", "so_lap", "hat_giong", "dieu_kien_a")),
     "don_bien": (("ket_cuc", "kieu_ket_cuc"), ("yeu_to_phan_loai", "yeu_to_lien_tuc", "so_lap", "hat_giong", "cum",
-                                               "don_vi", "nguong_hai_long", *_CHUNG_MO_HINH)),
+                                               "don_vi", "nguong_hai_long", "gop_muc_thua", *_CHUNG_MO_HINH)),
     "thu_tu": (("outcome", "x", "covariates", "cum", "bien_the"),
                ("x_don_vi", "phan_loai", "x_phan_loai", "z", "z_don_vi", "ma_loai_z", "nguong_gop", "gop_muc_thua",
                 "bien_thua", "mi", "kiem_po", "hat_giong", *_CHUNG_MO_HINH)),
@@ -230,6 +230,11 @@ def kiem_cau_hinh(loai: Any, ch: Any) -> List[str]:
                 loi += _kiem_bt(ch[k], f"cau_hinh.{k}")
     if "tham_chieu" in ch:
         loi += kiem_tham_chieu(loai, ch)
+    if ch.get("gop_muc_thua") is not None and "gop_muc_thua" in tuy:
+        loi += kiem_gop_muc_thua(ch["gop_muc_thua"])
+        if loai == "don_bien" and isinstance(ch["gop_muc_thua"], dict):
+            loi += [f"gop_muc_thua.{b}: không phải yếu tố phân loại của bảng đơn biến này"
+                    for b in ch["gop_muc_thua"] if b not in (ch.get("yeu_to_phan_loai") or [])]
     if "quy_tac_cum" in ch:
         if loai in LOAI_DU_QUY_TAC_CUM:
             loi += kiem_quy_tac_cum(ch["quy_tac_cum"], "cau_hinh.quy_tac_cum")
@@ -346,8 +351,6 @@ def kiem_cau_hinh(loai: Any, ch: Any) -> List[str]:
             loi.append("bien_the tuong_tac cần z và z_don_vi")
         if bt == "gop_muc" and not ch.get("nguong_gop"):
             loi.append("bien_the gop_muc cần nguong_gop (quy tắc gộp mức của SAP)")
-        if ch.get("gop_muc_thua") is not None:
-            loi += kiem_gop_muc_thua(ch["gop_muc_thua"])
         if ch.get("mi") and bt not in ("thuong", "yeu_to"):
             loi.append("mi (gán đa trị) chỉ áp cho bien_the thuong/yeu_to")
         if bt == "trong_cum" and ch.get("x_phan_loai"):
@@ -491,6 +494,10 @@ def kiem_gop_muc_thua(g: Any) -> List[str]:
             loi.append(f"gop_muc_thua.{b}: cần {{toi_thieu: số nguyên, dich: {{mã: mã đích | \"*\": mã đích}}}}")
         elif isinstance(q["toi_thieu"], bool) or not isinstance(q["toi_thieu"], int):
             loi.append(f"gop_muc_thua.{b}.toi_thieu: cần số nguyên")
+        elif any(_khoa_sap(_ma(m))[0] for m in q["dich"].values()):
+            loi.append(f"gop_muc_thua.{b}.dich: mã đích phải là số")
+        elif vong := next((c for m in q["dich"] if m != "*" and (c := _chuoi_gop(q["dich"], m))[-1] in c[:-1]), None):
+            loi.append(f"gop_muc_thua.{b}: chuỗi gộp quay vòng ({' → '.join(vong)}) — không có mức nhận cuối")
     return loi
 
 
@@ -1009,19 +1016,68 @@ def danh_dau_anh_huong(df: Any, y: str, bien: Sequence[str], phan_loai: Sequence
     return pd.Series(np.where(cook > nguong, 0, 1), index=df.index), nguong
 
 
-def gop_muc_thua_yeu_to(s: Any, toi_thieu: int, dich: Dict[str, str]) -> Tuple[Any, List[str]]:
-    """Gộp mức thưa (< toi_thieu quan sát) của một yếu tố theo ánh xạ định trước của SAP (vd học vấn 1 → 2, 7 → 6;
-    nghề nghiệp «*» → 9). Chỉ gộp mức thực sự thưa; trả (cột mới, nhật ký)."""
+def _chuoi_gop(dich: Dict[str, Any], m: str) -> List[str]:
+    """Mức `m` rồi các mức nhận kế tiếp theo quy tắc `dich`; quay vòng ⇒ mã cuối trùng một mã đứng trước."""
+    chuoi = [m]
+    while (d := dich.get(chuoi[-1], dich.get("*"))) is not None and _ma(d) != chuoi[-1]:
+        chuoi.append(_ma(d))
+        if chuoi[-1] in chuoi[:-1]:
+            break
+    return chuoi
+
+
+def anh_xa_gop_muc(s: Any, toi_thieu: int, dich: Dict[str, Any]) -> Tuple[Dict[str, str], List[str]]:
+    """({mã gốc: mã sau gộp}, nhật ký) của quy tắc gộp mức thưa (< toi_thieu quan sát) định trước trong SAP (vd học vấn
+    1 → 2, 7 → 6; nghề nghiệp «*» → 9). Chỉ đếm phân bố của chính yếu tố, không nhìn kết cục; chỉ gộp mức thực sự thưa.
+
+    26/12/2026 — gộp theo CHUỖI, từ mức ngoài cùng: quy tắc 1 → 2 → 3 thì mức 1 vào 2, mức 2 vẫn thưa thì cả hai vào 3.
+    Trước đây hai bước chạy cùng lúc nên người mức 1 nằm lại ở mã 2, một mức vẫn thưa mang nhãn của mức khác. Mức còn
+    thưa mà quy tắc không nêu mức nhận thì ghi rõ vào nhật ký."""
     gt = [_ma(v) for v in s.tolist() if not (v is None or v != v)]
     dem = {m: gt.count(m) for m in set(gt)}
-    nhat_ky, anh = [], {}
-    for m, n in sorted(dem.items(), key=lambda kv: _khoa_sap(kv[0])):
-        d = dich.get(m, dich.get("*"))
-        if n < toi_thieu and d is not None and d != m:
-            anh[m] = d
-            nhat_ky.append(f"gộp mức {m} (n = {n} < {toi_thieu}) vào {d}")
-    moi = s.map(lambda v: v if (v is None or v != v) else float(anh.get(_ma(v), _ma(v))))
-    return moi, nhat_ky
+    chuoi = {m: _chuoi_gop(dich, m) for m in dem}
+    chuoi |= {m: _chuoi_gop(dich, m) for c in list(chuoi.values()) for m in c}
+    con: Dict[str, List[str]] = {}
+    nhat_ky, thua = [], []
+    for m in sorted(chuoi, key=lambda m: (-len(chuoi[m]), _khoa_sap(m))):
+        n = dem.get(m, 0)
+        if not 0 < n < toi_thieu:
+            continue
+        if len(chuoi[m]) < 2:
+            thua.append(f"mức {m} còn n = {n} < {toi_thieu}, quy tắc không nêu mức nhận")
+            continue
+        d, gom = chuoi[m][1], con.pop(m, [])
+        dem[d], dem[m] = dem.get(d, 0) + n, 0
+        con.setdefault(d, []).extend([*gom, m])
+        nhat_ky.append(f"gộp mức {m} (n = {n} < {toi_thieu}"
+                       + (f", đã gồm mức {', '.join(gom)}" if gom else "") + f") vào {d}")
+    return {g: d for d, ds in con.items() for g in ds}, nhat_ky + thua
+
+
+def gop_muc_thua_yeu_to(s: Any, toi_thieu: int, dich: Dict[str, Any]) -> Tuple[Any, List[str]]:
+    """Một yếu tố sau khi gộp mức thưa theo `anh_xa_gop_muc`, kèm nhật ký."""
+    anh, nhat_ky = anh_xa_gop_muc(s, toi_thieu, dich)
+    return _doi_ma(s, anh), nhat_ky
+
+
+def _doi_ma(s: Any, anh: Dict[str, str]) -> Any:
+    return s.map(lambda v: v if (v is None or v != v) else float(anh.get(_ma(v), _ma(v))))
+
+
+def ap_gop_muc_thua(df: Any, ch: Dict[str, Any]) -> Tuple[Any, Dict[str, Any], Dict[str, List[str]]]:
+    """Áp `gop_muc_thua` cho mọi yếu tố khai trong cấu hình: (df, cấu hình, nhật ký). Nhóm tham chiếu đã khai mà bị gộp
+    thì mức nhận nó làm tham chiếu, ghi vào nhật ký — người của nhóm tham chiếu vẫn nằm trọn trong nhóm đó."""
+    nk: Dict[str, List[str]] = {}
+    tc = dict(ch.get("tham_chieu") or {})
+    for b, q in (ch.get("gop_muc_thua") or {}).items():
+        if b not in df.columns:
+            continue
+        anh, nk[b] = anh_xa_gop_muc(df[b], q["toi_thieu"], q["dich"])
+        df = df.assign(**{b: _doi_ma(df[b], anh)})
+        if b in tc and _ma(tc[b]) in anh:
+            nk[b].append(f"nhóm tham chiếu là mức {anh[_ma(tc[b])]} (đã nhận mức {_ma(tc[b])})")
+            tc[b] = int(float(anh[_ma(tc[b])]))
+    return df, (dict(ch, tham_chieu=tc) if tc else ch), nk
 
 
 def poisson_chia_nhom(df: Any, ch: Dict[str, Any], df_chon: Any = None) -> Dict[str, Any]:
@@ -1427,6 +1483,8 @@ def don_bien(df: Any, ch: Dict[str, Any]) -> Dict[str, Any]:
     ra: Dict[str, Any] = {"ket_cuc": yk, "kieu_ket_cuc": kieu, "yeu_to": {}}
     if ch.get("quy_tac_cum"):
         df, _cum, ra["quy_tac_cum"] = ap_quy_tac_cum(df, ch["cum"], ch["quy_tac_cum"])
+    if ch.get("gop_muc_thua"):
+        df, ch, ra["gop_muc_thua"] = ap_gop_muc_thua(df, ch)
     for f in list(ch.get("yeu_to_phan_loai") or []):
         d = df[[yk, f]].apply(pd.to_numeric, errors="coerce").dropna()
         muc = muc_xep(d[f], (ch.get("tham_chieu") or {}).get(f), f)  # nhóm tham chiếu đứng đầu
@@ -2098,13 +2156,14 @@ def kiem_tach_trong_cum(df: Any, ch: Dict[str, Any]) -> Tuple[Any, Dict[str, Any
     du = df.dropna(subset=list(dict.fromkeys([ch["outcome"], x, *ch["covariates"], cum]))).copy()
     if du.empty:
         raise TuChoi("trong_cum: không còn người nào đủ dữ liệu")
+    thieu_ma = int(df.dropna(subset=list(dict.fromkeys([ch["outcome"], x, *ch["covariates"]])))[cum].isna().sum())
     nhom = du.groupby(cum)[x]
     so_doi = int((nhom.nunique() > 1).sum())
     if not so_doi:
         raise TuChoi(f"trong_cum: `{x}` không thay đổi bên trong bất kỳ cụm `{cum}` nào — phơi nhiễm là đặc điểm của "
                      "cụm, không tách được phần trong cụm")
     return du, {"so_cum": int(nhom.ngroups), "so_cum_co_thay_doi": so_doi,
-                "so_nguoi_cum_khong_thay_doi": int((nhom.transform("nunique") <= 1).sum())}
+                "so_nguoi_cum_khong_thay_doi": int((nhom.transform("nunique") <= 1).sum()), "so_thieu_ma_cum": thieu_ma}
 
 
 def chuan_bi_r(loai: str, ch: Dict[str, Any], df: Any) -> Tuple[Dict[str, Any], Any, List[str], Dict[str, Any]]:
@@ -2128,11 +2187,9 @@ def chuan_bi_r(loai: str, ch: Dict[str, Any], df: Any) -> Tuple[Dict[str, Any], 
             nk["gop_muc"] = g
             df[ch["outcome"]] = df[ch["outcome"]].map(
                 lambda v: v if (v is None or v != v) else float(g["anh_xa"][_ma(float(v))]))
-        for b, q in (ch.get("gop_muc_thua") or {}).items():
-            if b in df.columns:
-                moi, ghi = gop_muc_thua_yeu_to(df[b], q["toi_thieu"], q["dich"])
-                df[b] = moi
-                nk.setdefault("gop_muc_thua", {})[b] = ghi
+        df, ch, gop = ap_gop_muc_thua(df, ch)
+        if gop:
+            nk["gop_muc_thua"] = gop
         if bt == "tuong_tac" and ch.get("ma_loai_z"):
             z = df[ch["z"]]
             loai_z = z.isin([float(m) for m in ch["ma_loai_z"]])

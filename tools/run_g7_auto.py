@@ -6571,6 +6571,7 @@ def _khoi_bs_don_bien(b: dict, tt: dict, gate: str) -> list[str]:
                ["Mức", "n", "Trung vị; trung bình", "Hài lòng n/N", "OR thô (95% CI)", "p"] if thu_tu else
                ["Mức", "n", "Trung vị; trung bình"])
         ra += _td_bs(f"{kc} theo từng mức của yếu tố") + _bang_md(cot, theo)
+    ra += _dong_tien_xu_ly_bs({"gop_muc_thua": b.get("gop_muc_thua")})
     if bo_cum:
         ra += [f"Số người thiếu mã cụm không vào mô hình của OR thô — {'; '.join(bo_cum)} {NHAN_DOI_CHIEU_G6}  ", ""]
     return ra + _dong_canh_bao_g6(loi, nhan="G6 không tính được") + _ghi_chu_bs(b.get("ghi_chu"))
@@ -6623,7 +6624,9 @@ def _khoi_bs_thu_tu(b: dict, tt: dict, gate: str) -> list[str]:
         lech = b.get("giua_so_trong") or {}
         ra += [f"Khác nhau giữa hai phần: tỷ số OR = {_le_g6(lech.get('uoc_luong'))} (95% CI {_ci_le_g6(lech.get('ci_95'))}), "
                f"p = {_pbs(lech.get('p'))}; phơi nhiễm thay đổi bên trong {_so_g6(kd.get('so_cum_co_thay_doi'))} trên "
-               f"{_so_g6(kd.get('so_cum'))} cụm {N}  ", ""]
+               f"{_so_g6(kd.get('so_cum'))} cụm"
+               + (f"; {_so_g6(kd['so_thieu_ma_cum'])} người thiếu mã cụm không vào phép so này"
+                  if kd.get("so_thieu_ma_cum") else "") + f" {N}  ", ""]
     elif bt == "tuong_tac":
         z, pv = f"`{_mot_dong(ch.get('z', '?'), 80)}`", b.get("diem_z") or {}
         ra = _td_bs(f"OR của {dv} tại từng giá trị của {z}; {nen}") + _bang_md(

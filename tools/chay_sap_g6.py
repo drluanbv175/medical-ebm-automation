@@ -966,6 +966,7 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None, xet_neo: bool
         loi += kiem_nguong_sap(ds, hd_so)
         loi += kiem_cum_sap(ds, hd_so)
         loi += kiem_box_tidwell_sap(ds, hd_so)
+        loi += kiem_gop_muc_don_bien_sap(ds, hd_so)
         import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
 
         bien_dt = _bien_da_khai(d)
@@ -1838,21 +1839,25 @@ def kiem_cum_sap(ds: list, sap) -> list[str]:
             continue
         if not cot and any(_KHONG_CUM_RE.search(n.casefold()) for n in neo_cua(pt)):
             continue
+        # 26/12/2026: phép tách trong cụm chỉ gồm người có mã cụm ⇒ vế «thiếu mã là cụm riêng» không có ai để áp; trước
+        # đây chốt này đòi khai còn chốt đặc tả từ chối, SAP có cả hai thì không đặc tả nào qua được
+        q_sap = {k: v for k, v in khai["quy_tac"].items()
+                 if not (k == "thieu_ma" and bo_sung and ch.get("bien_the") == "trong_cum")}
         if str(cot or "").casefold() != khai["cot"]:
             loi.append(f"{pid}: SAP khai sai số chuẩn theo cụm `{khai['cot']}` cho mô hình nhưng {noi} = "
                        f"{cot or 'trống'} — lệch SAP")
             continue
         # tên biến gắn với cụm không suy được từ chữ SAP («biến phòng khám») ⇒ so các khoá còn lại, đòi khai không rỗng
         so = {k: v for k, v in (qt or {}).items() if k != "bien_gan_cum"}
-        if khai["quy_tac"].get("kieu") and so == khai["quy_tac"] and not (qt or {}).get("bien_gan_cum"):
+        if q_sap.get("kieu") and so == q_sap and not (qt or {}).get("bien_gan_cum"):
             loi.append(f"{pid}: SAP định ước lượng của biến gắn với cụm chỉ được mô tả khi ít cụm — khai tên các biến "
                        "đó ở quy_tac_cum.bien_gan_cum")
-        if so != khai["quy_tac"]:
-            if khai["quy_tac"] and bo_sung and not _lam_duoc_quy_tac_cum(bo_sung, khai["quy_tac"]):
-                loi.append(f"{pid}: SAP định quy tắc cụm {_viet_quy_tac(khai['quy_tac'])} nhưng phân tích «{bo_sung}» "
+        if so != q_sap:
+            if q_sap and bo_sung and not _lam_duoc_quy_tac_cum(bo_sung, q_sap):
+                loi.append(f"{pid}: SAP định quy tắc cụm {_viet_quy_tac(q_sap)} nhưng phân tích «{bo_sung}» "
                            "chưa thực hiện được quy tắc này — không chạy với cách khác SAP")
             else:
-                loi.append(f"{pid}: quy tắc cụm của SAP là {_viet_quy_tac(khai['quy_tac'])} nhưng đặc tả khai "
+                loi.append(f"{pid}: quy tắc cụm của SAP là {_viet_quy_tac(q_sap)} nhưng đặc tả khai "
                            f"{_viet_quy_tac(qt)} — khai quy_tac_cum đúng SAP")
     return loi
 
@@ -1872,6 +1877,30 @@ def kiem_box_tidwell_sap(ds: list, sap) -> list[str]:
             return []
     return ["SAP nêu phép Box–Tidwell nhưng không phân tích nào của đặc tả làm phép đó — thêm phân tích loai_bo_sung "
             "«chan_doan_logistic» cho mô hình logistic hai mức"]
+
+
+#: «… phân tích đơn biến (Bảng 3.5), mức có dưới 60 phiếu được gộp …» — dấu chấm nằm giữa hai chữ số không cắt câu
+_GOP_DON_BIEN_RE = re.compile(r"đơn biến(?:[^.;]|(?<=\d)\.(?=\d)){0,160}?(?:dưới|ít hơn)\s+(\d+)\s+"
+                              r"(?:phiếu|người|quan sát|hồ sơ|ca)(?:[^.;]|(?<=\d)\.(?=\d)){0,60}?gộp")
+
+
+def kiem_gop_muc_don_bien_sap(ds: list, sap) -> list[str]:
+    """SAP §3 định ngưỡng gộp mức thưa cho bảng đơn biến thì MỌI bảng đơn biến có yếu tố phân loại phải khai
+    `gop_muc_thua` đúng ngưỡng (26/12/2026). Quy tắc này từng chỉ là lời hứa: bảng đơn biến không nhận khoá nào để gộp,
+    và không chốt nào báo."""
+    nguong = next((int(m.group(1)) for x in _dong_sap(sap, ("3",)) if (m := _GOP_DON_BIEN_RE.search(x))), None)
+    loi: list[str] = []
+    for pt in ds if nguong else []:
+        ts = pt.get("tham_so") if isinstance(pt, dict) and isinstance(pt.get("tham_so"), dict) else {}
+        ch = ts.get("cau_hinh") if isinstance(ts.get("cau_hinh"), dict) else {}
+        if ts.get("loai_bo_sung") != "don_bien" or not ch.get("yeu_to_phan_loai"):
+            continue
+        gop = ch.get("gop_muc_thua") if isinstance(ch.get("gop_muc_thua"), dict) else {}
+        khai = sorted({q.get("toi_thieu") for q in gop.values() if isinstance(q, dict)}, key=str)
+        if khai != [nguong]:
+            loi.append(f"{pt.get('id')}: SAP §3 gộp mức dưới {nguong} ở bảng đơn biến nhưng đặc tả khai "
+                       f"{'ngưỡng ' + ', '.join(map(str, khai)) if khai else 'không có gop_muc_thua'}")
+    return loi
 
 
 def _viet_quy_tac(q) -> str:
@@ -2150,6 +2179,7 @@ _NGUONG_SAP = {
 def nguong_sap(sap) -> dict[str, set[float]]:
     """{khoá đặc tả: các con số SAP định cho khoá đó}, đọc ở mọi § của hợp đồng SAP (tỷ lệ % đổi về 0–1)."""
     vb = "\n".join(_dong_sap(sap, tuple(_noi_dung(sap).get("muc") or {})))
+    vb = _GOP_DON_BIEN_RE.sub(" ", vb)  # ngưỡng gộp của bảng đơn biến có chốt riêng, không phải ngưỡng chọn mô hình
     return {k: {float(m.replace(",", ".")) / (100 if k.endswith("thieu_toi_da") else 1) for m in mau.findall(vb)}
             for k, (mau, _) in _NGUONG_SAP.items()}
 

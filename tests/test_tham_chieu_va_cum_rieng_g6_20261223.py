@@ -82,8 +82,9 @@ def test_chot_doi_chieu_sap_va_chot_dac_ta_cung_mot_cau_tra_loi(loai, quy_tac):
     """Chốt đối chiếu SAP khuyên «khai đúng SAP» thì chốt đặc tả phải nhận; đặc tả từ chối thì chốt đối chiếu phải nói
     loại này chưa làm được."""
     nhan = not any("chỉ thực hiện được" in x for x in P.kiem_cau_hinh(loai, {"cum": "ban", "quy_tac_cum": quy_tac}))
-    # mốc độc lập với mã: chỉ loại này có phép tính cho ngưỡng ít cụm
-    assert nhan is (len(quy_tac) == 1 or loai == "poisson_chia_nhom")
+    # mốc độc lập với mã: chỉ ba loại này có phép tính cho ngưỡng ít cụm (26/12/2026 thêm hai loại sau; số tính khi quy
+    # tắc chuyển về cấp người bệnh được đo ở test_tuong_quan_theo_cum_chan_doan_logistic_20261226)
+    assert nhan is (len(quy_tac) == 1 or loai in ("poisson_chia_nhom", "tuong_quan", "chan_doan_logistic"))
     assert P.lam_duoc_quy_tac_cum(loai, quy_tac) is nhan
     pt = {"id": "a", "tham_so": {"loai_bo_sung": loai, "cau_hinh": {"cum": "ban"}}}
     sap = {"cot": "ban", "quy_tac": quy_tac}
