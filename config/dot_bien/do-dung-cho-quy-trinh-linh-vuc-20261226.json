@@ -1,0 +1,69 @@
+{
+ "ghi_chu": "26/12/2026 — hai phép đo tìm sai chỗ: khoá dữ liệu trước phân tích đọc cả thứ tự bước của quy trình (TN-KQ-08); kết cục phụ «theo 6 lĩnh vực A-F» ghép với sáu biến điểm lĩnh vực (MT-15).",
+ "dot_bien": [
+  {
+   "ma": "DDC-BO-DOC-BUOC",
+   "chot": "không đọc thứ tự bước của quy trình ⇒ đề cương đã nêu vẫn bị ghi chưa đo được ⇒ đỏ",
+   "tep": "tools/tam_nguyen_tac_de_cuong.py",
+   "cu": "            if khoa and not bo:\n                return f\"{khoa}… → {truoc}. {ten[:40]}…\"\n",
+   "moi": "            if False:\n                return f\"{khoa}… → {truoc}. {ten[:40]}…\"\n",
+   "test": "tests/test_do_dung_cho_quy_trinh_linh_vuc_20261226.py"
+  },
+  {
+   "ma": "DDC-PHAN-TICH-TRUOC-KHOA-VAN-NHAN",
+   "chot": "bước phân tích đứng trước bước khoá mà vẫn nhận là đã khoá trước ⇒ xanh giả ⇒ đỏ",
+   "tep": "tools/tam_nguyen_tac_de_cuong.py",
+   "cu": "            if khoa and not bo:\n",
+   "moi": "            if khoa:\n",
+   "test": "tests/test_do_dung_cho_quy_trinh_linh_vuc_20261226.py"
+  },
+  {
+   "ma": "DDC-GOP-HAI-DANH-SACH",
+   "chot": "bước của hai danh sách khác nhau cộng thành một thứ tự ⇒ xanh giả ⇒ đỏ",
+   "tep": "tools/tam_nguyen_tac_de_cuong.py",
+   "cu": "        if dong.lstrip().startswith(\"#\") or (m and int(m.group(1)) <= truoc):\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_do_dung_cho_quy_trinh_linh_vuc_20261226.py"
+  },
+  {
+   "ma": "DDC-NHAC-KHOA-O-THAN-CAU",
+   "chot": "bước khác chỉ nhắc khoá dữ liệu ở thân câu mà được tính là bước khoá ⇒ xanh giả ⇒ đỏ",
+   "tep": "tools/tam_nguyen_tac_de_cuong.py",
+   "cu": "        if _BUOC_KHOA_RE.match(ten):\n",
+   "moi": "        if _BUOC_KHOA_RE.search(ten):\n",
+   "test": "tests/test_do_dung_cho_quy_trinh_linh_vuc_20261226.py"
+  },
+  {
+   "ma": "DDC-BO-GHEP-LINH-VUC",
+   "chot": "không ghép kết cục «theo 6 lĩnh vực A-F» với sáu biến ⇒ cảnh báo thừa ⇒ đỏ",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "        for r in _dong_theo_linh_vuc(o[\"ten\"], dong) if not o[\"bien\"] else ():\n",
+   "moi": "        for r in ():\n",
+   "test": "tests/test_do_dung_cho_quy_trinh_linh_vuc_20261226.py"
+  },
+  {
+   "ma": "DDC-LINH-VUC-THIEU-CHU-VAN-NHAN",
+   "chot": "thiếu biến của một lĩnh vực mà vẫn ghép ⇒ dữ liệu không thu mà máy báo đủ ⇒ đỏ",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "        if not khop:\n            return []\n        ra += khop\n",
+   "moi": "        if not khop:\n            continue\n        ra += khop\n",
+   "test": "tests/test_do_dung_cho_quy_trinh_linh_vuc_20261226.py"
+  },
+  {
+   "ma": "DDC-SO-LINH-VUC-KHONG-KHOP",
+   "chot": "số lĩnh vực nêu không bằng số chữ mà vẫn ghép ⇒ đỏ",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "    return ra if so == cuoi - dau + 1 else []\n",
+   "moi": "    return ra\n",
+   "test": "tests/test_do_dung_cho_quy_trinh_linh_vuc_20261226.py"
+  },
+  {
+   "ma": "DDC-TINH-CA-KET-CUC-CHINH",
+   "chot": "biến của kết cục chính bị đếm thành kết cục phụ ⇒ đỏ",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "        khop = [r for r in dong if not _trong(r.get(\"bien\")) and r.get(\"vai_tro\") != \"ket_cuc_chinh\"\n",
+   "moi": "        khop = [r for r in dong if not _trong(r.get(\"bien\"))\n",
+   "test": "tests/test_do_dung_cho_quy_trinh_linh_vuc_20261226.py"
+  }
+ ]
+}

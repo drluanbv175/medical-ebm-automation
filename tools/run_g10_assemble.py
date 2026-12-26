@@ -57,6 +57,7 @@ import g10_quality_gate as G10Q  # noqa: E402
 import gate_contract as GC  # noqa: E402  (hợp đồng DỪNG dùng chung — 4 mã thoát)
 import hon_hop as HH  # noqa: E402  (thiết kế hỗn hợp — hàng ma trận của cấu phần định tính, 17/11/2026)
 import kiem_a12_khop_bien_nhan as KA12  # noqa: E402  (mô tả A12 ↔ biên nhận — 12/11/2026)
+import lock_analysis_dataset as LAD  # noqa: E402  (câu lệnh khoá dữ liệu mẫu)
 import quet_dien_sai_kieu as QDSK  # noqa: E402  (quy ước số tiếng Việt — chốt «điền sai kiểu», 23/11/2026)
 import research_study_spec as RS  # noqa: E402
 import skill_standards as S  # noqa: E402
@@ -1032,11 +1033,7 @@ def sec_quantri_dulieu(cps, meta) -> str:
     else:
         data_lock_txt = (
             f"**Dữ liệu phân tích đã khóa:** {TAG_BS} — sau khi làm sạch trên bản "
-            "sao, dùng `python3 tools/lock_analysis_dataset.py --study <MÃ> "
-            "--clean-data <df_clean.csv> --query-log <query_log.csv> --lock-date "
-            "<YYYY-MM-DD> --approved-by <PI> --sap-version <x.y> "
-            "--confirm-deidentified --confirm-clean-copy --confirm-no-open-query "
-            "--confirm-sap-locked`.\n\n"
+            f"sao, dùng `{LAD.lenh_mau()}`.\n\n"
         )
     return (
         f"{S.de_cuong_heading('quantri_dulieu')}\n\n"

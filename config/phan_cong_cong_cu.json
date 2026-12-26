@@ -579,6 +579,10 @@
    "pham_vi": "ngoai_pham_vi",
    "ly_do": "hạ tầng CI dùng chung cho MỌI PR của repo (lâm sàng + nghiên cứu): đo tải GitHub Actions hai repo (chỉ job đã nhận runner, % thời gian chạm trần 20 job đồng thời) để đánh giá lại phương án A giảm tải CI sau 7 ngày (bác sĩ duyệt nguyên văn «Duyệt A» 21/12/2026) — không phải công cụ một nhiệm vụ G0–G10; chốt: tests/test_giam_tai_ci_20261221.py"
   },
+  "kiem_lenh_in_ra.py": {
+   "pham_vi": "ngoai_pham_vi",
+   "ly_do": "hạ tầng kiểm mã dùng chung cho MỌI công cụ của repo (lâm sàng + nghiên cứu): đọc mọi câu lệnh hệ in ra cho người dùng rồi thử cú pháp với chính công cụ đó trong khung chỉ đọc, câu sai cú pháp là đỏ — không phải công cụ một nhiệm vụ G0–G10; chốt: tests/test_kiem_lenh_in_ra_20261226.py (CI chạy mỗi PR)"
+  },
   "kiem_nhanh_truoc_day.py": {
    "pham_vi": "ngoai_pham_vi",
    "ly_do": "hạ tầng đẩy mã dùng chung cho MỌI thay đổi của repo (lâm sàng + nghiên cứu): kiểm nhanh lỗi cơ học (newline, sổ đột biến, ruff, manifest, kiểm soát thay đổi, test hệ thật) ở hook pre-push trước khi chờ CI (bác sĩ 16/12/2026) — không phải công cụ một nhiệm vụ G0–G10; chốt: tests/test_kiem_nhanh_truoc_day_20261216.py"

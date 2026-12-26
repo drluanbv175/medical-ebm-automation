@@ -1,0 +1,53 @@
+{
+ "ghi_chu": "26/12/2026 — đối chiếu R của gán đa trị (Bảng 5): dung sai của từng cận khoảng tin cậy gồm nửa đơn vị làm tròn mà Python đã ghi. Thiếu phần này, kịch bản giả lập cohort_cox trên máy có R báo «✗ LỆCH» ở bốn dòng dù hai phần mềm ra cùng số.",
+ "dot_bien": [
+  {
+   "ma": "MLT-BO-LAM-TRON",
+   "chot": "cận tỷ số không cộng phần làm tròn ⇒ hai phần mềm cùng số vẫn báo lệch ⇒ đỏ",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "    return abs(math.log(r) - math.log(py)), tol + tron / py\n",
+   "moi": "    return abs(math.log(r) - math.log(py)), tol\n",
+   "test": "tests/test_mi_lam_tron_ktc_20261226.py"
+  },
+  {
+   "ma": "MLT-KHONG-CHIA-CAN",
+   "chot": "phần làm tròn không chia cho trị số cận ⇒ cận nhỏ báo lệch giả ⇒ đỏ",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "    return abs(math.log(r) - math.log(py)), tol + tron / py\n",
+   "moi": "    return abs(math.log(r) - math.log(py)), tol + tron\n",
+   "test": "tests/test_mi_lam_tron_ktc_20261226.py"
+  },
+  {
+   "ma": "MLT-TUYEN-TINH-BO-LAM-TRON",
+   "chot": "β tuyến tính không cộng phần làm tròn ⇒ báo lệch giả ⇒ đỏ",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "        return abs(r - py), tol + tron\n",
+   "moi": "        return abs(r - py), tol\n",
+   "test": "tests/test_mi_lam_tron_ktc_20261226.py"
+  },
+  {
+   "ma": "MLT-CAN-BANG-KHONG",
+   "chot": "cận tỷ số làm tròn thành 0 vẫn lấy log ⇒ sập ⇒ đỏ",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "    if min(r, py) <= 0:\n        return abs(r - py), tron\n",
+   "moi": "    if False:\n        return abs(r - py), tron\n",
+   "test": "tests/test_mi_lam_tron_ktc_20261226.py"
+  },
+  {
+   "ma": "MLT-PR-HUONG-DUNG-SAI-HR",
+   "chot": "PR ghi bốn chữ số lẻ mà được nới như HR ba chữ số ⇒ lệch thật lọt ⇒ đỏ",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "MI_LAM_TRON = {\"PR_adj\": 0.00005, ",
+   "moi": "MI_LAM_TRON = {\"PR_adj\": 0.0005, ",
+   "test": "tests/test_mi_lam_tron_ktc_20261226.py"
+  },
+  {
+   "ma": "MLT-CI-LUON-DAT",
+   "chot": "khoảng tin cậy luôn đạt ⇒ lệch thật vượt làm tròn không bị bắt ⇒ đỏ",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "\"ci\": None if dci is None else dci <= tol_ci + 1e-9, ",
+   "moi": "\"ci\": None if dci is None else True, ",
+   "test": "tests/test_mi_lam_tron_ktc_20261226.py"
+  }
+ ]
+}

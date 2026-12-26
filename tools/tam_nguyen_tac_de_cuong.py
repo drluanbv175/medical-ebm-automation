@@ -2995,6 +2995,35 @@ _KHOA_TRUOC_PHAN_TICH_RE = re.compile(
     r"phân tích[^.\n]{0,60}(?:cơ sở dữ liệu|dữ liệu|bộ dữ liệu) đã (?:khoá|khóa)", re.IGNORECASE)
 
 
+_BUOC_QUY_TRINH_RE = re.compile(r"^\s{0,3}(\d{1,2})[.)]\s+(?:\*\*)?\s*(\S.*)$")
+_BUOC_KHOA_RE = re.compile(r"(?:khoá|khóa)\s+(?:cơ sở |bộ )?dữ liệu", re.IGNORECASE)
+_BUOC_PHAN_TICH_RE = re.compile(r"phân tích (?:số liệu|dữ liệu|thống kê)", re.IGNORECASE)
+
+
+def _khoa_truoc_phan_tich_theo_buoc(van: str) -> str:
+    """Quy trình đánh số có bước khoá dữ liệu đứng trước bước phân tích đầu tiên ⇒ trích hai bước; không có thì rỗng.
+
+    26/12/2026: có đề cương nêu hai việc đó thành hai bước liền nhau ở mục quy trình, nên phép đo chỉ tìm câu chữ ở phần
+    quản trị dữ liệu ghi «chưa chứng minh được». Chỉ xét chữ MỞ ĐẦU bước, và hai bước phải cùng một
+    danh sách (số chạy lại hoặc gặp tiêu đề ⇒ danh sách mới)."""
+    truoc, khoa, bo = 0, "", False
+    for dong in van.split("\n"):
+        m = _BUOC_QUY_TRINH_RE.match(dong)
+        if dong.lstrip().startswith("#") or (m and int(m.group(1)) <= truoc):
+            truoc, khoa, bo = 0, "", False
+        if not m:
+            continue
+        truoc = int(m.group(1))
+        ten = m.group(2).replace("*", "")
+        if _BUOC_KHOA_RE.match(ten):
+            khoa = khoa or f"{truoc}. {ten[:40]}"
+        elif _BUOC_PHAN_TICH_RE.match(ten):
+            if khoa and not bo:
+                return f"{khoa}… → {truoc}. {ten[:40]}…"
+            bo = True  # phân tích đứng trước khoá: danh sách này không chứng minh được
+    return ""
+
+
 def tn_kq_08(ctx: NguCanh) -> Optional[KetQuaDo]:
     ma, ten, p, nt = "TN-KQ-08", "Làm sạch theo luật định trước, khoá dữ liệu trước khi phân tích", "quantri_dulieu", \
         "khach_quan"
@@ -3007,6 +3036,9 @@ def tn_kq_08(ctx: NguCanh) -> Optional[KetQuaDo]:
     m = _KHOA_TRUOC_PHAN_TICH_RE.search(van)
     if m:
         return _kq(ma, ten, p, nt, XANH, ly, [f"có: «{m.group(0)[:90]}»"])
+    buoc = _khoa_truoc_phan_tich_theo_buoc(_van_tru_tltk(ctx))
+    if buoc:
+        return _kq(ma, ten, p, nt, XANH, ly, [f"có, theo thứ tự bước của quy trình: «{buoc}»"])
     return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chưa nêu khoá dữ liệu trước phân tích — chưa chứng minh được"])
 
 

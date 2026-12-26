@@ -3146,6 +3146,9 @@ def _kaplan_meier(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
 MI_M_TOI_THIEU = 10
 MI_ALPHA = 1e-4
 MI_SAN_SE = 0.01
+# Nửa đơn vị làm tròn của KTC mà run_stats_analysis.py ghi ở Bảng 5: HR, OR ba chữ số lẻ; PR, β bốn chữ số. Thiếu
+# phần này thì hai phần mềm ra CÙNG số vẫn bị báo «lệch» (26/12/2026: HR [0,984; 1,022] so với R [0,98410; 1,02160]).
+MI_LAM_TRON = {"PR_adj": 0.00005, "OR_adj": 0.0005, "HR": 0.0005, "beta": 0.00005, "PR": 0.00005}
 
 
 def dung_sai_mi(py: dict, r: dict, m_py: int, m_r: int) -> dict:
@@ -3164,6 +3167,18 @@ def dung_sai_mi(py: dict, r: dict, m_py: int, m_r: int) -> dict:
 def dung_sai_mi_diem(py: dict, r: dict, m_py: int, m_r: int) -> float:
     """Dung sai của riêng ước lượng gộp b khi SAP không cho báo sai số chuẩn (phần `tol_b` của `dung_sai_mi`)."""
     return dung_sai_mi(dict(py, se=1.0), dict(r, se=1.0), m_py, m_r)["tol_b"]
+
+
+def _lech_can(r: float, py: float, mu: bool, tol: float, tron: float) -> tuple[float, float]:
+    """Một cận KTC: (chênh, dung sai) trên thang mô hình. Dung sai cộng nửa đơn vị làm tròn của chính cận Python đó
+    (thang log: chia cho trị số cận). Cận tỷ số làm tròn thành 0 thì không lấy log được ⇒ so ngay trên thang tỷ số."""
+    import math  # noqa: PLC0415
+
+    if not mu:
+        return abs(r - py), tol + tron
+    if min(r, py) <= 0:
+        return abs(r - py), tron
+    return abs(math.log(r) - math.log(py)), tol + tron / py
 
 
 def _mi(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
@@ -3206,7 +3221,8 @@ def _mi_he_so(ten_mh: str, mi: dict, ds_py: list, rr: dict, he_so_r: dict | None
         ten_r, hr = _tim(he_so_r, v)
         if ten_r:
             da_dung.add(ten_r)
-        uoc = next((x[k] for k in ("PR_adj", "OR_adj", "HR", "beta", "PR") if k in x), None)
+        khoa = next((k for k in MI_LAM_TRON if k in x), None)
+        uoc = x[khoa] if khoa else None
         py = {"uoc_luong": uoc, "ci": x.get("CI_95"), "p": x.get("p")}
         if hr is None:
             ra.append(_khong_so(f"{ten_mh} — {v}", "R không có hệ số cùng tên", py=py))
@@ -3232,14 +3248,15 @@ def _mi_he_so(ten_mh: str, mi: dict, ds_py: list, rr: dict, he_so_r: dict | None
         q = max((math.log(x["CI_95"][1]) if mu else x["CI_95"][1]) - float(x["b"]), 0) / float(x["se"]) \
             if x.get("CI_95") else 1.96
         tol_ci = ds["tol_b"] + q * ds["tol_se_tuong_doi"] * float(x["se"])
-        bien = (lambda a: math.log(a)) if mu else (lambda a: a)
-        dci = (max(abs(bien(a) - bien(b)) for a, b in zip(hr["ci"], x["CI_95"]))
-               if _co_ci(hr.get("ci")) and _co_ci(x.get("CI_95")) else None)
+        can = ([_lech_can(float(a), float(b), mu, tol_ci, MI_LAM_TRON[khoa]) for a, b in zip(hr["ci"], x["CI_95"])]
+               if _co_ci(hr.get("ci")) and _co_ci(x.get("CI_95")) else [])
+        dci, tol_ci = max(can, key=lambda c: c[0] / c[1]) if can else (None, tol_ci)
         kiem = {"b": db <= ds["tol_b"], "se": dse <= ds["tol_se_tuong_doi"],
-                "ci": None if dci is None else dci <= tol_ci, "suy_luan": rr.get("suy_luan") == suy_py}
+                "ci": None if dci is None else dci <= tol_ci + 1e-9, "suy_luan": rr.get("suy_luan") == suy_py}
         ghi = (f"|Δb| {db:.4f} ≤ {ds['tol_b']:.4f} · |SE_R/SE_Py − 1| {dse:.3f} ≤ {ds['tol_se_tuong_doi']:.3f}"
                + (f" · |ΔKTC| {dci:.4f} ≤ {tol_ci:.4f}" if dci is not None else "")
-               + f" (c = t(1 − α/2; {ds['df']}) = {ds['c']}, α = {MI_ALPHA:g}; dung sai theo sai số Monte Carlo)")
+               + f" (c = t(1 − α/2; {ds['df']}) = {ds['c']}, α = {MI_ALPHA:g}; dung sai theo sai số Monte Carlo"
+               + " và làm tròn)")
         if not kiem["suy_luan"]:
             ghi += f" · SUY LUẬN KHÁC: Python {suy_py}, R {rr.get('suy_luan')}"
         tt = "khop" if all(v_ is not False for v_ in kiem.values()) else "lech"

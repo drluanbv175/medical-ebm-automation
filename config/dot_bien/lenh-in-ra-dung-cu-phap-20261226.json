@@ -1,0 +1,85 @@
+{
+ "ghi_chu": "26/12/2026 — mọi lệnh hệ in ra phải đúng cú pháp của công cụ được gọi; câu lệnh khoá dữ liệu dựng từ chính bộ đọc tham số.",
+ "dot_bien": [
+  {
+   "ma": "LIR-BO-KIEM-CO",
+   "chot": "không đối chiếu cờ ⇒ lệnh sai cờ vẫn được in ra ⇒ đỏ",
+   "tep": "tools/kiem_lenh_in_ra.py",
+   "cu": "            if ten != \"--help\" and not [",
+   "moi": "            if False and not [",
+   "test": "tests/test_kiem_lenh_in_ra_20261226.py"
+  },
+  {
+   "ma": "LIR-CO-CUA-LENH-ME",
+   "chot": "cờ của lệnh mẹ đứng sau lệnh con được bỏ qua ⇒ argparse từ chối mà máy báo đạt ⇒ đỏ",
+   "tep": "tools/kiem_lenh_in_ra.py",
+   "cu": "            bo = con[tu]\n            con = _lenh_con(bo)\n",
+   "moi": "            con = _lenh_con(con[tu])\n",
+   "test": "tests/test_kiem_lenh_in_ra_20261226.py"
+  },
+  {
+   "ma": "LIR-BO-CHUOI-GHEP",
+   "chot": "không đọc câu lệnh ghép từ nhiều chuỗi ⇒ phép kiểm mù với phần lớn lệnh trong mã ⇒ đỏ",
+   "tep": "tools/kiem_lenh_in_ra.py",
+   "cu": "        elif isinstance(n, ast.JoinedStr):\n",
+   "moi": "        elif False:\n",
+   "test": "tests/test_kiem_lenh_in_ra_20261226.py"
+  },
+  {
+   "ma": "LIR-CHAY-VIEC-CUA-CONG-CU",
+   "chot": "đọc tham số mà không dừng ⇒ công cụ chạy thật trong lúc kiểm ⇒ đỏ",
+   "tep": "tools/kiem_lenh_in_ra.py",
+   "cu": "        raise _DaToiThamSo(tu)\n",
+   "moi": "        gap.append(tu)\n",
+   "test": "tests/test_kiem_lenh_in_ra_20261226.py"
+  },
+  {
+   "ma": "LIR-LENH-KHOA-THIEU-XAC-NHAN",
+   "chot": "lệnh khoá dữ liệu in thiếu cờ xác nhận ⇒ khoá bị từ chối ⇒ đỏ",
+   "tep": "tools/lock_analysis_dataset.py",
+   "cu": "                     *(c for c in co if c.startswith(\"--confirm-\"))])\n",
+   "moi": "                     *(c for c in co[:14] if c.startswith(\"--confirm-\"))])\n",
+   "test": "tests/test_kiem_lenh_in_ra_20261226.py"
+  },
+  {
+   "ma": "LIR-CAPA-MA-THEO-CO",
+   "chot": "lệnh xem CAPA không nhận mã viết theo cờ ⇒ lệnh ở hòm việc hỏng ⇒ đỏ",
+   "tep": "tools/capa.py",
+   "cu": "    if tho[:1] == [\"xem\"] and \"--ma\" in tho:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_kiem_lenh_in_ra_20261226.py"
+  },
+  {
+   "ma": "LIR-GOVERNOR-LENH-CAPA",
+   "chot": "danh sách việc in lại lệnh xem CAPA bằng cờ không có ⇒ đỏ",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "f\"python3 tools/capa.py xem {d.split()[0]} --study {st}\"",
+   "moi": "f\"python3 tools/capa.py xem --study {st} --ma {d.split()[0]}\"",
+   "test": "tests/test_kiem_lenh_in_ra_20261226.py"
+  },
+  {
+   "ma": "LIR-CHAY-CONG-CU-KHONG-THAM-SO",
+   "chot": "công cụ không có tham số vẫn bị chạy ⇒ phép kiểm làm việc thật của công cụ ⇒ đỏ",
+   "tep": "tools/kiem_lenh_in_ra.py",
+   "cu": "    if not re.search(r\"\\.parse_(?:known_)?args\\(\", tep.read_text(encoding=\"utf-8\")):\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_kiem_lenh_in_ra_20261226.py"
+  },
+  {
+   "ma": "LIR-DUOC-GHI-TEP",
+   "chot": "công cụ ghi được tệp trong lúc đọc tham số ⇒ đỏ",
+   "tep": "tools/kiem_lenh_in_ra.py",
+   "cu": "        if set(str(mode)) & set(\"wax+\"):\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_kiem_lenh_in_ra_20261226.py"
+  },
+  {
+   "ma": "LIR-DUOC-CHAY-CHUONG-TRINH",
+   "chot": "công cụ gọi được chương trình khác trong lúc đọc tham số ⇒ đỏ",
+   "tep": "tools/kiem_lenh_in_ra.py",
+   "cu": "        (subprocess.Popen, \"__init__\", _cam), (os, \"system\", _cam),",
+   "moi": "        (os, \"system\", _cam),",
+   "test": "tests/test_kiem_lenh_in_ra_20261226.py"
+  }
+ ]
+}
