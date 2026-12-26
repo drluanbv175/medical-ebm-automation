@@ -381,7 +381,8 @@ def test_bo_kiem_de_cuong_nop_truyen_bien_the():
 def test_du_lieu_nguyen_van_dung_so_dong_va_giay_phep():
     assert (len(CBT.CONSORT_SW_2018_ITEMS), len(CBT.PRIOR_2022_ITEMS)) == (40, 46)
     assert len(CBT.CONSORT_CROSSOVER_2019_ITEMS) == 37
-    assert set(CBT.GIAY_PHEP) == {"CONSORT_SW", "PRIOR", "CONSORT_CROSSOVER"}
+    assert len(CBT.SAGER_2016_ITEMS) == 24
+    assert set(CBT.GIAY_PHEP) == {"CONSORT_SW", "PRIOR", "CONSORT_CROSSOVER", "SAGER"}
     assert all(G.la_cc_nhat_quan(v) for v in CBT.GIAY_PHEP.values())
     assert CBT.NGUON["CONSORT_CROSSOVER"][:3] == ("PMC6667942", "31366597", "10.1136/bmj.l4378")
     bc = {m: (p, c, v) for m, p, c, v in CBT.CONSORT_CROSSOVER_2019_ITEMS}
@@ -390,6 +391,7 @@ def test_du_lieu_nguyen_van_dung_so_dong_va_giay_phep():
     assert not any("†" in p or "†" in c for p, c, _v in bc.values())
     assert CBT.NGUON["CONSORT_SW"][:3] == ("PMC6225589", "30413417", "10.1136/bmj.k1614")
     assert CBT.NGUON["PRIOR"][:3] == ("PMC9361065", "35944924", "10.1136/bmj-2022-070849")
+    assert CBT.NGUON["SAGER"][:3] == ("PMC5793986", "29451543", "10.1186/s41073-016-0007-6")
     sw = {m: (p, c, v) for m, p, c, v in CBT.CONSORT_SW_2018_ITEMS}
     assert sw["13b"][2].startswith("For each treatment condition or allocated sequence, losses and exclusions")
     assert sw["1a"][:2] == ("Title and abstract", "Title and abstract")  # mục con dưới phần chưa có chủ đề
