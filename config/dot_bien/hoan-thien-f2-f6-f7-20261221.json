@@ -71,7 +71,7 @@
    "tep": "tools/study_readiness.py",
    "cu": "    cu = _chu_ky_cu(gate, study, d, artifacts)\n    if cu:\n",
    "moi": "    cu = _chu_ky_cu(gate, study, d, artifacts)\n    if False:\n",
-   "test": "tests/test_study_readiness_chu_ky_cu_20261221.py"
+   "test": "tests/test_study_readiness_chu_ky_cu_20261221.py::test_chu_ky_gan_ban_da_thay_hien_dong_ho_cat_khong_phai_chua_ai_ky"
   },
   {
    "ma": "SR-CHU-KY-CU-THU-HOI",
@@ -79,7 +79,7 @@
    "tep": "tools/study_readiness.py",
    "cu": "    if not isinstance(latest, dict) or latest.get(\"decision\") != \"APPROVED\":\n",
    "moi": "    if not isinstance(latest, dict):\n",
-   "test": "tests/test_study_readiness_chu_ky_cu_20261221.py"
+   "test": "tests/test_study_readiness_chu_ky_cu_20261221.py::test_ban_ghi_moi_nhat_la_thu_hoi_hoac_bat_thuong_thi_khong_bao_chu_ky_cu"
   },
   {
    "ma": "SR-CHU-KY-CU-BAM",
@@ -87,7 +87,7 @@
    "tep": "tools/study_readiness.py",
    "cu": "    return None if latest.get(\"evidence_hash\") in bam_hien_co else latest\n",
    "moi": "    return latest\n",
-   "test": "tests/test_study_readiness_chu_ky_cu_20261221.py"
+   "test": "tests/test_study_readiness_chu_ky_cu_20261221.py::test_ban_ghi_moi_nhat_la_thu_hoi_hoac_bat_thuong_thi_khong_bao_chu_ky_cu"
   },
   {
    "ma": "SR-CHU-KY-CU-NGOAI-LE",
@@ -95,7 +95,7 @@
    "tep": "tools/study_readiness.py",
    "cu": "    except Exception:  # noqa: BLE001 — không đo được ⇒ không khẳng định có chữ ký cũ\n        return None\n",
    "moi": "    except ZeroDivisionError:  # noqa: BLE001 — không đo được ⇒ không khẳng định có chữ ký cũ\n        return None\n",
-   "test": "tests/test_study_readiness_chu_ky_cu_20261221.py"
+   "test": "tests/test_study_readiness_chu_ky_cu_20261221.py::test_ban_ghi_moi_nhat_la_thu_hoi_hoac_bat_thuong_thi_khong_bao_chu_ky_cu"
   },
   {
    "ma": "NEO-SO-CAI-XOA",
@@ -175,7 +175,7 @@
    "tep": "tools/study_readiness.py",
    "cu": "    artifacts = [p for p in list(d.glob(f\"{gate}_*\")) + list(d.glob(f\"{gate.lower()}_*\")) if not _la_sao_luu(p)]\n",
    "moi": "    artifacts = [p for p in list(d.glob(f\"{gate}_*\")) + list(d.glob(f\"{gate.lower()}_*\"))]\n",
-   "test": "tests/test_study_readiness_chu_ky_cu_20261221.py"
+   "test": "tests/test_study_readiness_chu_ky_cu_20261221.py::test_tep_sao_luu_mang_byte_ky_khong_tinh_la_da_ky_va_duoc_neu_ten"
   },
   {
    "ma": "SR-SAO-LUU-CANH",
@@ -183,7 +183,7 @@
    "tep": "tools/study_readiness.py",
    "cu": "            if _la_sao_luu(p) and p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest() == bam:\n",
    "moi": "            if False:\n",
-   "test": "tests/test_study_readiness_chu_ky_cu_20261221.py"
+   "test": "tests/test_study_readiness_chu_ky_cu_20261221.py::test_tep_sao_luu_mang_byte_ky_khong_tinh_la_da_ky_va_duoc_neu_ten"
   },
   {
    "ma": "XOA-CAY-CHI-DOC",

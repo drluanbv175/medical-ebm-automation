@@ -7,7 +7,7 @@
    "tep": "tools/khoa_he_thong.py",
    "cu": "                               \".github/workflows\", \".githooks\", \"requirements.txt\", \"requirements.lock.txt\",",
    "moi": "                               \".githooks\", \"requirements.txt\", \"requirements.lock.txt\",",
-   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py::test_vung_khoa_tinh_gom_ci_hook_phu_thuoc"
   },
   {
    "ma": "KHTD-VUNG-INI",
@@ -15,7 +15,7 @@
    "tep": "tools/khoa_he_thong.py",
    "cu": "                               \"pytest.ini\", \"ruff.toml\")",
    "moi": "                               \"ruff.toml\")",
-   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py::test_vung_khoa_tinh_gom_ci_hook_phu_thuoc"
   },
   {
    "ma": "KHTD-TUONG-DOI",
@@ -23,7 +23,7 @@
    "tep": "tools/khoa_he_thong.py",
    "cu": "                ten = \".\".join(goi[:len(goi) - (n.level - 1)] + ([n.module] if n.module else []))",
    "moi": "                ten = n.module or \"\"",
-   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py::test_bao_dong_app_nhap_tuong_doi_de_quy_va_bo_tep_khong_dung"
   },
   {
    "ma": "KHTD-NHAP-TEN",
@@ -31,7 +31,7 @@
    "tep": "tools/khoa_he_thong.py",
    "cu": "            ra.extend(f\"{ten}.{a.name}\" for a in n.names if a.name != \"*\")",
    "moi": "            pass",
-   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py::test_bao_dong_app_nhap_tuong_doi_de_quy_va_bo_tep_khong_dung"
   },
   {
    "ma": "KHTD-CU-PHAP-NEM",
@@ -39,7 +39,7 @@
    "tep": "tools/khoa_he_thong.py",
    "cu": "        raise RuntimeError(f\"không phân tích được {p.relative_to(goc).as_posix()}: {type(exc).__name__}\") from exc",
    "moi": "        return []",
-   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py::test_bao_dong_app_tep_hong_cu_phap_la_nem"
   },
   {
    "ma": "KHTD-DE-QUY",
@@ -47,7 +47,7 @@
    "tep": "tools/khoa_he_thong.py",
    "cu": "                tep.add(f.relative_to(goc).as_posix())\n                hang.extend(_import_app(goc, f))",
    "moi": "                tep.add(f.relative_to(goc).as_posix())",
-   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py::test_bao_dong_app_nhap_tuong_doi_de_quy_va_bo_tep_khong_dung"
   },
   {
    "ma": "KHTD-GIT-VUNG",
@@ -55,7 +55,7 @@
    "tep": "tools/khoa_he_thong.py",
    "cu": "    bam = _git(goc, \"status\", \"--porcelain\", \"--\", *vung_khoa(goc)).splitlines()",
    "moi": "    bam = _git(goc, \"status\", \"--porcelain\", \"--\", *VUNG_KHOA).splitlines()",
-   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py::test_bang_ke_va_git_dung_vung_day_du"
   },
   {
    "ma": "KHTD-BANG-KE-VUNG",
@@ -63,7 +63,7 @@
    "tep": "tools/khoa_he_thong.py",
    "cu": "    for dong in _git(goc, \"ls-files\", \"-s\", \"--\", *vung_khoa(goc)).splitlines():",
    "moi": "    for dong in _git(goc, \"ls-files\", \"-s\", \"--\", *VUNG_KHOA).splitlines():",
-   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py::test_bang_ke_va_git_dung_vung_day_du"
   },
   {
    "ma": "KHTD-LUOT-BO-MAY",
@@ -71,7 +71,7 @@
    "tep": "tools/khoa_he_thong.py",
    "cu": "        if c is not True:\n            continue",
    "moi": "        if c is None:\n            continue",
-   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py::test_luot_thanh_cong_tren_bo_may_khac_khong_phai_bang_chung"
   },
   {
    "ma": "KHTD-LUOT-VANG",
@@ -79,7 +79,7 @@
    "tep": "tools/khoa_he_thong.py",
    "cu": "        if c is None:\n            vang += 1\n            continue",
    "moi": "        if c is None:\n            c = True",
-   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py::test_luot_commit_vang_khong_tinh_la_cung_bo_may"
   },
   {
    "ma": "KHTD-LUOT-THAT-BAI",
@@ -87,7 +87,7 @@
    "tep": "tools/khoa_he_thong.py",
    "cu": "        if x.get(\"ket\") == \"failure\":",
    "moi": "        if x.get(\"ket\") == \"failure-khong-co\":",
-   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py::test_luot_cung_bo_may_quyet_theo_ket_luan"
   },
   {
    "ma": "KHTD-LUOT-KHONG-TRON",
@@ -95,7 +95,7 @@
    "tep": "tools/khoa_he_thong.py",
    "cu": "        return _phep(nguon, CHUA_DO_TT, [f\"{mo_ta}: kết thúc",
    "moi": "        return _phep(nguon, XANH, [f\"{mo_ta}: kết thúc",
-   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py::test_luot_cung_bo_may_quyet_theo_ket_luan"
   },
   {
    "ma": "KHTD-LUOT-MOI-NHAT",
@@ -103,7 +103,7 @@
    "tep": "tools/khoa_he_thong.py",
    "cu": "    for x in sorted(luot, key=lambda x: str(x.get(\"luc\") or \"\"), reverse=True):",
    "moi": "    for x in sorted(luot, key=lambda x: str(x.get(\"luc\") or \"\")):",
-   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py::test_luot_moi_nhat_cung_bo_may_quyet_dinh"
   },
   {
    "ma": "KHTD-CHAT-LUONG",
@@ -111,7 +111,7 @@
    "tep": "tools/khoa_he_thong.py",
    "cu": "    ra[\"chat_luong\"].append(_phep_an_toan(\"lượt đột biến toàn sổ\", lambda: _do_luot_dot_bien(goc)))",
    "moi": "    pass",
-   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py::test_truc_chat_luong_co_phep_do_luot_dot_bien"
   },
   {
    "ma": "KHTD-DUONG-SO",
@@ -119,7 +119,7 @@
    "tep": "tools/khoa_he_thong.py",
    "cu": "    duong = sorted(set(vung_khoa(goc)) | {str(m.get(\"tep\")) for m in KDB.doc_so(Path(goc)) if m.get(\"tep\")})",
    "moi": "    duong = sorted(set(vung_khoa(goc)))",
-   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py::test_do_luot_dot_bien_so_ca_vung_khoa_lan_moi_tep_dich_cua_so"
   },
   {
    "ma": "KHTD-CUNG-DIFF",
@@ -127,7 +127,7 @@
    "tep": "tools/khoa_he_thong.py",
    "cu": "        raise RuntimeError(f\"git diff {sha[:8]}..HEAD: mã {r.returncode}\")\n    return r.returncode == 0",
    "moi": "        raise RuntimeError(f\"git diff {sha[:8]}..HEAD: mã {r.returncode}\")\n    return True",
-   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py::test_cung_bo_may_so_noi_dung_theo_duong"
   },
   {
    "ma": "KHTD-CUNG-VANG",
@@ -135,7 +135,7 @@
    "tep": "tools/khoa_he_thong.py",
    "cu": "                      capture_output=True, timeout=60).returncode != 0:\n        return None",
    "moi": "                      capture_output=True, timeout=60).returncode != 0:\n        return False",
-   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py::test_cung_bo_may_so_noi_dung_theo_duong"
   },
   {
    "ma": "KHTD-VET-BAM",
@@ -143,7 +143,7 @@
    "tep": "tools/khoa_he_thong.py",
    "cu": "        if ct.get(\"bam_phien_ban\") != bam_phien_ban(pb) or ct.get(\"bam_bang_ke\") != pb.get(\"bam_bang_ke\"):",
    "moi": "        if ct.get(\"bam_bang_ke\") != pb.get(\"bam_bang_ke\"):",
-   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py::test_sua_tay_phien_ban_sau_khoa_la_hong"
   },
   {
    "ma": "KHTD-VET-DUNG-MOT",
@@ -151,7 +151,7 @@
    "tep": "tools/khoa_he_thong.py",
    "cu": "        if len(ev) != 1:\n            loi.append(f\"v{so}: {len(ev)}",
    "moi": "        if len(ev) > 1:\n            loi.append(f\"v{so}: {len(ev)}",
-   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py::test_phien_ban_bia_them_khong_co_vet_la_hong"
   },
   {
    "ma": "KHTD-VET-XOA",
@@ -159,7 +159,7 @@
    "tep": "tools/khoa_he_thong.py",
    "cu": "        if e.get(\"loai\") == LOAI_SU_KIEN and (e.get(\"chi_tiet\") or {}).get(\"phien_ban\") not in so_co:",
    "moi": "        if e.get(\"loai\") == LOAI_SU_KIEN and False:",
-   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py::test_xoa_phien_ban_khoi_ban_khoa_la_hong"
   },
   {
    "ma": "KHTD-VET-MUC",
@@ -167,7 +167,7 @@
    "tep": "tools/khoa_he_thong.py",
    "cu": "        if len(ev) != 1:\n            loi.append(f\"mục thay đổi",
    "moi": "        if len(ev) > 1:\n            loi.append(f\"mục thay đổi",
-   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py::test_muc_thay_doi_ghi_tay_khong_co_vet_la_hong"
   },
   {
    "ma": "KHTD-VET-LY-DO",
@@ -175,7 +175,7 @@
    "tep": "tools/khoa_he_thong.py",
    "cu": "                or ev[0].get(\"ly_do\") != f\"{m.get('ma')}: {str(m.get('ly_do') or '')[:160]}\"):",
    "moi": "                ):",
-   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py::test_sua_muc_thay_doi_sau_khi_ghi_la_hong"
   },
   {
    "ma": "KHTD-VET-TEP",
@@ -183,7 +183,7 @@
    "tep": "tools/khoa_he_thong.py",
    "cu": "        if (ct.get(\"phien_ban\") != m.get(\"phien_ban\") or ct.get(\"tep\") != m.get(\"tep\")",
    "moi": "        if (ct.get(\"phien_ban\") != m.get(\"phien_ban\")",
-   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py::test_sua_muc_thay_doi_sau_khi_ghi_la_hong"
   },
   {
    "ma": "KHTD-VET-BAT-BUOC",
@@ -191,7 +191,7 @@
    "tep": "tools/khoa_he_thong.py",
    "cu": "        if bat_buoc:\n            return [\"mất vết",
    "moi": "        if False:\n            return [\"mất vết",
-   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py::test_mat_vet_khi_danh_gia_day_du_la_hong_checkout_ci_chi_ghi_chu"
   },
   {
    "ma": "KHTD-DANH-GIA-BAT-BUOC",
@@ -199,7 +199,7 @@
    "tep": "tools/khoa_he_thong.py",
    "cu": "    td = kiem_thay_doi(goc, nguon=n, doi_vet_bat_buoc=True)",
    "moi": "    td = kiem_thay_doi(goc, nguon=n, doi_vet_bat_buoc=False)",
-   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py::test_mat_vet_khi_danh_gia_day_du_la_hong_checkout_ci_chi_ghi_chu"
   },
   {
    "ma": "KHTD-VET-CHUOI",
@@ -207,7 +207,7 @@
    "tep": "tools/khoa_he_thong.py",
    "cu": "    if not nguyen:\n        return [f\"vết kiểm toán hệ thống hỏng",
    "moi": "    if False:\n        return [f\"vết kiểm toán hệ thống hỏng",
-   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py::test_vet_hong_chuoi_la_hong"
   },
   {
    "ma": "KHTD-VET-THU-TU",
@@ -215,7 +215,7 @@
    "tep": "tools/khoa_he_thong.py",
    "cu": "        if so != i:\n            loi.append(f\"phiên bản thứ {i}",
    "moi": "        if False:\n            loi.append(f\"phiên bản thứ {i}",
-   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py::test_dao_thu_tu_phien_ban_la_hong"
   },
   {
    "ma": "KHTD-VET-HONG",
@@ -223,7 +223,7 @@
    "tep": "tools/khoa_he_thong.py",
    "cu": "    if loi_vet:\n        return {\"trang_thai\": \"HONG\"",
    "moi": "    if False:\n        return {\"trang_thai\": \"HONG\"",
-   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py::test_sua_tay_phien_ban_sau_khoa_la_hong"
   }
  ]
 }
