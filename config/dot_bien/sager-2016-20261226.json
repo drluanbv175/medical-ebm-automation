@@ -482,6 +482,70 @@
    "test": "tests/test_sager_2016_20261226.py::test_cau_ban_luan_khong_noi_qua_dieu_g6_da_lam"
   },
   {
+   "ma": "SG-KHONG-SO-VAN-NEU-SO",
+   "chot": "[SAGER 26/12] không so sánh được thì vẫn đặt số của nam cạnh số của nữ",
+   "tep": "tools/gioi_tinh_sager.py",
+   "cu": "\"ly_do\": str(ly_do[0]), \"uoc_luong\": ra}",
+   "moi": "\"ly_do\": str(ly_do[0])}",
+   "test": "tests/test_sager_2016_20261226.py::test_khong_so_duoc_van_dat_so_cua_nam_canh_so_cua_nu"
+  },
+  {
+   "ma": "SG-HIEU-THO",
+   "chot": "[SAGER 26/12] hiệu số trung bình thô nêu được dù chỉ mục không kèm khoảng tin cậy",
+   "tep": "tools/gioi_tinh_sager.py",
+   "cu": "    if (tho := (ul.get(\"md_tho\") or {}).get(\"uoc_luong\")) is not None:",
+   "moi": "    if (tho := None) is not None:",
+   "test": "tests/test_sager_2016_20261226.py::test_khong_so_duoc_van_dat_so_cua_nam_canh_so_cua_nu"
+  },
+  {
+   "ma": "SG-KHONG-SO-LOI-VAN",
+   "chot": "[SAGER 26/12] kế hoạch có định trước phép so sánh thì không viết là không định trước",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "GTS.cau_mo_ta_rieng(so, dinh_truoc=tg.get(\"cach\") == \"khong_so\")",
+   "moi": "GTS.cau_mo_ta_rieng(so)",
+   "test": "tests/test_sager_2016_20261226.py::test_khong_so_duoc_van_dat_so_cua_nam_canh_so_cua_nu"
+  },
+  {
+   "ma": "SG-MOT-LOAI",
+   "chot": "[SAGER 26/12] chỉ nêu một loại ước lượng của hiệu quả",
+   "tep": "tools/gioi_tinh_sager.py",
+   "cu": "            if nam[do][2] in (\"\", loai):",
+   "moi": "            if True:",
+   "test": "tests/test_sager_2016_20261226.py::test_chi_neu_mot_loai_uoc_luong_loai_theo_ke_hoach"
+  },
+  {
+   "ma": "SG-THEO-KE-HOACH-TRUOC",
+   "chot": "[SAGER 26/12] ước lượng theo kế hoạch đứng trước số thô",
+   "tep": "tools/gioi_tinh_sager.py",
+   "cu": "    for h in sorted(hang, key=SPN._hang_uu_tien):",
+   "moi": "    for h in sorted(hang, key=lambda r: -SPN._hang_uu_tien(r)):",
+   "test": "tests/test_sager_2016_20261226.py::test_chi_neu_mot_loai_uoc_luong_loai_theo_ke_hoach"
+  },
+  {
+   "ma": "SG-GHEP-CAP",
+   "chot": "[SAGER 26/12] nhiều kết cục thì ghép nam với nữ của cùng một kết cục",
+   "tep": "tools/gioi_tinh_sager.py",
+   "cu": "    return [(_ten(x), x, theo[_ten(x)]) for x in nam if _ten(x) in theo]",
+   "moi": "    return [(_ten(x), x, y) for x, y in zip(nam, nu)]",
+   "test": "tests/test_sager_2016_20261226.py::test_nhieu_ket_cuc_thi_ghep_dung_cap"
+  },
+  {
+   "ma": "SG-KHONG-CHAY-KHONG-LAY-SO",
+   "chot": "[SAGER 26/12] phân tích không chạy thì không lấy số",
+   "tep": "tools/gioi_tinh_sager.py",
+   "cu": "if x.get(\"trang_thai\") == \"DA_CHAY\" and isinstance(x.get(\"uoc_luong\"), Mapping) else {}",
+   "moi": "if isinstance(x.get(\"uoc_luong\"), Mapping) else {}",
+   "test": "tests/test_sager_2016_20261226.py::test_khong_so_duoc_thi_neu_dung_ly_do"
+  },
+  {
+   "ma": "SG-BT-NOI-KHONG-CO",
+   "chot": "[SAGER 26/12] nói rõ không có kết quả của nữ thì không đòi số của nữ",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "(?:không|chưa) (?:có|đủ) (?:kết quả|ước lượng|số liệu)[^",
+   "moi": "(?:không|chưa) (?:xx) (?:kết quả|ước lượng|số liệu)[^",
+   "test": "tests/test_sager_2016_20261226.py::test_so_lieu_cua_tung_gioi_phai_dung_canh_gioi_do"
+  },
+  {
    "ma": "SG-RL-TRUOC-PHAN-BO",
    "chot": "[SAGER 26/12] hộp trước phân bổ không phải người rút lui của nhóm",
    "tep": "tools/gioi_tinh_sager.py",

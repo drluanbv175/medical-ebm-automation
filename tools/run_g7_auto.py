@@ -2180,25 +2180,26 @@ def _theo_gioi_g7(out_dir: Path) -> dict:
 
 
 def khoi_mo_ta_theo_gioi_g7(out_dir: Path) -> list[str]:
-    """Đoạn cuối phần phân nhóm khi SAP §7 không định trước phép so sánh (26/12/2026, SAGER 2016 B1.7): hai ước lượng của
-    nam và nữ cạnh nhau, và câu nói chúng chỉ để mô tả. Trước đó người đọc phải tự ghép hai khối số cách nhau cả trang rồi
-    tự suy ra có khác biệt hay không. Số chép từ chỉ mục G6, tự kiểm nguyên văn như mọi số khác; SAP có định trước phép so
-    sánh, hoặc không phân nhóm theo giới tính ⇒ []."""
+    """Đoạn cuối phần phân nhóm khi không có phép so sánh nam với nữ — SAP §7 không định trước, hoặc số liệu không cho làm
+    (26/12/2026, SAGER 2016 B1.7): hai ước lượng của nam và nữ cạnh nhau, và câu nói chúng chỉ để mô tả. Trước đó người đọc
+    phải tự ghép hai khối số cách nhau cả trang rồi tự suy ra có khác biệt hay không. Số chép từ chỉ mục G6, tự kiểm nguyên
+    văn như mọi số khác; đã có phép so sánh, hoặc không phân nhóm theo giới tính ⇒ []."""
     import gioi_tinh_sager as GTS  # noqa: PLC0415
 
-    do = _theo_gioi_g7(out_dir).get("uoc_luong") or {}
+    tg = _theo_gioi_g7(out_dir)
+    do = tg.get("uoc_luong") or {}
 
     def _so(ten: str, v: tuple) -> str:
         phan_tram = ten.startswith("tỷ lệ")
         le, dv = (1, "%") if phan_tram else (3, "")
-        return f"{_le_g6(v[0], le)}{dv} (95% CI {_ci_le_g6(v[1], le)}{dv})"
+        return f"{_le_g6(v[0], le)}{dv}" + (f" (95% CI {_ci_le_g6(v[1], le)}{dv})" if v[1] else "")
 
     so = [(ten, _so(ten, nam), _so(ten, nu)) for ten, (nam, nu) in do.items()]
     lech = kiem_so_trich_g6(" ".join(x for d in so for x in d[1:]), json.dumps(do, ensure_ascii=False))
     if lech:
         return ["", f"[CẦN THỐNG KÊ VIÊN — tự kiểm: số theo giới tính không có nguyên văn trong {TEP_SAP_KET_QUA_G6}: "
                     f"{', '.join(lech[:6])}]  "]
-    van = hien_so_g6(GTS.cau_mo_ta_rieng(so))
+    van = hien_so_g6(GTS.cau_mo_ta_rieng(so, dinh_truoc=tg.get("cach") == "khong_so"))
     return ["", f"{van} {NHAN_DOI_CHIEU_G6}  "] if van else []
 
 

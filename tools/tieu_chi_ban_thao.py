@@ -1976,12 +1976,13 @@ _SG_LAN_LUOT = (rf"^(?!\s*\|)(?=[^\n]*?(?:lần lượt|tương ứng|respective
 def _sg_so_lieu(gioi: str, kia: str, ten_kia: str) -> str:
     """Số liệu kết quả của một giới: số đứng cạnh giới đó trong câu văn mà không bị giới kia xen giữa («chênh lệch giữa
     nam và nữ là 1,2» chưa phải số của nam hay của nữ), hoặc hàng bảng kết quả của giới đó; hàng «Giới: nam, n (%)» của
-    bảng đặc điểm chỉ là cơ cấu mẫu. 26/12/2026: tên phân tích «… ở nam và ở nữ, n = 900» từng được tính là số liệu của
-    cả hai giới."""
+    bảng đặc điểm chỉ là cơ cấu mẫu. Nói thẳng «không có kết quả của phân nhóm nữ» cũng đủ: lý do và hệ quả là việc của
+    B1.8b, B1.8c. 26/12/2026: tên phân tích «… ở nam và ở nữ, n = 900» từng được tính là số liệu của cả hai giới."""
     gan = rf"(?:(?!{kia})[^\n]){{0,80}}?"
     rieng = "".join(f"(?<!{t} {noi})" for t in (ten_kia, f"{ten_kia} giới") for noi in _SG_NOI_CAP) + gioi
     return (rf"^(?!\s*\|)(?=[^\n]*?(?:{_SG_KTC}))[^\n]*?(?:{rieng}{gan}{_SG_SO}|{_SG_SO}{gan}{rieng})|{_SG_LAN_LUOT}|"
-            rf"^\s*\|(?!\s*[*`]*(?:giới|gioi|sex|gender))[^|\n]*?{gioi}[^|\n]*\|[^\n]*?\d")
+            rf"^\s*\|(?!\s*[*`]*(?:giới|gioi|sex|gender))[^|\n]*?{gioi}[^|\n]*\|[^\n]*?\d|"
+            rf"(?:không|chưa) (?:có|đủ) (?:kết quả|ước lượng|số liệu)[^.;|\n]{{0,60}}?{rieng}")
 
 
 GIOI_XA_HOI = (r"bản dạng giới|vai trò giới|chuẩn mực giới|định kiến giới|bất bình đẳng giới|"

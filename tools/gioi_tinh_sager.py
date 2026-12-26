@@ -19,6 +19,7 @@ nào thiếu. Cần bác sĩ kiểm chứng.
 
 from __future__ import annotations
 
+import math
 import re
 import sys
 import unicodedata
@@ -251,8 +252,10 @@ def theo_gioi(cm: Any, ten_muc: Callable[[str, str], str]) -> Dict[str, Any]:
 
       {"cach": "so_sanh", "khac": bool}     có phép so sánh nam với nữ mà SAP §7 định trước;
       {"cach": "hieu_nang", "khac": bool}   một mô hình dự báo, hiệu năng đo riêng ở nam và nữ kèm chênh lệch;
-      {"cach": "khong_so", "ly_do": …}      SAP định trước mà số liệu không cho so sánh;
-      {"cach": "mo_ta", "uoc_luong": {thước đo: (của nam, của nữ)}}   SAP chỉ mô tả riêng từng giới tính.
+      {"cach": "khong_so", "ly_do": …, "uoc_luong": …}   SAP định trước mà số liệu không cho so sánh;
+      {"cach": "mo_ta", "uoc_luong": …}     SAP chỉ mô tả riêng từng giới tính.
+
+    `uoc_luong` = {thước đo: (của nam, của nữ)}: những số cùng thước đo mà cả nam và nữ đều có.
 
     Không có phân nhóm theo giới tính ⇒ {}."""
     import so_sanh_phan_nhom as SPN  # noqa: PLC0415
@@ -281,30 +284,65 @@ def theo_gioi(cm: Any, ten_muc: Callable[[str, str], str]) -> Dict[str, Any]:
     ly_do = [k.get("ly_do") for k in kh.get("khong_so") or [] if ma & {str(i) for i in k.get("id") or []}]
     ly_do += [x.get("ly_do") or "có phân tích không chạy được" for x in tat_ca if x.get("trang_thai") != "DA_CHAY"]
     ly_do += ["chỉ có số liệu của một giới tính"] if len(rieng) < 2 else []
-    if ly_do:
-        return {"cach": "khong_so", "ly_do": str(ly_do[0])}
     ra: Dict[str, Tuple[Any, Any]] = {}
-    for nam, nu in zip(*(map(_uoc_luong_mo_ta, rieng[g]) for g in HAI)):
-        for do in nam.keys() & nu.keys():
-            ra.setdefault(do, (nam[do], nu[do]))
+    for ket_cuc, x_nam, x_nu in _cap_nam_nu(*(rieng.get(g) or [] for g in HAI)):
+        nam, nu = _uoc_luong_rieng(x_nam), _uoc_luong_rieng(x_nu)
+        chung = [do for do in nam if do in nu]
+        # hiệu quả, mối liên quan: chỉ nêu MỘT loại ước lượng, loại theo kế hoạch đứng trước số thô
+        loai = next((nam[do][2] for do in chung if nam[do][2]), "")
+        for do in chung:
+            if nam[do][2] in ("", loai):
+                ra[do + (f" ({ket_cuc})" if ket_cuc else "")] = (nam[do][:2], nu[do][:2])
+    if ly_do:
+        return {"cach": "khong_so", "ly_do": str(ly_do[0]), "uoc_luong": ra}
     return {"cach": "mo_ta", "uoc_luong": ra}
 
 
-def _uoc_luong_mo_ta(x: Mapping[str, Any]) -> Dict[str, Tuple[Any, Any]]:
-    """{thước đo: (ước lượng, khoảng tin cậy 95%)} của một phân nhóm chỉ mô tả; tỷ lệ ở chỉ mục G6 đã là phần trăm."""
-    ul = x.get("uoc_luong") if isinstance(x.get("uoc_luong"), Mapping) else {}
-    ra = {f"tỷ lệ `{t.get('cot')}`": (t.get("ty_le"), t.get("ci_95")) for t in ul.get("ty_le") or []}
-    ra["AUC"] = tuple((ul.get("chan_doan") or {}).get(k) for k in ("auc", "ci_95"))
-    ra["độ chệch giữa hai phép đo"] = tuple((ul.get("dong_thuan") or {}).get(k) for k in ("do_chech", "ci_95"))
-    return {k: v for k, v in ra.items() if v[0] is not None and v[1] and None not in v[1]}
+def _cap_nam_nu(nam: List[Mapping[str, Any]], nu: List[Mapping[str, Any]]) \
+        -> List[Tuple[str, Mapping[str, Any], Mapping[str, Any]]]:
+    """[(kết cục, phân tích của nam, phân tích của nữ)]: mỗi giới tính một phân tích thì ghép thẳng, kết cục để rỗng;
+    nhiều phân tích thì ghép theo phần tên còn lại sau khi bỏ giới tính («nam — biến cố bất lợi»)."""
+    import so_sanh_phan_nhom as SPN  # noqa: PLC0415
+    import tieu_chi_chuan_de_cuong as TC  # noqa: PLC0415
+
+    if len(nam) == len(nu) == 1:
+        return [("", nam[0], nu[0])]
+
+    def _ten(x: Mapping[str, Any]) -> str:
+        return re.sub(rf"{TC._NAM}|{TC._NU}", "", SPN.ten_muc(dict(x)), flags=re.IGNORECASE).strip(" ,;:–—-")
+
+    theo = {_ten(x): x for x in nu}
+    return [(_ten(x), x, theo[_ten(x)]) for x in nam if _ten(x) in theo]
 
 
-def cau_mo_ta_rieng(so: Iterable[Tuple[str, str, str]]) -> str:
-    """Hai câu cuối phần phân nhóm khi SAP không định trước phép so sánh: ước lượng của nam và nữ cạnh nhau, và cách
-    đọc. `so`: (tên thước đo, số của nam đã định dạng, số của nữ đã định dạng)."""
+def _uoc_luong_rieng(x: Mapping[str, Any]) -> Dict[str, Tuple[Any, Any, str]]:
+    """{thước đo: (ước lượng, khoảng tin cậy 95%, loại)} của một phân nhóm đã chạy; loại rỗng là số mô tả, còn lại là
+    ước lượng hiệu quả hoặc mối liên quan. Tỷ lệ ở chỉ mục G6 đã là phần trăm; hiệu thô ở chỉ mục không kèm khoảng tin
+    cậy (khoảng đó in ở khối của chính phân nhóm)."""
+    import so_sanh_phan_nhom as SPN  # noqa: PLC0415
+
+    ul = x.get("uoc_luong") if x.get("trang_thai") == "DA_CHAY" and isinstance(x.get("uoc_luong"), Mapping) else {}
+    ra = {f"tỷ lệ `{t.get('cot')}`": (t.get("ty_le"), t.get("ci_95"), "") for t in ul.get("ty_le") or []}
+    ra["AUC"] = (*((ul.get("chan_doan") or {}).get(k) for k in ("auc", "ci_95")), "")
+    ra["độ chệch giữa hai phép đo"] = (*((ul.get("dong_thuan") or {}).get(k) for k in ("do_chech", "ci_95")), "")
+    ra = {k: v for k, v in ra.items() if v[0] is not None and v[1] and None not in v[1]}
+    hang = [h for h in SPN._hang({**x, "uoc_luong": ul}) if all(map(math.isfinite, (h["uoc_luong"], *h["ci_95"])))]
+    for h in sorted(hang, key=SPN._hang_uu_tien):
+        loai = f"{h['thuoc_do']} {h['mo_hinh'][:1].lower()}{h['mo_hinh'][1:]}"
+        ra[loai + (f" ({h['cap']})" if h["cap"] else "")] = (h["uoc_luong"], h["ci_95"], loai)
+    if (tho := (ul.get("md_tho") or {}).get("uoc_luong")) is not None:
+        ra["hiệu số trung bình thô"] = (tho, None, "thô")
+    return ra
+
+
+def cau_mo_ta_rieng(so: Iterable[Tuple[str, str, str]], dinh_truoc: bool = False) -> str:
+    """Hai câu cuối phần phân nhóm khi không có phép so sánh: số của nam và nữ cạnh nhau, và cách đọc. `so`: (tên thước
+    đo, số của nam đã định dạng, số của nữ đã định dạng); `dinh_truoc`: SAP có định trước phép so sánh mà số liệu không
+    cho làm (câu nêu lý do đã đứng ngay trước)."""
     cau = "; ".join(f"{ten} là {nam} ở nam và {nu} ở nữ" for ten, nam, nu in so)
-    return (f"Theo giới tính, {cau}. Kế hoạch phân tích không định trước phép so sánh giữa nam và nữ, nên các ước "
-            "lượng này chỉ để mô tả, chưa đủ để kết luận có khác biệt hay không.") if cau else ""
+    vi = "Các" if dinh_truoc else "Kế hoạch phân tích không định trước phép so sánh giữa nam và nữ, nên các"
+    return (f"Theo giới tính, {cau}. {vi} ước lượng này chỉ để mô tả, chưa đủ để kết luận có khác biệt hay "
+            "không.") if cau else ""
 
 
 def cau_ap_dung(tg: Mapping[str, Any]) -> str:

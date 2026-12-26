@@ -274,6 +274,8 @@ def test_bo_tung_cau_bai_bao_thi_dung_muc_do_thieu(bo):
     ("Tỷ lệ đạt đích là 12/40 ở nam.", "", ["nữ"]),
     ("Tỷ lệ ở nam và nữ lần lượt là 46,4% (95% CI 40,9–52,0%) và 54,1% (95% CI 45,3–62,7%).", "", []),
     ("Chênh lệch giữa nam và nữ lần lượt là 1,2 và 1,5 ở hai lần đo.", "", ["nam", "nữ"]),
+    ("Tỷ lệ đạt đích là 12/40 ở nam; không có kết quả của phân nhóm nữ vì dưới 10 người.", "", []),
+    ("Không có khác biệt về kết quả giữa nam và nữ.", "", ["nam", "nữ"]),
 ])
 def test_so_lieu_cua_tung_gioi_phai_dung_canh_gioi_do(nam, nu, thieu):
     kq = _cham(_bai(**{"B1.7a nam": nam, "B1.7a nữ": nu}), che_do="ban_thao")
@@ -553,7 +555,7 @@ def test_g6_da_lam_gi_voi_nam_va_nu():
 
 def test_khong_so_duoc_thi_neu_dung_ly_do():
     loi = [MO_TA[0], {**_ty_le("NC_nu", 0, 0, 0, "KHONG_CHAY_THEO_SAP"), "ly_do": "chỉ có 4 người"}]
-    assert GTS.theo_gioi({"phan_tich": loi}, _nhan) == {"cach": "khong_so", "ly_do": "chỉ có 4 người"}
+    assert GTS.theo_gioi({"phan_tich": loi}, _nhan) == {"cach": "khong_so", "ly_do": "chỉ có 4 người", "uoc_luong": {}}
     assert GTS.theo_gioi({"phan_tich": MO_TA[:1]}, _nhan)["ly_do"] == "chỉ có số liệu của một giới tính"
     kh = {"khong_so": [{"id": ["NC_nam", "NC_nu"], "ly_do": "khoảng tin cậy không dùng được"}]}
     assert GTS.theo_gioi({"phan_tich": MO_TA, "phan_nhom": kh}, _nhan)["ly_do"] == "khoảng tin cậy không dùng được"
@@ -628,6 +630,42 @@ def test_ket_qua_mo_ta_hai_gioi_dung_canh_nhau(tmp_path, monkeypatch):
     assert "là 46,4% (95% CI 40,9–52,0%) ở nam và 54,1% (95% CI 45,3–62,7%) ở nữ" in van
     assert "không định trước phép so sánh" in van and "[CẦN THỐNG KÊ" not in van
     assert G7.khoi_mo_ta_theo_gioi_g7(_g7(tmp_path, monkeypatch, _ket((0.67, 0.46, 0.98)))) == []
+
+
+def _md(ma: str, tho: float, co_mo_hinh: bool) -> dict:
+    x = _pr(ma, 1.0, 1.0, 1.0)
+    mh = {"da_bien": {"variable": "nhom", "beta": -4.271, "CI_95": [-7.606, -0.936], "p": 0.013}} if co_mo_hinh else {}
+    return {**x, "uoc_luong": {"n_total": 18, "md_tho": {"uoc_luong": tho, "p": 0.09}, **mh}}
+
+
+def test_khong_so_duoc_van_dat_so_cua_nam_canh_so_cua_nu(tmp_path, monkeypatch):
+    """Giả lập bắt chéo 26/12/2026: nhóm nữ 18 người không đủ cho mô hình hiệu chỉnh nên bài chỉ nói «không so sánh
+    được», số của nam và nữ nằm ở hai khối cách nhau."""
+    ly_do = "không có ước lượng β hiệu chỉnh ở phân nhóm nữ"
+    cm = {"phan_tich": [_md("NC_nam", -4.268, True), _md("NC_nu", -4.278, False)],
+          "phan_nhom": {"khong_so": [{"id": ["NC_nam", "NC_nu"], "bien": "gioi", "ly_do": ly_do}]}}
+    van = " ".join(G7.khoi_mo_ta_theo_gioi_g7(_g7(tmp_path, monkeypatch, cm)))
+    assert "hiệu số trung bình thô là -4,268 ở nam và -4,278 ở nữ. Các ước lượng này chỉ để mô tả" in van
+    assert "không định trước" not in van, "kế hoạch có định trước phép so sánh"
+    assert "B1.7a" not in _dem(_cham(_bai(**{"B1.7a nam": van, "B1.7a nữ": ""}), che_do="ban_thao"), *THIEU)
+
+
+def test_chi_neu_mot_loai_uoc_luong_loai_theo_ke_hoach():
+    ds = [_pr("NC_nam", 0.88, 0.71, 1.08), _pr("NC_nu", 0.67, 0.46, 0.98)]
+    for x in ds:
+        x["uoc_luong"]["or_tho"] = {"uoc_luong": 0.5, "ci_95": [0.3, 0.8], "p": 0.01}
+    assert GTS.theo_gioi({"phan_tich": ds}, _nhan)["uoc_luong"] == {
+        "PR hiệu chỉnh": ((0.88, [0.71, 1.08]), (0.67, [0.46, 0.98]))}
+    ds[1]["uoc_luong"].pop("poisson_pr")
+    assert list(GTS.theo_gioi({"phan_tich": ds}, _nhan)["uoc_luong"]) == ["OR thô"], "nữ chỉ có số thô thì so số thô"
+
+
+def test_nhieu_ket_cuc_thi_ghep_dung_cap():
+    ds = [{**_ty_le("NC_nam", 46.4, 40.9, 52.0), "mo_ta": "Nhóm nhỏ tiền định: nam — đạt đích"},
+          {**_ty_le("NC_nam", 10.1, 7.0, 14.0), "mo_ta": "Nhóm nhỏ tiền định: nam — nhập viện"},
+          {**_ty_le("NC_nu", 12.5, 8.0, 19.0), "mo_ta": "Nhóm nhỏ tiền định: nữ — nhập viện"}]
+    assert GTS.theo_gioi({"phan_tich": ds}, _nhan)["uoc_luong"] == {
+        "tỷ lệ `dat` (nhập viện)": ((10.1, [7.0, 14.0]), (12.5, [8.0, 19.0]))}, "không ghép «đạt đích» với «nhập viện»"
 
 
 def test_ket_qua_cua_ban_du_lieu_cu_khong_duoc_dien_giai(tmp_path, monkeypatch):
