@@ -267,6 +267,28 @@ def _diem_ket_cuc_phu(ten: str, r: Mapping[str, str]) -> float:
     return phan if r.get("vai_tro") == "ket_cuc_phu" and phan >= 0.6 else 0.0
 
 
+_NHOM_LINH_VUC_RE = re.compile(
+    r"(\d{1,2})\s+(lĩnh vực|khía cạnh|thành phần|cấu phần|miền)\s+([A-Z])\s*[-–—]\s*([A-Z])\b")
+
+
+def _dong_theo_linh_vuc(ten: str, dong: Sequence[Mapping[str, str]]) -> List[Mapping[str, str]]:
+    """Kết cục viết «theo 6 lĩnh vực A-F» ⇒ sáu dòng «… lĩnh vực A …» tới «… lĩnh vực F …»; thiếu một chữ, hoặc số nêu
+    không bằng số chữ, thì trả rỗng để người đọc đối chiếu (26/12/2026: có bộ biến số đủ mọi biến điểm
+    lĩnh vực mà máy vẫn báo kết cục «chưa ghép được»)."""
+    m = _NHOM_LINH_VUC_RE.search(ten)
+    if not m:
+        return []
+    so, danh_tu, dau, cuoi = int(m.group(1)), m.group(2), ord(m.group(3)), ord(m.group(4))
+    ra: List[Mapping[str, str]] = []
+    for ma in range(dau, cuoi + 1):
+        khop = [r for r in dong if not _trong(r.get("bien")) and r.get("vai_tro") != "ket_cuc_chinh"
+                and re.search(rf"{danh_tu} {chr(ma)}(?![A-Za-zÀ-ỹ0-9])", str(r.get("khai_niem") or ""))]
+        if not khop:
+            return []
+        ra += khop
+    return ra if so == cuoi - dau + 1 else []
+
+
 def doi_chieu_ket_cuc_phu(dong: Sequence[Mapping[str, str]], meta: Mapping[str, Any]) -> List[Dict[str, Any]]:
     """Mỗi kết cục phụ G1 đã chốt ⇒ {ten, bien: [(tên, kiểu)], cach, ly_do, la, trang_thai}.
 
@@ -309,6 +331,8 @@ def doi_chieu_ket_cuc_phu(dong: Sequence[Mapping[str, str]], meta: Mapping[str, 
         for r in dong:
             if r.get("vai_tro") != "ket_cuc_phu" and _diem_ket_cuc_phu(o["ten"], r):
                 them(o, r)
+        for r in _dong_theo_linh_vuc(o["ten"], dong) if not o["bien"] else ():
+            them(o, r)
     for o in ra:
         o["trang_thai"] = "khong_phan_tich" if o["ly_do"] else "co_bien" if o["bien"] and not o["la"] else "chua_co"
     return ra
