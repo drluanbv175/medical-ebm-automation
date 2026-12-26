@@ -277,6 +277,157 @@ def test_chot_chay_du_nam_buoc_va_phep_thu_khong_nhan_bien_git(monkeypatch):
     assert "GIT_DIR" not in goi[4][1] and goi[4][1][DTM.BIEN_DOI] == "1"
     assert set(HSR.phep_thu_ho_so(ROOT)) <= set(goi[4][0])
     assert len(loi) == 1 and loi[0].startswith("phép thử chấm hồ sơ thật (mã 1)")
+    # bản nháp nhận ra chốt bí mật bằng đúng tên này: đổi tên ở một nơi thì chốt chặn cứng biến mất
+    monkeypatch.setattr(HSR.subprocess, "run", lambda lenh, **kw: subprocess.CompletedProcess(lenh, 1, "x\n", ""))
+    assert [i for i, x in enumerate(HSR._chot({"PATH": ""}, ROOT)) if x.startswith(HSR.CHOT_BI_MAT)] == [3]
+
+
+# ───────────────────────── chup --nhap (26/12/2026) ─────────────────────────
+CHO_DUYET = "phép thử chấm hồ sơ thật (mã 1): bảng bộ biến chưa duyệt"
+
+
+def _nhap(cay: Cay, noi: str = "kho") -> str:
+    return HSR._ma(getattr(cay, noi), "refs/heads/nhap")
+
+
+def _cha(cay: Cay) -> list:
+    return _git(cay.kho, "show", "-s", "--format=%P", "nhap").split()
+
+
+def test_ban_nhap_luu_duoc_khi_cho_duyet_ma_main_khong_doi(cay, chot, capsys):
+    """26/12/2026: hồ sơ mở qua CAPA chờ bác sĩ duyệt nên chốt đỏ là đúng, nhưng 49 tệp đã sửa nằm ba ngày mà không có
+    phiên bản nào được lưu. Bản nháp lưu được; nhánh chính, chỉ mục và kết luận «chưa chụp» giữ nguyên."""
+    truoc, chi_muc = cay.dau(), (cay.kho / "index").read_bytes()
+    _ghi(cay.cay / DC, "đề cương bản 2\n")
+    chot.append(CHO_DUYET)
+    assert HSR.chup("bản 2", [], [], True, cay.cay) == 1 and "--nhap" in capsys.readouterr().out
+    assert HSR.kiem(cay.cay) == 1 and "--nhap" in capsys.readouterr().out
+    assert HSR.chup("bản 2", [], [], False, cay.cay, nhap=True) == 0 and not _nhap(cay)  # chạy khô không ghi
+    assert HSR.chup("bản 2", [], [], True, cay.cay, nhap=True) == 0
+    assert _nhap(cay) and _nhap(cay) == _nhap(cay, "xa")
+    assert cay.dau() == truoc == cay.dau("xa") and (cay.kho / "index").read_bytes() == chi_muc
+    assert _git(cay.kho, "symbolic-ref", "HEAD").strip() == "refs/heads/main"
+    assert _git(cay.kho, "show", f"nhap:{DC}") == "đề cương bản 2\n"
+    loi = _git(cay.kho, "log", "-1", "--format=%B", "nhap")
+    assert loi.startswith("NHÁP: bản 2\n") and f"- {CHO_DUYET}" in loi
+    capsys.readouterr()
+    assert HSR.kiem(cay.cay) == 1  # có bản nháp KHÔNG phải là đã chụp
+    ra = capsys.readouterr().out
+    assert "đã đổi, chưa chụp" in ra and f"bản nháp gần nhất: {_nhap(cay)[:8]}" in ra and "trùng đĩa" in ra
+    _ghi(cay.cay / META, "{}\n")
+    assert HSR.kiem(cay.cay) == 1 and "đĩa đã đổi thêm 1 tệp" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("bi_mat", ["bí mật/PII (mã 1): số điện thoại",
+                                    "bí mật/PII: không chạy được (TimeoutExpired)"])
+def test_ban_nhap_van_chan_cung_bi_mat(cay, chot, capsys, bi_mat):
+    _ghi(cay.cay / DC, "đề cương bản 2\n")
+    chot += [CHO_DUYET, bi_mat]
+    assert HSR.chup("bản 2", [], [], True, cay.cay, nhap=True) == 1
+    assert not _nhap(cay) and not _nhap(cay, "xa") and bi_mat in capsys.readouterr().out
+
+
+def test_ban_nhap_van_giu_luat_tep_mat_va_tep_cam(cay, chot, capsys):
+    chot.append(CHO_DUYET)
+    cam = f"exports/{THAT}/approval_ledger.json"
+    _ghi(cay.cay / cam, "x")
+    assert HSR.chup("x", [cam], [], True, cay.cay, nhap=True) == 1 and "không bao giờ" in capsys.readouterr().out
+    (cay.cay / DC).unlink()
+    assert HSR.chup("x", [], [], True, cay.cay, nhap=True) == 1 and "mất trên đĩa" in capsys.readouterr().out
+    assert not _nhap(cay)
+
+
+def test_ban_nhap_noi_tiep_giu_tep_moi_va_di_tiep_khi_main_da_di(cay, chot):
+    moi = f"exports/{THAT}/G2_moi.md"
+    chot.append(CHO_DUYET)
+    _ghi(cay.cay / moi, "mới\n")
+    assert HSR.chup("nháp 1", [moi], [], True, cay.cay, nhap=True) == 0
+    n1 = _nhap(cay)
+    assert _cha(cay) == [cay.dau()]
+    assert HSR.chup("không đổi", [], [], True, cay.cay, nhap=True) == 0 and _nhap(cay) == n1
+    _ghi(cay.cay / DC, "đề cương bản 3\n")
+    assert HSR.chup("nháp 2", [], [], True, cay.cay, nhap=True) == 0
+    assert _cha(cay) == [n1] and _git(cay.kho, "show", f"nhap:{moi}") == "mới\n"  # tệp mới của nháp trước còn đó
+    chot.clear()  # bác sĩ duyệt ⇒ chụp thật, bản nháp hết vai trò
+    assert HSR.chup("bản duyệt", [moi], [], True, cay.cay) == 0 and HSR.kiem(cay.cay) == 0
+    assert HSR.nhap_moi_hon(cay.kho) == ""
+    n2, chinh = _nhap(cay), cay.dau()
+    chot.append(CHO_DUYET)
+    _ghi(cay.cay / DC, "đề cương bản 4\n")
+    assert HSR.chup("nháp 3", [], [], True, cay.cay, nhap=True) == 0
+    assert _cha(cay) == [n2, chinh] and _nhap(cay) == _nhap(cay, "xa")  # nối cả hai nên đẩy không phải ghi đè
+    assert _git(cay.kho, "show", f"nhap:{DC}") == "đề cương bản 4\n"
+
+
+def test_lay_lay_tu_ban_nhap_chi_khi_no_moi_hon_main(cay, chot, tmp_path, capsys):
+    """Tệp mất mà lấy lại bản ở `main` thì âm thầm lùi về trước lượt sửa đang chờ duyệt."""
+    chot.append(CHO_DUYET)
+    _ghi(cay.cay / DC, "đề cương bản 2\n")
+    assert HSR.chup("nháp", [], [], True, cay.cay, nhap=True) == 0
+    capsys.readouterr()
+    assert HSR.lay(tmp_path / "w1") == 0 and "BẢN NHÁP" in capsys.readouterr().out
+    assert (tmp_path / "w1" / DC).read_text(encoding="utf-8") == "đề cương bản 2\n"
+    chot.clear()
+    _ghi(cay.cay / DC, "đề cương bản 3\n")
+    assert HSR.chup("bản duyệt", [], [], True, cay.cay) == 0
+    capsys.readouterr()
+    assert HSR.lay(tmp_path / "w2") == 0 and "BẢN NHÁP" not in capsys.readouterr().out
+    assert (tmp_path / "w2" / DC).read_text(encoding="utf-8") == "đề cương bản 3\n"
+
+
+def test_ban_nhap_may_khac_da_day_truoc(cay, chot, tmp_path):
+    """Bản nháp trên GitHub mới hơn máy ⇒ nối tiếp từ đó; hai phía cùng có nháp riêng ⇒ dừng, không tự gộp."""
+    khac = tmp_path / "may-khac"
+    _git(tmp_path, "clone", "-q", str(cay.xa), str(khac))
+    _git(khac, "config", "user.email", "t@example.invalid")
+    _git(khac, "config", "user.name", "t")
+    _git(khac, "checkout", "-q", "-b", "nhap")
+
+    def may_khac_day(noi: str) -> str:
+        _ghi(khac / META, noi)
+        _git(khac, "commit", "-q", "-am", noi)
+        _git(khac, "push", "-q", "origin", "nhap")
+        return _git(khac, "rev-parse", "HEAD").strip()
+
+    xa = may_khac_day("nháp máy khác")
+    chot.append(CHO_DUYET)
+    _ghi(cay.cay / META, "nháp máy khác")
+    _ghi(cay.cay / DC, "đề cương bản 2\n")
+    assert HSR.chup("nháp máy này", [], [], True, cay.cay, nhap=True) == 0 and _cha(cay) == [xa]
+    _git(khac, "pull", "-q", "origin", "nhap")
+    may_khac_day("nháp máy khác lần 2")
+    rieng = _git(cay.kho, "commit-tree", "nhap^{tree}", "-p", "nhap", "-m", "nháp chưa đẩy").strip()
+    _git(cay.kho, "update-ref", "refs/heads/nhap", rieng)
+    _ghi(cay.cay / DC, "đề cương bản 3\n")
+    assert HSR.chup("nháp máy này", [], [], True, cay.cay, nhap=True) == 1 and _nhap(cay) == rieng
+
+
+@pytest.mark.parametrize("nhap, nhanh", [(False, "main"), (True, "nhap")])
+def test_lan_truoc_day_hong_thi_lan_sau_day_not(cay, chot, capsys, nhap, nhanh):
+    """Mất mạng lúc đẩy: bản lưu nằm ở máy, đĩa trùng bản đó nên lần sau «không có gì để chụp» — vẫn phải đẩy nốt."""
+    _ghi(cay.cay / DC, "đề cương bản 2\n")
+    an = cay.xa.rename(cay.xa.with_name("mat-mang.git"))
+    _git(cay.kho, "config", "remote.origin.pushurl", str(cay.xa))
+    _git(cay.kho, "config", "remote.origin.url", str(an))  # lấy về được, đẩy đi thì không
+    with pytest.raises(HSR.Loi):
+        HSR.chup("bản 2", [], [], True, cay.cay, nhap=nhap)
+    an.rename(cay.xa)
+    _git(cay.kho, "config", "remote.origin.url", str(cay.xa))
+    ma = HSR._ma(cay.kho, f"refs/heads/{nhanh}")
+    assert ma and HSR._ma(cay.xa, f"refs/heads/{nhanh}") != ma
+    if nhap:
+        assert HSR.kiem(cay.cay) == 1 and "CHƯA đẩy lên GitHub" in capsys.readouterr().out
+    assert HSR.chup("bản 2", [], [], False, cay.cay, nhap=nhap) == 0  # chạy khô không đẩy
+    assert HSR._ma(cay.xa, f"refs/heads/{nhanh}") != ma
+    assert HSR.chup("bản 2", [], [], True, cay.cay, nhap=nhap) == 0
+    assert HSR._ma(cay.xa, f"refs/heads/{nhanh}") == ma
+
+
+def test_dong_lenh_chuyen_dung_co_nhap(monkeypatch):
+    goi: list = []
+    monkeypatch.setattr(HSR, "chup", lambda *a, **k: goi.append(k["nhap"]) or 0)
+    assert HSR.main(["chup", "--ly-do", "x"]) == 0 and HSR.main(["chup", "--nhap", "--ly-do", "x"]) == 0
+    assert goi == [False, True]
 
 
 # ───────────────────────── phép thử chấm hồ sơ thật ─────────────────────────

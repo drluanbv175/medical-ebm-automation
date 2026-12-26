@@ -1,0 +1,509 @@
+{
+ "ghi_chu": "Chỉ mục và trang kết quả G6 mang đủ ước lượng của mọi phân tích, nhãn thăm dò không mất, p làm tròn về 0 in theo ngưỡng, số thập phân của bản thảo luôn viết dấu phẩy (26/12/2026).",
+ "dot_bien": [
+  {
+   "ma": "CMG-DU-LOAI",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] mọi loại phân tích bổ sung phải có cách tóm ở chỉ mục",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "\"vif\": _cm_vif, \"chan_doan_logistic\"",
+   "moi": "\"chan_doan_logistic\"",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_bang_tom_phu_dung_danh_sach_loai"
+  },
+  {
+   "ma": "CMG-UOC-LUONG",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] chỉ mục mang ước lượng của phân tích bổ sung, không chỉ tên khoá",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "**PSB.tom_chi_muc(tom.get(\"loai_bo_sung\"), bs, ch)}",
+   "moi": "}",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_cau_uoc_luong"
+  },
+  {
+   "ma": "CMG-KHONG-CHAY",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] phân tích không chạy theo SAP không được có câu ước lượng",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "not isinstance(b, dict) or b.get(\"khong_chay\"):",
+   "moi": "not isinstance(b, dict):",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_phan_tich_khong_chay_thi_khong_bia_uoc_luong"
+  },
+  {
+   "ma": "CMG-NHAN-TO",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] phân tích nhân tố có câu tóm ở chỉ mục",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "    if u.get(\"nhan_to\"):\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_phan_tich_nhan_to_co_cau_o_chi_muc"
+  },
+  {
+   "ma": "CMG-P-DAI-DIEN",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] nhiều p thì không p nào đại diện cho phân tích",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "return float(p[0]) if len(p) == 1 else None",
+   "moi": "return float(p[0]) if p else None",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_p_dai_dien_va_co_p"
+  },
+  {
+   "ma": "CMG-P-CHAN-DOAN",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] p của chẩn đoán mô hình không phải p so sánh",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "p = [x.get(\"p\") for x in dong if not x.get(\"chan_doan\")]",
+   "moi": "p = [x.get(\"p\") for x in dong]",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_p_dai_dien_va_co_p"
+  },
+  {
+   "ma": "CMG-P-DON-BIEN",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] bảng đơn biến có p thì mang nhãn thăm dò",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "p += [(x.get(\"kiem_dinh\") or {}).get(\"p\") for x in (b.get(\"yeu_to\") or {}).values()]",
+   "moi": "p += []",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_p_dai_dien_va_co_p"
+  },
+  {
+   "ma": "CMG-TY-LE-P",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] tỷ lệ có trọng số nằm ở khoá p của nguồn không bị đọc thành giá trị p",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "{\"uoc_luong\": t.get(\"p\"), \"ci_95\"",
+   "moi": "{\"uoc_luong\": t.get(\"p\"), \"p\": t.get(\"p\"), \"ci_95\"",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_ty_le_co_trong_so_khong_bi_doc_thanh_gia_tri_p"
+  },
+  {
+   "ma": "CMG-THAM-DO",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] yếu tố nhiều mức có p vẫn là thăm dò",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "return p_chinh(u) is not None or bool(_bo_sung(u).get(\"co_p\"))",
+   "moi": "return p_chinh(u) is not None",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_yeu_to_nhieu_muc_van_la_tham_do_con_chan_doan_thi_khong"
+  },
+  {
+   "ma": "CMG-CONG-DEM-P",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] cổng G6 đếm cả phân tích bổ sung có nhiều p",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "if x.get(\"trang_thai\") == \"DA_CHAY\" and co_p_so_sanh(x.get(\"uoc_luong\") or {})]",
+   "moi": "if x.get(\"trang_thai\") == \"DA_CHAY\" and p_chinh(x.get(\"uoc_luong\") or {}) is not None]",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_cong_g6_dem_ca_phan_tich_bo_sung_co_nhieu_p"
+  },
+  {
+   "ma": "CMG-NHAN-SAU-CAT",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] ô bị cắt vẫn giữ nhãn thăm dò",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "o = _cat_gon(str(chinh)).replace(\"|\", \"/\") + (\" — *thăm dò*\" if x[\"id\"] in tham_do else \"\")",
+   "moi": "o = _cat_gon(str(chinh) + (\" — *thăm dò*\" if x[\"id\"] in tham_do else \"\")).replace(\"|\", \"/\")",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_yeu_to_nhieu_muc_van_la_tham_do_con_chan_doan_thi_khong"
+  },
+  {
+   "ma": "CMG-CHU-VAI",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] vai của phân tích viết thành chữ ở trang cho người đọc",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "_CHU_VAI.get(x['vai'], x['vai'])",
+   "moi": "x['vai']",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_yeu_to_nhieu_muc_van_la_tham_do_con_chan_doan_thi_khong"
+  },
+  {
+   "ma": "CMG-CAT-GON",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] ô dài cắt ở ranh giới một ý, không cắt giữa con số",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "cat = max(dau.rfind(\"; \"), dau.rfind(\" · \"))",
+   "moi": "cat = dai",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_cat_gon_khong_cat_giua_con_so"
+  },
+  {
+   "ma": "CMG-KTC-BA-CHU-SO",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] cận 0,996 không in thành 1,00",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "    cs = 3 if any(_so(x) in (\"0,00\", \"-0,00\", \"1,00\") and x not in (0, 1) for x in ci) else 2\n",
+   "moi": "    cs = 2\n",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_can_lam_tron_thanh_mot_thi_in_ba_chu_so"
+  },
+  {
+   "ma": "CMG-KTC-DUNG-MOT",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] cận đúng bằng 1 giữ hai chữ số",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "in (\"0,00\", \"-0,00\", \"1,00\") and x not in (0, 1) for x in ci)",
+   "moi": "in (\"0,00\", \"-0,00\", \"1,00\") for x in ci)",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_can_lam_tron_thanh_mot_thi_in_ba_chu_so"
+  },
+  {
+   "ma": "CMG-DU-COT",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] lượt nhiều tỷ lệ đưa đủ mọi cột vào chỉ mục",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        for x in tom[\"ty_le\"]:\n",
+   "moi": "        for x in tom[\"ty_le\"][:6]:\n",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_luot_nhieu_ty_le_in_du_tung_cot_kem_ten"
+  },
+  {
+   "ma": "CMG-TEN-COT",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] lượt nhiều tỷ lệ in từng tỷ lệ kèm tên cột",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "return mot(ds[0], \"\") if len(ds) == 1 else",
+   "moi": "return mot(ds[0], \"\") if ds else",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_luot_nhieu_ty_le_in_du_tung_cot_kem_ten"
+  },
+  {
+   "ma": "CMG-GOM-CUM",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] phân tích cùng quy tắc cụm nằm chung một dòng",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "gom.setdefault(PSB.dong_quy_tac_cum(nk), []).append(str(x[\"id\"]))",
+   "moi": "gom[f\"{PSB.dong_quy_tac_cum(nk)} {x['id']}\"] = [str(x[\"id\"])]",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_cum_giong_nhau_gom_mot_dong"
+  },
+  {
+   "ma": "CMG-GIA-DINH-P0",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] bảng giả định không in p bằng 0",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "return \"p < 0,001\" if p is not None and p < 0.001 else f\"p = {_so(p)}\"",
+   "moi": "return f\"p = {_so(p)}\"",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_bang_gia_dinh_khong_in_p_bang_0"
+  },
+  {
+   "ma": "CMG-GIA-DINH-VI-PHAM",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] nhánh vi phạm của N-of-1 cũng in p theo ngưỡng",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "\"vi_pham\", f\"Shapiro–Wilk W = {_so(sw.get('W'), 3)}, {_chu_p(p)}\",",
+   "moi": "\"vi_pham\", f\"Shapiro–Wilk W = {_so(sw.get('W'), 3)}, p = {_so(p)}\",",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_bang_gia_dinh_nhanh_vi_pham_cung_in_theo_nguong"
+  },
+  {
+   "ma": "CMG-BIEU-DO",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] biểu đồ có dòng của phân tích bổ sung",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "ts = ty_so_g6(u) or _ty_so_bo_sung(u, x.get(\"vai\"))",
+   "moi": "ts = ty_so_g6(u)",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_bieu_do_co_dong_bo_sung_va_do_nhay_gan_da_tri_lay_so_gop"
+  },
+  {
+   "ma": "CMG-BIEU-DO-GAN",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] độ nhạy gán đa trị vẽ số gộp, không vẽ lại ca đủ dữ liệu",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "h = next((h for h in dong if h.get(\"gan_da_tri\")), chinh[0]) if vai == \"do_nhay\" else chinh[0]",
+   "moi": "h = chinh[0]",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_bieu_do_co_dong_bo_sung_va_do_nhay_gan_da_tri_lay_so_gop"
+  },
+  {
+   "ma": "CMG-BIEU-DO-NHIEU",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] yếu tố nhiều mức không chen một mức vào biểu đồ",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "    if len(chinh) != 1:\n        return None\n    h = next(",
+   "moi": "    if not chinh:\n        return None\n    h = next(",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_bieu_do_co_dong_bo_sung_va_do_nhay_gan_da_tri_lay_so_gop"
+  },
+  {
+   "ma": "CMG-JSON-DU",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] số nguyên văn ở trang kết quả không bị cắt",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "json.dumps(kq, ensure_ascii=False, indent=1), \"```\", \"\", CAN_KIEM]",
+   "moi": "json.dumps(kq, ensure_ascii=False, indent=1)[:20_000], \"```\", \"\", CAN_KIEM]",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_so_nguyen_van_dai_khong_bi_cat"
+  },
+  {
+   "ma": "CMG-TRANG-HONG",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] không dựng được bảng thì số đã tính vẫn được ghi",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "    except Exception as e:  # noqa: BLE001 — số đã tính xong;",
+   "moi": "    except ZeroDivisionError as e:  # noqa: BLE001 — số đã tính xong;",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_trang_ket_qua_khong_dung_duoc_bang_van_con_so"
+  },
+  {
+   "ma": "CMG-BANG-DOC",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] trang kết quả có bảng đọc được trước số nguyên văn",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "        dong += _bang_doc_duoc(gate, loai, kq, dac_ta)\n",
+   "moi": "        dong += []\n",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_trang_ket_qua_co_bang_doc_duoc_va_du_so_nguyen_van"
+  },
+  {
+   "ma": "CMG-P0-DAU",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] p làm tròn về 0 của G6 in theo ngưỡng ở bản thảo",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        s += \"⟦k⟧\"\n",
+   "moi": "        s += \"\"\n",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_p_lam_tron_ve_0_in_theo_nguong_o_ban_thao_va_cong"
+  },
+  {
+   "ma": "CMG-P0-CONG",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] cổng G7 so cùng cách in của bộ sinh khi p bằng 0",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    if v == 0:  # tệp G6 làm tròn p về 0",
+   "moi": "    if v is None:  # tệp G6 làm tròn p về 0",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_p_lam_tron_ve_0_in_theo_nguong_o_ban_thao_va_cong"
+  },
+  {
+   "ma": "CMG-P0-TU-KIEM",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] chỉ nhận «< 0,001» khi tệp G6 có p bằng 0",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if co & {\"0\", \"0.0\"}:  # p làm tròn",
+   "moi": "    if co:  # p làm tròn",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_tu_kiem_chi_nhan_nguong_khi_tep_g6_co_p_bang_0"
+  },
+  {
+   "ma": "CMG-DAU-CHAM",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] hàng có p kèm dấu in vẫn viết dấu phẩy thập phân",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "bang_chung=any(\n            QDSK.khong_the_nhom_nghin(m.group(1)) for m in _DAU_IN_RE.finditer(d)))",
+   "moi": "bang_chung=False)",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_hang_co_p_kem_dau_in_van_viet_dau_phay_thap_phan"
+  },
+  {
+   "ma": "CMG-DAU-CHAM-DONG",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] bằng chứng số thập phân chỉ có giá trị trong chính dòng đó",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "QDSK.khong_the_nhom_nghin(m.group(1)) for m in _DAU_IN_RE.finditer(d))) for d in",
+   "moi": "QDSK.khong_the_nhom_nghin(m.group(1)) for m in _DAU_IN_RE.finditer(dong))) for d in",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_hang_co_p_kem_dau_in_van_viet_dau_phay_thap_phan"
+  },
+  {
+   "ma": "CMG-COT-OR",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] bảng của mô hình chỉ có phơi nhiễm không ghi «OR hiệu chỉnh»",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "return \"OR hiệu chỉnh\" if _cau_hinh_bs(tt).get(\"covariates\") else \"OR\"",
+   "moi": "return \"OR hiệu chỉnh\"",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_cot_uoc_luong_chi_ghi_hieu_chinh_khi_co_hiep_bien"
+  },
+  {
+   "ma": "CMG-COT-PR",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] mô hình chia nhóm không có hiệp biến không ghi «PR hiệu chỉnh»",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    tho = not _cau_hinh_bs(tt).get(\"covariates\")\n",
+   "moi": "    tho = False\n",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_cot_uoc_luong_chi_ghi_hieu_chinh_khi_co_hiep_bien"
+  },
+  {
+   "ma": "CMG-COT-THU-TU",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] mô hình thứ tự chỉ có phơi nhiễm ghi cột «OR»",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "tt[\"ordinal\"],\n                               _khong_hiep_bien_g6(tt))",
+   "moi": "tt[\"ordinal\"])",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_mo_hinh_thu_tu_chi_co_phoi_nhiem_ghi_or"
+  },
+  {
+   "ma": "CMG-CAU-CUM",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] câu số cụm in đúng một lần",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "return khoi if any(str(k).startswith(\"Cụm «\") for k in khoi) else [*khoi, *_dong_cum_g6(tt)]",
+   "moi": "return [*khoi, *_dong_cum_g6(tt)]",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_cau_so_cum_in_dung_mot_lan"
+  },
+  {
+   "ma": "CMG-GAN-LAP",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] không ai thiếu số thì không lặp bảng gán đa trị",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if isinstance(mi, dict) and mi.get(\"so_dong_co_thieu\") == 0:",
+   "moi": "if False:",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_gan_da_tri_khong_ai_thieu_so_thi_khong_lap_bang"
+  },
+  {
+   "ma": "CMG-GAN-LAP-CHI-MUC",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] không ai thiếu số thì chỉ mục không lặp số gán đa trị",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "len(mi.get(\"x\") or {}) == 1 and mi.get(\"so_dong_co_thieu\") != 0:",
+   "moi": "len(mi.get(\"x\") or {}) == 1:",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_gan_da_tri_khong_ai_thieu_so_thi_khong_lap_bang"
+  },
+  {
+   "ma": "CMG-DON-VI",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] ước lượng của phơi nhiễm đo bằng số nói rõ cho mỗi bao nhiêu đơn vị",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "return (f\"{nhan}{_moi_don_vi_g6(u)} {_so(ul)}{_ktc(ci)}\"",
+   "moi": "return (f\"{nhan} {_so(ul)}{_ktc(ci)}\"",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_uoc_luong_cua_phoi_nhiem_do_bang_so_noi_ro_cho_moi_bao_nhieu_don_vi"
+  },
+  {
+   "ma": "CMG-DON-VI-HINH",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] biểu đồ phân biệt tỷ số của hai thang đơn vị",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "ts[0] + _moi_don_vi_g6(u) + _cua_bien_tren_hinh(cm, x)))",
+   "moi": "ts[0] + _cua_bien_tren_hinh(cm, x)))",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_uoc_luong_cua_phoi_nhiem_do_bang_so_noi_ro_cho_moi_bao_nhieu_don_vi"
+  },
+  {
+   "ma": "CMG-DON-VI-BO-SUNG",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] phân tích bổ sung nói rõ cho mỗi bao nhiêu đơn vị",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "if isinstance(k, bool) or not isinstance(k, (int, float)) or k == 1:",
+   "moi": "if True:",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_cau_uoc_luong"
+  },
+  {
+   "ma": "CMG-DON-VI-PHAN-VI",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] tỷ số giữa hai phân vị không gắn đơn vị",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "nhan = _nhan_or(ch, dv=bt not in (\"rcs\", \"phan_vi\"))",
+   "moi": "nhan = _nhan_or(ch)",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_so_hai_phan_vi_khong_gan_don_vi"
+  },
+  {
+   "ma": "CMG-DAU-CHAM-CAU",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] câu của trang kết quả kết bằng dấu chấm khi bỏ nhãn đối chiếu",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "            s += \".\"  # câu bỏ nhãn",
+   "moi": "            s += \"\"  # câu bỏ nhãn",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_trang_ket_qua_co_bang_doc_duoc_va_du_so_nguyen_van"
+  },
+  {
+   "ma": "CMG-HINH-TEN",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] nhãn biểu đồ rút về ý đầu của mô tả dài",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "    if len(mo_ta) <= dai:\n        return mo_ta\n    dau",
+   "moi": "    if mo_ta:\n        return mo_ta\n    dau",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_ten_tren_hinh_rut_ve_y_dau_khong_cat_trong_ngoac"
+  },
+  {
+   "ma": "CMG-HINH-NGOAC",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] nhãn biểu đồ không cắt giữa ngoặc",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "if dau[:m.start()].count(\"(\") == dau[:m.start()].count(\")\")]",
+   "moi": "if dau]",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_ten_tren_hinh_rut_ve_y_dau_khong_cat_trong_ngoac"
+  },
+  {
+   "ma": "CMG-HINH-THUOC-DO",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] thước đo của đa số dòng lên tên trục",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "return pho if len(ds) >= 5 and 3 * ds.count(pho) >= 2 * len(ds) else None",
+   "moi": "return None",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_thuoc_do_cua_da_so_dong_len_ten_truc"
+  },
+  {
+   "ma": "CMG-HINH-THUOC-DO-NGUONG",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] không đủ hai phần ba thì mỗi dòng vẫn ghi thước đo",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "return pho if len(ds) >= 5 and 3 * ds.count(pho) >= 2 * len(ds) else None",
+   "moi": "return pho",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_thuoc_do_cua_da_so_dong_len_ten_truc"
+  },
+  {
+   "ma": "CMG-HINH-CACH-UOC-LUONG",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] thước đo trên hình không kèm cách ước lượng",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "return chinh[0].get(\"thuoc_do\") or chinh[0][\"nhan\"], h[\"uoc_luong\"]",
+   "moi": "return chinh[0][\"nhan\"], h[\"uoc_luong\"]",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_thuoc_do_tren_hinh_khong_kem_cach_uoc_luong"
+  },
+  {
+   "ma": "CMG-HINH-TRUC",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] trục biểu đồ thu về 0,5–2 khi mọi khoảng nằm gọn",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "if diem and all(0.5 <= v <= 2 for v in diem + khoang):",
+   "moi": "if False:",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_truc_bieu_do_thu_ve_nua_den_hai_khi_moi_khoang_nam_gon"
+  },
+  {
+   "ma": "CMG-HINH-TRUC-KTC",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] khoảng tin cậy vượt 0,5–2 thì không thu trục",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "if diem and all(0.5 <= v <= 2 for v in diem + khoang):",
+   "moi": "if diem and all(0.5 <= v <= 2 for v in diem):",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_truc_bieu_do_thu_ve_nua_den_hai_khi_moi_khoang_nam_gon"
+  },
+  {
+   "ma": "CMG-TEN-BIEN",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] ô ước lượng nói rõ con số là của biến nào",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "o, bien[x[\"bien\"]] = f\"`{x['bien']}`: {o}\", ",
+   "moi": "o, bien[x[\"bien\"]] = o, ",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_moi_o_noi_ro_uoc_luong_cua_bien_nao"
+  },
+  {
+   "ma": "CMG-TEN-BIEN-HIEU-UNG",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] ô không mở đầu bằng một hiệu ứng thì không mang tên biến",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "            \"ty_so\", \"chenh\", \"he_so\")):\n        return None\n",
+   "moi": "            \"ty_so\", \"chenh\", \"he_so\")):\n        pass\n",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_chi_hieu_ung_moi_mang_ten_bien"
+  },
+  {
+   "ma": "CMG-TEN-BIEN-TY-LE",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] tỷ lệ có trọng số đứng đầu ô không mang tên phơi nhiễm",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "            \"ty_so\", \"chenh\", \"he_so\")):\n",
+   "moi": "            \"ty_so\", \"chenh\", \"he_so\", \"phan_tram\")):\n",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_ty_le_co_trong_so_dung_dau_o_thi_o_khong_mang_ten_phoi_nhiem"
+  },
+  {
+   "ma": "CMG-TEN-BIEN-CAU-HINH",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] phân tích bổ sung khai biến trong `cau_hinh`",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "b = ts.get(\"group\") or ch.get(\"group\") or ch.get(\"x\")",
+   "moi": "b = ts.get(\"group\")",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_chi_hieu_ung_moi_mang_ten_bien"
+  },
+  {
+   "ma": "CMG-TEN-BIEN-DAC-THU",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] phân tích đặc thù có hiệu ứng của nhóm cũng nói rõ biến",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "\"diem_xu_huong\",\n                      \"nhi_thuc_am\")",
+   "moi": "\"diem_xu_huong\")",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_chi_hieu_ung_moi_mang_ten_bien"
+  },
+  {
+   "ma": "CMG-TEN-BIEN-GHI",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] lượt chạy SAP ghi tên biến vào chỉ mục",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "                muc[\"bien\"] = b\n",
+   "moi": "                pass\n",
+   "test": "tests/test_chay_sap_g6_20261114.py::test_chay_tron_sap_ghi_chi_muc"
+  },
+  {
+   "ma": "CMG-NHAN-BIEN-GHI",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] lượt chạy SAP ghi nhãn từ điển của biến vào chỉ mục",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "\"nhan_bien\": nhan_bien_chi_muc(d, args.study, ket),",
+   "moi": "\"nhan_bien\": {},",
+   "test": "tests/test_chay_sap_g6_20261114.py::test_chay_tron_sap_ghi_chi_muc"
+  },
+  {
+   "ma": "CMG-NHAN-BIEN-IN",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] dòng Biến dưới bảng in nhãn từ điển",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "(f\": {n.replace('|', '/').rstrip(' .')}\" if n else \"\")",
+   "moi": "\"\"",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_moi_o_noi_ro_uoc_luong_cua_bien_nao"
+  },
+  {
+   "ma": "CMG-TEN-BIEN-HINH",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] dòng trên biểu đồ nói rõ tỷ số là của biến nào",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "ts[0] + _moi_don_vi_g6(u) + _cua_bien_tren_hinh(cm, x)))",
+   "moi": "ts[0] + _moi_don_vi_g6(u)))",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_moi_o_noi_ro_uoc_luong_cua_bien_nao"
+  },
+  {
+   "ma": "CMG-TEN-BIEN-HINH-DAI",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] nhãn từ điển dài rút về phần tên trên biểu đồ",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "    if len(nhan) > 40:\n",
+   "moi": "    if len(nhan) > 400:\n",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_moi_o_noi_ro_uoc_luong_cua_bien_nao"
+  },
+  {
+   "ma": "CMG-VIF-CON-LAI",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] «VIF lớn nhất» nói rõ khi không tính biến đã có GVIF",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "(f\"VIF lớn nhất{' của biến còn lại' if g else ''}\", so)",
+   "moi": "(\"VIF lớn nhất\", so)",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_vif_lon_nhat_khong_lam_nguoi_doc_tuong_ca_bien_gia"
+  },
+  {
+   "ma": "CMG-TUONG-QUAN-Y",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] hệ số tương quan nói rõ với biến nào",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "\"Spearman ρ\" + (f\" với {ch.get('y')}\" if ch.get(\"y\") else \"\")",
+   "moi": "\"Spearman ρ\"",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_tuong_quan_noi_ro_voi_bien_nao"
+  },
+  {
+   "ma": "CMG-NOI-BO-TRANG",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] trang kết quả nói rõ là bản nội bộ chưa che số đếm nhỏ",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "f\"- Loại: `{loai}`\", f\"- {NOI_BO}\", \"\"]",
+   "moi": "f\"- Loại: `{loai}`\", \"\"]",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_trang_ket_qua_co_bang_doc_duoc_va_du_so_nguyen_van"
+  },
+  {
+   "ma": "CMG-NOI-BO-CHI-MUC",
+   "chot": "[Chỉ mục và trang kết quả G6 26/12] chỉ mục nói rõ là bản nội bộ chưa che số đếm nhỏ",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "             PSB.NOI_BO, \"\",\n",
+   "moi": "             \"\", \"\",\n",
+   "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_chi_muc_noi_ro_la_ban_noi_bo_chua_che_o_nho"
+  }
+ ]
+}

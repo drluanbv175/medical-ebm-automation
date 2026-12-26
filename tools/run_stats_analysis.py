@@ -4140,7 +4140,7 @@ def format_ordinal_text(od: dict) -> str:
     if od.get("khong_hoi_tu"):
         lines += [f"  {DONG_KHONG_HOI_TU}", f"  {GHI_CHU_KHONG_HOI_TU}"]
         lines += [f"    - {ld}" for ld in od.get("ly_do", [])[:6]]
-    lines += [f"\n  {'Biến số':<28} {'OR hiệu chỉnh':>14}  {'95%CI':>20}  {'p':>8}", "  " + "-" * 60]
+    lines += [f"\n  {'Biến số':<28} {'OR':>14}  {'95%CI':>20}  {'p':>8}", "  " + "-" * 60]
     for r in od.get("results", []):
         if r.get("khong_hoi_tu") or "CI_95" not in r:
             lines.append(f"  {r['variable'][:28]:<28} {DONG_KHONG_HOI_TU}")

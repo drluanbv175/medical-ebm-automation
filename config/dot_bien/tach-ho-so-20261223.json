@@ -101,7 +101,7 @@
    "ma": "HSR-CHOT-DO-VAN-GHI",
    "chot": "[hồ sơ ở kho riêng 23/12] chốt đỏ mà vẫn commit",
    "tep": "tools/ho_so_rieng.py",
-   "cu": "if loi:\n            print(\"🔴 chốt chặn",
+   "cu": "if chan:\n            print(\"🔴 chốt chặn",
    "moi": "if False:\n            print(\"🔴 chốt chặn",
    "test": "tests/test_ho_so_rieng_20261223.py::test_chup_chot_do_thi_khong_commit"
   },

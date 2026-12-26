@@ -962,6 +962,8 @@ def so_p_ban_thao(v: Any) -> Optional[str]:
     sinh (`_p_g6` → `hien_so_g6`). Không phải số hữu hạn 0–1 ⇒ None."""
     if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or not 0 <= v <= 1:
         return None
+    if v == 0:  # tệp G6 làm tròn p về 0 ⇒ bộ sinh in theo ngưỡng
+        return "< 0,001"
     import quet_dien_sai_kieu as QDSK  # noqa: PLC0415
 
     return QDSK.viet_hoa_so(repr(v) if isinstance(v, float) else str(v))
