@@ -1,0 +1,21 @@
+{
+ "ma": "TD-20261226-v2-183",
+ "phien_ban": 2,
+ "luc": "2026-12-26T02:58:04Z",
+ "ly_do": "PLS-SEM: hai phép lấy mẫu lặp (seminr, cSEM) chạy tới bốn tiến trình thay cho một, vì kịch bản giả lập ở máy GitHub vượt trần 40 phút. Mỗi mẫu lặp có hạt giống riêng nên số ra không đổi: một nhân, bốn nhân và máy không mở được cụm tiến trình cho cùng kết quả. Biến EBM_R_SO_NHAN đặt số nhân khác.",
+ "tep": [
+  "tests/test_pls_sem_nhieu_nhan_20261226.py",
+  "tools/cau_noi_r.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "6a2d43ca"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
