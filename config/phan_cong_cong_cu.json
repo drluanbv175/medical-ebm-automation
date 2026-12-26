@@ -1412,6 +1412,19 @@
     "nt:kiem_soat_cl": "báo bảng, hình không có tên hoặc không được nhắc trong bài"
    }
   },
+  "doc_gioi_tinh.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "thiet-ke-nghien-cuu",
+   "cong": ["G1", "G7"],
+   "viec": "đọc vai của chữ giới, nam, nữ trong câu: phân tích theo giới tính, biến hiệu chỉnh, cơ cấu mẫu hay tên riêng",
+   "nguoi_dung_phu": ["viet-ban-thao"],
+   "nguoi_kiem": ["thong-ke-vien-phan-bien"],
+   "chot_kiem": ["tests/test_doc_gioi_tinh_20261227.py", "tools/kiem_chuan_de_cuong_theo_muc.py"],
+   "nguyen_tac": {
+    "nt:khach_quan": "câu chỉ nhắc tới giới tính không làm mục nào đạt, lời nói không làm không thành việc sẽ làm",
+    "nt:trung_thuc": "đọc bằng luật, câu lạ có thể đọc sai nên K17, K18 in kèm phần phải để người đọc xét"
+   }
+  },
   "gioi_tinh_sager.py": {
    "pham_vi": "nghien_cuu",
    "chu": "thiet-ke-nghien-cuu",

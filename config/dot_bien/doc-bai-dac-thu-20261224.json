@@ -701,8 +701,8 @@
    "ma": "DT-LOC-PHAI-SINH",
    "chot": "[Bệnh–chứng chân thực 24/12] cột lọc là biến phái sinh thì tính bằng công thức đã duyệt",
    "tep": "tools/gia_lap_tron_vong.py",
-   "cu": "    if m[1] not in hang[0]:\n        import bien_phai_sinh as BPS",
-   "moi": "    if m[1] not in hang[0]:\n        return []\n        import bien_phai_sinh as BPS",
+   "cu": "df, _ = BPS.ap_dung_cho_phan_tich(pd.read_csv(tep), Path(out_dir), study, can)",
+   "moi": "df = pd.read_csv(tep)",
    "test": "tests/test_doc_bai_dac_thu_20261224.py::test_so_do_gia_lap_loc_theo_bien_phai_sinh"
   },
   {

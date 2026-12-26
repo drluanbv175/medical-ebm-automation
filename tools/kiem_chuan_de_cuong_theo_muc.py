@@ -79,6 +79,8 @@ PHAN: Dict[str, str] = {
     "bia": r"",  # chữ trước đề mục đầu tiên + «Thông tin chung»/«Tóm tắt»
     "dat_van_de": r"ĐẶT VẤN ĐỀ",
     "muc_tieu": r"MỤC TIÊU",
+    # đề mục MỞ bằng «Mục tiêu», «Câu hỏi», «Giả thuyết»; không lấy «Kết quả theo mục tiêu 1», «Bàn luận theo…»
+    "muc_tieu_nc": r"^(?:[\dIVX]+(?:\.\d+)*\.?\s+)?(?:MỤC TIÊU|Câu hỏi|Giả thuyết)",
     "cau_hoi": r"Câu hỏi|Giả thuyết",
     "tong_quan": r"TỔNG QUAN",
     "thiet_ke": r"Thiết kế",
@@ -132,7 +134,7 @@ _DE_MUC_RE = re.compile(r"^(#{1,4})\s+(.*\S)\s*$", re.M)
 #: 02/12/2026: thêm «dau» — đề mục tên đề cương cấp 1 «# ĐỀ CƯƠNG TỔNG QUAN Ô/TỔNG QUAN HỆ THỐNG…» từng bị coi là
 #: chương «Tổng quan tài liệu» (khớp `_CHUONG_MO_DAU`) nên rơi khỏi khối tiêu đề ⇒ mục «tiêu đề nêu thiết kế» của
 #: PRIOR/PRISMA-P báo thiếu dù tiêu đề có ghi.
-_PHAN_MO_DAU = frozenset({"bia", "dau", "dat_van_de", "tong_quan", "muc_tieu"})
+_PHAN_MO_DAU = frozenset({"bia", "dau", "dat_van_de", "tong_quan", "muc_tieu", "muc_tieu_nc"})
 _CHUONG_MO_DAU = re.compile(r"ĐẶT VẤN ĐỀ|TỔNG QUAN", re.IGNORECASE)
 
 
@@ -220,6 +222,9 @@ class YeuTo:
     #: (26/12/2026) chỉ tìm ở những phần này của mục. Mục đòi một ý ở NHIỀU chỗ cùng lúc (SAGER 2016: tên bài VÀ tóm tắt
     #: đều nêu giới tính) thì mỗi chỗ là một yếu tố; để trống ⇒ tìm ở mọi phần của mục
     phan: Tuple[str, ...] = ()
+    #: (27/12/2026) che chữ chỉ giới tính giữ vai khác trước khi dò (`doc_gioi_tinh.CHE`), để «đã hiệu chỉnh tuổi, giới»
+    #: không làm bằng chứng cho mục hỏi về phân tích theo giới tính; bằng chứng in ra vẫn là chữ gốc
+    che: str = ""
 
 
 @dataclass(frozen=True)
@@ -322,25 +327,6 @@ THI_DIEM_KHA_THI = (r"thử nghiệm (?:lâm sàng )?(?:ngẫu nhiên )?"
                     r"(?:thí điểm|khả thi)(?! (?:bộ câu hỏi|phiếu|công cụ|thang|"
                     r"bảng hỏi|quy trình thu thập))|(?<![\w-])(?:pilot|feasibility)(?: and feasibility)? "
                     r"(?:randomi[sz]ed )?(?:controlled )?trials?(?![\w-])")
-#: Phân tích/so sánh theo giới tính hoặc giới (SAGER: báo cáo giới tính sinh học và giới trong nghiên cứu).
-#: 26/12/2026: đo trên đề cương mẫu, mẫu cũ bỏ sót đúng cách bộ sinh viết — «Nhóm nhỏ tiền định: Giới (nam/nữ)», «Biến
-#: điều chỉnh tác động (phân nhóm tiền định…): Giới (nam/nữ)», «theo từng giới» — nên SAGER chưa từng bật ở đề cương nào
-#: dù sáu thiết kế gốc đều có phân nhóm theo giới. Biến giới chỉ để HIỆU CHỈNH không bật chuẩn: vế «phân nhóm … giới»
-#: không vượt qua chữ hiệu chỉnh, mô hình, đặc điểm, gán.
-_GIOI_CHU = r"(?<!ranh )(?<!thế )giới(?: tính)?(?![\w-]| (?:hạn|thiệu))"
-_NAM_VA_NU = r"(?:nam(?: giới)? (?:và|với) (?:(?:cho|ở) )?nữ|nữ(?: giới)? (?:và|với) (?:(?:cho|ở) )?nam|hai giới)"
-PHAN_TICH_GIOI = (r"(?:phân tích|so sánh|khác biệt|phân tầng|tương tác)[^.;:\n|]{0,40}?"
-                  r"theo (?:giới tính|giới)(?![\w-]| (?:hạn|thiệu))|"
-                  r"khác biệt (?:về |giữa hai )?giới(?: tính)?(?![\w-])|"
-                  r"(?:nhóm nhỏ|phân nhóm)"
-                  r"(?:(?!hiệu chỉnh|điều chỉnh theo|mô hình|đặc điểm|hiệp biến|\bgán\b|không áp dụng)[^.\n|])"
-                  r"{0,160}?(?:[:;,/]\s*|\bvà\s|theo )" + _GIOI_CHU + r"|"
-                  r"theo từng giới(?: tính)?(?![\w-])|"
-                  r"(?:so sánh|khác biệt|khác nhau|chênh lệch|tương tác)[^.;\n|]{0,60}?giữa " + _NAM_VA_NU + r"|"
-                  r"(?:ước lượng|phân tích|trình bày|báo cáo|tính)[^.;\n|]{0,60}?riêng (?:(?:cho|ở|theo) )?"
-                  r"(?:từng giới|" + _NAM_VA_NU + r")|"
-                  r"(?<![\w-])(?:sex|gender)[\s-]+"
-                  r"(?:differences?|disaggregated|stratified|specific analys[ie]s)(?![\w-])")
 #: Người bệnh/công chúng tham gia VÀO NGHIÊN CỨU (PPI — GRIPP2), không phải «người bệnh tham gia quyết định điều trị».
 SU_THAM_GIA_NGUOI_BENH = (r"(?:sự )?tham gia của (?:người bệnh|bệnh nhân|cộng đồng|công chúng|người dân|đại diện người "
                           r"bệnh)[^.;:\n|]{0,40}?(?:thiết kế|xây dựng|triển khai|diễn giải|phổ biến|giám sát) "
@@ -356,8 +342,8 @@ _TK_STROBE = {"cross_sectional": "cat_ngang", "cohort": "thuan_tap", "case_contr
 
 
 def _y(ten: str, mau: str, khi: Optional[str] = None, de_muc: bool = False, *, so_lieu: bool = False,
-       cam: bool = False, nhan: bool = False, phan: Tuple[str, ...] = ()) -> YeuTo:
-    return YeuTo(ten, mau, khi, de_muc, so_lieu, cam, nhan, phan)
+       cam: bool = False, nhan: bool = False, phan: Tuple[str, ...] = (), che: str = "") -> YeuTo:
+    return YeuTo(ten, mau, khi, de_muc, so_lieu, cam, nhan, phan, che)
 
 
 # ─────────────── STROBE 2007: tiêu chí kiểm ở ĐỀ CƯƠNG (khoá = (mã, thiết kế|chung)) ───────────────
@@ -1009,7 +995,7 @@ def chuan_theo_cau_phan(ma: str, md: str) -> List[Tuple[str, str]]:
 CHUAN_DIEU_KIEN_THIET_KE: Tuple[Tuple[str, Optional[frozenset], Tuple[str, ...], str], ...] = (
     ("SPIRIT-PRO 2018", frozenset({"rct"}), (KET_CUC_PRO,), "thử nghiệm có kết cục do người bệnh báo cáo (PRO)"),
     ("CONSORT Pilot 2016", frozenset({"rct"}), (THI_DIEM_KHA_THI,), "thử nghiệm ngẫu nhiên thí điểm/khả thi"),
-    ("SAGER 2016", None, (PHAN_TICH_GIOI,), "phân tích hoặc so sánh theo giới tính/giới"),
+    ("SAGER 2016", None, ("§phan_tich_theo_gioi",), "phân tích hoặc so sánh theo giới tính/giới"),
     ("GRIPP2 2017", None, ("§su_tham_gia_nguoi_benh",),
      "người bệnh/công chúng tham gia vào nghiên cứu (patient and public involvement)"),
     ("CHART 2025", None, (CHATBOT, TU_VAN_SUC_KHOE), "đánh giá chatbot AI tư vấn sức khoẻ"),
@@ -1337,7 +1323,7 @@ def co_dieu_kien(mau: str, md: str) -> bool:
     return False
 
 
-_DE_MUC_MUC_TIEU = re.compile(r"^(?:[\dIVX]+(?:\.\d+)*\.?\s+)?(?:MỤC TIÊU|Câu hỏi|Giả thuyết)", re.IGNORECASE)
+_DE_MUC_MUC_TIEU = re.compile(PHAN["muc_tieu_nc"], re.IGNORECASE)
 
 
 _PHAM_VI_RE = re.compile(r"@([a-z_]+(?:,[a-z_]+)*):")
@@ -1618,7 +1604,8 @@ def chi_o_nhan(chu: str, vi_tri: int, de_muc: bool = False) -> bool:
     return not _co_noi_dung(_noi_dung_duoi(cac_dong[1:]))
 
 
-def _tim(mau: str, don_vi: Sequence[Tuple[int, str]], nhan: bool = False, de_muc: bool = False) -> Optional[str]:
+def _tim(mau: str, don_vi: Sequence[Tuple[int, str]], nhan: bool = False, de_muc: bool = False,
+         che: str = "") -> Optional[str]:
     """Bằng chứng «dòng N: «…»» của lần khớp đầu tiên trong các đơn vị; None nếu không khớp. Bỏ qua lần khớp nằm trong
     mệnh đề còn ô trống cho chủ nhiệm điền (`o_trong_quanh`) hoặc chỉ ở tên mục/nhãn mà nội dung còn trống
     (`chi_o_nhan`), hoặc trong mệnh đề không cung cấp thông tin («chưa phân tích», «báo cáo sau» —
@@ -1627,12 +1614,16 @@ def _tim(mau: str, don_vi: Sequence[Tuple[int, str]], nhan: bool = False, de_muc
     02/12/2026: so khớp và xét mệnh đề trên DÒNG LOGIC (`phang_hoa_ngat_dong` — ngắt dòng mềm thành dấu cách, cùng
     độ dài); số dòng của bằng chứng là dòng VẬT LÝ nơi lần khớp bắt đầu; `chi_o_nhan` vẫn xét cấu trúc dòng gốc.
     25/12/2026: lần khớp bị loại vì mở ở một nhãn trống thì dò tiếp ngay sau chỗ mở đó, không nhảy qua hết lần khớp:
-    «**Kết cục nghiên cứu:**» rồi «*Kết cục chính:* … định nghĩa: …» từng bị coi là không có định nghĩa kết cục."""
+    «**Kết cục nghiên cứu:**» rồi «*Kết cục chính:* … định nghĩa: …» từng bị coi là không có định nghĩa kết cục.
+    `che` (27/12/2026): dò trên văn bản đã che (`YeuTo.che`), cùng độ dài nên vị trí và bằng chứng không đổi."""
+    import doc_gioi_tinh as DGT  # noqa: PLC0415 — nạp trễ: mô-đun đó gọi lại tệp này
+
     bt = re.compile(mau, _C)
     for so, chu in don_vi:
         phang = phang_hoa_ngat_dong(chu)
+        van = DGT.CHE[che](phang)
         tu = 0
-        while tu <= len(phang) and (m := bt.search(phang, tu)):
+        while tu <= len(phang) and (m := bt.search(van, tu)):
             tu = m.end() if m.end() > m.start() else m.end() + 1
             vi_tri = m.start() + (len(m.group(0)) - len(m.group(0).lstrip()))
             n = chu.count("\n", 0, vi_tri)
@@ -1723,7 +1714,7 @@ def cham_muc(muc: MucKiem, md: str, cac_phan: Sequence[Phan], *,
         for dv in don_vi:
             co, thieu = [], []
             for yt in can:
-                bc = _tim(yt.mau, [dv], yt.nhan)
+                bc = _tim(yt.mau, [dv], yt.nhan, che=yt.che)
                 (co.append(f"{yt.ten} — {bc}") if bc else thieu.append(yt.ten))
             hang = (len(co), can[0].ten not in thieu)
             if hang > tot_nhat[0]:
@@ -1738,7 +1729,7 @@ def cham_muc(muc: MucKiem, md: str, cac_phan: Sequence[Phan], *,
             if yt.phan:
                 rieng = khoi_fn(yt.phan) if khoi_fn else khoi_cua(cac_phan, yt.phan)
                 noi = [dv for p in rieng for dv in _don_vi(p, de_muc=yt.de_muc)]
-            bc = _tim(yt.mau, noi, yt.nhan, yt.de_muc)
+            bc = _tim(yt.mau, noi, yt.nhan, yt.de_muc, yt.che)
             (kq.bang_chung.append(f"{yt.ten} — {bc}") if bc else kq.thieu.append(yt.ten))
     for yt in cam:
         bc = _tim_cam(yt.mau, don_vi)

@@ -118,21 +118,25 @@ def _text(v: Any) -> str:
 
 
 def hang_quan_the(tep: Path, loc: Any, out_dir: Path, study: str) -> List[Dict[str, str]]:
-    """Hàng của tệp dữ liệu khoá thuộc quần thể phân tích `loc` («cột == giá trị»); không khai lọc ⇒ mọi hàng. Cột lọc
-    là biến phái sinh (tệp khoá không có) ⇒ tính bằng đúng công thức đã duyệt mà G6 dùng."""
+    """Hàng của tệp dữ liệu khoá thuộc quần thể phân tích `loc`, lọc bằng đúng hàm mà G6 dùng; không khai lọc ⇒ mọi
+    hàng. Cột lọc là biến phái sinh (tệp khoá không có) ⇒ tính bằng công thức đã duyệt rồi thêm vào từng hàng.
+
+    27/12/2026: hàm này từng chỉ hiểu «cột == giá trị»; gặp «du_tieu_chuan == 1 and gioi == 1» nó trả mọi hàng, nên số
+    nam, số nữ rút lui của bốn bài mẫu là số chia đôi chứ không phải số đếm."""
     with tep.open(encoding="utf-8", newline="") as f:
         hang = [{k: str(v or "").strip() for k, v in r.items() if k} for r in csv.DictReader(f)]
-    m = re.fullmatch(r"\s*(\w+)\s*==\s*(\S+)\s*", str(loc or ""))
-    if not m or not hang:
+    if not str(loc or "").strip() or not hang:
         return hang
-    if m[1] not in hang[0]:
-        import bien_phai_sinh as BPS  # noqa: PLC0415
-        import pandas as pd  # noqa: PLC0415
+    import bien_phai_sinh as BPS  # noqa: PLC0415
+    import pandas as pd  # noqa: PLC0415
 
-        df, _ = BPS.ap_dung_cho_phan_tich(pd.read_csv(tep), Path(out_dir), study, [m[1]])
-        for r, v in zip(hang, df[m[1]]):
-            r[m[1]] = "" if v != v else f"{v:g}"
-    return [r for r in hang if r[m[1]].removesuffix(".0") == m[2].removesuffix(".0")]
+    can = BPS.cot_cua_cay(BPS.phan_tich(str(loc)))
+    df, _ = BPS.ap_dung_cho_phan_tich(pd.read_csv(tep), Path(out_dir), study, can)
+    for cot in (c for c in can if c not in hang[0]):
+        for r, v in zip(hang, df[cot]):
+            r[cot] = "" if v != v else f"{v:g}"
+    giu, _ = BPS.loc_python(df, Path(out_dir), study, str(loc))
+    return [r for r, co in zip(hang, giu) if co]
 
 
 def hang_du_bien(hang: List[Dict[str, str]], ts: Mapping[str, Any]) -> List[Dict[str, str]]:

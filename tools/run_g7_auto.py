@@ -2167,6 +2167,7 @@ def _theo_gioi_g7(out_dir: Path) -> dict:
     """G6 đã so sánh, chỉ mô tả riêng, hay không so sánh được nam với nữ (`gioi_tinh_sager.theo_gioi`). Chỉ mục G6 không
     chạy trên bản dữ liệu đang khoá ⇒ {}: không diễn giải kết quả của lượt cũ."""
     import gioi_tinh_sager as GTS  # noqa: PLC0415
+    import hop_dong_sap as HD  # noqa: PLC0415
 
     out_dir = Path(out_dir)
     cm, khoa = (_doc_json_g7(out_dir / t) for t in (TEP_SAP_KET_QUA_G6, "DATA_LOCK_manifest.json"))
@@ -2175,8 +2176,9 @@ def _theo_gioi_g7(out_dir: Path) -> dict:
             (cm.get("du_lieu_khoa") or {}).get("sha256") or "").strip().lower():
         return {}
     nhan = nhan_bien_g7(out_dir, out_dir.name)
+    chot = GTS.phan_nhom_trong(HD.dong(_hop_dong_sap(out_dir, out_dir.name), 7)) or {}
     return GTS.theo_gioi(cm, lambda bien, muc: ((nhan.get(bien) or {}).get("ma") or {}).get(
-        re.sub(r"[.,]0$", "", muc), muc))
+        re.sub(r"[.,]0$", "", muc), muc), chot.get("cach"))
 
 
 def khoi_mo_ta_theo_gioi_g7(out_dir: Path) -> list[str]:
@@ -2199,7 +2201,7 @@ def khoi_mo_ta_theo_gioi_g7(out_dir: Path) -> list[str]:
     if lech:
         return ["", f"[CẦN THỐNG KÊ VIÊN — tự kiểm: số theo giới tính không có nguyên văn trong {TEP_SAP_KET_QUA_G6}: "
                     f"{', '.join(lech[:6])}]  "]
-    van = hien_so_g6(GTS.cau_mo_ta_rieng(so, dinh_truoc=tg.get("cach") == "khong_so"))
+    van = hien_so_g6(GTS.cau_mo_ta_rieng(so, str(tg.get("cach"))))
     return ["", f"{van} {NHAN_DOI_CHIEU_G6}  "] if van else []
 
 
@@ -12366,13 +12368,14 @@ def _khoi_bo_cau_hoi_g7(out_dir: Path, study: str) -> dict:
 def ban_luan_theo_gioi_g7(out_dir: Path, da_viet: str) -> list[str]:
     """Câu Bàn luận về phạm vi áp dụng theo giới tính (26/12/2026, SAGER 2016 B1.8), suy từ điều G6 đã làm với nam và nữ.
     Tác giả đã bàn (`da_viet` khớp chính tiêu chí K18 của mục) ⇒ []; riêng khi không so sánh được thì tác giả phải bàn
-    đúng việc đó."""
+    đúng việc đó. Câu chỉ nhắc giới tính như biến hiệu chỉnh («nhiễu tồn dư do tuổi, giới») không phải lời bàn."""
+    import doc_gioi_tinh as DGT  # noqa: PLC0415
     import gioi_tinh_sager as GTS  # noqa: PLC0415
     import tieu_chi_ban_thao as TCB  # noqa: PLC0415
 
     tg = _theo_gioi_g7(out_dir)
     da_ban = TCB.SG_KHONG_PHAN_TICH if tg.get("cach") == "khong_so" else TCB.SG_Y_NGHIA
-    if not tg or re.search(da_ban, da_viet, re.IGNORECASE):
+    if not tg or re.search(da_ban, DGT.che_vai_khac(da_viet), re.IGNORECASE | re.MULTILINE):
         return []
     return ["", GTS.cau_ap_dung({**tg, "ly_do": _ha_chu_dau(_loi_van(tg.get("ly_do")))}) + "  ", ""]
 

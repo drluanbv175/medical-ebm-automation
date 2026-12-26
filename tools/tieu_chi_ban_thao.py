@@ -48,6 +48,7 @@ from dataclasses import dataclass, field, replace
 from typing import Dict, List, Optional, Sequence, Tuple
 
 import chuan_bao_cao_items as CBC
+import doc_gioi_tinh as DGT
 import kiem_chuan_de_cuong_theo_muc as K
 import skill_standards as S
 import tieu_chi_chuan_de_cuong as TC
@@ -241,7 +242,8 @@ def thieu_cau_truc(bt: BanThao, thiet_ke: str, co_so_lieu: bool = True) -> List[
 PHAN_SANG_IMRAD: Dict[str, Tuple[str, ...]] = {
     "bia": ("tieu_de", "tom_tat", "cuoi"), "dau": ("tieu_de",), "tom_tat": ("tom_tat",),
     "dat_van_de": ("gioi_thieu",), "tong_quan": ("gioi_thieu",),
-    "muc_tieu": ("gioi_thieu", "tom_tat"), "cau_hoi": ("gioi_thieu", "tom_tat"),
+    "muc_tieu": ("gioi_thieu", "tom_tat"), "muc_tieu_nc": ("gioi_thieu", "tom_tat"),
+    "cau_hoi": ("gioi_thieu", "tom_tat"),
     "dao_duc": ("phuong_phap", "cuoi"), "kinh_phi": ("cuoi", "phuong_phap"), "pho_bien": ("cuoi", "phuong_phap"),
     "quan_ly_dl": ("phuong_phap", "cuoi"), "nhan_luc": ("cuoi", "phuong_phap"),
     "du_kien_kq": ("ket_qua",), "ban_luan": ("ban_luan",), "han_che": ("ban_luan",),
@@ -1959,29 +1961,47 @@ _GHI_DE.update({
 # nên không chấm lại ở bài. Mục ghi «where relevant», «where appropriate», «if only one sex», «in clinical trials», «if
 # a sex and gender analysis was not conducted» là mục có điều kiện. Mức chặn theo đợt chuẩn giữ nguyên từ mục gốc.
 _SG_NAM, _SG_NU = TC._NAM, TC._NU
-#: dòng có độ bất định, hoặc nói rõ số nào của ai; «nam chiếm 60%» mới là cơ cấu mẫu
-_SG_KTC = r"\bKTC\b|\bCI\b|khoảng tin cậy|±|(?:ở|của|trong|với) (?:các |nhóm |phân nhóm |người bệnh |người )*(?:nam|nữ)"
 #: số của kết quả: thập phân, phần trăm, tử số trên mẫu số; «n = 900» hay «< 140/90 mmHg» ở tên phân tích không phải
 _SG_SO = r"(?:\d+[.,]\d+|\d+ ?%|\d+/\d+(?!\d| ?mm))"
-
-
+#: phần trăm, tử số trên mẫu số tự nó là một kết quả; số thập phân trơn thì câu phải nêu thước đo hoặc độ bất định
+_SG_TY_LE = r"(?:\d+(?:[.,]\d+)? ?%|\d+/\d+(?!\d| ?mm))"
+_SG_THUOC_DO = (r"\bKTC\b|\bCI\b|khoảng tin cậy|±|(?<![\w-])a?(?:OR|RR|HR|PR|IRR|SHR|MD)(?![\w-])|"
+                r"(?<![\w-])p\s*[=<>≤≥]|tỷ (?:lệ|số|suất)|hiệu số|chênh lệch|hệ số|trung bình|điểm")
 #: hai giới nêu thành một cặp: số đứng cạnh cặp là số của cặp, chưa phải của giới nào
 _SG_NOI_CAP = tuple(f"{noi}{o}" for noi in ("và ", "với ", "so với ", "hay ", "hoặc ")
                     for o in ("", "ở ", "cho ", "của "))
 #: «ở nam và nữ lần lượt là 46,4% và 54,1%»: đủ số của cả hai; «chênh lệch giữa nam và nữ lần lượt là…» thì không
-_SG_LAN_LUOT = (rf"^(?!\s*\|)(?=[^\n]*?(?:lần lượt|tương ứng|respectively))(?=[^\n]*?(?<!giữa ){K._NAM_VA_NU})"
+_SG_LAN_LUOT = (rf"^(?!\s*\|)(?=[^\n]*?(?:lần lượt|tương ứng|respectively))(?=[^\n]*?(?<!giữa ){DGT.CAP})"
                 rf"[^\n]*?{_SG_SO}[^\n]*?{_SG_SO}")
+#: «nữ đạt đích nhiều hơn nam (54,1% so với 46,4%)»: một ngoặc đủ số của cả hai giới
+_SG_HON = "|".join(rf"{a}[^.;|\n]{{0,80}}? hơn (?:so với )?(?:ở )?(?:(?:người bệnh|bệnh nhân|nhóm|người) )?{b}\s*"
+                   rf"\([^()\n]*?{_SG_SO}[^()\n]*?(?:so với|và|với)[^()\n]*?{_SG_SO}"
+                   for a, b in ((_SG_NAM, _SG_NU), (_SG_NU, _SG_NAM)))
+#: đặc điểm của mẫu, không phải kết quả
+_SG_DAC_DIEM = (r"tuổi (?:trung (?:bình|vị)|của)|độ tuổi|(?<![\w-])BMI(?![\w-])|chỉ số khối|cân nặng|chiều cao|học vấn|"
+                r"nghề nghiệp")
+#: bảng đặc điểm nền mở bằng cột «Đặc điểm», «Biến số»: «| Nam | 60 (55,0%) |» ở đó chỉ là cơ cấu mẫu
+_SG_BANG_NEN = r"⟦\s*\|\s*[*`]*(?:đặc điểm|biến|thông số|yếu tố|characteristic|variable)"
 
 
 def _sg_so_lieu(gioi: str, kia: str, ten_kia: str) -> str:
     """Số liệu kết quả của một giới: số đứng cạnh giới đó trong câu văn mà không bị giới kia xen giữa («chênh lệch giữa
-    nam và nữ là 1,2» chưa phải số của nam hay của nữ), hoặc hàng bảng kết quả của giới đó; hàng «Giới: nam, n (%)» của
-    bảng đặc điểm chỉ là cơ cấu mẫu. Nói thẳng «không có kết quả của phân nhóm nữ» cũng đủ: lý do và hệ quả là việc của
-    B1.8b, B1.8c. 26/12/2026: tên phân tích «… ở nam và ở nữ, n = 900» từng được tính là số liệu của cả hai giới."""
-    gan = rf"(?:(?!{kia})[^\n]){{0,80}}?"
+    nam và nữ là 1,2» chưa phải số của nam hay của nữ), hàng bảng kết quả của giới đó, hoặc bảng có cột của giới đó;
+    hàng «Giới: nam, n (%)» của bảng đặc điểm chỉ là cơ cấu mẫu. Nói thẳng «không có kết quả của phân nhóm nữ» cũng đủ:
+    lý do và hệ quả là việc của B1.8b, B1.8c. 26/12/2026: tên phân tích «… ở nam và ở nữ, n = 900» từng được tính là số
+    liệu của cả hai giới. 27/12/2026: «nam đạt đích 46,4%» từng bị coi là thiếu vì không có chữ «ở», còn «| Nam |
+    60 (55,0%) |» của Bảng 1 thì được tính."""
+    c = r"(?:[^.|\n]|\.(?=\S))"  # trong một câu, qua được dấu chấm phẩy: «OR ở nam: 1,43; ở nữ: 2,13»
+    gan = rf"(?:(?!{kia}){c}){{0,80}}?"
     rieng = "".join(f"(?<!{t} {noi})" for t in (ten_kia, f"{ten_kia} giới") for noi in _SG_NOI_CAP) + gioi
-    return (rf"^(?!\s*\|)(?=[^\n]*?(?:{_SG_KTC}))[^\n]*?(?:{rieng}{gan}{_SG_SO}|{_SG_SO}{gan}{rieng})|{_SG_LAN_LUOT}|"
-            rf"^\s*\|(?!\s*[*`]*(?:giới|gioi|sex|gender))[^|\n]*?{gioi}[^|\n]*\|[^\n]*?\d|"
+    cau = rf"(?:^(?!\s*\|)|(?<=[.!?]\s))(?!{c}*?(?:{_SG_DAC_DIEM}))"
+    hang, o_dau = r"^\s*\|(?!\s*[*`]*(?:giới|gioi|sex|gender))", r"[^|\n]*"
+    co_do = r"±|\d+/\d+(?!\d| ?mm)|\d\s*(?:–|—|-|;|đến|to)\s*[-−]?\d"  # khoảng tin cậy, tử số trên mẫu số
+    return (rf"{cau}{c}*?(?:{rieng}{gan}{_SG_TY_LE}|{_SG_TY_LE}{gan}{rieng})|"
+            rf"{cau}(?={c}*?(?:{_SG_THUOC_DO})){c}*?(?:{rieng}{gan}{_SG_SO}|{_SG_SO}{gan}{rieng})|"
+            rf"{_SG_LAN_LUOT}|{_SG_HON}|"
+            rf"{hang}{o_dau}{gioi}{o_dau}\|(?:[^\n⟦]*?(?:{co_do})|(?![^\n]*{_SG_BANG_NEN})[^\n⟦]*?{_SG_SO})|"
+            rf"{hang}(?!\s*[*`]*(?:tuổi|{_SG_DAC_DIEM}))(?=[^\n⟦]*\d)[^\n⟦]*⟦[^\n⟧]*\|{o_dau}{gioi}|"
             rf"(?:không|chưa) (?:có|đủ) (?:kết quả|ước lượng|số liệu)[^.;|\n]{{0,60}}?{rieng}")
 
 
@@ -1993,10 +2013,11 @@ SG_KHONG_PHAN_TICH = (r"(?:không|chưa) (?:thực hiện |tiến hành |đượ
                        r"(?:giới|nam)")
 #: câu bàn ý nghĩa của giới tính đối với kết quả (B1.8a); `run_g7_auto.ban_luan_theo_gioi_g7` hỏi lại cùng tiêu chí
 SG_Y_NGHIA = TC.cau_co(TC.HAI_GIOI, r"suy rộng|áp dụng|hàm ý|ý nghĩa|diễn giải|ảnh hưởng|giải thích|thận trọng|"
-                                    r"kết luận|generali[sz]|implication|interpret")
+                                    r"kết luận|có thể (?:do|vì|là do)|không cần (?:thay đổi|điều chỉnh|khác)|"
+                                    r"generali[sz]|implication|interpret")
 _SG_LY_DO_KHONG_PT = "có phần không phân tích theo giới tính"
 _SG_DIEU_KIEN_KHONG_PT = "@phuong_phap,ket_qua:" + SG_KHONG_PHAN_TICH
-_GHI_DE.update({
+_SG_GHI_DE = {
     ("SAGER 2016", "B1.1"): _g(
         ("phuong_phap", "gioi_thieu"),
         "Dùng «giới tính» và «giới» đúng nghĩa: nêu khái niệm đang dùng và khía cạnh được xét.",
@@ -2004,7 +2025,8 @@ _GHI_DE.update({
     ("SAGER 2016", "B1.2"): _g(
         ("phuong_phap",),
         "Thiết kế bộc lộ được khác biệt theo giới tính: nêu phân tích theo giới tính là định trước hay thăm dò.",
-        (_y("phân tích theo giới tính định trước hay thăm dò", TC.cau_co(TC.HAI_GIOI, TC._SG_DINH_TRUOC)),)),
+        (_y("phân tích theo giới tính định trước hay thăm dò", TC.cau_co(TC.HAI_GIOI, TC._SG_DINH_TRUOC),
+            che="vai_khac"),)),
     ("SAGER 2016", "B1.3"): _g(
         ("phuong_phap", "ket_qua"), "Đề tài thu thập giới theo nghĩa xã hội thì phân tích ở cả mức đó.",
         (_y("phân tích theo giới ở nghĩa xã hội", TC.cau_co(GIOI_XA_HOI, r"phân tích|so sánh|phân tầng|báo cáo|mô hình|"
@@ -2017,12 +2039,14 @@ _GHI_DE.update({
             de_muc=True, phan=("tieu_de",)),
          _y("tóm tắt nêu giới tính", rf"{_SG_NAM}|{_SG_NU}|{TC.CO_THAI}|(?<![\w-])(?:males?|females?|women)(?![\w-])",
             phan=("tom_tat",))),
-        TC.CHI_MOT_GIOI, TC._SG_LY_DO_MOT_GIOI),
+        "§sager_mot_gioi", TC._SG_LY_DO_MOT_GIOI),
     ("SAGER 2016", "B1.5"): _g(
         ("gioi_thieu",), "Phần mở đầu nêu có dự kiến khác biệt theo giới tính hay không.",
         (_y("có dự kiến khác biệt theo giới tính hay không",
-            TC.cau_co(TC.HAI_GIOI, r"dự kiến|kỳ vọng|giả thuyết|có thể|chưa rõ|chưa có (?:bằng chứng|căn cứ)|expect|"
-                                   r"hypothes|may ", TC._SG_KHAC + r"|ảnh hưởng|differ")),)),
+            TC.cau_co(TC.HAI_GIOI, r"dự kiến|kỳ vọng|giả thuyết|có thể|chưa rõ|"
+                                   r"chưa có (?:bằng chứng|căn cứ|nghiên cứu)|expect|hypothes|may ",
+                      TC._SG_KHAC + r"|ảnh hưởng|so sánh|differ"),
+            che="vai_khac"),)),
     ("SAGER 2016", "B1.6"): _g(
         ("phuong_phap",), "Nêu cách tính tới giới tính trong thiết kế, tính đại diện của nam và nữ, và lý do nếu loại "
                           "một giới tính hoặc loại phụ nữ có thai.",
@@ -2035,22 +2059,23 @@ _GHI_DE.update({
          replace(TC._SAGER["B2.9"][3][1])),),
     ("SAGER 2016", "B1.7a"): _g(
         ("ket_qua",), "Trình bày số liệu kết quả tách theo giới tính.",
-        (_y("số liệu kết quả của nam", _sg_so_lieu(_SG_NAM, _SG_NU, "nữ"), so_lieu=True),
-         _y("số liệu kết quả của nữ", _sg_so_lieu(_SG_NU, _SG_NAM, "nam"), so_lieu=True))),
+        (_y("số liệu kết quả của nam", _sg_so_lieu(_SG_NAM, _SG_NU, "nữ"), so_lieu=True, che="vai_khac"),
+         _y("số liệu kết quả của nữ", _sg_so_lieu(_SG_NU, _SG_NAM, "nam"), so_lieu=True, che="vai_khac"))),
     ("SAGER 2016", "B1.7b"): _g(
         ("ket_qua",), "Báo cáo phân tích theo giới tính dù có hay không thấy khác biệt.",
         (_y("kết quả so sánh nam với nữ, kể cả khi không thấy khác biệt",
-            TC.cau_co(TC.HAI_GIOI, r"khác (?:biệt|nhau)|tương tác|chênh|hiệu (?:số|giữa)|tỷ số|so với|interaction|"
-                                   r"differ", r"\d")
+            TC.cau_co(TC.HAI_GIOI, r"khác (?:biệt|nhau)|tương tác|chênh|hiệu (?:số|giữa)|tỷ số|so với|hơn|tương đương|"
+                                   r"như nhau|tương tự|không (?:làm )?(?:thay đổi|ảnh hưởng)|interaction|differ", r"\d")
             + "|" + TC.cau_co(TC.HAI_GIOI, r"không (?:định trước|đặt trước|có) (?:phép |việc )?(?:so sánh|kiểm định)")
             + "|" + SG_KHONG_PHAN_TICH,  # không làm được cũng là đã báo cáo; lý do và hệ quả là việc của B1.8b, B1.8c
-            so_lieu=True),)),
+            so_lieu=True, che="vai_khac"),)),
     ("SAGER 2016", "B1.7c"): _g(
         ("ket_qua",), "Thử nghiệm lâm sàng: báo cáo số người rút lui, bỏ cuộc theo giới tính.",
-        (_y("số người rút lui, bỏ cuộc theo giới tính", TC.cau_co(TC.HAI_GIOI, TC._SG_RUT_LUI, r"\d"), so_lieu=True),)),
+        (_y("số người rút lui, bỏ cuộc theo giới tính", TC.cau_co(TC.HAI_GIOI, TC._SG_RUT_LUI, r"\d"), so_lieu=True,
+            che="vai_khac"),)),
     ("SAGER 2016", "B1.8a"): _g(
         ("ban_luan",), "Bàn ý nghĩa của giới tính đối với kết quả và phạm vi áp dụng.",
-        (_y("ý nghĩa của giới tính đối với kết quả", SG_Y_NGHIA),)),
+        (_y("ý nghĩa của giới tính đối với kết quả", SG_Y_NGHIA, che="vai_khac"),)),
     ("SAGER 2016", "B1.8b"): _g(
         ("ban_luan", "phuong_phap"), "Phần nào không phân tích theo giới tính thì nêu lý do.",
         (_y("lý do không phân tích theo giới tính",
@@ -2064,7 +2089,9 @@ _GHI_DE.update({
         _SG_DIEU_KIEN_KHONG_PT, _SG_LY_DO_KHONG_PT),
     # Bảng 2 (Phụ lục 2) là câu hỏi cho người soạn đề cương; bài báo đo bằng Bảng 1
     **{("SAGER 2016", ma): _g((), "", (), chi_de_cuong=True) for ma in TC._SAGER if ma.startswith("B2.")},
-})
+}
+_GHI_DE.update({k: {**gd, "yeu_to": tuple(replace(y, che=y.che or "ten_rieng") for y in gd["yeu_to"])}
+                for k, gd in _SG_GHI_DE.items()})
 
 
 def _muc_consort(bien_the: Optional[str] = None) -> List[MucKiem]:
@@ -2518,11 +2545,14 @@ def chuan_ap_dung_ban_thao(thiet_ke: str, md: str, bt: Optional[BanThao] = None,
     `bien_the` (05/12/2026): mã biến thể ở `gate_params.G1.bien_the_thiet_ke.ma` (`K.bien_the_tu_meta`) — cộng chuẩn báo
     cáo riêng của biến thể như K17 (CONSORT-SW 2018 cho stepped-wedge, CONSORT crossover 2019 cho bắt chéo…). Trước
     ngày này K18 gọi `K.chuan_ap_dung` không truyền biến thể ⇒ bản thảo bắt chéo/bậc thang chỉ đo theo CONSORT 2025."""
+    ket_qua = ""
     if bt is not None:
         # điều kiện kích hoạt chuẩn KHÔNG phụ thuộc ô chờ điền cùng câu (22/11: ở chế độ nộp, «hồ sơ bệnh án điện tử
         # (eHospital) … trích từ [CẦN…]» từng làm RECORD biến mất khỏi bản thảo BTM)
         bt_dk = tach_ban_thao(md, nghiem=False)
         van = "\n".join(p.van for p in bt_dk.cac_phan if p.tieu_de in ("⟦phuong_phap⟧", "⟦tom_tat⟧"))
+        if van:
+            ket_qua = "\n".join(p.van for p in bt_dk.cac_phan if p.tieu_de == "⟦ket_qua⟧")
         md = van or bt_dk.md_sach
     ra = []
     # 22/11/2026: phần mở rộng CONSORT cho thử nghiệm cụm/không kém hơn (`K.CHUAN_DIEU_KIEN_RCT`) áp cho bài báo cùng
@@ -2533,6 +2563,10 @@ def chuan_ap_dung_ban_thao(thiet_ke: str, md: str, bt: Optional[BanThao] = None,
         if moi and moi in {c for c, _ in ra}:
             continue  # chuẩn bài báo đã có (vd n_of_1 khai CENT 2015 lẫn SPENT 2019) — không chấm hai lần
         ra.append((moi, f"{ly_do} — bài báo dùng {moi} thay {ten}") if moi else (ten, ly_do))
+    # 27/12/2026: bài chỉ để lộ phép so sánh nam với nữ ở Kết quả («ở nam 46,4%, ở nữ 54,1%; p = 0,03») vẫn phải báo
+    # cáo theo SAGER 2016; bỏ qua thì đúng phân tích làm thêm mà Phương pháp không nói lại thoát mọi mục
+    if ket_qua and "SAGER 2016" not in {c for c, _ in ra}:
+        ra += [x for x in K.chuan_ap_dung(thiet_ke, ket_qua, bien_the) if x[0] == "SAGER 2016"]
     bi_thay = {x for c, _ in ra for x in THAY_BAI_BAO_BOI_BIEN_THE.get(c, ())}
     return [(c, ly) for c, ly in ra if c not in bi_thay]
 
@@ -2663,7 +2697,7 @@ def noi_bao_cao(bt: BanThao, muc: MucKiem, co_so_lieu: bool = True) -> str:
         chuong = _ten_chuong_noi(p.tieu_de)
         for dv in K._don_vi(p, de_muc=any(y.de_muc for y in can)):
             co = {k: b for k, y in enumerate(can) if k not in rieng or p.dong_dau in rieng[k]
-                  for b in [K._tim(y.mau, [dv], y.nhan, y.de_muc)] if b}
+                  for b in [K._tim(y.mau, [dv], y.nhan, y.de_muc, y.che)] if b}
             if not co:
                 continue
             i = int(_DONG_BANG_CHUNG_RE.match(next(iter(co.values()))).group(1)) - 1

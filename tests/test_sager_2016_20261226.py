@@ -9,6 +9,8 @@ phép thử khoá một hành vi:
   · đề cương mẫu, bài báo mẫu đủ mục; bỏ từng câu thì đúng mục đó báo thiếu; mục «where relevant» không áp dụng thì
     không tính lỗi;
   · mục chỉ dành cho thử nghiệm theo thiết kế đã khai, không theo chữ «ngẫu nhiên» trong bài;
+  · câu có chữ «giới», «nam», «nữ» mà nói chuyện khác (hiệu chỉnh, cơ cấu mẫu, tên vùng) không làm mục nào đạt, còn câu
+    bác sĩ thường viết thì được nhận (27/12/2026, các câu do bên phản biện độc lập đặt ra);
   · bộ viết chỉ nói điều kế hoạch đã định trước, chủ nhiệm đã khai và G6 đã làm; kế hoạch không định trước phân nhóm
     nam, nữ thì không câu nào được thêm;
   · loại ước lượng nào của G6 cũng có chỗ ở câu đặt số của nam cạnh số của nữ, hoặc nêu lý do không có;
@@ -210,9 +212,79 @@ def test_bo_tung_cau_de_cuong_thi_dung_muc_do_thieu(bo):
     ("B1.7b", "- Phân tích theo giới tính được báo cáo.", False),
     ("B2.9", "Nghiên cứu tuyển người từ 18 tuổi.", False),
     ("B2.12", "- Người tham gia ký phiếu đồng ý.", False),
+    # chữ giới tính giữ vai khác, lời phủ định, việc của nghiên cứu khác
+    ("B1.7a", "- Kết quả không được trình bày riêng cho nam và cho nữ.", False),
+    ("B1.7a", "- Bảng 1 trình bày tuổi, nghề nghiệp của từng giới tính.", False),
+    ("B1.7a", "- Bảng 1 trình bày đặc điểm nền theo nhóm can thiệp và nhóm chứng, trong đó có giới.", False),
+    ("B1.7b", "- Nghiên cứu trước báo cáo khác biệt giữa nam và nữ dù cỡ mẫu nhỏ.", False),
+    ("B1.7b", "- Phân tích theo giới không được báo cáo dù có hay không khác biệt.", False),
+    ("B1.7b", "- Báo cáo kết quả chính, dù giới tính phân bố không đều giữa hai nhóm.", False),
+    ("B1.7c", "- Không ghi nhận số người rút lui theo giới tính.", False),
+    ("B1.7c", "- Người bỏ cuộc được thay bằng người cùng giới.", False),
+    ("B1.7c", "- Người mất theo dõi được gán giá trị theo mô hình gồm tuổi và giới.", False),
+    ("B2.4", "Mô tả tuổi và giới của người bệnh.", False),
+    ("B2.4", "Đánh giá hiệu quả sau khi hiệu chỉnh tuổi và giới.", False),
+    ("B2.5", "Ở Đông Nam Á, tỷ lệ mắc ở phụ nữ cao hơn 20% [3].", False),
+    ("B2.5", "Tuổi trung bình là 60, nữ chiếm 57%, tỷ lệ đạt đích cao hơn sau can thiệp [3].", False),
+    ("B2.5", "Sau hiệu chỉnh tuổi và giới, nhóm can thiệp có tỷ lệ đạt đích cao hơn nhóm chứng [3].", False),
+    ("B2.6", "Nghiên cứu này sẽ phân tích theo giới tính.", False),
+    ("B2.7", "Cỡ mẫu đủ lực cho mục tiêu chính, dự kiến 60% là nữ và 40% là nam.", False),
+    ("B2.7", "Tỷ lệ nam và nữ lấy theo số người đến khám năm trước.", False),
+    ("B2.8", "- Giới tính của người thu thập số liệu được ghi cho mỗi ca trực.", False),
+    ("B2.9", "Nghiên cứu trước chỉ tuyển nam giới do thiếu kinh phí.", False),
+    ("B2.9", "Người phỏng vấn gồm cả nam và nữ.", False),
+    ("B2.9", "Nghiên cứu không tuyển cả nam và nữ.", False),
+    ("B2.2", "- Đề tài không định nghĩa giới tính theo nghĩa sinh học hay xã hội.", False),
+    ("B2.2", "- Các yếu tố xã hội gồm nghề nghiệp, học vấn, giới, thu nhập.", False),
+    ("B2.10", "- Tuổi, giới, chẩn đoán được lấy cùng lúc; xét nghiệm do khoa sinh hoá làm.", False),
+    ("B2.10", "- Hồ sơ không ghi giới tính.", False),
+    ("B2.10", "- Tỷ lệ đạt đích theo giới tính lấy từ hồ sơ bệnh án.", False),
+    ("B2.10", "- Phỏng vấn viên ghi tiền sử hút thuốc và giới thiệu người bệnh tới phòng khám.", False),
+    ("B2.11", "- Mô hình gồm các biến định trước: tuổi, giới, và ước lượng của can thiệp kèm KTC 95%.", False),
+    ("B2.11", "- Không kiểm định tương tác với giới, không định trước phân tích nào theo giới.", False),
+    ("B2.12", "- Mọi người tham gia, cả nam và nữ, ký phiếu đồng ý.", False),
+    ("B2.12", "- Chấp thuận của hội đồng được lấy trước khi tuyển, không xét yếu tố giới.", False),
+    # cách viết khác của cùng một ý
+    ("B2.2", "- Giới tính sinh học của người bệnh (nam hoặc nữ).", True),
+    ("B2.2", "- Trong nghiên cứu này, giới tính là đặc điểm sinh học khi sinh ra: nam hoặc nữ.", True),
+    ("B2.4", "So sánh hiệu quả của tin nhắn giữa bệnh nhân nam và bệnh nhân nữ.", True),
+    ("B2.5", "Phụ nữ đạt đích nhiều hơn nam giới trong một thử nghiệm trước (Nguyễn Văn A, 2020).", True),
+    ("B2.5", "Tỷ lệ đạt đích ở nữ là 54%, ở nam là 46% [3].", True),
+    ("B2.5", "Nữ giới có tỷ lệ đạt đích cao hơn nam giới 1,2 lần [3,4].", True),
+    ("B2.5", "Giới tính nữ là yếu tố liên quan tới đạt đích (OR = 1,4; 95% CI 1,1–1,8) [3].", True),
+    ("B2.6", "Phần lớn nghiên cứu đã công bố không tách số liệu theo giới.", True),
+    ("B2.6", "Rất ít nghiên cứu trong nước phân tích riêng nam và nữ.", True),
+    ("B2.6", "Các nghiên cứu trước chỉ hiệu chỉnh theo giới tính.", True),                # nói rõ đã xét tới mức nào
+    ("B2.7", "Cỡ mẫu này không cho phép kết luận riêng cho nam hoặc nữ.", True),
+    ("B2.7", "Lực mẫu cho phân nhóm nam và phân nhóm nữ chỉ khoảng 40%.", True),
+    ("B2.7", "Mỗi giới cần 120 người để phát hiện chênh lệch 15 điểm phần trăm giữa nam và nữ.", True),
+    ("B2.8", "- Giới tính (nam/nữ), ghi trong phiếu thu thập của người bệnh.", True),
+    ("B2.8", "- Giới: biến nhị phân, 0 = nữ, 1 = nam.", True),
+    ("B2.9", "Nghiên cứu nhận mọi người bệnh, không phân biệt nam nữ.", True),
+    ("B2.9", "Người bệnh thuộc cả hai giới đều được mời tham gia.", True),
+    ("B2.9", "Không giới hạn giới tính khi tuyển.", True),
+    ("B2.10", "- Người bệnh tự khai giới tính trong phiếu.", True),
+    ("B2.10", "- Giới tính lấy theo thẻ bảo hiểm y tế.", True),
+    ("B2.10", "- Giới tính theo hồ sơ bệnh án.", True),
+    ("B2.11", "- Phân tích dưới nhóm định trước: ước lượng RR riêng cho nam và nữ, kiểm định nhóm × giới.", True),
+    ("B1.7a", "- Bảng 4 sẽ có hai cột: nam và nữ.", True),
+    ("B1.7a", "- Kết quả chính được trình bày cho toàn mẫu, cho nam và cho nữ.", True),
+    ("B1.7b", "- Kết quả phân nhóm nam, nữ được công bố đầy đủ, không phụ thuộc giá trị p.", True),
+    ("B1.7b", "- Báo cáo mọi phân tích theo giới, có hay không có ý nghĩa thống kê.", True),
+    ("B1.7b", "- Kết quả theo giới tính được báo cáo ngay cả khi không khác biệt.", True),
+    ("B1.7c", "- Số bệnh nhân bỏ trị, không tái khám được báo cáo riêng cho nam và nữ.", True),
+    ("B1.7c", "- Tỷ lệ mất dấu được trình bày theo giới.", True),
+    ("B2.12", "- Phụ nữ trong tuổi sinh đẻ được tư vấn dùng biện pháp ngừa thai.", True),
+    ("B2.12", "- Khám vú có nhân viên nữ đi kèm.", True),
 ])
 def test_cau_de_cuong_gan_dung_hoac_du_y(ma, cau, dat):
     assert (ma not in _dem(_cham(_de_cuong(**{ma: cau})), *THIEU)) is dat
+
+
+def test_muc_tieu_theo_gioi_chi_doc_o_phan_muc_tieu():
+    """Hàng «Giới | Nam» dưới «5.2. Kết quả theo mục tiêu 1» từng làm B2.4 đạt, nên bộ viết bỏ câu của chính nó."""
+    du_kien = "# 5. DỰ KIẾN KẾT QUẢ\n\n## 5.2. Kết quả theo mục tiêu 1\n\nTỷ lệ đạt đích được so sánh giữa nam và nữ.\n"
+    assert _dem(_cham(_de_cuong(**{"B2.4": ""}) + "\n" + du_kien), *THIEU) == {"B2.4"}
 
 
 def test_muc_co_dieu_kien_cua_de_cuong():
@@ -226,6 +298,21 @@ def test_muc_co_dieu_kien_cua_de_cuong():
     bia = ten.replace("# TÓM TẮT", "Đối tượng: phụ nữ từ 40 tuổi.\n\n# TÓM TẮT", 1)
     assert _cham(bia)["B1.4"].thieu == ["tóm tắt nêu giới tính"], "lời ở trang bìa không thay cho tóm tắt"
     assert _dem(_cham(ten.replace("tin nhắn nhắc thuốc.", "tin nhắn ở phụ nữ.", 1)), *THIEU) == set()
+
+
+@pytest.mark.parametrize("cau, mot_gioi", [
+    ("Đối tượng là phụ nữ từ 50 tuổi.", True), ("Tiêu chuẩn chọn: nữ, từ 50 tuổi.", True),
+    ("Không tuyển nam giới vì bệnh hiếm gặp ở nam.", True), ("Chỉ những người bệnh nam được mời tham gia.", True),
+    ("Nghiên cứu chỉ tuyển phụ nữ sau mãn kinh.", True), ("Nghiên cứu tuyển cả nam và nữ.", False),
+    ("Nghiên cứu chỉ gồm các bệnh viện phía Nam và tuyển cả hai giới.", False),                 # tên vùng
+    ("Nghiên cứu tuyển cả nam và nữ, chỉ chọn người khám tại Bệnh viện Phụ nữ Trung ương.", False),
+    ("Nghiên cứu trước chỉ tuyển nam giới.", False), ("Nghiên cứu không chỉ tuyển phụ nữ.", False),
+    ("Tiêu chuẩn chọn:\n\n- Từ 50 tuổi\n- Giới tính: nữ\n- Đồng ý tham gia", True),
+    ("Nghiên cứu tuyển cả nam và nữ; phần đo mật độ xương chỉ chọn phụ nữ sau mãn kinh.", False),
+])
+def test_doi_tuong_mot_gioi_doc_o_viec_tuyen_chon(cau, mot_gioi):
+    assert ("B1.4" in _dem(_cham(_de_cuong(**{"B2.9": cau})), *THIEU)) is mot_gioi
+    assert ("B1.4" in _dem(_cham(_bai(**{"B1.6 tuyển": cau}), che_do="ban_thao"), *THIEU)) is mot_gioi
 
 
 #: câu có thật trong bài giả lập: thử nghiệm giả định của bài mô phỏng, và thử nghiệm của người khác
@@ -300,18 +387,31 @@ def test_bo_tung_cau_bai_bao_thi_dung_muc_do_thieu(bo):
 
 @pytest.mark.parametrize("nam, nu, thieu", [
     ("Phân tích hiệu quả ở nam và ở nữ, n = 900.", "", ["nam", "nữ"]),                         # tên phân tích
+    ("Tỷ lệ đạt đích ở nam được ước lượng trên 109 người, ở nữ trên 91 người.", "", ["nam", "nữ"]),
+    ("Thời gian theo dõi ở nam là 3,5 năm, ở nữ là 3,4 năm.", "", ["nam", "nữ"]),              # không có thước đo
     ("Đích huyết áp dưới 140/90 mmHg ở nam và ở nữ.", "", ["nam", "nữ"]),
     ("Chênh lệch giữa nam và nữ là 1,2 (95% CI 0,9–1,5).", "", ["nam", "nữ"]),                 # số của chênh lệch
     ("Mẫu có 120 nam và 80 nữ.", "", ["nam", "nữ"]),                                           # cơ cấu mẫu
     ("Nam chiếm 60,0% và nữ chiếm 40,0% mẫu.", "", ["nam", "nữ"]),
     ("| Giới: nam, n (%) | 120 (60%) |", "| Giới: nữ, n (%) | 80 (40%) |", ["nam", "nữ"]),
     ("| Nam | 0,88 (0,71–1,08) |", "| Nữ | 0,67 (0,46–0,98) |", []),
+    ("| Đặc điểm | n (%) |\n|---|---|\n| Nam | 60 (55,0%) |\n| Nữ | 49 (45,0%) |", "", ["nam", "nữ"]),
     ("Tỷ lệ là 46,4% (95% CI 40,9–52,0%) ở nam và 54,1% (95% CI 45,3–62,7%) ở nữ.", "", []),
     ("Tỷ lệ đạt đích là 12/40 ở nam.", "", ["nữ"]),
     ("Tỷ lệ ở nam và nữ lần lượt là 46,4% (95% CI 40,9–52,0%) và 54,1% (95% CI 45,3–62,7%).", "", []),
     ("Chênh lệch giữa nam và nữ lần lượt là 1,2 và 1,5 ở hai lần đo.", "", ["nam", "nữ"]),
     ("Tỷ lệ đạt đích là 12/40 ở nam; không có kết quả của phân nhóm nữ vì dưới 10 người.", "", []),
     ("Không có khác biệt về kết quả giữa nam và nữ.", "", ["nam", "nữ"]),
+    ("Tuổi trung bình của nam là 60,2 ± 8,1, của nữ là 59,8 ± 8,4.", "", ["nam", "nữ"]),        # đặc điểm nền
+    ("Tỷ lệ nữ ở nhóm can thiệp là 45,0%, ở nhóm chứng là 47,7%.", "", ["nam", "nữ"]),
+    ("Tỷ lệ đạt đích: nam 46,4%; nữ 54,1%.", "", []),
+    ("Tỷ lệ đạt đích của nam giới là 46,4%, của nữ giới là 54,1%.", "", []),
+    ("Bệnh nhân nam đạt đích 46,4%, bệnh nhân nữ đạt đích 54,1%.", "", []),
+    ("Trong 109 bệnh nhân nam có 51 người đạt đích (46,8%).", "", ["nữ"]),
+    ("Có 51/109 nam (46,8%) và 59/109 nữ (54,1%) đạt đích.", "", []),
+    ("Nữ giới đạt đích nhiều hơn nam giới (54,1% so với 46,4%; p = 0,21).", "", []),
+    ("OR ở nam: 1,43; ở nữ: 2,13.", "", []),
+    ("| Kết cục | Nam | Nữ |\n|---|---|---|\n| Đạt đích | 46,4% | 54,1% |", "", []),           # hai cột của bảng
 ])
 def test_so_lieu_cua_tung_gioi_phai_dung_canh_gioi_do(nam, nu, thieu):
     kq = _cham(_bai(**{"B1.7a nam": nam, "B1.7a nữ": nu}), che_do="ban_thao")
@@ -325,9 +425,45 @@ def test_so_lieu_cua_tung_gioi_phai_dung_canh_gioi_do(nam, nu, thieu):
     ("B1.7c", "Số người mất theo dõi được ghi theo giới tính.", False),
     ("B1.5", "Bệnh gặp ở cả nam và nữ.", False),
     ("B1.8a", "Mẫu gồm cả nam và nữ.", False),
+    ("B1.2", "Mô hình đa biến gồm các biến định trước: nhóm can thiệp, tuổi, giới.", False),
+    ("B1.8a", "Sau khi hiệu chỉnh tuổi và giới, hiệu quả của tin nhắn vẫn có ý nghĩa thống kê.", False),
+    ("B1.7b", "Hai nhóm không khác nhau về tuổi (p = 0,72) và giới tính (p = 0,68).", False),
+    ("B1.1", "Giới tính (nam, nữ) được hiểu theo nghĩa sinh học.", True),
+    ("B1.2", "Phân nhóm nam và nữ được nêu trong đề cương trước khi thu thập số liệu.", True),
+    ("B1.2", "Phân tích phân nhóm theo giới đã được ấn định từ khi viết đề cương.", True),
+    ("B1.2", "Phân tích theo giới là phân tích phụ, có kế hoạch từ trước.", True),
+    ("B1.5", "Chúng tôi không kỳ vọng hiệu quả khác nhau giữa nam và nữ.", True),
+    ("B1.5", "Chưa có nghiên cứu nào so sánh hiệu quả của tin nhắn giữa nam và nữ.", True),
+    ("B1.7b", "Nữ đạt đích nhiều hơn nam (54,1% so với 46,4%; p = 0,21).", True),
+    ("B1.7b", "Tỷ lệ đạt đích của hai giới tương đương (p = 0,41).", True),
+    ("B1.7b", "Giới tính không làm thay đổi hiệu quả của can thiệp (p = 0,41).", True),
+    ("B1.7c", "Có 3 nam và 2 nữ bỏ nghiên cứu.", True),
+    ("B1.7c", "Năm người không tái khám (3 nam, 2 nữ).", True),
+    ("B1.7c", "Mất liên lạc 5 người: 3 nam, 2 nữ.", True),
+    ("B1.7c", "Số ca bỏ trị là 5, trong đó 3 nam và 2 nữ.", True),
+    ("B1.8a", "Hiệu quả tương tự ở nam và nữ nên không cần thay đổi nội dung tin nhắn cho từng giới.", True),
+    ("B1.8a", "Nữ đạt đích cao hơn nam có thể do nữ tuân thủ thuốc tốt hơn.", True),
 ])
 def test_cau_bai_bao_gan_dung_hoac_du_y(ma, cau, dat):
     assert (ma not in _dem(_cham(_bai(**{ma: cau}), che_do="ban_thao"), *THIEU)) is dat
+
+
+@pytest.mark.parametrize("chuong, cau, bat", [
+    ("IV. BÀN LUẬN", "Nghiên cứu của Trần B phân tích theo giới tính và thấy khác biệt giữa nam và nữ [5].", False),
+    ("I. GIỚI THIỆU", "Các nghiên cứu trước phân tích theo giới tính cho kết quả trái ngược [5].", False),
+    ("III. KẾT QUẢ", "Không có khác biệt giữa hai nhóm về tuổi và giới tính (p > 0,05).", False),
+    ("II. PHƯƠNG PHÁP", "Phân tích hồi quy đa biến hiệu chỉnh theo giới, tuổi.", False),
+    ("II. PHƯƠNG PHÁP", "Mục tiêu phụ là so sánh nam với nữ về tỷ lệ kiểm soát.", True),
+    # phân tích làm thêm chỉ lộ ra ở Kết quả vẫn phải báo cáo theo chuẩn
+    ("III. KẾT QUẢ", "Tỷ lệ kiểm soát ở nam là 46,4%, ở nữ là 54,1% (p = 0,03).", True),
+])
+def test_bai_bao_bat_chuan_theo_chuong_noi_ve_chinh_no(chuong, cau, bat):
+    chuong_cua = {"I. GIỚI THIỆU": "Bối cảnh.", "II. PHƯƠNG PHÁP": "Nghiên cứu thuần tập.",
+                  "III. KẾT QUẢ": "Có 200 người.", "IV. BÀN LUẬN": "Kết quả phù hợp với y văn."}
+    chuong_cua[chuong] += f"\n\n{cau}"
+    md = "# TÊN BÀI\n\n" + "\n\n".join(f"## {ten}\n\n{van}" for ten, van in chuong_cua.items()) + "\n"
+    assert bool(_cham(md, "cohort", "ban_thao")) is bat
+    assert _cham(md, "sr_ma", "ban_thao") == {}, "tổng quan hệ thống không có người tham gia"
 
 
 def test_muc_co_dieu_kien_cua_bai_bao():
@@ -345,8 +481,9 @@ def test_muc_co_dieu_kien_cua_bai_bao():
                            "khong_ap_dung")
     assert "B1.3" in _dem(_cham(_bai(**{"B1.1": CAU_BT["B1.1"] + " Phiếu có câu hỏi về vai trò giới."}),
                                 che_do="ban_thao"), *THIEU)
-    mot = _cham(_bai(**{"B1.6 tuyển": "Chỉ tuyển phụ nữ vì bệnh chỉ gặp ở nữ."}), che_do="ban_thao")
-    assert mot["B1.4"].thieu == ["tên bài nêu giới tính", "tóm tắt nêu giới tính"]
+    for ten in ("HIỆU QUẢ CỦA TIN NHẮN Ở NGƯỜI TĂNG HUYẾT ÁP", "TIN NHẮN TẠI BỆNH VIỆN PHỤ NỮ TRUNG ƯƠNG"):
+        mot = _cham(_bai(ten, **{"B1.6 tuyển": "Chỉ tuyển phụ nữ vì bệnh chỉ gặp ở nữ."}), che_do="ban_thao")
+        assert mot["B1.4"].thieu == ["tên bài nêu giới tính", "tóm tắt nêu giới tính"], "tên bệnh viện không tính"
 
 
 def test_yeu_to_co_noi_rieng_chi_tim_o_noi_do():
@@ -440,6 +577,18 @@ def test_de_cuong_co_phan_nhom_va_loi_khai_thi_du_muc(tmp_path):
     assert md.split("# TÀI LIỆU THAM KHẢO")[0].count(so[1]) == 1, "nguồn đã dẫn trong văn không bị dẫn lại ở câu gom"
 
 
+def test_loi_khai_van_duoc_in_khi_muc_da_dat_nho_cau_khac(tmp_path):
+    """Tiêu chuẩn loại trừ «phụ nữ có thai» đủ làm mục đạo đức đạt, nên lời khai về riêng tư từng bị bỏ im."""
+    n = _mau(tmp_path, khai=KHAI)
+    dao_duc = "# 6. ĐẠO ĐỨC NGHIÊN CỨU\n\n- Phụ nữ có thai bị loại vì nguy cơ của thuốc.\n"
+    van = SDC.dung_de_cuong(n) + "\n" + dao_duc
+    van = van.replace(KHAI["dao_duc"], "").replace(KHAI["khai_niem"], "")
+    cau = GTS.cau_de_cuong(n, van)
+    assert "B2.12" not in _thieu_dc(van) and [c for _nh, c in cau["dao_duc"]] == [KHAI["dao_duc"]]
+    assert ("Giới tính", KHAI["khai_niem"]) in cau["bien_so"]
+    assert KHAI["cach_xac_dinh"] not in [c for _nh, c in cau["bien_so"]], "câu đã có trong đề cương thì không in lại"
+
+
 def test_khong_dinh_truoc_phan_nhom_thi_khong_them_cau_nao(tmp_path):
     n = _mau(tmp_path, "- **Nhóm nhỏ tiền định:** Tuổi (dưới 60, từ 60)", khai=KHAI)
     md = SDC.dung_de_cuong(n)
@@ -464,15 +613,24 @@ def _n(meta: dict | None = None, g3: dict | None = None, tk: str = "cohort", **g
 
 
 def test_cau_suy_ra_chi_noi_dieu_da_chot():
-    chot = {"tham_do": True}
+    chot = {"loai": "tham_do", "cach": "so_sanh"}
     assert GTS._suy_ra(_n(), "B2.9", None) == [], "kế hoạch không định trước phân nhóm ⇒ không suy câu nào"
-    assert GTS._suy_ra(_n(), "B2.4", chot)[0].startswith("Kế hoạch phân tích thống kê định trước một phân tích thăm dò")
-    assert "một phân tích phụ: hiệu quả của can thiệp" in GTS._suy_ra(_n(tk="rct"), "B2.4", {"tham_do": False})[0]
+    cau = GTS._suy_ra(_n(), "B2.4", chot)
+    assert cau[0].startswith("Kế hoạch phân tích thống kê định trước một phân tích thăm dò") and len(cau) == 2
+    assert "một phân tích phụ: hiệu quả của can thiệp" in GTS._suy_ra(_n(tk="rct"), "B2.4", {**chot, "loai": ""})[0]
     hoi_cuu = {"gate_params": {"G2": {"recruitment_mode": "RETROSPECTIVE_SECONDARY_DATA"}}}
     assert GTS._suy_ra(_n(hoi_cuu), "B2.9", chot) == ["Nghiên cứu chọn hồ sơ của cả nam và nữ"]
     assert GTS._suy_ra(_n(population="Nam giới từ 50 tuổi"), "B2.9", chot) == [], "đã nói về nam ⇒ chủ nhiệm tự viết"
     assert GTS._suy_ra(_n(exclusion_criteria=["Phụ nữ có thai"]), "B2.9", chot) != []
+    assert GTS._suy_ra(_n(population="Người bệnh khám ở Quảng Nam"), "B2.9", chot) != [], "tên tỉnh"
     assert GTS._suy_ra(_n(), "B2.7", chot)[0].endswith("nên so sánh này mang tính thăm dò")
+    assert GTS._suy_ra(_n(), "B2.7", {**chot, "loai": ""})[0].endswith("so sánh giữa nam và nữ")
+    mo_ta = GTS._suy_ra(_n(), "B2.7", {**chot, "cach": "khong"})[0]
+    assert "so sánh" not in mo_ta and mo_ta.endswith("ở nam và ở nữ chỉ để mô tả"), "không hứa phép so mà SAP không có"
+    xac_nhan = {**chot, "loai": "xac_nhan"}
+    assert GTS._suy_ra(_n(), "B2.7", xac_nhan) == [], "phân tích xác nhận: chủ nhiệm khai cỡ mẫu"
+    cau = GTS._suy_ra(_n(), "B2.4", xac_nhan)
+    assert len(cau) == 1 and "một phân tích xác nhận" in cau[0], "không gọi là «không phải mục tiêu chính»"
     da_noi = {"note": "Cỡ mẫu tính riêng cho từng giới: 200 nam, 200 nữ"}
     assert GTS._suy_ra(_n(g3=da_noi), "B2.7", chot) == [], "G3 đã nói cỡ mẫu theo giới tính"
     assert GTS._suy_ra(_n(tk="sr_ma"), "B1.7a", chot) == []
@@ -483,14 +641,40 @@ def test_cau_muc_tieu_theo_gioi_khong_doi_loai_muc_tieu_cua_de_tai():
     tiêu không được làm mục 16a của STROBE bật lên."""
     bt = {"gate_params": {"G1": {"design": "cohort",
                                  "bien_the_thiet_ke": {"ma": "self_controlled_case_series"}}}}
-    cau = {ma: GTS._suy_ra(_n(m), "B2.4", {"tham_do": True})[0] for ma, m in (("sccs", bt), ("thuan_tap", {}))}
+    chot = {"loai": "tham_do", "cach": "so_sanh"}
+    pls = {"gate_params": {"G1": {"design": "cross_sectional", "pls_sem": {"cau_truc": ["A"]}}}}
+    cau = {ma: GTS._suy_ra(_n(m), "B2.4", chot)[0] for ma, m in (("sccs", bt), ("thuan_tap", {}), ("pls", pls))}
     bat = {ma: K.dieu_kien(K.MUC_TIEU_PHAN_TICH, f"# MỤC TIÊU NGHIÊN CỨU\n\n{c}.\n") for ma, c in cau.items()}
-    assert "tỷ số tỷ suất của cửa sổ nguy cơ" in cau["sccs"] and bat == {"sccs": False, "thuan_tap": True}
+    assert "tỷ số tỷ suất của cửa sổ nguy cơ" in cau["sccs"] and not bat["sccs"] and bat["thuan_tap"]
+    assert "hệ số đường dẫn của mô hình cấu trúc được ước lượng riêng" in cau["pls"]
+
+
+NHOM_GIOI = "- **Nhóm nhỏ tiền định:** Giới (nam/nữ)"
+THAM_DO = "- **Cảnh báo:** các phân tích này chỉ diễn giải thăm dò"
+SO_UOC_LUONG = f"- **Kiểm định tương tác:** {SPN.CAU_SO_SANH}"
 
 
 @pytest.mark.parametrize("dong, ra", [
-    (["- **Nhóm nhỏ tiền định:** Giới (nam/nữ)"], {"tham_do": False}),
-    (["- **Nhóm nhỏ tiền định:** Giới (nam/nữ)", "- **Cảnh báo:** chỉ diễn giải thăm dò"], {"tham_do": True}),
+    ([NHOM_GIOI], ("", "khong")),
+    ([NHOM_GIOI, SO_UOC_LUONG, THAM_DO], ("tham_do", "so_sanh")),
+    ([NHOM_GIOI, "- **Kiểm định tương tác:** số hạng tương tác nhóm × giới trong mô hình"], ("", "so_hang")),
+    ([NHOM_GIOI, "- **Phép so sánh:** hiệu của hai log RR, phép kiểm Wald"], ("", "la")),
+    ([NHOM_GIOI, f"- **Kiểm định tương tác:** {SPN.CAU_KHONG_AP_DUNG}"], ("", "khong")),
+    # tương tác của thứ khác không phải phép so nam với nữ
+    ([NHOM_GIOI, "- **Kiểm định tương tác:** số hạng tương tác A × B của hai can thiệp"], ("", "khong")),
+    ([NHOM_GIOI, "- **Kiểm định tương tác:** số hạng tương tác nhóm × thời gian"], ("", "khong")),
+    # loại phân tích đọc ở vế nói về giới tính trước, rồi mới tới lời chung
+    (["- **Nhóm nhỏ tiền định:** Giới — phân tích xác nhận, đã tính lực mẫu; tuổi — thăm dò"], ("xac_nhan", "khong")),
+    (["- **Nhóm nhỏ tiền định:** Giới (nam/nữ); tuổi — thăm dò"], ("", "khong")),
+    (["- **Nhóm nhỏ tiền định:** Giới — phân tích xác nhận; mọi phân nhóm khác là thăm dò"], ("xac_nhan", "khong")),
+    ([NHOM_GIOI + ". Mọi phân tích phân nhóm là thăm dò"], ("tham_do", "khong")),
+    ([NHOM_GIOI, "- **Cảnh báo:** không phải thăm dò"], ("", "khong")),
+    # không định trước, từ chối, còn chờ chốt
+    (["- **Nhóm nhỏ tiền định:** Tuổi (<60, ≥60); không phân nhóm theo giới tính vì chỉ có khoảng 30 nữ"], None),
+    (["- **Nhóm nhỏ tiền định:** Tuổi (<60, ≥60); giới tính chỉ dùng để hiệu chỉnh"], None),
+    (["- **Nhóm nhỏ tiền định:** Tuổi (<60, ≥60)", "- **Phân nhóm không làm:** giới, vì số nữ quá ít"], None),
+    (["- **Nhóm nhỏ tiền định:** Giới tính của bác sĩ điều trị (nam/nữ)"], None),
+    (["- **Nhóm nhỏ tiền định:** Giới: [CẦN BÁC SĨ chốt]"], None),
     (["- **Nhóm nhỏ tiền định:** Không có", "- **Kiểm định tương tác:** giữa nam và nữ"], None),
     (["- **Nhóm nhỏ tiền định:** Không có; nam và nữ chỉ được mô tả ở Bảng 1"], None),
     (["- **Nhóm nhỏ tiền định:** Tuổi (dưới 60, từ 60)"], None),
@@ -498,7 +682,7 @@ def test_cau_muc_tieu_theo_gioi_khong_doi_loai_muc_tieu_cua_de_tai():
     ([], None),
 ])
 def test_phan_nhom_da_dinh_truoc(dong, ra):
-    assert GTS.phan_nhom_trong(dong) == ra
+    assert GTS.phan_nhom_trong(dong) == (ra and dict(zip(("loai", "cach"), ra)))
 
 
 def test_loi_khai_bo_o_rong_o_cho_va_khoa_la():
@@ -609,12 +793,76 @@ def test_khong_so_duoc_thi_neu_dung_ly_do():
     assert GTS.theo_gioi({"phan_tich": MO_TA, "phan_nhom": khac}, _nhan)["cach"] == "mo_ta"
 
 
+def _tuong_tac(p: object) -> dict:
+    return {"id": "TT", "vai": "phu", "trang_thai": "DA_CHAY", "mo_ta": "Tương tác nhóm × giới tính",
+            "uoc_luong": {"bo_sung": {"dong": [{"nhan": "số hạng tương tác nhóm × giới", "p": p}]}}}
+
+
+def test_sap_dinh_truoc_so_hang_tuong_tac_thi_theo_so_hang_do():
+    """Kế hoạch nói kiểm định bằng số hạng tương tác, bài từng viết «không định trước phép so sánh»."""
+    cm = {"phan_tich": [_pr("NC_nam", 0.88, 0.71, 1.08), _pr("NC_nu", 0.67, 0.46, 0.98)]}
+    tg = GTS.theo_gioi(cm, _nhan, "so_hang")
+    assert tg["cach"] == "so_hang" and "khac" not in tg and "PR hiệu chỉnh" in tg["uoc_luong"]
+    assert GTS.theo_gioi({**cm, "phan_nhom": {"cach_sap": "so_hang"}}, _nhan) == tg, "không đưa cách thì theo chỉ mục"
+    assert "đã định trước; hai ước lượng đặt cạnh nhau không thay" in GTS.cau_mo_ta_rieng([("PR", "1", "2")], "so_hang")
+    assert GTS.cau_ap_dung(tg).startswith("[CẦN THỐNG KÊ VIÊN"), "chưa có p của số hạng thì chưa kết luận"
+    for p, khac in ((0.003, True), (0.4, False)):
+        tg = GTS.theo_gioi({"phan_tich": [*cm["phan_tich"], _tuong_tac(p)]}, _nhan, "so_hang")
+        assert tg["khac"] is khac and "[CẦN" not in GTS.cau_ap_dung(tg), p
+    assert "phép kiểm định tương tác chưa cho thấy" in GTS.cau_ap_dung(tg)
+
+
+def test_sap_co_phep_so_ma_may_khong_doc_duoc_thi_nho_thong_ke_vien():
+    cm = {"phan_tich": [_pr("NC_nam", 0.88, 0.71, 1.08), _pr("NC_nu", 0.67, 0.46, 0.98)]}
+    tg = GTS.theo_gioi(cm, _nhan, "la")
+    assert tg["cach"] == "la" and "PR hiệu chỉnh" in tg["uoc_luong"]
+    assert "máy không đọc được" in GTS.cau_mo_ta_rieng([("PR", "1", "2")], "la")
+    assert GTS.cau_ap_dung(tg).startswith("[CẦN THỐNG KÊ VIÊN")
+
+
+@pytest.mark.parametrize("hong", [
+    {"trang_thai": "LOI", "ly_do": "✗ DỪNG: SAP (G4) chưa khoá — không chạy phân tích chính"},
+    {"trang_thai": "CHUA_TU_DONG", "ly_do": "hệ chưa có công cụ"}])
+def test_loi_cua_may_khong_thanh_ly_do_khoa_hoc_trong_bai(hong):
+    """Bài liên quan di truyền từng in «không so sánh được … vì ✗ dừng: SAP (G4) chưa khoá»."""
+    tg = GTS.theo_gioi({"phan_tich": [MO_TA[0], {**MO_TA[1], **hong}]}, _nhan)
+    assert tg == {"cach": "chua_xong", "uoc_luong": {}} and GTS.cau_mo_ta_rieng([("a", "1", "2")], "chua_xong") == ""
+    cau = GTS.cau_ap_dung(tg)
+    assert cau.startswith("[CẦN THỐNG KÊ VIÊN") and "chưa chạy xong" in cau and hong["ly_do"] not in cau
+    kh = {"khong_so": [{"id": ["NC_nam", "NC_nu"], "do": "he", "ly_do": "không có kết quả của phân nhóm nữ"}]}
+    assert GTS.theo_gioi({"phan_tich": MO_TA, "phan_nhom": kh}, _nhan)["cach"] == "chua_xong", "«he»: thiếu sót của hệ"
+
+
+def test_so_duoc_ket_cuc_nay_khong_so_duoc_ket_cuc_kia():
+    cm = _ket((0.67, 0.46, 0.98))
+    cm["phan_nhom"]["khong_so"] = [{"id": ["NC_nam"], "do": "du_lieu", "ly_do": "không có ước lượng ở phân nhóm nữ"}]
+    tg = GTS.theo_gioi(cm, _nhan)
+    assert tg == {"cach": "so_sanh", "khac": False, "ly_do": "không có ước lượng ở phân nhóm nữ"}
+    cau = GTS.cau_ap_dung(tg)
+    assert "chưa cho thấy ước lượng khác nhau" in cau and "không làm được vì không có ước lượng ở phân nhóm nữ" in cau
+
+
+def test_hieu_chuan_lech_o_mot_gioi_phai_noi():
+    """C-statistic của nam và nữ gần nhau, nhưng mô hình dự báo thấp ở nam và cao ở nữ."""
+    def cm(nam: tuple, nu: tuple) -> dict:
+        ra = _du_bao(-0.1, 0.1)
+        nhom = ra["phan_tich"][0]["uoc_luong"]["du_bao"]["hieu_nang_theo_nhom"][0]["nhom"]
+        for g, (oe, *ci) in zip(nhom, (nam, nu)):
+            g.update(ty_so_o_e=oe, ci_95_o_e=ci)
+        return ra
+    tg = GTS.theo_gioi(cm((1.62, 1.30, 2.02), (0.78, 0.66, 0.92)), _nhan)
+    assert tg["lech"] == {"nam": "thấp hơn", "nữ": "cao hơn"} and tg["khac"] is False
+    cau = GTS.cau_ap_dung(tg)
+    assert "dự báo thấp hơn thực tế ở nam và cao hơn thực tế ở nữ, nên cần hiệu chuẩn lại" in cau
+    assert "lech" not in GTS.theo_gioi(cm((1.05, 0.9, 1.2), (0.95, 0.8, 1.1)), _nhan)
+
+
 def test_cau_ban_luan_khong_noi_qua_dieu_g6_da_lam():
     assert GTS.cau_ap_dung({}) == ""
     khac = GTS.cau_ap_dung({"cach": "so_sanh", "khac": True})
     khong = GTS.cau_ap_dung({"cach": "so_sanh", "khac": False})
     assert "ước lượng có thể khác nhau giữa nam và nữ" in khac and "không chứng minh hai nhóm như nhau" in khong
-    assert "hiệu năng của mô hình" in GTS.cau_ap_dung({"cach": "hieu_nang", "khac": True})
+    assert "khả năng phân biệt của mô hình" in GTS.cau_ap_dung({"cach": "hieu_nang", "khac": True})
     mo_ta = GTS.cau_ap_dung({"cach": "mo_ta"})
     assert "không định trước phép so sánh" in mo_ta and "chưa kết luận được" in mo_ta
     for cau in (khac, khong, mo_ta):  # câu nào cũng qua đúng tiêu chí K18 của mục B1.8a
@@ -639,6 +887,24 @@ def test_rut_lui_phai_cong_khop_voi_so():
     mot = {"": [{"buoc": "Không có số liệu", "n": 3, "loai": "loai", "ly_do": [{"ly_do": "bỏ cuộc", "n": 3}]}]}
     assert GTS.rut_lui(mot, {"": {"nam": 1, "nu": 2}}) == {"so": {"": (1, 2)}}, "sổ không chia nhóm"
     assert "sổ dòng người có 3" in GTS.rut_lui(mot, {"": {"nam": 1, "nu": 1}})["lech"], "nhận ra hộp qua cả lý do"
+
+
+def _hop(buoc: str, n: int, *ly_do: tuple) -> dict:
+    return {"buoc": buoc, "n": n, "loai": "loai", "ly_do": [{"ly_do": a, "n": b} for a, b in ly_do]}
+
+
+@pytest.mark.parametrize("hop, tong", [
+    # 5 trong 9 người mất theo dõi bị loại khỏi phân tích: vẫn là 9 người, không phải 14
+    ([_hop("Mất theo dõi / ngừng can thiệp", 9), _hop("Loại khỏi phân tích", 5, ("Mất theo dõi", 5))], 9),
+    ([_hop("Mất theo dõi", 0), _hop("Loại khỏi phân tích", 8, ("Mất theo dõi: thiếu kết cục", 8))], 8),
+    # hộp tên khác: chỉ đếm người có lý do rút lui
+    ([_hop("Mất theo dõi", 9), _hop("Không nhận can thiệp theo phân bổ", 7, ("Rút đồng ý", 1), ("Khác", 6))], 10),
+    ([_hop("Không nhận can thiệp theo phân bổ", 3, ("Rút đồng ý", None))], 3),
+    ([_hop("Mất liên lạc", 4), _hop("Không nhận can thiệp theo phân bổ", 6, ("Chống chỉ định", 6))], 4),
+])
+def test_moi_nguoi_rut_lui_chi_dem_mot_lan(hop, tong):
+    so = {"Can thiệp": [{"buoc": "Phân bổ", "n": 100, "loai": "chinh"}, *hop]}
+    assert GTS.tong_rut_lui(so) == {"Can thiệp": tong}
 
 
 def test_so_khong_co_hop_mat_theo_doi_thi_theo_loi_khai():
@@ -692,6 +958,17 @@ def _md(ma: str, tho: float, co_mo_hinh: bool) -> dict:
     x = _pr(ma, 1.0, 1.0, 1.0)
     mh = {"da_bien": {"variable": "nhom", "beta": -4.271, "CI_95": [-7.606, -0.936], "p": 0.013}} if co_mo_hinh else {}
     return {**x, "uoc_luong": {"n_total": 18, "md_tho": {"uoc_luong": tho, "p": 0.09}, **mh}}
+
+
+def test_g7_theo_phep_so_ma_sap_dinh_truoc(tmp_path, monkeypatch):
+    cm = {"phan_tich": [_pr("NC_nam", 0.88, 0.71, 1.08), _pr("NC_nu", 0.67, 0.46, 0.98)]}
+    for dong, mong in (("số hạng tương tác nhóm × giới trong mô hình", "bằng số hạng tương tác trong mô hình"),
+                       ("hiệu của hai log RR, phép kiểm Wald", "máy không đọc được")):
+        d = _g7(tmp_path, monkeypatch, cm, muc7=f"{NHOM_GIOI}\n- **Phép so sánh:** {dong}")
+        muc = {"7": {"dong": [NHOM_GIOI, f"- **Phép so sánh:** {dong}"]}}
+        monkeypatch.setattr(G7, "_hop_dong_sap", lambda *_a, m=muc: {"noi_dung": {"muc": m}})
+        van = " ".join(G7.khoi_mo_ta_theo_gioi_g7(d))
+        assert "0,880 (95% CI 0,710–1,080) ở nam và 0,670" in van and mong in van and "không định trước" not in van
 
 
 def test_khong_so_duoc_van_dat_so_cua_nam_canh_so_cua_nu(tmp_path, monkeypatch):
@@ -831,6 +1108,10 @@ def test_nhieu_ket_cuc_thi_ghep_dung_cap():
           {**_ty_le("NC_nu", 12.5, 8.0, 19.0), "mo_ta": "Nhóm nhỏ tiền định: nữ — nhập viện"}]
     assert GTS.theo_gioi({"phan_tich": ds}, _nhan)["uoc_luong"] == {
         "tỷ lệ `dat` (nhập viện)": ((10.1, [7.0, 14.0]), (12.5, [8.0, 19.0]))}, "không ghép «đạt đích» với «nhập viện»"
+    tg = GTS.theo_gioi({"phan_tich": [ds[0], ds[2]]}, _nhan)
+    assert tg["cach"] == "khong_so" and tg["uoc_luong"] == {} and "không cùng một kết cục" in tg["ly_do"]
+    hep = [{**x, "mo_ta": f"Nhóm nhỏ tiền định: {t}"} for x, t in zip(MO_TA, ("nam từ 65 tuổi", "nữ sau mãn kinh"))]
+    assert GTS.theo_gioi({"phan_tich": hep}, _nhan) == {}, "phân nhóm hẹp hơn giới tính không phải nam, nữ"
 
 
 def test_ket_qua_cua_ban_du_lieu_cu_khong_duoc_dien_giai(tmp_path, monkeypatch):
@@ -860,6 +1141,10 @@ def test_ban_luan_theo_gioi_nhuong_loi_tac_gia(tmp_path, monkeypatch):
     assert ra[0] == "" and "chưa cho thấy ước lượng khác nhau" in ra[1], "đứng sau dòng trích dẫn phải có dòng trống"
     assert G7.ban_luan_theo_gioi_g7(d, "Kết quả áp dụng được cho cả nam và nữ") == []
     assert G7.ban_luan_theo_gioi_g7(d, "Kết quả áp dụng được cho tuyến cơ sở") != []
+    for chua_ban in ("Sau khi hiệu chỉnh tuổi và giới, kết quả áp dụng được cho tuyến cơ sở.",
+                     "Nhiễu tồn dư do tuổi, giới có thể ảnh hưởng tới ước lượng.",
+                     "Kết quả chính không đổi.\nTỷ lệ nữ ở mẫu là 57%, nam 43%, có thể giải thích tỷ lệ tuân thủ cao."):
+        assert G7.ban_luan_theo_gioi_g7(d, chua_ban) != [], chua_ban
     d = _g7(tmp_path, monkeypatch, {"phan_tich": MO_TA[:1]})
     assert "không so sánh được" in " ".join(G7.ban_luan_theo_gioi_g7(d, "Kết quả áp dụng được cho cả nam và nữ")), (
         "không so sánh được thì lời bàn chung chưa đủ")
@@ -1026,6 +1311,16 @@ def _du_lieu_khoa(tv: TV.TronVong, thieu: dict) -> None:
             dong += [f"{nhom},{gioi},"] * t + [f"{nhom},{gioi},1"] * (n - t)
     (d / "du_lieu.csv").write_text("\n".join(dong) + "\n", encoding="utf-8", newline="\n")
     _ghi(tv.out / "G6_DAC_TA_SAP.json", {"phan_tich": _dac_ta()})
+
+
+def test_dem_theo_dung_bo_loc_cua_g6(tmp_path):
+    """Bốn bài mẫu lọc «du_tieu_chuan == 1 and gioi == 1»: máy từng bỏ qua điều kiện và trả mọi hàng."""
+    tep = tmp_path / "a.csv"
+    tep.write_text("du,gioi\n1,1\n1,2\n0,1\n1.0,1.0\n,1\n", encoding="utf-8", newline="\n")
+    dem = {loc: len(TV.hang_quan_the(tep, loc, tmp_path, MA)) for loc in (
+        "", "gioi == 1", "du == 1 and gioi == 1", "du >= 1 and gioi == 2", "gioi != 1", "du == 0 or gioi == 2")}
+    assert dem == {"": 5, "gioi == 1": 4, "du == 1 and gioi == 1": 2, "du >= 1 and gioi == 2": 1, "gioi != 1": 1,
+                   "du == 0 or gioi == 2": 2}
 
 
 def test_tac_gia_gia_lap_dem_rut_lui_tu_du_lieu_khoa(tmp_path, monkeypatch):
