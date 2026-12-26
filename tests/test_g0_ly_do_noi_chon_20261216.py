@@ -34,7 +34,7 @@ LY_DO_SAI = [
 LY_DO_DUNG = [
     "cựu binh Hoa Kỳ (VHA) — chỉ trùng chữ «Vietnam»; khái niệm khác: gắn bó với nơi khám và đi khám đúng hẹn, không "
     "có thang điểm dịch vụ",
-    "cùng nơi khám và quần thể, khái niệm chính là liều statin và đích LDL [phân xử 2026-01-02]",
+    "bệnh viện cùng tỉnh, cùng nhóm tuổi, khái niệm chính là liều statin và đích LDL [phân xử 2026-01-02]",
     "quần thể con người trên 80 tuổi, khái niệm chính là liều statin",
     "Khảo sát nhân viên y tế, không đo kết cục ở người bệnh; nhất quán với PMID 41512580 (21/11).",
     "Loãng xương ở nam cao tuổi — lạc đề.",

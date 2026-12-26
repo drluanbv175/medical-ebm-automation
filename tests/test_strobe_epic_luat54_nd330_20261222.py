@@ -106,7 +106,7 @@ def test_epic_khong_kich_hoat_voi_ty_le_khac(muc_tieu: str) -> None:
 def test_epic_khong_doc_cau_ngoai_muc_tieu() -> None:
     trich = "Tỷ lệ hiện mắc bệnh thận mạn ở người trưởng thành là 12% theo một nghiên cứu trước."
     assert EPIC not in _chuan(_dc("Xác định tỷ lệ hài lòng của người bệnh.", dat_van_de=trich))
-    chung = "Người ta chọn cắt ngang khi cần biết tỷ lệ hiện mắc của một trạng thái tại một thời điểm."
+    chung = "Cắt ngang hợp với mục tiêu 1: người ta chọn nó khi cần biết tỷ lệ hiện mắc của một trạng thái."
     assert EPIC not in _chuan(_dc("Xác định tỷ lệ hài lòng của người bệnh.", chung))
 
 
