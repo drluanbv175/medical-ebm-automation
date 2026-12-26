@@ -677,8 +677,8 @@
    "ma": "SG-RL-LY-DO",
    "chot": "[SAGER 26/12] hộp nhận ra rút lui qua cả lý do",
    "tep": "tools/gioi_tinh_sager.py",
-   "cu": "(b.get(\"buoc\"), *(d.get(\"ly_do\") for d in\n                                                                                  b.get(\"ly_do\") or []))))]",
-   "moi": "(b.get(\"buoc\"),)))]",
+   "cu": "or any(_HOP_RUT_LUI.search(str(d.get(\"ly_do\"))) for d in b.get(\"ly_do\") or []))]",
+   "moi": "or False)]",
    "test": "tests/test_sager_2016_20261226.py::test_rut_lui_phai_cong_khop_voi_so"
   },
   {
@@ -2157,8 +2157,16 @@
    "ma": "SG-RL-HOP-KHAC",
    "chot": "[Đọc vai chữ giới 27/12] hộp tên khác chỉ đếm người có lý do rút lui",
    "tep": "tools/gioi_tinh_sager.py",
-   "cu": "if _HOP_RUT_LUI.search(str(hop.get(\"buoc\"))):",
+   "cu": "if _TEN_HOP_RUT_LUI.search(str(hop.get(\"buoc\"))):",
    "moi": "if True:",
+   "test": "tests/test_sager_2016_20261226.py::test_moi_nguoi_rut_lui_chi_dem_mot_lan"
+  },
+  {
+   "ma": "SG-RL-KHONG-LAN-DO",
+   "chot": "[Đọc vai chữ giới 27/12] hộp «Không có lần đo kết cục nào» tính cả hộp là người rút lui",
+   "tep": "tools/gioi_tinh_sager.py",
+   "cu": "rf\"{_HOP_RUT_LUI.pattern}|không có (?:lần|số) đo\"",
+   "moi": "rf\"{_HOP_RUT_LUI.pattern}\"",
    "test": "tests/test_sager_2016_20261226.py::test_moi_nguoi_rut_lui_chi_dem_mot_lan"
   },
   {

@@ -901,6 +901,10 @@ def _hop(buoc: str, n: int, *ly_do: tuple) -> dict:
     ([_hop("Mất theo dõi", 9), _hop("Không nhận can thiệp theo phân bổ", 7, ("Rút đồng ý", 1), ("Khác", 6))], 10),
     ([_hop("Không nhận can thiệp theo phân bổ", 3, ("Rút đồng ý", None))], 3),
     ([_hop("Mất liên lạc", 4), _hop("Không nhận can thiệp theo phân bổ", 6, ("Chống chỉ định", 6))], 4),
+    # thiết kế đo lặp: không có lần đo nào sau phân bổ là đã thôi tham gia, dù lý do ghi là lý do khác
+    ([_hop("Bỏ cuộc trước lần đo cuối", 30),
+      _hop("Không có lần đo kết cục nào", 4, ("Mất liên lạc", 3), ("Khác", 1))], 34),
+    ([_hop("Không có lần đo kết cục nào", 2, ("Lý do khác", 2))], 2),
 ])
 def test_moi_nguoi_rut_lui_chi_dem_mot_lan(hop, tong):
     so = {"Can thiệp": [{"buoc": "Phân bổ", "n": 100, "loai": "chinh"}, *hop]}

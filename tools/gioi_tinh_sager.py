@@ -290,6 +290,9 @@ HAI = ("nam", "nữ")
 KHOA_RUT_LUI = "withdrawals_by_sex"
 #: hộp mất theo dõi, ngừng, rút, bỏ cuộc của sổ sơ đồ dòng người (dò cả tên hộp lẫn lý do của hộp)
 _HOP_RUT_LUI = re.compile(r"mất (?:theo dõi|liên lạc|dấu)|bỏ cuộc|rút (?:lui|khỏi|đồng ý)|(?<![\w-])ngừng", re.I)
+#: tên hộp nói cả hộp đã thôi tham gia; «Không có lần đo kết cục nào» là hộp của thiết kế đo lặp, ai ở đó cũng tính dù
+#: lý do ghi là «lý do khác» (27/12/2026: chỉ đếm theo lý do thì tác giả khai đủ 34 người mà bài báo là sổ có 33)
+_TEN_HOP_RUT_LUI = re.compile(rf"{_HOP_RUT_LUI.pattern}|không có (?:lần|số) đo", re.I)
 
 
 def dong_ban_thao(meta: Any, dong_sap7: Iterable[str], o_cho: Callable[[str], str]) -> Dict[str, str]:
@@ -537,7 +540,7 @@ def cau_ap_dung(tg: Mapping[str, Any]) -> str:
 def _so_nguoi_rut_lui(hop: Mapping[str, Any]) -> int:
     """Số người mất theo dõi hoặc ngừng tham gia trong một hộp: tên hộp nói vậy ⇒ cả hộp; tên hộp nói việc khác («Không
     nhận can thiệp theo phân bổ») ⇒ chỉ những người có lý do như vậy."""
-    if _HOP_RUT_LUI.search(str(hop.get("buoc"))):
+    if _TEN_HOP_RUT_LUI.search(str(hop.get("buoc"))):
         return int(hop["n"])
     ly_do = hop.get("ly_do") or []
     co = [d for d in ly_do if _HOP_RUT_LUI.search(str(d.get("ly_do")))]
@@ -556,8 +559,8 @@ def tong_rut_lui(nhanh: Mapping[str, Any]) -> Dict[str, int]:
     tong: Dict[str, int] = {}
     for ten, ds in nhanh.items():
         hop = [b for b in ds if b.get("loai") != "chinh"
-               and _HOP_RUT_LUI.search("; ".join(str(x) for x in (b.get("buoc"), *(d.get("ly_do") for d in
-                                                                                  b.get("ly_do") or []))))]
+               and (_TEN_HOP_RUT_LUI.search(str(b.get("buoc")))
+                    or any(_HOP_RUT_LUI.search(str(d.get("ly_do"))) for d in b.get("ly_do") or []))]
         if hop and (ten or len(nhanh) == 1):
             loai = [b for b in hop if re.search(r"khỏi (?:tập )?phân tích|không (?:vào|đưa vào) phân tích",
                                                 str(b.get("buoc")), re.I)]
