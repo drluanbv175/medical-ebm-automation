@@ -221,8 +221,8 @@
    "ma": "DTT-EXPORTS-CHUA-CO",
    "chot": "[đề tài tạm] exports/ chưa có thì lần mkdir hỏng không tính là tạo lại tên",
    "tep": "tests/de_tai_tam.py",
-   "cu": " or not os.path.isdir(self.exports):\n",
-   "moi": ":\n",
+   "cu": "        if not os.path.isdir(self.exports):  #",
+   "moi": "        if False:  #",
    "test": "tests/test_de_tai_tam_20261221.py::test_exports_chua_co_thi_lan_tao_hong_khong_tinh_la_tao_lai"
   }
  ]
