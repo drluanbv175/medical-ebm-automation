@@ -22,7 +22,7 @@
    "chot": "[Thứ tự Tóm tắt 26/12] bản thảo in nhóm đứng trước",
    "tep": "tools/run_g7_auto.py",
    "cu": "        *_tt_truoc,\n",
-   "moi": "",
+   "moi": "        *[],\n",
    "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_tom_tat_xep_phuong_phap_truoc_ket_qua_va_tai_tro_canh_dang_ky"
   },
   {
@@ -30,7 +30,7 @@
    "chot": "[Thứ tự Tóm tắt 26/12] bản thảo in nhóm đứng sau",
    "tep": "tools/run_g7_auto.py",
    "cu": "        *_tt_sau,\n",
-   "moi": "",
+   "moi": "        *[],\n",
    "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_tom_tat_xep_phuong_phap_truoc_ket_qua_va_tai_tro_canh_dang_ky"
   },
   {
@@ -38,7 +38,7 @@
    "chot": "[Thứ tự Tóm tắt 26/12] bản thảo in nhóm khai báo",
    "tep": "tools/run_g7_auto.py",
    "cu": "        *_tt_cuoi,\n",
-   "moi": "",
+   "moi": "        *[],\n",
    "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_tom_tat_xep_phuong_phap_truoc_ket_qua_va_tai_tro_canh_dang_ky"
   },
   {
@@ -54,7 +54,7 @@
    "chot": "[Thứ tự Tóm tắt 26/12] tóm tắt bốn phần xếp số người vào kết quả",
    "tep": "tools/the_le_tap_chi.py",
    "cu": "    \"Nghiên cứu được đưa vào\": \"ket_qua\", \"Số người được phân bổ và được phân tích\": \"ket_qua\",\n    \"Số người được phân tích\": \"ket_qua\",\n",
-   "moi": "",
+   "moi": "    \"zz\": \"ket_qua\",\n",
    "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_tom_tat_bon_phan_xep_so_nguoi_vao_ket_qua_du_dong_dung_truoc"
   },
   {
@@ -134,7 +134,7 @@
    "chot": "[Tên kết cục 26/12] giữ dấu xuống dòng của câu",
    "tep": "tools/run_g7_auto.py",
    "cu": "+ (\"  \" if cau.endswith(\"  \") else \"\")\n    return dong",
-   "moi": "\n    return dong",
+   "moi": "+ \"\"\n    return dong",
    "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_cau_dem_theo_nhom_neu_ten_ket_cuc"
   },
   {
@@ -150,7 +150,7 @@
    "chot": "[Tên kết cục 26/12] bệnh–chứng lấy tên bệnh của nhóm ca",
    "tep": "tools/ban_nop_g7.py",
    "cu": "    ten = m[1] if m else ten\n",
-   "moi": "",
+   "moi": "    ten = ten or \"\"\n",
    "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_ten_ket_cuc_cua_bang_chinh"
   },
   {
@@ -406,7 +406,7 @@
    "chot": "[GRRAS 15 26/12] phần Kết quả bổ sung là nơi cung cấp kết quả chi tiết",
    "tep": "tools/tieu_chi_ban_thao.py",
    "cu": "(?:phần|mục) kết quả bổ sung|",
-   "moi": "",
+   "moi": "zz bổ sung|",
    "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_grras_15_nhan_phan_ket_qua_bo_sung"
   },
   {
