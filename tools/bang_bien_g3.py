@@ -41,6 +41,12 @@ Lệnh:
       mã 0 đã ghi/xem trước · 1 từ chối · 2 thiếu đầu vào
   python3 tools/bang_bien_g3.py trang-thai --study <mã> [--json]
       mã 0 là nguồn người duyệt · 1 chưa · 2 chưa có bảng
+  python3 tools/bang_bien_g3.py duyet --study <mã> [--xac-nhan]
+      gói trình PI duyệt (chỉ đọc: chỗ khác bản đã duyệt, việc phải làm trước). `--xac-nhan`: CHỈ PI tự chạy ở terminal,
+      gõ DONG-Y thì công cụ ghi xác nhận gắn dấu — thay cho sửa tay `study_meta.json` (26/12/2026). Còn công thức chưa
+      duyệt ⇒ chưa mời duyệt bảng, vì duyệt công thức làm bảng đổi và phải duyệt lại. Không gõ DONG-Y ⇒ mọi tệp nguyên
+      vẹn, kể cả bảng vừa soạn lại để PI đọc.
+      mã 0 sẵn sàng/đã duyệt · 1 còn việc trước hoặc không gõ DONG-Y · 2 không đo được · 3 không có terminal
 
 Chỉ đọc bộ biến máy; không ký, không đổi cổng. Cần bác sĩ kiểm chứng.
 """
@@ -49,11 +55,12 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 from datetime import date
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 try:  # stdout UTF-8 trên Windows
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
@@ -101,6 +108,11 @@ _DONG_KE_MD_RE = re.compile(r"^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?$")
 
 def ten_tep(study: str) -> str:
     return f"G3_BO_BIEN_SO_{study}.md"
+
+
+def lenh_duyet_bang(study: str) -> str:
+    """Lệnh in gói trình PI duyệt bảng — mọi nơi nhắc PI dùng chung một lối."""
+    return f"python3 tools/bang_bien_g3.py duyet --study {study}"
 
 
 # ───────────────────────────── dấu vân tay ─────────────────────────────
@@ -258,8 +270,8 @@ def trang_thai(out_dir: Path, study: str, meta: Optional[Mapping[str, Any]] = No
     xn = MT._gp(meta, "G3").get(KHOA_DUYET)
     if not xn:
         ra.update(trang_thai=CHUA_DUYET,
-                  ly_do=(f"bản máy soạn CHƯA được PI duyệt — chưa có gate_params.G3.{KHOA_DUYET}; PI đọc bảng rồi ghi "
-                         f'{{"reviewed_at": "<ISO-8601>", "dau_van_tay": "{dau}"}}'))
+                  ly_do=(f"bản máy soạn CHƯA được PI duyệt — chưa có gate_params.G3.{KHOA_DUYET} (dấu cần duyệt {dau});"
+                         f" PI đọc bảng rồi tự chạy `{lenh_duyet_bang(study)} --xac-nhan`, gõ DONG-Y"))
         return ra
     ok, ly = CS.xac_nhan_gan_noi_dung(xn, dau)
     ra.update(trang_thai=DA_DUYET if ok else XAC_NHAN_LECH, la_nguon_nguoi_duyet=ok,
@@ -562,6 +574,8 @@ def ke_thua(out_dir: Path, study: str, bo: Mapping[str, Mapping[str, str]]) -> D
 def soan(out_dir: Path, study: str, *, meta: Optional[Mapping[str, Any]] = None,
          ngay: Optional[str] = None) -> Tuple[Optional[str], List[str]]:
     """(nội dung Markdown | None khi thiếu bộ biến, danh sách việc PI cần xem tay)."""
+    import doi_chieu_bien_de_cuong as DC  # noqa: PLC0415 — DC nạp mô-đun này ở đầu tệp
+
     out_dir = Path(out_dir)
     bo, loi = MT.doc_bo_bien(out_dir)
     if loi or not bo:
@@ -594,11 +608,9 @@ def soan(out_dir: Path, study: str, *, meta: Optional[Mapping[str, Any]] = None,
         ">",
         "> **PI làm:** (1) đọc từng dòng — tên, nhãn, loại, giá trị hợp lệ, vai trò, mục tiêu, bắt buộc, điều kiện "
         "hiện; (2) sai ở đâu thì sửa thẳng trong tệp này, hoặc yêu cầu sửa bộ biến máy rồi soạn lại; "
-        "(3) khi đồng ý, ghi vào "
-        f"`study_meta.json` → `gate_params.G3.{KHOA_DUYET}` = "
-        '`{"reviewed_at": "<ISO-8601>", "dau_van_tay": "<dấu>"}`, dấu lấy từ lệnh '
-        f"`python3 tools/bang_bien_g3.py trang-thai --study {study}` (tính trên nội dung HIỆN TẠI; sửa bảng sau khi "
-        "ghi thì phải ghi lại). Agent KHÔNG ghi xác nhận này. Khung trạng thái này không tính vào dấu — "
+        f"(3) khi đồng ý, tự chạy ở terminal `{lenh_duyet_bang(study)} --xac-nhan` và gõ DONG-Y: công cụ ghi "
+        f"`gate_params.G3.{KHOA_DUYET}` gắn đúng dấu nội dung lúc đó (sửa bảng sau khi duyệt thì phải duyệt lại). "
+        "Agent KHÔNG ghi xác nhận này. Khung trạng thái này không tính vào dấu — "
         "PI có thể đổi dòng "
         f"«{NHAN_CHO_DUYET}» thành «ĐÃ DUYỆT <ngày>».",
         MOC_TT_KT, "",
@@ -659,6 +671,10 @@ def soan(out_dir: Path, study: str, *, meta: Optional[Mapping[str, Any]] = None,
                 r.get("nhan_gia_tri") or "—", r.get("nguoi_duyet") or "chưa duyệt")) + " |")
             if not str(r.get("nguoi_duyet") or "").strip():
                 xem.append(f"`{ten}`: công thức biến phái sinh chưa có người duyệt (thống kê viên/PI — MT-08)")
+            ct = str(r.get("cong_thuc") or "").strip()
+            so = DC.so_ngoai_cong_thuc(str(r.get("dinh_nghia") or ""), ct) if ct and not ct.startswith("@") else []
+            if so:
+                xem.append(DC.cau_pi_xem_so(ten, so))
     else:
         dl.append(f"Không có (`{MT.TEP_PHAI_SINH}` vắng hoặc rỗng).")
     dl += ["", "## 4. Ma trận mục tiêu → biến → câu hỏi → phân tích", ""]
@@ -773,8 +789,8 @@ def ghi(out_dir: Path, study: str, *, ghi_de: bool = False, thay_ban_da_luu: boo
             return p, (f"đã thay {p.name}: {ly} — bản máy soạn CHƯA DUYỆT ({len(xem)} điểm PI cần xem tay), dấu nội "
                        f"dung {dau_bang(chu)}; PI duyệt lại mới là nguồn người duyệt"), 0
         if st["trang_thai"] == DA_DUYET:
-            return None, (f"{p.name} đang có xác nhận PI hợp lệ — không ghi đè; muốn soạn lại thì PI gỡ "
-                          f"gate_params.G3.{KHOA_DUYET} trước"), 1
+            return None, (f"{p.name} đang có xác nhận PI hợp lệ — không ghi đè; bộ biến đổi thì xem việc phải làm bằng "
+                          f"`{lenh_duyet_bang(study)}`"), 1
         cu = p.read_text(encoding="utf-8")
         sua_tay = bi_sua_sau_khi_soan(cu)
         if (sua_tay or st["trang_thai"] == XAC_NHAN_LECH) and not ghi_de:
@@ -785,6 +801,264 @@ def ghi(out_dir: Path, study: str, *, ghi_de: bool = False, thay_ban_da_luu: boo
             return None, f"{p.name} đã đúng bản máy soạn hiện tại — không đổi", 0
     p.write_text(chu, encoding="utf-8", newline="\n")
     return p, f"đã ghi {p.name} ({len(xem)} điểm PI cần xem tay) — dấu nội dung {dau_bang(chu)}", 0
+
+
+# ───────────────────────────── PI duyệt bảng ở terminal (26/12/2026) ─────────────────────────────
+COT_KY_CONG_THUC = "Người duyệt công thức"
+
+
+def cong_thuc_chua_duyet(out_dir: Path) -> Tuple[List[str], str]:
+    """(tên biến tự tính mà công thức chưa có người duyệt hoặc lần duyệt đã hết hiệu lực, «<VAI>:<mã>» của người duyệt
+    hay gặp nhất trong tệp). Công thức trỏ mô-đun khác («@…») không qua cột ký duyệt nên không tính."""
+    import bien_phai_sinh as BPS  # noqa: PLC0415
+
+    chua, nguoi = [], []
+    for ten, r in MT.doc_phai_sinh(Path(out_dir)).items():
+        ct = str(r.get("cong_thuc") or "").strip()
+        if not ct or ct.startswith("@"):
+            continue
+        ky = str(r.get("nguoi_duyet") or "").strip()
+        if BPS.trang_thai_duyet(ky, BPS.dau_cong_thuc(ten, ct, r.get("lap_k") or "")) == "DA_DUYET":
+            nguoi.append(":".join(ky.split(":")[:2]))
+        else:
+            chua.append(ten)
+    return chua, (max(sorted(set(nguoi)), key=nguoi.count) if nguoi else "")
+
+
+def _g3_dang_khoa(out_dir: Path) -> Optional[bool]:
+    """G3 đang khoá trong sổ khoá (không CAPA nào mở)? Sổ có mà không đọc được ⇒ None (không đo được)."""
+    import so_khoa as SK  # noqa: PLC0415
+
+    qms = Path(out_dir) / "qms"
+    if not SK.tep_so(qms).is_file():
+        return False
+    try:
+        so = SK.doc_so(qms)
+    except (OSError, ValueError):
+        return None
+    e = (so.get("cong") or {}).get("G3") if isinstance(so, dict) else None
+    return isinstance(e, dict) and not str(e.get("mo_boi_capa") or "").strip()
+
+
+def _hang_bien(chu: str) -> Dict[str, Dict[str, Dict[str, str]]]:
+    """{"truong" | "phai_sinh": {tên biến: {cột: ô}}} đọc từ hai mục «Bảng bộ biến» và «Biến phái sinh»."""
+    ra: Dict[str, Dict[str, Dict[str, str]]] = {"truong": {}, "phai_sinh": {}}
+    for tieu_de, than in _muc_cap2(chu)[1]:
+        t = tieu_de.lower()
+        loai = "truong" if t.startswith("bảng bộ biến") else "phai_sinh" if t.startswith("biến phái sinh") else ""
+        td: List[str] = []
+        for i, d in enumerate(than if loai else []):
+            if not d.lstrip().startswith("|"):
+                td = []
+            elif i + 1 < len(than) and _DONG_KE_MD_RE.match(than[i + 1].strip()):
+                td = _tach_o_md(d)
+            elif td and td[0] in ("Tên biến", "Tên") and not _DONG_KE_MD_RE.match(d.strip()):
+                o = _tach_o_md(d)
+                if len(o) == len(td):
+                    ra[loai][o[0].strip("`")] = dict(zip(td[1:], o[1:]))
+    return ra
+
+
+def khac_ban_da_duyet(cu: str, moi: str) -> Dict[str, Dict[str, Any]]:
+    """Chỗ bảng mới khác bảng đã duyệt, theo từng biến: tên thêm · tên bỏ · ô đổi. Cột ký duyệt công thức không tính:
+    đó là chữ ký, không phải định nghĩa biến."""
+    a, b = _hang_bien(cu), _hang_bien(moi)
+    ra = {}
+    for loai in ("truong", "phai_sinh"):
+        doi = {}
+        for ten in b[loai]:
+            if ten in a[loai]:
+                o = [(c, a[loai][ten].get(c, "—"), v) for c, v in b[loai][ten].items()
+                     if c != COT_KY_CONG_THUC and a[loai][ten].get(c, "—") != v]
+                if o:
+                    doi[ten] = o
+        ra[loai] = {"them": {t: v for t, v in b[loai].items() if t not in a[loai]},
+                    "bo": [t for t in a[loai] if t not in b[loai]], "doi": doi}
+    return ra
+
+
+def _doan_khac(a: str, b: str, le: int = 40) -> Tuple[str, str]:
+    """Phần khác nhau của hai ô kèm ít chữ hai bên, để đọc được ngay trong terminal."""
+    dau = len(os.path.commonprefix([a, b]))
+    cuoi = len(os.path.commonprefix([a[dau:][::-1], b[dau:][::-1]]))
+
+    def cat(s: str) -> str:
+        i, j = max(0, dau - le), len(s) - max(0, cuoi - le)
+        return ("…" if i else "") + s[i:j] + ("…" if j < len(s) else "")
+    return cat(a), cat(b)
+
+
+def diem_pi_xem(chu: str) -> List[str]:
+    """Các điểm ở mục «Điểm PI cần xem tay» của bảng (bỏ dấu gạch đầu dòng)."""
+    return [d[2:].strip() for t, than in _muc_cap2(than_bang(chu))[1] if t.lower().startswith("điểm pi cần xem")
+            for d in than if d.startswith("- ")]
+
+
+def goi_duyet(out_dir: Path, study: str) -> Dict[str, Any]:
+    """Gói trình PI duyệt bảng (CHỈ ĐỌC). `chan` = việc phải làm trước nên chưa mời PI; `xong` = không cần duyệt.
+
+    Thứ tự kiểm là thứ tự việc phải làm: có bảng đọc được → G3 không đang khoá → bảng khớp bộ biến hiện tại → đối chiếu
+    biến không còn điểm nào khiến sổ khoá từ chối G3 (việc của agent, làm trước khi mời PI) → công thức đã duyệt hết.
+    Bảng máy soạn chưa ai sửa tay mà cũ hơn bộ biến ⇒ `bang_moi` = bản soạn lại, gói tính trên bản đó. Bảng ĐÃ duyệt chỉ
+    được thay khi bản lưu của sổ khoá có đúng bảng ấy (thay xong không mất gì)."""
+    import doi_chieu_bien_de_cuong as DC  # noqa: PLC0415 — DC nạp mô-đun này ở đầu tệp
+
+    out_dir = Path(out_dir)
+    st = trang_thai(out_dir, study)
+    ra: Dict[str, Any] = {"study": study, "tep": st["tep"], "trang_thai": st["trang_thai"], "xong": None, "chan": None,
+                          "khong_do": False, "bang_moi": None, "dau": None, "so_cu": None, "khac": None, "lech": [],
+                          "xem": []}
+    if st["trang_thai"] == KHONG_CO:
+        ra.update(khong_do=True,
+                  chan=f"chưa có bảng — soạn trước: `python3 tools/bang_bien_g3.py soan --study {study} --ghi`")
+        return ra
+    if not st.get("doc_duoc", True):
+        ra.update(khong_do=True, chan=st["ly_do"])
+        return ra
+    if st["la_nguon_nguoi_duyet"] and not st["nguon_doi"]:
+        ra["xong"] = st["ly_do"]
+        return ra
+    khoa = _g3_dang_khoa(out_dir)
+    if khoa is None:
+        ra.update(khong_do=True, chan="sổ khoá không đọc được — chưa biết G3 có đang khoá không")
+        return ra
+    if khoa:
+        ra["chan"] = ("G3 đang KHOÁ — đưa bộ biến máy về đúng bảng đã khoá, hoặc mở phiên bản mới qua CAPA trước "
+                      "(capa.py mo → so_khoa.py mo --cong G3)")
+        return ra
+    ban_luu, _ = ban_luu_hien_hanh(out_dir, study)
+    if st["trang_thai"] == DA_DUYET and (not ban_luu or dau_bang(ban_luu["chu"]) != st["dau_hien_tai"]):
+        ra["chan"] = ("bảng đã duyệt mà bộ biến máy đổi sau đó, và sổ khoá chưa lưu bảng này nên chưa thay được — sửa "
+                      f"bộ biến máy theo bảng; muốn đổi bảng thì PI gỡ gate_params.G3.{KHOA_DUYET} rồi soạn lại")
+        return ra
+    chu = (out_dir / st["tep"]).read_text(encoding="utf-8")
+    if st["sua_sau_khi_soan"]:
+        if st["nguon_doi"]:
+            ra["chan"] = ("bảng đã bị sửa tay mà bộ biến máy cũng đổi sau khi soạn — đưa phần sửa tay vào bộ biến máy "
+                          "rồi soạn lại (`soan --ghi --ghi-de`), không duyệt một bảng lệch bộ biến")
+            return ra
+        thu = trang_thai(out_dir, study, {"gate_params": {"G3": {KHOA_DUYET: {
+            "reviewed_at": "2020-01-01T00:00:00+07:00", "dau_van_tay": st["dau_hien_tai"]}}}})
+        if thu["trang_thai"] != DA_DUYET:
+            ra["chan"] = f"ghi xác nhận mà bảng vẫn chưa thành nguồn người duyệt: {thu['ly_do']}"
+            return ra
+    else:
+        moi, _ = soan(out_dir, study)
+        if moi is None:
+            ra.update(khong_do=True, chan=f"không soạn lại được bảng từ bộ biến máy (thiếu {MT.TEP_BO_BIEN})")
+            return ra
+        if dau_noi_dung_khong_dau_may(moi) != dau_noi_dung_khong_dau_may(chu):
+            ra["bang_moi"] = chu = moi
+    dc = DC.doi_chieu(out_dir, study, bang_sap_duyet=chu)
+    ra["lech"] = [f"{p.luat} `{p.bien}`: {p.chi_tiet}" for p in dc.phat_hien]
+    if dc.khong_do_duoc:
+        ra["lech"].append(str(dc.khong_do_duoc))
+    if ra["lech"] and not st["sua_sau_khi_soan"]:
+        ra["chan"] = (f"duyệt xong G3 vẫn không khoá được vì đối chiếu biến còn {len(ra['lech'])} điểm — agent xử lý "
+                      "trước rồi mới mời PI: " + " · ".join(ra["lech"][:5]) + (" …" if len(ra["lech"]) > 5 else ""))
+        return ra
+    chua, nguoi = cong_thuc_chua_duyet(out_dir)
+    if chua:
+        vai, _, ref = nguoi.partition(":")
+        ra["chan"] = (f"còn {len(chua)} công thức biến phái sinh chưa duyệt; duyệt công thức làm bảng đổi, nên duyệt "
+                      "công thức TRƯỚC rồi mới duyệt bảng. PI/thống kê viên tự chạy: `python3 tools/bien_phai_sinh.py "
+                      f"duyet --study {study} --vai {vai or 'PI'} --tham-chieu {ref or '<mã người duyệt>'} "
+                      f"--bien {','.join(chua)} --ap-dung`")
+        return ra
+    ra.update(dau=dau_bang(chu), xem=diem_pi_xem(chu))
+    if ban_luu:
+        ra.update(so_cu=ban_luu["so"], khac=khac_ban_da_duyet(ban_luu["chu"], chu))
+    return ra
+
+
+def in_goi_duyet(goi: Mapping[str, Any]) -> None:
+    study = goi["study"]
+    print(f"GÓI DUYỆT BẢNG BỘ BIẾN G3 — {study} · exports/{study}/{goi['tep']}")
+    if goi["xong"]:
+        print(f"⇒ không cần duyệt lại: {goi['xong']}")
+    elif goi["chan"]:
+        print(f"⇒ CHƯA mời duyệt: {goi['chan']}")
+    else:
+        if goi["bang_moi"]:
+            print("- Bảng trên đĩa cũ hơn bộ biến hiện tại; khi PI chạy `--xac-nhan`, công cụ soạn lại trước khi hỏi.")
+        print(f"- Dấu nội dung sẽ duyệt: {goi['dau']}")
+        if goi["khac"] is None:
+            print("- Chưa có bản nào được duyệt và khoá để so — PI đọc toàn bảng.")
+        else:
+            print(f"- So với bản v{goi['so_cu']} đã duyệt (không kể cột ký duyệt công thức):")
+            for loai, ten in (("truong", "trường nhập"), ("phai_sinh", "biến phái sinh")):
+                k = goi["khac"][loai]
+                print(f"    {ten}: đổi {len(k['doi'])} · thêm {len(k['them'])} · bỏ {len(k['bo'])}"
+                      + (f" ({', '.join(k['bo'])})" if k["bo"] else ""))
+                for bien, o in k["them"].items():
+                    print(f"      + {bien}: {o.get('Nhãn')} — "
+                          f"{o.get('Định nghĩa / công thức') or o.get('Giá trị hợp lệ')}")
+                for bien, o in k["doi"].items():
+                    for cot, cu, moi in o:
+                        a, b = _doan_khac(cu, moi)
+                        print(f"      {bien} · {cot}\n        cũ : {a}\n        mới: {b}")
+        if goi["lech"]:
+            print(f"- Bảng PI sửa tay còn khác bộ biến máy ở {len(goi['lech'])} điểm; duyệt xong agent phải sửa bộ "
+                  "biến máy theo bảng thì G3 mới khoá được:")
+            for x in goi["lech"]:
+                print(f"    · {x}")
+        if goi["xem"]:
+            print(f"- {len(goi['xem'])} điểm máy nhờ PI xem tay (mục 6 của bảng):")
+            for x in goi["xem"]:
+                print(f"    · {x}")
+        print(f"⇒ sẵn sàng: PI đọc bảng rồi tự chạy `{lenh_duyet_bang(study)} --xac-nhan` và gõ DONG-Y")
+    print("Chỉ ghi xác nhận của PI, không ký sổ cái, không đổi nội dung biến. Cần bác sĩ kiểm chứng.")
+
+
+def duyet_bang(out_dir: Path, study: str, *, nhap: Callable[[str], str] = input) -> int:
+    """PI tự chạy: gói → soạn lại bảng nếu cũ → gõ DONG-Y → ghi xác nhận gắn dấu → đo lại phải thành nguồn người duyệt.
+    Dừng ở bất kỳ bước nào (kể cả Ctrl-C) ⇒ bảng và `study_meta.json` trở lại từng byte. Dùng chung câu xác nhận, giờ
+    ghi và biên nhận với `xac_nhan_lai_cong.py`."""
+    import xac_nhan_lai_cong as XNL  # noqa: PLC0415
+
+    out_dir = Path(out_dir)
+    goi = goi_duyet(out_dir, study)
+    in_goi_duyet(goi)
+    if goi["xong"]:
+        return 0
+    if goi["chan"]:
+        return 2 if goi["khong_do"] else 1
+    tep_bang, tep_meta = out_dir / goi["tep"], out_dir / "study_meta.json"
+    tra_lai: Dict[Path, bytes] = {}
+    try:
+        if goi["bang_moi"]:
+            tra_lai[tep_bang] = tep_bang.read_bytes()
+            tep_bang.write_text(goi["bang_moi"], encoding="utf-8", newline="\n")
+            print(f"• Đã soạn lại {tep_bang.name} theo bộ biến hiện tại để PI đọc; không duyệt thì bảng cũ trở lại.")
+        tra_loi = nhap(f"\nĐã đọc exports/{study}/{goi['tep']} và duyệt bảng này? Gõ {XNL.CAU_DONG_Y} để ghi: ")
+        if str(tra_loi).strip() != XNL.CAU_DONG_Y:
+            print("Không gõ đúng câu xác nhận ⇒ KHÔNG ghi gì.")
+            return 1
+        try:
+            goc, meta = XNL._doc_meta(out_dir)
+        except XNL.KhongDoDuoc as exc:
+            print(f"⚪ {exc} ⇒ KHÔNG ghi gì.")
+            return 2
+        g3 = meta.setdefault("gate_params", {}).setdefault("G3", {})
+        luc, dau_cu = XNL._thoi_diem_bay_gio(), (g3.get(KHOA_DUYET) or {}).get("dau_van_tay")
+        g3[KHOA_DUYET] = {"reviewed_at": luc, "dau_van_tay": goi["dau"]}
+        tra_lai[tep_meta] = goc
+        tep_meta.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + ("\n" if goc.endswith(b"\n") else ""),
+                            encoding="utf-8", newline="\n")
+        st = trang_thai(out_dir, study)
+        if st["trang_thai"] != DA_DUYET:
+            print(f"Đo lại: {st['trang_thai']} — {st['ly_do']} ⇒ ĐÃ HOÀN NGUYÊN.")
+            return 1
+        tra_lai.clear()
+    finally:
+        for tep, cu in tra_lai.items():
+            tep.write_bytes(cu)
+    bien_nhan = {"thoi_diem": luc, "gate": "G3", "tieu_chi": KHOA_DUYET, "dau_cu": dau_cu, "dau_moi": goi["dau"],
+                 "cong_cu": "tools/bang_bien_g3.py duyet"}
+    with (out_dir / XNL.TEP_BIEN_NHAN).open("a", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(bien_nhan, ensure_ascii=False) + "\n")
+    print(f"✅ PI đã duyệt bảng bộ biến lúc {luc} (dấu {goi['dau']}); biên nhận: exports/{study}/{XNL.TEP_BIEN_NHAN}.")
+    return 0
 
 
 # ───────────────────────────── CLI ─────────────────────────────
@@ -800,9 +1074,22 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     t = sub.add_parser("trang-thai", help="bảng có phải nguồn người duyệt không + dấu nội dung cho PI")
     t.add_argument("--study", required=True)
     t.add_argument("--json", action="store_true")
+    d = sub.add_parser("duyet", help="gói trình PI duyệt bảng (chỉ đọc); --xac-nhan: PI tự chạy ở terminal, gõ DONG-Y")
+    d.add_argument("--study", required=True)
+    d.add_argument("--xac-nhan", action="store_true", help="PI tự chạy ở terminal: gõ DONG-Y để ghi xác nhận gắn dấu")
     a = ap.parse_args(argv)
     study = re.sub(r"[^\w\-]", "_", a.study.strip())
     out = BASE / "exports" / study
+    if a.lenh == "duyet":
+        if a.xac_nhan:
+            if not sys.stdin.isatty():
+                print("Từ chối: --xac-nhan chỉ chạy ở terminal có người gõ (agent/pipe không được duyệt thay PI). Chạy "
+                      "không có --xac-nhan để xem gói.", file=sys.stderr)
+                return 3
+            return duyet_bang(out, study)
+        goi = goi_duyet(out, study)
+        in_goi_duyet(goi)
+        return 0 if not goi["chan"] else (2 if goi["khong_do"] else 1)
     if a.lenh == "trang-thai":
         st = trang_thai(out, study)
         if a.json:
@@ -829,4 +1116,6 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
+    import moi_truong_venv as _MV  # PI chạy bằng python3 hệ thống: thiếu thư viện ⇒ chạy lại bằng ~/.ebm-venv
+    _MV.dam_bao_moi_truong(__file__)
     sys.exit(main())

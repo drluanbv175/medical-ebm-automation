@@ -36,7 +36,9 @@ LUẬT (LỆCH = phải sửa trước khi nhập liệu/phân tích · CẦN XE
   V4 trường chỉ có ở từ điển máy (trừ `record_id` và ô «khác, ghi rõ» đi kèm một biến có trong nguồn).            [CẦN
     XEM]
   V5 biến phái sinh của `_bien-phai-sinh.csv` không có trong nguồn người duyệt ⇒ NGOÀI ĐỀ CƯƠNG.                 [LỆCH]
-     Định nghĩa nguồn đặt cạnh công thức; số ngưỡng của định nghĩa không thấy trong công thức ⇒ CẦN XEM.
+     Định nghĩa nguồn đặt cạnh công thức; số ngưỡng của định nghĩa không thấy trong công thức ⇒ CẦN XEM, trừ khi bảng
+     G3 PI đã duyệt nêu ĐÍCH DANH biến và các số đó ở mục «Điểm PI cần xem tay» (26/12/2026 — người đã xem, không phải
+     máy tự bỏ qua).
      Công thức «@<mô-đun>» mà mô-đun khai `doi_chieu_so_dinh_nghia` (tham số đọc từ SAP): số của định nghĩa so với
      tham số mô-đun đọc từ SAP hiện hành — khớp ⇒ ghi nguồn số vào «dat_canh»; lệch ⇒ LỆCH (định nghĩa mâu thuẫn
      SAP); không đọc được ⇒ CẦN XEM kèm lý do kỹ thuật.
@@ -67,7 +69,7 @@ import re
 import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Sequence
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -231,12 +233,13 @@ def doc_de_cuong(d: Path, study: str) -> tuple[list[BienNguon], str | None]:
     return ra, (p.name if ra else None)
 
 
-def doc_bo_bien_g3(d: Path, study: str) -> tuple[list[BienNguon], str | None]:
+def doc_bo_bien_g3(d: Path, study: str, chu: str | None = None) -> tuple[list[BienNguon], str | None]:
+    """Biến trong bảng G3 trên đĩa, hoặc trong `chu` (bảng sắp trình PI, chưa ghi ra đĩa)."""
     p = d / f"G3_BO_BIEN_SO_{study}.md"
-    if not p.exists():
+    if chu is None and not p.exists():
         return [], None
     ra: list[BienNguon] = []
-    chu = p.read_text(encoding="utf-8")
+    chu = p.read_text(encoding="utf-8") if chu is None else chu
     if BB.DAU_MAY in chu:
         # Bảng MÁY soạn: chỉ đọc phần TÍNH DẤU (sau khung trạng thái) — bảng chèn vào tiêu đề/khung trạng thái không
         # được góp biến vào đối chiếu mà xác nhận PI vẫn còn hiệu lực (thẩm định #274, ĐỎ 2).
@@ -438,6 +441,21 @@ def _co_so(cong_thuc: str, v: float, nguong: bool = False) -> bool:
     return any(abs(v - x) < 1e-9 or abs(v * 100 - x) < 1e-9 or abs(v + 1 - x) < 1e-9 for x in so)
 
 
+def so_ngoai_cong_thuc(dinh_nghia: str, cong_thuc: str) -> list[float]:
+    """Số ngưỡng của định nghĩa không thấy trong công thức máy (V5). Hàm công bố giữ hằng số trong mô-đun ⇒ bỏ qua."""
+    if any(h in cong_thuc for h in HAM_CONG_THUC_CONG_BO):
+        return []
+    return [v for v, ng in _so_trong(dinh_nghia) if not _co_so(cong_thuc, v, ng)]
+
+
+def cau_pi_xem_so(ten: str, so: Sequence[float]) -> str:
+    """Câu ở mục «Điểm PI cần xem tay» cho một biến có số của định nghĩa nằm ngoài công thức. Bộ soạn bảng và V5 dùng
+    chung câu này: chỉ khi bảng PI duyệt có ĐÚNG câu (đúng biến, đúng các số) thì V5 mới coi là người đã xem."""
+    ds = "; ".join(dict.fromkeys(f"{v:g}".replace(".", ",") for v in so))
+    return (f"`{ten}`: định nghĩa nhắc số không có trong công thức máy ({ds}) — PI đọc cạnh nhau hai ô ở mục 3, chỉ "
+            "duyệt khi hai ô là cùng một phép tính")
+
+
 # ─────────────────────────── đối chiếu ───────────────────────────
 
 
@@ -555,19 +573,27 @@ def _g1_da_chot(d: Path) -> dict:
     return g1 if isinstance(g1, dict) else {}
 
 
-def doi_chieu(study_dir: Path, study: str) -> KetQua:
+def doi_chieu(study_dir: Path, study: str, *, bang_sap_duyet: str | None = None) -> KetQua:
+    """`bang_sap_duyet` = chữ của bảng G3 sắp trình PI: đối chiếu như thể PI đã duyệt đúng bảng đó, để biết trước khi PI
+    gõ duyệt (tools/bang_bien_g3.py duyet). Không ghi gì, không làm bảng trên đĩa thành nguồn người duyệt."""
     d = Path(study_dir)
     kq = KetQua(study)
     dc, ten_dc = doc_de_cuong(d, study)
-    g3, ten_g3 = doc_bo_bien_g3(d, study)
+    g3, ten_g3 = doc_bo_bien_g3(d, study, bang_sap_duyet)
+    pi_da_xem: set[str] = set()
     # 15/11/2026 (G3-T2 — bác sĩ chọn bảng .md cho PI duyệt): bảng G3 do MÁY soạn (bang_bien_g3.py) chỉ là nguồn
     # người duyệt khi PI đã ghi xác nhận gắn đúng nội dung; bản nháp chưa duyệt mà vẫn tính thì máy so với chính nó
     # (vòng tròn, «đồng bộ» giả — giả lập lần 3 đo được). Bảng người soạn (không có dấu máy soạn) giữ luật #266.
-    if g3:
+    if g3 and bang_sap_duyet is not None:
+        pi_da_xem = set(BB.diem_pi_xem(bang_sap_duyet))
+    elif g3:
         st_g3 = BB.trang_thai(d, study)
         if not st_g3["la_nguon_nguoi_duyet"]:
             kq.nguon_bi_loai.append(f"{ten_g3}: {st_g3['ly_do']}")
             g3, ten_g3 = [], None
+        elif st_g3["trang_thai"] == BB.DA_DUYET and not st_g3["nguon_doi"]:  # công thức đổi sau khi duyệt ⇒ xem lại
+            pi_da_xem = set(BB.diem_pi_xem((d / str(ten_g3)).read_text(encoding="utf-8")))
+    dn_bang_g3 = {b.ten: b.dinh_nghia.strip() for b in g3 if b.tinh_toan}
     kq.nguon_nguoi_duyet = [x for x in (ten_dc, ten_g3) if x]
     nguon = dc + g3
     kq.so_bien_nguon = len({b.ten.lower() for b in nguon})
@@ -640,11 +666,7 @@ def doi_chieu(study_dir: Path, study: str) -> KetQua:
                     )
                 )
                 continue
-            thieu_so = (
-                []
-                if any(h in ps.cong_thuc_goc for h in HAM_CONG_THUC_CONG_BO)
-                else [v for v, ng in _so_trong(b.dinh_nghia) if not _co_so(ps.cong_thuc_goc, v, ng)]
-            )
+            thieu_so = so_ngoai_cong_thuc(b.dinh_nghia, ps.cong_thuc_goc)
             sap = {"khop": [], "lech": [], "khong_doc": [], "da_giai_thich": []}
             if thieu_so and ps.cong_thuc_goc.strip().startswith("@"):
                 # 22/11/2026: số của định nghĩa do mô-đun đọc từ SAP (vd `tang` C1a: nₕ < 10 ⇐ SAP §4) — đối chiếu SAP
@@ -664,7 +686,11 @@ def doi_chieu(study_dir: Path, study: str) -> KetQua:
             if sap["khong_doc"]:
                 them(PhatHien(XEM, "V5", b.ten, "không đối chiếu được số của định nghĩa với SAP: "
                                                 + "; ".join(sap["khong_doc"])))
-            if thieu_so:
+            dn_pi = dn_bang_g3.get(b.ten)  # đề cương nộp ghép «Nội dung; Mã hóa»; ghi khác chữ ⇒ vẫn phải xem
+            if (thieu_so and dn_pi and b.dinh_nghia.strip().endswith(dn_pi)
+                    and cau_pi_xem_so(b.ten, thieu_so) in pi_da_xem):
+                o["nguon_so"] = [*sap["khop"], "PI đã xem hai ô khi duyệt bảng G3"]
+            elif thieu_so:
                 them(
                     PhatHien(
                         XEM,

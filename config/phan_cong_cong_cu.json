@@ -121,7 +121,8 @@
    "viec": "bảng bộ biến G3 cho PI duyệt",
    "nguoi_dung_phu": [],
    "nguoi_kiem": ["quan-ly-du-lieu", "thiet-ke-nghien-cuu"],
-   "chot_kiem": ["tools/hoi_dong_cong.py", "tests/test_bang_bien_g3_20261115.py"],
+   "chot_kiem": ["tools/hoi_dong_cong.py", "tests/test_bang_bien_g3_20261115.py",
+                "tests/test_pi_duyet_bang_bo_bien_20261226.py"],
    "nguyen_tac": {
     "nt:hop_le_tin_cay": "mỗi biến đặc tả đo đúng khái niệm",
     "nt:trung_thuc": "bảng PI duyệt là nguồn của bộ biến"

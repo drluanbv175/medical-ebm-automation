@@ -1,0 +1,29 @@
+{
+ "ma": "TD-20261226-v2-186",
+ "phien_ban": 2,
+ "luc": "2026-12-26T05:26:46Z",
+ "ly_do": "PI duyệt bảng bộ biến G3 bằng một lệnh ở terminal thay cho sửa tay study_meta.json; gói tự đối chiếu trước để duyệt xong thì G3 khoá được; số của định nghĩa nằm ngoài công thức (V5) chỉ khép khi bảng PI duyệt nêu đích danh",
+ "tep": [
+  ".claude/agents/bien-so-nghien-cuu.md",
+  ".claude/agents/dieu-phoi-g3.md",
+  ".claude/agents/dieu-phoi-g5.md",
+  ".claude/agents/quan-ly-du-lieu.md",
+  "config/dot_bien/pi-duyet-bang-bien-20261226.json",
+  "config/phan_cong_cong_cu.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_pi_duyet_bang_bo_bien_20261226.py",
+  "tools/bang_bien_g3.py",
+  "tools/doi_chieu_bien_de_cuong.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "cb0295db"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
