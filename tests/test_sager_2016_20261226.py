@@ -442,6 +442,16 @@ def test_cau_suy_ra_chi_noi_dieu_da_chot():
     assert GTS._suy_ra(_n(tk="sr_ma"), "B1.7a", chot) == []
 
 
+def test_cau_muc_tieu_theo_gioi_khong_doi_loai_muc_tieu_cua_de_tai():
+    """Chuỗi ca tự đối chứng ước lượng tỷ số tỷ suất, không có ước lượng thô và hiệu chỉnh: câu về giới tính ở phần Mục
+    tiêu không được làm mục 16a của STROBE bật lên."""
+    bt = {"gate_params": {"G1": {"design": "cohort",
+                                 "bien_the_thiet_ke": {"ma": "self_controlled_case_series"}}}}
+    cau = {ma: GTS._suy_ra(_n(m), "B2.4", {"tham_do": True})[0] for ma, m in (("sccs", bt), ("thuan_tap", {}))}
+    bat = {ma: K.dieu_kien(K.MUC_TIEU_PHAN_TICH, f"# MỤC TIÊU NGHIÊN CỨU\n\n{c}.\n") for ma, c in cau.items()}
+    assert "tỷ số tỷ suất của cửa sổ nguy cơ" in cau["sccs"] and bat == {"sccs": False, "thuan_tap": True}
+
+
 @pytest.mark.parametrize("dong, ra", [
     (["- **Nhóm nhỏ tiền định:** Giới (nam/nữ)"], {"tham_do": False}),
     (["- **Nhóm nhỏ tiền định:** Giới (nam/nữ)", "- **Cảnh báo:** chỉ diễn giải thăm dò"], {"tham_do": True}),
@@ -710,6 +720,17 @@ def test_gioi_thieu_doi_tuong_va_ban_luan_vao_ban_thao(tmp_path, monkeypatch):
     d = _g7(tmp_path, monkeypatch, {"phan_tich": []}, muc7="- **Nhóm nhỏ tiền định:** Không có")
     k = G7.khoi_chuan_bao_cao_g7(d, MA, "rct")
     assert not [x for v in k.values() for x in v if "giới tính" in str(x)], "không phân nhóm nam, nữ ⇒ không thêm gì"
+
+
+def test_cau_gioi_tinh_o_gioi_thieu_khong_thanh_muc_tieu_cua_de_tai(tmp_path, monkeypatch):
+    khai = {**KHAI, "du_kien": "Đề tài dự kiến mối liên quan có thể khác nhau giữa nam và nữ"}
+    doan = [x for x in G7.khoi_chuan_bao_cao_g7(_g7(tmp_path, monkeypatch, _ket((0.67, 0.46, 0.98)), khai=khai), MA,
+                                                "rct")["gioi_thieu"] if not x or "giới tính" in x]
+    bai = "\n".join(["# TÊN BÀI", "", "## I. GIỚI THIỆU", "", "Nghiên cứu nhằm xác định tỷ lệ kiểm soát.  ", *doan, "",
+                     *(f"## {c}\n\nCó nội dung.\n" for c in ("II. PHƯƠNG PHÁP", "III. KẾT QUẢ", "IV. BÀN LUẬN"))])
+    bt = TB.tach_ban_thao(bai)
+    assert "dự kiến mối liên quan có thể khác nhau" in bai and any("trích từ" in p.tieu_de for p in bt.cac_phan)
+    assert not K.dieu_kien(K.MUC_TIEU_PHAN_TICH, bt.md_sach, bt.cac_phan)
 
 
 def test_ten_chuan_khong_bi_coi_la_chu_viet_tat_la():

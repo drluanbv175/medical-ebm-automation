@@ -12562,9 +12562,10 @@ def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_va
     if nguon_dt:
         for k, v in khoi_dinh_tinh_g7(out_dir, meta, nguon_dt).items():
             ra[k] += v
-    # 26/12/2026 (SAGER 2016): dự kiến khác biệt ở Giới thiệu, phạm vi áp dụng theo giới tính ở Bàn luận
+    # 26/12/2026 (SAGER 2016): dự kiến khác biệt ở Giới thiệu, phạm vi áp dụng theo giới tính ở Bàn luận. Dòng trống đứng
+    # trước: gộp vào đoạn mục tiêu thì K18 đọc «mối liên quan… giữa nam và nữ» thành mục tiêu của đề tài
     gioi = _gioi_tinh_g7(out_dir).get("gioi_thieu")
-    ra["gioi_thieu"] += [f"Khác biệt theo giới tính: {gioi}  "] if gioi else []
+    ra["gioi_thieu"] += ["", f"Khác biệt theo giới tính: {gioi}  "] if gioi else []
     ra["ban_luan_ap_dung"] += ban_luan_theo_gioi_g7(out_dir, " ".join(str(v) for v in da_ban.values()))
     # 05/12/2026 (lượt trọn vòng 5, K18 STROBE 12d): xử lý mất theo dõi của biến thể (ITS: không có cá thể để mất theo
     # dõi — đơn vị phân tích là điểm thời gian)

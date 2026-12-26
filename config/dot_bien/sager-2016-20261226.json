@@ -645,9 +645,17 @@
    "ma": "SG-G7-NOI-GIOI-THIEU",
    "chot": "[SAGER 26/12] phần Giới thiệu nêu dự kiến khác biệt",
    "tep": "tools/run_g7_auto.py",
-   "cu": "    ra[\"gioi_thieu\"] += [f\"Khác biệt theo giới tính: {gioi}  \"] if gioi else []\n",
+   "cu": "    ra[\"gioi_thieu\"] += [\"\", f\"Khác biệt theo giới tính: {gioi}  \"] if gioi else []\n",
    "moi": "    pass\n",
    "test": "tests/test_sager_2016_20261226.py::test_gioi_thieu_doi_tuong_va_ban_luan_vao_ban_thao"
+  },
+  {
+   "ma": "SG-G7-DOAN-RIENG",
+   "chot": "[SAGER 26/12] câu về giới tính ở Giới thiệu là đoạn riêng, không gộp vào đoạn mục tiêu",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    ra[\"gioi_thieu\"] += [\"\", f\"Khác biệt theo",
+   "moi": "    ra[\"gioi_thieu\"] += [f\"Khác biệt theo",
+   "test": "tests/test_sager_2016_20261226.py::test_cau_gioi_tinh_o_gioi_thieu_khong_thanh_muc_tieu_cua_de_tai"
   },
   {
    "ma": "SG-G7-NOI-BAN-LUAN",
@@ -920,6 +928,14 @@
    "cu": "    if not loai_thai:\n        ra.pop(\"ly_do_loai_co_thai\", None)\n",
    "moi": "    pass\n",
    "test": "tests/test_sager_2016_20261226.py::test_loi_khai_theo_tieu_chuan_loai_cua_chinh_kich_ban"
+  },
+  {
+   "ma": "SG-SCCS-DAI-LUONG",
+   "chot": "[SAGER 26/12] chuỗi ca tự đối chứng nêu đúng đại lượng của thiết kế ở câu mục tiêu",
+   "tep": "tools/gioi_tinh_sager.py",
+   "cu": "    \"self_controlled_case_series\": \"tỷ số tỷ suất",
+   "moi": "    \"xx\": \"tỷ số tỷ suất",
+   "test": "tests/test_sager_2016_20261226.py::test_cau_muc_tieu_theo_gioi_khong_doi_loai_muc_tieu_cua_de_tai"
   },
   {
    "ma": "SG-AGENT-KHONG-DE-THEM",

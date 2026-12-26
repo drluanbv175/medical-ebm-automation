@@ -60,8 +60,11 @@ _MUC_DE_CUONG: Tuple[Tuple[str, str, str, str], ...] = (
 _SO_SANH_GI = {"rct": "hiệu quả của can thiệp", "cohort": "mối liên quan giữa phơi nhiễm và kết cục chính",
                "case_control": "mối liên quan giữa phơi nhiễm và kết cục chính", "cross_sectional": "kết cục chính",
                "diagnostic": "độ chính xác chẩn đoán", "prediction": "hiệu năng của mô hình"}
-_SO_SANH_GI_BIEN_THE = {"quasi_experimental": "hiệu quả của can thiệp", "method_agreement": "mức đồng thuận giữa hai "
-                                                                                           "phép đo"}
+_SO_SANH_GI_BIEN_THE = {
+    "quasi_experimental": "hiệu quả của can thiệp",
+    "method_agreement": "mức đồng thuận giữa hai phép đo",
+    "self_controlled_case_series": "tỷ số tỷ suất của cửa sổ nguy cơ so với thời gian đối chứng",
+}
 
 #: một câu: (nhãn khi đứng riêng một gạch đầu dòng, nội dung); nội dung rỗng ⇒ ô trống cho chủ nhiệm điền
 Cau = Tuple[str, str]
