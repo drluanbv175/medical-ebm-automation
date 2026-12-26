@@ -111,7 +111,7 @@ KHOI = {
 }
 
 META_DA_SOAN = {
-    "administrative": {"principal_investigator": "Bác sĩ Thử", "irb_name": "Hội đồng Y đức Bệnh viện Mẫu 175",
+    "administrative": {"principal_investigator": "Bác sĩ Thử", "irb_name": "Hội đồng Y đức Bệnh viện Thử",
                        "sponsor": "Không có tài trợ bên ngoài — tự túc"},
     "gate_params": {"G1": {"objectives": ["MT1 (mô tả): xác định tỷ lệ — kết cục chính"]}, "G2": {
         "ngay_phien_ban": "2026-07-31", "tap_chi_du_kien": "Tạp chí Thử — 175",
@@ -126,8 +126,8 @@ META_DA_SOAN = {
                     "24": " Plan to share de-identified IPD: Yes — controlled access"},
     }},
     "data_governance": {"sharing_choice": "theo_yeu_cau", "breach_procedure": "theo qui định của đơn vị",
-                        "breach_internal": "người giữ dữ liệu báo ngay — báo cáo nội bộ trong 24 giờ",
-                        "breach_extra": ["Thông báo người tham gia bị ảnh hưởng ngay khi xác nhận"]},
+                        "breach_internal": "người trực máy gọi chủ nhiệm — lập biên bản trong ngày",
+                        "breach_extra": ["Gọi từng người có tên trong tệp ngay khi rõ sự việc"]},
 }
 
 
@@ -143,9 +143,9 @@ def test_khoi_da_soan_vao_nguyen_van_sau_chuan_hoa():
               "☐ Phụ lục B1 — phiếu pha phát triển", "Nguồn tài trợ: Không có tài trợ bên ngoài — tự túc",
               "2.1 MT1 (mô tả): xác định tỷ lệ — kết cục chính", " None — self-funded",
               " Vietnam (VN) — Ho Chi Minh City", " Plan to share de-identified IPD: Yes — controlled access",
-              "Ethics committee: Hội đồng Đạo đức Nghiên cứu Y sinh — Hội đồng Y đức Bệnh viện Mẫu 175",
-              "Quy trình: theo qui định của đơn vị", "Phát hiện vi phạm → người giữ dữ liệu báo ngay — báo cáo nội bộ",
-              "∎ Thông báo người tham gia bị ảnh hưởng ngay khi xác nhận", "cho Hội đồng Y đức khi phát sinh"):
+              "Ethics committee: Hội đồng Đạo đức Nghiên cứu Y sinh", "Quy trình: theo qui định của đơn vị",
+              "— Hội đồng Y đức Bệnh viện Thử", "Phát hiện vi phạm → người trực máy gọi chủ nhiệm — lập biên bản",
+              "∎ Gọi từng người có tên trong tệp ngay khi rõ sự việc", "cho Hội đồng Y đức khi phát sinh"):
         assert x in doc, x
     # chia sẻ đã quyết: đúng ô, không còn ô chờ chọn
     assert "☑ Chia sẻ theo yêu cầu hợp lý (DTA cần ký trước)" in doc and "[CẦN BÁC SĨ CHỌN VÀ BIỆN MINH]" not in doc

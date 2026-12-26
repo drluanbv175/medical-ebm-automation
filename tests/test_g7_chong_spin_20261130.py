@@ -172,10 +172,10 @@ def test_ket_cuc_chinh_dang_dict_cua_g1(tmp_path):
     # định nghĩa trong ngoặc của tên không bắt Kết luận chép lại
     ("Biến cố tim mạch nặng (MACE: tử vong tim mạch, nhồi máu cơ tim, đột quỵ)",
      "Can thiệp liên quan với biến cố tim mạch nặng thấp hơn."),
-    # 22/12/2026: tên kết cục chính thật của hai đề tài — cửa sổ dữ liệu và cách hỏi là khung đo
-    ("Được xét nghiệm đủ UACR và creatinin huyết thanh trong cửa sổ 12 tháng (biến XN_DU)",
-     "Chưa tới một nửa người bệnh được xét nghiệm đủ UACR và creatinin trong năm."),
-    ("G1 — mức hài lòng chung, hỏi trực tiếp (biến SHLNBChung_TrucTiep, Phần 3 phiếu)",
+    # 22/12/2026: kiểu tên kết cục chính của hai đề tài thật — cửa sổ dữ liệu và cách hỏi là khung đo
+    ("Được đo đủ lipid máu và glucose lúc đói trong cửa sổ 12 tháng (biến DO_DU)",
+     "Chưa tới một nửa người bệnh được đo đủ lipid máu và glucose trong năm."),
+    ("Q9 — mức hài lòng chung, hỏi trực tiếp (biến HaiLong_Chung, Phần 3 phiếu)",
      "Thời gian chờ dài hơn đi kèm mức hài lòng thấp hơn."),
 ])
 def test_khung_do_cua_so_pham_vi_khong_bat_lap_lai(ten, ket_luan):
@@ -186,9 +186,9 @@ def test_khung_do_cua_so_pham_vi_khong_bat_lap_lai(ten, ket_luan):
     ("Gãy xương mọi vị trí trong thời gian theo dõi", "Dùng PPI kéo dài liên quan với nguy cơ té ngã cao hơn."),
     ("Độ chính xác chẩn đoán của FIB-4 đối với xơ hoá gan tiến triển", "FIB-4 dễ tính tại phòng khám ngoại trú."),
     ("Nhập viện vì mọi nguyên nhân trong 12 tháng", "Mô hình phân biệt tử vong 12 tháng mức vừa."),
-    ("Được xét nghiệm đủ UACR và creatinin huyết thanh trong cửa sổ 12 tháng (biến XN_DU)",
-     "Phần lớn người bệnh có creatinin bình thường trong cửa sổ 12 tháng."),
-    ("G1 — mức hài lòng chung, hỏi trực tiếp (biến SHLNBChung_TrucTiep, Phần 3 phiếu)",
+    ("Được đo đủ lipid máu và glucose lúc đói trong cửa sổ 12 tháng (biến DO_DU)",
+     "Phần lớn người bệnh có glucose bình thường trong cửa sổ 12 tháng."),
+    ("Q9 — mức hài lòng chung, hỏi trực tiếp (biến HaiLong_Chung, Phần 3 phiếu)",
      "Người bệnh chờ lâu trước khi vào khám."),
 ])
 def test_go_khung_khong_lam_long_ca_doi_ket_cuc(ten, ket_luan):

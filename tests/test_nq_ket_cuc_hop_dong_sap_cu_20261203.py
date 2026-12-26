@@ -30,8 +30,8 @@ from test_governor_nghien_cuu_20261201 import ST, Chay, _bdm, _j, _mo_ta  # noqa
 
 from tests.test_dieu_phoi_thong_nhat_g0g10_20261004 import STUDY, _de_tai, _ghi, _muc, _sua_meta  # noqa: E402
 
-KC_G0 = "Tỷ lệ người bệnh được xét nghiệm đủ UACR và creatinin trong 12 tháng"
-KC_SAU = "Được xét nghiệm đủ UACR và creatinin huyết thanh trong cửa sổ 12 tháng (biến XN_DU)"
+KC_G0 = "Tỷ lệ người bệnh được đo đủ lipid máu và glucose trong 12 tháng"
+KC_SAU = "Được đo đủ lipid máu và glucose lúc đói trong cửa sổ 12 tháng (biến DO_DU)"
 
 
 def _de_tai_btm(tmp_path: Path) -> Path:
@@ -56,7 +56,7 @@ def _xac_nhan(out: Path, dau: str) -> None:
 
     def sua(m):
         m["gate_params"].setdefault("G10", {})["xac_nhan_ket_cuc_chinh"] = {
-            "giai_trinh": "Chủ nhiệm xác nhận: tỷ lệ được xét nghiệm đủ và biến XN_DU là cùng một kết cục",
+            "giai_trinh": "Chủ nhiệm xác nhận: tỷ lệ được đo đủ và biến DO_DU là cùng một kết cục",
             "reviewed_at": hom_qua, "reviewed_by_role": "PI", "dau_van_tay": dau}
     _sua_meta(out, sua)
 

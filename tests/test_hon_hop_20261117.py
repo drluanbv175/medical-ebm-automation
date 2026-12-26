@@ -287,10 +287,10 @@ def test_g2_luu_tru_khong_an_dinh_so_nam_khong_thanh_o_trong():
     from tools import xung_dot_loi_ich as XDLI
 
     qt = [{"muc": "luu_tru", "gia_tri": "Không ấn định số năm; lưu trong thời gian cần cho mục đích nghiên cứu "
-                                        "(phân tích, công bố), rà soát khi công bố và mỗi năm một lần, hết thì hủy"}]
+                                        "(phân tích, công bố), rà soát lúc đăng bài và cuối mỗi năm, hết thì hủy"}]
     luu = G2._thoi_gian_luu(qt)
     assert luu == ("trong thời gian cần cho mục đích nghiên cứu, không ấn định số năm, "
-                   "rà soát khi công bố và mỗi năm một lần")
+                   "rà soát lúc đăng bài và cuối mỗi năm")
     dong = XDLI.dong_luu_tru({}, luu, True, "CĂN-CỨ-THỬ")
     assert "(quyết định đã chốt của đề tài; CĂN-CỨ-THỬ)" in dong and "___" not in dong
     assert "(thời hạn đã chốt của đề tài; CĂN-CỨ-THỬ)" in XDLI.dong_luu_tru({}, "2 năm", True, "CĂN-CỨ-THỬ")

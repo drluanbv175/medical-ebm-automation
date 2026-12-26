@@ -33,10 +33,10 @@ META_COI = {  # khuôn đề tài hồi cứu hồ sơ (như BTM) — dữ kiệ
         "external_funding": False,
         "sponsor_role": "Không áp dụng — đề tài tự túc kinh phí, không có nhà tài trợ nên không có vai trò nhà "
                         "tài trợ.",
-        "coi": {"summary": "Có xung đột lợi ích không tài chính — chủ nhiệm là bác sĩ của khoa được đánh giá",
-                "structural": "Chủ nhiệm là bác sĩ của khoa được đánh giá và trực tiếp trích dữ liệu.",
-                "management": "người thứ hai độc lập trích lại 10% hồ sơ (đề cương mục 2.7)."},
-        "checklist_extra": ["Bản khai xung đột lợi ích theo mẫu ICMJE, có chữ ký của từng thành viên"],
+        "coi": {"summary": "Có xung đột lợi ích không tài chính — chủ nhiệm khám tại chính nơi lấy số liệu",
+                "structural": "Chủ nhiệm khám tại chính nơi lấy số liệu và tự tay mở hồ sơ.",
+                "management": "người thứ hai độc lập đọc lại một phần hồ sơ (đề cương mục 2.7)."},
+        "checklist_extra": ["Tờ khai xung đột lợi ích theo mẫu ICMJE của từng người"],
     }},
     "data_governance": {
         "custodian": "người quản lý dữ liệu của nhóm nghiên cứu, khác chủ nhiệm",
@@ -46,8 +46,8 @@ META_COI = {  # khuôn đề tài hồi cứu hồ sơ (như BTM) — dữ kiệ
 }
 
 META_C1A = {  # khuôn đề tài khảo sát (như C1a) — chuỗi gộp storage/access, người giám sát, câu ICF 4b
-    "administrative": {"sponsor": "Không có tài trợ bên ngoài — kinh phí tự túc (chủ nhiệm đề tài tự chi trả)"},
-    "gate_params": {"G1": {"objectives": ["MT2 (phân tích): Đánh giá một số yếu tố liên quan đến mức độ hài lòng"]},
+    "administrative": {"sponsor": "Không có tài trợ bên ngoài — chủ nhiệm bỏ tiền túi"},
+    "gate_params": {"G1": {"objectives": ["MT2 (phân tích): Tìm yếu tố liên quan đến điểm dịch vụ"]},
                     "G2": {"external_funding": False,
                            "coi": {"summary": "Có xung đột lợi ích cơ cấu",
                                    "structural": "Chủ nhiệm công tác tại khoa.",
@@ -55,13 +55,12 @@ META_C1A = {  # khuôn đề tài khảo sát (như C1a) — chuỗi gộp stora
                            "icf_coi_statement": "Nghiên cứu không có tài trợ bên ngoài; CÂU-4B-VIỆT.",
                            "icf_en": {"coi_statement": "The study has no external funding; SENTENCE-4B-EN."}}},
     "data_governance": {
-        "storage": ("Nơi lưu: ngoài Khoa C1a — máy chủ của Bệnh viện; người giữ dữ liệu độc lập quản lý; Bảo mật: "
-                    "AES-256; Sao lưu: hằng tuần, 2 bản độc lập do người giữ dữ liệu độc lập quản lý; Thời gian lưu: "
-                    "2 năm (theo TT38/2018/TT-BYT về lưu trữ hồ sơ y tế) (DMP mục 4, hồ sơ G2 Tài liệu 6)"),
-        "access": ("Phân quyền truy cập: theo bảng phân quyền cố định (Phụ lục F); chủ nhiệm không có tài khoản; Cấp "
-                   "quyền: người giữ dữ liệu độc lập (Phòng CNTT hoặc Phòng QLCL); thay đổi trình Hội đồng "
-                   "(DMP mục 2)"),
-        "custodian": "một nhân sự của Phòng CNTT hoặc Phòng QLCL được đơn vị cử bằng văn bản",
+        "storage": ("Nơi lưu: ngoài Khoa X — máy chủ trung tâm, có người trông coi; Bảo mật: AES-256; Sao lưu: hằng "
+                    "tuần, hai ổ rời do người giữ dữ liệu cất; Thời gian lưu: 2 năm (theo TT38/2018/TT-BYT) "
+                    "(DMP mục 4)"),
+        "access": ("Phân quyền truy cập: theo danh sách tài khoản (Phụ lục F), không có tên chủ nhiệm; Cấp quyền: "
+                   "người giữ dữ liệu độc lập; đổi danh sách thì trình Hội đồng (DMP mục 2)"),
+        "custodian": "một nhân viên CNTT do đơn vị cử",
     },
 }
 
@@ -122,7 +121,7 @@ def test_du_kien_hoi_dong_vao_tai_lieu_1_6_7_8():
     assert "Xung đột lợi ích (COI): Có xung đột lợi ích không tài chính" in doc and "khai đầy đủ ở Tài liệu 8" in doc
     # quan hệ cá nhân: KHÔNG tích sẵn; xung đột cơ cấu theo hồ sơ: ☑ Có kèm biện pháp quản lý
     assert "☑ Không có" not in tl8 and tl8.count("☐ Không có") == 2
-    assert "☑ Có → Chủ nhiệm là bác sĩ của khoa được đánh giá" in tl8 and "Quản lý: người thứ hai độc lập" in tl8
+    assert "☑ Có → Chủ nhiệm khám tại chính nơi lấy số liệu" in tl8 and "Quản lý: người thứ hai độc lập" in tl8
     assert "Tài trợ chính: Không có tài trợ bên ngoài" in tl8
     assert "Tài trợ bổ sung: Không có" in tl8 and "Số hợp đồng (nếu có): Không áp dụng" in tl8
     assert "đề tài tự túc kinh phí, không có nhà tài trợ" in tl8 and "☐ Thiết kế nghiên cứu" not in tl8
@@ -130,14 +129,14 @@ def test_du_kien_hoi_dong_vao_tai_lieu_1_6_7_8():
     assert "người quản lý dữ liệu giữ cơ sở dữ liệu đã khoá" in tl6 and "Phê duyệt quyền: Chủ nhiệm đề tài" in tl6
     assert "Người giữ dữ liệu: người quản lý dữ liệu của nhóm nghiên cứu" in tl6
     tl7 = _khoi(doc, "TÀI LIỆU 7", "TÀI LIỆU 8")
-    assert "☐ Bản khai xung đột lợi ích theo mẫu ICMJE" in tl7
+    assert "☐ Tờ khai xung đột lợi ích theo mẫu ICMJE" in tl7
 
 
 def test_chuoi_gop_storage_access_giam_sat_va_cau_phieu_dong_y():
     doc = _gen(meta=META_C1A, quy_trinh=QT_LUU)
     tl6 = _khoi(doc, "TÀI LIỆU 6", "TÀI LIỆU 7")
     assert "Cấp quyền: người giữ dữ liệu độc lập" in tl6 and "Phê duyệt quyền" not in tl6
-    assert "Nơi lưu: ngoài Khoa C1a" in tl6 and "Sao lưu: hằng tuần, 2 bản độc lập do người giữ" in tl6
+    assert "Nơi lưu: ngoài Khoa X" in tl6 and "Sao lưu: hằng tuần, hai ổ rời do người giữ" in tl6
     assert "TT38" not in doc  # «Thời gian lưu» của chuỗi gộp không được chép lại
     assert "và người giám sát độc lập" in tl6  # người phát hiện vi phạm báo cả người giám sát
     assert "CÂU-4B-VIỆT" in doc and "SENTENCE-4B-EN" in doc
@@ -209,7 +208,7 @@ def test_cau_de_cuong_khong_khang_dinh_khong_co():
     vang, co = XDLI.cau_de_cuong(XDLI.doc({})), XDLI.cau_de_cuong(XDLI.doc(META_COI))
     assert all("không có xung đột" not in d.lower() for d in vang + co)
     assert "tự khai và ký" in vang[0] and vang[0].startswith("- Xung đột lợi ích: ")
-    assert "Chủ nhiệm là bác sĩ của khoa được đánh giá" in co[0] and "Biện pháp quản lý: người thứ hai" in co[0]
+    assert "Chủ nhiệm khám tại chính nơi lấy số liệu" in co[0] and "Biện pháp quản lý: người thứ hai" in co[0]
 
 
 def test_de_cuong_nop_dung_cau_xung_dot_tu_study_meta(tmp_path):
@@ -220,4 +219,4 @@ def test_de_cuong_nop_dung_cau_xung_dot_tu_study_meta(tmp_path):
     assert "cam kết không có xung đột lợi ích" not in van and "Xung đột lợi ích:" in van
     van2 = "\n".join(SDC.dao_duc(_nguon(tmp_path / "b", "cross_sectional", g2={"coi": META_COI["gate_params"]["G2"]
                                                                                      ["coi"]})))
-    assert "Chủ nhiệm là bác sĩ của khoa được đánh giá" in van2
+    assert "Chủ nhiệm khám tại chính nơi lấy số liệu" in van2

@@ -323,7 +323,7 @@ def _phan_tich() -> list[dict]:
 
 
 P5_TRON = P5 + """
-- Mô hình chỉ được chạy khi nhóm kết cục ít người hơn có từ 60 người. Nếu EPV < 10, giảm tham số theo thứ tự.
+- Chạy mô hình khi nhóm kết cục ít người hơn có từ 60 người. Với EPV < 10 thì bớt dần tham số.
 - Biến thiếu trên 50% không vào mô hình. Mức có dưới 10 người được gộp.
 - Mẫu số dưới 10 người thì chỉ báo n/N; từ 10 đến dưới 30 người thì chỉ diễn giải mô tả."""
 

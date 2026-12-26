@@ -25,9 +25,9 @@ from test_g2_quality_gate import _evaluate, _package  # noqa: E402
 @pytest.mark.parametrize("dong", [
     "Institution: [TO BE COMPLETED]",
     "   [TO BE COMPLETED — plain language, no jargon]",
-    'Ví dụ: "Tìm hiểu xem thuốc/can thiệp X có giúp cải thiện tình',
-    "trạng [bệnh] ở người bệnh như anh/chị không.\"",
-    "Nghiên cứu do [đơn vị] thực hiện với sự hỗ trợ của [tài trợ",
+    'Ví dụ: "Chúng tôi muốn biết thuốc/can thiệp X có làm nhẹ bớt',
+    "[bệnh] của anh/chị hay không.\"",
+    "Đề tài do [đơn vị] làm chủ, có sự hỗ trợ của [tài trợ",
     "   Cỡ mẫu dự kiến 1000, với sự hỗ trợ của [tài trợ",  # riêng ô ngắt dòng chưa đóng ngoặc
     "khoảng 1000 người tham gia tại [nơi thực hiện].",
 ])

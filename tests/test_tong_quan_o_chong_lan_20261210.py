@@ -118,7 +118,7 @@ def test_k15_khong_coi_de_muc_ket_qua_chua_chu_tong_quan_la_phan_tong_quan_tai_l
     # bị K15 báo «khẳng định mơ hồ không nguồn» như thể nằm trong chương tổng quan tài liệu
     import kiem_de_cuong_nop_hoi_dong as KDC
 
-    cau = "Phần lớn nghiên cứu trong nước đo thời gian chờ bằng tự báo cáo."
+    cau = "Phần lớn khảo sát trong nước hỏi giờ chờ qua trí nhớ."
     md_kq = ("# ĐẶT VẤN ĐỀ\n\nCó nguồn [1].\n\n# 5. DỰ KIẾN KẾT QUẢ\n\n"
              "## 5.2. Kết quả theo mục tiêu 1: Tổng hợp các tổng quan hệ thống\n\n" + cau + "\n")
     assert KDC.loi_k15(md_kq) == []

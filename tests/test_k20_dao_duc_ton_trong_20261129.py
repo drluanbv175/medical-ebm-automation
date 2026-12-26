@@ -222,7 +222,7 @@ def test_tn_dd_07_xanh_hoac_trang_khong_bao_gio_do(tmp_path, cau, mong):
 
 
 # ───────────────────────────────────────── TN-TON-09 — quy tắc công bố nhóm nhỏ đã cam kết có trong SAP
-_CAM_KET = "Kết quả chỉ công bố dưới dạng số liệu tổng hợp, không công bố nhóm có dưới 5 người."
+_CAM_KET = "Bài báo chỉ nêu số gộp và không công bố nhóm có dưới 5 người."
 
 
 def _md_sap(cau_sap: str, cam_ket: str = _CAM_KET) -> str:

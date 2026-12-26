@@ -29,8 +29,8 @@ def _de_cuong(than_tq: str, than_pp: str = "Cỡ mẫu tính theo công thức."
 
 # ── K15 ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 @pytest.mark.parametrize("cau,tu", [
-    ("Bên cạnh đó, phần lớn nghiên cứu trong nước đo thời gian chờ bằng tự báo cáo.", "phần lớn"),
-    ("Đề tài có thiết kế chặt chẽ hơn mức thường gặp ở các đề tài cùng chủ đề.", "thường gặp"),
+    ("Ngoài ra, phần lớn khảo sát trong nước hỏi giờ chờ qua trí nhớ.", "phần lớn"),
+    ("Cách rút mẫu này kỹ hơn mức thường gặp ở khảo sát cùng loại.", "thường gặp"),
     ("Các bằng chứng trên gần như toàn bộ là nghiên cứu quan sát, chủ yếu ở Âu – Mỹ – Úc.", "gần như toàn bộ"),
     ("SGLT2i có lợi ích đã được chứng minh được khuyến cáo (khuyến cáo 11.7a); GLP-1 RA cũng được khuyến cáo [13].",
      "đã được chứng minh"),
@@ -137,7 +137,7 @@ def test_k15_bat_khang_dinh_nghien_cuu_nhieu_khong_nguon_20261122():
     import kiem_de_cuong_nop_hoi_dong as KD  # noqa: PLC0415
 
     md = ("# CHƯƠNG 1. TỔNG QUAN TÀI LIỆU\n\n## 1.6. Khoảng trống\n\n"
-          "Chuỗi chăm sóc thận ở người ĐTĐ típ 2 đã được nghiên cứu nhiều trên thế giới (mục 1.4).\n\n"
+          "Việc soi đáy mắt cho người ĐTĐ đã được nghiên cứu nhiều trên thế giới (mục 1.4).\n\n"
           "Thang đo này được sử dụng rộng rãi.\n")
     loi = KD.loi_k15(md)
     assert any("nghiên cứu nhiều" in x for x in loi) and any("rộng rãi" in x for x in loi), loi
