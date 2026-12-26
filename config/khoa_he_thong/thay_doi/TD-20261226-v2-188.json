@@ -1,0 +1,31 @@
+{
+ "ma": "TD-20261226-v2-188",
+ "phien_ban": 2,
+ "luc": "2026-12-26T07:01:23Z",
+ "ly_do": "Bảng đơn biến gộp mức thưa theo ngưỡng định trước của kế hoạch; phép so trong từng cụm hết bị hai chốt đòi ngược nhau",
+ "tep": [
+  ".claude/agents/phan-tich-thong-ke.md",
+  "config/dot_bien/gop-muc-don-bien-20261226.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_gop_muc_don_bien_va_trong_cum_20261226.py",
+  "tests/test_tham_chieu_va_cum_rieng_g6_20261223.py",
+  "tools/chay_sap_g6.py",
+  "tools/phan_tich_sap_bo_sung.py",
+  "tools/run_g7_auto.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "d8618430"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "762a02d0"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

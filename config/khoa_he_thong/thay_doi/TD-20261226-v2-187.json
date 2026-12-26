@@ -1,0 +1,48 @@
+{
+ "ma": "TD-20261226-v2-187",
+ "phien_ban": 2,
+ "luc": "2026-12-26T07:01:22Z",
+ "ly_do": "Ba phép mà kế hoạch phân tích thường hứa nhưng máy chưa chạy: tỷ số chênh theo từng ngưỡng luôn trình bày kèm phép kiểm chung, tương quan có khoảng tin cậy theo cụm, Box–Tidwell và hiệu chuẩn cho mô hình hai mức; kế hoạch hứa mà đặc tả không khai thì báo lỗi",
+ "tep": [
+  ".claude/agents/dien-giai-ket-qua.md",
+  ".claude/agents/dieu-phoi-g6.md",
+  ".claude/agents/phan-tich-thong-ke.md",
+  ".claude/agents/thiet-ke-nghien-cuu.md",
+  ".claude/agents/thong-ke-vien-phan-bien.md",
+  "config/dot_bien/phep-theo-sap-20261226.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/fixtures/g7_khoi_bo_sung/mau_g6_tong_hop.json",
+  "tests/test_g6_auto_15_gia_dinh_mo_hinh_20261205.py",
+  "tests/test_or_tung_nguong_20261226.py",
+  "tests/test_tuong_quan_theo_cum_chan_doan_logistic_20261226.py",
+  "tools/bieu_do_chan_doan.py",
+  "tools/chay_sap_g6.py",
+  "tools/gia_dinh_mo_hinh.py",
+  "tools/hinh_g6.py",
+  "tools/hop_dong_sap.py",
+  "tools/mo_hinh_po_tung_phan.py",
+  "tools/nhom_nhieu_muc.py",
+  "tools/phan_tich_sap_bo_sung.py",
+  "tools/run_g7_auto.py",
+  "tools/run_stats_analysis.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "c4fd7373"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "7c8ac077"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "44f08e60"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
