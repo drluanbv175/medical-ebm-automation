@@ -1,0 +1,36 @@
+{
+ "ma": "TD-20261226-v2-190",
+ "phien_ban": 2,
+ "luc": "2026-12-26T09:12:48Z",
+ "ly_do": "Chỉ mục, biểu đồ, trang kết quả G6 và bản thảo G7 nói đúng con số máy đã tính: ước lượng của phân tích bổ sung, tên biến và đơn vị của phơi nhiễm, nhãn thăm dò, dấu phẩy thập phân ở hàng có p rất nhỏ, p bằng 0 in theo ngưỡng; trang kết quả nói rõ là bản nội bộ chưa che ô nhỏ; ngưỡng Terwee 2007, COSMIN 2018, Polit và Beck 2006 đã đối chiếu toàn văn",
+ "tep": [
+  ".claude/agents/cong-cu-do-luong.md",
+  "config/dot_bien/chi-muc-ket-qua-g6-20261226.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/fixtures/g7_khoi_bo_sung/mau_g6_tong_hop.json",
+  "tests/test_chay_sap_g6_20261114.py",
+  "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py",
+  "tests/test_g7_tu_dien_ket_qua_g6_20261115.py",
+  "tools/chay_sap_g6.py",
+  "tools/g7_quality_gate.py",
+  "tools/gia_dinh_mo_hinh.py",
+  "tools/khung_bieu_bang.py",
+  "tools/kiem_tin_cay_thang_do.py",
+  "tools/pha_phat_trien_cong_cu.py",
+  "tools/phan_tich_sap_bo_sung.py",
+  "tools/quet_dien_sai_kieu.py",
+  "tools/run_g7_auto.py",
+  "tools/run_stats_analysis.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "f338caeb"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

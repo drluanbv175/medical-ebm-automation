@@ -1,0 +1,25 @@
+{
+ "ma": "TD-20261226-v2-191",
+ "phien_ban": 2,
+ "luc": "2026-12-26T09:12:48Z",
+ "ly_do": "Hồ sơ đề tài đang mở qua CAPA, chờ bác sĩ duyệt, lưu được bản nháp vào nhánh riêng của kho riêng tư (`chup --nhap`): chốt bí mật/PII vẫn chặn cứng, bốn chốt còn lại ghi kèm, nhánh chính không đổi và `kiem` vẫn báo chưa chụp",
+ "tep": [
+  ".claude/agents/dieu-phoi-nghien-cuu.md",
+  "config/dot_bien/kho-rieng-ban-nhap-20261226.json",
+  "config/dot_bien/tach-ho-so-20261223.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_ho_so_rieng_20261223.py",
+  "tools/ho_so_rieng.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "e9f86e1a"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
