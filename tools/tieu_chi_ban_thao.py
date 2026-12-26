@@ -603,6 +603,9 @@ _MAU_THAY: Dict[str, str] = {}
 
 def _thay_mau(yt):
     moi = _MAU_THAY.get(yt.mau)
+    if yt.phan:  # phần riêng của yếu tố cũng đổi từ phần đề cương sang chương của bài
+        yt = replace(yt, phan=tuple(dict.fromkeys(c for k in yt.phan
+                                                  for c in PHAN_SANG_IMRAD.get(k, ("phuong_phap",)))))
     return replace(yt, mau=moi, de_muc=False) if moi else yt
 
 
@@ -1951,6 +1954,119 @@ _GHI_DE.update({
 })
 
 
+# ─────────── SAGER 2016 (bài báo có phân tích hoặc so sánh theo giới tính) ───────────
+# 26/12/2026: Heidari 2016 (PMID 29451543), Bảng 1 — 12 ý viết cho bài báo. Bảng 2 là câu hỏi cho người soạn đề cương
+# nên không chấm lại ở bài. Mục ghi «where relevant», «where appropriate», «if only one sex», «in clinical trials», «if
+# a sex and gender analysis was not conducted» là mục có điều kiện. Mức chặn theo đợt chuẩn giữ nguyên từ mục gốc.
+_SG_NAM, _SG_NU = TC._NAM, TC._NU
+#: dòng có độ bất định, hoặc nói rõ số nào của ai; «nam chiếm 60%» mới là cơ cấu mẫu
+_SG_KTC = r"\bKTC\b|\bCI\b|khoảng tin cậy|±|(?:ở|của|trong|với) (?:các |nhóm |phân nhóm |người bệnh |người )*(?:nam|nữ)"
+#: số của kết quả: thập phân, phần trăm, tử số trên mẫu số; «n = 900» hay «< 140/90 mmHg» ở tên phân tích không phải
+_SG_SO = r"(?:\d+[.,]\d+|\d+ ?%|\d+/\d+(?!\d| ?mm))"
+
+
+#: hai giới nêu thành một cặp: số đứng cạnh cặp là số của cặp, chưa phải của giới nào
+_SG_NOI_CAP = tuple(f"{noi}{o}" for noi in ("và ", "với ", "so với ", "hay ", "hoặc ")
+                    for o in ("", "ở ", "cho ", "của "))
+#: «ở nam và nữ lần lượt là 46,4% và 54,1%»: đủ số của cả hai; «chênh lệch giữa nam và nữ lần lượt là…» thì không
+_SG_LAN_LUOT = (rf"^(?!\s*\|)(?=[^\n]*?(?:lần lượt|tương ứng|respectively))(?=[^\n]*?(?<!giữa ){K._NAM_VA_NU})"
+                rf"[^\n]*?{_SG_SO}[^\n]*?{_SG_SO}")
+
+
+def _sg_so_lieu(gioi: str, kia: str, ten_kia: str) -> str:
+    """Số liệu kết quả của một giới: số đứng cạnh giới đó trong câu văn mà không bị giới kia xen giữa («chênh lệch giữa
+    nam và nữ là 1,2» chưa phải số của nam hay của nữ), hoặc hàng bảng kết quả của giới đó; hàng «Giới: nam, n (%)» của
+    bảng đặc điểm chỉ là cơ cấu mẫu. Nói thẳng «không có kết quả của phân nhóm nữ» cũng đủ: lý do và hệ quả là việc của
+    B1.8b, B1.8c. 26/12/2026: tên phân tích «… ở nam và ở nữ, n = 900» từng được tính là số liệu của cả hai giới."""
+    gan = rf"(?:(?!{kia})[^\n]){{0,80}}?"
+    rieng = "".join(f"(?<!{t} {noi})" for t in (ten_kia, f"{ten_kia} giới") for noi in _SG_NOI_CAP) + gioi
+    return (rf"^(?!\s*\|)(?=[^\n]*?(?:{_SG_KTC}))[^\n]*?(?:{rieng}{gan}{_SG_SO}|{_SG_SO}{gan}{rieng})|{_SG_LAN_LUOT}|"
+            rf"^\s*\|(?!\s*[*`]*(?:giới|gioi|sex|gender))[^|\n]*?{gioi}[^|\n]*\|[^\n]*?\d|"
+            rf"(?:không|chưa) (?:có|đủ) (?:kết quả|ước lượng|số liệu)[^.;|\n]{{0,60}}?{rieng}")
+
+
+GIOI_XA_HOI = (r"bản dạng giới|vai trò giới|chuẩn mực giới|định kiến giới|bất bình đẳng giới|"
+               r"giới theo nghĩa (?:văn ho[áa]|văn hóa|xã hội|vai trò)|gender (?:identit|roles?|norms?|relations)")
+#: phần theo giới tính KHÔNG được làm; lời cam kết «không thêm phân tích theo giới tính nào ngoài kế hoạch» không tính
+SG_KHONG_PHAN_TICH = (r"(?:không|chưa) (?:thực hiện |tiến hành |được |thể |có )?(?:phép |việc )?(?:phân tích|so sánh|"
+                       r"kiểm định|ước lượng|tách|báo cáo)[^.;|\n]{0,60}?(?:theo|giữa|riêng cho) (?:từng |hai )?"
+                       r"(?:giới|nam)")
+#: câu bàn ý nghĩa của giới tính đối với kết quả (B1.8a); `run_g7_auto.ban_luan_theo_gioi_g7` hỏi lại cùng tiêu chí
+SG_Y_NGHIA = TC.cau_co(TC.HAI_GIOI, r"suy rộng|áp dụng|hàm ý|ý nghĩa|diễn giải|ảnh hưởng|giải thích|thận trọng|"
+                                    r"kết luận|generali[sz]|implication|interpret")
+_SG_LY_DO_KHONG_PT = "có phần không phân tích theo giới tính"
+_SG_DIEU_KIEN_KHONG_PT = "@phuong_phap,ket_qua:" + SG_KHONG_PHAN_TICH
+_GHI_DE.update({
+    ("SAGER 2016", "B1.1"): _g(
+        ("phuong_phap", "gioi_thieu"),
+        "Dùng «giới tính» và «giới» đúng nghĩa: nêu khái niệm đang dùng và khía cạnh được xét.",
+        (replace(TC._SAGER["B2.2"][3][0], ten="khái niệm đang dùng kèm khía cạnh được xét"),)),
+    ("SAGER 2016", "B1.2"): _g(
+        ("phuong_phap",),
+        "Thiết kế bộc lộ được khác biệt theo giới tính: nêu phân tích theo giới tính là định trước hay thăm dò.",
+        (_y("phân tích theo giới tính định trước hay thăm dò", TC.cau_co(TC.HAI_GIOI, TC._SG_DINH_TRUOC)),)),
+    ("SAGER 2016", "B1.3"): _g(
+        ("phuong_phap", "ket_qua"), "Đề tài thu thập giới theo nghĩa xã hội thì phân tích ở cả mức đó.",
+        (_y("phân tích theo giới ở nghĩa xã hội", TC.cau_co(GIOI_XA_HOI, r"phân tích|so sánh|phân tầng|báo cáo|mô hình|"
+                                                                        r"ước lượng|analy")),),
+        GIOI_XA_HOI, "đề tài thu thập giới theo nghĩa xã hội"),
+    ("SAGER 2016", "B1.4"): _g(
+        ("tieu_de", "tom_tat"), "Đối tượng chỉ gồm một giới tính: tên bài và tóm tắt đều nêu rõ giới tính đó.",
+        (_y("tên bài nêu giới tính",
+            rf"{_SG_NAM}|{_SG_NU}|{TC.CO_THAI}|(?<![\w-])(?:males?|females?|men|women)(?![\w-])",
+            de_muc=True, phan=("tieu_de",)),
+         _y("tóm tắt nêu giới tính", rf"{_SG_NAM}|{_SG_NU}|{TC.CO_THAI}|(?<![\w-])(?:males?|females?|women)(?![\w-])",
+            phan=("tom_tat",))),
+        TC.CHI_MOT_GIOI, TC._SG_LY_DO_MOT_GIOI),
+    ("SAGER 2016", "B1.5"): _g(
+        ("gioi_thieu",), "Phần mở đầu nêu có dự kiến khác biệt theo giới tính hay không.",
+        (_y("có dự kiến khác biệt theo giới tính hay không",
+            TC.cau_co(TC.HAI_GIOI, r"dự kiến|kỳ vọng|giả thuyết|có thể|chưa rõ|chưa có (?:bằng chứng|căn cứ)|expect|"
+                                   r"hypothes|may ", TC._SG_KHAC + r"|ảnh hưởng|differ")),)),
+    ("SAGER 2016", "B1.6"): _g(
+        ("phuong_phap",), "Nêu cách tính tới giới tính trong thiết kế, tính đại diện của nam và nữ, và lý do nếu loại "
+                          "một giới tính hoặc loại phụ nữ có thai.",
+        (_y("cách tính tới giới tính trong thiết kế",
+            TC.cau_co(TC.HAI_GIOI, r"phân tầng|phân nhóm|nhóm nhỏ|tương tác|hiệu chỉnh|ghép|ước lượng riêng|"
+                                   r"riêng (?:cho|ở|theo)|từng giới|stratif|subgroup|interaction|adjust")),
+         _y("tính đại diện của nam và nữ",
+            TC._SAGER["B2.9"][3][0].mau + "|"
+            + TC.cau_co(TC.HAI_GIOI, r"đại diện|định mức|tỷ lệ (?:nam|nữ|giới)|representat")),
+         replace(TC._SAGER["B2.9"][3][1])),),
+    ("SAGER 2016", "B1.7a"): _g(
+        ("ket_qua",), "Trình bày số liệu kết quả tách theo giới tính.",
+        (_y("số liệu kết quả của nam", _sg_so_lieu(_SG_NAM, _SG_NU, "nữ"), so_lieu=True),
+         _y("số liệu kết quả của nữ", _sg_so_lieu(_SG_NU, _SG_NAM, "nam"), so_lieu=True))),
+    ("SAGER 2016", "B1.7b"): _g(
+        ("ket_qua",), "Báo cáo phân tích theo giới tính dù có hay không thấy khác biệt.",
+        (_y("kết quả so sánh nam với nữ, kể cả khi không thấy khác biệt",
+            TC.cau_co(TC.HAI_GIOI, r"khác (?:biệt|nhau)|tương tác|chênh|hiệu (?:số|giữa)|tỷ số|so với|interaction|"
+                                   r"differ", r"\d")
+            + "|" + TC.cau_co(TC.HAI_GIOI, r"không (?:định trước|đặt trước|có) (?:phép |việc )?(?:so sánh|kiểm định)")
+            + "|" + SG_KHONG_PHAN_TICH,  # không làm được cũng là đã báo cáo; lý do và hệ quả là việc của B1.8b, B1.8c
+            so_lieu=True),)),
+    ("SAGER 2016", "B1.7c"): _g(
+        ("ket_qua",), "Thử nghiệm lâm sàng: báo cáo số người rút lui, bỏ cuộc theo giới tính.",
+        (_y("số người rút lui, bỏ cuộc theo giới tính", TC.cau_co(TC.HAI_GIOI, TC._SG_RUT_LUI, r"\d"), so_lieu=True),)),
+    ("SAGER 2016", "B1.8a"): _g(
+        ("ban_luan",), "Bàn ý nghĩa của giới tính đối với kết quả và phạm vi áp dụng.",
+        (_y("ý nghĩa của giới tính đối với kết quả", SG_Y_NGHIA),)),
+    ("SAGER 2016", "B1.8b"): _g(
+        ("ban_luan", "phuong_phap"), "Phần nào không phân tích theo giới tính thì nêu lý do.",
+        (_y("lý do không phân tích theo giới tính",
+            TC.cau_co(SG_KHONG_PHAN_TICH, r"(?<![\w-])(?:vì|do|bởi|lý do)(?![\w-])")),),
+        _SG_DIEU_KIEN_KHONG_PT, _SG_LY_DO_KHONG_PT),
+    ("SAGER 2016", "B1.8c"): _g(
+        ("ban_luan",), "Phần nào không phân tích theo giới tính thì bàn hệ quả đối với việc diễn giải kết quả.",
+        (_y("hệ quả của việc không phân tích theo giới tính",
+            TC.cau_co(SG_KHONG_PHAN_TICH, r"nên|không (?:thể )?(?:kết luận|biết|suy|loại trừ|cho biết)|"
+                                           r"chưa (?:rõ|biết)|hạn chế|thận trọng")),),
+        _SG_DIEU_KIEN_KHONG_PT, _SG_LY_DO_KHONG_PT),
+    # Bảng 2 (Phụ lục 2) là câu hỏi cho người soạn đề cương; bài báo đo bằng Bảng 1
+    **{("SAGER 2016", ma): _g((), "", (), chi_de_cuong=True) for ma in TC._SAGER if ma.startswith("B2.")},
+})
+
+
 def _muc_consort(bien_the: Optional[str] = None) -> List[MucKiem]:
     """Mục CONSORT 2025 của bản thảo; `bien_the` thay yếu tố đơn vị theo `_CONSORT_BIEN_THE` (05/12/2026)."""
     van = {ma: (phan, chu_de, nv) for ma, phan, chu_de, nv in CBC.CONSORT_2025_ITEMS}
@@ -2375,12 +2491,12 @@ def _muc_prisma_scr_chung() -> List[MucKiem]:
 
 def danh_sach_muc_ban_thao(chuan: str, thiet_ke: str, bien_the: Optional[str] = None) -> Optional[List[MucKiem]]:
     """Mục kiểm bản thảo của một chuẩn; None khi chuẩn chưa có tiêu chí tự động. `bien_the`: đơn vị so sánh của biến
-    thể cho CONSORT 2025 22a/25 (`_CONSORT_BIEN_THE`)."""
+    thể cho CONSORT 2025 22a/25 (`_CONSORT_BIEN_THE`), và mục SAGER 2016 chỉ dành cho thử nghiệm."""
     if chuan == "CONSORT 2025":
         return _muc_consort(bien_the)
     if chuan == "PRISMA 2020":
         return _muc_prisma()
-    goc = K.danh_sach_muc(chuan, thiet_ke)
+    goc = K.danh_sach_muc(chuan, thiet_ke, bien_the)
     if goc is None:
         return None
     ra = [m for m in (sang_ban_thao(x, thiet_ke) for x in goc) if m is not None]
@@ -2468,7 +2584,7 @@ def doi_chieu_giao_thuc(md: str, thiet_ke: str, nghiem: bool = False,
     ket_qua: List[KetQua] = []
     chua_do: List[Tuple[str, str]] = []
     for chuan, _ly in ap_dung:
-        goc = K.danh_sach_muc(chuan, thiet_ke)
+        goc = K.danh_sach_muc(chuan, thiet_ke, bien_the)
         if goc is None:
             chua_do.append((chuan, _ly_do_chua_do(chuan, bien_the, "theo mục")))
             continue
@@ -2542,10 +2658,11 @@ def noi_bao_cao(bt: BanThao, muc: MucKiem, co_so_lieu: bool = True) -> str:
             bac.setdefault(p.dong_dau, b)
     # (yếu tố có mặt, −thứ bậc của chương, độ gần tên, dòng, chương, đoạn)
     ung: List[Tuple[set, int, int, int, str, str]] = []
+    rieng = {k: {q.dong_dau for q in bt.khoi(y.phan)} for k, y in enumerate(can) if y.phan}
     for p in bt.khoi(muc.phan):
         chuong = _ten_chuong_noi(p.tieu_de)
         for dv in K._don_vi(p, de_muc=any(y.de_muc for y in can)):
-            co = {k: b for k, y in enumerate(can)
+            co = {k: b for k, y in enumerate(can) if k not in rieng or p.dong_dau in rieng[k]
                   for b in [K._tim(y.mau, [dv], y.nhan, y.de_muc)] if b}
             if not co:
                 continue

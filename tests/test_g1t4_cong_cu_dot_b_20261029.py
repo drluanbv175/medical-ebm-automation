@@ -5,8 +5,8 @@ THÊM 29/10/2026.
 Lỗi đã đo trên C1a:
 ① `cvi` lấy trung bình S-CVI trên MỌI dòng của phiếu, kể cả câu thông tin chung và câu kết cục ⇒ không còn là giá trị
   nội dung của THANG;
-② `truy-xuat` chỉ phủ các mục đem chấm CVI (43/58 câu của phiếu), chỉ lấy «Field Label» rút gọn (câu 11 mất mệnh đề
-  «tính từ lúc lấy số đến lúc được vào phòng khám») và không sinh lại được mà giữ các cột chủ nhiệm đã điền;
+② `truy-xuat` chỉ phủ các mục đem chấm CVI, bỏ câu ngoài thang; chỉ lấy «Field Label» rút gọn (câu 11 mất vế nói rõ mốc
+  đầu và mốc cuối); chạy lại thì mất các cột chủ nhiệm đã điền;
 ③ không có hướng dẫn mã hoá các biểu mẫu;
 ④ kiểm máy G1-T4 đòi bảng truy xuất BẰNG tập mục phiếu CVI ⇒ phủ đủ câu của phiếu lại bị coi là lỗi.
 Test chốt từng việc. Ngoại tuyến, dữ liệu giả, không PII.
@@ -52,7 +52,7 @@ Kính gửi Ông/Bà,
 **PHẦN 1. THÔNG TIN CHUNG**
 
 5. Nghề nghiệp chính hiện tại: ☐ 1. Cán bộ ☐ 2. Khác (ghi rõ) ……
-11. Trước khi đến, Ông/Bà nghĩ phải chờ bao lâu tính từ lúc lấy số đến lúc được vào phòng khám? …… phút
+11. Ông/Bà đoán sẽ đợi bao lâu, kể từ khi bấm số tới khi nghe gọi tên? …… phút
 
 **PHẦN 2. ĐÁNH GIÁ**
 
@@ -61,14 +61,14 @@ Xin Ông/Bà cho biết mức độ hài lòng.
 | Mã | Nội dung đánh giá | 1 | 2 |
 |---|---|---|---|
 | **A** | **KHẢ NĂNG TIẾP CẬN** | | |
-| A1 | Thời gian chờ đợi để làm thủ tục đăng ký khám | ☐ | ☐ |
-| A2 | Thời gian chờ đợi để được vào gặp bác sĩ khám | ☐ | ☐ |
+| A1 | Quầy đón tiếp dễ tìm | ☐ | ☐ |
+| A2 | Loa gọi số nghe rõ | ☐ | ☐ |
 
 *¹ Chú thích cuối bảng.*
 
 **PHẦN 4. Ý KIẾN ĐÓNG GÓP KHÁC**
 
-Ông/Bà có đề xuất hoặc góp ý gì thêm không?
+Ông/Bà muốn phòng khám sửa điều gì trước?
 
 ……………………
 
@@ -121,11 +121,11 @@ def test_truy_xuat_them_form_va_nguyen_van_phu_luc(tmp_path):
     assert cot == PCC.COT_TRUY_XUAT + [PCC.COT_NGUYEN_VAN]
     assert [d["muc"] for d in dong] == ["A1", "A2", "kyvong", "nghe", "ykien"], "mục CVI trước, câu còn lại theo form"
     ds = {d["muc"]: d for d in dong}
-    assert "tính từ lúc lấy số đến lúc được vào phòng khám" in ds["kyvong"][PCC.COT_NGUYEN_VAN]
+    assert "kể từ khi bấm số tới khi nghe gọi tên" in ds["kyvong"][PCC.COT_NGUYEN_VAN]
     assert ds["kyvong"]["noi_dung"] == "Câu 11. Chờ dự kiến (phút)", "nội dung vẫn là nhãn từ điển"
-    assert ds["A1"][PCC.COT_NGUYEN_VAN] == "Thời gian chờ đợi để làm thủ tục đăng ký khám"
+    assert ds["A1"][PCC.COT_NGUYEN_VAN] == "Quầy đón tiếp dễ tìm"
     assert ds["nghe"][PCC.COT_NGUYEN_VAN].startswith("Nghề nghiệp chính hiện tại")
-    assert ds["ykien"][PCC.COT_NGUYEN_VAN] == "Ông/Bà có đề xuất hoặc góp ý gì thêm không?"
+    assert ds["ykien"][PCC.COT_NGUYEN_VAN] == "Ông/Bà muốn phòng khám sửa điều gì trước?"
     assert canh_bao == [], canh_bao
     with pytest.raises(PCC.LoiDauVao, match="không có form"):
         PCC.sinh_truy_xuat_chi_tiet(["A1"], td, tmp_path / "o2", them_form="khong_co")
@@ -135,7 +135,7 @@ def test_truy_xuat_them_form_va_nguyen_van_phu_luc(tmp_path):
 
 def test_truy_xuat_bao_cau_khong_tim_thay_nguyen_van(tmp_path):
     td = _ghi(tmp_path / "td.csv", TU_DIEN)
-    bo_a2 = "| A2 | Thời gian chờ đợi để được vào gặp bác sĩ khám | ☐ | ☐ |\n"
+    bo_a2 = "| A2 | Loa gọi số nghe rõ | ☐ | ☐ |\n"
     md = _ghi(tmp_path / "de_cuong.md", PHU_LUC.replace(bo_a2, ""))
     p, canh_bao = PCC.sinh_truy_xuat_chi_tiet(["A1", "A2"], td, tmp_path / "o", nguyen_van=md)
     assert {d["muc"]: d[PCC.COT_NGUYEN_VAN] for d in PCC._doc_csv(p)[1]}["A2"] == ""
@@ -172,7 +172,7 @@ def test_huong_dan_ma_hoa_co_ma_cau_tham_do_va_luu_y_sua_doi(tmp_path):
     p = PCC.sinh_huong_dan_ma_hoa(thu, tham_do=["a2"], muc_nhat_ky_them=["C6a", "C6b"])
     van = p.read_text(encoding="utf-8")
     for can in ("`4` = Rất liên quan", "`van_de`", "`hieu_cau_hoi`", "`dai_dien_nguoi_benh`", "km1_khia_canh_thieu",
-                "Thời gian chờ đợi để được vào gặp bác sĩ khám", "`C6a`, `C6b`", "Hội đồng Đạo đức", "OSF",
+                "Loa gọi số nghe rõ", "`C6a`, `C6b`", "Hội đồng Đạo đức", "OSF",
                 "DỰ THẢO", "Cần bác sĩ kiểm chứng"):
         assert can in van, can
     with pytest.raises(PCC.LoiDauVao, match="không ghi đè"):

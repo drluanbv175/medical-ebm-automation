@@ -93,12 +93,12 @@ def test_forest_nhom_nho_ty_le_truc_phan_tram_va_nhan_khong_trung():
     ngu = _ngu_canh()
     ngu.phan_tich = [p for p in ngu.phan_tich if p["vai"] != "nhom_con"] + [
         {"id": f"NC{i}", "vai": "nhom_con", "tham_so": {"ty_le": ["xn_du"]},
-         "mo_ta": f"Tỷ lệ KẾT CỤC CHÍNH — được xét nghiệm đủ UACR và creatinin năm 2026 — nhóm {i}"} for i in range(3)]
+         "mo_ta": f"Tỷ lệ KẾT CỤC CHÍNH — được đo đủ lipid máu và glucose — nhóm {i}"} for i in range(3)]
     kh = _khung_ten(ngu, "theo nhóm nhỏ")
     d = kh.dac_ta
     assert d["phan_tram"] is True and d["log"] is False and d["ref"] is None
     assert d["nhan"][:3] == ["Nhóm 0", "Nhóm 1", "Nhóm 2"] and len(set(d["nhan"])) == len(d["nhan"])
-    assert kh.ten.startswith("Tỷ lệ được xét nghiệm đủ UACR")
+    assert kh.ten.startswith("Tỷ lệ được đo đủ lipid máu")
 
 
 def test_ngat_giu_lien_so_luong():

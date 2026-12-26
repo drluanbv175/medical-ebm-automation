@@ -326,10 +326,10 @@ def test_quan_the_huu_han_dung_so_nguoi_du_tieu_chuan_uoc_tinh():
 P5 = ("- Sai số chuẩn vững theo cụm `bs`, được dùng ở mọi số cụm. Mỗi người thiếu mã bác sĩ là một cụm gồm một người "
       "khi tính phương sai.\n- Khi G dưới 10 hoặc một bác sĩ chiếm hơn một nửa mẫu, ước lượng của biến phòng khám chỉ "
       "được mô tả.")
-P6 = ("- **Chiến lược:** gán đa trị, m = 20; nếu tỷ lệ người thiếu ít nhất một biến của mô hình vượt 20% thì m bằng tỷ "
-      "lệ này làm tròn lên.")
-P9 = ("- Kết quả được nêu là nhạy với giả định khi: tỷ lệ chênh từ 5 điểm phần trăm trở lên; PR đổi chiều (qua 1) hoặc "
-      "đổi từ 10% trở lên.\n- ĐN1 — nhóm đủ.\n- ĐN2 — bỏ biến.\n- ĐN3 — dịch giá trị gán.")
+P6 = ("- **Chiến lược:** gán đa trị, m = 20; tỷ lệ người thiếu biến mô hình trên 20% thì m bằng tỷ lệ ấy, lấy tròn "
+      "số lớn hơn.")
+P9 = ("- Nói kết quả nhạy với giả định khi: tỷ lệ chênh từ 5 điểm phần trăm, hoặc PR đổi chiều hoặc đổi từ 10%."
+      "\n- ĐN1 — nhóm đủ.\n- ĐN2 — bỏ biến.\n- ĐN3 — dịch giá trị gán.")
 SAP = f"""# SAP
 ### §3 MÔ TẢ
 - Tỷ lệ từng khâu.

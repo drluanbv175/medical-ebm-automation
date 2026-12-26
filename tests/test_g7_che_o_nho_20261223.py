@@ -30,8 +30,8 @@ from test_g7_tu_dien_ket_qua_g6_20261115 import _ghi_tom_tat, _manifest, _tom_ta
 
 from tests import de_tai_mau as DTM  # noqa: E402
 
-CAU = ("- **Bảo mật khi công bố:** trong mọi bảng và hình công bố, mức hoặc nhóm có dưới 5 người được gộp với mức liền "
-       "kề; vẫn dưới 5 người thì ghi «< 5».\n")
+CAU = ("- **Bảo mật khi công bố:** ở bảng và hình công bố, hàng nào có dưới 5 người thì gộp sang hàng kế bên; gộp rồi "
+       "mà còn dưới 5 người thì ghi «< 5».\n")
 CAU_KHONG_SO = "- **Bảo mật khi công bố:** trong mọi bảng công bố, nhóm quá ít người được gộp với mức liền kề.\n"
 SO_LUONG = [("Được tiếp cận", "260", "chinh", "", ""),
             ("Không tham gia", "38", "loai", "", "Từ chối: 35; Không gặp được: 3"),
@@ -248,7 +248,7 @@ def test_dau_cuoi_ban_thao_va_word_da_che_tep_g6_khong_doi_cong_do_lai(de_tai, m
     assert {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in de_tai.glob("G6*")} == g6
     nk = json.loads((de_tai / CON.TEP_NHAT_KY.format(study=DTM.MAU)).read_text(encoding="utf-8"))
     assert nk["nguong"] == 5 and nk["bang_va_cau"] and nk["luong_nguoi_tham_gia"]
-    assert any("dưới 5 người được gộp" in c for c in nk["cau_sap"]), "nhật ký nêu câu của SAP"
+    assert any("dưới 5 người thì gộp" in c for c in nk["cau_sap"]), "nhật ký nêu câu của SAP"
 
     def o_08(text: str) -> dict:
         (de_tai / f"G7_A8_MANUSCRIPT_{DTM.MAU}.md").write_text(text, encoding="utf-8", newline="\n")

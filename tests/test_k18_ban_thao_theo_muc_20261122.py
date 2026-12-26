@@ -166,7 +166,7 @@ def test_de_muc_nhap_tu_dien_khong_kich_hoat_cross():
 
 
 def test_cau_phu_dinh_khong_bat_buoc_khong_kich_hoat_gramms():
-    van = "Cấu phần định tính có thể bổ trợ nhưng không thay được cắt ngang, và không bắt buộc trong đề tài này."
+    van = "Cấu phần định tính có thể giúp hiểu lý do phía sau con số, nhưng không bắt buộc trong đề tài này."
     assert not K.co_dieu_kien(K.HON_HOP, van)
     assert K.co_dieu_kien(K.HON_HOP, "Đề tài có cấu phần định tính gồm 20 phỏng vấn sâu.")
 

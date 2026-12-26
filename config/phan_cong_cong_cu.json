@@ -1320,6 +1320,19 @@
     "nt:kiem_soat_cl": "lượt giả lập đỏ chặn CI"
    }
   },
+  "gia_lap_gioi_tinh.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "lời khai về giới tính của chủ nhiệm giả lập, chỉ cho kịch bản có phân nhóm nam, nữ định trước",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/kiem_gia_lap_16.py", "tests/test_sager_2016_20261226.py"],
+   "nguyen_tac": {
+    "tong:kiem_chung": "chạy thử trọn chuỗi để bắt lỗi hệ trước khi gặp đề tài thật",
+    "nt:kiem_soat_cl": "bài mẫu có phân tích theo giới tính mà thiếu mục SAGER áp dụng thì trượt"
+   }
+  },
   "gia_lap_ho_so_sau_g6.py": {
    "pham_vi": "nghien_cuu",
    "chu": "dieu-phoi-nghien-cuu",
@@ -1397,6 +1410,19 @@
    "nguyen_tac": {
     "nt:trung_thuc": "không đổi con số, không thêm nhận định; câu dẫn lấy chữ từ chính tên bảng, tên hình",
     "nt:kiem_soat_cl": "báo bảng, hình không có tên hoặc không được nhắc trong bài"
+   }
+  },
+  "gioi_tinh_sager.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "thiet-ke-nghien-cuu",
+   "cong": ["G1", "G7"],
+   "viec": "câu của đề cương nộp và bản thảo về phân tích theo giới tính (SAGER 2016), lấy từ lời khai ở G1, SAP §7 và kết quả G6",
+   "nguoi_dung_phu": ["viet-ban-thao"],
+   "nguoi_kiem": ["thong-ke-vien-phan-bien"],
+   "chot_kiem": ["tests/test_sager_2016_20261226.py", "tools/kiem_chuan_de_cuong_theo_muc.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "điều chủ nhiệm chưa khai thì để ô chờ; chưa bác bỏ được giả thuyết không thì không viết là không có khác biệt",
+    "nt:khoa_hoc": "chỉ viết khi đề tài tự định trước phân tích theo giới tính, không thêm phân tích sau khi đã có dữ liệu"
    }
   },
   "go_khung_ban_thao_g7.py": {
@@ -1618,7 +1644,7 @@
    "pham_vi": "nghien_cuu",
    "chu": "dieu-phoi-nghien-cuu",
    "cong": ["*"],
-   "viec": "giữ hồ sơ đề tài thật ở kho git riêng tư: chặn đưa hồ sơ lên kho công khai (pre-commit), đối chiếu đĩa với kho riêng, chụp phiên bản mới sau năm chốt, lấy lại tệp thiếu (không ghi đè)",
+   "viec": "giữ hồ sơ đề tài thật ở kho git riêng tư: chặn đưa hồ sơ lên kho công khai (pre-commit), đối chiếu đĩa với kho riêng, chụp phiên bản mới sau năm chốt, lấy lại tệp thiếu (không ghi đè); giữ gói của repo gốc có chép nguyên văn hồ sơ ở nhánh goc",
    "nguoi_dung_phu": [],
    "nguoi_kiem": [],
    "chot_kiem": ["tests/test_ho_so_rieng_20261223.py"],
@@ -1899,6 +1925,20 @@
    "nguyen_tac": {
     "tong:kiem_chung": "phần mềm thứ hai độc lập tính lại kết quả",
     "nt:tai_lap": "lệch giữa hai phần mềm bị báo"
+   }
+  },
+  "kiem_chep_ho_so.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "tìm đoạn từ 14 từ liên tiếp chép nguyên văn hồ sơ đề tài thật trong hai repo công khai: dòng đang chờ commit (pre-commit) và mọi tệp đang theo dõi (trước khi đẩy); chỉ in vị trí, không in chữ của hồ sơ",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_kiem_chep_ho_so_20261226.py"],
+   "nguyen_tac": {
+    "nt:dao_duc": "câu của đề cương, kế hoạch phân tích và hồ sơ đạo đức của đề tài chưa công bố không ra kho công khai qua gói, nhật ký, phép thử hay chú thích trong mã",
+    "nt:trung_thuc": "máy không có kho riêng thì nói chưa đo được, không báo sạch",
+    "tong:kiem_chung": "đo bằng băm từng chuỗi từ với mọi phiên bản hồ sơ, không dựa vào người viết nhớ đã chép từ đâu"
    }
   },
   "kiem_chi_tiet_he_nghien_cuu.py": {

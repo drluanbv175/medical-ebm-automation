@@ -356,9 +356,8 @@ def loi_k10(md: str, bai_bao: bool = False) -> List[str]:
 
 
 # K15 (bác sĩ 21/11/2026: «các lớp kiểm phải nghiêm ngặt từng câu từng chữ … tất cả đều phải dựa trên chứng cứ có độ
-# tin cậy cao không được trình bày chung chung, sơ xài»). Đo trên hai đề cương thật: «phần lớn nghiên cứu trong nước đo
-# thời gian chờ bằng tự báo cáo…», «thiết kế chặt chẽ hơn mức thường gặp…», «gần như toàn bộ là nghiên cứu quan sát…,
-# chủ yếu ở Âu – Mỹ – Úc», «SGLT2i có lợi ích đã được chứng minh…» (mệnh đề chưa tự mang [n]) — khái quát/định lượng
+# tin cậy cao không được trình bày chung chung, sơ xài»). Hai đề cương thật có những mệnh đề mang «phần lớn», «mức
+# thường gặp», «gần như toàn bộ», «đã được chứng minh» mà chưa tự mang [n] — khái quát/định lượng
 # mơ hồ không nguồn mà K10 (chỉ bắt CON SỐ) bỏ lọt. Mỗi mệnh đề mang từ định lượng/khái quát mơ hồ phải tự mang
 # trích dẫn — hoặc viết lại bằng số đếm/ví dụ cụ thể có nguồn.
 _MO_HO_RE = re.compile(

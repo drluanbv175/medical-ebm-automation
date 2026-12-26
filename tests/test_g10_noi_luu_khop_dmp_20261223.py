@@ -21,7 +21,7 @@ for _p in (GOC / "tools", GOC / "tests"):
 import g10_quality_gate as G10Q  # noqa: E402
 from test_g10_quality_gate import _complete_readiness  # noqa: E402
 
-NGOAI = "ngoài Khoa C1a — máy chủ của Bệnh viện do Phòng CNTT quản lý; ổ đĩa mã hóa AES-256"
+NGOAI = "ngoài Khoa X — máy chủ đặt ở Phòng CNTT; ổ đĩa mã hóa AES-256"
 
 
 def _xet(ref, da_khai):
@@ -31,13 +31,13 @@ def _xet(ref, da_khai):
 
 
 def test_noi_luu_khac_noi_da_khai_thi_khong_dat():
-    dat, chung = _xet("Ổ đĩa mã hoá AES-256 tại Khoa C1a (DMP §4)", NGOAI)
+    dat, chung = _xet("Ổ đĩa mã hoá AES-256 tại Khoa X (DMP §4)", NGOAI)
     assert not dat and "KHÁC nơi đã khai" in chung
 
 
 @pytest.mark.parametrize("ref", [
     NGOAI + " (kế hoạch quản lý dữ liệu, hồ sơ G2 Tài liệu 6)",
-    "Nơi lưu: Ngoài khoa C1a - máy chủ của Bệnh viện do phòng CNTT quản lý, ổ đĩa mã hoá AES-256"])
+    "Nơi lưu: Ngoài khoa X - máy chủ đặt ở phòng CNTT, ổ đĩa mã hoá AES-256"])
 def test_cung_noi_luu_thi_dat_du_khac_cach_viet(ref):
     assert _xet(ref, NGOAI) == (True, "missing_flags=[]; missing_refs=[]")
 

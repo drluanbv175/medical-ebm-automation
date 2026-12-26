@@ -4878,6 +4878,7 @@ class TronVong:
         bộ sinh đọc (`run_g7_auto.KHOA_TAC_GIA_BAN_THAO`) vào `gate_params.G7` — xác nhận đã đọc bản thảo vẫn ghi SAU
         lượt sinh; PI ghi khoá đặc tả bộ sinh đọc (`run_g7_auto.KHOA_DAC_TA_BAN_THAO`) vào study_meta. Chỉ ghi khi còn
         trống; `_khai_dac_ta_g10` không khai lại khoá đã có."""
+        import bien_the_thiet_ke as BTTK  # noqa: PLC0415
         import run_g7_auto as G7A  # noqa: PLC0415
 
         hs = self.kb.get("ho_so_tron_vong") or {}
@@ -4924,10 +4925,46 @@ class TronVong:
             if bh:
                 g7["saturation_result"] = bh
                 ghi["gate_params.G7.saturation_result"] = "nhóm phân tích định tính"
+        rut = self._rut_lui_theo_gioi() if BTTK.phan_loai_de_tai(meta, self.thiet_ke)[0] else {}
+        if rut and not g7.get("withdrawals_by_sex"):  # 26/12/2026 (SAGER 2016 B1.7c)
+            g7["withdrawals_by_sex"] = rut
+            ghi["gate_params.G7.withdrawals_by_sex"] = "nhóm tác giả (sổ theo dõi)"
         if hs.get("dem_tu_du_lieu_khoa") and isinstance(g7.get("bien_the_bao_cao"), dict):  # 24/12/2026 (TARGET 10, 11)
             g7["bien_the_bao_cao"] = self._dem_theo_doi(hs["dem_tu_du_lieu_khoa"], g7["bien_the_bao_cao"])
         self._ghi_meta(meta)
         self.du_lieu["khai_truoc_ban_thao"] = ghi
+
+    def _rut_lui_theo_gioi(self) -> Dict[str, Dict[str, int]]:
+        """Vai tác giả giả lập (26/12/2026, SAGER 2016 B1.7c): số nam, nữ mất theo dõi hoặc ngừng tham gia ở từng nhóm
+        của sổ dòng người. Số của sổ đúng bằng số người thiếu kết cục chính trong dữ liệu đã khoá ⇒ đếm theo giới tính
+        của chính những người đó; số của sổ là số mô phỏng ⇒ chia theo tỷ lệ nam, nữ của dữ liệu. Sổ không có hộp mất
+        theo dõi (sơ đồ một trục) ⇒ đếm người thiếu kết cục chính của từng nhóm, tên nhóm theo từ điển dữ liệu. Đề tài
+        không phân nhóm nam, nữ, hoặc sổ ghi không ai rút lui ⇒ {}."""
+        import gioi_tinh_sager as GTS  # noqa: PLC0415
+        import run_g7_auto as G7A  # noqa: PLC0415
+        import so_sanh_phan_nhom as SPN  # noqa: PLC0415
+
+        ds = [x for x in _doc_json(self.out / "G6_DAC_TA_SAP.json").get("phan_tich") or [] if isinstance(x, dict)]
+        loc = {GTS.gioi_cua(SPN.ten_muc(x)): (x.get("tham_so") or {}).get("loc")
+               for x in ds if x.get("vai") == "nhom_con"}
+        tong = GTS.tong_rut_lui((G7A._so_do_luong_goc_g7(self.out, self.study) or {}).get("nhanh") or {})
+        tep = next(iter(sorted((self.out / "05_clean_locked").glob("*.csv"))), None)
+        if (tong and not any(tong.values())) or not tep or not all(loc.get(g) for g in GTS.HAI):
+            return {}
+        chinh = next((x.get("tham_so") or {} for x in ds if x.get("vai") == "chinh"), {})
+        nhom, kc = chinh.get("group") or chinh.get("nhom"), chinh.get("outcome")
+        hang = {g: hang_quan_the(tep, loc[g], self.out, self.study) for g in GTS.HAI}
+        ten_ma = {"Can thiệp": "1", "Chứng": "0"} if tong else {
+            ten: ma for ma, ten in ((G7A.nhan_bien_g7(self.out, self.study).get(nhom) or {}).get("ma") or {}).items()}
+        ra = {}
+        for ten in tong or ten_ma:
+            ma, n = ten_ma.get(ten), tong.get(ten)
+            dem = {g: sum(r.get(nhom, "").removesuffix(".0") == ma and not r.get(kc) for r in hang[g]) for g in GTS.HAI}
+            if n not in (None, sum(dem.values())):
+                dem["nam"] = round(n * len(hang["nam"]) / max(1, sum(map(len, hang.values()))))
+                dem["nữ"] = n - dem["nam"]
+            ra[ten] = {"nam": dem["nam"], "nu": dem["nữ"]}
+        return ra
 
     def _dem_theo_doi(self, kh: Mapping[str, Any], loi: Mapping[str, str]) -> Dict[str, str]:
         """Vai tác giả giả lập (24/12/2026, TARGET 2025 mục 10, 11): điền `{THEO_DOI}` và `{THIEU}` trong lời khai
@@ -5222,7 +5259,7 @@ class TronVong:
         g7_cu = (meta.get("gate_params") or {}).get("G7") or {}
         meta.setdefault("gate_params", {})["G7"] = {
             # 22/11/2026: lời khai GRADE nhóm tác giả xếp trước lượt sinh (không có trong hồ sơ tĩnh) phải còn nguyên
-            **{k: g7_cu[k] for k in ("grade_certainty", "grade_rationale") if g7_cu.get(k)},
+            **{k: g7_cu[k] for k in ("grade_certainty", "grade_rationale", "withdrawals_by_sex") if g7_cu.get(k)},
             **{k: v for k, v in tg.items()}, "target_journal": tap_chi, **({"ban_nop": ban_nop} if ban_nop else {}),
             "title": tg.get("title") or meta.get("title") or meta.get("topic"),
             "manuscript_reviewed_confirmed": True, "reviewed_by_role": "PI", "reviewed_at": GL._bay_gio(),
@@ -5569,7 +5606,12 @@ Kết luận tổng thể: {ket_luan}
             ra = doc_json_dau_ra(kq.get("dong") or [])
         except ValueError:
             ra = {"ma": kq.get("ma"), "loi": ["không đọc được kết quả JSON của bộ sinh"]}
-        self.du_lieu["de_cuong_nop"] = {"ma": ra.get("ma"), "loi": ra.get("loi") or [],
+        import kiem_chuan_de_cuong_theo_muc as KCM  # noqa: PLC0415
+
+        p = self.out / f"DE_CUONG_NOP_HOI_DONG_{self.study}.md"
+        dot = KCM.thieu_theo_dot(KCM.doi_chieu(p.read_text(encoding="utf-8"), self.thiet_ke,
+                                               bien_the=KCM.bien_the_tu_meta(self._meta()))) if p.is_file() else []
+        self.du_lieu["de_cuong_nop"] = {"ma": ra.get("ma"), "loi": ra.get("loi") or [], "thieu_theo_dot": dot,
                                         "trich_dan": ra.get("trich_dan"), "so_dong": ra.get("so_dong")}
 
     def _bien_nhan_toan_van(self) -> None:
@@ -5759,7 +5801,8 @@ Kết luận tổng thể: {ket_luan}
                 chua_do[loai] = sorted(co_so)
                 chua_do_dk[loai] = sorted({c for c, _ly in kq.get("chua_do") or []} - co_so)
                 chua_do_muc[loai] = sorted(f"{r.chuan} {r.ma}" for r in kq["ket_qua"] if r.trang_thai == "chua_do")
-                return sorted(f"{r.chuan} {r.ma}" for r in kq["ket_qua"] if r.trang_thai == "thieu")
+                return sorted([*(f"{r.chuan} {r.ma}" for r in kq["ket_qua"] if r.trang_thai == "thieu"),
+                               *KCM.thieu_theo_dot(kq)])
 
             ra: Dict[str, Any] = {"ban_thao_thieu": thieu(p_bt.read_text(encoding="utf-8"), "ban_thao"),
                                   "bien_the": bien_the}

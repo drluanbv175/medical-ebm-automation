@@ -22,13 +22,13 @@ import sinh_de_cuong_nop_hoi_dong as G  # noqa: E402
 @pytest.mark.parametrize(
     "dong, nhan",
     [
-        # Nguyên văn đề cương BTM trước khi sửa
+        # Các dạng câu từng lọt ở đề cương BTM trước khi sửa
         ("… đái tháo đường típ 1 hoặc thể khác (PICO đã chốt).", "(… đã chốt)"),
         ("… huỷ sau khi khoá dữ liệu (quy trình dữ liệu đã chốt).", "(… đã chốt)"),
         ("… khung mẫu eHospital (theo quy trình chuẩn SOP-TR-01 của đề tài).", "SOP-…"),
         ("Thời gian mắc ĐTĐ (năm chẩn đoán không ghi — mã KGHS), BMI …", "mã KGHS"),
-        ("  - Phụ 1: người có phân loại bệnh thận mạn theo xét nghiệm khác 9 (đủ xét nghiệm).", "khác 9"),
-        ("  - Phụ 2: người có phân loại bệnh thận mạn theo xét nghiệm = 2.", "= 1"),
+        ("  - Phụ 1: người có mã phân tầng khác 9 (đủ xét nghiệm).", "khác 9"),
+        ("  - Phụ 2: người có mã phân tầng = 2.", "= 1"),
         ("  - Phụ 3a: người có đủ chỉ định ACEi/ARB theo KDIGO 2022, trừ … ACEi/ARB = 1 (báo cáo riêng).", "= 1"),
         ("… mới trong nước. Mức tính mới: mở rộng bối cảnh — không mới trên thế giới.", "Mức tính mới"),
         ("… hoặc mô tả kê đơn. Phạm vi tra: PubMed và Crossref; chưa tra Google Scholar.", "Mức tính mới"),
@@ -48,7 +48,7 @@ def test_k8_bat_dau_vet_moi(dong, nhan):
         "| don_ha_glucose_nam | Có đơn thuốc hạ glucose | Nhị phân | 1 = Có; 0 = Không | Phiếu thu thập số liệu |",
         "Biến kết cục: gãy xương mới (chỉ báo biến cố (có/không)) trong 12 tháng.",
         "Phân tích đơn biến; biến số định lượng mô tả bằng trung vị.",
-        "Đề tài mở rộng bối cảnh: chủ đề không mới trên thế giới, nhưng chưa được đo trọn tại bệnh viện quân đội.",
+        "Đề tài mở rộng bối cảnh: việc này không mới trên thế giới, nhưng ở đơn vị thì chưa ai đo.",
         "mã ATC A10 cho thuốc hạ glucose; mã ICD-10 N18 cho bệnh thận mạn.",
         "| `egfr_k` | eGFR tại kết quả creatinin thứ k (k = 1…6) | Định lượng |",
     ],
@@ -89,7 +89,7 @@ def test_van_ban_sau_khi_bo_sinh_go_thi_k8_sach():
 
 
 # ── 18/11/2026 (chiều): mã phân tích độ nhạy bị hạ chữ — đề cương BTM «Đn1…Đn9», kế hoạch phân tích «ĐN1…ĐN9» ──────
-@pytest.mark.parametrize("dong", ["Đn2 — xét nghiệm ngoài viện: kết cục chính tính cả kết quả ngoài BVQY175.",
+@pytest.mark.parametrize("dong", ["Đn2 — xét nghiệm ngoài viện: tính cả kết quả người bệnh mang theo.",
                                   "… (Đn6 ở mục 4.9 chỉ cần một lần) …"])
 def test_k8_bat_ma_do_nhay_bi_ha_chu(dong):
     loi = K.loi_k8(dong)
@@ -110,7 +110,7 @@ def test_bo_sinh_giu_ma_in_hoa_co_chu_so():
 
 
 @pytest.mark.parametrize("dong, nhan", [
-    ("Câu hỏi đã chốt là mô tả (= descriptive) nên cắt ngang là thiết kế chuẩn;", "(= descriptive)"),
+    ("Câu hỏi thuộc loại mô tả (= descriptive) nên chọn cắt ngang;", "(= descriptive)"),
     ("… mở từng hồ sơ (quyết định 28/10/2026), nên lấy một mẫu ngẫu nhiên …", "(quyết định 28/10/2026)"),
 ])
 def test_k8_bat_dau_vet_luot_3(dong, nhan):

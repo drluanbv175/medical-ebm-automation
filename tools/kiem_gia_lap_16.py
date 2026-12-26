@@ -183,6 +183,9 @@ def kiem_mot(p: Path) -> List[str]:
     dc = ((j.get("du_lieu") or {}).get("de_cuong_nop") or {})
     if dc.get("ma") != 0:
         loi.append(f"đề cương nộp mã {dc.get('ma')}: {'; '.join(map(str, dc.get('loi') or []))[:200]}")
+    if dc.get("thieu_theo_dot"):
+        # 26/12/2026: chuẩn ở đợt dự thảo chỉ cảnh báo ở đề tài thật, nên đề cương mẫu thiếu mười mục SAGER vẫn xanh
+        loi.append(f"đề cương nộp còn thiếu mục của chuẩn đang ở đợt dự thảo: {', '.join(dc['thieu_theo_dot'])[:300]}")
     cx = j.get("chinh_xac") or {}
     if cx.get("ket") in ("SAI", "CHUA_DO"):  # CHUA_DO chỉ xảy ra khi kịch bản có khai phép kiểm mà không đo được
         loi.append(f"độ chính xác {cx.get('ket')}: {cx.get('lay')} thật {cx.get('that')} · ước lượng {cx.get('uoc')} "

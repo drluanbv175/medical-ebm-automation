@@ -81,7 +81,7 @@ KHOA_THEM = {
     "G0": {k for khung in G0Q.KHUNG_CAU_HOI.values() for k, _ in khung} | {
         "khung_cau_hoi", "bo_ket_cuc_cot_loi", "ket_cuc_quan_trong_voi_nguoi_benh"},
     "G1": {"aim", "bias_controls", "association_measures", "non_response_plan", "sampling_design", "matching_type",
-           "out_of_scope", "reporting_extensions", "mo_dun_chuyen_biet", "masking"},
+           "out_of_scope", "reporting_extensions", "mo_dun_chuyen_biet", "masking", "gioi_tinh"},
 }
 # Đổi truy vấn là đổi NỀN BẰNG CHỨNG: phải tra lại trước khi soạn, không nằm trong tệp đề xuất.
 KHOA_TRUY_VAN = {"query_en", "khai_niem_tim_kiem"}
@@ -108,7 +108,7 @@ NHAN = {
     "monitoring_plan": "Giám sát", "risk_register": "Sổ rủi ro", "budget": "Kinh phí", "bias_controls": "Kiểm soát "
     "sai lệch", "sampling_design": "Kiểu lấy mẫu", "association_measures": "Thước đo", "non_response_plan": "Không đáp "
     "ứng", "stopping_rescue_rules": "Quy tắc dừng", "intervention_dose_adherence": "Liều / cách đo phơi nhiễm",
-    "estimand": "Estimand", "protocol_version": "Phiên bản đề cương",
+    "estimand": "Estimand", "protocol_version": "Phiên bản đề cương", "gioi_tinh": "Giới tính (SAGER 2016)",
 }
 LY_DO_KHONG_LUA_CHON = "ly_do_khong_co_diem_quyet_dinh"
 _PMID = re.compile(r"\bPMID[:\s]*(\d{5,9})\b", re.IGNORECASE)

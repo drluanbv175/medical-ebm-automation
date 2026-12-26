@@ -106,7 +106,7 @@ def test_epic_khong_kich_hoat_voi_ty_le_khac(muc_tieu: str) -> None:
 def test_epic_khong_doc_cau_ngoai_muc_tieu() -> None:
     trich = "Tỷ lệ hiện mắc bệnh thận mạn ở người trưởng thành là 12% theo một nghiên cứu trước."
     assert EPIC not in _chuan(_dc("Xác định tỷ lệ hài lòng của người bệnh.", dat_van_de=trich))
-    chung = ("Với Mục tiêu 1, đây là thiết kế chuẩn để ước lượng tỷ lệ hiện mắc của một trạng thái trong quần thể.")
+    chung = "Cắt ngang hợp với mục tiêu 1: người ta chọn nó khi cần biết tỷ lệ hiện mắc của một trạng thái."
     assert EPIC not in _chuan(_dc("Xác định tỷ lệ hài lòng của người bệnh.", chung))
 
 
@@ -209,7 +209,7 @@ def test_theo_trang_thai_dot_thi_chan(kieu: str, tmp_path: Path, monkeypatch) ->
 
 
 def test_chuan_ngoai_dot_khong_bi_anh_huong() -> None:
-    assert K.cho_dot_chuan("STROBE 2007") == "" and set(K.CHUAN_THEO_DOT) == {EPIC}
+    assert K.cho_dot_chuan("STROBE 2007") == "" and EPIC in K.CHUAN_THEO_DOT
     assert all(m.chan for m in K.danh_sach_muc("STROBE 2007", "cross_sectional"))
 
 

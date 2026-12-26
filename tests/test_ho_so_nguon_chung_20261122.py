@@ -72,7 +72,7 @@ Cỡ mẫu 1.000 người.
 
 # PHỤ LỤC B. BẢN THÔNG TIN VÀ PHIẾU ĐỒNG Ý THAM GIA NGHIÊN CỨU
 
-*(Tài liệu riêng. Phiên bản 1.0, ngày ……/……/2026.)*
+*(Tờ rời kèm phiếu. Phiên bản 1.0, soạn ……/……/2026.)*
 
 **BẢN THÔNG TIN DÀNH CHO NGƯỜI THAM GIA NGHIÊN CỨU**
 
@@ -96,11 +96,11 @@ Cỡ mẫu 1.000 người.
 - Thắc mắc về nghiên cứu: BS.CKI Trần Thị Giả – Điện thoại: ……………………
 - Thắc mắc về quyền của người tham gia: Hội đồng Y đức giả – Điện thoại: ……………………
 
-Nghiên cứu đã được Hội đồng phê duyệt theo Quyết định số ……………… ngày ……/……/………
+Hội đồng duyệt đề tài ở Quyết định số ……………… ngày ……/……/………
 
 **PHIẾU ĐỒNG Ý THAM GIA NGHIÊN CỨU**
 
-Tôi tự nguyện đồng ý tham gia nghiên cứu.
+Tôi đã đọc và nhận lời tham gia.
 
 # PHỤ LỤC C. PHIẾU THU THẬP SỐ LIỆU
 
@@ -126,16 +126,16 @@ Tôi tự nguyện đồng ý tham gia nghiên cứu.
 
 - **Phân quyền truy cập:** chỉ người được phân quyền.
 - **Định danh duy nhất:** mã nghiên cứu của phiếu.
-- **Thời hạn lưu trữ và hủy:** số liệu được lưu 2 năm sau khi kết thúc nghiên cứu, sau đó hủy có biên bản.
+- **Thời hạn lưu trữ và hủy:** tệp số liệu được lưu 2 năm kể từ ngày nghiệm thu, quá hạn thì hủy có biên bản.
 
 # PHỤ LỤC G. THÔNG TIN CHUNG VỀ ĐỀ TÀI
 
 | Mục | Nội dung |
 |---|---|
 | Tên đề tài | {TEN} |
-| Đơn vị thực hiện | Khoa Giả C1, Bệnh viện Quân y 175, Thành phố Hồ Chí Minh |
-| Thiết kế | Nghiên cứu cắt ngang mô tả có phân tích |
-| Thời gian thực hiện | Thực hiện dự kiến 11/2026–09/2027 |
+| Đơn vị thực hiện | Khoa Giả C1, Bệnh viện Quân y 175 |
+| Thiết kế | Cắt ngang mô tả có phân tích |
+| Thời gian thực hiện | Từ 11/2026 đến 09/2027 (dự kiến) |
 | Kinh phí | Tự túc, không đề nghị cấp kinh phí |
 """
 
@@ -373,7 +373,7 @@ def test_trich_hdd_doc_cung_nguon_g2(de_tai) -> None:
     assert HSC.so_ly_lich("tran-thi-gia", "mobile") in icf["muc"]["4"]
     assert HSC.TIEN_TO_CAN_NHAP in icf["muc"]["4"], "số quyết định/điện thoại Hội đồng là dữ kiện cần nhập"
     assert icf["ten_muc_bo_sung"] == {"7": "Nguồn kinh phí và xung đột lợi ích"}
-    assert icf["phien_ban"] == "Tài liệu riêng. Phiên bản 1.0, ngày ……/……/2026."
+    assert icf["phien_ban"] == "Tờ rời kèm phiếu. Phiên bản 1.0, soạn ……/……/2026."
     assert HSC.dem_ba_loai(d, HSC.ham_so_co(SO["nguoi"], "tran-thi-gia"))["a"] == [], "(a) = 0"
 
 
@@ -403,7 +403,7 @@ def test_mien_dong_thuan_doc_lap_luan_g2_va_ke_hoach_du_lieu(de_tai) -> None:
     mi = d["mien_icf"]
     assert mi["ba_dieu_kien_cioms"]["i_khong_kha_thi"] == LL[0], "cùng lập luận đã chốt ở G2"
     assert mi["doi_chieu_tt43"] == LL_TT43 and "doi_chieu_tt43" not in mi["ba_dieu_kien_cioms"], "CIOMS giữ đúng ba"
-    assert mi["dam_bao_bao_mat"]["ke_hoach_huy"].startswith("số liệu được lưu 2 năm")
+    assert mi["dam_bao_bao_mat"]["ke_hoach_huy"].startswith("tệp số liệu được lưu 2 năm")
     assert mi["dam_bao_bao_mat"]["ma_hoa"] == "mã nghiên cứu của phiếu."
     assert mi["ngay"].startswith(HSC.TIEN_TO_GOI_KY) and mi["chu_nhiem"] == "BS.CKI Trần Thị Giả"
     assert mi["cam_ket"] == ["chỉ trích thông tin cần thiết.", "kết quả chỉ công bố tổng hợp."]

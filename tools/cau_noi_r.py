@@ -4021,15 +4021,15 @@ ghi_kq(kq)
 # ───────────────────────── trung gian thăm dò: quasi-Bayes hoặc bootstrap theo cụm ─────────────────────────
 # Thuật toán Imai, Keele, Tingley 2010 (PMID 20954780), biến trung gian và kết cục đều logistic thứ tự (MASS::polr):
 # mỗi bộ tham số cho xác suất hài lòng (Y ≥ ngưỡng) phản thực của từng người, tác động gián tiếp tự nhiên (ACME) và trực
-# tiếp tự nhiên (ADE) khi thời gian chờ tăng một đơn vị (x_don_vi phút) so với giá trị quan sát. Độ nhạy với nhiễu không
-# đo giữa biến trung gian và kết cục: thu nhỏ dần hệ số M → Y (0 %, 25 %, 50 %, 75 %, 100 % phần bị nhiễu giải thích).
+# tiếp tự nhiên (ADE) khi x tăng một đơn vị (x_don_vi) từ giá trị của chính người đó. Phép thử với nhiễu ẩn giữa M và Y:
+# bớt dần hệ số M → Y theo các bậc 0, 25, 50, 75 rồi 100 %, coi phần bớt đi là do nhiễu.
 # Hai cách lấy KTC (CH$phuong_phap):
 #   · "quasi_bayes" (mặc định, như trước 16/12/2026): rút tham số hai mô hình từ phân phối chuẩn nhiều chiều; ước lượng
 #     và KTC là trung vị và bách phân vị của so_mo_phong lần rút; KHÔNG tính gom cụm.
-#   · "bootstrap_cum" (16/12/2026 — bác sĩ duyệt Q5 = A ngày 14/12/2026 cho SAP C1a §5): bootstrap phi tham số lấy mẫu
-#     lại theo CỤM (CH$cum, vd bàn khám) — mỗi lần lặp chọn có hoàn lại đủ số cụm, giữ mọi dòng của cụm được chọn, khớp
-#     lại CẢ HAI mô hình và tính lại các đại lượng trên mẫu đó; ước lượng điểm từ mô hình khớp trên TOÀN BỘ dữ liệu, KTC
-#     95 % bách phân vị của so_lap lần lặp. Với trung gian và kết cục cùng là `polr`, gói `mediation` chỉ ước lượng được
+#   · "bootstrap_cum" (16/12/2026 — bác sĩ duyệt Q5 = A ngày 14/12/2026 cho SAP C1a §5): bootstrap theo CỤM (CH$cum, vd
+#     bàn khám). Một lần lặp rút ngẫu nhiên, có hoàn lại, đủ số cụm ban đầu; cụm trúng thì lấy trọn dòng; chạy lại CẢ
+#     HAI mô hình rồi tính các đại lượng. Con số chính lấy từ mô hình chạy một lần với TOÀN BỘ dữ liệu; KTC 95 % là bách
+#     phân vị qua so_lap lần. Với trung gian và kết cục cùng là `polr`, gói `mediation` chỉ ước lượng được
 #     bằng bootstrap phi tham số (Tingley 2014, doi:10.18637/jss.v059.i05, Bảng 1) — nhánh này làm đúng cách đó ở mức
 #     cụm. Lần lặp không khớp được (thiếu mức, ma trận suy biến, lỗi hội tụ) bị loại và được ĐẾM (`bootstrap$hong`).
 # CH: outcome, m, x, x_don_vi, covariates, phan_loai, nguong_hai_long, phuong_phap, so_mo_phong, so_lap, hat_giong, cum.

@@ -153,7 +153,7 @@ def test_lay_chi_ghi_tep_thieu_khong_ghi_de(cay, tmp_path):
 def chot(monkeypatch) -> list:
     """Kết quả giả của các chốt (rỗng = đạt) — chốt thật có phép thử riêng ở dưới."""
     loi: list = []
-    monkeypatch.setattr(HSR, "_chot", lambda env, goc: list(loi))
+    monkeypatch.setattr(HSR, "_chot", lambda env, goc, **_: list(loi))
     return loi
 
 
@@ -428,6 +428,132 @@ def test_dong_lenh_chuyen_dung_co_nhap(monkeypatch):
     monkeypatch.setattr(HSR, "chup", lambda *a, **k: goi.append(k["nhap"]) or 0)
     assert HSR.main(["chup", "--ly-do", "x"]) == 0 and HSR.main(["chup", "--nhap", "--ly-do", "x"]) == 0
     assert goi == [False, True]
+
+
+# ───────────────────────── chup-goi: gói của kho gốc (26/12/2026) ─────────────────────────
+GOI, KICH_BAN = "audit/GOI-KY-thu.md", "audit/goi-thu/b1.py"
+
+
+@pytest.fixture
+def kho_goc(cay, tmp_path, monkeypatch) -> Path:
+    """Cây chính giả của kho gốc: dấu nhận diện mà `goc_ebm` tìm, một gói xuống dòng kiểu Windows, một kịch bản."""
+    g = tmp_path / "kho-goc"
+    _git(tmp_path, "init", "-q", "-b", "master", str(g))
+    _git(g, "config", "ebm.cayChinh", str(g))
+    _ghi(g / "tools" / "verify_clinical_evidence_update_pipeline.py", "")
+    (g / ".claude" / "agents").mkdir(parents=True)
+    _ghi(g / ".gitattributes", "* text=auto eol=lf\n")
+    _ghi(g / KICH_BAN, "x = 1\n")
+    (g / GOI).write_bytes("gói ký\r\ncâu hỏi\r\n".encode())
+    monkeypatch.setenv("EBM_REPO_ROOT", str(g))
+    return g
+
+
+def _ma_goi(cay: Cay, noi: str = "kho") -> str:
+    return HSR._ma(getattr(cay, noi), "refs/heads/goc")
+
+
+def test_goi_luu_dung_tung_byte_va_khong_dung_nhanh_ho_so(cay, chot, kho_goc, capsys):
+    truoc, chi_muc = cay.dau(), (cay.kho / "index").read_bytes()
+    assert HSR.kiem(cay.cay) == 0 and "gói của kho gốc" not in capsys.readouterr().out
+    assert HSR.chup_goi("gói", [GOI], False, cay.cay) == 0 and not _ma_goi(cay)  # chạy khô không ghi
+    assert HSR.chup_goi("gói", [GOI], True, cay.cay) == 0
+    assert _ma_goi(cay) and _ma_goi(cay) == _ma_goi(cay, "xa")
+    luu = subprocess.run(["git", "show", f"goc:{GOI}"], cwd=str(cay.kho), capture_output=True).stdout
+    assert luu == (kho_goc / GOI).read_bytes()
+    assert cay.dau() == truoc == cay.dau("xa") and (cay.kho / "index").read_bytes() == chi_muc
+    assert _git(cay.kho, "symbolic-ref", "HEAD").strip() == "refs/heads/main"
+    assert not (cay.kho / "index-goi").exists()
+    capsys.readouterr()
+    assert HSR.kiem(cay.cay) == 0 and "1/1 gói của kho gốc trùng" in capsys.readouterr().out
+    dau = _ma_goi(cay)
+    assert HSR.chup_goi("gói", [GOI], True, cay.cay) == 0 and _ma_goi(cay) == dau  # không đổi thì không thêm commit
+
+
+def test_kiem_bao_goi_doi_mat_va_chi_luu_goi_neu_ten(cay, chot, kho_goc, capsys):
+    assert HSR.chup_goi("hai gói", [GOI, KICH_BAN], True, cay.cay) == 0
+    n1 = _ma_goi(cay)
+    _ghi(kho_goc / KICH_BAN, "x = 2\n")
+    capsys.readouterr()
+    assert HSR.kiem(cay.cay) == 1 and "1/2 gói của kho gốc đã đổi" in capsys.readouterr().out
+    (kho_goc / GOI).unlink()
+    assert HSR.kiem(cay.cay) == 1
+    ra = capsys.readouterr().out
+    assert "1/2 gói của kho gốc MẤT" in ra and "show goc:" in ra
+    assert HSR.chup_goi("sửa kịch bản", [KICH_BAN], True, cay.cay) == 0  # gói đã mất KHÔNG bị coi là đã bỏ
+    assert set(HSR.tep_kho(cay.kho, "goc")) == {GOI, KICH_BAN}
+    assert _git(cay.kho, "show", f"goc:{KICH_BAN}") == "x = 2\n"
+    assert _git(cay.kho, "rev-parse", "goc^").strip() == n1
+    capsys.readouterr()
+    assert HSR.kiem(cay.cay) == 1 and "đã đổi" not in capsys.readouterr().out  # chỉ còn gói mất cũng phải đỏ
+
+
+def test_goi_khong_thay_cay_chinh_la_chua_do(cay, chot, kho_goc, monkeypatch, capsys):
+    """Worktree của kho gốc không có gói trên đĩa: vắng ở đó là đúng, báo «mất» là đỏ giả."""
+    assert HSR.chup_goi("gói", [GOI], True, cay.cay) == 0
+    dau = _ma_goi(cay)
+    _ghi(kho_goc / GOI, "bản ở worktree\n")
+    capsys.readouterr()
+    for thu in ("ebm.cayChinh ở nơi khác", "không có kho gốc"):
+        if thu.startswith("ebm"):
+            _git(kho_goc, "config", "ebm.cayChinh", str(cay.cay))
+        else:
+            monkeypatch.setenv("EBM_REPO_ROOT", "")
+        assert HSR.kiem(cay.cay) == 2, thu
+        assert "chưa so với đĩa" in capsys.readouterr().out
+        assert HSR.chup_goi("gói", [GOI], True, cay.cay) == 2 and _ma_goi(cay) == dau, thu
+
+
+@pytest.mark.parametrize("tep, ly_do", [
+    ("README.md", "không nằm trong audit/"), ("audit/../README.md", "không nằm trong audit/"),
+    ("audit/approval_ledger.json", "không bao giờ lên GitHub"), ("audit/khong-co.md", "không có trên đĩa")])
+def test_goi_tu_choi(cay, chot, kho_goc, capsys, tep, ly_do):
+    _ghi(kho_goc / "README.md", "x")
+    _ghi(kho_goc / "audit" / "approval_ledger.json", "x")
+    assert HSR.chup_goi("gói", [GOI, tep], True, cay.cay) == 1 and not _ma_goi(cay)
+    assert ly_do in capsys.readouterr().out
+
+
+def test_goi_dinh_bi_mat_thi_khong_luu(cay, chot, kho_goc, monkeypatch):
+    chot.append("bí mật/PII (mã 1): khoá")
+    assert HSR.chup_goi("gói", [GOI], True, cay.cay) == 1 and not _ma_goi(cay) and not _ma_goi(cay, "xa")
+
+
+def test_goi_chi_chay_chot_bi_mat(monkeypatch):
+    goi: list = []
+    monkeypatch.setattr(HSR.subprocess, "run", lambda lenh, **kw: goi.append((lenh, kw["env"]))
+                        or subprocess.CompletedProcess(lenh, 1, "x\n", ""))
+    loi = HSR._chot({"GIT_DIR": "/kho", "PATH": ""}, ROOT, chi_bi_mat=True)
+    assert [Path(lenh[2]).name for lenh, _ in goi] == ["kiem_bi_mat_truoc_commit.py"]
+    assert goi[0][1]["GIT_DIR"] == "/kho" and len(loi) == 1 and loi[0].startswith(HSR.CHOT_BI_MAT)
+
+
+def test_goi_day_hong_thi_day_not_va_lech_hai_phia_thi_dung(cay, chot, kho_goc, capsys):
+    an = cay.xa.rename(cay.xa.with_name("mat-mang.git"))
+    _git(cay.kho, "config", "remote.origin.pushurl", str(cay.xa))
+    _git(cay.kho, "config", "remote.origin.url", str(an))  # lấy về được, đẩy đi thì không
+    with pytest.raises(HSR.Loi):
+        HSR.chup_goi("gói", [GOI], True, cay.cay)
+    assert HSR.kiem(cay.cay) == 1 and "còn bản chưa đẩy" in capsys.readouterr().out
+    an.rename(cay.xa)
+    _git(cay.kho, "config", "remote.origin.url", str(cay.xa))
+    assert HSR.chup_goi("gói", [GOI], True, cay.cay) == 0 and _ma_goi(cay) == _ma_goi(cay, "xa") != ""
+    ten = {f"GIT_{vai}_{o}": x for vai in ("AUTHOR", "COMMITTER") for o, x in (("NAME", "t"), ("EMAIL", "t@x.invalid"))}
+    for noi in (cay.kho, cay.xa):
+        ma = _git(noi, "commit-tree", "goc^{tree}", "-p", "goc", "-m", str(noi), env=ten).strip()
+        _git(noi, "update-ref", "refs/heads/goc", ma)
+    may, xa = _ma_goi(cay), _ma_goi(cay, "xa")
+    _ghi(kho_goc / GOI, "bản 2\n")
+    assert HSR.chup_goi("bản 2", [GOI], True, cay.cay) == 1 and "LỆCH HAI PHÍA" in capsys.readouterr().out
+    assert (may, xa) == (_ma_goi(cay), _ma_goi(cay, "xa"))
+
+
+def test_dong_lenh_chup_goi(monkeypatch):
+    goi: list = []
+    monkeypatch.setattr(HSR, "chup_goi", lambda *a: goi.append(a) or 0)
+    assert HSR.main(["chup-goi", "--ly-do", "x", GOI]) == 0
+    assert HSR.main(["chup-goi", "--ly-do", "x", "--ghi", GOI, KICH_BAN]) == 0
+    assert goi == [("x", [GOI], False), ("x", [GOI, KICH_BAN], True)]
 
 
 # ───────────────────────── phép thử chấm hồ sơ thật ─────────────────────────
