@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261226-v2-181",
+ "phien_ban": 2,
+ "luc": "2026-12-26T01:32:58Z",
+ "ly_do": "Bộ kiểm chứng hệ thống nhận đích đột biến dạng «tệp::phép thử»: phép thử nằm trong tệp đã khai là phép kiểm của yêu cầu đó, vân tay tính theo tệp; phép thử của tệp không khai vẫn bị báo. Sáu mã đột biến.",
+ "tep": [
+  "config/dot_bien/dich-la-phep-thu-20261226.json",
+  "tests/test_kiem_chung_he_thong_20261203.py",
+  "tools/kiem_chung_he_thong.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "2bba113f2dc11abd6df238255b422c150253f191"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
