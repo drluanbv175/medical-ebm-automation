@@ -1,0 +1,21 @@
+{
+ "ma": "TD-20261226-v2-189",
+ "phien_ban": 2,
+ "luc": "2026-12-26T09:09:16Z",
+ "ly_do": "Nâng pypdf 6.21.4 lên 7.4.2 để đóng cảnh báo bảo mật mức cao và sáu lỗi công bố sau đó; đã so chữ rút của 697 PDF giữa hai bản, kết luận của các chốt không đổi",
+ "tep": [
+  "requirements.lock.txt",
+  "requirements.txt"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "5116eff0"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
