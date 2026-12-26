@@ -1,0 +1,23 @@
+{
+ "ma": "TD-20261226-v2-199",
+ "phien_ban": 2,
+ "luc": "2026-12-26T22:23:57Z",
+ "ly_do": "Lệnh kiểm trước khi ký ghi «chưa tới lượt» khi cổng chỉ còn chờ cổng trước, cùng luật với thông báo cổng; sổ đột biến theo dòng mã mới của Governor",
+ "tep": [
+  "tools/nguyen_tac_cong.py",
+  "tests/test_governor_ai_giu_viec_20261227.py",
+  "config/dot_bien/governor-ai-giu-viec-20261227.json",
+  "config/dot_bien/lenh-in-ra-dung-cu-phap-20261226.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "1ed27da8"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "dieu-phoi-nghien-cuu"
+ }
+}
