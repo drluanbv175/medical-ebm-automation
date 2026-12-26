@@ -4878,6 +4878,7 @@ class TronVong:
         bộ sinh đọc (`run_g7_auto.KHOA_TAC_GIA_BAN_THAO`) vào `gate_params.G7` — xác nhận đã đọc bản thảo vẫn ghi SAU
         lượt sinh; PI ghi khoá đặc tả bộ sinh đọc (`run_g7_auto.KHOA_DAC_TA_BAN_THAO`) vào study_meta. Chỉ ghi khi còn
         trống; `_khai_dac_ta_g10` không khai lại khoá đã có."""
+        import bien_the_thiet_ke as BTTK  # noqa: PLC0415
         import run_g7_auto as G7A  # noqa: PLC0415
 
         hs = self.kb.get("ho_so_tron_vong") or {}
@@ -4924,7 +4925,7 @@ class TronVong:
             if bh:
                 g7["saturation_result"] = bh
                 ghi["gate_params.G7.saturation_result"] = "nhóm phân tích định tính"
-        rut = self._rut_lui_theo_gioi() if self.thiet_ke == "rct" else {}
+        rut = self._rut_lui_theo_gioi() if BTTK.phan_loai_de_tai(meta, self.thiet_ke)[0] else {}
         if rut and not g7.get("withdrawals_by_sex"):  # 26/12/2026 (SAGER 2016 B1.7c)
             g7["withdrawals_by_sex"] = rut
             ghi["gate_params.G7.withdrawals_by_sex"] = "nhóm tác giả (sổ theo dõi)"
@@ -4936,8 +4937,9 @@ class TronVong:
     def _rut_lui_theo_gioi(self) -> Dict[str, Dict[str, int]]:
         """Vai tác giả giả lập (26/12/2026, SAGER 2016 B1.7c): số nam, nữ mất theo dõi hoặc ngừng tham gia ở từng nhóm
         của sổ dòng người. Số của sổ đúng bằng số người thiếu kết cục chính trong dữ liệu đã khoá ⇒ đếm theo giới tính
-        của chính những người đó; số của sổ là số mô phỏng ⇒ chia theo tỷ lệ nam, nữ của dữ liệu. Đề tài không phân
-        nhóm nam, nữ, hoặc không ai rút lui ⇒ {}."""
+        của chính những người đó; số của sổ là số mô phỏng ⇒ chia theo tỷ lệ nam, nữ của dữ liệu. Sổ không có hộp mất
+        theo dõi (sơ đồ một trục) ⇒ đếm người thiếu kết cục chính của từng nhóm, tên nhóm theo từ điển dữ liệu. Đề tài
+        không phân nhóm nam, nữ, hoặc sổ ghi không ai rút lui ⇒ {}."""
         import gioi_tinh_sager as GTS  # noqa: PLC0415
         import run_g7_auto as G7A  # noqa: PLC0415
         import so_sanh_phan_nhom as SPN  # noqa: PLC0415
@@ -4947,16 +4949,18 @@ class TronVong:
                for x in ds if x.get("vai") == "nhom_con"}
         tong = GTS.tong_rut_lui((G7A._so_do_luong_goc_g7(self.out, self.study) or {}).get("nhanh") or {})
         tep = next(iter(sorted((self.out / "05_clean_locked").glob("*.csv"))), None)
-        if not any(tong.values()) or not tep or not all(loc.get(g) for g in GTS.HAI):
+        if (tong and not any(tong.values())) or not tep or not all(loc.get(g) for g in GTS.HAI):
             return {}
         chinh = next((x.get("tham_so") or {} for x in ds if x.get("vai") == "chinh"), {})
         nhom, kc = chinh.get("group") or chinh.get("nhom"), chinh.get("outcome")
         hang = {g: hang_quan_the(tep, loc[g], self.out, self.study) for g in GTS.HAI}
+        ten_ma = {"Can thiệp": "1", "Chứng": "0"} if tong else {
+            ten: ma for ma, ten in ((G7A.nhan_bien_g7(self.out, self.study).get(nhom) or {}).get("ma") or {}).items()}
         ra = {}
-        for ten, n in tong.items():
-            ma = {"Can thiệp": "1", "Chứng": "0"}.get(ten)
+        for ten in tong or ten_ma:
+            ma, n = ten_ma.get(ten), tong.get(ten)
             dem = {g: sum(r.get(nhom, "").removesuffix(".0") == ma and not r.get(kc) for r in hang[g]) for g in GTS.HAI}
-            if sum(dem.values()) != n:
+            if n not in (None, sum(dem.values())):
                 dem["nam"] = round(n * len(hang["nam"]) / max(1, sum(map(len, hang.values()))))
                 dem["nữ"] = n - dem["nam"]
             ra[ten] = {"nam": dem["nam"], "nu": dem["nữ"]}

@@ -68,6 +68,7 @@ tố», người phân xử đọc bằng chứng từng dòng.
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 from typing import Dict, List, Optional, Tuple
 
 import chuan_bao_cao_items as CBC
@@ -4105,22 +4106,49 @@ _SG_CHUA_CO = cau_co(r"(?:chưa|không) (?:tìm )?(?:thấy|có) (?:nghiên cứ
                      r"PubMed|Embase|Cochrane|Scopus|cơ sở dữ liệu|tra cứu|tìm (?:ngày|đến|tới)|tính đến")
 
 
-def _sager_can_xet_dao_duc(md: str) -> bool:
-    """SAGER B2.12 áp khi đề tài có can thiệp trên người hoặc có xét người mang thai, cho con bú; nghiên cứu quan sát
-    trên hồ sơ không có vấn đề đạo đức riêng theo giới tính để nêu. Chỉ đọc phần đề tài tự nêu thiết kế."""
-    van = van_thiet_ke_de_tai(md)
-    return (co_dieu_kien(CO_THAI, van)
-            or co_dieu_kien(r"(?:nhóm|nhánh) can thiệp|phân bổ ngẫu nhiên|ngẫu nhiên ho[áa]|can thiệp nghiên cứu", van))
+def _sager_co_thai(md: str) -> bool:
+    """Phần đề tài tự nêu thiết kế có xét người mang thai, cho con bú."""
+    return co_dieu_kien(CO_THAI, van_thiet_ke_de_tai(md))
 
 
 def _sager_thu_nghiem(md: str) -> bool:
-    """SAGER B1.7c («In clinical trials»): đề tài là thử nghiệm có phân bổ can thiệp."""
-    return co_dieu_kien(r"thử nghiệm (?:lâm sàng|ngẫu nhiên|can thiệp|đối chứng|bắt chéo|theo cụm|một nhánh)|"
-                        r"phân bổ ngẫu nhiên|ngẫu nhiên ho[áa]|randomi[sz]ed", van_thiet_ke_de_tai(md))
+    """SAGER B1.7c («In clinical trials») khi thiết kế đã khai không đủ để biết (`sager_theo_thiet_ke`): đề tài tự nêu
+    can thiệp của chính nó. Không dò chữ «ngẫu nhiên»: thử nghiệm ngẫu nhiên đã nhận ra bằng mã thiết kế, còn ở thiết kế
+    khác chữ đó là của nghiên cứu được dẫn hoặc của thử nghiệm giả định."""
+    return co_dieu_kien(r"nghiên cứu can thiệp|can thiệp nghiên cứu|(?:nhóm|nhánh) can thiệp|"
+                        r"thử nghiệm (?:can thiệp|một nhánh|không ngẫu nhiên|không có nhóm chứng)",
+                        van_thiet_ke_de_tai(md))
+
+
+def _sager_can_xet_dao_duc(md: str) -> bool:
+    """SAGER B2.12 áp khi đề tài có can thiệp trên người hoặc có xét người mang thai, cho con bú; nghiên cứu quan sát
+    trên hồ sơ không có vấn đề đạo đức riêng theo giới tính để nêu."""
+    return _sager_co_thai(md) or _sager_thu_nghiem(md)
 
 
 DIEU_KIEN_HAM["sager_can_xet_dao_duc"] = _sager_can_xet_dao_duc
 DIEU_KIEN_HAM["sager_thu_nghiem"] = _sager_thu_nghiem
+DIEU_KIEN_HAM["sager_co_thai"] = _sager_co_thai
+DIEU_KIEN_HAM["khong_bao_gio"] = lambda _md: False
+
+
+def sager_theo_thiet_ke(muc: List[MucKiem], ma: str, bien_the: Optional[str]) -> List[MucKiem]:
+    """Hai mục SAGER chỉ dành cho thử nghiệm (B1.7c) hoặc cho đề tài có can thiệp hay có xét người mang thai (B2.12): mã
+    thiết kế và biến thể đã khai quyết định, theo cùng định nghĩa thử nghiệm với G2, G8 (`la_thu_nghiem_icmje`). Biến
+    thể còn chờ chủ nhiệm khai, hoặc mã ngoài tám thiết kế của chuỗi ⇒ giữ điều kiện đọc chữ.
+
+    Chỉ đọc chữ thì sai (26/12/2026): bài thuần tập mô phỏng thử nghiệm đích bị đòi số người rút lui theo giới tính vì
+    tả «phân bổ ngẫu nhiên» của thử nghiệm giả định."""
+    import bien_the_thiet_ke as BT  # noqa: PLC0415 — nạp trễ, tránh vòng nạp
+    import skill_standards as S  # noqa: PLC0415
+
+    thu_nghiem = BT.la_thu_nghiem_icmje(ma, None, bien_the)[0]
+    if thu_nghiem is None or not (thu_nghiem or ma in S.MA_THIET_KE_CHUOI):
+        return muc
+    khi = ({"B1.7c": None, "B2.12": None} if thu_nghiem else {"B1.7c": "§khong_bao_gio", "B2.12": "§sager_co_thai"})
+    return [replace(m, ap_dung_khi=khi[m.ma]) if m.ma in khi else m for m in muc]
+
+
 _SG_LY_DO_MOT_GIOI = "đối tượng chỉ gồm một giới tính"
 _SG_LY_DO_THU_NGHIEM = "thử nghiệm lâm sàng có phân bổ can thiệp"
 _SAGER: Dict[str, tuple] = {

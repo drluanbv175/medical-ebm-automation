@@ -122,6 +122,126 @@
    "test": "tests/test_sager_2016_20261226.py::test_du_24_muc_muc_nao_cung_do_duoc_o_mot_noi"
   },
   {
+   "ma": "SG-TK-DOC-CHU",
+   "chot": "[SAGER 26/12] mục của thử nghiệm không quyết định bằng chữ trong bài",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "    if thu_nghiem is None or not (thu_nghiem or ma in S.MA_THIET_KE_CHUOI):\n",
+   "moi": "    if True:\n",
+   "test": "tests/test_sager_2016_20261226.py::test_muc_chi_danh_cho_thu_nghiem_theo_thiet_ke_da_khai"
+  },
+  {
+   "ma": "SG-TK-MA-LA",
+   "chot": "[SAGER 26/12] mã thiết kế lạ thì không kết luận là không phải thử nghiệm",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "    if thu_nghiem is None or not (thu_nghiem or ma in S.MA_THIET_KE_CHUOI):\n",
+   "moi": "    if thu_nghiem is None:\n",
+   "test": "tests/test_sager_2016_20261226.py::test_muc_chi_danh_cho_thu_nghiem_theo_thiet_ke_da_khai"
+  },
+  {
+   "ma": "SG-TK-CHO-KHAI",
+   "chot": "[SAGER 26/12] biến thể chờ khai thì không kết luận là không phải thử nghiệm",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "    if thu_nghiem is None or not (thu_nghiem or ma in S.MA_THIET_KE_CHUOI):\n",
+   "moi": "    if not (thu_nghiem or ma in S.MA_THIET_KE_CHUOI):\n",
+   "test": "tests/test_sager_2016_20261226.py::test_muc_chi_danh_cho_thu_nghiem_theo_thiet_ke_da_khai"
+  },
+  {
+   "ma": "SG-TK-CO",
+   "chot": "[SAGER 26/12] thử nghiệm theo thiết kế thì hai mục luôn áp dụng",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "    khi = ({\"B1.7c\": None, \"B2.12\": None} if thu_nghiem else {\"B1.7c\": \"§khong_bao_gio\", \"B2.12\": \"§sager_co_thai\"})\n",
+   "moi": "    khi = ({} if thu_nghiem else {\"B1.7c\": \"§khong_bao_gio\", \"B2.12\": \"§sager_co_thai\"})\n",
+   "test": "tests/test_sager_2016_20261226.py::test_muc_chi_danh_cho_thu_nghiem_theo_thiet_ke_da_khai"
+  },
+  {
+   "ma": "SG-TK-KHONG",
+   "chot": "[SAGER 26/12] nghiên cứu quan sát không bị đòi số người rút lui",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "    khi = ({\"B1.7c\": None, \"B2.12\": None} if thu_nghiem else {\"B1.7c\": \"§khong_bao_gio\", \"B2.12\": \"§sager_co_thai\"})\n",
+   "moi": "    khi = ({\"B1.7c\": None, \"B2.12\": None} if thu_nghiem else {\"B2.12\": \"§sager_co_thai\"})\n",
+   "test": "tests/test_sager_2016_20261226.py::test_muc_chi_danh_cho_thu_nghiem_theo_thiet_ke_da_khai"
+  },
+  {
+   "ma": "SG-TK-KHONG-THAI",
+   "chot": "[SAGER 26/12] nghiên cứu quan sát loại người mang thai vẫn phải nêu vấn đề đạo đức riêng",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "    khi = ({\"B1.7c\": None, \"B2.12\": None} if thu_nghiem else {\"B1.7c\": \"§khong_bao_gio\", \"B2.12\": \"§sager_co_thai\"})\n",
+   "moi": "    khi = ({\"B1.7c\": None, \"B2.12\": None} if thu_nghiem else {\"B1.7c\": \"§khong_bao_gio\", \"B2.12\": \"§khong_bao_gio\"})\n",
+   "test": "tests/test_sager_2016_20261226.py::test_muc_chi_danh_cho_thu_nghiem_theo_thiet_ke_da_khai"
+  },
+  {
+   "ma": "SG-TK-NGAU-NHIEN",
+   "chot": "[SAGER 26/12] thử nghiệm ngẫu nhiên của người khác không làm bật mục",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "r\"thử nghiệm (?:can thiệp|một nhánh|không ngẫu nhiên|không có nhóm chứng)\"",
+   "moi": "r\"thử nghiệm (?:ngẫu nhiên|can thiệp|một nhánh|không ngẫu nhiên|không có nhóm chứng)\"",
+   "test": "tests/test_sager_2016_20261226.py::test_muc_chi_danh_cho_thu_nghiem_theo_thiet_ke_da_khai"
+  },
+  {
+   "ma": "SG-TK-CAN-THIEP",
+   "chot": "[SAGER 26/12] đề tài tự nêu là nghiên cứu can thiệp thì mục áp dụng",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "r\"nghiên cứu can thiệp|can thiệp nghiên cứu|(?:nhóm|nhánh) can thiệp|\"",
+   "moi": "r\"(?:nhóm|nhánh) can thiệp|\"",
+   "test": "tests/test_sager_2016_20261226.py::test_muc_chi_danh_cho_thu_nghiem_theo_thiet_ke_da_khai"
+  },
+  {
+   "ma": "SG-TK-NHANH",
+   "chot": "[SAGER 26/12] đề tài có nhánh can thiệp thì mục áp dụng",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "r\"nghiên cứu can thiệp|can thiệp nghiên cứu|(?:nhóm|nhánh) can thiệp|\"",
+   "moi": "r\"nghiên cứu can thiệp|can thiệp nghiên cứu|\"",
+   "test": "tests/test_sager_2016_20261226.py::test_muc_chi_danh_cho_thu_nghiem_theo_thiet_ke_da_khai"
+  },
+  {
+   "ma": "SG-TK-DAO-DUC-CT",
+   "chot": "[SAGER 26/12] can thiệp trên người thì phải nêu vấn đề đạo đức riêng",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "    return _sager_co_thai(md) or _sager_thu_nghiem(md)\n",
+   "moi": "    return _sager_co_thai(md)\n",
+   "test": "tests/test_sager_2016_20261226.py::test_muc_chi_danh_cho_thu_nghiem_theo_thiet_ke_da_khai"
+  },
+  {
+   "ma": "SG-TK-DAO-DUC-THAI",
+   "chot": "[SAGER 26/12] có xét người mang thai thì phải nêu vấn đề đạo đức riêng",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "    return _sager_co_thai(md) or _sager_thu_nghiem(md)\n",
+   "moi": "    return _sager_thu_nghiem(md)\n",
+   "test": "tests/test_sager_2016_20261226.py::test_muc_chi_danh_cho_thu_nghiem_theo_thiet_ke_da_khai"
+  },
+  {
+   "ma": "SG-TK-DAY-DE-CUONG",
+   "chot": "[SAGER 26/12] bộ chấm đề cương truyền biến thể đã khai",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "        muc = danh_sach_muc(chuan, thiet_ke, bien_the)\n",
+   "moi": "        muc = danh_sach_muc(chuan, thiet_ke)\n",
+   "test": "tests/test_sager_2016_20261226.py::test_muc_chi_danh_cho_thu_nghiem_theo_thiet_ke_da_khai"
+  },
+  {
+   "ma": "SG-TK-DAY-BAN-THAO",
+   "chot": "[SAGER 26/12] bộ chấm bản thảo truyền biến thể đã khai",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "    goc = K.danh_sach_muc(chuan, thiet_ke, bien_the)\n    if goc is None:\n        return None\n",
+   "moi": "    goc = K.danh_sach_muc(chuan, thiet_ke)\n    if goc is None:\n        return None\n",
+   "test": "tests/test_sager_2016_20261226.py::test_muc_chi_danh_cho_thu_nghiem_theo_thiet_ke_da_khai"
+  },
+  {
+   "ma": "SG-TK-DAY-GIAO-THUC",
+   "chot": "[SAGER 26/12] bộ chấm bài báo giao thức truyền biến thể đã khai",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "        goc = K.danh_sach_muc(chuan, thiet_ke, bien_the)\n        if goc is None:\n            chua_do",
+   "moi": "        goc = K.danh_sach_muc(chuan, thiet_ke)\n        if goc is None:\n            chua_do",
+   "test": "tests/test_sager_2016_20261226.py::test_muc_chi_danh_cho_thu_nghiem_theo_thiet_ke_da_khai"
+  },
+  {
+   "ma": "SG-TK-DAY-BO-VIET",
+   "chot": "[SAGER 26/12] bộ viết hỏi bộ chấm với đúng biến thể đã khai",
+   "tep": "tools/gioi_tinh_sager.py",
+   "cu": "K.danh_sach_muc(CHUAN, thiet_ke, bien_the) or []]",
+   "moi": "K.danh_sach_muc(CHUAN, thiet_ke) or []]",
+   "test": "tests/test_sager_2016_20261226.py::test_muc_chi_danh_cho_thu_nghiem_theo_thiet_ke_da_khai"
+  },
+  {
    "ma": "SG-DC-TRICH-DAN",
    "chot": "[SAGER 26/12] khác biệt đã biết phải có trích dẫn",
    "tep": "tools/tieu_chi_chuan_de_cuong.py",
@@ -191,7 +311,7 @@
    "tep": "tools/tieu_chi_chuan_de_cuong.py",
    "cu": "              \"§sager_thu_nghiem\", _SG_LY_DO_THU_NGHIEM),\n",
    "moi": "              ),\n",
-   "test": "tests/test_sager_2016_20261226.py::test_muc_co_dieu_kien_cua_de_cuong"
+   "test": "tests/test_sager_2016_20261226.py::test_muc_chi_danh_cho_thu_nghiem_theo_thiet_ke_da_khai"
   },
   {
    "ma": "SG-DC-DK-DAO-DUC",
@@ -199,7 +319,7 @@
    "tep": "tools/tieu_chi_chuan_de_cuong.py",
    "cu": "              \"§sager_can_xet_dao_duc\", \"đề tài có can thiệp trên người hoặc có xét người mang thai, cho con bú\"),\n",
    "moi": "              ),\n",
-   "test": "tests/test_sager_2016_20261226.py::test_muc_co_dieu_kien_cua_de_cuong"
+   "test": "tests/test_sager_2016_20261226.py::test_muc_chi_danh_cho_thu_nghiem_theo_thiet_ke_da_khai"
   },
   {
    "ma": "SG-DC-DK-CO-THAI",
@@ -565,7 +685,7 @@
    "ma": "SG-RL-KHOP",
    "chot": "[SAGER 26/12] lời khai phải cộng khớp với sổ",
    "tep": "tools/gioi_tinh_sager.py",
-   "cu": " or min(nam, nu) < 0 or nam + nu != n:",
+   "cu": " or min(nam, nu) < 0 or n not in (None, nam + nu):",
    "moi": " or min(nam, nu) < 0:",
    "test": "tests/test_sager_2016_20261226.py::test_rut_lui_phai_cong_khop_voi_so"
   },
@@ -573,17 +693,33 @@
    "ma": "SG-RL-AM",
    "chot": "[SAGER 26/12] số âm không phải lời khai hợp lệ",
    "tep": "tools/gioi_tinh_sager.py",
-   "cu": " or min(nam, nu) < 0 or nam + nu != n:",
-   "moi": " or nam + nu != n:",
+   "cu": " or min(nam, nu) < 0 or n not in (None, nam + nu):",
+   "moi": " or n not in (None, nam + nu):",
    "test": "tests/test_sager_2016_20261226.py::test_rut_lui_phai_cong_khop_voi_so"
   },
   {
    "ma": "SG-RL-SO-0",
    "chot": "[SAGER 26/12] sổ ghi 0 thì tự viết 0 nam, 0 nữ",
    "tep": "tools/gioi_tinh_sager.py",
-   "cu": "    if not any(tong.values()):\n        return {\"so\"",
+   "cu": "    if tong and not any(tong.values()):\n        return {\"so\"",
    "moi": "    if False:\n        return {\"so\"",
    "test": "tests/test_sager_2016_20261226.py::test_rut_lui_phai_cong_khop_voi_so"
+  },
+  {
+   "ma": "SG-RL-KHONG-HOP",
+   "chot": "[SAGER 26/12] sổ không có hộp mất theo dõi không phải là không ai rút lui",
+   "tep": "tools/gioi_tinh_sager.py",
+   "cu": "    if tong and not any(tong.values()):\n        return {\"so\"",
+   "moi": "    if not any(tong.values()):\n        return {\"so\"",
+   "test": "tests/test_sager_2016_20261226.py::test_so_khong_co_hop_mat_theo_doi_thi_theo_loi_khai"
+  },
+  {
+   "ma": "SG-RL-THEO-KHAI",
+   "chot": "[SAGER 26/12] sổ không có hộp mất theo dõi thì lấy nhóm và số của lời khai",
+   "tep": "tools/gioi_tinh_sager.py",
+   "cu": "    for ten in tong or khai:\n",
+   "moi": "    for ten in tong:\n",
+   "test": "tests/test_sager_2016_20261226.py::test_so_khong_co_hop_mat_theo_doi_thi_theo_loi_khai"
   },
   {
    "ma": "SG-RL-O-NHO",
@@ -685,9 +821,17 @@
    "ma": "SG-G7-RL-THU-NGHIEM",
    "chot": "[SAGER 26/12] chỉ thử nghiệm mới có câu rút lui theo giới tính",
    "tep": "tools/run_g7_auto.py",
-   "cu": "    so = _so_do_luong_goc_g7(out_dir, study) if design_code == \"rct\" else None\n    if not so or GTS",
-   "moi": "    so = _so_do_luong_goc_g7(out_dir, study)\n    if not so or GTS",
-   "test": "tests/test_sager_2016_20261226.py::test_tuyen_chon_neu_so_nguoi_rut_lui_theo_gioi"
+   "cu": "    so = _so_do_luong_goc_g7(out_dir, study) if BTTK.phan_loai_de_tai(meta, design_code)[0] else None\n",
+   "moi": "    so = _so_do_luong_goc_g7(out_dir, study)\n",
+   "test": "tests/test_sager_2016_20261226.py::test_thu_nghiem_khong_ngau_nhien_cung_neu_so_rut_lui"
+  },
+  {
+   "ma": "SG-G7-RL-KHONG-NGAU-NHIEN",
+   "chot": "[SAGER 26/12] thử nghiệm không ngẫu nhiên cũng nêu số người rút lui theo giới tính",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    so = _so_do_luong_goc_g7(out_dir, study) if BTTK.phan_loai_de_tai(meta, design_code)[0] else None\n",
+   "moi": "    so = _so_do_luong_goc_g7(out_dir, study) if design_code == \"rct\" else None\n",
+   "test": "tests/test_sager_2016_20261226.py::test_thu_nghiem_khong_ngau_nhien_cung_neu_so_rut_lui"
   },
   {
    "ma": "SG-G7-RL-PHAN-NHOM",
@@ -869,7 +1013,7 @@
    "ma": "SG-GL-DEM",
    "chot": "[SAGER 26/12] tác giả giả lập đếm người rút lui từ dữ liệu khoá",
    "tep": "tools/gia_lap_tron_vong.py",
-   "cu": "            if sum(dem.values()) != n:\n",
+   "cu": "            if n not in (None, sum(dem.values())):\n",
    "moi": "            if True:\n",
    "test": "tests/test_sager_2016_20261226.py::test_tac_gia_gia_lap_dem_rut_lui_tu_du_lieu_khoa"
   },
@@ -877,9 +1021,33 @@
    "ma": "SG-GL-TY-LE",
    "chot": "[SAGER 26/12] sổ là số mô phỏng thì chia theo tỷ lệ nam, nữ, tổng vẫn khớp",
    "tep": "tools/gia_lap_tron_vong.py",
-   "cu": "            if sum(dem.values()) != n:\n",
+   "cu": "            if n not in (None, sum(dem.values())):\n",
    "moi": "            if False:\n",
    "test": "tests/test_sager_2016_20261226.py::test_tac_gia_gia_lap_dem_rut_lui_tu_du_lieu_khoa"
+  },
+  {
+   "ma": "SG-GL-KHONG-NGAU-NHIEN",
+   "chot": "[SAGER 26/12] tác giả giả lập khai số rút lui ở cả thử nghiệm không ngẫu nhiên",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        rut = self._rut_lui_theo_gioi() if BTTK.phan_loai_de_tai(meta, self.thiet_ke)[0] else {}\n",
+   "moi": "        rut = self._rut_lui_theo_gioi() if self.thiet_ke == \"rct\" else {}\n",
+   "test": "tests/test_sager_2016_20261226.py::test_tac_gia_gia_lap_dem_theo_nhom_cua_tu_dien_khi_so_khong_co_hop"
+  },
+  {
+   "ma": "SG-GL-QUAN-SAT",
+   "chot": "[SAGER 26/12] tác giả giả lập không khai số rút lui cho nghiên cứu quan sát",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        rut = self._rut_lui_theo_gioi() if BTTK.phan_loai_de_tai(meta, self.thiet_ke)[0] else {}\n",
+   "moi": "        rut = self._rut_lui_theo_gioi()\n",
+   "test": "tests/test_sager_2016_20261226.py::test_tac_gia_gia_lap_dem_theo_nhom_cua_tu_dien_khi_so_khong_co_hop"
+  },
+  {
+   "ma": "SG-GL-TEN-NHOM",
+   "chot": "[SAGER 26/12] sổ không có hộp mất theo dõi thì đếm theo nhóm của từ điển dữ liệu",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        for ten in tong or ten_ma:\n",
+   "moi": "        for ten in tong:\n",
+   "test": "tests/test_sager_2016_20261226.py::test_tac_gia_gia_lap_dem_theo_nhom_cua_tu_dien_khi_so_khong_co_hop"
   },
   {
    "ma": "SG-GL-GIU",
@@ -959,6 +1127,22 @@
    "tep": ".claude/agents/viet-ban-thao.md",
    "cu": "khai ở `gate_params.G7.withdrawals_by_sex`",
    "moi": "khai ở phần kết quả",
+   "test": "tests/test_sager_2016_20261226.py::test_ba_agent_duoc_day_dung_khoa_va_dung_lenh_cam"
+  },
+  {
+   "ma": "SG-AGENT-BIEN-THE",
+   "chot": "[SAGER 26/12] agent thiết kế khai đúng biến thể thì mục của thử nghiệm mới được chấm",
+   "tep": ".claude/agents/thiet-ke-nghien-cuu.md",
+   "cu": "Máy nhận ra thử nghiệm bằng mã thiết kế và biến thể khai ở G1, không bằng chữ trong bài",
+   "moi": "Máy nhận ra thử nghiệm bằng chữ trong bài",
+   "test": "tests/test_sager_2016_20261226.py::test_ba_agent_duoc_day_dung_khoa_va_dung_lenh_cam"
+  },
+  {
+   "ma": "SG-AGENT-KHONG-NGAU-NHIEN",
+   "chot": "[SAGER 26/12] agent viết bản thảo khai số rút lui ở cả thử nghiệm không ngẫu nhiên",
+   "tep": ".claude/agents/viet-ban-thao.md",
+   "cu": "(4) thử nghiệm, kể cả không ngẫu nhiên: số người rút lui",
+   "moi": "(4) thử nghiệm: số người rút lui",
    "test": "tests/test_sager_2016_20261226.py::test_ba_agent_duoc_day_dung_khoa_va_dung_lenh_cam"
   },
   {

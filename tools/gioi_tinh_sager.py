@@ -180,7 +180,7 @@ def muc_con_thieu(md: str, thiet_ke: str, bien_the: Optional[str] = None) -> Opt
     if CHUAN not in {c for c, _ in K.chuan_ap_dung(thiet_ke, md, bien_the)}:
         return None
     phan = K.tach_phan(md)
-    kq = [K.cham_muc(m, md, phan) for m in K.danh_sach_muc(CHUAN, thiet_ke) or []]
+    kq = [K.cham_muc(m, md, phan) for m in K.danh_sach_muc(CHUAN, thiet_ke, bien_the) or []]
     return {r.ma: r.thieu for r in kq if r.trang_thai in ("thieu", "canh_bao")}
 
 
@@ -380,23 +380,23 @@ def tong_rut_lui(nhanh: Mapping[str, Any]) -> Dict[str, int]:
 
 def rut_lui(nhanh: Mapping[str, Any], khai: Any) -> Dict[str, Any]:
     """Số người rút lui theo giới tính của từng nhóm (B1.7c): sổ ghi 0 ở mọi nhóm ⇒ 0 nam, 0 nữ; còn lại lấy lời khai
-    `KHOA_RUT_LUI`, tổng nam và nữ của từng nhóm phải bằng số của sổ (`tong_rut_lui`).
+    `KHOA_RUT_LUI`, tổng nam và nữ của từng nhóm phải bằng số của sổ (`tong_rut_lui`). Sổ không có hộp nào loại này (can
+    thiệp có nhóm chứng không ngẫu nhiên: sơ đồ một trục, không chia nhóm) ⇒ nhóm và số đều theo lời khai.
 
-    Trả {"so": {nhóm: (nam, nữ)}} · {"lech": …} khi lời khai không khớp sổ · {"thieu": True} khi chưa khai · {} khi sổ
-    không có hộp nào loại này."""
+    Trả {"so": {nhóm: (nam, nữ)}} · {"lech": …} khi lời khai sai dạng hoặc không khớp sổ · {"thieu": True} khi chưa
+    khai."""
     tong = tong_rut_lui(nhanh)
-    if not tong:
-        return {}
-    if not any(tong.values()):
+    if tong and not any(tong.values()):
         return {"so": dict.fromkeys(tong, (0, 0))}
     if not isinstance(khai, Mapping) or not khai:
         return {"thieu": True}
     so: Dict[str, Tuple[int, int]] = {}
-    for ten, n in tong.items():
-        d = khai.get(ten) if isinstance(khai.get(ten), Mapping) else {}
+    for ten in tong or khai:
+        d, n = khai.get(ten) if isinstance(khai.get(ten), Mapping) else {}, tong.get(ten)
         nam, nu = d.get("nam"), d.get("nu")
-        if type(nam) is not int or type(nu) is not int or min(nam, nu) < 0 or nam + nu != n:
-            return {"lech": f"{f'nhóm «{ten}» ' if ten else ''}khai nam {nam}, nữ {nu} trong khi sổ dòng người có {n}"}
+        if type(nam) is not int or type(nu) is not int or min(nam, nu) < 0 or n not in (None, nam + nu):
+            can = "hai số người phải là số nguyên không âm" if n is None else f"trong khi sổ dòng người có {n}"
+            return {"lech": f"{f'nhóm «{ten}» ' if ten else ''}khai nam {nam}, nữ {nu}{';' * (n is None)} {can}"}
         so[ten] = (nam, nu)
     return {"so": so}
 

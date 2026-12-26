@@ -1763,8 +1763,9 @@ def dieu_kien_muc(chuan: str, ma: str, thiet_ke: str = "") -> Optional[str]:
     return None
 
 
-def danh_sach_muc(chuan: str, thiet_ke: str) -> Optional[List[MucKiem]]:
-    """Mục kiểm của một chuẩn; None khi chuẩn chưa có tiêu chí tự động."""
+def danh_sach_muc(chuan: str, thiet_ke: str, bien_the: Optional[str] = None) -> Optional[List[MucKiem]]:
+    """Mục kiểm của một chuẩn; None khi chuẩn chưa có tiêu chí tự động. `bien_the`: mã biến thể thiết kế đã khai, cho
+    chuẩn có mục chỉ dành cho thử nghiệm (SAGER 2016)."""
     ma = S.canonical_design_code(thiet_ke) or ""
     if chuan == "STROBE 2007":
         return _muc_strobe(ma)
@@ -1776,7 +1777,8 @@ def danh_sach_muc(chuan: str, thiet_ke: str) -> Optional[List[MucKiem]]:
         return _muc_bang("Việt Nam", _VN_TIEU_CHI)
     import tieu_chi_chuan_de_cuong as TC  # noqa: PLC0415 — nạp trễ: mô-đun đó import từ tệp này
 
-    return TC.danh_sach_muc_them(chuan)
+    muc = TC.danh_sach_muc_them(chuan)
+    return TC.sager_theo_thiet_ke(muc, ma, bien_the) if chuan == "SAGER 2016" and muc else muc
 
 
 def doi_chieu(md: str, thiet_ke: str, che_do: str = "de_cuong", co_so_lieu: Optional[bool] = None,
@@ -1806,7 +1808,7 @@ def doi_chieu(md: str, thiet_ke: str, che_do: str = "de_cuong", co_so_lieu: Opti
     import tieu_chi_chuan_de_cuong as TC  # noqa: PLC0415 — nạp trễ: mô-đun đó import từ tệp này
 
     for chuan, _ly_do in ap_dung:
-        muc = danh_sach_muc(chuan, thiet_ke)
+        muc = danh_sach_muc(chuan, thiet_ke, bien_the)
         if muc is None:
             if chuan == CHUAN_BIEN_THE_LA:
                 ly = (f"biến thể «{bien_the}» không có trong sổ bien_the_thiet_ke — không xác định được chuẩn báo cáo "

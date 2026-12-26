@@ -8,6 +8,7 @@ phép thử khoá một hành vi:
   · chuẩn bật khi đề tài tự nêu phân tích theo giới tính, không bật khi giới chỉ là biến hiệu chỉnh hay đặc điểm nền;
   · đề cương mẫu, bài báo mẫu đủ mục; bỏ từng câu thì đúng mục đó báo thiếu; mục «where relevant» không áp dụng thì
     không tính lỗi;
+  · mục chỉ dành cho thử nghiệm theo thiết kế đã khai, không theo chữ «ngẫu nhiên» trong bài;
   · bộ viết chỉ nói điều kế hoạch đã định trước, chủ nhiệm đã khai và G6 đã làm; kế hoạch không định trước phân nhóm
     nam, nữ thì không câu nào được thêm;
   · số người rút lui theo giới tính phải cộng khớp với sổ dòng người, và không lộ ô ít người;
@@ -170,9 +171,9 @@ def _de_cuong(ten: str = "HIỆU QUẢ CỦA TIN NHẮN Ở NGƯỜI TĂNG HUY�
         c["B2.12"]]) + "\n"
 
 
-def _cham(md: str, tk: str = "rct", che_do: str = "de_cuong") -> dict:
+def _cham(md: str, tk: str = "rct", che_do: str = "de_cuong", bien_the: str | None = None) -> dict:
     kw = {} if che_do == "de_cuong" else {"che_do": che_do, "co_so_lieu": True}
-    return {r.ma: r for r in K.doi_chieu(md, tk, **kw)["ket_qua"] if r.chuan == SG}
+    return {r.ma: r for r in K.doi_chieu(md, tk, bien_the=bien_the, **kw)["ket_qua"] if r.chuan == SG}
 
 
 def _dem(kq: dict, *tt: str) -> set:
@@ -223,6 +224,39 @@ def test_muc_co_dieu_kien_cua_de_cuong():
     bia = ten.replace("# TÓM TẮT", "Đối tượng: phụ nữ từ 40 tuổi.\n\n# TÓM TẮT", 1)
     assert _cham(bia)["B1.4"].thieu == ["tóm tắt nêu giới tính"], "lời ở trang bìa không thay cho tóm tắt"
     assert _dem(_cham(ten.replace("tin nhắn nhắc thuốc.", "tin nhắn ở phụ nữ.", 1)), *THIEU) == set()
+
+
+#: câu có thật trong bài giả lập: thử nghiệm giả định của bài mô phỏng, và thử nghiệm của người khác
+GIA_DINH = "Thử nghiệm đích giả định: người đủ tiêu chuẩn được phân bổ ngẫu nhiên vào hai chiến lược."
+CUA_NGUOI_KHAC = "Lượt tìm tài liệu ghi nhận 5 thử nghiệm ngẫu nhiên có đối chứng."
+THAI = "- Loại người đang mang thai."
+
+
+@pytest.mark.parametrize("ma, bien_the, cau, loai, ap_dung", [
+    ("rct", None, "Thiết kế hai nhóm song song.", "", {"B1.7c", "B2.12"}),              # mã thiết kế đủ để biết
+    ("cohort", "quasi_experimental", "Thiết kế có nhóm chứng.", "", {"B1.7c", "B2.12"}),
+    ("cohort", "single_arm", "Mọi người nhận cùng chương trình.", "", {"B1.7c", "B2.12"}),
+    ("cohort", "target_trial_emulation", GIA_DINH, "", set()),
+    ("cohort", "target_trial_emulation", GIA_DINH, THAI, {"B2.12"}),
+    ("cohort", "pharmacoepi_rwd", CUA_NGUOI_KHAC, "", set()),
+    ("cohort", None, "Nhóm can thiệp mạch vành và nhóm điều trị nội khoa.", "", set()),
+    ("cross_sectional", None, CUA_NGUOI_KHAC, "", set()),
+    ("cohort", "before_after", "Nghiên cứu can thiệp một nhóm, đo trước và sau.", "", {"B1.7c", "B2.12"}),
+    ("cohort", "before_after", "Đánh giá quy định mới bằng hồ sơ có sẵn.", "", set()),  # biến thể chờ khai: đọc chữ
+    ("cohort", "before_after", CUA_NGUOI_KHAC, "", set()),
+    ("cohort", "before_after", CUA_NGUOI_KHAC, THAI, {"B2.12"}),
+    ("chua_ro", None, "Nhánh can thiệp nhận tin nhắn.", "", {"B1.7c", "B2.12"}),        # mã lạ: đọc chữ
+])
+def test_muc_chi_danh_cho_thu_nghiem_theo_thiet_ke_da_khai(ma, bien_the, cau, loai, ap_dung):
+    """CI 26/12/2026: bài thuần tập mô phỏng thử nghiệm đích bị đòi số người rút lui theo giới tính."""
+    trong = {"thiet_ke": cau, "loai": loai, "B1.7c": ""}
+    dc = _de_cuong(**trong, **{"B2.12": "", "B2.9 thai": ""})
+    assert _dem(_cham(dc, ma, bien_the=bien_the), *THIEU) & {"B1.7c", "B2.12"} == ap_dung
+    assert set(GTS.muc_con_thieu(dc, ma, bien_the)) & {"B1.7c", "B2.12"} == ap_dung, "bộ viết theo đúng bộ chấm"
+    bai = _bai(**trong, **{"B1.6 thai": ""})
+    for che_do in ("ban_thao", "giao_thuc"):
+        kq = _cham(bai, ma, che_do, bien_the)
+        assert ("B1.7c" in _dem(kq, "khong_ap_dung")) is ("B1.7c" not in ap_dung), che_do
 
 
 # ═════════════════════════════════════ 4. Bài báo (K18) ═════════════════════════════════════
@@ -597,12 +631,21 @@ def test_rut_lui_phai_cong_khop_voi_so():
     assert GTS.rut_lui(_nhanh(9, 12), khai) == {"so": {"Can thiệp": (4, 5), "Chứng": (6, 6)}}, "bỏ hộp trước phân bổ"
     assert GTS.rut_lui(_nhanh(0, 0), None) == {"so": {"Can thiệp": (0, 0), "Chứng": (0, 0)}}
     assert GTS.rut_lui(_nhanh(9, 12), None) == {"thieu": True}
-    assert GTS.rut_lui(_nhanh(9, 12, "Loại khỏi phân tích"), khai) == {}
     for sai in ({**khai, "Chứng": {"nam": 6, "nu": 5}}, {"Can thiệp": khai["Can thiệp"]},
                 {**khai, "Chứng": {"nam": "6", "nu": 6}}, {**khai, "Chứng": {"nam": 13, "nu": -1}}):
         assert "nhóm «Chứng»" in GTS.rut_lui(_nhanh(9, 12), sai)["lech"], sai
     mot = {"": [{"buoc": "Không có số liệu", "n": 3, "loai": "loai", "ly_do": [{"ly_do": "bỏ cuộc", "n": 3}]}]}
     assert GTS.rut_lui(mot, {"": {"nam": 1, "nu": 2}}) == {"so": {"": (1, 2)}}, "sổ không chia nhóm, dò cả lý do"
+
+
+def test_so_khong_co_hop_mat_theo_doi_thi_theo_loi_khai():
+    so = _nhanh(9, 12, "Loại khỏi phân tích")
+    khai = {"Chương trình": {"nam": 20, "nu": 9}, "Thường quy": {"nam": 0, "nu": 0}}
+    assert GTS.rut_lui(so, None) == {"thieu": True}, "không nói gì là bỏ sót im lặng"
+    assert GTS.rut_lui(so, khai) == {"so": {"Chương trình": (20, 9), "Thường quy": (0, 0)}}
+    for sai in ({"nam": 20}, {"nam": 20, "nu": -1}, {"nam": True, "nu": 9}, 29):
+        lech = GTS.rut_lui(so, {**khai, "Chương trình": sai})["lech"]
+        assert "nhóm «Chương trình»" in lech and "số nguyên không âm" in lech and "sổ dòng người" not in lech, sai
 
 
 def test_cau_rut_lui_khong_lo_o_it_nguoi():
@@ -620,13 +663,13 @@ def _ghi(p: Path, x) -> None:
 
 
 def _g7(tmp_path: Path, monkeypatch, cm: dict, *, sha: str = SHA, khai: dict | None = None, g7: dict | None = None,
-        muc7: str = "- **Nhóm nhỏ tiền định:** Giới (nam/nữ)") -> Path:
+        g1: dict | None = None, muc7: str = "- **Nhóm nhỏ tiền định:** Giới (nam/nữ)") -> Path:
     d = tmp_path / MA
     d.mkdir(exist_ok=True)
     _ghi(d / "G6_SAP_ket_qua.json", {"du_lieu_khoa": {"sha256": SHA}, **cm})
     _ghi(d / "G6_DAC_TA_SAP.json", {"phan_tich": _dac_ta()})
     _ghi(d / "DATA_LOCK_manifest.json", {"status": "LOCKED_FOR_ANALYSIS", "sha256": sha})
-    meta = _meta(khai, design="rct")
+    meta = _meta(khai, **(g1 or {"design": "rct"}))
     meta["gate_params"]["G7"] = g7 or {}
     _ghi(d / "study_meta.json", meta)
     monkeypatch.setattr(G7, "_hop_dong_sap", lambda *_a: {"noi_dung": {"muc": {"7": {"dong": [muc7]}}}})
@@ -762,11 +805,35 @@ def test_tuyen_chon_neu_so_nguoi_rut_lui_theo_gioi(tmp_path, monkeypatch):
     assert G7.khoi_rut_lui_theo_gioi_g7(d, MA, "rct") == [
         "Số người mất theo dõi hoặc ngừng tham gia theo giới tính: nhóm can thiệp có 4 người nam và 5 người nữ, nhóm "
         "chứng có 6 người nam và 6 người nữ.  "]
-    assert G7.khoi_rut_lui_theo_gioi_g7(d, MA, "cohort") == []
     monkeypatch.setattr(G7.CON, "doc_quy_tac_de_tai", lambda *_a: {"trang_thai": G7.CON.CO, "nguong": 5})
     assert "có ô dưới 5 người" in G7.khoi_rut_lui_theo_gioi_g7(d, MA, "rct")[0]
     d = _g7(tmp_path, monkeypatch, {"phan_tich": []}, g7=khai, muc7="- **Nhóm nhỏ tiền định:** Không có")
     assert G7.khoi_rut_lui_theo_gioi_g7(d, MA, "rct") == [], "không phân nhóm nam, nữ ⇒ không đòi"
+
+
+SO_MOT_TRUC = """buoc,n,loai,nhanh,ly_do
+Đối tượng tiềm năng được tiếp cận,751,chinh,,
+Không tham gia,151,loai,,Không đủ tiêu chuẩn: 151
+Tham gia nghiên cứu,600,chinh,,
+Loại khỏi phân tích,0,loai,,Thiếu dữ liệu kết cục chính: 0
+Đưa vào phân tích,600,chinh,,
+"""
+
+
+@pytest.mark.parametrize("bien_the, khai, viet", [
+    ("quasi_experimental", None, True), ("before_after", True, True),
+    ("before_after", None, False),                                       # chờ chủ nhiệm khai có phân bổ hay không
+    ("target_trial_emulation", None, False), ("", None, False)])
+def test_thu_nghiem_khong_ngau_nhien_cung_neu_so_rut_lui(tmp_path, monkeypatch, bien_the, khai, viet):
+    """Giả lập 26/12/2026: can thiệp không ngẫu nhiên có 60 người mất dấu mà bài không nêu theo giới tính."""
+    g1 = {"design": "cohort", "bien_the_thiet_ke": {"ma": bien_the}, "interventional": khai}
+    so = {GTS.KHOA_RUT_LUI: {"Chương trình": {"nam": 20, "nu": 9}, "Thường quy": {"nam": 19, "nu": 12}}}
+    d = _g7(tmp_path, monkeypatch, {"phan_tich": []}, g7=so, g1=g1)
+    (d / f"SO_DO_LUONG_{MA}.csv").write_text(SO_MOT_TRUC, encoding="utf-8", newline="\n")
+    monkeypatch.setattr(G7.CON, "doc_quy_tac_de_tai", lambda *_a: {"trang_thai": "KHONG", "nguong": None})
+    assert G7.khoi_rut_lui_theo_gioi_g7(d, MA, "cohort") == ([
+        "Số người mất theo dõi hoặc ngừng tham gia theo giới tính: nhóm chương trình có 20 người nam và 9 người nữ, "
+        "nhóm thường quy có 19 người nam và 12 người nữ.  "] if viet else [])
 
 
 def test_rut_lui_chua_khai_hoac_khai_lech(tmp_path, monkeypatch):
@@ -868,6 +935,22 @@ def test_tac_gia_gia_lap_dem_rut_lui_tu_du_lieu_khoa(tmp_path, monkeypatch):
     assert GTS.KHOA_RUT_LUI in G7.KHOA_TAC_GIA_BAN_THAO
 
 
+def test_tac_gia_gia_lap_dem_theo_nhom_cua_tu_dien_khi_so_khong_co_hop(tmp_path, monkeypatch):
+    g1 = {"design": "cohort", "bien_the_thiet_ke": {"ma": "quasi_experimental"}}
+    tv = _tron_vong(tmp_path, {"gate_params": {"G1": g1}})
+    tv.thiet_ke = "cohort"
+    _du_lieu_khoa(tv, {("1", "1"): 1, ("1", "2"): 2, ("0", "1"): 4})
+    monkeypatch.setattr(GTS, "tong_rut_lui", lambda _nhanh: {})
+    monkeypatch.setattr(G7, "nhan_bien_g7", lambda *_a: {"nhom": {"ma": {"1": "Chương trình", "0": "Thường quy"}}})
+    tv._khai_truoc_ban_thao()
+    assert tv._meta()["gate_params"]["G7"][GTS.KHOA_RUT_LUI] == {
+        "Chương trình": {"nam": 1, "nu": 2}, "Thường quy": {"nam": 4, "nu": 0}}
+    g1["bien_the_thiet_ke"]["ma"] = "target_trial_emulation"
+    tv._ghi_meta({"gate_params": {"G1": g1}})
+    tv._khai_truoc_ban_thao()
+    assert GTS.KHOA_RUT_LUI not in tv._meta()["gate_params"]["G7"], "nghiên cứu quan sát không có số người rút lui"
+
+
 def test_bai_mau_thieu_muc_cua_dot_du_thao_thi_truot(tmp_path):
     p = tmp_path / "GIA_LAP_x.json"
     kq = {}
@@ -892,5 +975,6 @@ def test_ba_agent_duoc_day_dung_khoa_va_dung_lenh_cam():
     cam = re.compile(r"KHÔNG (?:đề nghị )?thêm [^.;]*đủ SAGER")
     assert all(map(cam.search, (tk, vb, tv))), "không tự đẻ thêm phân tích theo giới tính"
     assert DOT in tk and DOT in vb
+    assert "biến thể khai ở G1" in tk and "thử nghiệm, kể cả không ngẫu nhiên" in vb
     so = {10: "mười"}[len(TC.SAGER_NGUOI_DOC)]
     assert f"{so} điều phải người đọc" in tk and f"{so.capitalize()} điều phải đọc" in tv

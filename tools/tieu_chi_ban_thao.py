@@ -2491,12 +2491,12 @@ def _muc_prisma_scr_chung() -> List[MucKiem]:
 
 def danh_sach_muc_ban_thao(chuan: str, thiet_ke: str, bien_the: Optional[str] = None) -> Optional[List[MucKiem]]:
     """Mục kiểm bản thảo của một chuẩn; None khi chuẩn chưa có tiêu chí tự động. `bien_the`: đơn vị so sánh của biến
-    thể cho CONSORT 2025 22a/25 (`_CONSORT_BIEN_THE`)."""
+    thể cho CONSORT 2025 22a/25 (`_CONSORT_BIEN_THE`), và mục SAGER 2016 chỉ dành cho thử nghiệm."""
     if chuan == "CONSORT 2025":
         return _muc_consort(bien_the)
     if chuan == "PRISMA 2020":
         return _muc_prisma()
-    goc = K.danh_sach_muc(chuan, thiet_ke)
+    goc = K.danh_sach_muc(chuan, thiet_ke, bien_the)
     if goc is None:
         return None
     ra = [m for m in (sang_ban_thao(x, thiet_ke) for x in goc) if m is not None]
@@ -2584,7 +2584,7 @@ def doi_chieu_giao_thuc(md: str, thiet_ke: str, nghiem: bool = False,
     ket_qua: List[KetQua] = []
     chua_do: List[Tuple[str, str]] = []
     for chuan, _ly in ap_dung:
-        goc = K.danh_sach_muc(chuan, thiet_ke)
+        goc = K.danh_sach_muc(chuan, thiet_ke, bien_the)
         if goc is None:
             chua_do.append((chuan, _ly_do_chua_do(chuan, bien_the, "theo mục")))
             continue

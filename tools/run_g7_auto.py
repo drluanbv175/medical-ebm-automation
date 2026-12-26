@@ -3455,18 +3455,20 @@ def khoi_lech_itt_g7(out_dir: Path, study: str, design_code: str) -> list:
 
 def khoi_rut_lui_theo_gioi_g7(out_dir: Path, study: str, design_code: str, nhan_nhanh: str = "nhóm") -> list:
     """Câu của mục Tuyển chọn nêu số người mất theo dõi hoặc ngừng tham gia theo giới tính (26/12/2026, SAGER 2016 B1.7c) —
-    chỉ thử nghiệm mà SAP §7 định trước phân nhóm nam, nữ. Sổ dòng người không tách giới tính, nên số do tác giả khai ở
-    `gate_params.G7.withdrawals_by_sex` và phải cộng khớp với sổ. Chưa khai ⇒ ô chờ, chỉ khi đợt chuẩn đã có hiệu lực; khai
-    lệch sổ ⇒ ô chờ nêu chỗ lệch."""
+    chỉ thử nghiệm, kể cả không ngẫu nhiên (định nghĩa ICMJE), mà SAP §7 định trước phân nhóm nam, nữ. Sổ dòng người không
+    tách giới tính, nên số do tác giả khai ở `gate_params.G7.withdrawals_by_sex` và phải cộng khớp với sổ. Chưa khai ⇒ ô
+    chờ, chỉ khi đợt chuẩn đã có hiệu lực; khai lệch sổ ⇒ ô chờ nêu chỗ lệch."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
     import gioi_tinh_sager as GTS  # noqa: PLC0415
     import hop_dong_sap as HD  # noqa: PLC0415
     import kiem_chuan_de_cuong_theo_muc as KCM  # noqa: PLC0415
 
     out_dir = Path(out_dir)
-    so = _so_do_luong_goc_g7(out_dir, study) if design_code == "rct" else None
+    meta = _doc_meta_g7(out_dir)
+    so = _so_do_luong_goc_g7(out_dir, study) if BTTK.phan_loai_de_tai(meta, design_code)[0] else None
     if not so or GTS.phan_nhom_trong(HD.dong(_hop_dong_sap(out_dir, study), 7)) is None:
         return []
-    g7 = (_doc_meta_g7(out_dir).get("gate_params") or {}).get("G7") or {}
+    g7 = (meta.get("gate_params") or {}).get("G7") or {}
     kq = GTS.rut_lui(so["nhanh"], g7.get(GTS.KHOA_RUT_LUI))
     if "so" in kq:
         qt = CON.doc_quy_tac_de_tai(out_dir, study)
