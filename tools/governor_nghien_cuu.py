@@ -38,6 +38,11 @@ hoàn thiện còn chờ cổng tiền đề chưa khoá (vd. G5 chờ G2 IRB + 
 «cần xem» mà mọi cổng chịu trách nhiệm đều sau khâu đang mở và chưa khoá ⇒ ⏳. Lệch kết cục chính (khai
 `vai_giai_quyet`) KHÔNG bao giờ hoãn — liêm chính luôn trình ngay.
 
+AI ĐANG GIỮ VIỆC (27/12/2026): dòng 🤖 chỉ dành cho việc máy LÀM ĐƯỢC NGAY. Khâu mở theo CAPA mà phần máy đã xong, chỉ
+chờ người xác nhận (hoặc còn đứng sau khâu đó) · phiếu CAPA đang khắc phục chỉ còn chờ các khâu ấy khoá lại · ô ma trận
+chờ chính chữ ký của một khâu · cảnh báo của khâu chưa tới lượt ⇒ ⏳ kèm câu nói rõ đang chờ gì. Trước đó báo cáo ghi
+«🤖 hệ còn 3 việc — sửa tại nguồn» cho BTM trong lúc máy không còn gì để sửa: người đọc ngồi chờ máy, máy chờ người.
+
 BA LỚP HỆ THỐNG (03/12/2026 — bác sĩ: «Validation Framework (kiểm chứng hệ thống), Meta-Governance (giám sát Agent),
 và Regulatory Layer (gắn chặt với các chuẩn quốc tế)»): mỗi lượt gọi thêm ba phép đo CẢ HỆ (không theo đề tài) —
 `kiem_chung_he_thong.py kiem` (mỗi yêu cầu R có test + đột biến bị bắt, kết quả còn hiện hành), `giam_sat_agent.py
@@ -159,6 +164,10 @@ _MT_KHAU = {
     "TN-QC-05": "G5",  # luật kiểm dữ liệu chạy ở G5; tham số T0 = ngày Hội đồng Y đức duyệt (có sau G2)
 }
 _MT_CONG = re.compile(r"^(G\d{1,2})-")
+# Dòng 🟡 của `so_khoa.py kiem` cho khâu đang mở theo CAPA (phép thử khoá khuôn này trên đúng câu `so_khoa` sinh ra).
+_DONG_KHAU_MO = re.compile(r"^(G\d{1,2}): đang MỞ CÓ KIỂM SOÁT bởi (CAPA-\d{8}-\d+)")
+# Vị trí «chưa được làm tiếp / chưa tới lượt» của buoc_dang_mo (cùng tập `nhat_quan_xuyen_cong.VI_TRI_CHUA_TOI_LUOT`).
+_VI_TRI_CHUA_TOI = frozenset({"CHUA_LAM_TIEP", "CHUA_TOI_LUOT"})
 
 # ⑬ BA LỚP HỆ THỐNG (03/12/2026): (tệp, tên lớp, khoá danh sách mục trong JSON, lệnh mặc định khi mục không khai lệnh).
 _LOP_HE = (
@@ -593,14 +602,38 @@ def cong_tien_de_chua_khoa(tn: Dict[str, Any], kq: Dict[str, Any]) -> List[str]:
     return sorted(ra, key=lambda g: _so_cong(g) or 0)
 
 
+def khau_mo_dang_cho(c: Dict[str, Any], khau_truoc: Optional[str]) -> Optional[str]:
+    """Khâu đang MỞ theo CAPA (một dòng `cong` của buoc_dang_mo) mà máy KHÔNG còn việc làm ngay ⇒ câu nói rõ đang chờ
+    gì; còn lại ⇒ None (việc hệ như cũ).
+
+    • Khâu cần hoàn thiện: bảng trách nhiệm kết luận AGENT_XONG_CHO_NGUOI, đếm được đúng 0 việc hệ và có mục chờ người ⇒
+      chờ người đó, rồi khoá phiên bản mới. Người đã xác nhận xong (DAT_TIEU_CHI) thì khoá lại là việc hệ ⇒ None.
+    • Khâu còn đứng sau khâu cần hoàn thiện ⇒ chờ khâu trước khoá (NGUYÊN TẮC TỔNG (a)).
+    Thiếu trường hay không đo được ⇒ None: thà ghi việc hệ còn hơn giấu việc."""
+    if c.get("vi_tri") in _VI_TRI_CHUA_TOI:
+        return f"chưa tới lượt: khoá lại sau khi {khau_truoc} khoá" if khau_truoc else None
+    ht = c.get("hoan_thien")
+    if c.get("vi_tri") != "KHAU_CAN_HOAN_THIEN" or not isinstance(ht, dict):
+        return None
+    so = ht.get("so_viec_he_lam_tiep")
+    if ht.get("ket_luan") != "AGENT_XONG_CHO_NGUOI" or isinstance(so, bool) or so != 0 or not ht.get("muc_ky"):
+        return None
+    vai = "/".join(str(v) for v in ht.get("vai") or []) or "người có vai"
+    return f"phần máy đã xong; chờ {vai} xác nhận {', '.join(str(m) for m in ht['muc_ky'])} rồi khoá phiên bản mới"
+
+
 def cong_xem_chua_toi_luot(x: Dict[str, Any], kq: Dict[str, Any]) -> List[str]:
     """Trục «cần xem» của NQ mà MỌI cổng chịu trách nhiệm (`cong_trach_nhiem`) đều chưa tới lượt người xem (03/12/2026):
     chưa khoá và không phải khâu hiện hành — khâu đang mở, hoặc khâu cần hoàn thiện khi khâu đó không chờ cổng tiền đề.
     Ví dụ C1a: «SAP ↔ đặc tả phân tích G6» (G4, G6, G10) khi khâu đang mở là G2 — đặc tả G6 dựng từ SAP G4 CHƯA KÝ
     (thống kê viên còn có thể yêu cầu sửa SAP khi ký) ⇒ duyệt đặc tả lúc này là làm khâu sau trước khâu trước. Có một
     cổng đã khoá hoặc hiện hành ⇒ [] — người xem ngay. Thiếu `cong_trach_nhiem` (NQ cũ) hoặc không thấy khâu đang
-    mở ⇒ []."""
-    ky_vong = [g for g in x.get("cong_trach_nhiem") or [] if isinstance(g, str) and _so_cong(g) is not None]
+    mở ⇒ [].
+
+    27/12/2026: trục gộp nhiều khâu (ma trận mục tiêu G1–G10) kèm `cong_canh_bao` = khâu giữ TỪNG cảnh báo còn lại ⇒ xét
+    theo khâu đó. BTM mở G1 mà cảnh báo thuộc G3, G6 vẫn mời người xem ngay vì trục có G1 trong danh sách chung."""
+    ky_vong = [g for g in x.get("cong_canh_bao") or x.get("cong_trach_nhiem") or []
+               if isinstance(g, str) and _so_cong(g) is not None]
     mo = kq.get("khau_dang_mo")
     if not ky_vong or not mo:
         return []
@@ -621,7 +654,7 @@ def do_mot_de_tai(st: str, chay: ChayLenh, cong_chan: Optional[List[Dict[str, An
                           "chua_lam_tiep": [], "khoa_ngoai_thu_tu": [], "khau_ht_cho_cong_truoc": [], "vi_tri": {},
                           "vo_khoa": [], "viec_he": [],
                           "cho_toi_luot": [], "cho_nguoi": [], "goi_ky": [], "cong_chan_bao": [], "khong_do": [],
-                          "vet": []}
+                          "khau_mo_capa": {}, "vet": []}
     vet = kq["vet"]
     # ① Khâu đang mở / cần hoàn thiện / đã khoá / gói ký.
     rc, out, err = _goi(chay, ["buoc_dang_mo.py", "--study", st, "--json"], 240, vet)
@@ -643,6 +676,10 @@ def do_mot_de_tai(st: str, chay: ChayLenh, cong_chan: Optional[List[Dict[str, An
         kq["khoa_ngoai_thu_tu"] = list(bdm.get("khoa_ngoai_thu_tu") or [])
         kq["vi_tri"] = {str(c.get("gate")): str(c.get("vi_tri")) for c in bdm.get("cong") or []
                         if isinstance(c, dict) and c.get("gate") and c.get("vi_tri")}
+        kq["khau_mo_capa"] = {str(c["gate"]): {"capa": str(c["mo_boi_capa"]),
+                                               "cho": khau_mo_dang_cho(c, kq["khau_can_hoan_thien"])}
+                              for c in bdm.get("cong") or []
+                              if isinstance(c, dict) and c.get("gate") and c.get("mo_boi_capa")}
         kq["goi_ky"] = [{"thu_tu": x.get("thu_tu"), "gate": x.get("gate"), "vai": x.get("vai"),
                          "status": x.get("status")} for x in bdm.get("danh_sach_khoa") or []]
         if rc == 1 and kq["khau_dang_mo"] is None:
@@ -700,17 +737,29 @@ def do_mot_de_tai(st: str, chay: ChayLenh, cong_chan: Optional[List[Dict[str, An
             # Dòng tổng «🟡 sổ khoá <mã>: nguyên vẹn N cổng» chỉ là nhãn — việc là các dòng 🟡 thụt lề bên dưới
             # (03/12/2026: governor từng ghi «việc hệ: sổ khoá … nguyên vẹn 2 cổng»).
             if d.strip().startswith("🟡") and not d.strip().startswith("🟡 sổ khoá "):
-                kq["viec_he"].append(_viec("so_khoa", d.strip().lstrip("🟡 ").strip(),
-                                           f"python3 tools/so_khoa.py kiem --study {st}"))
+                mo_ta = d.strip().lstrip("🟡 ").strip()
+                m = _DONG_KHAU_MO.match(mo_ta)
+                cho = (kq["khau_mo_capa"].get(m.group(1)) or {}).get("cho") if m else None
+                if cho:  # máy không còn việc làm ngay ở khâu này ⇒ nói đang chờ gì, không chép «sửa tại nguồn»
+                    mo_ta = f"{mo_ta.split(' — sửa tại nguồn')[0]} — {cho}"
+                kq["cho_toi_luot" if cho else "viec_he"].append(
+                    _viec("so_khoa", mo_ta, f"python3 tools/so_khoa.py kiem --study {st}"))
     else:
         kq["khong_do"].append(_viec("so_khoa", f"không đo được sổ khoá (mã {rc}) {err.strip()[:120]}"))
-    # ④ CAPA đang mở = vấn đề chưa đóng ⇒ việc hệ (đóng cần đủ vòng đời; xác nhận PI là của PI).
+    # ④ CAPA đang mở = vấn đề chưa đóng ⇒ việc hệ (đóng cần đủ vòng đời; xác nhận PI là của PI). 27/12/2026: phiếu ĐANG
+    # KHẮC PHỤC mà mọi khâu nó mở đều chờ người/chưa tới lượt (③) ⇒ ⏳: đóng phiếu là bước sau khi các khâu đó khoá lại.
+    # Phiếu còn ở MO/DA_PHAN_TICH (chưa phân tích, chưa chuyển bước) hay chờ đánh giá hiệu lực vẫn là việc hệ.
     rc, out, err = _goi(chay, ["capa.py", "ds", "--study", st, "--mo"], 60, vet)
     if rc == 0:
         for d in out.splitlines():
             if d.strip():
-                kq["viec_he"].append(_viec("capa", f"CAPA đang mở: {d.strip()[:160]}",
-                                           f"python3 tools/capa.py xem {d.split()[0]} --study {st}"))
+                ma, tt = (*d.split()[:2], "")[:2]
+                khau_mo = {g: x["cho"] for g, x in kq["khau_mo_capa"].items() if x["capa"] == ma}
+                cho = tt == "DANG_KHAC_PHUC" and khau_mo and all(khau_mo.values())
+                kq["cho_toi_luot" if cho else "viec_he"].append(_viec(
+                    "capa", f"CAPA đang mở: {d.strip()[:160]}"
+                    + (f" — chưa tới lượt đóng: chờ {', '.join(khau_mo)} khoá lại" if cho else ""),
+                    f"python3 tools/capa.py xem {ma} --study {st}"))
     else:
         kq["khong_do"].append(_viec("capa", f"không đọc được CAPA (mã {rc}) {err.strip()[:120]}"))
     # ⑤ Nhất quán xuyên cổng: lệch cứng ⇒ vỡ chuỗi; lệch mềm/chưa đủ ⇒ việc hệ; cần xem ⇒ người xem.
@@ -931,7 +980,8 @@ def _do_hieu_luc_khoa(kq: Dict[str, Any], st: str, chay: ChayLenh, vet: Any) -> 
                                     f"{err.strip()[:120]}", lenh))
         return
     kq["hieu_luc_khoa"] = {"ket": hl["ket"], "moc": hl.get("moc"), "truoc_moc": hl.get("truoc_moc"),
-                           "sau_moc": hl.get("sau_moc"), "lap_lai_cung_loai": hl.get("lap_lai_cung_loai") or {}}
+                           "sau_moc": hl.get("sau_moc"), "lap_lai_cung_loai": hl.get("lap_lai_cung_loai") or {},
+                           "chi_tieu_goc": hl.get("chi_tieu_goc")}
     for x in hl["do"]:
         kq["vo_khoa"].append(_viec("so_khoa_hieu_luc", f"BIỆN PHÁP KHOÁ CHƯA HIỆU LỰC — {str(x)[:300]}", lenh))
     for x in hl["viec_he"]:
@@ -1032,6 +1082,16 @@ def _khau_chua_toi_luot(g: Optional[str], kq: Dict[str, Any]) -> bool:
     return bool(g) and g not in (kq.get("da_khoa") or []) and so is not None and so_mo is not None and so > so_mo
 
 
+def _khau_cho_chinh_chu_ky(pd: Dict[str, Any]) -> Optional[str]:
+    """Khâu mà ô ⚪ `pd` đang chờ CHÍNH chữ ký; không phải loại đó ⇒ None. Một luật duy nhất: `chuan_khoa`."""
+    if str(TOOLS_DIR) not in sys.path:
+        sys.path.insert(0, str(TOOLS_DIR))
+    import chuan_khoa as CK  # noqa: PLC0415 — nạp nhẹ (qms_chung); bộ chấm cổng nạp lười bên trong
+
+    khau = CK.KHAU_PHEP_DO.get(str(pd.get("ma")))
+    return khau if khau and CK.cho_chinh_chu_ky(pd, khau) else None
+
+
 def _do_ma_tran(kq: Dict[str, Any], st: str, chay: ChayLenh) -> None:
     """⑫ MA TRẬN 8 NGUYÊN TẮC (`tam_nguyen_tac_de_cuong`): ô 🔴/⚪ thành việc đúng nhóm theo thứ tự khâu (luật ở khối
     _MT_KHAU). Mã thoát phải khớp tổng của JSON (0 không đỏ không ⚪ · 1 có đỏ · 2 có ⚪); lệch/không đọc được ⇒ ⚪."""
@@ -1055,7 +1115,8 @@ def _do_ma_tran(kq: Dict[str, Any], st: str, chay: ChayLenh) -> None:
                 tt = pd.get("trang_thai") if isinstance(pd, dict) else None
                 if tt not in ("do", "chua_do") or not pd.get("ma"):
                     continue
-                m = theo_ma.setdefault(str(pd["ma"]), {"trang_thai": tt, "o": [], "chi_tiet": ""})
+                m = theo_ma.setdefault(str(pd["ma"]), {"trang_thai": tt, "o": [], "chi_tiet": "",
+                                                       "cho_ky": _khau_cho_chinh_chu_ky(pd)})
                 if tt == "do":
                     m["trang_thai"] = "do"
                 m["o"].append(f"{phan}×{nt}")
@@ -1063,7 +1124,7 @@ def _do_ma_tran(kq: Dict[str, Any], st: str, chay: ChayLenh) -> None:
                     m["chi_tiet"] = "; ".join(str(x) for x in pd.get("chi_tiet") or [])[:200]
     hdkh: List[str] = []
     con_lai: List[str] = []
-    capa_mo = any(x.get("nguon") == "capa" for x in kq.get("viec_he") or [])
+    capa_mo = any(x.get("nguon") == "capa" for nhom in ("viec_he", "cho_toi_luot") for x in kq.get(nhom) or [])
     mo = kq.get("khau_dang_mo") or "khâu đang mở"
     for ma, m in sorted(theo_ma.items()):
         mo_ta = f"{ma} ({len(m['o'])} ô, {'🔴' if m['trang_thai'] == 'do' else '⚪'}): {m['chi_tiet']}"
@@ -1078,6 +1139,10 @@ def _do_ma_tran(kq: Dict[str, Any], st: str, chay: ChayLenh) -> None:
             hdkh.append(ma)
         elif m["trang_thai"] == "do":
             kq["viec_he"].append(_viec("ma_tran_8nt", f"ô ĐỎ — sửa tại nguồn: {mo_ta}", lenh))
+        elif m["cho_ky"]:
+            # 27/12/2026 — cùng luật với chuẩn khoá: ô khép bằng CHÍNH chữ ký của khâu (TN-DD-04 ↔ Hội đồng Y đức G2)
+            # không phải phép đo máy còn nợ; chữ ký đã nằm ở gói ký nên không mời người thêm lần nữa.
+            kq["cho_toi_luot"].append(_viec("ma_tran_8nt", f"{mo_ta} — tự khép khi {m['cho_ky']} được ký", lenh))
         else:
             con_lai.append(mo_ta)
     if hdkh:
@@ -1151,6 +1216,16 @@ _LUAT = {"VO_KHOA": "có mục vỡ khoá (khâu đã khoá bị đổi/chặn, 
          "DA_KHOA_HET": "mọi khâu đã khoá, không còn việc nào"}
 
 
+def _chi_tieu_goc_khoa(g: Any) -> str:
+    """Chỉ tiêu nguyên văn của bác sĩ (03/12: «không còn lần mở khoá nào do lỗi hệ thống») kèm SỐ THẬT. Tách khỏi chỉ
+    tiêu đóng vòng (14/12): đóng vòng không xoá được lần lỗi đã xảy ra. 27/12/2026: dòng tóm tắt từng gắn 🟢 của đóng
+    vòng vào câu «0 lần mở khoá do lỗi hệ thống» trong khi chính nó in «sau mốc 10 lỗi hệ thống»."""
+    n, dat = (g.get("thuc_te"), g.get("dat")) if isinstance(g, dict) else (None, None)
+    if isinstance(n, bool) or not isinstance(n, int) or not isinstance(dat, bool):
+        return "chỉ tiêu gốc «0 lần mở khoá do lỗi hệ thống»: ⚪ chưa đo được"
+    return f"chỉ tiêu gốc «0 lần mở khoá do lỗi hệ thống»: {'đạt' if dat else 'KHÔNG đạt'}, thực tế {n} lần"
+
+
 def _tom_tat_os(kq: Dict[str, Any]) -> List[str]:
     """Các dòng tóm tắt lớp «Research OS» (bảng điểm · quản trị dữ liệu · ma trận 8 nguyên tắc · tác động) — dùng chung
     cho lý do kết luận và báo cáo một trang. Phần không đo được hiện ⚪, không bao giờ in như đạt."""
@@ -1198,8 +1273,10 @@ def _tom_tat_os(kq: Dict[str, Any]) -> List[str]:
         else:
             s, t = hl.get("sau_moc") or {}, hl.get("truoc_moc") or {}
             ll = hl.get("lap_lai_cung_loai") or {}
-            ra.append(f"hiệu lực biện pháp khoá (chỉ tiêu: 0 lần mở khoá do lỗi hệ thống sau mốc {hl.get('moc')}): "
-                      f"{'🟢 đạt' if hl['ket'] == 'DAT' else '🔴 KHÔNG đạt'} — sau mốc {s.get('loi_he_thong', 0)} lỗi "
+            ra.append(f"hiệu lực biện pháp khoá sau mốc {hl.get('moc')}: "
+                      + ("🟢 đạt đóng vòng (cơ chế của mọi lần mở do lỗi hệ thống đã có biện pháp hiệu lực)"
+                         if hl["ket"] == "DAT" else "🔴 KHÔNG đạt đóng vòng (còn lần mở chưa có biện pháp hiệu lực)")
+                      + f"; {_chi_tieu_goc_khoa(hl.get('chi_tieu_goc'))} — sau mốc {s.get('loi_he_thong', 0)} lỗi "
                       f"hệ thống · {s.get('quyet_dinh_bac_si', 0)} quyết định bác sĩ · {s.get('chua_phan_loai', 0)} "
                       f"không ghi nguyên nhân; đường nền {t.get('loi_he_thong', 0)} lỗi hệ thống · "
                       f"{t.get('quyet_dinh_bac_si', 0)} quyết định bác sĩ · {t.get('chua_phan_loai', 0)} chưa phân loại"
@@ -1486,7 +1563,7 @@ def bao_cao_md(kq: Dict[str, Any], toi_da_ngay: Optional[int] = None,
             d.append("- Khoá ngoài thứ tự (xác nhận lại sau khi khâu trước khoá): "
                      + ", ".join(st["khoa_ngoai_thu_tu"]))
         for nhom, nhan in (("vo_khoa", "🔴 Vỡ khoá"), ("viec_he", "🤖 Hệ làm tiếp"),
-                           ("cho_toi_luot", "⏳ Chờ tới lượt (việc hệ xếp sau khâu đang mở)"),
+                           ("cho_toi_luot", "⏳ Chờ tới lượt (sau khâu đang mở hoặc sau chữ ký)"),
                            ("cong_chan_bao", "🔔 Cổng chặn"), ("cho_nguoi", "👤 Chờ người"),
                            ("khong_do", "⚪ Chưa đo được")):
             for v in st.get(nhom) or []:
