@@ -1,0 +1,27 @@
+{
+ "ma": "TD-20261226-v2-180",
+ "phien_ban": 2,
+ "luc": "2026-12-26T01:15:35Z",
+ "ly_do": "Gương bốn tệp agent từ repo gốc: trục cổng G0–G10 trong bảng đối chiếu và nhạc trưởng nghiên cứu; hai đoạn chứng cứ hình ảnh đã có ở gốc",
+ "tep": [
+  ".claude/agents/_CROSSWALK-NGHIEN-CUU.md",
+  ".claude/agents/dieu-phoi-nghien-cuu.md",
+  ".claude/agents/dien-giai-can-lam-sang.md",
+  ".claude/agents/tham-dinh-do-chinh-xac-chan-doan.md"
+ ],
+ "can_cu": [
+  {
+   "loai": "pr",
+   "gia_tri": "EBM-drluanbv175#972"
+  },
+  {
+   "loai": "pr",
+   "gia_tri": "EBM-drluanbv175#954"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
