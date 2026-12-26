@@ -162,7 +162,8 @@ class CanhTenTam:
             cha = os.path.normcase(os.path.realpath(os.path.dirname(tuyet_doi)))
         except (TypeError, ValueError, OSError):
             return
-        if cha != self.exports or os.path.lexists(tuyet_doi):
+        # exports/ chưa có (bản sao mới tinh) thì lần mkdir này hỏng, `parents=True` gọi lại sau khi tạo thư mục cha
+        if cha != self.exports or os.path.lexists(tuyet_doi) or not os.path.isdir(self.exports):
             return
         ten = os.path.basename(tuyet_doi)
         if not ten_rieng_moi_luot(ten):
