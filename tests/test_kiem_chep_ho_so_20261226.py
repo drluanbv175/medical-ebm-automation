@@ -192,7 +192,8 @@ def test_ban_bam_luu_san_dung_lai_noi_tiep_va_bo_khi_khong_con_dung(kho, monkeyp
     assert kho.do() == 1 and len(doc) == 2 and "🔴 1 đoạn" in capsys.readouterr().out
     assert kho.do() == 1 and len(doc) == 2  # không đọc lại hồ sơ khi kho riêng không đổi
     kho.ho_so(SAP, CAU_MOI)
-    assert kho.do() == 1 and len(doc) == 3 and "🔴 2 đoạn" in capsys.readouterr().out.splitlines()[-4]
+    capsys.readouterr()
+    assert kho.do() == 1 and len(doc) == 3 and "🔴 2 đoạn" in capsys.readouterr().out
     (kho.kho / "kiem-chep" / "lich-su.bin").write_bytes(b"hong" * 2)
     assert kho.do() == 1 and len(doc) == 6  # tệp lưu sẵn hỏng ⇒ băm lại từ đầu
     capsys.readouterr()
