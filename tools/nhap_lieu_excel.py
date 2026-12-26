@@ -2551,8 +2551,9 @@ def _tiep_nhan_dai(args, csv_p: Path, td_p: Path, bang: Bang, rong, *, tv: list,
     của nhóm lặp; mọi mẫu định danh khác vẫn quét)."""
     if not args.tiep_nhan:
         print(
-            f"→ Bước kế: {_py()} tools/bien_phai_sinh.py xoay --study {args.study} --data \"{csv_p}\" rồi cổng tiếp "
-            "nhận trên bảng rộng — hoặc chạy lại «nhap» với --tiep-nhan (làm cả hai)"
+            f"→ Bước kế: {_py()} tools/bien_phai_sinh.py xoay --study {args.study} --vao \"{csv_p}\" "
+            f"--ra \"{csv_p.with_name(csv_p.stem + '_rong.csv')}\" rồi cổng tiếp nhận trên bảng rộng — hoặc chạy lại "
+            "«nhap» với --tiep-nhan (làm cả hai)"
         )
         print(CAN_KIEM)
         return MA_LOI if (tv or chua_du) else MA_OK

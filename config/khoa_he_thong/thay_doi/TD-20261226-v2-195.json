@@ -1,0 +1,27 @@
+{
+ "ma": "TD-20261226-v2-195",
+ "phien_ban": 2,
+ "luc": "2026-12-26T20:06:56Z",
+ "ly_do": "Ba phép đo báo sai dù đề tài đúng: đối chiếu Python với R chưa tính phần làm tròn của khoảng tin cậy, chuẩn khoá trước phân tích chưa đọc thứ tự bước của quy trình, ma trận biến chưa ghép kết cục viết theo lĩnh vực",
+ "tep": [
+  "tools/cau_noi_r.py",
+  "tools/tam_nguyen_tac_de_cuong.py",
+  "tools/ma_tran_muc_tieu_bien.py",
+  "tests/test_mi_lam_tron_ktc_20261226.py",
+  "tests/test_do_dung_cho_quy_trinh_linh_vuc_20261226.py",
+  "config/dot_bien/lam-tron-ktc-gan-da-tri-20261226.json",
+  "config/dot_bien/do-dung-cho-quy-trinh-linh-vuc-20261226.json",
+  "config/dot_bien_thoi_gian.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "6bd64297"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

@@ -37,7 +37,7 @@ Lệnh (mọi lệnh ghi cần --vai/--ma của tác nhân; nội dung có cấu
   python3 tools/capa.py danh-gia  <MÃ> (--study|--he-thong) --vai … --ma … \
       --lenh "python3 tools/g4_quality_gate.py --study X --no-write"
   python3 tools/capa.py dong      <MÃ> (--study|--he-thong) --vai … --ma …
-  python3 tools/capa.py xac-nhan-pi <MÃ> --study <mã> --ma <mã-PI>        # CHỈ PI tự gõ, có câu xác nhận
+  python3 tools/capa.py xac-nhan-pi <MÃ> --study <mã> --ma-pi <mã-PI>     # CHỈ PI tự gõ, có câu xác nhận
   python3 tools/capa.py huy       <MÃ> (--study|--he-thong) --ly-do "…" --vai … --ma …
   python3 tools/capa.py ds        (--study|--he-thong) [--mo]
   python3 tools/capa.py xem       <MÃ> (--study|--he-thong)
@@ -945,7 +945,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     p = sub.add_parser("ds"); _pham_vi(p); p.add_argument("--mo", action="store_true")  # noqa: E702
     p = sub.add_parser("xem"); p.add_argument("ma"); _pham_vi(p)  # noqa: E702
     p = sub.add_parser("kiem"); _pham_vi(p); p.add_argument("--hom-nay")  # noqa: E702
-    a = ap.parse_args(argv)
+    tho = list(sys.argv[1:] if argv is None else argv)
+    if tho[:1] == ["xem"] and "--ma" in tho:
+        tho.remove("--ma")  # hòm việc của repo gốc in «xem --study <mã> --ma <MÃ>»: bỏ chữ cờ, mã thành tham số thường
+    a = ap.parse_args(tho)
 
     if a.lenh == "xac-nhan-pi":
         qd = Q.thu_muc_qms(a.study)
