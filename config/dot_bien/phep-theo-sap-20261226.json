@@ -94,7 +94,7 @@
    "chot": "[Phép theo SAP 26/12] bản thảo in bảng theo từng ngưỡng",
    "tep": "tools/run_g7_auto.py",
    "cu": "        s3 += _khoi_or_tung_nguong_g7(tt[\"ordinal\"].get(\"or_tung_nguong\"), N)\n",
-   "moi": "",
+   "moi": "        s3 += []\n",
    "test": "tests/test_or_tung_nguong_20261226.py::test_ban_thao_in_bang_theo_nguong_va_noi_ro_kiem_dinh_chinh"
   },
   {
@@ -214,7 +214,7 @@
    "chot": "[Phép theo SAP 26/12] kế hoạch nêu Box–Tidwell mà không phân tích nào làm là lỗi",
    "tep": "tools/chay_sap_g6.py",
    "cu": "        loi += kiem_box_tidwell_sap(ds, hd_so)\n",
-   "moi": "",
+   "moi": "        loi += []\n",
    "test": "tests/test_tuong_quan_theo_cum_chan_doan_logistic_20261226.py::test_chay_tron_tu_dac_ta_toi_tom_tat"
   },
   {
