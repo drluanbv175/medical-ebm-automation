@@ -931,7 +931,7 @@ _TY_LE_QUA_TRINH = (
     r"(?!(?:(?! và | hoặc )[^.;,:\n—–()]){0,90}?(?:được (?:kê|điều trị|dùng|tư vấn|theo dõi|kiểm soát|xét nghiệm|"
     r"tầm soát|sàng lọc|quản lý|chăm sóc|tiêm)|đạt (?:mục tiêu|đích)|tuân thủ|hài lòng|kiểm soát|sử dụng|"
     r"dùng thuốc|kiến thức))")
-# Câu nói chung về thiết kế («thiết kế cắt ngang … để ước lượng tỷ lệ hiện mắc của một trạng thái trong quần thể»)
+# Câu nói chung về thiết kế (kiểu «chọn cắt ngang khi cần biết tỷ lệ hiện mắc của một trạng thái»)
 # không phải mục tiêu của đề tài — gặp ở bản thảo giao thức cũ của C1a (22/12/2026).
 _NOI_CHUNG = r"(?! của một (?:trạng thái|hiện tượng|tình trạng|kết cục|biến cố)(?!\w))"
 TY_LE_MAC_BENH = (

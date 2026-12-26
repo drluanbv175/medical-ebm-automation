@@ -34,7 +34,7 @@ Kết quả trình bày theo từng mục tiêu.
 
 **Hình 5.1. Sơ đồ tuyển chọn đối tượng nghiên cứu (theo STROBE)**
 
-*Ghi chú:* Số lượng ở từng bước được ghi khi kết thúc thu thập.
+*Ghi chú:* Ô trống điền số người sau khi đóng sổ.
 
 ![Biểu đồ 5.1](bieu-bang/bieu-do-5-1.png)
 
@@ -170,7 +170,7 @@ def test_pptx_ghi_va_kiem_dat(goc: Path, tmp_path: Path) -> None:
     # 06/12/2026: tệp qua cửa ra trình chiếu chung (K11) — ngoặc trích trong ghi chú là “…”, không còn «…»
     ghi_chon = s_chon.notes_slide.notes_text_frame.text
     assert "mục 4.4.2 “Phương pháp chọn mẫu”" in ghi_chon and "«" not in ghi_chon
-    assert "Ghi chú của hình (nguyên văn): Số lượng ở từng bước được ghi khi kết thúc thu thập." in \
+    assert "Ghi chú của hình (nguyên văn): Ô trống điền số người sau khi đóng sổ." in \
         prs.slides[i_chon + 1].notes_slide.notes_text_frame.text
 
 

@@ -1,94 +1,94 @@
 {
- "ghi_chu": "Dòng bảng G0 NGUYÊN VĂN từ bản lưu bất biến qms/luu_tru/G0 (lỗi lịch sử CAPA-20261214-01/-02 và bản đã sửa) + bản ghi nguồn + văn bản neo; chỉ dữ liệu y văn công bố, không PII.",
+ "ghi_chu": "Nguồn GIẢ và câu tự đặt (26/12/2026), dựng lại đúng DẠNG lỗi của bảng G0 trong CAPA-20261214-01/-02 và bản đã sửa. PMID 9000xxxx không có thật. Bảng thật nằm ở kho hồ sơ riêng.",
  "de_tai": {
   "hai-long-benh-nhan-C1a-BVQY175": {
    "ban": {
     "v3": {
-     "PMID 40726017": {
+     "PMID 90000001": {
       "nhom": "sang_loc",
       "hang": {
-       "pmid": "40726017",
-       "thiet_ke_that": "Phân tích lặp 8 vòng khảo sát hộ gia đình (VHLSS 2006–2020), mô hình logit đa mức",
-       "lien_quan": "gian_tiep",
-       "tom_tat": "Người có BHYT ở nông thôn dịch chuyển dần từ trạm y tế xã sang bệnh viện công tuyến trên và cơ sở tư nhân — bối cảnh áp lực lên khoa khám bệnh viện; không đo hài lòng."
+       "pmid": "90000001",
+       "thiet_ke_that": "Phân tích lặp 5 đợt điều tra hộ gia đình, hồi quy logit đa mức",
+       "tom_tat": "Người có thẻ bảo hiểm dần bỏ trạm xã để lên tuyến trên, nên phòng khám tuyến trên đông; bài không hỏi mức hài lòng.",
+       "lien_quan": "gian_tiep"
       }
      },
-     "PMID 36613075": {
+     "PMID 90000002": {
       "nhom": "sang_loc",
       "hang": {
-       "pmid": "36613075",
-       "thiet_ke_that": "Cắt ngang, 3 trạm y tế xã tỉnh Tuyên Quang (n=100)",
+       "pmid": "90000002",
+       "thiet_ke_that": "Cắt ngang, 3 trạm y tế (n=80)",
        "lien_quan": "gian_tiep",
-       "tom_tat": "Hài lòng của người dân với cơ sở vật chất, chuyên môn và thái độ nhân viên trạm y tế xã đối với người bệnh ngoại trú sau chương trình nâng cao năng lực — cùng chủ đề, khác tuyến (xã)."
+       "tom_tat": "Người khám ngoại trú chấm phòng ốc, tay nghề và thái độ của trạm; cùng chủ đề nhưng khác tuyến."
       }
      },
-     "doi:10.52163/yhc.v67i7.5934": {
+     "doi:10.52163/gia.v1i1.1": {
       "nhom": "nguon_bo_sung",
       "hang": {
-       "doi": "10.52163/yhc.v67i7.5934",
-       "tieu_de": "Thực trạng thời gian chờ khám bệnh và sự hài lòng của người bệnh tại Khoa Khám bệnh, Bệnh viện Mắt Nghệ An năm 2025 (Tạp chí Y học Cộng đồng, 2026)",
-       "thiet_ke_that": "Cắt ngang mô tả, phỏng vấn + đo thời gian chờ (n=250, tháng 4–9/2025), kiểm định χ²",
+       "doi": "10.52163/gia.v1i1.1",
+       "tieu_de": "Giờ chờ và mức hài lòng ở một phòng khám mắt (bài giả)",
        "lien_quan": "gian_tiep",
-       "tom_tat": "Thời gian chờ tăng theo số dịch vụ cận lâm sàng (20 → 85 phút); tỷ lệ không hài lòng/bình thường cao hơn ở nhóm khám từ 60 phút trở lên (34,4% so với 14,1%; p < 0,05). Đo thời gian chờ trực tiếp, không từ mốc HIS.",
-       "cach_tim": "Crossref, truy vấn «hài lòng người bệnh ngoại trú khoa khám bệnh theo yêu cầu bệnh viện quân y» (20 kết quả đầu) và «sự hài lòng người bệnh Bệnh viện Quân y 175» (15 kết quả đầu), xếp theo liên quan, tra 2026-10-11; chưa kiểm có trên PubMed hay không"
+       "cach_tim": "Crossref, tìm theo tên bài",
+       "thiet_ke_that": "Cắt ngang, phỏng vấn + đo thời gian chờ (n=180), kiểm định χ²",
+       "tom_tat": "Càng nhiều chỉ định thì chờ càng lâu (15 → 70 phút); nhóm chờ trên một giờ ít hài lòng hơn. Đo thời gian chờ trực tiếp, không từ mốc HIS."
       }
      },
-     "PMID 10948789": {
+     "PMID 90000003": {
       "nhom": "sang_loc_khong_loc",
       "hang": {
-       "pmid": "10948789",
+       "pmid": "90000003",
        "lien_quan": "khong",
-       "ly_do": "người Mỹ gốc Việt/Hoa tại Hoa Kỳ (bản ghi vượt trần)"
+       "ly_do": "người nhập cư ở nước ngoài"
       }
      }
     },
     "v6": {
-     "PMID 40726017": {
+     "PMID 90000001": {
       "nhom": "sang_loc",
       "hang": {
-       "pmid": "40726017",
-       "thiet_ke_that": "Phân tích lặp 8 vòng khảo sát hộ gia đình (VHLSS 2006–2020), mô hình logit đa mức",
+       "pmid": "90000001",
+       "thiet_ke_that": "Phân tích lặp 5 đợt điều tra hộ gia đình, hồi quy logit đa mức",
+       "tom_tat": "Người có thẻ bảo hiểm dần bỏ trạm xã để lên tuyến trên, nên phòng khám tuyến trên đông; bài không hỏi mức hài lòng.",
        "lien_quan": "khong",
-       "tom_tat": "Người có BHYT ở nông thôn dịch chuyển dần từ trạm y tế xã sang bệnh viện công tuyến trên và cơ sở tư nhân — bối cảnh áp lực lên khoa khám bệnh viện; không đo hài lòng.",
-       "ly_do": "Khác khái niệm chính — lựa chọn nơi khám (VHLSS 2006–2020), không đo hài lòng hay thời gian chờ (toàn văn PMC12579517, phần hạn chế); sửa từ «gián tiếp» theo CAPA-20261214-01."
+       "ly_do": "Khác khái niệm chính: bài đo nơi người dân chọn khám, không đo hài lòng (đọc toàn văn); sửa từ «gián tiếp»."
       }
      },
-     "PMID 36613075": {
+     "PMID 90000002": {
       "nhom": "sang_loc",
       "hang": {
-       "pmid": "36613075",
-       "thiet_ke_that": "Cắt ngang, 3 trạm y tế xã tỉnh Tuyên Quang (n=300; 100 người/trạm)",
+       "pmid": "90000002",
+       "thiet_ke_that": "Cắt ngang, 3 trạm y tế (n=240; 80 người/trạm)",
        "lien_quan": "truc_tiep",
-       "tom_tat": "Hài lòng của người dân với cơ sở vật chất, chuyên môn và thái độ nhân viên trạm y tế xã đối với người bệnh ngoại trú sau chương trình nâng cao năng lực — đo hài lòng người bệnh ngoại trú theo cơ sở vật chất, chuyên môn, thái độ (tương ứng các lĩnh vực của đề tài); trạm y tế xã là khác bối cảnh (toàn văn PMC9819934, Methods: 300 người, 100 người mỗi trạm)."
+       "tom_tat": "Người khám ngoại trú chấm phòng ốc, tay nghề và thái độ của trạm, đúng các mặt dịch vụ đề tài đo; trạm y tế chỉ là bối cảnh khác (toàn văn: 240 người)."
       }
      },
-     "doi:10.52163/yhc.v67i7.5934": {
+     "doi:10.52163/gia.v1i1.1": {
       "nhom": "nguon_bo_sung",
       "hang": {
-       "doi": "10.52163/yhc.v67i7.5934",
-       "tieu_de": "Thực trạng thời gian chờ khám bệnh và sự hài lòng của người bệnh tại Khoa Khám bệnh, Bệnh viện Mắt Nghệ An năm 2025 (Tạp chí Y học Cộng đồng, 2026)",
-       "thiet_ke_that": "Cắt ngang mô tả, phỏng vấn + thời gian chờ trích từ hệ thống bệnh án điện tử (n=250, tháng 4–9/2025), kiểm định χ²",
+       "doi": "10.52163/gia.v1i1.1",
+       "tieu_de": "Giờ chờ và mức hài lòng ở một phòng khám mắt (bài giả)",
        "lien_quan": "gian_tiep",
-       "tom_tat": "Thời gian chờ tăng theo số dịch vụ cận lâm sàng (20 → 85 phút); tỷ lệ không hài lòng/bình thường cao hơn ở nhóm khám từ 60 phút trở lên (34,4% so với 14,1%; p < 0,05). Thời gian chờ trích từ hệ thống bệnh án điện tử (toàn văn mục 2.5, tr.223); kết cục là mức hài lòng VỀ THỜI GIAN KHÁM (thang 3 mức), chỉ kiểm định χ², không hiệu chỉnh nhiễu, không tính gom cụm. Tóm tắt của bài viết «đo thời gian chờ khám» — đã đọc toàn văn 2026-12-14 (CAPA-20261214-01).",
-       "cach_tim": "Crossref, truy vấn «hài lòng người bệnh ngoại trú khoa khám bệnh theo yêu cầu bệnh viện quân y» (20 kết quả đầu) và «sự hài lòng người bệnh Bệnh viện Quân y 175» (15 kết quả đầu), xếp theo liên quan, tra 2026-10-11; chưa kiểm có trên PubMed hay không"
+       "cach_tim": "Crossref, tìm theo tên bài",
+       "thiet_ke_that": "Cắt ngang (n=180): hỏi người bệnh, còn giờ chờ trích từ hệ thống bệnh án điện tử",
+       "tom_tat": "Càng nhiều chỉ định thì chờ càng lâu (15 → 70 phút). Giờ chờ trích từ hệ thống bệnh án điện tử (toàn văn); kết cục chỉ là mức vừa ý về giờ khám. Tóm tắt của bài lại viết «đo thời gian chờ trực tiếp»."
       }
      },
-     "PMID 10948789": {
+     "PMID 90000003": {
       "nhom": "nguon_bo_sung",
       "hang": {
-       "pmid": "10948789",
-       "tieu_de": "Patient-centered quality measures for Asian Americans: research in progress (Am J Med Qual, 2000)",
-       "thiet_ke_that": "Đề cương nghiên cứu (research in progress): phát triển–thẩm định bộ câu hỏi (nhóm tiêu điểm, khảo sát, phỏng vấn sau lượt khám ngoại trú)",
+       "pmid": "90000003",
+       "tieu_de": "Building a patient-reported quality questionnaire for newcomers: a protocol (bài giả)",
+       "thiet_ke_that": "Đề cương: xây và thử bộ câu hỏi",
        "lien_quan": "gian_tiep",
-       "tom_tat": "Kế hoạch xây và thẩm định bộ câu hỏi đo chất lượng chăm sóc theo góc nhìn người bệnh cho người Mỹ gốc Hoa/Việt hạn chế tiếng Anh, nhấn mạnh giao tiếp và tiếp cận chăm sóc; phỏng vấn trực tiếp 1 tháng sau lượt khám ngoại trú. Không có số liệu kết quả. Chỉ đọc tóm tắt.",
-       "cach_tim": "PubMed · nhánh khong_loc của truy vấn G0 — bản ghi vượt trần, lấy nốt qua connector PubMed 2026-10-17; xếp lại 2026-12-15 (CAPA-20261214-02)",
-       "ly_do": "Nguồn không thực nghiệm (đề cương) bàn khái niệm gần kết cục chính (chất lượng chăm sóc theo góc nhìn người bệnh ngoại trú) ở quần thể con ⇒ gián tiếp; nhất quán PMID 16307633. Trước đó ghi «người Mỹ gốc Việt/Hoa tại Hoa Kỳ (bản ghi vượt trần)» — nơi chốn không phải lý do loại theo thang 21/11. [phân xử 2026-12-15 lượt kiểm máy API, nguyên tắc 21/11; CAPA-20261214-02]"
+       "tom_tat": "Kế hoạch xây bộ câu hỏi về chất lượng chăm sóc theo cách nhìn của người bệnh; chưa có số liệu.",
+       "cach_tim": "PubMed",
+       "ly_do": "Nguồn không thực nghiệm bàn khái niệm gần ⇒ gián tiếp; nơi chốn không phải lý do loại."
       }
      }
     }
    },
    "ban_ghi": {
-    "doi:10.52163/yhc.v67i7.5934": {
+    "doi:10.52163/gia.v1i1.1": {
      "thuc_nghiem": true,
      "doi_tuong_do": "nguoi_benh",
      "khai_niem": "hep_hon",
@@ -98,71 +98,71 @@
       "trich_ho_so"
      ],
      "co_mau": {
-      "tong": 250
+      "tong": 180
      },
      "cap_so": [],
      "neo": [
       {
        "nguon": "toan_van",
-       "trich": "được trích xuất trên hệ thống bệnh án điện tử và tính đơn vị: phút",
+       "trich": "giờ vào khám được xuất từ hệ thống bệnh án điện tử, tính bằng phút",
        "ung_ho": [
         "cach_do"
        ]
       },
       {
        "nguon": "toan_van",
-       "trich": "Số liệu được thu thập bằng phỏng vấn trực tiếp",
+       "trich": "Điều tra viên hỏi người bệnh ngay tại phòng chờ",
        "ung_ho": [
         "cach_do"
        ]
       },
       {
        "nguon": "toan_van",
-       "trich": "Mức độ hài lòng của người bệnh về thời gian khám bệnh, được đánh giá theo thang 3 mức",
+       "trich": "người bệnh chấm mức vừa ý về giờ khám theo ba bậc",
        "ung_ho": [
         "khai_niem"
        ]
       },
       {
        "nguon": "toan_van",
-       "trich": "Thực tế nghiên cứu đã khảo sát 250 người bệnh",
+       "trich": "đã hỏi được 180 người bệnh",
        "ung_ho": [
         "co_mau"
        ]
       }
      ],
-     "ghi_chu": "Kết cục là hài lòng VỀ THỜI GIAN KHÁM (thang 3 mức) — hẹp hơn G1 hài lòng chung ⇒ hep_hon; bệnh viện chuyên khoa mắt (quần thể con). Thời gian chờ TRÍCH từ bệnh án điện tử (mục 2.5) dù tóm tắt của bài viết «đo thời gian chờ» — toàn văn thắng (CAPA-20261214-01)."
+     "ghi_chu": "Kết cục chỉ là mức vừa ý về giờ khám, hẹp hơn hài lòng chung. Giờ chờ TRÍCH từ bệnh án điện tử dù tóm tắt viết «đo»: theo toàn văn."
     },
-    "PMID 36613075": {
+    "PMID 90000002": {
      "thuc_nghiem": true,
      "doi_tuong_do": "nguoi_benh",
      "khai_niem": "phu",
      "quan_the": "cung",
      "cach_do": [],
      "co_mau": {
-      "tong": 300
+      "tong": 240
      },
      "cap_so": [],
      "neo": [
       {
        "nguon": "toan_van",
-       "trich": "The researchers randomly recruited 300 outpatient participants in total (100 participants from each CHS)",
+       "trich": "The team randomly recruited 240 outpatient participants in total (80 participants from each station)",
        "ung_ho": [
         "co_mau"
        ]
       },
       {
        "nguon": "toan_van",
-       "trich": "represents the outpatients’ satisfaction with the facilities of the newly constructed CHS building",
+       "trich": "captures how pleased outpatients were with the rooms and equipment of the rebuilt station",
        "ung_ho": [
         "khai_niem",
         "quan_the"
        ]
       }
      ],
-     "ghi_chu": "Đo hài lòng của người bệnh NGOẠI TRÚ theo lĩnh vực (cơ sở vật chất, chuyên môn, thái độ) — đúng kết cục phụ điểm hài lòng theo lĩnh vực; trạm y tế xã chỉ là khác bối cảnh ⇒ cùng quần thể (thang 18/11). Tổng 300 người (100 mỗi trạm) (CAPA-20261214-01)."
+     "ghi_chu": "Đo hài lòng của người khám ngoại trú theo từng mặt dịch vụ, đúng một kết cục phụ; trạm y tế chỉ là bối cảnh khác."
     },
-    "PMID 40726017": {
+    "PMID 90000001": {
      "thuc_nghiem": true,
      "doi_tuong_do": "nguoi_benh",
      "khai_niem": "khac",
@@ -173,22 +173,22 @@
      "neo": [
       {
        "nguon": "toan_van",
-       "trich": "in the absence of data on provider attributes such as travel time, cost, waiting time, acceptability and perceived quality",
+       "trich": "our data hold no information on travel time, fees, queueing or how good people felt the clinic was",
        "ung_ho": [
         "khai_niem"
        ]
       },
       {
        "nguon": "tom_tat",
-       "trich": "this study examined temporal trends in patient choice of provider among the insured rural residents",
+       "trich": "this paper follows where insured villagers go for outpatient care over five survey rounds",
        "ung_ho": [
         "khai_niem"
        ]
       }
      ],
-     "ghi_chu": "Đo LỰA CHỌN nơi khám (VHLSS 2006–2020), không đo hài lòng hay thời gian chờ ⇒ khác khái niệm chính (CAPA-20261214-01)."
+     "ghi_chu": "Đo nơi người dân chọn khám, không đo hài lòng ⇒ khác khái niệm chính."
     },
-    "PMID 10948789": {
+    "PMID 90000003": {
      "thuc_nghiem": false,
      "doi_tuong_do": "nguoi_benh",
      "khai_niem": "gan",
@@ -199,125 +199,124 @@
      "neo": [
       {
        "nguon": "tom_tat",
-       "trich": "Patient-centered quality measures for Asian Americans: research in progress",
+       "trich": "Building a patient-reported quality questionnaire for newcomers: a protocol",
        "ung_ho": [
         "thuc_nghiem"
        ]
       },
       {
        "nguon": "tom_tat",
-       "trich": "We aim to develop and validate a questionnaire that examines quality of care from the patient's perspective for limited-English-proficient Asian Americans",
+       "trich": "we plan to build and test a questionnaire about how newcomers judge the quality of their care",
        "ung_ho": [
         "khai_niem"
        ]
       }
      ],
-     "ghi_chu": "Đề cương (research in progress) xây–thẩm định bộ đo chất lượng chăm sóc theo góc nhìn người bệnh — nguồn không thực nghiệm bàn khái niệm gần ⇒ gián tiếp theo 21/11 (3); nơi chốn không phải lý do loại (CAPA-20261214-02)."
+     "ghi_chu": "Đề cương xây bộ câu hỏi, chưa có số liệu ⇒ nguồn không thực nghiệm, khái niệm gần."
     }
    },
    "tom_tat": {
-    "PMID 40726017": {
-     "title": "Temporal Trends in Patient Choice of Outpatient Care Provider Among Vietnam's Insured Rural Residents, 2006-2020.",
-     "abstract": "Much of the existing empirical literature on patient choice of medical care provider in low- and middle-income countries is cross sectional in nature. Comparatively little is known about the dynamic shifts in patient choice of provider, particular under transitions to universal health coverage. Using eight biennial waves of Vietnam's Household Living Standard Survey covering the period 2006-2020 and a multilevel multinomial logit model, this study examined temporal trends in patient choice of provider among the insured rural residents. Patient choice of provider shifted steadily from commune health centres (CHCs) towards public hospitals and private health facilities over the study period. Patients were 3.9 and 8.3 times, respectively, as likely to use higher-level government hospitals and private hospitals over CHCs in 2018-2020 than in 2006-2008, and 2.8-3 times as likely to use district hospitals or private clinics. The shifts were more pronounced for economically better-off patients than the less better-off patients. Relative to 2006-2008, patients in the top three expenditure quintiles were 5.4 times as likely to use higher-level government hospitals over CHCs for a medical treatment in 2018-2020 than patients in the bottom two expenditure quintiles, and by as much as 11.5 times as likely to use private hospitals. These findings call for systemic policy measures that would relocate the entry point to the health system from hospital outpatient departments to grassroots primary care services and to improve public and private hospital accountability as a way of ensuring equitable access to high-quality essential health care for all.",
+    "PMID 90000001": {
+     "title": "Where insured villagers seek outpatient care (bài giả).",
+     "abstract": "In five rounds of a household survey, this paper follows where insured villagers go for outpatient care over five survey rounds. More of them now skip the village station.",
      "publication_types": [
       "Journal Article"
      ],
-     "nguon": "PubMed E-utilities efetch",
-     "luc": "2026-12-15T22:02:51+00:00",
-     "sha256": "be0abafdbe5a87e7664966ec8a15758d9e6295c7bf07454f735fed9efc5b2ca5"
+     "nguon": "bài giả của phép thử",
+     "luc": "2026-12-26T00:00:00+00:00",
+     "sha256": "c09c5d56e1ba48002d5ee249e5f4419c784c1c0e0a6d0599c65fb9ec39f17df8"
     },
-    "PMID 10948789": {
-     "title": "Patient-centered quality measures for Asian Americans: research in progress.",
-     "abstract": "We aim to develop and validate a questionnaire that examines quality of care from the patient's perspective for limited-English-proficient Asian Americans (AA) of Chinese and Vietnamese descent. We will conduct focus groups of patients to identify issues important to them, with an emphasis on communication and access to care. We will then draft a questionnaire and test its validity using standard survey research methods and direct observation of patient-provider encounters. Subsequent field testing will involve face-to-face patient interviews 1 month after an outpatient visit. We will evaluate alternate modes of administration to test feasibility and to maximize response. The result of our study will be a validated, culturally sensitive, patient-centered instrument that measures health care quality for limited-English-proficient AA patients. Our research will provide a template for developing future quality measures for other vulnerable populations.",
+    "PMID 90000003": {
+     "title": "Building a patient-reported quality questionnaire for newcomers: a protocol (bài giả).",
+     "abstract": "With focus groups and a pilot survey, we plan to build and test a questionnaire about how newcomers judge the quality of their care. No results are available yet.",
      "publication_types": [
-      "Journal Article",
-      "Research Support, U.S. Gov't, P.H.S."
+      "Journal Article"
      ],
-     "nguon": "PubMed E-utilities efetch",
-     "luc": "2026-12-15T22:02:51+00:00",
-     "sha256": "d43849aac28c6173315e1afe51663709799049a5c152eeb437052e9db29a5a1e"
+     "nguon": "bài giả của phép thử",
+     "luc": "2026-12-26T00:00:00+00:00",
+     "sha256": "f85eb5d60bc4723c700678bdc8581d6387215524ea81e4dc5cdcbb6a54ea4f39"
     }
    },
    "toan_van": {
-    "doi:10.52163/yhc.v67i7.5934": "được trích xuất trên hệ thống bệnh án điện tử và tính đơn vị: phút Số liệu được thu thập bằng phỏng vấn trực tiếp Mức độ hài lòng của người bệnh về thời gian khám bệnh, được đánh giá theo thang 3 mức Thực tế nghiên cứu đã khảo sát 250 người bệnh",
-    "PMID 36613075": "The researchers randomly recruited 300 outpatient participants in total (100 participants from each CHS) represents the outpatients’ satisfaction with the facilities of the newly constructed CHS building",
-    "PMID 40726017": "in the absence of data on provider attributes such as travel time, cost, waiting time, acceptability and perceived quality"
+    "doi:10.52163/gia.v1i1.1": "giờ vào khám được xuất từ hệ thống bệnh án điện tử, tính bằng phút Điều tra viên hỏi người bệnh ngay tại phòng chờ người bệnh chấm mức vừa ý về giờ khám theo ba bậc đã hỏi được 180 người bệnh",
+    "PMID 90000002": "The team randomly recruited 240 outpatient participants in total (80 participants from each station) captures how pleased outpatients were with the rooms and equipment of the rebuilt station",
+    "PMID 90000001": "our data hold no information on travel time, fees, queueing or how good people felt the clinic was"
    }
   },
   "btm-dtd2-ngoai-tru-BVQY175": {
    "ban": {
     "v2": {
-     "PMID 42541306": {
+     "PMID 90000012": {
       "nhom": "nguon_bo_sung",
       "hang": {
-       "pmid": "42541306",
-       "tieu_de": "Current attitudes of primary care providers toward albuminuria testing in patients with diabetes in the United States",
-       "thiet_ke_that": "Khảo sát cắt ngang nhân viên y tế (DocStyles, Hoa Kỳ)",
+       "pmid": "90000012",
+       "tieu_de": "What family doctors think of yearly eye checks (bài giả)",
+       "thiet_ke_that": "Khảo sát cắt ngang nhân viên y tế",
+       "cach_tim": "PubMed",
        "lien_quan": "gian_tiep",
-       "tom_tat": "1236 người khám ĐTĐ hằng tuần: 90,0% ủng hộ xét nghiệm albumin niệu nhưng tuân thủ đúng loại và tần suất xét nghiệm chỉ 52% đến 68%; thiếu hệ thống nhắc là yếu tố liên quan.",
-       "cach_tim": "PubMed — nhánh KHÔNG lọc thiết kế của truy vấn G0, tra 2026-10-25"
+       "tom_tat": "950 người trả lời: chín phần mười ủng hộ soi đáy mắt mỗi năm, sáu phần mười làm đủ."
       }
      },
-     "PMID 41345917": {
+     "PMID 90000011": {
       "nhom": "nguon_bo_sung",
       "hang": {
-       "pmid": "41345917",
-       "tieu_de": "Underutilization of albuminuria screening in adults with diabetes mellitus or hypertension: a systematic review and meta-analysis",
-       "thiet_ke_that": "Tổng quan hệ thống + phân tích gộp tỷ lệ (nghiên cứu quan sát)",
+       "pmid": "90000011",
+       "tieu_de": "Missed eye checks in adults with diabetes: a systematic review (bài giả)",
+       "thiet_ke_that": "Tổng quan hệ thống + phân tích gộp tỷ lệ",
        "lien_quan": "gian_tiep",
-       "tom_tat": "30 nghiên cứu, hơn 29 triệu người: tỷ lệ xét nghiệm uACR gộp khoảng 22% (mô hình cố định) và 49% (KTC 95%: 7–93%, mô hình ngẫu nhiên; I² khoảng 100%); thấp nhất ở nhóm tăng huyết áp.",
-       "cach_tim": "PubMed — albuminuria testing[Title/Abstract] AND (diabetes OR hypertension) AND (underuse OR testing rates OR care gap OR low), tra 2026-10-25"
+       "cach_tim": "PubMed",
+       "tom_tat": "24 nghiên cứu, hơn 12 triệu người: tỷ lệ được soi đáy mắt mỗi năm gộp 31% (KTC 95%: 9–68%)."
       }
      },
-     "PMID 37712156": {
+     "PMID 90000013": {
       "nhom": "sang_loc_khong_loc",
       "hang": {
-       "pmid": "37712156",
+       "pmid": "90000013",
        "lien_quan": "khong",
-       "ly_do": "Tổng quan chung về SGLT2i (tiếng Pháp) — không đo thực hành."
+       "ly_do": "Bài tổng quan về một nhóm thuốc, không đo thực hành."
       }
      }
     },
     "v4": {
-     "PMID 42541306": {
+     "PMID 90000012": {
       "nhom": "nguon_bo_sung",
       "hang": {
-       "pmid": "42541306",
-       "tieu_de": "Current attitudes of primary care providers toward albuminuria testing in patients with diabetes in the United States",
-       "thiet_ke_that": "Khảo sát cắt ngang nhân viên y tế (DocStyles, Hoa Kỳ)",
+       "pmid": "90000012",
+       "tieu_de": "What family doctors think of yearly eye checks (bài giả)",
+       "thiet_ke_that": "Khảo sát cắt ngang nhân viên y tế",
+       "cach_tim": "PubMed",
        "lien_quan": "khong",
-       "tom_tat": "Khảo sát 1.236 nhân viên y tế chăm sóc ban đầu (khám ≥ 1 người ĐTĐ mỗi tuần): 90,0% ủng hộ xét nghiệm albumin niệu, nhưng tỷ lệ TỰ BÁO CÁO tuân thủ từng thành phần chỉ 52–68% (xét nghiệm định lượng 68%, đo kèm creatinin niệu 52%, hằng năm 64–65%); không có hệ thống nhắc xét nghiệm liên quan với tuân thủ thấp hơn. Đọc toàn văn 2026-12-14.",
-       "cach_tim": "PubMed — nhánh KHÔNG lọc thiết kế của truy vấn G0, tra 2026-10-25",
-       "ly_do": "Khảo sát nhân viên y tế, không đo kết cục ở người bệnh; nhất quán với PMID 41512580 (21/11). [phân xử 2026-12-14 theo thang bác sĩ chốt 2026-11-18, nguyên tắc 21/11; CAPA-20261214-01]"
+       "tom_tat": "Hỏi 950 nhân viên y tế: chín phần mười ủng hộ soi đáy mắt mỗi năm; sáu phần mười TỰ BÁO CÁO là làm đủ.",
+       "ly_do": "Khảo sát nhân viên y tế, không đo kết cục ở người bệnh."
       }
      },
-     "PMID 41345917": {
+     "PMID 90000011": {
       "nhom": "nguon_bo_sung",
       "hang": {
-       "pmid": "41345917",
-       "tieu_de": "Underutilization of albuminuria screening in adults with diabetes mellitus or hypertension: a systematic review and meta-analysis",
-       "thiet_ke_that": "Tổng quan hệ thống + phân tích gộp tỷ lệ (nghiên cứu quan sát)",
+       "pmid": "90000011",
+       "tieu_de": "Missed eye checks in adults with diabetes: a systematic review (bài giả)",
+       "thiet_ke_that": "Tổng quan hệ thống + phân tích gộp tỷ lệ",
        "lien_quan": "gian_tiep",
-       "tom_tat": "Tổng quan hệ thống 30 nghiên cứu; phân tích gộp 6 đoàn hệ chăm sóc thường quy (29.008.890 người): tỷ lệ xét nghiệm uACR gộp khoảng 22% (mô hình cố định, bị chi phối bởi một bộ dữ liệu lớn của Hoa Kỳ) và 49% (KTC 95%: 7–93%, mô hình ngẫu nhiên; I² khoảng 100%); thấp nhất ở nhóm tăng huyết áp. Đọc toàn văn 2026-12-14.",
-       "cach_tim": "PubMed — albuminuria testing[Title/Abstract] AND (diabetes OR hypertension) AND (underuse OR testing rates OR care gap OR low), tra 2026-10-25"
+       "cach_tim": "PubMed",
+       "tom_tat": "Tổng quan hệ thống 24 nghiên cứu; phân tích gộp 5 đoàn hệ (12.345.678 người): tỷ lệ được soi đáy mắt mỗi năm 31% (KTC 95%: 9–68%)."
       }
      },
-     "PMID 37712156": {
+     "PMID 90000013": {
       "nhom": "nguon_bo_sung",
       "hang": {
-       "pmid": "37712156",
-       "tieu_de": "[SGLT2 inhibitors : on the borders of diabetology, cardiology, nephrology and… primary care].",
-       "thiet_ke_that": "Tổng quan tường thuật (tiếng Pháp, Bỉ)",
+       "pmid": "90000013",
+       "tieu_de": "A drug class at the crossroads of three specialties (bài giả)",
+       "thiet_ke_that": "Tổng quan tường thuật",
        "lien_quan": "gian_tiep",
-       "tom_tat": "SGLT2i có lợi ích tim–thận ở ĐTĐ típ 2, suy tim và BTM nhưng còn ít được dùng ở chăm sóc ban đầu, kể cả ở người nguy cơ cao — một phần do tiêu chí hoàn trả phức tạp ở Bỉ.",
-       "cach_tim": "PubMed — nhánh KHÔNG lọc thiết kế của truy vấn G0, tra 2026-10-25; xếp lại 2026-12-14 (CAPA-20261214-01)",
-       "ly_do": "Nguồn không thực nghiệm bàn đúng khoảng trống ⇒ gián tiếp. [phân xử 2026-12-14 theo thang bác sĩ chốt 2026-11-18, nguyên tắc 21/11; CAPA-20261214-01]"
+       "tom_tat": "Nhóm thuốc có ích nhưng ít được kê ở phòng khám gia đình.",
+       "cach_tim": "PubMed",
+       "ly_do": "Nguồn không thực nghiệm bàn đúng khoảng trống ⇒ gián tiếp."
       }
      }
     }
    },
    "ban_ghi": {
-    "PMID 41345917": {
+    "PMID 90000011": {
      "thuc_nghiem": true,
      "doi_tuong_do": "nguoi_benh",
      "khai_niem": "hep_hon",
@@ -326,36 +325,36 @@
      "co_mau": null,
      "cap_so": [
       {
-       "k": 6,
-       "n": 29008890
+       "k": 5,
+       "n": 12345678
       }
      ],
      "neo": [
       {
        "nguon": "toan_van",
-       "trich": "The six routine-care cohorts collectively included 29,008,890 at-risk adults",
+       "trich": "The five routine cohorts together held 12,345,678 adults",
        "ung_ho": [
         "cap_so"
        ]
       },
       {
        "nguon": "toan_van",
-       "trich": "30 studies met the inclusion criteria",
+       "trich": "24 studies met our criteria",
        "ung_ho": [
         "cap_so"
        ]
       },
       {
        "nguon": "toan_van",
-       "trich": "estimated a pooled uACR testing prevalence of 49% (95% CI 7–93%)",
+       "trich": "the pooled share with a yearly eye check was 31% (95% CI 9–68%)",
        "ung_ho": [
         "khai_niem"
        ]
       }
      ],
-     "ghi_chu": "Tổng quan 30 nghiên cứu; chỉ 6 đoàn hệ chăm sóc thường quy (29.008.890 người) được gộp. Đo tỷ lệ xét nghiệm uACR — hẹp hơn kết cục chính (UACR + creatinin) ⇒ hep_hon; người lớn có nguy cơ (ĐTĐ hoặc THA) (CAPA-20261214-01)."
+     "ghi_chu": "Tổng quan 24 nghiên cứu, chỉ 5 đoàn hệ được gộp; đo một nửa của kết cục chính."
     },
-    "PMID 42541306": {
+    "PMID 90000012": {
      "thuc_nghiem": true,
      "doi_tuong_do": "nhan_vien",
      "khai_niem": "khac",
@@ -368,22 +367,22 @@
      "neo": [
       {
        "nguon": "toan_van",
-       "trich": "This resulted in a final study sample of 1236 primary care providers",
+       "trich": "The final sample held 950 family doctors",
        "ung_ho": [
         "doi_tuong_do"
        ]
       },
       {
        "nguon": "toan_van",
-       "trich": "the survey is self-reported, which is subject to social desirability bias",
+       "trich": "answers are self-reported and may flatter the respondents",
        "ung_ho": [
         "cach_do"
        ]
       }
      ],
-     "ghi_chu": "Khảo sát 1.236 NHÂN VIÊN Y TẾ chăm sóc ban đầu; 52–68% là tỷ lệ TỰ BÁO CÁO tuân thủ của người cung cấp dịch vụ, không phải tỷ lệ xét nghiệm đo ở người bệnh ⇒ không liên quan theo 21/11 (4) (CAPA-20261214-01)."
+     "ghi_chu": "Hỏi NHÂN VIÊN Y TẾ; tỷ lệ làm đủ là lời tự báo cáo, không đo ở người bệnh."
     },
-    "PMID 37712156": {
+    "PMID 90000013": {
      "thuc_nghiem": false,
      "doi_tuong_do": "khac",
      "khai_niem": "khoang_trong",
@@ -394,38 +393,37 @@
      "neo": [
       {
        "nguon": "tom_tat",
-       "trich": "they are still slow to settle in primary care practice, even in high risk patients who should benefit",
+       "trich": "these drugs are still rarely started in family practice, even when the patient stands to gain",
        "ung_ho": [
         "khai_niem"
        ]
       },
       {
        "nguon": "tom_tat",
-       "trich": "SGLT2is now occupy a privileged place in diabetology, cardiology and nephrology",
+       "trich": "This narrative review walks through what the drug class now offers",
        "ung_ho": [
         "thuc_nghiem"
        ]
       }
      ],
-     "ghi_chu": "Tổng quan tường thuật (Rev Med Liège; tóm tắt không có phương pháp hay số liệu) bàn đúng khoảng trống kê SGLT2i ở chăm sóc ban đầu ⇒ gián tiếp theo 21/11 (3) (CAPA-20261214-01)."
+     "ghi_chu": "Tổng quan tường thuật bàn đúng khoảng trống kê đơn."
     }
    },
    "tom_tat": {
-    "PMID 37712156": {
-     "title": "[SGLT2 inhibitors : on the borders of diabetology, cardiology, nephrology and… primary care].",
-     "abstract": "Sodium-glucose cotransporter type 2 inhibitors (SGLT2is or gliflozins) are now considered as a therapeutic breakthrough in clinical practice, not only for the management of type 2 diabetes (T2D), but also for the treatment of heart failure and chronic renal disease. Patients with T2D are exposed to a higher risk of atheromatic lesions, heart failure and renal insufficiency, all complications that can be reduced by a gliflozin as shown in several placebo- controlled randomised trials in at high risk patients. Unexpectedly, such cardio-renal protection has also been observed among non-diabetic patients with heart failure (both with reduced and preserved ejection fraction) or with chronic kidney disease (especially with albuminuria). Because of these properties, SGLT2is now occupy a privileged place in diabetology, cardiology and nephrology. However, they are still slow to settle in primary care practice, even in high risk patients who should benefit, an underuse possibly due at least partially to quite complex reimbursement criteria in Belgium.",
+    "PMID 90000013": {
+     "title": "A drug class at the crossroads of three specialties (bài giả).",
+     "abstract": "This narrative review walks through what the drug class now offers. Yet these drugs are still rarely started in family practice, even when the patient stands to gain.",
      "publication_types": [
-      "English Abstract",
       "Journal Article"
      ],
-     "nguon": "PubMed E-utilities efetch",
-     "luc": "2026-12-15T22:02:53+00:00",
-     "sha256": "0031509c6fa3778f46dbd3c16111b31ec27febf8673cb13c90229c994bf4530b"
+     "nguon": "bài giả của phép thử",
+     "luc": "2026-12-26T00:00:00+00:00",
+     "sha256": "950a613db21a9df8d67f9ab5dd342344813a8072b043a0b854fe79216afb8cb9"
     }
    },
    "toan_van": {
-    "PMID 41345917": "The six routine-care cohorts collectively included 29,008,890 at-risk adults 30 studies met the inclusion criteria estimated a pooled uACR testing prevalence of 49% (95% CI 7–93%)",
-    "PMID 42541306": "This resulted in a final study sample of 1236 primary care providers the survey is self-reported, which is subject to social desirability bias"
+    "PMID 90000011": "The five routine cohorts together held 12,345,678 adults 24 studies met our criteria the pooled share with a yearly eye check was 31% (95% CI 9–68%)",
+    "PMID 90000012": "The final sample held 950 family doctors answers are self-reported and may flatter the respondents"
    }
   }
  }

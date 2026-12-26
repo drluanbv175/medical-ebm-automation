@@ -25,7 +25,7 @@ import ho_tro_nam_truc_20261210 as NT5  # noqa: E402
 import tam_nguyen_tac_de_cuong as T  # noqa: E402
 
 ST = "de-tai-tn-dd-04"
-DIEU_KIEN = "ĐẠT CÓ ĐIỀU KIỆN — rủi ro đã cân nhắc, xử lý theo đề cương: riêng tư ở khâu ghép mốc HIS"
+DIEU_KIEN = "ĐẠT CÓ ĐIỀU KIỆN — còn một rủi ro về riêng tư khi ghép hai nguồn số liệu"
 
 
 class _Ctx:

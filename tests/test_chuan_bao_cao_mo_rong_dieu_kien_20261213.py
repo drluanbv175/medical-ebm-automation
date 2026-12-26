@@ -117,9 +117,9 @@ def test_khong_bat_nham(thiet_ke: str, van: str) -> None:
 
 
 def test_cau_o_dat_van_de_khong_kich_hoat() -> None:
-    """Câu thật của C1a ở Đặt vấn đề — tổng quan y văn, không phải việc đề tài làm."""
-    dvd = ("Ở người bệnh ngoại trú trong nước, mức hài lòng khác biệt theo nghề nghiệp [1, 10], theo giới và thu "
-           "nhập [11]. Thử nghiệm ngẫu nhiên thí điểm của nhóm khác dùng EQ-5D và chatbot tư vấn sức khoẻ.")
+    """Câu ở Đặt vấn đề kể nghiên cứu của người khác — tổng quan y văn, không phải việc đề tài làm."""
+    dvd = ("Điểm hài lòng ở phòng khám thay đổi theo tuổi [1, 10] và học vấn [11]. Thử nghiệm ngẫu nhiên thí điểm của "
+           "nhóm khác dùng EQ-5D và chatbot tư vấn sức khoẻ.")
     md = _dc("Nghiên cứu cắt ngang mô tả mức hài lòng.", dat_van_de=dvd)
     for tk in ("cross_sectional", "rct"):
         assert not _chuan(tk, md) & set(MOI), tk

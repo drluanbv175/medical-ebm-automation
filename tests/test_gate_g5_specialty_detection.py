@@ -66,7 +66,7 @@ class TestIsolatedSpecialtyDetection:
         lòng bệnh nhân C1a, BVQY175 (trước đây rơi về generic, kéo theo CRF
         có huyết áp/nhịp tim vô nghĩa với khảo sát)."""
         assert detect_specialty(
-            "Đánh giá sự hài lòng của bệnh nhân trong hoạt động khám chữa bệnh"
+            "Đánh giá sự hài lòng của bệnh nhân khi chờ lấy thuốc"
         ) == "patient_satisfaction"
 
     def test_no_match_falls_back_to_generic(self):

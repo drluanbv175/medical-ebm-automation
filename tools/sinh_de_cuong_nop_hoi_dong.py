@@ -316,8 +316,8 @@ class TrichDan:
         def _ngoac(m: re.Match) -> str:
             k = self.so(m.group(2))
             truoc = m.group(1).strip(" ,;")
-            # 17/11/2026 (kiểm nội dung trích dẫn bằng Claude API, đề cương BTM): «(Ogundimu 2016, PMID 26964707: EPV
-            # nên dựa vào dữ liệu, không phải quy tắc cứng)» từng thành «[41]» trần — mất lời giải thích, câu đọc như
+            # 17/11/2026 (kiểm nội dung trích dẫn bằng Claude API, đề cương BTM): «(Ogundimu 2016, PMID 26964707: <lời
+            # giải thích>)» từng thành «[41]» trần — mất lời giải thích, câu đọc như
             # bài [41] ủng hộ ngưỡng cứng mà bài phản đối. Lời sau dấu «:»/«—» là NỘI DUNG, phải giữ.
             duoi = re.sub(r"^\s*[,;]?\s*(?:DOI|doi)\s*:?\s*10\.\d{4,9}/\S+?(?=[:;—–]|$)", "", m.group(3) or "")
             # 05/12/2026: «(Bernal 2017, PMID a; Turner 2021, PMID b)» — PMID sau dấu «;»/«,» nằm ở phần đuôi và từng
@@ -1472,8 +1472,8 @@ def chuong_tong_quan(n: Nguon, con_lai: Sequence[str] = ()) -> List[str]:
             dong.append(f"| {ten_tg} [{k}] | {str(m.get('year') or '')[:4]} | {_loai_bai(n, p)} | "
                         f"{lam_sach(str(m.get('title') or '')).rstrip('.')} |")
         dong += ["", GHI_CHU_LOAI_NGHIEN_CUU, ""]
-    # 20/11/2026 (bác sĩ: hoàn thiện tổng quan; phản biện BTM mục O13): câu cũ «Các tổng quan, nghiên cứu và hướng dẫn
-    # liên quan khác đã được rà soát … [15–36]» là khối trích dẫn gộp — không tài liệu nào đỡ một câu cụ thể, Hội đồng
+    # 20/11/2026 (bác sĩ: hoàn thiện tổng quan; phản biện BTM mục O13): câu cũ dồn mọi tài liệu còn lại vào một ngoặc
+    # («… [15–36]») là khối trích dẫn gộp — không tài liệu nào đỡ một câu cụ thể, Hội đồng
     # coi là trích dẫn độn (K12 chặn). Máy không đọc bài nên không viết thay nhận định; mỗi tài liệu còn lại vì vậy đứng
     # MỘT dòng bảng kèm tên bài nguyên văn — người viết đề cương thay dần bằng câu có số liệu hoặc bỏ tài liệu đó.
     dong_con = []

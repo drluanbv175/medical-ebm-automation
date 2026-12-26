@@ -33,7 +33,7 @@ Căn cứ (hội đồng đọc nguyên văn ngày 22/11/2026, ghi ở biên b�
 Điều 2 khoản 1 (định nghĩa xung đột lợi ích) và Phụ lục I mục 6 khoản 3 (thay đổi báo Hội đồng trước khi áp dụng);
 Tuyên bố Helsinki 10/2024 đoạn 22 (đề cương nêu nguồn kinh phí và mọi xung đột lợi ích tiềm tàng); CIOMS 2016 Hướng
 dẫn 25 (xung đột nghề nghiệp/uy tín của cơ sở là xung đột lợi ích; biện pháp tương xứng); mẫu khai báo của ICMJE
-(mục 1 không giới hạn thời gian, mục 2–13 trong 36 tháng gần nhất); Nghị định 356/2025/NĐ-CP Điều 4 khoản 2 (dữ liệu
+(mục 1 không đặt mốc thời gian; các mục 2–13 tính lùi 36 tháng); Nghị định 356/2025/NĐ-CP Điều 4 khoản 2 (dữ liệu
 nhạy cảm phải có phân quyền giới hạn truy cập).
 """
 from __future__ import annotations

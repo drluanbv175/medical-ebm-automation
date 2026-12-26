@@ -181,7 +181,7 @@ def test_dd_10_cam_ket_cua_bo_sinh_la_xanh(tmp_path):
     # thông báo, không phải chấp thuận
     "Mọi thay đổi kế hoạch phân tích được báo Hội đồng Đạo đức trước khi áp dụng.",
     # sửa đổi riêng một chi tiết, không nêu phạm vi chung
-    "Nếu không lập được khung mẫu thì nộp sửa đổi đề cương về cách chọn mẫu để Hội đồng Đạo đức chấp thuận.",
+    "Khi thiếu danh sách rút mẫu, nhóm xin Hội đồng Đạo đức chấp thuận sửa đổi đề cương ở phần chọn mẫu.",
     # phạm vi chung nhưng không nói Hội đồng Đạo đức
     "Mọi sửa đổi đề cương được chủ nhiệm đề tài phê duyệt.",
 ])

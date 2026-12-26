@@ -188,6 +188,13 @@ jobs:
         if: ${{ matrix.lich_su_day_du }}
         run: $PYTHON tools/khoa_he_thong.py bat-bien-td --rev HEAD
 
+      # 26/12/2026: máy CI không có kho hồ sơ riêng tư nên không so được câu nào ⇒ mã 2 kèm một cảnh báo của lượt chạy,
+      # KHÔNG phải xanh. Phép đo thật chạy ở hook trước commit và ở kiểm nhanh trước khi đẩy của máy có kho riêng. Mã 1
+      # (có đoạn chép) và mọi lỗi khác vẫn ĐỎ.
+      - name: Chép hồ sơ đề tài thật (CI không có kho riêng ⇒ cảnh báo CHƯA ĐO ĐƯỢC)
+        if: ${{ matrix.lich_su_day_du }}
+        run: $PYTHON tools/kiem_chep_ho_so.py --tat-ca || [ "$?" -eq 2 ]
+
       - name: Run hermetic offline tests (network blocked)
         run: bash scripts/run_offline_ci.sh
 

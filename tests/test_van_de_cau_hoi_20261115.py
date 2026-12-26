@@ -114,7 +114,7 @@ def _m(g0: dict, g1: dict) -> dict:
     return {"gate_params": {"G0": g0, "G1": g1}}
 
 
-MT = ["MT1 (mô tả): Xác định mức độ hài lòng", "MT2 (phân tích): Đánh giá một số yếu tố liên quan đến mức độ hài lòng"]
+MT = ["MT1 (mô tả): Xác định mức độ hài lòng", "MT2 (phân tích): Tìm yếu tố liên quan đến điểm hài lòng"]
 RQ = "Mức độ hài lòng là bao nhiêu, và những yếu tố nào liên quan?"
 
 

@@ -1,0 +1,437 @@
+{
+ "ghi_chu": "Kho công khai không chép nguyên văn hồ sơ đề tài thật (bác sĩ 23/12/2026: «Đồng ý, tạo kho riêng»): câu của hồ sơ bị chặn trước commit, chữ mẫu của hệ và chữ bài báo không báo oan, không đo được thì không xanh.",
+ "dot_bien": [
+  {
+   "ma": "CHEP-DAI",
+   "chot": "[chép hồ sơ 26/12] đoạn chép dưới 40 từ không bị thấy",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "DAI, MANH, RIENG = 14, 6, 8",
+   "moi": "DAI, MANH, RIENG = 40, 6, 8",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_chan_va_khong_in_chu_cua_ho_so"
+  },
+  {
+   "ma": "CHEP-RIENG",
+   "chot": "[chép hồ sơ 26/12] đoạn chép có dưới 32 từ riêng không bị báo",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "DAI, MANH, RIENG = 14, 6, 8",
+   "moi": "DAI, MANH, RIENG = 14, 6, 32",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_chan_va_khong_in_chu_cua_ho_so"
+  },
+  {
+   "ma": "CHEP-MA-1",
+   "chot": "[chép hồ sơ 26/12] thấy đoạn chép mà vẫn trả mã 0",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "rồi git rm --cached -- <tệp>\")\n    return 1",
+   "moi": "rồi git rm --cached -- <tệp>\")\n    return 0",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_chan_va_khong_in_chu_cua_ho_so"
+  },
+  {
+   "ma": "CHEP-IN-CHU",
+   "chot": "[chép hồ sơ 26/12] in chữ của hồ sơ ra màn hình và log",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "print(f\"      {d.tep}:{dong} · {d.so_tu} từ trùng, {n} từ riêng · {d.de_tai}\")",
+   "moi": "print(f\"      {d.tep}:{dong} · {d.so_tu} từ trùng · {d.de_tai}\", (repo / d.tep).read_text(encoding=\"utf-8\"))",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_chan_va_khong_in_chu_cua_ho_so"
+  },
+  {
+   "ma": "CHEP-NFC",
+   "chot": "[chép hồ sơ 26/12] chữ Việt ở dạng tách dấu lọt qua",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "return chu if chu.isascii() else unicodedata.normalize(\"NFC\", chu)",
+   "moi": "return chu",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_doi_hinh_thuc_van_bi_chan[nfd]"
+  },
+  {
+   "ma": "CHEP-JSON-U",
+   "chot": "[chép hồ sơ 26/12] chữ ghi bằng mã \\uXXXX trong JSON lọt qua",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "chu = RE_THOAT.sub(\"  \", RE_U.sub(lambda m: chr(int(m.group(1), 16)), chu))",
+   "moi": "chu = RE_THOAT.sub(\"  \", chu)",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_doi_hinh_thuc_van_bi_chan[json-u]"
+  },
+  {
+   "ma": "CHEP-CHU-HOA",
+   "chot": "[chép hồ sơ 26/12] viết hoa là lọt",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "for t in (m.strip(\"_\").lower() for m in RE_TU.findall(chuan(chu))) if t]",
+   "moi": "for t in (m.strip(\"_\") for m in RE_TU.findall(chuan(chu))) if t]",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_doi_hinh_thuc_van_bi_chan[chu-hoa]"
+  },
+  {
+   "ma": "CHEP-WORD",
+   "chot": "[chép hồ sơ 26/12] đoạn chép trong tệp Word không được đọc",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "        return chu_goi(b)\n",
+   "moi": "        return \"\"\n",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_tep_word_dang_commit_duoc_doc"
+  },
+  {
+   "ma": "CHEP-BAN-CU",
+   "chot": "[chép hồ sơ 26/12] chỉ so với bản mới nhất, câu của bản cũ lọt qua",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "HSR._git(*git, \"rev-list\", \"--objects\", *dau,",
+   "moi": "HSR._git(*git, \"rev-list\", \"--objects\", \"--no-walk\", *dau,",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_ban_cu_ban_nhap_va_ban_tren_dia"
+  },
+  {
+   "ma": "CHEP-BAN-NHAP",
+   "chot": "[chép hồ sơ 26/12] không so với bản nháp ở kho riêng",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "\"--format=%(objectname)\", \"refs/heads\", \"refs/remotes\")",
+   "moi": "\"--format=%(objectname)\", \"refs/heads/main\")",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_ban_cu_ban_nhap_va_ban_tren_dia"
+  },
+  {
+   "ma": "CHEP-DIA-DOI",
+   "chot": "[chép hồ sơ 26/12] không so với tệp hồ sơ đã sửa trên đĩa mà chưa chụp",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "HSR.tep_kho(k), set(HSR.so_dia(k, cay)[\"doi\"])",
+   "moi": "HSR.tep_kho(k), set()",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_ban_cu_ban_nhap_va_ban_tren_dia"
+  },
+  {
+   "ma": "CHEP-DIA-MOI",
+   "chot": "[chép hồ sơ 26/12] không so với tệp hồ sơ mới trên đĩa mà kho riêng chưa có",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "if p not in da_co and HSR._duong_hop_le(p, thu_muc) is None)",
+   "moi": "if p in da_co)",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_ban_cu_ban_nhap_va_ban_tren_dia"
+  },
+  {
+   "ma": "CHEP-DEM-DAU",
+   "chot": "[chép hồ sơ 26/12] kho riêng có bản mới mà vẫn dùng bản băm cũ",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "    if so.get(\"dau\") == dau:\n",
+   "moi": "    if so:\n",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_ban_bam_luu_san_dung_lai_noi_tiep_va_bo_khi_khong_con_dung"
+  },
+  {
+   "ma": "CHEP-DEM-HONG",
+   "chot": "[chép hồ sơ 26/12] tệp băm lưu sẵn hỏng vẫn được tin",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "if so.get(\"ban\") == _ban() and hashlib.blake2b(b, digest_size=8).hexdigest() == so.get(\"bam\"):",
+   "moi": "if so.get(\"ban\") == _ban():",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_ban_bam_luu_san_dung_lai_noi_tiep_va_bo_khi_khong_con_dung"
+  },
+  {
+   "ma": "CHEP-DEM-BAN",
+   "chot": "[chép hồ sơ 26/12] đổi công cụ mà vẫn dùng bản băm của công cụ cũ",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "if so.get(\"ban\") == _ban() and hashlib",
+   "moi": "if hashlib",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_ban_bam_luu_san_dung_lai_noi_tiep_va_bo_khi_khong_con_dung"
+  },
+  {
+   "ma": "CHEP-DEM-DUT",
+   "chot": "[chép hồ sơ 26/12] lịch sử kho riêng không nối tiếp mà vẫn giữ băm của bản đã bỏ",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "if HSR._git(*git, \"rev-list\", \"--max-count=1\", *so[\"dau\"], \"--not\", *dau).strip():",
+   "moi": "if False:",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_ban_bam_luu_san_dung_lai_noi_tiep_va_bo_khi_khong_con_dung"
+  },
+  {
+   "ma": "CHEP-CHU-THICH",
+   "chot": "[chép hồ sơ 26/12] chú thích trong mã được coi là chữ mẫu của hệ",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "            if t.type == tokenize.COMMENT:\n",
+   "moi": "            if False:\n",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_chu_thich_docstring_va_phep_thu_khong_phai_chu_mau[chu-thich]"
+  },
+  {
+   "ma": "CHEP-DOCSTRING",
+   "chot": "[chép hồ sơ 26/12] docstring được coi là chữ mẫu của hệ",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "        if id(n) in bo:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_chu_thich_docstring_va_phep_thu_khong_phai_chu_mau[docstring]"
+  },
+  {
+   "ma": "CHEP-MAU-THU-TOOLS",
+   "chot": "[chép hồ sơ 26/12] phép thử nằm ở tools được coi là chữ mẫu của hệ",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "if loai == \"blob\" and not Path(ten).name.startswith(\"test_\"):",
+   "moi": "if loai == \"blob\":",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_chu_thich_docstring_va_phep_thu_khong_phai_chu_mau[phep-thu-o-tools]"
+  },
+  {
+   "ma": "CHEP-MAU-THU",
+   "chot": "[chép hồ sơ 26/12] tệp trong tests được coi là chữ mẫu của hệ",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "VUNG_MAU = (\"tools\", \"app\",",
+   "moi": "VUNG_MAU = (\"tests\", \"tools\", \"app\",",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_chu_thich_docstring_va_phep_thu_khong_phai_chu_mau[phep-thu]"
+  },
+  {
+   "ma": "CHEP-MAU-HEAD",
+   "chot": "[chép hồ sơ 26/12] chữ mẫu của bộ sinh bị báo oan",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "chung = bai | trong_chu_mau(k, {x for d in doan for x in d.manh}, (repo, BASE))",
+   "moi": "chung = bai",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_chu_mau_cua_bo_sinh_da_co_o_head_thi_khong_bao"
+  },
+  {
+   "ma": "CHEP-MAU-DANG-GOP",
+   "chot": "[chép hồ sơ 26/12] gỡ xung đột khi gộp nhánh bị chặn oan vì chữ mẫu của nhánh kia",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "for nhanh in (\"HEAD\", \"MERGE_HEAD\"):",
+   "moi": "for nhanh in (\"HEAD\",):",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_nhanh_dang_gop_vao_cung_la_chu_mau"
+  },
+  {
+   "ma": "CHEP-PHU-MAU",
+   "chot": "[chép hồ sơ 26/12] đoạn toàn chữ mẫu vẫn bị tính là từ riêng",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "            phu[i:i + MANH] = [True] * MANH\n",
+   "moi": "            phu[i:i + 1] = [True]\n",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_chi_dem_tu_rieng_ngoai_chu_mau"
+  },
+  {
+   "ma": "CHEP-BAI-BAO",
+   "chot": "[chép hồ sơ 26/12] chữ của bài báo được trích bị coi là chữ của đề tài",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "elif trong_tltk or (ban_ghi and RE_TRUONG_BAI.match(d)) or la_tltk(d):",
+   "moi": "elif False:",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_bai_bao_duoc_trich_khong_phai_chu_cua_de_tai"
+  },
+  {
+   "ma": "CHEP-CAU-CO-TRICH",
+   "chot": "[chép hồ sơ 26/12] câu của đề tài có trích dẫn được coi là chữ của bài báo",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "    m = RE_TLTK.search(d)\n",
+   "moi": "    if re.search(r\"\\b(?:19|20)\\d\\d\\b\", d):\n        return True\n    m = RE_TLTK.search(d)\n",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_bai_bao_duoc_trich_khong_phai_chu_cua_de_tai"
+  },
+  {
+   "ma": "CHEP-KHUNG",
+   "chot": "[chép hồ sơ 26/12] tiêu đề mục và hàng tiêu đề bảng bị báo oan",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "elif RE_HANG_KE.match(sau) or RE_TRUONG_LOI.match(d) or",
+   "moi": "elif RE_TRUONG_LOI.match(d) or",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_tieu_de_hang_tieu_de_bang_va_loi_bac_si_khong_tinh"
+  },
+  {
+   "ma": "CHEP-LOI-BAC-SI",
+   "chot": "[chép hồ sơ 26/12] lời dặn của bác sĩ chép vào hồ sơ làm căn cứ bị báo oan",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "enumerate(RE_LOI_BAC_SI.split(d))",
+   "moi": "enumerate([d])",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_tieu_de_hang_tieu_de_bang_va_loi_bac_si_khong_tinh"
+  },
+  {
+   "ma": "CHEP-MACH-VAN",
+   "chot": "[chép hồ sơ 26/12] danh sách tên biến và dãy số bị báo oan",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "            van.append(lien)\n",
+   "moi": "            van.append(True)\n",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_ten_bien_va_so_khong_phai_mach_van"
+  },
+  {
+   "ma": "CHEP-DONG-THEM",
+   "chot": "[chép hồ sơ 26/12] sửa một dòng khác của tệp cũ cũng bị chặn",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "        if dong_them is None or not dong_them.isdisjoint(dong[i:cuoi]):\n",
+   "moi": "        if True:\n",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_staged_chi_xet_dong_them_con_tat_ca_xet_moi_tep"
+  },
+  {
+   "ma": "CHEP-CHI-MUC-TAM",
+   "chot": "[chép hồ sơ 26/12] `git commit -a` lọt qua vì đọc nhầm chỉ mục chính",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "    env = dict(os.environ)\n",
+   "moi": "    env = HSR._sach()\n",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_doc_chi_muc_tam_cua_git_commit_a"
+  },
+  {
+   "ma": "CHEP-KHONG-KHO",
+   "chot": "[chép hồ sơ 26/12] máy không có kho riêng mà báo sạch",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "        return chua_do(\"máy này không có kho riêng\")\n",
+   "moi": "        print(\"🟢\")\n        return 0\n",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_khong_co_kho_rieng_la_chua_do"
+  },
+  {
+   "ma": "CHEP-CANH-BAO-CI",
+   "chot": "[chép hồ sơ 26/12] CI không hiện cảnh báo chưa đo được",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "if os.environ.get(\"GITHUB_ACTIONS\") else \"\"",
+   "moi": "if os.environ.get(\"KHONG_CO\") else \"\"",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_khong_co_kho_rieng_la_chua_do"
+  },
+  {
+   "ma": "CHEP-KHO-RONG",
+   "chot": "[chép hồ sơ 26/12] kho riêng không có hồ sơ mà báo sạch",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "    if not any(t.cau for t in cac):\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_kho_rieng_rong_hoac_khong_phai_repo_la_chua_do"
+  },
+  {
+   "ma": "CHEP-SONG-SONG",
+   "chot": "[chép hồ sơ 26/12] chạy song song bỏ sót một phần việc",
+   "tep": "tools/kiem_chep_ho_so.py",
+   "cu": "return p.map(ham, viec, chunksize=1)",
+   "moi": "return p.map(ham, viec[1:], chunksize=1)",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_chay_song_song_va_tuan_tu_cho_cung_ket_qua"
+  },
+  {
+   "ma": "CHEP-HOOK",
+   "chot": "[chép hồ sơ 26/12] hook thấy đoạn chép mà không chặn commit",
+   "tep": ".githooks/pre-commit",
+   "cu": "  if [ \"$MA_CHEP\" -eq 1 ]; then\n",
+   "moi": "  if [ \"$MA_CHEP\" -eq 9 ]; then\n",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_pre_commit_goi_chot_tren_dong_thi_hanh"
+  },
+  {
+   "ma": "CHEP-CI",
+   "chot": "[chép hồ sơ 26/12] CI nuốt cả mã có đoạn chép",
+   "tep": ".github/workflows/offline-ci.yml",
+   "cu": "--tat-ca || [ \"$?\" -eq 2 ]",
+   "moi": "--tat-ca || true",
+   "test": "tests/test_kiem_chep_ho_so_20261226.py::test_ci_goi_chot_va_khong_nuot_ma_1"
+  },
+  {
+   "ma": "HSRG-NGUYEN-BYTE",
+   "chot": "[gói kho gốc ở kho riêng 26/12] gói vào kho riêng khác từng byte bản trên đĩa",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "[\"--empty\"]), env=env)\n        giu_nguyen_byte(k)\n",
+   "moi": "[\"--empty\"]), env=env)\n",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_goi_luu_dung_tung_byte_va_khong_dung_nhanh_ho_so"
+  },
+  {
+   "ma": "HSRG-CHAY-KHO",
+   "chot": "[gói kho gốc ở kho riêng 26/12] chạy khô mà vẫn ghi và đẩy",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "            return 0\n        ma = _ghi_nhanh(",
+   "moi": "            pass\n        ma = _ghi_nhanh(",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_goi_luu_dung_tung_byte_va_khong_dung_nhanh_ho_so"
+  },
+  {
+   "ma": "HSRG-KIEM-NOI",
+   "chot": "[gói kho gốc ở kho riêng 26/12] `kiem` không còn so gói của kho gốc",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "        goi = _kiem_goi(k, goc, toi_da)\n",
+   "moi": "        goi = 0\n",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_kiem_bao_goi_doi_mat_va_chi_luu_goi_neu_ten"
+  },
+  {
+   "ma": "HSRG-KIEM-MA",
+   "chot": "[gói kho gốc ở kho riêng 26/12] `kiem` in lệch gói mà mã thoát vẫn đạt",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "return 1 if goi == 1 else ma or goi",
+   "moi": "return ma",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_kiem_bao_goi_doi_mat_va_chi_luu_goi_neu_ten"
+  },
+  {
+   "ma": "HSRG-KIEM-DOI",
+   "chot": "[gói kho gốc ở kho riêng 26/12] gói đã sửa mà báo trùng",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "if d[\"mat\"] or d[\"doi\"] or not day:",
+   "moi": "if d[\"mat\"] or not day:",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_kiem_bao_goi_doi_mat_va_chi_luu_goi_neu_ten"
+  },
+  {
+   "ma": "HSRG-KIEM-MAT",
+   "chot": "[gói kho gốc ở kho riêng 26/12] gói mất trên đĩa mà báo trùng",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "if d[\"mat\"] or d[\"doi\"] or not day:",
+   "moi": "if d[\"doi\"] or not day:",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_kiem_bao_goi_doi_mat_va_chi_luu_goi_neu_ten"
+  },
+  {
+   "ma": "HSRG-KIEM-CHUA-DAY",
+   "chot": "[gói kho gốc ở kho riêng 26/12] gói chưa lên GitHub mà báo trùng",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "if d[\"mat\"] or d[\"doi\"] or not day:",
+   "moi": "if d[\"mat\"] or d[\"doi\"]:",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_goi_day_hong_thi_day_not_va_lech_hai_phia_thi_dung"
+  },
+  {
+   "ma": "HSRG-GIU-GOI-KHAC",
+   "chot": "[gói kho gốc ở kho riêng 26/12] lưu một gói thì gói khác biến khỏi kho riêng",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "*([ban] if ban else [\"--empty\"])",
+   "moi": "\"--empty\"",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_kiem_bao_goi_doi_mat_va_chi_luu_goi_neu_ten"
+  },
+  {
+   "ma": "HSRG-NOI-TIEP",
+   "chot": "[gói kho gốc ở kho riêng 26/12] lượt lưu sau không nối tiếp lượt trước",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "[ban] if ban else [], ly_do",
+   "moi": "[], ly_do",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_kiem_bao_goi_doi_mat_va_chi_luu_goi_neu_ten"
+  },
+  {
+   "ma": "HSRG-CAY-CHINH",
+   "chot": "[gói kho gốc ở kho riêng 26/12] worktree của kho gốc bị coi là mất gói",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "return cay if Path(chinh).expanduser().resolve() == cay.resolve() else None",
+   "moi": "return cay",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_goi_khong_thay_cay_chinh_la_chua_do"
+  },
+  {
+   "ma": "HSRG-LA-GOC",
+   "chot": "[gói kho gốc ở kho riêng 26/12] thư mục không phải kho gốc bị coi là mất gói",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "if not goc_ebm.la_goc_ebm(cay):",
+   "moi": "if False:",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_goi_khong_thay_cay_chinh_la_chua_do"
+  },
+  {
+   "ma": "HSRG-NGOAI-AUDIT",
+   "chot": "[gói kho gốc ở kho riêng 26/12] đường dẫn chui ra ngoài audit/ vẫn được nhận",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "phan[0] != \"audit\" or \"..\" in phan:",
+   "moi": "phan[0] != \"audit\":",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_goi_tu_choi"
+  },
+  {
+   "ma": "HSRG-CAM",
+   "chot": "[gói kho gốc ở kho riêng 26/12] sổ cái, con dấu ở audit/ lên được GitHub",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "if CAM_LEN_KHO.search(\"/\".join(phan[1:])):",
+   "moi": "if False:",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_goi_tu_choi"
+  },
+  {
+   "ma": "HSRG-BI-MAT",
+   "chot": "[gói kho gốc ở kho riêng 26/12] gói dính bí mật vẫn được lưu và đẩy",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "loi = _chot(env, goc, chi_bi_mat=True)",
+   "moi": "loi = []",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_goi_dinh_bi_mat_thi_khong_luu"
+  },
+  {
+   "ma": "HSRG-CHI-BI-MAT",
+   "chot": "[gói kho gốc ở kho riêng 26/12] gói phải qua cả chốt của hồ sơ nên không bao giờ lưu được",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "    if chi_bi_mat:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_goi_chi_chay_chot_bi_mat"
+  },
+  {
+   "ma": "HSRG-LECH",
+   "chot": "[gói kho gốc ở kho riêng 26/12] hai máy cùng lưu gói thì ghi đè nhau",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "if not _theo_xa(k, NHANH_GOI):",
+   "moi": "if False:",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_goi_day_hong_thi_day_not_va_lech_hai_phia_thi_dung"
+  },
+  {
+   "ma": "HSRG-DAY-NOT",
+   "chot": "[gói kho gốc ở kho riêng 26/12] gói lưu lúc mất mạng không bao giờ lên GitHub",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "if ghi and ban != _ma(",
+   "moi": "if False and ban != _ma(",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_goi_day_hong_thi_day_not_va_lech_hai_phia_thi_dung"
+  },
+  {
+   "ma": "HSRG-DONG-LENH",
+   "chot": "[gói kho gốc ở kho riêng 26/12] gọi không có --ghi mà vẫn ghi",
+   "tep": "tools/ho_so_rieng.py",
+   "cu": "return chup_goi(a.ly_do, a.tep, a.ghi)",
+   "moi": "return chup_goi(a.ly_do, a.tep, True)",
+   "test": "tests/test_ho_so_rieng_20261223.py::test_dong_lenh_chup_goi"
+  }
+ ]
+}
