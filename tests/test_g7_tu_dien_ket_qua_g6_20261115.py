@@ -270,7 +270,7 @@ def test_n16_nhap_chep_nguyen_van_so_g6_va_tu_kiem_sach(de_tai_g6):
                   "Hiệu số nguy cơ thô (`1` − `0`): RD = 0,2481 (95% CI 0,1093–0,3869)",
                   "p = 0,0008 (kiểm định χ² có hiệu chỉnh liên tục Yates)", "| `nhom` | 2,914 | 1,581–5,371 | 0,0006 |",
                   "| `tuoi` | 1,012 | 0,987–1,038 | 0,3471 |", "m = 20; 34/218",
-                  "| `nhom` | 2,651 | 1,512–4,648 | 0,0 [CẦN KẾT QUẢ THẬT — G6 làm tròn về 0"):
+                  "| `nhom` | 2,651 | 1,512–4,648 | < 0,001 |"):
         assert chuoi in nhap, chuoi
     # 23/11/2026: bản nháp in quy ước tiếng Việt — không làm tròn lại ở CẢ hai dấu
     assert all(x not in nhap for x in ("0.25 ", "2.78 ", "0,25 ", "2,78 ")), "không làm tròn lại"

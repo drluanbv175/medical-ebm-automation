@@ -1120,10 +1120,11 @@ def _ngay_g6(v: Any) -> str:
 
 
 def _p_g6(v: Any) -> str:
-    """p của G6 nguyên văn; G6 làm tròn về 0 (N15) ⇒ thêm chỉ dẫn báo cáo theo ngưỡng, KHÔNG tự đổi con số."""
+    """p của G6 nguyên văn. G6 làm tròn về 0 (N15) ⇒ in theo ngưỡng «< 0,001»: G6 làm tròn p từ bốn chữ số trở lên nên p
+    bằng 0 trong tệp luôn nhỏ hơn 0,001. 26/12/2026: trước đó để ô chờ người tự viết lại đúng câu mà ô đã nêu sẵn."""
     s = _so_g6(v)
     if isinstance(v, (int, float)) and not isinstance(v, bool) and v == 0:
-        s += " [CẦN KẾT QUẢ THẬT — G6 làm tròn về 0; báo cáo «p < 0,001» theo chuẩn tạp chí]"
+        s += "⟦k⟧"
     elif isinstance(v, float) and 0.001 <= v < 1 and "e" not in s:
         # 24/12/2026: p = 0,00145 in «0,0015» rồi bản nộp làm tròn lần nữa thành 0,002, trong khi bản diễn giải ghi 0,001 —
         # một ước lượng mang hai giá trị p. Làm tròn hai lần cho kết quả khác thì in thẳng ba chữ số từ số gốc
@@ -1149,7 +1150,7 @@ _SO_NHAP_RE = re.compile(r"(?<!\w)(?<!\d[.,])-?(?:\d{1,3}(?:\.\d{3}){2,}(?:,\d+)
 
 def _so_trong_van_ban(text: str) -> list[str]:
     """Các số của văn bản NHÁP, sau khi bỏ ô [CẦN …] (chỉ dẫn, không phải kết quả) và cụm cố định «95% CI»."""
-    than = G7Q.strip_placeholder_blocks(re.sub(r"⟦[%pnz0-9]⟧", "", text or ""))
+    than = G7Q.strip_placeholder_blocks(re.sub(r"⟦[%pnzk0-9]⟧", "", text or ""))
     than = re.sub(r"95\s*%\s*CI", "CI", than)
     return _SO_NHAP_RE.findall(than)
 
@@ -1167,15 +1168,18 @@ def _dang_viet_so_g6(chuoi: str) -> str:
 
 
 #: dấu in đặt NGAY SAU số nguyên văn của G6 (22/12/2026): ⟦%⟧ = tỷ lệ in phần trăm một chữ số lẻ, ⟦p⟧ = như trên nhưng
-#: không kèm «%» (đầu mút thứ nhất của một khoảng), ⟦n⟧ = ngưỡng định trước (phần trăm tròn không in «,0»), ⟦0⟧…⟦9⟧ = số chữ số lẻ khi in. Số trong bản nháp vẫn là nguyên văn
+#: không kèm «%» (đầu mút thứ nhất của một khoảng), ⟦n⟧ = ngưỡng định trước (phần trăm tròn không in «,0»), ⟦k⟧ = p làm
+#: tròn về 0 (in «< 0,001»), ⟦0⟧…⟦9⟧ = số chữ số lẻ khi in. Số trong bản nháp vẫn là nguyên văn
 #: tệp G6 cho tới khi tự kiểm chạy xong; dấu chỉ được đổi ở `hien_so_g6`
-_DAU_IN_RE = re.compile(r"(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)⟦([%pnz0-9])⟧")
+_DAU_IN_RE = re.compile(r"(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)⟦([%pnzk0-9])⟧")
 
 
 def _in_theo_dau(m: "re.Match[str]") -> str:
     """Một số nguyên văn kèm dấu in ⇒ chuỗi in ra; số khác không mà làm tròn thành không ⇒ «< 0,1%» hoặc giữ nguyên văn
     (`viet_hoa_so` in tới bốn chữ số lẻ) — không bao giờ in một tỷ lệ/ước lượng khác không thành «0»."""
     x, d = float(m.group(1)), m.group(2)
+    if d == "k":
+        return "< 0,001"
     if d == "z":  # 24/12/2026: chênh lệch mà 0 là giá trị lý tưởng (hiệu chuẩn chung) in «0,000», không in «< 0,0001»
         return QDSK.viet_so(abs(round(x, 3)) if not round(x, 3) else round(x, 3), 3)
     if d == "n":
@@ -1208,7 +1212,11 @@ def hien_so_g6(dong: Any) -> Any:
                 return f"\x00{'x' * len(giu)}\x00"
             return chu
 
-        ra = re.sub(r"= (?=< \d)", "", QDSK.viet_hoa_so(_DAU_IN_RE.sub(_mot, dong)))
+        # 26/12/2026: số kèm dấu in đã mang dấu phẩy khi tới `viet_hoa_so`, nên dòng mất bằng chứng «máy viết dấu chấm thập
+        # phân»: hàng «| nhom | 2.345 | 1.234–4.567 | 0.00145⟦3⟧ |» in «2.345», người đọc Việt hiểu là hơn hai nghìn
+        ra = "\n".join(QDSK.viet_hoa_so(_DAU_IN_RE.sub(_mot, d), bang_chung=any(
+            QDSK.khong_the_nhom_nghin(m.group(1)) for m in _DAU_IN_RE.finditer(d))) for d in dong.split("\n"))
+        ra = re.sub(r"= (?=< \d)", "", ra)
         return re.sub(r"\x00(x+)\x00", lambda m: giu[len(m.group(1)) - 1], ra)
     return [hien_so_g6(x) if isinstance(x, str) else x for x in dong]
 
@@ -1245,6 +1253,8 @@ def kiem_so_trich_g6(van_ban_nhap: str, van_ban_json: str) -> list[str]:
     # 22/12/2026: tỷ lệ đã in phần trăm («63/81 = 77,8% (95% CI 67,4–85,5%)») — nhận ĐÚNG phần trăm một chữ số lẻ của một
     # tỷ lệ nguyên văn, chỉ ở vị trí có «%»; phần trăm lệch vẫn lộ
     pt = _phan_tram_in(co)
+    if co & {"0", "0.0"}:  # p làm tròn về 0 của tệp G6 in thành «< 0,001» (`_in_theo_dau`)
+        van_ban_nhap = re.sub(r"< 0,001(?!\d)", "", van_ban_nhap or "")
     van_ban_nhap = re.sub(r"(?<![\w.,])(\d{1,3},\d)(?=%|–\d{1,3},\d%)", lambda m: "" if m.group(1) in pt else m.group(0),
                           re.sub(r"95\s*%\s*CI|(?<=[Kk]hoảng dự báo )95\s*%", "CI", van_ban_nhap or ""))
     # chuỗi G6 ĐÃ trình bày kiểu Việt («0,079», «2.382.055» — khối kinh tế, `<gate>_ket_qua.md`) giữ nguyên một số
@@ -1683,9 +1693,7 @@ def dung_ket_cuc_phu_g6(out_dir: Path, vai: str = "phu", chon: Optional[Callable
         khoi = ([CAU_TRUNG_CHINH_G7] if trung_chinh else
                 khoi_fn_dt(tt, ten, gate, dict(dt_pt.get("tham_so") or {})) if khoi_fn_dt else
                 khoi_fn(tt, ten, gate) if khoi_fn else _khoi_mac_dinh_g6(tt, ten, gate, dt_pt.get("tham_so")))
-        if khoi and not any("sai số chuẩn vững" in str(k) and str(k).startswith("Cụm «") for k in khoi):
-            khoi = [*khoi, *_dong_cum_g6(tt)]  # khối riêng của phân tích bổ sung chưa có câu số cụm
-        khoi = [*khoi, *_dong_bien_dieu_chinh(tt)] if khoi else khoi
+        khoi = [*_them_cau_cum_g6(khoi, tt), *_dong_bien_dieu_chinh(tt)] if khoi else khoi
         if khoi and isinstance(x.get("quy_tac_epv"), dict) and not any("số biến cố trên một tham số" in str(k) for k in khoi):
             # 22/12/2026: chay_sap_g6 giảm tham số theo thứ tự SAP khi EPV thấp và chỉ ghi điều đó ở CHỈ MỤC — bản thảo
             # từng in bảng mô hình thiếu biến mà không nói biến nào đã bỏ, vì sao
@@ -6186,6 +6194,12 @@ def _dong_cum_g6(tt: dict) -> list[str]:
     return ["", f"{PSB.dong_quy_tac_cum(nk)} {NHAN_DOI_CHIEU_G6}  "]
 
 
+def _them_cau_cum_g6(khoi: list[str], tt: dict) -> list[str]:
+    """Khối riêng của phân tích chưa nói số cụm thì thêm câu đó; đã có thì thôi. 26/12/2026: chỉ nhận ra câu có «sai số
+    chuẩn vững» nên khối tương quan (khoảng tin cậy bootstrap theo cụm) in cùng một câu hai lần."""
+    return khoi if any(str(k).startswith("Cụm «") for k in khoi) else [*khoi, *_dong_cum_g6(tt)]
+
+
 # ── 22/12/2026 (diễn tập C1a/BTM tới G7): 19 loại phân tích bổ sung của SAP (`phan_tich_sap_bo_sung.LOAI`) và EFA–CFA có
 # số thật ở G6 nhưng bản thảo in «chưa có thông tin» — bộ dựng chỉ biết các mô hình của run_stats_analysis. Mỗi loại một hàm
 # dưới đây; bảng `KHOI_BO_SUNG_G7` phải phủ ĐỦ `LOAI` (test khoá), nên loại mới ở G6 mà chưa có khối ở G7 là đỏ ngay.
@@ -6513,8 +6527,9 @@ def _dong_so_voi_goc_g7(sv: dict) -> list[str]:
 def _khoi_bs_poisson_chia_nhom(b: dict, tt: dict, gate: str) -> list[str]:
     cat = ". ".join(f"`{_mot_dong(k, 80)}`: {'; '.join(_le_g6(x, 1) for x in v)}"
                     for k, v in (b.get("diem_cat") or {}).items())
-    return (_bang_mo_hinh_g6("Biến liên tục chia nhóm theo phân vị (nhóm thấp nhất tham chiếu)", b.get("chia_nhom"))
-            + _bang_mo_hinh_g6("Mô hình tuyến tính trên cùng tập ca đầy đủ, để đối chiếu", b.get("tuyen_tinh"))
+    tho = not _cau_hinh_bs(tt).get("covariates")
+    return (_bang_mo_hinh_g6("Biến liên tục chia nhóm theo phân vị (nhóm thấp nhất tham chiếu)", b.get("chia_nhom"), tho)
+            + _bang_mo_hinh_g6("Mô hình tuyến tính trên cùng tập ca đầy đủ, để đối chiếu", b.get("tuyen_tinh"), tho)
             + ([f"Các mốc chia nhóm (nhỏ nhất, các phân vị, lớn nhất; theo đơn vị biến trong mô hình) — {cat} "
                 f"{NHAN_DOI_CHIEU_G6}  ", ""] if cat else [])
             + _dong_epv_bs(b.get("quy_tac_epv")) + _ghi_chu_bs(b.get("ghi_chu")))
@@ -6642,6 +6657,12 @@ def _khoi_bs_don_bien(b: dict, tt: dict, gate: str) -> list[str]:
     return ra + _dong_canh_bao_g6(loi, nhan="G6 không tính được") + _ghi_chu_bs(b.get("ghi_chu"))
 
 
+def _cot_or_bs(tt: dict) -> str:
+    """Tên cột tỷ số chênh: chỉ ghi «hiệu chỉnh» khi cấu hình của phân tích có hiệp biến (26/12/2026: bảng của mô hình
+    chỉ có phơi nhiễm từng ghi «OR hiệu chỉnh»)."""
+    return "OR hiệu chỉnh" if _cau_hinh_bs(tt).get("covariates") else "OR"
+
+
 def _hang_ul_bs(ds: dict) -> list[list[str]]:
     """Hàng «tên | OR | 95% CI | p» của các ước lượng {tên: {uoc_luong, ci_95, p}}."""
     return [[f"`{_mot_dong(k, 80)}`", _le_g6(x.get("uoc_luong")), _ci_le_g6(x.get("ci_95")), _pbs(x.get("p"))]
@@ -6662,7 +6683,7 @@ def _dong_tien_xu_ly_bs(t: Any) -> list[str]:
 
 def _khoi_bs_thu_tu(b: dict, tt: dict, gate: str) -> list[str]:
     N, ch, bt = NHAN_DOI_CHIEU_G6, _cau_hinh_bs(tt), b.get("bien_the")
-    cot = ["Ước lượng", "OR hiệu chỉnh", "95% CI", "p"]
+    cot = ["Ước lượng", _cot_or_bs(tt), "95% CI", "p"]
     nen = f"n = {_so_g6(b.get('n'))}, {_so_g6(b.get('so_cum'))} cụm"
     dv = _don_vi_x_bs(ch)
     if bt == "rcs":
@@ -6713,7 +6734,10 @@ def _khoi_bs_thu_tu(b: dict, tt: dict, gate: str) -> list[str]:
         if tc is not None:  # tỷ số của một yếu tố phân loại vô nghĩa khi không nói so với nhóm nào
             ra += [f"Nhóm tham chiếu của các tỷ số trên: {_muc_g6(ch['x'], tc)} {N}  ", ""]
         mi = b.get("mi")
-        if isinstance(mi, dict):
+        if isinstance(mi, dict) and mi.get("so_dong_co_thieu") == 0:  # 26/12/2026: bảng lặp y nguyên bảng ngay trên
+            ra += [f"Gán đa trị {_so_g6(mi.get('so_lan_gan'))} lần không đổi gì: không người nào thiếu số ở các biến của "
+                   f"mô hình {N}  ", ""]
+        elif isinstance(mi, dict):
             ra += _td_bs(f"Gán đa trị {_so_g6(mi.get('so_lan_gan'))} lần — OR của {dv}; n = {_so_g6(mi.get('n'))}, trong đó "
                          f"{_so_g6(mi.get('so_dong_co_thieu'))} người có ô được gán") + _bang_md(cot, _hang_ul_bs(mi.get("x") or {}))
             if mi.get("loai_thieu_ma_cum"):
@@ -6747,7 +6771,7 @@ def _khoi_bs_hon_hop(b: dict, tt: dict, gate: str) -> list[str]:
     x, ch = b.get("x") or {}, _cau_hinh_bs(tt)
     return _td_bs(f"Hồi quy thứ tự có hệ số chặn ngẫu nhiên theo cụm — OR của {_don_vi_x_bs(ch)}; n = {_so_g6(b.get('n'))}, "
                   f"{_so_g6(b.get('so_cum'))} cụm") + _bang_md(
-        ["Ước lượng", "OR hiệu chỉnh", "95% CI", "p"], _hang_ul_bs({str(ch.get("x", "?")): x})) + [
+        ["Ước lượng", _cot_or_bs(tt), "95% CI", "p"], _hang_ul_bs({str(ch.get("x", "?")): x})) + [
         f"Độ lệch chuẩn của hệ số chặn giữa các cụm {_so_g6(b.get('sd_he_so_chan'))}; hệ số tương quan nội cụm trên thang "
         f"tiềm ẩn {_so_g6(b.get('icc_tiem_an'))} {NHAN_DOI_CHIEU_G6}  ", ""] + _dong_tien_xu_ly_bs(b.get("tien_xu_ly")) \
         + _dong_canh_bao_g6(b.get("canh_bao"))
@@ -6762,7 +6786,7 @@ def _khoi_bs_firth(b: dict, tt: dict, gate: str) -> list[str]:
         hang.append(["Firth, 95% CI và p bootstrap theo cụm" + (" (theo quy tắc SAP)" if dung else ""),
                      *_hang_ul_bs({"_": fi})[0][1:]])
     ra = _td_bs(f"Hồi quy logistic theo quy tắc chọn phương pháp của SAP — OR của {_don_vi_x_bs(_cau_hinh_bs(tt))}; n = "
-                f"{_so_g6(b.get('n'))}") + _bang_md(["Phương pháp", "OR hiệu chỉnh", "95% CI", "p"], hang)
+                f"{_so_g6(b.get('n'))}") + _bang_md(["Phương pháp", _cot_or_bs(tt), "95% CI", "p"], hang)
     ra += [f"Quy tắc chọn phương pháp: {_so_g6(b.get('so_bien_co_epv'))} trường hợp trên {_so_g6(b.get('so_tham_so'))} tham số, "
            f"tức {_le_g6(b.get('epv'), 1)} (ngưỡng {_so_g6(b.get('nguong_epv'))}); tách biệt hoàn toàn: "
            f"{'có' if b.get('tach_biet') else 'không'} {NHAN_DOI_CHIEU_G6}  ", ""]
@@ -6791,7 +6815,7 @@ def _khoi_bs_trong_so(b: dict, tt: dict, gate: str) -> list[str]:
     s = b.get("svyolr")
     if isinstance(s, dict):
         ra += _td_bs(f"Hồi quy thứ tự có trọng số khảo sát — OR của {_don_vi_x_bs(_cau_hinh_bs(tt))}") + _bang_md(
-            ["Ước lượng", "OR hiệu chỉnh", "95% CI", "p"], _hang_ul_bs({str(_cau_hinh_bs(tt).get("x", "?")): s}))
+            ["Ước lượng", _cot_or_bs(tt), "95% CI", "p"], _hang_ul_bs({str(_cau_hinh_bs(tt).get("x", "?")): s}))
     g = b.get("gioi_han_bo_ve")
     if isinstance(g, dict):
         if g.get("trang_thai") == "da_tinh":
@@ -6996,7 +7020,8 @@ def _khoi_uoc_luong_g6(tt: dict, nguon: str, tien_to: str = "G6", chinh: Optiona
     if vai_phu and (mo_ta := _dong_mo_ta_bien_g6(tt)):
         s3 += ["", *mo_ta]
     if isinstance(tt.get("ordinal"), dict):
-        s3 += _bang_mo_hinh_g6(f"Hồi quy thứ tự (G6, `{tien_to}_table4_ordinal.txt`)", tt["ordinal"])
+        s3 += _bang_mo_hinh_g6(f"Hồi quy thứ tự (G6, `{tien_to}_table4_ordinal.txt`)", tt["ordinal"],
+                               _khong_hiep_bien_g6(tt))
         dvi = (tt["ordinal"].get("don_vi_phoi_nhiem") or {}) if isinstance(tt["ordinal"].get("don_vi_phoi_nhiem"),
                                                                              dict) else {}
         if dvi.get("dien_giai"):

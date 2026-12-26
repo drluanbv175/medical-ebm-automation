@@ -54,6 +54,10 @@ Trước bản vá có bốn chỗ hở:
    - Chỉ chạy trên dữ liệu ĐÃ KHOÁ (G5), kiểm bằng đúng hàm của cổng.
    - Không bao giờ dùng cờ ghi đè cổng.
    - Kết quả ghi vào `G6_SAP_ket_qua.json` / `.md`, nhật ký từng phân tích ở `G6_SAP_nhat_ky/`.
+   - `G6_SAP_ket_qua.md` là trang mở đầu tiên: mỗi phân tích một dòng có ước lượng, khoảng tin cậy và p, kể cả phân tích bổ sung (26/12/2026). Phân tích phụ hoặc nhóm nhỏ có p mà ngoài họ hiệu chỉnh SAP §8 mang nhãn *thăm dò*, kể cả yếu tố nhiều mức báo nhiều p; p của chẩn đoán mô hình không tính. Ô quá dài được cắt ở ranh giới một ý và nói rõ còn nữa.
+   - Ô mở đầu bằng tỷ số, hệ số hay hiệu số thì đứng tên biến mà con số nói tới (`x`: PR hiệu chỉnh …); nhãn từ điển ở dòng *Biến* dưới bảng. Đề tài khảo sát nhiều yếu tố lấy yếu tố đầu làm `group`, thiếu tên thì người đọc tưởng đó là hiệu ứng chính. Tỷ lệ, chỉ số đo lường và câu tóm không mang tên biến.
+   - Chỉ mục và trang kết quả là bản làm việc nội bộ: số đếm nhỏ chưa che. Số gửi ra ngoài lấy từ bản thảo G7.
+   - Bảng đầy đủ của phân tích bổ sung nằm ở `<gate>_ket_qua.md`, dựng bằng cùng hàm với bản thảo G7; số nguyên văn ở cuối trang và ở `<gate>_analysis_summary.json`. Loại phân tích bổ sung mới phải có mặt ở `phan_tich_sap_bo_sung.TOM_CHI_MUC` và `run_g7_auto.KHOI_BO_SUNG_G7` (test khoá).
 5. **Xem lại**: `python3 tools/chay_sap_g6.py ket-qua --study <mã>`.
 
 ## Quy tắc định trước của SAP — khoá đặc tả (23/12/2026)

@@ -17,12 +17,13 @@ Tính cho TỪNG thang/tiểu thang (một nhóm cột mục):
   - ICC test–retest trên điểm tổng (tuỳ chọn: --lap-lai + --khoa-id): ICC(2,1) — mô hình hai
     chiều ngẫu nhiên, đồng thuận tuyệt đối, một lần đo — kèm KTC 95% theo Shrout & Fleiss.
 
-Ngưỡng diễn giải — CHỈ dùng nguồn đã tra PubMed (28/09/2026):
+Ngưỡng diễn giải — CHỈ dùng nguồn đã tra PubMed (28/09/2026; toàn văn Terwee 2007 đối chiếu 26/12/2026):
   - ICC: Koo & Li 2016 (PMID 27330520, doi:10.1016/j.jcm.2016.02.012): <0,5 kém · 0,5–0,75 vừa ·
     0,75–0,9 tốt · >0,9 rất tốt, xếp theo KTC 95% (nêu trong tóm tắt bài).
-  - α 0,70–0,95 và sàn/trần >15% người trả lời: Terwee 2007 (PMID 17161752,
-    doi:10.1016/j.jclinepi.2006.03.012). Con số KHÔNG nằm trong tóm tắt ⇒ in kèm nhãn
-    [CẦN ĐỐI CHIẾU NGUYÊN VĂN] — bác sĩ đối chiếu bảng tiêu chí trong bài trước khi trích.
+  - α 0,70–0,95 (mục 3 của bài, với điều kiện đã phân tích nhân tố) và sàn/trần >15% người trả
+    lời (mục 8): Terwee 2007 (PMID 17161752, doi:10.1016/j.jclinepi.2006.03.012).
+  - α > 0,95: COSMIN 2018 (PMID 29435801, doi:10.1007/s11136-018-1798-3, Bảng 1 chú thích e) giữ
+    ngưỡng ≥ 0,70 và bỏ cận trên khi thẩm định thang đã có; cận 0,95 chỉ dùng lúc phát triển thang.
   - Tương quan mục–tổng: KHÔNG đặt ngưỡng (chưa có nguồn đã xác minh) — chỉ xếp tăng dần để
     hội đồng chuyên gia xem mục yếu nhất trước.
   Phương pháp tính ICC(2,1) và KTC: Shrout & Fleiss 1979 (PMID 18839484,
@@ -59,7 +60,8 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from scipy import stats  # noqa: E402
 
-NGUON_TERWEE = "Terwee 2007, PMID 17161752 [CẦN ĐỐI CHIẾU NGUYÊN VĂN]"
+NGUON_TERWEE = "Terwee 2007, PMID 17161752"
+NGUON_COSMIN = "COSMIN 2018, PMID 29435801"
 NGUON_KOO_LI = "Koo & Li 2016, PMID 27330520"
 NGUON_SHROUT_FLEISS = "Shrout & Fleiss 1979, PMID 18839484"
 ALPHA_THAP, ALPHA_CAO = 0.70, 0.95
@@ -229,7 +231,8 @@ def phan_tich_thang(
         if alpha < ALPHA_THAP:
             kq["canh_bao"].append(f"α = {alpha:.3f} < {ALPHA_THAP} ({NGUON_TERWEE})")
         elif alpha > ALPHA_CAO:
-            kq["canh_bao"].append(f"α = {alpha:.3f} > {ALPHA_CAO} — có thể thừa mục ({NGUON_TERWEE})")
+            kq["canh_bao"].append(f"α = {alpha:.3f} > {ALPHA_CAO} — có thể thừa mục ({NGUON_TERWEE}); cận trên này chỉ "
+                                  f"áp khi phát triển thang, không áp khi thẩm định thang đã có ({NGUON_COSMIN})")
     r_mt = tuong_quan_muc_tong(x) if n > 2 else [float("nan")] * k
     alpha_bo = [cronbach_alpha(np.delete(x, j, axis=1)) if k > 2 else float("nan") for j in range(k)]
     kq["muc"] = sorted(

@@ -36,6 +36,11 @@
 # 2026-11-22: thêm python-pptx 1.0.2 (+ phụ thuộc XlsxWriter 3.2.9; lxml, pillow, typing_extensions đã có) cho
 # tệp trình chiếu của gói bảo vệ đề cương — đúng bản đang cài trong venv đã chạy test (`pip show`), `pip check` sạch.
 #
+# 2026-12-26: vá bảo mật pypdf 6.21.4→7.4.2. GHSA-vxwm-8m4v-3m2w (mức cao) đã vá từ 7.2.0, nhưng dự án pypdf công bố thêm
+# sáu lỗi còn trong 7.2.0, vá lần lượt ở 7.3.1, 7.4.0, 7.4.1 và 7.4.2 ⇒ lên thẳng 7.4.2. Cách làm: chép venv Mac ra bản thử,
+# gỡ gói ngoài khoá để freeze trùng file này, rồi cài wheel 7.4.2; freeze trước/sau lệch đúng 1 dòng, `pip check` sạch.
+# Dòng 7.x viết lại phần rút chữ, nên đã so chữ rút của 697 PDF giữa hai bản trước khi nâng (số đo ở mô tả PR).
+#
 # Không sửa tay file này — luôn sinh lại bằng `pip freeze` để đảm bảo khớp thật với
 # venv đã chạy test, không phải liệt kê tay dễ lệch.
 
@@ -105,7 +110,7 @@ pydeck==0.9.2
 Pygments==2.20.0
 PyJWT==2.15.1
 pyparsing==3.3.2
-pypdf==6.21.4
+pypdf==7.4.2
 pytest==9.1.0
 python-dateutil==2.9.0.post0
 python-docx==1.2.0

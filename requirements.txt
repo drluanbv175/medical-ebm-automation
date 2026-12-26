@@ -44,7 +44,7 @@ wiley-tdm>=1.2.0
 # theo đúng thói quen của dự án (không dựa vào phụ thuộc bắc cầu ngầm).
 beautifulsoup4>=4.12.0
 lxml>=5.0.0
-pypdf>=6.21.4  # vá bảo mật 02/10/2026 (Dependabot: 8 cảnh báo high đến 6.19.0; trước đó PYSEC-2026-3655/3656/3910–3913)
+pypdf>=7.4.2  # vá bảo mật 26/12/2026 (GHSA-vxwm-8m4v-3m2w và sáu lỗi vá ở 7.3.1–7.4.2; trước đó >=6.21.4 từ 02/10/2026)
 
 # Hệ nhập liệu cục bộ theo từ điển G5 (tools/nhap_lieu_cuc_bo_web.py, 23/11/2026) — giao diện web chỉ 127.0.0.1.
 # Flask 3.1.3 + Werkzeug 3.1.9 đã có sẵn trong requirements.lock.txt; khai trực tiếp ở đây (không dựa phụ thuộc ngầm).
