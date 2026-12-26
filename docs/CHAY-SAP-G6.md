@@ -124,7 +124,7 @@ Mẫu câu cho phần còn lại của nhóm (26/12/2026):
 
 > Quy tắc áp cho cả tử số và phần còn lại của nhóm: khi một trong hai dưới 5 người thì che số đếm, tỷ lệ và khoảng tin cậy đi kèm.
 
-Cân nhắc trước khi chọn câu này: kết cục có tỷ lệ cao thì nhóm nhỏ hầu như luôn bị ẩn. Với tỷ lệ 85%, nhóm 20 người có khoảng 79% khả năng còn lại 1 đến 4 người, nhóm 50 người còn khoảng 11%.
+Cân nhắc trước khi chọn câu này: kết cục có tỷ lệ cao thì nhóm nhỏ thường bị ẩn. Với tỷ lệ 85%, nhóm 20 người có khoảng 79% khả năng còn lại 1 đến 4 người, nhóm 50 người còn khoảng 11%. Vì vậy nên định trước luôn cách gộp nhóm nhỏ.
 
 Chỗ không giấu được bằng cách nào (ví dụ hai ô nhỏ có tổng đã in ở bảng khác) thì bản thảo có ô `[CẦN CHỦ NHIỆM QUYẾT — quy tắc công bố ô nhỏ: …]`. Nhật ký `G7_CHE_O_NHO_<mã>.json` ghi ô nào bị gộp hay che và câu SAP làm căn cứ, không ghi số thật.
 
