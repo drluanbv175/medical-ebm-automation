@@ -82,6 +82,9 @@ import so_lieu_kem as SLK  # noqa: E402 — tệp số liệu đi kèm: một n�
 
 KHOA_TEP = SLK.KHOA_TEP
 CAN_KIEM = "Cần bác sĩ kiểm chứng."
+#: 26/12/2026: trang kết quả in cả ô rất ít người; ai chép thẳng từ đây ra báo cáo thì quy tắc che ô nhỏ không được áp
+NOI_BO = ("Bản làm việc nội bộ: số đếm nhỏ ở đây chưa được che. Số gửi ra ngoài lấy từ bản thảo G7, nơi quy tắc công "
+          "bố của SAP được áp.")
 Z = 1.959963984540054
 TEN_RE = re.compile(r"^[A-Za-z.][A-Za-z0-9_]*$")
 #: mã gán cho người thiếu mã cụm — run_stats_analysis và cầu nối SPSS/R nhận ra người thiếu mã bằng tiền tố này
@@ -2372,9 +2375,248 @@ def tinh(study: str, loai: str, ch: Dict[str, Any], loc: Optional[str], gate: st
     return kq, int(len(df)), man
 
 
-def md_ket_qua(study: str, gate: str, loai: str, kq: Dict[str, Any]) -> str:
-    dong = [f"# Kết quả phân tích bổ sung theo SAP — {study} · {gate}", "", f"- Loại: `{loai}`", ""]
-    dong += ["```json", json.dumps(kq, ensure_ascii=False, indent=1)[:20000], "```", "", CAN_KIEM]
+# ─────────────────── ước lượng của phân tích bổ sung trong chỉ mục SAP (26/12/2026) ───────────────────
+# Chỉ mục là trang người nghiên cứu mở đầu tiên. Phân tích bổ sung từng chỉ để lại TÊN các khoá ở đó: cột ước lượng
+# trống, biểu đồ thiếu dòng, và phân tích phụ có p không được dán nhãn thăm dò (nhãn tính từ p của chỉ mục). Mỗi loại
+# dưới đây lấy đúng ước lượng mà bản thảo (`run_g7_auto.KHOI_BO_SUNG_G7`) trình bày.
+def _vi(x: Any, cs: int = 2) -> str:
+    return f"{float(x):.{cs}f}".replace(".", ",") if isinstance(x, (int, float)) and math.isfinite(x) else "—"
+
+
+def _dong_cm(nhan: str, x: Any, kieu: str = "ty_so", **them: Any) -> List[Dict[str, Any]]:
+    """Một dòng ước lượng; [] khi không có số. `kieu`: ty_so · phan_tram (0–1) · chenh · he_so. `phu`: dòng đi kèm,
+    không phải ước lượng chính. `ve: False`: tỷ số của một phép so khác, không đứng chung biểu đồ với phơi nhiễm.
+    `thuoc_do`: tên thước đo trên biểu đồ khi nhãn còn kèm cách ước lượng."""
+    if not isinstance(x, dict) or x.get("uoc_luong") is None:
+        return []
+    return [{"nhan": nhan, "kieu": kieu, "uoc_luong": x["uoc_luong"], "ci_95": x.get("ci_95"), "p": x.get("p"), **them}]
+
+
+def moi_don_vi(k: Any) -> str:
+    """« (mỗi k đơn vị)» — ước lượng của phơi nhiễm đo bằng số không đọc được khi thiếu k."""
+    if isinstance(k, bool) or not isinstance(k, (int, float)) or k == 1:
+        return ""
+    return f" (mỗi {_vi(k, 0 if float(k).is_integer() else 2)} đơn vị)"
+
+
+def _nhan_or(ch: Dict[str, Any], ten: str = "OR chung", dv: bool = True) -> str:
+    return f"{ten} {'hiệu chỉnh' if ch.get('covariates') else 'thô'}{moi_don_vi(ch.get('x_don_vi')) if dv else ''}"
+
+
+def _cm_thu_tu(b: Dict[str, Any], ch: Dict[str, Any]) -> tuple:
+    bt = b.get("bien_the")
+    nhan = _nhan_or(ch, dv=bt not in ("rcs", "phan_vi"))  # so hai phân vị hoặc hai nhóm: không theo đơn vị
+    if bt == "rcs":
+        ra = _dong_cm(f"{nhan}, phân vị 75 so với phân vị 25", b.get("or_p75_so_p25"), ve=False)
+        return ra + ([{"nhan": "phi tuyến", "kieu": "p", "p": b["p_phi_tuyen"], "phu": True}]
+                     if b.get("p_phi_tuyen") is not None else []), None
+    if bt == "phan_vi":
+        return [h for i, (k, x) in enumerate((b.get("nhom_phan_vi") or {}).items())
+                for h in _dong_cm(f"{nhan}, {k}" if not i else k, x, ve=False)], None
+    if bt == "trong_cum":
+        return _dong_cm(f"{nhan} trong cùng cụm", b.get("x_trong_cum"), thuoc_do=nhan) + _dong_cm(
+            "giữa các cụm", b.get("x_giua_cum"), phu=True), None
+    if bt == "tuong_tac":
+        hai = [moi_don_vi(ch.get(k)).strip(" ()") for k in ("x_don_vi", "z_don_vi")]
+        return _dong_cm("tương tác, tỷ số của hai OR" + (f" ({hai[0]} của {ch.get('x')}, {hai[1]} của {ch.get('z')})"
+                                                         if all(hai) else ""), b.get("tuong_tac"), ve=False), None
+    if bt == "anh_huong":
+        return [h for x in (b.get("x_bo_anh_huong") or {}).values()
+                for h in _dong_cm(f"{nhan}, bỏ {b.get('so_bo')} quan sát ảnh hưởng", x, thuoc_do=nhan)], None
+    x, bien, ra = b.get("x") or {}, str(ch.get("x")), []
+    tc = (b.get("tham_chieu") or {}).get(bien)
+    for i, (k, v) in enumerate(x.items()):
+        muc = k[len(bien) + 1:] if ch.get("x_phan_loai") and k.startswith(f"{bien}_") else ""
+        ten = nhan if not muc else (f"{nhan}, " if not i else "") + f"mức {muc}" + (
+            f" so với mức {tc}" if tc is not None and not i else "")
+        ra += _dong_cm(ten, v, **({"ve": False} if bt == "yeu_to" else {}))
+    mi = b.get("mi")
+    if isinstance(mi, dict) and len(mi.get("x") or {}) == 1 and mi.get("so_dong_co_thieu") != 0:
+        ra += _dong_cm(f"gán đa trị m = {mi.get('so_lan_gan')}", next(iter(mi["x"].values())), phu=True,
+                       gan_da_tri=mi.get("so_lan_gan"))
+    return ra, None
+
+
+def _cm_ppo(b: Dict[str, Any], ch: Dict[str, Any]) -> tuple:
+    ra = []
+    for k, x in (b.get("theo_nguong") or {}).items():
+        ten, _, ng = str(k).partition("@")
+        if ten == str(ch.get("x")) or ten.startswith(f"{ch.get('x')}_"):
+            nhan = "mọi ngưỡng" if ng == "chung" else ng.replace(">", " > ")
+            ra += _dong_cm((f"{_nhan_or(ch, 'OR')}, " if not ra else "") + nhan,
+                           {"uoc_luong": x.get("or"), "ci_95": x.get("ci_95")}, ve=False)
+    return ra, None
+
+
+def _cm_firth(b: Dict[str, Any], ch: Dict[str, Any]) -> tuple:
+    firth = b.get("quy_tac") == "firth"
+    x = b.get("firth" if firth else "hop_ly_cuc_dai") or {}
+    ten = "phạt Firth" if firth else "hợp lý cực đại"
+    ra = _dong_cm(f"{_nhan_or(ch, 'OR', dv=False)}, {ten}{moi_don_vi(ch.get('x_don_vi'))}", x,
+                  thuoc_do=_nhan_or(ch, "OR"))
+    return ra, None if ra else f"{ten}: {x.get('loi') or 'không có ước lượng'}"
+
+
+def _cm_trong_so(b: Dict[str, Any], ch: Dict[str, Any]) -> tuple:
+    """Tỷ lệ nằm ở khoá `p` của nguồn (tỷ lệ có trọng số, không phải giá trị p) — chép sang `uoc_luong`."""
+    t, g, q = b.get("ty_le_chinh") or {}, b.get("gioi_han_bo_ve") or {}, b.get("quy_tac") or {}
+    ra = _dong_cm(f"{_nhan_or(ch, dv=False)} có trọng số khảo sát{moi_don_vi(ch.get('x_don_vi'))}", b.get("svyolr"),
+                  thuoc_do=_nhan_or(ch))
+    ra += _dong_cm(f"tỷ lệ {'có' if b.get('phan_tich_chinh_muc_tieu_1') == 'co_trong_so' else 'không'} trọng số",
+                   {"uoc_luong": t.get("p"), "ci_95": [t.get("thap"), t.get("cao")]}, "phan_tram")
+    if b.get("che_do") == "gioi_han_bo_ve":
+        return ra, (f"tính cả người bỏ về: từ {_vi(100 * g['thap'], 1)}% tới {_vi(100 * g['cao'], 1)}%"
+                    if g.get("trang_thai") == "da_tinh" else "chưa tính được giới hạn người bỏ về")
+    return ra, None if q.get("kich_hoat") else "quy tắc trọng số không kích hoạt"
+
+
+def _cm_trung_gian(b: Dict[str, Any], ch: Dict[str, Any]) -> tuple:
+    u = b.get("uoc_luong") or {}
+    dau = f"tác động gián tiếp{moi_don_vi(ch.get('x_don_vi'))}"
+    return [h for i, (k, ten) in enumerate((("acme", dau), ("ade", "trực tiếp"), ("tong", "chung")))
+            for h in _dong_cm(ten, u.get(k), "chenh", **({"phu": True} if i else {}))], None
+
+
+def _cm_ty_le(nhan: str, x: Dict[str, Any], tu: str, mau: str, ci: str = "ci_95") -> List[Dict[str, Any]]:
+    if x.get(mau) is None:
+        return []
+    ghi = {"ghi": x["ly_do_nguong"]} if x.get("ly_do_nguong") else {}
+    if x.get("chi_dem") or x.get("ty_le") is None:
+        return [{"nhan": nhan, "kieu": "dem", "tu": x.get(tu), "mau": x[mau], **ghi}]
+    return _dong_cm(nhan, {"uoc_luong": x["ty_le"], "ci_95": x.get(ci)}, "phan_tram", tu=x.get(tu), mau=x[mau], **ghi)
+
+
+def _cm_bang_cheo(b: Dict[str, Any], ch: Dict[str, Any]) -> tuple:
+    if b.get("loai") != "mot_chieu":
+        return [], f"bảng {len(b.get('muc_hang') or [])} × {len(b.get('muc_cot') or [])}, n = {b.get('N')}"
+    return [], "; ".join([f"n = {b.get('N')}", *(
+        f"mức {x.get('muc')}: {_vi(100 * x['ty_le'], 1)}%" for x in b.get("muc") or [] if x.get("ty_le") is not None)])
+
+
+def _cm_phan_bo(b: Dict[str, Any], ch: Dict[str, Any]) -> tuple:
+    ds = b.get("bien") or {}
+    cham = [k for k, x in ds.items() if x.get("han_che_do_luong")]
+    dau = "; ".join(f"{k} trung bình {_vi(x.get('tb'))} (độ lệch chuẩn {_vi(x.get('dlc'))})" for k, x in ds.items()) \
+        if len(ds) <= 2 else f"{len(ds)} biến"
+    nguong = f"{_vi(b.get('nguong_san_tran_pct'), 0)}%"
+    return [], dau + (f"; chạm sàn hoặc trần trên {nguong}: {', '.join(cham)}" if cham else
+                      f"; không biến nào chạm sàn hoặc trần trên {nguong}")
+
+
+def _cm_tin_cay(b: Dict[str, Any], ch: Dict[str, Any]) -> tuple:
+    a = {k: x["alpha"] for k, x in (b.get("thang") or {}).items() if x.get("alpha") is not None}
+    return [], "Cronbach α: " + "; ".join(f"{k} {_vi(v)}" for k, v in a.items()) if a else "không thang nào tính được α"
+
+
+def _cm_vif(b: Dict[str, Any], ch: Dict[str, Any]) -> tuple:
+    g, v = b.get("gvif") or {}, b.get("vif") or {}
+    # biến phân loại đã có GVIF thì không lấy VIF của từng biến giả (phụ thuộc nhóm tham chiếu)
+    so = {k: x for k, x in v.items() if not any(k == f or k.startswith(f"{f}_") for f in g)}
+    phan = []
+    for ten, ds in (("GVIF lớn nhất", {k: x["gvif"] for k, x in g.items()}),
+                    (f"VIF lớn nhất{' của biến còn lại' if g else ''}", so)):
+        if ds:
+            m = max(ds, key=ds.__getitem__)
+            phan.append(f"{ten} {_vi(ds[m])} ({m})")
+    return [], "; ".join(phan) or "không tính được"
+
+
+def _cm_chan_doan(b: Dict[str, Any], ch: Dict[str, Any]) -> tuple:
+    h = b.get("hieu_chuan") or {}
+    return [{"nhan": f"Box–Tidwell {x.get('bien')}", "kieu": "p", "p": x.get("p"), "phu": True, "chan_doan": True}
+            for x in b.get("tuyen_tinh") or [] if x.get("p") is not None], (
+        f"hiệu chuẩn lệch trung bình {_vi(100 * h['lech_trung_binh'], 1)} điểm phần trăm"
+        if h.get("lech_trung_binh") is not None else None)
+
+
+def _cm_dong_thuan(b: Dict[str, Any], ch: Dict[str, Any]) -> tuple:
+    tl = [x["ty_le"] for x in (b.get("truong") or {}).values() if x.get("ty_le") is not None]
+    return [], (f"đồng thuận từ {_vi(100 * min(tl), 1)}% tới {_vi(100 * max(tl), 1)}% ở {len(tl)} trường, "
+                f"{b.get('n_cap')} cặp") if tl else "không trường nào tính được"
+
+
+def _cm_poisson(b: Dict[str, Any], ch: Dict[str, Any]) -> tuple:
+    """PR của phơi nhiễm trong mô hình đã chia nhóm: phơi nhiễm bị chia thì mỗi nhóm một dòng so với nhóm thấp nhất."""
+    m, g = b.get("chia_nhom") or {}, str(ch.get("group"))
+    ten = (m.get("nhom_bien") or {}).get(f"{g}_q")
+    nhan, ra = _nhan_or(ch, "PR"), []
+    for x in m.get("results") or []:
+        v = str(x.get("variable"))
+        if v in (ten or [g]):
+            muc = f"nhóm {v[len(g) + 3:]}" + ("" if ra else " so với nhóm 1") if ten else ""
+            ra += _dong_cm(muc if ra else nhan + (f", {muc}" if muc else ""),
+                           {"uoc_luong": x.get("PR_adj"), "ci_95": x.get("CI_95"), "p": x.get("p")},
+                           **({"ve": False} if ten else {}))
+    return ra, f"{b.get('so_nhom')} nhóm thay cho đường thẳng, n = {b.get('n_ca_du')}"
+
+
+def _cm_don_bien(b: Dict[str, Any], ch: Dict[str, Any]) -> tuple:
+    yt = b.get("yeu_to") or {}
+    hong = [k for k, x in yt.items() if x.get("loi")]
+    return [], f"{len(yt)} yếu tố, mỗi yếu tố một phép so riêng" + (
+        f"; không tính được: {', '.join(hong)}" if hong else "")
+
+
+#: loại phân tích bổ sung → (các dòng ước lượng, câu tóm khi không có một con số đại diện). Phủ đủ `LOAI` (test khoá).
+TOM_CHI_MUC: Dict[str, Callable[[Dict[str, Any], Dict[str, Any]], tuple]] = {
+    "thu_tu": _cm_thu_tu, "ppo": _cm_ppo, "firth": _cm_firth, "trong_so": _cm_trong_so, "trung_gian": _cm_trung_gian,
+    "hon_hop": lambda b, ch: (_dong_cm(f"{_nhan_or(ch)}, hệ số chặn ngẫu nhiên theo cụm", b.get("x"),
+                                       thuoc_do=_nhan_or(ch)), None),
+    "tuong_quan": lambda b, ch: (_dong_cm("Spearman ρ" + (f" với {ch.get('y')}" if ch.get("y") else ""), {
+        **(b.get("spearman") or {}), "uoc_luong": (b.get("spearman") or {}).get("rho")}, "he_so"), None),
+    "dap_ung": lambda b, ch: (_cm_ty_le("đáp ứng chung", (b.get("ty_le") or {}).get("dap_ung_chung") or {},
+                                        "tu", "mau"), None),
+    "ty_le_khau": lambda b, ch: ([h for x in b.get("khau") or []
+                                  for h in _cm_ty_le(str(x.get("nhan")), x, "n", "N")], None),
+    "ty_le_huu_han": lambda b, ch: (_cm_ty_le("tỷ lệ, hiệu chỉnh quần thể hữu hạn", b, "k", "n", "ci_95_fpc"), None),
+    "ty_le_theo_muc": lambda b, ch: ([], f"tỷ lệ theo từng mức của {len(b.get('bien') or {})} biến"),
+    "so_sanh_hai_nhom": lambda b, ch: ([], "; ".join(
+        f"{x.get('nhan')} n = {x.get('n')}" for x in (b.get("nhom") or {}).values()) + " (mô tả)"),
+    "poisson_chia_nhom": _cm_poisson, "bang_cheo": _cm_bang_cheo, "phan_bo_diem": _cm_phan_bo, "tin_cay": _cm_tin_cay,
+    "vif": _cm_vif, "chan_doan_logistic": _cm_chan_doan, "dong_thuan": _cm_dong_thuan, "don_bien": _cm_don_bien,
+}
+
+
+def tom_chi_muc(loai: Any, b: Any, ch: Any = None) -> Dict[str, Any]:
+    """{"dong", "chu", "co_p"} của một phân tích bổ sung cho chỉ mục SAP. `co_p`: phân tích báo p của một phép so (p của
+    chẩn đoán mô hình không tính) ⇒ phân tích phụ, nhóm nhỏ như vậy phải mang nhãn thăm dò khi SAP không hiệu chỉnh."""
+    if loai not in TOM_CHI_MUC or not isinstance(b, dict) or b.get("khong_chay"):
+        return {"dong": [], "chu": None, "co_p": False}
+    dong, chu = TOM_CHI_MUC[loai](b, ch if isinstance(ch, dict) else {})
+    p = [x.get("p") for x in dong if not x.get("chan_doan")]
+    if loai == "don_bien":
+        p += [(x.get("kiem_dinh") or {}).get("p") for x in (b.get("yeu_to") or {}).values()]
+    return {"dong": dong, "chu": chu, "co_p": any(isinstance(v, (int, float)) for v in p)}
+
+
+def _bang_doc_duoc(gate: str, loai: str, kq: Dict[str, Any], dac_ta: Optional[Dict[str, Any]]) -> List[str]:
+    """Bảng kết quả cho người đọc, dựng bằng CÙNG hàm với bản thảo (`run_g7_auto.KHOI_BO_SUNG_G7`) nên trang kết quả và
+    bản thảo không thể in hai số khác nhau. Bỏ nhãn đối chiếu của bản nháp, cảnh báo của G6 viết thành câu."""
+    import chuan_trinh_bay as CTB  # noqa: PLC0415
+    import run_g7_auto as G7  # noqa: PLC0415 — mô-đun lớn, chỉ nạp khi ghi trang
+
+    if isinstance(kq.get("khong_chay"), dict):
+        return [f"Không chạy, theo điều kiện SAP định trước: {kq['khong_chay'].get('ly_do')}.", ""]
+    tt = json.loads(json.dumps({"loai_bo_sung": loai, "bo_sung": kq, "dac_ta_phan_tich": dac_ta or {}}))
+    ra = []
+    for d in G7.hien_so_g6(G7._khoi_bo_sung_g6(tt, f"{gate}_analysis_summary.json", gate)):
+        s = d.replace(G7.NHAN_DOI_CHIEU_G6, "").rstrip()
+        if s != d.rstrip() and not s.startswith(("|", "*")) and (s[-1:].isalnum() or s[-1:] in "`)%»"):
+            s += "."  # câu bỏ nhãn đối chiếu thì kết bằng dấu chấm
+        ra.append(re.sub(r"^\[CẦN THỐNG KÊ VIÊN — G6 (cảnh báo|báo lỗi|không tính được)([^:]*): (.*)\]$",
+                         lambda m: f"*{CTB.hoa_dau(m.group(1))}{m.group(2)}:* {m.group(3)}", s))
+    return ra
+
+
+def md_ket_qua(study: str, gate: str, loai: str, kq: Dict[str, Any], dac_ta: Optional[Dict[str, Any]] = None) -> str:
+    """26/12/2026: trang này từng chỉ có một khối JSON, cắt ở ký tự 20.000 mà không báo — người đọc không có bảng nào,
+    và số nằm sau chỗ cắt thì bản diễn giải G6.5 không truy được về tệp."""
+    dong = [f"# Kết quả phân tích bổ sung theo SAP — {study} · {gate}", "", f"- Loại: `{loai}`", f"- {NOI_BO}", ""]
+    try:
+        dong += _bang_doc_duoc(gate, loai, kq, dac_ta)
+    except Exception as e:  # noqa: BLE001 — số đã tính xong; trang không dựng được bảng không được làm hỏng lượt chạy
+        dong += [f"Chưa dựng được bảng cho loại này ({type(e).__name__}: {e}); số nguyên văn ở dưới.", ""]
+    dong += ["## Số nguyên văn", "", "```json", json.dumps(kq, ensure_ascii=False, indent=1), "```", "", CAN_KIEM]
     return "\n".join(dong) + "\n"
 
 
@@ -2396,7 +2638,7 @@ def chay(study: str, gate: str, loai: str, ch: Dict[str, Any], loc: Optional[str
                          "sap_version": man.get("sap_version")},
            "disclaimer": CAN_KIEM}
     _ghi(d / f"{gate}_analysis_summary.json", json.dumps(tom, ensure_ascii=False, indent=1))
-    _ghi(d / f"{gate}_ket_qua.md", md_ket_qua(study, gate, loai, kq))
+    _ghi(d / f"{gate}_ket_qua.md", md_ket_qua(study, gate, loai, kq, tom["dac_ta_phan_tich"]))
     print(f"✓ {loai}: {d / f'{gate}_ket_qua.md'}\n{CAN_KIEM}")
     return 0
 

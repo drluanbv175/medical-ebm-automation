@@ -197,6 +197,9 @@ def _vao_tien_trinh(monkeypatch, goc: Path, d: Path):
 
 def test_chay_tron_sap_ghi_chi_muc(tmp_path, monkeypatch):
     d = _de_tai(tmp_path)
+    td = d / "G5_REDCap_dictionary_SAP.csv"
+    td.write_text(td.read_text(encoding="utf-8").replace("cho,f,text,cho", "cho,f,text,Biến mẫu (đơn vị)"),
+                  encoding="utf-8", newline="\n")
     _dac_ta(d)
     goi = _vao_tien_trinh(monkeypatch, tmp_path, d)
     with contextlib.redirect_stdout(io.StringIO()):
@@ -212,6 +215,11 @@ def test_chay_tron_sap_ghi_chi_muc(tmp_path, monkeypatch):
     assert not [x for lenh in goi for x in lenh if x.startswith("--i-confirm")]
     md = (d / CS.TEP_KQ_MD).read_text(encoding="utf-8")
     assert "Chờ thống kê viên làm tay" in md and "chưa có RCS" in md
+    # 26/12/2026: ô ước lượng nói rõ con số là của biến nào, kèm nhãn từ điển
+    assert {x["id"]: x.get("bien") for x in cm["phan_tich"]} == {"chinh": "cho", "dn_tu": "cho", "ty_le": None,
+                                                                 "spline": None}
+    assert cm["nhan_bien"] == {"cho": "Biến mẫu (đơn vị)"} and "`cho`: Biến mẫu (đơn vị)." in md
+    assert md.count("| `cho`: OR chung hiệu chỉnh ") == 2
 
 
 def test_chay_tu_choi_chua_duyet_va_chua_khoa(tmp_path, monkeypatch):

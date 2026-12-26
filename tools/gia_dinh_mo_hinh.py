@@ -101,6 +101,11 @@ def _so(x: Optional[float], le: int = 4) -> str:
     return "—" if x is None else f"{x:.{le}f}".rstrip("0").rstrip(".").replace(".", ",")
 
 
+def _chu_p(p: Optional[float]) -> str:
+    """26/12/2026: tóm tắt G6 làm tròn p bốn chữ số nên p rất nhỏ thành 0 và bảng giả định in «p = 0»."""
+    return "p < 0,001" if p is not None and p < 0.001 else f"p = {_so(p)}"
+
+
 def _kiem(ho: str, kiem: str, ten: str, ket_qua: str, gia_tri: str = "", xu_ly_can: Optional[str] = None,
           xu_ly_da_chay: Optional[str] = None, ghi_chu: str = "") -> Dict[str, Any]:
     assert ket_qua in KET_QUA
@@ -161,19 +166,19 @@ def _tuyen_tinh(mv: dict) -> List[Dict[str, Any]]:
                         ghi_chu=str(bp.get("loi") or "không có p Breusch–Pagan")))
     elif co_cum:
         ra.append(_kiem("linear", "phuong_sai", "Phương sai sai số không đổi (Breusch–Pagan)", "dat",
-                        f"p = {_so(p_bp)}", ghi_chu="sai số sandwich theo cụm vốn vững với phương sai không đều"))
+                        _chu_p(p_bp), ghi_chu="sai số sandwich theo cụm vốn vững với phương sai không đều"))
     elif p_bp >= NGUONG_P:
         ra.append(_kiem("linear", "phuong_sai", "Phương sai sai số không đổi (Breusch–Pagan)", "dat",
-                        f"p = {_so(p_bp)}"))
+                        _chu_p(p_bp)))
     else:
         hc3 = gd.get("hc3")
         ra.append(_kiem("linear", "phuong_sai", "Phương sai sai số không đổi (Breusch–Pagan)", "vi_pham",
-                        f"p = {_so(p_bp)}", "hc3", "hc3" if isinstance(hc3, list) and hc3 else None,
+                        _chu_p(p_bp), "hc3", "hc3" if isinstance(hc3, list) and hc3 else None,
                         "báo kèm β/KTC/p theo HC3"))
     cp = gd.get("chuan_phan_du") if isinstance(gd.get("chuan_phan_du"), dict) else {}
     if _p(cp.get("p")) is not None:
         ra.append(_kiem("linear", "chuan_phan_du", f"Chuẩn phần dư ({cp.get('phuong_phap')})", "thong_tin",
-                        f"p = {_so(_p(cp.get('p')))}", ghi_chu="suy luận OLS vững với lệch chuẩn khi cỡ mẫu lớn"))
+                        _chu_p(_p(cp.get('p'))), ghi_chu="suy luận OLS vững với lệch chuẩn khi cỡ mẫu lớn"))
     return ra + _cum("linear", mv)
 
 
@@ -217,13 +222,13 @@ def _thu_bac(od: dict) -> List[Dict[str, Any]]:
     canh = "; ".join(br.get("canh_bao") or [])
     nguong = _tung_nguong(od)
     if p >= NGUONG_P:
-        return ([_kiem("ordinal", "ty_le_odds", ten, "dat", f"p = {_so(p)}", ghi_chu=canh)] + nguong
+        return ([_kiem("ordinal", "ty_le_odds", ten, "dat", _chu_p(p), ghi_chu=canh)] + nguong
                 + _cum("ordinal", od))
     if nguong:
         can, da, ghi = "or_tung_nguong", "or_tung_nguong" if nguong[0]["ket_qua"] == "thong_tin" else None, canh
     else:
         can, (da, ghi) = "partial_po", _po_tung_phan_da_chay(od, canh)
-    return ([_kiem("ordinal", "ty_le_odds", ten, "vi_pham", f"p = {_so(p)}", can, da, ghi)] + nguong
+    return ([_kiem("ordinal", "ty_le_odds", ten, "vi_pham", _chu_p(p), can, da, ghi)] + nguong
             + _cum("ordinal", od))
 
 
@@ -240,7 +245,7 @@ def _tung_nguong(od: dict) -> List[Dict[str, Any]]:
                       ghi_chu=f"khối không dùng được: {str(k.get('error') or 'không có kết quả')[:200]}")]
     w = [(r.get("variable"), _p((r.get("wald_bang_nhau") or {}).get("p"))) for r in k["results"]]
     return [_kiem("ordinal", "or_tung_nguong", ten, "thong_tin",
-                  "; ".join(f"{v}: mọi ngưỡng bằng nhau p = {_so(x)}" for v, x in w),
+                  "; ".join(f"{v}: mọi ngưỡng bằng nhau {_chu_p(x)}" for v, x in w),
                   ghi_chu="kiểm định chính giữ nguyên ở tỷ số chênh chung, không đổi theo Brant")]
 
 
@@ -276,9 +281,9 @@ def _cox(sv: dict, gan_da_tri: bool = False) -> List[Dict[str, Any]]:
         return [_kiem("cox", "nguy_co_ty_le", ten, "chua_do", ghi_chu=str(sc.get("loi") or "không có p biến nhóm"))]
     loai = ("hiệu chỉnh" if mh is sv.get("adjusted") else "thô") + (", ca đủ dữ liệu" if gan_da_tri else "")
     if p >= NGUONG_P:
-        return [_kiem("cox", "nguy_co_ty_le", ten, "dat", f"p = {_so(p)} (mô hình {loai})")]
+        return [_kiem("cox", "nguy_co_ty_le", ten, "dat", f"{_chu_p(p)} (mô hình {loai})")]
     cach, ghi = _cox_xu_ly_da_chay(sv)
-    k = _kiem("cox", "nguy_co_ty_le", ten, "vi_pham", f"p = {_so(p)} (mô hình {loai})", "cox_thoi_gian",
+    k = _kiem("cox", "nguy_co_ty_le", ten, "vi_pham", f"{_chu_p(p)} (mô hình {loai})", "cox_thoi_gian",
               "cox_thoi_gian" if cach else None, ghi)
     k["cach_da_chay"] = cach  # 07/12/2026: phan_quyet đối chiếu với cách SAP định trước (hop_dong_sap.cach_cox_sap)
     return [k]
@@ -324,7 +329,7 @@ def _tuyen_tinh_logit(pt: Any) -> List[Dict[str, Any]]:
         return [_kiem("logistic", "tuyen_tinh_logit", ten, "chua_do",
                       ghi_chu="; ".join(f"{h.get('bien')}: {h['ly_do']}" for h in tung if h.get("ly_do"))
                       or "tóm tắt không có phép kiểm chung")]
-    gt = f"χ² = {_so(chung.get('chi2'), 3)} (df {chung.get('df')}), p = {_so(p)}"
+    gt = f"χ² = {_so(chung.get('chi2'), 3)} (df {chung.get('df')}), {_chu_p(p)}"
     if p >= NGUONG_P:
         return [_kiem("logistic", "tuyen_tinh_logit", ten, "dat", gt)]
     lech = [str(h.get("bien")) for h in tung if (_p(h.get("p")) or 1.0) < NGUONG_P]
@@ -357,7 +362,7 @@ def _dac_thu(loai: str, dt: dict, tom: dict) -> List[Dict[str, Any]]:
 
         p_q = float(_st.chi2.sf(q, df))
         return [_kiem("meta", "di_biet", "Đồng nhất (kiểm định Q) — mô hình cố định",
-                      "dat" if p_q >= NGUONG_P_Q_GOP else "vi_pham", f"Q = {_so(q, 2)} (df {df}), p = {_so(p_q)}",
+                      "dat" if p_q >= NGUONG_P_Q_GOP else "vi_pham", f"Q = {_so(q, 2)} (df {df}), {_chu_p(p_q)}",
                       ghi_chu="Cochrane Handbook §10.10.2: ngưỡng p 0,10")]
     if loai == "chuoi_thoi_gian":
         rho = _p(dt.get("rho"))
@@ -462,7 +467,7 @@ def _gop_mang_luoi(dt: dict) -> List[Dict[str, Any]]:
         ra.append(_kiem("gop_mang_luoi", "nhat_quan", ten, "chua_do",
                         ghi_chu="mạng lưới không có vòng (bậc tự do giữa thiết kế = 0) — không kiểm được nhất quán"))
     else:
-        gt = f"Q giữa thiết kế = {_so(_p(kn.get('Q_giua')), 2)} (df {kn.get('df_giua')}), p = {_so(pg)}"
+        gt = f"Q giữa thiết kế = {_so(_p(kn.get('Q_giua')), 2)} (df {kn.get('df_giua')}), {_chu_p(pg)}"
         ra.append(_kiem("gop_mang_luoi", "nhat_quan", ten, "dat", gt,
                         ghi_chu="không có bằng chứng không nhất quán — công suất thấp, không chứng minh nhất quán")
                   if pg >= NGUONG_P else
@@ -483,7 +488,7 @@ def _gop_mang_luoi(dt: dict) -> List[Dict[str, Any]]:
     if pq is None:
         ra.append(_kiem("gop_mang_luoi", "khong_dong_nhat", ten, "chua_do", ghi_chu="bậc tự do = 0"))
     else:
-        gt = (f"Q = {_so(_p(kd.get('Q')), 2)} (df {kd.get('df')}), p = {_so(pq)}; τ² = {_so(_p(kd.get('tau2')), 4)}, "
+        gt = (f"Q = {_so(_p(kd.get('Q')), 2)} (df {kd.get('df')}), {_chu_p(pq)}; τ² = {_so(_p(kd.get('tau2')), 4)}, "
               f"I² = {_so(100 * (_p(kd.get('I2')) or 0), 1)}%")
         ra.append(_kiem("gop_mang_luoi", "khong_dong_nhat", ten, "dat" if pq >= NGUONG_P_Q_GOP else "thong_tin", gt,
                         ghi_chu="mô hình hiệu ứng ngẫu nhiên (τ² chung) — không đồng nhất đã vào KTC"))
@@ -507,10 +512,10 @@ def _n_cua_1(dt: dict) -> List[Dict[str, Any]]:
         ra = [_kiem("n_cua_1", "chuan_tb_nguoi", ten, "chua_do", ghi_chu="dưới 3 người hoặc tóm tắt không có "
                                                                           "Shapiro–Wilk")]
     elif p >= NGUONG_P:
-        ra = [_kiem("n_cua_1", "chuan_tb_nguoi", ten, "dat", f"Shapiro–Wilk W = {_so(sw.get('W'), 3)}, p = {_so(p)}")]
+        ra = [_kiem("n_cua_1", "chuan_tb_nguoi", ten, "dat", f"Shapiro–Wilk W = {_so(sw.get('W'), 3)}, {_chu_p(p)}")]
     else:
-        ra = [_kiem("n_cua_1", "chuan_tb_nguoi", ten, "vi_pham", f"Shapiro–Wilk W = {_so(sw.get('W'), 3)}, p = "
-                    f"{_so(p)}", None, None, ghi_chu="bộ máy G6 chưa chạy Wilcoxon dấu-hạng — không tự đổi phép kiểm")]
+        ra = [_kiem("n_cua_1", "chuan_tb_nguoi", ten, "vi_pham", f"Shapiro–Wilk W = {_so(sw.get('W'), 3)}, {_chu_p(p)}",
+                    None, None, ghi_chu="bộ máy G6 chưa chạy Wilcoxon dấu-hạng — không tự đổi phép kiểm")]
     pb = dt.get("phan_bo_so_chu_ky") if isinstance(dt.get("phan_bo_so_chu_ky"), dict) else {}
     mot = int(pb.get("1") or 0)
     ra.append(_kiem("n_cua_1", "so_chu_ky", "Số chu kỳ hoàn thành mỗi người (KTC từng người cần ≥ 2 chu kỳ)",
@@ -570,7 +575,7 @@ def _mr(dt: dict) -> List[Dict[str, Any]]:
     if pc is None:
         ra.append(_kiem("mr", "da_hieu", ten, "chua_do", ghi_chu="tóm tắt không có hệ số chặn MR-Egger"))
     else:
-        gt = f"hệ số chặn {_so(_p(e_.get('chan')), 4)}, p = {_so(pc)}"
+        gt = f"hệ số chặn {_so(_p(e_.get('chan')), 4)}, {_chu_p(pc)}"
         ra.append(_kiem("mr", "da_hieu", ten, "dat", gt, ghi_chu="không có bằng chứng đa hiệu có hướng")
                   if pc >= NGUONG_P else
                   _kiem("mr", "da_hieu", ten, "vi_pham", gt, None, None,
@@ -581,7 +586,7 @@ def _mr(dt: dict) -> List[Dict[str, Any]]:
     if pq is None:
         ra.append(_kiem("mr", "khong_dong_nhat", ten, "chua_do", ghi_chu="tóm tắt không có Q"))
     else:
-        gt = f"Q = {_so(_p(i_.get('q')), 2)} (df {i_.get('df')}), p = {_so(pq)}, I² = {_so(_p(i_.get('i2_pct')), 1)}%"
+        gt = f"Q = {_so(_p(i_.get('q')), 2)} (df {i_.get('df')}), {_chu_p(pq)}, I² = {_so(_p(i_.get('i2_pct')), 1)}%"
         ra.append(_kiem("mr", "khong_dong_nhat", ten, "dat" if pq >= NGUONG_P else "thong_tin", gt,
                         ghi_chu="IVW dùng sai số tác động ngẫu nhiên nhân tính — không đồng nhất đã vào KTC"))
     ten = "Giả định NOME của MR-Egger — I²GX ≥ 0,9 (Bowden 2016)"
@@ -732,7 +737,7 @@ def _canh_tranh(dt: dict) -> List[Dict[str, Any]]:
         ra.append(_kiem("canh_tranh", "ti_le_duoi_phan_phoi", ten, "chua_do",
                         ghi_chu=str(tl.get("ly_do") or "tóm tắt không có kiểm định nhóm × log t")))
     else:
-        gt = f"hệ số {_so(_p(tl.get('uoc')), 4)}, p = {_so(p)}"
+        gt = f"hệ số {_so(_p(tl.get('uoc')), 4)}, {_chu_p(p)}"
         ra.append(_kiem("canh_tranh", "ti_le_duoi_phan_phoi", ten, "dat", gt) if p >= NGUONG_P else
                   _kiem("canh_tranh", "ti_le_duoi_phan_phoi", ten, "vi_pham", gt, "cox_thoi_gian", None,
                         "sHR của nhóm đổi theo thời gian — bộ máy G6 chưa chạy hệ số thay đổi theo thời gian"))
@@ -766,7 +771,7 @@ def _ca_thuan_tap(dt: dict) -> List[Dict[str, Any]]:
         ra.append(_kiem("ca_thuan_tap", "nguy_co_ty_le", ten, "chua_do",
                         ghi_chu=str(tl.get("ly_do") or "tóm tắt không có kiểm định nhóm × log t")))
     else:
-        gt = f"hệ số {_so(_p(tl.get('uoc')), 4)}, p = {_so(p)}"
+        gt = f"hệ số {_so(_p(tl.get('uoc')), 4)}, {_chu_p(p)}"
         ra.append(_kiem("ca_thuan_tap", "nguy_co_ty_le", ten, "dat", gt) if p >= NGUONG_P else
                   _kiem("ca_thuan_tap", "nguy_co_ty_le", ten, "vi_pham", gt, "cox_thoi_gian", None,
                         "HR của nhóm đổi theo thời gian — một HR là trung bình có trọng số; bộ máy G6 chưa chạy hệ số "
@@ -808,7 +813,7 @@ def _sccs(dt: dict) -> List[Dict[str, Any]]:
                         ghi_chu=str(kt.get("ly_do") or "tóm tắt không có kiểm cửa sổ trước phơi nhiễm")))
     else:
         ci = kt.get("irr_ci_95") or [None, None]
-        gt = f"IRR {_so(_p(kt.get('irr')))} (KTC 95% {_so(_p(ci[0]))}–{_so(_p(ci[1]))}), p = {_so(p)}"
+        gt = f"IRR {_so(_p(kt.get('irr')))} (KTC 95% {_so(_p(ci[0]))}–{_so(_p(ci[1]))}), {_chu_p(p)}"
         hn = kt.get("nguy_co") if isinstance(kt.get("nguy_co"), dict) else {}
         hci = hn.get("irr_ci_95") or [None, None]
         da = "sccs_cua_so_truoc" if _p(hn.get("irr")) is not None else None
@@ -1001,7 +1006,7 @@ def _do_lap(dt: dict) -> List[Dict[str, Any]]:
         ra.append(_kiem("do_lap", "tuyen_tinh_thoi_gian", ten, "chua_do",
                         ghi_chu="tóm tắt không có kiểm định phi tuyến"))
     else:
-        gt = f"χ² = {_so(pt.get('thong_ke'), 3)} (df {pt.get('df')}), p = {_so(p)}"
+        gt = f"χ² = {_so(pt.get('thong_ke'), 3)} (df {pt.get('df')}), {_chu_p(p)}"
         ra.append(_kiem("do_lap", "tuyen_tinh_thoi_gian", ten, "dat", gt) if p >= NGUONG_P else
                   _kiem("do_lap", "tuyen_tinh_thoi_gian", ten, "vi_pham", gt, None, None,
                         ghi_chu="bộ máy G6 chưa chạy thời điểm phân loại/spline — không tự đổi mô hình"))
@@ -1047,7 +1052,7 @@ def _truoc_sau(dt: dict) -> List[Dict[str, Any]]:
             return [_kiem("paired", "mcnemar", ten, "chua_do",
                           ghi_chu="không có cặp bất tương hợp hoặc tóm tắt thiếu p/mid-p — McNemar không kiểm "
                                   "định được")]
-        gt = f"b + c = {b + c}; p tiệm cận = {_so(p)}; p mid-p = {_so(p_mid)}"
+        gt = f"b + c = {b + c}; p tiệm cận {_chu_p(p)[2:]}; p mid-p {_chu_p(p_mid)[2:]}"
         return [_kiem("paired", "mcnemar", ten, "dat", gt,
                       ghi_chu="mid-p không vượt mức danh nghĩa trong 9595 kịch bản (Fagerland 2013, PMID 23848987)")]
     ten = "Phân phối chuẩn của hiệu sau − trước (t ghép cặp)"
@@ -1055,7 +1060,7 @@ def _truoc_sau(dt: dict) -> List[Dict[str, Any]]:
     p = _p(ch.get("p"))
     if p is None:
         return [_kiem("paired", "chuan_hieu", ten, "chua_do", ghi_chu="tóm tắt không ghi phép kiểm chuẩn của hiệu")]
-    gt = f"{ch.get('phep') or '?'} p = {_so(p)}"
+    gt = f"{ch.get('phep') or '?'} {_chu_p(p)}"
     if p >= NGUONG_P:
         return [_kiem("paired", "chuan_hieu", ten, "dat", gt)]
     return [_kiem("paired", "chuan_hieu", ten, "vi_pham", gt, None, None,
