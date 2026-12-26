@@ -55,8 +55,8 @@ def test_ty_le_95_phan_tram_van_la_so_lieu():
 
 def test_so_cua_menh_de_khac_khong_quy_cho_tai_lieu():
     """Ca thật BTM mục 60: hai số đầu thuộc mệnh đề không có trích dẫn."""
-    doan = ("Ở Việt Nam, các nghiên cứu đo tỷ lệ BTM (15,32% đến 31,1%) hoặc mô tả kê đơn; trong phạm vi đã tra chỉ "
-            "thấy một nghiên cứu đo tỷ lệ làm UACR, ở người tăng huyết áp nội trú (34,3%, [4]).")
+    doan = ("Trong nước mới có số liệu về tỷ lệ mắc (12,8% đến 29,6%) và về đơn thuốc; riêng tỷ lệ được soi đáy mắt "
+            "thì chỉ một bài có nêu (34,3%, [4]).")
     assert KND.so_lieu(KND.phan_cua_tai_lieu(doan)) == ["34.3"]
 
 

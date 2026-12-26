@@ -23,10 +23,10 @@ def _loi_doi(tmp_path, dong: str) -> list:
 
 
 def test_ma_ly_do_noi_dung_da_doi_khong_bi_bao_oan(tmp_path):
-    # Nguyên văn dạng dòng sổ giải trình C1a (dòng 25) — mã lý do, không phải trích dẫn DOI.
+    # Dạng dòng sổ giải trình của C1a, số liệu tự đặt — mã lý do, không phải trích dẫn DOI.
     dong = (
-        "| 11 | `a54738d78940a5e0` | G4 | APPROVED | 19/11/2026 04:08 | STATISTICIAN | hết hiệu lực | "
-        "NOI_DUNG_DA_DOI: G4_A5_SAP_FINAL_hai-long-benh-nhan-C1a-BVQY175.md đã sửa sau khi ký | **CÓ** |"
+        "| 3 | `0123456789abcdef` | G4 | APPROVED | 02/01/2030 08:00 | STATISTICIAN | hết hiệu lực | "
+        "NOI_DUNG_DA_DOI: G4_A5_SAP_FINAL_de-tai-thu.md đã sửa sau khi ký | **CÓ** |"
     )
     assert not _loi_doi(tmp_path, dong)
     assert not _loi_doi(tmp_path, "NOI_DUNG_DA_DOI: G10_checkpoint.json đã sửa sau khi ký")

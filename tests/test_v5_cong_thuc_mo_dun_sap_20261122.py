@@ -20,8 +20,8 @@ import g6_trong_so_survey as G  # noqa: E402
 import test_doi_chieu_bien_de_cuong_20261115 as T  # noqa: E402
 
 S = T.S
-DONG_TANG = ("| tang | Tầng hậu phân tầng | Danh định (tính toán) | ngay_trong_tuan × khunggio_kham; tầng có nₕ < 10 "
-             "(hoặc trống) gộp với khung giờ liền kề{them} | Tính toán |\n")
+DONG_TANG = ("| tang | Tầng ngày × giờ | Danh định | ngay_trong_tuan × khunggio_kham; tầng có nₕ < 10 thì gộp vào "
+             "khung giờ kế bên{them} | Tính toán |\n")
 
 
 def _sap(n: str = "10") -> str:

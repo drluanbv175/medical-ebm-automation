@@ -352,7 +352,7 @@ SAP_QT = """# SAP
 
 ### §1 QUẦN THỂ PHÂN TÍCH
 
-- **Quần thể chính:** mọi hồ sơ có `du_tieu_chuan` = 1, chọn theo thứ tự ngẫu nhiên từ khung mẫu.
+- **Quần thể chính:** hồ sơ có `du_tieu_chuan` = 1, rút lần lượt tới khi đủ mẫu.
 - **Quần thể độ nhạy:** người có `so_luot` = 1.
 
 ### §2 KẾT CỤC

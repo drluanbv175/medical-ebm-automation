@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """G4-AUTO-04 phát «CHỜ NGƯỜI (vai):» khi phần còn thiếu CHỈ là ô gửi đích danh người trên dòng biến cố hiếm.
 
-Đo trên C1a (30/11/2026): SAP §5 đã nhắc EPV, dòng «Biến cố hiếm» ghi Firth (lựa chọn đã có ở §2) và đúng một ô
-«[CẦN THỐNG KÊ VIÊN CHỌN — KTC bootstrap theo cụm | KTC hợp lý có phạt không hiệu chỉnh cụm …]». Bộ chấm vẫn ghi bằng
+Đo trên C1a (30/11/2026): SAP §5 đã nhắc EPV, dòng «Biến cố hiếm» đã chọn Firth và chỉ còn đúng một ô «[CẦN THỐNG KÊ
+VIÊN CHỌN — …]» hỏi cách tính gom cụm. Bộ chấm vẫn ghi bằng
 chứng không tiền tố ⇒ `hoi_dong_cong.trach_nhiem` xếp G4-AUTO-04 vào «AGENT_CON_VIEC» và `buoc_dang_mo` báo «chỗ DUY
 NHẤT được sửa lúc này» là G4 — giao agent một lựa chọn agent không được điền. Cùng khuôn đã có cho G4-AUTO-10
 (10/10/2026).
@@ -27,10 +27,9 @@ import hoi_dong_cong as HD  # noqa: E402
 
 NHAN = G4Q.NHAN_BIEN_CO_HIEM
 #: dòng đúng dáng C1a 30/11 — Firth đã chọn + ô thống kê viên chọn cách tính gom cụm
-DONG_C1A = (f"- **{NHAN}:** hồi quy logistic Firth (logistf), KTC hợp lý có phạt — áp cho mọi phân tích nhị phân "
-            "của SAP. Hồi quy Firth không có sai số chuẩn theo cụm; cách tính đến gom cụm khi dùng Firth: "
-            "[CẦN THỐNG KÊ VIÊN CHỌN — KTC bootstrap theo cụm | KTC hợp lý có phạt không hiệu chỉnh cụm, "
-            "báo kèm hiệu ứng thiết kế]  ")
+DONG_C1A = (f"- **{NHAN}:** hồi quy logistic Firth (logistf) cho mọi kết cục hai mức. Firth không tự tính gom cụm nên "
+            "phải chọn thêm: [CẦN THỐNG KÊ VIÊN CHỌN — bootstrap lấy lại cả cụm | giữ khoảng tin cậy của Firth và ghi "
+            "thêm hiệu ứng thiết kế]  ")
 
 
 #: 08/12/2026 — SAP quan sát phải nêu chiến lược kiểm soát nhiễu (G4-AUTO-04, Hiemstra 2019 PMID 31818263): fixture

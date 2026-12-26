@@ -26,11 +26,11 @@ miễn chấp thuận. Hai bộ sinh nay đọc CÙNG một hằng số ở đâ
   bản 413160 (https://caselaw.vn/van-ban-phap-luat/413160-thong-tu-so-43-2024-tt-byt-ngay-12-12-2024-cua-bo-truong
   -bo-y-te-quy-dinh-viec-thanh-lap-to-chuc-va-hoat-dong-cua-hoi-dong-dao-duc-trong-nghien-cuu-y-sinh-hoc — nối
   liền hai dòng), đối chiếu thêm bản dịch tiếng Anh của văn bản: Điều 7 «Quyền hạn của Hội đồng đạo đức»,
-  khoản 1 điểm b — chấp thuận hoặc không chấp thuận việc miễn lấy bản cung cấp thông tin nghiên cứu và phiếu
-  tình nguyện tham gia nghiên cứu «trong trường hợp cần bảo mật thông tin tuyệt đối cho người tham gia nghiên cứu
-  hoặc không thể lấy sự chấp thuận từ người tham gia nghiên cứu hoặc người đại diện hợp pháp», trên cơ sở cân nhắc
-  lợi ích, nguy cơ và biện pháp bảo vệ (đọc lại 22/12/2026: bản cũ của tệp này bỏ mất vế điều kiện, nên đơn miễn chỉ
-  lập luận CIOMS mà không nói đề tài thuộc trường hợp nào của Thông tư); Điều 16 «Nguyên tắc hoạt động của Hội đồng
+  khoản 1 điểm b — Hội đồng quyết việc miễn bản cung cấp thông tin và phiếu tình nguyện tham gia trong đúng hai trường
+  hợp: phải «bảo mật thông tin tuyệt đối» cho người tham gia, hoặc «không thể lấy sự chấp thuận» của họ hay của người
+  đại diện hợp pháp; Hội đồng cân nhắc lợi ích, nguy cơ và cách bảo vệ (đọc lại 22/12/2026: bản cũ của tệp này bỏ mất
+  vế điều kiện, nên đơn miễn chỉ lập luận CIOMS mà không nói đề tài thuộc trường hợp nào của Thông tư; câu dùng để nộp
+  nằm ở `CAN_CU_MIEN_DONG_THUAN`); Điều 16 «Nguyên tắc hoạt động của Hội đồng
   đạo đức», khoản 6 — thẩm định theo quy trình rút gọn chỉ áp dụng cho nghiên cứu có nguy cơ tối thiểu; Điều 15 —
   chuyên gia tư vấn độc lập (KHÔNG phải căn cứ miễn).
 
@@ -115,8 +115,8 @@ HAN_THONG_BAO_VI_PHAM = (
 NOI_DUNG_THONG_BAO_VI_PHAM = "nội dung thông báo theo Nghị định 356/2025/NĐ-CP, Điều 28"
 #: Căn cứ cho thời hạn lưu trữ đã chốt của đề tài.
 CAN_CU_THOI_HAN_LUU = "chỉ lưu trong thời gian phù hợp với mục đích xử lý — Luật 91/2025/QH15, Điều 3 khoản 3"
-#: Căn cứ SAI cho lưu trữ đã từng ghi cứng: Thông tư 38/2018/TT-BYT là thông tư hướng dẫn công tác thi đua, khen
-#: thưởng ngành y tế (hội đồng tra ngày 22/11/2026), không quy định thời hạn lưu trữ hồ sơ hay dữ liệu nghiên cứu.
+#: Căn cứ SAI cho lưu trữ đã từng ghi cứng: Thông tư 38/2018/TT-BYT nói về thi đua, khen thưởng của ngành y tế (tra
+#: 22/11/2026), không định hạn giữ hồ sơ hay số liệu nghiên cứu.
 DAU_HIEU_CAN_CU_LUU_TRU_SAI = ("TT38/2018", "38/2018/TT-BYT")
 #: Căn cứ SAI cho thông báo vi phạm đã từng ghi cứng (Điều 23 của Nghị định 356, không phải của Luật 91).
 DAU_HIEU_CAN_CU_VI_PHAM_SAI = ("NĐ 356/2025/NĐ-CP Điều 23", "NĐ 356 Điều 23", "72 giờ theo NĐ 356")

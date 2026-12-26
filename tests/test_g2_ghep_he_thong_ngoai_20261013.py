@@ -26,9 +26,9 @@ STUDY = "GHEP-THU"
 
 _HO_SO_CO_GHEP = """# A3
 ## TÀI LIỆU 4. PHIẾU ĐỒNG Ý
-Thời gian chờ được lấy từ hệ thống quản lý bệnh viện (HIS) qua mã nghiên cứu; bảng đối chiếu huỷ trong 30 ngày.
+Giờ vào khám của Ông/Bà do hệ thống quản lý bệnh viện (HIS) cung cấp theo số phiếu; sau 30 ngày thì huỷ bảng ghép.
 ## TÀI LIỆU 5. ICF TIẾNG ANH
-Your waiting time will be taken from the hospital information system (HIS) via the study code.
+We will read your check-in time in the hospital information system (HIS) by form number.
 ## TÀI LIỆU 6. DMP
 3. KHỬ ĐỊNH DANH: giả danh hóa có kiểm soát; ghép HIS do CNTT giữ bảng ghép, huỷ trong 30 ngày.
 ## TÀI LIỆU 7. CHECKLIST

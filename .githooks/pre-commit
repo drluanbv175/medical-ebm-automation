@@ -109,6 +109,21 @@ if [ -f tools/ho_so_rieng.py ]; then
   fi
 fi
 
+# Them 26/12/2026: chot tren chan TEP ho so; CAU cua ho so van vao duoc kho cong khai qua goi quyet dinh, nhat ky, phep
+# thu, chu thich trong ma. Ma 1 = dong them chep mot doan dai cua ho so ⇒ CHAN. Ma khac = khong do duoc (may khong co kho
+# rieng) ⇒ ⚪ bao, KHONG chan.
+if [ -f tools/kiem_chep_ho_so.py ]; then
+  python3 tools/kiem_chep_ho_so.py --staged
+  MA_CHEP=$?
+  if [ "$MA_CHEP" -eq 1 ]; then
+    echo "" >&2
+    echo "CHAN COMMIT: dong sap commit chep nguyen van ho so de tai that vao kho CONG KHAI (xem 🔴 o tren)." >&2
+    exit 1
+  elif [ "$MA_CHEP" -ne 0 ]; then
+    echo "⚪ pre-commit: chua do duoc doan chep ho so (ma $MA_CHEP) — kiem tay: python3 tools/kiem_chep_ho_so.py --staged" >&2
+  fi
+fi
+
 # Them 2026-07-31 sau su co that: commit a21a01f di qua TOAN BO cac chot tren
 # sach hoan toan, trong khi file de cuong dang hong 26 cho — cac placeholder gia
 # tri cua bang du kien ket qua ("n = —", "cOR = —") bi mot buoc xu ly van ban doi

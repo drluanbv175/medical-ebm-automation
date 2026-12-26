@@ -206,8 +206,8 @@ def _so_a2b(tmp_path: Path, g1: dict | None = None) -> str:
                         "tom_tat": "Chờ 32 phút (toàn văn, CC BY 4.0)"},
                        {"pmid": "22222222", "thiet_ke_that": "phẫu thuật", "lien_quan": "khong", "tom_tat": "x",
                         "ly_do": "khác chủ đề"}],
-          "nguon_bo_sung": [{"pmid": "33333333", "tieu_de": "Xã luận", "thiet_ke_that": "Xã luận (editorial) — không "
-                             "có tóm tắt trên PubMed", "lien_quan": "gian_tiep", "tom_tat": "Bàn về hướng dẫn"},
+          "nguon_bo_sung": [{"pmid": "33333333", "tieu_de": "Xã luận", "thiet_ke_that": "Bình luận (editorial), PubMed "
+                             "không có tóm tắt", "lien_quan": "gian_tiep", "tom_tat": "Bàn về hướng dẫn"},
                             {"pmid": "44444444", "tieu_de": "SR", "thiet_ke_that": "Tổng quan hệ thống (35 nghiên cứu)",
                              "lien_quan": "gian_tiep", "tom_tat": "Hài lòng thấp với chờ"},
                             {"pmid": "55555555", "tieu_de": "Bài đọc", "thiet_ke_that": "Cắt ngang, n=255",

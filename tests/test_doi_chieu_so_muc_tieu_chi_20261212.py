@@ -53,7 +53,7 @@ CT = {
     "nhieu_tc": "neu((tc_a + tc_b + tc_c) >= 3, 1, 0)",
 }
 DN_DUNG = {
-    "bmi": "Bản công thức của trường calc bmi (bộ biến G3 §3): cân nặng ÷ (chiều cao/100)²",
+    "bmi": "Chép công thức calc bmi (bộ biến G3 §3): kg ÷ (cm/100)²",
     "du_tc": "Bản công thức (bộ biến G3 §3): 1 khi đủ 3 tiêu chí nhận và không vướng 4 tiêu chí loại",
     "nhieu_tc": "1 khi có ≥ 3 tiêu chí nhận",
 }
@@ -84,7 +84,7 @@ def _xem(kq) -> dict:
 @pytest.mark.parametrize(
     "chu, ky_vong",
     [
-        ("Bản công thức của trường calc bmi (bộ biến G3 §3): cân nặng ÷ (chiều cao/100)²", [(100.0, False)]),
+        ("Chép công thức calc bmi (bộ biến G3 §3): kg ÷ (cm/100)²", [(100.0, False)]),
         ("theo § 4.2 của SAP", []),
         ("1 khi đủ 3 tiêu chí nhận và không vướng 4 tiêu chí loại", []),
         ("1 khi có ≥ 2 tiêu chí", [(2.0, True)]),

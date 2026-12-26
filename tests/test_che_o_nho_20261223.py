@@ -22,8 +22,8 @@ if str(ROOT / "tools") not in sys.path:
 import che_o_nho as C  # noqa: E402
 
 K = 5
-QUY_TAC = ("trong mọi bảng và hình công bố, mức hoặc nhóm có dưới 5 người được gộp với mức liền kề; vẫn dưới 5 người "
-           "thì ghi «< 5»")
+QUY_TAC = ("ở bảng và hình công bố, hàng nào có dưới 5 người thì gộp sang hàng kế bên; gộp rồi mà còn dưới 5 người thì "
+           "ghi «< 5»")
 
 
 def _che(bang: str, **kw) -> tuple[str, list]:

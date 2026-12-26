@@ -24,8 +24,8 @@ sys.path.insert(0, str(TOOLS_DIR))
 from run_g5_auto import _SPECIALTY_BUNDLES, build_redcap_rows  # noqa: E402
 
 _SATISFACTION_TOPIC = (
-    "Đánh giá sự hài lòng của bệnh nhân trong hoạt động khám chữa bệnh tại "
-    "Khoa Khám bệnh C1a, Bệnh viện Quân y 175"
+    "Đánh giá sự hài lòng của bệnh nhân ở phòng khám ngoại trú "
+    "Khoa Mắt, Bệnh viện Thử"
 )
 
 

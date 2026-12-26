@@ -44,10 +44,10 @@ def test_no_warning_when_topic_reworded_similarly(tmp_path, capsys):
     không được cảnh báo giả, làm phiền vô cớ."""
     d = tmp_path / "STUDY-B"
     _seed_g0_checkpoint(
-        d, "Đánh giá sự hài lòng của bệnh nhân trong hoạt động khám chữa bệnh tại Khoa C1a"
+        d, "Đánh giá sự hài lòng của bệnh nhân ở phòng chờ khám tại Khoa Mắt"
     )
     _warn_if_topic_collision(
-        d, "Đánh giá mức độ hài lòng người bệnh trong hoạt động khám chữa bệnh tại Khoa C1a"
+        d, "Đánh giá mức độ hài lòng người bệnh ở phòng chờ khám tại Khoa Mắt"
     )
     out = capsys.readouterr().out
     assert "CẢNH BÁO" not in out

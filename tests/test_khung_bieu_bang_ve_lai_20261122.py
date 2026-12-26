@@ -48,23 +48,22 @@ def _ngu_canh(luong=None) -> KBB.NguCanh:
 BANG_DN = ("**Bảng 5.4. Kết quả phân tích độ nhạy**\n\n"
            "| Phân tích | n | Ước lượng (KTC 95%) | So với phân tích chính |\n"
            "|---|---|---|---|\n"
-           "| Điền khuyết đa lần (20 bộ dữ liệu) cho biến nền | … | … (… – …) | cùng chiều / khác chiều |\n"
-           "| Hồi quy tuyến tính trên G1 coi là biến liên tục, sai số chuẩn vững HC3 | … | … (… – …) | cùng chiều |\n"
-           "| Ước lượng theo thiết kế: cụm là bàn khám | … | … (… – …) | cùng chiều / khác chiều |\n"
-           "| Phân tích giới hạn cho người bỏ về trước khi khám | … | … (… – …) | — |\n\n"
-           "*Ghi chú:* Chữ viết tắt — KTC: khoảng tin cậy; HC3: sai số chuẩn vững loại 3. Các phân tích đã định "
-           "trước.\n")
+           "| Gán đa trị (20 bộ) | … | … (… – …) | cùng chiều / khác chiều |\n"
+           "| Hồi quy tuyến tính, sai số chuẩn HC3 | … | … (… – …) | cùng chiều |\n"
+           "| Tính theo cụm: mỗi bàn khám một cụm | … | … (… – …) | cùng chiều / khác chiều |\n"
+           "| Phân tích giới hạn cho người bỏ về | … | … (… – …) | — |\n\n"
+           "*Ghi chú:* Chữ viết tắt — KTC: khoảng tin cậy; HC3: sai số chuẩn loại 3.\n")
 BANG_A = ("**Bảng 5.3. Mối liên quan giữa thời gian chờ và hài lòng (Mục tiêu 2)**\n\n"
           "| Yếu tố | Đơn vị | Ước lượng (KTC 95%) | p |\n|---|---|---|---|\n"
           "| Thời gian chờ khám, mô hình thô | Mỗi 15 phút | … (… – …) | … |\n"
           "| **Thời gian chờ khám, mô hình chính (kết quả chính)** | **Mỗi 15 phút** | **… (… – …)** | **…** |\n\n"
-          "*Ghi chú:* Chữ viết tắt — KTC: khoảng tin cậy; BHYT: bảo hiểm y tế. Mô hình logistic thứ tự.\n")
-GHI_BD = ("*Ghi chú:* Mỗi dòng là một mô hình: mô hình thô, mô hình chính và các kịch bản độ nhạy (không gồm hồi quy "
-          "tuyến tính và phân tích giới hạn cho người bỏ về). Chữ viết tắt — OR: tỷ số chênh.")
+          "*Ghi chú:* Chữ viết tắt — KTC: khoảng tin cậy; BHYT: bảo hiểm y tế. Hồi quy thứ tự.\n")
+GHI_BD = ("*Ghi chú:* Từ trên xuống: mô hình thô, mô hình chính rồi từng phép thử lại (không gồm hồi quy tuyến tính và "
+          "phân tích giới hạn cho người bỏ về). Chữ viết tắt — OR: tỷ số chênh.")
 
 
-def _chuong(anh_bd: str = "bieu-bang/bieu-do-5-2.png", ten_bd: str = "Tỷ số chênh chung của thời gian chờ và KTC 95% "
-            "trong mô hình chính và các kịch bản độ nhạy (Mục tiêu 2)") -> str:
+def _chuong(anh_bd: str = "bieu-bang/bieu-do-5-2.png", ten_bd: str = "Tỷ số chênh ở mô hình chính "
+            "và các kịch bản độ nhạy (Mục tiêu 2)") -> str:
     return ("# 5. DỰ KIẾN KẾT QUẢ\n\nKết quả trình bày theo mục tiêu.\n\n"
             "Quy ước trình bày: như mục 2.6.\n\n"
             "## 5.1. Kết quả theo mục tiêu 1\n\n"
@@ -74,7 +73,7 @@ def _chuong(anh_bd: str = "bieu-bang/bieu-do-5-2.png", ten_bd: str = "Tỷ số 
             "tin bệnh viện. Biến định lượng trình bày TB ± ĐLC.\n\n"
             "**Bảng 5.2. Mức hài lòng theo lĩnh vực (Mục tiêu 1)**\n\n| Lĩnh vực | TB ± ĐLC | Tỷ lệ, % (KTC 95%) |\n"
             "|---|---|---|\n| A | … ± … | … (… – …) |\n\n"
-            "*Điểm theo thang 1–5.*\n\n"
+            "*Thang điểm: 1–5.*\n\n"
             "![Biểu đồ 5.1](bieu-bang/bieu-do-5-1.png)\n\n"
             "**Biểu đồ 5.1. Giá trị trung bình các chỉ số chính kèm khoảng tin cậy 95% (Mục tiêu 1)**\n\n"
             "*Ghi chú:* Cột là ước lượng điểm; thanh sai số là KTC 95%.\n\n"
@@ -106,8 +105,8 @@ def test_nang_cap_tai_lap_va_gop_chu_viet_tat(tmp_path):
     assert m1.count("Chữ viết tắt —") == m1.count("*Ghi chú:* Chữ viết tắt —") + GHI_BD.count("Chữ viết tắt —")
     assert ". * Chữ viết tắt" not in m1 and "\n\n\n" not in m1
     # ghi chú nghiêng soạn tay dưới bảng được ghép sau câu chữ viết tắt
-    assert "*Ghi chú:* Chữ viết tắt — TB: trung bình; ĐLC: độ lệch chuẩn; KTC: khoảng tin cậy. Điểm theo thang 1–5." \
-        in m1
+    tat = "; ".join(f"{k}: {v}" for k, v in (("TB", "trung bình"), ("ĐLC", "độ lệch chuẩn"), ("KTC", "khoảng tin cậy")))
+    assert f"*Ghi chú:* Chữ viết tắt — {tat}. Thang điểm: 1–5." in m1
 
 
 def test_bo_nhan_ghi_chu():
@@ -117,10 +116,10 @@ def test_bo_nhan_ghi_chu():
 
 
 def test_ghep_ghi_chu_giu_giai_thich_va_khong_trung_khoa():
-    cu = "Chữ viết tắt — KTC: khoảng tin cậy; NVYT: nhân viên y tế. Điểm theo thang 1–5."
+    cu = "Chữ viết tắt — KTC: khoảng tin cậy; ĐD: điều dưỡng. Thang điểm: 1–5."
     ra = KBB._ghep_ghi_chu(["Chỉ số", "TB ± ĐLC", "KTC 95%"], [["A", "…", "…"]], cu)
-    assert ra == ["Chữ viết tắt — KTC: khoảng tin cậy; NVYT: nhân viên y tế; TB: trung bình; ĐLC: độ lệch chuẩn.",
-                  "Điểm theo thang 1–5."]
+    assert ra == ["Chữ viết tắt — KTC: khoảng tin cậy; ĐD: điều dưỡng; TB: trung bình; ĐLC: độ lệch chuẩn.",
+                  "Thang điểm: 1–5."]
     assert KBB._ghep_ghi_chu(["Chỉ số", "TB ± ĐLC", "KTC 95%"], [["A", "…", "…"]], " ".join(ra)) == ra
 
 
@@ -171,8 +170,8 @@ def test_khong_ghi_de_ngoai_thu_muc_hinh(tmp_path):
 def test_forest_do_nhay_lay_dung_dong_cua_chuong():
     dong = (BANG_A + "\n" + BANG_DN).splitlines()
     kh, nguon = KBB._forest_do_nhay_tu_chuong(dong, GHI_BD, _ngu_canh())
-    assert kh.dac_ta["nhan"] == ["Mô hình thô", "Mô hình chính (kết quả chính)", "Điền khuyết đa lần",
-                                 "Ước lượng theo thiết kế"]
+    assert kh.dac_ta["nhan"] == ["Mô hình thô", "Mô hình chính (kết quả chính)", "Gán đa trị",
+                                 "Tính theo cụm"]
     assert kh.dac_ta["ref"] == 1.0 and kh.dac_ta["log"] is True
     assert kh.dac_ta["truc_x"] == "Tỷ số chênh chung (KTC 95%)"
     # ghi chú loại một phân tích không có trong bảng ⇒ không vẽ bừa

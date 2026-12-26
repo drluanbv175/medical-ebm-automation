@@ -33,7 +33,7 @@ Nhiều nghiên cứu dùng phân tích nhân tố khám phá cho SERVQUAL. {ton
 {bo_cau_hoi} Hội đồng chuyên gia chấm CVI; phỏng vấn nhận thức 10 người bệnh.
 ### 4.5.3. Đánh giá đặc tính đo lường của bộ câu hỏi trong mẫu nghiên cứu
 Cronbach's alpha cho từng lĩnh vực; tương quan hội tụ với G1; hiệu ứng sàn – trần; phân tích nhân tố khám phá và nhân tố
-khẳng định. Độ tin cậy lặp lại, sai số đo lường và mức thay đổi tối thiểu có ý nghĩa không thuộc phạm vi đề tài.
+khẳng định. Ba việc không thuộc phạm vi đề tài: độ tin cậy lặp lại; sai số đo lường; mức thay đổi tối thiểu có ý nghĩa.
 """
 TU_XD = "Phiếu do nhóm tự xây dựng gồm sáu lĩnh vực."
 

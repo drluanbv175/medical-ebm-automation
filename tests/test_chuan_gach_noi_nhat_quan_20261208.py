@@ -62,7 +62,7 @@ def test_doc_ten_chuan_co_gach_noi(dong: str, mong: list) -> None:
     ("TRIPOD+AI", ["TRIPOD"]),
     ("STROBE–2007", ["STROBE"]),
     ("STROBE–(nghiên cứu cắt ngang)", ["STROBE"]),
-    ("STROBE (nghiên cứu cắt ngang), CROSS (nghiên cứu khảo sát) và RECORD (phần số liệu trích từ HIS)",
+    ("STROBE (khi cắt ngang), CROSS (cho phiếu hỏi) và RECORD (khi lấy số từ bệnh án điện tử)",
      ["STROBE", "CROSS", "RECORD"]),
 ])
 def test_hanh_vi_cu_giu_nguyen(dong: str, mong: list) -> None:

@@ -240,6 +240,38 @@
    "cu": "            mot_minh += [p] if lai[1] in (0, 5) else []\n",
    "moi": "            mot_minh += []\n",
    "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_tep_thu_do_vi_chay_cung_luc_thi_chay_lai_mot_minh"
+  },
+  {
+   "ma": "KN-CHEP-DU-LIEU",
+   "chot": "[kiem_nhanh 26/12] chỉ đổi audit/, exports/ thì bỏ qua cả bước dò câu của hồ sơ",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "        elif du_lieu and ham is not b_chep_ho_so:\n",
+   "moi": "        elif du_lieu:\n",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_chi_doi_du_lieu_thi_chi_con_buoc_chep_ho_so"
+  },
+  {
+   "ma": "KN-CHEP-CHUA-DO",
+   "chot": "[kiem_nhanh 26/12] máy không có kho hồ sơ riêng mà báo xanh",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "    if ma == 2:\n        return KetQua(CHUA_DO, duoi(out, 1))\n",
+   "moi": "    if ma == 2:\n        return KetQua(XANH, duoi(out, 1))\n",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_chi_doi_du_lieu_thi_chi_con_buoc_chep_ho_so"
+  },
+  {
+   "ma": "KN-CHEP-VI-TRI",
+   "chot": "[kiem_nhanh 26/12] bước đỏ không nói đoạn chép ở đâu",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "        kq.chi_tiet = [d.strip() for d in out.splitlines() if d.strip()][:12] or kq.chi_tiet\n",
+   "moi": "        kq.chi_tiet = [d.strip() for d in out.splitlines() if d.strip()][:1]\n",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_chi_doi_du_lieu_thi_chi_con_buoc_chep_ho_so"
+  },
+  {
+   "ma": "KN-CHEP-HAI-HO-SO",
+   "chot": "[kiem_nhanh 26/12] repo gốc không có bước dò câu của hồ sơ",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "        (\"chep_ho_so\", b_chep_ho_so),\n        (\"ban_sao\", b_ban_sao),\n",
+   "moi": "        (\"ban_sao\", b_ban_sao),\n",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_ca_hai_ho_so_co_buoc_chep_ho_so"
   }
  ]
 }

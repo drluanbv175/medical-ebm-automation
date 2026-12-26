@@ -26,8 +26,8 @@ def test_ca_goc_btm_so_o_menh_de_khong_nguon_bi_bat():
 
 
 def test_so_cung_menh_de_voi_trich_dan_dat():
-    assert K.loi_k10(_md("Chỉ 24,9% được làm cả creatinin lẫn UACR [5]; "
-                         "UACR 43,3% trong khi creatinin 84,8% [6].")) == []
+    assert K.loi_k10(_md("Chỉ 31,2% được soi cả đáy mắt lẫn bàn chân [5]; "
+                         "đáy mắt 52,7% trong khi bàn chân 71,4% [6].")) == []
 
 
 def test_cham_phay_trong_ngoac_khong_tach_menh_de():
@@ -35,8 +35,8 @@ def test_cham_phay_trong_ngoac_khong_tach_menh_de():
 
 
 def test_trung_binh_do_lech_chuan_khong_nguon_bi_bat():
-    assert len(K.loi_k10(_md("Điểm hài lòng chung là 3,54 ± 0,54 trên thang 5 mức; "
-                             "thời gian chờ chấp nhận được [9]."))) == 1
+    assert len(K.loi_k10(_md("Điểm trung bình đạt 3,21 ± 0,47 theo thang 5 bậc; "
+                             "phòng chờ đủ ghế ngồi [9]."))) == 1
 
 
 def test_muc_con_ke_thua_phan_tong_quan_va_ngoai_phan_khong_xet():

@@ -29,13 +29,13 @@ import kiem_trich_dan_toan_van as KTV  # noqa: E402
 import phan_bien_doc_lap_api as PBDL  # noqa: E402
 import phan_bien_may_de_cuong as PBM  # noqa: E402
 
-#: Đoạn trích THẬT của lượt phản biện máy C1a 14/12/2026 (dòng 443 đề cương nộp) — cắt giữa cụm in đậm.
-TRICH_CAT_GIUA = "Phần 2 – Mức độ hài lòng theo lĩnh vực** (30 câu, thang Likert 5 mức"
+#: Dạng đoạn trích của lượt phản biện máy C1a 14/12/2026: cắt giữa cụm in đậm, còn dấu ** lẻ (câu tự đặt).
+TRICH_CAT_GIUA = "Phần 2 – Chấm điểm từng dịch vụ** (12 câu, thang Likert 5 mức"
 STUDY = "de-tai-thu-o-bang"
 
 
 def test_o_bang_bo_dau_in_dam_le_va_giu_chu():
-    assert API.o_bang(TRICH_CAT_GIUA) == "Phần 2 – Mức độ hài lòng theo lĩnh vực (30 câu, thang Likert 5 mức"
+    assert API.o_bang(TRICH_CAT_GIUA) == "Phần 2 – Chấm điểm từng dịch vụ (12 câu, thang Likert 5 mức"
     assert API.o_bang("cỡ mẫu = **630**") == "cỡ mẫu = 630"
     assert API.o_bang("***đậm nghiêng***") == "đậm nghiêng"
 
@@ -61,7 +61,7 @@ def test_cat_do_dai_sau_o_bang_khong_sinh_dau_le():
 def test_moi_cong_cu_bao_cao_may_dung_o_bang(ham):
     ra = ham(TRICH_CAT_GIUA)
     assert "**" not in ra
-    assert "theo lĩnh vực (30 câu" in ra
+    assert "từng dịch vụ (12 câu" in ra
     assert "|" not in ham("a | b")
 
 
@@ -74,7 +74,7 @@ def test_bao_cao_md_phan_bien_may_so_dau_in_dam_chan():
     md = PBM.bao_cao_md(STUDY, Path("DE_CUONG.md"), [], [_phat_hien(TRICH_CAT_GIUA)], [], "claude-sonnet-5-5",
                         None, "2026-12-15T09:00:00", [_phat_hien("loại **lẻ")], None)
     assert md.count("**") % 2 == 0
-    assert "theo lĩnh vực (30 câu" in md
+    assert "từng dịch vụ (12 câu" in md
 
 
 def _ghi_json(ra: Path, **doi) -> None:
@@ -94,7 +94,7 @@ def test_dung_lai_tu_json_khong_goi_api(tmp_path, capsys):
     assert PBM.main(["--study", STUDY, "--dung-lai", "--ra", str(ra)], goc=tmp_path) == 0
     md = (ra / f"PHAN_BIEN_MAY_{STUDY}.md").read_text(encoding="utf-8")
     assert md.count("**") % 2 == 0
-    assert "theo lĩnh vực (30 câu" in md
+    assert "từng dịch vụ (12 câu" in md
     assert "lúc 2026-12-14T17:00:11 · model `claude-sonnet-5-5`" in md
     assert "không gọi API" in capsys.readouterr().out
 

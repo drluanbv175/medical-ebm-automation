@@ -588,8 +588,7 @@ def test_ma_thieu_qua_3_gom_khoang_va_tu_choi_khi_khong_khai_duoc():
 
 def _td_c1a() -> dict:
     likert = (
-        "1, Rất không hài lòng | 2, Không hài lòng | 3, Bình thường/Không ý kiến | 4, Hài lòng | 5, Rất hài lòng"
-        " | 8, Không biết/không nhớ | 9, Không trả lời/từ chối"
+        "1, Rất kém | 2, Kém | 3, Trung bình | 4, Tốt | 5, Rất tốt | 8, Không biết | 9, Từ chối"
     )
     return {
         "a1": {"loai": "radio", "nhan": "A1", "lua_chon": likert},

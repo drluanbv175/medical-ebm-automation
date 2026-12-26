@@ -44,7 +44,7 @@ DE_CUONG = """# PHỤ LỤC E. BẢNG BIẾN SỐ VÀ MÃ HÓA
 | A1–A3 | Hài lòng từng câu | Thứ bậc | 1–5; 7 = không sử dụng – ô KSD (chỉ A3); 9 = bỏ trống | Phiếu – Phần 2 |
 | kyvong | Thời gian chờ dự kiến | Định lượng | Phút; 998 = không ước lượng được | Phiếu – câu 4 |
 | G1 | Hài lòng chung | Thứ bậc | 1–5 | Phiếu – Phần 3 |
-| SHL_NhiPhan | Hài lòng nhị phân | Nhị phân (tính toán) | 1 = hài lòng (G1 ≥ 4); 0 = chưa hài lòng | Tính toán |
+| SHL_NhiPhan | Hài lòng hai mức | Nhị phân (tính toán) | 1 = đạt (G1 ≥ 4); 0 = chưa đạt | Tính toán |
 | A_Mean | Điểm lĩnh vực A | Định lượng (tính toán) | Trung bình; chỉ tính khi ≥ 80% số câu có điểm | Tính toán |
 """
 LIK = "1, Rất kém | 2, Kém | 3, TB | 4, Tốt | 5, Rất tốt | 9, Bỏ trống"

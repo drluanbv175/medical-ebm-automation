@@ -27,7 +27,7 @@ Tăng huyết áp là bệnh mạn tính phổ biến [1].
 Tỷ lệ được ước lượng kèm khoảng tin cậy 95% theo Wilson.
 # CHƯƠNG 3. DỰ KIẾN KẾT QUẢ VÀ BÀN LUẬN
 Dự kiến tỷ lệ kiểm soát khoảng 50%.
-**Tự nguyện và đồng ý tham gia.** Người bệnh được giải thích đầy đủ trước khi ký.
+**Đồng ý tham gia.** Người bệnh được giải thích đầy đủ trước khi ký.
 """
 
 

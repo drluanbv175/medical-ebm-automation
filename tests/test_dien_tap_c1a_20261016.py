@@ -160,12 +160,13 @@ def _mo_phong_chot_dmp(hom_nay: date) -> None:
 def _mo_phong_sua_g3() -> int:
     """F3 + F5 (mô phỏng trên bản sao): nhãn Likert 5 mức theo phiếu gốc bác sĩ chốt 15/10; mã 998 cho «không ước
     lượng được» như đề cương nộp. Trả số thay đổi."""
+    import re  # noqa: PLC0415
     p = OUT / "_bo-bien-rieng.csv"
     s = p.read_text(encoding="utf-8")
     n = s.count("2, Mức 2 | 3, Mức 3 | 4, Mức 4")
     s = s.replace("2, Mức 2 | 3, Mức 3 | 4, Mức 4", "2, Không hài lòng | 3, Bình thường/Không ý kiến | 4, Hài lòng")
-    s = s.replace("Đề cương chỉ ghi neo mức 1 và 5 (C.2) — [CẦN BÁC SĨ đối chiếu nhãn mức 2-4 theo phiếu in trước khi "
-                  "import REDCap]", "Nhãn 5 mức theo phiếu gốc của chủ nhiệm (chốt 15/10/2026)")
+    s = re.sub(r"Đề cương chỉ ghi neo mức 1 và 5[^\]]*\]",
+               "Nhãn 5 mức theo phiếu gốc của chủ nhiệm (chốt 15/10/2026)", s)
     s = s.replace('"8 = không nghĩ tới/không ước lượng được.', '"998 = không nghĩ tới/không ước lượng được (mã thiếu).')
     # F9: PI quyết 14/10 KHÔNG thu thập biến chuyên khoa (SAP §5 đã sửa) nhưng bộ biến G3 còn giữ — mô phỏng bỏ
     s = "".join(d for d in s.splitlines(keepends=True) if not d.startswith("chuyenkhoa,"))

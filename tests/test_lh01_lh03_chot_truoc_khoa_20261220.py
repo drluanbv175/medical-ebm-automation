@@ -181,8 +181,8 @@ def test_kiem_n5_don_vi():
 
 
 # ── LH-03 · Q1: nội dung khoá không còn câu trái quyết định áp mọi đề tài ─────────────────────────────────────────
-G3_V2 = "| `nguoi_trich` | Người trích — Bản trích lại 10% nhập vào một dự án REDCap riêng dùng chung từ điển này |"
-G3_V3 = "| `nguoi_trich` | Người trích — Bản trích lại 10% nhập vào kho nhập liệu riêng dùng chung từ điển này |"
+G3_V2 = "| `nguoi_trich` | Người trích — Lượt trích thứ hai nhập vào một dự án REDCap riêng, cùng bộ từ điển |"
+G3_V3 = "| `nguoi_trich` | Người trích — Lượt trích thứ hai nhập vào kho nhập liệu riêng, cùng bộ từ điển |"
 # ── đợt chuẩn: mỗi đợt đo ĐÚNG luật của nó (N5 có đợt riêng, đợt nội dung G0 đã duyệt giữ nguyên phép đo) ────────
 def _luu_g0(out: Path, so: int = 7) -> str:
     """Chép bảng G0 sống vào bản lưu bất biến vN (nơi phép đo đợt chuẩn đọc nội dung ĐÃ KHOÁ)."""
@@ -247,8 +247,7 @@ def test_so_dot_chuan_co_hai_dot_moi_du_thao_va_phep_do_noi_dung():
     assert cu["phep_do"] == {"mo_dun": "doi_chieu_nguon_g0", "ham": "do_tac_dong"}
 
 
-G1_V5 = ("| R11 | Người quản lý dữ liệu (chọn hồ sơ trích lại) và nhà phương pháp/thống kê — cả hai khác chủ nhiệm "
-         "| Mở |")
+G1_V5 = "| R11 | Người giữ dữ liệu và nhà phương pháp/thống kê — cả hai khác chủ nhiệm | Mở |"
 
 
 def _ban_luu(out: Path, gate: str, so: int, tep: dict, gp=None) -> None:

@@ -370,11 +370,10 @@ def test_a04_chien_luoc_nhieu_khong_ha_cap_sap_da_ky():
     assert row["status"] == "PASS" and "chỉ hiển thị; SAP sửa đổi phải khai" in row["evidence"], row
 
 
-def test_hai_de_tai_that_qua_chot_nhieu():
-    """§5 nguyên văn kiểu C1a (DAG) và BTM (khai không suy nhân quả) đều được nhận — luật mới không tạo việc giả."""
-    c1a = ("Ba nhóm biến đã KHÓA theo lập luận nhân quả trên DAG (Phụ lục D đề cương) — KHÔNG chọn bằng ngưỡng p "
-           "đơn biến")
-    btm = ("MT3 không ước lượng tác động nhân quả của một phơi nhiễm chính nên không biến nào được chọn với vai trò "
+def test_hai_dang_cau_cua_de_tai_that_qua_chot_nhieu():
+    """§5 kiểu C1a (dựa trên DAG) và kiểu BTM (khai không suy nhân quả) đều được nhận — luật mới không tạo việc giả."""
+    c1a = "Biến điều chỉnh lấy từ DAG vẽ ở phụ lục — KHÔNG dò bằng trị số p đơn biến"
+    btm = ("Mục tiêu thứ ba chỉ thăm dò, không ước lượng tác động nhân quả của yếu tố nào nên không xếp biến nào là "
            "biến nhiễu")
     assert G4Q.chien_luoc_nhieu_sap(c1a) == "DAG"
     assert G4Q.chien_luoc_nhieu_sap(btm)

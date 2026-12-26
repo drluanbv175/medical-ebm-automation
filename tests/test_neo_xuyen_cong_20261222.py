@@ -33,7 +33,7 @@ COT_TD = ["Variable / Field Name", "Form Name", "Field Type", "Field Label", "Ch
 COT_PS = ["ten_bien", "nhan", "kieu", "dinh_nghia", "bien_nguon", "quy_tac_ma_thieu", "dung_o", "nguon", "cong_thuc",
           "lap_k", "nhan_gia_tri", "nguoi_duyet"]  # fmt: skip
 CAU_CUM = ("Sai số chuẩn vững theo cụm (cluster-robust), cụm là `bac_si` (người thiếu mã bác sĩ là một cụm riêng); "
-           "quy tắc: dưới 20 cụm, hoặc một cụm chiếm hơn một nửa mẫu ⇒ dùng sai số chuẩn vững ở cấp người bệnh.")
+           "khi có dưới 20 cụm, hoặc một cụm chiếm hơn một nửa mẫu ⇒ tính sai số ở cấp người bệnh.")
 CAU_GAN = "Biến đưa vào mô hình imputation: `kq`, `phoi_nhiem`, `tuoi`, `vao_truoc`."
 
 

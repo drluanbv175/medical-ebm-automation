@@ -236,8 +236,8 @@ def sinh(tu_dien: Sequence[Mapping[str, str]], n: int, hinh_mau: Optional[Mappin
     """n hàng: mỗi trường xét theo THỨ TỰ từ điển; câu ẩn theo logic nhánh ⇒ để trống; calc tính để mở nhánh sau rồi
     để trống (không nhập tay); checkbox tách `<trường>___<mã>` = 0/1; ngày cùng nhóm `<x>_<k>_ngay` xếp tăng dần.
 
-    dung_khi = (biểu thức REDCap, số lượng): trích TIẾP hồ sơ cho tới khi đủ số hồ sơ thoả biểu thức (vd SOP BTM
-    «trích tiếp hồ sơ kế tiếp cho tới khi đủ 385 hồ sơ có du_tieu_chuan = 1»); n là trần số hồ sơ mở — chạm trần
+    dung_khi = (biểu thức REDCap, số lượng): trích TIẾP hồ sơ cho tới khi đủ số hồ sơ thoả biểu thức (vd BTM dừng khi
+    đã có đủ cỡ mẫu với du_tieu_chuan = 1); n là trần số hồ sơ mở — chạm trần
     mà chưa đủ ⇒ KhongSinhDuoc (không trả về mẫu thiếu im lặng)."""
     hm = dict(hinh_mau or {})
     rng = random.Random(seed)

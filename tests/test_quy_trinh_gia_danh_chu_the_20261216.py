@@ -41,10 +41,10 @@ NEN = [("thu_thap", "Trích hồ sơ eHospital", "SOP", "", ""), ("nhap_lieu", "
        ("luu_tru", "Lưu 2 năm sau khi kết thúc nghiên cứu", "PI", "", "Phiếu chỉ mang mã nghiên cứu"),
        ("huy_du_lieu", "Xoá an toàn, có biên bản", "PI", "", "")]
 DU = NEN + [AN_DANH_BN, AN_DANH_BS, HUY_BN, HUY_BS]
-HO_SO_SACH = {"hdd": {"phu_luc_10": {"B": {"B10": {"giai_thich": "Không — phiếu chỉ ghi mã giả danh bác sĩ phụ "
-                                                                 "trách chính (không ghi họ tên hay mã nhân viên)."}}}}}
-HO_SO_SAI = {"hdd": {"phu_luc_10": {"B": [{"B10": {"giai_thich": "Không — phiếu không ghi mã bác sĩ điều trị và kết "
-                                                                  "quả không báo cáo theo cá nhân bác sĩ."}}]}}}
+HO_SO_SACH = {"hdd": {"phu_luc_10": {"B": {"B10": {"giai_thich": "Không — bác sĩ hiện trên phiếu dưới mã giả "
+                                                                 "danh, không kèm họ tên hay mã nhân viên."}}}}}
+HO_SO_SAI = {"hdd": {"phu_luc_10": {"B": [{"B10": {"giai_thich": "Không — vì phiếu không ghi mã bác sĩ nào, chỉ "
+                                                                  "ghi tên phòng khám."}}]}}}
 
 
 def _de_tai(tmp_path: Path, *, bang=DU, dc: str = DC, g2: str = G2_SACH, ho_so=HO_SO_SACH, meta_hong=False) -> Path:

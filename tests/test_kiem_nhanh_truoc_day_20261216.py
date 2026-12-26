@@ -215,11 +215,23 @@ def test_kiem_dung_commit_khong_lan_thay_doi_chua_commit(repo_gia):
 
 
 @can_git
-def test_chi_doi_du_lieu_thi_bo_qua_moi_buoc(repo_gia):
+@pytest.mark.parametrize("ma,tt", [(None, KN.CHUA_DO), (0, KN.XANH), (1, KN.DO), (2, KN.CHUA_DO)])
+def test_chi_doi_du_lieu_thi_chi_con_buoc_chep_ho_so(repo_gia, ma, tt):
+    """26/12/2026: chỉ đổi dữ liệu thì mọi bước bỏ qua, trừ bước dò câu của hồ sơ đề tài thật; nó xanh khi công cụ mã
+    0, đỏ kèm vị trí khi mã 1, chưa đo được khi mã 2 (không có kho riêng) hoặc khi vắng công cụ."""
+    if ma is not None:
+        _ghi(repo_gia / "tools" / "kiem_chep_ho_so.py",
+             "import sys\nfrom pathlib import Path\n\na = sys.argv[1:]\n"
+             "assert a[:2] == ['--tat-ca', '--repo'] and (Path(a[2]) / 'exports/de-tai/ghi.md').is_file()\n"
+             f"print('kết quả\\n      exports/de-tai/ghi.md:1 · 20 từ trùng')\nsys.exit({ma})\n")
+        _git(repo_gia, "update-ref", f"refs/remotes/origin/{NHANH}", _commit(repo_gia, "có công cụ"))
     _ghi(repo_gia / "exports" / "de-tai" / "ghi.md", "dữ liệu\n")
-    sha = _commit(repo_gia, "dữ liệu")
-    kq = KN.kiem_mot(repo_gia, sha, None, None, None, False)
-    assert set(_tt(kq).values()) == {KN.BO_QUA} and kq["ma_thoat"] == 0
+    kq = KN.kiem_mot(repo_gia, _commit(repo_gia, "dữ liệu"), None, None, None, False)
+    cac = _tt(kq)
+    assert cac.pop("chep_ho_so") == tt and set(cac.values()) == {KN.BO_QUA}
+    assert kq["ma_thoat"] == {KN.XANH: 0, KN.DO: 1, KN.CHUA_DO: 2}[tt]
+    if tt == KN.DO:
+        assert "ghi.md:1" in " ".join(kq["buoc"][-1]["chi_tiet"]) and "viết lại" in kq["buoc"][-1]["goi_y"]
 
 
 @can_git
@@ -292,6 +304,11 @@ def test_nap_ca_phep_thu_khong_doi_khi_mo_dun_no_dung_da_doi(repo_gia, cach):
 def test_ca_hai_ho_so_co_buoc_chay_tep_thu_vua_doi():
     for ho in KN.HO_SO.values():
         assert dict(ho)["thu_doi"] is KN.b_thu_doi
+
+
+def test_ca_hai_ho_so_co_buoc_chep_ho_so():
+    for ho in KN.HO_SO.values():
+        assert dict(ho)["chep_ho_so"] is KN.b_chep_ho_so
 
 
 @can_git

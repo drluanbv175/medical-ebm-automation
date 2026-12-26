@@ -2101,7 +2101,7 @@ def kiem_bien_gan_sap(ds: list, sap, bien_da_khai: set[str], thu_dong: dict[str,
 #: «nếu tỷ lệ người thiếu … vượt 20% thì m bằng tỷ lệ này làm tròn lên»
 _M_THEO_THIEU_RE = re.compile(r"tỷ lệ[^.;]{0,60}thiếu[^.;]{0,80}thì m bằng tỷ lệ")
 
-#: SAP §9: «tỷ lệ chênh từ 5 điểm phần trăm trở lên; PR đổi chiều (qua 1) hoặc đổi từ 10% trở lên»
+#: Hai mốc độ nhạy của SAP §9: số điểm phần trăm mà tỷ lệ chênh, và số % mà tỷ số đổi (cùng câu với «đổi chiều»)
 _MOC_TY_LE_RE = re.compile(r"tỷ lệ chênh từ\s+(\d+(?:[.,]\d+)?)\s*điểm phần trăm")
 _MOC_TY_SO_RE = re.compile(r"đổi chiều[^.;]{0,30}hoặc đổi từ\s+(\d+(?:[.,]\d+)?)\s*%")
 

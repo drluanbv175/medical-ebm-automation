@@ -95,9 +95,9 @@ def test_kiem_dac_ta_khong_canh_bao_khi_sap_con_cau_khang_dinh(tmp_path):
 SAP_PHU = (
     "## §4 Kết cục chính\n"
     "- **Phương pháp:** ước lượng tỷ lệ kèm KTC Wilson. Không áp hiệu chỉnh quần thể hữu hạn ở phân tích chính; "
-    "nếu biết kích thước khung mẫu thì báo thêm KTC có hiệu chỉnh quần thể hữu hạn như một thông tin phụ.\n"
+    "nếu đếm được khung mẫu thì báo thêm KTC có hiệu chỉnh ấy làm thông tin phụ.\n"
     "## §5 Mục tiêu phụ\n"
-    "- **Giả định:** xem đồ thị phần dư; nếu lệch rõ thì báo thêm mô hình với biến chia nhóm.\n"  # chỉ «báo thêm»
+    "- **Giả định:** xem đồ thị phần dư; nếu lệch rõ thì báo thêm mô hình có biến chia nhóm.\n"  # chỉ «báo thêm»
     "- Không báo thêm mô hình nào khác.\n"  # dấu hiệu bị phủ định ⇒ không phải phân tích phụ
     "| 1.5 | thêm thông tin phụ ở §4 |\n"  # dòng bảng (lịch sử phiên bản) ⇒ bỏ qua
     "## §9 Độ nhạy\n"
@@ -107,8 +107,8 @@ SAP_PHU = (
 
 def test_nhan_dien_menh_de_phan_tich_phu_viet_trong_cau():
     assert CS.menh_de_phan_tich_phu(SAP_PHU) == [
-        ("§4", "nếu biết kích thước khung mẫu thì báo thêm KTC có hiệu chỉnh quần thể hữu hạn như một thông tin phụ."),
-        ("§5", "nếu lệch rõ thì báo thêm mô hình với biến chia nhóm.")]
+        ("§4", "nếu đếm được khung mẫu thì báo thêm KTC có hiệu chỉnh ấy làm thông tin phụ."),
+        ("§5", "nếu lệch rõ thì báo thêm mô hình có biến chia nhóm.")]
 
 
 def _dt_phu(*muc_phu: dict) -> dict:

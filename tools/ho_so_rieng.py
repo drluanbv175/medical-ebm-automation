@@ -14,6 +14,7 @@ Dùng (chạy ở cây chính):
     python3 tools/ho_so_rieng.py chup --ly-do "…" [--them exports/<đề tài>/<tệp mới> …] [--ghi]
     python3 tools/ho_so_rieng.py chup --nhap --ly-do "…" [--ghi]  # hồ sơ đang mở, chờ duyệt: lưu vào nhánh nháp
     python3 tools/ho_so_rieng.py lay [--vao <cây>]               # trải hồ sơ vào cây đang THIẾU (worktree, tệp lỡ mất)
+    python3 tools/ho_so_rieng.py chup-goi --ly-do "…" [--ghi] audit/<gói> …   # gói của KHO GỐC chép nguyên văn hồ sơ
 
 `kiem`: (1) kho công khai không theo dõi tệp nào của đề tài thật; (2) kho riêng có ở máy, nhánh `main` đã đẩy hết;
 (3) đĩa so với kho riêng: tệp mất, tệp đổi chưa chụp. Mã 0 khớp · 1 có lệch · 2 không đo được (⚪ không phải đạt).
@@ -27,7 +28,10 @@ gọi API, số liệu người bệnh. Không xoá tệp khỏi kho riêng: t�
 phiên bản nào được lưu. Bản nháp vào nhánh `nhap` của chính kho riêng: chốt bí mật/PII vẫn chặn cứng, bốn chốt còn lại
 đỏ thì ghi nguyên vào lời commit. Nhánh `main` không đổi và `kiem` vẫn báo chưa chụp: bản nháp KHÔNG phải bản đạt.
 `lay`: chỉ ghi tệp đang THIẾU, không bao giờ ghi đè tệp đang có; lấy từ bản nháp khi nó mới hơn `main`, và nói rõ. KHÔNG
-ký, KHÔNG đổi số liệu. Cần bác sĩ kiểm chứng.
+ký, KHÔNG đổi số liệu.
+`chup-goi` (26/12/2026): gói trình bác sĩ ở `audit/` của kho gốc (cũng công khai) phải chép nguyên văn hồ sơ thì ở nhánh
+`goc` của kho riêng, cùng đường dẫn; kho gốc thôi theo dõi tệp đó và nêu đích danh ở `.gitignore`. Chỉ lưu tệp nêu tên,
+sau chốt bí mật/PII; `kiem` so nhánh này với cây chính kho gốc. Cần bác sĩ kiểm chứng.
 """
 from __future__ import annotations
 
@@ -51,6 +55,8 @@ BIEN_KHO = "EBM_KHO_HO_SO"
 KHO_MAC_DINH = Path.home() / ".ebm-git" / "ho-so-de-tai.git"
 NHANH = "main"
 NHANH_NHAP = "nhap"
+#: Gói trình bác sĩ của kho gốc, đường dẫn `audit/…`; không chung lịch sử với hồ sơ ở `main`.
+NHANH_GOI = "goc"
 #: Chốt duy nhất chặn cả bản nháp: bí mật hay dữ liệu định danh đã đẩy lên thì không lấy lại được.
 CHOT_BI_MAT = "bí mật/PII"
 #: Không bao giờ lên GitHub, kể cả kho riêng (lời duyệt 23/12/2026 chỉ gồm tệp từng ở GitHub).
@@ -217,6 +223,46 @@ def _dong_nhap(k: Path, goc: Path) -> str:
             + ("" if _ma(k, f"refs/remotes/origin/{NHANH_NHAP}") == nhap else " · CHƯA đẩy lên GitHub"))
 
 
+def cay_kho_goc(goc: Path = BASE) -> Optional[Path]:
+    """Cây chính của kho gốc đi cùng repo này; None khi không thấy, hoặc chỉ thấy một worktree của nó (ở đó gói vắng là
+    đúng, không phải mất)."""
+    import goc_ebm  # noqa: PLC0415
+
+    cay = goc_ebm.tim_goc_ebm(goc)
+    if not goc_ebm.la_goc_ebm(cay):
+        return None
+    try:
+        chinh = _git("-C", str(cay), "config", "--get", "ebm.cayChinh").decode("utf-8", "replace").strip()
+    except Loi:
+        return cay
+    return cay if Path(chinh).expanduser().resolve() == cay.resolve() else None
+
+
+def _kiem_goi(k: Path, goc: Path, toi_da: Optional[int]) -> int:
+    """So gói ở nhánh `goc` với cây chính kho gốc: 0 trùng, hoặc chưa lưu gói nào · 1 có lệch · 2 không đo được."""
+    ban = _ma(k, f"refs/heads/{NHANH_GOI}")
+    if not ban:
+        return 0
+    cay = cay_kho_goc(goc)
+    if cay is None:
+        print(f"⚪ không thấy cây chính của kho gốc: gói ở nhánh {NHANH_GOI} chưa so với đĩa")
+        return 2
+    d, tong = so_dia(k, cay, ban), len(tep_kho(k, ban))
+    if d["mat"]:
+        print(f"🔴 {len(d['mat'])}/{tong} gói của kho gốc MẤT trên đĩa:{_ke(d['mat'], toi_da)}\n"
+              f"      lấy lại, ở gốc kho gốc: git --git-dir {k} show {NHANH_GOI}:<tệp> > <tệp>")
+    if d["doi"]:
+        print(f"🟡 {len(d['doi'])}/{tong} gói của kho gốc đã đổi, chưa lưu vào kho riêng:{_ke(d['doi'], toi_da)}\n"
+              "      lưu: python3 tools/ho_so_rieng.py chup-goi --ly-do \"…\" --ghi <tệp>")
+    day = _ma(k, f"refs/remotes/origin/{NHANH_GOI}") == ban
+    if not day:
+        print(f"🟡 nhánh {NHANH_GOI} của kho riêng còn bản chưa đẩy")
+    if d["mat"] or d["doi"] or not day:
+        return 1
+    print(f"🟢 {tong}/{tong} gói của kho gốc trùng từng byte bản ở kho riêng")
+    return 0
+
+
 def kiem(goc: Path = BASE, tat_ca: bool = False) -> int:
     toi_da = None if tat_ca else 5
     ma = chan_cong_khai(goc, toi_da)
@@ -228,6 +274,7 @@ def kiem(goc: Path = BASE, tat_ca: bool = False) -> int:
         n, d = chua_day(k), so_dia(k, goc)
         tong = len(tep_kho(k))
         nhap = _dong_nhap(k, goc) if d["mat"] or d["doi"] else ""
+        goi = _kiem_goi(k, goc, toi_da)
     except Loi as exc:
         print(f"⚪ không đo được kho riêng: {exc}")
         return ma or 2
@@ -250,7 +297,7 @@ def kiem(goc: Path = BASE, tat_ca: bool = False) -> int:
         print(nhap)
     if not d["mat"] and not d["doi"]:
         print(f"🟢 {tong}/{tong} tệp trên đĩa trùng từng byte bản ở kho riêng")
-    return ma
+    return 1 if goi == 1 else ma or goi
 
 
 def lay(vao: Path) -> int:
@@ -295,9 +342,10 @@ def phep_thu_ho_so(goc: Path) -> List[str]:
     raise Loi("tests/de_tai_mau.py không còn danh sách CHI_CHAY_KHI_CO_HO_SO")
 
 
-def _chot(env: Dict[str, str], goc: Path) -> List[str]:
+def _chot(env: Dict[str, str], goc: Path, chi_bi_mat: bool = False) -> List[str]:
     """Bốn chốt pre-commit của repo cho `exports/` chạy trên phần đã stage của kho riêng, rồi phép thử chấm hồ sơ thật
-    chạy trên tệp ở đĩa. Trả danh sách lỗi."""
+    chạy trên tệp ở đĩa. Gói của kho gốc (`chi_bi_mat`) không phải hồ sơ nên chỉ qua chốt bí mật/PII. Trả danh sách
+    lỗi."""
     import goc_ebm  # noqa: PLC0415
     import moi_truong_venv  # noqa: PLC0415
 
@@ -309,6 +357,8 @@ def _chot(env: Dict[str, str], goc: Path) -> List[str]:
            ("neo xuyên cổng", env, ["tools/neo_xuyen_cong.py", "kiem", "--staged"]),
            (CHOT_BI_MAT, env, [str(bi_mat), "--repo", str(goc)]),
            ("phép thử chấm hồ sơ thật", thu, ["-m", "pytest", "-q", "-p", "no:cacheprovider", *phep_thu_ho_so(goc)])]
+    if chi_bi_mat:
+        cac = [x for x in cac if x[0] == CHOT_BI_MAT]
     may = str(moi_truong_venv.python_venv() or sys.executable)
     loi = []
     for ten, bien, lenh in cac:
@@ -341,6 +391,17 @@ def _theo_xa(k: Path, nhanh: str) -> bool:
     return True
 
 
+def _ghi_nhanh(k: Path, env: Dict[str, str], nhanh: str, cha: Sequence[str], chu: str) -> str:
+    """Ghi chỉ mục ở `env` thành một commit trên `nhanh` rồi đẩy; không chạm `HEAD` hay nhánh khác. Trả mã commit."""
+    cu = _ma(k, f"refs/heads/{nhanh}")
+    cay = _git("write-tree", env=env).decode().strip()
+    ma = _git("commit-tree", cay, *[x for c in cha for x in ("-p", c)], "-F", "-", env=env,
+              dua_vao=chu.encode("utf-8")).decode().strip()
+    _git("update-ref", f"refs/heads/{nhanh}", ma, cu or "0" * len(ma), env=env)
+    _git("push", "-q", "origin", f"{nhanh}:{nhanh}", env=env)
+    return ma
+
+
 def _commit_nhap(k: Path, env: Dict[str, str], ly_do: str, loi: Sequence[str]) -> str:
     """Ghi bản nháp lên nhánh `nhap` rồi đẩy; không chạm `HEAD`, chỉ mục hay nhánh `main`. Trả mã commit.
 
@@ -350,12 +411,7 @@ def _commit_nhap(k: Path, env: Dict[str, str], ly_do: str, loi: Sequence[str]) -
     cha = [cu] if nhap_moi_hon(k) else [x for x in (cu, chinh) if x]
     chu = f"NHÁP: {ly_do}\n\n" + ("Chốt chưa đạt lúc lưu:\n" + "\n".join(f"- {x}" for x in loi) if loi
                                   else "Năm chốt đều đạt lúc lưu.") + "\n"
-    cay = _git("write-tree", env=env).decode().strip()
-    ma = _git("commit-tree", cay, *[x for c in cha for x in ("-p", c)], "-F", "-", env=env,
-              dua_vao=chu.encode("utf-8")).decode().strip()
-    _git("update-ref", f"refs/heads/{NHANH_NHAP}", ma, cu or "0" * len(ma), env=env)
-    _git("push", "-q", "origin", f"{NHANH_NHAP}:{NHANH_NHAP}", env=env)
-    return ma
+    return _ghi_nhanh(k, env, NHANH_NHAP, cha, chu)
 
 
 def chup(ly_do: str, them: Sequence[str], bo: Sequence[str], ghi: bool, goc: Path = BASE, nhap: bool = False) -> int:
@@ -425,6 +481,62 @@ def chup(ly_do: str, them: Sequence[str], bo: Sequence[str], ghi: bool, goc: Pat
         (k / "index-chup").unlink(missing_ok=True)
 
 
+def _goi_hop_le(p: str, cay: Path) -> Optional[str]:
+    """Lý do KHÔNG nhận một gói của kho gốc; None khi nhận."""
+    phan = p.split("/")
+    if len(phan) < 2 or phan[0] != "audit" or ".." in phan:
+        return "không nằm trong audit/ của kho gốc"
+    if CAM_LEN_KHO.search("/".join(phan[1:])):
+        return "thuộc nhóm không bao giờ lên GitHub (sổ cái, con dấu, toàn văn, kết quả API, số liệu, bản sao lưu)"
+    return None if (cay / p).is_file() else "không có trên đĩa"
+
+
+def chup_goi(ly_do: str, tep: Sequence[str], ghi: bool, goc: Path = BASE) -> int:
+    """Lưu đúng những gói nêu tên của kho gốc vào nhánh `goc`; gói khác đã đổi hay đã mất thì để `kiem` báo."""
+    k, cay = kho(), cay_kho_goc(goc)
+    if k is None or cay is None:
+        print(f"⚪ không lưu được: {'máy này không có kho riêng' if k is None else 'không thấy cây chính của kho gốc'}")
+        return 2
+    env = {**_sach(), "GIT_DIR": str(k), "GIT_WORK_TREE": str(cay), "GIT_INDEX_FILE": str(k / "index-goi")}
+    if ghi:
+        _git("fetch", "-q", "origin", env=env)
+        if not _theo_xa(k, NHANH_GOI):
+            print(f"🔴 nhánh {NHANH_GOI} ở máy và trên GitHub LỆCH HAI PHÍA — không tự gộp, không ghi gì")
+            return 1
+    la = [f"{p}: {ly}" for p in tep for ly in [_goi_hop_le(p, cay)] if ly]
+    if la:
+        print(f"🔴 không nhận:{_ke(la, None)}")
+        return 1
+    ban = _ma(k, f"refs/heads/{NHANH_GOI}")
+    cu, doi = (tep_kho(k, ban), so_dia(k, cay, ban)["doi"]) if ban else ({}, [])
+    can = sorted({p for p in tep if p not in cu or p in doi})
+    if not can:
+        print("🟢 không có gì để lưu: các gói nêu tên trùng bản ở kho riêng")
+        if ghi and ban != _ma(k, f"refs/remotes/origin/{NHANH_GOI}"):  # lần trước mất mạng giữa chừng
+            _git("push", "-q", "origin", f"{NHANH_GOI}:{NHANH_GOI}", env=env)
+            print(f"🟢 đã đẩy nốt nhánh {NHANH_GOI} còn nằm ở máy")
+        return 0
+    print(f"Lưu {len(can)} gói của kho gốc vào kho riêng:{_ke(can, 20)}")
+    try:
+        _git("read-tree", *([ban] if ban else ["--empty"]), env=env)
+        giu_nguyen_byte(k)
+        _git("-c", "core.autocrlf=false", "add", "-f", "--pathspec-from-file=-", "--pathspec-file-nul", env=env,
+             cwd=cay, dua_vao="\0".join(f":(literal){p}" for p in can).encode())
+        loi = _chot(env, goc, chi_bi_mat=True)
+        if loi:
+            print("🔴 chốt chặn, không lưu:" + "".join(f"\n    • {x}" for x in loi))
+            return 1
+        if not ghi:
+            print("Chạy khô — thêm --ghi để lưu và đẩy.")
+            return 0
+        ma = _ghi_nhanh(k, env, NHANH_GOI, [ban] if ban else [], ly_do + "\n")
+        print(f"🟢 đã lưu và đẩy {ma[:8]} (nhánh {NHANH_GOI}). Kho gốc: nêu đích danh tệp ở .gitignore rồi "
+              "git rm --cached -- <tệp>; tệp trên đĩa ở lại")
+        return 0
+    finally:
+        (k / "index-goi").unlink(missing_ok=True)
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Hồ sơ đề tài thật ở kho riêng tư: kiểm · chụp · lấy")
     con = ap.add_subparsers(dest="lenh", required=True)
@@ -439,6 +551,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p.add_argument("--ghi", action="store_true")
     p = con.add_parser("lay", help="ghi tệp hồ sơ đang thiếu vào một cây (không ghi đè)")
     p.add_argument("--vao", type=Path, default=BASE)
+    p = con.add_parser("chup-goi", help="lưu gói của kho gốc chép nguyên văn hồ sơ (chạy khô mặc định)")
+    p.add_argument("--ly-do", required=True)
+    p.add_argument("--ghi", action="store_true")
+    p.add_argument("tep", nargs="+", help="đường dẫn từ gốc kho gốc, audit/…")
     a = ap.parse_args(argv)
     try:
         if a.lenh == "kiem":
@@ -447,6 +563,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             return chan_cong_khai()
         if a.lenh == "lay":
             return lay(a.vao.expanduser().resolve())
+        if a.lenh == "chup-goi":
+            return chup_goi(a.ly_do, a.tep, a.ghi)
         return chup(a.ly_do, a.them, a.bo, a.ghi, nhap=a.nhap)
     except Loi as exc:
         print(f"⚪ không làm được: {exc}")

@@ -1,10 +1,11 @@
 """Chốt NỘI DUNG G0 (16/12/2026) — `doi_chieu_nguon_g0` đối chiếu bảng sàng lọc G0 với bản ghi nguồn có câu neo.
 
 Gốc: `so_khoa.py tan-suat` đo 16/12/2026 — 15/25 lần mở cổng của hai đề tài thật thuộc nhóm «lỗi nội dung lọt khoá»
-(CAPA-20261214-01/-02). Fixture `tests/fixtures/doi_chieu_nguon_g0_lich_su.json` chứa NGUYÊN VĂN các dòng bảng G0 lấy từ
-bản lưu bất biến `qms/luu_tru/G0` (bản có lỗi lịch sử: C1a v3, BTM v2; bản đã sửa: C1a v6, BTM v4), bản ghi nguồn và
-câu neo — test chứng minh chốt bắt ĐÚNG lỗi lịch sử theo đúng luật (N1 nhãn · N2 cách đo · N3a cỡ mẫu · N3b cặp số),
-không báo lệch trên bản đã sửa, và «chưa đo được» không bao giờ là «khớp».
+(CAPA-20261214-01/-02). Fixture `tests/fixtures/doi_chieu_nguon_g0_lich_su.json` dựng lại đúng DẠNG các lỗi ấy bằng
+nguồn giả và câu tự đặt (bản có lỗi: C1a v3, BTM v2; bản đã sửa: C1a v6, BTM v4), kèm bản ghi nguồn và câu neo — test
+chứng minh chốt bắt ĐÚNG lỗi lịch sử theo đúng luật (N1 nhãn · N2 cách đo · N3a cỡ mẫu · N3b cặp số), không báo lệch
+trên bản đã sửa, và «chưa đo được» không bao giờ là «khớp». Bảng thật nằm ở kho hồ sơ riêng;
+`test_ban_luu_that_khi_co_du_lieu` đo trên chính nó.
 """
 from __future__ import annotations
 
@@ -74,10 +75,10 @@ def test_c1a_ban_luu_v3_bat_dung_loi_capa_14_01_va_14_02(tmp_path):
     kq = D.doi_chieu(C1A, _dung(tmp_path, C1A, "v3"))
     assert kq["ket"] == D.KHONG_DAT and D.MA_THOAT[kq["ket"]] == 1
     assert _lech(kq) == {
-        ("doi:10.52163/yhc.v67i7.5934", "N2"),   # «đo thời gian chờ trực tiếp, không từ mốc HIS» — toàn văn trích BAĐT
-        ("PMID 36613075", "N1"), ("PMID 36613075", "N3a"),  # gian_tiep → truc_tiep; n = 100 trong khi nguồn 300
-        ("PMID 40726017", "N1"),                 # gian_tiep → khong (khác khái niệm: lựa chọn nơi khám)
-        ("PMID 10948789", "N1"),                 # khong_loc «khong» → gian_tiep (21/11 (3), CAPA-20261214-02)
+        ("doi:10.52163/gia.v1i1.1", "N2"),   # «đo thời gian chờ trực tiếp, không từ mốc HIS» — toàn văn trích BAĐT
+        ("PMID 90000002", "N1"), ("PMID 90000002", "N3a"),  # gian_tiep → truc_tiep; n = 80 trong khi nguồn 240
+        ("PMID 90000001", "N1"),                 # gian_tiep → khong (khác khái niệm: lựa chọn nơi khám)
+        ("PMID 90000003", "N1"),                 # khong_loc «khong» → gian_tiep (21/11 (3), CAPA-20261214-02)
     }
     n2 = [x for h in kq["hang"] for x in h["lech"] if x.startswith("N2")]
     assert {"do_truc_tiep", "khong_trich_ho_so"} == {re.search(r"«(\w+)»", x).group(1) for x in n2}
@@ -86,9 +87,9 @@ def test_c1a_ban_luu_v3_bat_dung_loi_capa_14_01_va_14_02(tmp_path):
 def test_btm_ban_luu_v2_bat_cap_so_ghep_sai_nhan_vien_va_khong_thuc_nghiem(tmp_path):
     kq = D.doi_chieu(BTM, _dung(tmp_path, BTM, "v2"))
     assert kq["ket"] == D.KHONG_DAT
-    assert _lech(kq) == {("PMID 41345917", "N3b"),   # «30 nghiên cứu, hơn 29 triệu người» — 29.008.890 là của 6 đoàn hệ
-                         ("PMID 42541306", "N1"),    # khảo sát 1.236 nhân viên ⇒ khong (21/11 (4))
-                         ("PMID 37712156", "N1")}    # tổng quan tường thuật ⇒ gian_tiep (21/11 (3))
+    assert _lech(kq) == {("PMID 90000011", "N3b"),   # «24 nghiên cứu, hơn 12 triệu người»: số người là của 5 đoàn hệ
+                         ("PMID 90000012", "N1"),    # khảo sát 950 nhân viên ⇒ khong (21/11 (4))
+                         ("PMID 90000013", "N1")}    # tổng quan tường thuật ⇒ gian_tiep (21/11 (3))
 
 
 @pytest.mark.parametrize("st,ban", [(C1A, "v6"), (BTM, "v4")])
@@ -101,10 +102,10 @@ def test_ban_da_sua_khong_lech_khong_bao_do_gia(tmp_path, st, ban):
 # ── «chưa đo được» không bao giờ là «khớp» ──────────────────────────────────────────────────────────────────────────
 def test_nguon_khong_co_ban_ghi_la_chua_do(tmp_path):
     e = FX["de_tai"][C1A]
-    bg = {k: v for k, v in e["ban_ghi"].items() if k != "PMID 40726017"}
+    bg = {k: v for k, v in e["ban_ghi"].items() if k != "PMID 90000001"}
     kq = D.doi_chieu(C1A, _dung(tmp_path, C1A, "v6", ban_ghi=bg))
     assert kq["ket"] == D.CHUA_DO_KET and D.MA_THOAT[kq["ket"]] == 2
-    h = next(h for h in kq["hang"] if h["khoa"] == "PMID 40726017")
+    h = next(h for h in kq["hang"] if h["khoa"] == "PMID 90000001")
     assert h["ket"] == D.CHUA_DO and "chưa có bản ghi nguồn" in h["chua_do"][0]
 
 
@@ -118,10 +119,10 @@ def test_chua_co_so_ban_ghi_la_chua_do(tmp_path):
 def test_cau_neo_bia_khong_tim_thay_thi_khong_suy_nhan(tmp_path):
     e = FX["de_tai"][C1A]
     bg = json.loads(json.dumps(e["ban_ghi"]))
-    for n in bg["PMID 40726017"]["neo"]:
+    for n in bg["PMID 90000001"]["neo"]:
         n["trich"] = n["trich"] + " câu bịa không có trong nguồn"
     kq = D.doi_chieu(C1A, _dung(tmp_path, C1A, "v3", ban_ghi=bg))
-    h = next(h for h in kq["hang"] if h["khoa"] == "PMID 40726017")
+    h = next(h for h in kq["hang"] if h["khoa"] == "PMID 90000001")
     assert h["ket"] == D.CHUA_DO and not h["lech"]
     assert any("KHÔNG tìm thấy nguyên văn" in x for x in h["chua_do"])
     assert any("trường quyết định nhãn chưa có câu neo" in x for x in h["chua_do"])
@@ -130,16 +131,16 @@ def test_cau_neo_bia_khong_tim_thay_thi_khong_suy_nhan(tmp_path):
 def test_co_toan_van_duoc_phep_ma_chi_neo_tom_tat_la_chua_do(tmp_path):
     """CAPA-20261214-01: kho có toàn văn được phép đọc ⇒ phải có ≥ 1 câu neo toàn văn, tóm tắt không đủ."""
     e = FX["de_tai"][C1A]
-    tv = dict(e["toan_van"], **{"PMID 10948789": "Full text of the article."})
+    tv = dict(e["toan_van"], **{"PMID 90000003": "Full text of the article."})
     kq = D.doi_chieu(C1A, _dung(tmp_path, C1A, "v6", toan_van=tv))
-    h = next(h for h in kq["hang"] if h["khoa"] == "PMID 10948789")
+    h = next(h for h in kq["hang"] if h["khoa"] == "PMID 90000003")
     assert h["ket"] == D.CHUA_DO and any("chưa có câu neo toàn văn" in x for x in h["chua_do"])
 
 
 def test_tom_tat_bi_sua_tay_la_chua_do(tmp_path):
     e = FX["de_tai"][BTM]
     tt = json.loads(json.dumps(e["tom_tat"]))
-    tt["PMID 37712156"]["abstract"] += " sửa tay"
+    tt["PMID 90000013"]["abstract"] += " sửa tay"
     kq = D.doi_chieu(BTM, _dung(tmp_path, BTM, "v4", tom_tat=tt))
     assert kq["ket"] == D.CHUA_DO_KET and any("dấu băm" in x for x in kq["loi"])
 
@@ -147,18 +148,18 @@ def test_tom_tat_bi_sua_tay_la_chua_do(tmp_path):
 def test_ban_ghi_sai_luoc_do_la_chua_do(tmp_path):
     e = FX["de_tai"][BTM]
     bg = json.loads(json.dumps(e["ban_ghi"]))
-    bg["PMID 42541306"]["doi_tuong_do"] = "bac_si"
+    bg["PMID 90000012"]["doi_tuong_do"] = "bac_si"
     kq = D.doi_chieu(BTM, _dung(tmp_path, BTM, "v2", ban_ghi=bg))
-    h = next(h for h in kq["hang"] if h["khoa"] == "PMID 42541306")
+    h = next(h for h in kq["hang"] if h["khoa"] == "PMID 90000012")
     assert h["ket"] == D.CHUA_DO and not h["lech"]
 
 
 def test_o_khang_dinh_so_ma_ban_ghi_khong_co_so_la_chua_do(tmp_path):
     e = FX["de_tai"][BTM]
     bg = json.loads(json.dumps(e["ban_ghi"]))
-    bg["PMID 41345917"]["cap_so"] = []
+    bg["PMID 90000011"]["cap_so"] = []
     kq = D.doi_chieu(BTM, _dung(tmp_path, BTM, "v2", ban_ghi=bg))
-    h = next(h for h in kq["hang"] if h["khoa"] == "PMID 41345917")
+    h = next(h for h in kq["hang"] if h["khoa"] == "PMID 90000011")
     assert h["ket"] == D.CHUA_DO and any("cap_so" in x for x in h["chua_do"])
 
 
@@ -213,7 +214,7 @@ def test_muc_chan_chi_ap_dung_g0_co_bang(tmp_path):
     assert D.muc_chan(C1A, "G1", out) == ([], [])
     assert D.muc_chan(C1A, "G0", tmp_path / "khong_co") == ([], [])
     chan, chua = D.muc_chan(C1A, "G0", out)
-    # 6 mục: N1 ×3 (40726017 · 36613075 · 10948789), N3a 36613075, N2 ×2 trên 5934 (hai khẳng định cách đo).
+    # 6 mục: N1 ×3 (90000001 · 90000002 · 90000003), N3a 90000002, N2 ×2 trên bài có DOI (hai khẳng định cách đo).
     assert len(chan) == 6 and all(x.split()[0] in ("N1", "N2", "N3a", "N3b") for x in chan)
     chan, _ = D.muc_chan(C1A, "G0", out, toi_da=2)
     assert len(chan) == 3 and "và 4 mục lệch nữa" in chan[-1]
@@ -300,10 +301,10 @@ def _doc_van_that(p):
 def test_loi_doc_so_lam_chua_do_du_moi_hang_khop(tmp_path):
     """Sổ tóm tắt hỏng (mục không ai neo) trong khi mọi dòng còn lại khớp ⇒ vẫn ⚪ ở kết luận, không «đạt»."""
     e = FX["de_tai"][BTM]
-    giu = ("PMID 41345917", "PMID 42541306")  # hai nguồn chỉ neo toàn văn
+    giu = ("PMID 90000011", "PMID 90000012")  # hai nguồn chỉ neo toàn văn
     hang = {k: v for k, v in e["ban"]["v4"].items() if k in giu}
     tt = json.loads(json.dumps(e["tom_tat"]))
-    tt["PMID 37712156"]["abstract"] += " sửa tay"
+    tt["PMID 90000013"]["abstract"] += " sửa tay"
     kq = D.doi_chieu(BTM, _dung(tmp_path, BTM, "v4", hang=hang, tom_tat=tt,
                                 ban_ghi={k: e["ban_ghi"][k] for k in giu}))
     assert all(h["ket"] == D.KHOP for h in kq["hang"]) and kq["loi"]

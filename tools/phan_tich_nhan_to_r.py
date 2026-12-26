@@ -4,9 +4,8 @@ phân tích nhân tố khẳng định (CFA) trên nửa mẫu độc lập còn
 SAP (G4) đã khoá.
 
 VÌ SAO CÓ (bác sĩ 21/11/2026 — «kiểm và hoàn thiện các khoảng trống hệ nghiên cứu»): đề cương nộp Hội đồng của C1a,
-mục 4.5.3 ý 4, và SAP §3 cam kết kiểm cấu trúc năm lĩnh vực A–E (29 câu): chia ngẫu nhiên hai nửa mẫu phân tầng theo
-khung giờ và bàn khám (hạt giống ghi trong SAP §10); nửa 1 — EFA (ma trận tương quan polychoric, số nhân tố theo phân
-tích song song, phép xoay xiên); nửa 2 — CFA mô hình năm nhân tố (ước lượng WLSMV). Repo chỉ có
+mục 4.5.3 ý 4, và SAP §3 cam kết kiểm cấu trúc của bộ câu hỏi: rút ngẫu nhiên có phân tầng một nửa số phiếu (hạt giống
+ghi trong SAP §10) để làm EFA, nửa kia làm CFA. Repo chỉ có
 `kiem_tin_cay_thang_do.py` (Cronbach α, ICC) — không công cụ nào làm EFA/CFA; `G6_DAC_TA_SAP.json` ghi mục này
 «chua_tu_dong». Công cụ này lấp đúng phần đó, không hơn.
 

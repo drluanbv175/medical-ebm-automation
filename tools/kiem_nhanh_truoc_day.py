@@ -28,16 +28,18 @@ LÀM GÌ
        chấp nhận với `tests/test_khoa_he_thong_rang_buoc_20261210.py`) · nap_test (`pytest --collect-only` cả bộ như
        CI, giấu R và SPSS: một tệp không nạp được làm dừng cả mảnh bộ thử) · thu_doi (chạy mọi tệp phép thử mà phần
        sắp đẩy đã thêm hoặc sửa) · he_that (các test «hệ THẬT» từng làm CI đỏ: sổ phân công công cụ, tiêu chuẩn agent,
-       nguyên tắc cổng, sổ chuẩn, manifest, sổ đột biến).
+       nguyên tắc cổng, sổ chuẩn, manifest, sổ đột biến) · chep_ho_so (`tools/kiem_chep_ho_so.py --tat-ca`: không tệp
+       nào chép một đoạn dài của hồ sơ đề tài thật; CI không có kho hồ sơ riêng nên chỉ đo được ở máy này).
      • goc: bien_dich · da_nen (`tools/kiem_tuong_thich_da_nen.py`, đỏ khi mã ≥ 2 như CI) · dinh_tuyen_agent
        (`tools/verify_agent_routing.py --strict`) · suc_khoe_agent (`tools/kiem_suc_khoe_agent.py`) · quet_cay (các
        phép thử quét CẢ CÂY mã: đỏ vì một tệp mới bất kỳ, nên chạy «phép thử liên quan» không gặp) · thu_doi ·
-       ban_sao (nhắc 🟡 khi bản công cụ này ở hai repo lệch nhau — KHÔNG chặn).
+       chep_ho_so (công cụ lấy ở repo y khoa) · ban_sao (nhắc 🟡 khi bản công cụ này ở hai repo lệch nhau — KHÔNG chặn).
   4. Fail-closed: công cụ con chết/hết giờ ⇒ ĐỎ; công cụ con in dấu lỗi (🔴, «✗ », «SỔ LỆCH», Traceback) mà mã thoát 0
      ⇒ ĐỎ (bắt lớp lỗi «kiểm sổ in lỗi mà mã thoát 0»). Công cụ/test vắng ở commit được kiểm, thiếu ruff/pytest, không
      xác định được nền ⇒ ⚪ CHƯA ĐO ĐƯỢC — không bao giờ in thành xanh.
   5. Chỉ đổi tệp dữ liệu (y_khoa: `exports/`, `reports/`; goc: `audit/`, `alerts/`, `cloud-mirror/`, `data/`,
-     `vn-guidelines/`) ⇒ mọi bước ⏭ bỏ qua (lượt đẩy tự động của lịch nền không phải chờ).
+     `vn-guidelines/`) ⇒ mọi bước ⏭ bỏ qua (lượt đẩy tự động của lịch nền không phải chờ), trừ chep_ho_so (~10 giây):
+     gói quyết định và nhật ký ở `audit/` là nơi câu của hồ sơ hay lọt vào kho công khai nhất.
 
 Nối vào `.githooks/pre-push` của hai repo (`--pre-push` đọc stdin của git: `<ref> <sha> <ref đích> <sha đích>`).
 KHÔNG thay CI; CI vẫn là cổng cuối.
@@ -565,6 +567,22 @@ def tim_repo_y_khoa(repo_goc: Path) -> Optional[Path]:
     return None
 
 
+def b_chep_ho_so(bc: BoiCanh) -> KetQua:
+    """Không tệp nào ở chỉ mục chép một đoạn dài của hồ sơ đề tài thật; máy không có kho hồ sơ riêng ⇒ ⚪."""
+    yk = bc.goc if bc.ho_so == "y_khoa" else tim_repo_y_khoa(bc.repo_that or bc.goc)
+    cong_cu = (yk or bc.goc) / "tools" / "kiem_chep_ho_so.py"
+    if not cong_cu.is_file():
+        return KetQua(CHUA_DO, ["không thấy tools/kiem_chep_ho_so.py của repo y khoa"])
+    ma, out = chay_lenh([bc.python, str(cong_cu), "--tat-ca", "--repo", str(bc.goc)], cwd=bc.goc)
+    if ma == 2:
+        return KetQua(CHUA_DO, duoi(out, 1))
+    kq = ket_qua_lenh(ma, out)
+    if kq.trang_thai == DO:
+        kq.chi_tiet = [d.strip() for d in out.splitlines() if d.strip()][:12] or kq.chi_tiet
+        kq.goi_y = "viết lại bằng câu tự đặt giữ đúng cấu trúc, hoặc để tệp ở kho hồ sơ riêng và thôi theo dõi ở đây"
+    return kq
+
+
 def b_ban_sao(bc: BoiCanh) -> KetQua:
     """Nhắc 🟡 (KHÔNG chặn) khi bản công cụ này ở repo gốc khác bản trên nhánh chính origin của repo y khoa."""
     yk = tim_repo_y_khoa(bc.repo_that or bc.goc)
@@ -594,6 +612,7 @@ HO_SO: Dict[str, List[Buoc]] = {
         ("nap_test", b_nap_test),
         ("thu_doi", b_thu_doi),
         ("he_that", b_he_that),
+        ("chep_ho_so", b_chep_ho_so),
     ],
     "goc": [
         ("bien_dich", b_bien_dich),
@@ -606,6 +625,7 @@ HO_SO: Dict[str, List[Buoc]] = {
                                             "python tools/kiem_suc_khoe_agent.py")),
         ("quet_cay", b_quet_cay),
         ("thu_doi", b_thu_doi),
+        ("chep_ho_so", b_chep_ho_so),
         ("ban_sao", b_ban_sao),
     ],
 }
@@ -688,7 +708,7 @@ def chay_cac_buoc(bc: BoiCanh, chi: Optional[List[str]] = None) -> List[Tuple[st
         t0 = time.time()
         if bc.doi is not None and not bc.doi:
             kq = KetQua(BO_QUA, ["không có tệp đổi so với nền"])
-        elif du_lieu:
+        elif du_lieu and ham is not b_chep_ho_so:
             kq = KetQua(BO_QUA, ["chỉ đổi tệp dữ liệu " + ", ".join(CHI_DU_LIEU[bc.ho_so])])
         else:
             try:

@@ -19,8 +19,8 @@ Loại (cấu hình bắt buộc / tuỳ chọn — `LOAI`):
     so_sanh_hai_nhom   hai nhóm cùng nằm trong dữ liệu khoá (vd người bị loại vì chỉ có 1 lượt khám ↔ mẫu nghiên cứu),
                        mỗi nhóm có tên biến riêng; n (%) / trung vị [khoảng tứ phân vị] cạnh nhau, chỉ mô tả.
     dap_ung            sổ theo dõi chọn mẫu và từ chối (tổng hợp theo ngày × khung giờ + dòng từng người từ chối) ⇒ số
-                       theo mã kết quả, tỷ lệ không gặp được/đồng ý/hoàn thành/hợp lệ/đáp ứng chung, so sánh người từ
-                       chối với người tham gia theo nhóm tuổi, giới, khung giờ.
+                       theo mã kết quả; tỷ lệ của từng khâu tiếp cận (gặp, nhận lời, làm xong, phiếu dùng được) và tỷ lệ
+                       gộp các khâu; bảng đặt người từ chối cạnh người tham gia (tuổi, giới, khung giờ).
     phan_bo_diem       phân bố điểm: TB ± ĐLC, trung vị [KTPV], độ lệch, độ nhọn, % điểm sàn, % điểm trần (> 15 % ⇒ ghi
                        hạn chế đo lường theo SAP).
     tin_cay            Cronbach α + KTC Feldt từng thang; Spearman cho thang hai câu; omega (mô hình một nhân tố ba câu,
@@ -29,8 +29,8 @@ Loại (cấu hình bắt buộc / tuỳ chọn — `LOAI`):
                        ⇒ KTC bootstrap bách phân vị lấy lại cả cụm, không báo p (p coi các cặp là độc lập).
     chan_doan_logistic chẩn đoán một mô hình logistic hai mức đã định trước (26/12/2026): Box–Tidwell từng biến liên tục
                        và hiệu chuẩn trên chính mẫu phân tích — chỉ báo cáo, không đổi mô hình.
-    poisson_chia_nhom  Poisson log + sai số vững: biến liên tục chia theo tứ phân vị quan sát (điểm cắt trùng thì gộp,
-                       nhóm thấp nhất tham chiếu) so với mô hình tuyến tính — CÙNG tập ca đầy đủ.
+    poisson_chia_nhom  Poisson log + sai số vững: cắt biến liên tục ở các tứ phân vị của mẫu (hai điểm cắt bằng nhau thì
+                       nhập một; tham chiếu là nhóm thấp nhất), đặt cạnh mô hình giữ nguyên thang — CÙNG tập ca đầy đủ.
   R (kịch bản `kich_ban_bo_sung` của cầu nối R `cau_noi_r.py` — một cầu nối R cho mọi đường G6)
     thu_tu             biến thể mô hình thứ tự chính: rcs · phan_vi · tuong_tac · gop_muc · anh_huong · yeu_to · thuong
                        (dữ liệu biến đổi ở Python — gộp mức kết cục theo quy tắc SAP, điểm ảnh hưởng Cook > 4/n, nhóm tứ
@@ -615,8 +615,8 @@ def bang_cheo(df: Any, hang: str, cot: Optional[str] = None, nhan_thieu_hang: Op
 
 
 def nguong_mau_so(N: int, toi_thieu: Optional[int], mo_ta: Optional[int]) -> Dict[str, Any]:
-    """Cờ báo cáo theo cỡ MẪU SỐ mà SAP định trước (23/12/2026 — BTM §4: dưới 10 người chỉ báo n/N, không báo tỷ lệ và
-    KTC; từ 10 đến dưới 30 người báo tỷ lệ kèm KTC và chỉ diễn giải mô tả). {} khi mẫu số đủ lớn hoặc SAP không định."""
+    """Cờ báo cáo theo cỡ MẪU SỐ mà SAP định trước (23/12/2026): dưới `toi_thieu` thì chỉ đếm, không ra tỷ lệ; từ đó
+    tới dưới `mo_ta` vẫn có tỷ lệ và KTC nhưng không kết luận. {} khi mẫu số đủ lớn hoặc SAP không định."""
     if toi_thieu and N < toi_thieu:
         return {"chi_dem": True, "ly_do_nguong": f"mẫu số {N} người, dưới {toi_thieu} — chỉ báo n/N"}
     if mo_ta and N < mo_ta:
@@ -1003,8 +1003,8 @@ def nhom_tu_phan_vi(s: Any, so_nhom: int = 4) -> Tuple[Any, List[float]]:
 
 
 def danh_dau_anh_huong(df: Any, y: str, bien: Sequence[str], phan_loai: Sequence[str]) -> Tuple[Any, float]:
-    """Điểm ảnh hưởng: khoảng cách Cook > 4/n trong mô hình tuyến tính tương ứng (G1 coi liên tục, cùng bộ biến — nhánh
-    tuyến tính nhạy cảm của SAP §5). Trả (cột 0/1 «giữ», ngưỡng)."""
+    """Điểm ảnh hưởng theo khoảng cách Cook, ngưỡng 4/n: khớp OLS với đúng bộ biến của mô hình chính, coi kết cục thứ
+    bậc là số (độ nhạy ở SAP §5). Trả (cột 0/1 «giữ», ngưỡng)."""
     import numpy as np  # noqa: PLC0415
     import pandas as pd  # noqa: PLC0415
     import run_stats_analysis as RSA  # noqa: PLC0415
@@ -1904,8 +1904,8 @@ def kiem_quy_tac_cum(q: Any, nhan: str = "quy_tac_cum") -> List[str]:
 
 
 def ap_quy_tac_cum(df: Any, cum: str, q: Optional[Dict[str, Any]]) -> Tuple[Any, Optional[str], Dict[str, Any]]:
-    """Quy tắc cụm ĐỊNH TRƯỚC của SAP (22/12/2026 — BTM §5: «người thiếu mã bác sĩ là một cụm riêng»; «dưới 20 cụm, hoặc
-    một cụm chiếm hơn một nửa mẫu ⇒ dùng sai số chuẩn vững ở cấp người bệnh, báo số cụm và cỡ cụm lớn nhất»). Trước đây
+    """Quy tắc cụm ĐỊNH TRƯỚC của SAP (22/12/2026, BTM §5): người thiếu mã cụm xếp vào đâu; quá ít cụm hoặc một cụm quá
+    lớn thì thôi tính sai số theo cụm, chuyển sang sai số vững từng người và báo lại hai con số đó. Trước đây
     quy tắc chỉ nằm trong lời mô tả của đặc tả: không công cụ nào thực hiện, người thiếu mã bị loại khỏi mô hình.
 
     Quyết định MỘT lần trên quần thể phân tích (sau lọc, trước khi bỏ ca thiếu dữ liệu) nên gán đa trị, ca đủ dữ liệu

@@ -17,7 +17,7 @@ import test_ho_so_nguon_chung_20261122 as TNC  # noqa: E402
 HDD, HSC, STUDY = TNC.HDD, TNC.HSC, TNC.STUDY
 de_tai = TNC.de_tai  # dùng lại đề tài giả đủ nguồn
 
-HAN_LUU_CU = "số liệu được lưu 2 năm sau khi kết thúc nghiên cứu, sau đó hủy có biên bản."
+HAN_LUU_CU = "tệp số liệu được lưu 2 năm kể từ ngày nghiệm thu, quá hạn thì hủy có biên bản."
 HAN_LUU_MOI = "không ấn định số năm; số liệu chỉ được lưu trong thời gian cần cho mục đích nghiên cứu."
 G2_CU, G2_MOI = "lưu 2 năm sau kết thúc nghiên cứu.", "không ấn định số năm, rà soát mỗi năm một lần."
 

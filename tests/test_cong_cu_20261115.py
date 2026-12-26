@@ -37,24 +37,24 @@ Nhiều nghiên cứu dùng phân tích nhân tố khám phá cho SERVQUAL.
 Phiếu do nhóm tự xây dựng gồm sáu lĩnh vực. Hội đồng chuyên gia chấm CVI; phỏng vấn nhận thức 10 người bệnh.
 ### 4.5.3. Đánh giá đặc tính đo lường của bộ câu hỏi trong mẫu nghiên cứu
 Cronbach's alpha cho từng lĩnh vực; hiệu ứng sàn – trần; phân tích nhân tố khám phá và nhân tố khẳng định.
-Độ tin cậy lặp lại, sai số đo lường và mức thay đổi tối thiểu có ý nghĩa không thuộc phạm vi đề tài.
+Ba việc không thuộc phạm vi đề tài: độ tin cậy lặp lại; sai số đo lường; mức thay đổi tối thiểu có ý nghĩa.
 ## 4.7. Quy trình thu thập
 Phiếu tự điền khuyết danh bỏ vào hòm phiếu kín. Nhập kép toàn bộ phiếu.
 ## 6.5. Bảo mật
-Số liệu giấy và điện tử được lưu 2 năm sau khi kết thúc nghiên cứu. Bảng đối chiếu được hủy trong vòng 30 ngày.
+Phiếu và tệp được lưu 2 năm sau nghiệm thu. Bảng đối chiếu được hủy trong vòng 30 ngày.
 """
 G2 = """# GÓI ĐẠO ĐỨC
 - Phiếu khảo sát không ghi họ tên. Bảng đối chiếu mã giữ và hủy trong vòng 30 ngày.
-- Số liệu lưu 2 năm sau khi kết thúc nghiên cứu rồi hủy.
+- Số liệu lưu 2 năm sau nghiệm thu rồi hủy.
 """
 BANG = [
     ("thu_thap", "Phiếu tự điền khuyết danh, bỏ vào hòm phiếu kín", "đề cương 4.7", "hòm phiếu kín", ""),
     ("an_danh", "Phiếu không ghi họ tên", "đề cương 4.7; G2", "khuyết danh", "không ghi họ tên"),
     ("nhap_lieu", "Nhập kép toàn bộ phiếu", "đề cương 4.7", "Nhập kép toàn bộ phiếu", ""),
-    ("huy_bang_noi", "Bảng đối chiếu hủy trong vòng 30 ngày, có biên bản", "đề cương 6.5; G2",
+    ("huy_bang_noi", "Bảng ghép tên với số phiếu: hủy trong vòng 30 ngày, có biên bản", "đề cương 6.5; G2",
      "hủy trong vòng 30 ngày", "hủy trong vòng 30 ngày"),
-    ("luu_tru", "Số liệu lưu 2 năm sau khi kết thúc nghiên cứu", "đề cương 6.5; G2",
-     "lưu 2 năm sau khi kết thúc nghiên cứu", "lưu 2 năm sau khi kết thúc nghiên cứu"),
+    ("luu_tru", "Tệp đã khoá: lưu 2 năm sau nghiệm thu", "đề cương 6.5; G2", "lưu 2 năm sau nghiệm thu",
+     "lưu 2 năm sau nghiệm thu"),
     ("huy_du_lieu", "Phiếu giấy hủy bằng máy hủy tài liệu", "đề cương 6.5", "", ""),
 ]
 

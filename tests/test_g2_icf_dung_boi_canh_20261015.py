@@ -1,9 +1,8 @@
 """Khuôn ICF G2 không chép câu mẫu sai bối cảnh vào phiếu đồng ý (15/10/2026, đề tài C1a).
 
-Gói G2 của C1a (khảo sát cắt ngang một lần, phiếu không ghi tên) từng mang: «sẽ cố gắng lên lịch hẹn trùng với lần tái
-khám», rủi ro «tự điền hoặc qua điện thoại/email», «khuyết danh hoàn toàn nếu không cần theo dõi; mã hóa nếu cần liên
-kết», và «quyền xem, sửa hoặc xóa dữ liệu của mình» không kèm điều kiện — câu mẫu ghép mọi kịch bản thành lời hứa
-sai với người tham gia. Ngoại tuyến."""
+Gói G2 của C1a (khảo sát cắt ngang một lần, phiếu không ghi tên) từng mang câu mẫu của khuôn cũ: hứa xếp lịch hẹn trùng
+lần tái khám, nêu rủi ro của cách điền qua điện thoại hay email, vừa hứa khuyết danh vừa hứa mã hóa, và cho xem, sửa,
+xóa dữ liệu mà không kèm điều kiện. Câu ghép mọi kịch bản như vậy là lời hứa sai với người tham gia. Ngoại tuyến."""
 from __future__ import annotations
 
 import sys
