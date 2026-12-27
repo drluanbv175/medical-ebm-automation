@@ -43,6 +43,12 @@ CHU_DE: Dict[str, Dict[str, str]] = {
                              "gãy xương tương tự ở nam và nữ (Yu 2011, PMID 21605729)",
         "nghien_cuu_truoc": "Nghiên cứu vừa dẫn phân tích riêng cho nam và nữ",
         "du_kien": "Đề tài dự kiến mối liên quan không khác nhau giữa nam và nữ"},
+    "ppi_mat_do_xuong": {
+        "khac_biet_da_biet": "Phân tích gộp 11 nghiên cứu quan sát thấy mối liên quan giữa thuốc ức chế bơm proton và "
+                             "gãy xương tương tự ở nam và nữ (Yu 2011, PMID 21605729)",
+        "nghien_cuu_truoc": "Nghiên cứu vừa dẫn phân tích riêng cho nam và nữ; thuần tập SWAN về mật độ xương chỉ gồm "
+                            "nữ (Solomon 2015, PMID 25156141) nên không cho biết kết quả ở nam",
+        "du_kien": "Đề tài dự kiến mối liên quan với mật độ xương không khác nhau giữa nam và nữ"},
     "nsaid_xuat_huyet": {
         "khac_biet_da_biet": "Ở một nghiên cứu bệnh–chứng trên 875 ca và 2.682 chứng, tỷ số chênh của xuất huyết tiêu "
                              "hoá trên khi dùng thuốc giảm đau và thuốc chống viêm không steroid khác nhau theo giới "
@@ -81,7 +87,8 @@ CHU_DE: Dict[str, Dict[str, str]] = {
 THEO_KICH_BAN = {"rct_nhi_phan": "huyet_ap_can_thiep", "cat_ngang_mo_ta": "huyet_ap",
                  "thuan_tap_phoi_nhiem": "ppi_gay_xuong", "benh_chung": "nsaid_xuat_huyet", "chan_doan": "fib4",
                  "mo_hinh_du_bao": "suy_tim", "rct_bat_cheo": "gio_uong_thuoc", "cat_ngang_pls_sem": "tuan_thu",
-                 "cat_ngang_dong_thuan": "may_co_tay", "thuan_tap_ban_thuc_nghiem": "huyet_ap_can_thiep",
+                 "thuan_tap_so_do": "ppi_mat_do_xuong", "cat_ngang_dong_thuan": "may_co_tay",
+                 "thuan_tap_ban_thuc_nghiem": "huyet_ap_can_thiep",
                  "benh_chung_sccs": "nsaid_xuat_huyet", "benh_chung_di_truyen": "nsaid_xuat_huyet"}
 
 

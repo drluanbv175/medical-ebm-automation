@@ -2806,6 +2806,50 @@
    "ban_song_song": {
     "ket_luan": "khong_thay"
    }
+  },
+  "27242025": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed",
+    "ban_song_song"
+   ],
+   "source": "pubmed",
+   "ban_song_song": {
+    "ket_luan": "khong_thay"
+   }
+  },
+  "25156141": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed",
+    "ban_song_song"
+   ],
+   "source": "pubmed",
+   "ban_song_song": {
+    "ket_luan": "khong_thay"
+   }
+  },
+  "22777336": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed",
+    "ban_song_song"
+   ],
+   "source": "pubmed",
+   "ban_song_song": {
+    "ket_luan": "khong_thay"
+   }
+  },
+  "20458083": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed",
+    "ban_song_song"
+   ],
+   "source": "pubmed",
+   "ban_song_song": {
+    "ket_luan": "khong_thay"
+   }
   }
  },
  "metadata": {
@@ -10791,6 +10835,96 @@
    "volume": "9",
    "issue": "2",
    "pages": "77-81"
+  },
+  "27242025": {
+   "status": "resolved",
+   "title": "Proton pump inhibitors use and change in bone mineral density.",
+   "authors": "Arj A, Razavi Zade M, Yavari M, Akbari H, Zamani B",
+   "journal": "International journal of rheumatic diseases",
+   "year": "2016",
+   "doi": "10.1111/1756-185X.12866",
+   "n_authors": 6,
+   "authors_6": [
+    "Arj A",
+    "Razavi Zade M",
+    "Yavari M",
+    "Akbari H",
+    "Zamani B",
+    "Asemi Z"
+   ],
+   "journal_abbr": "Int J Rheum Dis",
+   "volume": "19",
+   "issue": "9",
+   "pages": "864-8"
+  },
+  "25156141": {
+   "status": "resolved",
+   "title": "Bone mineral density changes among women initiating proton pump inhibitors or H2 receptor antagonists: a SWAN cohort study.",
+   "authors": "Solomon DH, Diem SJ, Ruppert K, Lian YJ, Liu CC",
+   "journal": "Journal of bone and mineral research : the official journal of the American Society for Bone and Mineral Research",
+   "year": "2015",
+   "doi": "10.1002/jbmr.2344",
+   "n_authors": 8,
+   "authors_6": [
+    "Solomon DH",
+    "Diem SJ",
+    "Ruppert K",
+    "Lian YJ",
+    "Liu CC",
+    "Wohlfart A"
+   ],
+   "journal_abbr": "J Bone Miner Res",
+   "volume": "30",
+   "issue": "2",
+   "pages": "232-9",
+   "pmcid": "PMC4404624"
+  },
+  "22777336": {
+   "status": "resolved",
+   "title": "The relationship between proton pump inhibitor use and longitudinal change in bone mineral density: a population-based study [corrected] from the Canadian Multicentre Osteoporosis Study (CaMos).",
+   "authors": "Targownik LE, Leslie WD, Davison KS, Goltzman D, Jamal SA",
+   "journal": "The American journal of gastroenterology",
+   "year": "2012",
+   "doi": "10.1038/ajg.2012.200",
+   "n_authors": 11,
+   "authors_6": [
+    "Targownik LE",
+    "Leslie WD",
+    "Davison KS",
+    "Goltzman D",
+    "Jamal SA",
+    "Kreiger N"
+   ],
+   "nhom_tac_gia": [
+    "CaMos Research Group"
+   ],
+   "journal_abbr": "Am J Gastroenterol",
+   "volume": "107",
+   "issue": "9",
+   "pages": "1361-9",
+   "pmcid": "PMC5104563"
+  },
+  "20458083": {
+   "status": "resolved",
+   "title": "Proton pump inhibitor use, hip fracture, and change in bone mineral density in postmenopausal women: results from the Women's Health Initiative.",
+   "authors": "Gray SL, LaCroix AZ, Larson J, Robbins J, Cauley JA",
+   "journal": "Archives of internal medicine",
+   "year": "2010",
+   "doi": "10.1001/archinternmed.2010.94",
+   "n_authors": 7,
+   "authors_6": [
+    "Gray SL",
+    "LaCroix AZ",
+    "Larson J",
+    "Robbins J",
+    "Cauley JA",
+    "Manson JE"
+   ],
+   "journal_abbr": "Arch Intern Med",
+   "volume": "170",
+   "issue": "9",
+   "pages": "765-71",
+   "pmcid": "PMC4240017"
   }
  }
 }

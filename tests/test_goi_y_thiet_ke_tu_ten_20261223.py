@@ -33,7 +33,7 @@ def _ma(d: dict) -> str:
 @pytest.mark.parametrize("mau", sorted(MAU["mau"]))
 def test_khong_tut_so_ten_that_suy_dung(mau):
     ds = MAU["mau"][mau]
-    assert len(ds) == 60
+    assert len(ds) == 62
     lech = [x["ten"] for x in ds if _ma(_suy(x["ten"])) not in x["mong"]]
     assert len(ds) - len(lech) >= MAU["san"][mau], "tên suy lệch: " + " | ".join(lech)
 

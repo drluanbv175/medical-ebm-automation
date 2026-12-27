@@ -489,7 +489,8 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     `_sinh_sinh_thai`. di_truyen (17/12/2026, loại 12/23): liên quan di truyền — mỗi dòng MỘT người, kiểu gen rút
     theo tần số của nhóm ca và nhóm chứng, xem `_sinh_di_truyen`. giai_thua (17/12/2026, loại 13/23): thử nghiệm
     giai thừa 2 × 2 — mỗi dòng MỘT người, hai yếu tố phân bổ ngẫu nhiên 1:1:1:1, kết cục liên tục có giá trị nền, xem
-    `_sinh_giai_thua`."""
+    `_sinh_giai_thua`. so_do (27/12/2026): thử nghiệm song song hoặc thuần tập có kết cục là SỐ ĐO kèm giá trị nền, mỗi
+    dòng MỘT người, xem `_sinh_so_do`."""
     p0 = float(g3.get("p0") or 0.3)
     eff = float(g3.get("effect_size") or 1.0)
     if bien_the.get("khong_kem") and kc and pn:
@@ -545,6 +546,9 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     gtt = bien_the.get("giai_thua")
     if gtt:  # 17/12/2026 (loại 13/23): mỗi dòng một NGƯỜI — hai yếu tố 0/1 cân bằng 1:1:1:1, giá trị nền, kết cục
         _sinh_giai_thua(rows, gtt, rng)
+    sdo = bien_the.get("so_do")
+    if sdo and pn:  # 27/12/2026: hai nhóm, kết cục là số đo có giá trị nền
+        _sinh_so_do(rows, sdo, pn, rng)
     dx = bien_the.get("diem_xu_huong")
     if dx:
         _sinh_diem_xu_huong(rows, dx, rng)
@@ -994,6 +998,45 @@ def _sinh_giai_thua(rows: List[Dict[str, Any]], gt: Mapping[str, Any], rng: rand
         r[cn] = int(round(x0))
         y = float(gt["kq_tb"]) + rho * (r[cn] - nen_tb) + ba * a + bb * b + bab * a * b + rng.gauss(0, sd_du)
         r[ck] = int(min(max(round(y), lo_k), hi_k))
+
+
+def _sinh_so_do(rows: List[Dict[str, Any]], sd: Mapping[str, Any], pn: str, rng: random.Random) -> None:
+    """Dữ liệu MÔ PHỎNG cho kết cục là SỐ ĐO có giá trị nền, so hai nhóm (27/12/2026). Sửa tại chỗ, mỗi dòng MỘT người;
+    nhóm `pn` đã sinh theo thiết kế (1:1 ở thử nghiệm, theo tỷ lệ phơi nhiễm ở thuần tập).
+
+    Giá trị nền X = `nen["tb"]` + Σ a·(h − mốc) + N(0, `nen["sd"]`), cắt cụt trong `nen["khoang"]` bằng rút lại (không
+    dồn ở biên); `nen["theo"]` = {biến: (a, mốc)} có thể chứa cả biến nhóm khi hai nhóm của thuần tập khác nhau từ đầu.
+    Kết cục Y = `kq["tb"]` + Σ b·(h − mốc) + `kq["hieu"]`·nhóm + N(0, `kq["sd_du"]`), h gồm cả X — đúng mô hình hồi quy
+    tuyến tính hiệu chỉnh giá trị nền mà khâu phân tích ước lượng. Làm tròn `so_le` chữ số thập phân, ép vào khoảng.
+    `khoang_cach` (tuỳ chọn): số tháng giữa hai lần đo. `mat_dau` (tuỳ chọn): {"co": cột cờ, "ty_le"} — cờ 0 thì ô kết
+    cục để trống như người không quay lại đo. Không dùng lâm sàng."""
+    le = int(sd.get("so_le") or 0)
+
+    def tron(x: float) -> Any:
+        return int(round(x)) if le == 0 else round(x, le)
+
+    def cong(theo: Mapping[str, Sequence[float]], r: Mapping[str, Any]) -> float:
+        return sum(float(b) * (float(r[h]) - float(moc)) for h, (b, moc) in theo.items())
+
+    nen, kq, kc, md = sd["nen"], sd["kq"], sd.get("khoang_cach"), sd.get("mat_dau")
+    lo_n, hi_n = (float(x) for x in nen["khoang"])
+    lo_k, hi_k = (float(x) for x in kq["khoang"])
+    for r in rows:
+        tam = float(nen["tb"]) + cong(nen.get("theo") or {}, r)
+        x0 = rng.gauss(tam, float(nen["sd"]))
+        while not lo_n <= x0 <= hi_n:
+            x0 = rng.gauss(tam, float(nen["sd"]))
+        r[nen["cot"]] = tron(x0)
+        y = (float(kq["tb"]) + cong(kq.get("theo") or {}, r) + float(kq["hieu"]) * (1 if r[pn] else 0)
+             + rng.gauss(0, float(kq["sd_du"])))
+        r[kq["cot"]] = tron(min(max(y, lo_k), hi_k))
+        if kc:
+            lo, hi = (int(x) for x in kc["khoang"])
+            r[kc["cot"]] = min(max(int(round(rng.gauss(float(kc["tb"]), float(kc["sd"])))), lo), hi)
+        if md:
+            r[md["co"]] = 1 - _bern(rng, float(md["ty_le"]))
+            if not r[md["co"]]:
+                r[kq["cot"]] = None
 
 
 def _sinh_diem_xu_huong(rows: List[Dict[str, Any]], dx: Mapping[str, Any], rng: random.Random) -> None:
