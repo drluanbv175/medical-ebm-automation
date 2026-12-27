@@ -382,7 +382,9 @@ def _ve_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Callable, 
 
         ch = ts.get("cau_hinh") or {}
         df = nap(study, PSB.cot_can("chan_doan_logistic", ch), loc)
-        kq = PSB.chan_doan_logistic(df, ch)
+        # đúng bộ biến của mô hình đã chạy, như bảng
+        ch, _nk, dung = PSB.mo_hinh_duoc_chan_doan(df, ch, PSB._df_chon_mo_hinh(study, "chan_doan_logistic", ch, loc))
+        kq = {"khong_chay": dung} if dung else PSB.chan_doan_logistic(df, ch)
         if kq.get("khong_chay"):
             return [{"loai": "hieu-chuan", "trang_thai": "KHONG_CAN", "ly_do": kq["khong_chay"]["ly_do"]}]
         mh = PSB.khop_logistic_chan_doan(df, ch)  # đúng mô hình, đúng người của bảng

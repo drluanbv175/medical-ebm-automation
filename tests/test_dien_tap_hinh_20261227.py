@@ -220,3 +220,23 @@ def test_so_do_luong_rong_qua_thi_ngat_dong_cho_vua_trang_giay():
 def test_so_do_luong_vua_trang_thi_giu_mot_dong_moi_y():
     dt = BB.dan_trang_luong(_luong(False))
     assert sorted(h["chu"].count("\n") for h in dt["hop"]) == [0, 0, 2]
+
+
+def test_hinh_hieu_chuan_ve_dung_mo_hinh_da_chay(tmp_path, monkeypatch):
+    """Quy tắc của kế hoạch phân tích đã bỏ một biến thì đường hiệu chuẩn vẽ mô hình không có biến đó, như bảng."""
+    import bieu_do_chan_doan as CDB
+    import phan_tich_sap_bo_sung as PSB
+    r = np.random.default_rng(4)
+    df = pd.DataFrame({"y": r.integers(0, 2, 200), "tuoi": r.integers(20, 80, 200), "gioi": r.integers(0, 2, 200),
+                       "hen": np.where(np.arange(200) % 20 == 0, 1, 2)})
+    ve: dict = {}
+    monkeypatch.setattr(CDB, "ve_hieu_chuan", lambda y, p, *_a, **_k: ve.update(p=p))
+    gon = {"outcome": "y", "bien": ["tuoi", "gioi"]}
+    ch = gon | {"bien": ["tuoi", "gioi", "hen"], "bien_thua": {"bien": ["hen"], "toi_thieu": 20}}
+    pt = {"id": "KD", "vai": "phu", "tham_so": {"loai_bo_sung": "chan_doan_logistic", "cau_hinh": ch}}
+    HG.hinh_cua_phan_tich("x", pt, tmp_path, _nap(df))
+    mh = PSB.khop_logistic_chan_doan(df, gon)
+    assert ve["p"] == pytest.approx(np.asarray(mh["khop"](mh["X"])[0].predict()), abs=1e-9)
+    pt["tham_so"]["cau_hinh"] = gon | {"quy_tac_epv": {"nguong": 10, "buoc": [{"bo": ["gioi"]}], "san_it_hon": 500}}
+    khong = HG.hinh_cua_phan_tich("x", pt, tmp_path, _nap(df))
+    assert [h["trang_thai"] for h in khong] == ["KHONG_CAN"] and "dưới mức 500" in khong[0]["ly_do"]

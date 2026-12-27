@@ -18,7 +18,10 @@ for _p in (ROOT / "tools", ROOT):
 
 import ban_nop_g7 as BN  # noqa: E402
 import bang_hinh_ban_nop as BH  # noqa: E402
+import g7_quality_gate as G7Q  # noqa: E402
 import run_g7_auto as G7  # noqa: E402
+import so_sanh_phan_nhom as SPN  # noqa: E402
+import the_le_tap_chi as TL  # noqa: E402
 import viet_tat_ban_nop as VT  # noqa: E402
 
 DOI = G7.NHAN_DOI_CHIEU_G6
@@ -98,7 +101,7 @@ def test_chi_bao_so_nguoi_theo_sap_thi_khong_de_o_cho_thong_ke_vien():
 def test_ket_qua_tom_tat_chep_cau_ket_cuc_chinh_da_co():
     cau = f"Tỷ lệ «Đạt»: 60/100 (60,0%; 95% CI 50,2–69,1%, phương pháp Wilson) {DOI}"
     ra = G7.ket_qua_tom_tat_g7({"s3": ["*Bảng*", "| x | 95% CI 1–2 |", cau + "  "]})
-    assert ra.startswith(cau) and "[CẦN — thêm một đến hai câu" in ra
+    assert ra == cau  # không kèm ô chờ: bài chỉ báo kết cục chính vẫn hoàn tất được
     for kq in (None, {}, {"s3": [f"[CẦN KẾT QUẢ THẬT — 95% CI 1–2] {DOI}"]}, {"s3": ["Ba chủ đề được rút ra."]}):
         assert G7.ket_qua_tom_tat_g7(kq) == "[CẦN KẾT QUẢ THẬT — không điền trước khi phân tích xong]"
 
@@ -355,3 +358,348 @@ def test_doan_thong_ke_dai_tach_theo_y_bai_ngan_giu_nguyen():
 def test_tieu_de_dam_mo_bang_chu_viet_tat_thi_viet_hoa_dau():
     assert VT.giai_nghia("**VIF cho mọi biến** (n = 385)\n\nBài dùng VIF.", {"VIF": "hệ số phóng đại phương sai"}) == (
         "**Hệ số phóng đại phương sai (VIF) cho mọi biến** (n = 385)\n\nBài dùng VIF.")
+
+
+def test_khoi_chan_doan_noi_bien_nao_da_bo_vi_qua_thua():
+    bo = {"tien_xu_ly": {"bien_thua": {"bo": ["hen"], "toi_thieu": 20}}}
+    vif = "\n".join(G7._khoi_bs_vif({"n": 90, "vif": {"tuoi": 1.02}, "gvif": {}, "vif_tren_5": [], **bo}, {}, "G6_KD"))
+    logit = "\n".join(G7._khoi_bs_chan_doan_logistic({
+        "n": 90, "so_tham_so": 3, "tuyen_tinh": [{"bien": "tuoi", "p": 0.4}], "hieu_chuan": {"nhom": []}, **bo}, {},
+        "G6_KD"))
+    for s in (vif, logit):
+        assert "Xử lý định trước: bỏ `hen` vì quá ít ca ở một mức" in s
+    assert "Xử lý định trước" not in "\n".join(G7._khoi_bs_vif({"n": 90, "vif": {"tuoi": 1.02}}, {}, "G6_KD"))
+
+
+# ───────────────────────── câu Kết quả của Tóm tắt lấy từ phân tích chính ─────────────────────────
+CHO = "[CẦN KẾT QUẢ THẬT — không điền trước khi phân tích xong]"
+THO = f"RR thô = 1,50 (95% CI 1,20–1,90), p < 0,001 {DOI}  "
+
+
+def _hang(ten: str, khoa: str, so: float, p: float = 0.012, **them) -> dict:
+    return {"variable": ten, khoa: so, "CI_95": [1.1, 1.8], "p": p, **them}
+
+
+def _mo_hinh(khoi: str, khoa: str, *hang: dict) -> dict:
+    return {"dac_ta_phan_tich": {"outcome": "y", "group": "g", "covariates": ["tuoi"]},
+            khoi: {"model": "x", "n": 200, "results": [*(hang or [_hang("g", khoa, 1.4)]), _hang("tuoi", khoa, 1.01)]}}
+
+
+@pytest.mark.parametrize("khoi, khoa, chinh, cot", [
+    ("poisson_pr", "PR_adj", "poisson_pr", "PR"), ("multivariate", "OR_adj", "multivariate", "OR"),
+    ("multiple_imputation", "OR_adj", "mi", "OR"), ("ordinal", "OR_adj", None, "OR")])
+def test_tom_tat_lay_hang_phoi_nhiem_cua_mo_hinh_chinh_khong_lay_so_tho(khoi, khoa, chinh, cot):
+    """Mục Kết quả in ước lượng thô rồi mới tới mô hình: bản sửa đầu lấy câu gặp trước tiên nên Tóm tắt báo số thô."""
+    tt = _mo_hinh(khoi, khoa)
+    loai = G7._loai_uoc_luong_chinh_g7(tt, chinh)
+    ra = G7.ket_qua_tom_tat_g7({"s3": [THO], "chinh": loai, "bang_chinh": G7.hang_uoc_luong_chinh_g7(tt, loai)})
+    assert ra == f"`g`: {cot} hiệu chỉnh = 1.4 (95% CI 1.1–1.8), p = 0.012 {DOI}"
+
+
+def test_tom_tat_nhieu_muc_moi_muc_mot_ve_va_ty_le_cua_ket_cuc_dung_truoc():
+    tt = _mo_hinh("multivariate", "OR_adj", _hang("g_2", "OR_adj", 1.4), _hang("g_3", "OR_adj", 2.5, p=0.00001))
+    hang = G7.hien_so_g6(G7.hang_uoc_luong_chinh_g7(tt, "multivariate"))
+    bang = [d.replace("`g_2`", "Nhóm: B so với A") for d in hang]
+    ra = G7.ket_qua_tom_tat_g7({"chinh": "multivariate", "bang_chinh": bang,
+                                "ty_le_chinh": [f"Tỷ lệ «Y»: 60/200 (30,0%; 95% CI 24,1–36,7%) {DOI}"]})
+    assert ra == ("Tỷ lệ «Y»: 60/200 (30,0%; 95% CI 24,1–36,7%). Nhóm (B so với A): OR hiệu chỉnh = 1,4 (95% CI "
+                  f"1,1–1,8), p = 0,012; `g_3`: OR hiệu chỉnh = 2,5 (95% CI 1,1–1,8), p < 0,0001 {DOI}")
+
+
+@pytest.mark.parametrize("chinh, ra", [("cox", "HR = 0,80"), ("rd", "HR = 0,80"), (None, "HR = 0,80")])
+def test_tom_tat_lay_cau_mang_nhan_phan_tich_chinh(chinh, ra):
+    cox = f"Mô hình Cox ({G7.NHAN_UOC_LUONG_CHINH[0]}): HR = 0,80 (95% CI 0,60–1,00), p = 0,05 {DOI}  "
+    assert ra in G7.ket_qua_tom_tat_g7({"s3": [THO, cox], "chinh": chinh})
+
+
+def test_mo_hinh_chinh_chua_ra_so_thi_tom_tat_giu_o_cho_khong_lay_so_tho():
+    for chinh in ("poisson_pr", "khong_ro", "ordinal"):
+        assert G7.ket_qua_tom_tat_g7({"s3": [THO], "chinh": chinh}) == CHO
+    assert G7.ket_qua_tom_tat_g7({"s3": [THO], "chinh": None}) == THO.strip()  # SAP không có mô hình: số thô là chính
+    hong = _mo_hinh("multivariate", "OR_adj", {"variable": "g", "khong_hoi_tu": True})
+    assert G7.ket_qua_tom_tat_g7({"s3": [THO], "chinh": "multivariate",
+                                  "bang_chinh": G7.hang_uoc_luong_chinh_g7(hong, "multivariate")}) == CHO
+
+
+@pytest.mark.parametrize("kieu", ["nhan_cu", "bon_phan", "mot_doan"])
+def test_rut_gon_tom_tat_theo_gioi_han_tu_khong_bo_uoc_luong_chinh(kieu):
+    """Bài vừa mô tả vừa phân tích: rút xuống giới hạn từ của tạp chí từng bỏ mất câu của mô hình chính."""
+    ty_le = "Tỷ lệ “Y”: 60/200 = 30,0% (KTC 95% 24,1–36,7%)."
+    chinh = "Thời gian tập, mỗi 10 phút: OR = 0,80 (KTC 95% 0,71–0,90), p < 0,001."
+    tt = f"**Đặt vấn đề:** A. B.\n\n**Mục tiêu:** C.\n\n**Kết quả:** {ty_le} {chinh} Câu phụ.\n\n**Kết luận:** D."
+    ra, bo = TL.rut_gon(tt, 5, kieu, lambda _t: frozenset())
+    assert ty_le in ra and "OR = 0,80 (KTC 95% 0,71–0,90)" in ra and bo[-1] == "Câu phụ"
+    mot, _bo = TL.rut_gon(tt.replace(ty_le, "Nhóm A giảm 3 ngày (KTC 95% 1–5)."), 5, kieu, lambda _t: frozenset())
+    assert "OR = 0,80" not in mot and "giảm 3 ngày" in mot  # câu đầu đã là ước lượng chính
+
+
+def test_loai_uoc_luong_chinh_khong_doan_khi_vai_chua_ro():
+    co = _mo_hinh("multivariate", "OR_adj")
+    khong_hiep_bien = co | {"dac_ta_phan_tich": {"group": "g", "covariates": []}}
+    assert [G7._loai_uoc_luong_chinh_g7(tt, None) for tt in (
+        co, khong_hiep_bien, {"survival": {"adjusted": {}}}, {"survival": {}}, {"ordinal": {}},
+        {"ordinal": {}, "loai_dac_thu": "gop"}, {})] == ["khong_ro", None, "khong_ro", None, "ordinal", None, None]
+
+
+# ───────────────────────── tên bảng, tên phân tích ─────────────────────────
+def test_cau_dan_bang_khong_dung_o_dau_cham_trong_ngoac_kep():
+    ten = "Mô hình chính thay “Câu 3. Có hút thuốc không?” bằng “Câu 4. Có uống rượu không?”"
+    assert BH.doan_dau(f"{ten}; độ nhạy (n = 20)") == ten
+    assert BH.doan_dau("Tỷ lệ theo «Tầng 1; tầng 2» (SAP 4). Ghi chú") == "Tỷ lệ theo «Tầng 1; tầng 2»"
+    assert BH.dau_ngoai_ngoac("a “b; c”; d", "; ") == [8]
+
+
+def test_ten_gon_van_noi_la_phan_tich_tham_do():
+    nhan = " — _Phân tích thăm dò: giá trị p chưa hiệu chỉnh cho nhiều so sánh_"
+    ten = ("Mô hình Poisson của số lần quay lại theo thời gian tập, hiệu chỉnh tuổi, giới, số thuốc đang dùng và số "
+           "bệnh kèm; nhóm dưới 30 người chỉ mô tả")
+    assert BH.ten_gon_pt(ten + nhan) == BH.ten_gon_pt(ten) + nhan and "chỉ mô tả" not in BH.ten_gon_pt(ten)
+
+
+def test_cau_dan_bang_khong_viet_ket_qua_phan_tich_ket_qua():
+    da: set = set()
+    assert BH._cau_bang("4", "Gán đa trị: hồi quy Poisson", "", {}, da) == "Kết quả sau gán đa trị trình bày ở Bảng 4."
+    assert da == {"Kết quả sau gán đa trị"}
+
+
+# ───────────────────────── biến bị bỏ, mức bị gộp, đơn vị thật ─────────────────────────
+NHAN2 = {"vl": {"nhan": "Việc làm", "ma": {"1": "Nông dân", "2": "Công nhân", "7": "Nội trợ", "8": "Sinh viên",
+                                           "9": "Khác"}},
+         "tap": {"nhan": "Thời gian tập (phút)"}, "ho": {"nhan": "Điểm hỗ trợ", "ma": {"1": "Thấp", "2": "Cao"}},
+         "tuoi": NHAN["tuoi"], "gioi": NHAN["gioi"],
+         "thu": {"nhan": "Thứ trong tuần", "ma": {"2": "Thứ Hai", "3": "Thứ Ba", "7": "Thứ Bảy"}}}
+
+
+def test_nhat_ky_gop_muc_viet_thanh_cau_co_nhan():
+    nk = ["gộp mức 8 (n = 3 < 50) vào 9", "gộp mức 7 (n = 40 < 50) vào 9", "gộp mức 9 (n < 50, đã gồm mức 7, 8) vào 1",
+          "mức 2 còn n = 46 < 50, quy tắc không nêu mức nhận"]
+    cau = G7._dong_tien_xu_ly_bs({"gop_muc": {"nhat_ky": nk}}, "vl")[0]
+    assert G7.gan_ten_bien([cau], NHAN2) == [
+        "Xử lý định trước: việc làm: gộp «Sinh viên» (n = 3) và «Nội trợ» (n = 40) vào «Khác» vì dưới 50 người, gộp "
+        "«Khác» (đã gồm «Nội trợ», «Sinh viên») vào «Nông dân» vì dưới 50 người, «Công nhân» có 46 người, dưới mốc 50, "
+        f"giữ riêng vì kế hoạch phân tích không nêu mức để gộp vào {DOI}  "]
+    assert "ghi chú lạ" in G7._cau_gop_muc_g7("vl", ["ghi chú lạ"]) and G7._cau_gop_muc_g7("vl", []) == ""
+
+
+def test_cau_bo_bien_noi_muc_nao_co_bao_nhieu_nguoi():
+    bo = {"bo": ["gioi"], "toi_thieu": 20, "phan_bo": {"gioi": {"1": 16, "2": 300}}}
+    cau = G7.gan_ten_bien(G7._dong_tien_xu_ly_bs({"bien_thua": bo}), NHAN2)[0]
+    assert cau.startswith("Xử lý định trước: bỏ giới vì «Nam» chỉ có 16 người, dưới mốc 20 ")
+    assert "vì quá ít ca ở một mức" in G7._dong_tien_xu_ly_bs({"bien_thua": {"bo": ["gioi"]}})[0]
+
+
+@pytest.mark.parametrize("vao, ra", [
+    ("hiệu ứng cho mỗi 10 đơn vị `tap`", "hiệu ứng cho mỗi 10 phút của thời gian tập"),
+    ("OR cho MỖI 10 đơn vị «tap»", "OR cho MỖI 10 phút của thời gian tập"),
+    ("`tuoi`, mỗi 1 đơn vị", "`tuoi`, mỗi 1 năm"), ("mỗi 2 đơn vị `ho`", "mỗi 2 mức của điểm hỗ trợ"),
+    ("mỗi 5 đơn vị `la`", "mỗi 5 đơn vị `la`"), ("`la`, mỗi 3 đơn vị", "`la`, mỗi 3 đơn vị")])
+def test_cau_noi_don_vi_that_cua_bien(vao, ra):
+    assert G7._don_vi_trong_cau_g7(vao, NHAN2) == ra
+
+
+def test_muc_khong_nguoi_nao_khong_lam_mat_muc_tham_chieu():
+    """Khoa không khám Thứ Bảy: mức ấy không có trong bảng vì không có ai, không phải vì là mức tham chiếu."""
+    bang = ["| Biến | OR | 95% CI | p |", "|---|---|---|---|", "| `thu_3` | 1,12 | 1,01–1,23 | 0,031 |"]
+    tt = {"table1": {"rows": [
+        {"variable": "thu", "type": "categorical", "gia_tri": {"Chung": "2.0: 60(50%); 3.0: 60(50%)"}},
+        {"variable": "tuoi", "type": "continuous", "gia_tri": {"Chung": "50 (12)"}}]}}
+    co = G7._muc_co_nguoi_g7(tt)
+    assert co == {"thu": {"2", "3"}} and G7._muc_co_nguoi_g7(None) == {}
+    assert G7.gan_ten_bien(bang, NHAN2, co_nguoi=co)[2].startswith("| Thứ trong tuần: Thứ Ba so với Thứ Hai |")
+    assert G7.gan_ten_bien(bang, NHAN2)[2].startswith("| Thứ trong tuần: Thứ Ba |")
+
+
+@pytest.mark.parametrize("vao, ra", [
+    ("OR (mức 2 so với 1)", "OR (`gioi=2` so với `gioi=1`)"),
+    ("chênh trung bình (mức 2 − 1)", "chênh trung bình (`gioi=2` trừ `gioi=1`)"),
+    ("xác suất trội của mức 2 (AUC)", "xác suất trội của nhóm `gioi=2` (AUC)"), ("Spearman ρ", "Spearman ρ")])
+def test_ten_co_hieu_ung_noi_muc_bang_nhan(vao, ra):
+    assert G7._ten_hieu_ung_g7(vao, "gioi") == ra
+
+
+# ───────────────────────── giả định, hệ số của biến điều chỉnh, câu chữ ─────────────────────────
+def test_p_cua_kiem_dinh_brant_duoc_bao_khi_sap_da_dinh_cach_lam():
+    nguong = {"results": [{"variable": "g", "nguong": 2, "OR": 1.1}]}
+    br = {"tong": {"p": 0.0009}, "canh_bao": ["cụm"]}
+    cau = G7._dong_brant_g7(br, nguong, DOI)[0]
+    assert "toàn mô hình: p = 0.0009; kiểm định này coi các quan sát là độc lập" in cau and cau.endswith(f"{DOI}  ")
+    assert "độc lập" not in G7._dong_brant_g7({"tong": {"p": 0.4}}, nguong, DOI)[0]
+    for khong in (None, {}, {"error": "x", **nguong}, {"results": []}):
+        assert G7._dong_brant_g7(br, khong, DOI) == []  # SAP không định: giữ ô hỏi thống kê viên
+    assert G7._dong_brant_g7({"tong": {}}, nguong, DOI) == []
+
+
+def test_bang_bien_co_hiem_cung_chi_con_phoi_nhiem_khi_sap_cam():
+    tt = G7.loc_phoi_nhiem_g6(_mo_hinh("bien_co_hiem", "OR_adj"))
+    assert [r["variable"] for r in tt["bien_co_hiem"]["results"]] == ["g"] and tt["bien_dieu_chinh"] == ["tuoi"]
+
+
+def test_he_so_thiet_ke_cum_khong_deu_viet_thanh_cau():
+    vao = ("N = 200 với d = 0,05 Đã áp design effect cụm (DE=1+((CV²+1)m-1)×ICC, CV=0,14 — Rutterford 2015, PT "
+           "(17)=1,39, m=20, ICC=0,02): n 200→278 (~14 cụm)")
+    assert BN._mot_kieu_viet(vao) == (
+        "N = 200 với d = 0,05. Hiệu chỉnh theo cụm với hệ số thiết kế (DE) bằng 1 + ((CV² + 1)m − 1) × ICC = 1,39, "
+        "với CV = 0,14 (Rutterford 2015, phương trình 17), trong đó m = 20 người mỗi cụm và ICC = 0,02: số người tăng "
+        "từ 200 lên 278, khoảng 14 cụm")
+
+
+@pytest.mark.parametrize("cau, so_loi", [
+    ("*Thang D: α = 0,581 < 0,7 [11]*  ", 0), ("Cronbach alpha = 0,81 ở thang chung.", 0),
+    ("Độ nhất quán nội tại (α = 0,81).", 0), ("Cronbach alpha: thang A, α = 0,81; thang B, α = 0,75.", 0),
+    ("Ngưỡng ý nghĩa: α = 0,01 (hai phía).", 1),
+    ("Độ tin cậy đo bằng Cronbach alpha. Ngưỡng ý nghĩa α = 0,01.", 1),
+    ("Thang đạt khi Cronbach alpha từ 0,7; ngưỡng ý nghĩa α = 0,01", 1),
+    ("Cronbach alpha và kiểm định dùng α = 0,01 (hai phía)", 1)])
+def test_he_so_tin_cay_cua_thang_do_khong_phai_muc_y_nghia(tmp_path, cau, so_loi):
+    """Chỉ câu nói về thang đo mới được miễn: cùng đoạn mà mức ý nghĩa ghi sai thì vẫn báo."""
+    (tmp_path / "G3_checkpoint.json").write_text('{"alpha": 0.05}', encoding="utf-8", newline="\n")
+    assert len(G7Q.lech_alpha_g7(tmp_path, "X", cau)) == so_loi
+
+
+# ───────────────────────── câu mô tả, giá trị p, cách tính nói một lần ─────────────────────────
+def _tt_mo_ta(v: str) -> dict:
+    return {"ty_le": [{"cot": "dat", "n": 30, "co": 12}], "dac_ta_phan_tich": {"ty_le": ["dat"], "vars": ["tuoi"]},
+            "table1": {"tu_khai": True, "n_per_group": {"Tổng": 30}, "rows": [
+                {"variable": "tuoi", "type": "continuous", "gia_tri": {"Tổng": v}, "n_thieu": 6}]}}
+
+
+def test_cau_mo_ta_so_do_cung_so_chu_so_le_voi_bang_1():
+    """«47 [37–57]» giữa câu dễ đọc nhầm là số trích dẫn nên viết bằng chữ; «47,00» cạnh «47» của Bảng 1 là hai kiểu."""
+    cau = G7._dong_mo_ta_bien_g6(_tt_mo_ta("47.00 (37.00–57.00)"))[0]
+    assert "`tuoi`: trung vị 47.00 (khoảng tứ phân vị 37.00–57.00; n = 30, trong đó 6 người thiếu số đo)" in cau
+    assert BN._tron_cau_mo_ta("Mô tả tuổi: trung vị 47,00 (khoảng tứ phân vị 37,00–57,00; n = 30)") == (
+        "Mô tả tuổi: trung vị 47 (khoảng tứ phân vị 37–57; n = 30)")
+    assert BN._tron_cau_mo_ta("Mô tả chênh: trung vị −5,00 (khoảng tứ phân vị −28,00 đến 11,25; n = 30)") == (
+        "Mô tả chênh: trung vị −5,00 (khoảng tứ phân vị −28,00 đến 11,25; n = 30)")
+    assert BN._tron_cau_mo_ta("Mô tả huyết áp: 134,90 ± 12,30 (n = 30)") == "Mô tả huyết áp: 134,9 ± 12,3 (n = 30)"
+    tb = G7._dong_mo_ta_bien_g6(_tt_mo_ta("134.90 ± 12.30"))[0]
+    assert "134.90 ± 12.30 (trung bình ± độ lệch chuẩn; n = 30" in tb
+
+
+def test_gia_tri_p_trong_cot_ghep_cung_ba_chu_so():
+    bang = ["| Yếu tố | Kiểm định; p |", "|---|---|", "| a | Spearman; 0,0013 |", "| b | Spearman; < 0,0001 |",
+            "| c | Fisher; 0,0499 |", "| d | — |"]
+    assert [d.split(" | ")[1].rstrip(" |") for d in BN._p_cua_ban_nop(bang)[2:]] == [
+        "Spearman; 0,001", "Spearman; < 0,001", "Fisher; 0,0499", "—"]
+
+
+def test_cach_tinh_khoang_tin_cay_cua_day_ty_le_noi_mot_lan():
+    cach = ("Wilson score trên cỡ mẫu hiệu dụng n/DE × (z/t_{K−1})²; DE từ phương sai tuyến tính hoá theo cụm (chặn "
+            "dưới 1); hiệu chỉnh bậc tự do theo Dean & Pagano 2015")
+    ds = [f"Tỷ lệ “{x}”: 1/2 = 50,0% (KTC 95% 9,5–90,5%; {cach}).  " for x in "ABC"]
+    ra = BN._cach_tinh_ktc_mot_lan(["x", *ds, "", *ds[:2]])
+    assert ra[1:4] == [f"Tỷ lệ “{x}”: 1/2 = 50,0% (KTC 95% 9,5–90,5%).  " for x in "ABC"]
+    assert ra[4].startswith("Khoảng tin cậy của các tỷ lệ trên: phương pháp Wilson trên cỡ mẫu hiệu dụng n/DE × "
+                            "(z/t_{K−1})², DE từ phương sai") and ra[4].endswith("Dean & Pagano 2015.  ")
+    assert ra[5:7] == ["", ra[1]] and ra[-1] == ra[4] and len(ra) == 9  # cách tính dài thì hai dòng cũng nói một lần
+    ngan = [d.replace(cach, "Wilson score trên cỡ mẫu hiệu dụng của bài, có hiệu chỉnh cụm") for d in ds[:2]]
+    assert BN._cach_tinh_ktc_mot_lan(ngan) == ngan
+    khac = [ds[0], ds[1].replace("2015", "2016"), ds[2]]
+    assert BN._cach_tinh_ktc_mot_lan(khac) == khac
+
+
+# ───────────────────────── đối chiếu độ nhạy với phân tích chính ─────────────────────────
+def _bs(ma: str, vai: str, *dong: dict) -> dict:
+    """Phân tích SAP bổ sung ở chỉ mục G6: mỗi dòng một ước lượng."""
+    return {"id": ma, "vai": vai, "mo_ta": f"tên {ma}", "trang_thai": "DA_CHAY",
+            "uoc_luong": {"bo_sung": {"dong": list(dong)}}}
+
+
+def _or(u: float, lo: float, hi: float, nhan: str = "OR chung hiệu chỉnh (mỗi 7,5 đơn vị)", **them) -> dict:
+    return {"nhan": nhan, "kieu": "ty_so", "uoc_luong": u, "ci_95": [lo, hi], "p": 0.01, **them}
+
+
+CHINH_BS = _bs("MT", "chinh", _or(0.7004, 0.6001, 0.8199))
+DN_GAN = _bs("DN_gan", "do_nhay", _or(0.7004, 0.6001, 0.8199),
+             _or(0.9512, 0.8801, 1.0279, "gán đa trị m = 20", phu=True, gan_da_tri=20))
+DN_NGAU = _bs("DN_ngau", "do_nhay", _or(0.6903, 0.5904, 0.8102, "OR chung hiệu chỉnh (mỗi 7,5 đơn vị), hệ số chặn",
+                                        thuoc_do="OR chung hiệu chỉnh (mỗi 7,5 đơn vị)"))
+DN_NHOM = _bs("DN_nhom", "do_nhay", _or(0.81, 0.6, 1.1, "Q2 so với Q1", ve=False), _or(0.5, 0.3, 0.8, "Q3", ve=False))
+DN_TY_LE = _bs("DN_ty_le", "do_nhay", {"nhan": "tỷ lệ", "kieu": "phan_tram", "uoc_luong": 0.6, "ci_95": [0.5, 0.7]})
+
+
+def test_do_nhay_cua_phan_tich_bo_sung_cung_duoc_doi_chieu():
+    """Mười phân tích độ nhạy loại này từng bị bỏ im: một phân tích đổi kết luận thì bài không nói ra."""
+    dc = SPN.doi_chieu_do_nhay([], [CHINH_BS, DN_GAN, DN_NGAU, DN_NHOM, DN_TY_LE])
+    assert (dc["tong"], dc["khac_dang"], [x["id"] for x in dc["khac"]]) == (2, 2, ["DN_gan"])
+    assert dc["khac"][0]["do_nhay"] == {"thuoc_do": "OR", "mo_hinh": "Bổ sung", "co_p": True, "cap": "",
+                                        "uoc_luong": 0.951, "ci_95": [0.88, 1.028], "don_vi": 7.5}
+    assert dc["khac"][0]["chinh"]["don_vi"] == 7.5
+
+
+def test_do_nhay_bo_sung_trung_phan_tich_chinh_khong_tinh():
+    lap = _bs("DN_lap", "do_nhay", _or(0.70041, 0.60012, 0.81987))
+    assert SPN.doi_chieu_do_nhay([], [CHINH_BS, lap]) == {"tong": 0, "khac": []}
+
+
+@pytest.mark.parametrize("ds, co, khong", [
+    ([DN_NGAU, DN_NHOM, DN_TY_LE], ["khoảng tin cậy của 1 phân tích độ nhạy có cùng dạng ước lượng cùng phía",
+                                    "Còn 2 phân tích độ nhạy cho kết quả dạng khác"], ["cả 1", "đều"]),
+    ([DN_NGAU, _bs("DN_hai", "do_nhay", _or(0.71, 0.61, 0.83))],
+     ["khoảng tin cậy của cả 2 phân tích độ nhạy đều cùng phía"], ["có cùng dạng", "Còn "]),
+    ([DN_GAN, DN_NGAU, DN_TY_LE], ["1/2 phân tích độ nhạy có cùng dạng ước lượng có khoảng tin cậy chứa giá trị",
+                                   "OR cho mỗi mức tăng 7,5 = 0,951 (95% CI 0,88–1,028)",
+                                   "Còn 1 phân tích độ nhạy cho kết quả dạng khác"], ["cùng phía"])])
+def test_cau_doi_chieu_noi_ro_con_bao_nhieu_phan_tich_khong_so_duoc(ds, co, khong, tmp_path, monkeypatch):
+    (tmp_path / G7.TEP_SAP_KET_QUA_G6).write_text(json.dumps({"phan_tich": [CHINH_BS, *ds]}), encoding="utf-8",
+                                                  newline="\n")
+    monkeypatch.setattr(G7, "_phan_tich_dac_ta_g7", lambda d: [])
+    monkeypatch.setattr(G7, "_sap_tom_tat", lambda d, s: {})
+    cau = "".join(G7.cau_doi_chieu_do_nhay_g7(tmp_path, "DE_TAI", {}))
+    assert all(x in cau for x in co) and not any(x in cau for x in khong)
+
+
+def test_cau_han_che_do_nhay_noi_dung_mau_so(tmp_path, monkeypatch):
+    (tmp_path / G7.TEP_SAP_KET_QUA_G6).write_text(json.dumps({"phan_tich": [CHINH_BS, DN_GAN, DN_NGAU, DN_TY_LE]}),
+                                                  encoding="utf-8", newline="\n")
+    monkeypatch.setattr(G7, "_phan_tich_dac_ta_g7", lambda d: [])
+    monkeypatch.setattr(G7, "_sap_tom_tat", lambda d, s: {})
+    cau = "".join(G7.han_che_do_nhay_g7(tmp_path, "DE_TAI"))
+    assert "chưa vững: 1/2 phân tích độ nhạy có cùng dạng ước lượng, định trước, có khoảng tin cậy" in cau
+
+
+# ───────────────────────── bảng trùng ─────────────────────────
+TRONG_SO = ["| Cách tính | Tỷ lệ | KTC 95% |", "|---|---|---|", "| Có trọng số | 61,2% | 55,1–67,0% |",
+            "| Không trọng số | 60,8% | 54,9–66,4% |"]
+
+
+def _muc_bang(ten: str, bang: list[str]) -> list[str]:
+    return [f"**{ten}** (n = 240)", "", "*tỷ lệ có và không có trọng số; n = 240:*", "", *bang, "",
+            f"Câu của {ten}.", ""]
+
+
+def test_bang_trung_tung_o_khong_in_lai():
+    khac = [*TRONG_SO[:3], "| Không trọng số | 60,9% | 54,9–66,4% |"]
+    ra = BN._danh_so_bang(["## III. KẾT QUẢ", "", *_muc_bang("Quy tắc trọng số", TRONG_SO),
+                           *_muc_bang("Ước lượng theo thiết kế", TRONG_SO), *_muc_bang("Giới hạn", khac)])
+    van = "\n".join(ra)
+    assert van.count("| Có trọng số |") == 2 and van.count("| 60,8% |") == 1 and "| 60,9% |" in van
+    assert "Tỷ lệ có và không có trọng số; n = 240: số liệu trùng với Bảng 1, không in lại." in van
+    assert "*Bảng 2. Giới hạn" in van and "Bảng 3." not in van  # số bảng liền nhau
+    assert all(f"Câu của {t}." in van for t in ("Quy tắc trọng số", "Ước lượng theo thiết kế", "Giới hạn"))
+
+
+@pytest.mark.parametrize("bang", [
+    ["| Mức | n |", "|---|---|", "| Có | 12 |", "| Không | 8 |"],      # số đếm nhỏ có thể giống nhau tình cờ
+    [*TRONG_SO[:3]]])                                                  # một dòng: người đọc cần thấy số ngay tại chỗ
+def test_bang_nho_giong_nhau_van_in(bang):
+    van = "\n".join(BN._danh_so_bang(["## III. KẾT QUẢ", "", *_muc_bang("A", bang), *_muc_bang("B", bang)]))
+    assert van.count(bang[2]) == 2 and "*Bảng 2. " in van
+
+
+def test_bang_cung_so_nhung_khac_ten_van_in():
+    ds = ["## III. KẾT QUẢ", "", *_muc_bang("A", TRONG_SO),
+          *(d.replace("có và không có trọng số", "theo hai cách khác") for d in _muc_bang("B", TRONG_SO))]
+    van = "\n".join(BN._danh_so_bang(ds))
+    assert van.count("| Có trọng số |") == 2 and "không in lại" not in van
+
+
+@pytest.mark.parametrize("mo_ta, con", [
+    ("Mô hình chính thay điểm đau lúc nghỉ bằng điểm đau khi vận động (kế hoạch bản 2; đề cương mục 7)",
+     "Mô hình chính thay điểm đau lúc nghỉ bằng điểm đau khi vận động"),
+    ("Mô hình chính (bản 2; mục 7) trên người đủ dữ liệu; hiệu chỉnh cho tuổi, giới và thời gian mắc bệnh",
+     "Mô hình chính (bản 2; mục 7) trên người đủ dữ liệu"),
+    ("Mô hình chính; hiệu chỉnh cho tuổi, giới, thời gian mắc bệnh và số thuốc đang dùng", "Mô hình chính")])
+def test_ten_hinh_khong_cat_giua_ngoac(mo_ta, con):
+    d = G7.gon_chu_thich_hinh_g7([f"**Hình 3. {mo_ta} — Xác suất các mức (theo tháng)**"], {}, dai=40)
+    assert d == [f"**Hình 3. {con} — Xác suất các mức (theo tháng)**"]

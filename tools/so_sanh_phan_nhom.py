@@ -302,6 +302,22 @@ def _hang_dac_thu(x: Dict[str, Any]) -> List[Dict[str, Any]]:
             for do, cap, u, ci in ung if u is not None and ci and len(ci) == 2 and None not in ci]
 
 
+def _hang_bo_sung(x: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Tỷ số của phơi nhiễm ở phân tích SAP bổ sung (gán đa trị của mô hình thứ tự, hệ số chặn ngẫu nhiên, trọng số
+    khảo sát, bỏ điểm ảnh hưởng…), làm tròn ba chữ số lẻ như phân tích thường. Chỉ để đối chiếu độ nhạy. 27/12/2026: bài
+    có 19 phân tích độ nhạy mà câu đối chiếu ghi «cả 6 phân tích»: chín phân tích loại này bị bỏ im, một phân tích đổi
+    kết luận thì bài không nói ra."""
+    import chay_sap_g6 as CSG  # noqa: PLC0415 — chay_sap_g6 nạp mô-đun này
+
+    ts = CSG._ty_so_bo_sung(x.get("uoc_luong") or {}, x.get("vai"))
+    if not ts or not ts[2] or len(ts[2]) != 2 or None in ts[2]:
+        return []
+    do, dv = str(ts[0]).split(" ", 1)[0], re.search(r"\(mỗi (\d+(?:,\d+)?) đơn vị\)", str(ts[0]))
+    return [{"thuoc_do": do if do in THANG_LOG else "OR", "mo_hinh": "Bổ sung", "co_p": True, "cap": "",
+             "uoc_luong": round(float(ts[1]), 3), "ci_95": [round(float(c), 3) for c in ts[2]],
+             **({"don_vi": float(dv[1].replace(",", "."))} if dv else {})}]
+
+
 def _cap_so_duoc(chinh: List[Dict[str, Any]], dn: List[Dict[str, Any]]) -> List[Any]:
     """Cặp (dòng của phân tích chính, dòng của phân tích độ nhạy) so được: mỗi bên một dòng thì ghép thẳng; nhiều dòng
     (hai yếu tố của thử nghiệm giai thừa, nhiều mức phơi nhiễm) thì ghép theo tên cặp so sánh, tên lặp ⇒ không so."""
@@ -320,7 +336,8 @@ def doi_chieu_do_nhay(ds: List[Any], ket: List[Any]) -> Dict[str, Any]:
     24/12/2026 (đọc bài bệnh–chứng như phản biện): phân tích chính OR 1,66 (1,08–2,54), còn ở định nghĩa phơi nhiễm khác
     OR 1,11 (0,93–1,31); cả Kết quả lẫn Bàn luận đều không nhắc, đó là báo cáo chọn lọc. Trả {tong, khac: [{id, mo_ta,
     cap, chinh, do_nhay}]}; `khac` có một mục cho mỗi cặp so sánh. Phân tích không có ước lượng so được (tỷ lệ mô tả…)
-    không tính vào tổng. Phân tích cho đúng ước lượng và khoảng tin cậy của phân tích chính (phân tích chính vốn đã dùng
+    không tính vào tổng mà đếm ở `khac_dang` (khoá chỉ có khi > 0), để câu «cả N phân tích» không bị đọc là mọi phân
+    tích của bài. Phân tích cho đúng ước lượng và khoảng tin cậy của phân tích chính (phân tích chính vốn đã dùng
     ca đầy đủ) là một phép tính in hai lần, không phải bằng chứng về độ vững ⇒ cũng không tính. Kết cục khác nhau mà dấu
     ngược nhau (tỷ lệ kiểm soát tăng, huyết áp trung bình giảm) thì dấu không so được ⇒ cũng không tính."""
     ts = {str(p.get("id")): p.get("tham_so") or {} for p in ds or [] if isinstance(p, dict)}
@@ -330,7 +347,7 @@ def doi_chieu_do_nhay(ds: List[Any], ket: List[Any]) -> Dict[str, Any]:
         return str(next((t[k] for k in ("outcome", "event", "bien_co", "su_kien") if t.get(k)), ""))
 
     def _dong(x: Dict[str, Any]) -> List[Dict[str, Any]]:
-        return _hang(x) or _hang_dac_thu(x)
+        return _hang(x) or _hang_dac_thu(x) or _hang_bo_sung(x)
 
     co = [x for x in ket or [] if isinstance(x, dict) and x.get("trang_thai") == "DA_CHAY"]
     chinh = [(x, _dong(x)) for x in co if x.get("vai") == "chinh"]
@@ -341,6 +358,8 @@ def doi_chieu_do_nhay(ds: List[Any], ket: List[Any]) -> Dict[str, Any]:
         kc = _kc(str(x.get("id")))
         c = [(p, h) for p, h in chinh if h and (len(chinh) == 1 or _kc(str(p.get("id"))) == kc)]
         cap = _cap_so_duoc(c[0][1], _dong(x)) if len(c) == 1 and _dong(x) else []
+        if not cap:
+            ra["khac_dang"] = ra.get("khac_dang", 0) + 1
         cung_kc, nhieu = len(c) == 1 and _kc(str(c[0][0].get("id"))) == kc, len(cap) > 1
         cap = [(a, b) for a, b in cap if any(a[k] != b[k] for k in ("thuoc_do", "uoc_luong", "ci_95"))
                and (cung_kc or _phia(a) * _phia(b) >= 0)]

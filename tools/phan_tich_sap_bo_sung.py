@@ -113,9 +113,9 @@ LOAI: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {
     "poisson_chia_nhom": (("outcome", "group", "covariates", "chia_nhom"),
                           ("hiep_bien_phan_loai", "don_vi_phoi_nhiem", "so_nhom", "quy_tac_epv", "cum",
                            "quy_tac_cum")),
-    "vif": (("bien",), ("phan_loai", "outcome", "quy_tac_epv")),
+    "vif": (("bien",), ("phan_loai", "outcome", "quy_tac_epv", "bien_thua")),
     "chan_doan_logistic": (("outcome", "bien"), ("phan_loai", "lien_tuc", "cum", "quy_tac_cum", "so_nhom",
-                                                "nguong_epv")),
+                                                "nguong_epv", "quy_tac_epv", "bien_thua")),
     "ty_le_theo_muc": (("bien", "ket_cuc"), ()),
     "dong_thuan": (("tep_a", "tep_b", "khoa", "bien_phan_loai", "bien_dem"),
                    ("nhom_phu", "bo_cot", "so_lap", "hat_giong", "dieu_kien_a")),
@@ -139,6 +139,8 @@ LOAI: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {
                     "so_lap", *_CHUNG_MO_HINH)),
 }
 LOAI_R = ("thu_tu", "ppo", "hon_hop", "firth", "trong_so", "trung_gian")
+#: phép chẩn đoán một mô hình khác của đặc tả: `bien` là bộ biến KHAI của mô hình đó, thu gọn theo cùng quy tắc
+LOAI_CHAN_DOAN = ("vif", "chan_doan_logistic")
 PHUONG_PHAP_TRUNG_GIAN = ("quasi_bayes", "bootstrap_cum")
 BIEN_THE = ("thuong", "rcs", "phan_vi", "tuong_tac", "gop_muc", "anh_huong", "yeu_to", "trong_cum")
 CHE_DO_TRONG_SO = ("kich_hoat", "thiet_ke", "gioi_han_bo_ve")
@@ -217,9 +219,9 @@ def kiem_cau_hinh(loai: Any, ch: Any) -> List[str]:
         loi.append("cau_hinh.don_vi: cần {tên cột: số dương}")
     if "quy_tac_epv" in ch:
         loi += kiem_quy_tac_epv(ch["quy_tac_epv"], "cau_hinh.quy_tac_epv")
-        cov = ch.get("covariates") if loai != "vif" else ch.get("bien")
-        loi += kiem_quy_tac_epv_theo_mo_hinh(ch["quy_tac_epv"], cov or [], ch.get(
-            "hiep_bien_phan_loai" if loai != "vif" else "phan_loai") or [], "cau_hinh.quy_tac_epv")
+        k_bien, k_pl = ("bien", "phan_loai") if loai in LOAI_CHAN_DOAN else ("covariates", "hiep_bien_phan_loai")
+        loi += kiem_quy_tac_epv_theo_mo_hinh(ch["quy_tac_epv"], ch.get(k_bien) or [], ch.get(k_pl) or [],
+                                             "cau_hinh.quy_tac_epv")
     if loai == "vif" and ("quy_tac_epv" in ch) != ("outcome" in ch):
         loi.append("cau_hinh: vif của mô hình được chọn cần CẢ outcome lẫn quy_tac_epv")
     for k in ("mau_so_toi_thieu", "mau_so_mo_ta"):
@@ -297,6 +299,9 @@ def kiem_cau_hinh(loai: Any, ch: Any) -> List[str]:
         loi.append("cau_hinh.x_phan_loai: cần true/false")
     if "bien_thua" in ch:
         loi += kiem_bien_thua(ch["bien_thua"], "cau_hinh.bien_thua")
+        if loai in LOAI_CHAN_DOAN and not loi:
+            if la := [b for b in ch["bien_thua"]["bien"] if b not in ch["bien"]]:
+                loi.append(f"cau_hinh.bien_thua nêu biến không có trong mô hình: {', '.join(la)}")
     if loai == "ty_le_khau":
         khau = ch.get("khau")
         if not isinstance(khau, list) or not khau:
@@ -1165,6 +1170,41 @@ def he_so_phong_dai_phuong_sai(df: Any, bien: Sequence[str], phan_loai: Sequence
     return {"n": int(len(d)), "vif": vif, "vif_tren_5": sorted(c for c, v in vif.items() if v > 5), "gvif": gvif}
 
 
+def mo_hinh_duoc_chan_doan(df: Any, ch: Dict[str, Any], nen: Any = None) -> Tuple[
+        Dict[str, Any], Dict[str, Any], Optional[Dict[str, str]]]:
+    """Bộ biến của mô hình ĐÃ CHẠY mà phép chẩn đoán nói tới: áp quy tắc EPV rồi quy tắc bỏ biến thưa, cùng thứ tự với
+    `chay_sap_g6`. `nen`: quần thể chọn mô hình khi quy tắc EPV khai `chon_tren`. Trả (cấu hình đã thu gọn, nhật ký ghi
+    vào kết quả, lý do không chạy hoặc None).
+
+    27/12/2026 (chạy thử trọn khâu phân tích): mô hình chính bỏ một biến quá thưa mà VIF và Box–Tidwell vẫn tính trên bộ
+    biến khai ban đầu, tức là chẩn đoán một mô hình không ai trình bày."""
+    ch, nk = dict(ch), {}
+    epv, thua = ch.pop("quy_tac_epv", None), ch.pop("bien_thua", None)
+    if epv:
+        bien = list(ch["bien"])
+        ts, nk["quy_tac_epv"] = quy_tac_epv(df if nen is None else nen, {
+            "outcome": ch["outcome"], "group": bien[0], "covariates": bien[1:],
+            "hiep_bien_phan_loai": list(ch.get("phan_loai") or [])}, epv, df)
+        if dung := nk["quy_tac_epv"].get("khong_chay"):
+            return ch, nk, dung
+        ch |= {"bien": [ts["group"], *ts["covariates"]], "phan_loai": list(ts.get("hiep_bien_phan_loai") or [])}
+    if thua:
+        bt = quy_tac_bien_thua(df, thua["bien"], thua["toi_thieu"])
+        nk["tien_xu_ly"] = {"bien_thua": bt}
+        ch = ap_bien_thua(ch, bt, khoa_cov="bien")
+    if ch.get("lien_tuc"):
+        ch["lien_tuc"] = [b for b in ch["lien_tuc"] if b in ch["bien"]]
+    return ch, nk, None
+
+
+def chan_doan_mo_hinh(df: Any, loai: str, ch: Dict[str, Any], nen: Any = None) -> Dict[str, Any]:
+    """VIF hoặc chẩn đoán logistic trên đúng bộ biến của mô hình đã chạy, kèm nhật ký các quy tắc đã áp."""
+    gon, nk, dung = mo_hinh_duoc_chan_doan(df, ch, nen)
+    kq = ({"khong_chay": dung} if dung else he_so_phong_dai_phuong_sai(df, gon["bien"], gon.get("phan_loai") or [])
+          if loai == "vif" else chan_doan_logistic(df, gon))
+    return {**kq, **nk}
+
+
 def khop_logistic_chan_doan(df: Any, ch: Dict[str, Any]) -> Dict[str, Any]:
     """Mô hình logistic của phép chẩn đoán, trên tập ca đầy đủ: kết cục, ma trận, xác suất dự báo và hàm khớp lại khi
     thêm cột. Hình hiệu chuẩn (`hinh_g6`) gọi lại hàm này nên vẽ đúng các xác suất đã chấm ở bảng."""
@@ -1252,7 +1292,8 @@ def chan_doan_logistic(df: Any, ch: Dict[str, Any]) -> Dict[str, Any]:
                               "các phép chẩn đoán kém tin cậy")
     pl = ch.get("phan_loai") or []
     dong = []
-    for b in ch.get("lien_tuc") or [b for b in ch["bien"] if b not in pl and d[b].nunique() > 2]:
+    for b in ch["lien_tuc"] if ch.get("lien_tuc") is not None else [
+            b for b in ch["bien"] if b not in pl and d[b].nunique() > 2]:
         x = d[b].astype(float)
         if x.min() < 0 or x.nunique() < 3:
             dong.append({"bien": b, "khong_tinh": "có trị âm" if x.min() < 0 else "dưới ba trị khác nhau"})
@@ -2381,20 +2422,8 @@ def tinh(study: str, loai: str, ch: Dict[str, Any], loc: Optional[str], gate: st
                         ch.get("quy_tac_cum"))
     elif loai == "poisson_chia_nhom":
         kq = poisson_chia_nhom(df, ch, _df_chon_mo_hinh(study, loai, ch, loc))
-    elif loai == "vif":
-        bien, pl, nk_epv = list(ch["bien"]), list(ch.get("phan_loai") or []), None
-        if ch.get("quy_tac_epv"):  # VIF của mô hình ĐƯỢC CHỌN, không phải mô hình đầy đủ
-            nen = _df_chon_mo_hinh(study, loai, ch, loc)
-            ts, nk_epv = quy_tac_epv(df if nen is None else nen, {
-                "outcome": ch["outcome"], "group": bien[0], "covariates": bien[1:], "hiep_bien_phan_loai": pl},
-                ch["quy_tac_epv"], df)
-            bien, pl = [ts["group"], *ts["covariates"]], list(ts.get("hiep_bien_phan_loai") or [])
-        kq = ({"khong_chay": nk_epv["khong_chay"]} if (nk_epv or {}).get("khong_chay")
-              else he_so_phong_dai_phuong_sai(df, bien, pl))
-        if nk_epv:
-            kq["quy_tac_epv"] = nk_epv
-    elif loai == "chan_doan_logistic":
-        kq = chan_doan_logistic(df, ch)
+    elif loai in LOAI_CHAN_DOAN:
+        kq = chan_doan_mo_hinh(df, loai, ch, _df_chon_mo_hinh(study, loai, ch, loc))
     elif loai == "ty_le_theo_muc":
         kq = ty_le_theo_muc(df, ch["bien"], ch["ket_cuc"])
     elif loai == "don_bien":
@@ -2561,8 +2590,8 @@ def _cm_bang_cheo(b: Dict[str, Any], ch: Dict[str, Any]) -> tuple:
 
 def _cm_phan_bo(b: Dict[str, Any], ch: Dict[str, Any]) -> tuple:
     ds = b.get("bien") or {}
-    cham = [k for k, x in ds.items() if x.get("han_che_do_luong")]
-    dau = "; ".join(f"{k} trung bình {_vi(x.get('tb'))} (độ lệch chuẩn {_vi(x.get('dlc'))})" for k, x in ds.items()) \
+    cham = [f"`{k}`" for k, x in ds.items() if x.get("han_che_do_luong")]
+    dau = "; ".join(f"`{k}` trung bình {_vi(x.get('tb'))} (độ lệch chuẩn {_vi(x.get('dlc'))})" for k, x in ds.items()) \
         if len(ds) <= 2 else f"{len(ds)} biến"
     nguong = f"{_vi(b.get('nguong_san_tran_pct'), 0)}%"
     return [], dau + (f"; chạm sàn hoặc trần trên {nguong}: {', '.join(cham)}" if cham else
@@ -2667,6 +2696,7 @@ def _bang_doc_duoc(gate: str, loai: str, kq: Dict[str, Any], dac_ta: Optional[Di
     """Bảng kết quả cho người đọc, dựng bằng CÙNG hàm với bản thảo (`run_g7_auto.KHOI_BO_SUNG_G7`) nên trang kết quả
     và bản thảo không thể in hai số khác nhau. Bỏ nhãn đối chiếu của bản nháp, cảnh báo của G6 viết thành câu. `nhan` =
     nhãn biến của đề tài: có thì tên máy đổi sang nhãn như ở bản thảo (27/12/2026: trang từng in mã trần `nhom_g=6`)."""
+    import ban_nop_g7 as BN  # noqa: PLC0415
     import chuan_trinh_bay as CTB  # noqa: PLC0415
     import run_g7_auto as G7  # noqa: PLC0415 — mô-đun lớn, chỉ nạp khi ghi trang
 
@@ -2680,7 +2710,7 @@ def _bang_doc_duoc(gate: str, loai: str, kq: Dict[str, Any], dac_ta: Optional[Di
             s += "."  # câu bỏ nhãn đối chiếu thì kết bằng dấu chấm
         ra.append(re.sub(r"^\[CẦN THỐNG KÊ VIÊN — G6 (cảnh báo|báo lỗi|không tính được)([^:]*): (.*)\]$",
                          lambda m: f"*{CTB.hoa_dau(m.group(1))}{m.group(2)}:* {m.group(3)}", s))
-    return ra
+    return BN._dau_tru("\n".join(ra)).split("\n")
 
 
 def md_ket_qua(study: str, gate: str, loai: str, kq: Dict[str, Any], dac_ta: Optional[Dict[str, Any]] = None,

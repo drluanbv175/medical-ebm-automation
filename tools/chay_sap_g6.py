@@ -926,6 +926,7 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None, xet_neo: bool
 
     loi += PSB_TC.kiem_tham_chieu_co_khong(d, d.name, ds)  # biến 1 = Có, 2 = Không phải khai nhóm tham chiếu
     loi += kiem_so_voi(ds)
+    loi += kiem_mo_hinh_chan_doan(ds)
     phu: dict = {}
     hd = None  # hợp đồng HỢP LỆ — nguồn tham số khi chạy (hạt giống, α, giả định…)
     hd_so = None  # hợp đồng để SO: bản hợp lệ, hoặc bản tạm lập từ SAP hiện tại khi hợp đồng thiếu/cũ/lệch
@@ -1878,6 +1879,41 @@ def kiem_cum_sap(ds: list, sap) -> list[str]:
     return loi
 
 
+def kiem_mo_hinh_chan_doan(ds: list) -> list[str]:
+    """VIF và chẩn đoán logistic phải mang cùng quy tắc thu gọn (EPV, biến thưa) với mô hình mà chúng chẩn đoán: phân
+    tích cùng bộ biến khai và cùng kết cục (khi phép chẩn đoán nêu kết cục), ưu tiên phân tích chính. 27/12/2026: thiếu
+    quy tắc thì phép chẩn đoán chạy trên bộ biến đầy đủ trong khi mô hình đã bỏ biến."""
+    import phan_tich_sap_bo_sung as PSB  # noqa: PLC0415
+
+    mo_hinh, chan_doan, loi = [], [], []
+    for pt in ds:
+        ts = pt.get("tham_so") if isinstance(pt, dict) and isinstance(pt.get("tham_so"), dict) else {}
+        loai = ts.get("loai_bo_sung")
+        m = ts.get("cau_hinh") if loai else ts
+        if not isinstance(m, dict):
+            continue
+        if loai in PSB.LOAI_CHAN_DOAN:
+            chan_doan.append((pt.get("id"), m, frozenset(m.get("bien") or [])))
+        elif pn := m.get("group") or m.get("x"):
+            mo_hinh.append((pt, m, frozenset([pn, *(m.get("covariates") or [])])))
+    for pid, m, bo in chan_doan:
+        goc = [(pt, q) for pt, q, b in mo_hinh if b == bo and m.get("outcome") in (None, q.get("outcome"))]
+        goc = [x for x in goc if x[0].get("vai") == "chinh"] or goc
+        for khoa, ten in (("bien_thua", "bỏ biến thưa"), ("quy_tac_epv", "chọn mô hình theo EPV")):
+            co = [q.get(khoa) for _pt, q in goc]
+            if not co or not all(co):
+                continue
+            khai = m.get(khoa)
+            khop = bool(khai) and (khoa != "bien_thua" or not isinstance(khai, dict) or any(
+                set(khai.get("bien") or []) == set(q.get("bien") or []) and khai.get("toi_thieu") == q.get("toi_thieu")
+                for q in co if isinstance(q, dict)))
+            if not khop:
+                loi.append(f"{pid}: mô hình được chẩn đoán ({goc[0][0].get('id')}) có quy tắc {ten} mà phép chẩn đoán "
+                           f"{'khai khác' if khai else 'không khai'}, nên sẽ chạy trên một bộ biến khác với mô hình — "
+                           f"khai cau_hinh.{khoa} giống mô hình đó")
+    return loi
+
+
 _KHONG_TIDWELL_RE = re.compile(r"không\s+(?:dùng|làm|chạy|áp dụng|kiểm)[^.;]{0,40}tidwell")
 
 
@@ -2798,7 +2834,8 @@ def _tom_tat_uoc_luong(tom: dict, ts: dict | None = None) -> dict:
                          "cfa_hoi_tu": cfa.get("hoi_tu"),
                          **{k.replace(".", "_"): cs.get(k) for k in ("cfi.scaled", "tli.scaled", "rmsea.scaled",
                                                                      "srmr")},
-                         "phan_loai": nt.get("phan_loai_theo_nguong_dinh_truoc")}
+                         "phan_loai": nt.get("phan_loai_theo_nguong_dinh_truoc"),
+                         **({"cfa_nghiem_khong_hop_le": True} if cfa.get("nghiem_hop_le") is False else {})}
     if isinstance(tom.get("pls_sem"), dict):  # 23/11/2026: PLS-SEM — hệ số đường dẫn + KTC, R², kiểm chéo cSEM
         dg = tom["pls_sem"].get("danh_gia") or {}
         ra["pls_sem"] = {"duong_dan": [{k: x.get(k) for k in ("duong_dan", "he_so", "ktc", "y_nghia")}
@@ -3543,6 +3580,8 @@ def _dong_nhan_to(x: dict) -> str:
         if x.get("so_nhan_to_song_song") is not None else []
     if x.get("cfa_hoi_tu") is False:
         return "; ".join([*ra, "mô hình khẳng định không hội tụ"])
+    if x.get("cfa_nghiem_khong_hop_le"):  # 27/12/2026: trang từng in «CFI 0,99» của một nghiệm có phương sai âm
+        return "; ".join([*ra, "mô hình khẳng định có nghiệm không hợp lệ, không dùng các chỉ số phù hợp"])
     cs = [f"{ten} {_so(x[k])}" for k, ten in (("cfi_scaled", "CFI"), ("tli_scaled", "TLI"), ("rmsea_scaled", "RMSEA"),
                                               ("srmr", "SRMR")) if x.get(k) is not None]
     return "; ".join([*ra, *(["mô hình khẳng định: " + ", ".join(cs)] if cs else [])])
@@ -3931,9 +3970,22 @@ def nhan_de_tai(d: Path, study: str) -> dict:
         return {}
 
 
+def _o_doc_duoc(o: str, bien: str | None, nhan: dict) -> str:
+    """Ô ước lượng dùng đơn vị thật của phơi nhiễm và nhãn của biến còn đứng trần (27/12/2026: «mỗi 10 đơn vị của tap»,
+    «Spearman ρ với g1»). Tên không có trong từ điển giữ nguyên."""
+    import run_g7_auto as G7  # noqa: PLC0415
+
+    o = re.sub(r"\bmỗi (\d[\d.,]*) đơn vị của (\w+)",
+               lambda m: f"mỗi {m[1]} đơn vị `{m[2]}`" if m[2] in nhan else m[0], o)
+    if bien in nhan:
+        o = re.sub(r"\((mỗi \d[\d.,]*) đơn vị\)", lambda m: f"({m[1]} {G7._don_vi_cua_bien_g7(bien, nhan)})", o)
+    return re.sub(r"(?<= ρ với )(\w+)", lambda m: f"`{m[1]}`" if m[1] in nhan else m[1], o)
+
+
 def md_chi_muc(cm: dict, hinh: str | None = None, nhan: dict | None = None) -> str:
     """Trang chỉ mục kết quả. `nhan` (`nhan_de_tai`) có thì mọi tên biến và mã mức trong trang đổi sang nhãn bằng đúng
     hàm của bản thảo; vắng thì giữ tên máy và thêm dòng giải thích tên."""
+    import ban_nop_g7 as BN  # noqa: PLC0415
     import phan_tich_sap_bo_sung as PSB  # noqa: PLC0415
     import run_g7_auto as G7  # noqa: PLC0415 — mô-đun lớn, chỉ nạp khi ghi trang
 
@@ -3955,6 +4007,7 @@ def md_chi_muc(cm: dict, hinh: str | None = None, nhan: dict | None = None) -> s
             chinh = re.sub(r"\bmức (\w+):", lambda m, ma=ma: f"{ma[m[1]]}:" if m[1] in ma else m[0], chinh)
         # nhãn thăm dò gắn SAU khi cắt gọn: gắn trước thì đúng ô dài nhất (yếu tố nhiều mức) mất nhãn
         o = _cat_gon(str(chinh)).replace("|", "/") + (" — *thăm dò*" if x["id"] in tham_do else "")
+        o = _o_doc_duoc(o, x.get("bien"), nhan or {})
         if x.get("bien") and chinh:
             o, bien[x["bien"]] = f"`{x['bien']}`: {o}", (cm.get("nhan_bien") or {}).get(x["bien"], "")
         # 27/12/2026: cột này từng in tên tệp (lặp lại mã), nên «NC_dt3 … Tỷ lệ 61,7%» không nói tỷ lệ của ai
@@ -3990,7 +4043,7 @@ def md_chi_muc(cm: dict, hinh: str | None = None, nhan: dict | None = None) -> s
              "các tệp `…_*.txt`, số nguyên văn ở `…_analysis_summary.json`.", "",
              PSB.NOI_BO, "",
              CAN_KIEM]  # fmt: skip
-    return "\n".join(G7.gan_ten_bien(dong, nhan or {})) + "\n"
+    return BN._dau_tru("\n".join(G7.gan_ten_bien(dong, nhan or {}))) + "\n"
 
 
 def md_quy_tac_cum(phan_tich: list) -> list[str]:

@@ -19,6 +19,7 @@ pytest.importorskip("statsmodels")
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
 import chay_sap_g6 as CS  # noqa: E402
+import che_o_nho as CON  # noqa: E402
 import nhom_nhieu_muc as NM  # noqa: E402
 import phan_tich_sap_bo_sung as P  # noqa: E402
 import phan_tich_thiet_ke_dac_thu as DT  # noqa: E402
@@ -347,3 +348,145 @@ def test_trang_chi_muc_in_noi_dung_va_nhan_bien():
     assert "`dung`" in may and "`dung`" not in nguoi and "Tỷ lệ đang dùng thuốc A: 61,7%; n = 60" in nguoi
     assert "Bình thường: 40,0%; Giảm nhẹ: 60,0%" in nguoi and "mức 1: 40,0%" in may
     assert "*Biến:*" in may and "*Biến:*" not in nguoi  # đã in nhãn thì không cần dòng giải thích tên
+
+
+# ───────────────────────── phép chẩn đoán nói về đúng mô hình đã chạy ─────────────────────────
+CD = {"outcome": "y", "bien": ["g", "k3", "np", "sc"], "phan_loai": ["k3"], "lien_tuc": ["sc"]}
+THUA = {"bien": ["hen"], "toi_thieu": 20}
+
+
+def _cho_loai(loai: str, ch: dict) -> dict:
+    return ch if loai != "vif" else {k: v for k, v in ch.items() if k in ("bien", "phan_loai", "bien_thua")}
+
+
+@pytest.mark.parametrize("loai", P.LOAI_CHAN_DOAN)
+def test_chan_doan_bo_bien_thua_nhu_mo_hinh_da_chay(loai):
+    """Mô hình chính bỏ `hen` (10 người ở một mức, dưới 20) mà VIF và Box–Tidwell vẫn tính với `hen`: chẩn đoán một mô
+    hình không ai trình bày."""
+    df = _df_chon()
+    df["hen"] = np.where(np.arange(len(df)) % 40 == 0, 1, 2)
+    day = CD | {"bien": [*CD["bien"], "hen"], "phan_loai": ["k3", "hen"]}
+    gon = P.chan_doan_mo_hinh(df, loai, _cho_loai(loai, CD))
+    kq = P.chan_doan_mo_hinh(df, loai, _cho_loai(loai, day | {"bien_thua": THUA}))
+    assert kq.pop("tien_xu_ly")["bien_thua"]["bo"] == ["hen"] and kq == gon
+    con = P.chan_doan_mo_hinh(df, loai, _cho_loai(loai, day | {"bien_thua": THUA | {"toi_thieu": 5}}))
+    assert con.pop("tien_xu_ly")["bien_thua"]["bo"] == [] and con != gon
+    assert con == P.chan_doan_mo_hinh(df, loai, _cho_loai(loai, day))
+    assert P.kiem_cau_hinh(loai, _cho_loai(loai, day | {"bien_thua": THUA})) == []
+    assert "không có trong mô hình: hen" in P.kiem_cau_hinh(loai, _cho_loai(loai, CD | {"bien_thua": THUA}))[0]
+
+
+def test_chan_doan_logistic_theo_mo_hinh_da_chon_boi_epv():
+    df = _df_chon()  # 100 người có kết cục; mô hình đầy đủ 5 tham số, EPV 20
+    q = {"nguong": 22, "buoc": Q["buoc"]}
+    assert P.kiem_cau_hinh("chan_doan_logistic", CD | {"quy_tac_epv": q}) == []
+    kq = P.chan_doan_mo_hinh(df, "chan_doan_logistic", CD | {"quy_tac_epv": q})
+    assert (kq["so_tham_so"], kq["quy_tac_epv"]["buoc_ap"], [x["bien"] for x in kq["tuyen_tinh"]]) == (4, 1, ["sc"])
+    het = P.chan_doan_mo_hinh(df, "chan_doan_logistic", CD | {"quy_tac_epv": q | {"nguong": 30}})
+    assert het["so_tham_so"] == 3 and het["tuyen_tinh"] == []  # `sc` đã rời mô hình, không lấy biến khác thay
+    it = P.chan_doan_mo_hinh(_df_chon(it=50), "chan_doan_logistic", CD | {"quy_tac_epv": Q})
+    assert it["khong_chay"]["ma"] == "khong_du_nguoi" and "hieu_chuan" not in it
+
+
+def _pt(pid: str, vai: str = "phu", loai: str = "", **m) -> dict:
+    return {"id": pid, "vai": vai, "tham_so": {"loai_bo_sung": loai, "cau_hinh": m} if loai else m}
+
+
+def test_dac_ta_phep_chan_doan_phai_mang_cung_quy_tac_thu_gon():
+    mh = {"outcome": "y", "group": "g", "covariates": ["tuoi", "hen"]}
+    chinh, day_du = _pt("chinh", "chinh", **mh, bien_thua=THUA), _pt("day_du", "do_nhay", **mh)
+    firth = _pt("firth", loai="firth", outcome="z", x="g", covariates=["hen", "tuoi"], bien_thua=THUA)
+    vif = {"loai": "vif", "bien": ["g", "tuoi", "hen"]}
+    loi = CS.kiem_mo_hinh_chan_doan([day_du, chinh, _pt("KD", **vif)])
+    assert len(loi) == 1 and loi[0].startswith(
+        "KD: mô hình được chẩn đoán (chinh) có quy tắc bỏ biến thưa mà phép chẩn đoán không khai")
+    assert CS.kiem_mo_hinh_chan_doan([day_du, chinh, _pt("KD", **vif, bien_thua=THUA)]) == []
+    khac = CS.kiem_mo_hinh_chan_doan([chinh, _pt("KD", **vif, bien_thua=THUA | {"toi_thieu": 10})])
+    assert len(khac) == 1 and "phép chẩn đoán khai khác" in khac[0]
+    # kết cục phép chẩn đoán nêu chọn đúng mô hình; mô hình không có quy tắc hoặc khác bộ biến thì không đòi
+    cd = {"loai": "chan_doan_logistic", "bien": vif["bien"]}
+    assert "(firth)" in CS.kiem_mo_hinh_chan_doan([_pt("c", "chinh", **mh), firth, _pt("KD", **cd, outcome="z")])[0]
+    assert CS.kiem_mo_hinh_chan_doan([_pt("c", "chinh", **mh), firth, _pt("KD", **cd, outcome="y")]) == []
+    assert CS.kiem_mo_hinh_chan_doan([chinh, _pt("KD", loai="vif", bien=["g", "tuoi"])]) == []
+    epv = CS.kiem_mo_hinh_chan_doan([_pt("c", "chinh", **mh, quy_tac_epv=Q), _pt("KD", **vif)])
+    assert len(epv) == 1 and "chọn mô hình theo EPV" in epv[0]
+
+
+def test_kiem_dac_ta_g6_ap_luat_phep_chan_doan(tmp_path):
+    d = _de_tai_g6(tmp_path)
+    dt = _dac_ta_g6(d)
+    goc = next(p for p in dt["phan_tich"] if (p.get("tham_so") or {}).get("group"))["tham_so"]
+    goc["bien_thua"] = {"bien": [goc["covariates"][0]], "toi_thieu": 20}
+    dt["phan_tich"].append(_pt("KD", loai="vif", bien=[goc["group"], *goc["covariates"]]))
+    assert any(x.startswith("KD: mô hình được chẩn đoán") for x in CS.kiem_dac_ta(d, dt)["loi"])
+
+
+# ───────────────────────── ít cụm, ngưỡng công bố, nghiệm không hợp lệ ─────────────────────────
+def test_tu_bon_muoi_cum_co_ma_thi_khong_hoi_thong_ke_vien():
+    """Mốc 40 của cổng G3. Người thiếu mã, mỗi người một cụm riêng, không làm 20 bàn khám thành 79 cụm."""
+    ma = [*range(20), *(f"{P.TIEN_TO_THIEU_MA}{i}" for i in range(59))]
+    assert RSA.canh_bao_so_cum(pd.Series(range(40))) == [] and RSA.SO_CUM_IT == 40
+    assert RSA.canh_bao_so_cum(pd.Series(range(39)))[0].startswith("Số cụm = 39. KTC/p")
+    cau = RSA.canh_bao_so_cum(pd.Series(ma))[0]
+    assert "Số cụm = 79 (gồm 59 cụm một người của người thiếu mã, 20 cụm có mã)." in cau
+
+
+SAP_NHIEU_NGUONG = """- Mọi bảng công bố ghi «< 5» cho ô dưới 5 người.
+- Yếu tố có mức dưới 60 người thì gộp vào mức liền kề, {cach}, trước khi lập bảng đơn biến.
+"""
+
+
+def test_nguong_gop_muc_cua_phan_tich_khong_che_mat_quy_tac_bao_mat():
+    """SAP vừa có ngưỡng 5 khi công bố vừa có ngưỡng 60 để gộp mức thưa: trước đó coi là mâu thuẫn, không che ô nào."""
+    qt = CON.doc_quy_tac(SAP_NHIEU_NGUONG.format(cach="chỉ nhìn phân bố của chính biến"))
+    assert (qt["trang_thai"], qt["nguong"], qt["nguong_khac"], qt["gop"]) == (CON.CO, 5, [60], False)
+    lech = CON.doc_quy_tac("- Mọi bảng công bố ghi «< 5» cho ô dưới 5 người.\n- Bảng công bố ẩn ô dưới 10 người.\n")
+    assert lech["trang_thai"] == CON.KHONG_DOC_DUOC and "5, 10" in lech["ly_do"]
+    mo_ho = CON.doc_quy_tac("- Mọi bảng công bố ghi «< 5» cho ô dưới 5 người.\n- Mức dưới 60 người gộp lại trước khi "
+                            "lập bảng.\n")
+    assert mo_ho["trang_thai"] == CON.KHONG_DOC_DUOC  # câu thứ hai không nói là của phép phân tích: không đoán
+
+
+@pytest.mark.parametrize("cau", [
+    "Người bệnh điền Phần 3 phiếu ngay tại chỗ.", "Đau vừa khi điểm ≥ 4/10 ở cả hai lần đo.",
+    "Độ nhạy bỏ người có “Cách điền phiếu” 2/3."])
+def test_so_khong_phai_so_nguoi_thi_khong_che(cau):
+    assert CON.che_cau(cau, 5) == (cau, [])
+
+
+@pytest.mark.parametrize("cau, ra", [
+    ("Có 3 phiếu bỏ trống.", "Có < 5 phiếu bỏ trống."), ("Có 4/50 người bỏ cuộc.", "Có < 5/50 người bỏ cuộc."),
+    ("Ở mức “Đạt” 2/30 người.", "Ở mức “Đạt” < 5/30 người."), ("Có một phần 3 phiếu.", "Có một phần < 5 phiếu.")])
+def test_so_nguoi_duoi_nam_van_che(cau, ra):
+    assert CON.che_cau(cau, 5)[0] == ra
+
+
+def test_nghiem_khong_hop_le_thi_trang_chi_muc_khong_in_chi_so_phu_hop():
+    cfa = {"hoi_tu": True, "chi_so": {"cfi.scaled": 0.99, "srmr": 0.03}}
+    dung = CS._dong_nhan_to({"so_nhan_to_song_song": 3, "cfa_hoi_tu": True, "cfi_scaled": 0.99, "srmr": 0.03})
+    sai = CS._dong_nhan_to({"cfa_hoi_tu": True, "cfa_nghiem_khong_hop_le": True, "cfi_scaled": 0.99})
+    assert "CFI 0,99" in dung and "nghiệm không hợp lệ" in sai and "CFI" not in sai
+    gon = [CS._tom_tat_uoc_luong({"nhan_to": {"cfa": cfa | hl}})["nhan_to"] for hl in (
+        {"nghiem_hop_le": False}, {"nghiem_hop_le": True}, {})]
+    assert [g.get("cfa_nghiem_khong_hop_le") for g in gon] == [True, None, None]
+
+
+NHAN_CM = {"tap": {"nhan": "Thời gian tập (phút)"}, "d1": {"nhan": "Điểm câu 1"}}
+
+
+def test_o_uoc_luong_cua_trang_chi_muc_noi_don_vi_va_nhan():
+    assert CS._o_doc_duoc("OR 0,80 (mỗi 10 đơn vị)", "tap", NHAN_CM) == "OR 0,80 (mỗi 10 phút)"
+    assert CS._o_doc_duoc("IRR 1,1 mỗi 10 đơn vị của tap", None, NHAN_CM) == "IRR 1,1 mỗi 10 đơn vị `tap`"
+    assert CS._o_doc_duoc("Spearman ρ với d1 0,2", None, NHAN_CM) == "Spearman ρ với `d1` 0,2"
+    la = "OR 0,80 (mỗi 10 đơn vị); ρ với la 0,1; mỗi 2 đơn vị của la"
+    assert CS._o_doc_duoc(la, None, NHAN_CM) == la  # tên không có trong từ điển: giữ nguyên
+    x = {"id": "PB", "vai": "mo_ta", "trang_thai": "DA_CHAY", "mo_ta": "Chênh lệch",
+         "uoc_luong": {"bo_sung": {"chu": "`d1` trung bình -0,20 (độ lệch chuẩn 1,1)"}}}
+    trang = CS.md_chi_muc({"study": "T", "luc": "x", "dac_ta": {"tep": "x", "dau": "d", "duyet": "nháp"}, "dem": {},
+                           "kiem_cheo": False, "du_lieu_khoa": {"sha256": "0" * 64}, "phan_tich": [x]}, nhan=NHAN_CM)
+    assert "điểm câu 1 trung bình −0,20" in trang.replace("Điểm", "điểm") and "-0,20" not in trang
+
+
+def test_phan_bo_diem_dat_ten_bien_trong_dau_de_doi_sang_nhan():
+    b = {"bien": {"d1": {"tb": 3.2, "dlc": 1.1, "han_che_do_luong": True}}, "nguong_san_tran_pct": 15}
+    assert P._cm_phan_bo(b, {})[1].startswith("`d1` trung bình 3,2") and "trên 15%: `d1`" in P._cm_phan_bo(b, {})[1]

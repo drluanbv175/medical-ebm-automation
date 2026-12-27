@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 import difflib
 import hashlib
+import itertools
 import json
 import re
 import shutil
@@ -726,6 +727,19 @@ def _dau_toan(m: "re.Match[str]") -> str:
     return f" {'−' if m[1] == '-' else m[1]} "
 
 
+def _cau_he_so_thiet_ke(m: "re.Match[str]") -> str:
+    """«Đã áp design effect cụm (DE=1+((CV²+1)m-1)×ICC, CV=0,14 — Rutterford 2015, PT (17)=1,39, m=20, …» ⇒ câu văn:
+    công thức và trị số trước, hệ số biến thiên và nguồn công thức sau (27/12/2026: bài in «Rutterford 2015, PT (17) =
+    1,39»)."""
+    cong_thuc, _, kem = m[1].partition(", ")
+    cv, _, nguon = kem.partition(" — ")
+    them = (f", với {re.sub(r'=(?=[0-9])', ' = ', cv)}" if cv else "") + (
+        f" ({re.sub(r'PT [(]([0-9]+)[)]', lambda k: f'phương trình {k[1]}', nguon)})" if nguon else "")
+    return (f"Hiệu chỉnh theo cụm với hệ số thiết kế (DE) bằng {re.sub(' *([+×−-]) *', _dau_toan, cong_thuc)} = {m[2]}"
+            f"{them}, trong đó m = {m[3]} người mỗi cụm và ICC = {m[4]}: số người tăng từ {m[5]} lên {m[6]}, khoảng "
+            f"{m[7]} cụm")
+
+
 def _don_vi_phoi_nhiem(m: "re.Match[str]") -> str:
     """«hiệu ứng cho mỗi 21,7 đơn vị «Số tháng dùng PPI…»» ⇒ «Ước lượng tính cho mỗi 21,7 tháng tăng thêm của …».
     Đơn vị nằm giữa nhãn cũng nhận: «Tuổi (năm) tại lượt khám đầu tiên» (27/12/2026)."""
@@ -804,11 +818,10 @@ _MOT_KIEU = (
     (re.compile(r"(?<!\()\bmeta-regression\b"), "hồi quy gộp (meta-regression)"),
     (re.compile(r"\bStepped-wedge design(?=:)"), "Thiết kế bậc thang"),
     (re.compile(r"\bpilot/feasibility RCT\b"), "pilot/feasibility"),
+    # lời công thức của tệp G3 cũ chưa hết câu: «… d = 0,05 Đã áp design effect cụm»
+    (re.compile(r"(?<=[\w%)]) +(?=Đã áp design effect cụm \(DE=)"), ". "),
     (re.compile(r"\bĐã áp design effect cụm \(DE=([^\n]+?)=([\d,]+), m=([\d,]+), ICC=([\d,]+)\): n ([\d.]+)→"
-                r"([\d.]+) \(~(\d+) cụm\)"),
-     lambda m: f"Hiệu chỉnh theo cụm với hệ số thiết kế (DE) bằng {re.sub(' *([+×−-]) *', _dau_toan, m[1])} = {m[2]}, "
-               f"trong đó m = {m[3]} người mỗi cụm và ICC = {m[4]}: số người tăng từ {m[5]} lên {m[6]}, khoảng "
-               f"{m[7]} cụm"),
+                r"([\d.]+) \(~(\d+) cụm\)"), _cau_he_so_thiet_ke),
     (re.compile(r"\bkhóa\b"), "khoá"),
     # «⇒» là ký hiệu của hồ sơ, bài báo viết bằng chữ (26/12/2026: còn ở 19 trong 60 bài). Trước một con số là phép
     # tính, trước chiều của sai lệch là nguyên nhân, còn lại là điều kiện
@@ -1121,13 +1134,17 @@ def _p_cua_ban_nop(dong: List[str]) -> List[str]:
     chữ số lẻ, không thêm số 0."""
     ra: List[str] = []
     cot: List[int] = []
+    ghep: List[int] = []  # cột «Kiểm định; p»: «Spearman; 0,0013»
     for i, d in enumerate(dong):
         if d.startswith("|"):
             o = d.strip().strip("|").split("|")
             if not (i and dong[i - 1].startswith("|")):
                 cot = [j for j, x in enumerate(o) if _COT_P.match(x)]
-            elif cot and not re.fullmatch(r"[|\s:-]+", d):
-                o = [f" {_p_ba_so(x)} ".replace("  ", " ") if j in cot else x for j, x in enumerate(o)]
+                ghep = [j for j, x in enumerate(o) if x.rstrip().endswith("; p")]
+            elif (cot or ghep) and not re.fullmatch(r"[|\s:-]+", d):
+                o = [f" {_p_ba_so(x)} ".replace("  ", " ") if j in cot else
+                     re.sub(r"(?<=; )[^;]+?(?=\s*$)", lambda m: _p_ba_so(m[0]), x) if j in ghep else x
+                     for j, x in enumerate(o)]
                 d = f"|{'|'.join(o)}|"
         else:
             d = re.sub(r"(?<!\w)p < 0,000\d+", "p < 0,001", d)
@@ -1288,7 +1305,7 @@ def _tron_cau(d: str, le_tu: int = 3) -> str:
 
 
 _TB_DLC = re.compile(rf"(?<![\w.,])(?P<m>{_N}) ± (?P<s>{_N})(?!\d|[.,]\d)")
-_TV_TPV = re.compile(rf"(?<![\w.,])(?P<m>{_N}) \[(?P<a>{_N})–(?P<b>{_N})\]")
+_TV_TPV = re.compile(rf"(?<![\w.,])(?P<m>{_N}) \[(?P<a>{_N})(?P<n>–| đến )(?P<b>{_N})\]")
 
 
 def _tron_mo_ta(o: List[str]) -> List[str]:
@@ -1304,8 +1321,21 @@ def _tron_mo_ta(o: List[str]) -> List[str]:
     def _in(x: str, k: int) -> str:
         return _in_so(x, min(k, _so_le(x)))
 
-    return [_TV_TPV.sub(lambda m: f"{_in(m['m'], k2)} [{_in(m['a'], k2)}–{_in(m['b'], k2)}]",
+    return [_TV_TPV.sub(lambda m: f"{_in(m['m'], k2)} [{_in(m['a'], k2)}{m['n']}{_in(m['b'], k2)}]",
                         _TB_DLC.sub(lambda m: f"{_in(m['m'], k1)} ± {_in(m['s'], k1)}", x)) for x in o]
+
+
+_TV_TRONG_CAU = re.compile(rf"(?P<dau>trung vị )(?P<m>{_N})(?P<giua> \(khoảng tứ phân vị )(?P<tpv>{_N}(?:–| đến ){_N})")
+
+
+def _tron_cau_mo_ta(d: str) -> str:
+    """Câu mô tả một số đo cùng số chữ số lẻ với Bảng 1 (27/12/2026: câu in «47,00 (37,00–57,00)», bảng in «47
+    [37–57]»)."""
+    def _cau(m: "re.Match[str]") -> str:
+        so = _tron_mo_ta([f"{m['m']} [{m['tpv']}]"])[0]
+        return m["dau"] + so[:-1].replace(" [", m["giua"], 1)
+
+    return _TV_TRONG_CAU.sub(_cau, d) if _TV_TRONG_CAU.search(d) else _tron_mo_ta([d])[0]
 
 
 #: 25/12/2026: số nguyên từ 5 chữ số trong bảng kết quả viết có dấu ngăn nghìn (K11): bảng chi phí từng in «649953 |
@@ -1421,6 +1451,8 @@ def _tron_so(dong: List[str], bang_he_so: bool = False) -> List[str]:
             # 25/12/2026: Tóm tắt nêu lại số của phần Kết quả nên làm tròn như phần Kết quả («0,200 (0,079–0,329)» ở tóm
             # tắt, «0,20 (0,08–0,33)» ở bảng); Bàn luận còn trích số của bài khác nên giữ
             d = d if bang_he_so and "hằng số = " in d else _tron_cau(d, 3 if kq or muc.startswith("## TÓM TẮT") else 4)
+            if kq and d.startswith("Mô tả "):
+                d = _tron_cau_mo_ta(d)
         ra.append(d)
         i += 1
     return ra
@@ -1880,10 +1912,17 @@ def ten_phan_tich_gon(mo_ta: str) -> str:
 def _danh_so_bang(dong: List[str]) -> List[str]:
     """Mỗi bảng của phần Kết quả có số và tên («Bảng 2. …»), phần Kết quả bổ sung đánh «Bảng S1. …». Tên lấy từ dòng
     nghiêng ngay trên bảng, không có thì từ tiêu đề đậm gần nhất. Bảng của phân nhóm, độ nhạy, kết cục phụ mang thêm tên
-    phân tích, vì người đọc mở bảng mà không có đoạn văn đi kèm."""
+    phân tích, vì người đọc mở bảng mà không có đoạn văn đi kèm. Bảng từ hai dòng số, cùng tên và trùng từng ô với bảng
+    đã in thì chỉ dẫn về bảng ấy (27/12/2026: ba phân tích của kế hoạch cho cùng một bảng tỷ lệ có trọng số, bài in ba
+    lần). Bảng một dòng của phân tích khác tình cờ trùng số sau làm tròn thì vẫn in."""
     ra: List[str] = []
     dem, tien_to, bat, tieu_de, trong_bang, pt = 0, "", False, "", False, ""
-    for d in dong:
+    da_in: Dict[Tuple[Any, ...], str] = {}
+    bo = 0  # số dòng còn phải bỏ của bảng trùng
+    for vi, d in enumerate(dong):
+        if bo:
+            bo -= 1
+            continue
         if d.startswith("## "):
             bat = "KẾT QUẢ" in d
             dem, tien_to, pt = 0, "S" if d.startswith(TIEU_DE_BO_SUNG) else "", ""
@@ -1899,11 +1938,18 @@ def _danh_so_bang(dong: List[str]) -> List[str]:
             tieu_de = "\0"  # Bảng 1 đã có tên; bảng kế tiếp là chính nó
         if bat and la_bang and not trong_bang:
             j = next((i for i in range(len(ra) - 1, -1, -1) if ra[i].strip()), None)
+            than = tuple(x.strip() for x in itertools.takewhile(lambda x: x.startswith("|"), dong[vi:]))
+            m = re.match(r"^\*([^*].*?):?\*\s*$", ra[j]) if j is not None else None
+            khoa = (m[1] if m else "", *than)
+            if m and khoa in da_in and len(than) >= 4 and sum(len(re.findall(r"\d+[.,]\d", x)) for x in than) >= 4:
+                ra[j] = f"{CTB.hoa_dau(m[1])}: số liệu trùng với Bảng {da_in[khoa]}, không in lại.  "
+                bo = len(than) - 1
+                continue
+            da_in.setdefault(khoa, f"{tien_to}{dem if tieu_de == chr(0) else dem + 1}")
             if tieu_de == "\0":
                 tieu_de = ""
             else:
                 dem += 1
-                m = re.match(r"^\*([^*].*?):?\*\s*$", ra[j]) if j is not None else None
                 ten = (m[1] if m else tieu_de or "Kết quả").removeprefix("Ước lượng của phân tích độ nhạy này — ")
                 ten = _ten_bang_pt(pt, ten) if pt and pt not in ten else ten
                 if m:
@@ -1912,6 +1958,30 @@ def _danh_so_bang(dong: List[str]) -> List[str]:
                     ra += [f"*Bảng {tien_to}{dem}. {ten}*  ", ""]
         trong_bang = la_bang
         ra.append(d)
+    return ra
+
+
+_TY_LE_KEM_CACH = re.compile(r"^(?P<ty_le>Tỷ lệ [^\n]*?\((?:95% CI|KTC 95%) [^;()\n]+); (?P<cach>Wilson [^\n]{40,})\)"
+                             r"(?P<duoi>[^()\n]*?)[ \t]*$")
+
+
+def _cach_tinh_ktc_mot_lan(ds: List[str]) -> List[str]:
+    """Từ ba dòng tỷ lệ liền nhau (hai dòng khi cách tính dài) cùng một cách tính khoảng tin cậy: cách tính nói một lần
+    ở câu sau cùng. 27/12/2026: bài có bảy tỷ lệ in bảy lần «Wilson score trên cỡ mẫu hiệu dụng n/DE × …», mỗi lần 170
+    ký tự."""
+    ra, i = [], 0
+    while i < len(ds):
+        nhom, j = [], i
+        while j < len(ds) and (m := _TY_LE_KEM_CACH.match(ds[j])) and (not nhom or m["cach"] == nhom[0]["cach"]):
+            nhom.append(m)
+            j += 1
+        if len(nhom) < (2 if nhom and len(nhom[0]["cach"]) > 80 else 3):
+            ra += ds[i:max(j, i + 1)]
+        else:
+            cach = nhom[0]["cach"].replace("Wilson score", "phương pháp Wilson").replace("; ", ", ")
+            ra += [f"{m['ty_le']}){m['duoi']}  " for m in nhom]
+            ra += [f"Khoảng tin cậy của các tỷ lệ trên: {cach}.  "]
+        i = max(j, i + 1)
     return ra
 
 
@@ -2055,7 +2125,7 @@ def ban_sach(van: str, out_dir: Path, study: str, the_le: bool = True) -> Tuple[
     with _theo_so_goc(Path(out_dir)):
         dai = _p_cua_ban_nop(ra)
         ra = _cung_so_le_voi_ket_qua(dai, _tron_so(dai, _thiet_ke(Path(out_dir)).startswith("prediction")))
-    ra = _bo_luu_y_lap(_ten_hinh_gon(_bo_so_nguoi_lap(ra)))
+    ra = _cach_tinh_ktc_mot_lan(_bo_luu_y_lap(_ten_hinh_gon(_bo_so_nguoi_lap(ra))))
     moi, thua = _danh_so_lai("\n".join(_danh_so_bang(ra)), G7.tltk_da_xac_minh_g7(Path(out_dir), study).values())
     moi = _danh_so_hinh(BH.dat_hinh(BH.doi_ten_hinh(moi, Path(out_dir))))
     if G7.mat_na_g7(Path(out_dir), study)["quy_tac"]["trang_thai"] == G7.CON.CO:

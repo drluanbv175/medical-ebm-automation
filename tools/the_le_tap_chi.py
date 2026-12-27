@@ -204,7 +204,7 @@ THU_TU_BO = (
     "doan_phu",       # cả đoạn phương pháp hoặc kết quả phụ mà mục chuẩn báo cáo không đòi
     "ngay_thu_thap",
     "boi_canh",       # câu bối cảnh của Đặt vấn đề; mục tiêu luôn giữ
-    "ket_qua_sau",    # câu thứ hai trở đi của Kết quả
+    "ket_qua_sau",    # câu thứ hai trở đi của Kết quả, trừ ước lượng của mô hình chính đứng sau câu tỷ lệ
 )
 
 
@@ -219,6 +219,7 @@ _DUOI_DANG_KY = re.compile(r",\s*https?://\S+|\s*\(đăng ký ngày [^)]*\)")
 #: chữ dẫn đứng trước nội dung của một mảnh: phần sau nó nằm giữa câu nên hạ chữ đầu
 _SAU_DAN = re.compile(r"^((?:Kết cục chính|Kết cục phụ|thời điểm|tiêu chí nhận|tiêu chí loại|Hiện tượng/câu hỏi nghiên "
                       r"cứu trọng tâm):|đo bằng) (?=\S)")
+_CO_KTC = re.compile(r"\b(?:KTC|CI)\b|khoảng tin cậy")
 _TACH_CAU = re.compile(r"(?<=[.!?])\s+(?=[^\W\d_a-z])")
 #: nhãn của đoạn gốc → phần của tóm tắt bốn phần; nhãn lạ đứng trước «Kết quả» là phương pháp, đứng sau là kết quả
 _PHAN_CUA_NHAN = {
@@ -367,7 +368,11 @@ def _manh_chung(phan: str, nhan: str, chu: str, muc_tieu: str) -> List[Manh]:
                      "lap" if chu.startswith("Không đăng ký") else ""),
                 *(Manh(phan, nhan, 0, x.lstrip(", "), ", " if x[0] == "," else " ", "lap") for x in phu)]
     ra: List[Manh] = []
-    for i, cau in enumerate(_cac_cau(chu)):
+    cac_cau = _cac_cau(chu)
+    # đề tài vừa mô tả vừa phân tích: câu tỷ lệ của kết cục chính rồi tới ước lượng của mô hình chính, cả hai là kết quả
+    # chính (27/12/2026: rút xuống 350 từ thì câu của mô hình chính bị bỏ, Tóm tắt chỉ còn tỷ lệ)
+    chinh = 2 if len(cac_cau) > 1 and cac_cau[0].startswith("Tỷ lệ ") and _CO_KTC.search(cac_cau[1]) else 1
+    for i, cau in enumerate(cac_cau):
         for j, x in enumerate(_tach_ngoai(cau.rstrip(". "), "; ")):
             dau = not i and not j
             if nhan == "Đặt vấn đề" and dau:
@@ -375,7 +380,7 @@ def _manh_chung(phan: str, nhan: str, chu: str, muc_tieu: str) -> List[Manh]:
             elif nhan == "Tác hại" or (dau and nhan in _NHAN_CHINH) or re.match(r"yếu tố [A-Z]\b", x, re.I):
                 bo = ""  # tác hại không bỏ; thử nghiệm giai thừa phải nêu đủ các yếu tố
             elif nhan == "Kết quả":
-                bo = "ket_qua_sau" if i else ""
+                bo = "ket_qua_sau" if i >= chinh else ""
             elif dau or nhan in _NHAN_CAN_THIEP:
                 bo = "doan_phu"
             else:

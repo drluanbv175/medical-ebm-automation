@@ -3,6 +3,7 @@
 làm phần lớn ô của bảng thành «không nêu» mà nhóm nhỏ vẫn tính ngược ra được từ cỡ mẫu của bài. Số tự đặt, không PII."""
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -12,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools")]
 import che_o_nho as C  # noqa: E402
 import phan_tich_sap_bo_sung as P  # noqa: E402
+import tieu_chi_ban_thao as TB  # noqa: E402
 
 K = 5
 
@@ -154,3 +156,165 @@ def test_cong_do_doc_dung_so_dang_in_ke_ca_khi_con_muc_nho():
     ("G3a", False), ("Không hài lòng", False), ("Không bệnh", False), ("Chưa đạt đích", False)])
 def test_nhan_ngoai_thang(nhan, ngoai):
     assert bool(C._NGOAI_THANG.match(C._chuan(nhan))) is ngoai
+
+
+def test_so_nguoi_thieu_du_lieu_o_nhan_hang_cung_ghi_nho_hon():
+    """Câu văn ghi «< 5 người thiếu số đo» mà nhãn hàng của Bảng 1 còn «(thiếu 3)»: hai cách viết của một con số."""
+    bang = ("| Biến | Toàn bộ (N = 98) |\n|---|---|\n| Tuổi (năm) (thiếu 3) | 47,0 [37,0–57,0] |\n"
+            "| Cân nặng (kg) (thiếu 12) | 60,1 ± 9,8 |")
+    md = f"## III. KẾT QUẢ\n\n{bang}\n"
+    ra, nk = C.che_ban_thao(md, 5)
+    assert "| Tuổi (năm) (thiếu < 5) |" in ra and "| Cân nặng (kg) (thiếu 12) |" in ra and len(nk) == 1
+    assert any("in số người thiếu dưới 5" in x for x in C.kiem_ban_thao(md, 5)["vi_pham"])
+    assert C.kiem_ban_thao(ra, 5)["vi_pham"] == []
+    assert re.search(TB.THIEU_TUNG_BIEN, "Tuổi (năm) (thiếu < 5)")  # vẫn là bằng chứng của STROBE mục 14b
+
+
+# ───────────────────────── tổng các mức khi có người thiếu dữ liệu ─────────────────────────
+def _nhom_mau(o: str, ab: str, thieu: bool) -> str:
+    """60 người, 35 người chưa định nhóm máu: 10 + 7 + 6 + 2 = 25."""
+    hang = [("A", "10 (40,0%)", "100 (41,7%)"), ("B", "7 (28,0%)", "70 (29,2%)"), ("O", o, "50 (20,8%)"),
+            ("AB", ab, "20 (8,3%)")] + ([("thiếu dữ liệu", "35", "0")] if thieu else [])
+    return "\n".join(["| Đặc điểm | Nhóm X (n = 60) | Nhóm Y (n = 240) |", "|---|---|---|",
+                      *(f"| Nhóm máu: {t} | {x} | {y} |" for t, x, y in hang)])
+
+
+@pytest.mark.parametrize("thieu", [True, False])
+def test_o_nho_khong_tinh_nguoc_duoc_qua_so_nguoi_thieu(thieu):
+    """«< 5» cạnh 10, 7, 6 người và 35 người thiếu trên N = 60 thì ai cũng trừ ra 2; bảng không in số thiếu mà in tỷ
+    lệ thì 10 (40,0%) cũng cho biết mẫu số 25."""
+    lo = C.kiem_ban_thao(f"## III. KẾT QUẢ\n\n{_nhom_mau('6 (24,0%)', '< 5', thieu)}\n", K)["vi_pham"]
+    assert len(lo) == 1 and "hàng «Nhóm máu: AB»" in lo[0] and "tính ngược được" in lo[0]
+    ra = _che(_nhom_mau("6 (24,0%)", "2 (8,0%)", thieu))
+    assert "| Nhóm máu: AB | < 5 | 20 (8,3%) |" in ra and "| Nhóm máu: O | không nêu | 50 (20,8%) |" in ra
+    assert "| Nhóm máu: A | 10 (40,0%) | 100 (41,7%) |" in ra
+    assert C.kiem_ban_thao(ra, K)["vi_pham"] == []
+
+
+def test_it_nguoi_thieu_thi_ty_le_van_cho_biet_mau_so():
+    """58 người có số liệu trên 60: số thiếu ghi «< 5», nhưng 30 (51,7%) cho biết mẫu số là 58."""
+    bang = "\n".join(["| Đặc điểm | Nhóm X (n = 60) |", "|---|---|", "| Mức: a | 30 (51,7%) |",
+                      "| Mức: b | 24 (41,4%) |", "| Mức: c | 4 (6,9%) |", "| Mức: thiếu dữ liệu | 2 |"])
+    ra = _che(bang)
+    assert "| Mức: c | < 5 |" in ra and "| Mức: thiếu dữ liệu | < 5 |" in ra and ra.count("| không nêu |") == 1
+
+
+def test_cau_chon_nhieu_dap_an_khong_bi_coi_la_cac_muc_cong_lai():
+    """Bệnh kèm chọn được nhiều ô: 40 + 30 + 3 không phải tổng của ai, nên chỉ ô nhỏ bị che."""
+    bang = "\n".join(["| Đặc điểm | Nhóm X (n = 60) |", "|---|---|", "| Bệnh kèm: a | 40 (66,7%) |",
+                      "| Bệnh kèm: b | 30 (50,0%) |", "| Bệnh kèm: c | 3 (5,0%) |"])
+    ra = _che(bang)
+    assert "| Bệnh kèm: c | < 5 |" in ra and "| không nêu |" not in ra
+
+
+@pytest.mark.parametrize("cot, mau", [
+    (["10 (40,0%)", "7 (28,0%)", "8 (32,0%)"], 25),   # chung một mẫu số
+    (["17 (85,0%)", "30 (75,0%)"], None),             # tỷ lệ theo hàng: 20 và 40 người
+    (["40 (66,7%)", "30 (50,0%)"], None),             # chọn nhiều đáp án: cùng 60 người nhưng cộng ra 70
+    (["10", "7"], None)])                             # không in tỷ lệ
+def test_mau_so_chung_suy_tu_ty_le(cot, mau):
+    b = C.Bang(["| Đặc điểm | Nhóm X (n = 60) |", "|---|---|", *(f"| Mức: m{i} | {x} |" for i, x in enumerate(cot))], K)
+    assert b._mau_chung([(i, 1, "tu") for i in range(len(cot))]) == mau
+
+
+# ───────────────────────── bảng so hai nhóm chia trọn mẫu, tổng in ở bảng một chiều ─────────────────────────
+def _bai_hai_nhom(tong, x, y, ten: str = "*Phân bố Nhóm máu (n = 265)*  ") -> str:
+    """Bảng một chiều của cả mẫu rồi bảng so nhóm X (25 người biết nhóm máu) với nhóm Y."""
+    muc = ("A", "B", "O", "AB")
+    mot = _mot_chieu(list(zip(muc, tong)), sum(tong))
+    hai = "\n".join(["| Đặc điểm | Nhóm X (n = 60) | Nhóm Y (n = 240) |", "|---|---|---|",
+                     *(f"| Nhóm máu: {t} | {a} | {b} |" for t, a, b in zip(muc, x, y))])
+    return f"## III. KẾT QUẢ\n\n{ten}\n\n{mot}\n\n*So sánh đặc điểm hai nhóm*  \n\n{hai}\n"
+
+
+TONG, NHOM_X = (110, 77, 56, 22), ("10 (40,0%)", "7 (28,0%)", "6 (24,0%)", "2 (8,0%)")
+NHOM_Y = ("100 (41,7%)", "70 (29,2%)", "50 (20,8%)", "20 (8,3%)")
+
+
+def test_nhom_nho_khong_suy_ra_duoc_tu_bang_mot_chieu():
+    """Bảng một chiều in 22 người nhóm AB, cột Y in 20: «< 5» ở cột X là 2 dù trong bảng đã ẩn thêm một ô."""
+    lo = C.kiem_ban_thao(_bai_hai_nhom(TONG, (*NHOM_X[:2], "không nêu", "< 5"), NHOM_Y), K)["vi_pham"]
+    assert len(lo) == 1 and "hàng «Nhóm máu: AB», cột «Nhóm X (n = 60)»: tính ngược được" in lo[0]
+    ra = C.che_ban_thao(_bai_hai_nhom(TONG, NHOM_X, NHOM_Y), K)[0]
+    assert "| Nhóm máu: AB | < 5 | không nêu |" in ra and "| Nhóm máu: O | không nêu | không nêu |" in ra
+    assert "| Nhóm máu: A | 10 (40,0%) | 100 (41,7%) |" in ra and "| Nhóm máu: B | 7 (28,0%) | 70 (29,2%) |" in ra
+    assert C.kiem_ban_thao(ra, K)["vi_pham"] == []
+
+
+@pytest.mark.parametrize("tong, ten", [
+    ((150, 90, 70, 40), "*Phân bố Nhóm máu (n = 350)*  "),       # mẫu còn nhóm thứ ba: hai cột không cộng thành tổng
+    (TONG, "*Phân bố Nhóm khác (n = 265)*  ")])                  # bảng một chiều của biến khác
+def test_hai_nhom_khong_chia_tron_mau_thi_khong_che_them(tong, ten):
+    ra = C.che_ban_thao(_bai_hai_nhom(tong, NHOM_X, NHOM_Y, ten), K)[0]
+    assert "| Nhóm máu: AB | < 5 | 20 (8,3%) |" in ra and "| Nhóm máu: O | không nêu | 50 (20,8%) |" in ra
+
+
+def test_tong_duoi_nguong_o_bang_mot_chieu_khong_tinh_la_da_biet():
+    """AB có 1 người ở X và 1 ở Y: bảng một chiều cũng ghi «< 5», nên không ai trừ ra được."""
+    b = C.Bang(["| Đặc điểm | Nhóm X (n = 60) | Nhóm Y (n = 240) |", "|---|---|---|", "| Nhóm máu: O | 24 | 238 |",
+                "| Nhóm máu: AB | 1 | 1 |"], K)
+    assert b.tong_qua_nhom({"nhóm máu: o": 262, "nhóm máu: ab": 2}) == [({(0, 1, "tu"): 1, (0, 2, "tu"): 1}, 262)]
+
+
+def test_ten_bien_cua_bang_mot_chieu_lay_lan_phan_bo_gan_nhat():
+    md = _bai_hai_nhom(TONG, NHOM_X, NHOM_Y, "*Bảng 4. Phân bố nhóm máu, n (%): phân bố Nhóm máu (n = 265)*  ")
+    assert C._da_in(md.split("\n"), K)["nhóm máu: ab"] == 22
+
+
+# ───────────────────────── sơ đồ luồng và bảng đáp ứng cùng một bài ─────────────────────────
+def _hop(buoc, n, loai="chinh", ly=()):
+    return {"buoc": buoc, "n": n, "loai": loai, "ly_do": [{"ly_do": x, "n": m} for x, m in ly]}
+
+
+TIEP_CAN = {"duoc_moi": 300, "dong_y": 280, "tu_choi": 20, "phieu_nhan_lai": 271, "phieu_rut": 2, "phieu_hop_le": 256}
+LUONG = {"": [_hop("Được mời", 300), _hop("Từ chối", 20, "loai"), _hop("Đồng ý", 280),
+              _hop("Không nộp phiếu", 9, "loai"), _hop("Nộp phiếu", 271), _hop("Rút phiếu", 2, "loai"),
+              _hop("Phiếu bị loại", 13, "loai", [("thiếu kết cục chính", 10), ("bỏ trống quá nửa", 3)]),
+              _hop("Phân tích", 256)]}
+
+
+def _luong_cong_bo(da_in: bool = True):
+    du = C.che_dap_ung(TIEP_CAN, K)
+    assert du["che"]["phieu_rut"] == "nho" and du["che"]["phieu_loai"] == "an" and du["so"]["phieu_mat"] == 9
+    in_san = {v for x, v in du["so"].items() if x not in du["che"]} if da_in else ()
+    return C.che_luong(LUONG, K, in_san, du["so_an"] if da_in else ())
+
+
+def _bai_luong(nhanh) -> str:
+    cau = " ".join(f"{b['buoc']}: {b['n']} người." for b in nhanh[""])
+    return (f"## III. KẾT QUẢ\n\n{cau}  \n\n| Kết quả tiếp cận | Số người |\n|---|---|\n| Được mời | 300 |\n"
+            "| Đồng ý tham gia | 280 |\n| Từ chối | 20 |\n| Phiếu nhận lại | 271 |\n| Phiếu hợp lệ | 256 |\n"
+            "| Phiếu rút theo yêu cầu | < 5 |\n")
+
+
+def test_khong_gop_buoc_loai_voi_so_da_in_o_bang_dap_ung():
+    """9 người không nộp nhập với 2 người rút thành «11»: bảng đáp ứng in 280 và 271 (hiệu 9) nên trừ ra được 2."""
+    moi = _luong_cong_bo()["nhanh"]
+    assert [(b["buoc"], b["n"]) for b in moi[""]] == [
+        ("Được mời", 300), ("Từ chối", 20), ("Đồng ý", 280), ("Không nộp phiếu", 9), ("Nộp phiếu", 271),
+        ("Rút phiếu; phiếu bị loại", 15), ("Phân tích", 256)]
+    assert [(d["ly_do"], d["n"]) for d in moi[""][5]["ly_do"]] == [("thiếu kết cục chính", 10), ("lý do khác", 5)]
+    assert C._doi_chieu_nguon(_bai_luong(moi), K, LUONG, TIEP_CAN) == []
+
+
+def test_cong_thay_buoc_gop_tru_ra_duoc_tu_bang_dap_ung():
+    cu = {"": [_hop("Được mời", 300), _hop("Từ chối", 20, "loai"), _hop("Đồng ý", 280),
+               _hop("Không nộp phiếu; rút phiếu", 11, "loai"), _hop("Phân tích", 256)]}
+    loi = C._doi_chieu_nguon(_bai_luong(cu), K, LUONG, TIEP_CAN)
+    assert loi == ["luồng người tham gia — «Rút phiếu»: tính ngược được số dưới 5 người từ các số đã in"]
+    khong_bang = _bai_luong(cu).split("| Kết quả tiếp cận")[0]
+    assert C._doi_chieu_nguon(khong_bang, K, LUONG, {}) == [], "không in số phiếu nhận lại thì «11» không trừ ra được"
+
+
+def test_gop_buoc_loai_uu_tien_cap_khong_phai_bo_hop_chinh():
+    moi = _luong_cong_bo(da_in=False)["nhanh"][""]
+    assert ("Nộp phiếu", 271) in [(b["buoc"], b["n"]) for b in moi] and len(moi) == 7
+
+
+def test_moi_buoc_ke_deu_da_in_thi_khong_gop_ma_che():
+    """Chỉ còn bước kề đã biết số: gộp là lộ, nên giữ bước riêng ghi «< 5»; không giấu nổi thì báo người quyết."""
+    ds = {"": [_hop("Đồng ý", 280), _hop("Không nộp phiếu", 9, "loai"), _hop("Nộp phiếu", 271),
+               _hop("Rút phiếu", 2, "loai"), _hop("Phân tích", 269)]}
+    kq = C.che_luong(ds, K, {280, 9, 271})
+    assert [(b["buoc"], b.get("che")) for b in kq["nhanh"][""]][3] == ("Rút phiếu", "nho")
+    assert kq["con"] == ["Rút phiếu"]

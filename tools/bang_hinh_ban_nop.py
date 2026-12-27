@@ -270,11 +270,26 @@ _LA_MO_HINH = re.compile(r"\bhồi quy\b|\bhazard dưới phân phối\b")
 _DAU_TEN = (("Từng ", "Kết quả của từng "), ("Tách nút", "Kết quả tách nút"), ("Gán đa trị", "Kết quả sau gán đa trị"))
 
 
+#: tên biến, câu hỏi đặt trong ngoặc kép: một khối, không dừng câu ở dấu chấm bên trong
+_TRONG_KEP = re.compile(r"“[^“”]*”|«[^«»]*»")
+
+
 def doan_dau(ten: str) -> str:
-    """Phần đầu của tên bảng, tên hình đủ để viết câu dẫn: bỏ lời trong ngoặc, dừng ở dấu ngăn đầu tiên."""
+    """Phần đầu của tên bảng, tên hình đủ để viết câu dẫn: bỏ lời trong ngoặc, dừng ở dấu ngăn đầu tiên.
+
+    27/12/2026: «Mô hình chính thay “Câu 3. Có hút thuốc…?” bằng “Câu 4…”» từng dừng ở dấu chấm của «Câu 3.», câu dẫn
+    thành «Kết quả phân tích mô hình chính thay “Câu 3 trình bày ở Bảng 5»."""
+    giu: List[str] = []
+
+    def _cat(m: "re.Match[str]") -> str:
+        giu.append(m[0])
+        return f"\x00{len(giu) - 1}\x00"
+
+    ten = _TRONG_KEP.sub(_cat, ten)
     while _NGOAC.search(ten):
         ten = _NGOAC.sub("", ten)
     ten = _HET_DAU_TEN.split(ten, maxsplit=1)[0].strip(" ,.;:")
+    ten = re.sub(r"\x00(\d+)\x00", lambda m: giu[int(m[1])], ten)
     for a, b in _DAU_TEN:
         if ten.startswith(a):
             return b + ten[len(a):]
@@ -284,15 +299,16 @@ def doan_dau(ten: str) -> str:
 #: ngoặc chỉ giúp người soạn đối chiếu: mục của kế hoạch, số bảng dự kiến, mã phân tích, mã 1/0 của biến
 _NGOAC_DOI_CHIEU = re.compile(r" \((?:[^()]*(?:\bSAP §|\b[A-Z]{1,3}\d*[a-z]?_\w)[^()]*|Bảng [A-Z]?\d+[a-z]?|1/0)\)")
 _SO_BANG_DU_KIEN = re.compile(r"^Bảng [A-Z]?\d+[a-z]?: ")
+_NHAN_SAU_TEN = re.compile(r" — _[^_\n]+_\s*$")
 
 
 def dau_ngoai_ngoac(ten: str, dau: str) -> List[int]:
-    """Vị trí của `dau` nằm ngoài mọi ngoặc đơn và ngoài «…»."""
+    """Vị trí của `dau` nằm ngoài mọi ngoặc đơn và ngoài «…», “…”."""
     ra, sau = [], 0
     for i, c in enumerate(ten):
-        if c in "(«":
+        if c in "(«“":
             sau += 1
-        elif c in ")»":
+        elif c in ")»”":
             sau = max(0, sau - 1)
         elif not sau and ten.startswith(dau, i):
             ra.append(i)
@@ -302,7 +318,12 @@ def dau_ngoai_ngoac(ten: str, dau: str) -> List[int]:
 def ten_gon_pt(ten: str, dai: int = 120, tran: int = 180) -> str:
     """Tên một phân tích ở bản gửi tạp chí. 27/12/2026: lời tả trong đặc tả là cả một điều khoản của kế hoạch phân tích,
     có bảng mang tên 1.500 ký tự lặp ba lần. Bỏ ngoặc đối chiếu; dài quá `dai` thì giữ phần trước dấu chấm phẩy đầu và
-    bỏ ngoặc giải thích dài; còn quá `tran` thì dừng ở dấu phẩy cuối trước mốc đó. Điều khoản đầy đủ ở Phương pháp."""
+    bỏ ngoặc giải thích dài; còn quá `tran` thì dừng ở dấu phẩy cuối trước mốc đó. Điều khoản đầy đủ ở Phương pháp.
+
+    Nhãn «— _Phân tích thăm dò: …_» sau tên không thuộc tên: tên rút xong mới gắn lại (27/12/2026: câu bị cắt giữa nhãn,
+    một phân tích phụ ra bản gửi mà không còn chữ «thăm dò»)."""
+    if nhan := _NHAN_SAU_TEN.search(ten):
+        return ten_gon_pt(ten[:nhan.start()], dai, tran) + nhan[0]
     goc = _NGOAC_DOI_CHIEU.sub("", ten)
     ten = _SO_BANG_DU_KIEN.sub("", goc)
     ten = ten if ten == goc else CTB.hoa_dau(ten)
@@ -334,6 +355,9 @@ def _cau_bang(so: str, ten: str, khoi: str, dem: Mapping[str, int], da_neu: set)
         return f"{dau}{them} trình bày ở Bảng {so}."
     if khoi.startswith("**Kết cục chính") and _LA_MO_HINH.search(dau):
         dau = "Phân tích chính"
+    if dau.startswith("Kết quả ") and dau not in da_neu:  # `doan_dau` đã đổi «Gán đa trị…» thành «Kết quả sau gán…»
+        da_neu.add(dau)
+        return f"{dau} trình bày ở Bảng {so}."
     viec = QD.ha_chu_dau(dau) if dau.startswith("Phân tích") else f"phân tích {QD.ha_chu_dau(dau)}"
     if dau in da_neu:
         loai = "Phân tích ca đầy đủ" if re.search(r"ca đầy đủ \(không gán", sau) else \
