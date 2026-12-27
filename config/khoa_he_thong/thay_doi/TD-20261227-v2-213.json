@@ -1,0 +1,39 @@
+{
+ "ma": "TD-20261227-v2-213",
+ "phien_ban": 2,
+ "luc": "2026-12-27T08:08:19Z",
+ "ly_do": "Chữ dán từ web, Word, khung chat hay mang ký tự không hiện; một ký tự như vậy chen vào ô «[CẦN…]» làm chín cổng và năm hàm ngoài cổng tính ô đó đã điền, chen vào số điện thoại làm bộ dò thông tin cá nhân bỏ sót, và đi nguyên vào bản gửi tạp chí. Nay mọi cổng và mọi bản gửi đi đọc chữ qua một hàm làm sạch chung; mã băm vẫn tính trên chữ gốc",
+ "tep": [
+  "tools/ban_nop_g7.py",
+  "tools/chuan_trinh_bay.py",
+  "tools/g0_quality_gate.py",
+  "tools/g10_quality_gate.py",
+  "tools/g1_quality_gate.py",
+  "tools/g2_quality_gate.py",
+  "tools/g3_quality_gate.py",
+  "tools/g4_quality_gate.py",
+  "tools/g5_quality_gate.py",
+  "tools/g6_quality_gate.py",
+  "tools/g7_quality_gate.py",
+  "tools/g8_quality_gate.py",
+  "tools/g9_quality_gate.py",
+  "tools/hop_dong_sap.py",
+  "tools/lock_analysis_dataset.py",
+  "tools/nhat_quan_xuyen_cong.py",
+  "tools/pii_van_ban.py",
+  "tools/placeholder_contract.py",
+  "tools/qms_chung.py",
+  "tools/quyet_dinh_da_chot.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "pr",
+   "gia_tri": "796"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

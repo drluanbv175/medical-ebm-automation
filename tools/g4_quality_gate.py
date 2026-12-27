@@ -294,7 +294,7 @@ def _present(value: Any) -> bool:
     if isinstance(value, bool):
         return value
     if isinstance(value, str):
-        text = value.strip()
+        text = PC.chu_sach(value).strip()
         if not text:
             return False
         return "[CẦN" not in text.upper() and "[CAN" not in text.upper()
@@ -777,6 +777,7 @@ def evaluate_g4_quality(
       vào; rỗng = hợp đồng hợp lệ, băm nằm trong chứng chỉ khoá). VẮNG ⇒ G4-AUTO-13 REVIEW «không đo được»
       (fail-closed như g3_song)."""
     g4_meta = _gate_params(meta, "G4")
+    sap_goc, artifact_text = artifact_text, PC.chu_sach(artifact_text)  # dấu nội dung tính trên chữ gốc
     design_code = str(checkpoint.get("design_code") or "")
     g3_design_code = str(g3_checkpoint.get("design_code") or "")
     g1_design_code = str((g1_checkpoint.get("design") or {}).get("internal_code") or "")
@@ -1695,7 +1696,7 @@ def evaluate_g4_quality(
     # VÁ 04/10/2026 (soát từng cổng, CHUNG-C/QĐ-7): ba xác nhận G4-HUMAN-04/05/06 từng là cờ True trơn — sửa §5/§6/§7
     # SAU khi xác nhận vẫn PASS. Nay xác nhận phải gắn DẤU NỘI DUNG PHẦN 3 hiện tại (dau_van_tay_g4); xác nhận kiểu cũ
     # không dấu ⇒ REVIEW tới khi thống kê viên/PI xác nhận lại (chuyển tiếp QĐ-7). Dấu hiện tại in trong hành động.
-    dau_hien_tai = dau_van_tay_g4(artifact_text)
+    dau_hien_tai = dau_van_tay_g4(sap_goc)
     xn_ok, xn_ly_do = CS.xac_nhan_gan_noi_dung(
         {"reviewed_at": g4_meta.get("reviewed_at"), "dau_van_tay": g4_meta.get("dau_van_tay_chot")}, dau_hien_tai)
     approval.append(_criterion(

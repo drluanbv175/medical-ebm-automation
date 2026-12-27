@@ -368,7 +368,7 @@ _FIELD_EXTRA_MARKERS = (
 
 def _chuoi_that(value: str, them: Sequence[str] = ()) -> bool:
     """Một CHUỖI có nội dung thật không: marker cũ G1 (nguyên văn) VÀ hợp đồng chung (mọi họ) [+ `them`]."""
-    text = value.strip()
+    text = PC.chu_sach(value).strip()
     if not text:
         return False
     upper = text.upper()
@@ -1610,6 +1610,7 @@ def evaluate_g1_quality(
 
     `g0_song` = kết quả cong_song.trang_thai_song("G0", …) — nơi gọi trong sản xuất (run_g1_auto, evaluate_study)
     LUÔN truyền để G1-AUTO-01 dựa trên G0 CHẤM SỐNG; vắng thì đọc trạng thái lưu (chỉ dùng cho kiểm thử trực tiếp)."""
+    artifact_texts = {k: PC.chu_sach(v) for k, v in artifact_texts.items()}
     automatic: List[Dict[str, str]] = []
     human: List[Dict[str, str]] = []
 

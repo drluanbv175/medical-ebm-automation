@@ -215,11 +215,11 @@ def test_chay_tron_sap_ghi_chi_muc(tmp_path, monkeypatch):
     assert not [x for lenh in goi for x in lenh if x.startswith("--i-confirm")]
     md = (d / CS.TEP_KQ_MD).read_text(encoding="utf-8")
     assert "Chờ thống kê viên làm tay" in md and "chưa có RCS" in md
-    # 26/12/2026: ô ước lượng nói rõ con số là của biến nào, kèm nhãn từ điển
+    # 26/12/2026: ô ước lượng nói rõ con số là của biến nào; 27/12/2026: bằng nhãn từ điển, không bằng tên máy
     assert {x["id"]: x.get("bien") for x in cm["phan_tich"]} == {"chinh": "cho", "dn_tu": "cho", "ty_le": None,
                                                                  "spline": None}
-    assert cm["nhan_bien"] == {"cho": "Biến mẫu (đơn vị)"} and "`cho`: Biến mẫu (đơn vị)." in md
-    assert md.count("| `cho`: OR chung hiệu chỉnh ") == 2
+    assert cm["nhan_bien"] == {"cho": "Biến mẫu (đơn vị)"} and "`cho`" not in md
+    assert md.count("| Biến mẫu (đơn vị): OR chung hiệu chỉnh ") == 2
 
 
 def test_chay_tu_choi_chua_duyet_va_chua_khoa(tmp_path, monkeypatch):

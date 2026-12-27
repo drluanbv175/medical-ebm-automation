@@ -84,7 +84,9 @@ def test_bang_don_bien_gop_truoc_khi_tinh_moi_so():
     assert set(kq["yeu_to"]["nghe"]["theo_muc"]) == {"1", "9"}
     assert kq["yeu_to"]["nghe"]["theo_muc"]["9"]["n"] == 65 and df["hoc"].nunique() == 5  # dữ liệu gốc còn nguyên
     van = "\n".join(G7._khoi_bs_don_bien(kq, {}, "G6"))
-    assert "`hoc`: gộp mức 1 (n = 10 < 60) vào 2" in van and "`nghe`: gộp mức 2 (n = 25 < 60) vào 9" in van
+    assert ("`hoc`: gộp `hoc=1` (n = 10) vào `hoc=2` vì dưới 60 người, gộp `hoc=2` (n = 30, đã gồm `hoc=1`) vào "
+            "`hoc=3`") in van
+    assert "`nghe`: gộp `nghe=2` (n = 25) vào `nghe=9` vì dưới 60 người" in van
 
 
 def test_nhom_tham_chieu_bi_gop_thi_muc_nhan_lam_tham_chieu():

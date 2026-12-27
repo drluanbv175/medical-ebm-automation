@@ -13,7 +13,7 @@
       "ma": "TBN-TEN",
       "chot": "[Tên bảng bản nộp 24/12] bảng của phân tích phụ không mang tên phân tích",
       "tep": "tools/ban_nop_g7.py",
-      "cu": "ten = f\"{pt} — {ten}\" if pt and pt not in ten else ten",
+      "cu": "ten = _ten_bang_pt(pt, ten) if pt and pt not in ten else ten",
       "moi": "ten = str(ten)",
       "test": "tests/test_ten_bang_ban_nop_20261224.py::test_bang_cua_phan_tich_phu_mang_ten_phan_tich"
     },

@@ -61,7 +61,7 @@ def test_duong_goi_truc_tiep_danh_dau_cache(monkeypatch):
 def test_hai_duong_dung_CUNG_lanh_dan_va_cung_cache():
     """Hai đường phải gửi y nguyên một `he_thong`; khác nhau thì cache của đường này không dùng được cho đường kia."""
     p = K.tham_so_tai_lieu(1, CAP, "đoạn", "claude-sonnet-5-5", "tltk")
-    assert API.van_ban_he_thong(p) == K.HE_THONG
+    assert API.van_ban_he_thong(p) == f"{K.HE_THONG}\n\n{API.RAO_TAI_LIEU}"
 
 
 # ── Tiền: bật cache thì PHẢI đếm token cache ─────────────────────────────────────────────────────────────────────

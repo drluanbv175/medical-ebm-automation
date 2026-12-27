@@ -400,7 +400,7 @@ def _present(value: Any) -> bool:
     if isinstance(value, (int, float)):
         return True
     if isinstance(value, str):
-        text = value.strip()
+        text = PC.chu_sach(value).strip()
         if not text:
             return False
         return not any(m in text.upper() for m in _PLACEHOLDER_MARKERS)
@@ -1567,6 +1567,21 @@ def nhac_hinh_khong_co(out_dir: Path, text: str) -> List[str]:
     return list(dict.fromkeys(loi))
 
 
+#: câu nói hệ số tin cậy của thang đo: «Thang D: α = 0,581 < 0,7» là Cronbach alpha, không phải mức ý nghĩa
+#: (27/12/2026: một bài dựng thử bị chặn vì hai hệ số ấy «lệch α đã chốt 0,05»)
+_LA_CRONBACH = re.compile(r"cronbach|nhất quán nội tại|^\W*thang\s+[^:;\n]{1,80}[:,]\s*α", re.IGNORECASE)
+_HET_CAU = re.compile(r"\n|[.;] ")
+
+
+def _la_he_so_tin_cay(than: str, m: "re.Match[str]") -> bool:
+    """Trị số α ở `m` là hệ số tin cậy của thang đo. Chỉ xét CÂU chứa nó: một đoạn Thống kê vừa nhắc Cronbach vừa ghi
+    mức ý nghĩa ở câu khác thì mức ý nghĩa vẫn phải khớp; số kèm «hai phía», «một phía» luôn là mức ý nghĩa."""
+    if re.search(r"phía|sided", m.group(2) or "", re.IGNORECASE):
+        return False
+    cau = _HET_CAU.split(than[:m.start()])[-1] + m.group(0) + _HET_CAU.split(than[m.end():], maxsplit=1)[0]
+    return bool(_LA_CRONBACH.search(cau))
+
+
 def lech_alpha_g7(out_dir: Path, study: str, text: str) -> List[str]:
     """α và số phía trong bản thảo khớp α ĐÃ CHỐT (SAP §12, vắng thì G3) — 23/11/2026: bản thảo thử nghiệm không kém
     hơn ghi «α = 0.025 (two-sided)» trong khi SAP §12 khoá kiểm định MỘT phía, số viết dấu chấm thập phân. Quét thân
@@ -1588,6 +1603,8 @@ def lech_alpha_g7(out_dir: Path, study: str, text: str) -> List[str]:
     loi: List[str] = []
     for m in re.finditer(r"(?:α|\balpha)\s*=\s*(\d+(?:[.,]\d+)?)(?:\s*\(([^)]*)\))?", than):
         so, ngoac = m.group(1), m.group(2) or ""
+        if _la_he_so_tin_cay(than, m):
+            continue
         if "." in so:
             loi.append(f"«{m.group(0)}» — số thập phân viết dấu phẩy theo quy ước tiếng Việt ({G7.so_viet(a)})")
         if abs(float(so.replace(",", ".")) - float(a)) > 1e-12:
@@ -1915,7 +1932,7 @@ def evaluate_g7_quality(
     # ── Artifact ─────────────────────────────────────────────────────────────
     # LƯU Ý PHẠM VI (audit tautology vòng 2, 2026-07-31): tiêu chí này CHỈ bắt xóa/cắt SAU KHI SINH, KHÔNG thẩm định
     # nội dung khoa học — việc đó thuộc G7-HUMAN-04 (đọc lại toàn văn) và G8 (bình duyệt độc lập).
-    text = manuscript_text or ""
+    text = PC.chu_sach(manuscript_text)
     missing_sections = [s for s in REQUIRED_A8_SECTIONS
                         if s.casefold() not in text.casefold()]
     if not text.strip():
@@ -2276,7 +2293,7 @@ def evaluate_study(study: str, out_dir: Path, *, write: bool = True,
     # và có thể chấm nhầm bản sao lưu .bak cũ. Vắng ⇒ text rỗng ⇒ G7-AUTO-04 CHẶN.
     md_path = out_dir / f"G7_A8_MANUSCRIPT_{study}.md"
     try:
-        text = md_path.read_text(encoding="utf-8")
+        text = PC.chu_sach(md_path.read_text(encoding="utf-8"))
     except OSError:
         text = ""
 

@@ -421,7 +421,7 @@ BANG_NEN_THEO_NHOM = (r"^\|[^\n]*\bN\s*=\s*\d[^\n|]*\|[^\n]*\bN\s*=\s*\d|"
                       r"số người theo (?:nhóm|nhánh|trình tự)[^\n]*\d[^\n]*;[^\n]*\d|by group|each group")
 #: STROBE 14b — số thiếu theo TỪNG biến («(thiếu 17)»), hoặc nói rõ không biến nào thiếu / đủ 100%; tổng số ca đầy đủ
 #: («192/202») chưa cho biết biến nào thiếu
-THIEU_TUNG_BIEN = (r"\(\s*thiếu\s*\d|thiếu\s*(?:dữ liệu |số liệu |giá trị )?(?:ở |:|=)?\s*\d+|"
+THIEU_TUNG_BIEN = (r"\(\s*thiếu\s*(?:<\s*)?\d|thiếu\s*(?:dữ liệu |số liệu |giá trị )?(?:ở |:|=)?\s*\d+|"
                    r"\d+\s*(?:\([^)\n]*\)\s*)?(?:người|phiếu|hồ sơ|giá trị|ô)?\s*(?:\([^)\n]*\)\s*)?(?:bị )?thiếu|"
                    r"biến thiếu:[^\n]{1,160}?\(\s*\d[\d.]*\s*(?:người|phiếu|hồ sơ|khu vực|điểm thời gian)|"
                    r"không (?:có |biến nào |ai )[^.\n]{0,40}thiếu|"

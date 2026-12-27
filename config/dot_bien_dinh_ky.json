@@ -6429,8 +6429,8 @@
    "ma": "TB-BAK-LUU-TRU",
    "chot": "[bộ đo trình bày] bản sao lưu .bak cạnh tệp gốc là lưu trữ, không đo",
    "tep": "tools/kiem_trinh_bay_nghien_cuu.py",
-   "cu": "    if any(x in rel for x in LUU_TRU) or _BAN_SAO_LUU_RE.search(Path(rel).name):",
-   "moi": "    if any(x in rel for x in LUU_TRU):",
+   "cu": "    if any(x in rel for x in LUU_TRU) or _BAN_SAO_LUU_RE.search(ten) or",
+   "moi": "    if any(x in rel for x in LUU_TRU) or",
    "test": "tests/test_trinh_bay_nghien_cuu_20261206.py"
   },
   {
@@ -6661,7 +6661,7 @@
    "ma": "KTB-W-DO-TEP",
    "chot": "[bộ đo] do_tep áp W1/W2 cho bản Word hệ dựng",
    "tep": "tools/kiem_trinh_bay_nghien_cuu.py",
-   "cu": "        cau_truc = loi_cau_truc_word(tai_lieu) if lop in (\"nop\", \"lam_viec\") else []",
+   "cu": "        cau_truc = loi_cau_truc_word(tai_lieu) if lop in (\"nop\", \"lam_viec\", \"noi_bo\") else []",
    "moi": "        cau_truc = []",
    "test": "tests/test_cua_ra_word_cau_truc_20261206.py"
   },
@@ -16269,7 +16269,7 @@
    "ma": "G10M-LL-BO-DOI",
    "chot": "[G10] dò liên hệ trong tài liệu bỏ DOI/URL trước (DOI không phải số điện thoại)",
    "tep": "tools/g10_quality_gate.py",
-   "cu": "sach = _DOI_URL_RE.sub(\" \", van)",
+   "cu": "sach = _DOI_URL_RE.sub(\" \", PC.chu_sach(van))",
    "moi": "sach = van",
    "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
   },
@@ -17317,7 +17317,7 @@
    "ma": "G8M-A04-DUOI",
    "chot": "[khoá hệ G8] AUTO-04 quét cả phần đuôi sau phụ lục",
    "tep": "tools/g8_quality_gate.py",
-   "cu": "    body = \"\\n\".join(_manuscript_scan_regions(manuscript))",
+   "cu": "    body = \"\\n\".join(_manuscript_scan_regions(_nfc(manuscript)))",
    "moi": "    body = _body_without_labels_section(manuscript)",
    "test": "tests/test_g8_khoa_he_20261208.py"
   },
@@ -18253,8 +18253,8 @@
    "ma": "G8M-P-BOOL",
    "chot": "[khoá hệ G8] _present: False là chưa có",
    "tep": "tools/g8_quality_gate.py",
-   "cu": "    if isinstance(value, bool):\n        return value\n    if isinstance(value, str):\n        text = value.strip()\n        if not text:\n            return False\n        if \"[CẦN\"",
-   "moi": "    if isinstance(value, bool):\n        return True\n    if isinstance(value, str):\n        text = value.strip()\n        if not text:\n            return False\n        if \"[CẦN\"",
+   "cu": "    if isinstance(value, bool):\n        return value\n    if isinstance(value, str):\n        text = PC.chu_sach(value).strip()\n        if not text:\n            return False\n        if \"[CẦN\"",
+   "moi": "    if isinstance(value, bool):\n        return True\n    if isinstance(value, str):\n        text = PC.chu_sach(value).strip()\n        if not text:\n            return False\n        if \"[CẦN\"",
    "test": "tests/test_g8_khoa_he_20261208.py"
   },
   {

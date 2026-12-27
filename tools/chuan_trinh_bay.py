@@ -118,7 +118,7 @@ def lam_sach_van_ban(text: str, giu_o_kiem: bool = False) -> str:
     out = doi_mui_ten(out)
     for ch in _BO_HAN:
         out = out.replace(ch, "")
-    out = out.replace("️", "").replace("​", "")
+    out = _PC.chu_sach(out.replace("\ufe0f", ""))
     # Dọn khoảng trắng thừa do việc thay thế sinh ra (không đụng đầu dòng để
     # giữ thụt lề danh sách)
     out = re.sub(r"[ \t]{3,}", "  ", out)
@@ -150,7 +150,14 @@ def lam_sach_van_ban(text: str, giu_o_kiem: bool = False) -> str:
 # ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
 import datetime as _dt  # noqa: E402
+import sys as _sys  # noqa: E402
 from collections import Counter as _Counter  # noqa: E402
+from pathlib import Path as _Path  # noqa: E402
+
+if str(_Path(__file__).resolve().parent) not in _sys.path:
+    _sys.path.insert(0, str(_Path(__file__).resolve().parent))
+import placeholder_contract as _PC  # noqa: E402
+import so_mu as _SM  # noqa: E402 — bảng ký hiệu có số mũ dùng chung với hệ chứng cứ
 
 _VI_RIENG = "ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ"
 _VI_RIENG = _VI_RIENG + _VI_RIENG.upper()
@@ -275,7 +282,9 @@ _TOKEN_HOA_RE = re.compile(r"(?<![\wÀ-ỹ])[A-ZÀ-ỸĐ]{2,}(?:\s+[A-ZÀ-ỸĐ]
 _VUNG_BAO_VE_RE = re.compile(
     r"`[^`]*`|https?://\S+|www\.\S+|\b10\.\d{4,9}/\S+|PMIDs?:?\s*\d+(?:\s*(?:[,;]|và)\s*\d{5,9})*|[\w.+-]+@[\w-]+\.[\w.]+"
     r"|[\w./-]+\.(?:md|json|csv|py|docx|pdf|png|xlsx|sav|rds|R|html|txt|jsonl)\b")
-_NGOAC_CONG_RE = re.compile(r"“[^”\n]{0,400}”")
+#: lời trích nguyên văn, dài bao nhiêu cũng giữ; không vắt qua một dấu mở khác (27/12/2026: câu trích biên bản dài hơn
+#: 400 ký tự trong gói câu hỏi bảo vệ từng mất vùng bảo vệ, nên chữ và số trong lời trích bị sửa)
+_NGOAC_CONG_RE = re.compile(r"“[^“”\n]*”")
 
 #: cảnh báo bảo toàn chữ (văn bản gốc, văn bản đổi) — phép đổi lệch ⇒ giữ gốc và ghi ở đây
 CANH_BAO_BAO_TOAN: list[tuple[str, str]] = []
@@ -326,7 +335,7 @@ def _iso_sang_vn(m: "re.Match[str]") -> str:
 def _khung_bao_toan(s: str) -> "_Counter[str]":
     """Tập ký tự chữ–số (không phân biệt hoa thường) sau khi quy các phép đổi hợp lệ về một dạng — so trước/sau để chắc
     phép đổi không thêm/bớt chữ nào ngoài các phép đã khai."""
-    s = s.replace("²", "2").replace(" (giờ Việt Nam)", "")
+    s = _SM.ve_thuong(s).replace("ᵐ", "m").replace("°", "o").replace(" (giờ Việt Nam)", "")
     # mốc thời gian: ISO (gốc) và dd/mm/yyyy [HH:MM] (đã đổi, có thể đã quy về giờ Việt Nam) — bỏ ở CẢ hai phía
     s = _NGAY_ISO_CUA_RA.sub(" ", s)
     s = re.sub(r"\d{2}/\d{2}/\d{4}(?: \d{2}:\d{2})?", " ", s)
@@ -349,7 +358,7 @@ def _doi_cuc_bo(s: str) -> str:
     s = _DON_VI_SAI_CUA_RA.sub(lambda m: _DON_VI_DUNG_CUA_RA.get(m.group(0).lower().replace("  ", " "), m.group(0)), s)
     s = _SO_SANH_TRUOC_RE.sub(r" \1", s)
     s = _SO_SANH_SAU_RE.sub(r"\1 ", s)
-    return s
+    return _SM.chuan_ky_hieu(s)                  # «1,73 m2», «× 109/L», «I2 = 45%» ⇒ số mũ thật (27/12/2026)
 
 
 def _tach_bao_ve(s: str, ca_ngoac: bool = True) -> list[tuple[str, bool]]:
@@ -449,6 +458,13 @@ def la_cot_nguyen_van(tieu_de: str) -> bool:
     return bool(_COT_NGUYEN_VAN_RE.search(t) or _COT_DINH_DANH_RE.fullmatch(t))
 
 
+def _cot_khong_doi_so(tieu_de: Iterable[str], cot_nguyen_van: set[int]) -> frozenset:
+    """Chỉ số (từ 0) các cột mà lượt số bỏ qua: cột nguyên văn/định danh, và cột VỊ TRÍ của bảng đối chiếu («2.2»,
+    «4.1–4.4» là số mục của bài — `quet_dien_sai_kieu.la_cot_vi_tri`, cùng bộ đo)."""
+    q = _qdsk()
+    return frozenset(cot_nguyen_van | {i for i, x in enumerate(tieu_de) if q is not None and q.la_cot_vi_tri(x)})
+
+
 def la_doan_tieng_nuoc_ngoai(text: str) -> bool:
     """Đoạn ĐỦ DÀI (≥ 40 chữ cái) mà không phải tiếng Việt — tóm tắt tiếng Anh, lời trích nguyên văn — giữ quy ước của
     ngôn ngữ đó (dấu chấm thập phân, «vs»). Đoạn ngắn (ô số liệu «HR 0.85») vẫn theo quy ước của tài liệu."""
@@ -519,6 +535,7 @@ def chuan_hoa_chu_vn(text: str, *, giu_hoa: bool = False) -> str:
     ra: list[str] = []
     trong_ma = trong_tltk = phu_luc = False
     cot_nv: set[int] = set()
+    cot_so: frozenset = frozenset()
     dong = text.split("\n")
     for so, d in enumerate(dong):
         if d.strip().startswith("```"):
@@ -538,14 +555,15 @@ def chuan_hoa_chu_vn(text: str, *, giu_hoa: bool = False) -> str:
             o = d.strip().strip("|").split("|")
             if so + 1 < len(dong) and re.match(r"^\|[-\s|:]+\|$", dong[so + 1].strip()):
                 cot_nv = {i for i, x in enumerate(o) if la_cot_nguyen_van(x)}
+                cot_so = _cot_khong_doi_so(o, cot_nv)
             if re.match(r"^\|[-\s|:]+\|$", d.strip()):
                 ra.append(d)
                 continue
             o = d.split("|")
             o = [x if (i - 1) in cot_nv else _chuan_hoa_doan(x, giu_hoa or phu_luc or bool(m)) for i, x in enumerate(o)]
-            ra.append(sua_so_theo_bo_do("|".join(o), False, frozenset(cot_nv)))
+            ra.append(sua_so_theo_bo_do("|".join(o), False, cot_so))
             continue
-        cot_nv = set()
+        cot_nv, cot_so = set(), frozenset()
         ra.append(sua_so_theo_bo_do(_chuan_hoa_doan(d, giu_hoa or phu_luc or bool(m)), bool(m)))
     return "\n".join(ra)
 
@@ -717,22 +735,24 @@ def ap_chuan_chu_vn_tai_lieu(doc: Any, giu_hoa: bool = False) -> Any:
                 continue
             bang = bang_theo_el[el]
             cot_nv: set[int] = set()
+            cot_so: frozenset = frozenset()
             for i, hang in enumerate(bang.rows):
                 o_hang = hang.cells
                 if i == 0:
                     cot_nv = {j for j, o in enumerate(o_hang) if la_cot_nguyen_van(o.text)}
+                    cot_so = _cot_khong_doi_so([o.text for o in o_hang], cot_nv)
                 for j, o in enumerate(o_hang):
                     if j in cot_nv and i > 0:
                         continue
                     for p in o.paragraphs:
                         _ap_chu_vn_doan(p, giu_hoa=giu_hoa or phu_luc, sua_so=False)
-                # lượt số theo DÒNG BẢNG như bộ đo trích («| ô 1 | ô 2 |», cột nguyên văn/định danh để trắng)
+                # lượt số theo DÒNG BẢNG như bộ đo trích («| ô 1 | ô 2 |», cột nguyên văn/định danh/vị trí để trắng)
                 o_doan = [[q.text.replace("|", "/") for q in o.paragraphs] or [""] for o in o_hang]
                 for j, o in enumerate(o_hang):
-                    if j in cot_nv and i > 0:
+                    if j in cot_so and i > 0:
                         continue
                     for k, p in enumerate(o.paragraphs):
-                        cot = [((" " * len(x[k])) if (jj in cot_nv and i > 0) else x[k]) if k < len(x) else ""
+                        cot = [((" " * len(x[k])) if (jj in cot_so and i > 0) else x[k]) if k < len(x) else ""
                                for jj, x in enumerate(o_doan)]
                         _sua_so_doan(p, False, ("| " + "".join(c + " | " for c in cot[:j]),
                                                 "".join(" | " + c for c in cot[j + 1:]) + " |"))
@@ -963,9 +983,74 @@ def lam_sach_tai_lieu(doc: Any, giu_hoa: bool = False) -> Any:
     return doc
 
 
+def _chu_chi_co_o_ban_cu(cu: Any, moi: Any) -> list[str]:
+    """Từ và số có trong tài liệu Word `cu` mà `moi` không có, sau khi cả hai qua chuẩn chữ (dấu «```» của khối mã in
+    nguyên không tính). Khác rỗng ⇒ bản Word đã được sửa tay sau khi dựng từ .md, không được đè."""
+    import unicodedata  # noqa: PLC0415
+    from collections import Counter  # noqa: PLC0415
+
+    def tu(doc: Any) -> Counter:
+        o_bang = [o.text for b in doc.tables for h in b.rows for o in h.cells]
+        van = "\n".join([p.text for p in doc.paragraphs] + o_bang)
+        van = chuan_hoa_chu_vn(re.sub(r"(?m)^```\w*$", "", van))
+        return Counter(re.findall(r"[^\W_]+", unicodedata.normalize("NFKC", van).casefold()))
+    return sorted((tu(cu) - tu(moi)).elements())
+
+
+def ap_de_tai(goc: Any, ap_dung: bool = False) -> list[tuple[str, int, int, str]]:
+    """Áp cửa ra cho mọi tệp VIẾT TAY còn sai chuẩn của MỘT đề tài (`goc` = exports/<mã>): .md lớp nộp, nội bộ qua
+    `luu_md`; bản Word cùng tên (gồm báo cáo vận hành) dựng lại từ .md bằng `md2docx_vn`. Bản cũ chép vào
+    `_sao_luu/trinh_bay_<giờ>/` trước khi ghi. Không đụng artifact cổng, mẫu chính thức, bản lưu và bản cũ đã có bản
+    thay thế: chúng có bộ sinh hoặc phiên bản khoá riêng. Bản Word có chữ mà .md không có (bác sĩ sửa thẳng trong
+    Word) thì giữ nguyên và nêu tên.
+    Trả [(tệp, số lỗi trước, số lỗi sau, ghi chú)]; chạy khô thì không ghi gì vào `goc`."""
+    import datetime as dt  # noqa: PLC0415
+    import shutil  # noqa: PLC0415
+    import tempfile  # noqa: PLC0415
+    from pathlib import Path  # noqa: PLC0415
+
+    import kiem_trinh_bay_nghien_cuu as kiem  # noqa: PLC0415
+    import md2docx_vn as md2docx  # noqa: PLC0415
+
+    goc = Path(goc)
+    luu = goc / "_sao_luu" / f"trinh_bay_{dt.datetime.now():%Y%m%d-%H%M%S}"
+    ra: list[tuple[str, int, int, str]] = []
+    with tempfile.TemporaryDirectory() as tam:
+        for t in kiem.do_de_tai(goc.name, goc.parent)["tep"]:
+            p, truoc = goc / t["tep"], len(t["loi"])
+            if not truoc or t["lop"] not in ("nop", "noi_bo", "van_hanh"):
+                continue
+            nguon = p.with_suffix(".md")
+            if not nguon.is_file():
+                ra.append((t["tep"], truoc, truoc, "không có tệp .md nguồn"))
+                continue
+            moi = Path(tam) / t["tep"]
+            moi.parent.mkdir(parents=True, exist_ok=True)
+            if p.suffix == ".md":
+                luu_md(moi, nguon.read_text(encoding="utf-8"))
+            else:
+                import docx  # noqa: PLC0415
+
+                md2docx.convert_markdown_file(nguon, moi)
+                chi_o_cu = _chu_chi_co_o_ban_cu(docx.Document(str(p)), docx.Document(str(moi)))
+                if chi_o_cu:
+                    ghi_chu = "bản Word có chữ mà .md không có, giữ nguyên: " + " ".join(chi_o_cu[:8])
+                    ra.append((t["tep"], truoc, truoc, ghi_chu))
+                    continue
+            kq = kiem.do_tep(moi, t["tep"])
+            sau = len(kq["loi"]) if kq else 0
+            ra.append((t["tep"], truoc, sau, ""))
+            if ap_dung and sau < truoc:
+                (luu / t["tep"]).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(p, luu / t["tep"])
+                shutil.copyfile(moi, p)
+    return ra
+
+
 def main(argv: Any = None) -> int:
-    """CLI cho tệp .md VIẾT TAY (không có bộ sinh — README gói nộp, SOP, phiếu soạn tay): chạy khô mặc định, in số dòng
-    sẽ đổi và mẫu; `--ap-dung` mới ghi. Mã thoát: 0 không cần đổi / đã ghi · 1 chạy khô có dòng cần đổi · 2 lỗi."""
+    """CLI cho tệp VIẾT TAY (không có bộ sinh — README gói nộp, SOP, phiếu soạn tay): `--md` từng tệp, `--study` cả đề
+    tài; chạy khô mặc định, `--ap-dung` mới ghi. Mã thoát: 0 không cần đổi / đã ghi · 1 chạy khô có chỗ cần đổi ·
+    2 lỗi."""
     import argparse  # noqa: PLC0415
     import sys  # noqa: PLC0415
     from pathlib import Path  # noqa: PLC0415
@@ -976,10 +1061,25 @@ def main(argv: Any = None) -> int:
         except (AttributeError, ValueError):
             pass
     ap = argparse.ArgumentParser(description="Cửa ra Markdown: áp chuẩn chữ tiếng Việt K11 cho tệp .md người đọc.")
-    ap.add_argument("--md", type=Path, nargs="+", required=True, help="tệp .md cần chuẩn hoá")
+    nguon = ap.add_mutually_exclusive_group(required=True)
+    nguon.add_argument("--md", type=Path, nargs="+", help="tệp .md cần chuẩn hoá")
+    nguon.add_argument("--study", help="mã đề tài: mọi tệp viết tay còn sai chuẩn, gồm bản Word dựng lại từ .md")
+    ap.add_argument("--exports-root", type=Path, default=Path(__file__).resolve().parents[1] / "exports",
+                    help="thư mục exports/ (cùng --study)")
     ap.add_argument("--giu-hoa", action="store_true", help="mẫu chính thức: giữ chữ in hoa của mẫu")
     ap.add_argument("--ap-dung", action="store_true", help="ghi tệp (mặc định CHẠY KHÔ)")
     a = ap.parse_args(argv)
+    if a.study:
+        if not (a.exports_root / a.study).is_dir():
+            print(f"❌ không có {(a.exports_root / a.study).as_posix()}", file=sys.stderr)
+            return 2
+        kq = ap_de_tai(a.exports_root / a.study, a.ap_dung)
+        for ten, truoc, sau, ghi_chu in kq:
+            print(f"{'✓' if not sau else '•'} {ten}: {truoc} lỗi → {sau}" + (f" ({ghi_chu})" if ghi_chu else ""))
+        print(f"{len(kq)} tệp viết tay, {sum(x[1] for x in kq)} lỗi → {sum(x[2] for x in kq)}; "
+              + ("đã ghi, bản cũ ở _sao_luu/" if a.ap_dung else "chạy khô, chưa ghi gì")
+              + ". Lỗi còn lại là câu chữ, sửa trong tệp .md.")
+        return 0 if a.ap_dung or not kq else 1
     ma = 0
     for p in a.md:
         if not p.is_file() or p.suffix.lower() != ".md":

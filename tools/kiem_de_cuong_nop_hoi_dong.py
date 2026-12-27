@@ -106,6 +106,7 @@ if str(BASE / "tools") not in sys.path:
 
 import g10_quality_gate as G10  # noqa: E402
 import quet_dien_sai_kieu as QDSK  # noqa: E402  (luật số lớn K11 + ngữ cảnh mã — nguồn chung, 23/11/2026)
+import so_mu  # noqa: E402
 
 TEN = "DE_CUONG_NOP_HOI_DONG_{study}"
 # (nhãn hiển thị, các từ khoá — một đề mục bất kỳ chứa MỘT từ khoá là đạt; so không phân biệt hoa thường)
@@ -156,16 +157,20 @@ _DAU_VET_MAY = (
     (re.compile(r"GIẢ LẬP|\(giả lập\)|hồ sơ chưa có"), "nhãn giả lập/ô chưa điền"),
     # 17/11/2026 — 11 dấu vết K1–K8 bỏ sót, lộ khi phản biện máy (Claude API) đọc đề cương BTM thật; mã hoá thành luật
     # tất định để lần sau bắt được không cần API.
-    (re.compile(r"(?<![\w/.-])[A-Z][A-Z0-9]*_[A-Z0-9][A-Z0-9_]*\b"), "mã tệp nội bộ (vd G0_KHOANG_TRONG)"),
+    # «MAU_TRICH_SO_LIEU.csv» là tệp mẫu gửi kèm thư, không phải mã nội bộ
+    (re.compile(r"(?<![\w/.-])(?!MAU_)[A-Z][A-Z0-9]*_[A-Z0-9][A-Z0-9_]*\b"), "mã tệp nội bộ (vd G0_KHOANG_TRONG)"),
     (re.compile(r"(?<![\w/.@-])[A-Za-zÀ-ỹ]{2,}\.[a-z_]{4,}\b(?![.\w])"),
      "khoá máy dính dấu chấm (vd «như.intervention»)"),
     (re.compile(r"\bgate_params\b"), "khoá gate_params"),
     (re.compile(r"\(\s*(?:quyết|chốt|duyệt)\s*\)"), "dấu quyết định «(quyết)»"),
-    (re.compile(r"phiếu đề xuất|công cụ phân tích của hệ thống", re.IGNORECASE), "trỏ tài liệu/công cụ nội bộ"),
+    # «Phiếu đề xuất nhiệm vụ», «Phiếu đề xuất được trình bày không quá 04 trang»: chữ của mẫu DTCS-XDNV.01 (27/12/2026)
+    (re.compile(r"phiếu đề xuất(?! (?:nhiệm vụ|được trình bày))|công cụ phân tích của hệ thống", re.IGNORECASE),
+     "trỏ tài liệu/công cụ nội bộ"),
     (re.compile(r"\b(?:PI|chủ nhiệm)(?:\s+đề tài)?\s+(?:chọn|chốt|duyệt|quyết)\b[^.;()|]{0,40}\d{1,2}/\d{1,2}/\d{4}"),
      "lời ghi nguồn gốc quyết định kèm ngày"),
     (re.compile(r"\bở\s+A\d{1,2}b?\b"), "mã tài liệu nội bộ «ở A…»"),
-    (re.compile(r"\b(?:với|cho|của)\s*[;,)]"), "câu cụt sau giới từ («với;»)"),
+    # trừ «theo yêu cầu của (thay cho) người tài trợ» của Mẫu 7 quy trình đầy đủ
+    (re.compile(r"(?<!\(thay )\b(?:với|cho|của)\s*[;,)]"), "câu cụt sau giới từ («với;»)"),
     (re.compile(r"(?<![.…])\.\.(?![.…])"), "dấu chấm đôi"),
     # 17/11/2026 vòng đọc 1 trên 16 đề cương giả lập
     (re.compile(r"(?<!\w)(tỷ lệ|nhóm|bệnh nhân|người bệnh|kết cục) \1(?!\w)"), "lặp chữ («tỷ lệ tỷ lệ»)"),
@@ -198,6 +203,9 @@ _HUY_NOI_MA = {
     "khoá dữ liệu": re.compile(r"huỷ\s+sau\s+khi\s+khoá\s+dữ\s+liệu", re.IGNORECASE),
     "kết thúc nghiên cứu": re.compile(r"huỷ\s+sau\s+khi\s+kết\s+thúc\s+nghiên\s+cứu", re.IGNORECASE),
 }
+#: đoạn khai báo dùng trí tuệ nhân tạo mà ICMJE bắt buộc phải có: nói «bằng trí tuệ nhân tạo» ở đó là đúng, không phải
+#: dấu vết soạn thảo
+_KHAI_BAO_AI_RE = re.compile(r"\W*(?:Khai báo|Tuyên bố|Công bố)[^.:\n]{0,50}(?:trí tuệ nhân tạo|\bAI\b)")
 _TEN_BIEN_RE = re.compile(r"(?<![\w./-])[a-z][a-z0-9]*_[a-z0-9_]+\b")
 _DE_MUC_RE = re.compile(r"^(#{1,4})\s+(.*\S)\s*$", re.MULTILINE)
 
@@ -234,8 +242,9 @@ def loi_k8(md: str) -> List[str]:
     """K8 — dấu vết soạn thảo/máy theo từng dòng (mỗi dòng báo mẫu đầu tiên khớp) + thời điểm huỷ bảng nối mã lệch."""
     loi: List[str] = []
     for so, dong in enumerate(md.splitlines(), 1):
+        khai_bao_ai = _KHAI_BAO_AI_RE.match(dong)
         for bt, nhan in _DAU_VET_MAY:
-            if bt.search(dong):
+            if bt.search(dong) and not (khai_bao_ai and nhan == "«AI soạn»"):
                 loi.append(f"K8 dòng {so}: dấu vết soạn thảo/máy ({nhan})")
                 break
     thoi_diem = [ten for ten, bt in _HUY_NOI_MA.items() if bt.search(md)]
@@ -447,7 +456,9 @@ def loi_k16(out_dir: Path, md: str) -> List[str]:
 # tên bảng hai ngoặc liền «(…) (Mục tiêu 3)», «vs», chữ IN HOA nhấn mạnh trong câu («ước lượng CAO»).
 _SO_THAP_PHAN_MAY_RE = re.compile(r"(?<![\w.,])0\.\d+(?![\d.])")
 _SO_LON_MAY_RE = QDSK.SO_LON_RE
-_NGAY_ISO_RE = re.compile(r"(?<![\w-])(?:19|20)\d{2}-[01]\d-[0-3]\d(?![\w-])")
+# «PI:PI-VIDU-01:2026-01-15:0123456789ab» là mã xác nhận của chủ nhiệm: ngày kẹp giữa hai dấu «:» không đổi, cùng cửa
+# ra (`_NGAY_ISO_CUA_RA`)
+_NGAY_ISO_RE = re.compile(r"(?<![\w-])(?:19|20)\d{2}-[01]\d-[0-3]\d(?![\w-]|:\w)")
 _NGOAC_KEP_RE = re.compile(r"[«»]|\"[^\"\n]{1,200}\"")
 _NGU_CANH_MA_RE = QDSK.NGU_CANH_MA_RE
 _VS_RE = re.compile(r"(?<![\wÀ-ỹ])vs\.?(?![\wÀ-ỹ])")
@@ -509,7 +520,7 @@ _DAU_SO_SANH_DINH_RE = re.compile(r"[<>≤≥](?=\d)")
 
 
 #: tiền tố thông điệp của `loi_so_do` (sau «K11 dòng N: ») — để bộ giả lập/công cụ khác lọc đúng nhóm luật số đo
-TIEN_TO_LOI_SO_DO = ("số đo huyết áp", "số dính đơn vị", "ký hiệu đơn vị", "dấu so sánh dính số")
+TIEN_TO_LOI_SO_DO = ("số đo huyết áp", "số dính đơn vị", "ký hiệu đơn vị", "dấu so sánh dính số", "số mũ viết dính")
 
 
 def la_loi_so_do(thong_diep_k11: str) -> bool:
@@ -539,6 +550,10 @@ def loi_so_do(s: str) -> Optional[str]:
     if m:
         doan = s[m.start():m.start() + 12].split()[0]
         return f"dấu so sánh dính số «{doan}» — để một khoảng trắng (vd «≥ 18 tuổi», «p < 0,001»)"
+    dung = so_mu.chuan_ky_hieu(s)  # bác sĩ 27/12/2026: số mũ phải đúng chuẩn định dạng — cùng bảng với cửa ra
+    if dung != s:
+        i = next((k for k, (a, b) in enumerate(zip(s, dung)) if a != b), 0)
+        return f"số mũ viết dính «{s[max(0, i - 8):i + 6].strip()}» — viết «{dung[max(0, i - 8):i + 6].strip()}»"
     return None
 
 

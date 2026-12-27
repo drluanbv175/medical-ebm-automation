@@ -411,7 +411,7 @@ def wilson(k: float, n: float) -> List[Optional[float]]:
     mau = 1 + Z * Z / n
     tam = (p + Z * Z / (2 * n)) / mau
     nua = Z * math.sqrt(p * (1 - p) / n + Z * Z / (4 * n * n)) / mau
-    return [max(0.0, tam - nua), min(1.0, tam + nua)]
+    return [0.0 if k == 0 else max(0.0, tam - nua), 1.0 if k == n else min(1.0, tam + nua)]  # hai đầu là số đúng
 
 
 def _hang(x: Sequence[float]) -> List[float]:

@@ -655,6 +655,18 @@
     "nt:kiem_soat_cl": "một chuẩn trình bày cho mọi tài liệu nộp"
    }
   },
+  "so_mu.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "viet-ban-thao",
+   "cong": ["G7", "G10"],
+   "viec": "số mũ và số chú thích đúng ký tự: rút chữ từ PDF, XML, HTML của bài mà giữ «10⁹/L», «0.85²⁰», và bảng ký hiệu cho cửa ra Word, Markdown",
+   "nguoi_dung_phu": ["kiem-chung-trich-dan"],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/kiem_trinh_bay_nghien_cuu.py", "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py"],
+   "nguyen_tac": {
+    "nt:kiem_soat_cl": "một bảng ký hiệu cho cửa ra và bộ kiểm; số chú thích không lọt vào số liệu của bài"
+   }
+  },
   "clean_research_dataset.py": {
    "pham_vi": "nghien_cuu",
    "chu": "quan-ly-du-lieu",

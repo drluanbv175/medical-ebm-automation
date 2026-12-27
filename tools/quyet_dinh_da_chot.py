@@ -197,7 +197,7 @@ def co_noi_dung(v: Any) -> bool:
     try:
         import placeholder_contract as PC  # noqa: PLC0415
 
-        return not PC.co_o_trong(t)
+        return bool(PC.chu_sach(t).strip()) and not PC.co_o_trong(t)
     except ImportError:  # pragma: no cover - lưới an toàn
         return "[CẦN" not in t.upper() and "___" not in t
 

@@ -229,7 +229,7 @@ def test_forest_va_bang_g7_co_moi_nhom_va_kiem_dinh_chung():
     assert [(r["bien"], r["uoc_luong"]) for r in hang["PR"]] == [("Chính: 1 so với 0", "3.0"),
                                                                  ("Chính: 2 so với 0", "1.02")] and not hang["OR"]
     bang = "\n".join(G7._bang_mo_hinh_g6("Mô hình", tom["poisson_pr"]))
-    assert "mỗi hàng `nhom_1`, `nhom_2` so nhóm mang mã đó với nhóm tham chiếu `0`" in bang
+    assert "Mỗi hàng của `nhom` so một nhóm với nhóm tham chiếu (`nhom=0`)" in bang
     assert "Wald χ²: χ² = 15.6; bậc tự do = 2; p = 0.0004" in bang
     assert G7.kiem_so_trich_g6(bang, json.dumps(tom, ensure_ascii=False)) == []
 

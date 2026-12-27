@@ -317,7 +317,8 @@ def test_main_truyen_dac_ta_va_sap_vao_bo_dung_ket_qua():
     src = inspect.getsource(G7.main)
     dong = [x.strip() for x in src.splitlines() if "dac_ta_chinh=" in x]
     assert dong == ["dac_ta_chinh=_dac_ta_chinh_g6(out_dir), sap=_sap_tom_tat(out_dir, study))"]
-    assert "ket_qua_g6 = dung_ket_qua_tu_g6(doc_tom_tat_g6_hop_le(out_dir), tu_dien=redcap_vars," in src
+    assert "ket_qua_g6 = dung_ket_qua_tu_g6({**doc_tom_tat_g6_hop_le(out_dir)," in src
+    assert '"gan_o_phan_tich_khac": _gan_o_phan_tich_khac(out_dir)}' in src  # 27/12/2026: phân tích khác có gán đa trị
 
 
 def test_main_so_sai_lech_da_chot_thang_khuon_theo_thiet_ke():

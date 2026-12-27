@@ -151,8 +151,8 @@ def test_record_13_1_chep_so_sang_loc_va_du_lieu_thieu_g6(tmp_path, monkeypatch)
     _ghi(d / f"SO_DO_LUONG_{STUDY}.csv", LUONG_THUAN_TAP)
     kq = "\n".join(G7.khoi_chuan_bao_cao_g7(d, STUDY, "cohort", None, ["RECORD"])["ket_qua"])
     assert ("4 hồ sơ bị loại vì thiếu dữ liệu kết cục chính (sổ sàng lọc, hộp «Loại khỏi phân tích»); 90/106 hồ sơ "
-            "đưa vào phân tích đủ dữ liệu mọi biến phân tích; hồ sơ thiếu dữ liệu ở `corticoid` (10) và `loang_xuong` "
-            "(8) được giữ lại và gán đa trị (m = 20, G6).") in kq
+            "đưa vào phân tích đủ dữ liệu mọi biến của phân tích chính; hồ sơ thiếu dữ liệu ở `corticoid` (10) và "
+            "`loang_xuong` (8) được giữ lại và gán đa trị (m = 20, G6).") in kq
     assert "Lý do khác" not in kq and "Không đủ tiêu chuẩn" not in kq       # chỉ lý do thuộc nhóm dữ liệu
     assert _tt(_thuan_tap(d), "cohort", "RECORD 2015")["13.1"] == "dat"
     # không gán đa trị ⇒ nói đúng: hồ sơ thiếu không vào mô hình chính
@@ -380,7 +380,7 @@ def test_record_19_1_chep_sai_lech_va_chieu_da_chot_o_g1(tmp_path, monkeypatch):
                             "phiếu trích), vốn được ghi nhận cho mục đích chăm sóc người bệnh")
     assert bl[1] == ("*Sai lệch tiềm ẩn đã xác định ở thiết kế và chiều tác động có thể có:* Nhiễu do chỉ định: "
                      "người dùng thuốc A có nhiều bệnh kèm hơn — nhiễu còn sót có thể làm nguy cơ tương đối được ước "
-                     "lượng cao hơn thực tế; Sai lệch phân loại phơi nhiễm từ đơn cấp phát (thuốc mua ngoài không được "
+                     "lượng cao hơn thực tế. Sai lệch phân loại phơi nhiễm từ đơn cấp phát (thuốc mua ngoài không được "
                      "ghi nhận) — phân loại sai không phân biệt theo kết cục kéo ước lượng về giá trị 1 (thấp hơn thực "
                      "tế).  ")
     assert "chuyển nơi khám" not in "\n".join(bl)                         # mục không khai chiều không in

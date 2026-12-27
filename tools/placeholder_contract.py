@@ -22,7 +22,7 @@ HAI API — đừng dùng lẫn:
     trường (ký hiệu đứng một mình «?», «-»; chuỗi chỉ toàn ô tick «☐ … ☐ …»). Chỉ được AND thêm vào vị từ cũ — không
     thay token cũ.
 
-CÁC HỌ DẤU HIỆU (so trên văn bản đã chuẩn hoá NFC):
+CÁC HỌ DẤU HIỆU (so trên văn bản đã qua `chu_sach`: bỏ ký tự ẩn, chuẩn hoá NFC):
   • `NHAN`      — nhãn chưa điền MANG CHỮ: [CẦN…] (mọi hoa/thường) · [CAN …] bản bỏ dấu (CHỮ HOA, theo sau là khoảng
                   trắng/_/]/—/:/-;
                   «[Cancer]», «[can thiệp]» KHÔNG khớp) · [REQUIRE_HUMAN…] (bắt buộc có «[» — enum
@@ -132,8 +132,17 @@ def _chuan_ho(ho: Iterable[str] | None, mac_dinh: tuple[str, ...] = HO_MAC_DINH)
     return ho
 
 
-def _nfc(van_ban: Any) -> str:
-    return unicodedata.normalize("NFC", str(van_ban or ""))
+#: Ký tự KHÔNG HIỆN theo chữ dán từ web, Word, khung chat: dấu nối mềm, khoảng rộng 0, dấu đảo chiều, BOM, thẻ Unicode.
+#: U+FE0F (kiểu hiển thị của «⚠️») và khoảng trắng không ngắt vẫn giữ: người đọc thấy chúng.
+_KY_TU_AN = re.compile("[\u00ad\u034f\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff\U000e0000-\U000e007f]")
+
+
+def chu_sach(van_ban: Any) -> str:
+    """Chữ để SO và để GỬI ĐI: bỏ ký tự không hiện rồi chuẩn hoá NFC. KHÔNG dùng khi tính mã băm của tệp.
+
+    27/12/2026: một khoảng rộng 0 chen vào «[CẦN…]» là chín cổng tính ô đó đã điền, chen vào số điện thoại là bộ dò
+    thông tin cá nhân bỏ sót. Bỏ ký tự ẩn TRƯỚC khi chuẩn hoá, vì nó còn chặn chữ và dấu ghép lại với nhau."""
+    return unicodedata.normalize("NFC", _KY_TU_AN.sub("", str(van_ban or "")))
 
 
 def mau(ho: str) -> tuple[re.Pattern[str], ...]:
@@ -153,7 +162,7 @@ _O_CUA_NGUOI = (
 
 def vai_cua_o_trong(khop: Any) -> str | None:
     """Vai người có thẩm quyền mà một ô trống gửi đích danh («[CẦN CHỦ NHIỆM XÁC NHẬN]» ⇒ «PI»), hoặc None."""
-    s = _nfc(khop)
+    s = chu_sach(khop)
     for mau, vai in _O_CUA_NGUOI:
         if mau.search(s):
             return vai
@@ -168,7 +177,7 @@ def tim(van_ban: Any, ho: Iterable[str] | None = None, them: Iterable[str] = ())
     ho_chon = _chuan_ho(ho)
     them_up = tuple(t.upper() for t in them if t)
     ra: list[PhatHien] = []
-    for so, dong in enumerate(_nfc(van_ban).splitlines(), 1):
+    for so, dong in enumerate(chu_sach(van_ban).splitlines(), 1):
         trung: list[tuple[int, str, str]] = []
         for h in ho_chon:
             for bt in _MAU[h]:
@@ -188,7 +197,7 @@ def tim(van_ban: Any, ho: Iterable[str] | None = None, them: Iterable[str] = ())
 
 def co_o_trong(van_ban: Any, ho: Iterable[str] | None = None, them: Iterable[str] = ()) -> bool:
     """True khi còn ÍT NHẤT một ô trống theo các họ `ho` (+ chuỗi riêng `them`)."""
-    vb = _nfc(van_ban)
+    vb = chu_sach(van_ban)
     if any(bt.search(vb) for h in _chuan_ho(ho) for bt in _MAU[h]):
         return True
     up = vb.upper()
@@ -241,7 +250,7 @@ def co_noi_dung_that(gia_tri: Any, ho: Iterable[str] | None = None, them: Iterab
     if isinstance(gia_tri, dict):
         return bool(gia_tri) and all(co_noi_dung_that(x, ho_chon, them, toi_thieu, danh_sach_moi_phan_tu)
                                      for x in gia_tri.values())
-    s = _nfc(gia_tri).strip()
+    s = chu_sach(gia_tri).strip()
     if not s or s.casefold() in _KY_HIEU_TRONG or _chi_toan_o_tick(s):
         return False
     if co_o_trong(s, ho_chon, them):

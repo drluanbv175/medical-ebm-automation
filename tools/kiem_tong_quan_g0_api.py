@@ -44,7 +44,6 @@ import hashlib
 import json
 import re
 import sys
-import unicodedata
 from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
@@ -60,6 +59,7 @@ import api_claude_nc as API  # noqa: E402
 import g0_tong_hop as GTH  # noqa: E402
 import kiem_noi_dung_trich_dan as KND  # noqa: E402
 import kiem_trich_dan_toan_van as KTV  # noqa: E402
+import so_mu as SM  # noqa: E402
 
 NGUON = "kiem_tong_quan_g0_api"
 SO_BAI_MOI_LO = 8
@@ -269,7 +269,7 @@ def _doc_toan_van(p: Path) -> str:
         van = KTV.van_pmc_xml(p) if p.suffix.lower() == ".xml" else KTV.van_pdf(p.read_bytes())
     except Exception:  # XML hỏng / PDF không đọc được — không dùng, không đoán
         return ""
-    return unicodedata.normalize("NFKC", van or "")
+    return SM.nfkc_giu_mu(van)
 
 
 def nap_toan_van(out_dir: Path, bai: Sequence[Dict[str, Any]], tai_lieu: Dict[str, Dict]) -> Dict[str, str]:

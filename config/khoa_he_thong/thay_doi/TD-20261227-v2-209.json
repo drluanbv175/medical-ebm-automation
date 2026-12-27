@@ -1,0 +1,23 @@
+{
+ "ma": "TD-20261227-v2-209",
+ "phien_ban": 2,
+ "luc": "2026-12-27T05:47:56Z",
+ "ly_do": "Bảng ký hiệu có số mũ nhận nhầm mã mục «I2» của bảng kiểm ACCORD (I1, I2, I3) thành thống kê I²: bộ kiểm trình bày báo lỗi giả nên kịch bản giả lập đồng thuận Delphi đỏ, và cột mã mục trong bản Word đổi thành «I²». Nay ô «I2» ở đầu hàng chỉ được đổi khi ô kế bên là số; chữ «I2» đứng một mình, «mục I2», «ACCORD I2» giữ nguyên; ô ở cột khác, «I2 = 45%», «I2 của phân tích gộp» vẫn đổi.",
+ "tep": [
+  "tools/so_mu.py",
+  "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py",
+  "config/dot_bien/so-mu-trinh-bay-20261227.json",
+  "config/dot_bien_thoi_gian.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "pr",
+   "gia_tri": "https://github.com/drluanbv175/medical-ebm-automation/pull/797"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

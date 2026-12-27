@@ -140,7 +140,7 @@ def test_ban_thao_in_cau_mau_so_thay_cau_du_du_lieu():
     s1 = "\n".join(kq["s1"])
     assert ("Số người có dữ liệu của từng chỉ số: `tuan_thu` 30/60; `con_theo_doi` 60/60; mỗi tỷ lệ tính trên đúng số "
             "người có dữ liệu, không dùng giá trị gán") in s1
-    assert "Đủ dữ liệu mọi biến phân tích" not in s1
+    assert "Đủ dữ liệu mọi biến" not in s1
 
 
 def test_cung_mau_so_hoac_co_ket_cuc_thi_giu_cau_chung():

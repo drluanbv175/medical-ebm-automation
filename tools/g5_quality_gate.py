@@ -888,6 +888,7 @@ def danh_gia_transcript(out_dir: Path, du_lieu: Optional[Path]) -> Dict[str, Any
                 issues.append(f"{tid}:khong_doc_duoc_docx")
         else:
             issues.append(f"{tid}:dinh_dang_khong_ho_tro")
+        noi_dung = PC.chu_sach(noi_dung)
         for ten, mau in RDI.VALUE_PATTERNS.items():
             if noi_dung and mau.search(noi_dung):
                 issues.append(f"{tid}:pii_{ten}")
@@ -912,7 +913,7 @@ def danh_gia_transcript(out_dir: Path, du_lieu: Optional[Path]) -> Dict[str, Any
 def _contains_placeholder(paths: Iterable[Path]) -> bool:
     for path in paths:
         try:
-            text = path.read_text(encoding="utf-8")
+            text = PC.chu_sach(path.read_text(encoding="utf-8"))
         except (OSError, UnicodeDecodeError):
             continue
         if "[CẦN" in text or "[REQUIRE_HUMAN" in text:
@@ -1370,7 +1371,7 @@ def evaluate_study(
 
     dmp_text = ""
     try:
-        dmp_text = dmp_path.read_text(encoding="utf-8")
+        dmp_text = PC.chu_sach(dmp_path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError):
         pass
     dictionary = _read_redcap_dictionary(dictionary_path)

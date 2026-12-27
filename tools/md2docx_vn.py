@@ -34,6 +34,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Sequence
 
 import placeholder_contract as PC
+import so_mu
 
 for _s_r4 in (_sys_r4.stdout, _sys_r4.stderr):
     try:
@@ -311,6 +312,8 @@ _GLYPH_SUBSTITUTE = {
     # đổi thành «[Đạt]»/«[Lưu ý]» cho MỌI kênh (Markdown, Obsidian, EndNote); thay sớm ở đây thành «■»/«‼» làm Word
     # lệch kênh khác và mất nghĩa (đo 06/12 trên Word artifact hai đề tài thật).
     "ℹ": "►",    # U+2139 nguồn thông tin   -> U+25BA mũi trỏ (06/10/2026: biểu ngữ «GÓI CAPSTONE G10» của đề cương)
+    # «①» … «⑳» ⇒ «(1)» … «(20)»: Times New Roman không có số khoanh tròn
+    **{chr(0x2460 + i): f"({i + 1})" for i in range(20)},
     "\ufe0f": "",  # VARIATION SELECTOR-16 — bộ chọn hiển thị emoji, vô nghĩa khi
                     # không có font emoji; để lại sẽ thành ô vuông trống.
 }
@@ -442,7 +445,7 @@ def _add_text(paragraph, text, size=None, bold=False, italic=False, color=None):
     """Thêm text vào paragraph, tự tách ký tự chỉ số trên/dưới thành run
     vertAlign riêng. Thay cho cặp `_set_run_font(paragraph.add_run(text), ...)`
     ở mọi nơi in văn bản người đọc nhìn thấy."""
-    text = _font_safe(text)
+    text = so_mu.chuan_ky_hieu(_font_safe(text))      # «kg/m2», «10^9/L» viết dính cũng ra chỉ số trên thật
     for phan in _VERTALIGN_RE.split(text):
         if not phan:
             continue

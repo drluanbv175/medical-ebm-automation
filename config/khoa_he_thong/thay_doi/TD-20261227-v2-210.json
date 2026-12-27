@@ -1,0 +1,20 @@
+{
+ "ma": "TD-20261227-v2-210",
+ "phien_ban": 2,
+ "luc": "2026-12-27T06:56:39Z",
+ "ly_do": "Phép thử đối chiếu bảng tổng hợp G0 với sổ bản ghi nguồn chỉ chạy khi cây có hồ sơ thật, và ghim số lệch của từng bản lưu nên đỏ sau mỗi lần sửa sổ nguồn có chủ đích, CI không thấy. Nay canh điều không phụ thuộc lần sửa: bảng đang dùng và bản khoá mới nhất phải khớp sổ nguồn, bản sau không lệch nhiều hơn bản trước",
+ "tep": [
+  "tests/test_doi_chieu_nguon_g0_20261216.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "pr",
+   "gia_tri": "796"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

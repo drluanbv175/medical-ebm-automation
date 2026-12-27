@@ -28,6 +28,11 @@ for _s in (sys.stdout, sys.stderr):
         pass
 
 HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+import so_mu as SM  # noqa: E402
+
 EXPORTS = HERE.parent / "exports"
 
 
@@ -38,7 +43,7 @@ def _van_ban(xml_path: Path) -> str:
         goc = ET.fromstring(xml_path.read_bytes())
     except ET.ParseError:
         return ""
-    return re.sub(r"\s+", " ", " ".join(goc.itertext()))
+    return re.sub(r"\s+", " ", SM.chu_xml(goc))
 
 
 def _bo_dau(s: str) -> str:

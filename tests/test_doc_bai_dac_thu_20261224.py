@@ -652,8 +652,9 @@ def test_muc_tuyen_chon_khong_noi_mot_so_ba_lan(dong, giu):
 
 
 def test_cau_du_du_lieu_khong_con_chu_tieng_anh():
-    assert BN._gon_so_nguoi_phan_tich(["Đủ dữ liệu mọi biến phân tích (complete case): 540/600 (90,0%)   "]) == [
-        "Đủ dữ liệu ở mọi biến phân tích: 540/600 người (90,0%).  "]
+    for pham_vi in ("phân tích", "của phân tích chính"):
+        assert BN._gon_so_nguoi_phan_tich([f"Đủ dữ liệu mọi biến {pham_vi} (complete case): 540/600 (90,0%)   "]) == [
+            f"Đủ dữ liệu ở mọi biến {pham_vi}: 540/600 người (90,0%).  "]
 
 
 # ───────────────────────────── làm tròn hai lần, dấu trừ, biến không ai thiếu ─────────────────────────────

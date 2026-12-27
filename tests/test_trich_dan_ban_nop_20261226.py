@@ -340,18 +340,19 @@ def test_odds_viet_hoa_cung_thanh_so_chenh(vao, ra):
     assert BN._mot_kieu_viet(vao) == ra
 
 
-def test_so_nguoi_duoc_phan_tich_noi_mot_lan():
+@pytest.mark.parametrize("pham_vi", ["phân tích", "của phân tích chính"])  # câu của bản nháp cũ và câu từ 27/12/2026
+def test_so_nguoi_duoc_phan_tich_noi_mot_lan(pham_vi):
+    du = f"Đủ dữ liệu mọi biến {pham_vi} (complete case): "
     dau = "786 người được đưa vào phân tích (262 người ở nhóm ca bệnh, 524 người ở nhóm chứng).  "
     giua = "Chứng được chọn theo tập nguy cơ nên một người có thể vào hơn một bộ ghép.  "
     khong_thieu = "Không người nào thiếu dữ liệu trong số 786 người được phân tích.  "
     vao = [dau, giua, "Số người được phân tích: 786   ",
-           "Đủ dữ liệu mọi biến phân tích (complete case): 786/786 (100,0%)   ", khong_thieu]
+           f"{du}786/786 (100,0%)   ", khong_thieu]
     assert BN._gon_so_nguoi_phan_tich(vao) == [dau, giua, khong_thieu]
-    khac = [dau, "Số người được phân tích: 780   ", "Đủ dữ liệu mọi biến phân tích (complete case): 780/786 (99,2%)   ",
-            khong_thieu]
+    khac = [dau, "Số người được phân tích: 780   ", f"{du}780/786 (99,2%)   ", khong_thieu]
     ra = BN._gon_so_nguoi_phan_tich(khac)
     assert "Số người được phân tích: 780   " in ra and any("780/786" in d for d in ra), "số khác nhau thì giữ cả hai"
-    con_thieu = ["Đủ dữ liệu mọi biến phân tích (complete case): 780/786 (99,2%)   ",
+    con_thieu = [f"{du}780/786 (99,2%)   ",
                  "Không người nào thiếu dữ liệu ở các biến của mô hình trong số 780 người được phân tích.  "]
     assert any("780/786" in d for d in BN._gon_so_nguoi_phan_tich(con_thieu)), "sáu người thiếu thì phải còn nói"
 

@@ -168,6 +168,7 @@ medical-ebm-automation/tools/bien_phai_sinh.py kiem --study <mã>` hoặc MCP `s
 Hiệp biến PHÂN LOẠI (mã nguyên ≥ 0, vd khung giờ khám) khai riêng để G6 mở thành biến giả (`hiep_bien_phan_loai`), không để
 mô hình coi mã số là liên tục; từ 23/12/2026 thiết kế đặc thù (dự báo, cạnh tranh, điểm xu hướng, nhị thức âm…) nhận cùng tham
 số này. Biến nhị phân đi vào mô hình phải mã 0/1 (1 = có): trường CRF mã 1/2 cần kèm biến phái sinh 0/1 trong bộ biến.
+- Mã ngoài thang phải nhận ra được (27/12/2026): biến thứ bậc hay phân loại có mã «không phân loại được», «không áp dụng», «không biết» thì nhãn mã ghi ĐÚNG các chữ đó (máy nhận ra mã ngoài thang nhờ nhãn), và công thức phái sinh nêu đích danh mã: «trong(x, [2, 3])» hoặc «x >= 2 and x != 9», KHÔNG viết trần «x >= 2» vì mã 9 cũng thoả. Biến còn mã đó cũng KHÔNG được tính như điểm số (hiệp biến dạng số, kết cục thứ tự, tương quan, độ tin cậy): 9 của thang 1–5 thành điểm cao nhất. `chay_sap_g6 kiem` báo LỖI ở cả hai trường hợp, kể cả ở biến phái sinh. Mã nào là ô THIẾU của riêng một biến thì khai ở `_ma-thieu-theo-bien.csv` TRƯỚC khi khoá G3; quyết định «thiếu» hay «một nhóm riêng» theo định nghĩa của đề cương, không theo tiện cho phép tính. Chốt kiểm `tests/test_dien_tap_tinh_toan_20261227.py`.
 
 **ĐỒNG BỘ VỚI ĐỀ CƯƠNG (15/11/2026, bác sĩ: «biến xác định không đúng, nhập liệu không đúng thì không thể phân tích được»):**
 nguồn chuẩn của biến là bảng biến số của đề cương nộp (cột «Mã biến») và bộ biến G3 ĐÃ DUYỆT; `_bo-bien-rieng.csv`, từ điển

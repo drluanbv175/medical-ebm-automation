@@ -204,7 +204,7 @@ THU_TU_BO = (
     "doan_phu",       # cả đoạn phương pháp hoặc kết quả phụ mà mục chuẩn báo cáo không đòi
     "ngay_thu_thap",
     "boi_canh",       # câu bối cảnh của Đặt vấn đề; mục tiêu luôn giữ
-    "ket_qua_sau",    # câu thứ hai trở đi của Kết quả
+    "ket_qua_sau",    # câu thứ hai trở đi của Kết quả, trừ ước lượng chính đứng sau câu tỷ lệ hoặc câu từng nhóm
 )
 
 
@@ -213,12 +213,15 @@ _NHAN_DONG = re.compile(r"^\*\*([^*]+?):?\*\*:?\s*(.*)$")
 _CAU_DEM_LUOT_TIM = re.compile(r"^Lượt tìm tài liệu của nghiên cứu này ghi nhận .*?\. Tuy nhiên, (.+)$", re.S)
 _CAU_CHUAN_BC = re.compile(r"\s*Báo cáo theo chuẩn [^\n]*$")
 _CHUAN_TRONG_CAU = re.compile(r", báo cáo theo [^;.]*")
-_TIEU_CHI_TUOI = re.compile(r"(?:người )?(?:từ \d+ tuổi|tuổi\b|\D{0,12}≥ \d+ tuổi)", re.I)
+_TIEU_CHI_TUOI = re.compile(r"(?:người )?(?:(?:từ )?(?:đủ )?\d+ tuổi|tuổi\b|\D{0,12}≥ \d+ tuổi)", re.I)
+#: tiêu chí mở bằng danh từ chỉ người là câu định nghĩa quần thể («Người mắc hen từ đủ 18 tuổi khám tại …»)
+_TIEU_CHI_NGUOI = re.compile(r"(?:người|bệnh nhân|trẻ|phụ nữ|sản phụ|thai phụ|nam giới|nữ giới|hộ gia đình)\b", re.I)
 _NGOAC_ANH = re.compile(r" \([A-Za-z][A-Za-z /–-]*\)")
 _DUOI_DANG_KY = re.compile(r",\s*https?://\S+|\s*\(đăng ký ngày [^)]*\)")
 #: chữ dẫn đứng trước nội dung của một mảnh: phần sau nó nằm giữa câu nên hạ chữ đầu
 _SAU_DAN = re.compile(r"^((?:Kết cục chính|Kết cục phụ|thời điểm|tiêu chí nhận|tiêu chí loại|Hiện tượng/câu hỏi nghiên "
                       r"cứu trọng tâm):|đo bằng) (?=\S)")
+_CO_KTC = re.compile(r"\b(?:KTC|CI)\b|khoảng tin cậy")
 _TACH_CAU = re.compile(r"(?<=[.!?])\s+(?=[^\W\d_a-z])")
 #: nhãn của đoạn gốc → phần của tóm tắt bốn phần; nhãn lạ đứng trước «Kết quả» là phương pháp, đứng sau là kết quả
 _PHAN_CUA_NHAN = {
@@ -301,7 +304,8 @@ def _manh_doi_tuong(phan: str, chu: str, ket_qua: str, ten_bai: str, da_neu: str
     """«218 người được phân bổ ngẫu nhiên, 218 người được phân tích; tiêu chí nhận: A; B; C; tiêu chí loại: D; E.»
 
     Giữ tiêu chí nhận gần tên bài nhất mà đoạn khác chưa nêu (`da_neu`: can thiệp, kết cục), tức bệnh của quần thể
-    nghiên cứu; số người chỉ bỏ khi phần Kết quả đã nêu lại đúng số đó."""
+    nghiên cứu, và tiêu chí đầu tiên khi nó định nghĩa quần thể (27/12/2026: dòng Đối tượng chỉ còn «đã uống đủ thuốc»,
+    không nói ai); số người chỉ bỏ khi phần Kết quả đã nêu lại đúng số đó."""
     m = re.match(r"^(?:(?P<so>.*?); )?tiêu chí nhận: (?P<nhan>.*?)(?:; tiêu chí loại: (?P<loai>.*?))?\.?$", chu, re.S)
     if not m:
         return []
@@ -314,10 +318,11 @@ def _manh_doi_tuong(phan: str, chu: str, ket_qua: str, ten_bai: str, da_neu: str
     nhan = _tach_ngoai(m["nhan"], "; ")
     tuoi = [bool(_TIEU_CHI_TUOI.match(x)) for x in nhan]
     chinh = max(range(len(nhan)), key=lambda i: (not tuoi[i], _gan(nhan[i], da_neu) < 0.6, _gan(nhan[i], ten_bai), -i))
+    giu = {chinh, 0 if _TIEU_CHI_NGUOI.match(nhan[0]) and not tuoi[0] else chinh}
     ra.append(Manh(phan, "Đối tượng", 0, "tiêu chí nhận:", "; " if ra else "", "chu_dan"))
     for i, x in enumerate(nhan):
         ra.append(Manh(phan, "Đối tượng", 0, QD.ha_chu_dau(x), "; ",
-                       "" if i == chinh else "tuoi" if tuoi[i] else "tieu_chi_nhan"))
+                       "" if i in giu else "tuoi" if tuoi[i] else "tieu_chi_nhan"))
     if m["loai"]:
         ra.append(Manh(phan, "Đối tượng", 0, _ha_sau_dan(f"tiêu chí loại: {m['loai']}"), "; ", "tieu_chi_loai"))
     return ra
@@ -367,7 +372,13 @@ def _manh_chung(phan: str, nhan: str, chu: str, muc_tieu: str) -> List[Manh]:
                      "lap" if chu.startswith("Không đăng ký") else ""),
                 *(Manh(phan, nhan, 0, x.lstrip(", "), ", " if x[0] == "," else " ", "lap") for x in phu)]
     ra: List[Manh] = []
-    for i, cau in enumerate(_cac_cau(chu)):
+    cac_cau = _cac_cau(chu)
+    # câu đầu là tỷ lệ của kết cục chính (đề tài vừa mô tả vừa phân tích) hoặc kết quả của từng nhóm (chưa có khoảng tin
+    # cậy) thì ước lượng của mô hình chính đứng câu thứ hai: cả hai là kết quả chính (27/12/2026: rút xuống 350 từ thì
+    # câu của mô hình chính bị bỏ, Tóm tắt chỉ còn tỷ lệ)
+    nen = bool(cac_cau) and (cac_cau[0].startswith("Tỷ lệ ") or not _CO_KTC.search(cac_cau[0]))
+    chinh = 2 if nen and len(cac_cau) > 1 and _CO_KTC.search(cac_cau[1]) else 1
+    for i, cau in enumerate(cac_cau):
         for j, x in enumerate(_tach_ngoai(cau.rstrip(". "), "; ")):
             dau = not i and not j
             if nhan == "Đặt vấn đề" and dau:
@@ -375,7 +386,7 @@ def _manh_chung(phan: str, nhan: str, chu: str, muc_tieu: str) -> List[Manh]:
             elif nhan == "Tác hại" or (dau and nhan in _NHAN_CHINH) or re.match(r"yếu tố [A-Z]\b", x, re.I):
                 bo = ""  # tác hại không bỏ; thử nghiệm giai thừa phải nêu đủ các yếu tố
             elif nhan == "Kết quả":
-                bo = "ket_qua_sau" if i else ""
+                bo = "ket_qua_sau" if i >= chinh else ""
             elif dau or nhan in _NHAN_CAN_THIEP:
                 bo = "doan_phu"
             else:
