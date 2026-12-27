@@ -271,6 +271,9 @@ def test_noi_bao_cao_chi_doan_co_nhieu_yeu_to_nhat():
     for x in (BAI, bai):
         r = _muc("STROBE 2007", "10", x, "cross_sectional")
         assert (r.trang_thai, r.noi_bao_cao) == ("dat", "Phương pháp (Cỡ mẫu)")
+    # tên đoạn không nói gì về mục thì số yếu tố quyết định (27/12/2026: tên đoạn được xét trước số yếu tố)
+    r = _muc("STROBE 2007", "10", bai.replace("**Cỡ mẫu:**", "**Số người cần tuyển:**"), "cross_sectional")
+    assert (r.trang_thai, r.noi_bao_cao) == ("dat", "Phương pháp (Số người cần tuyển)")
     bang = BAI.replace("*Đặc điểm nền của 200 người*", "*Bảng 1. Đặc điểm nền của 200 người*")
     assert _muc("STROBE 2007", "14a", bang, "cross_sectional").noi_bao_cao == "Kết quả (Bảng 1)"
 

@@ -405,6 +405,9 @@ def test_noi_bao_cao_uu_tien_chuong_ma_chuan_xep_muc_do():
     muc = next(m for m in TB.danh_sach_muc_ban_thao("STROBE 2007", "cohort", None) if m.ma == "12e")
     assert muc.phan[0] == "phuong_phap"
     assert TB.noi_bao_cao(TB.tach_ban_thao(md), muc).startswith("Phương pháp (Phân tích thống kê)")
+    # đoạn ở Phương pháp có tên không nói gì về mục, đoạn ở Kết quả lại trùng tên: chương của mục vẫn quyết định
+    khac = md.replace("**Phân tích thống kê:**", "**Kế hoạch:**")
+    assert TB.noi_bao_cao(TB.tach_ban_thao(khac), muc).startswith("Phương pháp (Kế hoạch)")
 
 
 # ═════════════════════════════════ 8. Hình và số giữa phần chính với phần bổ sung ═════════════════════════════════
