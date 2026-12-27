@@ -1,0 +1,28 @@
+{
+ "ma": "TD-20261227-v2-216",
+ "phien_ban": 2,
+ "luc": "2026-12-27T09:56:03Z",
+ "ly_do": "Bác sĩ 27/12/2026: mỗi cổng một agent làm trọn, giỏi và toàn diện; ba vai soát là phản biện độc lập; G2 giao hồ sơ đủ để nộp, không đòi ký. Không đổi cổng, vai ký hay chốt trong mã.",
+ "tep": [
+  ".claude/agents/dieu-phoi-g*.md",
+  ".claude/agents/dieu-phoi-nghien-cuu.md",
+  ".claude/agents/giam-khao-cong.md",
+  ".claude/agents/phan-bien-tranh-bien.md",
+  ".claude/agents/trong-tai-tranh-bien.md",
+  ".claude/agents/_HOI-DONG-CONG.md",
+  ".claude/agents/README.md",
+  "tools/sinh_tai_lieu_trach_nhiem.py",
+  "config/dot_bien/bo-nghe-cong-20261227.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "pr",
+   "gia_tri": "drluanbv175/EBM-drluanbv175#1013"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

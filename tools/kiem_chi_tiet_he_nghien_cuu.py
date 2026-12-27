@@ -893,11 +893,13 @@ def kiem_xuyen_cong(study: str, out_dir: Path) -> list[Muc]:
                           f"⏸ CHƯA TỚI LƯỢT — mức đo {NQ.BIEU_TUONG[k['muc']]} {k['muc']}: {k['ghi_chu']} | {nguon}",
                           f"{NQ.mo_ta_cho_khau_mo(cho)} — python3 tools/buoc_dang_mo.py --study {study}"))
             continue
+        khau = k.get("khau_xu_ly")  # trục tự khai cổng phải sửa ⇒ việc của agent, không phải lời của chủ nhiệm
         hanh = "" if k["muc"] in (NQ.MUC_KHOP, NQ.MUC_CHUA_DU) else (
-            "sửa về MỘT giá trị tại cổng gốc / chủ nhiệm giải trình — python3 tools/nhat_quan_xuyen_cong.py --study "
-            + study)
+            (f"agent cổng {khau} sửa hết lỗi trước khi trình ký" if khau else
+             "sửa về MỘT giá trị tại cổng gốc / chủ nhiệm giải trình")
+            + " — python3 tools/nhat_quan_xuyen_cong.py --study " + study)
         ra.append(Muc("XUYÊN", "X", mau[k["muc"]], k["ten"], f"{k['ghi_chu']} | {nguon}" if k["muc"] != NQ.MUC_KHOP
-                      else k["ghi_chu"], hanh, may_sua=k["muc"] == NQ.MUC_LECH_CUNG))
+                      else k["ghi_chu"], hanh, may_sua=k["muc"] == NQ.MUC_LECH_CUNG or bool(khau)))
     loi_km = (ket.get("khau_mo") or {}).get("loi")
     if loi_km:
         ra.append(Muc("XUYÊN", "X", TRANG, "Không đọc được khâu đang mở — không hoãn trục nào", loi_km,

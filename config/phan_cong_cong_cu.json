@@ -4186,6 +4186,20 @@
     "tong:bang_chung": "mỗi ô dẫn về bản ghi PMID/DOI cụ thể đã sàng lọc",
     "nt:trung_thuc": "ô trống là «không thấy trong tập tìm G0», không phải «không có chứng cứ» (White 2020); máy không tự đặt trục"
    }
+  },
+  "tham_dinh_ket_luan.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "phiếu thẩm định bảy bước cho mọi kết luận và khuyến nghị của điều phối tổng: kiểm đủ bước, so phương án theo sáu tiêu chí, người kiểm độc lập, dấu của đối tượng",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": ["tham-dinh-dau-ra"],
+   "chot_kiem": ["tests/test_tham_dinh_ket_luan_20261227.py"],
+   "nguyen_tac": {
+    "tong:kiem_chung": "kết luận chỉ được trình khi phiếu bảy bước còn hiệu lực với đúng đối tượng",
+    "nt:khach_quan": "mọi phương án chấm cùng sáu tiêu chí; phương án khuyến nghị không thua hẳn phương án khác; một agent khác thử bác bỏ",
+    "nt:trung_thuc": "bước chưa làm được phải khai và hạ mức chắc chắn; công cụ nói rõ phần nào nó không đo được"
+   }
   }
  }
 }

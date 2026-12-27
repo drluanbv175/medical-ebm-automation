@@ -283,6 +283,27 @@ def test_chay_du_khau_thi_ghi_goi_ky_va_cat_bao_cao_dung_cu(tmp_path, monkeypatc
     assert not (ra / f"DUNG_GOI_KY_{STUDY}.md").exists(), "báo cáo dừng của lượt trước phải rời khỏi chỗ hiện hành"
 
 
+def test_ban_luu_cua_may_khong_nam_trong_tai_lieu_phai_doc(tmp_path) -> None:
+    """Lộ ra khi thử nút xác thực bằng công cụ thật (27/12/2026): chủ nhiệm được bảo đọc cả bản lưu cũ của bản thảo."""
+    can_doc = ["G7_A8_MANUSCRIPT_x.docx", "G7_A8_MANUSCRIPT_x.md", "G7_checkpoint.json"]
+    for ten in (*can_doc, "G7_A8_MANUSCRIPT_x.bak-20261227-233540.md"):
+        (tmp_path / ten).write_text(ten, encoding="utf-8", newline="\n")
+    assert [t["tep"] for t in DGK.tai_lieu_cong(tmp_path, "x", "G7")] == can_doc
+
+
+def test_goi_g10_co_bai_bao_thi_phai_doc_ca_ban_thao_va_thu_nop(tmp_path) -> None:
+    """Gói nộp tạp chí từng chỉ kê đề cương; bản thảo nháp có mặt mà không thuộc gói thì không kê."""
+    de_cuong = ["DE_CUONG_THONG_NHAT_x.md", "DE_CUONG_THONG_NHAT_x.docx"]
+    bai = ["G7_A8_MANUSCRIPT_x.md", "G7_A8_MANUSCRIPT_x.docx", "G9_COVER_LETTER_x.md", "G9_COVER_LETTER_x.docx"]
+    for ten in (*de_cuong, *bai):
+        (tmp_path / ten).write_text(ten, encoding="utf-8", newline="\n")
+    cp = tmp_path / "G10_checkpoint.json"
+    ke = {t: json.dumps({"release_manifest": {"files": {x: {"path": x} for x in t}}}) for t in ((), tuple(bai[::2]))}
+    for noi_dung, them in (("hỏng", []), ("{}", []), (ke[()], []), (ke[tuple(bai[::2])], bai)):
+        cp.write_text(noi_dung, encoding="utf-8", newline="\n")
+        assert [t["tep"] for t in DGK.tai_lieu_cong(tmp_path, "x", "G10")] == [cp.name, *de_cuong, *them]
+
+
 def test_main_tham_so_sai() -> None:
     assert DGK.main(["--study", "khong-co-de-tai-nay-20261123"]) == 3
     assert DGK.main(["--study", "../ngoai"]) == 3

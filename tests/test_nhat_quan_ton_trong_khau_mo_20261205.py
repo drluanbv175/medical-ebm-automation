@@ -256,6 +256,19 @@ def test_kiem_chi_tiet_truc_hoan_khong_may_sua(monkeypatch):
     assert len(ra) == 2
 
 
+def test_kiem_chi_tiet_truc_khai_cong_phai_sua_la_viec_may_sua(monkeypatch):
+    """27/12/2026: lỗi đặc tả phân tích là lệch mềm nhưng agent cổng G4 sửa được, không chờ chủ nhiệm giải trình."""
+    ds = [{**_k("lech_mem", ("G4–G6", "đặc tả"), ma="dac_ta_phan_tich"), "khau_xu_ly": "G4"},
+          _k("lech_mem", ("G1", "đề cương"), ma="de_cuong_nop")]
+    monkeypatch.setattr(NQ, "doi_chieu", lambda out_dir, study=None: _ket(*ds))
+    monkeypatch.setattr(NQ, "doc_khau_mo", lambda study, out_dir: {"vi_tri": _vt("G4"), "khau_dang_mo": "G4",
+                                                                   "khau_can_hoan_thien": "G4", "loi": None})
+    ra = {x.nhan: x for x in KCT.kiem_xuyen_cong(ST, Path("."))}
+    dac_ta, de_cuong = ra["Trục dac_ta_phan_tich"], ra["Trục de_cuong_nop"]
+    assert dac_ta.may_sua is True and "agent cổng G4 sửa hết lỗi" in dac_ta.hanh_dong
+    assert de_cuong.may_sua is False and "chủ nhiệm giải trình" in de_cuong.hanh_dong
+
+
 def test_kiem_chi_tiet_khong_doc_duoc_khau_thi_bao(monkeypatch):
     ra = _kct(monkeypatch, {"vi_tri": {}, "khau_dang_mo": None, "khau_can_hoan_thien": None, "loi": "hỏng (giả)"})
     assert next(x for x in ra if x.nhan == "Trục hop_dong_sap").muc == KCT.DO  # không hoãn

@@ -1,0 +1,24 @@
+{
+ "ma": "TD-20261227-v2-231",
+ "phien_ban": 2,
+ "luc": "2026-12-27T15:43:25Z",
+ "ly_do": "Cổng G4 báo đủ chuẩn để ký trong khi đặc tả phân tích còn lỗi mà chính hệ đã thấy: sổ trách nhiệm đọc lệch mềm thành chờ chủ nhiệm, chuẩn khoá giao cho khâu muộn nhất đã ghi. Trục SAP ↔ đặc tả nay tự khai khâu phải sửa: SAP chưa khoá là G4, đã khoá là G6. Chỉ chặt thêm; không đổi cổng, vai ký hay thẩm quyền.",
+ "tep": [
+  "config/dot_bien/g4-nghe-loi-dac-ta-20261227.json",
+  "tests/test_nhat_quan_day_du_20261115.py",
+  "tests/test_nhat_quan_ton_trong_khau_mo_20261205.py",
+  "tests/test_phan_tich_20261115.py",
+  "tools/chuan_khoa.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "pr",
+   "gia_tri": "drluanbv175/EBM-drluanbv175#1013"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

@@ -114,18 +114,9 @@ def kiem_tac_nhan(tn: Any) -> List[str]:
     return loi
 
 
-# Băm do máy sinh (SHA-256 hex) có thể chứa ≥ 12 chữ số liền nhau ⇒ bộ dò PII nhận nhầm là số căn cước và chặn ghi
-# NGẪU NHIÊN tuỳ dấu thời gian (lỗi thật, bắt được 30/11/2026 khi chạy lại bộ test). Sửa tại nguồn: token hex ≥ 16 ký
-# tự CÓ chữ a–f (dạng băm máy sinh) được che thành «<băm>» trước khi dò. Số thuần chữ số (căn cước, BHYT…) KHÔNG bị
-# che — vẫn bị bắt; số thuần ≥ 16 chữ số vốn không khớp mẫu căn cước 12 số (đã đo).
-_TOKEN_BAM = re.compile(r"\b(?=[0-9a-f]*[a-f])[0-9a-f]{16,}\b")
-
-
 def _van_ban(v: Any) -> str:
     if v is None:
         return ""
-    if isinstance(v, str):
-        return _TOKEN_BAM.sub("<băm>", v)
     if isinstance(v, dict):
         return " ".join(_van_ban(x) for x in v.values())
     if isinstance(v, (list, tuple)):

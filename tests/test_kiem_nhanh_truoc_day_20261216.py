@@ -351,6 +351,27 @@ def test_tep_thu_do_vi_chay_cung_luc_thi_chay_lai_mot_minh(repo_gia):
     assert b["trang_thai"] == KN.DO and "test_do_that.py::test_do" in " ".join(b["chi_tiet"]), b
 
 
+def test_doi_tep_chi_dan_thi_phep_thu_doc_tep_do_phai_chay(tmp_path):
+    """27/12/2026: PR gốc 1013 đỏ cả ba máy vì một phép thử gác chữ trong tệp quy trình; không tệp .py nào đổi theo nên
+    bước này bỏ qua và lượt kiểm trước khi đẩy vẫn xanh. Tên agent dùng làm dữ liệu mẫu thì không kéo tệp thử vào."""
+    def _bc(*doi):
+        return KN.BoiCanh(goc=tmp_path, ho_so="y_khoa", sha="x", nen="y", doi=list(doi))
+    _ghi(tmp_path / "tests" / "test_gac_chu.py",
+         'TEP = ".claude/agents/_QUY-TRINH.md"\n\n\ndef test_a():\n    assert False\n')
+    _ghi(tmp_path / "tests" / "test_nhac_ten.py",
+         '"""Xem _QUY-TRINH.md và agents/README.md."""\nTEN = ("dieu-phoi-g3", "README.md")\n')
+    _ghi(tmp_path / "tests" / "test_bang_agent.py", 'TEP = "agents/README.md"\n\n\ndef test_a():\n    assert True\n')
+    doc = KN.tep_thu_doc_chi_dan
+    assert doc(_bc(("M", ".claude/agents/_QUY-TRINH.md"))) == ["tests/test_gac_chu.py"]
+    assert doc(_bc(("D", ".claude/agents/_QUY-TRINH.md"))) == ["tests/test_gac_chu.py"]
+    assert doc(_bc(("M", ".claude/agents/README.md"))) == ["tests/test_bang_agent.py"]
+    assert doc(_bc(("M", ".claude/agents/dieu-phoi-g3.md"))) == doc(_bc(("M", "docs/_QUY-TRINH.md"))) == []
+    kq = KN.b_thu_doi(_bc(("M", ".claude/agents/_QUY-TRINH.md")))
+    assert kq.trang_thai == KN.DO and "tests/test_gac_chu.py" in " ".join(kq.chi_tiet)
+    kq = KN.b_thu_doi(_bc(("M", ".claude/agents/README.md")))
+    assert kq.trang_thai == KN.XANH and kq.chi_tiet == ["1 tệp phép thử đọc tệp chỉ dẫn vừa đổi đều xanh"]
+
+
 @can_git
 def test_tep_thu_chua_kip_chay_la_chua_do(repo_gia, monkeypatch):
     monkeypatch.setattr(KN, "TRAN_GIAY_THU_DOI", 0)

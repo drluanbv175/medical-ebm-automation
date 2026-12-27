@@ -10,6 +10,7 @@ bằng chứng bộ chấm giữ nguyên văn. Ngoại tuyến: bộ chấm/bả
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -77,10 +78,10 @@ def _chot(*ly):
     return lambda study, gate, out_dir: list(ly)
 
 
-def _goi(tmp_path, hang=None, trach=None, chot=None, so=None):
+def _goi(tmp_path, hang=None, trach=None, chot=None, so=None, chuan=None):
     hang = {m: "REVIEW" for m in MA} if hang is None else hang
     return GX.lap_goi_cong("de-tai-gia", GATE, tmp_path, SO if so is None else so, cham=_cham(hang),
-                           trach=trach or _trach(), chot=chot or _chot())
+                           trach=trach or _trach(), chot=chot or _chot(), chuan=chuan or _chot())
 
 
 def _tt(goi):
@@ -114,6 +115,53 @@ def test_chot_truoc_ky_con_ly_do_thi_khong_trinh(tmp_path):
     g = _goi(tmp_path, chot=_chot("ba trục [chat_luong]: CAPA CAPA-X còn mở ở G4"))
     assert set(_tt(g).values()) == {GX.CHUA_SAN_SANG}
     assert any("CAPA-X" in x for x in g["muc"][0]["ly_do"])
+
+
+def test_chuan_khoa_chua_dat_thi_khong_trinh_va_chi_do_khi_sap_bao_san_sang(tmp_path):
+    """27/12/2026: công cụ này báo G0 «sẵn sàng» trong khi chuẩn khoá nói chưa đo đủ: xác thực xong vẫn không khoá."""
+    g = _goi(tmp_path, chuan=_chot("chuẩn khoá CHUA_DO: [trich_dan] chưa có biên nhận toàn văn"))
+    assert set(_tt(g).values()) == {GX.CHUA_SAN_SANG} and "toàn văn" in g["muc"][0]["ly_do"][0]
+    goi_lan = []
+
+    def do(*_a):
+        goi_lan.append(1)
+        return []
+    _goi(tmp_path, trach=_trach("AGENT_CON_VIEC"), chuan=do)
+    _goi(tmp_path, chot=_chot("khâu trước chưa khoá G2"), chuan=do)
+    _goi(tmp_path, hang={m: "PASS" for m in MA}, chuan=do)
+    assert goi_lan == [], "phép đo nặng: còn lý do khác hoặc đã xác thực hết thì không chạy"
+    assert set(_tt(_goi(tmp_path, chuan=do)).values()) == {GX.SAN_SANG} and goi_lan == [1]
+
+
+def _meta(tmp_path, gate, **gp):
+    noi_dung = json.dumps({"gate_params": {gate: gp}}, ensure_ascii=False)
+    (tmp_path / "study_meta.json").write_text(noi_dung, encoding="utf-8", newline="\n")
+
+
+@pytest.mark.parametrize("gate", ["G0", "G1"])
+def test_chua_chot_lan_dau_thi_chi_duong_toi_phieu_de_xuat(tmp_path, monkeypatch, gate):
+    import chuan_khoa as CK
+    monkeypatch.setattr(CK, "danh_gia", lambda *a, **k: {"ket": "DAT", "do": [], "chua_do": []})
+    _meta(tmp_path, gate)
+    ly = GX.chot_chuan_khoa("x", gate, tmp_path)
+    assert len(ly) == 1 and "chưa chốt lần đầu" in ly[0] and "de_xuat_g0_g1.py" in ly[0]
+    _meta(tmp_path, gate, dau_van_tay_chot="ab")
+    assert GX.chot_chuan_khoa("x", gate, tmp_path) == []
+
+
+def test_chuan_khoa_do_nhu_goi_sap_trinh_va_hong_thi_khong_san_sang(tmp_path, monkeypatch):
+    import chuan_khoa as CK
+    import so_khoa as SK
+    thay = []
+    monkeypatch.setattr(SK, "doc_so", lambda _q: {"cong": {"G4": {"mo_boi_capa": "CAPA-1"}}})
+    monkeypatch.setattr(CK, "danh_gia", lambda *a, **k: thay.append((a[1], k)) or {
+        "ket": "CHUA_DAT", "do": ["đỏ một"], "chua_do": ["trắng một"]})
+    _meta(tmp_path, "G4")
+    assert GX.chot_chuan_khoa("x", "G4", tmp_path) == ["chuẩn khoá CHUA_DAT: đỏ một", "chuẩn khoá CHUA_DAT: trắng một"]
+    assert thay == [("G4", {"capa_mo": "CAPA-1", "truoc_ky": True})]
+    (tmp_path / "study_meta.json").unlink()
+    ly = GX.chot_chuan_khoa("x", "G4", tmp_path)
+    assert len(ly) == 1 and "không đo được chuẩn khoá" in ly[0]
 
 
 def test_hoi_dong_treo_thi_khong_trinh(tmp_path):
@@ -159,7 +207,7 @@ def test_ma_nam_hai_khoi_lech_trang_thai_lay_xau_nhat(tmp_path):
         hai = [{"id": m, "status": "REVIEW", "label": "x", "evidence": "khối hai", "action": "a2"} for m in MA]
         mot = [{"id": MA[0], "status": "PASS", "label": "x", "evidence": "khối một", "action": "a1"}]
         return {"status": "DRAFT", "_bao_cao": {"automatic_criteria": mot, "human_criteria": hai}}
-    g = GX.lap_goi_cong("de-tai-gia", GATE, tmp_path, SO, cham=cham, trach=_trach(), chot=_chot())
+    g = GX.lap_goi_cong("de-tai-gia", GATE, tmp_path, SO, cham=cham, trach=_trach(), chot=_chot(), chuan=_chot())
     m = g["muc"][0]
     assert m["trang_thai_goi"] == GX.SAN_SANG and m["status"] == "REVIEW"
     assert "khối một" in m["evidence"] and "khối hai" in m["evidence"]
@@ -182,7 +230,7 @@ def test_chot_truoc_ky_khong_do_duoc_la_ly_do(tmp_path, monkeypatch):
 def test_chi_muc_san_sang_vao_danh_sach_trinh(tmp_path, monkeypatch):
     hang = {m: "REVIEW" for m in MA}
     hang[MA[0]] = "PASS"
-    kq = GX.lap_goi("de-tai-gia", [GATE], tmp_path, GOC, cham=_cham(hang), trach=_trach(), chot=_chot())
+    kq = GX.lap_goi("de-tai-gia", [GATE], tmp_path, GOC, cham=_cham(hang), trach=_trach(), chot=_chot(), chuan=_chot())
     assert [t["id"] for t in kq["trinh_nguoi_xac_thuc"]] == MA[1:]
     kq2 = GX.lap_goi("de-tai-gia", [GATE], tmp_path, GOC, cham=_cham(hang), trach=_trach(),
                      chot=_chot("khâu trước chưa khoá G2"))

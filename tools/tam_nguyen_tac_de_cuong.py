@@ -657,7 +657,6 @@ def do_nhat_quan(ctx: NguCanh) -> List[KetQuaDo]:
     import nhat_quan_xuyen_cong as NQ  # noqa: PLC0415
 
     theo_ma = {k.get("ma"): k for k in kq.get("thong_so") or []}
-    co_loi_chuoi = "chuoi_loi" in theo_ma
     bat_buoc = set(NQ.thong_so_bat_buoc(ctx.thiet_ke_tho or None))
     for ma, (p, nt, ly) in ANH_XA_NQ.items():
         k = theo_ma.get(ma)
@@ -665,9 +664,6 @@ def do_nhat_quan(ctx: NguCanh) -> List[KetQuaDo]:
             if ma in bat_buoc:
                 ra.append(_kq("NQ:" + ma, "Nhất quán xuyên cổng: " + ma, p, nt, CHUA_DO, ly,
                               ["thông số bắt buộc theo thiết kế nhưng bộ đối chiếu không trả trục này"]))
-            elif co_loi_chuoi and ma in NQ.TRUC_CHUOI:
-                ra.append(_kq("NQ:" + ma, "Nhất quán xuyên cổng: " + ma, p, nt, CHUA_DO, ly,
-                              ["một trục chuỗi lỗi khi chạy — không biết có phải trục này"]))
             else:
                 ra.append(_kq("NQ:" + ma, "Nhất quán xuyên cổng: " + ma, p, nt, KAD, ly,
                               ["bộ đối chiếu không áp dụng trục này cho đề tài"]))
@@ -1825,6 +1821,7 @@ def tn_ton_10(ctx: NguCanh) -> List[KetQuaDo]:
 
     KHÔNG in giá trị bắt được (chỉ loại + dòng) — báo cáo không được thành nơi chép lại định danh."""
     import clinical_checkpoint as CC  # noqa: PLC0415
+    from pii_van_ban import che_ma_may  # noqa: PLC0415
 
     ten = "Văn bản phần không làm lộ định danh người tham gia (SĐT, CCCD, email)"
     ly = ("bảo vệ riêng tư người tham gia ở mọi phần của hồ sơ trình (Helsinki §24; Luật 91/2025/QH15) — đề cương "
@@ -1837,7 +1834,7 @@ def tn_ton_10(ctx: NguCanh) -> List[KetQuaDo]:
         if not dong:
             continue
         bat = [f"dòng {so}: {nhan}" for so, d in dong for nhan, mau in CC._PII_PATTERNS
-               if mau.search(_DINH_VI_THU_MUC_RE.sub(" ", d))]
+               if mau.search(che_ma_may(_DINH_VI_THU_MUC_RE.sub(" ", d)))]
         ra.append(_kq("TN-TON-10", ten, p, "ton_trong", DO if bat else XANH, ly,
                       bat[:8] or [f"không thấy SĐT/CCCD/email trong {len(dong)} dòng"]))
     return ra

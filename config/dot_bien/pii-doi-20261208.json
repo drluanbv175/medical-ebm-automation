@@ -5,7 +5,7 @@
    "ma": "PII-DOI-CHE",
    "chot": "[PII] chuỗi DOI được che trước khi dò — DOI không bị báo số điện thoại/căn cước",
    "tep": "tools/pii_van_ban.py",
-   "cu": "    vb = _DOI.sub(lambda m: \"x\" * len(m.group(0)), vb)\n",
+   "cu": "    vb = che_ma_may(vb)\n",
    "moi": "\n",
    "test": "tests/test_pii_doi_khong_phai_sdt_20261208.py"
   },

@@ -1,0 +1,20 @@
+{
+ "ma": "TD-20261227-v2-217",
+ "phien_ban": 2,
+ "luc": "2026-12-27T09:56:38Z",
+ "ly_do": "Phép thử canh bộ nghề đủ của agent từng cổng (đi cùng thay đổi một cổng một agent 27/12/2026).",
+ "tep": [
+  "tests/test_bo_nghe_cong_20261227.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "pr",
+   "gia_tri": "drluanbv175/EBM-drluanbv175#1013"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
