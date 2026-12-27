@@ -896,6 +896,22 @@
    "cu": "        \"nghien_cuu_truoc\": \"Các nghiên cứu được gộp đều báo cáo mức tuân thủ theo giới tính, nhưng tác giả kết luận \"\n",
    "moi": "        \"nghien_cuu_truoc\": \"Tổng quan vừa dẫn kết luận \"\n",
    "test": "tests/test_sager_2016_20261226.py::test_loi_khai_cua_moi_chu_de_du_hai_muc_tong_quan"
+  },
+  {
+   "ma": "SD12-HOA-DAU-DONG",
+   "chot": "gạch đầu dòng còn chữ thường sau khi bỏ tên biến",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "` — (\\w?)\", lambda m: m[1] + m[2].upper(), d)",
+   "moi": "` — (\\w?)\", lambda m: m[1] + m[2], d)",
+   "test": "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py::test_bo_ten_bien_dau_gach_dong_thi_viet_hoa_chu_dau"
+  },
+  {
+   "ma": "SD12-HOA-MOI-DONG",
+   "chot": "viết hoa cả gạch đầu dòng mở bằng ký hiệu thống kê",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    d = re.sub(r\"^(- )`[A-Za-z0-9_]+` — (\\w?)\"",
+   "moi": "    d = re.sub(r\"^(- )(?:`[A-Za-z0-9_]+` — )?(\\w?)\"",
+   "test": "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py::test_bo_ten_bien_dau_gach_dong_thi_viet_hoa_chu_dau"
   }
  ]
 }

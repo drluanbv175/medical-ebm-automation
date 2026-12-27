@@ -258,5 +258,15 @@ def test_can_thiep_cua_thu_nghiem_noi_cach_xep_nhom():
     assert G7._dong_phoi_nhiem_g7([hang], "cohort") == "- `nhom` — nhóm nhận tin nhắn (nguồn: danh sách ngẫu nhiên)"
 
 
+@pytest.mark.parametrize("dong, sach", [
+    ("- `nhom` — nhóm nhận tin nhắn, xếp theo danh sách", "- Nhóm nhận tin nhắn, xếp theo danh sách"),
+    ("- `tuoi` — (năm) tính từ ngày sinh", "- (năm) tính từ ngày sinh"),
+    ("- p tương tác = 0,17.", "- p tương tác = 0,17."),   # không có tên biến đứng trước: ký hiệu thống kê giữ nguyên
+])
+def test_bo_ten_bien_dau_gach_dong_thi_viet_hoa_chu_dau(dong, sach):
+    """28/12/2026: 17 trong 61 bài có gạch đầu dòng mở bằng chữ thường, vì bản gửi bỏ tên biến đứng trước."""
+    assert BN._lam_sach_dong(dong, NHAN, NHOM) == sach
+
+
 def test_rmst_duoc_giai_nghia():
     assert "thời gian trung bình chưa có biến cố" in VT.tu_dien("Bài báo RMST tới 12 tháng.")["RMST"]

@@ -338,7 +338,8 @@ def _doi_khoi_ten_may(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) 
             return TEN_MO_HINH.get(m[1]) or m[1]
         return QD.nhan_giua_cau(ten, m.string[:m.start()])
 
-    d = re.sub(r"^(- )`[A-Za-z0-9_]+` — ", r"\1", d)
+    # 28/12/2026: bỏ tên biến thì chữ sau nó thành chữ đầu dòng, phải viết hoa (17 trong 61 bài mở bằng chữ thường)
+    d = re.sub(r"^(- )`[A-Za-z0-9_]+` — (\w?)", lambda m: m[1] + m[2].upper(), d)
     # 24/12/2026: mốc và tổng thời gian theo dõi mang đơn vị của cột thời gian — lấy từ ngoặc cuối của nhãn từ điển
     d = re.sub(r"(\d\S*)? \(đơn vị của (?:biến )?`([A-Za-z0-9_]+)`\)",
                lambda m: _kem_don_vi(m[1], _nhan(m[2]), m[2]), d)
