@@ -1,0 +1,76 @@
+{
+ "ma": "TD-20261227-v2-207",
+ "phien_ban": 2,
+ "luc": "2026-12-27T04:59:05Z",
+ "ly_do": "Lượt đọc trọn hai bản thảo dựng thử và soi dòng Results của mọi thiết kế: sửa câu tóm độ nhạy, che ô nhỏ tính ngược được, bảng in lại, tên hình và phụ lục; Tóm tắt chỉ tự chép ước lượng của phân tích chính và nêu kết quả từng nhóm; dạy viet-ban-thao luật này; đột biến và giờ đo kèm theo",
+ "tep": [
+  ".claude/agents/viet-ban-thao.md",
+  "config/dot_bien/dien-tap-tinh-toan-ban-thao-20261227.json",
+  "config/dot_bien_thoi_gian.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_bai_ghep_cap_hiem_20261225.py",
+  "tests/test_dien_tap_bai_day_du_20261227.py",
+  "tests/test_dien_tap_ban_thao_20261227.py",
+  "tests/test_dien_tap_gop_o_nho_20261227.py",
+  "tests/test_dien_tap_hinh_20261227.py",
+  "tests/test_dien_tap_tinh_toan_20261227.py",
+  "tests/test_g7_bien_the_k18_20261122.py",
+  "tests/test_gop_muc_don_bien_va_trong_cum_20261226.py",
+  "tools/ban_nop_g7.py",
+  "tools/bang_hinh_ban_nop.py",
+  "tools/chay_sap_g6.py",
+  "tools/che_o_nho.py",
+  "tools/g7_quality_gate.py",
+  "tools/hinh_g6.py",
+  "tools/phan_tich_sap_bo_sung.py",
+  "tools/quet_dien_sai_kieu.py",
+  "tools/run_g7_auto.py",
+  "tools/run_stats_analysis.py",
+  "tools/so_sanh_phan_nhom.py",
+  "tools/the_le_tap_chi.py",
+  "tools/tieu_chi_ban_thao.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "58631949"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "09be1eec"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "7a91935b"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "2dc28410"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "67b9b69d"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "98bb2c84"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "3eb4da8e"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "fdd26886"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "90fb45c1"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "dieu-phoi-nghien-cuu"
+ }
+}
