@@ -13,8 +13,8 @@
       "ma": "BG24-02",
       "chot": "Phân tích có hiệp biến không vào bảng OR thô",
       "tep": "tools/run_g7_auto.py",
-      "cu": " or dt.get(\"covariates\") or dt.get(\"bo_ghep\"):\n        return None\n    for khoa, cot, ten in",
-      "moi": " or dt.get(\"bo_ghep\"):\n        return None\n    for khoa, cot, ten in",
+      "cu": " or dt.get(\"covariates\") or dt.get(\"bo_ghep\"):\n        return None\n    from dien_giai_ket_qua",
+      "moi": " or dt.get(\"bo_ghep\"):\n        return None\n    from dien_giai_ket_qua",
       "test": "tests/test_bang_gop_don_bien_20261224.py::test_khac_tap_nguoi_ket_cuc_hoac_co_hiep_bien_thi_khong_vao_bang"
     },
     {

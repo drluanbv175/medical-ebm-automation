@@ -1,0 +1,429 @@
+{
+ "ghi_chu": "Khung biểu bảng dự kiến theo họ phân tích và theo loại kết cục (tests/test_khung_ho_phan_tich_20261227.py)",
+ "dot_bien": [
+  {
+   "ma": "KHP-DU-HO",
+   "chot": "họ phân tích của G6 không có khung ở đề cương",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "    \"mr\": _mr, \"delphi\": _delphi,",
+   "moi": "    \"delphi\": _delphi,",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_moi_ho_phan_tich_deu_co_khung"
+  },
+  {
+   "ma": "KHP-SHR",
+   "chot": "nguy cơ cạnh tranh ghi OR thay SHR",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "\"SHR thô (KTC 95%)\", \"SHR hiệu chỉnh (KTC 95%)\"",
+   "moi": "\"OR thô (KTC 95%)\", \"OR hiệu chỉnh (KTC 95%)\"",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_dung_thuoc_do_cua_ho[canh_tranh-0]"
+  },
+  {
+   "ma": "KHP-PRENTICE",
+   "chot": "ca–thuần tập đảo trọng số chính và trọng số độ nhạy",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": " == \"barlow\" else (\"Prentice\", \"Barlow\")",
+   "moi": " == \"barlow\" else (\"Barlow\", \"Prentice\")",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_dung_thuoc_do_cua_ho[ca_thuan_tap-1]"
+  },
+  {
+   "ma": "KHP-CUA-SO",
+   "chot": "chuỗi ca tự đối chứng không nêu cửa sổ nguy cơ đã khai",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": " if isinstance(a, int) and isinstance(b, int) else \"\"",
+   "moi": " if False else \"\"",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_dung_thuoc_do_cua_ho[sccs-2]"
+  },
+  {
+   "ma": "KHP-DO-DOC",
+   "chot": "chuỗi thời gian thiếu hàng thay đổi độ dốc",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "            [\"Thay đổi độ dốc sau can thiệp (mỗi khoảng đo)\", UOC, X],\n",
+   "moi": "",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_dung_thuoc_do_cua_ho[chuoi_thoi_gian-3]"
+  },
+  {
+   "ma": "KHP-DXH-NHI-PHAN",
+   "chot": "điểm xu hướng: kết cục nhị phân in hiệu số trung bình",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "nhi = (ts.get(\"kieu_ket_cuc\") or \"lien_tuc\") == \"nhi_phan\"",
+   "moi": "nhi = False",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_dung_thuoc_do_cua_ho[diem_xu_huong-4]"
+  },
+  {
+   "ma": "KHP-ATT",
+   "chot": "điểm xu hướng: ước lượng đích ATT ghi thành ATE",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": " if ts.get(\"uoc_luong\") == \"ATT\" else ",
+   "moi": " if False else ",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_dung_thuoc_do_cua_ho[diem_xu_huong-5]"
+  },
+  {
+   "ma": "KHP-IRR",
+   "chot": "kết cục đếm ghi RR thay IRR",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "cot_m = [\"Yếu tố\", \"So sánh / đơn vị\", \"IRR thô (KTC 95%)\", \"IRR hiệu chỉnh (KTC 95%)\", \"p\"]",
+   "moi": "cot_m = [\"Yếu tố\", \"So sánh / đơn vị\", \" RR thô (KTC 95%)\", \" RR hiệu chỉnh (KTC 95%)\", \"p\"]",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_dung_thuoc_do_cua_ho[nhi_thuc_am-6]"
+  },
+  {
+   "ma": "KHP-MOC-DO",
+   "chot": "đo lặp không nêu mốc đo đã khai",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "return [f\"{dv} {KB._so_gon(m)}\" for m in moc]",
+   "moi": "return [f\"Lần đo {i}\" for i, _m in enumerate(moc, 1)]",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_dung_thuoc_do_cua_ho[do_lap-7]"
+  },
+  {
+   "ma": "KHP-GEE",
+   "chot": "đo lặp: mô hình GEE ghi thành mô hình hỗn hợp",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "gee = ts.get(\"mo_hinh_do_lap\") == \"gee\"",
+   "moi": "gee = False",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_dung_thuoc_do_cua_ho[do_lap-8]"
+  },
+  {
+   "ma": "KHP-EGGER",
+   "chot": "ngẫu nhiên Mendel thiếu MR-Egger",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "\"MR-Egger (độ dốc)\", ",
+   "moi": "",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_dung_thuoc_do_cua_ho[mr-9]"
+  },
+  {
+   "ma": "KHP-NGUONG-DP",
+   "chot": "Delphi không nêu ngưỡng đồng thuận đã khai",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": " if isinstance(ng, (int, float)) and 0 < ng <= 1 else \"ngưỡng định trước\"",
+   "moi": " if False else \"ngưỡng định trước\"",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_dung_thuoc_do_cua_ho[delphi-10]"
+  },
+  {
+   "ma": "KHP-SO-VONG",
+   "chot": "Delphi bỏ qua số vòng đã khai",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "vong = ts.get(\"so_vong\") if isinstance(ts.get(\"so_vong\"), int) else 0",
+   "moi": "vong = 0",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_dung_thuoc_do_cua_ho[delphi-10]"
+  },
+  {
+   "ma": "KHP-ALEN",
+   "chot": "liên quan di truyền thiếu tần số alen thứ yếu",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "        [\"Tần số alen thứ yếu (KTC 95%)\", UOC, UOC],\n",
+   "moi": "",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_dung_thuoc_do_cua_ho[di_truyen-11]"
+  },
+  {
+   "ma": "KHP-WTP",
+   "chot": "kinh tế y tế không nêu ngưỡng sẵn sàng chi trả đã khai",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": " if ng not in (None, \"\") else \"ngưỡng định trước\"",
+   "moi": " if False else \"ngưỡng định trước\"",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_dung_thuoc_do_cua_ho[kinh_te-12]"
+  },
+  {
+   "ma": "KHP-DELTA",
+   "chot": "nghiên cứu sinh thái không nêu bước tăng phơi nhiễm đã khai",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "' đơn vị'} tăng thêm\" if isinstance(d, (int, float)) else",
+   "moi": "' đơn vị'} tăng thêm\" if False else",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_dung_thuoc_do_cua_ho[sinh_thai-13]"
+  },
+  {
+   "ma": "KHP-NGAY-CA",
+   "chot": "báo cáo ca không nêu ngày của từng mốc",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "for d in ngay] if len(ngay) == m else [",
+   "moi": "for d in ngay] if False else [",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_dung_thuoc_do_cua_ho[mo_ta_ca-14]"
+  },
+  {
+   "ma": "KHP-YEU-TO",
+   "chot": "giai thừa in yếu tố không thuộc mục tiêu",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "chon = [x for x, bien in ((\"A\", a), (\"B\", b)) if bien in trong_mt] or [\"A\", \"B\"]",
+   "moi": "chon = [\"A\", \"B\"]",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_giai_thua_moi_muc_tieu_in_dung_yeu_to_cua_no"
+  },
+  {
+   "ma": "KHP-THAY-THE",
+   "chot": "định nghĩa thay thế trùng tên với biến chính",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "return \"\" if vai == \"dinh_nghia_thay_the\" and ten in nc.bien else KB._khai_niem(nc, ten)",
+   "moi": "return KB._khai_niem(nc, ten)",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_dinh_nghia_thay_the_khong_trung_ten_voi_bien_chinh"
+  },
+  {
+   "ma": "KHP-SUY-BT",
+   "chot": "chưa có đặc tả thì không suy họ từ biến thể thiết kế",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "loai = HO_CUA_BIEN_THE.get(nc.bien_the, \"\")",
+   "moi": "loai = \"\"",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_chua_co_dac_ta_thi_suy_ho_tu_bien_the"
+  },
+  {
+   "ma": "KHP-DAC-TA-TRUOC",
+   "chot": "đã có đặc tả mà khung vẫn theo biến thể",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "    if nc.phan_tich:\n        return None\n    loai = ",
+   "moi": "    loai = ",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_da_co_dac_ta_thi_khung_theo_dac_ta_khong_theo_bien_the"
+  },
+  {
+   "ma": "KHP-SUY-COX",
+   "chot": "thời gian đến biến cố chưa có đặc tả in OR",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "        loai = \"cox\"\n",
+   "moi": "        loai = \"\"\n",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_chua_co_dac_ta_thi_thoi_gian_den_bien_co_dung_hr"
+  },
+  {
+   "ma": "KHP-SO-DO-BT",
+   "chot": "can thiệp không ngẫu nhiên dùng sơ đồ thuần tập một trục",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "return SO_DO_RIENG.get(loai) or SO_DO_RIENG.get(nc.bien_the)",
+   "moi": "return SO_DO_RIENG.get(loai)",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_can_thiep_khong_ngau_nhien_chia_theo_nhom_can_thiep"
+  },
+  {
+   "ma": "KHP-CA-DONG-Y",
+   "chot": "việc đồng ý công bố in thành đặc điểm người bệnh",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "if not re.search(r\"đồng ý\\b.*công bố\", nhan(nc, b), re.I)]",
+   "moi": "]",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_bao_cao_ca_trinh_bay_mot_nguoi_benh"
+  },
+  {
+   "ma": "KHP-DN-CUNG-HO",
+   "chot": "bảng độ nhạy cùng họ dùng cột chung",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "    if not loai or any(ho(q) != loai for q in pts):",
+   "moi": "    if True:",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_bang_do_nhay_theo_dung_uoc_luong_cua_ho"
+  },
+  {
+   "ma": "KHP-DN-KHAC-HO",
+   "chot": "bảng độ nhạy khác họ dùng cột của phân tích chính",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "    if not loai or any(ho(q) != loai for q in pts):",
+   "moi": "    if not loai:",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_bang_do_nhay_theo_dung_uoc_luong_cua_ho"
+  },
+  {
+   "ma": "KHP-BO-SUNG",
+   "chot": "phân tích phụ khác họ không có chỗ điền",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    bs = KHP.khung_bo_sung(nc)\n",
+   "moi": "    bs = []\n",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_phan_tich_phu_khac_ho_co_cho_dien"
+  },
+  {
+   "ma": "KB-THI-DIEM",
+   "chot": "thử nghiệm thí điểm in giá trị p và ước lượng hiệu quả",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    if nc.bien_the == \"pilot_feasibility\":\n        return _khung_thi_diem_mo_ta(",
+   "moi": "    if False:\n        return _khung_thi_diem_mo_ta(",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_thu_nghiem_thi_diem_chi_mo_ta"
+  },
+  {
+   "ma": "KB-SO-DO-N",
+   "chot": "kết cục là số đo in n/N (%)",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    so_do = [_la_so_do(nc, r[\"bien\"]) for r in kq]\n",
+   "moi": "    so_do = [False for r in kq]\n",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_thu_nghiem_ket_cuc_so_do_khong_in_n_tren_n"
+  },
+  {
+   "ma": "KB-MO-TA-KQ",
+   "chot": "đặc điểm lúc vào in thành kết cục của thử nghiệm",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "        kq = [r for r in kq if (r.get(\"vai_tro\") or \"\") != \"mo_ta\"]  # đặc",
+   "moi": "        kq = list(kq)  # đặc",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_thu_nghiem_dac_diem_luc_vao_khong_thanh_ket_cuc"
+  },
+  {
+   "ma": "KB-BIEN-PHIA",
+   "chot": "biên không kém hơn vẽ sai phía",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "[d if kk[\"chieu\"] == \"lower_better\" else -d]",
+   "moi": "[-d]",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_thu_nghiem_khong_kem_hon_ve_dung_phia_bien"
+  },
+  {
+   "ma": "KB-BIEN-ALPHA",
+   "chot": "mức tin cậy hai phía không theo 1 − 2α",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "round(100 * (1 - 2 * al), 1)",
+   "moi": "round(100 * (1 - al), 1)",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_thu_nghiem_khong_kem_hon_ve_dung_phia_bien"
+  },
+  {
+   "ma": "KB-BIEN-BOOL",
+   "chot": "biên khai true được nhận là số 1",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": " or isinstance(bien, bool) or not isinstance(bien, (int, float)):",
+   "moi": " or not isinstance(bien, (int, float)):",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_chua_khai_bien_hoac_vuot_troi_thi_khong_co_khung_khong_kem"
+  },
+  {
+   "ma": "KB-DINH-TINH",
+   "chot": "mục tiêu định tính của thiết kế hỗn hợp nhận bảng tỷ lệ",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    if k in nc.dinh_tinh:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_muc_tieu_dinh_tinh_cua_thiet_ke_hon_hop"
+  },
+  {
+   "ma": "KB-CA-SO-DO",
+   "chot": "báo cáo ca có sơ đồ chọn mẫu",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "None if mot_ca else _so_do(nc)",
+   "moi": "_so_do(nc)",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_bao_cao_ca_trinh_bay_mot_nguoi_benh"
+  },
+  {
+   "ma": "KB-THEO-NHOM",
+   "chot": "can thiệp không ngẫu nhiên gọi là tình trạng phơi nhiễm",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "return \"theo nhóm can thiệp và nhóm chứng\" if nc.bien_the == \"quasi_experimental\" else \"theo",
+   "moi": "return \"theo tình trạng phơi nhiễm\" if nc.bien_the == \"quasi_experimental\" else \"theo",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_can_thiep_khong_ngau_nhien_chia_theo_nhom_can_thiep"
+  },
+  {
+   "ma": "KB-QUASI-TY-LE",
+   "chot": "kết cục đo ở một mốc gọi là nguy cơ tích luỹ",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    if nc.bien_the == \"quasi_experimental\" and not tg:",
+   "moi": "    if False:",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_can_thiep_khong_ngau_nhien_chia_theo_nhom_can_thiep"
+  },
+  {
+   "ma": "KB-BC-SO-DO",
+   "chot": "kết cục là số đo có bảng số biến cố",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": ".kieu in (\"lien_tuc\", \"dem\"):\n        return None  # 27/12/2026: kết cục là số đo",
+   "moi": ".kieu in ():\n        return None  # 27/12/2026: kết cục là số đo",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_ket_cuc_so_do_khong_co_bang_so_bien_co"
+  },
+  {
+   "ma": "KB-LOI-DAN",
+   "chot": "lời dặn người nhập liệu in thành đơn vị",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    nhan = HG.bo_nhan_vai(nhan)\n",
+   "moi": "    nhan = str(nhan)\n",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_loi_dan_nguoi_nhap_lieu_khong_thanh_don_vi"
+  },
+  {
+   "ma": "KB-CAT-NGOAC",
+   "chot": "tên dài bị cắt ở dấu nằm trong ngoặc",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "        if sau == 0 and i > toi_da // 5:\n",
+   "moi": "        if i > toi_da // 5:\n",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_ten_dai_dung_o_ranh_gioi_ve_cau"
+  },
+  {
+   "ma": "KB-MA-0",
+   "chot": "nhóm tham chiếu không theo mã 0",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "        khong = [m for m in b.muc if m[0].strip() == \"0\"]\n",
+   "moi": "        khong = []\n",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_nhom_tham_chieu_theo_ma_khong_va_buoc_tang_theo_diem_phan_tram"
+  },
+  {
+   "ma": "KB-DIEM-PT",
+   "chot": "bước tăng của tỷ lệ ghi % thay điểm %",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "return f\"mỗi {buoc or 1} điểm % tăng thêm\"",
+   "moi": "return f\"mỗi {buoc or 1} % tăng thêm\"",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_nhom_tham_chieu_theo_ma_khong_va_buoc_tang_theo_diem_phan_tram"
+  },
+  {
+   "ma": "KB-TEN-MUC",
+   "chot": "tên mục nêu loại phân tích không có trong kế hoạch",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "(\"do_nhay\", \"phân tích độ nhạy\")) if v in vai)",
+   "moi": "(\"do_nhay\", \"phân tích độ nhạy\")))",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_ten_muc_phan_tich_them_chi_neu_loai_co_that"
+  },
+  {
+   "ma": "KB-COT-GAN",
+   "chot": "ghi chú trỏ tới cột gán đa trị không có",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    if co_cot_gan:  # 27/12/2026",
+   "moi": "    if True:  # 27/12/2026",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_ghi_chu_chi_tro_cot_gan_da_tri_khi_co_cot_do"
+  },
+  {
+   "ma": "KB-THEM-BIEN",
+   "chot": "tên phân tích «có thêm biến…» bị coi là hàng giữ chỗ",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "|^\\W*thêm biến\", re.I)",
+   "moi": "|thêm biến\", re.I)",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_k9_chi_coi_them_bien_dau_o_la_hang_giu_cho"
+  },
+  {
+   "ma": "KB-VT-KIEM",
+   "chot": "chữ viết tắt của họ mới không được kiểm nghĩa",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "\"SHR\", \"IRR\", \"SMR\", \"IVW\", \"ICER\", \"NMB\")",
+   "moi": "\"SHR\", \"IRR\", \"SMR\", \"IVW\", \"ICER\")",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_chu_viet_tat_cua_ho_co_nghia_va_duoc_k9_kiem"
+  },
+  {
+   "ma": "KB-MUC-DEM",
+   "chot": "bảng tỷ lệ không nói đếm mức nào",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "                nhan = f\"{nhan}: {_thuong_dau(muc)}\"\n",
+   "moi": "                pass\n",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_bang_ty_le_noi_ro_muc_duoc_dem"
+  },
+  {
+   "ma": "KB-THAY-HINH",
+   "chot": "lời thay hình của sơ đồ hai nhánh để trống",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "        cac += [\" → \".join(x.split(\"\\n\")[0] for x in nh) for nh in d.get(\"tach\", [])]\n",
+   "moi": "",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_loi_thay_hinh_cua_so_do_khong_co_truc_chung"
+  },
+  {
+   "ma": "KB-GHI-NHAN",
+   "chot": "hộp chỉ ghi số in thành lý do ra khỏi nghiên cứu",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "_ly_do_luong(r) or ([] if r.get(\"loai\") == \"ghi_nhan\" else [str(r.get(\"buoc\") or \"\").strip()]):",
+   "moi": "_ly_do_luong(r) or [str(r.get(\"buoc\") or \"\").strip()]:",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_hop_chi_ghi_so_khong_thanh_ly_do_ra_khoi_nghien_cuu"
+  },
+  {
+   "ma": "KB-TON-HAI",
+   "chot": "tên biến cố an toàn mang chữ vai «(tổn hại)»",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "return re.sub(r\"\\s*\\((?:tổn hại|tác hại)\\)\", \"\", _nhan_bien(",
+   "moi": "return re.sub(r\"$^\", \"\", _nhan_bien(",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_bang_an_toan_bo_vai_ton_hai_cua_ma_tran"
+  },
+  {
+   "ma": "KB-VACH-GIA",
+   "chot": "khung hình chưa có số liệu in vạch 0–1 giả",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "        ax.set_ylim(0, 1)\n        ax.set_yticks([])\n    for x, ten in",
+   "moi": "        ax.set_ylim(0, 1)\n    for x, ten in",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_ve_duoc_hinh_khung_truc_va_khong_in_vach_gia"
+  },
+  {
+   "ma": "VBD-KNN-NHANH",
+   "chot": "sơ đồ can thiệp không ngẫu nhiên nói «theo phân bổ»",
+   "tep": "tools/ve_bieu_do.py",
+   "cu": "b.replace(\"theo phân bổ\", \"theo phân nhóm\")",
+   "moi": "b",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_so_do_luong_khong_ngau_nhien_theo_tung_nhom"
+  },
+  {
+   "ma": "VBD-KNN-HOI-CUU",
+   "chot": "can thiệp không ngẫu nhiên từ hồ sơ có sẵn kể người được mời",
+   "tep": "tools/ve_bieu_do.py",
+   "cu": "    \"khong_ngau_nhien\": _TRUC_HC[:4]",
+   "moi": "    \"khong_ngau_nhien_\": _TRUC_HC[:4]",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_so_do_luong_khong_ngau_nhien_theo_tung_nhom"
+  }
+ ]
+}

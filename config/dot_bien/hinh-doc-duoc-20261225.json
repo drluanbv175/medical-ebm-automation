@@ -741,7 +741,7 @@
    "ma": "HDN-SO-DO-CAT-TU",
    "chot": "[Hình đọc được 25/12] tiêu đề sơ đồ chủ đề bị cắt giữa từ",
    "tep": "tools/khung_bieu_bang.py",
-   "cu": "\"goc\": _cat_ranh_gioi_tu(_hoa_dau(ten_mt), 200)}",
+   "cu": "\"goc\": _cat_ranh_gioi_ve(_hoa_dau(ten_mt))}",
    "moi": "\"goc\": _hoa_dau(ten_mt)[:80]}",
    "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_so_do_chu_de_khong_cat_giua_tu"
   },
@@ -781,7 +781,7 @@
    "ma": "HDN-PLS-CAT-NHAN",
    "chot": "nhãn chỉ báo dài ở khung bảng đo lường không bị cắt ngang chữ",
    "tep": "tools/khung_bieu_bang.py",
-   "cu": "        return _cat_ranh_gioi_tu(b.nhan if b and b.nhan else m, 110)\n",
+   "cu": "        return _cat_ranh_gioi_ve(b.nhan if b and b.nhan else m)\n",
    "moi": "        return (b.nhan if b and b.nhan else m)[:80]\n",
    "test": "tests/test_hinh_dung_noi_dung_20261225.py::test_bang_do_luong_phuong_trinh_cau_truc_khong_cat_nhan_giua_tu"
   },

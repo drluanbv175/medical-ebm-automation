@@ -2637,8 +2637,11 @@ def doi_chieu_giao_thuc(md: str, thiet_ke: str, nghiem: bool = False,
 # («giấu phân bổ» chỉ sang đoạn Mô tả can thiệp); ở đây chọn đoạn chứa nhiều yếu tố của mục nhất; bằng nhau thì lấy
 # chương mà chuẩn xếp mục đó (chương đầu trong `phan`: STROBE 12e là mục Phương pháp dù Kết quả cũng nói tới độ nhạy),
 # rồi tới đoạn có tên gần với tiêu chí nhất.
-_NHAN_DAU_DONG_RE = re.compile(r"^\s*(?:[-•]\s+)?(\*{1,2})(?P<n>[^*\n]{2,90}?)\s*[:.]?\s*\1(?P<sau>.*)$")
+_NHAN_DAU_DONG_RE = re.compile(r"^\s*(?:[-•]\s+)?(\*{1,2})(?P<n>[^*\n]{2,140}?)\s*[:.]?\s*\1(?P<sau>.*)$")
 _TEN_BANG_RE = re.compile(r"^\s*\*{1,2}\s*(Bảng(?: (?:bổ sung|S))? ?\d+[a-z]?)\b")
+#: tên hình ở dòng ảnh («![Hình 10. …](…)») hoặc dòng in đậm; phần sau là lời của tên hình
+_TEN_HINH_RE = re.compile(r"^\s*(?:!\[|\*{1,2})\s*((?:Hình|Sơ đồ|Biểu đồ)(?: (?:bổ sung|S))? ?\d+[a-z]?)\b[.:]?\s*"
+                          r"([^*\]]*)")
 _DONG_BANG_CHUNG_RE = re.compile(r"^dòng (\d+): «")
 _TU_CHUNG = frozenset("và của cho các theo với trong không khi từng một mỗi nêu hay hoặc được là ở đã có số".split())
 #: số đoạn nêu cho mỗi chương: đủ để tìm, không biến ô bảng thành danh sách
@@ -2656,9 +2659,12 @@ def _ten_chuong_noi(tieu_de: str) -> str:
     return ten[:1].upper() + ten[1:].lower() if ten.isupper() else ten
 
 
-def _nhan_doc_duoc(x: str) -> str:
-    """Nhãn đoạn viết được vào bảng kiểm; "" với số thứ tự «(1)», mã phân tích trong máy hay nhãn quá dài."""
+def _nhan_doc_duoc(x: str, rut: bool = False) -> str:
+    """Nhãn đoạn viết được vào bảng kiểm; "" với số thứ tự «(1)», mã phân tích trong máy hay nhãn quá dài. `rut` ⇒ nhãn
+    dài giữ phần trước dấu gạch hoặc ngoặc giải thích («Sự tham gia của người bệnh và cộng đồng — khác biệt…»)."""
     x = re.sub(r"^§\d+[a-z]?\s+", "", x).strip()
+    if rut and len(x) > 60:
+        x = re.split(r"\s+[—–]\s+|\s+\(", x, maxsplit=1)[0].rstrip(" :.,;")
     return x if len(x) <= 60 and not re.search(r"[`_|\[\]]", x) and re.search(r"[^\W\d_]{3}", x) else ""
 
 
@@ -2672,9 +2678,16 @@ def _doan_noi(dong: Sequence[str], i: int, dau_chuong: int) -> str:
         b = _TEN_BANG_RE.match(d)
         if b and (la_bang or j == i):
             return b.group(1)
+        if h := _TEN_HINH_RE.match(d):
+            # 27/12/2026: dòng ảnh và tên hình dài không được nhận nên hàm leo tiếp lên lấy tên của hình TRƯỚC; tên hình
+            # chỉ nói cho chính nó và dòng liền ngay dưới, cách một dòng trống là đoạn khác
+            if all(x.strip() for x in dong[j:i + 1]):
+                return _nhan_doc_duoc(f"{h[1]}. {h[2].strip(' .')}", rut=True) or h[1]
+            continue
         m = None if b or la_bang else _NHAN_DAU_DONG_RE.match(d)
         # dòng phía trên chỉ cho tên đoạn khi nó là nhãn đứng riêng («**Cỡ mẫu:**»)
-        if m and (j == i or not m.group("sau").strip()) and (ten := _nhan_doc_duoc(m.group("n"))):
+        sau = bool(m and m.group("sau").strip())
+        if m and (j == i or not sau) and (ten := _nhan_doc_duoc(m.group("n"), rut=sau)):
             return ten
     return ""
 

@@ -4,7 +4,7 @@ phan_tich_thiet_ke_dac_thu.
 
 Bộ máy `mo_hinh_diem_xu_huong.py`: điểm xu hướng bằng hồi quy logistic, trọng số ATE/ATT, hiệu ứng là hệ số nhóm của
 GLM có trọng số (hiệu trung bình; nhị phân: hiệu nguy cơ — chính —, tỷ số nguy cơ, tỷ số chênh) với sai số chuẩn
-sandwich HC0, hiệu chuẩn hoá trước/sau trọng số, chồng lấn và cỡ mẫu hiệu dụng (Austin & Stuart 2015, PMID 26238958;
+sandwich HC0, SMD trước/sau trọng số, chồng lấn và cỡ mẫu hiệu dụng (Austin & Stuart 2015, PMID 26238958;
 Austin 2009, PMID 19757444; Lunceford & Davidian 2004, PMID 15351954). Số tham chiếu dưới đây đo 06/12/2026 bằng một
 kịch bản R ĐỘC LẬP với bộ máy (glm binomial + glm có trọng số gaussian/quasipoisson/quasibinomial + sandwich::sandwich)
 trên dữ liệu sinh xác định; SPSS LOGISTIC REGRESSION + GENLIN SCALEWEIGHT COVB=ROBUST khớp hệ số điểm xu hướng và hiệu
@@ -238,7 +238,7 @@ def test_gia_dinh_can_bang_va_chong_lan():
 def test_trinh_bay_ket_qua():
     md = P.md_ket_qua("S", "G6", L, P.tinh(L, _sinh(400, 2, nhi_phan=True), TS_NP_ATT), None)
     for x in ("ước lượng ATT (trên nhóm được điều trị)", "Mô hình điểm xu hướng", "| Hằng số |",
-              "Cân bằng hiệp biến — hiệu chuẩn hoá (ngưỡng |SMD| < 0,1)", "| x2 | 0/1 |", "| đạt |",
+              "Cân bằng hiệp biến — hiệu số trung bình chuẩn hoá (ngưỡng |SMD| < 0,1)", "| x2 | 0/1 |", "| đạt |",
               "cỡ mẫu hiệu dụng (Kish)", "Hiệu nguy cơ **(ước lượng chính)**", "| Tỷ số nguy cơ |", "| Tỷ số chênh |",
               "Kết cục có trọng số: nhóm 0 ", "26238958", "19757444", "15351954", "Cần bác sĩ kiểm chứng"):
         assert x in md, x

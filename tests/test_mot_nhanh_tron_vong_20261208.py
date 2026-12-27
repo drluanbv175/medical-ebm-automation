@@ -386,11 +386,11 @@ def test_bang_do_nhay_mot_nhanh_giu_so_lieu_ktc_90_va_khong_cat_giua_chu():
     assert "p0 = 30%" in dong[0] and "p0%" not in dong[0]
     assert dong[-1].startswith("chênh") and "cùng chiều" not in dong[-1]
     assert "Clopper–Pearson 90%" in " ".join(bang.ghi_chu)
+    # 27/12/2026: tên quá dài dừng ở ranh giới vế câu, không thêm «…» (ở bảng dự kiến «…» là ô chờ số)
     dai = dict(dn, mo_ta=dn["mo_ta"] + " — " + "đối chiếu với quy ước tính người mất dấu là không đáp ứng " * 2)
     ngu.phan_tich = [dai]
     o = KBB._khung_nhom_nho_do_nhay(ngu)[0].dong[0][0]
-    assert len(o) <= 110 and o.endswith("…") and o[:-1] == o[:-1].rstrip()
-    assert dai["mo_ta"].startswith(o[:-1]) and dai["mo_ta"][len(o) - 1] in " —"  # dừng ở ranh giới từ
+    assert "…" not in o and dai["mo_ta"].startswith(o) and dai["mo_ta"][len(o):].startswith(" — đối chiếu")
     # Không đổi hành vi bỏ MÃ còn sót và số liệu thập phân
     assert KBB._lam_sach_mo_ta(ngu, "Nhóm (nhom_tuoi = 2)") == "Nhóm"
     assert KBB._lam_sach_mo_ta(ngu, "Giới = 1") == "Giới"

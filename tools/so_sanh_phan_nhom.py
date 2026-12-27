@@ -82,11 +82,14 @@ def phan_cach(cau: Any) -> Optional[str]:
     return None
 
 
+_DONG_SO_SANH = re.compile(r"^\W*(?:kiểm định tương tác|so sánh (?:giữa các )?(?:phân )?nhóm)[^:]*:\W*(.+)$", re.I)
+
+
 def cach_sap7(hd: Optional[Dict[str, Any]]) -> Optional[str]:
     """Phép so sánh phân nhóm SAP §7 định trước, đọc qua hợp đồng SAP máy đọc."""
     dong = HD.dong(hd, 7)
     for d in dong:
-        m = re.match(r"^\W*(?:kiểm định tương tác|so sánh (?:giữa các )?(?:phân )?nhóm)[^:]*:\W*(.+)$", _thuong(d))
+        m = _DONG_SO_SANH.match(_thuong(d))
         if m:
             return phan_cach(m[1])
     for d in dong:  # §7 viết tự do, không theo khuôn nhãn
@@ -537,13 +540,22 @@ def cau_phuong_phap(hd: Optional[Dict[str, Any]], co_hieu_qua: bool = True, gop:
         return (f"Phân tích phân nhóm định trước theo {HD._ha_chu_dau(ten)}: mỗi phân nhóm được gộp riêng bằng "
                 "cùng mô hình, khác biệt giữa các phân nhóm được kiểm định bằng Q giữa nhóm (một giá trị p), không kết "
                 "luận từ giá trị p riêng của từng phân nhóm. ")
-    cach = cach_sap7(hd) if co_hieu_qua else None
+    cach = cach_sap7(hd) if co_hieu_qua else CACH_KHONG
+    if cach is None:
+        # 27/12/2026: SAP §7 không nói cách so sánh mà bài viết «không kiểm định tương tác» như điều đã định trước
+        cau = next((re.sub(r"[*`]", "", m[1]).strip(" .;") for d in HD.dong(hd, 7)
+                    if (m := _DONG_SO_SANH.match(re.sub(r"[*`]", "", unicodedata.normalize("NFC", d))))), "")
+        them = (f"[CẦN THỐNG KÊ VIÊN — SAP §7 ghi cách so sánh giữa các phân nhóm là «{cau}», chưa nhận ra phép nào]"
+                if cau else "kế hoạch phân tích không định trước phép so sánh giữa các phân nhóm nên không kiểm định "
+                            "tương tác")
+        return (f"Phân tích phân nhóm định trước theo {HD._ha_chu_dau(ten)}; chỉ mô tả ước lượng của từng phân nhóm; "
+                f"{them}. ")
     sau = {CACH_SO_SANH: ". Ước lượng giữa các phân nhóm được so sánh bằng kiểm định z cho hiệu của hai ước "
                          "lượng độc lập, trên thang log khi thước đo là tỷ số, hoặc Cochran Q khi có từ ba phân nhóm "
                          "trở lên; báo một giá trị p tương tác cho mỗi đặc điểm, không kết luận từ giá trị p riêng của "
                          "từng phân nhóm",
            CACH_SO_HANG: "; tương tác được kiểm định bằng số hạng tương tác trong mô hình",
-           CACH_KHONG: "; chỉ mô tả ước lượng của từng phân nhóm, không kiểm định tương tác"}.get(cach or CACH_KHONG)
+           CACH_KHONG: "; chỉ mô tả ước lượng của từng phân nhóm, không kiểm định tương tác"}[cach]
     return f"Phân tích phân nhóm định trước theo {HD._ha_chu_dau(ten)}{sau}. "
 
 

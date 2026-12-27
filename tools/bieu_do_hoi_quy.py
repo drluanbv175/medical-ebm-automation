@@ -218,7 +218,7 @@ def ve_forest_uoc_luong(dong, do: str, dich: Path, ngon_ngu: str = "vi", nhom_nh
 
 
 def ve_can_bang(dong, dich: Path, nguong: float = 0.1, ngon_ngu: str = "vi", tieu_de: str = "") -> Dict[str, Any]:
-    """Biểu đồ cân bằng hiệp biến (love plot — 06/12/2026, M3 điểm xu hướng): |hiệu chuẩn hoá| (SMD) của TỪNG hiệp biến
+    """Biểu đồ cân bằng hiệp biến (love plot — 06/12/2026, M3 điểm xu hướng): |SMD| của TỪNG hiệp biến
     trước (vòng rỗng) và sau trọng số (chấm đặc), đường dọc ở ngưỡng định trước (0,1 — Austin & Stuart 2015, PMID
     26238958). `dong`: [{bien, smd_truoc, smd_sau}] — vẽ ĐÚNG số đưa vào (không ước lượng lại); xếp theo |SMD| trước."""
     BC.kiem_ngon_ngu(ngon_ngu)
@@ -253,7 +253,7 @@ def ve_can_bang(dong, dich: Path, nguong: float = 0.1, ngon_ngu: str = "vi", tie
     x_max = max([nguong, *(abs(h[1]) for h in hang), *(abs(h[2]) for h in hang)]) * 1.15
     ax.set_xlim(0, x_max)
     BC.dinh_dang_truc(ax, ngon_ngu, "x")
-    ax.set_xlabel(f"|{'Hiệu chuẩn hoá' if vi else 'Standardised difference'}| — "
+    ax.set_xlabel(f"|{'Hiệu số trung bình chuẩn hoá' if vi else 'Standardised mean difference'}| — "
                   + (f"ngưỡng {so(nguong, 2, ngon_ngu)}" if vi else f"threshold {so(nguong, 2, ngon_ngu)}"))
     ax.legend(loc="lower right", fontsize=8, frameon=False)
     if tieu_de:

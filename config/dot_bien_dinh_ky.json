@@ -9597,8 +9597,8 @@
    "ma": "TV5-KB-NGUOI-DO-MUC",
    "chot": "[khung] bảng người đo nằm ở mục đặc điểm đối tượng",
    "tep": "tools/khung_bieu_bang.py",
-   "cu": "_bang_dac_diem(nc), _bang_nguoi_do(nc), _bang_bien_co(nc)",
-   "moi": "_bang_dac_diem(nc), _bang_bien_co(nc)",
+   "cu": "_bang_dac_diem(nc), _bang_nguoi_do(nc),\n",
+   "moi": "_bang_dac_diem(nc),\n",
    "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_bang_nguoi_do_chi_cho_bien_the_dong_thuan"
   },
   {
@@ -13069,8 +13069,8 @@
    "ma": "KBB-CAT-RANH-GIOI-TU",
    "chot": "[bảng chương 5] ô dài rút gọn ở ranh giới từ, không cắt giữa chữ",
    "tep": "tools/khung_bieu_bang.py",
-   "cu": "    return _cat_ranh_gioi_tu(s, 110)",
-   "moi": "    return s[:110]",
+   "cu": " else _cat_ranh_gioi_ve(s)\n",
+   "moi": " else s[:110]\n",
    "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
   },
   {

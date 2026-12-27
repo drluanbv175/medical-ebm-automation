@@ -78,7 +78,8 @@ _C = re.IGNORECASE | re.MULTILINE
 PHAN: Dict[str, str] = {
     "bia": r"",  # chữ trước đề mục đầu tiên + «Thông tin chung»/«Tóm tắt»
     "dat_van_de": r"ĐẶT VẤN ĐỀ",
-    "muc_tieu": r"MỤC TIÊU",
+    # 27/12/2026: «Kết quả theo mục tiêu 1» của chương dự kiến kết quả từng tính là chương Mục tiêu
+    "muc_tieu": r"(?<!theo )MỤC TIÊU",
     # đề mục MỞ bằng «Mục tiêu», «Câu hỏi», «Giả thuyết»; không lấy «Kết quả theo mục tiêu 1», «Bàn luận theo…»
     "muc_tieu_nc": r"^(?:[\dIVX]+(?:\.\d+)*\.?\s+)?(?:MỤC TIÊU|Câu hỏi|Giả thuyết)",
     "cau_hoi": r"Câu hỏi|Giả thuyết",

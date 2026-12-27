@@ -4383,7 +4383,7 @@ def _diem_xu_huong(coh: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, A
         "secondary_outcomes": ["Gãy cổ xương đùi trong 3 năm"],
         "bias_controls": _sai_lech(
             g1, nhieu=("Cân bằng tuổi, corticoid toàn thân và loãng xương trước đó bằng trọng số nghịch đảo xác suất "
-                       "điều trị, kiểm hiệu chuẩn hoá trước khi xem kết cục; phân tích độ nhạy ước lượng ATT"),
+                       "điều trị, kiểm SMD trước khi xem kết cục; phân tích độ nhạy ước lượng ATT"),
             mat=("Không loại ai theo thời gian theo dõi; báo số người thiếu kết cục theo từng nhóm và so đặc điểm "
                  "nền của họ với người còn lại"))})
     g1["estimand"] = {**g1["estimand"],
@@ -4400,7 +4400,7 @@ def _diem_xu_huong(coh: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, A
         "mo_hinh_diem_xu_huong": ("Hồi quy logistic của dùng PPI kéo dài theo tuổi (tuyến tính), corticoid toàn thân "
                                   "và loãng xương trước đó — các biến gây nhiễu định trước trên DAG; không đưa biến "
                                   "trung gian hay biến chỉ liên quan điều trị"),
-        "can_bang": ("Hiệu chuẩn hoá tuyệt đối có trọng số < 0,1 cho từng biến (Austin 2009); còn lệch ⇒ báo cáo là vi "
+        "can_bang": ("SMD tuyệt đối có trọng số < 0,1 cho từng biến (Austin 2009); còn lệch ⇒ báo cáo là vi "
                      "phạm giả định, không đổi mô hình sau khi xem kết cục"),
         "chong_lan": ("Báo khoảng điểm xu hướng chung và số người ngoài khoảng, trọng số lớn nhất và cỡ mẫu hiệu dụng "
                       "Kish theo nhóm; không cắt trọng số trong phân tích chính"),

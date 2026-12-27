@@ -3470,7 +3470,8 @@ def chuong_du_kien(n: Nguon) -> List[str]:
                 # 22/11/2026 (GRAMMS 2008 mục 6): hiểu biết dự kiến thu được nhờ kết hợp, PI khai ở tích hợp
                 + ([_cau(HH.tich_hop(n.meta).get("hieu_biet_du_kien"))]
                    if _co(HH.tich_hop(n.meta).get("hieu_biet_du_kien")) else []))]))
-        dong, loi_ve = KBB.ve_chuong(cac_muc, 5, n.out, ve_anh=getattr(n, "ve_anh", False))
+        dong, loi_ve = KBB.ve_chuong(cac_muc, 5, n.out, ve_anh=getattr(n, "ve_anh", False),
+                                     mo_dau=KBB.gioi_thieu(ngu_canh))
         n.loi_ve_bieu_bang = loi_ve
         return dong + [""] + _ban_luan_han_che(n, dong)
     dong = ["# 5. DỰ KIẾN KẾT QUẢ", ""]

@@ -767,8 +767,8 @@ def _ve_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Callable, 
             hang = nap(study, cot, loc)[cot].dropna().to_dict("records")
             kq_dx = MDX.phan_tich(hang, y_, nh, hb, kieu, uoc)
             vi = ngon_ngu == "vi"
-            ten = (f"Cân bằng hiệp biến trước và sau trọng số IPTW ({uoc}; n = {kq_dx['n']}): |hiệu chuẩn hoá| của "
-                   f"từng biến trong mô hình điểm xu hướng so ngưỡng định trước") if vi else (
+            ten = (f"Cân bằng hiệp biến trước và sau trọng số IPTW ({uoc}; n = {kq_dx['n']}): |SMD| của từng "
+                   f"biến trong mô hình điểm xu hướng so ngưỡng định trước") if vi else (
                 f"Covariate balance before and after IPTW ({uoc}; n = {kq_dx['n']}): absolute standardised difference "
                 "of each propensity-model covariate against the prespecified threshold")
             HQ.ve_can_bang(kq_dx["can_bang"], _them("can-bang", ten), kq_dx["smd_nguong"], ngon_ngu)

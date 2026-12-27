@@ -301,7 +301,7 @@ _FLEISS_1980 = ("Fleiss, Tytun & Ury 1980 (xấp xỉ cỡ mẫu so sánh hai t�
                 "Fleiss JL, Tytun A, Ury HK. Biometrics 1980;36(2):343-6", "26625475")
 _AUSTIN_STUART_2015 = ("Austin & Stuart 2015 (thực hành tốt khi dùng IPTW — chẩn đoán cân bằng có trọng số)",
                        "Austin PC, Stuart EA. Stat Med 2015;34(28):3661-79", "26238958")
-_AUSTIN_2009 = ("Austin 2009 (chẩn đoán cân bằng — hiệu chuẩn hoá)", "Austin PC. Stat Med 2009;28(25):3083-107",
+_AUSTIN_2009 = ("Austin 2009 (chẩn đoán cân bằng — hiệu số chuẩn hoá)", "Austin PC. Stat Med 2009;28(25):3083-107",
                 "19757444")
 _LUNCEFORD_2004 = ("Lunceford & Davidian 2004 (phân tầng và trọng số theo điểm xu hướng — sai số chuẩn)",
                    "Lunceford JK, Davidian M. Stat Med 2004;23(19):2937-60", "15351954")
@@ -841,8 +841,8 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         # không ghép cặp ⇒ giữ dòng của mã chuỗi.
         "phuong_phap_sap4": {
             "lien_tuc": ("Phép thử t ghép cặp (paired t-test) trên hiệu sau − trước của cùng người: hiệu trung bình, "
-                         "KTC 95% theo phân phối t với bậc tự do n − 1, kèm tương quan trước–sau và hiệu chuẩn hoá "
-                         "d_z; kết cục giữ dạng liên tục, không phân nhóm; người thiếu một trong hai lần đo "
+                         "KTC 95% theo phân phối t với bậc tự do n − 1, kèm tương quan trước–sau và hiệu số "
+                         "chuẩn hoá d_z; kết cục giữ dạng liên tục, không phân nhóm; người thiếu một trong hai lần đo "
                          "không vào phân tích chính"),
             "nhi_phan": ("Hiệu hai tỷ lệ ghép cặp (sau − trước) với KTC 95% Newcombe phương pháp 10 (PMID 9839354); "
                          "kiểm định McNemar tiệm cận không hiệu chỉnh liên tục, McNemar mid-p là phân tích độ nhạy "
@@ -1063,6 +1063,8 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                 ("nhieu", "Biến nhiễu được đo và căn cứ chọn (vd sơ đồ DAG)"),
                 ("hieu_chinh", "Phương pháp hiệu chỉnh (vd điểm xu hướng, khác biệt trong khác biệt) và giả định")),
         "co_mau": "chuoi", "nguon_co_mau": (),
+        # 27/12/2026: sơ đồ luồng theo TỪNG nhóm (`ve_bieu_do.MAU_SO_DO_LUONG_BIEN_THE`, TREND 2004 mục 13)
+        "mau_so_do_luong": "khong_ngau_nhien",
         # 06/12/2026 (M7, trọn vòng `cohort_quasi`, K18 STROBE 12d/14c): khuôn thuần tập của G7 chỉ nói mất theo dõi và
         # thời gian theo dõi khi phân tích sống còn (kiểm duyệt, người-năm); can thiệp có nhóm chứng đo kết cục ở MỘT
         # mốc cố định ⇒ câu của biến thể. Không có số: số người đo được ở mốc nằm ở sơ đồ luồng, mốc ở lịch đánh giá G1.
@@ -1525,15 +1527,15 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                               "theo câu hỏi"),
                 ("mo_hinh_diem_xu_huong", "Biến đưa vào mô hình điểm xu hướng (biến gây nhiễu định trước theo DAG — "
                                           "không đưa biến trung gian hay biến chỉ liên quan điều trị) và dạng mô hình"),
-                ("can_bang", "Tiêu chí cân bằng định trước sau trọng số (hiệu chuẩn hoá tuyệt đối < 0,1) và cách xử lý "
-                             "khi còn lệch"),
+                ("can_bang", "Tiêu chí cân bằng định trước sau trọng số (hiệu số trung bình chuẩn hoá tuyệt đối < 0,1) "
+                             "và cách xử lý khi còn lệch"),
                 ("chong_lan", "Kiểm tính dương/chồng lấn của điểm xu hướng, cỡ mẫu hiệu dụng và cách xử lý trọng số "
                               "cực đoan (định trước)")),
         "co_mau": "rieng", "nguon_co_mau": (_AUSTIN_2021, _FLEISS_1980),
         # hình G6: chẩn đoán trọng số (cân bằng + chồng lấn) cùng forest RD/RR — `ve_bieu_do.DANH_MUC["diem_xu_huong"]`
         "thiet_ke_hinh": "diem_xu_huong",
-        "hinh_2_g10": ("Biểu đồ cân bằng hiệp biến: hiệu chuẩn hoá tuyệt đối của từng biến trong mô hình điểm xu hướng "
-                       "trước và sau trọng số",
+        "hinh_2_g10": ("Biểu đồ cân bằng hiệp biến: hiệu số trung bình chuẩn hoá tuyệt đối của từng biến trong mô hình "
+                       "điểm xu hướng trước và sau trọng số",
                        "Mỗi hiệp biến một dòng, vòng rỗng là trước trọng số, chấm đặc là sau trọng số, đường dọc ở "
                        "ngưỡng định trước 0,1; kèm phân bố điểm xu hướng theo nhóm để kiểm chồng lấn; hiệu nguy cơ "
                        "(hoặc hiệu trung bình) có trọng số và KTC 95% trình bày ở bảng kết quả và forest theo SAP."),
@@ -1544,9 +1546,10 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         "phuong_phap_sap4": ("Trọng số nghịch đảo xác suất điều trị (IPTW) theo điểm xu hướng: điểm xu hướng ước lượng "
                              "bằng hồi quy logistic của nhóm điều trị theo các biến gây nhiễu định trước trên DAG; ước "
                              "lượng đích khai ở thiết kế (ATE: trọng số 1/e cho người điều trị và 1/(1 − e) cho người "
-                             "không điều trị; ATT: 1 và e/(1 − e)); cân bằng kiểm bằng hiệu chuẩn hoá tuyệt đối trước "
-                             "và sau trọng số, ngưỡng 0,1 (Austin 2009, PMID 19757444; Austin & Stuart 2015, PMID "
-                             "26238958), báo kèm chồng lấn điểm xu hướng và cỡ mẫu hiệu dụng Kish. Ước lượng chính là "
+                             "không điều trị; ATT: 1 và e/(1 − e)); cân bằng kiểm bằng hiệu số trung bình chuẩn "
+                             "hoá tuyệt đối trước và sau trọng số, ngưỡng 0,1 (Austin 2009, PMID 19757444; Austin & "
+                             "Stuart 2015, PMID 26238958), báo kèm chồng lấn điểm xu hướng và cỡ mẫu hiệu dụng Kish. "
+                             "Ước lượng chính là "
                              "hiệu nguy cơ có trọng số (kết cục nhị phân) hoặc hiệu trung bình có trọng số (kết cục "
                              "liên tục) kèm KTC 95% với sai số chuẩn sandwich (Lunceford & Davidian 2004, PMID "
                              "15351954); kết cục nhị phân báo kèm tỷ số nguy cơ và tỷ số chênh có trọng số. Còn lệch "

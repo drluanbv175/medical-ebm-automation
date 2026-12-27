@@ -19,7 +19,7 @@ Các bước (Austin & Stuart 2015, PMID 26238958):
      /MODEL … SCALEWEIGHT=w /CRITERIA COVB=ROBUST); KTC 95% và p theo z. Sai số chuẩn coi trọng số là cố định, không
      tính bất định của việc ước lượng điểm xu hướng — với ATE cho KTC thận trọng (Lunceford & Davidian 2004, PMID
      15351954); với ATT không có bảo đảm đó.
-  4. Cân bằng: hiệu chuẩn hoá (SMD) từng hiệp biến trước và sau trọng số — trung bình (tỷ lệ với biến 0/1) có trọng số,
+  4. Cân bằng: SMD của từng hiệp biến trước và sau trọng số — trung bình (tỷ lệ với biến 0/1) có trọng số,
      phương sai có trọng số Σw/((Σw)² − Σw²)·Σw(x − x̄)² (biến 0/1: p(1 − p)), mẫu số √((s₁² + s₀²)/2) (Austin & Stuart
      2015). |SMD| < 0,1 coi là cân bằng (Austin 2009, PMID 19757444).
   5. Chồng lấn (tính dương): khoảng điểm xu hướng chung của hai nhóm, số người nằm ngoài; cỡ mẫu hiệu dụng Kish
@@ -49,7 +49,7 @@ from typing import Any, Dict, List, Optional, Sequence
 
 UOC_LUONG = ("ATE", "ATT")
 KIEU_KET_CUC = ("lien_tuc", "nhi_phan")
-#: Austin 2009 (PMID 19757444): |hiệu chuẩn hoá| < 0,1 coi là cân bằng
+#: Austin 2009 (PMID 19757444): |SMD| < 0,1 coi là cân bằng
 SMD_NGUONG = 0.1
 #: hệ số mô hình điểm xu hướng vượt ngưỡng này coi là phân kỳ (tách hoàn toàn/gần hoàn toàn)
 BETA_PHAN_KY = 25.0
@@ -61,7 +61,8 @@ HIEU_UNG = {"lien_tuc": (("md", "identity", "hiệu trung bình"),),
 NGUON = [
     "Austin PC, Stuart EA. Stat Med 2015;34:3661-79 (PMID 26238958, doi:10.1002/sim.6607) — IPTW: trọng số, chẩn đoán "
     "cân bằng, sai số chuẩn vững",
-    "Austin PC. Stat Med 2009;28:3083-107 (PMID 19757444, doi:10.1002/sim.3697) — hiệu chuẩn hoá, ngưỡng 0,1",
+    "Austin PC. Stat Med 2009;28:3083-107 (PMID 19757444, doi:10.1002/sim.3697) — hiệu số trung bình chuẩn hoá, "
+    "ngưỡng 0,1",
     "Lunceford JK, Davidian M. Stat Med 2004;23:2937-60 (PMID 15351954, doi:10.1002/sim.1903) — sai số chuẩn IPTW "
     "bỏ qua việc ước lượng điểm xu hướng là thận trọng với ATE",
 ]
@@ -211,7 +212,7 @@ def glm_co_trong_so(t, y, w, lien_ket: str) -> Dict[str, float]:
 
 
 def smd(x, t, w) -> float:
-    """Hiệu chuẩn hoá có trọng số (Austin & Stuart 2015): biến 0/1 dùng p(1 − p), biến liên tục dùng phương sai có
+    """SMD có trọng số (Austin & Stuart 2015): biến 0/1 dùng p(1 − p), biến liên tục dùng phương sai có
     trọng số Σw/((Σw)² − Σw²)·Σw(x − x̄)². Mẫu số 0 (hằng trong cả hai nhóm) ⇒ 0."""
     np = _np()
     nhi = bool(np.all((x == 0) | (x == 1)))
@@ -324,7 +325,7 @@ def phan_tich(hang: List[Dict[str, Any]], outcome: str, nhom: str, hiep_bien: Se
         "nguon": list(NGUON), "canh_bao": canh_bao,
         "phuong_phap": (f"IPTW ({uoc_luong}) — điểm xu hướng bằng hồi quy logistic; GLM có trọng số chỉ gồm nhóm "
                         "(ước lượng biên); sai số chuẩn sandwich HC0 coi trọng số là cố định; KTC 95% và p theo z; "
-                        "cân bằng bằng hiệu chuẩn hoá có trọng số (ngưỡng 0,1)")}
+                        "cân bằng xét bằng SMD có trọng số (ngưỡng 0,1)")}
 
 
 def so_doi_chieu(kq: Dict[str, Any]) -> Dict[str, float]:

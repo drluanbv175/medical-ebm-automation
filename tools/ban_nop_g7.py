@@ -1182,7 +1182,7 @@ _COT_SAI_SO = re.compile(r"^\s*(?:SD|SE|Độ lệch chuẩn|Sai số chuẩn)\s
 #: hệ số nằm giữa −1 và 1, cả cột cùng một thang: mọi hàng cùng số chữ số lẻ. Cột OR, PR thì không, vì hàng «mỗi năm
 #: tuổi» cần nhiều chữ số lẻ hơn hàng «nam so với nữ»
 _COT_CHUAN_HOA = re.compile(r"^\s*(?:Tải|Trọng số|r thô|β hiệu chỉnh|HTMT)\b")
-_COT_HIEU_CHUAN = re.compile(r"^\s*Hiệu chuẩn hoá\b")  # «−0,017» cạnh «−0,0075» trong cùng cột ở 12 bảng cân bằng
+_COT_HIEU_CHUAN = re.compile(r"^\s*(?:SMD|Hiệu chuẩn hoá)\b")  # «−0,017» cạnh «−0,0075» trong cùng cột ở 12 bảng
 _COT_KHAC = re.compile(r"^\s*(?:n|N|p\b.*|Bậc tự do|df|Nhóm|Nguồn|Ý nghĩa.*)\s*$")
 
 

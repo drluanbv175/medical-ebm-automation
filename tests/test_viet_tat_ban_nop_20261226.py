@@ -360,7 +360,7 @@ def test_cot_he_so_chuan_hoa_cung_so_chu_so_le():
 
 
 def test_cot_hieu_chuan_hoa_cung_ba_chu_so_le():
-    ra = BN._tron_bang(["| Biến | Hiệu chuẩn hoá sau trọng số | Ước lượng |", "|---|---|---|",
+    ra = BN._tron_bang(["| Biến | SMD sau trọng số | Ước lượng |", "|---|---|---|",
                         "| Tuổi | −0,0171 | −0,0171 |", "| Corticoid | −0,0075 | −0,0075 |",
                         "| Giới | −0,0004 | 0,1 |"])
     assert [d.split("|")[2].strip() for d in ra[2:]] == ["−0,017", "−0,008", "0,000"]

@@ -287,11 +287,11 @@ from test_khung_bieu_bang_20261119 import _ngu_canh  # noqa: E402
 def test_khung_thuan_tap_bang_bien_co_thoi_gian_theo_doi_va_cot_so_thieu():
     ctx = _ngu_canh("cohort")
     khong_tg = KBB._bang_bien_co(ctx)
-    assert khong_tg is not None and "Tổng thời gian theo dõi (người-năm)" not in khong_tg.cot
+    assert khong_tg is not None and not any("Tổng thời gian theo dõi" in c for c in khong_tg.cot)
     ctx.bien["tg"] = KBB.Bien("tg", "Thời gian theo dõi (tháng)", "lien_tuc", [], "tháng")
     bang = KBB._bang_bien_co(ctx)
     assert bang.ten.startswith("Số biến cố và nguy cơ tích luỹ của kiểm soát huyết áp")
-    assert bang.cot[-1] == "Tỷ suất mới mắc /1.000 người-năm (KTC 95%)"
+    assert bang.cot[-1] == "Tỷ suất mới mắc /1.000 người–tháng (KTC 95%)"  # theo đơn vị của chính biến
     assert any("KTC: khoảng tin cậy" in g for g in bang.ghi_chu)
     dac = KBB._bang_dac_diem(ctx)
     assert dac.cot[-1] == "Số thiếu, n (%)"

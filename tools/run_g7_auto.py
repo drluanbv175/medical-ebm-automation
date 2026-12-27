@@ -2205,7 +2205,7 @@ def khoi_so_sanh_phan_nhom_g7(out_dir: Path) -> list[str]:
         cum = (" Các phân nhóm có chung cụm nên hai ước lượng không hoàn toàn độc lập, phép so sánh chỉ gần đúng."
                if s.get("chung_cum") else "")
         dien_giai = SPN.cau_dien_giai(s, (cm.get("da_so_sanh") or {}).get("alpha"))
-        ra += [f"{nhan}: {hien_so_g6(cau)}, p tương tác {SPN.chu_p(s['p'])} {NHAN_DOI_CHIEU_G6}. "
+        ra += [f"{nhan}: {hien_so_g6(cau)}, p tương tác {SPN.chu_p(s['p'])}. {NHAN_DOI_CHIEU_G6} "
                f"{CTB.hoa_dau(dien_giai)}.{cum}  ", ""]
     for x in kh.get("khong_so") or []:
         theo = f" theo `{x['bien']}`" if x.get("bien") else ""
@@ -5071,12 +5071,12 @@ def _khoi_diem_xu_huong_g6(kq: dict, nguon: str, vai: str) -> list[str]:
                   f"chỉnh theo các biến này (biến và lý do chọn theo phần phân tích đa biến của SAP đã khoá) {N}  ")
     cb = [x for x in kq.get("can_bang") or [] if isinstance(x, dict)]
     if cb:
-        ra += ["", f"*Cân bằng hiệp biến — hiệu chuẩn hoá trước và sau trọng số (ngưỡng định trước "
+        ra += ["", f"*Cân bằng hiệp biến — hiệu số trung bình chuẩn hoá (SMD) trước và sau trọng số (ngưỡng "
                    f"{_so_g6(kq.get('smd_nguong'))}):*  ", "",
-               "| Biến | Hiệu chuẩn hoá trước trọng số | Hiệu chuẩn hoá sau trọng số |", "|---|---|---|"]
+               "| Biến | SMD trước trọng số | SMD sau trọng số |", "|---|---|---|"]
         ra += [f"| `{_mot_dong(x.get('bien'), 60)}` | {_so_g6(x.get('smd_truoc'))} | {_so_g6(x.get('smd_sau'))} |"
                for x in cb]
-        ra += ["", f"Hiệu chuẩn hoá tuyệt đối lớn nhất sau trọng số = {_so_g6(kq.get('smd_max_sau'))} {N}  "]
+        ra += ["", f"SMD tuyệt đối lớn nhất sau trọng số = {_so_g6(kq.get('smd_max_sau'))} {N}  "]
     dx = kq.get("diem_xu_huong") if isinstance(kq.get("diem_xu_huong"), dict) else {}
     kc = dx.get("khoang_chung") if isinstance(dx.get("khoang_chung"), list) and len(dx["khoang_chung"]) == 2 \
         else [None, None]
@@ -5364,8 +5364,8 @@ def _khoi_truoc_sau_g6(kq: dict, nguon: str, vai: str) -> list[str]:
                f"{N}  ",
                f"Hiệu trung bình ghép cặp (sau − trước){vai}: {_so_g6(kq.get('hieu_tb'))} (95% CI "
                f"{_ci_g6(kq.get('ci_95'))}); SD của hiệu = {_so_g6(kq.get('sd_hieu'))}; t = {_so_g6(kq.get('t'))} "
-               f"(df = {_so_g6(kq.get('df'))}), p = {_p_g6(kq.get('p'))}; hiệu chuẩn hoá d_z = {_so_g6(kq.get('d_z'))} "
-               f"{N}  "]
+               f"(df = {_so_g6(kq.get('df'))}), p = {_p_g6(kq.get('p'))}; hiệu số chuẩn hoá d_z = "
+               f"{_so_g6(kq.get('d_z'))} {N}  "]
         if kq.get("tuong_quan") is not None:
             # «r = …» sau dấu hai chấm bị bộ đổi số coi là ký hiệu tiếng Anh, giữ nguyên 16 chữ số lẻ ⇒ «(r) = …»
             ra.append(f"Tương quan giữa hai lần đo (r) = {_so_g6(kq.get('tuong_quan'))} {N}  ")

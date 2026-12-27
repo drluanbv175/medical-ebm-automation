@@ -133,8 +133,8 @@
       "ma": "DPB-KHONG-TT",
       "chot": "[Đọc bài như phản biện 24/12] sAP không nêu phép so sánh thì Phương pháp nói không kiểm định tương tác",
       "tep": "tools/so_sanh_phan_nhom.py",
-      "cu": "không kiểm định tương tác\"}.get(cach or CACH_KHONG)",
-      "moi": "không kiểm định tương tác\"}.get(cach or \"\", \"; chỉ mô tả\")",
+      "cu": "giữa các phân nhóm nên không kiểm định \"\n                            \"tương tác\")",
+      "moi": "giữa các phân nhóm\")",
       "test": "tests/test_doc_bai_nhu_phan_bien_20261224.py::test_sap_khong_neu_phep_so_sanh_thi_phuong_phap_noi_khong_kiem_dinh"
     },
     {

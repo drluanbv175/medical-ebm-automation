@@ -360,7 +360,10 @@ _DAY_DU["sr_ma"] = {
     "sap": _SAP_TONG_QUAN,
 }
 _DAY_DU["diagnostic"] = {
-    "g1": {"target_condition": "Xơ hoá gan tiến triển", "intervention_or_exposure": "Chỉ số FIB-4",
+    # 27/12/2026: mục tiêu chung của khuôn («So sánh tỷ lệ kiểm soát huyết áp…») không nói về độ chính xác; trước đó K17
+    # vẫn cho qua vì tính cả bảng «Kết quả theo mục tiêu 1» là chương Mục tiêu
+    "g1": {"objectives": ["Xác định độ nhạy và độ đặc hiệu của FIB-4 trong chẩn đoán xơ hoá gan tiến triển"],
+           "target_condition": "Xơ hoá gan tiến triển", "intervention_or_exposure": "Chỉ số FIB-4",
            "recruitment_strategy": "Tuyển liên tiếp người bệnh đủ tiêu chuẩn đến khám",
            "reference_standard": "Đo độ đàn hồi gan ≥ 10 kPa",
            "blinding": "Xét nghiệm đánh giá (FIB-4) được tính trước khi có kết quả tiêu chuẩn tham chiếu; người đo "

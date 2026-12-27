@@ -261,8 +261,8 @@
    "ma": "DCN-TEN-PT",
    "chot": "[Biến cố hiếm, đề cương 24/12] cắt mất tên biến thay thế ở bảng dự kiến",
    "tep": "tools/khung_bieu_bang.py",
-   "cu": "    if s.startswith(\"Định nghĩa thay thế:\"):",
-   "moi": "    if False:",
+   "cu": " if s.startswith(\"Định nghĩa thay thế:\") else _cat_ranh_gioi_ve(s)",
+   "moi": " if False else _cat_ranh_gioi_ve(s)",
    "test": "tests/test_de_cuong_nop_doc_tay_20261224.py::test_ten_phan_tich_giu_tron_bien_thay_the"
   }
  ]
