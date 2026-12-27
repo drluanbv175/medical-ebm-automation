@@ -2068,8 +2068,6 @@ def _rct_song_con(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, An
     uống thuốc (cùng mã đề tài và chủ đề nên đọc thẳng nền G0 của gốc, `nen_g0_tu`; tiêu đề riêng `tieu_de`). Kết cục
     chính là thời gian đến lần ngừng thuốc hạ áp đầu tiên trong 12 tháng; phân tích chính là hồi quy Cox hiệu chỉnh
     tuổi, giới. Mọi số liệu là MÔ PHỎNG."""
-    from gia_lap_dinh_ky import _TUAN_THU_DE_CUONG  # noqa: PLC0415 — tránh nhập vòng
-
     p = RCT_SONG_CON
     sc = _sao(rct, id_test="rct_song_con", goc="rct_nhi_phan", nen_g0_tu="rct_nhi_phan",
               mo_ta="RCT song song hai nhánh, kết cục chính là thời gian đến biến cố (Cox, HR)",
@@ -2110,7 +2108,8 @@ def _rct_song_con(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, An
             ("1", "tỷ lệ kiểm soát huyết áp tại tháng 12", "ket_cuc_phu", "kiem_soat_t12", "nhi_phan", "C3",
              "đo huyết áp chuẩn hoá", "SAP §2 kết cục phụ"),
             ("1", "tuân thủ đề cương", "tuan_thu_de_cuong", "tuan_thu_de_cuong", "nhi_phan", "C4",
-             _TUAN_THU_DE_CUONG, "SAP §9 phân tích theo đề cương"),
+             "Tuân thủ đề cương: nhận ≥ 80% số lần can thiệp theo kế hoạch của nhánh phân bổ và không vi phạm đề cương "
+             "chính", "SAP §9 phân tích theo đề cương"),
             ("1", "tuổi", "hiep_bien", "tuoi", "lien_tuc", "A1", "phiếu", "SAP §5 hiệp biến"),
             ("1", "giới", "hiep_bien", "gioi", "nhi_phan", "A2", "phiếu", "SAP §5 hiệp biến"),
             ("1", "biến cố bất lợi (tổn hại)", "ton_hai", "bien_co_bat_loi", "nhi_phan", "S1", "phiếu biến cố",

@@ -2403,8 +2403,8 @@ def ket_qua_tom_tat_g7(kq6: Any, bien_the: str = "") -> str:
     if not cau:
         return O_CHO_TOM_TAT
     # bài sống còn: số người có biến cố của từng nhóm, trước câu khác cũng mang hai nhóm (RMST khi nguy cơ không tỷ lệ)
-    dau = "" if cau.startswith("Tỷ lệ ") else "".join(kq6.get("ty_le_chinh") or []) or _hai_nhom_song_con_g7(
-        kq6.get("tom_tat_g6")) or next(
+    dau = "" if cau.startswith("Tỷ lệ ") else "".join(kq6.get("ty_le_chinh") or []) or "".join(
+        kq6.get("hai_nhom_song_con") or []) or next(
         (d for d in kq6.get("s3") or [] if NHAN_DOI_CHIEU_G6 in d and _CAU_HAI_NHOM.match(d)), "")
     return f"{dau.replace(NHAN_DOI_CHIEU_G6, '').strip()}. {cau}" if dau else cau
 
@@ -8074,7 +8074,8 @@ def dung_ket_qua_tu_g6(g6: dict, tu_dien: Optional[list] = None, dac_ta_chinh: O
            "tom_tat_g6": tt, "van_ban_g6": g6.get("van_ban") or "",
            "nhan_nhom": nhan_nhom, "bang1_theo_benh": theo_benh, "chinh": _loai_uoc_luong_chinh_g7(tt, chinh)}
     hang_chinh = hang_uoc_luong_chinh_g7(tt, ket["chinh"])
-    lech = kiem_so_trich_g6("\n".join(s1 + s2 + s3 + s5 + hang_chinh), g6.get("van_ban") or "")
+    hai_nhom = [d for d in [_hai_nhom_song_con_g7(tt)] if d]
+    lech = kiem_so_trich_g6("\n".join(s1 + s2 + s3 + s5 + hang_chinh + hai_nhom), g6.get("van_ban") or "")
     if lech:
         return {"da_dung": False, "ly_do": f"tự kiểm: số không có nguyên văn trong {nguon}: {', '.join(lech[:6])} "
                                            "— bỏ bản nháp, giữ khung [CẦN KẾT QUẢ THẬT]"}
@@ -8083,6 +8084,7 @@ def dung_ket_qua_tu_g6(g6: dict, tu_dien: Optional[list] = None, dac_ta_chinh: O
     nhan_s2 = {g: g for g in t1["n_per_group"]} if theo_benh else nhan_nhom
     ket["s2"], ket["s3"] = gan_ten_nhom(hien_so_g6(s2), nhan_s2), gan_ten_nhom(hien_so_g6(s3), nhan_nhom)
     ket["bang_chinh"] = gan_ten_nhom(hien_so_g6(hang_chinh), nhan_nhom)
+    ket["hai_nhom_song_con"] = gan_ten_nhom(hien_so_g6(hai_nhom), nhan_nhom)
     for k in ("s1", "s5", "s5_phu"):
         ket[k] = hien_so_g6(ket[k])
     return ket
@@ -15171,7 +15173,7 @@ def main() -> None:
         ket_qua_g6["ty_le_chinh"] = ty_le_ket_cuc_chinh_g7(out_dir, ket_qua_g6.get("tom_tat_g6"))
         co_nguoi = _muc_co_nguoi_g7(ket_qua_g6.get("tom_tat_g6"))
         for khoa in ("s1", "s2", "s3", "s4", "s5", "phan_nhom", "mo_ta", "tuyen_chon_sap", "ton_hai", "bang_chinh",
-                     "ty_le_chinh"):
+                     "ty_le_chinh", "hai_nhom_song_con"):
             ket_qua_g6[khoa] = gan_ten_bien(ket_qua_g6.get(khoa), nhan_bien, bang1 if khoa == "s2" else None, co_nguoi)
         if ket_qua_g6.get("s5"):
             ket_qua_g6["s5"] = [*cau_doi_chieu_do_nhay_g7(out_dir, study, nhan_bien), *ket_qua_g6["s5"]]

@@ -717,9 +717,81 @@
    "ma": "SD12-TOM-TAT",
    "chot": "Tóm tắt không có số người có biến cố",
    "tep": "tools/run_g7_auto.py",
-   "cu": "or _hai_nhom_song_con_g7(\n        kq6.get(\"tom_tat_g6\")) or next(",
+   "cu": "or \"\".join(\n        kq6.get(\"hai_nhom_song_con\") or []) or next(",
    "moi": "or next(",
    "test": "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py::test_tom_tat_co_so_nguoi_co_bien_co_cua_tung_nhom"
+  },
+  {
+   "ma": "SD12-TOM-TAT-DAU-IN",
+   "chot": "dấu máy và số chưa làm tròn lọt vào Tóm tắt",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    ket[\"hai_nhom_song_con\"] = gan_ten_nhom(hien_so_g6(hai_nhom), nhan_nhom)",
+   "moi": "    ket[\"hai_nhom_song_con\"] = gan_ten_nhom(hai_nhom, nhan_nhom)",
+   "test": "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py::test_tom_tat_co_so_nguoi_co_bien_co_cua_tung_nhom"
+  },
+  {
+   "ma": "SD12-TOM-TAT-TU-KIEM",
+   "chot": "câu hai nhóm ở Tóm tắt không qua tự kiểm số",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "s1 + s2 + s3 + s5 + hang_chinh + hai_nhom)",
+   "moi": "s1 + s2 + s3 + s5 + hang_chinh)",
+   "test": "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py::test_cau_hai_nhom_cung_qua_tu_kiem_so"
+  },
+  {
+   "ma": "SD12-OR-TUNG-PT",
+   "chot": "OR thô đứng cạnh RR ở kết cục phụ của bài có kết cục chính là số đo",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        rr = rr_chinh or any(_BANG_RR.match(d) for d in k)",
+   "moi": "        rr = rr_chinh",
+   "test": "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py::test_or_tho_xet_theo_tung_phan_tich"
+  },
+  {
+   "ma": "SD12-OR-BANG",
+   "chot": "phân tích lấy OR làm thước đo bị bỏ OR thô",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "(?:RR|PR) hiệu chỉnh \\|\")",
+   "moi": "(?:RR|PR|OR) hiệu chỉnh \\|\")",
+   "test": "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py::test_or_tho_xet_theo_tung_phan_tich"
+  },
+  {
+   "ma": "SD12-CON-TRO",
+   "chot": "tên kết cục đứng hai lần vì mang theo tên cột",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    d = BH.CON_TRO_BIEN.sub(\"\", d)\n    m = _TIEU_DE_PT.match(d)",
+   "moi": "    m = _TIEU_DE_PT.match(d)",
+   "test": "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py::test_ten_ket_cuc_khong_mang_ten_cot"
+  },
+  {
+   "ma": "SD12-CON-TRO-TEN",
+   "chot": "tên phân tích trên hình mang tên cột",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "_NGOAC_DOI_CHIEU.sub(\"\", CON_TRO_BIEN.sub(\"\", ten))",
+   "moi": "_NGOAC_DOI_CHIEU.sub(\"\", ten)",
+   "test": "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py::test_tieu_de_phan_tich_khong_mang_ten_cot"
+  },
+  {
+   "ma": "SD12-TEN-HINH",
+   "chot": "tên hình nói hai lần cùng một điều",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "    if not so_doan_mo_ta and len(cum) == 2 and _da_noi_lai(*cum):",
+   "moi": "    if False:",
+   "test": "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py::test_ten_hinh_khong_noi_hai_lan"
+  },
+  {
+   "ma": "SD12-TEN-HINH-SO",
+   "chot": "tên phân tích khác ngưỡng vẫn bị coi là đã nói lại",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "{x for x in a if x[0].isdigit()} <= b and len(a & b)",
+   "moi": "len(a & b)",
+   "test": "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py::test_ten_hinh_khong_noi_hai_lan"
+  },
+  {
+   "ma": "SD12-TEN-HINH-NGUONG",
+   "chot": "tên phân tích có ý riêng bị bỏ khỏi tên hình",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "len(a & b) >= 0.8 * len(a)",
+   "moi": "len(a & b) >= 0.5 * len(a)",
+   "test": "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py::test_ten_hinh_khong_noi_hai_lan"
   },
   {
    "ma": "SD12-CANH-TRANH",

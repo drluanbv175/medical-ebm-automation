@@ -82,10 +82,20 @@ def _chu_de(mo_ta: str) -> str:
     return re.split(r": | — | \+ | \(", mo_ta, maxsplit=1)[0].strip()
 
 
+def _da_noi_lai(dau: str, sau: str) -> bool:
+    """Vế sau gạch ngang nói lại vế trước: đủ mọi con số và từ bốn phần năm số từ của nó."""
+    a, b = (set(re.findall(r"\w+(?:/\w+)?", x.casefold())) for x in (dau, sau))
+    return len(a) >= 5 and {x for x in a if x[0].isdigit()} <= b and len(a & b) >= 0.8 * len(a)
+
+
 def ten_hinh(ten: str, so_doan_mo_ta: int = 0) -> str:
     """Tên hình của bài. `so_doan_mo_ta` > 0: hình của phân tích chính; bấy nhiêu cụm đầu (ngăn bằng « — ») là tên phân
-    tích trong đặc tả và không thuộc tên hình, trừ khi phần sau chỉ nêu loại biểu đồ."""
+    tích trong đặc tả và không thuộc tên hình, trừ khi phần sau chỉ nêu loại biểu đồ. Hình của phân tích khác giữ tên
+    phân tích, trừ khi phần sau đã nói đủ (27/12/2026: «Tỷ lệ người đạt … dưới 140 mmHg tại tháng 6 — Tỷ lệ đạt … tháng
+    6 dưới 140 mmHg theo nhóm phân bổ»)."""
     cum = ten.split(" — ")
+    if not so_doan_mo_ta and len(cum) == 2 and _da_noi_lai(*cum):
+        ten = cum[1]
     dau, sau = " — ".join(cum[:so_doan_mo_ta]), " — ".join(cum[so_doan_mo_ta:])
     if so_doan_mo_ta and sau:
         ten, chu_de = sau, QD.ha_chu_dau(_chu_de(dau))
@@ -315,6 +325,11 @@ def dau_ngoai_ngoac(ten: str, dau: str) -> List[int]:
     return ra
 
 
+#: «…, biến `kiem_soat_t12`» trong lời tả phân tích trỏ tới cột dữ liệu. Đổi mã sang nhãn thì tên kết cục đứng hai lần:
+#: «Tỷ lệ kiểm soát huyết áp tại tháng 12, biến kiểm soát huyết áp tháng 12» (27/12/2026, đọc bài sống còn)
+CON_TRO_BIEN = re.compile(r"(?:,| —) biến `[A-Za-z_]\w*`(?:, `[A-Za-z_]\w*`)*(?=\s*(?:$|[—;.:(]|\*\*))")
+
+
 def ten_gon_pt(ten: str, dai: int = 120, tran: int = 180) -> str:
     """Tên một phân tích ở bản gửi tạp chí. 27/12/2026: lời tả trong đặc tả là cả một điều khoản của kế hoạch phân tích,
     có bảng mang tên 1.500 ký tự lặp ba lần. Bỏ ngoặc đối chiếu; dài quá `dai` thì giữ phần trước dấu chấm phẩy đầu và
@@ -324,7 +339,7 @@ def ten_gon_pt(ten: str, dai: int = 120, tran: int = 180) -> str:
     một phân tích phụ ra bản gửi mà không còn chữ «thăm dò»)."""
     if nhan := _NHAN_SAU_TEN.search(ten):
         return ten_gon_pt(ten[:nhan.start()], dai, tran) + nhan[0]
-    goc = _NGOAC_DOI_CHIEU.sub("", ten)
+    goc = _NGOAC_DOI_CHIEU.sub("", CON_TRO_BIEN.sub("", ten))
     ten = _SO_BANG_DU_KIEN.sub("", goc)
     ten = ten if ten == goc else CTB.hoa_dau(ten)
     # «phòng khám theo dõi chính = 1 (nội tiết)»: mã của mức chỉ có nghĩa với người nhập liệu

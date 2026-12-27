@@ -390,6 +390,7 @@ def _lam_sach_dong(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) -> 
         d = mau.sub("", d)
     for mau, chu in _DOI_CHU_HE:
         d = mau.sub(chu, d)
+    d = BH.CON_TRO_BIEN.sub("", d)
     m = _TIEU_DE_PT.match(d)
     if m:
         ten = _MUC_CHUAN.sub("", f"{_bo_so_muc(_doi_khoi_ten_may(BH.ten_gon_pt(m[2]), nhan, nhom))}**")
@@ -501,6 +502,8 @@ _THUAT_NGU = (
 #: thử nghiệm và thuần tập có tỷ số nguy cơ là ước lượng chính: tỷ số chênh thô của bảng 2×2 không phải thước đo SAP
 #: chốt, đứng cạnh RR làm người đọc nhầm (RR thô đã có ở bảng riêng)
 _OR_THO = re.compile(r"^Ước lượng thô(?:[^:(]*)\([^)]*\): OR = ")
+#: hàng đầu của bảng RR hoặc PR: phân tích này lấy tỷ số nguy cơ (tỷ số tỷ lệ hiện mắc) làm thước đo
+_BANG_RR = re.compile(r"^\|[^|]*\| (?:RR|PR) hiệu chỉnh \|")
 _MD_THO = re.compile(r"^(Hiệu số trung bình thô([^:]*): MD = -?[\d.]+(?:,\d+)?(?: \((?:95% CI|KTC 95%) [^()]*\))?)\s*$")
 _PHEP_KIEM = re.compile(r"^Ước lượng của phép kiểm \([^:]*ngược chiều MD thô ở trên\): (.*?)\s*$", re.I)
 _MD_KTC = re.compile(r"^MD\s*=\s*(-?[\d.]+(?:,\d+)?) \((?:95% ?CI|KTC 95%) (-?[\d.]+(?:,\d+)?)\s*(?:–|đến)\s*"
@@ -2398,6 +2401,8 @@ def _dong_tac_hai_cum(d: str) -> str:
 def _gon_so_sanh_tho(dong: List[str], rr_chinh: bool) -> List[str]:
     """Khối so sánh thô của phần Kết quả viết như bài báo: một chiều duy nhất cho hiệu số trung bình (kèm KTC), bỏ tỷ số
     chênh thô khi ước lượng chính là tỷ số nguy cơ, và tác hại chỉ để số người, tỷ lệ, hiệu số nguy cơ (mô tả).
+    `rr_chinh`: kết cục chính của bài dùng tỷ số nguy cơ. Phân tích khác xét theo bảng của chính nó (27/12/2026: bài có
+    kết cục chính là số đo hoặc thời gian đến biến cố in OR 1,75 cạnh RR 1,36 của cùng một kết cục phụ).
 
     23/12/2026 (đọc như phản biện): «MD = -9,42» đứng cạnh «MD=9,420 (KTC 95% 5,673–13,167), ngược chiều MD thô ở trên»;
     bảng tác hại in «OR hiệu chỉnh» của mô hình không có hiệp biến nào trong khi phương pháp nói chỉ mô tả."""
@@ -2418,8 +2423,9 @@ def _gon_so_sanh_tho(dong: List[str], rr_chinh: bool) -> List[str]:
         elif any(_UOC_LUONG_CUM.match(d) for d in k):
             k = [_goi_ten_cum(d) for d in k if not (_DOC_LAP.search(d) and not d.startswith("[")
                                                     or rr_chinh and _OR_CUM.match(d))]
+        rr = rr_chinh or any(_BANG_RR.match(d) for d in k)
         for d in k:
-            if rr_chinh and _OR_THO.match(d):
+            if rr and _OR_THO.match(d):
                 continue
             m = _PHEP_KIEM.match(d)
             j = next((i for i in range(len(ra) - 1, max(len(ra) - 4, -1), -1) if _MD_THO.match(ra[i])), None)

@@ -1629,8 +1629,8 @@
    "ma": "DT27-TOM-TAT-TY-LE-TRUOC",
    "chot": "[Diễn tập phân tích và bản thảo 27/12] đã có câu tỷ lệ của kết cục chính thì không thêm câu từng nhóm",
    "tep": "tools/run_g7_auto.py",
-   "cu": "\"\".join(kq6.get(\"ty_le_chinh\") or []) or _hai_nhom_song_con_g7(",
-   "moi": "\"\" or _hai_nhom_song_con_g7(",
+   "cu": "\"\".join(kq6.get(\"ty_le_chinh\") or []) or \"\".join(\n",
+   "moi": "\"\" or \"\".join(\n",
    "test": "tests/test_dien_tap_ban_thao_20261227.py::test_tom_tat_da_co_cau_ty_le_cua_ket_cuc_chinh_thi_khong_them_cau_tung_nhom"
   },
   {

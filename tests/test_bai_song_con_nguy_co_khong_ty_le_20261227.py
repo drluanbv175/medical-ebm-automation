@@ -14,7 +14,9 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
 import ban_nop_g7 as BN  # noqa: E402
+import bang_hinh_ban_nop as BH  # noqa: E402
 import cong_song as CS  # noqa: E402
+import quet_dien_sai_kieu as QDS  # noqa: E402
 import run_g7_auto as G7  # noqa: E402
 import viet_tat_ban_nop as VT  # noqa: E402
 
@@ -141,9 +143,26 @@ def test_hiep_bien_nhieu_cot_chi_bao_ke_mot_lan():
 
 
 # ───────────────────────────── Tóm tắt ─────────────────────────────
+def _ket_qua(tt: dict) -> dict:
+    """Kết quả dựng đúng đường của máy: tóm tắt G6, tự kiểm số, rồi đổi dấu in. Phép thử không đổi dấu in hộ: bản đầu tự
+    gọi `hien_so_g6` nên vẫn xanh trong khi bài diễn tập in «0.49479⟦%⟧» ở Tóm tắt."""
+    tt = {"n_total": 200, "missing_data": {"n_total": 200, "n_complete_cases": 200, "pct_complete": 100.0}, **tt}
+    return G7.dung_ket_qua_tu_g6({"hop_le": True, "tom_tat": tt, "nguon": "G6_analysis_summary.json",
+                                  "van_ban": json.dumps(tt)}, None, {"time": "thang", "event": "bien_co"})
+
+
 def _tom_tat(tt: dict) -> str:
-    s3 = G7._khoi_uoc_luong_g6(tt, "G6_analysis_summary.json", "G6", chinh="cox", nhan=CHINH)
-    return _sach([G7.ket_qua_tom_tat_g7({"s3": s3, "chinh": "cox", "tom_tat_g6": tt})])
+    kq = _ket_qua(tt)
+    assert kq["da_dung"], kq.get("ly_do")
+    cau = G7.ket_qua_tom_tat_g7(kq)
+    assert QDS.quet(cau) == [], "câu Tóm tắt không còn dấu máy, số chưa làm tròn, dấu chấm thập phân"
+    return BN._lam_sach_dong(cau, NHAN, NHOM)
+
+
+def test_cau_hai_nhom_cung_qua_tu_kiem_so(monkeypatch):
+    monkeypatch.setattr(G7, "_hai_nhom_song_con_g7", lambda tt: "Số người có biến cố — nhóm `0`: 77/101")
+    kq = _ket_qua(TOM_TAT)
+    assert not kq["da_dung"] and "77" in kq["ly_do"], "số không có trong G6 thì bỏ bản nháp"
 
 
 def test_tom_tat_co_so_nguoi_co_bien_co_cua_tung_nhom():
@@ -167,6 +186,50 @@ def test_khong_co_nguy_co_tich_luy_thi_chi_dem_nguoi():
     tt = copy.deepcopy(TOM_TAT)
     tt["kaplan_meier"].pop("nguy_co_tich_luy")
     assert G7._hai_nhom_song_con_g7(tt) == "Số người có biến cố — nhóm `0`: 52/101; nhóm `1`: 38/99"
+
+
+# ───────────────────────────── kết cục phụ nhị phân, tên phân tích, tên hình ─────────────────────────────
+OR_THO = "Ước lượng thô (nhóm tin nhắn so với nhóm chứng): OR = 1,75 (KTC 95% 1,25–2,45)"
+RD_THO = "Hiệu số nguy cơ thô (nhóm tin nhắn − nhóm chứng): RD = 0,135 (KTC 95% 0,055–0,214)"
+
+
+@pytest.mark.parametrize("dau_bang, con_or", [
+    ("| Biến | RR hiệu chỉnh | KTC 95% | p |", False), ("| Biến | PR hiệu chỉnh | 95% CI | p |", False),
+    ("| Biến | OR hiệu chỉnh | KTC 95% | p |", True), ("| Biến | β | KTC 95% | p |", True)])
+def test_or_tho_xet_theo_tung_phan_tich(dau_bang, con_or):
+    """SAP hứa RR cho kết cục phụ thì OR 1,75 không đứng cạnh RR 1,36; khối khác của bài không bị ảnh hưởng."""
+    khoi = ["**Tỷ lệ đạt đích** (n = 630)", "Nhóm chứng: 94/276; nhóm tin nhắn: 143/301.", OR_THO, RD_THO, dau_bang]
+    ra = BN._gon_so_sanh_tho([*khoi, "**Kết cục khác** (n = 630)", OR_THO], False)
+    assert (OR_THO in ra[:5]) is con_or and RD_THO in ra and ra[-1] == OR_THO
+
+
+@pytest.mark.parametrize("dong, sach", [
+    ("tỷ lệ kiểm soát tại tháng 12, biến `kiem_soat`", "tỷ lệ kiểm soát tại tháng 12"),
+    ("tỷ lệ kiểm soát tại tháng 12, biến `kiem_soat` (RR = 1,20)", "tỷ lệ kiểm soát tại tháng 12 (RR = 1,20)"),
+    ("Hai chỉ số — biến `a_1`, `b_2`; thăm dò", "Hai chỉ số; thăm dò"),
+    ("theo trình tự (biến `nhom`), cùng mô hình", "theo trình tự (biến nhóm phân bổ), cùng mô hình"),
+    ("hai nhóm, biến `nhom` có hai mức", "hai nhóm, biến nhóm phân bổ có hai mức")])
+def test_ten_ket_cuc_khong_mang_ten_cot(dong, sach):
+    """Đặc tả viết «…, biến `ten_cot`» để trỏ tới dữ liệu; đổi mã sang nhãn thì tên kết cục đứng hai lần."""
+    assert BN._lam_sach_dong(dong, NHAN, NHOM) == sach
+
+
+def test_tieu_de_phan_tich_khong_mang_ten_cot():
+    de = "**`KP_1`** (SAP §2) — Tỷ lệ kiểm soát tại tháng 12, biến `kiem_soat` — _Phân tích thăm dò: p chưa hiệu chỉnh_"
+    ra = BN._lam_sach_dong(f"{de} — `G6_KP_1_analysis_summary.json` (N = 90)", NHAN, NHOM)
+    assert "Tỷ lệ kiểm soát tại tháng 12" in ra and "biến" not in ra and "thăm dò" in ra
+    assert BN.ten_phan_tich_gon("Tỷ lệ kiểm soát tại tháng 12, biến `kiem_soat`") == "Tỷ lệ kiểm soát tại tháng 12"
+
+
+@pytest.mark.parametrize("ten, ra", [
+    ("Tỷ lệ người đạt huyết áp dưới 140 mmHg tại tháng 6 — Tỷ lệ đạt huyết áp tháng 6 dưới 140 mmHg theo nhóm",
+     "Tỷ lệ đạt huyết áp tháng 6 dưới 140 mmHg theo nhóm"),
+    ("Tỷ lệ đạt huyết áp dưới 130 mmHg tháng 6 — Tỷ lệ đạt huyết áp tháng 6 dưới 140 mmHg theo nhóm", None),
+    ("So sánh thô hai nhóm — Phân bố huyết áp tháng 6 theo nhóm", None),
+    ("Phân tích theo đề cương của huyết áp tháng 6 — Phân bố huyết áp tháng 6 theo nhóm", None)])
+def test_ten_hinh_khong_noi_hai_lan(ten, ra):
+    """Vế sau nói lại đủ vế trước thì giữ vế sau; khác một con số hoặc vế trước có ý riêng thì giữ nguyên."""
+    assert BH.ten_hinh(ten) == (ra or ten)
 
 
 # ───────────────────────────── cỡ mẫu, can thiệp, chữ viết tắt ─────────────────────────────
