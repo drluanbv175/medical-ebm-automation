@@ -2272,6 +2272,14 @@
    "cu": "if not str(loc or \"\").strip() or not hang:",
    "moi": "if not re.fullmatch(r\"\\s*\\w+\\s*==\\s*\\S+\\s*\", str(loc or \"\")) or not hang:",
    "test": "tests/test_sager_2016_20261226.py::test_dem_theo_dung_bo_loc_cua_g6"
+  },
+  {
+   "ma": "SG-DOT-DONG-DUYET",
+   "chot": "[Đợt chuẩn 27/12] câu cảnh báo nói đúng dòng «duyet» trong sổ, không mời duyệt lại việc bác sĩ đã quyết",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "còn dự thảo ({dot['duyet']}) — chỉ cảnh báo",
+   "moi": "còn dự thảo (chờ bác sĩ duyệt) — chỉ cảnh báo",
+   "test": "tests/test_sager_2016_20261226.py::test_cau_canh_bao_noi_dung_dong_quyet_trong_so"
   }
  ]
 }

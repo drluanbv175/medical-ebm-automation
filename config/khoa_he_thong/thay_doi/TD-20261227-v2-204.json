@@ -1,0 +1,23 @@
+{
+ "ma": "TD-20261227-v2-204",
+ "phien_ban": 2,
+ "luc": "2026-12-27T03:28:06Z",
+ "ly_do": "Câu cảnh báo của đợt chuẩn còn dự thảo viết cứng «chờ bác sĩ duyệt», nên vẫn mời duyệt sau khi bác sĩ đã quyết ngày 27/12/2026 «Giữ cảnh báo» cho SAGER 2016. Nay câu lấy dòng duyet của sổ đợt chuẩn; mức chặn không đổi",
+ "tep": [
+  "tools/kiem_chuan_de_cuong_theo_muc.py",
+  "config/dot_chuan_cong.json",
+  "config/dot_bien/sager-2016-20261226.json",
+  "tests/test_sager_2016_20261226.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "55466362"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

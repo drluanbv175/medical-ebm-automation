@@ -1920,6 +1920,7 @@
   "tests/test_sager_2016_20261226.py::test_bo_doc_bang_goc_khong_doan": 1.6,
   "tests/test_sager_2016_20261226.py::test_cau_bai_bao_gan_dung_hoac_du_y": 2.5,
   "tests/test_sager_2016_20261226.py::test_cau_ban_luan_khong_noi_qua_dieu_g6_da_lam": 1.7,
+  "tests/test_sager_2016_20261226.py::test_cau_canh_bao_noi_dung_dong_quyet_trong_so": 2.8,
   "tests/test_sager_2016_20261226.py::test_cau_de_cuong_gan_dung_hoac_du_y": 2.9,
   "tests/test_sager_2016_20261226.py::test_cau_gioi_tinh_o_gioi_thieu_khong_thanh_muc_tieu_cua_de_tai": 2.2,
   "tests/test_sager_2016_20261226.py::test_cau_muc_tieu_theo_gioi_khong_doi_loai_muc_tieu_cua_de_tai": 2.5,
