@@ -1,0 +1,34 @@
+{
+ "ma": "TD-20261227-v2-208",
+ "phien_ban": 2,
+ "luc": "2026-12-27T05:16:18Z",
+ "ly_do": "Bản ghi từ mọi nguồn giữ số mũ («10⁹/L», «¹⁸F-FDG»); hàm bỏ thẻ không còn coi «<90 and >» là thẻ nên không xoá ngưỡng số; khuôn dashboard nhúng chép lại từ bản chuẩn của repo gốc",
+ "tep": [
+  "app/utils/text.py",
+  "app/clinical_scores/verified.py",
+  "app/services/normalization.py",
+  "app/sources/guideline_lanes.py",
+  "app/sources/rss_feed.py",
+  "app/social/content.py",
+  "app/dashboard/main.py",
+  "app/utils/so_mu.py",
+  "tools/so_mu.py",
+  "tools/kiem_noi_dung_trich_dan.py",
+  "dashboard_mockups/templates/evidence-workbench-template.html",
+  "dashboard_mockups/templates/dark-analyst-template.html",
+  "config/dot_bien/so-mu-trinh-bay-20261227.json",
+  "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py",
+  "tests/test_text_workflow_20260905_vong22_any_tag_clinical_threshold.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "98f7860b"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

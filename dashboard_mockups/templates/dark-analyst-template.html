@@ -158,11 +158,12 @@
   .gate .g{font-size:10px;color:var(--muted);line-height:1.4;margin-top:1px}
   .qtrace{display:flex;flex-direction:column;border-top:1px solid var(--line)}
   .qtrace .row{display:grid;grid-template-columns:74px minmax(0,1fr) 118px;gap:9px;align-items:start;border-bottom:1px solid var(--line);padding:7px 0}
+  .qtrace .row>*{min-width:0;overflow-wrap:anywhere}
   .qtrace .id{font-family:var(--mono);font-size:9.5px;color:var(--faint)}
   .qtrace .name{font-size:11px;color:var(--ink);font-weight:600;line-height:1.35}
   .qtrace .srcx{font-size:10px;color:var(--muted);line-height:1.4;margin-top:2px}
-  .qtrace .ok2{font-size:9.5px;font-weight:800;color:var(--g-high);white-space:nowrap}
-  .qtrace .need2{font-size:9.5px;font-weight:800;color:var(--g-vlow);white-space:nowrap}
+  .qtrace .ok2{font-size:9.5px;font-weight:800;color:var(--g-high);line-height:1.4;min-width:0;overflow-wrap:anywhere}
+  .qtrace .need2{font-size:9.5px;font-weight:800;color:var(--g-vlow);line-height:1.4;min-width:0;overflow-wrap:anywhere}
 
   /* Clinical Quick View band */
   .qv{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
@@ -171,9 +172,11 @@
   .qvc.concl .h{color:var(--cyan)} .qvc.do .h{color:var(--apply)} .qvc.dont .h{color:var(--notyet)} .qvc.flag .h{color:var(--danger)}
   .qvc p{font-size:11px;color:var(--ink-2);line-height:1.45}
   .qvc ul{list-style:none;display:flex;flex-direction:column;gap:3px}
-  .qvc li{font-size:10.5px;color:var(--ink-2);display:flex;gap:6px;line-height:1.4}
-  .qvc li::before{content:"▪";color:var(--faint);flex-shrink:0}
-  .qvc.flag li::before{content:"⚑";color:var(--danger)}
+  /* Dấu đầu dòng đặt tuyệt đối: li KHÔNG dùng flex, vì flex tách mỗi cụm <strong> thành một cột riêng và câu vỡ nát (23/12/2026). */
+  .qvc li{font-size:10.5px;color:var(--ink-2);line-height:1.45}
+  .qvc>ul>li{position:relative;padding-left:14px}
+  .qvc>ul>li::before{content:"▪";color:var(--faint);position:absolute;left:0;top:0}
+  .qvc.flag>ul>li::before{content:"⚑";color:var(--danger)}
 
   .main{flex:1;overflow:auto;padding:0 0 40px}
   .lead{display:flex;align-items:center;gap:10px;padding:10px 16px;font-size:11px;color:var(--muted)}
@@ -222,8 +225,27 @@
   .effect{font-family:var(--mono);font-weight:700}.effect.fav{color:var(--g-high)}.effect.harm{color:var(--g-vlow)}.effect.ns{color:var(--ink-2)}
   .ci{color:var(--faint);font-family:var(--mono);font-size:10px}
   .efftx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:240px;margin-top:2px;font-size:10px;line-height:1.3;color:var(--muted);white-space:normal}
+  /* Ô hiệu số (23/12/2026): bề ngang cố định theo màn hình, chữ được xuống dòng. Câu kết quả không kèm ước lượng điểm in chữ thường, tối
+     đa 5 dòng; đủ chữ ở tooltip và khung chi tiết. Trước đó ô này thừa kế nowrap nên một câu dài kéo bảng rộng tới 17.886 px. */
+  .effcell{width:clamp(150px,18vw,280px);white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+  .effcell .efftx{max-width:none}
+  /* Bề ngang cột đặt trước (table-layout:fixed): nếu để trình duyệt tự chia, máy có phông chữ rộng hơn (Linux, Windows thiếu phông)
+     vẫn đẩy bảng tràn 210 px dù ô hiệu số đã cắt dòng. Cột ẩn ở màn hẹp đặt bề ngang 0, KHÔNG display:none, vì hàng chi tiết có
+     colspan=7 sẽ sinh lại cột trống. */
+  .bangcc{table-layout:fixed}
+  .bangcc>thead>tr>th{padding:8px 10px;white-space:normal;line-height:1.25;vertical-align:bottom}
+  .bangcc .main-row>td{padding:9px 10px;overflow-wrap:anywhere}
+  .bangcc>thead>tr>th:nth-child(1){width:34px}.bangcc :is(thead th,.main-row>td):nth-child(1){padding:9px 0 9px 14px}
+  .bangcc>thead>tr>th:nth-child(3){width:124px}.bangcc>thead>tr>th:nth-child(4){width:132px}
+  .bangcc>thead>tr>th:nth-child(5){width:clamp(160px,19vw,290px)}.bangcc .effcell{width:auto}
+  .bangcc>thead>tr>th:nth-child(6){width:122px}.bangcc>thead>tr>th:nth-child(7){width:108px}
+  .bangcc .ttl{max-width:none}.bangcc .robnote{max-width:100%}.bangcc .robmini{flex-wrap:wrap}
+  .bangcc :is(.badge,.dec,.grade){white-space:normal;line-height:1.25;border-radius:9px}.bangcc .d,.bangcc .grade .pips{flex:none}
+  .eml{font-size:10px;font-weight:600;color:var(--muted)}
+  .effchu{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;font-size:11px;line-height:1.4;color:var(--ink-2)}
+  .effdoan{margin-top:3px;font-size:12px;line-height:1.5;color:var(--ink-2)}
   .efftext{margin:-4px 0 12px;font-size:11.5px;line-height:1.5;color:var(--ink-2);white-space:pre-line}
-  .flag{font-size:9px;font-weight:700;color:var(--g-low);border:1px solid rgba(251,146,60,.35);background:rgba(251,146,60,.1);border-radius:4px;padding:1px 5px;margin-left:6px}
+  span.flag{font-size:9px;font-weight:700;color:var(--g-low);border:1px solid rgba(251,146,60,.35);background:rgba(251,146,60,.1);border-radius:4px;padding:1px 5px;margin-left:6px}
   .robmini{display:flex;gap:3px}.robmini i{width:11px;height:11px;border-radius:50%}
   .rl{background:var(--g-high)}.rs{background:var(--g-mod)}.rh{background:var(--g-vlow)}
   .robnote{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--muted);max-width:150px}
@@ -286,6 +308,15 @@
     .qual-grid{grid-template-columns:1fr}
     .qtrace .row{grid-template-columns:1fr}
   }
+  @media (max-width:900px){
+    .bangcc :is(thead th,.main-row>td):is(:nth-child(4),:nth-child(7)){width:0;padding:0;font-size:0;overflow:hidden}
+    .bangcc .main-row>td:is(:nth-child(4),:nth-child(7))>*{display:none}
+  }
+  @media (max-width:560px){
+    .bangcc :is(thead th,.main-row>td):nth-child(6){width:0;padding:0;font-size:0;overflow:hidden}
+    .bangcc .main-row>td:nth-child(6)>*{display:none}
+    .bangcc>thead>tr>th:nth-child(3){width:92px}.bangcc>thead>tr>th:nth-child(5){width:36%}
+  }
   @media (max-width:540px){
     .kpis{grid-template-columns:repeat(2,1fr)}
     .qv{grid-template-columns:1fr}
@@ -324,6 +355,14 @@
   .tm-dc .tm-nh{font-weight:700;font-size:.9em;margin-bottom:2px}
   .tm-dc .tm-gc{margin:0 0 6px;padding-left:8px;border-left:2px solid var(--line);line-height:1.45}
   .tm-dc .tm-gm{font-size:.85em;opacity:.75;font-variant-numeric:tabular-nums}
+  .ha-luoi{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:0 0 8px}
+  .ha-f{margin:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface-2,transparent)}
+  .ha-f img{display:block;width:100%;height:auto;background:#000}
+  .ha-f figcaption{padding:7px 9px;font-size:.92em;line-height:1.45}
+  .ha-f .ha-n{display:block;margin-top:4px;font-size:.85em;opacity:.75;overflow-wrap:anywhere}
+  .ha-h{font-weight:700;margin:8px 0 3px;font-size:.95em}
+  dl.ha-b{margin:0;display:grid;grid-template-columns:minmax(92px,28%) 1fr;gap:3px 10px;line-height:1.45}
+  dl.ha-b dt{font-weight:600;opacity:.8} dl.ha-b dd{margin:0}
 /* ▲ EBM-TRINH-BAY-CHUAN-CSS ▲ */
 </style>
 </head>
@@ -346,9 +385,9 @@
       <span>Nhấp một hàng để mở <b style="color:var(--ink)">thẩm định chi tiết</b> · <span id="leadcount"></span></span>
       <span class="verdict" id="verdict"></span>
     </div>
-    <table>
+    <table class="bangcc">
       <thead><tr>
-        <th style="width:30px"></th>
+        <th></th>
         <th>Điểm chứng cứ</th>
         <th>Quyết định</th>
         <th>Thiết kế</th>
@@ -561,7 +600,7 @@ function qualityView(s){
     const trace=[e.pmid?`PMID ${e.pmid}`:'',e.doi?`DOI ${e.doi}`:'',escUrl(e.url)?'URL':'',Array.isArray(e.references)&&e.references.length?'Refs':''].filter(Boolean).join(' · ')||'Thiếu định danh';
     return `<div class="row">
       <div class="id">${escHtml(e.id||'ITEM')}</div>
-      <div><div class="name">${e.title?TBC.htmlNhanManh(e.title):'—'}</div><div class="srcx">${escHtml(e.source||'—')} · ${escHtml(e.dateVersion||'—')}</div></div>
+      <div><div class="name">${e.title?TBC.htmlNhanManh(e.title):'—'}</div><div class="srcx">${escHtml(TBC.chuanKyHieu(e.source||'—'))} · ${escHtml(e.dateVersion||'—')}</div></div>
       <div class="${ok?'ok2':'need2'}">${escHtml(trace)}</div>
     </div>`;
   }).join('')||'<div style="padding:12px;text-align:center;color:var(--muted)">Chưa có item chứng cứ.</div>';
@@ -632,13 +671,25 @@ function forest(e,w,h){
   const cx=px(e.hr),col=e.favors?'var(--g-high)':(e.favors===false?'var(--g-vlow)':'var(--muted)');
   return `<svg width="${w}" height="${h}" data-scale="${sc}"><line x1="${x1}" y1="2" x2="${x1}" y2="${h-2}" stroke="var(--line-2)" stroke-dasharray="2 2"/>${ci?`<line x1="${px(e.lo)}" y1="${h/2}" x2="${px(e.hi)}" y2="${h/2}" stroke="${col}" stroke-width="2"/>`:''}<rect x="${cx-3}" y="${h/2-3}" width="6" height="6" fill="${col}" transform="rotate(45 ${cx} ${h/2})"/></svg>`;
 }
-function effCell(e){
-  if(e.effect&&e.effect.hr!=null){const f=e.effect;return `<span class="effect ${f.favors?'fav':(f.favors===false?'harm':'ns')}">${f.hr.toFixed(2)}</span> <span class="ci">(${escHtml(f.ci||'')})</span>${tmNgan(e,'effectText')?`<span class="efftx" title="${escHtml(tmThuong(e,'effectText'))}">${tmNgan(e,'effectText')}</span>`:''}`;}
-  if(tmNgan(e,'effectText')) return `<span class="effect ns" style="font-size:10.5px">${tmNgan(e,'effectText')}</span>`;
+/* Năm của nguồn mới nhất: đọc NĂM trong dateVersion rồi lấy lớn nhất. Xếp theo chữ cái là sai: «KDIGO 2024» đứng sau «2026». Năm lớn hơn
+   năm cập nhật của bảng là năm dự kiến (hạn, bản sắp ra) nên không tính. */
+function namMoiNhat(items){
+  const tran=+((String((DATA.meta||{}).updated||'').match(/(?:19|20)\d\d/)||[])[0]||9999);
+  const nam=(items||[]).flatMap(x=>(String(x.dateVersion||'').match(/(?<!\d)(?:19|20)\d\d(?!\d)/g)||[]).map(Number)).filter(n=>n<=tran);
+  return nam.length?String(Math.max(...nam)):'—';
+}
+/* Tên chỉ số đứng trước con số: chữ viết tắt chuẩn (HR, RR, OR, MD…) nếu có, không thì nguyên tên; tooltip giữ tên đầy đủ. */
+function nhanDo(f){const m=String((f&&f.measure)||'').trim();if(!m)return '';
+  const v=(m.match(/^(?:a|s)?(?:HR|RR|OR|IRR|SMD|WMD|MD|RD|ARR|RRR|SMR|SIR|AUC|ROR|DOR)(?![\p{L}\d])/u)||[])[0];
+  return `<span class="eml" title="${escHtml(m)}">${escHtml(v||m)}</span> `;}
+function effCell(e){return `<div class="effcell">${effIn(e)}</div>`;}
+function effIn(e){
+  if(e.effect&&e.effect.hr!=null){const f=e.effect;return `${nhanDo(f)}<span class="effect ${f.favors?'fav':(f.favors===false?'harm':'ns')}">${f.hr.toFixed(2)}</span> <span class="ci">(${escHtml(f.ci||'')})</span>${tmNgan(e,'effectText')?`<span class="efftx" title="${escHtml(tmThuong(e,'effectText'))}">${tmNgan(e,'effectText')}</span>`:''}`;}
+  if(tmNgan(e,'effectText')) return `<span class="effchu" title="${escHtml(tmThuong(e,'effectText'))}">${tmNgan(e,'effectText')}</span>`;
   return '<span class="effect ns">—</span>';
 }
 
-/* ▼ EBM-TRINH-BAY-CHUAN v1.3 ▼ — bản JavaScript của sync/skills/cap-nhat-chung-cu-y-khoa/tools/trinh_bay_chuan.py (nguồn chuẩn
+/* ▼ EBM-TRINH-BAY-CHUAN v1.4 ▼ — bản JavaScript của sync/skills/cap-nhat-chung-cu-y-khoa/tools/trinh_bay_chuan.py (nguồn chuẩn
    DUY NHẤT của cấu trúc trình bày; bác sĩ 06/12/2026: mọi văn bản đồng bộ chuẩn quốc tế, đồng bộ giữa hệ thống · EndNote · Obsidian).
    KHÔNG sửa tay khối này trong template: sửa nguồn _khoi-trinh-bay-chuan.js rồi chạy tools/dong_bo_khoi_trinh_bay.py; test
    tools/test_trinh_bay_chuan_20261206.py đối chiếu Python ↔ JavaScript trên cùng bộ mẫu. */
@@ -722,6 +773,49 @@ const TBC=(()=>{
     const dau=t.slice(0,vt[0]).trim(), doan=[];
     vt.forEach((a,i)=>{const b=i+1<vt.length?vt[i+1]:t.length;const x=t.slice(a,b).replace(/^\s*[—·]\s*/u,'').trim();if(x)doan.push(x);});
     return [dau,doan];}
+  // ── số mũ, số chú thích (= chuan_ky_hieu của bản Python; bác sĩ 27/12/2026) ──
+  /* ▼ KY_HIEU ▼ */
+  // Sinh từ trinh_bay_chuan.KY_HIEU bằng tools/dong_bo_khoi_trinh_bay.py; không sửa tay.
+  const KY_HIEU=[
+    "((?:^|[^0-9])10)\\s?\\^\\s?[({]?([-−–+]?[0-9]{1,2})[)}^]?(?![0-9])",
+    "((?:^|[^0-9.,])10)\\*([0-9]{1,2})(?=\\s?/\\s?[A-Za-zµμ])",
+    "((?:^|[^0-9.,])10)\\(([0-9]{1,2})\\)(?=\\s?/\\s?[A-Za-zµμ]|\\s?(?:cells|CFU|copies|tế bào|bản sao))",
+    "([×xX*]\\s?10)([-−–][1-9]|−[1-9][0-9])(?![0-9%]|[.,·][0-9])",
+    "((?:^|[^A-Za-zÀ-ỹ])[Pp](?:[- ](?:trend|value|interaction))?\\s?(?:[=<≤]|&lt;)\\s?[0-9][0-9.,·]*\\s?[×xX*]\\s?10)([-–][1-9][0-9])(?![0-9%]|[.,·][0-9])",
+    "([×xX*]\\s?10)([2-9]|1[0-3])(?=\\s?/\\s?(?:[Ll]|[µμu][Ll]|m[Ll]|d[Ll]|mm|cm|kg|g|lít)(?![A-Za-zÀ-ỹ])|\\s?(?:cells?|CFU|cfu|copies|organisms?|platelets|tế bào|bản sao|tiểu cầu|bạch cầu|vi khuẩn|per|vg)(?![A-Za-zÀ-ỹ])|\\s?(?:IU|UI|U)\\s?/\\s?m?[Ll]|\\s?(?:to|and|đến|và|-|–)\\s?[<≤]?\\s?[0-9][0-9.,]*\\s?[×xX]\\s?10)",
+    "((?:^|[^0-9.,])10)(9|12)(?=\\s?/\\s?(?:[Ll]|lít)(?![A-Za-zÀ-ỹ]))",
+    "((?:^|[^A-Za-zÀ-ỹ_])[cdkmµμ]m)\\^?([23])(?![0-9A-Za-zÀ-ỹ_]|[.,·][0-9])",
+    "((?:(?:^|[^A-Za-zÀ-ỹ])(?:(?:kg|mg|g|[µμ]g|mcg|ng|IU|UI|U|mL|ml|L|l|lít|min|phút|giờ|h|day|ngày|W|kcal|kJ|Gy|mCi|MBq|mmol|mol|cells|tế bào|người|patients?)|[cm]?m[²³]?|Kg|grains|particles|spores|hạt)\\s?/\\s?|per |mỗi |(?:^|[^A-Za-zÀ-ỹ0-9.,])[0-9][0-9.,]*\\s?)m)\\^?([23])(?![0-9A-Za-zÀ-ỹ_]|[.,·][0-9])",
+    "(\\(\\s?m)\\^?([23])(?=\\s?\\))",
+    "((?:^|[^A-Za-zÀ-ỹ])(?:mg|g|[µμ]g|ng|pg|mL|ml|[µμ]L|L|mmol|[µμ]mol|nmol|mEq|U|IU|UI|kcal|kJ|m|cm|kg|W)(?:\\s?[·⋅.]\\s?|\\s)(?:kg|min|hr?|L|l|mL|ml|dL|s|m|phút|giờ))([-−–][123])(?![0-9A-Za-zÀ-ỹ_]|[.,·][0-9])",
+    "((?:^|[^A-Za-zÀ-ỹ])(?:mg|g|[µμ]g|ng|pg|mL|ml|[µμ]L|L|mmol|[µμ]mol|nmol|mEq|U|IU|UI|kcal|kJ|m|cm|kg|W)(?:\\s?[·⋅.]\\s?|\\s)min)([-−–]1)(?=\\s?[·⋅.]?\\s?\\[?1[.,·]73\\s?m)",
+    "((?:^|[^0-9.,])1[.,·]73\\s?m\\]?)([-−–]2)(?![0-9A-Za-zÀ-ỹ_]|[.,·][0-9])",
+    "((?:^|[^A-Za-zÀ-ỹ])(?:mg|g|[µμ]g|ng|pg|mL|ml|[µμ]L|L|mmol|[µμ]mol|nmol|mEq|U|IU|UI|kcal|kJ|m|cm|kg|W)(?:\\s?[·⋅.]\\s?|\\s)(?:day|d|ngày|week|tuần))(−[123])(?![0-9A-Za-zÀ-ỹ_]|[.,·][0-9])",
+    "(⁻[¹²³](?:\\s?[·⋅.]\\s?|\\s)(?:kg|min|hr?|L|l|mL|ml|dL|s|m|day|d|phút|giờ|ngày|week|wk|month|year|yr|tuần|tháng|năm))([-−–][123])(?![0-9A-Za-zÀ-ỹ_]|[.,·][0-9])",
+    "((?:^|[^A-Za-zÀ-ỹ0-9])(?<!I1 and )(?<!I1 và )(?<!I1\\) and )(?<!I1, )(?<!I1/)I)(2)(?=\\s*(?:[=:<>≤≥≈~¼…]|&[lg]t;)|\\s?\\(?\\s?[0-9]{1,3}(?:[.,][0-9]+)?\\s?%|\\s?\\((?:%|95)|\\s[0-9]{1,3}(?:[.,][0-9]+)?(?:[-–—,;)]|\\s(?:phần trăm|với|và|ở)(?![A-Za-zÀ-ỹ]))|[-\\s]+(?:statistics?|values?|results?|tests?|was|were|is|of|and|index|thống kê|là|cao|thấp|từ|trên|dưới|lớn|nhỏ|không|đều|gần|khoảng|chỉ|đến|tới|theo|cho|của|và|hoặc|rất|thường|vượt|bằng|nằm)(?![A-Za-zÀ-ỹ]))",
+    "((?:[Hh]eterogeneity|[Ii]nconsistency|dị biệt|đồng nhất|nhất quán|thống kê|[Bb]áo cáo|[Bb]áo|[Đđ]ánh giá|[Đđ]o|[Gg]hi nhận|[Dd]ùng|[Nn]êu|[Nn]gưỡng|bằng|dù|cả ở|cao|95%|(?:assessed|measured|quantified|evaluated|calculated|estimated|expressed) (?:with|using|by|as|via)(?: the)?)[\\s,(:—–]{1,4}I)(2)(?![0-9A-Za-zÀ-ỹ_])",
+    "((?:τ[2²]|[Tt]au[2²]|χ[2²]|[Cc]hi[2²]|Cochran Q|(?:^|[^A-Za-zÀ-ỹ])Q)\\)?[\\s,;/]{1,3}(?:và |and |hoặc |or )?I)(2)(?![0-9A-Za-zÀ-ỹ_])",
+    "((?:^|[^A-Za-zÀ-ỹ0-9])I)(2)(?=[\\s,;/]{1,3}(?:và |and |hoặc |or )?(?:τ|[Tt]au|χ|[Cc]hi|Cochran|Q(?![A-Za-zÀ-ỹ])|khoảng dự báo|prediction interval))",
+    "((?:^|\\|)\\s*I)(2)(?=\\s*(?:\\||$))",
+    "((?:^|[^A-Za-zÀ-ỹ0-9])[IRr])\\^(2)(?![0-9A-Za-zÀ-ỹ_*])",
+    "([χτσω]|ηp?|(?:^|[^A-Za-zÀ-ỹ_{\\x22'])(?:[Cc]hi|[Tt]au|[Ee]ta))\\^?(2)(?![0-9A-Za-zÀ-ỹ_]|[\\s-]receptor)",
+    "((?:^|[^A-Za-zÀ-ỹ0-9])[Rr])(2)(?=\\s*(?:[=<>≤≥≈]|&[lg]t;)\\s*[-−]?(?:0?[.,][0-9]|[01](?![0-9.,])|[0-9.,]+\\s?%))",
+    "((?:[Aa]djusted|[Pp]seudo|Nagelkerke(?:['’]s)?|McFadden|[Hh]ệ số xác định|hiệu chỉnh)[\\s-]R)(2)(?![0-9A-Za-zÀ-ỹ])",
+    "((?:regression|hồi quy)\\s?\\(R)(2)(?![0-9A-Za-zÀ-ỹ])",
+    "((?:^|[^A-Za-zÀ-ỹ0-9])(?:Ca|Mg|Fe|Zn|Cu|Mn|Ba|Sr|Al|Cr|Pb|Hg|Cd|Ni))([23]\\+)(?![0-9A-Za-zÀ-ỹ+])",
+    "((?:^|[\\s(\\[,;>]|(?:[Ll]ow|[Hh]igh)-)(?<!itamin )(?:Na|K|H|Li))(\\+)(?![0-9A-Za-zÀ-ỹ+])",
+    "(⁺\\s?/\\s?(?:Na|K|H|Li))(\\+)(?![0-9A-Za-zÀ-ỹ+])",
+    "((?:^|[^A-Za-zÀ-ỹ0-9.,]))(99m(?=Tc(?![a-zà-ỹ0-9]))|18(?=F-(?:[A-Z]|[Ff]l[ou]|tetraf|choline|piflu|fallyp|sodium))|6[78](?=Ga(?![a-zà-ỹ0-9]))|177(?=Lu(?![a-zà-ỹ0-9]))|12[345](?=I(?![A-Za-zÀ-ỹ0-9]))|131(?=I(?![A-Za-zÀ-ỹ0-9]))|11(?=C-(?:PiB|PIB|acet|chol|meth))|13(?=N-(?:am|NH3))|15(?=O-(?:H2O|water|nước))|64(?=Cu(?![a-zà-ỹ0-9]))|82(?=Rb(?![a-zà-ỹ0-9]))|89(?=Zr(?![a-zà-ỹ0-9]))|90(?=Y-)|111(?=In(?![a-zà-ỹ0-9]))|201(?=Tl(?![a-zà-ỹ0-9]))|22[35](?=(?:Ra|Ac)(?![a-zà-ỹ0-9])))",
+    "([\\[(])(18(?=F\\\\?(?:[\\])]|\\]-)[A-Za-z])|1[14](?=C\\\\?(?:[\\])]|\\]-)[A-Za-z])|6[48](?=(?:Ga|Cu)\\\\?(?:[\\])]|\\]-)[A-Z]))",
+    "((?:^|[^A-Za-zÀ-ỹ0-9.,]))(1[34])(?=C(?:[-‐–]?\\s?(?:UBT|ure|label|or |and |hoặc |và |NMR|HSQC)|\\s?/\\s?1[34]C)(?!\\s?1[0-9][ABD]))",
+    "((?:hơi thở|test thở|[Uu]rê|[Uu]rea|breath tests?)\\s\\(?|[1¹][3³]C\\s?/\\s?)(1[34])(?=C(?![a-zà-ỹ0-9]))",
+    "([0-9]\\s?)(o)(?=C(?![A-Za-zÀ-ỹ0-9]))"
+  ].map(x=>new RegExp(x,'gu')), KH_GIU=new RegExp("((?:https?://|www\\.)\\S+|\\b10\\.[0-9]{4,9}/\\S+|data:[a-z]+/[^\\s\\x22')<>]+|`[^`]*`|\\[\\[[^\\]|]*|\\]\\([^)]*\\)|<\/?[A-Za-z][^<>]*>|«[^»]*»(?=[^.;»]{0,40}số mũ))",'u'),
+    KH_CO=new RegExp("10\\s?[\\^*(]|[×xX*]\\s?10[-−–0-9]|10(?:9|12)\\s?/|m\\^?[23]|[gnhLlsmtờydkr\\]][-−–][123]|[IRr]\\^?2|(?:[χτσω]|ηp?|hi|au|ta)\\^?2|[23]\\+|(?:Na|K|H|Li)\\+|[0-9]m?(?:Tc|F|Ga|Lu|I|C|N-|O-|Cu|Rb|Zr|Y-|In|Tl|Ra|Ac)|oC",'u');
+  /* ▲ KY_HIEU ▲ */
+  const KH_MU='⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁻ᵐ°', nangMu=c=>KH_MU.charAt('0123456789+-−–mo'.indexOf(c))||c;
+  const chuanKyHieu=v=>{const s=String(v==null?'':v);if(!KH_CO.test(s))return s;
+    return s.split(KH_GIU).map((x,i)=>i%2?x:KY_HIEU.reduce((t,r)=>t.replace(r,(m,a,b)=>a+Array.from(b,nangMu).join('')),x)).join('');};
   const DAU_THANH=/[̣̀́̃̉]/g;
   // v1.3 (06/12/2026): phần nguyên âm phải là MỘT VẦN có thật (cả dạng không dấu mũ/móc) — «PII», «AGREE II», «CEA» không còn bị hạ.
   const VAN_CO_DAU='a ă â e ê i o ô ơ u ư y ai ao au ay âu ây eo êu ia iê iu oa oă oe oi oo ôi ơi ua uâ uê ui uô uơ uy ưa ưi ươ ưu yê iêu yêu oai oay oeo uây uôi uya uyê uyu ươi ươu'.split(' ');
@@ -738,12 +832,12 @@ const TBC=(()=>{
   const DTR=new Map(DANH_TU_RIENG.map(x=>[x.toLowerCase(),x]));
   const RE_DTR=new RegExp('(?<![\\p{L}\\p{N}_])('+[...DANH_TU_RIENG].sort((a,b)=>b.length-a.length).map(x=>x.toLowerCase()).join('|')+')(?![\\p{L}\\p{N}_])','gu');
   const KHONG_DAU_NHAN_MANH=new Set(['NHANH','SOM','MUON','CAO','THAP','MOI','RUNG','GAN','THAN','MAU','NANG','NHE','DAI','NGAN','TOAN','SUY','NGAY','SAU','HAI']);
-  const RE_ISO=/(?<![\p{L}\p{N}_\/.\-])(20[0-9]{2})-([01][0-9])-([0-3][0-9])(?:[T ]([0-2][0-9]):([0-5][0-9])(?::[0-5][0-9](?:\.[0-9]+)?)?(Z|[+-][01][0-9]:?[0-5][0-9])?)?(?![\p{L}\p{N}_\/\-]|[.:][\p{L}\p{N}_])/gu;
-  const isoVn=(m0,y,mo,d,h,mi,z)=>{if(h&&z){const lech=z==='Z'?0:(z[0]==='+'?1:-1)*(+z.slice(1,3)*60+ +z.slice(-2));const g=new Date(Date.UTC(+y,+mo-1,+d,+h,+mi));if(g.getUTCFullYear()!==+y||g.getUTCMonth()!==+mo-1||g.getUTCDate()!==+d||g.getUTCHours()!==+h)return m0;const t=new Date(g.getTime()+(7*60-lech)*60000);return p2(t.getUTCDate())+'/'+p2(t.getUTCMonth()+1)+'/'+t.getUTCFullYear()+' '+p2(t.getUTCHours())+':'+p2(t.getUTCMinutes())+' (giờ Việt Nam)';}return d+'/'+mo+'/'+y+(h?' '+h+':'+mi:'');};
+  const RE_ISO=/(?<![\p{L}\p{N}_\/.\-])(20[0-9]{2})-([01][0-9])-([0-3][0-9])(?:[T ]([0-2][0-9]):([0-5][0-9])(?::[0-5][0-9](?:\.[0-9]+)?)?(Z|[+-][01][0-9]:?[0-5][0-9])?|\/([0-3][0-9])|([a-z]))?(?![\p{L}\p{N}_\/\-]|[.:][\p{L}\p{N}_])/gu;
+  const isoVn=(m0,y,mo,d,h,mi,z,den,ban)=>{if(den)return +den>+d?d+'–'+den+'/'+mo+'/'+y:m0;if(ban)return d+'/'+mo+'/'+y+' bản '+ban;if(h&&z){const lech=z==='Z'?0:(z[0]==='+'?1:-1)*(+z.slice(1,3)*60+ +z.slice(-2));const g=new Date(Date.UTC(+y,+mo-1,+d,+h,+mi));if(g.getUTCFullYear()!==+y||g.getUTCMonth()!==+mo-1||g.getUTCDate()!==+d||g.getUTCHours()!==+h)return m0;const t=new Date(g.getTime()+(7*60-lech)*60000);return p2(t.getUTCDate())+'/'+p2(t.getUTCMonth()+1)+'/'+t.getUTCFullYear()+' '+p2(t.getUTCHours())+':'+p2(t.getUTCMinutes())+' (giờ Việt Nam)';}return d+'/'+mo+'/'+y+(h?' '+h+':'+mi:'');};
   const camTruong=t=>{const cam=new Set();for(const m of t.matchAll(/\[[^\]]*\]|«[^»]*»/g))for(let i=m.index;i<m.index+m[0].length;i++)cam.add(i);return cam;};
   function doanNhanManh(s){
     let t=chuanHoa(s), cam=camTruong(t);
-    t=t.replace(RE_ISO,(m0,y,mo,d,h,mi,z,off)=>cam.has(off)?m0:isoVn(m0,y,mo,d,h,mi,z));
+    t=chuanKyHieu(t.replace(RE_ISO,(m0,y,mo,d,h,mi,z,den,ban,off)=>cam.has(off)?m0:isoVn(m0,y,mo,d,h,mi,z,den,ban)));
     cam=camTruong(t);
     const tu=[...t.matchAll(/\p{L}+/gu)].map(m=>[m.index,m.index+m[0].length]).filter(x=>!cam.has(x[0]));
     const hoa=x=>{const w=t.slice(x[0],x[1]);const satSo=(x[0]>0&&isDigit(t.charAt(x[0]-1)))||(x[1]<t.length&&isDigit(t.charAt(x[1])));return Array.from(w).length>=2&&wUpper(w)&&!satSo;};
@@ -857,8 +951,23 @@ const TBC=(()=>{
         nhom[nhom.length-1][1].push('<div class="tm-gc"><div class="tm-gm">'+esc(meta)+'</div><div>'+noiDoan(g.noi_dung,c=>htmlNhanManh(hoaDau(c)))+'</div></div>');}
       ra.push('<details class="kl-ls tm-dc"><summary>'+TIEU_DE_DOI_CHIEU+' ('+the.doi_chieu.length+')</summary>'+nhom.map(([n,x])=>'<div class="tm-nhom"><div class="tm-nh">'+n+'</div>'+x.join('')+'</div>').join('')+'</details>');}
     return ra.join('');}
-  return {ngayVn,chuanHoa,tachCau,cauTrucKetLuan,tachTieuDe,tachEyebrow,doanNhanManh,htmlNhanManh,vanBanThuong,lichSuDayDu,htmlKetLuan,
-    THE_MUC,tenTruong,phanDoan,noiDoan,theMuc,htmlDoan,htmlGhiChuMuc};
+  // ── Ô HÌNH ẢNH của mục (= hinh_anh_muc / html_hinh_anh của bản Python; bác sĩ 25/12/2026) ──
+  const TIEU_DE_DAU_HIEU='Dấu hiệu hình ảnh', TIEU_DE_BOI_CANH='Đặt trong bối cảnh người bệnh', TIEU_DE_ANH='Hình minh hoạ';
+  const DAU_HIEU=[['sign','Đặc điểm hình ảnh'],['disease','Bệnh liên quan'],['reliability','Độ tin cậy của dấu hiệu'],['differential','Giúp phân biệt'],
+    ['impact','Ảnh hưởng đến điều trị'],['standard','Tiêu chuẩn và phân loại chuẩn hoá']];
+  const BOI_CANH=[['symptoms','Triệu chứng'],['history','Tiền sử'],['labs','Xét nghiệm'],['risks','Yếu tố nguy cơ'],['ddx','Chẩn đoán phân biệt']];
+  const RE_TEP_ANH=/^[A-Za-z0-9][A-Za-z0-9_-]*\.(?:jpg|jpeg|png|webp)$/;
+  function hinhAnhMuc(item){const im=(item&&item.imaging&&typeof item.imaging==='object')?item.imaging:{}, bc=(im.context&&typeof im.context==='object')?im.context:{};
+    const lay=(ds,o)=>ds.filter(([k])=>typeof o[k]==='string'&&o[k].trim()).map(([k,n])=>[n,o[k].trim()]);
+    const anh=(Array.isArray(item&&item.images)?item.images:[]).filter(a=>a&&RE_TEP_ANH.test(String(a.file||'')));
+    return {dau_hieu:lay(DAU_HIEU,im),boi_canh:lay(BOI_CANH,bc),anh};}
+  const escNhay=x=>esc(x).replace(/"/g,'&quot;').replace(/'/g,'&#x27;');
+  function htmlHinhAnh(item,goc){const h=hinhAnhMuc(item), g=goc==null?'hinh-anh/':goc, ra=[];
+    const bang=(ten,ds)=>ds.length?'<div class="ha-h">'+ten+'</div><dl class="ha-b">'+ds.map(([n,c])=>'<dt>'+n+'</dt><dd>'+htmlNhanManh(c)+'</dd>').join('')+'</dl>':'';
+    if(h.anh.length)ra.push('<div class="ha-luoi">'+h.anh.map(a=>'<figure class="ha-f"><a href="'+escNhay(g+a.file)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+escNhay(g+a.file)+'" alt="'+escNhay(String(a.kind||'Hình'))+'"></a><figcaption><b>'+esc(String(a.kind||'Hình'))+'.</b> '+htmlNhanManh(String(a.caption||''))+'<span class="ha-n">'+esc(String(a.credit||''))+'</span></figcaption></figure>').join('')+'</div>');
+    ra.push(bang(TIEU_DE_DAU_HIEU,h.dau_hieu),bang(TIEU_DE_BOI_CANH,h.boi_canh));return ra.join('');}
+  return {chuanKyHieu,KY_HIEU,ngayVn,chuanHoa,tachCau,cauTrucKetLuan,tachTieuDe,tachEyebrow,doanNhanManh,htmlNhanManh,vanBanThuong,lichSuDayDu,htmlKetLuan,
+    THE_MUC,tenTruong,phanDoan,noiDoan,theMuc,htmlDoan,htmlGhiChuMuc,hinhAnhMuc,htmlHinhAnh};
 })();
 /* ▲ EBM-TRINH-BAY-CHUAN ▲ */
 function renderStatic(){
@@ -873,7 +982,7 @@ function renderStatic(){
   // KPI tự tính
   const it=DATA.items, c=k=>it.filter(x=>x.decision===k).length;
   const cd=d=>it.filter(x=>designFamily(x.design)===d).length;
-  const newest=it.map(x=>x.dateVersion).filter(Boolean).sort().slice(-1)[0]||'—';
+  const newest=namMoiNhat(it);
   const kp=[
     ['Nguồn',it.length,'cy'],['Áp dụng ngay',c('apply'),'gr'],['Cân nhắc',c('consider'),'am'],['Chưa đủ',c('notyet'),'or'],
     ['GRADE Cao',it.filter(x=>x.gradeLevel==='high').length,'gr'],['RCT+Meta',cd('RCT')+cd('Meta'),'vi'],['Mới nhất',newest,'']
@@ -956,13 +1065,13 @@ function render(){
     const pips=Array.from({length:4},(_,i)=>`<span class="pip ${i<gm[2]?'on':''}"></span>`).join('');
     const robEs=robEntries(e.rob);
     const robm=robEs?robEs.map(([,r])=>`<i class="${RM[r][0]}" title="${RM[r][1]}"></i>`).join('')
-      :(typeof e.rob==='string'&&e.rob.trim())?`<span class="robnote"><span class="dot"></span><span class="tx" title="${escHtml(e.rob)}">${escHtml(e.rob)}</span></span>`
+      :(typeof e.rob==='string'&&e.rob.trim())?`<span class="robnote"><span class="dot"></span><span class="tx" title="${escHtml(TBC.chuanKyHieu(e.rob))}">${escHtml(TBC.chuanKyHieu(e.rob))}</span></span>`
       :'<span style="color:var(--faint);font-size:10px">—</span>';
     rows.push(`<tr class="main-row ${state.open===e.id?'open':''}" onclick="toggle('${escJs(e.id)}')">
       <td><span class="twist">▸</span></td>
-      <td><div class="ttl">${TBC.htmlNhanManh(e.title)}${tmNgan(e,'flag')?`<span class="flag">⚑ ${tmNgan(e,'flag')}</span>`:''}<div class="sub">${escHtml(e.source)} · <span class="idtag">${escHtml(e.id)}</span>${e.pmid?` · PMID <span class="pmid">${escHtml(e.pmid)}</span>`:''}</div></div></td>
+      <td><div class="ttl">${TBC.htmlNhanManh(e.title)}${tmNgan(e,'flag')?`<span class="flag">⚑ ${tmNgan(e,'flag')}</span>`:''}<div class="sub">${escHtml(TBC.chuanKyHieu(e.source))} · <span class="idtag">${escHtml(e.id)}</span>${e.pmid?` · PMID <span class="pmid">${escHtml(e.pmid)}</span>`:''}</div></div></td>
       <td><span class="dec ${dec[0]}"><span class="d"></span>${dec[1]}</span></td>
-      <td><span class="badge ${dm[0]}" title="${escHtml(e.design||'')}"><span class="d"></span>${dm[1]}</span></td>
+      <td><span class="badge ${dm[0]}" title="${escHtml(TBC.chuanKyHieu(e.design||''))}"><span class="d"></span>${dm[1]}</span></td>
       <td>${effCell(e)}</td>
       <td><span class="grade ${gm[0]}"><span class="pips">${pips}</span>${gm[1]}</span></td>
       <td><div class="robmini">${robm}</div></td>
@@ -976,10 +1085,10 @@ function expandRow(e){
   const picoRows=['P','I','C','O'].map(k=>{const d=(e.pico||{})[k]||['—','match'];return `<div class="pico-r"><span class="k k${k}">${escHtml(FL[k]||k)}</span><span class="v">${TBC.htmlNhanManh(d[0])} ${d[1]==='match'?'<span class="ok">✓</span>':'<span class="no">⚠</span>'}</span></div>`;}).join('');
   const f=e.effect, fSc=f?effectScale(f):'ratio';
   /* Thẻ mục chuẩn (TBC.theMuc) — cùng tên/thứ tự trường với Evidence Workbench, Word và Obsidian. */
-  const thx=TBC.theMuc(e), tmH=k=>{const x=thx.truong.find(t=>t[0]===k);return x?TBC.htmlDoan(x[2]):'';}, gcH=TBC.htmlGhiChuMuc(thx);
+  const thx=TBC.theMuc(e), tmH=k=>{const x=thx.truong.find(t=>t[0]===k);return x?TBC.htmlDoan(x[2]):'';}, gcH=TBC.htmlGhiChuMuc(thx), haH=TBC.htmlHinhAnh(e);
   const robEsFull=robEntries(e.rob);
   const robFull=robEsFull?robEsFull.map(([d,r])=>`<div class="r"><span>${escHtml(d)}</span><i class="${RM[r][0]}">${RM[r][1]}</i></div>`).join('')
-    :(typeof e.rob==='string'&&e.rob.trim())?`<div class="robtext">${escHtml(e.rob)}</div>`
+    :(typeof e.rob==='string'&&e.rob.trim())?`<div class="robtext">${escHtml(TBC.chuanKyHieu(e.rob))}</div>`
     :'<div class="r" style="color:var(--faint)">RoB 2 chỉ áp dụng cho RCT — không chấm cho guideline/tổng quan.</div>';
   const forestBox=(f&&f.hr!=null)?`<h5 style="margin-top:14px">⊞ Forest (${fSc==='difference'?'vạch 0 = không khác biệt':'vs ngưỡng 1.0'})</h5><div style="background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:10px;text-align:center">${forest(f,200,26)}<div style="font-size:9px;color:var(--faint);margin-top:4px;font-family:var(--mono)">${fSc==='difference'?'◄ ủng hộ điều trị · thang tuyến tính, vạch 0 · bất lợi ►':`◄ ủng hộ điều trị · ${FMIN} — 1.0 — ${FMAX} · bất lợi ►`}</div></div>`:'';
   return `<tr class="exp"><td colspan="7"><div class="exp-in">
@@ -991,12 +1100,12 @@ function expandRow(e){
     <div class="exp-col">
       <h5>∑ Số liệu & thẩm định</h5>
       <div class="kv">
-        <div class="c"><div class="l">Hiệu số (nguồn)</div><div class="n ${(f&&f.favors)?'gr':''}">${(f&&f.hr!=null)?f.hr.toFixed(2)+' ('+escHtml(f.ci||'')+')':(tmNgan(e,'effectText')||'—')}</div></div>
+        <div class="c"><div class="l">Hiệu số (nguồn)</div>${(f&&f.hr!=null)?`<div class="n ${f.favors?'gr':''}">${f.hr.toFixed(2)} (${escHtml(f.ci||'')})</div>`:`<div class="effdoan">${tmNgan(e,'effectText')||'—'}</div>`}</div>
         <div class="c"><div class="l">Quần thể</div><div class="n" style="font-size:11px">${e.population?TBC.htmlNhanManh(e.population):'—'}</div></div>
       </div>
       ${(f&&f.hr!=null&&tmH('effectText'))?`<div class="efftext">${tmH('effectText')}</div>`:''}
       <div class="kvline">
-        <div class="r"><span class="k">Thiết kế</span><span class="v">${escHtml(e.design||'—')}</span></div>
+        <div class="r"><span class="k">Thiết kế</span><span class="v">${escHtml(TBC.chuanKyHieu(e.design||'—'))}</span></div>
         <div class="r"><span class="k">Cơ sở phân hạng</span><span class="v">${tmH('gradeSource')||'Nguồn không cung cấp phân hạng'}</span></div>
         ${tmH('gradeBy')?`<div class="r"><span class="k">Tổ chức phân hạng</span><span class="v">${tmH('gradeBy')}</span></div>`:''}
       </div>
@@ -1013,13 +1122,14 @@ function expandRow(e){
       </div>
       ${tmH('safety')?`<div class="safety"><div class="h">⚑ An toàn / chuyển tuyến</div>${tmH('safety')}</div>`:''}
       ${tmH('flag')?`<div class="safety"><div class="h">⚠ Lưu ý</div>${tmH('flag')}</div>`:''}
+      ${haH?`<div class="ha-khung">${haH}</div>`:''}
       ${gcH}
       <div class="srcs">
         ${e.pmid?`<a href="https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(e.pmid)}/" target="_blank" rel="noopener"><span class="t pm">PMID</span> ${escHtml(e.pmid)}</a>`:''}
         ${e.doi?`<a href="https://doi.org/${encodeURIComponent(e.doi)}" target="_blank" rel="noopener"><span class="t doi">DOI</span> mở</a>`:''}
         ${escUrl(e.url)?`<a href="${escUrl(e.url)}" target="_blank" rel="noopener"><span class="t url">URL</span> nguồn</a>`:''}
       </div>
-      ${(e.references&&e.references.length)?`<div class="reflist">${e.references.map(r=>`<div class="r">${escHtml(r)}</div>`).join('')}</div>`:''}
+      ${(e.references&&e.references.length)?`<div class="reflist">${e.references.map(r=>`<div class="r">${escHtml(TBC.chuanKyHieu(r))}</div>`).join('')}</div>`:''}
     </div>
   </div></td></tr>`;
 }

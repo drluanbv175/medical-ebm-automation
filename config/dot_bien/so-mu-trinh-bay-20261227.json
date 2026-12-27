@@ -328,6 +328,70 @@
    "cu": "SM.khong_mu(s or \"\")",
    "moi": "(s or \"\")",
    "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_tu_khoa_khong_dinh_so_chu_thich"
+  },
+  {
+   "ma": "SM-LAM-SACH-BO-THE-TRUOC",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: hàm làm sạch chung bỏ thẻ mà không đổi số mũ",
+   "tep": "app/utils/text.py",
+   "cu": "t = doi_sup_html(str(text))",
+   "moi": "t = str(text)",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ban_ghi_tu_moi_nguon_giu_so_mu"
+  },
+  {
+   "ma": "SM-LAM-SACH-THE-MA-HOA-HAI-LAN",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: hàm làm sạch chung để sót thẻ mã hoá hai lần",
+   "tep": "app/utils/text.py",
+   "cu": "    t = _INLINE_TAG.sub(\"\", doi_sup_html(t))\n",
+   "moi": "    t = str(t)\n",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ban_ghi_tu_moi_nguon_giu_so_mu"
+  },
+  {
+   "ma": "SM-LAM-SACH-CHU-THUAN",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: hàm làm sạch chung không trả số mũ cho chữ thuần",
+   "tep": "app/utils/text.py",
+   "cu": "return chuan_ky_hieu(t.strip())",
+   "moi": "return t.strip()",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ban_ghi_tu_moi_nguon_giu_so_mu"
+  },
+  {
+   "ma": "SM-LANE-HUONG-DAN-MAT-SO-MU",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: lane hướng dẫn bỏ thẻ mà không đổi số mũ",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": "_RE_THE_DONG.sub(\"\", doi_sup_html(str(text or \"\")))",
+   "moi": "_RE_THE_DONG.sub(\"\", str(text or \"\"))",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ban_ghi_tu_moi_nguon_giu_so_mu"
+  },
+  {
+   "ma": "SM-LANE-HUONG-DAN-XOA-NGUONG-SO",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: lane hướng dẫn coi «<90 and >» là thẻ",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": "_RE_THE = re.compile(r\"</?[A-Za-z!?][^>]*>\")",
+   "moi": "_RE_THE = re.compile(r\"<[^>]+>\")",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ban_ghi_tu_moi_nguon_giu_so_mu"
+  },
+  {
+   "ma": "SM-TRICH-DAN-DOI-MAT-SO-MU",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: abstract theo DOI mất số mũ",
+   "tep": "tools/kiem_noi_dung_trich_dan.py",
+   "cu": "SM.doi_sup_html(s or \"\")",
+   "moi": "(s or \"\")",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ban_ghi_tu_moi_nguon_giu_so_mu"
+  },
+  {
+   "ma": "SM-TRICH-DAN-DOI-XOA-NGUONG-SO",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: abstract theo DOI mất ngưỡng số",
+   "tep": "tools/kiem_noi_dung_trich_dan.py",
+   "cu": "re.sub(r\"</?[A-Za-z!?][^>]*>\", \" \", SM",
+   "moi": "re.sub(r\"<[^>]+>\", \" \", SM",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ban_ghi_tu_moi_nguon_giu_so_mu"
+  },
+  {
+   "ma": "SM-KHOA-TEN-BAI-LECH-VI-SO-MU",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: khoá so tên bài lệch vì số mũ",
+   "tep": "app/services/normalization.py",
+   "cu": "ve_thuong(title or \"\")",
+   "moi": "(title or \"\")",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ten_bai_co_so_mu_van_la_mot_bai"
   }
  ]
 }

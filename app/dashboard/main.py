@@ -171,11 +171,7 @@ def _df(query_fn):
 
 def _clean(text):
     """Bỏ thẻ HTML + giải mã ký tự để hiển thị tiêu đề sạch."""
-    if not text:
-        return text
-    text = _re.sub(r"<[^>]+>", "", str(text))
-    text = _html.unescape(text)
-    return _re.sub(r"\s+", " ", text).strip()
+    return _re.sub(r"\s+", " ", clean_text(text, structured=False)) if text else text
 
 
 @st.cache_data(show_spinner=False)
