@@ -4425,7 +4425,7 @@ class TronVong:
             nc = (tom.get("kaplan_meier") or {}).get("nguy_co_tich_luy") or {}
             if nc.get("hieu"):  # nguy cơ tuyệt đối đi cùng HR ở Tóm tắt và Bàn luận (STROBE 16c)
                 pt = [self._so_vn(100 * v["nguy_co"], 1) for v in nc["groups"].values()]
-                h = [self._so_vn(100 * x, 1) for x in (nc["hieu"]["uoc_luong"], *nc["hieu"]["CI_95"])]
+                h = [G7.hien_so_g6(f"{x!r}⟦h⟧") for x in (nc["hieu"]["uoc_luong"], *nc["hieu"]["CI_95"])]
                 gt.update({"nc_moc": nc["moc"], "nc_0": pt[0], "nc_1": pt[1], "nc_hieu": h[0], "nc_duoi": h[1],
                            "nc_tren": h[2]})
         if tom.get("loai_dac_thu") == "canh_tranh":

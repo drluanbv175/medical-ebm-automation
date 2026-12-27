@@ -89,7 +89,7 @@ def test_ban_thao_in_nguy_co_va_don_vi():
     khong = "Tổng (đơn vị của biến Thời gian theo dõi): 12"
     assert BN._lam_sach_dong(khong, nhan, {}) == khong
     cu = "\n".join(G7._khoi_kaplan_meier_g6({"groups": {"0": {"n": 20, "n_events": 2, "median_survival": None}}}))
-    assert "| Nhóm | n | Số biến cố | Trung vị sống còn |" in cu, "tóm tắt G6 cũ giữ bảng cũ"
+    assert "| Nhóm | n | Số biến cố | Trung vị thời gian tới biến cố |" in cu, "tóm tắt G6 cũ giữ bảng cũ"
 
 
 # ───────────────────────────── phép kiểm nguy cơ tỷ lệ ─────────────────────────────

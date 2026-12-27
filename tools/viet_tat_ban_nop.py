@@ -37,6 +37,7 @@ NGHIA: Dict[str, str] = {
     "PPV": "giá trị dự báo dương", "NPV": "giá trị dự báo âm", "SAP": "kế hoạch phân tích thống kê",
     "SE": "sai số chuẩn", "MAR": "thiếu ngẫu nhiên có điều kiện", "CITL": "hiệu chuẩn tổng thể",
     "IPCW": "trọng số nghịch đảo xác suất kiểm duyệt", "NCP": "tham số phi trung tâm",
+    "RMST": "thời gian trung bình chưa có biến cố",
     "IRLS": "bình phương tối thiểu lặp có trọng số", "SUCRA": "diện tích dưới đường cong xếp hạng tích luỹ",
     "PICO": "người bệnh, can thiệp, so sánh, kết cục", "PCC": "quần thể, khái niệm, bối cảnh",
     "CCA": "diện tích che phủ đã hiệu chỉnh", "AR(1)": "tự hồi quy bậc 1",

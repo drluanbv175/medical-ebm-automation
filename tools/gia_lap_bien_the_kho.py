@@ -2124,7 +2124,7 @@ def _rct_song_con(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, An
     do_kc = ("Số tháng từ ngày ngẫu nhiên hoá đến ngày đầu của khoảng trống từ 30 ngày liên tục không có thuốc hạ áp "
              "theo sổ cấp thuốc ngoại trú; kiểm duyệt khi tử vong, mất dấu hoặc hết 12 tháng")
     moc = "Theo dõi tối đa 12 tháng sau ngẫu nhiên hoá"
-    phu = "Tỷ lệ kiểm soát huyết áp tại tháng 12"
+    phu = "Tỷ lệ kiểm soát huyết áp tại tháng 12 (huyết áp dưới 140/90 mmHg)"
     quan_the = ("Người trưởng thành ≥ 18 tuổi tăng huyết áp bắt đầu dùng thuốc hạ áp trong vòng 3 tháng, quản lý ngoại "
                 "trú, có điện thoại di động nhận tin nhắn")
     g0.update({
@@ -2208,10 +2208,13 @@ def _rct_song_con(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, An
     hs["tra_loi_G4"] = [
         (r"dag|ly do lam sang", "Tuổi và giới liên quan khả năng duy trì thuốc hạ áp. Hai biến vào mô hình để tăng độ "
                                 "chính xác, không phải để khử nhiễu, vì đã ngẫu nhiên hoá"),
-        (r"^gia dinh", "Nguy cơ tương xứng kiểm bằng phần dư Schoenfeld (cox.zph); bác bỏ (p < 0,05) thì báo hệ số "
+        (r"^gia dinh", "Nguy cơ tỷ lệ kiểm bằng phần dư Schoenfeld (cox.zph); bác bỏ (p < 0,05) thì báo hệ số "
                        "thay đổi theo thời gian và RMST tới 12 tháng"),
         (r"phan biet ngung can thiep", "ngừng nhận tin nhắn nhưng vẫn lĩnh thuốc, mất dấu và rút lại đồng ý tham gia, "
                                        "ghi riêng từng loại kèm ngày"),
+        # lời đáp chung nói «tháng 3 và tháng 6», thử nghiệm này theo dõi 12 tháng
+        (r"cai thien va theo doi tuan thu", "Theo dõi tỷ lệ tin nhắn gửi thành công và sổ cấp thuốc hằng tháng tới "
+                                            "tháng 12"),
         *[x for x in hs["tra_loi_G4"] if x[0] not in (r"dag|ly do lam sang", r"^gia dinh")]]
     hs["g6"] = [
         {"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
@@ -2272,7 +2275,7 @@ def _rct_song_con(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, An
         "gop_y_nho": [("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ "
                                               "MeSH"),
                       ("Kết quả — Kaplan–Meier", "Đặt số người còn nguy cơ theo mốc dưới đường Kaplan–Meier"),
-                      ("Phương pháp — nguy cơ tương xứng", "Nêu kết quả kiểm định phần dư Schoenfeld")],
+                      ("Phương pháp — nguy cơ tỷ lệ", "Nêu kết quả kiểm định phần dư Schoenfeld")],
         "cau_hoi": ["Số người mất dấu có khác giữa hai nhóm không, và họ mất dấu ở tháng nào?",
                     "Khoảng trống 30 ngày có tính cả thuốc người bệnh còn dư từ lần cấp trước không?"],
         "checklist_thieu": "mục sơ đồ dòng người tham gia, mục tác hại (biến cố bất lợi do tin nhắn)"}
@@ -6885,7 +6888,7 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
     hs["tra_loi_G4"] = _tra_loi_sap(
         "Không áp dụng — nghiên cứu quan sát hồi cứu, không có can thiệp do nghiên cứu chỉ định",
         "tuổi, corticoid toàn thân và loãng xương trước đó liên quan cả chỉ định PPI lẫn nguy cơ gãy xương (gây nhiễu "
-        "trên DAG)", "Nguy cơ tương xứng kiểm bằng phần dư Schoenfeld (cox.zph); bác bỏ (p < 0,05) thì báo hệ số thay "
+        "trên DAG)", "Nguy cơ tỷ lệ kiểm bằng phần dư Schoenfeld (cox.zph); bác bỏ (p < 0,05) thì báo hệ số thay "
         "đổi theo thời gian và RMST tới 36 tháng", nhom_gioi,
         "Loại người theo dõi dưới 12 tháng")
     hs["g6"] = [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
@@ -6947,7 +6950,7 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
     hs["phan_bien_G8"].update({"ten_bai": "PPI kéo dài và thời gian đến gãy xương",
                                "ly_do": ("Phân tích sống còn theo SAP, HR hiệu chỉnh sau gán đa trị {hr_mi} (KTC 95% "
                                          "{hr_mi_duoi}–{hr_mi_tren}), ca đầy đủ báo song song; cần báo kiểm định nguy "
-                                         "cơ tương xứng và biến cố cạnh tranh."),
+                                         "cơ tỷ lệ và biến cố cạnh tranh."),
                                "gop_y_nho": [("Từ khoá (trang đầu)", "Thay bằng thuật ngữ MeSH"),
                                              ("Kết quả — Kaplan–Meier", "Thêm đường Kaplan–Meier và số người còn nguy "
                                                                         "cơ theo mốc"),
