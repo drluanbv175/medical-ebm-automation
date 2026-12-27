@@ -10493,7 +10493,7 @@
    "ma": "G7-PH-CHEP",
    "chot": "[G7 §3] nháp chép HR theo thời điểm + RMST của xử lý vi phạm PH",
    "tep": "tools/run_g7_auto.py",
-   "cu": "s3 += _khoi_xu_ly_ph_g7(sv.get(\"xu_ly_ph\"), N)",
+   "cu": "s3 += _khoi_xu_ly_ph_g7(sv.get(\"xu_ly_ph\"), N, sv.get(\"time_col\"))",
    "moi": "s3 += []",
    "test": "tests/test_cox_vi_pham_ph_20261207.py"
   },

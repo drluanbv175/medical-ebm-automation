@@ -357,8 +357,8 @@
    "ma": "SD0-NGOAI-MA-TRAN",
    "chot": "hai kịch bản số đo không phán được tại máy",
    "tep": "tools/kiem_gia_lap_16.py",
-   "cu": "NGOAI_MA_TRAN = {\"rct_so_do\": \"rct_so_do\", \"cohort_so_do\": \"thuan_tap_so_do\"}",
-   "moi": "NGOAI_MA_TRAN = {\"rct_so_do\": \"rct_so_do\", \"cohort_so_do\": \"rct_so_do\"}",
+   "cu": "NGOAI_MA_TRAN = {\"rct_so_do\": \"rct_so_do\", \"cohort_so_do\": \"thuan_tap_so_do\", \"rct_song_con\": \"rct_song_con\"}",
+   "moi": "NGOAI_MA_TRAN = {\"rct_so_do\": \"rct_so_do\", \"cohort_so_do\": \"rct_so_do\", \"rct_song_con\": \"rct_song_con\"}",
    "test": "tests/test_ket_cuc_so_do_20261227.py::test_hai_kich_ban_so_do_co_trong_kho_va_duoc_phan"
   },
   {

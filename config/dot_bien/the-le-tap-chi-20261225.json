@@ -669,8 +669,8 @@
    "ma": "TC-CHUONG-CUA-MUC",
    "chot": "[Thể lệ tạp chí đích 25/12] bảng kiểm trỏ mục Phương pháp sang phần Kết quả",
    "tep": "tools/tieu_chi_ban_thao.py",
-   "cu": "            ung.append((set(co), -bac[p.dong_dau], gan,",
-   "moi": "            ung.append((set(co), 0, gan,",
+   "cu": "set(co), -bac[p.dong_dau] - phu / 2, gan, i,",
+   "moi": "set(co), -phu / 2, gan, i,",
    "test": "tests/test_bang_hinh_ban_nop_20261225.py::test_noi_bao_cao_uu_tien_chuong_ma_chuan_xep_muc_do"
   },
   {
