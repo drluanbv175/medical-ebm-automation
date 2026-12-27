@@ -1069,8 +1069,8 @@
    "ma": "DT27-TEN-GON-NGOAC",
    "chot": "[Diễn tập phân tích và bản thảo 27/12] tên phân tích bỏ ngoặc đối chiếu",
    "tep": "tools/bang_hinh_ban_nop.py",
-   "cu": "goc = _NGOAC_DOI_CHIEU.sub(\"\", ten)",
-   "moi": "goc = ten",
+   "cu": "goc = _NGOAC_DOI_CHIEU.sub(\"\", CON_TRO_BIEN.sub(\"\", ten))",
+   "moi": "goc = CON_TRO_BIEN.sub(\"\", ten)",
    "test": "tests/test_dien_tap_ban_thao_20261227.py::test_ten_gon_cua_phan_tich"
   },
   {
