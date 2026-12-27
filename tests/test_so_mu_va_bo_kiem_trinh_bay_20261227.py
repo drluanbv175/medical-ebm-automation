@@ -67,6 +67,20 @@ def test_doc_pdf_xml_giu_so_mu(tmp_path):
         assert re.search(r"50 [x×] 10⁹/L were eligible\.¹² Patients", re.sub(r"\s+", " ", s)), ten
 
 
+def test_doc_tung_doan_theo_kieu_trich_dan_cua_ca_bai(tmp_path):
+    """Số cách chữ một khoảng trắng («in RA 22. We») chỉ là số chú thích khi cả bài trích dẫn bằng số mũ: xét riêng
+    từng đoạn thì không biết được, nên ba nơi đọc từng đoạn phải tính kiểu trích dẫn trên cả bài."""
+    import doi_chieu_nguon_g0 as DC
+    import kiem_so_lieu_toan_van as KS
+    import kiem_trich_dan_toan_van as KT
+    p = tmp_path / "PMID-1_PMC1.xml"
+    p.write_text('<article><body><p>fell.<xref ref-type="bibr">1</xref></p><p>in RA <xref ref-type="bibr">22</xref>. '
+                 'We</p></body></article>', encoding="utf-8", newline="\n")
+    for ten, van in (("kiem_trich_dan_toan_van", KT.van_pmc_xml(p)), ("doi_chieu_nguon_g0", DC._van_pmc_xml(p)),
+                     ("kiem_so_lieu_toan_van", KS._van_xml(p))):
+        assert "fell.¹" in van and "in RA²². We" in van, f"{ten}: {van}"
+
+
 def test_abstract_pubmed_va_ten_bai_crossref_giu_so_mu():
     from app.sources.pubmed import _full_text
     from app.sources.rss_feed import _bo_the
