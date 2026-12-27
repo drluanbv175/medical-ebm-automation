@@ -204,7 +204,7 @@ THU_TU_BO = (
     "doan_phu",       # cả đoạn phương pháp hoặc kết quả phụ mà mục chuẩn báo cáo không đòi
     "ngay_thu_thap",
     "boi_canh",       # câu bối cảnh của Đặt vấn đề; mục tiêu luôn giữ
-    "ket_qua_sau",    # câu thứ hai trở đi của Kết quả, trừ ước lượng của mô hình chính đứng sau câu tỷ lệ
+    "ket_qua_sau",    # câu thứ hai trở đi của Kết quả, trừ ước lượng chính đứng sau câu tỷ lệ hoặc câu từng nhóm
 )
 
 
@@ -373,9 +373,11 @@ def _manh_chung(phan: str, nhan: str, chu: str, muc_tieu: str) -> List[Manh]:
                 *(Manh(phan, nhan, 0, x.lstrip(", "), ", " if x[0] == "," else " ", "lap") for x in phu)]
     ra: List[Manh] = []
     cac_cau = _cac_cau(chu)
-    # đề tài vừa mô tả vừa phân tích: câu tỷ lệ của kết cục chính rồi tới ước lượng của mô hình chính, cả hai là kết quả
-    # chính (27/12/2026: rút xuống 350 từ thì câu của mô hình chính bị bỏ, Tóm tắt chỉ còn tỷ lệ)
-    chinh = 2 if len(cac_cau) > 1 and cac_cau[0].startswith("Tỷ lệ ") and _CO_KTC.search(cac_cau[1]) else 1
+    # câu đầu là tỷ lệ của kết cục chính (đề tài vừa mô tả vừa phân tích) hoặc kết quả của từng nhóm (chưa có khoảng tin
+    # cậy) thì ước lượng của mô hình chính đứng câu thứ hai: cả hai là kết quả chính (27/12/2026: rút xuống 350 từ thì
+    # câu của mô hình chính bị bỏ, Tóm tắt chỉ còn tỷ lệ)
+    nen = bool(cac_cau) and (cac_cau[0].startswith("Tỷ lệ ") or not _CO_KTC.search(cac_cau[0]))
+    chinh = 2 if nen and len(cac_cau) > 1 and _CO_KTC.search(cac_cau[1]) else 1
     for i, cau in enumerate(cac_cau):
         for j, x in enumerate(_tach_ngoai(cau.rstrip(". "), "; ")):
             dau = not i and not j

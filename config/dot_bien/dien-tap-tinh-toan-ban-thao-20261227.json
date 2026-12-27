@@ -1589,9 +1589,57 @@
    "ma": "DT27-TOM-TAT-TY-LE",
    "chot": "[Diễn tập phân tích và bản thảo 27/12] đề tài có mục tiêu mô tả thì tỷ lệ của kết cục chính đứng trước",
    "tep": "tools/run_g7_auto.py",
-   "cu": "return f\"{ty_le.replace(NHAN_DOI_CHIEU_G6, '').strip()}. {cau}\" if ty_le else cau",
+   "cu": "return f\"{dau.replace(NHAN_DOI_CHIEU_G6, '').strip()}. {cau}\" if dau else cau",
    "moi": "return cau",
    "test": "tests/test_dien_tap_ban_thao_20261227.py::test_tom_tat_nhieu_muc_moi_muc_mot_ve_va_ty_le_cua_ket_cuc_dung_truoc"
+  },
+  {
+   "ma": "DT27-TOM-TAT-TUNG-NHOM",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] bài so nhóm: Tóm tắt nêu kết quả của từng nhóm trước ước lượng",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if NHAN_DOI_CHIEU_G6 in d and _CAU_HAI_NHOM.match(d)), \"\")",
+   "moi": "if False), \"\")",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_tom_tat_neu_ket_qua_tung_nhom_truoc_uoc_luong_chinh"
+  },
+  {
+   "ma": "DT27-TOM-TAT-TUNG-NHOM-NHAN",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] câu từng nhóm phải mang nhãn đối chiếu với G6",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if NHAN_DOI_CHIEU_G6 in d and _CAU_HAI_NHOM.match(d)), \"\")",
+   "moi": "if _CAU_HAI_NHOM.match(d)), \"\")",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_tom_tat_neu_ket_qua_tung_nhom_truoc_uoc_luong_chinh"
+  },
+  {
+   "ma": "DT27-TOM-TAT-TUNG-NHOM-SO",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] câu từng nhóm phải có số ở cả hai nhóm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "— nhóm [^;|\\n]+: [^;|\\n]*\\d[^;|\\n]*; nhóm",
+   "moi": "— nhóm [^;|\\n]+: [^;|\\n]*; nhóm",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_tom_tat_neu_ket_qua_tung_nhom_truoc_uoc_luong_chinh"
+  },
+  {
+   "ma": "DT27-TOM-TAT-TUNG-NHOM-NGOAC",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] chữ số của nhãn đối chiếu không phải là số của nhóm thứ hai",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "; nhóm [^;|\\n]+: [^;|\\[\\n]*\\d",
+   "moi": "; nhóm [^;|\\n]+: [^;|\\n]*\\d",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_tom_tat_neu_ket_qua_tung_nhom_truoc_uoc_luong_chinh"
+  },
+  {
+   "ma": "DT27-TOM-TAT-TY-LE-TRUOC",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] đã có câu tỷ lệ của kết cục chính thì không thêm câu từng nhóm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "\"\".join(kq6.get(\"ty_le_chinh\") or []) or next(",
+   "moi": "\"\" or next(",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_tom_tat_da_co_cau_ty_le_cua_ket_cuc_chinh_thi_khong_them_cau_tung_nhom"
+  },
+  {
+   "ma": "DT27-RUT-GON-TUNG-NHOM",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] câu từng nhóm đứng đầu thì rút gọn vẫn giữ câu ước lượng chính",
+   "tep": "tools/the_le_tap_chi.py",
+   "cu": "(cac_cau[0].startswith(\"Tỷ lệ \") or not _CO_KTC.search(cac_cau[0]))",
+   "moi": "cac_cau[0].startswith(\"Tỷ lệ \")",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_rut_gon_tom_tat_theo_gioi_han_tu_khong_bo_uoc_luong_chinh"
   },
   {
    "ma": "DT27-LOAI-CHINH-KHONG-RO",

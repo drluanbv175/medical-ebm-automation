@@ -436,7 +436,10 @@ def _dac_thu(loai: str, *cau: str) -> str:
     ("chan_doan", "AUC = 0,81 (95% CI 0,74–0,88)"),                        # kết quả chính là Se và Sp
     ("chuoi_thoi_gian", "Thay đổi mức ngay sau can thiệp 4,2 (95% CI 1,1–7,3)"),
     ("dong_thuan", f"Ước lượng chính — {CHINH}: độ chệch = 1,2 (95% CI 0,4–2,0)"),  # thiếu giới hạn đồng thuận
-    ("giai_thua", f"Ước lượng chính — {CHINH} — hiệu ứng chính của yếu tố A: hiệu = -3,1 (95% CI -5,9–-0,3)")])
+    ("giai_thua", f"Ước lượng chính — {CHINH} — hiệu ứng chính của yếu tố A: hiệu = -3,1 (95% CI -5,9–-0,3)"),
+    ("gop", f"Ước lượng gộp — {CHINH}: RR = 0,82 (95% CI 0,70–0,96)"),   # thiếu số người tham gia (PRISMA)
+    ("nhi_thuc_am", f"IRR — {CHINH}: 0,61 (95% CI 0,44–0,85)"),          # thiếu kết quả từng nhóm (CONSORT)
+    ("do_lap", f"Chênh lệch tại 12 tuần — {CHINH}: -2,4 (95% CI -4,1–-0,7)")])
 def test_thiet_ke_ma_mot_cau_khong_du_thi_tom_tat_giu_o_cho(loai, cau):
     """Soi 55 bài thử: mỗi loại này từng chép một câu đứng cạnh kết quả chính vào Tóm tắt."""
     assert _dac_thu(loai, cau) == CHO
@@ -459,6 +462,27 @@ def test_bien_the_co_tom_tat_rieng_thi_nguoi_viet_soan(bien_the, giu_cho):
     assert (G7.ket_qua_tom_tat_g7(kq, bien_the) == CHO) is giu_cho
 
 
+@pytest.mark.parametrize("nhom, co", [
+    ("Khỏi bệnh — nhóm A: 57/118 (48,3%); nhóm B: 40/120 (33,3%)", True),
+    ("Điểm đau — nhóm Can thiệp: 3,1 ± 1,2; nhóm Chứng: 4,0 ± 1,3; nhóm Giả dược: 4,2 ± 1,1", True),
+    ("Khỏi bệnh — nhóm A: 57/118 (48,3%)", False),                          # chỉ một nhóm
+    ("| Khỏi bệnh — nhóm A: 57/118; nhóm B: 40/120 |", False),              # hàng của bảng
+    ("Kết cục — nhóm A: chưa có; nhóm B: 40/120 (33,3%)", False),
+    ("Kết cục — nhóm A: 57/118 (48,3%); nhóm B: chưa có", False)])
+def test_tom_tat_neu_ket_qua_tung_nhom_truoc_uoc_luong_chinh(nhom, co):
+    """CONSORT cho tóm tắt đòi kết quả của từng nhóm cùng cỡ hiệu ứng và độ chính xác."""
+    kq = {"s3": [THO, f"{nhom} {DOI}  "], "chinh": None}
+    assert G7.ket_qua_tom_tat_g7(kq) == (f"{nhom}. {THO.strip()}" if co else THO.strip())
+    kq["s3"][1] = nhom                                                     # câu không mang nhãn đối chiếu với G6
+    assert G7.ket_qua_tom_tat_g7(kq) == THO.strip()
+
+
+def test_tom_tat_da_co_cau_ty_le_cua_ket_cuc_chinh_thi_khong_them_cau_tung_nhom():
+    nhom, ty_le = "Khỏi bệnh — nhóm A: 57/118 (48,3%); nhóm B: 40/120 (33,3%)", "Tỷ lệ «Y»: 60/200 (30,0%)"
+    ra = G7.ket_qua_tom_tat_g7({"s3": [f"{nhom} {DOI}", THO], "chinh": None, "ty_le_chinh": [f"{ty_le} {DOI}"]})
+    assert ra == f"{ty_le}. {THO.strip()}"
+
+
 @pytest.mark.parametrize("cau, co_so", [
     ("Gộp 30 người, KTC 95% theo t (bậc tự do số chu kỳ − 1)", False),
     ("Tần suất của 42 nguồn (n, %, KTC 95% Wilson), không gộp", False),
@@ -476,6 +500,9 @@ def test_rut_gon_tom_tat_theo_gioi_han_tu_khong_bo_uoc_luong_chinh(kieu):
     tt = f"**Đặt vấn đề:** A. B.\n\n**Mục tiêu:** C.\n\n**Kết quả:** {ty_le} {chinh} Câu phụ.\n\n**Kết luận:** D."
     ra, bo = TL.rut_gon(tt, 5, kieu, lambda _t: frozenset())
     assert ty_le in ra and "OR = 0,80 (KTC 95% 0,71–0,90)" in ra and bo[-1] == "Câu phụ"
+    nhom = "Khỏi bệnh — nhóm A: 57/118 (48,3%); nhóm B: 40/120 (33,3%)."   # kết quả từng nhóm rồi tới ước lượng chính
+    hai, bo = TL.rut_gon(tt.replace(ty_le, nhom), 5, kieu, lambda _t: frozenset())
+    assert nhom in hai and "OR = 0,80 (KTC 95% 0,71–0,90)" in hai and bo[-1] == "Câu phụ"
     mot, _bo = TL.rut_gon(tt.replace(ty_le, "Nhóm A giảm 3 ngày (KTC 95% 1–5)."), 5, kieu, lambda _t: frozenset())
     assert "OR = 0,80" not in mot and "giảm 3 ngày" in mot  # câu đầu đã là ước lượng chính
 
