@@ -462,7 +462,8 @@
     "tools/so_khoa.py",
     "tools/governor_nghien_cuu.py",
     "tests/test_so_khoa_nguyen_nhan_mo_20261203.py",
-    "tests/test_governor_hieu_luc_khoa_20261203.py"
+    "tests/test_governor_hieu_luc_khoa_20261203.py",
+    "tests/test_governor_ai_giu_viec_20261227.py"
    ]
   },
   {

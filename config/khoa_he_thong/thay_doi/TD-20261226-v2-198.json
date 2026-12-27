@@ -1,0 +1,30 @@
+{
+ "ma": "TD-20261226-v2-198",
+ "phien_ban": 2,
+ "luc": "2026-12-26T22:07:47Z",
+ "ly_do": "Research Governor nói đúng ai đang giữ việc (khâu mở theo CAPA mà phần máy đã xong thì chờ người, không phải việc hệ) và in riêng chỉ tiêu gốc «0 lần mở khoá do lỗi hệ thống»; điều phối G3 giao một lượt rà thống kê trọn bộ trước khi trình xác nhận G3",
+ "tep": [
+  "tools/governor_nghien_cuu.py",
+  "tools/nhat_quan_xuyen_cong.py",
+  "tests/test_governor_ai_giu_viec_20261227.py",
+  "config/dot_bien/governor-ai-giu-viec-20261227.json",
+  ".claude/agents/dieu-phoi-g3.md",
+  "config/research_governor.json",
+  "config/phan_cong_cong_cu.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "1503c040"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "dc304f0e"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "dieu-phoi-nghien-cuu"
+ }
+}

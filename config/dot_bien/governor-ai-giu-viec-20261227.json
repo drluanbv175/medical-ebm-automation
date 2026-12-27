@@ -1,0 +1,133 @@
+{
+ "ghi_chu": "27/12/2026 — Governor xếp nhầm việc chờ người thành «hệ làm tiếp» và in «0 lần mở khoá do lỗi hệ thống: 🟢 đạt — sau mốc 10 lỗi hệ thống». Mỗi đột biến là một cách quay lại báo sai đó, hoặc giấu việc máy còn phải làm.",
+ "dot_bien": [
+  {
+   "ma": "GOVGV-KHAU-CHO-NGUOI",
+   "chot": "[ai giữ việc 27/12] khâu mở theo CAPA mà phần máy đã xong lại ghi thành việc hệ",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "                cho = (kq[\"khau_mo_capa\"].get(m.group(1)) or {}).get(\"cho\") if m else None\n",
+   "moi": "                cho = None\n",
+   "test": "tests/test_governor_ai_giu_viec_20261227.py"
+  },
+  {
+   "ma": "GOVGV-CON-VIEC-MAY",
+   "chot": "[ai giữ việc 27/12] máy còn việc ở khâu mà báo «phần máy đã xong» — giấu việc",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    if ht.get(\"ket_luan\") != \"AGENT_XONG_CHO_NGUOI\" or isinstance(so, bool) or so != 0 or not ht.get(\"muc_ky\"):\n",
+   "moi": "    if ht.get(\"ket_luan\") != \"AGENT_XONG_CHO_NGUOI\" or isinstance(so, bool) or not ht.get(\"muc_ky\"):\n",
+   "test": "tests/test_governor_ai_giu_viec_20261227.py"
+  },
+  {
+   "ma": "GOVGV-CHUA-KET-LUAN",
+   "chot": "[ai giữ việc 27/12] bảng trách nhiệm chưa kết luận xong mà coi như chỉ còn chờ người",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    if ht.get(\"ket_luan\") != \"AGENT_XONG_CHO_NGUOI\" or isinstance(so, bool) or so != 0 or not ht.get(\"muc_ky\"):\n",
+   "moi": "    if isinstance(so, bool) or so != 0 or not ht.get(\"muc_ky\"):\n",
+   "test": "tests/test_governor_ai_giu_viec_20261227.py"
+  },
+  {
+   "ma": "GOVGV-KHAU-SAU-CHUA-TOI",
+   "chot": "[ai giữ việc 27/12] khâu mở đứng sau khâu cần hoàn thiện bị giao làm ngay",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    if c.get(\"vi_tri\") in _VI_TRI_CHUA_TOI:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_governor_ai_giu_viec_20261227.py"
+  },
+  {
+   "ma": "GOVGV-CAPA-BUOC-MAY",
+   "chot": "[ai giữ việc 27/12] phiếu CAPA còn bước máy phải làm (chưa phân tích, chờ đánh giá hiệu lực) bị hoãn",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "                cho = tt == \"DANG_KHAC_PHUC\" and khau_mo and all(khau_mo.values())\n",
+   "moi": "                cho = khau_mo and all(khau_mo.values())\n",
+   "test": "tests/test_governor_ai_giu_viec_20261227.py"
+  },
+  {
+   "ma": "GOVGV-CAPA-MOT-KHAU-CON-VIEC",
+   "chot": "[ai giữ việc 27/12] một khâu của phiếu còn việc máy mà phiếu vẫn ghi «chỉ chờ»",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "                cho = tt == \"DANG_KHAC_PHUC\" and khau_mo and all(khau_mo.values())\n",
+   "moi": "                cho = tt == \"DANG_KHAC_PHUC\" and khau_mo and any(khau_mo.values())\n",
+   "test": "tests/test_governor_ai_giu_viec_20261227.py"
+  },
+  {
+   "ma": "GOVGV-CAPA-KHONG-GIU-KHAU",
+   "chot": "[ai giữ việc 27/12] phiếu không giữ khâu nào mở vẫn bị hoãn — phiếu nằm im",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "                cho = tt == \"DANG_KHAC_PHUC\" and khau_mo and all(khau_mo.values())\n",
+   "moi": "                cho = tt == \"DANG_KHAC_PHUC\" and all(khau_mo.values())\n",
+   "test": "tests/test_governor_ai_giu_viec_20261227.py"
+  },
+  {
+   "ma": "GOVGV-HDKH-CON-THAY-CAPA",
+   "chot": "[ai giữ việc 27/12] phiếu CAPA sang nhóm ⏳ thì luật hoãn họp Hội đồng Khoa học không còn thấy ⇒ mời chi sớm",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "for nhom in (\"viec_he\", \"cho_toi_luot\") for x in kq.get(nhom) or [])\n",
+   "moi": "for nhom in (\"viec_he\",) for x in kq.get(nhom) or [])\n",
+   "test": "tests/test_governor_ai_giu_viec_20261227.py"
+  },
+  {
+   "ma": "GOVGV-O-CHO-CHU-KY",
+   "chot": "[ai giữ việc 27/12] ô chờ chính chữ ký của khâu bị ghi là phép đo hệ còn nợ",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    return khau if khau and CK.cho_chinh_chu_ky(pd, khau) else None\n",
+   "moi": "    return None\n",
+   "test": "tests/test_governor_ai_giu_viec_20261227.py"
+  },
+  {
+   "ma": "GOVGV-O-DO-THANH-CHO-KY",
+   "chot": "[ai giữ việc 27/12] ô ma trận không phải loại chờ chữ ký (lỗi đo) bị hoãn theo",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    return khau if khau and CK.cho_chinh_chu_ky(pd, khau) else None\n",
+   "moi": "    return khau\n",
+   "test": "tests/test_governor_ai_giu_viec_20261227.py"
+  },
+  {
+   "ma": "GOVGV-CANH-BAO-THEO-KHAU",
+   "chot": "[ai giữ việc 27/12] cảnh báo của khâu sau vẫn mời người xem khi khâu trước còn mở",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    ky_vong = [g for g in x.get(\"cong_canh_bao\") or x.get(\"cong_trach_nhiem\") or []\n",
+   "moi": "    ky_vong = [g for g in x.get(\"cong_trach_nhiem\") or []\n",
+   "test": "tests/test_governor_ai_giu_viec_20261227.py"
+  },
+  {
+   "ma": "GOVGV-CANH-BAO-LA",
+   "chot": "[ai giữ việc 27/12] mã cảnh báo lạ vẫn khai khâu ⇒ hoãn nhầm cảnh báo chưa biết thuộc khâu nào",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "        if all(m in CONG_CANH_BAO_MA_TRAN for m in dem):\n            k[\"cong_canh_bao\"] = sorted({CONG_CANH_BAO_MA_TRAN[m] for m in dem}, key=lambda g: int(g[1:]))\n",
+   "moi": "        if True:\n            k[\"cong_canh_bao\"] = sorted({CONG_CANH_BAO_MA_TRAN[m] for m in dem if m in CONG_CANH_BAO_MA_TRAN})\n",
+   "test": "tests/test_governor_ai_giu_viec_20261227.py"
+  },
+  {
+   "ma": "GOVGV-CHI-TIEU-GOC-XANH-GIA",
+   "chot": "[ai giữ việc 27/12] dấu đạt của «đóng vòng» lại gắn vào câu «0 lần mở khoá do lỗi hệ thống»",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    return f\"chỉ tiêu gốc «0 lần mở khoá do lỗi hệ thống»: {'đạt' if dat else 'KHÔNG đạt'}, thực tế {n} lần\"\n",
+   "moi": "    return f\"chỉ tiêu gốc «0 lần mở khoá do lỗi hệ thống»: đạt, thực tế {n} lần\"\n",
+   "test": "tests/test_governor_ai_giu_viec_20261227.py"
+  },
+  {
+   "ma": "GOVGV-CHI-TIEU-GOC-THIEU-SO",
+   "chot": "[ai giữ việc 27/12] thiếu số thật của chỉ tiêu gốc mà vẫn in kết luận",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    if isinstance(n, bool) or not isinstance(n, int) or not isinstance(dat, bool):\n",
+   "moi": "    if not isinstance(g, dict):\n",
+   "test": "tests/test_governor_ai_giu_viec_20261227.py"
+  },
+  {
+   "ma": "GOVGV-TRINH-KY-CHO-CONG-TRUOC",
+   "chot": "[ai giữ việc 27/12] cổng chỉ chờ cổng trước mà lệnh trình ký in «hệ còn việc»",
+   "tep": "tools/nguyen_tac_cong.py",
+   "cu": "    cho_truoc = chi_chan_vi_cong_truoc(kq)\n",
+   "moi": "    cho_truoc = False\n",
+   "test": "tests/test_governor_ai_giu_viec_20261227.py"
+  },
+  {
+   "ma": "GOVGV-TRINH-KY-GIAU-VIEC",
+   "chot": "[ai giữ việc 27/12] cổng còn lý do chặn khác mà lệnh trình ký in «chưa tới lượt» — giấu việc",
+   "tep": "tools/nguyen_tac_cong.py",
+   "cu": "    cho_truoc = chi_chan_vi_cong_truoc(kq)\n",
+   "moi": "    cho_truoc = bool(kq[\"ly_do_chan\"])\n",
+   "test": "tests/test_governor_ai_giu_viec_20261227.py"
+  }
+ ]
+}

@@ -1838,6 +1838,12 @@ def _truc_trich_dan(out_dir: Path, study: str, meta: Dict[str, Any]) -> Optional
                 "kiểm rút bài; nguồn dẫn ở văn bản cổng đều có trong danh mục" + "".join(f"; {x}" for x in ghi))
 
 
+#: Khâu GIỮ từng cảnh báo của ma trận mục tiêu – biến (27/12/2026): loại dữ liệu kết cục chính chốt ở G1; bảng bộ biến
+#: và ghép kết cục phụ ↔ biến ở G3; tên biến trong SAP ở G4; duyệt công thức biến phái sinh ở G6 (cùng luật với
+#: governor `_MT_KHAU` và `nguyen_tac_duyet` của repo gốc). Mã lạ ⇒ không khai, người đọc xem ngay.
+CONG_CANH_BAO_MA_TRAN = {"MT-05": "G1", "MT-08": "G6", "MT-09": "G4", "MT-12": "G3", "MT-15": "G3"}
+
+
 def _truc_ma_tran_muc_tieu(out_dir: Path, study: str, meta: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     """Giai đoạn «Mục tiêu» (15/11/2026): đọc kết quả `ma_tran_muc_tieu_bien.kiem` (MT-01…MT-11 — mục tiêu → biến →
     câu hỏi → phân tích SAP → bảng giả) vào cùng bảng đồng bộ. Chưa có ma trận ⇒ CHƯA ĐỦ ĐỂ SO (không bao giờ «khớp»);
@@ -1860,10 +1866,13 @@ def _truc_ma_tran_muc_tieu(out_dir: Path, study: str, meta: Dict[str, Any]) -> O
         dem: Dict[str, int] = {}
         for x in cb:
             dem[x["ma"]] = dem.get(x["ma"], 0) + 1
-        return _ket("ma_tran_muc_tieu", ten, nguon, MUC_CAN_XEM,
-                    "ma trận đạt; còn cảnh báo " + ", ".join(f"{k} ×{v}" for k, v in sorted(dem.items()))
-                    + " (MT-08 = công thức biến phái sinh chờ thống kê viên/PI duyệt; MT-09 = SAP chưa gọi đúng tên "
-                      "biến)")
+        k = _ket("ma_tran_muc_tieu", ten, nguon, MUC_CAN_XEM,
+                 "ma trận đạt; còn cảnh báo " + ", ".join(f"{k} ×{v}" for k, v in sorted(dem.items()))
+                 + " (MT-08 = công thức biến phái sinh chờ thống kê viên/PI duyệt; MT-09 = SAP chưa gọi đúng tên "
+                   "biến)")
+        if all(m in CONG_CANH_BAO_MA_TRAN for m in dem):
+            k["cong_canh_bao"] = sorted({CONG_CANH_BAO_MA_TRAN[m] for m in dem}, key=lambda g: int(g[1:]))
+        return k
     return _ket("ma_tran_muc_tieu", ten, nguon, MUC_KHOP, "ma trận đạt, không còn cảnh báo")
 
 
