@@ -304,7 +304,9 @@ trước gì: vi phạm trên dữ liệu thật ⇒ G6 CHẶN (không ai đư�
 G4-AUTO-04 hỏi điều này TRƯỚC khi khoá:** thử nghiệm, thuần tập, cắt ngang có mô hình chính là hồi quy tuyến tính, Cox
 hoặc thứ bậc mà ô «Giả định» chưa nêu cách xử lý bộ máy chạy được thì SAP không được khoá; khuôn SAP in sẵn lời gợi ý
 đúng họ mô hình. Chỉ hứa phép kiểm mà bộ máy có: Breusch–Pagan, D'Agostino–Pearson (Shapiro–Wilk khi dưới 50 người),
-RESET cho dạng tuyến tính, VIF, Schoenfeld, Brant; biểu đồ Q–Q của phần dư nằm ở hình chẩn đoán do G6 vẽ. Cụm đứng sau từ phủ
+RESET cho dạng tuyến tính, VIF, Schoenfeld, Brant; biểu đồ Q–Q của phần dư nằm ở hình chẩn đoán do G6 vẽ. Ở §2, mỗi
+kết cục nhị phân nêu đúng MỘT thước đo tương đối (tỷ số nguy cơ cho thử nghiệm, thuần tập; tỷ số chênh cho bệnh–chứng) kèm
+hiệu số nguy cơ: G6 từ chối đặc tả tính thước đo khác. Cụm đứng sau từ phủ
 định cùng mệnh đề («không dùng HC3») không tính; vế điều kiện trước «⇒ / → / thì» không phủ định vế xử lý. Bộ máy G6 hiện
 chạy được HC3, phương pháp biến cố hiếm và (07/12/2026) tỷ lệ odds từng phần — `tools/mo_hinh_po_tung_phan.py`, thả ràng
 buộc đúng biến có Brant riêng p < 0,05; Cox hệ số theo log t + RMST — `tools/cox_vi_pham_ph.py` (vi phạm PH của biến

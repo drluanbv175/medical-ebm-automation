@@ -102,6 +102,14 @@ Phân tích độ nhạy, nhóm nhỏ và tương tác ở người theo dõi đ
 
 THU_NGHIEM = """# Tin nhắn nhắc thuốc và huyết áp: thử nghiệm ngẫu nhiên có đối chứng
 
+## TÓM TẮT
+
+**Mục tiêu:** So sánh huyết áp tâm thu tại tháng 6 giữa nhóm nhận tin nhắn và nhóm chăm sóc thường quy.
+
+## I. GIỚI THIỆU
+
+**Mục tiêu và giả thuyết:** So sánh huyết áp tâm thu tại tháng 6 giữa hai nhóm; giả thuyết là nhóm tin nhắn thấp hơn.
+
 ## II. PHƯƠNG PHÁP
 
 **Loại nghiên cứu:** Thử nghiệm ngẫu nhiên hai nhánh song song, tỷ lệ phân bổ 1:1, khung vượt trội.
@@ -135,6 +143,16 @@ Hai nhóm được so bằng hồi quy tuyến tính hiệu chỉnh giới tính
 
 ## III. KẾT QUẢ
 
+**Đặc điểm nền**
+
+Hai nhóm có tuổi và giới tương tự nhau.
+
+*Bảng 1. Đặc điểm nền theo nhóm phân bổ*
+
+| Biến | Tin nhắn (N = 150) | Chứng (N = 150) |
+|---|---|---|
+| Tuổi (năm) | 62 (9) | 61 (10) |
+
 **Phân nhóm và phân tích độ nhạy định trước**
 
 Đạt huyết áp ở nữ: 50/75 và 40/74; RR = 1,23 (KTC 95% 1,03–1,48); hiệu số nguy cơ 12,6 điểm phần trăm.
@@ -166,6 +184,7 @@ NOI = {
     ("STROBE 2007", "16a"): "Kết quả (Kết cục chính, Bảng 2)",
     ("STROBE 2007", "17"): "Kết quả (Phân nhóm và phân tích độ nhạy định trước)",
     ("STROBE 2007", "21"): "Bàn luận (Hạn chế)",
+    ("CONSORT 2025", "7"): "Giới thiệu (Mục tiêu và giả thuyết)",
     ("CONSORT 2025", "11"): "Phương pháp (Cơ sở nghiên cứu)",
     ("CONSORT 2025", "12a"): "Phương pháp (Tiêu chí nhận, Tiêu chí loại, Tiêu chuẩn chọn người tham gia ở mỗi khoa)",
     ("CONSORT 2025", "13"): "Phương pháp (Nhóm can thiệp, Nhóm chứng)",
@@ -173,6 +192,7 @@ NOI = {
     ("CONSORT 2025", "15"): "Phương pháp (Tổn hại)",
     ("CONSORT 2025", "17b"): "Phương pháp (Tạo trình tự ngẫu nhiên)",
     ("CONSORT 2025", "19"): "Phương pháp (Kiểm soát tiếp cận trình tự)",
+    ("CONSORT 2025", "25"): "Kết quả (Đặc điểm nền, Bảng 1)",
     ("CONSORT 2025", "26"): "Kết quả (Kết cục chính, Kết cục phụ)",
     ("SAGER 2016", "B1.6"): "Phương pháp (Phân tích thống kê, Giới tính của người tham gia)",
 }

@@ -85,7 +85,7 @@ def test_khoi_xu_ly_thieu_so_khong_vo():
 
 @pytest.mark.parametrize("so, in_ra", [
     ("0.00027", "0,03"), ("-0.0004", "-0,04"), ("0.0000149", "0,001"), ("0.0", "0,0"), ("-0.07949", "-7,9"),
-    ("0.0795", "8,0"), ("-0.15925", "-15,9")])
+    ("0.0795", "8,0"), ("0.0735", "7,4"), ("-0.0525", "-5,3"), ("-0.15925", "-15,9")])
 def test_chenh_lech_khong_in_thanh_khong(so, in_ra):
     """Cận 0,027 điểm phần trăm từng in «< 0,1»; làm tròn nửa lên trên số nguyên văn, không trên số nhị phân."""
     assert G7.hien_so_g6(f"{so}⟦h⟧") == in_ra
@@ -103,6 +103,18 @@ def test_cox_neu_ten_hai_nhom():
     assert "Cox thô (nhóm tin nhắn so với nhóm chứng): HR = 0,7" in van
     assert "Cox hiệu chỉnh theo các hiệp biến tuổi, giới (nhóm tin nhắn so với nhóm chứng) — " + CHINH[0] in van
     assert "Nữ" not in van
+
+
+def test_moi_cho_in_cox_deu_neu_hai_nhom_va_don_vi():
+    """Cox là ước lượng chính, và Cox ca đầy đủ đứng làm độ nhạy khi gán đa trị là phân tích chính."""
+    chinh = _sach(G7._khoi_uoc_luong_g6(TOM_TAT, "G6_analysis_summary.json", "G6", chinh="cox", nhan=CHINH))
+    mi = {"model": "cox_mi", "n_imputations": 20, "n_missing_rows": 12, "n_total": 200, "n_events": 90, "n": 200,
+          "results": [{"variable": "nhom", "HR_adj": 0.72, "CI_95": [0.52, 0.99], "p": 0.044}]}
+    khoi, ca_du = G7._khoi_theo_vai_g6({**TOM_TAT, "multiple_imputation": mi}, "G6_analysis_summary.json", "G6", "mi",
+                                       {"time": "thang", "event": "bien_co"}, CHINH)
+    khoi, ca_du = _sach(khoi), _sach(ca_du)
+    assert all("các hiệp biến tuổi, giới (nhóm tin nhắn so với nhóm chứng)" in x for x in (chinh, ca_du))
+    assert all("| Thời điểm (tháng) |" in x and "trừ nhóm chứng = 0,94 tháng" in x for x in (chinh, khoi))
 
 
 @pytest.mark.parametrize("doi", [{"so_muc_nhom": 40}, {"don_vi_phoi_nhiem": 10}, {"so_muc_nhom": None}])
