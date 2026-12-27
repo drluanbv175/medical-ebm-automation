@@ -293,7 +293,7 @@
    "ma": "SM-XML-TOAN-VAN-MAT-SO-MU",
    "chot": "[số mũ, trình bày 27/12] bẻ thử: XML toàn văn mất số mũ",
    "tep": "tools/kiem_so_lieu_toan_van.py",
-   "cu": "SM.chu_xml(e)",
+   "cu": "SM.chu_xml(e, mu)",
    "moi": "\" \".join(e.itertext())",
    "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_doc_pdf_xml_giu_so_mu"
   },
@@ -424,6 +424,30 @@
    "cu": "    r\"((?<!\\n)(?<!^)\\|[^\\S\\n]*I)(2)(?=\\s*(?:\\||$))\",",
    "moi": "    r\"((?:^\\s*|(?<!\\n)(?<!^)\\|[^\\S\\n]*)I)(2)(?=\\s*(?:\\||$))\",",
    "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ma_muc_i2_trong_ban_word_giu_nguyen"
+  },
+  {
+   "ma": "SM-KIEM-TRICH-DAN-DOC-RIENG-TUNG-DOAN",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: xét kiểu trích dẫn theo từng đoạn, không theo cả bài",
+   "tep": "tools/kiem_trich_dan_toan_van.py",
+   "cu": "SM.chu_xml(the, mu)",
+   "moi": "SM.chu_xml(the)",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_doc_tung_doan_theo_kieu_trich_dan_cua_ca_bai"
+  },
+  {
+   "ma": "SM-DOI-CHIEU-G0-DOC-RIENG-TUNG-DOAN",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: xét kiểu trích dẫn theo từng đoạn, không theo cả bài",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "SM.chu_xml(the, mu)",
+   "moi": "SM.chu_xml(the)",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_doc_tung_doan_theo_kieu_trich_dan_cua_ca_bai"
+  },
+  {
+   "ma": "SM-SO-LIEU-DOC-RIENG-TUNG-DOAN",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: xét kiểu trích dẫn theo từng đoạn, không theo cả bài",
+   "tep": "tools/kiem_so_lieu_toan_van.py",
+   "cu": "SM.chu_xml(e, mu)",
+   "moi": "SM.chu_xml(e)",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_doc_tung_doan_theo_kieu_trich_dan_cua_ca_bai"
   }
  ]
 }

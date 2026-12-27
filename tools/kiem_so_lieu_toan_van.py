@@ -95,7 +95,8 @@ def _van_xml(p: Path) -> str:
         goc = ET.parse(str(p)).getroot()
     except (ET.ParseError, OSError):
         return ""
-    return " ".join(SM.chu_xml(e) for e in goc.iter()
+    mu = SM.chu_thich_mu(goc)      # kiểu trích dẫn của cả bài, tính một lần
+    return " ".join(SM.chu_xml(e, mu) for e in goc.iter()
                     if str(e.tag).split("}")[-1] in ("p", "title", "td", "th", "caption", "label", "abstract"))
 
 

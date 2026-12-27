@@ -1,0 +1,26 @@
+{
+ "ma": "TD-20261227-v2-225",
+ "phien_ban": 2,
+ "luc": "2026-12-27T12:17:35Z",
+ "ly_do": "Số chú thích đọc từ bài gốc vẫn dính vào chữ hoặc dính nhau ở bài đặt cả dãy số trong một thẻ và ở trang web in nhỏ bằng CSS; ba công cụ đọc từng đoạn nay xét kiểu trích dẫn của cả bài",
+ "tep": [
+  "config/dot_bien/so-mu-trinh-bay-20261227.json",
+  "config/dot_bien_thoi_gian.json",
+  "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py",
+  "tools/doi_chieu_nguon_g0.py",
+  "tools/kiem_so_lieu_toan_van.py",
+  "tools/kiem_trich_dan_toan_van.py",
+  "tools/so_mu.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "pr",
+   "gia_tri": "799"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

@@ -362,10 +362,12 @@ def duoc_doc_ngoai_tuyen(p: Path, doi: Optional[str]) -> bool:
 def _van_pmc_xml(p: Path) -> str:
     import xml.etree.ElementTree as ET  # noqa: PLC0415
 
+    goc = ET.parse(p).getroot()
+    mu = SM.chu_thich_mu(goc)      # kiểu trích dẫn của cả bài, tính một lần
     dong: List[str] = []
-    for the in ET.parse(p).getroot().iter():
+    for the in goc.iter():
         if the.tag.rsplit("}", 1)[-1] in ("article-title", "title", "p", "td", "th", "caption"):
-            s = " ".join(SM.chu_xml(the).split())
+            s = " ".join(SM.chu_xml(the, mu).split())
             if s and (not dong or dong[-1] != s):
                 dong.append(s)
     return "\n".join(dong)
