@@ -2039,6 +2039,7 @@
   "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_dau_vet_soan_thao": 0.8,
   "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_day_so_muc_o_dau_o_khac_khoang_so_do": 1.2,
   "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_doc_pdf_xml_giu_so_mu": 1.4,
+  "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_doc_tung_doan_theo_kieu_trich_dan_cua_ca_bai": 2.3,
   "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_dong_gach_dien_tay_khong_phai_khung_ve": 1.3,
   "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_khai_bao_dung_tri_tue_nhan_tao_theo_icmje_khong_phai_loi": 1.3,
   "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_khoang_so_do_doi_ca_hai_dau": 0.7,
