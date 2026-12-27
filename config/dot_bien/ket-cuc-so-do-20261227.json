@@ -912,6 +912,22 @@
    "cu": "    d = re.sub(r\"^(- )`[A-Za-z0-9_]+` — (\\w?)\"",
    "moi": "    d = re.sub(r\"^(- )(?:`[A-Za-z0-9_]+` — )?(\\w?)\"",
    "test": "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py::test_bo_ten_bien_dau_gach_dong_thi_viet_hoa_chu_dau"
+  },
+  {
+   "ma": "SD12-HAI-CACH",
+   "chot": "hai dấu cách giữa hai câu của bản gửi",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        d = re.sub(r\"(?<=\\S) {2,}(?=\\S)\", \" \", d)",
+   "moi": "        d = re.sub(r\"(?<=\\S) {9,}(?=\\S)\", \" \", d)",
+   "test": "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py::test_hai_dau_cach_giua_cau_con_mot"
+  },
+  {
+   "ma": "SD12-HAI-CACH-BANG",
+   "chot": "gộp dấu cách ở cả hàng của bảng",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    if not d.startswith(\"|\"):  # 28/12/2026: nhãn đối chiếu đứng giữa hai câu",
+   "moi": "    if True:  # 28/12/2026: nhãn đối chiếu đứng giữa hai câu",
+   "test": "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py::test_hai_dau_cach_giua_cau_con_mot"
   }
  ]
 }

@@ -268,5 +268,13 @@ def test_bo_ten_bien_dau_gach_dong_thi_viet_hoa_chu_dau(dong, sach):
     assert BN._lam_sach_dong(dong, NHAN, NHOM) == sach
 
 
+@pytest.mark.parametrize("dong, sach", [
+    ("Theo giới: p tương tác = 0,171.  Chưa thấy khác.  ", "Theo giới: p tương tác = 0,171. Chưa thấy khác.  "),
+    ("| Nam |  12 |", "| Nam |  12 |"),   # hàng của bảng giữ nguyên; hai dấu cách cuối dòng là dấu xuống dòng
+])
+def test_hai_dau_cach_giua_cau_con_mot(dong, sach):
+    assert BN._lam_sach_dong(dong, NHAN, NHOM) == sach
+
+
 def test_rmst_duoc_giai_nghia():
     assert "thời gian trung bình chưa có biến cố" in VT.tu_dien("Bài báo RMST tới 12 tháng.")["RMST"]

@@ -439,6 +439,8 @@ def _lam_sach_dong(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) -> 
     d = re.sub(r"(?<=Cỡ mẫu chốt trước khi thu thập dữ liệu) \(G3\)", "", d)
     d = d.replace("| văn bản không có điều kiện: ", "| không có tình huống này: ")
     d = re.sub(r"\bp = ([<>])\s*", r"p \1 ", d)
+    if not d.startswith("|"):  # 28/12/2026: nhãn đối chiếu đứng giữa hai câu, bỏ đi thì còn hai dấu cách liền nhau
+        d = re.sub(r"(?<=\S) {2,}(?=\S)", " ", d)
     return _viet_so_khoang(d)
 
 
