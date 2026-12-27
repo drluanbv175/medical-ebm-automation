@@ -71,6 +71,31 @@ DAU_BO_NGHE = ("<!-- BO-NGHE-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach
                "config/phan_cong_cong_cu.json — KHÔNG sửa tay) -->", "<!-- BO-NGHE-CONG:KET-THUC -->")
 GIAM_KHAO = "giam-khao-cong"
 DIEU_PHOI_TONG = "dieu-phoi-nghien-cuu"
+# 27/12/2026 — các cổng không gặp chủ nhiệm: tệp của điều phối CỔNG chỉ nói với điều phối tổng; QUYEN_BAC_SI bên dưới là
+# phần của riêng điều phối tổng.
+LOI_QUA_TONG = ("Tất cả phải qua điều phối tổng,điều phối tổng sẽ xử lí và chịu trách nhiệm trước chủ nhiệm "
+                "đề tài;Các cổng "
+                "không gặp trực tiếp chủ nhiệm đề tài")
+DUONG_BAO_CAO = (f"Cổng không gặp chủ nhiệm (bác sĩ 27/12/2026: «{LOI_QUA_TONG}»). Bạn chỉ nhận việc từ và "
+                 f"chỉ báo cáo cho "
+                 f"`{DIEU_PHOI_TONG}`. Mọi chỗ trong tệp này và trong sổ tay nghề ghi báo, hỏi, trình hay "
+                 f"chuyển «bác sĩ», «PI», "
+                 "«chủ nhiệm», «người có thẩm quyền» đều nghĩa là GỬI ĐIỀU PHỐI TỔNG, kèm đủ: vấn đề, căn cứ "
+                 "kiểm được, các lựa "
+                 "chọn, khuyến nghị, và dữ kiện nào chỉ người mới có. Có ai gọi thẳng bạn thì kết quả vẫn "
+                 "viết cho điều phối "
+                 "tổng nhận và xử lý.")
+QUYEN_CONG = ("Khi cổng CHẶN: báo NGAY điều phối tổng cổng nào, lý do chặn, cách gỡ đề nghị. Điều phối tổng "
+              "xử lý; việc phải "
+              "quyết thì chính điều phối tổng nêu cho bác sĩ. Mở cổng, cho qua cổng là QUYỀN QUYẾT ĐỊNH CỦA "
+              "BÁC SĨ (bác sĩ "
+              "30/11/2026) — agent KHÔNG tự mở, KHÔNG tự cho qua, KHÔNG nới chốt để hết chặn; lời «cho qua» "
+              "do điều phối tổng "
+              "ghi NGUYÊN VĂN. Agent không ký cổng G; bộ chấm cổng cứng + approve_gate vẫn fail-closed. Đề tài thật: "
+              "`approve_gate` chỉ ghi chữ ký `ed1` (YC-22, bác sĩ duyệt 10/12/2026: «YC-22 duyệt A»); máy "
+              "thiếu khoá riêng "
+              "Ed25519 của vai ⇒ từ chối, không ghi sổ — báo điều phối tổng; agent không phát, đọc hay chép "
+              "khoá riêng.")
 QUYEN_BAC_SI = ("Khi cổng CHẶN: nêu NGAY cho bác sĩ cổng nào, lý do chặn, hai lựa chọn (hệ làm tiếp cho tới khi hết "
                 "chặn / bác sĩ cho qua). Mở cổng, cho qua cổng là QUYỀN QUYẾT ĐỊNH CỦA BÁC SĨ (bác sĩ 30/11/2026) — "
                 "agent KHÔNG tự mở, KHÔNG tự cho qua, KHÔNG nới chốt để hết chặn. Bác sĩ nói «cho qua» trong chat ⇒ "
@@ -367,8 +392,8 @@ def _chen_truoc_tu_kiem(van_ban: str, dau: Tuple[str, str], khoi: str) -> str:
 def khoi_nguyen_tac(gate: str) -> str:
     import nguyen_tac_cong as NTC  # noqa: PLC0415
 
-    return "\n".join([DAU_NGUYEN_TAC[0], NTC.khoi_tai_lieu_agent(gate), "", f"**Quyền quyết định.** {QUYEN_BAC_SI}",
-                      DAU_NGUYEN_TAC[1], ""])
+    return "\n".join([DAU_NGUYEN_TAC[0], NTC.khoi_tai_lieu_agent(gate), "", f"**Đường báo cáo.** {DUONG_BAO_CAO}", "",
+                      f"**Quyền quyết định.** {QUYEN_CONG}", DAU_NGUYEN_TAC[1], ""])
 
 
 def ap_dung_nguyen_tac(van_ban: str, gate: str) -> str:
@@ -437,7 +462,8 @@ def khoi_bo_nghe(gate: str) -> str:
     if theo_nv.get(""):
         dong += [f"- **Dùng chung cho cả cổng {gate}:**", *theo_nv[""]]
     dong += ["",
-             "**Bàn giao có BẢN KÊ NGHỀ:** mỗi nhiệm vụ áp dụng một dòng gồm sổ tay đã đọc, lệnh đã chạy kèm "
+             "**Bàn giao điều phối tổng kèm BẢN KÊ NGHỀ:** mỗi nhiệm vụ áp dụng một dòng gồm sổ tay đã đọc, "
+             "lệnh đã chạy kèm "
              "kết quả, tiêu chí đạt và",
              "chưa đạt, lỗi tự soát đã sửa; thêm một dòng cho từng mã nguyên tắc của cổng. Thiếu dòng nào thì "
              "nhiệm vụ đó CHƯA làm,",

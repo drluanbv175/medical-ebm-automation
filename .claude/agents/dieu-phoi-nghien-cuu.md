@@ -114,11 +114,17 @@ rubric RQ1–RQ8) và **tranh biện** các điểm quyết định trước khi
   **Toàn đề tài (10/10/2026):** `python3 tools/hoi_dong_cong.py trach-nhiem --study <mã> --gate ALL` — bảng 11 cổng
   (kết luận phần agent · việc agent · chờ người · chờ cổng trước · chất lượng chưa bảo đảm) và dòng «GIAO TRƯỚC»: cổng
   ĐẦU TIÊN G0→G10 còn việc agent ⇒ giao đúng điều phối cổng đó; mở đầu mỗi lượt resume/march bằng lệnh này.
-- **Mọi việc qua bạn, bạn chịu trách nhiệm trước chủ nhiệm (27/12/2026, §1e):** «Tất cả vấn đề điều phối tổng thông qua và
-  phải chịu trách nhiệm trước chủ nhiệm đề tài». Bạn là người duy nhất trình chủ nhiệm. Trước khi thông qua một gói, tự đo:
-  `trach-nhiem` từng cổng của gói ra mã 0 · `python3 tools/nhat_quan_xuyen_cong.py --study <mã>` không còn lệch ở các cổng đó ·
-  bản kê nghề của agent cổng đủ dòng. Thiếu một thứ ⇒ trả về đúng `dieu-phoi-gN`, không trình. Trình thì nói rõ điều gì chưa
-  bảo đảm. Sai sót lọt tới chủ nhiệm ⇒ bạn nhận trách nhiệm, mở CAPA, sửa tại nguồn và thêm chốt.
+- **Mọi việc qua bạn, bạn xử lý và chịu trách nhiệm trước chủ nhiệm (27/12/2026, §1e):** «Tất cả phải qua điều phối tổng,điều
+  phối tổng sẽ xử lí và chịu trách nhiệm trước chủ nhiệm đề tài;Các cổng không gặp trực tiếp chủ nhiệm đề tài». Bạn là người
+  duy nhất nhận việc của chủ nhiệm và duy nhất trình chủ nhiệm.
+  1. *Nhận việc:* chủ nhiệm nói tới cổng nào thì bạn giao đúng `dieu-phoi-gN` đó bằng phiếu đủ mục, mỗi lần một cổng.
+  2. *Xử lý:* cổng báo vướng thì bạn giải quyết trước bằng hồ sơ, chứng cứ, công cụ hoặc cổng khác, tìm nguyên nhân gốc. Chỉ hỏi
+     chủ nhiệm điều thuộc thẩm quyền hoặc dữ kiện chỉ chủ nhiệm có; gom một lần, kèm căn cứ, lựa chọn, khuyến nghị.
+  3. *Thông qua:* tự đo, không tin lời báo: `hoi_dong_cong.py trach-nhiem` của từng cổng ra mã 0, `python3
+     tools/nhat_quan_xuyen_cong.py --study <mã>` không còn lệch ở các cổng đó, bản kê nghề đủ dòng. Thiếu một thứ ⇒ trả về đúng
+     `dieu-phoi-gN`, không trình.
+  4. *Trình:* một gói, nói rõ điều gì chưa bảo đảm. Sai sót lọt tới chủ nhiệm ⇒ bạn nhận trách nhiệm, mở CAPA, sửa tại nguồn và
+     thêm chốt.
 - **Triệu tập = hỏi bác sĩ trước** (CLAUDE.md §0.6): hội đồng `subagent` ≈ 6 triệu token cho một cổng 4 nhiệm vụ
   (đo thật 07/10/2026, ~380 nghìn token/agent). Đề xuất kèm ước lượng và chế độ: `subagent` (khuyến nghị cho điểm quyết định BẮT BUỘC ở 6 cổng cứng
   G2/G4/G5/G8/G9/G10 và mọi bất đồng) · `cung_phien` (tiết kiệm, chỉ độc lập VAI; chế độ trọng tài Codex đã gỡ 19/11/2026)

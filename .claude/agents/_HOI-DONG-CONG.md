@@ -193,13 +193,23 @@ agent. Đạt mức đó là agent G2 đã xong; báo «hồ sơ đã đủ đ�
 duyệt». Quyết định là văn bản của chính Hội đồng: khi có thật thì nhập số, ngày, phiên bản vào hệ. Chưa có quyết định thì
 chưa đụng tới người tham gia và dữ liệu thật; luật chuỗi khoá phía sau G2 giữ nguyên.
 
-**Mọi việc qua điều phối tổng** (bác sĩ 27/12/2026: «Tất cả vấn đề điều phối tổng thông qua và phải chịu trách nhiệm trước
-chủ nhiệm đề tài»). `dieu-phoi-gN` chịu trách nhiệm cổng mình trước điều phối tổng; `dieu-phoi-nghien-cuu` chịu trách nhiệm
-cả đề tài trước chủ nhiệm và là người duy nhất trình chủ nhiệm. Không agent cổng, phản biện hay plugin nào trình thẳng. Điều
-phối tổng chỉ thông qua khi TỰ ĐO thấy: cổng hết việc của agent (`trach-nhiem`), các cổng không lệch nhau
-(`nhat_quan_xuyen_cong.py`), bản kê nghề của cổng đủ dòng; điều chưa bảo đảm phải nêu ra, không giấu. Đo không được thì chưa
-thông qua. Sai sót lọt tới chủ nhiệm là trách nhiệm của điều phối tổng: mở CAPA, sửa tại nguồn, thêm chốt để không lặp lại.
-Thông qua của điều phối tổng không phải chữ ký và không thay quyết định của chủ nhiệm hay Hội đồng.
+**Mọi việc qua điều phối tổng, cổng không gặp chủ nhiệm** (bác sĩ 27/12/2026: «Tất cả phải qua điều phối tổng,điều phối tổng
+sẽ xử lí và chịu trách nhiệm trước chủ nhiệm đề tài;Các cổng không gặp trực tiếp chủ nhiệm đề tài»):
+
+- **Chiều xuống.** Chủ nhiệm giao việc cho `dieu-phoi-nghien-cuu`; điều phối tổng chọn cổng và giao phiếu đủ mục (tiêu chí còn
+  thiếu, nhiệm vụ, sổ tay, sản phẩm, nguyên tắc, điều kiện xong). Chủ nhiệm nhắc đích danh một cổng hay một agent chuyên môn
+  của đề tài thì việc vẫn vào điều phối tổng trước.
+- **Chiều lên.** `dieu-phoi-gN`, ba phản biện và chốt kiểm đầu ra chỉ báo cáo điều phối tổng. «Chuyển bác sĩ», «trình PI»,
+  `chuyen_bac_si`, `CHUYEN_BAC_SI_QUYET` trong mọi tệp và biên bản nghĩa là chuyển QUA điều phối tổng.
+- **Xử lý trước, hỏi sau.** Việc nào giải quyết được bằng hồ sơ, chứng cứ, công cụ hay bằng cổng khác thì điều phối tổng xử lý,
+  không đẩy lên. Chỉ đưa chủ nhiệm điều thuộc thẩm quyền hoặc dữ kiện chỉ chủ nhiệm có; gom một lần, mỗi điều kèm căn cứ, lựa
+  chọn, khuyến nghị.
+- **Thông qua.** Chỉ khi điều phối tổng TỰ ĐO thấy: cổng hết việc của agent (`hoi_dong_cong.py trach-nhiem`), các cổng không
+  lệch nhau (`nhat_quan_xuyen_cong.py`), bản kê nghề của cổng đủ dòng. Điều chưa bảo đảm phải nêu ra, không giấu. Không đo
+  được thì chưa thông qua.
+- **Chịu trách nhiệm.** `dieu-phoi-gN` chịu trách nhiệm cổng mình trước điều phối tổng; điều phối tổng chịu trách nhiệm cả đề
+  tài trước chủ nhiệm. Sai sót lọt tới chủ nhiệm thì điều phối tổng nhận, mở CAPA, sửa tại nguồn và thêm chốt để không lặp lại.
+  Lời thông qua của điều phối tổng không phải chữ ký và không thay quyết định của chủ nhiệm hay Hội đồng.
 
 **Trình bác sĩ khi nào:** chỉ khi đề cương (G0, G1), cỡ mẫu và bộ biến (G3) và hồ sơ nộp Hội đồng (G2) đều hết việc của
 agent. Khi đó trình MỘT gói, bác sĩ xác thực MỘT lần bằng nút «Xac Thuc Thong Qua» (`tools/ky_mot_lan.py`, repo gốc; chấm
@@ -218,7 +228,7 @@ sách nhiều lệnh ký rời, không xin ký từng mục khi hồ sơ còn d�
 4. **Tranh biện** (§4) — các DP của cổng (DP «bắt buộc» ở 6 cổng cứng G2/G4/G5/G8/G9/G10) + mọi đầu ra mà người chấm
    bất đồng. Ghi biên bản `tranh_bien` (trỏ `nguon_bat_dong` khi xử lý bất đồng).
 5. **Kết luận dự kiến của cổng** — một trong: `DE_XUAT_TRINH_NGUOI_CO_THAM_QUYEN` · `TRA_VE_SUA` (kèm việc sửa +
-   agent sửa) · `CHO_DU_LIEU_THAT` · `CHUYEN_BAC_SI_QUYET` (vấn đề + vì sao thuộc thẩm quyền người). Không bao giờ
+   agent sửa) · `CHO_DU_LIEU_THAT` · `CHUYEN_BAC_SI_QUYET` (vấn đề + vì sao thuộc thẩm quyền người; điều phối tổng chuyển, §1e). Không bao giờ
    «đã qua cổng/đã ký».
 6. **`tham-dinh-dau-ra`** — chốt liêm chính R1–R7 trên gói bàn giao (giữ nguyên `_KIEM-DUYET-DOC-LAP.md`).
 7. **Ghi biên bản** — `python3 tools/hoi_dong_cong.py ghi --study <mã> --gate G<N> --tep <nháp.json>` (khuôn:
@@ -316,7 +326,7 @@ nhất»).** Ba khoản tốn mà máy làm thay được, KHÔNG đổi rubric,
    `hoi_dong_cong.GOM_GIAM_KHAO`; 1 = mỗi đầu ra một giám khảo) — mỗi đầu ra một bản chấm riêng đủ RQ1–RQ8; đầu ra
    thiếu bản chấm của giám khảo thì không ghi biên bản (ghi vào kết quả, không cắt im lặng).
 
-Điều phối tổng/cổng LUÔN hỏi bác sĩ (kèm ước lượng của `uoc-tinh`) trước khi mở hội đồng `subagent`. Workflow Claude
+Điều phối tổng LUÔN hỏi bác sĩ (kèm ước lượng của `uoc-tinh`; điều phối cổng đề nghị qua điều phối tổng) trước khi mở hội đồng `subagent`. Workflow Claude
 Code (`.claude/workflows/hoi-dong-cong.js`) chạy đúng 8 bước với trần vòng và trần số agent — chỉ chạy khi bác sĩ gọi.
 
 **Nhịp hằng ngày + vòng hoàn thiện sau họp (10/10/2026; bác sĩ: «mỗi ngày họp một cổng và với lần họp này sẽ đảm

@@ -1,5 +1,5 @@
 {
- "ghi_chu": "27/12/2026 — bác sĩ gom mỗi cổng còn một agent và dặn agent đó phải giỏi, toàn diện: mục 3b của dieu-phoi-gN mang đủ sổ tay, công cụ, tiêu chí, mắt soát của mọi agent chuyên môn đã gộp. Bốn đột biến canh việc rơi nghề khi sinh lại.",
+ "ghi_chu": "27/12/2026 — bác sĩ gom mỗi cổng còn một agent và dặn agent đó phải giỏi, toàn diện: mục 3b của dieu-phoi-gN mang đủ sổ tay, công cụ, tiêu chí, mắt soát của mọi agent chuyên môn đã gộp. Bốn đột biến canh việc rơi nghề khi sinh lại; hai đột biến canh lời bác sĩ cùng ngày: các cổng không gặp chủ nhiệm, mọi việc qua điều phối tổng và điều phối tổng tự đo trước khi thông qua.",
  "dot_bien": [
   {
    "ma": "BNC-DUNG-CHUNG",
@@ -31,6 +31,22 @@
    "tep": ".claude/agents/dieu-phoi-g6.md",
    "cu": "  - `tools/run_stats_analysis.py`",
    "moi": "  - `tools/run_stats.py`",
+   "test": "tests/test_bo_nghe_cong_20261227.py"
+  },
+  {
+   "ma": "BNC-CONG-GAP-CHU-NHIEM",
+   "chot": "[qua điều phối tổng 27/12] tệp agent G6 lại dặn báo thẳng bác sĩ ⇒ đỏ",
+   "tep": ".claude/agents/dieu-phoi-g6.md",
+   "cu": "⇒ báo điều phối tổng đúng vi phạm",
+   "moi": "⇒ báo bác sĩ đúng vi phạm",
+   "test": "tests/test_bo_nghe_cong_20261227.py"
+  },
+  {
+   "ma": "BNC-TONG-TIN-LOI-BAO",
+   "chot": "[qua điều phối tổng 27/12] điều phối tổng bỏ bước tự đo trước khi thông qua ⇒ đỏ",
+   "tep": ".claude/agents/dieu-phoi-nghien-cuu.md",
+   "cu": "  3. *Thông qua:* tự đo, không tin lời báo:",
+   "moi": "  3. *Thông qua:* theo lời báo của cổng:",
    "test": "tests/test_bo_nghe_cong_20261227.py"
   }
  ]

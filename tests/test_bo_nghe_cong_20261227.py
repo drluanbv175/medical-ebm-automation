@@ -48,6 +48,29 @@ def test_agent_cong_giu_du_nguyen_tac_da_duyet(g):
     assert "TỰ LÀM trọn từng nhiệm vụ" in van and "BẢN KÊ NGHỀ" in van
 
 
+LOI_QUA_TONG = "Các cổng không gặp trực tiếp chủ nhiệm đề tài"  # bác sĩ 27/12/2026
+
+
+@pytest.mark.parametrize("g", HD.CONG)
+def test_cong_khong_gap_chu_nhiem(g):
+    van = _tep(g)
+    dau = van[:van.index("\n---", 4)]
+    assert "chỉ nhận việc và báo cáo qua dieu-phoi-nghien-cuu, không gặp chủ nhiệm" in dau
+    assert LOI_QUA_TONG in van and "GỬI ĐIỀU PHỐI TỔNG" in van and "nêu NGAY cho bác sĩ" not in van
+    thang = [d[:120] for d in van.splitlines() if re.search(r"(⇒|—|,) (báo|hỏi|trình) (bác sĩ|PI|chủ nhiệm)\b", d)]
+    assert thang == [], f"{g}: còn lời dặn nói thẳng với chủ nhiệm"
+
+
+def test_dieu_phoi_tong_xu_ly_va_chiu_trach_nhiem():
+    tong = (AGENTS / f"{S.DIEU_PHOI_TONG}.md").read_text(encoding="utf-8")
+    khoi = tong[tong.index("Mọi việc qua bạn"):tong.index("**Triệu tập = hỏi bác sĩ trước**")]
+    assert LOI_QUA_TONG in " ".join(khoi.split())
+    for chu in ("*Nhận việc:*", "*Xử lý:*", "*Thông qua:*", "*Trình:*", "không tin lời báo", "nhận trách nhiệm"):
+        assert chu in khoi, chu
+    hoi_dong = (AGENTS / "_HOI-DONG-CONG.md").read_text(encoding="utf-8")
+    assert "nêu NGAY cho bác sĩ" in tong and "nghĩa là chuyển QUA điều phối tổng" in hoi_dong
+
+
 def test_cong_cu_khong_co_chu_o_cong_van_hien_o_dung_chung(monkeypatch):
     monkeypatch.setattr(S, "_cong_cu_cua_cong", lambda _g: {
         "la.py": {"chu": "agent-la", "viec": "x " * 200},
