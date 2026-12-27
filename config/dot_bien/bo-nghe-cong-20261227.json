@@ -1,0 +1,53 @@
+{
+ "ghi_chu": "27/12/2026 — bác sĩ gom mỗi cổng còn một agent và dặn agent đó phải giỏi, toàn diện: mục 3b của dieu-phoi-gN mang đủ sổ tay, công cụ, tiêu chí, mắt soát của mọi agent chuyên môn đã gộp. Bốn đột biến canh việc rơi nghề khi sinh lại; hai đột biến canh lời bác sĩ cùng ngày: các cổng không gặp chủ nhiệm, mọi việc qua điều phối tổng và điều phối tổng tự đo trước khi thông qua.",
+ "dot_bien": [
+  {
+   "ma": "BNC-DUNG-CHUNG",
+   "chot": "[bộ nghề cổng 27/12] công cụ không có nhiệm vụ chủ ở cổng bị rơi khỏi mục dùng chung ⇒ đỏ",
+   "tep": "tools/sinh_tai_lieu_trach_nhiem.py",
+   "cu": "    if theo_nv.get(\"\"):",
+   "moi": "    if False:",
+   "test": "tests/test_bo_nghe_cong_20261227.py"
+  },
+  {
+   "ma": "BNC-UU-TIEN-KHAI",
+   "chot": "[bộ nghề cổng 27/12] bỏ nhiệm vụ khai trong sổ phân công ⇒ công cụ gắn sai chỗ ⇒ đỏ",
+   "tep": "tools/sinh_tai_lieu_trach_nhiem.py",
+   "cu": "    return khai or next(",
+   "moi": "    return next(",
+   "test": "tests/test_bo_nghe_cong_20261227.py"
+  },
+  {
+   "ma": "BNC-THAY-GIUA-DAU",
+   "chot": "[bộ nghề cổng 27/12] lần sinh sau chèn thêm khối thứ hai thay vì thay khối cũ ⇒ đỏ",
+   "tep": "tools/sinh_tai_lieu_trach_nhiem.py",
+   "cu": "    moi = _thay_giua_dau(van_ban, DAU_BO_NGHE, khoi)",
+   "moi": "    moi = None",
+   "test": "tests/test_bo_nghe_cong_20261227.py"
+  },
+  {
+   "ma": "BNC-TEP-AGENT",
+   "chot": "[bộ nghề cổng 27/12] tệp agent G6 thật mất một công cụ của sổ phân công ⇒ đỏ",
+   "tep": ".claude/agents/dieu-phoi-g6.md",
+   "cu": "  - `tools/run_stats_analysis.py`",
+   "moi": "  - `tools/run_stats.py`",
+   "test": "tests/test_bo_nghe_cong_20261227.py"
+  },
+  {
+   "ma": "BNC-CONG-GAP-CHU-NHIEM",
+   "chot": "[qua điều phối tổng 27/12] tệp agent G6 lại dặn báo thẳng bác sĩ ⇒ đỏ",
+   "tep": ".claude/agents/dieu-phoi-g6.md",
+   "cu": "⇒ báo điều phối tổng đúng vi phạm",
+   "moi": "⇒ báo bác sĩ đúng vi phạm",
+   "test": "tests/test_bo_nghe_cong_20261227.py"
+  },
+  {
+   "ma": "BNC-TONG-TIN-LOI-BAO",
+   "chot": "[qua điều phối tổng 27/12] điều phối tổng bỏ bước tự đo trước khi thông qua ⇒ đỏ",
+   "tep": ".claude/agents/dieu-phoi-nghien-cuu.md",
+   "cu": "  3. *Thông qua:* tự đo, không tin lời báo:",
+   "moi": "  3. *Thông qua:* theo lời báo của cổng:",
+   "test": "tests/test_bo_nghe_cong_20261227.py"
+  }
+ ]
+}

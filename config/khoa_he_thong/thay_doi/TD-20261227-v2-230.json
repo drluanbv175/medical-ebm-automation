@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261227-v2-230",
+ "phien_ban": 2,
+ "luc": "2026-12-27T14:45:47Z",
+ "ly_do": "Bước kiểm nhanh trước khi đẩy chạy thêm phép thử đọc tệp chỉ dẫn vừa đổi: PR gốc 1013 đỏ cả ba máy ở lượt CI 52120864717 vì một phép thử gác chữ trong tệp quy trình mà lượt kiểm ở máy không chạy. Không đổi cổng, vai ký hay thẩm quyền.",
+ "tep": [
+  "tools/kiem_nhanh_truoc_day.py",
+  "tests/test_kiem_nhanh_truoc_day_20261216.py",
+  "config/dot_bien/kiem-nhanh-truoc-day-20261216.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "pr",
+   "gia_tri": "drluanbv175/EBM-drluanbv175#1013"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

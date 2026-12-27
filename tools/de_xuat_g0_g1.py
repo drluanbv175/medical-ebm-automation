@@ -55,6 +55,7 @@ REPO = TOOLS.parent
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
+import doi_chieu_nguon_g0 as DCN  # noqa: E402
 import g0_quality_gate as G0Q  # noqa: E402
 import g0_tong_hop as GT  # noqa: E402
 import g1_quality_gate as G1Q  # noqa: E402
@@ -185,6 +186,15 @@ def _duyet(v: Any, khoa: str = "") -> List[Tuple[str, Any]]:
 
 
 # ─────────────────────────────────────────────────────────────────────────── kiểm tĩnh
+#: Khoảng ngày là khung nghiên cứu, không phải ngày của một người (cùng luật R2 của run_g0_auto.py).
+_KHOANG_NGAY = re.compile(r"\b\d{2}[/-]\d{2}[/-](?:19|20)\d{2}\s*(?:[–—-]|đến)\s*\d{2}[/-]\d{2}[/-](?:19|20)\d{2}\b")
+
+
+def _iso(ngay: str) -> str:
+    n, t, nam = re.split(r"[/-]", ngay)
+    return f"{nam}-{t}-{n}"
+
+
 def kiem_tinh(dx: Any, meta: Mapping[str, Any], out: Path, study: str, can_cong: Sequence[str]) -> List[str]:
     """Lỗi của tệp đề xuất trước khi chấm thử: khoá lạ, khoá của người, đè lời bác sĩ, thiếu căn cứ, nguồn ngoài nền."""
     if not isinstance(dx, Mapping):
@@ -218,6 +228,12 @@ def kiem_tinh(dx: Any, meta: Mapping[str, Any], out: Path, study: str, can_cong:
             isinstance(x, Mapping) and x.get("ten") and x.get("he_qua") for x in lc)
         if not (du and all(d.get(k) for k in ("cau_hoi", "khuyen_nghi", "ly_do"))):
             loi.append(f"điểm quyết định {i}: cần cau_hoi, ít nhất hai lua_chon (ten + he_qua), khuyen_nghi, ly_do")
+    if "G0" in can_cong and isinstance(dx.get("G0"), Mapping):
+        # Luật chặn định danh của bộ sinh G0 coi ngày lẻ dd/mm/yyyy là nghi ngày sinh: báo sớm, không đợi chấm thử.
+        gt = " ".join(str(v) for o in dx["G0"].values() if isinstance(o, Mapping) for _, v in _duyet(o.get("gia_tri")))
+        le = GT._NGAY_DD_MM.search(_KHOANG_NGAY.sub(" ", gt))
+        if le:
+            loi.append(f"G0: ngày «{le.group(0)}» viết dạng {_iso(le.group(0))}; chỉ khoảng ngày mới giữ dd/mm/yyyy")
     chu = {k: dx.get(k) for k in ("cau_hoi", "diem_quyet_dinh", LY_DO_KHONG_LUA_CHON, *can_cong)}
     # Lịch và cửa sổ dữ liệu là nội dung đề cương ⇒ ngày tháng được phép; số điện thoại, email thì không ở bất kỳ ô nào.
     ph = PII.quet_pii_van_ban(chu, che_do=PII.HO_SO) + [
@@ -344,6 +360,7 @@ def kiem(study: str, goc: Path = REPO, *, sinh: Callable[[Sequence[str], Path], 
     if kq["loi"]:
         return kq
     hom_nay = date.today().isoformat()
+    _dat_ngay_comet(dx, meta, hom_nay)
     with tempfile.TemporaryDirectory(prefix="de-xuat-g0-g1-") as t:
         tam = Path(t)
         XNL._chep_tam(out, study, tam)
@@ -407,6 +424,29 @@ def can_prospero(dx: Mapping[str, Any], meta: Mapping[str, Any]) -> bool:
     return isinstance(tk, str) and S.ma_thiet_ke_chuoi(tk) == "sr_ma"
 
 
+def can_comet(dx: Mapping[str, Any], meta: Mapping[str, Any]) -> bool:
+    """Tra COMET là việc của bác sĩ (G0-HUMAN-09, máy không gọi COMET) ⇒ lệnh chốt hỏi ngày bác sĩ tra, trừ khi hồ sơ
+    đã có hoặc khung câu hỏi không có kết cục để đối chiếu. Trước 27/12/2026 ngày agent tra thay trên PubMed vào hồ sơ
+    dưới tên «tra COMET»."""
+    gt = ((dx.get("G0") or {}).get("bo_ket_cuc_cot_loi") or {}).get("gia_tri")
+    return (isinstance(gt, Mapping) and gt.get("ket_qua") != "khong_ap_dung"
+            and not G0Q._present(XNL._gate_params(dict(meta), "G0").get("bo_ket_cuc_cot_loi")))
+
+
+def _ket_qua_comet(dx: Mapping[str, Any]) -> str:
+    kq = dx["G0"]["bo_ket_cuc_cot_loi"]["gia_tri"].get("ket_qua")
+    return G0Q.KET_QUA_COT_LOI.get(kq) or "chưa ghi kết quả"
+
+
+def _dat_ngay_comet(dx: Mapping[str, Any], meta: Mapping[str, Any], ngay: Optional[str]) -> None:
+    """Thay ngày agent ghi bằng ngày bác sĩ tra; None ⇒ bỏ hẳn, để phiếu không in ngày của máy."""
+    if can_comet(dx, meta):
+        gt = dx["G0"]["bo_ket_cuc_cot_loi"]["gia_tri"]
+        gt.pop("ngay_tra", None)
+        if ngay:
+            gt["ngay_tra"] = ngay
+
+
 def lenh_chot(study: str, goc: Path = REPO) -> str:
     return f"python3 \"{TOOLS / Path(__file__).name}\" chot --study {study}" + (
         "" if goc == REPO else f" --goc \"{goc}\"")
@@ -417,6 +457,7 @@ def dung_phieu(study: str, goc: Path, kq: Mapping[str, Any]) -> str:
     dx, meta = _doc(out / TEP.format(study=study)), _doc(out / "study_meta.json") or {}
     t3, t4 = (_doc(out / t.format(study=study)) or {} for t in (GT.TEP_TONG_HOP, GT.TEP_KHOANG_TRONG))
     can, so = kq["cong"], iter(range(1, 20))
+    _dat_ngay_comet(dx, meta, None)
 
     def muc(ten: str) -> str:
         return f"## {next(so)}. {ten}"
@@ -440,10 +481,10 @@ def dung_phieu(study: str, goc: Path, kq: Mapping[str, Any]) -> str:
               "| # | Mục | Câu hỏi |", "|---|---|---|"]
         d += [*[f"| {i} | {a} | {b} |" for i, (a, b) in enumerate(hoi, 1)], ""]
     d += [muc("Bằng chứng và khoảng trống"), ""]
-    sang = [x for _, x in _duyet({k: v for k, v in t3.items() if k in ("sang_loc", "nguon_bo_sung")})
-            if x in GT.LIEN_QUAN]
+    # 27/12/2026: bỏ sót nhánh tìm không lọc nên phiếu ghi «4 không liên quan» trong khi hồ sơ đã sàng 107 bài.
+    sang = [x for k, x in _duyet({k: t3.get(k) for k in DCN.NHOM_BANG}) if k == "lien_quan" and x in GT.LIEN_QUAN]
     if sang:
-        d.append("Bài đã đọc: " + ", ".join(f"{sang.count(k)} {GT.NHAN_LIEN_QUAN[k]}" for k in GT.LIEN_QUAN) + ".")
+        d.append("Bài đã sàng: " + ", ".join(f"{sang.count(k)} {GT.NHAN_LIEN_QUAN[k]}" for k in GT.LIEN_QUAN) + ".")
     d += [f"Khoảng trống: {_chu(t4.get('phat_bieu_khoang_trong')) or 'chưa có'}", ""]
     gl = [x for x in t4.get("guideline_lien_quan") or [] if isinstance(x, Mapping)]
     if gl:
@@ -457,7 +498,10 @@ def dung_phieu(study: str, goc: Path, kq: Mapping[str, Any]) -> str:
         d += [muc("Bác sĩ tự tra trước khi chốt"), "",
               "- WHO ICTRP (https://trialsearch.who.int/): có đề tài trùng đang chạy không. Lệnh chốt hỏi ngày tra.",
               *(["- PROSPERO (https://www.crd.york.ac.uk/prospero/): có tổng quan trùng không. Lệnh chốt hỏi ngày tra."]
-                if can_prospero(dx, meta) else []), ""]
+                if can_prospero(dx, meta) else []),
+              *([f"- COMET (https://www.comet-initiative.org/Studies): bệnh này đã có bộ kết cục cốt lõi chưa. Đề xuất "
+                 f"đang ghi «{_ket_qua_comet(dx)}»; tra ra khác thì nói với Claude, đừng chốt. Lệnh chốt hỏi ngày tra."]
+                if can_comet(dx, meta) else []), ""]
     d += [muc("Chốt"), "", "Máy đã chấm thử bằng bộ chấm của cổng: " + ", ".join(
         f"{c} đạt" for c in can) + " nếu mọi dữ kiện chỉ bác sĩ biết đều đúng. Bác sĩ tự chạy ở Terminal:", "",
           "```bash", lenh_chot(study, goc), "```", "", CAN_KIEM, ""]
@@ -534,7 +578,8 @@ def chot(study: str, goc: Path = REPO, *, vai: str = "chủ nhiệm", nhap: Call
         tra_loi.append({"muc": muc, "cau_hoi": cau, "tra_loi": "đúng"})
     ngay: Dict[str, str] = {}
     if "G0" in can:
-        for khoa, ten in (("ictrp", "WHO ICTRP"), *((("prospero", "PROSPERO"),) if can_prospero(dx, meta) else ())):
+        for khoa, ten in (("ictrp", "WHO ICTRP"), *((("prospero", "PROSPERO"),) if can_prospero(dx, meta) else ()),
+                          *((("comet", "COMET"),) if can_comet(dx, meta) else ())):
             n = _hoi_ngay(nhap, ten)
             if not n:
                 print(f"Chưa có ngày tra {ten} hợp lệ ⇒ KHÔNG ghi gì. Tra xong rồi chạy lại lệnh này.")
@@ -544,6 +589,7 @@ def chot(study: str, goc: Path = REPO, *, vai: str = "chủ nhiệm", nhap: Call
                 f"{CAU_DONG_Y} để ghi: ")).strip() != CAU_DONG_Y:
         print("Không gõ đúng câu xác nhận ⇒ KHÔNG ghi gì.")
         return 1
+    _dat_ngay_comet(dx, meta, ngay.get("comet"))
     cu, dau = _chup(out), {}
     try:
         for cong in can:

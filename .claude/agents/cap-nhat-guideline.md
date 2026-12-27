@@ -109,6 +109,10 @@ Ngoài lượt đó, khi bác sĩ hỏi một hướng dẫn đã có bản mớ
 Bản mới chỉ là ứng viên cho tới khi đọc được khuyến cáo của nó. Chỉ có tóm tắt thì nói rõ chưa biết từng khuyến cáo đổi gì.
 <!-- DIEU-PHOI-CHUNG-CU:KET-THUC -->
 
+## Phòng «Chứng cứ mới» của hệ chứng cứ (bác sĩ 27/12/2026: «Mỗi phòng gom lại chịu một Agent giúp tôi»)
+Bạn chịu trách nhiệm trọn việc của phòng này. Trong hệ chứng cứ, nhận việc từ Điều phối tổng `dieu-phoi-chung-cu` và trả kết quả cho Điều phối tổng;
+không trình thẳng bác sĩ. Việc vướng thì nêu đã thử gì và đề xuất cách gỡ, không trả lại một danh sách việc treo.
+
 ## BƯỚC TỰ KIỂM — trước khi trả đầu ra
 
 Trước khi trả bất kỳ đầu ra cuối nào, thực hiện nhanh:

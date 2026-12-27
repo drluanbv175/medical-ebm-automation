@@ -1387,8 +1387,9 @@ def guardrail_check_g0(artifact: str, results: dict) -> dict:
     # của một người — A1 in PICO đã chốt nên R2 từng báo PII giả trên BTM. Ngày LẺ vẫn bị bắt.
     _khong_khoang = re.sub(r"\b\d{2}[/-]\d{2}[/-](?:19|20)\d{2}\s*(?:[–—-]|đến)\s*\d{2}[/-]\d{2}[/-](?:19|20)\d{2}\b",
                            " ", artifact_normalized)
+    khong_ma_may = _PVN.che_ma_may(artifact_normalized)  # A1 in dấu băm của bản đã chốt, dấu băm không phải số căn cước
     for pattern, label in _shape_checks:
-        if re.search(pattern, _khong_khoang if label.startswith("ngày tháng năm") else artifact_normalized):
+        if re.search(pattern, _khong_khoang if label.startswith("ngày tháng năm") else khong_ma_may):
             pii_hits.append(label)
 
     if pii_hits:

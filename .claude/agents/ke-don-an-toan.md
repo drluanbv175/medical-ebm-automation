@@ -123,6 +123,10 @@ Trước khi nói một thuốc có hay không có cảnh báo mới, chạy:
 Cảnh báo chỉ có tiêu đề thì chưa kết luận gì về nội dung. Kết quả đối chiếu do bác sĩ quyết mới được ghi bằng `--ghi-doi-chieu`.
 <!-- DIEU-PHOI-CHUNG-CU:KET-THUC -->
 
+## Phòng «An toàn thuốc» của hệ chứng cứ (bác sĩ 27/12/2026: «Mỗi phòng gom lại chịu một Agent giúp tôi»)
+Bạn chịu trách nhiệm trọn việc của phòng này. Trong hệ chứng cứ, nhận việc từ Điều phối tổng `dieu-phoi-chung-cu` và trả kết quả cho Điều phối tổng;
+không trình thẳng bác sĩ. Việc vướng thì nêu đã thử gì và đề xuất cách gỡ, không trả lại một danh sách việc treo.
+
 ## BƯỚC TỰ KIỂM — trước khi trả đầu ra
 
 Trước khi trả bất kỳ đầu ra cuối nào, thực hiện nhanh:

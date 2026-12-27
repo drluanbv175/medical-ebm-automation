@@ -180,10 +180,27 @@ def test_mot_truc_hong_khong_lam_mat_truc_khac(tmp_path, monkeypatch):
         raise RuntimeError("bộ đo hỏng")
 
     monkeypatch.setattr(NQ, "_truc_cong_cu", hong)
-    ra = NQ.truc_chuoi(tmp_path, STUDY, {}, "")
-    ma = [k["ma"] for k in ra]
-    assert "chuoi_loi" in ma and "bien_de_cuong" in ma
-    assert next(k for k in ra if k["ma"] == "chuoi_loi")["muc"] == NQ.MUC_CHUA_DU
+    ra = {k["ma"]: k for k in NQ.truc_chuoi(tmp_path, STUDY, {}, "")}
+    assert "bien_de_cuong" in ra and ra["cong_cu_tu_dien"]["muc"] == NQ.MUC_CHUA_DU
+    assert "bộ đo hỏng" in ra["cong_cu_tu_dien"]["ghi_chu"]
+
+
+def test_truc_hong_giu_dung_ma_de_cong_cua_no_thay(tmp_path, monkeypatch):
+    """27/12/2026: trục sập từng mang mã chung không thuộc cổng nào, nên chuẩn khoá không cổng nào thấy là chưa đo được.
+    Thứ tự `TRUC_CHUOI` phải khớp từng hàm đo; nhầm chỗ là báo hỏng ở cổng khác."""
+    import inspect
+
+    import chuan_khoa as CK
+
+    ham = {ten: inspect.getsource(f) for ten, f in vars(NQ).items() if ten.startswith("_truc_") and callable(f)}
+    for ten in ham:
+        monkeypatch.setattr(NQ, ten, lambda *_a, t=ten, **_k: (_ for _ in ()).throw(RuntimeError(t)))
+    ra = NQ.truc_chuoi(tmp_path, STUDY, {}, "x")
+    assert [k["ma"] for k in ra] == list(NQ.TRUC_CHUOI)
+    for k in ra:
+        assert f'"{k["ma"]}"' in ham[k["ghi_chu"].split(": ")[1]], k
+        k["cong_trach_nhiem"] = list(NQ.TRUC_THEO_CONG[k["ma"]])
+        assert CK.truc_nhat_quan([k], k["cong_trach_nhiem"][0])["ket"] == CK.CHUA_DO, k["ma"]
 
 
 def test_truc_chuoi_nam_trong_doi_chieu_va_g10_khong_pass_khi_lech_cung(tmp_path):
@@ -295,6 +312,23 @@ def test_trach_nhiem_g5_khong_bao_hoan_thien_khi_chuoi_lech(tmp_path, monkeypatc
     muc_nq = next(m for m in ds if m["id"] == "G5:nhat-quan-bien_de_cuong")
     assert muc_nq["status"] == ("BLOCK" if muc == "lech_cung" else "REVIEW")
     assert [k["ma"] for k in kq["nhat_quan_xuyen_cong"]] == ["bien_de_cuong"]
+
+
+def test_truc_tu_khai_cong_phai_sua_la_viec_cua_agent_cong_do(tmp_path, monkeypatch):
+    """27/12/2026: 20 lỗi đặc tả phân tích của C1a nằm ở phần «chờ chủ nhiệm», còn agent cổng thì báo đã xong. Cổng
+    phải sửa ⇒ việc của agent; cổng sau nó ⇒ chờ cổng đó; cổng trước nó ⇒ không phải việc của cổng này."""
+    out_dir, _ = _g5_san_sang(tmp_path, monkeypatch)
+    ds = _nq_gia("lech_mem")(None)["thong_so"]
+    nhom = {}
+    for khau in ("G5", "G4", "G6"):
+        monkeypatch.setattr(NQ, "doi_chieu", lambda *_a, k=khau: {"thong_so": [{**ds[0], "khau_xu_ly": k}, ds[1]]})
+        kq = HD.trach_nhiem(STUDY, "G5", out_dir)
+        nhom[khau] = {n: m for n in ("agent_con_viec", "cho_cong_truoc", "cho_nguoi") for m in kq[n]
+                      if m["id"] == "G5:nhat-quan-bien_de_cuong"}
+        assert (kq["ket_luan"] in ("DAT_TIEU_CHI", "AGENT_XONG_CHO_NGUOI")) is (khau == "G6")
+    assert list(nhom["G5"]) == ["agent_con_viec"] and nhom["G5"]["agent_con_viec"]["agent"] == "dieu-phoi-g5"
+    assert list(nhom["G4"]) == ["cho_cong_truoc"] and nhom["G4"]["cho_cong_truoc"]["cong"] == ["G4"]
+    assert nhom["G6"] == {}
 
 
 def test_ho_so_hoi_dong_mang_so_do_nhat_quan_cho_rq4(tmp_path, monkeypatch):

@@ -1,0 +1,61 @@
+{
+ "ghi_chu": "28/12/2026 — mã băm không phải số căn cước hay số điện thoại. Lỗi thật: thử nút xác thực bằng công cụ thật, phiếu thẩm định của gói bị từ chối vì dấu băm của gói có 12 chữ số liền nhau; đo được 15,2% mã SHA-256 dính.",
+ "dot_bien": [
+  {
+   "ma": "PII-BAM-CHE",
+   "chot": "[PII] mã băm bị đọc thành số căn cước nên phiếu, biên bản, hồ sơ có dấu băm bị chặn oan",
+   "tep": "tools/pii_van_ban.py",
+   "cu": "    for mau in (_DOI, _MA_BAM):",
+   "moi": "    for mau in (_DOI,):",
+   "test": "tests/test_pii_ma_bam_20261228.py"
+  },
+  {
+   "ma": "PII-BAM-NGUONG",
+   "chot": "[PII] ngưỡng mã băm hạ xuống nên số căn cước viết liền vài chữ cái bị che mất",
+   "tep": "tools/pii_van_ban.py",
+   "cu": "[0-9a-f]{16,}(?![^\\W_])",
+   "moi": "[0-9a-f]{12,}(?![^\\W_])",
+   "test": "tests/test_pii_ma_bam_20261228.py"
+  },
+  {
+   "ma": "PII-BAM-CCCD",
+   "chot": "[PII] «cccd» viết liền 12 chữ số bị coi là mã băm và lọt qua",
+   "tep": "tools/pii_van_ban.py",
+   "cu": "(?!cccd\\d)",
+   "moi": "(?!cccd_)",
+   "test": "tests/test_pii_ma_bam_20261228.py"
+  },
+  {
+   "ma": "PII-BAM-LIEN-CHU",
+   "chot": "[PII] số viết liền chữ có dấu bị coi là mã băm và lọt qua",
+   "tep": "tools/pii_van_ban.py",
+   "cu": "_MA_BAM = re.compile(r\"(?<![^\\W_])",
+   "moi": "_MA_BAM = re.compile(r\"(?<![0-9A-Za-z])",
+   "test": "tests/test_pii_ma_bam_20261228.py"
+  },
+  {
+   "ma": "PII-BAM-SO-TRANG-THAI",
+   "chot": "[PII] sổ trạng thái của agent có mã băm bị báo là có số định danh",
+   "tep": "tools/clinical_checkpoint.py",
+   "cu": "    text = che_ma_may(text)",
+   "moi": "    pass",
+   "test": "tests/test_pii_ma_bam_20261228.py"
+  },
+  {
+   "ma": "PII-BAM-G0",
+   "chot": "[PII] hồ sơ G0 in dấu băm của bản đã chốt nên tự chặn mình",
+   "tep": "tools/run_g0_auto.py",
+   "cu": "    khong_ma_may = _PVN.che_ma_may(artifact_normalized)",
+   "moi": "    khong_ma_may = artifact_normalized",
+   "test": "tests/test_pii_ma_bam_20261228.py"
+  },
+  {
+   "ma": "PII-BAM-DE-CUONG",
+   "chot": "[PII] đề cương dẫn mã băm bị báo là có số điện thoại",
+   "tep": "tools/tam_nguyen_tac_de_cuong.py",
+   "cu": "mau.search(che_ma_may(_DINH_VI_THU_MUC_RE.sub(\" \", d)))",
+   "moi": "mau.search(_DINH_VI_THU_MUC_RE.sub(\" \", d))",
+   "test": "tests/test_ma_tran_8nt_phu_o_trong_20261201.py"
+  }
+ ]
+}

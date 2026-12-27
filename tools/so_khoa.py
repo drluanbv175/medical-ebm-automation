@@ -345,7 +345,7 @@ def nguon_git(ct: str) -> str:
 
     Không cắt 12 ký tự đầu: tiền tố 12 ký tự tình cờ toàn chữ số (xác suất ≈ 0,625¹² mỗi commit) khớp đúng mẫu «số
     căn cước» 12 số của chốt PII sổ khoá ⇒ sổ TỪ CHỐI ghi sự kiện lưu trữ (CI PR #613, 11/12/2026: «58********23»).
-    Mã băm trọn vẹn có chữ a–f thì bị che thành «<băm>» trước khi dò; nếu toàn chữ số thì 40 chữ số liền nhau không
+    Mã băm trọn vẹn có chữ a–f thì được bộ dò chung che trước khi dò; nếu toàn chữ số thì 40 chữ số liền nhau không
     khớp mẫu 12 số (cần ranh giới không phải chữ số hai bên)."""
     return f"git:{ct}"
 

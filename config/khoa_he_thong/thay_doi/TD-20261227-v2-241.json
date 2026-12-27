@@ -1,0 +1,21 @@
+{
+ "ma": "TD-20261227-v2-241",
+ "phien_ban": 2,
+ "luc": "2026-12-27T17:03:23Z",
+ "ly_do": "Danh sách tài liệu mà người ký phải đọc: bỏ bản lưu «.bak-…» do máy để lại khi ghi lại tài liệu; gói phát hành G10 có bài báo thì kê thêm bản thảo và thư nộp bài. Chỉ đổi danh sách hiển thị ở gói ký và nút xác thực; không đổi cổng, vai ký, tiêu chí hay bộ chấm.",
+ "tep": [
+  "tools/dung_goi_ky.py",
+  "tests/test_dung_goi_ky_20261123.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "pr",
+   "gia_tri": "drluanbv175/EBM-drluanbv175#1013"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

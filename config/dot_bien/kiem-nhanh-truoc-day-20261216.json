@@ -272,6 +272,30 @@
    "cu": "        (\"chep_ho_so\", b_chep_ho_so),\n        (\"ban_sao\", b_ban_sao),\n",
    "moi": "        (\"ban_sao\", b_ban_sao),\n",
    "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_ca_hai_ho_so_co_buoc_chep_ho_so"
+  },
+  {
+   "ma": "KN-CHI-DAN-KHONG-CHAY",
+   "chot": "[kiem_nhanh 27/12] đổi tệp chỉ dẫn mà phép thử đọc tệp đó không chạy",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "    doc = [p for p in tep_thu_doc_chi_dan(bc) if p not in tep]\n",
+   "moi": "    doc = []\n",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_doi_tep_chi_dan_thi_phep_thu_doc_tep_do_phai_chay"
+  },
+  {
+   "ma": "KN-CHI-DAN-NHAC-TEN",
+   "chot": "[kiem_nhanh 27/12] tên tệp nằm trong lời giải thích cũng kéo tệp thử vào",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": " for t in sorted(ten)) + r\")[\\\"']\")\n",
+   "moi": " for t in sorted(ten)) + r\")\")\n",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_doi_tep_chi_dan_thi_phep_thu_doc_tep_do_phai_chay"
+  },
+  {
+   "ma": "KN-CHI-DAN-README",
+   "chot": "[kiem_nhanh 27/12] README của agent lẫn với mọi README khác",
+   "tep": "tools/kiem_nhanh_truoc_day.py",
+   "cu": "\"/\".join(p.split(\"/\")[-2:]) if p.endswith(\"/README.md\") else p.rsplit(\"/\", 1)[-1]",
+   "moi": "p.rsplit(\"/\", 1)[-1]",
+   "test": "tests/test_kiem_nhanh_truoc_day_20261216.py::test_doi_tep_chi_dan_thi_phep_thu_doc_tep_do_phai_chay"
   }
  ]
 }

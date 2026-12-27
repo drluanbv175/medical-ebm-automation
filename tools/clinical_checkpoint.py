@@ -246,6 +246,9 @@ def parse_checkpoint_log(text: str) -> list[CheckpointEntry]:
 
 
 def _scan_pii(text: str) -> list[str]:
+    from pii_van_ban import che_ma_may  # noqa: PLC0415
+
+    text = che_ma_may(text)  # DOI và mã băm không phải định danh
     hits = []
     for label, pat in _PII_PATTERNS:
         if pat.search(text):

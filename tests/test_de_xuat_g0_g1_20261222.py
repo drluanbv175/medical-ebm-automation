@@ -8,6 +8,7 @@ import json
 import re
 import shutil
 import sys
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -19,6 +20,7 @@ import de_xuat_g0_g1 as DX  # noqa: E402
 import g0_quality_gate as G0Q  # noqa: E402
 import gate_contract as GC  # noqa: E402
 import md2docx_vn  # noqa: E402
+import run_g0_auto as RG0  # noqa: E402
 
 from tests import de_tai_mau as DTM  # noqa: E402
 
@@ -259,7 +261,28 @@ def test_nguon_ngoai_nen_chi_nhan_khi_da_kiem_sach(goc, rut, goc_tt, nhan):
     assert (loi == []) is nhan, loi
 
 
+@pytest.mark.parametrize("cau,chan", [
+    ("người bệnh khám từ 01/02/2026", "2026-02-01"), ("người bệnh khám từ 01-02-2026", "2026-02-01"),
+    ("khám 01/01/2026–31/12/2026, tái khám 05/03/2026", "2026-03-05"), ("khám 01/01/2026–31/12/2026", None),
+    ("khám 01/01/2026 đến 31/12/2026", None), ("người bệnh khám từ 2026-02-01", None)])
+def test_ngay_le_bi_bao_truoc_khi_cham_thu_dung_luat_bo_sinh(goc, cau, chan):
+    """27/12/2026: agent ghi ngày lẻ dd/mm/yyyy, tới lúc dựng tài liệu cổng mới bị chặn vì nghi ngày sinh."""
+    loi = _loi(goc, lambda dx: dx["G0"]["population"].update(gia_tri=cau))
+    assert (loi == []) if chan is None else any(chan in x for x in loi), loi
+    r2 = [x for x in RG0.guardrail_check_g0(cau, {})["errors"] if x.startswith("R2")]
+    assert bool(r2) is (chan is not None), r2  # hai nơi cùng một luật
+
+
 # ── phiếu ───────────────────────────────────────────────────────────────────
+def test_phieu_dem_du_bai_da_sang_o_ca_ba_nhanh(goc):
+    """27/12/2026: phiếu ghi «4 không liên quan» trong khi nhánh tìm không lọc đã sàng 107 bài."""
+    t3 = json.loads((goc / "exports" / MA / f"G0_TONG_HOP_BANG_CHUNG_{MA}.json").read_text(encoding="utf-8"))
+    dem = Counter(x["lien_quan"] for k in ("sang_loc", "nguon_bo_sung", "sang_loc_khong_loc") for x in t3[k])
+    assert t3["sang_loc_khong_loc"] and min(dem.values()) > 0  # mẫu phải có đủ thứ để đếm
+    assert (f"Bài đã sàng: {dem['truc_tiep']} trực tiếp, {dem['gian_tiep']} gián tiếp, {dem['khong']} không liên quan."
+            in _phieu(goc).read_text(encoding="utf-8"))
+
+
 def test_phieu_du_noi_dung_de_doc_va_chot(goc):
     van = _phieu(goc).read_text(encoding="utf-8")
     dx = _dx(goc)
@@ -297,12 +320,13 @@ def test_chot_ghi_du_hai_cong_bang_bo_cham_that(goc):
     assert g1["protocol_core_confirmed"] is True and g1["dau_van_tay_chot"]
     assert g1["design"] == _dx(goc)["G1"]["design"]["gia_tri"]
     bien = json.loads((out / DX.BIEN_NHAN).read_text(encoding="utf-8").splitlines()[-1])
-    assert bien["cong"] == ["G0", "G1"] and len(bien["tra_loi"]) == len(nhap.hoi) - 2  # trừ ngày tra và DONG-Y
+    assert bien["cong"] == ["G0", "G1"]
+    assert len(bien["tra_loi"]) == len(nhap.hoi) - 3  # trừ hai ngày tra (WHO ICTRP, COMET) và DONG-Y
     assert DX.kiem(MA, goc)["dat"]  # đã chốt ⇒ không đòi đề xuất nữa
 
 
 @pytest.mark.parametrize("doi", [{"finer_feasible_đúng": "sai"}, {"WHO_ICTRP": ""}, {"WHO_ICTRP": "2999-01-01"},
-                                 {"để_ghi": "dong y"}])
+                                 {"COMET": ""}, {"để_ghi": "dong y"}])
 def test_chot_khong_du_loi_xac_nhan_thi_khong_ghi_gi(goc, doi):
     _phieu(goc)
     truoc = _anh(goc)
@@ -316,6 +340,35 @@ def test_chot_khong_du_loi_xac_nhan_thi_khong_ghi_gi(goc, doi):
         return nhap(cau)
     assert DX.chot(MA, goc, nhap=go) == 1
     assert _anh(goc) == truoc
+
+
+@pytest.mark.parametrize("ngay_may", ["2020-01-02", None])
+def test_ngay_tra_comet_la_ngay_bac_si_tu_tra(goc, ngay_may):
+    """27/12/2026: COMET không cho máy tra nên agent tra thay trên PubMed, và ngày đó vào hồ sơ như ngày tra COMET."""
+    dx = _dx(goc)
+    cos = dx["G0"]["bo_ket_cuc_cot_loi"]["gia_tri"]
+    cos.pop("ngay_tra", None)
+    if ngay_may:
+        cos["ngay_tra"] = ngay_may
+    _ghi(goc / "exports" / MA, dx)
+    van = _phieu(goc).read_text(encoding="utf-8")  # agent không có ngày thì chấm thử vẫn đạt, không phải bịa ngày
+    assert "- COMET (" in van and f"«{G0Q.KET_QUA_COT_LOI['chua_co']}»" in van and "2020-01-02" not in van
+    assert DX.chot(MA, goc, nhap=_nhap(COMET="2021-03-04")) == 0
+    g0 = _meta(goc)["gate_params"]["G0"]
+    assert g0["bo_ket_cuc_cot_loi"]["ngay_tra"] == "2021-03-04"
+    assert g0["registry_manual_checked"]["ictrp"] != "2021-03-04"
+    bien = json.loads((goc / "exports" / MA / DX.BIEN_NHAN).read_text(encoding="utf-8").splitlines()[-1])
+    assert bien["ngay_tra"]["comet"] == "2021-03-04"
+
+
+def test_khong_hoi_lai_comet_khi_ho_so_da_co_hoac_khong_ap_dung(goc):
+    dx, m = _dx(goc), _meta(goc)
+    assert DX.can_comet(dx, m)
+    m["gate_params"]["G0"]["bo_ket_cuc_cot_loi"] = {"ngay_tra": "2026-12-01", "ket_qua": "chua_co"}
+    assert not DX.can_comet(dx, m)
+    dx["G0"]["bo_ket_cuc_cot_loi"]["gia_tri"]["ket_qua"] = "khong_ap_dung"
+    assert not DX.can_comet(dx, _meta(goc))
+    assert not DX.can_comet({"G1": {}}, _meta(goc))
 
 
 @pytest.mark.parametrize("go,nhan", [("2999-01-01", False), ("", False), ("31/12/2020", False), ("2020-12-31", True)])
