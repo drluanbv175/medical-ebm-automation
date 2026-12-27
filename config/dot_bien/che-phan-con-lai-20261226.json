@@ -125,7 +125,7 @@
    "ma": "CL-TOAN-MAU",
    "chot": "[phần còn lại của nhóm 26/12] bảng một cột «Toàn mẫu» coi số của chính nó là đã in ở nơi khác",
    "tep": "tools/che_o_nho.py",
-   "cu": "        if sum(lo in (\"dem\", \"nhom\", \"tong\") for lo in self.loai) == 1:\n            return ra\n",
+   "cu": "        if sum(lo in (\"dem\", \"nhom\", \"tong\") for lo in self.loai) == 1 and len(la) < 2:\n            return ra\n",
    "moi": "        if False:\n            return ra\n",
    "test": "tests/test_che_phan_con_lai_20261226.py::test_ty_le_lam_tron_chi_an_khi_chac_chan_duoi_k"
   },
