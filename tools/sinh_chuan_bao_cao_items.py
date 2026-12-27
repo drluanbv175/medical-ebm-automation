@@ -68,6 +68,7 @@ NGUON: Dict[str, Tuple[str, int, int]] = {
 
 def _chu(el) -> str:
     """Chữ của một phần tử XML, gộp khoảng trắng."""
+    # bh215-mien: nguyên văn mục chuẩn báo cáo, rà 27/12/2026 không mục nào có số mũ hay số chú thích
     return re.sub(r"\s+", " ", "".join(el.itertext())).strip()
 
 

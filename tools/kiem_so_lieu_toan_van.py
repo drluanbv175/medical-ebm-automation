@@ -59,6 +59,7 @@ if str(BASE / "tools") not in sys.path:
     sys.path.insert(0, str(BASE / "tools"))
 
 import kiem_de_cuong_nop_hoi_dong as KDN  # noqa: E402
+import so_mu as SM  # noqa: E402
 
 TEN_MAC_DINH = "DE_CUONG_NOP_HOI_DONG_{study}.md"
 BO_TEP_HE_THONG = ("TomTatChungCu",)  # tệp do hệ thống dựng, không phải nguồn
@@ -94,7 +95,7 @@ def _van_xml(p: Path) -> str:
         goc = ET.parse(str(p)).getroot()
     except (ET.ParseError, OSError):
         return ""
-    return " ".join(" ".join(e.itertext()) for e in goc.iter()
+    return " ".join(SM.chu_xml(e) for e in goc.iter()
                     if str(e.tag).split("}")[-1] in ("p", "title", "td", "th", "caption", "label", "abstract"))
 
 
@@ -104,7 +105,7 @@ def _van_pdf(p: Path) -> str:
     except ImportError:
         return ""
     try:
-        return "\n".join((trang.extract_text() or "") for trang in PdfReader(str(p)).pages)
+        return "\n".join(SM.chu_trang(trang) for trang in PdfReader(str(p)).pages)
     except Exception:  # noqa: BLE001 — PDF hỏng/mã hoá: coi như không đọc được, không làm sập lượt kiểm
         return ""
 

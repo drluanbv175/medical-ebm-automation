@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261227-v2-206",
+ "phien_ban": 2,
+ "luc": "2026-12-27T04:22:06Z",
+ "ly_do": "Tệp công cụ mới tools/so_mu.py phải có mục trong sổ phân công (chủ viet-ban-thao, cổng G7 và G10); agent chủ nhắc tên công cụ, bản kê agent sinh lại",
+ "tep": [
+  "config/phan_cong_cong_cu.json",
+  ".claude/agents/viet-ban-thao.md",
+  "runtime/manifests/agent_source_manifest.csv"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "0f1c867e"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

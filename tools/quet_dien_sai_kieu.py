@@ -40,7 +40,7 @@ import re
 import sys
 import unicodedata
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -223,8 +223,8 @@ _THAM_CHIEU_TRUOC_RE = re.compile(
     r"(?:(?<!\w)(?:mục tiêu|mục|phần|bảng|hình|biểu đồ|chương|phụ lục|tiểu mục|điều|khoản|câu|bước|giai đoạn|"
     r"công việc|nội dung|nhiệm vụ|hoạt động|"
     r"đề cương(?: nộp)?|khuyến cáo|table|figure|section|item|recommendation|R|SPSS|Stata|SAS|Python|RStudio|"
-    r"R Studio|REDCap|Excel|SAP|DOI|phiên bản|version|bản|ICH|E6|GPP|II|v|RECORD(?:-PE)?|STROBE|CONSORT|SPIRIT|"
-    r"STARD|TRIPOD|PRISMA|CHEERS|COREQ|SRQR|CARE|SQUIRE|CROSS|AGREE|RIGHT|CC BY(?:-(?:NC|ND|SA))*)|§)"
+    r"R Studio|REDCap|Excel|SAP|DOI(?: prefix)?|phiên bản|version|bản|ICH|E6|GPP|II|v|RECORD(?:-PE)?|STROBE|CONSORT|"
+    r"SPIRIT|STARD|TRIPOD|PRISMA|CHEERS|COREQ|SRQR|CARE|SQUIRE|CROSS|AGREE|RIGHT|CC BY(?:-(?:NC|ND|SA))*)|§)"
     r"\s*(?:[≥≤<>=]+\s*)?\(?\s*(?:\d+(?:\.\d+)*(?:\.?[a-z])?\s*"
     r"(?:[–,-]|và|and|\(\s*(?:trước(?: đây)? ghi|trước là|thay cho))"
     r"\s*§?\s*)*$",
@@ -234,6 +234,18 @@ _THAM_CHIEU_TRUOC_RE = re.compile(
 def _la_tham_chieu(truoc: str) -> bool:
     """Chuỗi ngay TRƯỚC một số (≤ 40 ký tự) kết thúc bằng từ dẫn tham chiếu/phiên bản ⇒ số là số hiệu."""
     return bool(_THAM_CHIEU_TRUOC_RE.search(truoc) or _PHIEN_BAN_RE.search(truoc))
+
+
+#: cột VỊ TRÍ của bảng đối chiếu (STROBE, RECORD, SPIRIT, phản biện): «2.2», «4.1–4.4» ở đó là số mục của bài, không
+#: phải số thập phân. 27/12/2026: một bảng STROBE bị báo 23 lỗi «2.2 — viết 2,2», và cửa ra sẽ đổi thành «2,2» thật nếu
+#: dựng lại Word. Bộ đo và cửa ra (`chuan_trinh_bay`) dùng chung hàm này. «Vị trí gãy xương», «Vị trí 95% CI» là biến
+#: số, không phải cột vị trí.
+_COT_VI_TRI_RE = re.compile(r"\W*vi tri\W*(?:$|\(|(?:trong|goi y|cua|o) )")
+
+
+def la_cot_vi_tri(tieu_de: str) -> bool:
+    """Tiêu đề cột cho biết ô bên dưới chỉ ghi vị trí (mục, trang, dòng) trong tài liệu."""
+    return bool(_COT_VI_TRI_RE.match(bo_dau(tieu_de)))
 
 
 _DANH_SO_DAU_RE = re.compile(r"^\s*(?:[-*]\s*)?(?:\*\*)?\d+(?:\.\d+)+\.?(?:\*\*)?\s")
@@ -310,6 +322,18 @@ def _q3(s: str) -> Optional[str]:
 _CONG_THUC_O_RE = re.compile(r"^\s*=|\bif\s*\(|\[[a-z_][a-z0-9_]*\]")
 
 
+#: dãy số mục mở đầu ô: «4.2», «4.1–4.3», «2.6.1, 2.6.4»
+_DAY_SO_MUC_RE = re.compile(r"\d{1,2}(?:\.\d{1,2})+(?:\s*[–,;-]\s*\d{1,2}(?:\.\d{1,2})+)*(?!\.?\d)")
+
+
+def _het_so_muc(s: str, dau: int) -> int:
+    """Vị trí kết thúc của dãy số mục mở đầu ô đầu dòng bảng. Các số trong dãy phải cùng số thứ nhất («4.1–4.3»); khác
+    nhau («1.5–2.5») là một khoảng số đo ⇒ trả `dau`, để cả hai số cùng đổi thành dấu phẩy (trước 27/12/2026 chỉ số
+    sau bị đổi: «1.5–2,5»)."""
+    m = _DAY_SO_MUC_RE.match(s, dau)
+    return m.end() if m and len(set(re.findall(r"(\d+)(?:\.\d+)+", m[0]))) == 1 else dau
+
+
 def _o_dau(s: str) -> Tuple[int, str]:
     """(vị trí bắt đầu, nội dung đã bỏ ** và khoảng trắng) của ô ĐẦU dòng bảng."""
     i = s.index("|") + 1
@@ -377,7 +401,7 @@ def _so_can_doi(s: str, goc: str, de_muc: bool, ca_so_dai: bool = False,
     if de_muc or _la_dong_tieng_anh(goc) or _DANH_SO_DAU_RE.match(s):
         return
     s = re.sub(r"\bif\s*\([^)]*\)", lambda m: " " * len(m.group(0)), _bo_o_khong_xet(s))
-    dau_o = _o_dau(s) if s.lstrip().startswith("|") else None
+    het_so_muc = _het_so_muc(s, _o_dau(s)[0]) if s.lstrip().startswith("|") else 0
     tat_ca = list(_CHAM_THAP_PHAN_RE.finditer(s))
 
     def _co_nhan(x: "re.Match[str]") -> bool:
@@ -400,8 +424,8 @@ def _so_can_doi(s: str, goc: str, de_muc: bool, ca_so_dai: bool = False,
         ten_goi = re.search(r"(?<![\w.])([A-Za-z][\w.+-]*)\s+$", truoc) if dong_phan_mem else None
         if ten_goi and ten_goi.group(1).lower() not in _TU_VIET_KHONG_DAU:
             continue  # dòng khai phần mềm/gói: «metafor 4.6, meta 8.0» là phiên bản
-        if dau_o and m.start() == dau_o[0] and re.fullmatch(r"\d{1,2}(?:\.\d{1,2})+", so):
-            continue  # số mục ở đầu ô đầu dòng bảng («| 1.1 — Tiêu đề…», «| 4.2 |»)
+        if m.start() < het_so_muc:
+            continue  # số mục ở đầu ô đầu dòng bảng («| 1.1 — Tiêu đề…», «| 4.2 |», dãy «| 4.1–4.3 |»)
         yield m
 
 
@@ -539,6 +563,8 @@ NHAC_PHU_LUC = re.compile(r"\b(?:Phụ lục [A-Z0-9]{1,2}(?:\.\d+)*|(?:ở|tron
                           r"(?! (?:của|đề cương|số|trực tuyến|kèm theo|ban hành|Thông tư|Nghị định|Luật|TT|NĐ))")
 #: cụm tham chiếu đã mở bằng chữ «đề cương»: «(đề cương §4.2, Phụ lục B.3)»
 _DA_NOI_DE_CUONG = re.compile(r"đề cương(?:[ ,(§–-]|mục|chương|Phụ lục|Bảng|Hình|và|[A-Z]\b|[\d.])*$", re.IGNORECASE)
+#: phụ lục của một văn bản vừa nêu tên, không phải của bài: «(Thông tư số 43/2024/TT-BYT, Phụ lục I)» (27/12/2026)
+_CUA_VAN_BAN_RE = re.compile(r"(?:Thông tư|Nghị định|Luật|Quyết định|Công văn|Quy chế)\s[^.;()\n]{0,80},\s*$")
 _LA_BAN_THAO = re.compile(r"^## .*BÀN LUẬN", re.MULTILINE)
 _LA_HON_HOP = re.compile(r"Thiết kế hỗn hợp định lượng – định tính")
 _HUA_BANG_TICH_HOP = re.compile(r"bằng bảng tích hợp|\(joint display\)", re.IGNORECASE)
@@ -565,6 +591,8 @@ def _q6_ban_thao(van: str) -> List[Tuple[int, str]]:
     for m in NHAC_PHU_LUC.finditer(van):
         ten = m[0].split(".")[0].casefold() if m[0].startswith("P") else "phụ lục"
         if da_noi_de_cuong(m) or any(re.search(rf"{ten}\b", d) for d in tieu_de):
+            continue
+        if _CUA_VAN_BAN_RE.search(van[max(0, m.start() - 90):m.start()]):
             continue
         ra.append((van.count("\n", 0, m.start()) + 1, f"bài dẫn «{m[0]}» nhưng không có phụ lục đó"))
     return ra + _q6_hon_hop(van)
@@ -610,13 +638,18 @@ def quet(van: str) -> List[str]:
     loi: List[str] = []
     truoc = ""
     dau_bang: List[str] = []
+    cot_vi_tri: Set[int] = set()
     for so, s, goc, de_muc in _dong_quet(van):
         if not s.lstrip().startswith("|"):
-            dau_bang = []
+            dau_bang, cot_vi_tri = [], set()
         elif not dau_bang:
             dau_bang = _o_bang(s)
-        for ma, kq in (("Q1", _q1(s, de_muc, truoc)), ("Q2", _q2(s, dau_bang)), ("Q3", _q3(s)),
-                       ("Q4", _q4(s, goc, de_muc)), ("Q5", _q5(s))):
+            cot_vi_tri = {i for i, x in enumerate(dau_bang, 1) if la_cot_vi_tri(x)}
+        s_so = s
+        if cot_vi_tri:
+            s_so = "|".join(" " * len(x) if i in cot_vi_tri else x for i, x in enumerate(s.split("|")))
+        for ma, kq in (("Q1", _q1(s, de_muc, truoc)), ("Q2", _q2(s, dau_bang)), ("Q3", _q3(s_so)),
+                       ("Q4", _q4(s_so, goc, de_muc)), ("Q5", _q5(s))):
             if kq:
                 loi.append(f"{ma} dòng {so}: {kq}")
         if s.strip():

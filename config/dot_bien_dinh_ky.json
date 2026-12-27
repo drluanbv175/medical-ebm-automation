@@ -6429,8 +6429,8 @@
    "ma": "TB-BAK-LUU-TRU",
    "chot": "[bộ đo trình bày] bản sao lưu .bak cạnh tệp gốc là lưu trữ, không đo",
    "tep": "tools/kiem_trinh_bay_nghien_cuu.py",
-   "cu": "    if any(x in rel for x in LUU_TRU) or _BAN_SAO_LUU_RE.search(Path(rel).name):",
-   "moi": "    if any(x in rel for x in LUU_TRU):",
+   "cu": "    if any(x in rel for x in LUU_TRU) or _BAN_SAO_LUU_RE.search(ten) or",
+   "moi": "    if any(x in rel for x in LUU_TRU) or",
    "test": "tests/test_trinh_bay_nghien_cuu_20261206.py"
   },
   {
@@ -6661,7 +6661,7 @@
    "ma": "KTB-W-DO-TEP",
    "chot": "[bộ đo] do_tep áp W1/W2 cho bản Word hệ dựng",
    "tep": "tools/kiem_trinh_bay_nghien_cuu.py",
-   "cu": "        cau_truc = loi_cau_truc_word(tai_lieu) if lop in (\"nop\", \"lam_viec\") else []",
+   "cu": "        cau_truc = loi_cau_truc_word(tai_lieu) if lop in (\"nop\", \"lam_viec\", \"noi_bo\") else []",
    "moi": "        cau_truc = []",
    "test": "tests/test_cua_ra_word_cau_truc_20261206.py"
   },
