@@ -1,0 +1,55 @@
+{
+ "ma": "TD-20261227-v2-234",
+ "phien_ban": 2,
+ "luc": "2026-12-27T16:32:53Z",
+ "ly_do": "Các lỗi lộ ra khi kết cục chính là số đo: SAP khai cách xử lý giả định trước khi khoá, VIF và RESET, hình có số trích dẫn vào được bản Word, một mẫu đọc chiều sai lệch, tên gọi hiệu số trung bình, định nghĩa phơi nhiễm và nhóm so sánh trong bài thuần tập",
+ "tep": [
+  "tools/ban_nop_g7.py",
+  "tools/bieu_do_chung.py",
+  "tools/bieu_do_gop.py",
+  "tools/bieu_do_hoi_quy.py",
+  "tools/dau_vao_mo_hinh.py",
+  "tools/dien_giai_ket_qua.py",
+  "tools/doc_gioi_tinh.py",
+  "tools/du_bao_sai_lech.py",
+  "tools/g4_quality_gate.py",
+  "tools/g7_quality_gate.py",
+  "tools/goi_bao_ve_hoi_dong.py",
+  "tools/ho_so_dtcs_bvqy175.py",
+  "tools/khung_bieu_bang.py",
+  "tools/kiem_chuan_de_cuong_theo_muc.py",
+  "tools/md2docx_vn.py",
+  "tools/run_g4_auto.py",
+  "tools/run_g7_auto.py",
+  "tools/run_stats_analysis.py",
+  "tools/sinh_de_cuong_nop_hoi_dong.py",
+  "tools/so_doc_de_cuong.py",
+  "tools/so_sanh_phan_nhom.py",
+  "tools/tam_nguyen_tac_de_cuong.py",
+  "tools/viet_tat_ban_nop.py",
+  "tools/quyet_dinh_da_chot.py",
+  "tests/_chuoi_da_chot.py",
+  "tests/test_bai_gui_trinh_bay_20261226.py",
+  "tests/test_doc_bai_khong_kem_20261224.py",
+  "tests/test_ket_cuc_so_do_20261227.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "2d2c232bb9342226e73605fff67410f18d5fc3a2"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "f1558a37ba48df97a996fa71c0b5d77564c00d45"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "c1589f83ca1ceaa8067ec89a25f50c84c197a495"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

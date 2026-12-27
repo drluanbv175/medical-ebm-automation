@@ -1,0 +1,26 @@
+{
+ "ma": "TD-20261227-v2-237",
+ "phien_ban": 2,
+ "luc": "2026-12-27T16:32:55Z",
+ "ly_do": "Bài sống còn nêu nhóm nào so với nhóm nào, số người có biến cố từng nhóm ở Tóm tắt, và khối nguy cơ không tỷ lệ đọc được (p Schoenfeld, HR theo thời điểm, RMST từng nhóm)",
+ "tep": [
+  "tools/run_g7_auto.py",
+  "tools/viet_tat_ban_nop.py",
+  "tools/gia_lap_bien_the_kho.py",
+  "tools/gia_lap_tron_vong.py",
+  "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py",
+  "tests/test_bai_song_con_nhu_phan_bien_20261224.py",
+  "tests/test_cox_vi_pham_ph_20261207.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "ade409d86f65dc257490df5ea22d226c6eaf3fcd"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "ma": "TD-20261227-v2-233",
+ "phien_ban": 2,
+ "luc": "2026-12-27T16:32:52Z",
+ "ly_do": "Ba đề tài diễn tập mới lấp ô trống của bảng thiết kế × thước đo: thử nghiệm và thuần tập có kết cục chính là số đo, thử nghiệm có kết cục là thời gian đến biến cố",
+ "tep": [
+  "tools/gia_lap_bien_the_kho.py",
+  "tools/gia_lap_gioi_tinh.py",
+  "tools/gia_lap_tron_vong.py",
+  "tools/gia_lap_kich_ban_them.py",
+  "tools/kiem_gia_lap_16.py",
+  "tests/fixtures/gia_lap_a12/a12_theo_pmid.json",
+  "tests/test_chuan_khau_9_10_20261122.py",
+  "tests/test_goi_y_thiet_ke_tu_ten_20261223.py",
+  "tests/test_thoi_gian_thu_thap_20261224.py",
+  "tests/test_thu_nghiem_song_con_20261227.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "e38358bb46c78d13efd41b90f7756de028c4a17a"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "46ec91670710304444b0d489287f748e913c1979"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "f0ec105f4b350571540ee004772b679101e2ab5f"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "db0500ad46dd5dbc6b9346ad198d69da94a5ec23"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
