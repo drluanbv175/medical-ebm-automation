@@ -1,0 +1,26 @@
+{
+ "ma": "TD-20261227-v2-218",
+ "phien_ban": 2,
+ "luc": "2026-12-27T10:35:26Z",
+ "ly_do": "Bác sĩ 27/12/2026: các cổng không gặp trực tiếp chủ nhiệm; mọi việc qua điều phối tổng, điều phối tổng xử lý, tự đo rồi mới trình và chịu trách nhiệm. Chỉ đổi đường báo cáo; không đổi cổng, vai ký hay chốt trong mã.",
+ "tep": [
+  ".claude/agents/dieu-phoi-g*.md",
+  ".claude/agents/dieu-phoi-nghien-cuu.md",
+  ".claude/agents/_HOI-DONG-CONG.md",
+  ".claude/agents/README.md",
+  "tools/sinh_tai_lieu_trach_nhiem.py",
+  "tests/test_bo_nghe_cong_20261227.py",
+  "config/dot_bien/bo-nghe-cong-20261227.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "pr",
+   "gia_tri": "drluanbv175/EBM-drluanbv175#1013"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
