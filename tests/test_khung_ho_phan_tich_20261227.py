@@ -524,22 +524,27 @@ def test_chuong_du_kien_du_muc_strobe_o_moi_to_hop(tk, kc, loai, co_tg, co_dac_t
     assert not _thieu_strobe(_nc(tk, mt, pt))
 
 
-@pytest.mark.parametrize("loai, tk, ts, muc", [
-    ("diem_xu_huong", "cohort", dict(outcome="dat_mt", nhom="nhom", covariates=["tuoi"], kieu_ket_cuc="nhi_phan"),
-     ("16a",)),
-    ("diem_xu_huong", "cohort", dict(outcome="ha_tt", nhom="nhom", covariates=["tuoi"]), ("16a",)),
-    ("sccs", "cohort", dict(quan_sat="thang_td", bien_co="so_dot", phoi_nhiem="tuoi"), ("14c",)),
-    ("chuoi_thoi_gian", "cohort", dict(outcome="ha_tt", thoi_diem="thang_td", sau_can_thiep="nhom"), ("14b", "15")),
-    ("do_lap", "cohort", dict(outcome="ha_tt", nhom="nhom", cot_lan_do=["ha_tt"]), ("15",)),
-    ("di_truyen", "case_control", dict(nhom="nhom", kieu_gen="gioi"), ("15",)),
-    ("mr", "cross_sectional", {}, ("14b",)),
-    ("sinh_thai", "cross_sectional", dict(outcome="so_dot", phoi_nhiem="tuoi"), ("14b",)),
-], ids=["dxh-nhi-phan", "dxh-so-do", "sccs", "its", "do-lap", "di-truyen", "mr", "sinh-thai"])
-def test_khung_cua_ho_giu_du_muc_strobe(loai, tk, ts, muc):
-    """Mỗi họ có khung riêng vẫn phải mang mục «kế hoạch» mà khung chung từng mang."""
+@pytest.mark.parametrize("loai, tk, ts", [
+    ("diem_xu_huong", "cohort", dict(outcome="dat_mt", nhom="nhom", covariates=["tuoi"], kieu_ket_cuc="nhi_phan")),
+    ("diem_xu_huong", "cohort", dict(outcome="ha_tt", nhom="nhom", covariates=["tuoi"])),
+    ("sccs", "cohort", dict(quan_sat="thang_td", bien_co="so_dot", phoi_nhiem="tuoi")),
+    ("chuoi_thoi_gian", "cohort", dict(outcome="ha_tt", thoi_diem="thang_td", sau_can_thiep="nhom")),
+    ("do_lap", "cohort", dict(outcome="ha_tt", nhom="nhom", cot_lan_do=["ha_tt"])),
+    ("do_lap", "cohort", dict(outcome="ha_tt", cot_lan_do=["ha_tt"])),
+    ("nhi_thuc_am", "cohort", dict(outcome="so_dot", nhom="nhom", offset="thang_td")),
+    ("ca_thuan_tap", "cohort", dict(time="thang_td", event="co_bc", nhom="nhom")),
+    ("canh_tranh", "cohort", dict(thoi_gian="thang_td", bien_co="co_bc", nhom="nhom")),
+    ("di_truyen", "case_control", dict(nhom="nhom", kieu_gen="gioi")),
+    ("mr", "cross_sectional", {}),
+    ("sinh_thai", "cross_sectional", dict(outcome="so_dot", phoi_nhiem="tuoi")),
+], ids=["dxh-nhi-phan", "dxh-so-do", "sccs", "its", "do-lap", "do-lap-mot-nhom", "nhi-thuc-am", "ca-thuan-tap",
+        "canh-tranh", "di-truyen", "mr", "sinh-thai"])
+def test_khung_cua_ho_giu_du_muc_strobe(loai, tk, ts):
+    """Mỗi họ có khung riêng vẫn phải tự mang đủ các mục «kế hoạch» của STROBE. Phép thử này từng chỉ hỏi những mục đã
+    biết là thiếu: chuỗi thời gian và đo lặp thiếu mục 14c mà vẫn xanh, vì kịch bản gốc có chữ «thời gian theo dõi» ở
+    kế hoạch phân tích; đề tài cải tiến chất lượng không có câu ấy nên đỏ ở lượt trọn vòng."""
     mt = [NHOM, _mt("ha_tt", "ket_cuc_chinh", "huyết áp tâm thu"), HB, _mt("gioi", "mo_ta", "giới")]
-    nc = _nc(tk, mt, [_pt(loai_dac_thu=loai, **ts)])
-    assert not _thieu_strobe(nc, muc)
+    assert not _thieu_strobe(_nc(tk, mt, [_pt(loai_dac_thu=loai, **ts)]))
 
 
 def test_k17_nhan_kieu_gen_la_muc_phoi_nhiem_cua_benh_chung():
