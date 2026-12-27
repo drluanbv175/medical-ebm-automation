@@ -46,6 +46,9 @@ def _hang(md: str, nhan: str) -> list[str]:
     # ngưỡng của mô hình, của tỷ lệ thiếu dữ liệu: không phải quy tắc công bố
     ("Mức của biến có dưới 20 người thì gộp với mức liền kề trước khi vào mô hình.", C.KHONG_CO, None),
     ("Biến thiếu dưới 5% thì không trình bày riêng.", C.KHONG_CO, None),
+    # mệnh đề mô hình đứng cùng dòng với «bảng công bố», mà dòng ấy không định ngưỡng nào khi công bố: 20 là ngưỡng
+    # của mô hình, nhận nhầm thì mọi ô dưới 20 người bị che
+    ("Mọi bảng công bố theo mẫu của tạp chí; mô hình bỏ biến có mức dưới 20 người, không gộp.", C.KHONG_CO, None),
     # nhắc quy tắc mà không có con số, hoặc hai con số khác nhau ⇒ không tự chọn
     ("Trong mọi bảng công bố, gộp nhóm quá ít người.", C.KHONG_DOC_DUOC, None),
     ("Khi công bố, ô dưới 5 người bị che; ô dưới 10 người gộp trong bảng.", C.KHONG_DOC_DUOC, None),
