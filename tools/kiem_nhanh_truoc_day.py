@@ -27,9 +27,10 @@ LÀM GÌ
        `scripts/run_offline_ci.sh`) · kiem_soat_thay_doi (`khoa_he_thong.kiem_thay_doi`, cùng tập trạng thái
        chấp nhận với `tests/test_khoa_he_thong_rang_buoc_20261210.py`) · nap_test (`pytest --collect-only` cả bộ như
        CI, giấu R và SPSS: một tệp không nạp được làm dừng cả mảnh bộ thử) · thu_doi (chạy mọi tệp phép thử mà phần
-       sắp đẩy đã thêm hoặc sửa) · he_that (các test «hệ THẬT» từng làm CI đỏ: sổ phân công công cụ, tiêu chuẩn agent,
-       nguyên tắc cổng, sổ chuẩn, manifest, sổ đột biến) · chep_ho_so (`tools/kiem_chep_ho_so.py --tat-ca`: không tệp
-       nào chép một đoạn dài của hồ sơ đề tài thật; CI không có kho hồ sơ riêng nên chỉ đo được ở máy này).
+       sắp đẩy đã thêm hoặc sửa, và mọi tệp phép thử đọc một tệp chỉ dẫn vừa đổi) · he_that (các test «hệ THẬT» từng
+       làm CI đỏ: sổ phân công công cụ, tiêu chuẩn agent, nguyên tắc cổng, sổ chuẩn, manifest, sổ đột biến) ·
+       chep_ho_so (`tools/kiem_chep_ho_so.py --tat-ca`: không tệp nào chép một đoạn dài của hồ sơ đề tài thật; CI
+       không có kho hồ sơ riêng nên chỉ đo được ở máy này).
      • goc: bien_dich · da_nen (`tools/kiem_tuong_thich_da_nen.py`, đỏ khi mã ≥ 2 như CI) · dinh_tuyen_agent
        (`tools/verify_agent_routing.py --strict`) · suc_khoe_agent (`tools/kiem_suc_khoe_agent.py`) · quet_cay (các
        phép thử quét CẢ CÂY mã: đỏ vì một tệp mới bất kỳ, nên chạy «phép thử liên quan» không gặp) · thu_doi ·
@@ -97,6 +98,8 @@ CHI_DU_LIEU = {
     "goc": ("audit/", "alerts/", "cloud-mirror/", "data/", "vn-guidelines/"),
 }
 THU_MUC_THU = {"y_khoa": "tests/", "goc": "tools/"}
+# Tệp chỉ dẫn: văn bản cho agent. Nhiều phép thử gác câu chữ ở đây mà không tệp .py nào đổi theo.
+THU_MUC_CHI_DAN = (".claude/agents/", ".claude/rules/")
 CAU_HINH_RUFF = ("ruff.toml", ".ruff.toml", "pyproject.toml")
 
 # Test «hệ THẬT» của repo y khoa từng làm CI/đột biến đỏ (đo 16/12/2026 trên 60 lượt đỏ) — mỗi node kiểm SỔ THẬT của
@@ -442,8 +445,27 @@ def b_nap_test(bc: BoiCanh) -> KetQua:
                   "(`cau_noi_r.ung_vien_rscript()`, không phải `tim_r()`)")
 
 
+def tep_thu_doc_chi_dan(bc: BoiCanh) -> List[str]:
+    """Tệp phép thử ghi thẳng đường dẫn một tệp chỉ dẫn vừa đổi (`.claude/agents`, `.claude/rules`, `CLAUDE.md`).
+
+    27/12/2026, lượt CI 52120864717: PR gốc 1013 đỏ cả ba máy vì đúng một phép thử gác chữ trong tệp quy trình vừa sửa.
+    Chỉ nhận tên đứng ngay trước dấu nháy (một đường dẫn trong mã). Tên agent dùng làm dữ liệu mẫu có ở hàng chục tệp
+    thử không đọc tệp chỉ dẫn; kéo hết vào thì mỗi lượt đẩy chờ thêm nhiều phút mà không bắt thêm lỗi."""
+    ten = set()
+    for _tt, p in bc.doi or []:
+        if p == "CLAUDE.md" or (p.startswith(THU_MUC_CHI_DAN) and p.endswith(".md")):
+            ten.add("/".join(p.split("/")[-2:]) if p.endswith("/README.md") else p.rsplit("/", 1)[-1])
+    if not ten:
+        return []
+    mau = re.compile(r"(?<![\w-])(?:" + "|".join(re.escape(t) for t in sorted(ten)) + r")[\"']")
+    thu = THU_MUC_THU[bc.ho_so]
+    return [thu + f.name for f in sorted((bc.goc / thu).glob("test_*.py"))
+            if mau.search(f.read_text(encoding="utf-8", errors="replace"))]
+
+
 def b_thu_doi(bc: BoiCanh) -> KetQua:
-    """Chạy mọi tệp phép thử mà phần sắp đẩy đã thêm hoặc sửa, giấu R và SPSS như CI, mỗi tệp một tiến trình.
+    """Chạy mọi tệp phép thử mà phần sắp đẩy đã thêm hoặc sửa, và tệp phép thử đọc tệp chỉ dẫn vừa đổi, giấu R và SPSS
+    như CI, mỗi tệp một tiến trình.
 
     26/12/2026: PR y khoa 784 đỏ hai mảnh bộ thử sau 28 phút vì một tệp thử có thêm một ô chờ ở dữ liệu mẫu mà con số
     mong đợi chưa đổi; chín bước còn lại đều xanh vì không bước nào chạy tệp thử vừa sửa."""
@@ -451,7 +473,8 @@ def b_thu_doi(bc: BoiCanh) -> KetQua:
     if doi is None:
         return KetQua(CHUA_DO, ["không xác định được nền ⇒ không biết tệp đổi"])
     tep = [p for p in doi if p.startswith(THU_MUC_THU[bc.ho_so]) and Path(p).name.startswith("test_")]
-    if not tep:
+    doc = [p for p in tep_thu_doc_chi_dan(bc) if p not in tep]
+    if not tep and not doc:
         return KetQua(BO_QUA, ["không có tệp phép thử nào đổi"])
     ma_pt, _ = chay_lenh([bc.python, "-c", "import pytest"], cwd=bc.goc)
     if ma_pt != 0:
@@ -466,7 +489,7 @@ def b_thu_doi(bc: BoiCanh) -> KetQua:
                               cwd=bc.goc, them_env={**MOI_TRUONG_OFFLINE, **GIAU_R_SPSS}, tran=con))
 
     with ThreadPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as ex:
-        ket = list(ex.map(_mot, tep))
+        ket = list(ex.map(_mot, tep + doc))
     # Tệp đỏ chạy lại MỘT MÌNH rồi mới kết luận: hai lượt pytest cùng cây thấy thư mục đề tài tạm của nhau trong
     # `exports/`, nên chốt «thư mục test sót» đánh đỏ cả lượt dù mọi phép thử đạt (đo 26/12/2026: 16 phép thử đạt).
     mot_minh = []
@@ -482,7 +505,9 @@ def b_thu_doi(bc: BoiCanh) -> KetQua:
         return KetQua(DO, hong[:12] + cho, "chạy lại tệp đỏ: python -m pytest -q <tệp>")
     if cho:
         return KetQua(CHUA_DO, cho[:12])
-    return KetQua(XANH, [f"{len(tep)} tệp phép thử đã đổi đều xanh"]
+    noi = [f"{len(tep)} tệp phép thử đã đổi đều xanh"] if tep else []
+    noi += [f"{len(doc)} tệp phép thử đọc tệp chỉ dẫn vừa đổi đều xanh"] if doc else []
+    return KetQua(XANH, noi
                   + [f"đỏ khi chạy cùng lúc với tệp khác, xanh khi chạy một mình: {p}" for p in mot_minh[:12]])
 
 
