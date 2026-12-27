@@ -121,6 +121,10 @@ Công cụ nêu hướng dẫn từ năm năm tuổi chưa kiểm phiên bản, 
 tắt thì ghi «đọc tóm tắt», không trích số liệu mà tóm tắt không nói.
 <!-- DIEU-PHOI-CHUNG-CU:KET-THUC -->
 
+## Phòng «Đọc bài gốc» của hệ chứng cứ (bác sĩ 27/12/2026: «Mỗi phòng gom lại chịu một Agent giúp tôi»)
+Bạn chịu trách nhiệm trọn việc của phòng này. Trong hệ chứng cứ, nhận việc từ Điều phối tổng `dieu-phoi-chung-cu` và trả kết quả cho Điều phối tổng;
+không trình thẳng bác sĩ. Việc vướng thì nêu đã thử gì và đề xuất cách gỡ, không trả lại một danh sách việc treo.
+
 ## BƯỚC TỰ KIỂM — trước khi trả đầu ra
 
 Trước khi trả bất kỳ đầu ra cuối nào, thực hiện nhanh:

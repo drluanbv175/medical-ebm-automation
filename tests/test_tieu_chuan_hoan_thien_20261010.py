@@ -150,9 +150,10 @@ def test_e1_dieu_phoi_chung_cu_thieu_chuc_nang_hoac_sai_lenh(ban_sao):
 def test_e2_nam_agent_chung_cu_phai_mang_khoi_day(ban_sao):
     agents, codex = ban_sao
     _sua(agents / "ke-don-an-toan.md", "<!-- DIEU-PHOI-CHUNG-CU:BAT-DAU", "<!-- KHOI-CU:BAT-DAU")
-    _sua(agents / "dieu-phoi-chung-cu.md", "| `trich-xuat-y-van` |", "| `trich-xuat` |")
+    _sua(agents / "dieu-phoi-chung-cu.md", "| Thẻ chứng cứ của gói tuần | `trich-xuat-y-van` |",
+         "| Thẻ chứng cứ của gói tuần | `trich-xuat` |")
     lech = _hm(TC.do(agents, codex), "dieu_phoi", "dieu-phoi-chung-cu", "E2")
-    assert "ke-don-an-toan" in lech and "trich-xuat-y-van" in lech and "huong-dan-lam-sang" not in lech
+    assert "ke-don-an-toan" in lech and "trich-xuat-y-van" in lech and "tham-dinh-grade-nnt" not in lech
 
 
 def test_vang_tep_dieu_phoi_chung_cu_khong_bao_gio_xanh(ban_sao):

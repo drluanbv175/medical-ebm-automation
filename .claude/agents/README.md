@@ -57,7 +57,7 @@ Mọi agent (toàn đội) phải áp dụng **`_NGUYEN-TAC-TRUNG-THUC-BAO-MAT-P
 | `tram-cam-lo-au` | **Trầm cảm/lo âu người lớn**: sàng lọc công cụ kiểm định · chăm sóc theo bậc — **bắt buộc sàng lọc tự sát qua `sang-loc-co-do` TRƯỚC** | "Tiếp cận trầm cảm/lo âu", "sàng lọc PHQ-9/GAD-7", "khi nào chuyển tâm thần" |
 | `ket-qua-hoc-tap` | Theo dõi kết cục ẩn danh → tín hiệu cải tiến (GIẢ THUYẾT, không đổi thực hành) | Khép vòng "Theo dõi" EBM |
 | `cap-nhat-guideline` | Theo dõi guideline/trial mới · cảnh báo khuyến cáo lỗi thời | Rà cập nhật đổi thực hành |
-| `dieu-phoi-chung-cu` | Điều phối lượt chứng cứ theo kỳ: gom việc máy đã phát hiện · giao năm agent chuyên trách · kiểm lại có câu cài lỗi · chặn trường cấm đổi | Chạy lượt chứng cứ tuần hoặc khi bác sĩ gọi; ra một gói duyệt, không ghi dashboard |
+| `dieu-phoi-chung-cu` | ĐIỀU PHỐI TỔNG hệ chứng cứ (bác sĩ 27/12/2026): thay bác sĩ giải quyết mọi việc, tám phòng mỗi phòng một agent, thẩm định bảy bước trước khi kết luận. Lượt theo kỳ: gom việc máy đã phát hiện · giao năm agent chuyên trách · kiểm lại có câu cài lỗi · chặn trường cấm đổi | Mọi việc của hệ chứng cứ, kể cả cập nhật một chủ đề (theo skill `cap-nhat-chung-cu-y-khoa`); ra một gói |
 
 ## Cụm Nghiên cứu (45 agent — 31 chuyên trách + 14 hội đồng cổng)
 | Agent | Vai trò | Gọi khi |
@@ -221,7 +221,7 @@ Mọi agent (toàn đội) phải áp dụng **`_NGUYEN-TAC-TRUNG-THUC-BAO-MAT-P
 |---|---|---|
 | "Viết bản thảo / làm một bài báo về… / phần bàn luận" | `viet-ban-thao` | G7; chuẩn báo cáo theo thiết kế |
 | "Phân tích số liệu / chạy thống kê / xử lý số liệu" | `phan-tich-thong-ke` | G6 — chỉ chạy trên SAP + dữ liệu ĐÃ khoá |
-| "Chạy lượt điều phối chứng cứ / gom việc chứng cứ tuần này / lập gói duyệt chứng cứ" | `dieu-phoi-chung-cu` | nhiều loại việc trong một kỳ; câu hỏi MỘT chủ đề vẫn vào skill `cap-nhat-chung-cu-y-khoa` |
+| "Giao điều phối tổng chứng cứ / giải quyết hết việc chứng cứ / chạy lượt điều phối chứng cứ / gom việc chứng cứ tuần này / lập gói duyệt chứng cứ" | `dieu-phoi-chung-cu` | mọi việc của hệ chứng cứ; cập nhật MỘT chủ đề: điều phối tổng làm theo skill `cap-nhat-chung-cu-y-khoa` |
 | "Chủ đề X có gì mới không / cập nhật chứng cứ / guideline mới" | `cap-nhat-guideline` | dừng ở CANDIDATE; Cổng B nguyên vẹn |
 | "Kiểm tra dashboard / cổng liêm chính / bộ năm" | `cap-nhat-guideline` | owner của `clinical_evidence_update` |
 | "Bài này có bị rút không / retracted" | `kiem-chung-trich-dan` | chuỗi 3 tầng; không tra được ⇒ ghi «chưa kiểm rút bài» |
