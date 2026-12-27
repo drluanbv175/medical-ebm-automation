@@ -229,8 +229,8 @@
       "ma": "CDY-NGOAC-NOI",
       "chot": "[Câu dẫn y văn 26/12] bản gửi đi còn «…»",
       "tep": "tools/ban_nop_g7.py",
-      "cu": "return _ngoac_kep_viet(_dong_bo_chuan_bao_cao(moi, Path(out_dir))), thua",
-      "moi": "return _dong_bo_chuan_bao_cao(moi, Path(out_dir)), thua",
+      "cu": "return _ngoac_kep_viet(_hoa_sau_nhan(_dong_bo_chuan_bao_cao(moi, Path(out_dir)))), thua",
+      "moi": "return _hoa_sau_nhan(_dong_bo_chuan_bao_cao(moi, Path(out_dir))), thua",
       "test": "tests/test_cau_dan_y_van_20261226.py::test_ban_sach_khong_con_ngoac_nhon"
     },
     {

@@ -101,8 +101,8 @@
    "ma": "CL-O-AO",
    "chot": "[phần còn lại của nhóm 26/12] ẩn tử số mà không giữ kín trước hàng tổng",
    "tep": "tools/che_o_nho.py",
-   "cu": "        qh, du = self.quan_he() + qh_ao, {**gt, **ao}\n",
-   "moi": "        qh, du = self.quan_he(), dict(gt)\n",
+   "cu": "        qh, du = self.quan_he() + self.tong_qua_nhom(da_in or {}) + qh_ao, {**gt, **ao}\n",
+   "moi": "        qh, du = self.quan_he() + self.tong_qua_nhom(da_in or {}), dict(gt)\n",
    "test": "tests/test_che_phan_con_lai_20261226.py::test_hang_tong_khong_cho_tru_nguoc"
   },
   {

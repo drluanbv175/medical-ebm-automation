@@ -53,8 +53,8 @@
    "ma": "GCH-THAY-DON-VI",
    "chot": "[Bài ghép cặp biến cố hiếm 25/12] lý do thay mô hình gọi đúng tên đơn vị phân tích",
    "tep": "tools/run_g7_auto.py",
-   "cu": "cho {_so_g6(so_bien)} biến \"",
-   "moi": "người cho {_so_g6(so_bien)} biến \"",
+   "cu": "cho {_so_g6(so_bien)} tham số \"",
+   "moi": "người cho {_so_g6(so_bien)} tham số \"",
    "test": "tests/test_bai_ghep_cap_hiem_20261225.py::test_mo_hinh_bi_thay_noi_ly_do_bang_loi"
   },
   {

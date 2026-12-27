@@ -229,8 +229,8 @@
       "ma": "DTG-PL-DE-CUONG",
       "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] phụ lục của đề cương nói rõ khi chép sang bài",
       "tep": "tools/run_g7_auto.py",
-      "cu": "return QDSK.NHAC_PHU_LUC.sub(r\"\\g<0> của đề cương\", cau)",
-      "moi": "return cau",
+      "cu": "    return QDSK.NHAC_PHU_LUC.sub(QDSK.ghi_cua_de_cuong, cau)",
+      "moi": "    return cau",
       "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_phu_luc_cua_de_cuong_noi_ro_khi_chep_sang_bai"
     },
     {
@@ -269,8 +269,8 @@
       "ma": "DTG-PL-VANG",
       "chot": "[Đọc bài định tính, gộp, chẩn đoán như phản biện 24/12] bài không dẫn phụ lục không có",
       "tep": "tools/quet_dien_sai_kieu.py",
-      "cu": "        if any(re.search(rf\"{ten}\\b\", d) for d in tieu_de):",
-      "moi": "        if tieu_de:",
+      "cu": "        if da_noi_de_cuong(m) or any(re.search(rf\"{ten}\\b\", d) for d in tieu_de):",
+      "moi": "        if da_noi_de_cuong(m) or tieu_de:",
       "test": "tests/test_bai_dinh_tinh_gop_chan_doan_nhu_phan_bien_20261224.py::test_bai_khong_dan_phu_luc_khong_co"
     },
     {
