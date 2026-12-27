@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261227-v2-201",
+ "phien_ban": 2,
+ "luc": "2026-12-27T00:42:16Z",
+ "ly_do": "CI đỏ ở kịch bản đối chứng công khai: chú thích hình do máy đặt cho một yếu tố của loạt phân tích đơn biến («đơn biến: giới nam (OR thô) — Tỷ lệ … theo giới») và danh sách biến của mô hình đứng sau dấu hai chấm bị đọc thành phân tích theo giới tính, kéo đề tài không so sánh theo giới vào chuẩn SAGER 2016",
+ "tep": [
+  "tools/doc_gioi_tinh.py",
+  "tests/test_doc_gioi_tinh_20261227.py",
+  "config/dot_bien/sager-2016-20261226.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "ec28c2fe"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

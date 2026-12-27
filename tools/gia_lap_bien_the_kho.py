@@ -605,6 +605,9 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     import gia_lap_doi_chung as GDC  # noqa: PLC0415
 
     kb.update(GDC.kich_ban_doi_chung())
+    import gia_lap_gioi_tinh as GGT  # noqa: PLC0415
+
+    GGT.gan(kb)  # 26/12/2026 (SAGER 2016): lời khai về giới tính theo chủ đề và tiêu chuẩn loại của từng biến thể
     return _bo_phan_rieng_cua_bai_goc(kb, GL.KICH_BAN)
 
 

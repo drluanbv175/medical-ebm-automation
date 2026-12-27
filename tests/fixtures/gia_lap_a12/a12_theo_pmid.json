@@ -2762,6 +2762,50 @@
    "ban_song_song": {
     "ket_luan": "khong_thay"
    }
+  },
+  "41616900": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed",
+    "ban_song_song"
+   ],
+   "source": "pubmed",
+   "ban_song_song": {
+    "ket_luan": "khong_thay"
+   }
+  },
+  "40037478": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed",
+    "ban_song_song"
+   ],
+   "source": "pubmed",
+   "ban_song_song": {
+    "ket_luan": "khong_thay"
+   }
+  },
+  "38560412": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed",
+    "ban_song_song"
+   ],
+   "source": "pubmed",
+   "ban_song_song": {
+    "ket_luan": "khong_thay"
+   }
+  },
+  "15096904": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed",
+    "ban_song_song"
+   ],
+   "source": "pubmed",
+   "ban_song_song": {
+    "ket_luan": "khong_thay"
+   }
   }
  },
  "metadata": {
@@ -10661,6 +10705,92 @@
    "issue": "Supplement_1",
    "pages": "S247-S278",
    "pmcid": "PMC13875151"
+  },
+  "41616900": {
+   "status": "resolved",
+   "title": "Diagnostic Accuracy of Noninvasive Tests for Metabolic Dysfunction-Associated Steatotic Liver Disease Across Age, Type 2 Diabetes, and Obesity Subgroups: A Multinational Study.",
+   "authors": "Younossi ZM, de Avila L, Petta S, Hagström H, Kim SU",
+   "journal": "Clinical gastroenterology and hepatology : the official clinical practice journal of the American Gastroenterological Association",
+   "year": "2026",
+   "doi": "10.1016/j.cgh.2026.01.016",
+   "n_authors": 88,
+   "authors_6": [
+    "Younossi ZM",
+    "de Avila L",
+    "Petta S",
+    "Hagström H",
+    "Kim SU",
+    "Nakajima A"
+   ],
+   "nhom_tac_gia": [
+    "Global NASH/MASH Council (GNC)"
+   ],
+   "journal_abbr": "Clin Gastroenterol Hepatol",
+   "volume": "24",
+   "issue": "9",
+   "pages": "2453-2464"
+  },
+  "40037478": {
+   "status": "resolved",
+   "title": "Sex and clinical outcomes in new-onset heart failure.",
+   "authors": "Vicent L, García-Cosio M, Amigo JS, Guerra JM, Dolz LM",
+   "journal": "International journal of cardiology",
+   "year": "2025",
+   "doi": "10.1016/j.ijcard.2025.133092",
+   "n_authors": 13,
+   "authors_6": [
+    "Vicent L",
+    "García-Cosio M",
+    "Amigo JS",
+    "Guerra JM",
+    "Dolz LM",
+    "Farré-López N"
+   ],
+   "journal_abbr": "Int J Cardiol",
+   "volume": "428",
+   "pages": "133092"
+  },
+  "38560412": {
+   "status": "resolved",
+   "title": "Antihypertensive medication adherence trends by sex and drug class: A pilot study.",
+   "authors": "Holmes HR, Li Q, Xu K, Kim S, Richards EM",
+   "journal": "American heart journal plus : cardiology research and practice",
+   "year": "2021",
+   "doi": "10.1016/j.ahjo.2021.100023",
+   "n_authors": 11,
+   "authors_6": [
+    "Holmes HR",
+    "Li Q",
+    "Xu K",
+    "Kim S",
+    "Richards EM",
+    "Keeley EC"
+   ],
+   "journal_abbr": "Am Heart J Plus",
+   "volume": "5",
+   "pages": "100023",
+   "pmcid": "PMC10976189"
+  },
+  "15096904": {
+   "status": "resolved",
+   "title": "Wrist blood pressure overestimates blood pressure measured at the upper arm.",
+   "authors": "Palatini P, Longo D, Toffanin G, Bertolo O, Zaetta V",
+   "journal": "Blood pressure monitoring",
+   "year": "2004",
+   "doi": "10.1097/00126097-200404000-00004",
+   "n_authors": 6,
+   "authors_6": [
+    "Palatini P",
+    "Longo D",
+    "Toffanin G",
+    "Bertolo O",
+    "Zaetta V",
+    "Pessina AC"
+   ],
+   "journal_abbr": "Blood Press Monit",
+   "volume": "9",
+   "issue": "2",
+   "pages": "77-81"
   }
  }
 }

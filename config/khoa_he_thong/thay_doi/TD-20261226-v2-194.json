@@ -1,0 +1,26 @@
+{
+ "ma": "TD-20261226-v2-194",
+ "phien_ban": 2,
+ "luc": "2026-12-26T11:52:49Z",
+ "ly_do": "Hai công cụ mới của việc chấm SAGER 2016 (gioi_tinh_sager.py, gia_lap_gioi_tinh.py) vào sổ phân công: agent chủ, người kiểm, chốt kiểm; bốn agent có dòng khai vai; phép thử nguyên văn chuẩn tính thêm bảng SAGER",
+ "tep": [
+  "config/phan_cong_cong_cu.json",
+  ".claude/agents/dieu-phoi-nghien-cuu.md",
+  ".claude/agents/thiet-ke-nghien-cuu.md",
+  ".claude/agents/thong-ke-vien-phan-bien.md",
+  ".claude/agents/viet-ban-thao.md",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_k17_chuan_bien_the_20261202.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "7f8bf7a0"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
