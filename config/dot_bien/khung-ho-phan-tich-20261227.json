@@ -509,9 +509,25 @@
    "ma": "KHP-ITS-THIEU",
    "chot": "chuỗi thời gian không nêu số liệu thiếu theo biến (STROBE 14b)",
    "tep": "tools/khung_ho_phan_tich.py",
-   "cu": "\"không phải người; cột cuối là số thời điểm thiếu số liệu của từng \"",
-   "moi": "\"không phải người; cột cuối là số thời điểm không có số liệu của \"",
+   "cu": "\"thời điểm ghi ở đầu cột; cột cuối là số thời điểm thiếu số liệu của \"\n                                                \"từng biến.\"",
+   "moi": "\"thời điểm ghi ở đầu cột; cột cuối là số thời điểm không có số liệu.\"",
    "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_cua_ho_giu_du_muc_strobe[its]"
+  },
+  {
+   "ma": "KHP-ITS-TD",
+   "chot": "chuỗi thời gian không nêu chuỗi dài bao lâu trước và sau can thiệp (STROBE 14c)",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "\"không phải người. Thời gian theo dõi của chuỗi ở mỗi giai đoạn là số \"",
+   "moi": "\"không phải người. Độ dài của chuỗi ở mỗi giai đoạn là số \"",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_cua_ho_giu_du_muc_strobe[its]"
+  },
+  {
+   "ma": "KHP-DL-TD",
+   "chot": "đo lặp không nêu thời gian theo dõi (STROBE 14c)",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "\"Thời gian theo dõi của mỗi người tính từ lần đo đầu tới lần đo cuối có số liệu; n ở từng thời điểm là \"",
+   "moi": "\"n ở từng thời điểm là \"",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_cua_ho_giu_du_muc_strobe[do-lap]"
   },
   {
    "ma": "KHP-MR-THIEU",

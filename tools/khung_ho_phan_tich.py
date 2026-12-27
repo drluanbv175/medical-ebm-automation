@@ -452,7 +452,10 @@ def _do_lap(nc: KB.NguCanh, k: int, ts: Mapping[str, Any], ten_mt: str) -> List[
     return [
         _bang(f"{ten_kc}" + (f" ({dv})" if dv else "") + " ở từng thời điểm đo", k, cot, dong,
               ["Bảng mô tả trên các lần đo có số liệu; so sánh giữa hai nhóm lấy từ mô hình ở bảng sau."
-               if nhom else "Bảng mô tả trên các lần đo có số liệu; xu hướng lấy từ mô hình ở bảng sau."]),
+               if nhom else "Bảng mô tả trên các lần đo có số liệu; xu hướng lấy từ mô hình ở bảng sau.",
+               # STROBE 14c (27/12/2026): đo lặp không có người–năm; n ở từng lần đo cho biết ai còn được theo dõi
+               "Thời gian theo dõi của mỗi người tính từ lần đo đầu tới lần đo cuối có số liệu; n ở từng thời điểm là "
+               "số người còn được đo."]),
         _bang(f"Thay đổi {KB._thuong_dau(ten_kc)} theo thời gian: hệ số của mô hình đo lặp", k, cot_m, dong_m,
               [f"{ten_mh}; mọi lần đo sẵn có đều vào mô hình, không điền giá trị thiếu. Độ dốc là thay đổi trung bình "
                "mỗi đơn vị thời gian."]),
@@ -801,9 +804,11 @@ def bang_dac_diem(nc: KB.NguCanh) -> Optional[KB.Khung]:
                "Số thời điểm thiếu, n (%)"]
         dong = _hang_dac_diem(nc, list(dict.fromkeys(bien)), 3)
         return KB.Khung("bang", "Đặc điểm của chuỗi số liệu ở giai đoạn trước và sau can thiệp", cot, dong,
+                        # STROBE 14c (27/12/2026): kịch bản cải tiến chất lượng lộ ra khung không nói chuỗi dài bao lâu
                         KB._ghi_chu(cot, dong, [_CHUNG_BANG_1, "Đơn vị phân tích là thời điểm của chuỗi tổng hợp, "
-                                                "không phải người; cột cuối là số thời điểm thiếu số liệu của từng "
-                                                "biến."])) if dong else None
+                                                "không phải người. Thời gian theo dõi của chuỗi ở mỗi giai đoạn là số "
+                                                "thời điểm ghi ở đầu cột; cột cuối là số thời điểm thiếu số liệu của "
+                                                "từng biến."])) if dong else None
     if loai == "sinh_thai":
         bien = [str(ts.get(x) or "") for x in ("outcome", "ky_vong", "phoi_nhiem")] + _vai(nc, "hiep_bien", "mo_ta")
         cot = ["Đặc điểm", f"Khu vực đưa vào phân tích (n = {X})", "Số khu vực thiếu, n (%)"]
