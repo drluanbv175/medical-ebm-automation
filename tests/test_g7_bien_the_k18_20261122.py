@@ -380,7 +380,7 @@ def test_record_19_1_chep_sai_lech_va_chieu_da_chot_o_g1(tmp_path, monkeypatch):
                             "phiếu trích), vốn được ghi nhận cho mục đích chăm sóc người bệnh")
     assert bl[1] == ("*Sai lệch tiềm ẩn đã xác định ở thiết kế và chiều tác động có thể có:* Nhiễu do chỉ định: "
                      "người dùng thuốc A có nhiều bệnh kèm hơn — nhiễu còn sót có thể làm nguy cơ tương đối được ước "
-                     "lượng cao hơn thực tế; Sai lệch phân loại phơi nhiễm từ đơn cấp phát (thuốc mua ngoài không được "
+                     "lượng cao hơn thực tế. Sai lệch phân loại phơi nhiễm từ đơn cấp phát (thuốc mua ngoài không được "
                      "ghi nhận) — phân loại sai không phân biệt theo kết cục kéo ước lượng về giá trị 1 (thấp hơn thực "
                      "tế).  ")
     assert "chuyển nơi khám" not in "\n".join(bl)                         # mục không khai chiều không in
