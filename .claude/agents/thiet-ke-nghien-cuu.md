@@ -300,7 +300,11 @@ thuộc trường này) để biết cách XỬ LÝ đã định trước khi gi
 họ mô hình: tuyến tính «Breusch–Pagan; phương sai không đều ⇒ sai số vững HC3»; thứ bậc «Brant; vi phạm ⇒ partial
 proportional odds / generalized ordered logit»; Cox «Schoenfeld; vi phạm ⇒ Cox phân tầng / hệ số thay đổi theo thời gian /
 RMST»; logistic/EPV thấp ⇒ dòng «Biến cố hiếm» §5 (đã có). Để nguyên nhãn «[CẦN kiểm tra PH / normality …]» = không định
-trước gì: vi phạm trên dữ liệu thật ⇒ G6 CHẶN (không ai được chọn cách xử lý sau khi thấy dữ liệu). Cụm đứng sau từ phủ
+trước gì: vi phạm trên dữ liệu thật ⇒ G6 CHẶN (không ai được chọn cách xử lý sau khi thấy dữ liệu). **Từ 27/12/2026
+G4-AUTO-04 hỏi điều này TRƯỚC khi khoá:** thử nghiệm, thuần tập, cắt ngang có mô hình chính là hồi quy tuyến tính, Cox
+hoặc thứ bậc mà ô «Giả định» chưa nêu cách xử lý bộ máy chạy được thì SAP không được khoá; khuôn SAP in sẵn lời gợi ý
+đúng họ mô hình. Chỉ hứa phép kiểm mà bộ máy có: Breusch–Pagan, D'Agostino–Pearson (Shapiro–Wilk khi dưới 50 người),
+RESET cho dạng tuyến tính, VIF, Schoenfeld, Brant; biểu đồ Q–Q của phần dư nằm ở hình chẩn đoán do G6 vẽ. Cụm đứng sau từ phủ
 định cùng mệnh đề («không dùng HC3») không tính; vế điều kiện trước «⇒ / → / thì» không phủ định vế xử lý. Bộ máy G6 hiện
 chạy được HC3, phương pháp biến cố hiếm và (07/12/2026) tỷ lệ odds từng phần — `tools/mo_hinh_po_tung_phan.py`, thả ràng
 buộc đúng biến có Brant riêng p < 0,05; Cox hệ số theo log t + RMST — `tools/cox_vi_pham_ph.py` (vi phạm PH của biến
