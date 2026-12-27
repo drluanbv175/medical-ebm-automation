@@ -235,11 +235,11 @@
   },
   {
    "ma": "KB-MO-TA-KQ",
-   "chot": "đặc điểm lúc vào in thành kết cục của thử nghiệm",
+   "chot": "đặc điểm lúc vào in thành kết cục",
    "tep": "tools/khung_bieu_bang.py",
    "cu": "        kq = [r for r in kq if (r.get(\"vai_tro\") or \"\") != \"mo_ta\"]  # đặc",
    "moi": "        kq = list(kq)  # đặc",
-   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_thu_nghiem_dac_diem_luc_vao_khong_thanh_ket_cuc"
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_dac_diem_luc_vao_khong_thanh_ket_cuc"
   },
   {
    "ma": "KB-BIEN-PHIA",
@@ -301,8 +301,8 @@
    "ma": "KB-BC-SO-DO",
    "chot": "kết cục là số đo có bảng số biến cố",
    "tep": "tools/khung_bieu_bang.py",
-   "cu": ".kieu in (\"lien_tuc\", \"dem\"):\n        return None  # 27/12/2026: kết cục là số đo",
-   "moi": ".kieu in ():\n        return None  # 27/12/2026: kết cục là số đo",
+   "cu": "    if _la_so_do(nc, kc[0][\"bien\"]):\n        return _bang_ket_cuc_so_do",
+   "moi": "    if False:\n        return _bang_ket_cuc_so_do",
    "test": "tests/test_khung_ho_phan_tich_20261227.py::test_ket_cuc_so_do_khong_co_bang_so_bien_co"
   },
   {
@@ -424,6 +424,166 @@
    "cu": "    \"khong_ngau_nhien\": _TRUC_HC[:4]",
    "moi": "    \"khong_ngau_nhien_\": _TRUC_HC[:4]",
    "test": "tests/test_khung_ho_phan_tich_20261227.py::test_so_do_luong_khong_ngau_nhien_theo_tung_nhom"
+  },
+  {
+   "ma": "KB-QUASI-TG",
+   "chot": "can thiệp không ngẫu nhiên không nêu thời gian theo dõi (STROBE 14c)",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    elif nc.bien_the == \"quasi_experimental\":  # STROBE 14c",
+   "moi": "    elif False:  # STROBE 14c",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_can_thiep_khong_ngau_nhien_chia_theo_nhom_can_thiep"
+  },
+  {
+   "ma": "KB-SD-THAM-CHIEU",
+   "chot": "nhóm tham chiếu của hiệu số ghi 1 thay vì 0",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "o_tc = f\"{int(ref)} (nhóm tham chiếu)\"",
+   "moi": "o_tc = \"1 (nhóm tham chiếu)\"",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_ket_cuc_so_do_dung_hieu_so_va_moc_tham_chieu_0[True]"
+  },
+  {
+   "ma": "KB-SD-GACH",
+   "chot": "«mỗi năm tăng thêm» có trung bình của kết cục",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "o_lt = [f\"{X} ± {X}\"] * len(o_kq) if kq_nhi_phan else",
+   "moi": "o_lt = [f\"{X} ± {X}\"] * len(o_kq) if True else",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_ket_cuc_so_do_dung_hieu_so_va_moc_tham_chieu_0[True]"
+  },
+  {
+   "ma": "KB-SD-THUOC-DO",
+   "chot": "chưa có đặc tả, kết cục là số đo rơi về OR hoặc PR",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    if b and b.kieu in (\"lien_tuc\", \"dem\"):  # 27/12/2026",
+   "moi": "    if False:  # 27/12/2026",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_ket_cuc_so_do_dung_hieu_so_va_moc_tham_chieu_0[False]"
+  },
+  {
+   "ma": "KB-DEM-IRR",
+   "chot": "chưa có đặc tả, kết cục đếm ghi hiệu số trung bình",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "return THUOC_DO[\"continuous\"] if b.kieu == \"lien_tuc\" else KHP.THUOC_DO_HO[\"nhi_thuc_am\"]",
+   "moi": "return THUOC_DO[\"continuous\"]",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_chua_co_dac_ta_thi_ket_cuc_dem_dung_irr"
+  },
+  {
+   "ma": "KB-SD-MOC-CO-DINH",
+   "chot": "mốc đánh giá cố định mà không nói thời gian theo dõi",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    if not tg:\n        them.insert(0, \"Thời gian theo dõi là khoảng",
+   "moi": "    if False:\n        them.insert(0, \"Thời gian theo dõi là khoảng",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_thuan_tap_ket_cuc_so_do_co_bang_theo_doi_va_so_tom_tat"
+  },
+  {
+   "ma": "KB-KM-MOT-TRU",
+   "chot": "thử nghiệm: «= 1 −» bị K8 đọc thành con số kết quả",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "\"Nguy cơ tích luỹ tính bằng 1 trừ ước lượng Kaplan–Meier tại",
+   "moi": "\"Nguy cơ tích luỹ = 1 − ước lượng Kaplan–Meier tại",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_ghi_chu_kaplan_meier_khong_bi_doc_thanh_con_so"
+  },
+  {
+   "ma": "KHP-KM-MOT-TRU",
+   "chot": "thuần tập: «= 1 −» bị K8 đọc thành con số kết quả",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "\"Nguy cơ tích luỹ tính bằng 1 trừ ước lượng Kaplan–Meier, chưa",
+   "moi": "\"Nguy cơ tích luỹ = 1 − ước lượng Kaplan–Meier, chưa",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_ghi_chu_kaplan_meier_khong_bi_doc_thanh_con_so"
+  },
+  {
+   "ma": "KHP-DXH-THO",
+   "chot": "bảng điểm xu hướng không nêu ước lượng thô (STROBE 16a)",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "\"Hàng đầu là kết cục thô của từng nhóm, chưa trọng số và chưa hiệu chỉnh; các",
+   "moi": "\"Hàng đầu là kết cục quan sát của từng nhóm; các",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_cua_ho_giu_du_muc_strobe[dxh-so-do]"
+  },
+  {
+   "ma": "KHP-SCCS-TD",
+   "chot": "chuỗi ca tự đối chứng không nêu thời gian theo dõi (STROBE 14c)",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "\"so sánh; thời gian theo dõi của mỗi ca là giai đoạn quan sát định \"",
+   "moi": "\"so sánh; mỗi ca có một giai đoạn quan sát định \"",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_cua_ho_giu_du_muc_strobe[sccs]"
+  },
+  {
+   "ma": "KHP-ITS-THIEU",
+   "chot": "chuỗi thời gian không nêu số liệu thiếu theo biến (STROBE 14b)",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "\"không phải người; cột cuối là số thời điểm thiếu số liệu của từng \"",
+   "moi": "\"không phải người; cột cuối là số thời điểm không có số liệu của \"",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_cua_ho_giu_du_muc_strobe[its]"
+  },
+  {
+   "ma": "KHP-MR-THIEU",
+   "chot": "ngẫu nhiên Mendel không nêu số liệu thiếu theo biến (STROBE 14b)",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "\"số liệu đếm theo từng biến đo, trước khi loại.\"",
+   "moi": "\"số liệu được đếm trước khi loại.\"",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_cua_ho_giu_du_muc_strobe[mr]"
+  },
+  {
+   "ma": "KHP-ST-THIEU",
+   "chot": "nghiên cứu sinh thái không nêu số liệu thiếu theo biến (STROBE 14b)",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "\"cuối là số khu vực thiếu số liệu của từng biến.\"",
+   "moi": "\"cuối là số khu vực không có số liệu.\"",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_cua_ho_giu_du_muc_strobe[sinh-thai]"
+  },
+  {
+   "ma": "K17-15-THOI-DIEM",
+   "chot": "K17 đòi số biến cố ở chuỗi thời gian và đo lặp",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "r\"số biến cố|tỷ suất|người[\\s-]năm|tích luỹ|tích lũy|(?:từng|mỗi) thời điểm|\"",
+   "moi": "r\"số biến cố|tỷ suất|người[\\s-]năm|tích luỹ|tích lũy|\"",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_cua_ho_giu_du_muc_strobe[do-lap]"
+  },
+  {
+   "ma": "K17-15-SO-DO",
+   "chot": "K17 đòi số biến cố khi kết cục là số đo",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "r\"ở lần đánh giá\"),)),",
+   "moi": "r\"KHONG-BAO-GIO-KHOP\"),)),",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_chuong_du_kien_du_muc_strobe_o_moi_to_hop[False-False-ha_tt-continuous-cohort]"
+  },
+  {
+   "ma": "K17-15-KIEU-GEN",
+   "chot": "K17 không nhận kiểu gen là mức phơi nhiễm",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "(_y(\"số theo mức phơi nhiễm\", r\"phơi nhiễm|kiểu gen|\\balen\\b\"),)),",
+   "moi": "(_y(\"số theo mức phơi nhiễm\", r\"phơi nhiễm\"),)),",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_cua_ho_giu_du_muc_strobe[di-truyen]"
+  },
+  {
+   "ma": "TC-PCC",
+   "chot": "tổng quan phạm vi bị đòi nhóm so sánh",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "        \"7\": \"thay bằng PRISMA-ScR mục 4",
+   "moi": "        \"7*\": \"thay bằng PRISMA-ScR mục 4",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_tong_quan_pham_vi_hoi_theo_pcc_khong_doi_nhom_so_sanh"
+  },
+  {
+   "ma": "TC-NHOM-CHUNG",
+   "chot": "«nhóm chứng» không được nhận là nhóm so sánh",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "r\"so (sánh|với)|đối chứng|giả dược|nhóm chứng\"),",
+   "moi": "r\"so (sánh|với)|đối chứng|giả dược\"),",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_nhom_chung_la_ten_nhom_so_sanh"
+  },
+  {
+   "ma": "TBT-15-SO-DO",
+   "chot": "bài thuần tập có kết cục số đo bị báo thiếu STROBE 15",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "r\"\\bn\\s*=\\s*\\d[\\d.]*\\s*,\\s*trung (?:bình|vị)\\s+[−-]?\\d[\\d.,]*\\s*[(\\[]|\"",
+   "moi": "r\"KHONG-BAO-GIO-KHOP|\"",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_ban_thao_thuan_tap_nhan_so_tom_tat_cua_ket_cuc_so_do"
+  },
+  {
+   "ma": "TBT-15-CHI-CO-N",
+   "chot": "số người từng nhóm được tính là số tóm tắt của kết cục",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "r\"\\bn\\s*=\\s*\\d[\\d.]*\\s*,\\s*trung (?:bình|vị)\\s+[−-]?\\d[\\d.,]*\\s*[(\\[]|\"",
+   "moi": "r\"\\bn\\s*=\\s*\\d|\"",
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_ban_thao_thuan_tap_nhan_so_tom_tat_cua_ket_cuc_so_do"
   }
  ]
 }

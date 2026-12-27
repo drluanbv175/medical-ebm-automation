@@ -136,6 +136,14 @@
    "cu": "\"| Biến | SMD trước trọng số | SMD sau trọng số |\"",
    "moi": "\"| Biến | Hiệu chuẩn hoá trước trọng số | Hiệu chuẩn hoá sau trọng số |\"",
    "test": "tests/test_chin_loi_truoc_khoa_20261227.py::test_bang_can_bang_cua_ban_thao_dung_smd"
+  },
+  {
+   "ma": "CL10-IM-LANG",
+   "chot": "SAP không nói cách so sánh mà bài không nói rõ là không định trước",
+   "tep": "tools/so_sanh_phan_nhom.py",
+   "cu": "giữa các phân nhóm nên không kiểm định \"\n                            \"tương tác\")",
+   "moi": "giữa các phân nhóm\")",
+   "test": "tests/test_chin_loi_truoc_khoa_20261227.py::test_sap_im_lang_thi_bai_noi_khong_dinh_truoc"
   }
  ]
 }

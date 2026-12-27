@@ -25,6 +25,9 @@ import bieu_do_bao_cao as BDC  # noqa: E402
 import chay_sap_g6 as CS6  # noqa: E402
 import khung_bieu_bang as KBB  # noqa: E402
 import khung_ho_phan_tich as KHP  # noqa: E402
+import kiem_chuan_de_cuong_theo_muc as KCM  # noqa: E402
+import kiem_de_cuong_nop_hoi_dong as KDC  # noqa: E402
+import tieu_chi_ban_thao as TBT  # noqa: E402
 import ve_bieu_do as VB  # noqa: E402
 
 CO_KHONG = [("0", "Không"), ("1", "Có")]
@@ -116,7 +119,8 @@ HO = [
      ["SHR hiệu chỉnh (KTC 95%)", "Nhập viện vì suy tim: HR (KTC 95%)", "Tử vong trước nhập viện: HR", "Aalen–Johansen",
       "Mốc (tháng)", "| 24 |"], ["OR ", "Có kết cục"]),
     ("ca_thuan_tap", "cohort", dict(thoi_gian="thang_td", bien_co="co_bc", nhom="nhom", covariates=["tuoi"]),
-     ["HR hiệu chỉnh, trọng số Prentice (KTC 95%)", "trọng số Barlow", "người–tháng", "tiểu thuần tập"],
+     ["HR hiệu chỉnh, trọng số Prentice (KTC 95%)", "trọng số Prentice là phân tích chính", "trọng số Barlow",
+      "người–tháng", "tiểu thuần tập"],
      ["OR ", "n/N"]),
     ("sccs", "cohort", dict(bien_co="so_dot", quan_sat="thang_td", cua_so_dau=1, cua_so_cuoi=21),
      ["IRR (KTC 95%)", "Người–ngày", "ngày 1–21 sau ngày bắt đầu phơi nhiễm", "đối chứng của chính mình"], ["OR "]),
@@ -137,7 +141,7 @@ HO = [
     ("do_lap", "cohort", dict(outcome="dat_mt", nhom="nhom", kieu_ket_cuc="nhi_phan", mo_hinh_do_lap="gee"),
      ["Phương trình ước lượng tổng quát (GEE)", "tỷ lệ (KTC 95%)"], ["TB ± ĐLC (KTC 95% của TB)"]),
     ("mr", "cross_sectional", {},
-     ["IVW, phân tích chính", "MR-Egger", "Thống kê F trung bình", "Ước lượng nhân quả β (KTC 95%)"],
+     ["IVW, phân tích chính", "MR-Egger (độ dốc)", "Thống kê F trung bình", "Ước lượng nhân quả β (KTC 95%)"],
      ["OR ", "Tuổi", "người tham gia"]),
     ("delphi", "cross_sectional", dict(so_vong=3, nguong_dong_thuan=0.75),
      ["Trung vị [KTPV]", "Chấm 7–9 (%)", "ít nhất 75% thành viên chấm 7–9", "Vòng 3"], ["(KTC 95%)", "OR "]),
@@ -246,10 +250,13 @@ def test_thu_nghiem_ket_cuc_nhi_phan_co_hieu_so_va_hieu_ung_tuong_doi():
     assert "tuổi" not in _hang(kh[:1]).lower()  # hiệp biến và đặc điểm lúc vào không phải kết cục
 
 
-def test_thu_nghiem_dac_diem_luc_vao_khong_thanh_ket_cuc():
-    ma_tran = [NHOM, _mt("gioi", "mo_ta", "giới"), _mt("dat_mt", "ket_cuc_chinh", "đạt huyết áp mục tiêu")]
-    nc = _nc("rct", ma_tran, [_pt(outcome="dat_mt", outcome_type="binary", group="nhom")])
-    assert "giới" not in _hang(_muc_tieu(nc)[:1]).lower()
+@pytest.mark.parametrize("tk, nhom, mt", [("rct", [NHOM], "So sánh hai nhóm"),
+                                          ("cohort", [], "Mô tả tỷ lệ đạt mục tiêu")])
+def test_dac_diem_luc_vao_khong_thanh_ket_cuc(tk, nhom, mt):
+    ma_tran = [*nhom, _mt("gioi", "mo_ta", "giới"), _mt("dat_mt", "ket_cuc_chinh", "đạt huyết áp mục tiêu")]
+    nc = _nc(tk, ma_tran, [_pt(outcome="dat_mt", outcome_type="binary", group="nhom")], mt=(mt,))
+    hang = _hang(_muc_tieu(nc)[:1]).lower()
+    assert "đạt huyết áp mục tiêu" in hang and "giới" not in hang
 
 
 def test_bang_an_toan_bo_vai_ton_hai_cua_ma_tran():
@@ -340,6 +347,7 @@ def test_can_thiep_khong_ngau_nhien_chia_theo_nhom_can_thiep():
     so_do = next(k for k in dau if k.loai == "hinh")
     assert "TREND" in so_do.ten and len(so_do.dac_ta["tach"]) == 2
     assert "Tỷ lệ, % (KTC 95%)" in chu and "nguy cơ tích luỹ" not in chu.lower()
+    assert "Thời gian theo dõi cố định theo đề cương" in chu and "Số biến cố là số người có kết cục" in chu
     nc.bien_the = ""
     assert "theo tình trạng phơi nhiễm" in _tron(KBB.dung_khung(nc)[0].khung)
 
@@ -352,9 +360,9 @@ def test_hop_chi_ghi_so_khong_thanh_ly_do_ra_khoi_nghien_cuu():
 
 def test_ket_cuc_so_do_khong_co_bang_so_bien_co():
     pt = [_pt(outcome="ha_tt", outcome_type="continuous", group="nhom")]
-    assert KBB._bang_bien_co(_nc("cohort", [NHOM, _mt("ha_tt", "ket_cuc_chinh")], pt)) is None
+    assert "Số biến cố" not in KBB._bang_bien_co(_nc("cohort", [NHOM, _mt("ha_tt", "ket_cuc_chinh")], pt)).cot
     pt = [_pt(outcome="dat_mt", outcome_type="binary", group="nhom")]
-    assert KBB._bang_bien_co(_nc("cohort", [NHOM, _mt("dat_mt", "ket_cuc_chinh")], pt)) is not None
+    assert "Số biến cố" in KBB._bang_bien_co(_nc("cohort", [NHOM, _mt("dat_mt", "ket_cuc_chinh")], pt)).cot
 
 
 def test_so_do_luong_khong_ngau_nhien_theo_tung_nhom():
@@ -484,3 +492,129 @@ def test_ve_duoc_hinh_khung_truc_va_khong_in_vach_gia(tmp_path):
     plt.close(fig)
     dich = KBB.ve_hinh(kh, tmp_path / "h.png")
     assert Path(dich).is_file() and Path(dich).stat().st_size > 2000
+
+
+# ───────────────────────── chương dự kiến tự đủ mục «kế hoạch» của STROBE ─────────────────────────
+#: (27/12/2026) dựng trọn 50 đề cương diễn tập thì chín thiết kế đổi khung là mất mục chuẩn: chữ của mục nằm ở khung cũ
+MUC_KE_HOACH = ("14a", "14b", "14c", "15", "16a")
+
+
+def _chuong(nc) -> str:
+    dong, _loi = KBB.ve_chuong(KBB.dung_khung(nc), 5, None, False)
+    return "# 1. ĐẶT VẤN ĐỀ\n\nPhân tích các yếu tố liên quan.\n\n" + "\n".join(dong)
+
+
+def _thieu_strobe(nc, muc=MUC_KE_HOACH) -> list:
+    md = _chuong(nc)
+    phan = KCM.tach_phan(md)
+    return [f"{m.ma}: {r.thieu}" for m in KCM._muc_strobe(nc.thiet_ke) if m.ma in muc
+            for r in [KCM.cham_muc(m, md, phan)] if r.trang_thai == "thieu"]
+
+
+@pytest.mark.parametrize("tk", ["cohort", "case_control", "cross_sectional"])
+@pytest.mark.parametrize("kc, loai", [("ha_tt", "continuous"), ("dat_mt", "binary")])
+@pytest.mark.parametrize("co_tg", [False, True])
+@pytest.mark.parametrize("co_dac_ta", [False, True])
+def test_chuong_du_kien_du_muc_strobe_o_moi_to_hop(tk, kc, loai, co_tg, co_dac_ta):
+    mt = [NHOM, _mt(kc, "ket_cuc_chinh", "kết cục chính"), HB]
+    mt += [_mt("thang_td", "thoi_gian", "thời gian theo dõi")] if co_tg else []
+    pt = [_pt(outcome=kc, group="nhom", covariates=["tuoi"], outcome_type=loai)] if co_dac_ta else []
+    assert not _thieu_strobe(_nc(tk, mt, pt))
+
+
+@pytest.mark.parametrize("loai, tk, ts, muc", [
+    ("diem_xu_huong", "cohort", dict(outcome="dat_mt", nhom="nhom", covariates=["tuoi"], kieu_ket_cuc="nhi_phan"),
+     ("16a",)),
+    ("diem_xu_huong", "cohort", dict(outcome="ha_tt", nhom="nhom", covariates=["tuoi"]), ("16a",)),
+    ("sccs", "cohort", dict(quan_sat="thang_td", bien_co="so_dot", phoi_nhiem="tuoi"), ("14c",)),
+    ("chuoi_thoi_gian", "cohort", dict(outcome="ha_tt", thoi_diem="thang_td", sau_can_thiep="nhom"), ("14b", "15")),
+    ("do_lap", "cohort", dict(outcome="ha_tt", nhom="nhom", cot_lan_do=["ha_tt"]), ("15",)),
+    ("di_truyen", "case_control", dict(nhom="nhom", kieu_gen="gioi"), ("15",)),
+    ("mr", "cross_sectional", {}, ("14b",)),
+    ("sinh_thai", "cross_sectional", dict(outcome="so_dot", phoi_nhiem="tuoi"), ("14b",)),
+], ids=["dxh-nhi-phan", "dxh-so-do", "sccs", "its", "do-lap", "di-truyen", "mr", "sinh-thai"])
+def test_khung_cua_ho_giu_du_muc_strobe(loai, tk, ts, muc):
+    """Mỗi họ có khung riêng vẫn phải mang mục «kế hoạch» mà khung chung từng mang."""
+    mt = [NHOM, _mt("ha_tt", "ket_cuc_chinh", "huyết áp tâm thu"), HB, _mt("gioi", "mo_ta", "giới")]
+    nc = _nc(tk, mt, [_pt(loai_dac_thu=loai, **ts)])
+    assert not _thieu_strobe(nc, muc)
+
+
+def test_thuan_tap_ket_cuc_so_do_co_bang_theo_doi_va_so_tom_tat():
+    """Kết cục là số đo: không có «số biến cố, nguy cơ tích luỹ»; bảng nêu số người đo được, thời gian theo dõi và số
+    tóm tắt của kết cục."""
+    nc = _nc("cohort", [NHOM, _mt("ha_tt", "ket_cuc_chinh", "huyết áp tâm thu"), HB,
+                        _mt("thang_td", "thoi_gian", "thời gian theo dõi")])
+    b = KBB._bang_bien_co(nc)
+    assert b.ten.startswith("Thời gian theo dõi và huyết áp tâm thu") and "biến cố" not in _tron([b])
+    assert b.cot[2] == "Số người đo được kết cục" and "Thời gian theo dõi (tháng), trung vị [KTPV]" in b.cot
+    nc.bien.pop("thang_td")  # mốc đánh giá cố định, không có biến thời gian
+    khong_tg = KBB._bang_bien_co(nc)
+    assert "như nhau ở mọi người" in " ".join(khong_tg.ghi_chu) and len(khong_tg.cot) == len(b.cot) - 1
+
+
+@pytest.mark.parametrize("co_dac_ta", [False, True])
+def test_ket_cuc_so_do_dung_hieu_so_va_moc_tham_chieu_0(co_dac_ta):
+    """Nhóm tham chiếu của hiệu số là 0, không phải 1; «mỗi năm tăng thêm» không có trung bình của kết cục."""
+    mt = [NHOM, _mt("ha_tt", "ket_cuc_chinh", "huyết áp tâm thu"), HB]
+    pt = [_pt(outcome="ha_tt", group="nhom", covariates=["tuoi"], outcome_type="continuous")] if co_dac_ta else []
+    kh = _muc_tieu(_nc("cohort", mt, pt, mt=("Phân tích các yếu tố liên quan đến huyết áp",)))
+    chu = _tron(kh)
+    assert "MD thô (KTC 95%)" in chu and "MD hiệu chỉnh (KTC 95%)" in chu and "OR" not in chu
+    assert "0 (nhóm tham chiếu)" in chu and "1 (nhóm tham chiếu)" not in chu
+    tuoi = next(d for d in kh[0].dong if d[1] == "mỗi năm tăng thêm")
+    assert tuoi[2] == "—"
+
+
+def test_chua_co_dac_ta_thi_ket_cuc_dem_dung_irr():
+    mt = [NHOM, _mt("so_dot", "ket_cuc_chinh", "số đợt cấp"), HB]
+    kh = _muc_tieu(_nc("cohort", mt, mt=("Phân tích các yếu tố liên quan đến số đợt cấp",)))
+    assert "IRR thô (KTC 95%)" in _cot(kh) and "1 (nhóm tham chiếu)" in _hang(kh) and "OR" not in _tron(kh)
+
+
+def test_ghi_chu_kaplan_meier_khong_bi_doc_thanh_con_so():
+    """«= 1 − ước lượng…» đứng giữa câu bị K8 đọc thành một con số kết quả viết sẵn."""
+    pt = [_pt(time="thang_td", event="co_bc", group="nhom", covariates=["tuoi"])]
+    ds = [_nc(tk, [NHOM, _mt("thang_td", "ket_cuc_chinh", "nhập viện vì suy tim"), _mt("co_bc", "su_kien"), HB], pt)
+          for tk in ("cohort", "rct")]
+    for nc in ds:
+        md = _chuong(nc)
+        assert "Kaplan–Meier" in md and not re.search(r"=\s*1\s*[−-]", md)
+        assert not KDC.loi_k8(md)
+
+
+# ───────────────────────── câu hỏi của tổng quan ─────────────────────────
+CAU_HOI_PCC = ("# 2. MỤC TIÊU NGHIÊN CỨU\n\nDân số (Population) là người lớn đái tháo đường típ 2; khái niệm (Concept) "
+               "là cách đo tuân thủ điều trị; bối cảnh (Context) là chăm sóc ban đầu. Kết cục của các nghiên cứu được "
+               "mô tả theo thuốc đang dùng.\n")
+
+
+def _muc(chuan, ma, md, bien_the=None):
+    m = next(x for x in KCM.danh_sach_muc(chuan, "systematic_review", bien_the) if x.ma == ma)
+    return KCM.khong_ap_dung_theo_bien_the(m, bien_the) or KCM.cham_muc(m, md, KCM.tach_phan(md))
+
+
+def test_tong_quan_pham_vi_hoi_theo_pcc_khong_doi_nhom_so_sanh():
+    """Tổng quan phạm vi đặt câu hỏi theo dân số, khái niệm, bối cảnh: mục 7 của PRISMA-P nhường cho mục 4 của
+    PRISMA-ScR, và mục 4 đó vẫn được chấm."""
+    assert _muc("PRISMA-P 2015", "7", CAU_HOI_PCC, "scoping_review").trang_thai == "khong_ap_dung"
+    assert _muc("PRISMA-P 2015", "7", CAU_HOI_PCC).trang_thai == "thieu"
+    assert _muc("PRISMA-ScR 2018", "4", CAU_HOI_PCC, "scoping_review").trang_thai == "dat"
+    bo = CAU_HOI_PCC.replace("khái niệm (Concept) là", "việc cần xem là")
+    assert _muc("PRISMA-ScR 2018", "4", bo, "scoping_review").trang_thai == "thieu"
+
+
+def test_nhom_chung_la_ten_nhom_so_sanh():
+    co = ("# 2. MỤC TIÊU NGHIÊN CỨU\n\nỞ người lớn đái tháo đường típ 2, thuốc mới làm giảm nhập viện vì suy tim ở "
+          "nhóm dùng thuốc hơn nhóm chứng không?\n")
+    assert _muc("PRISMA-P 2015", "7", co).trang_thai == "dat"
+    assert _muc("PRISMA-P 2015", "7", co.replace(" hơn nhóm chứng", "")).trang_thai == "thieu"
+
+
+@pytest.mark.parametrize("cau, dat", [
+    ("Huyết áp tâm thu — nhóm chăm sóc thường quy: n = 57, trung bình 138,4 (SD 12,1); nhóm nhắn tin: n = 60, trung "
+     "bình 131,2 (SD 11,8).", True),
+    ("Số đợt cấp — nhóm A: n = 40, trung vị 2 [1–3]; nhóm B: n = 41, trung vị 1 [0–2].", True),
+    ("Có 117 người đủ dữ liệu; nhóm chăm sóc thường quy n = 57, nhóm nhắn tin n = 60.", False)])
+def test_ban_thao_thuan_tap_nhan_so_tom_tat_cua_ket_cuc_so_do(cau, dat):
+    assert bool(re.search(TBT.BIEN_CO_CO_SO, cau, re.I | re.M)) is dat

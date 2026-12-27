@@ -529,10 +529,16 @@ _STROBE_TIEU_CHI: Dict[Tuple[str, str], tuple] = {
                            (_y("thời gian theo dõi", r"thời gian theo dõi|người[\s-]năm"),)),
     ("15", "cat_ngang"): (("du_kien_kq",), "ke_hoach", "Lên kế hoạch báo cáo số ca/tỷ lệ kết cục.",
                           (_y("số ca/tỷ lệ kết cục", r"tỷ lệ|số (ca|người)"),)),
-    ("15", "thuan_tap"): (("du_kien_kq",), "ke_hoach", "Lên kế hoạch báo cáo số biến cố theo thời gian.",
-                          (_y("số biến cố theo thời gian", r"số biến cố|tỷ suất|người[\s-]năm|tích luỹ|tích lũy"),)),
+    # 27/12/2026: bảng gốc cho báo số biến cố HOẶC số tóm tắt theo thời gian. Chuỗi thời gian và đo lặp báo số tóm tắt ở
+    # từng thời điểm, kết cục là số đo báo ở lần đánh giá; cả ba không có số biến cố. Bệnh–chứng di truyền thì mức phơi
+    # nhiễm là kiểu gen (STREGA 2009 mục 15)
+    ("15", "thuan_tap"): (("du_kien_kq",), "ke_hoach",
+                          "Lên kế hoạch báo cáo số biến cố hoặc số tóm tắt của kết cục theo thời gian.",
+                          (_y("số biến cố hoặc số tóm tắt theo thời gian",
+                              r"số biến cố|tỷ suất|người[\s-]năm|tích luỹ|tích lũy|(?:từng|mỗi) thời điểm|"
+                              r"ở lần đánh giá"),)),
     ("15", "benh_chung"): (("du_kien_kq",), "ke_hoach", "Lên kế hoạch báo cáo số người theo mức phơi nhiễm.",
-                           (_y("số theo mức phơi nhiễm", r"phơi nhiễm"),)),
+                           (_y("số theo mức phơi nhiễm", r"phơi nhiễm|kiểu gen|\balen\b"),)),
     ("16a", "chung"): (("du_kien_kq", "phan_tich"), "ke_hoach",
                        "Lên kế hoạch trình bày ước lượng thô và hiệu chỉnh kèm khoảng tin cậy, nêu biến hiệu chỉnh và"
                        " lý do.",

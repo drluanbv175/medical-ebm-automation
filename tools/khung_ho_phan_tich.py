@@ -352,7 +352,8 @@ def _chuoi_thoi_gian(nc: KB.NguCanh, k: int, ts: Mapping[str, Any], ten_mt: str)
               ["Điểm là giá trị quan sát ở từng thời điểm; đường liền là hồi quy phân đoạn; đường gạch là xu hướng "
                "trước can thiệp kéo dài (không có can thiệp); vạch dọc là mốc can thiệp."],
               "chuỗi giá trị theo thời gian, vạch dọc tại mốc can thiệp.",
-              chu_giai=["Giá trị quan sát", "Hồi quy phân đoạn", "Xu hướng nếu không can thiệp"],
+              chu_giai=[["Giá trị quan sát", "diem"], ["Hồi quy phân đoạn", "-"],
+                        ["Xu hướng nếu không can thiệp", "--"]],
               truc_x=tg, truc_y=ten + (f" ({dv})" if dv else ""), vach_doc=[[0.5, "Can thiệp"]])]
 
 
@@ -372,12 +373,12 @@ def _diem_xu_huong(nc: KB.NguCanh, k: int, ts: Mapping[str, Any], ten_mt: str) -
                ["Trọng số lớn nhất", X, X], ["Cỡ mẫu hiệu dụng", X, X]]
     cot = ["Đại lượng", *nh, "Hiệu ứng (KTC 95%)", "p"]
     if nhi:
-        dong = [["Kết cục quan sát, chưa trọng số: n/N (%)", f"{X}/{X} ({X})", f"{X}/{X} ({X})", "—", "—"],
+        dong = [["Kết cục thô, chưa trọng số: n/N (%)", f"{X}/{X} ({X})", f"{X}/{X} ({X})", "—", "—"],
                 ["Nguy cơ có trọng số, %", X, X, "—", "—"],
                 ["RD có trọng số, ước lượng chính", "", "", UOC, X], ["RR có trọng số", "", "", UOC, X],
                 ["OR có trọng số", "", "", UOC, X]]
     else:
-        dong = [["Kết cục quan sát, chưa trọng số: TB ± ĐLC", TB, TB, "—", "—"],
+        dong = [["Kết cục thô, chưa trọng số: TB ± ĐLC", TB, TB, "—", "—"],
                 ["TB có trọng số", X, X, "—", "—"], ["MD có trọng số, ước lượng chính", "", "", UOC, X]]
     return [
         _bang("Cân bằng hiệp biến giữa hai nhóm trước và sau trọng số", k, cot_cb, [[h, X, X] for h in hb],
@@ -385,7 +386,8 @@ def _diem_xu_huong(nc: KB.NguCanh, k: int, ts: Mapping[str, Any], ten_mt: str) -
         _bang("Chồng lấn điểm xu hướng và trọng số ở từng nhóm", k, cot_ts, dong_ts,
               ["Người ngoài khoảng chung và trọng số rất lớn cho biết so sánh dựa trên ít người tương đồng."]),
         _bang(f"Hiệu ứng có trọng số đối với {ten_kc}", k, cot, dong,
-              [f"Trọng số nghịch đảo xác suất phơi nhiễm; ước lượng đích là hiệu ứng trung bình trên {dich}; KTC 95% "
+              ["Hàng đầu là kết cục thô của từng nhóm, chưa trọng số và chưa hiệu chỉnh; các hàng sau là ước lượng có "
+               f"trọng số nghịch đảo xác suất phơi nhiễm, ước lượng đích là hiệu ứng trung bình trên {dich}, KTC 95% "
                "theo sai số chuẩn vững. Hiệp biến được hiệu chỉnh qua mô hình điểm xu hướng."]),
         _truc("Hiệu số trung bình chuẩn hoá của từng hiệp biến trước và sau trọng số", k,
               ["Mỗi hàng là một hiệp biến; hai vạch dọc tại −0,1 và 0,1 là giới hạn cân bằng.",
@@ -665,7 +667,7 @@ def _kinh_te(nc: KB.NguCanh, k: int, ts: Mapping[str, Any], ten_mt: str) -> List
         _truc("Mặt phẳng chi phí – hiệu quả", k,
               ["Mỗi điểm là một mẫu lặp; đường chéo là ngưỡng sẵn sàng chi trả."],
               "mỗi điểm một mẫu lặp, bốn góc phần tư, đường chéo là ngưỡng sẵn sàng chi trả.",
-              chu_giai=["Mẫu lặp", f"Ngưỡng {nguong}"], truc_x="Hiệu quả tăng thêm",
+              chu_giai=[["Mẫu lặp", "diem"], [f"Ngưỡng {nguong}", "-."]], truc_x="Hiệu quả tăng thêm",
               truc_y="Chi phí tăng thêm" + (f" ({dv})" if dv else ""), vach_doc=[[0.5, ""]], vach_ngang=[[0.5, ""]],
               duong_cheo=True),
         _truc("Đường xác suất chấp nhận chi phí – hiệu quả", k,
@@ -700,7 +702,7 @@ def _sinh_thai(nc: KB.NguCanh, k: int, ts: Mapping[str, Any], ten_mt: str) -> Li
         _truc("Tỷ số chuẩn hoá của từng khu vực theo mức phơi nhiễm", k,
               ["Mỗi điểm là một khu vực, cỡ điểm theo số ca kỳ vọng; đường là ước lượng của mô hình.",
                "Chữ viết tắt — SMR: " + KB.CHU_VIET_TAT["SMR"] + "."],
-              "mỗi điểm một khu vực, đường là ước lượng của mô hình.", chu_giai=["Khu vực", "Mô hình"],
+              "mỗi điểm một khu vực, đường là ước lượng của mô hình.", chu_giai=[["Khu vực", "diem"], ["Mô hình", "-"]],
               truc_x=(nhan(nc, pn) or "Phơi nhiễm") + (f" ({dv})" if dv else ""), truc_y="SMR")]
 
 
@@ -762,9 +764,12 @@ def bang_dac_diem(nc: KB.NguCanh) -> Optional[KB.Khung]:
         cot = ["Đặc điểm", "Mẫu ước lượng liên quan với phơi nhiễm", "Mẫu ước lượng liên quan với kết cục"]
         dong = [[t, X, X] for t in ("Nguồn thống kê tóm tắt (nghiên cứu, năm)", "Quần thể (tổ tiên di truyền)",
                                     "Cỡ mẫu", "Đơn vị của β", "Hiệp biến đã hiệu chỉnh trong nguồn")]
-        dong += [["Số biến thể di truyền làm công cụ", X, X], ["Mức trùng người giữa hai mẫu", X, X]]
+        dong += [["Số biến thể di truyền làm công cụ", X, X],
+                 ["Số biến thể thiếu số liệu, theo từng biến đo (β, sai số chuẩn)", X, X],
+                 ["Mức trùng người giữa hai mẫu", X, X]]
         return KB.Khung("bang", "Đặc điểm của hai mẫu thống kê tóm tắt dùng làm số liệu nghiên cứu", cot, dong,
-                        ["Đơn vị phân tích là biến thể di truyền; đề tài không tuyển người tham gia."])
+                        ["Đơn vị phân tích là biến thể di truyền; đề tài không tuyển người tham gia. Số biến thể thiếu "
+                         "số liệu đếm theo từng biến đo, trước khi loại."])
     if loai == "delphi":
         bien = [str(x) for x in ts.get("vars") or []] or _vai(nc, "mo_ta")
         cot = ["Đặc điểm", f"Thành viên hội đồng (n = {X})", thieu]
@@ -783,10 +788,11 @@ def bang_dac_diem(nc: KB.NguCanh) -> Optional[KB.Khung]:
     if loai == "sccs":
         cot = ["Đặc điểm", f"Ca đưa vào phân tích (n = {X})", thieu]
         dong = _hang_dac_diem(nc, _vai(nc, "mo_ta", "hiep_bien", "phan_tang"), 2)
-        dong.append(["Giai đoạn quan sát của mỗi ca (ngày), trung vị [KTPV]", f"{X} [{X}]", N_PT])
+        dong.append(["Thời gian theo dõi của mỗi ca (ngày), trung vị [KTPV]", f"{X} [{X}]", N_PT])
         return KB.Khung("bang", "Đặc điểm của các ca đưa vào phân tích", cot, dong,
                         KB._ghi_chu(cot, dong, [_CHUNG_BANG_1, "Mỗi ca là đối chứng của chính mình nên không có nhóm "
-                                                "so sánh; cột cuối là số ca thiếu dữ liệu của từng biến."]))
+                                                "so sánh; thời gian theo dõi của mỗi ca là giai đoạn quan sát định "
+                                                "trước. Cột cuối là số ca thiếu dữ liệu của từng biến."]))
     if loai == "chuoi_thoi_gian":
         kc = str(ts.get("outcome") or "")
         bien = [b for b in [kc, *_vai(nc, "dinh_nghia_thay_the", "mo_ta")] if b in nc.bien
@@ -796,13 +802,15 @@ def bang_dac_diem(nc: KB.NguCanh) -> Optional[KB.Khung]:
         dong = _hang_dac_diem(nc, list(dict.fromkeys(bien)), 3)
         return KB.Khung("bang", "Đặc điểm của chuỗi số liệu ở giai đoạn trước và sau can thiệp", cot, dong,
                         KB._ghi_chu(cot, dong, [_CHUNG_BANG_1, "Đơn vị phân tích là thời điểm của chuỗi tổng hợp, "
-                                                "không phải người."])) if dong else None
+                                                "không phải người; cột cuối là số thời điểm thiếu số liệu của từng "
+                                                "biến."])) if dong else None
     if loai == "sinh_thai":
         bien = [str(ts.get(x) or "") for x in ("outcome", "ky_vong", "phoi_nhiem")] + _vai(nc, "hiep_bien", "mo_ta")
         cot = ["Đặc điểm", f"Khu vực đưa vào phân tích (n = {X})", "Số khu vực thiếu, n (%)"]
         dong = _hang_dac_diem(nc, [b for b in dict.fromkeys(bien) if b in nc.bien], 2)
         return KB.Khung("bang", "Đặc điểm của các khu vực đưa vào phân tích", cot, dong,
-                        KB._ghi_chu(cot, dong, [_CHUNG_BANG_1, "Đơn vị phân tích là khu vực, không phải người."])
+                        KB._ghi_chu(cot, dong, [_CHUNG_BANG_1, "Đơn vị phân tích là khu vực, không phải người; cột "
+                                                "cuối là số khu vực thiếu số liệu của từng biến."])
                         ) if dong else None
     if loai == "ca_thuan_tap":
         nhom = [f"{g} (n = {X})" for g in ten_nhom(nc, str(ts.get("nhom") or ""))]
@@ -862,9 +870,9 @@ def bang_bien_co(nc: KB.NguCanh) -> Tuple[Optional[KB.Khung], bool]:
         return KB.Khung(
             "bang", f"Số biến cố và nguy cơ tích luỹ của {ten_bien_co(nc, str(ts.get('event') or ''))} theo tình "
             "trạng phơi nhiễm", cot, dong,
-            KB._ghi_chu(cot, dong, ["Nguy cơ tích luỹ = 1 − ước lượng Kaplan–Meier, chưa hiệu chỉnh; mốc báo cáo là "
-                                    "mốc muộn nhất mà mỗi nhóm còn ít nhất 10% số người (không dưới 10 người) đang "
-                                    "được theo dõi."])), True
+            KB._ghi_chu(cot, dong, ["Nguy cơ tích luỹ tính bằng 1 trừ ước lượng Kaplan–Meier, chưa hiệu chỉnh; mốc báo "
+                                    "cáo là mốc muộn nhất mà mỗi nhóm còn ít nhất 10% số người (không dưới 10 người) "
+                                    "đang được theo dõi."])), True
     return None, False
 
 

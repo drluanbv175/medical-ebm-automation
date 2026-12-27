@@ -1185,6 +1185,9 @@ def _bang_dac_diem(nc: NguCanh) -> Khung:
         if nhom[-1].startswith("Số thiếu"):
             hang[-1] = f"{X} ({X})"
         dong.append(hang)
+    elif nc.bien_the == "quasi_experimental":  # STROBE 14c; cùng nội dung `ban_thao_g7.thoi_gian_theo_doi` của biến thể
+        them = them + ["Thời gian theo dõi cố định theo đề cương và như nhau ở hai nhóm, từ lúc vào nghiên cứu tới mốc "
+                       "đánh giá kết cục."]
     cot = ["Đặc điểm"] + nhom
     return Khung("bang", ten, cot, dong, _ghi_chu(cot, dong, ["Biến định lượng trình bày TB ± ĐLC khi phân phối gần "
                                                                "chuẩn, ngược lại trung vị [KTPV]."] + them))
@@ -1241,8 +1244,8 @@ def _bang_bien_co(nc: NguCanh) -> Optional[Khung]:
     # 08/12/2026: một nhánh cũng vậy — số đáp ứng theo giai đoạn ở bảng của mục tiêu (`_khung_mot_nhanh`)
     if nc.thiet_ke != "cohort" or not kc or nc.bien_the in ("before_after", "single_arm"):
         return None
-    if (nc.bien.get(kc[0]["bien"].strip()) or Bien("", "", "")).kieu in ("lien_tuc", "dem"):
-        return None  # 27/12/2026: kết cục là số đo không có «số biến cố, nguy cơ tích luỹ»; TB ± ĐLC ở bảng mục tiêu
+    if _la_so_do(nc, kc[0]["bien"]):
+        return _bang_ket_cuc_so_do(nc, kc[0])
     ten_kc = _thuong_dau(_nhan_bien(nc, kc[0].get("bien") or "", kc[0].get("khai_niem") or "", don_vi=False))
     nhom = [c.split(" (n =")[0] for c in _cot_nhom(nc, _bien_nhom(nc), ("Nhóm phơi nhiễm", "Nhóm không phơi nhiễm"))]
     tg = _bien_thoi_gian_theo_doi(nc)
@@ -1259,8 +1262,28 @@ def _bang_bien_co(nc: NguCanh) -> Optional[Khung]:
     if nc.bien_the == "quasi_experimental" and not tg:  # kết cục đo ở một mốc, thường là đạt mục tiêu điều trị
         cot = ["Nhóm", "Số người", "Số người có kết cục", "Tỷ lệ, % (KTC 95%)"]
         ten = f"Số người và tỷ lệ {ten_kc}"
-        them = ["Tỷ lệ = số người có kết cục / số người của nhóm đo được kết cục ở mốc đánh giá."]
+        them = ["Số biến cố là số người có kết cục ở mốc đánh giá; tỷ lệ = số người có kết cục / số người của nhóm đo "
+                "được kết cục ở mốc đó."]
     return Khung("bang", f"{ten} {_theo_nhom(nc)}", cot, dong, _ghi_chu(cot, dong, them))
+
+
+def _bang_ket_cuc_so_do(nc: NguCanh, kc: Dict[str, str]) -> Khung:
+    """STROBE 14c, 15 của thuần tập có kết cục là SỐ ĐO (27/12/2026): thời gian theo dõi và số tóm tắt của kết cục theo
+    nhóm phơi nhiễm. Trước đó in «số biến cố và nguy cơ tích luỹ», hai thứ mà một số đo không có."""
+    ten = _nhan_bien(nc, kc.get("bien") or "", kc.get("khai_niem") or "")
+    nhom = [c.split(" (n =")[0] for c in _cot_nhom(nc, _bien_nhom(nc), ("Nhóm phơi nhiễm", "Nhóm không phơi nhiễm"))]
+    tg = _bien_thoi_gian_theo_doi(nc)
+    dv = _don_vi_bien(tg)[0] if tg else ""
+    cot = ["Nhóm", "Số người", "Số người đo được kết cục"]
+    cot += ["Thời gian theo dõi" + (f" ({dv})" if dv else "") + ", trung vị [KTPV]"] if tg else []
+    cot += ["Kết cục ở lần đánh giá: TB ± ĐLC", "Trung vị [KTPV]"]
+    dong = [[g, X, X, *([f"{X} [{X}]"] if tg else []), f"{X} ± {X}", f"{X} [{X}]"] for g in [*nhom[:4], "Chung"]]
+    them = ["Người mất theo dõi trước lần đánh giá kết cục không có số đo; số người này ghi ở sơ đồ chọn đối tượng."]
+    if not tg:
+        them.insert(0, "Thời gian theo dõi là khoảng từ lúc vào nghiên cứu tới lần đánh giá kết cục đã định trước, như "
+                       "nhau ở mọi người.")
+    return Khung("bang", f"Thời gian theo dõi và {_thuong_dau(ten)} {_theo_nhom(nc)}", cot, dong,
+                 _ghi_chu(cot, dong, them))
 
 
 # ─────────────────────────────── theo mục tiêu ───────────────────────────────
@@ -1291,6 +1314,9 @@ def _thuoc_do(p: Dict[str, Any], tk: str, nc: Optional[NguCanh] = None) -> Tuple
         return THUOC_DO["continuous" if _la_so_do(nc, ts.get("outcome")) else "binary"]
     if loai in THUOC_DO:
         return THUOC_DO[loai]
+    b = nc.bien.get(str(ts.get("outcome") or "").strip()) if nc else None
+    if b and b.kieu in ("lien_tuc", "dem"):  # 27/12/2026: chưa có đặc tả, kết cục là số đo từng rơi về OR hoặc PR
+        return THUOC_DO["continuous"] if b.kieu == "lien_tuc" else KHP.THUOC_DO_HO["nhi_thuc_am"]
     if tk == "case_control":
         return THUOC_DO["binary"]
     if tk == "cross_sectional":
@@ -1373,10 +1399,11 @@ def _khung_lien_quan(nc: NguCanh, k: int, ten_mt: str, dong_mt: List[Dict[str, s
     forest plot của ước lượng hiệu chỉnh."""
     tk = nc.thiet_ke
     chinh = _phan_tich_dau(nc, pts)
-    ten_td, vt, ref = _thuoc_do(chinh, tk, nc)
     ts = chinh.get("tham_so") or {}
     song_con = KHP.ho(chinh) == "cox"
     kq = [r for r in dong_mt if (r.get("vai_tro") or "") in ("ket_cuc_chinh", "ket_cuc_phu")]
+    ten_td, vt, ref = _thuoc_do(chinh if chinh or not kq else {"tham_so": {"outcome": kq[0]["bien"].strip()}}, tk, nc)
+    o_tc = f"{int(ref)} (nhóm tham chiếu)"  # 27/12/2026: hiệu số của nhóm tham chiếu với chính nó là 0, không phải 1
     # thời gian đến biến cố: kết cục mà người đọc hiểu là BIẾN CỐ (cột `event`), không phải số tháng của cột `time`
     kq_ten = (ts.get("event") if song_con else ts.get("outcome")) or (kq[0]["bien"].strip() if kq else "")
     kq_nhan = _nhan_bien(nc, kq_ten, next((r.get("khai_niem") or "" for r in kq if r["bien"].strip() == kq_ten),
@@ -1407,7 +1434,8 @@ def _khung_lien_quan(nc: NguCanh, k: int, ten_mt: str, dong_mt: List[Dict[str, s
             buoc = _buoc_tang(nc.bien.get(ten_b), ts, ten_b)
             if b.kieu == "thu_tu" and buoc == "mỗi đơn vị tăng thêm":
                 buoc = "mỗi mức tăng thêm"
-            dong_dv.append([nhan, buoc, *([f"{X} ± {X}"] * len(o_kq)), f"{X} ({X} – {X})", X])
+            o_lt = [f"{X} ± {X}"] * len(o_kq) if kq_nhi_phan else ["—"] * len(o_kq)
+            dong_dv.append([nhan, buoc, *o_lt, f"{X} ({X} – {X})", X])
             # Bảng đa biến/forest CHỈ gồm biến của mô hình (phơi nhiễm + hiệp biến đã khai) — trước 20/11/2026 mọi biến
             # liên tục của ma trận (kể cả biến trung gian, biến sau phơi nhiễm) lọt vào bảng đa biến.
             if trong_mo_hinh:
@@ -1417,10 +1445,10 @@ def _khung_lien_quan(nc: NguCanh, k: int, ten_mt: str, dong_mt: List[Dict[str, s
             for i, m in enumerate(_muc_theo_tham_chieu(b)):
                 nhom_tc = i == 0
                 dong_dv.append([nhan if i == 0 else "", m[1], *o_kq,
-                                "1 (nhóm tham chiếu)" if nhom_tc else f"{X} ({X} – {X})", "" if nhom_tc else X])
+                                o_tc if nhom_tc else f"{X} ({X} – {X})", "" if nhom_tc else X])
                 if trong_mo_hinh:
                     dong_db.append([nhan if i == 0 else "", m[1],
-                                    "1 (nhóm tham chiếu)" if nhom_tc else f"{X} ({X} – {X})", "" if nhom_tc else X])
+                                    o_tc if nhom_tc else f"{X} ({X} – {X})", "" if nhom_tc else X])
                     if not nhom_tc:
                         nhan_fp.append(f"{nhan}: {_thuong_dau(m[1])}")
         else:
@@ -1450,7 +1478,7 @@ def _khung_lien_quan(nc: NguCanh, k: int, ten_mt: str, dong_mt: List[Dict[str, s
     if co_gan:
         cot_db = ["Yếu tố", "Nhóm / đơn vị", f"{vt} hiệu chỉnh (KTC 95%), gán đa trị", "p",
                   f"{vt} hiệu chỉnh (KTC 95%), ca đủ dữ liệu"]
-        dong_db = [[*d, d[2] if d[2] == "1 (nhóm tham chiếu)" else f"{X} ({X} – {X})"] for d in dong_db]
+        dong_db = [[*d, d[2] if d[2] == o_tc else f"{X} ({X} – {X})"] for d in dong_db]
     kq_thuong = KHP.ten_bien_co(nc, kq_ten) if song_con else _thuong_dau(kq_nhan)
     kq_nhom = re.sub(r"^việc\s+", "", kq_thuong)
     them_dv = ([f"Cột “Có kết cục” là những người {kq_nhom}; biến phân loại ghi n (%) theo hàng, biến định lượng "
@@ -1535,7 +1563,7 @@ def _khung_rct(nc: NguCanh, k: int, ten_mt: str, dong_mt: List[Dict[str, str]],
                     + ("; với kết cục là số đo, hiệu số tuyệt đối là hiệu số trung bình." if any(so_do) else "."))
     them.append("Phân tích theo nguyên tắc ý định điều trị.")
     if song_con:
-        them.append("Nguy cơ tích luỹ = 1 − ước lượng Kaplan–Meier tại mốc báo cáo; HR theo mô hình Cox.")
+        them.append("Nguy cơ tích luỹ tính bằng 1 trừ ước lượng Kaplan–Meier tại mốc báo cáo; HR theo mô hình Cox.")
     kh = [Khung("bang", f"{_hoa_dau(ten_mt)} (Mục tiêu {k})", cot, dong,
                 _ghi_chu(cot, dong, them + _cau_khong_kem(nc)))]
     dau = kq[0]
@@ -2886,11 +2914,13 @@ def ve_hinh(kh: Khung, dich: Path, du_lieu: Optional[Dict[str, Any]] = None) -> 
 
 def _ve_khung_truc(plt, d: Dict[str, Any]):
     """Khung chỉ gồm trục, chú giải và các đường tham chiếu đã biết trước khi có số liệu (27/12/2026, cho các họ phân
-    tích ở `khung_ho_phan_tich`). Khoá của `d`: `chu_giai` (tên từng chuỗi), `net` (duong · cot · diem), `truc_x`,
+    tích ở `khung_ho_phan_tich`). Khoá của `d`: `chu_giai` (tên từng chuỗi, hoặc [tên, nét] khi các chuỗi vẽ khác kiểu:
+    «diem», «-», «--», «-.»), `net` (kiểu chung của mọi chuỗi: duong · cot · diem), `truc_x`,
     `truc_y`, `gioi_han_x` (thang đã biết), `vach_x` (tên từng mốc trục hoành), `vach_doc` và `vach_ngang` (toạ độ,
     tên), `duong_cheo`, `hang` (tên từng hàng). Trục chưa biết thang thì không in vạch số."""
     from matplotlib.lines import Line2D  # noqa: PLC0415
     from matplotlib.patches import Patch  # noqa: PLC0415
+    from matplotlib.transforms import ScaledTranslation  # noqa: PLC0415
 
     hang = [_ngat(x, 40) for x in d.get("hang") or []]
     y, tong = _vi_tri_hang_forest(hang) if hang else ([], 0.0)
@@ -2924,13 +2954,17 @@ def _ve_khung_truc(plt, d: Dict[str, Any]):
         ax.plot([0, 1], [0, 1], color="#555555", lw=0.9, ls="-.")
     mau, net = ("#222222", "#888888", "#444444", "#aaaaaa"), ("-", "--", "-.", ":")
     dau_diem, kieu = ("o", "s", "^", "D"), d.get("net") or "duong"
-    chu = [Patch(facecolor=mau[i % 4], edgecolor="#222222", label=t) if kieu == "cot" else
-           Line2D([], [], color=mau[i % 4], label=t, lw=1.2, ls="none" if kieu == "diem" else net[i % 4],
-                  marker=dau_diem[i % 4] if kieu == "diem" else None, ms=5)
-           for i, t in enumerate(d.get("chu_giai") or [])]
-    if chu:
-        ax.legend(handles=chu, frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.16),
-                  ncol=min(2, len(chu)))
+    chu = []
+    for i, t in enumerate(d.get("chu_giai") or []):
+        t, rieng = (t, "") if isinstance(t, str) else t
+        diem = (rieng or kieu) == "diem"
+        chu.append(Patch(facecolor=mau[i % 4], edgecolor="#222222", label=t) if kieu == "cot" else
+                   Line2D([], [], color=mau[i % 4], label=t, lw=1.2, ls="none" if diem else rieng or net[i % 4],
+                          marker=dau_diem[i % 4] if diem else None, ms=5))
+    if chu:  # đặt dưới tên trục một khoảng tính theo điểm in: tính theo chiều cao trục thì ở hình thấp đè lên tên trục
+        duoi = ScaledTranslation(0, -(48 if any("\n" in _ngat(m, 12) for m in moc) else 36) / 72, fig.dpi_scale_trans)
+        ax.legend(handles=chu, frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, 0),
+                  bbox_transform=ax.transAxes + duoi, ncol=min(2, len(chu)))
     ax.set_xlabel(d.get("truc_x") or "")
     ax.set_ylabel(d.get("truc_y") or "")
     return fig

@@ -437,10 +437,13 @@ THEO_DOI_CO_SO = (r"thời gian (?:theo dõi|quan sát)[^.\n|]{0,320}?(?:\d[\d.,
                   r"(?:trung vị|trung bình|median|mean)[^.\n]{0,40}(?:theo dõi|follow)[^.\n]{0,60}\d|"
                   r"(?:theo dõi|follow-?up)[^.\n|]{0,60}(?:trung vị|trung bình|median|mean)[^.\n]{0,60}\d")
 #: STROBE 15 (thuần tập) — số biến cố, tỷ suất hoặc tỷ lệ tích luỹ KÈM SỐ; «ca đầy đủ: 3148/4300» là số người đủ dữ liệu
+#: 27/12/2026: kết cục là số đo thì bài báo số tóm tắt theo nhóm («n = 57, trung bình 132,1 (SD 10,2)»), không có biến
+#: cố nào để đếm; trước đó bài thuần tập loại này bị báo thiếu mục 15
 BIEN_CO_CO_SO = (r"(?:biến cố|ca (?:mắc|tử vong|bệnh mới)|\bevents?\b)[^.\n]{0,60}?\d|"
                  r"\d[\d.,]*\s*(?:biến cố|ca (?:mắc|tử vong|bệnh mới)|events?\b)|"
                  r"(?:tỷ suất|tích lu[ỹy]|tích lũy|incidence)[^.\n]{0,80}?\d|"
                  r"^(?![^\n]*(?:ca đầy đủ|complete case|đủ dữ liệu))[^\n]*?\d+\s*/\s*\d+\s*\(\d|"
+                 r"\bn\s*=\s*\d[\d.]*\s*,\s*trung (?:bình|vị)\s+[−-]?\d[\d.,]*\s*[(\[]|"
                  r"chỉ số tóm tắt theo thời gian[^.\n\[]{0,40}\d")
 #: hàng bảng có số ở hai cột nhóm: số người, có thể kèm phần trăm («47 (24,4%) | 62 (16,1%)», «63 | 83»), hoặc số tóm
 #: tắt («72,0 [66,0–79,0] | 72,5 [67,0–79,0]»)
