@@ -1,0 +1,29 @@
+{
+ "ma": "TD-20261227-v2-240",
+ "phien_ban": 2,
+ "luc": "2026-12-27T16:59:16Z",
+ "ly_do": "Sổ đột biến: chín mục mới cho bài sống còn, neo lại năm mục cũ theo mã mới, thêm giờ của năm đích phép thử",
+ "tep": [
+  "config/dot_bien/*.json",
+  "config/dot_bien_thoi_gian.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "f97d5b823fed3a04f2a2a110e60c0b0c8907672b"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "e6fa593a69208f88b77ed75b4eee3141c250ad84"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "29641f8385009829d03703f69789155f3189f984"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
