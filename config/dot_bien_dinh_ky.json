@@ -5252,16 +5252,16 @@
   {
    "ma": "ITS-KHUNG-NHANH",
    "chot": "[sơ đồ luồng ITS — điểm thời gian] khung đề cương không nhận biến thể ITS",
-   "tep": "tools/khung_bieu_bang.py",
-   "cu": "elif nc.bien_the == \"interrupted_time_series\":",
-   "moi": "elif nc.bien_the == \"interrupted_time_series_x\":",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "\"chuoi_thoi_gian\": (\"its\", \"\", ",
+   "moi": "\"chuoi_thoi_gian_x\": (\"its\", \"\", ",
    "test": "tests/test_its_so_do_luong_20261205.py"
   },
   {
    "ma": "ITS-KHUNG-MAU",
    "chot": "[sơ đồ luồng ITS — điểm thời gian] khung đề cương ITS không lấy khuôn G6",
    "tep": "tools/khung_bieu_bang.py",
-   "cu": "mau_bt = [] if nc.luong else VB.mau_so_do_luong(\"its\", nc.hoi_cuu)",
+   "cu": "mau_bt = [] if nc.luong else VB.mau_so_do_luong(rieng[0], nc.hoi_cuu, bien_the=rieng[1])",
    "moi": "mau_bt = []",
    "test": "tests/test_its_so_do_luong_20261205.py"
   },

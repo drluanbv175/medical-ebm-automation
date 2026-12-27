@@ -755,15 +755,6 @@ def _so_do(nc: NguCanh) -> Khung:
         # tên giữ cụm «chọn đối tượng» — hình bắt buộc của mã chuỗi thuần tập (`BAT_BUOC["cohort"]`, K9)
         ten = ("Sơ đồ chọn đối tượng nghiên cứu qua hai giai đoạn tuyển và đánh giá kết cục (theo TREND)" if hai else
                "Sơ đồ chọn đối tượng nghiên cứu và đánh giá kết cục (theo TREND)")
-    elif nc.bien_the == "interrupted_time_series":
-        # 05/12/2026: chuỗi thời gian ngắt quãng đếm ĐIỂM THỜI GIAN của chuỗi tổng hợp, tách trước/sau mốc can thiệp —
-        # khuôn thuần tập («hồ sơ», «nhóm phơi nhiễm / không phơi nhiễm») không có thật. Hộp lấy ĐÚNG khuôn G6 tạo
-        # (`ve_bieu_do.mau_so_do_luong("its")`); đề tài đã có sổ riêng thì lấy sổ.
-        import ve_bieu_do as VB  # noqa: PLC0415
-
-        mau_bt = [] if nc.luong else VB.mau_so_do_luong("its", nc.hoi_cuu)
-        buoc, tach = [], []
-        ten = "Sơ đồ chọn điểm thời gian của chuỗi trước và sau can thiệp (theo STROBE/RECORD)"
     elif nc.bien_the == "ecological":
         # 17/12/2026 (loại 11/23 — nghiên cứu sinh thái): khu vực của khung mẫu → bị loại → phân tích, MỘT trục, đơn vị
         # là KHU VỰC — khuôn cắt ngang (người được mời, từ chối, tham gia) không có thật. Hộp lấy ĐÚNG khuôn G6 tạo
@@ -828,7 +819,9 @@ def _so_do(nc: NguCanh) -> Khung:
                "giai thừa 2 × 2 (theo CONSORT)")
     elif rieng := KHP.so_do_rieng(nc):
         # 27/12/2026: ngẫu nhiên Mendel chọn BIẾN THỂ di truyền, Delphi mời CHUYÊN GIA, can thiệp không ngẫu nhiên có
-        # hai nhóm và người mất dấu ở từng nhóm; khuôn chung kể «người được mời, từ chối, tham gia» trên một trục
+        # hai nhóm và người mất dấu ở từng nhóm; khuôn chung kể «người được mời, từ chối, tham gia» trên một trục. Chuỗi
+        # thời gian ngắt quãng (05/12/2026) đếm ĐIỂM THỜI GIAN, tách trước và sau mốc can thiệp. Hộp lấy ĐÚNG khuôn G6
+        # tạo; đề tài đã có sổ riêng thì lấy sổ
         import ve_bieu_do as VB  # noqa: PLC0415
 
         mau_bt = [] if nc.luong else VB.mau_so_do_luong(rieng[0], nc.hoi_cuu, bien_the=rieng[1])
