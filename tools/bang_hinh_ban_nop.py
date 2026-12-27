@@ -264,8 +264,8 @@ def bo_cot_trong(bang: List[str]) -> List[str]:
 
 # ───────────────────────────── câu dẫn ─────────────────────────────
 _NGOAC = re.compile(r"\s*\([^()]*\)")
-_HET_DAU_TEN = re.compile(r": |; |\. (?=\D)| — | hiệu chỉnh theo |, (?=chỉ |n = |để |hiệu chỉnh |KTC |HR |RR |OR |"
-                          r"trung bình |tỷ lệ |kèm |so với ngưỡng)")
+_HET_DAU_TEN = re.compile(r": |; |\. (?=\D)| — |, (?=chỉ |n = |để |hiệu chỉnh |KTC |HR |RR |OR |PR |hệ số hiệu chỉnh |"
+                          r"trung bình |tỷ lệ |kèm |so với ngưỡng)| hiệu chỉnh theo ")
 _LA_MO_HINH = re.compile(r"\bhồi quy\b|\bhazard dưới phân phối\b")
 _DAU_TEN = (("Từng ", "Kết quả của từng "), ("Tách nút", "Kết quả tách nút"), ("Gán đa trị", "Kết quả sau gán đa trị"))
 

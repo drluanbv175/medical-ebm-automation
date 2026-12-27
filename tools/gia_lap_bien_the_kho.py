@@ -2287,9 +2287,10 @@ def _rct_song_con(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, An
                               "thuốc sau 6 tháng; chưa có thử nghiệm tại Việt Nam đo thời gian đến ngừng thuốc"),
         "literature_disagreements": ("Độ lớn tác động khác nhau theo cách đo tuân thủ; ít thử nghiệm đo thời gian đến "
                                      "ngừng thuốc"),
-        "summary": ("Bối cảnh: nhiều người ngừng thuốc hạ áp trong năm đầu. Mục tiêu: so sánh thời gian đến ngừng "
-                    "thuốc hạ áp giữa nhóm nhận tin nhắn nhắc thuốc và nhóm chăm sóc thường quy. Phương pháp: thử "
-                    "nghiệm ngẫu nhiên hai nhánh, theo dõi 12 tháng, hồi quy Cox hiệu chỉnh tuổi và giới."),
+        "summary": ("Bối cảnh: khoảng một nửa số người được kê thuốc hạ áp ngừng thuốc trong một năm (PMID 18480115). "
+                    "Mục tiêu: so sánh thời gian đến ngừng thuốc hạ áp giữa nhóm nhận tin nhắn nhắc thuốc và nhóm chăm "
+                    "sóc thường quy. Phương pháp: thử nghiệm ngẫu nhiên hai nhánh, theo dõi 12 tháng, hồi quy Cox hiệu "
+                    "chỉnh tuổi và giới."),
         "limitations": ("Một cơ sở; không làm mù người tham gia; sổ cấp thuốc không cho biết người bệnh đã uống thuốc; "
                         "chỉ người có điện thoại nhận tin nhắn"),
         "unblinding_procedure": ("Người đối chiếu sổ cấp thuốc, người đo huyết áp và thống kê viên được làm mù; mở mù "
@@ -2375,7 +2376,8 @@ def _thuan_tap_so_do(coh: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str,
                 "nhau 30 đến 42 tháng")
     pn = ("Dùng thuốc ức chế bơm proton liên tục ≥ 12 tháng trước lần đo thứ nhất (≥ 80% số ngày có thuốc theo đơn "
           "cấp)")
-    chung = "Không có đơn thuốc ức chế bơm proton trong 12 tháng trước lần đo thứ nhất"
+    chung = ("Không dùng thuốc ức chế bơm proton liên tục từ 12 tháng trước lần đo thứ nhất (không có đơn thuốc, hoặc "
+             "đơn thuốc phủ dưới 80% số ngày)")
     g0.update({
         "population": quan_the, "intervention": f"{pn} — phơi nhiễm", "comparison": chung,
         "outcomes": [ket_cuc, phu],

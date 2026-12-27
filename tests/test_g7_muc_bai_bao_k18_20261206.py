@@ -223,7 +223,7 @@ def test_gia_lap_khai_chu_de_phu_truoc_ban_thao(tmp_path):
                         _meta=lambda: json.loads(json.dumps(luu["m"])),
                         _ghi_meta=lambda m: luu.update(m=m), _chu_de_phu_tac_gia=lambda m: "Chủ đề phụ «C»",
                         _mo_ta_chu_de_tac_gia=lambda m: {"A": "Nội dung A"},
-                        _bao_hoa_tac_gia=lambda m: "")
+                        _bao_hoa_tac_gia=lambda m: "", _tac_gia_g7=dict)
     GL.TronVong._khai_truoc_ban_thao(o)
     assert luu["m"]["gate_params"]["G7"]["minor_themes_diverse_cases"] == "Chủ đề phụ «C»"
     assert "gate_params.G7.minor_themes_diverse_cases" in o.du_lieu["khai_truoc_ban_thao"]

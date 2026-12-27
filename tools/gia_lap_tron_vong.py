@@ -4941,7 +4941,7 @@ class TronVong:
         import run_g7_auto as G7A  # noqa: PLC0415
 
         hs = self.kb.get("ho_so_tron_vong") or {}
-        tg, dt = hs.get("tac_gia_G7") or {}, hs.get("dac_ta_G10") or {}
+        tg, dt = self._tac_gia_g7(), hs.get("dac_ta_G10") or {}
         meta = self._meta()
         g7 = meta.setdefault("gate_params", {}).setdefault("G7", {})
         ghi: Dict[str, str] = {}
@@ -5251,11 +5251,25 @@ class TronVong:
                            "so sánh — dưới 10 thử nghiệm mỗi so sánh nên không kiểm bằng biểu đồ phễu nhưng tìm kiếm "
                            "gồm cả sổ đăng ký thử nghiệm, và PICO của mọi thử nghiệm khớp câu hỏi đã khoá")
 
+    def _mien_dong_thuan(self) -> bool:
+        """Đề tài khai xin miễn phiếu đồng thuận ở G2 (dữ liệu thứ cấp, không tiếp xúc người bệnh)."""
+        return _gp(self._meta(), "G2").get("icf_waiver_requested") is True
+
+    def _tac_gia_g7(self) -> Dict[str, Any]:
+        """Khai báo của tác giả ở kịch bản. Đề tài miễn phiếu đồng thuận không có «cam kết bảo mật với người tham gia»
+        để viện dẫn: lý do không chia sẻ là phạm vi Hội đồng Đạo đức cho dùng hồ sơ (27/12/2026)."""
+        tg = dict((self.kb.get("ho_so_tron_vong") or {}).get("tac_gia_G7") or {})
+        if self._mien_dong_thuan() and tg.get("data_sharing_statement"):
+            tg["data_sharing_statement"] = tg["data_sharing_statement"].replace(*CHIA_SE_HOI_CUU)
+        return tg
+
     def _loi_cam_on_theo_thiet_ke(self) -> List[Tuple[str, str]]:
         """Lời cảm ơn của thiết kế KHÔNG có người bệnh tham gia (25/12/2026: bài gộp mạng lưới, ngẫu nhiên Mendel, sinh
-        thái và Delphi từng cảm ơn «người bệnh đã tham gia»); thiết kế khác dùng câu chung."""
+        thái và Delphi từng cảm ơn «người bệnh đã tham gia»); thiết kế khác dùng câu chung. 27/12/2026: đề tài hồi cứu
+        được miễn phiếu đồng thuận cũng không có ai «tham gia», bài chỉ dùng hồ sơ có sẵn."""
         ma = str((_gp(self._meta(), "G1").get("bien_the_thiet_ke") or {}).get("ma") or "")
-        cau = LOI_CAM_ON_THEO_THIET_KE.get(ma) or LOI_CAM_ON_THEO_THIET_KE.get(self.thiet_ke)
+        cau = LOI_CAM_ON_THEO_THIET_KE.get(ma) or LOI_CAM_ON_THEO_THIET_KE.get(self.thiet_ke) or (
+            LOI_CAM_ON_HOI_CUU if self._mien_dong_thuan() else "")
         return [(r"ho tro ky thuat", f"{cau}; nghiên cứu không nhận tài trợ bên ngoài")] if cau else []
 
     def _ban_nop_tac_gia(self, khai: Any, gt: Mapping[str, Any], van: str) -> Any:
@@ -5278,7 +5292,7 @@ class TronVong:
 
     def g7(self) -> None:
         hs = self.kb.get("ho_so_tron_vong") or {}
-        tg = hs.get("tac_gia_G7") or {}
+        tg = self._tac_gia_g7()
         tap_chi = tg.get("target_journal") or "Tạp chí Y học Việt Nam"
         self._cau_phan_dinh_tinh_hon_hop()  # đề tài hỗn hợp: cấu phần định tính sau khi khoá phân tích định lượng
         self._khai_truoc_ban_thao()
@@ -5546,7 +5560,7 @@ Kết luận tổng thể: {ket_luan}
         d = _doc_json(p)
         if not d:
             return
-        tg = (self.kb.get("ho_so_tron_vong") or {}).get("tac_gia_G7") or {}
+        tg = self._tac_gia_g7()
         nay, luc = self.hom_nay.isoformat(), GL._bay_gio()
         vai = {"AUTHOR-01": ["Conceptualization", "Investigation", "Writing - original draft"],
                "AUTHOR-02": ["Formal analysis", "Methodology", "Writing - review & editing"]}
@@ -6144,6 +6158,10 @@ LOI_CAM_ON_THEO_THIET_KE: Dict[str, str] = {
     "ecological": "Cảm ơn các đơn vị đã cung cấp số liệu tổng hợp theo địa bàn",
     "consensus_delphi": "Cảm ơn các chuyên gia đã tham gia những vòng khảo sát",
 }
+#: đề tài hồi cứu được miễn phiếu đồng thuận: chỉ dùng hồ sơ có sẵn (27/12/2026)
+LOI_CAM_ON_HOI_CUU = "Cảm ơn nhân viên Khoa Khám bệnh đã hỗ trợ trích dữ liệu từ hồ sơ khám bệnh"
+CHIA_SE_HOI_CUU = ("theo cam kết bảo mật với người tham gia",
+                   "vì Hội đồng Đạo đức chỉ cho dùng hồ sơ khám bệnh trong phạm vi nghiên cứu này")
 
 
 # Câu trả lời CHUNG của các vai (thông tin hành chính, không PII thật): mẫu nhãn đã bỏ dấu → giá trị.

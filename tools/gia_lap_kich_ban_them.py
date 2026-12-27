@@ -164,7 +164,8 @@ def kich_ban_them(vi: Callable[[str], str], tien_to: str, hom_nay: str = "<HOM_N
                 "population": ("Người từ 60 tuổi điều trị ngoại trú, có ít nhất 2 lần khám trong năm trước ngày "
                                  "bắt đầu theo dõi"),
                 "intervention": "Dùng thuốc ức chế bơm proton liên tục ≥ 12 tháng (phơi nhiễm)",
-                "comparison": "Không dùng thuốc ức chế bơm proton trong cùng giai đoạn",
+                "comparison": ("Không dùng thuốc ức chế bơm proton liên tục từ 12 tháng trong cùng giai đoạn (không "
+                               "dùng, hoặc dùng ngắt quãng)"),
                 "outcomes": ["Gãy xương mọi vị trí trong 3 năm", "Gãy cổ xương đùi trong 3 năm"],
                 "primary_outcome": kc_tt["name"],
                 "primary_outcome_measure": kc_tt["measure"],
@@ -208,7 +209,9 @@ def kich_ban_them(vi: Callable[[str], str], tien_to: str, hom_nay: str = "<HOM_N
                 "study_period": "Dữ liệu 2020-01 đến 2025-12; phân tích 2027-03 đến 2027-09",
                 "intervention_or_exposure": ("Dùng thuốc ức chế bơm proton liên tục ≥ 12 tháng (≥ 80% số ngày có thuốc "
                                              "theo đơn cấp)"),
-                "comparator": "Không có đơn thuốc ức chế bơm proton trong giai đoạn xác định phơi nhiễm",
+                # 27/12/2026: từng ghi «không có đơn thuốc» trong khi Bảng 1 cho nhóm này có người dùng thuốc vài tháng
+                "comparator": ("Không dùng thuốc ức chế bơm proton liên tục từ 12 tháng trong giai đoạn xác định phơi "
+                               "nhiễm (không có đơn thuốc, hoặc đơn thuốc phủ dưới 80% số ngày)"),
                 "recruitment_strategy": "Trích toàn bộ hồ sơ đủ tiêu chuẩn từ cơ sở dữ liệu ngoại trú",
                 "follow_up_schedule": "Theo dõi qua hồ sơ từ ngày bắt đầu đến biến cố, tử vong, mất dấu hoặc 3 năm",
                 "estimand": {"population": "Người từ 60 tuổi điều trị ngoại trú đủ tiêu chuẩn",

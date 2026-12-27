@@ -2491,10 +2491,14 @@ def _tu_doi_chung_g6(tt: Any) -> dict:
 
 def _n_co_don_vi_g6(tt: dict) -> str:
     """n của một phân tích ở dòng tiêu đề: «298 người bệnh, 894 cửa sổ thời gian» khi mỗi người cho nhiều dòng dữ liệu;
-    thiết kế khác giữ con số trần."""
+    phân tích ca đầy đủ là số người đủ dữ liệu; thiết kế khác giữ con số trần."""
     tu = _tu_doi_chung_g6(tt)
-    return (f"{_so_g6(tu['n_nguoi'])} {_mot_dong(tu['nguoi'])}, {_so_g6(tu['n_dong'])} {_mot_dong(tu['dong'])}" if tu
-            else _so_g6(tt["n_total"]))
+    if tu:
+        return f"{_so_g6(tu['n_nguoi'])} {_mot_dong(tu['nguoi'])}, {_so_g6(tu['n_dong'])} {_mot_dong(tu['dong'])}"
+    # 27/12/2026: «Phân tích ca đầy đủ (không gán đa trị)… (n = 630)» đứng trên bảng của mô hình có 577 người
+    mi = tt.get("multiple_imputation") if isinstance(tt.get("multiple_imputation"), dict) else {}
+    du = mi.get("n_complete_case")
+    return _so_g6(du if mi.get("ca_day_du") is True and type(du) is int and du > 0 else tt["n_total"])
 
 
 def _so_bo_gop_g7(mh: dict) -> Any:
@@ -2711,6 +2715,20 @@ def _tom_tat_phan_tich_g7(out_dir: Path, cm: Any, ma: Any) -> dict:
     return _doc_json_g7(Path(out_dir) / f"{gate}_analysis_summary.json") if gate else {}
 
 
+def _cum_hieu_chinh_g7(tieu_de: str, cot: str, mh: dict) -> str:
+    """«, OR hiệu chỉnh theo các biến trong bảng» đứng sau tên mô hình trong tên bảng. 27/12/2026: chỉ bảng Poisson nói
+    các ước lượng hiệu chỉnh cho nhau; bảng logistic, tuyến tính và bảng sau gán đa trị chỉ ghi tên mô hình, nên người
+    đọc không biết ước lượng đã hiệu chỉnh theo những biến nào, và STROBE 2007 mục 16a bị chỉ sang một hình ở phần bổ
+    sung. Cột chưa hiệu chỉnh, tên bảng đã nói, hoặc bảng chỉ có các mức của một biến ⇒ rỗng."""
+    nhom = str((mh.get("nhom_phan_loai") or {}).get("bien") or "")
+    bien = {nhom if nhom and v.startswith(f"{nhom}_") else v for r in mh.get("results") or [] if isinstance(r, dict)
+            for v in [str(r.get("variable") or "")]} - {"", "const"}
+    da_noi = re.search(r"hiệu chỉnh theo các biến trong bảng|chưa hiệu chỉnh", tieu_de)
+    if da_noi or len(bien) < 2 or not (cot == "β" or cot.endswith(" hiệu chỉnh")):
+        return ""
+    return f", {'hệ số hiệu chỉnh' if cot == 'β' else cot} theo các biến trong bảng"
+
+
 def _bang_mo_hinh_g6(tieu_de: str, mh: Any, chua_hieu_chinh: bool = False) -> list[str]:
     """Bảng Markdown cho MỘT mô hình của G6 ({model, n, results:[{variable, OR_adj|beta, CI_95, p}]}). Mục G6 gắn cờ
     không hội tụ (số đã bị G6 gỡ khỏi khoá chính) ⇒ ô [CẦN THỐNG KÊ VIÊN], không in số «không tin cậy». Cảnh báo G6
@@ -2747,7 +2765,8 @@ def _bang_mo_hinh_g6(tieu_de: str, mh: Any, chua_hieu_chinh: bool = False) -> li
         cot = cot.removesuffix(" hiệu chỉnh")
     n = mh.get("n", mh.get("n_total"))
     dv = f" {_mot_dong(mh['ten_dong'])}" if mh.get("ten_dong") else ""  # ca bắt chéo: n của mô hình là số cửa sổ
-    dong = [f"*{tieu_de} — mô hình `{_mot_dong(mh.get('model', '?'))}`, n = {_so_g6(n)}{dv}* {NHAN_DOI_CHIEU_G6}  ", "",
+    hc = _cum_hieu_chinh_g7(tieu_de, cot, mh)
+    dong = [f"*{tieu_de} — mô hình `{_mot_dong(mh.get('model', '?'))}`{hc}, n = {_so_g6(n)}{dv}* {NHAN_DOI_CHIEU_G6}  ", "",
             f"| Biến | {cot} | 95% CI | p |", "|---|---|---|---|"]
     for r in kq:
         ten = _mot_dong(r.get("variable", "?"))
