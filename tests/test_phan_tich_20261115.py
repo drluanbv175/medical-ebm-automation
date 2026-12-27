@@ -20,6 +20,7 @@ for _p in (str(ROOT / "tools"), str(ROOT)):
 
 import chay_sap_g6 as CS  # noqa: E402
 import nhat_quan_xuyen_cong as NQ  # noqa: E402
+import pytest  # noqa: E402
 
 from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
 
@@ -144,23 +145,31 @@ def test_dac_ta_con_loi_thi_g4_phai_sua_truoc_khi_khoa(tmp_path):
     assert "khau_xu_ly" not in cho_duyet and "khau_xu_ly" not in khop
 
 
-def test_sap_da_khoa_thi_loi_dac_ta_la_viec_cua_g6(tmp_path, monkeypatch):
-    """Tệp đặc tả thuộc gói G6: sửa nó sau khi SAP khoá không phá khoá G4, nên không được báo khoá G4 hỏng.
-    G4 đang mở lại bởi CAPA hoặc không đo được khoá ⇒ vẫn là việc của G4 (chiều chặn)."""
+def test_sap_da_khoa_thi_loi_dac_ta_la_viec_cua_g6(tmp_path):
+    """Tệp đặc tả thuộc gói G6: sửa nó sau khi SAP khoá không phá khoá G4, nên không được báo khoá G4 hỏng. «Đã khoá»
+    là có trong sổ khoá; chữ ký rời, G4 đang mở lại bởi CAPA hoặc sổ hỏng ⇒ vẫn là việc của G4 (chiều chặn)."""
     import chuan_khoa as CK
-    import gate_contract as GC
 
-    d = _de_tai(tmp_path, sha_cu=True, duyet=True)
-    monkeypatch.setattr(GC, "ledger_approved", lambda *_a, **_k: True)
-    da_ky = _truc(d)
-    assert da_ky["khau_xu_ly"] == "G6" and da_ky["muc"] == NQ.MUC_LECH_MEM
-    assert CK.truc_nhat_quan([da_ky], "G4")["ket"] == CK.DAT and CK.truc_nhat_quan([da_ky], "G6")["ket"] == CK.CHUA_DAT
-    monkeypatch.setattr(GC, "ledger_approved", lambda *_a, **_k: False)
+    d = _de_tai(tmp_path, sha_cu=True, duyet=True)  # đồ gá có dấu vết ký G4 trong sổ cái, chưa có sổ khoá
     so = d / "qms" / "SO_KHOA.json"
     so.parent.mkdir()
-    for muc_so, khau in (({"phien_ban_hien_hanh": 1, "mo_boi_capa": None}, "G6"),
-                         ({"phien_ban_hien_hanh": 1, "mo_boi_capa": "CAPA-20261227-01"}, "G4")):
-        so.write_text(json.dumps({"cong": {"G4": muc_so}}), encoding="utf-8", newline="\n")
-        assert _truc(d)["khau_xu_ly"] == khau
-    so.write_text("{hỏng", encoding="utf-8", newline="\n")
-    assert _truc(d)["khau_xu_ly"] == "G4"
+    for noi_dung, khau in (('{"cong": {}}', "G4"), ('{"cong": {"G4": {"mo_boi_capa": null}}}', "G6"),
+                           ('{"cong": {"G4": {"mo_boi_capa": "CAPA-20261227-01"}}}', "G4"), ("{hỏng", "G4")):
+        so.write_text(noi_dung, encoding="utf-8", newline="\n")
+        k = _truc(d)
+        assert (k["khau_xu_ly"], k["muc"]) == (khau, NQ.MUC_LECH_MEM), noi_dung
+        assert CK.truc_nhat_quan([k], "G4")["ket"] == (CK.CHUA_DAT if khau == "G4" else CK.DAT)
+        assert CK.truc_nhat_quan([k], "G6")["ket"] == (CK.CHUA_DAT if khau == "G6" else CK.DAT)
+
+
+@pytest.mark.parametrize("tham_so", [{"outcome": "y", "group": ["x"]}, {"outcome": "y", "group": "x", "covariates": 5},
+                                     {"ty_le": 5}, None])
+def test_dac_ta_khai_sai_kieu_khong_duoc_lot(tmp_path, tham_so):
+    """27/12/2026, agent soát độc lập: đổi một ô sang sai kiểu thì phép kiểm sập, 20 lỗi thật biến mất và G4 lại được
+    mời ký. Phép kiểm sập hay tệp đứt là đặc tả hỏng, không phải «chưa có gì để so»."""
+    pt = [dict(PHAN_TICH[0], tham_so=tham_so)] + PHAN_TICH[1:]
+    d = _de_tai(tmp_path, phan_tich=pt, duyet=True)
+    if tham_so is None:
+        (d / CS.TEP_DAC_TA).write_text('{"phan_tich": [', encoding="utf-8", newline="\n")
+    k = _truc(d)
+    assert (k["muc"], k["khau_xu_ly"]) == (NQ.MUC_LECH_MEM, "G4") and "phép kiểm dừng giữa chừng" in k["ghi_chu"]

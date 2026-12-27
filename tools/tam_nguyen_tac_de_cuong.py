@@ -657,7 +657,6 @@ def do_nhat_quan(ctx: NguCanh) -> List[KetQuaDo]:
     import nhat_quan_xuyen_cong as NQ  # noqa: PLC0415
 
     theo_ma = {k.get("ma"): k for k in kq.get("thong_so") or []}
-    co_loi_chuoi = "chuoi_loi" in theo_ma
     bat_buoc = set(NQ.thong_so_bat_buoc(ctx.thiet_ke_tho or None))
     for ma, (p, nt, ly) in ANH_XA_NQ.items():
         k = theo_ma.get(ma)
@@ -665,9 +664,6 @@ def do_nhat_quan(ctx: NguCanh) -> List[KetQuaDo]:
             if ma in bat_buoc:
                 ra.append(_kq("NQ:" + ma, "Nhất quán xuyên cổng: " + ma, p, nt, CHUA_DO, ly,
                               ["thông số bắt buộc theo thiết kế nhưng bộ đối chiếu không trả trục này"]))
-            elif co_loi_chuoi and ma in NQ.TRUC_CHUOI:
-                ra.append(_kq("NQ:" + ma, "Nhất quán xuyên cổng: " + ma, p, nt, CHUA_DO, ly,
-                              ["một trục chuỗi lỗi khi chạy — không biết có phải trục này"]))
             else:
                 ra.append(_kq("NQ:" + ma, "Nhất quán xuyên cổng: " + ma, p, nt, KAD, ly,
                               ["bộ đối chiếu không áp dụng trục này cho đề tài"]))

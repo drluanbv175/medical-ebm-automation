@@ -180,10 +180,27 @@ def test_mot_truc_hong_khong_lam_mat_truc_khac(tmp_path, monkeypatch):
         raise RuntimeError("bộ đo hỏng")
 
     monkeypatch.setattr(NQ, "_truc_cong_cu", hong)
-    ra = NQ.truc_chuoi(tmp_path, STUDY, {}, "")
-    ma = [k["ma"] for k in ra]
-    assert "chuoi_loi" in ma and "bien_de_cuong" in ma
-    assert next(k for k in ra if k["ma"] == "chuoi_loi")["muc"] == NQ.MUC_CHUA_DU
+    ra = {k["ma"]: k for k in NQ.truc_chuoi(tmp_path, STUDY, {}, "")}
+    assert "bien_de_cuong" in ra and ra["cong_cu_tu_dien"]["muc"] == NQ.MUC_CHUA_DU
+    assert "bộ đo hỏng" in ra["cong_cu_tu_dien"]["ghi_chu"]
+
+
+def test_truc_hong_giu_dung_ma_de_cong_cua_no_thay(tmp_path, monkeypatch):
+    """27/12/2026: trục sập từng mang mã chung không thuộc cổng nào, nên chuẩn khoá không cổng nào thấy là chưa đo được.
+    Thứ tự `TRUC_CHUOI` phải khớp từng hàm đo; nhầm chỗ là báo hỏng ở cổng khác."""
+    import inspect
+
+    import chuan_khoa as CK
+
+    ham = {ten: inspect.getsource(f) for ten, f in vars(NQ).items() if ten.startswith("_truc_") and callable(f)}
+    for ten in ham:
+        monkeypatch.setattr(NQ, ten, lambda *_a, t=ten, **_k: (_ for _ in ()).throw(RuntimeError(t)))
+    ra = NQ.truc_chuoi(tmp_path, STUDY, {}, "x")
+    assert [k["ma"] for k in ra] == list(NQ.TRUC_CHUOI)
+    for k in ra:
+        assert f'"{k["ma"]}"' in ham[k["ghi_chu"].split(": ")[1]], k
+        k["cong_trach_nhiem"] = list(NQ.TRUC_THEO_CONG[k["ma"]])
+        assert CK.truc_nhat_quan([k], k["cong_trach_nhiem"][0])["ket"] == CK.CHUA_DO, k["ma"]
 
 
 def test_truc_chuoi_nam_trong_doi_chieu_va_g10_khong_pass_khi_lech_cung(tmp_path):

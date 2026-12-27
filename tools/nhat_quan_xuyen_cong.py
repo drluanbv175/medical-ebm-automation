@@ -2303,18 +2303,17 @@ def _truc_de_cuong_nop(out_dir: Path, study: str, meta: Dict[str, Any], sap_text
 # Kiểm tay: đặc tả máy đọc G6 (`G6_DAC_TA_SAP.json`) của C1a/BTM soạn trên SAP cũ (SHA khác) và THIẾU các phân tích SAP
 # mới bổ sung (C1a: đáp ứng/người từ chối, đặc tính đo lường, thăm dò kỳ vọng; BTM: so sánh nhóm 1 lượt khám) — chưa
 # trục nào đo; `chay_sap_g6 kiem` chỉ báo «đặc tả cũ» khi có người chạy, không nói thiếu phân tích nào.
-def _khau_sua_dac_ta(out_dir: Path, study: str) -> str:
+def _khau_sua_dac_ta(out_dir: Path) -> str:
     """Khâu có agent phải sửa đặc tả phân tích còn lỗi. SAP chưa khoá ⇒ G4: lỗi có thể nằm ở chính câu SAP, còn sửa được
     trước khi ký. SAP đã khoá ⇒ G6: tệp đặc tả thuộc gói G6, sửa nó không phá khoá G4 nên không được báo khoá G4 hỏng.
-    Đang mở lại bởi CAPA hoặc không đo được ⇒ G4 (chiều chặn)."""
-    import gate_contract as GC  # noqa: PLC0415
+    «Đã khoá» là có trong sổ khoá: chữ ký lấy bằng lệnh ký rời không hề qua phép kiểm này. Đang mở lại bởi CAPA hoặc
+    không đọc được sổ ⇒ G4 (chiều chặn)."""
     import so_khoa as K  # noqa: PLC0415
 
     try:
         muc = (K.doc_so(Path(out_dir) / "qms").get("cong") or {}).get("G4")
-        khoa = (not muc.get("mo_boi_capa") if isinstance(muc, dict) else
-                GC.ledger_approved("G4", study, Path(out_dir) / HD.ten_sap(study), repo_root=Path(out_dir).parents[1]))
-    except Exception:  # noqa: BLE001 — sổ khoá/sổ cái hỏng: không đoán là «đã khoá»
+        khoa = bool(muc) and not muc.get("mo_boi_capa")
+    except Exception:  # noqa: BLE001 — sổ khoá hỏng: không đoán là «đã khoá»
         khoa = False
     return "G6" if khoa else "G4"
 
@@ -2337,14 +2336,17 @@ def _truc_dac_ta_phan_tich(out_dir: Path, study: str, sap_text: str) -> Optional
         return _ket("dac_ta_phan_tich", ten, [], MUC_CHUA_DU, f"chưa có {CSG6.TEP_DAC_TA}")
     try:
         k = CSG6.kiem_dac_ta(out_dir, json.loads(p.read_text(encoding="utf-8")))
-    except (OSError, ValueError) as e:
+    except (OSError, ImportError) as e:
         return _ket("dac_ta_phan_tich", ten, [], MUC_CHUA_DU, f"không đọc được đặc tả: {type(e).__name__}")
+    except Exception as e:  # noqa: BLE001 — có tệp mà phép kiểm sập là đặc tả hỏng, không phải «chưa có gì để so»
+        sap = f"phép kiểm dừng giữa chừng ({type(e).__name__}: {str(e)[:90]}); tệp hỏng hoặc có ô khai sai kiểu"
+        k = {"loi": [sap], "phan_tich": [], "duyet": "chưa đọc được", "sap_khop": "chưa đọc được"}
     nguon = [{"cong": "G4–G6", "noi": CSG6.TEP_DAC_TA,
               "gia_tri": f"{len(k['phan_tich'])} phân tích · duyệt: {k['duyet']} · SAP khớp: {k['sap_khop']}"}]
     if k["loi"]:
         ghi_chu = f"{len(k['loi'])} lỗi: " + "; ".join(k["loi"][:4])
         return {**_ket("dac_ta_phan_tich", ten, nguon, MUC_LECH_MEM, ghi_chu),
-                "khau_xu_ly": _khau_sua_dac_ta(out_dir, study)}
+                "khau_xu_ly": _khau_sua_dac_ta(out_dir)}
     if k["canh_bao"]:
         return _ket("dac_ta_phan_tich", ten, nguon, MUC_CAN_XEM, "; ".join(k["canh_bao"][:3]))
     return _ket("dac_ta_phan_tich", ten, nguon, MUC_KHOP,
@@ -2352,10 +2354,13 @@ def _truc_dac_ta_phan_tich(out_dir: Path, study: str, sap_text: str) -> Optional
 
 
 def truc_chuoi(out_dir: Path, study: str, meta: Dict[str, Any], sap_text: str) -> List[Dict[str, Any]]:
-    """Các trục chuỗi đầy đủ (mỗi trục tự bắt lỗi của mình — một trục hỏng không làm mất các trục khác)."""
+    """Các trục chuỗi đầy đủ, cùng thứ tự `TRUC_CHUOI` (mỗi trục tự bắt lỗi của mình — một trục hỏng không làm mất các
+    trục khác). Trục hỏng giữ nguyên MÃ (27/12/2026): trước đây nó mang mã chung «chuoi_loi», không thuộc cổng nào trong
+    `TRUC_THEO_CONG`, nên không cổng nào thấy là chưa đo được."""
     td = _tu_dien(out_dir, study)
     ra: List[Dict[str, Any]] = []
-    for ham in (lambda: _truc_bien_de_cuong(out_dir, study), lambda: _truc_cong_cu(out_dir, study, td),
+    for ma, ham in zip(TRUC_CHUOI, (
+                lambda: _truc_bien_de_cuong(out_dir, study), lambda: _truc_cong_cu(out_dir, study, td),
                 lambda: _truc_muc_tieu(meta, sap_text), lambda: _truc_chon_mau(meta, sap_text, td),
                 lambda: _truc_dac_ta(out_dir), lambda: _truc_tong_quan(out_dir, study, meta),
                 lambda: _truc_tinh_lai_co_mau(out_dir, study, meta, sap_text),
@@ -2371,11 +2376,11 @@ def truc_chuoi(out_dir: Path, study: str, meta: Dict[str, Any], sap_text: str) -
                 lambda: _truc_cong_cu_do_luong(out_dir, study, meta),
                 lambda: _truc_de_cuong_nop(out_dir, study, meta, sap_text),
                 lambda: _truc_dac_ta_phan_tich(out_dir, study, sap_text),
-                lambda: _truc_muc_tieu_ho_so_g2(out_dir, study, meta)):
+                lambda: _truc_muc_tieu_ho_so_g2(out_dir, study, meta))):
         try:
             k = ham()
         except Exception as e:  # noqa: BLE001
-            k = _ket("chuoi_loi", "Trục chuỗi lỗi", [], MUC_CHUA_DU, f"{type(e).__name__}: {str(e)[:120]}")
+            k = _ket(ma, f"Trục {ma} (phép đo hỏng)", [], MUC_CHUA_DU, f"{type(e).__name__}: {str(e)[:120]}")
         if k:
             ra.append(k)
     return ra
