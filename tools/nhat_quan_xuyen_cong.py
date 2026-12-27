@@ -2303,10 +2303,30 @@ def _truc_de_cuong_nop(out_dir: Path, study: str, meta: Dict[str, Any], sap_text
 # Kiểm tay: đặc tả máy đọc G6 (`G6_DAC_TA_SAP.json`) của C1a/BTM soạn trên SAP cũ (SHA khác) và THIẾU các phân tích SAP
 # mới bổ sung (C1a: đáp ứng/người từ chối, đặc tính đo lường, thăm dò kỳ vọng; BTM: so sánh nhóm 1 lượt khám) — chưa
 # trục nào đo; `chay_sap_g6 kiem` chỉ báo «đặc tả cũ» khi có người chạy, không nói thiếu phân tích nào.
+def _khau_sua_dac_ta(out_dir: Path, study: str) -> str:
+    """Khâu có agent phải sửa đặc tả phân tích còn lỗi. SAP chưa khoá ⇒ G4: lỗi có thể nằm ở chính câu SAP, còn sửa được
+    trước khi ký. SAP đã khoá ⇒ G6: tệp đặc tả thuộc gói G6, sửa nó không phá khoá G4 nên không được báo khoá G4 hỏng.
+    Đang mở lại bởi CAPA hoặc không đo được ⇒ G4 (chiều chặn)."""
+    import gate_contract as GC  # noqa: PLC0415
+    import so_khoa as K  # noqa: PLC0415
+
+    try:
+        muc = (K.doc_so(Path(out_dir) / "qms").get("cong") or {}).get("G4")
+        khoa = (not muc.get("mo_boi_capa") if isinstance(muc, dict) else
+                GC.ledger_approved("G4", study, Path(out_dir) / HD.ten_sap(study), repo_root=Path(out_dir).parents[1]))
+    except Exception:  # noqa: BLE001 — sổ khoá/sổ cái hỏng: không đoán là «đã khoá»
+        khoa = False
+    return "G6" if khoa else "G4"
+
+
 def _truc_dac_ta_phan_tich(out_dir: Path, study: str, sap_text: str) -> Optional[Dict[str, Any]]:
     """SAP ↔ đặc tả phân tích G6 HAI CHIỀU (`chay_sap_g6.kiem_dac_ta` + `kiem_phu_sap`): SHA SAP lệch, cụm neo không còn
     trong SAP, phân tích SAP bắt buộc chưa vào đặc tả ⇒ LỆCH MỀM; mục chưa neo hoặc đặc tả chưa được thống kê viên/PI
-    duyệt ⇒ CẦN XEM; chưa có SAP ⇒ None; có SAP mà chưa có đặc tả ⇒ CHƯA ĐỦ ĐỂ SO."""
+    duyệt ⇒ CẦN XEM; chưa có SAP ⇒ None; có SAP mà chưa có đặc tả ⇒ CHƯA ĐỦ ĐỂ SO.
+
+    Đặc tả còn lỗi thì khai luôn khâu có agent phải sửa (`khau_xu_ly`, 27/12/2026): tệp đặc tả dùng từ G4 tới G6 nên
+    «khâu muộn nhất đã ghi» là G6, và lệch mềm bị đọc thành «chờ chủ nhiệm»; đặc tả C1a còn 20 lỗi mà G4 vẫn báo đủ
+    chuẩn để ký."""
     import chay_sap_g6 as CSG6  # noqa: PLC0415
 
     if not sap_text:
@@ -2322,8 +2342,9 @@ def _truc_dac_ta_phan_tich(out_dir: Path, study: str, sap_text: str) -> Optional
     nguon = [{"cong": "G4–G6", "noi": CSG6.TEP_DAC_TA,
               "gia_tri": f"{len(k['phan_tich'])} phân tích · duyệt: {k['duyet']} · SAP khớp: {k['sap_khop']}"}]
     if k["loi"]:
-        return _ket("dac_ta_phan_tich", ten, nguon, MUC_LECH_MEM,
-                    f"{len(k['loi'])} lỗi: " + "; ".join(k["loi"][:4]))
+        ghi_chu = f"{len(k['loi'])} lỗi: " + "; ".join(k["loi"][:4])
+        return {**_ket("dac_ta_phan_tich", ten, nguon, MUC_LECH_MEM, ghi_chu),
+                "khau_xu_ly": _khau_sua_dac_ta(out_dir, study)}
     if k["canh_bao"]:
         return _ket("dac_ta_phan_tich", ten, nguon, MUC_CAN_XEM, "; ".join(k["canh_bao"][:3]))
     return _ket("dac_ta_phan_tich", ten, nguon, MUC_KHOP,

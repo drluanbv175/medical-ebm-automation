@@ -297,6 +297,23 @@ def test_trach_nhiem_g5_khong_bao_hoan_thien_khi_chuoi_lech(tmp_path, monkeypatc
     assert [k["ma"] for k in kq["nhat_quan_xuyen_cong"]] == ["bien_de_cuong"]
 
 
+def test_truc_tu_khai_cong_phai_sua_la_viec_cua_agent_cong_do(tmp_path, monkeypatch):
+    """27/12/2026: 20 lỗi đặc tả phân tích của C1a nằm ở phần «chờ chủ nhiệm», còn agent cổng thì báo đã xong. Cổng
+    phải sửa ⇒ việc của agent; cổng sau nó ⇒ chờ cổng đó; cổng trước nó ⇒ không phải việc của cổng này."""
+    out_dir, _ = _g5_san_sang(tmp_path, monkeypatch)
+    ds = _nq_gia("lech_mem")(None)["thong_so"]
+    nhom = {}
+    for khau in ("G5", "G4", "G6"):
+        monkeypatch.setattr(NQ, "doi_chieu", lambda *_a, k=khau: {"thong_so": [{**ds[0], "khau_xu_ly": k}, ds[1]]})
+        kq = HD.trach_nhiem(STUDY, "G5", out_dir)
+        nhom[khau] = {n: m for n in ("agent_con_viec", "cho_cong_truoc", "cho_nguoi") for m in kq[n]
+                      if m["id"] == "G5:nhat-quan-bien_de_cuong"}
+        assert (kq["ket_luan"] in ("DAT_TIEU_CHI", "AGENT_XONG_CHO_NGUOI")) is (khau == "G6")
+    assert list(nhom["G5"]) == ["agent_con_viec"] and nhom["G5"]["agent_con_viec"]["agent"] == "dieu-phoi-g5"
+    assert list(nhom["G4"]) == ["cho_cong_truoc"] and nhom["G4"]["cho_cong_truoc"]["cong"] == ["G4"]
+    assert nhom["G6"] == {}
+
+
 def test_ho_so_hoi_dong_mang_so_do_nhat_quan_cho_rq4(tmp_path, monkeypatch):
     out_dir, _ = _g5_san_sang(tmp_path, monkeypatch)
     monkeypatch.setattr(NQ, "doi_chieu", _nq_gia("lech_cung"))

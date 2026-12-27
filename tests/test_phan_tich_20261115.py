@@ -127,3 +127,40 @@ def test_sha_sap_cu_la_lech_mem_va_chua_co_dac_ta_la_chua_du(tmp_path):
     (d / CS.TEP_DAC_TA).unlink()
     assert _truc(d)["muc"] == NQ.MUC_CHUA_DU
     assert NQ._truc_dac_ta_phan_tich(d, STUDY, "") is None
+
+
+def test_dac_ta_con_loi_thi_g4_phai_sua_truoc_khi_khoa(tmp_path):
+    """27/12/2026: đặc tả C1a còn 20 lỗi mà chuẩn khoá giao cho G6 («khâu muộn nhất đã ghi»), nên G4 báo đủ chuẩn để ký.
+    Chờ người duyệt hay đã khớp thì không phải việc của agent."""
+    import chuan_khoa as CK
+
+    loi = _truc(_de_tai(tmp_path / "loi", sha_cu=True, duyet=True))
+    assert loi["khau_xu_ly"] == "G4" and loi["muc"] == NQ.MUC_LECH_MEM
+    loi["cong_trach_nhiem"] = list(NQ.TRUC_THEO_CONG["dac_ta_phan_tich"])
+    assert CK.truc_nhat_quan([loi], "G4")["ket"] == CK.CHUA_DAT and CK.truc_nhat_quan([loi], "G6")["ket"] == CK.DAT
+    assert CK.khau_chu_thong_so({**loi, "khau_xu_ly": "G99"}) == "G6"  # khai tên lạ ⇒ theo luật chung
+    cho_duyet, khop = _truc(_de_tai(tmp_path / "cho")), _truc(_de_tai(tmp_path / "khop", duyet=True))
+    assert (cho_duyet["muc"], khop["muc"]) == (NQ.MUC_CAN_XEM, NQ.MUC_KHOP)
+    assert "khau_xu_ly" not in cho_duyet and "khau_xu_ly" not in khop
+
+
+def test_sap_da_khoa_thi_loi_dac_ta_la_viec_cua_g6(tmp_path, monkeypatch):
+    """Tệp đặc tả thuộc gói G6: sửa nó sau khi SAP khoá không phá khoá G4, nên không được báo khoá G4 hỏng.
+    G4 đang mở lại bởi CAPA hoặc không đo được khoá ⇒ vẫn là việc của G4 (chiều chặn)."""
+    import chuan_khoa as CK
+    import gate_contract as GC
+
+    d = _de_tai(tmp_path, sha_cu=True, duyet=True)
+    monkeypatch.setattr(GC, "ledger_approved", lambda *_a, **_k: True)
+    da_ky = _truc(d)
+    assert da_ky["khau_xu_ly"] == "G6" and da_ky["muc"] == NQ.MUC_LECH_MEM
+    assert CK.truc_nhat_quan([da_ky], "G4")["ket"] == CK.DAT and CK.truc_nhat_quan([da_ky], "G6")["ket"] == CK.CHUA_DAT
+    monkeypatch.setattr(GC, "ledger_approved", lambda *_a, **_k: False)
+    so = d / "qms" / "SO_KHOA.json"
+    so.parent.mkdir()
+    for muc_so, khau in (({"phien_ban_hien_hanh": 1, "mo_boi_capa": None}, "G6"),
+                         ({"phien_ban_hien_hanh": 1, "mo_boi_capa": "CAPA-20261227-01"}, "G4")):
+        so.write_text(json.dumps({"cong": {"G4": muc_so}}), encoding="utf-8", newline="\n")
+        assert _truc(d)["khau_xu_ly"] == khau
+    so.write_text("{hỏng", encoding="utf-8", newline="\n")
+    assert _truc(d)["khau_xu_ly"] == "G4"

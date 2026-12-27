@@ -1,0 +1,69 @@
+{
+ "ghi_chu": "27/12/2026 — đặc tả phân tích còn lỗi thì agent cổng phải sửa, không phải chờ chủ nhiệm: trước khi SAP khoá là việc của G4, sau khi khoá là việc của G6. Lỗi thật: đặc tả C1a còn 20 lỗi mà sổ trách nhiệm báo G4 «agent xong, chờ người» và chuẩn khoá báo ĐẠT.",
+ "dot_bien": [
+  {
+   "ma": "G4-DT-KHONG-KHAI",
+   "chot": "[nhất quán] đặc tả còn lỗi mà trục không khai khâu phải sửa ⇒ G4 lại báo đủ chuẩn để ký",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "ghi_chu),\n                \"khau_xu_ly\": _khau_sua_dac_ta(out_dir, study)}",
+   "moi": "ghi_chu)}",
+   "test": "tests/test_phan_tich_20261115.py"
+  },
+  {
+   "ma": "G4-DT-SAU-KHOA",
+   "chot": "[nhất quán] SAP đã khoá mà lỗi đặc tả vẫn quy cho G4 ⇒ báo khoá G4 hỏng oan",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "    return \"G6\" if khoa else \"G4\"\n",
+   "moi": "    return \"G4\"\n",
+   "test": "tests/test_phan_tich_20261115.py"
+  },
+  {
+   "ma": "G4-DT-CAPA",
+   "chot": "[nhất quán] G4 đang mở lại bởi CAPA bị coi như đã khoá",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "khoa = (not muc.get(\"mo_boi_capa\") if isinstance(muc, dict) else",
+   "moi": "khoa = (True if isinstance(muc, dict) else",
+   "test": "tests/test_phan_tich_20261115.py"
+  },
+  {
+   "ma": "G4-DT-KHONG-DO",
+   "chot": "[nhất quán] sổ khoá hỏng bị đoán là «đã khoá»",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "không đoán là «đã khoá»\n        khoa = False\n",
+   "moi": "không đoán là «đã khoá»\n        khoa = True\n",
+   "test": "tests/test_phan_tich_20261115.py"
+  },
+  {
+   "ma": "G4-DT-CHUAN-KHOA",
+   "chot": "[chuẩn khoá] bỏ qua khâu trục tự khai, quay về khâu muộn nhất đã ghi",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "    if ts.get(\"khau_xu_ly\") in Q.CONG:\n",
+   "moi": "    if False and ts.get(\"khau_xu_ly\") in Q.CONG:\n",
+   "test": "tests/test_phan_tich_20261115.py"
+  },
+  {
+   "ma": "G4-DT-TRACH-NHIEM",
+   "chot": "[sổ trách nhiệm] lỗi agent phải sửa bị đẩy về «chờ chủ nhiệm»",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "        khau = k.get(\"khau_xu_ly\") if k.get(\"khau_xu_ly\") in CONG else None\n",
+   "moi": "        khau = None\n",
+   "test": "tests/test_nhat_quan_day_du_20261115.py"
+  },
+  {
+   "ma": "G4-DT-CONG-SAU",
+   "chot": "[sổ trách nhiệm] cổng sau không chờ cổng phải sửa",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "            if CONG.index(khau) < CONG.index(gate):",
+   "moi": "            if False and CONG.index(khau) < CONG.index(gate):",
+   "test": "tests/test_nhat_quan_day_du_20261115.py"
+  },
+  {
+   "ma": "G4-DT-BANG-KIEM",
+   "chot": "[bảng kiểm chi tiết] lỗi agent phải sửa bị ghi là việc của chủ nhiệm",
+   "tep": "tools/kiem_chi_tiet_he_nghien_cuu.py",
+   "cu": "may_sua=k[\"muc\"] == NQ.MUC_LECH_CUNG or bool(khau)))",
+   "moi": "may_sua=k[\"muc\"] == NQ.MUC_LECH_CUNG))",
+   "test": "tests/test_nhat_quan_ton_trong_khau_mo_20261205.py"
+  }
+ ]
+}

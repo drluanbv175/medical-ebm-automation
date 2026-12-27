@@ -2703,13 +2703,18 @@ def trach_nhiem(study: str, gate: str, out_dir: Path) -> Dict[str, Any]:
     # 15/11/2026 (bác sĩ: «đã có kiểm tra chéo, điều phối nhưng đã không thực hiện được và được báo cáo hoàn thiện»):
     # «hoàn thiện» của một cổng PHẢI qua các trục nhất quán xuyên cổng thuộc cổng đó (TRUC_THEO_CONG
     # — gồm biến ↔ đề cương, công cụ ↔ từ điển, mục tiêu ↔ SAP, chọn mẫu ↔ cỡ mẫu). Lệch cứng ⇒ việc của điều phối cổng
-    # (không bao giờ DAT_TIEU_CHI); lệch mềm ⇒ chờ chủ nhiệm quyết; chưa đủ để so ⇒ liệt kê, không quy là khớp.
+    # (không bao giờ DAT_TIEU_CHI); lệch mềm ⇒ chờ chủ nhiệm quyết, trừ trục tự khai cổng phải sửa (`khau_xu_ly`,
+    # 27/12/2026) ⇒ việc của agent cổng đó, cổng sau nó chờ; chưa đủ để so ⇒ liệt kê, không quy là khớp.
     nq_cong = nhat_quan_cua_cong(study, gate, out_dir)
     for k in nq_cong:
         muc_nq = {"id": f"{gate}:nhat-quan-{k['ma']}", "label": f"nhất quán xuyên cổng — {k['ten']}",
                   "viec": k["ghi_chu"]}  # fmt: skip
-        if k["muc"] == "lech_cung":
+        khau = k.get("khau_xu_ly") if k.get("khau_xu_ly") in CONG else None
+        if k["muc"] == "lech_cung" or khau == gate:
             agent_con.append({**muc_nq, "status": "BLOCK", "nhiem_vu": None, "agent": dieu_phoi_cong(gate)})
+        elif khau:
+            if CONG.index(khau) < CONG.index(gate):  # khâu SAU phải sửa thì không phải việc của cổng này
+                cho_truoc.append({**muc_nq, "status": "BLOCK", "cong": [khau]})
         elif k["muc"] == "lech_mem":
             cho_nguoi.append({**muc_nq, "status": "REVIEW", "vai": "PI", "chuan_bi": None,
                               "agent_chuan_bi": dieu_phoi_cong(gate)})
@@ -2943,13 +2948,14 @@ def _tranh_bien_hieu_luc(gate: str, out_dir: Path) -> Dict[str, Dict[str, Any]]:
 def nhat_quan_cua_cong(study: str, gate: str, out_dir: Path) -> List[Dict[str, Any]]:
     """Các trục nhất quán xuyên cổng THUỘC cổng `gate` (15/11/2026) — một nguồn cho `trach_nhiem` và `ho_so_cong`.
 
-    Đọc `nhat_quan_xuyen_cong.doi_chieu` (chỉ đọc) và lọc theo `TRUC_THEO_CONG`. Mỗi mục {ma, ten, muc, ghi_chu} với
-    `muc` ∈ khop · lech_cung · lech_mem · can_xem · chua_du. Bộ đo hỏng ⇒ MỘT mục `chua_du` ghi rõ lỗi (không đo được ≠
-    khớp — không bao giờ trả danh sách rỗng như thể không có gì để so)."""
+    Đọc `nhat_quan_xuyen_cong.doi_chieu` (chỉ đọc) và lọc theo `TRUC_THEO_CONG`. Mỗi mục {ma, ten, muc, ghi_chu} (kèm
+    `khau_xu_ly` khi trục tự khai cổng phải sửa) với `muc` ∈ khop · lech_cung · lech_mem · can_xem · chua_du. Bộ đo
+    hỏng ⇒ MỘT mục `chua_du` ghi rõ lỗi (không đo được ≠ khớp — không bao giờ trả danh sách rỗng như thể không có gì
+    để so)."""
     try:
         import nhat_quan_xuyen_cong as NQ  # noqa: PLC0415
 
-        return [{"ma": k["ma"], "ten": k["ten"], "muc": k["muc"], "ghi_chu": k["ghi_chu"]}
+        return [{x: k[x] for x in ("ma", "ten", "muc", "ghi_chu", "khau_xu_ly") if x in k}
                 for k in NQ.doi_chieu(Path(out_dir), study)["thong_so"]
                 if gate in NQ.TRUC_THEO_CONG.get(k["ma"], ())]  # fmt: skip
     except Exception as e:  # noqa: BLE001 — không đo được ≠ khớp: ghi rõ, không im lặng

@@ -254,7 +254,10 @@ def _cong_cua_thong_so(ts: Dict[str, Any]) -> List[str]:
 def khau_chu_thong_so(ts: Dict[str, Any]) -> Optional[str]:
     """Khâu phải xử lý một thông số chưa khớp. Lệch / cần xem ⇒ khâu MUỘN NHẤT đã ghi (khâu sau theo khâu trước đã
     khoá). Chưa đủ nơi để so ⇒ khâu chịu trách nhiệm KẾ TIẾP sau nơi đã ghi (`cong_trach_nhiem` của
-    nhat_quan_xuyen_cong) — vd alpha mới có ở G3 ⇒ G4 phải ghi; không chặn G3 vì khâu sau chưa tới."""
+    nhat_quan_xuyen_cong) — vd alpha mới có ở G3 ⇒ G4 phải ghi; không chặn G3 vì khâu sau chưa tới. Trục tự khai
+    `khau_xu_ly` ⇒ đúng khâu đó (đặc tả phân tích còn lỗi thì G4 sửa trước khi khoá, dù G6 mới là nơi ghi muộn nhất)."""
+    if ts.get("khau_xu_ly") in Q.CONG:
+        return str(ts["khau_xu_ly"])
     noi = _cong_cua_thong_so(ts)
     tn = sorted({g for g in ts.get("cong_trach_nhiem") or [] if g in Q.CONG}, key=_so_cong)
     if ts.get("muc") == "chua_du":
