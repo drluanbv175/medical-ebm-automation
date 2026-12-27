@@ -733,8 +733,8 @@
    "ma": "SD12-P-SCHOENFELD",
    "chot": "không nêu p của phép kiểm nguy cơ tỷ lệ",
    "tep": "tools/run_g7_auto.py",
-   "cu": " + (f\", p = {_p_g6(p)}\" if _la_so(p) else \"\")",
-   "moi": "",
+   "cu": "    kiem = _mot_dong(xl.get(\"mo_hinh\", \"?\")) + (f\", p = {_p_g6(p)}\" if _la_so(p) else \"\")",
+   "moi": "    kiem = _mot_dong(xl.get(\"mo_hinh\", \"?\"))",
    "test": "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py::test_khoi_nguy_co_khong_ty_le_doc_duoc"
   },
   {
@@ -742,7 +742,7 @@
    "chot": "bảng HR theo thời điểm không có tên",
    "tep": "tools/run_g7_auto.py",
    "cu": "                 f\"*HR theo từng thời điểm* {N}  \", \"\",\n",
-   "moi": "",
+   "moi": "                 \"\",\n",
    "test": "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py::test_khoi_nguy_co_khong_ty_le_doc_duoc"
   },
   {
@@ -757,8 +757,8 @@
    "ma": "SD12-RMST-TUNG-NHOM",
    "chot": "chỉ có hiệu số RMST, không có RMST của từng nhóm",
    "tep": "tools/run_g7_auto.py",
-   "cu": "{f' — {tung}' if tung else ''}",
-   "moi": "",
+   "cu": "chưa hiệu chỉnh hiệp biến){f' — {tung}' if tung else ''}; hiệu số",
+   "moi": "chưa hiệu chỉnh hiệp biến); hiệu số",
    "test": "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py::test_khoi_nguy_co_khong_ty_le_doc_duoc"
   },
   {
