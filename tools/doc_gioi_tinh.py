@@ -146,6 +146,9 @@ _VAI_KHAC: Tuple["re.Pattern[str]", ...] = tuple(re.compile(m, _C) for m in (
     r"(?:(?:ngẫu nhiên|phân bổ|(?:chọn|lấy|tuyển|rút) mẫu|mẫu (?:nghiên cứu )?(?:được|sẽ))"
     r"(?:(?!phân tích|kết quả|hiệu quả)[^.;|\n]){0,50}? phân tầng|(?:mô hình|cox|log-?rank|haenszel|kiểm định)"
     r"(?:(?!được|phân tích)[^.;|\n]){0,15}? phân tầng|phân tầng (?:ngẫu nhiên|khi|lúc|mẫu|phân bổ|chọn mẫu))" + _DS,
+    # chú thích hình của một yếu tố trong loạt phân tích đơn biến: «phân tích đơn biến: giới nam (OR thô) — tỷ lệ mắc
+    # theo giới». Chỉ che đúng khuôn «đơn biến: tên yếu tố — tên biểu đồ»; «phân tích đơn biến theo giới» thì vẫn tính
+    rf"(?<![\w-])đơn biến(?::| —) (?:(?!{_HET_DS}|so sánh)[^\n—]){{1,120}} — (?:(?!{_HET_DS}|so sánh)[^\n]){{1,200}}",
     # biến nằm trong mô hình, hoặc được thêm, bỏ khỏi mô hình
     rf"mô hình(?:(?!{_HET_DS})[^\n,]){{0,40}}? (?:gồm|bao gồm|có|chứa|với)(?![\w-])" + _DS,
     rf"(?:thêm|đưa|bổ sung|bỏ|loại)(?:(?!{_HET_DS})[^\n]){{1,120}}? (?:vào|khỏi) (?:cùng |các |một )?mô hình",
@@ -278,12 +281,17 @@ CHE: Dict[str, Callable[[str], str]] = {"": lambda van: van, "ten_rieng": che_te
 _NHAN_NHOM = r"(?:phân nhóm|nhóm nhỏ|dưới nhóm|nhóm con|sub-?groups?)"
 _VIEC = (r"(?:phân tích|so sánh|khác biệt|phân tầng|tương tác|ước (?:lượng|tính)|trình bày|báo cáo|(?<!giới )tính|"
          r"mô tả|tách|kiểm định|đánh giá|khảo sát|kết quả|hiệu (?:quả|năng)|t[ỷỉ] (?:lệ|suất|số)|số liệu|xu hướng|"
-         r"hiện mắc|mới mắc|mô hình|hồi quy|chạy|mức độ|điểm|hài lòng|kết cục)")
+         r"hiện mắc|mới mắc|mô hình|hồi quy|chạy|mức độ|(?<!đặc )điểm|hài lòng|kết cục)")
 #: chữ không thể đứng giữa «theo» và chữ giới trong một danh sách biến: «theo tuổi và giới» thì được, «theo kế hoạch …
 #: giới» thì không
 _KHONG_PHAI_BIEN = (r"(?!(?:ở|cho|của|giữa|được|là|gồm|để|không|chưa|đã|phân bổ|ngẫu nhiên|ý định|đề cương|kế hoạch|"
-                    r"sap|hướng dẫn|phương pháp|khuyến cáo|quy trình|dõi|mục tiêu)(?![\w-]))")
-_THEO_GIOI = rf"(?<![\w-])theo (?:{_KHONG_PHAI_BIEN}[^\s.;|]+ ){{0,12}}?{_G}"
+                    r"sap|hướng dẫn|phương pháp|khuyến cáo|quy trình|dõi|mục tiêu|bài (?:gốc|báo)|"
+                    r"nghiên cứu (?:gốc|trước)|tác giả|cộng sự|tài liệu|y văn|sơ đồ|dag)(?![\w-]))")
+#: 27/12/2026: dấu hai chấm mở một danh sách mới, chỉ còn thuộc về «theo» khi đứng ngay trước nó là tên chung của biến
+#: («theo các yếu tố sau: tuổi, giới»). «Phân tích đa biến theo đúng bài gốc: tuổi, giới, học vấn» kê biến của mô hình
+_TU_BIEN = rf"{_KHONG_PHAI_BIEN}[^\s.;|:]+ "
+_THEO_GIOI = (rf"(?<![\w-])theo:? (?:(?:{_TU_BIEN}){{0,3}}?(?:yếu tố|biến(?: số)?|đặc điểm|(?:phân )?nhóm|tiêu chí)"
+              rf"(?: [^\s.;|:]+){{0,3}}: )?(?:{_TU_BIEN}){{0,12}}?{_G}")
 _KHAC = r"(?:so sánh|khác(?: biệt| nhau)?|chênh(?: lệch)?|hiệu số|đối chiếu|tương tác(?! thuốc))"
 _GIUA_HAI_GIOI = rf"(?:{CAP}|(?:hai|các) (?:nhóm )?giới(?: tính)?(?![\w-]))"
 #: phân nhóm: tuổi, giới · phân tích dưới nhóm: nam và nữ · phân nhóm nam và nữ

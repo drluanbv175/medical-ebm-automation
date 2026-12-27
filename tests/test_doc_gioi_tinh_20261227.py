@@ -43,6 +43,8 @@ BAT = [
     "Kết quả theo giới tính chỉ được mô tả, không so sánh", "Đặc điểm nền được so sánh theo giới",
     "Số ca đột quỵ theo từng giới",
     "eGFR trung bình theo giới tính được so sánh", "Theo giới tính, tỷ lệ đạt đích được trình bày",
+    "Phân tích theo các yếu tố sau: tuổi, giới, học vấn", "Tính tỷ lệ hiện mắc theo: tuổi, giới",
+    "Điểm tuân thủ theo giới và nhóm tuổi",
     # riêng cho từng giới
     "Kết quả được phân tích riêng ở nam và nữ", "Kết quả được trình bày riêng ở từng giới",
     "Hiệu quả can thiệp được ước lượng riêng cho từng giới tính", "Ước lượng tỷ lệ riêng cho nam, riêng cho nữ",
@@ -67,6 +69,11 @@ BAT = [
     "Kết quả chính và số người rút lui được trình bày theo giới tính",
     "Tỷ lệ mất theo dõi ở nam và ở nữ được so sánh",
     "So sánh người không trả lời phiếu với người đã trả lời theo tuổi, giới, phân tích kết quả theo giới tính",
+    # «đơn biến» không tự làm mất phân tích theo giới tính: chỉ chú thích hình của từng yếu tố là không tính
+    "Phân tích đơn biến theo giới", "Phân tích đơn biến tỷ lệ đạt đích theo giới — Bảng 3",
+    "Phân tích đơn biến cho thấy tỷ lệ đạt đích ở nam là 46,4%, ở nữ là 54,1% (p = 0,03)",
+    "**Hình 4. Phân tích đơn biến: so sánh nam với nữ — Tỷ lệ đạt đích theo giới**",
+    "Phân tích đơn biến: học vấn (OR thô). Tỷ lệ đạt đích theo giới — xem Bảng 3",
     # tương tác, vai trò của giới tính
     "Đánh giá ảnh hưởng của giới tính lên hiệu quả điều trị", "Kiểm định tương tác nhóm × giới",
     "Mô hình có số hạng tương tác giới × nhóm", "Sex differences in treatment response",
@@ -96,11 +103,18 @@ TAT = [
     "Phân tầng ngẫu nhiên theo giới và trung tâm", "Ngẫu nhiên hoá phân tầng theo trung tâm và giới tính",
     "Chọn mẫu phân tầng theo giới", "Tỷ số nguy cơ được ước lượng bằng mô hình phân tầng theo giới và trung tâm",
     "Tuổi chuẩn hoá: tỷ lệ được chuẩn hoá theo giới và tuổi",
+    # biến của mô hình kê sau căn cứ chọn biến: «theo» dẫn tới căn cứ, không dẫn tới giới
+    "Phân tích đa biến: theo đúng bài gốc (PMID 36972254): tuổi, giới, học vấn",
+    "Phân tích đa biến theo kinh nghiệm lâm sàng: tuổi, giới, học vấn",
+    "Hồi quy logistic đa biến theo bài gốc, tuổi, giới, học vấn",
+    # chú thích hình của một yếu tố trong loạt phân tích đơn biến
+    "**Hình 3. Mục tiêu 2 — phân tích đơn biến: giới nam (OR thô) — Tỷ lệ xét nghiệm dương tính theo giới**",
+    "**Hình 4. Phân tích đơn biến — giới tính — Tỷ lệ đạt đích theo giới tính**",
     # đặc điểm nền, cơ cấu mẫu, quần thể
     "Hai nhóm được so sánh về tuổi, giới, BMI ở Bảng 1", "So sánh đặc điểm nền giữa hai nhóm: tuổi, giới, BMI",
     "Hai nhóm tương đồng về phân bố theo giới", "Phân nhóm bệnh theo giai đoạn; tuổi, giới, BMI là đặc điểm nền",
     "Nhóm nhỏ tiền định: không có; giới chỉ mô tả ở Bảng 1",
-    "Phân bố nhóm tuổi theo giới tính được trình bày ở Bảng 1",
+    "Phân bố nhóm tuổi theo giới tính được trình bày ở Bảng 1", "Đặc điểm theo nhóm giới",
     "Không có khác biệt giữa hai nhóm về tuổi và giới tính (p > 0,05)",
     "So sánh giới tính giữa hai nhóm bằng kiểm định χ²",
     "Tỷ lệ nam là 55,0% ở nhóm can thiệp và 52,1% ở nhóm chứng, nữ là 45,0% và 47,9% (p = 0,71)",

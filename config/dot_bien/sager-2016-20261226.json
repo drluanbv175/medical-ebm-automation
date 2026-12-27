@@ -1765,8 +1765,80 @@
    "ma": "SG-KHONG-BAT-THEO-KE-HOACH",
    "chot": "[Đọc vai chữ giới 27/12] «theo kế hoạch … giới» không phải theo giới tính",
    "tep": "tools/doc_gioi_tinh.py",
-   "cu": "theo (?:{_KHONG_PHAI_BIEN}[^\\s.;|]+ )",
-   "moi": "theo (?:[^\\s.;|]+ )",
+   "cu": "_TU_BIEN = rf\"{_KHONG_PHAI_BIEN}[^",
+   "moi": "_TU_BIEN = rf\"[^",
+   "test": "tests/test_doc_gioi_tinh_20261227.py::test_cau_nao_neu_phan_tich_theo_gioi"
+  },
+  {
+   "ma": "SG-KHONG-BAT-SAU-HAI-CHAM",
+   "chot": "[Đọc vai chữ giới 27/12] «theo kinh nghiệm lâm sàng: tuổi, giới» kê biến của mô hình",
+   "tep": "tools/doc_gioi_tinh.py",
+   "cu": "{_KHONG_PHAI_BIEN}[^\\s.;|:]+ \"",
+   "moi": "{_KHONG_PHAI_BIEN}[^\\s.;|]+ \"",
+   "test": "tests/test_doc_gioi_tinh_20261227.py::test_cau_nao_neu_phan_tich_theo_gioi"
+  },
+  {
+   "ma": "SG-BAT-THEO-CAC-YEU-TO",
+   "chot": "[Đọc vai chữ giới 27/12] chuẩn bật với «theo các yếu tố sau: tuổi, giới»",
+   "tep": "tools/doc_gioi_tinh.py",
+   "cu": "(?:yếu tố|biến(?: số)?|đặc điểm|(?:phân )?nhóm|tiêu chí)\"",
+   "moi": "(?:xx)\"",
+   "test": "tests/test_doc_gioi_tinh_20261227.py::test_cau_nao_neu_phan_tich_theo_gioi"
+  },
+  {
+   "ma": "SG-BAT-THEO-HAI-CHAM",
+   "chot": "[Đọc vai chữ giới 27/12] chuẩn bật với «theo: tuổi, giới»",
+   "tep": "tools/doc_gioi_tinh.py",
+   "cu": "theo:? (?:(?:{_TU_BIEN})",
+   "moi": "theo (?:(?:{_TU_BIEN})",
+   "test": "tests/test_doc_gioi_tinh_20261227.py::test_cau_nao_neu_phan_tich_theo_gioi"
+  },
+  {
+   "ma": "SG-KHONG-BAT-THEO-BAI-GOC",
+   "chot": "[Đọc vai chữ giới 27/12] «theo bài gốc, tuổi, giới» không phải theo giới tính",
+   "tep": "tools/doc_gioi_tinh.py",
+   "cu": "mục tiêu|bài (?:gốc|báo)|\"",
+   "moi": "mục tiêu|\"",
+   "test": "tests/test_doc_gioi_tinh_20261227.py::test_cau_nao_neu_phan_tich_theo_gioi"
+  },
+  {
+   "ma": "SG-KHONG-BAT-DAC-DIEM",
+   "chot": "[Đọc vai chữ giới 27/12] «đặc điểm theo nhóm giới» là cơ cấu mẫu, không phải điểm số",
+   "tep": "tools/doc_gioi_tinh.py",
+   "cu": "(?<!đặc )điểm",
+   "moi": "điểm",
+   "test": "tests/test_doc_gioi_tinh_20261227.py::test_cau_nao_neu_phan_tich_theo_gioi"
+  },
+  {
+   "ma": "SG-VAI-DON-BIEN",
+   "chot": "[Đọc vai chữ giới 27/12] chú thích hình «phân tích đơn biến: giới nam — tỷ lệ … theo giới» không kéo đề tài vào chuẩn",
+   "tep": "tools/doc_gioi_tinh.py",
+   "cu": "rf\"(?<![\\w-])đơn biến(?::| —) (?:(?!{_HET_DS}|so sánh)[^\\n—]){{1,120}} — (?:(?!{_HET_DS}|so sánh)[^\\n]){{1,200}}\"",
+   "moi": "rf\"(?<![\\w-])xxđơn biến(?::| —) (?:(?!{_HET_DS}|so sánh)[^\\n—]){{1,120}} — (?:(?!{_HET_DS}|so sánh)[^\\n]){{1,200}}\"",
+   "test": "tests/test_doc_gioi_tinh_20261227.py::test_cau_nao_neu_phan_tich_theo_gioi"
+  },
+  {
+   "ma": "SG-VAI-DON-BIEN-SO-SANH",
+   "chot": "[Đọc vai chữ giới 27/12] chú thích hình nói «so sánh nam với nữ» vẫn bật chuẩn",
+   "tep": "tools/doc_gioi_tinh.py",
+   "cu": "rf\"(?<![\\w-])đơn biến(?::| —) (?:(?!{_HET_DS}|so sánh)[^\\n—]){{1,120}} — (?:(?!{_HET_DS}|so sánh)[^\\n]){{1,200}}\"",
+   "moi": "rf\"(?<![\\w-])đơn biến(?::| —) (?:(?!{_HET_DS})[^\\n—]){{1,120}} — (?:(?!{_HET_DS})[^\\n]){{1,200}}\"",
+   "test": "tests/test_doc_gioi_tinh_20261227.py::test_cau_nao_neu_phan_tich_theo_gioi"
+  },
+  {
+   "ma": "SG-VAI-DON-BIEN-HAI-CHAM",
+   "chot": "[Đọc vai chữ giới 27/12] «phân tích đơn biến … theo giới — Bảng 3» không theo khuôn chú thích thì vẫn bật chuẩn",
+   "tep": "tools/doc_gioi_tinh.py",
+   "cu": "rf\"(?<![\\w-])đơn biến(?::| —) (?:(?!{_HET_DS}|so sánh)[^\\n—]){{1,120}} — (?:(?!{_HET_DS}|so sánh)[^\\n]){{1,200}}\"",
+   "moi": "rf\"(?<![\\w-])đơn biến(?::| —)? (?:(?!{_HET_DS}|so sánh)[^\\n—]){{1,120}} — (?:(?!{_HET_DS}|so sánh)[^\\n]){{1,200}}\"",
+   "test": "tests/test_doc_gioi_tinh_20261227.py::test_cau_nao_neu_phan_tich_theo_gioi"
+  },
+  {
+   "ma": "SG-VAI-DON-BIEN-HET-CAU",
+   "chot": "[Đọc vai chữ giới 27/12] chú thích của yếu tố này không che câu sau",
+   "tep": "tools/doc_gioi_tinh.py",
+   "cu": "rf\"(?<![\\w-])đơn biến(?::| —) (?:(?!{_HET_DS}|so sánh)[^\\n—]){{1,120}} — (?:(?!{_HET_DS}|so sánh)[^\\n]){{1,200}}\"",
+   "moi": "rf\"(?<![\\w-])đơn biến(?::| —) (?:(?!so sánh)[^\\n—]){{1,120}} — (?:(?!so sánh)[^\\n]){{1,200}}\"",
    "test": "tests/test_doc_gioi_tinh_20261227.py::test_cau_nao_neu_phan_tich_theo_gioi"
   },
   {
