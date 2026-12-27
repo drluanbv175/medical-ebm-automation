@@ -1,0 +1,27 @@
+{
+ "ma": "TD-20261226-v2-200",
+ "phien_ban": 2,
+ "luc": "2026-12-26T22:33:18Z",
+ "ly_do": "Hai chỗ sửa sau khi chạy trọn bài mẫu và trọn bộ phép thử: hộp «Không có lần đo kết cục nào» của thiết kế đo lặp tính cả hộp là người rút lui; phần mục tiêu, câu hỏi, giả thuyết của K17 có chỗ trong bảng ánh xạ tám nguyên tắc",
+ "tep": [
+  "tools/gioi_tinh_sager.py",
+  "tools/tam_nguyen_tac_de_cuong.py",
+  "tests/test_sager_2016_20261226.py",
+  "config/dot_bien/sager-2016-20261226.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "1e7d8478"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "bd726b11"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

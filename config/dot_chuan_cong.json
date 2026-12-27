@@ -128,6 +128,22 @@
     "ham": "do_tac_dong_van_ban_moi"
    },
    "ghi_chu": "Các văn bản có hiệu lực theo luật định, không phụ thuộc việc duyệt đợt; đợt này chỉ quyết định hệ có CHẶN cổng theo chúng hay không. Đang dự thảo: `canh_bao_van_ban_moi` in cảnh báo kèm đề cương nộp và gói ký, không chặn. Chưa thêm mã tiêu chí cổng nào vào `config/nguyen_tac_cong.json` (tệp do bác sĩ duyệt)."
+  },
+  {
+   "ma": "DC-20261226-SAGER-2016",
+   "ten": "SAGER 2016 — đề cương và bài báo có phân tích hoặc so sánh theo giới tính phải đủ các ý về giới tính của chuẩn (Bảng 2 cho đề cương, Bảng 1 cho bài báo; mục nào có điều kiện thì chỉ áp khi có điều kiện)",
+   "cong": [
+    "G1",
+    "G7"
+   ],
+   "hieu_luc": null,
+   "trang_thai": "du_thao",
+   "duyet": "chờ bác sĩ duyệt — chưa trình gói",
+   "phep_do": {
+    "mo_dun": "kiem_chuan_de_cuong_theo_muc",
+    "ham": "do_tac_dong_sager"
+   },
+   "ghi_chu": "Đang dự thảo: K17/K18 in mục thiếu dạng cảnh báo kèm mã đợt, ma trận tám nguyên tắc không lập ô, không khoá nào đổi trạng thái. Chuyển sang «hieu_luc» thì mục thiếu CHẶN nộp ở đề tài có phân tích theo giới tính; đề tài chỉ dùng giới làm biến hiệu chỉnh không bị áp. Bảng mục gốc đọc toàn văn 26/12/2026 (PMID 29451543, PMC5793986, CC BY 4.0); đính chính 2024 (PMID 39707570) không đổi mục nào. Phép đo đọc đề cương nộp hiện hành (ngoài nội dung khoá G1) nên chỉ ra DAT/CHUA_DO, không bao giờ KHONG_DAT."
   }
  ]
 }

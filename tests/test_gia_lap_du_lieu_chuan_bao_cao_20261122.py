@@ -266,7 +266,7 @@ def test_g7_ghi_lai_gate_params_giu_loi_khai_grade():
 
     cay = ast.parse(textwrap.dedent(inspect.getsource(TV.TronVong.g7)))
     giu = [n for n in ast.walk(cay) if isinstance(n, ast.Tuple)
-           and {getattr(e, "value", None) for e in n.elts} == {"grade_certainty", "grade_rationale"}]
+           and {getattr(e, "value", None) for e in n.elts} >= {"grade_certainty", "grade_rationale"}]
     assert giu, "TronVong.g7 không giữ lời khai GRADE khi ghi lại gate_params.G7"
 
 

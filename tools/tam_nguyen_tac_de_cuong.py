@@ -520,6 +520,7 @@ ANH_XA_K17_PHAN: Dict[str, Tuple[str, str, str]] = {
     "tong_quan": ("tongquan", "khoa_hoc", "nền y văn và khoảng trống"),
     "cau_hoi": ("cauhoi", "khoa_hoc", "câu hỏi/giả thuyết định trước"),
     "muc_tieu": ("muctieu", "khoa_hoc", "mục tiêu cụ thể đo được"),
+    "muc_tieu_nc": ("muctieu", "khoa_hoc", "mục tiêu, câu hỏi, giả thuyết của chính đề tài"),
     "thiet_ke": ("thietke", "khoa_hoc", "thiết kế hợp câu hỏi"),
     "dia_diem": ("thietke", "tai_lap", "bối cảnh, thời gian đủ để làm lại"),
     "ngau_nhien": ("thietke", "khach_quan", "ngẫu nhiên hoá/giấu phân bổ/làm mù chống sai lệch"),

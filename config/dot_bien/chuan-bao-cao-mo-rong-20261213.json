@@ -91,10 +91,10 @@
   },
   {
    "ma": "CBCM-CHUA-DO-LY-DO",
-   "chot": "[chuẩn báo cáo mở rộng 13/12] SAGER mất lý do «chưa đo được» kèm nguồn ⇒ đỏ",
+   "chot": "[chuẩn báo cáo mở rộng 13/12] GRIPP2 mất lý do «chưa đo được» kèm nguồn ⇒ đỏ",
    "tep": "tools/tieu_chi_chuan_de_cuong.py",
-   "cu": "    \"SAGER 2016\": \"SAGER (Heidari S et al. Res Integr Peer Rev 2016, PMID 29451543): \" + _LY_DO_CHUA_CHEP,\n",
-   "moi": "    # đột biến: bỏ SAGER khỏi CHUAN_CHUA_CO_NGUON\n",
+   "cu": "    \"GRIPP2 2017\": \"GRIPP2 (Staniszewska S et al. BMJ 2017, PMID 28768629): \" + _LY_DO_CHUA_CHEP,\n",
+   "moi": "    # đột biến: bỏ GRIPP2 khỏi CHUAN_CHUA_CO_NGUON\n",
    "test": "tests/test_chuan_bao_cao_mo_rong_dieu_kien_20261213.py"
   },
   {

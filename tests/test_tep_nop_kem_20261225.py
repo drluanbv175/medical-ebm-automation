@@ -188,9 +188,9 @@ def test_tep_bang_kiem_nop_kem(out):
 
 
 def test_chuan_khai_ma_may_chua_cham_thi_thanh_o_cho(out):
-    _khai_g1(out, reporting_extensions=["SAGER 2016"])
+    _khai_g1(out, reporting_extensions=["GRIPP2 2017"])
     tep = BN.bang_kiem_nop_kem(BAI, out, MA)
-    assert "## SAGER 2016" in tep and "[CẦN — điền bảng kiểm gốc của SAGER 2016" in tep
+    assert "## GRIPP2 2017" in tep and "[CẦN — điền bảng kiểm gốc của GRIPP2 2017" in tep
 
 
 def test_muc_roi_khi_don_bai_thi_cong_g7_bao(out, monkeypatch):

@@ -79,6 +79,8 @@ PHAN: Dict[str, str] = {
     "bia": r"",  # chữ trước đề mục đầu tiên + «Thông tin chung»/«Tóm tắt»
     "dat_van_de": r"ĐẶT VẤN ĐỀ",
     "muc_tieu": r"MỤC TIÊU",
+    # đề mục MỞ bằng «Mục tiêu», «Câu hỏi», «Giả thuyết»; không lấy «Kết quả theo mục tiêu 1», «Bàn luận theo…»
+    "muc_tieu_nc": r"^(?:[\dIVX]+(?:\.\d+)*\.?\s+)?(?:MỤC TIÊU|Câu hỏi|Giả thuyết)",
     "cau_hoi": r"Câu hỏi|Giả thuyết",
     "tong_quan": r"TỔNG QUAN",
     "thiet_ke": r"Thiết kế",
@@ -132,7 +134,7 @@ _DE_MUC_RE = re.compile(r"^(#{1,4})\s+(.*\S)\s*$", re.M)
 #: 02/12/2026: thêm «dau» — đề mục tên đề cương cấp 1 «# ĐỀ CƯƠNG TỔNG QUAN Ô/TỔNG QUAN HỆ THỐNG…» từng bị coi là
 #: chương «Tổng quan tài liệu» (khớp `_CHUONG_MO_DAU`) nên rơi khỏi khối tiêu đề ⇒ mục «tiêu đề nêu thiết kế» của
 #: PRIOR/PRISMA-P báo thiếu dù tiêu đề có ghi.
-_PHAN_MO_DAU = frozenset({"bia", "dau", "dat_van_de", "tong_quan", "muc_tieu"})
+_PHAN_MO_DAU = frozenset({"bia", "dau", "dat_van_de", "tong_quan", "muc_tieu", "muc_tieu_nc"})
 _CHUONG_MO_DAU = re.compile(r"ĐẶT VẤN ĐỀ|TỔNG QUAN", re.IGNORECASE)
 
 
@@ -217,6 +219,12 @@ class YeuTo:
     #: (K18) NHÃN CẤU TRÚC («**Kết quả:**» của tóm tắt) — khớp cả khi nội dung sau nhãn còn ô trống; nội dung do yếu tố
     #: khác đo (vd `so_lieu`)
     nhan: bool = False
+    #: (26/12/2026) chỉ tìm ở những phần này của mục. Mục đòi một ý ở NHIỀU chỗ cùng lúc (SAGER 2016: tên bài VÀ tóm tắt
+    #: đều nêu giới tính) thì mỗi chỗ là một yếu tố; để trống ⇒ tìm ở mọi phần của mục
+    phan: Tuple[str, ...] = ()
+    #: (27/12/2026) che chữ chỉ giới tính giữ vai khác trước khi dò (`doc_gioi_tinh.CHE`), để «đã hiệu chỉnh tuổi, giới»
+    #: không làm bằng chứng cho mục hỏi về phân tích theo giới tính; bằng chứng in ra vẫn là chữ gốc
+    che: str = ""
 
 
 @dataclass(frozen=True)
@@ -319,12 +327,6 @@ THI_DIEM_KHA_THI = (r"thử nghiệm (?:lâm sàng )?(?:ngẫu nhiên )?"
                     r"(?:thí điểm|khả thi)(?! (?:bộ câu hỏi|phiếu|công cụ|thang|"
                     r"bảng hỏi|quy trình thu thập))|(?<![\w-])(?:pilot|feasibility)(?: and feasibility)? "
                     r"(?:randomi[sz]ed )?(?:controlled )?trials?(?![\w-])")
-#: Phân tích/so sánh theo giới tính hoặc giới (SAGER: báo cáo giới tính sinh học và giới trong nghiên cứu).
-PHAN_TICH_GIOI = (r"(?:phân tích|so sánh|khác biệt|phân tầng|tương tác)[^.;:\n|]{0,40}?"
-                  r"theo (?:giới tính|giới)(?![\w-])|"
-                  r"khác biệt (?:về |giữa hai )?giới(?: tính)?(?![\w-])|"
-                  r"(?<![\w-])(?:sex|gender)[\s-]+"
-                  r"(?:differences?|disaggregated|stratified|specific analys[ie]s)(?![\w-])")
 #: Người bệnh/công chúng tham gia VÀO NGHIÊN CỨU (PPI — GRIPP2), không phải «người bệnh tham gia quyết định điều trị».
 SU_THAM_GIA_NGUOI_BENH = (r"(?:sự )?tham gia của (?:người bệnh|bệnh nhân|cộng đồng|công chúng|người dân|đại diện người "
                           r"bệnh)[^.;:\n|]{0,40}?(?:thiết kế|xây dựng|triển khai|diễn giải|phổ biến|giám sát) "
@@ -340,8 +342,8 @@ _TK_STROBE = {"cross_sectional": "cat_ngang", "cohort": "thuan_tap", "case_contr
 
 
 def _y(ten: str, mau: str, khi: Optional[str] = None, de_muc: bool = False, *, so_lieu: bool = False,
-       cam: bool = False, nhan: bool = False) -> YeuTo:
-    return YeuTo(ten, mau, khi, de_muc, so_lieu, cam, nhan)
+       cam: bool = False, nhan: bool = False, phan: Tuple[str, ...] = (), che: str = "") -> YeuTo:
+    return YeuTo(ten, mau, khi, de_muc, so_lieu, cam, nhan, phan, che)
 
 
 # ─────────────── STROBE 2007: tiêu chí kiểm ở ĐỀ CƯƠNG (khoá = (mã, thiết kế|chung)) ───────────────
@@ -939,7 +941,8 @@ def uoc_luong_ty_le_la_muc_tieu(md: str) -> bool:
 #: Chuẩn mới nối vào K17/K18 qua một ĐỢT CHUẨN (`config/dot_chuan_cong.json`, quy trình `dot_chuan.py`): đợt còn
 #: «du_thao» (bác sĩ chưa duyệt) ⇒ mục thiếu chỉ CẢNH BÁO kèm mã đợt; «hieu_luc»/«da_xu_ly» ⇒ chặn như mọi chuẩn. Không
 #: đọc được sổ hoặc không có đợt ⇒ CHẶN (sổ hỏng không được làm chuẩn thôi chặn).
-CHUAN_THEO_DOT: Dict[str, str] = {"STROBE-EPIC 2026": "DC-20261222-STROBE-EPIC"}
+CHUAN_THEO_DOT: Dict[str, str] = {"STROBE-EPIC 2026": "DC-20261222-STROBE-EPIC",
+                                  "SAGER 2016": "DC-20261226-SAGER-2016"}
 
 
 def cho_dot_chuan(chuan: str) -> str:
@@ -992,7 +995,7 @@ def chuan_theo_cau_phan(ma: str, md: str) -> List[Tuple[str, str]]:
 CHUAN_DIEU_KIEN_THIET_KE: Tuple[Tuple[str, Optional[frozenset], Tuple[str, ...], str], ...] = (
     ("SPIRIT-PRO 2018", frozenset({"rct"}), (KET_CUC_PRO,), "thử nghiệm có kết cục do người bệnh báo cáo (PRO)"),
     ("CONSORT Pilot 2016", frozenset({"rct"}), (THI_DIEM_KHA_THI,), "thử nghiệm ngẫu nhiên thí điểm/khả thi"),
-    ("SAGER 2016", None, (PHAN_TICH_GIOI,), "phân tích hoặc so sánh theo giới tính/giới"),
+    ("SAGER 2016", None, ("§phan_tich_theo_gioi",), "phân tích hoặc so sánh theo giới tính/giới"),
     ("GRIPP2 2017", None, ("§su_tham_gia_nguoi_benh",),
      "người bệnh/công chúng tham gia vào nghiên cứu (patient and public involvement)"),
     ("CHART 2025", None, (CHATBOT, TU_VAN_SUC_KHOE), "đánh giá chatbot AI tư vấn sức khoẻ"),
@@ -1320,7 +1323,7 @@ def co_dieu_kien(mau: str, md: str) -> bool:
     return False
 
 
-_DE_MUC_MUC_TIEU = re.compile(r"^(?:[\dIVX]+(?:\.\d+)*\.?\s+)?(?:MỤC TIÊU|Câu hỏi|Giả thuyết)", re.IGNORECASE)
+_DE_MUC_MUC_TIEU = re.compile(PHAN["muc_tieu_nc"], re.IGNORECASE)
 
 
 _PHAM_VI_RE = re.compile(r"@([a-z_]+(?:,[a-z_]+)*):")
@@ -1601,7 +1604,8 @@ def chi_o_nhan(chu: str, vi_tri: int, de_muc: bool = False) -> bool:
     return not _co_noi_dung(_noi_dung_duoi(cac_dong[1:]))
 
 
-def _tim(mau: str, don_vi: Sequence[Tuple[int, str]], nhan: bool = False, de_muc: bool = False) -> Optional[str]:
+def _tim(mau: str, don_vi: Sequence[Tuple[int, str]], nhan: bool = False, de_muc: bool = False,
+         che: str = "") -> Optional[str]:
     """Bằng chứng «dòng N: «…»» của lần khớp đầu tiên trong các đơn vị; None nếu không khớp. Bỏ qua lần khớp nằm trong
     mệnh đề còn ô trống cho chủ nhiệm điền (`o_trong_quanh`) hoặc chỉ ở tên mục/nhãn mà nội dung còn trống
     (`chi_o_nhan`), hoặc trong mệnh đề không cung cấp thông tin («chưa phân tích», «báo cáo sau» —
@@ -1610,12 +1614,16 @@ def _tim(mau: str, don_vi: Sequence[Tuple[int, str]], nhan: bool = False, de_muc
     02/12/2026: so khớp và xét mệnh đề trên DÒNG LOGIC (`phang_hoa_ngat_dong` — ngắt dòng mềm thành dấu cách, cùng
     độ dài); số dòng của bằng chứng là dòng VẬT LÝ nơi lần khớp bắt đầu; `chi_o_nhan` vẫn xét cấu trúc dòng gốc.
     25/12/2026: lần khớp bị loại vì mở ở một nhãn trống thì dò tiếp ngay sau chỗ mở đó, không nhảy qua hết lần khớp:
-    «**Kết cục nghiên cứu:**» rồi «*Kết cục chính:* … định nghĩa: …» từng bị coi là không có định nghĩa kết cục."""
+    «**Kết cục nghiên cứu:**» rồi «*Kết cục chính:* … định nghĩa: …» từng bị coi là không có định nghĩa kết cục.
+    `che` (27/12/2026): dò trên văn bản đã che (`YeuTo.che`), cùng độ dài nên vị trí và bằng chứng không đổi."""
+    import doc_gioi_tinh as DGT  # noqa: PLC0415 — nạp trễ: mô-đun đó gọi lại tệp này
+
     bt = re.compile(mau, _C)
     for so, chu in don_vi:
         phang = phang_hoa_ngat_dong(chu)
+        van = DGT.CHE[che](phang)
         tu = 0
-        while tu <= len(phang) and (m := bt.search(phang, tu)):
+        while tu <= len(phang) and (m := bt.search(van, tu)):
             tu = m.end() if m.end() > m.start() else m.end() + 1
             vi_tri = m.start() + (len(m.group(0)) - len(m.group(0).lstrip()))
             n = chu.count("\n", 0, vi_tri)
@@ -1706,7 +1714,7 @@ def cham_muc(muc: MucKiem, md: str, cac_phan: Sequence[Phan], *,
         for dv in don_vi:
             co, thieu = [], []
             for yt in can:
-                bc = _tim(yt.mau, [dv], yt.nhan)
+                bc = _tim(yt.mau, [dv], yt.nhan, che=yt.che)
                 (co.append(f"{yt.ten} — {bc}") if bc else thieu.append(yt.ten))
             hang = (len(co), can[0].ten not in thieu)
             if hang > tot_nhat[0]:
@@ -1717,7 +1725,11 @@ def cham_muc(muc: MucKiem, md: str, cac_phan: Sequence[Phan], *,
         kq.thieu = [f"{t} (phải cùng đoạn/dòng bảng với các yếu tố còn lại)" for t in thieu]
     else:
         for yt in can:
-            bc = _tim(yt.mau, don_vi_dm if yt.de_muc else don_vi, yt.nhan, yt.de_muc)
+            noi = don_vi_dm if yt.de_muc else don_vi
+            if yt.phan:
+                rieng = khoi_fn(yt.phan) if khoi_fn else khoi_cua(cac_phan, yt.phan)
+                noi = [dv for p in rieng for dv in _don_vi(p, de_muc=yt.de_muc)]
+            bc = _tim(yt.mau, noi, yt.nhan, yt.de_muc, yt.che)
             (kq.bang_chung.append(f"{yt.ten} — {bc}") if bc else kq.thieu.append(yt.ten))
     for yt in cam:
         bc = _tim_cam(yt.mau, don_vi)
@@ -1742,8 +1754,9 @@ def dieu_kien_muc(chuan: str, ma: str, thiet_ke: str = "") -> Optional[str]:
     return None
 
 
-def danh_sach_muc(chuan: str, thiet_ke: str) -> Optional[List[MucKiem]]:
-    """Mục kiểm của một chuẩn; None khi chuẩn chưa có tiêu chí tự động."""
+def danh_sach_muc(chuan: str, thiet_ke: str, bien_the: Optional[str] = None) -> Optional[List[MucKiem]]:
+    """Mục kiểm của một chuẩn; None khi chuẩn chưa có tiêu chí tự động. `bien_the`: mã biến thể thiết kế đã khai, cho
+    chuẩn có mục chỉ dành cho thử nghiệm (SAGER 2016)."""
     ma = S.canonical_design_code(thiet_ke) or ""
     if chuan == "STROBE 2007":
         return _muc_strobe(ma)
@@ -1755,7 +1768,8 @@ def danh_sach_muc(chuan: str, thiet_ke: str) -> Optional[List[MucKiem]]:
         return _muc_bang("Việt Nam", _VN_TIEU_CHI)
     import tieu_chi_chuan_de_cuong as TC  # noqa: PLC0415 — nạp trễ: mô-đun đó import từ tệp này
 
-    return TC.danh_sach_muc_them(chuan)
+    muc = TC.danh_sach_muc_them(chuan)
+    return TC.sager_theo_thiet_ke(muc, ma, bien_the) if chuan == "SAGER 2016" and muc else muc
 
 
 def doi_chieu(md: str, thiet_ke: str, che_do: str = "de_cuong", co_so_lieu: Optional[bool] = None,
@@ -1785,7 +1799,7 @@ def doi_chieu(md: str, thiet_ke: str, che_do: str = "de_cuong", co_so_lieu: Opti
     import tieu_chi_chuan_de_cuong as TC  # noqa: PLC0415 — nạp trễ: mô-đun đó import từ tệp này
 
     for chuan, _ly_do in ap_dung:
-        muc = danh_sach_muc(chuan, thiet_ke)
+        muc = danh_sach_muc(chuan, thiet_ke, bien_the)
         if muc is None:
             if chuan == CHUAN_BIEN_THE_LA:
                 ly = (f"biến thể «{bien_the}» không có trong sổ bien_the_thiet_ke — không xác định được chuẩn báo cáo "
@@ -1820,6 +1834,17 @@ def khong_ap_dung_theo_bien_the(muc: MucKiem, bien_the: Optional[str]) -> Option
         return None
     return KetQua(muc.chuan, muc.ma, muc.chu_de, muc.tieu_chi, muc.muc_do, "khong_ap_dung",
                   ly_do=f"biến thể {bien_the}: {ly}", nguyen_van=muc.nguyen_van)
+
+
+def phan_nguoi_doc(nhom: Sequence[KetQua]) -> List[Tuple[str, str]]:
+    """[(mã mục, điều người đọc còn phải xét)] của các mục máy vừa chấm. Máy chỉ thấy có câu nói về ý của mục; câu đó
+    đúng hay không thì máy không biết (`tieu_chi_chuan_de_cuong.NGUOI_DOC_THEO_CHUAN`). Mục không áp dụng hoặc chỉ áp ở
+    bài báo thì bỏ qua."""
+    import tieu_chi_chuan_de_cuong as TC  # noqa: PLC0415 — nạp trễ: mô-đun đó import từ tệp này
+
+    return [(r.ma, TC.NGUOI_DOC_THEO_CHUAN[r.chuan][r.ma]) for r in nhom
+            if r.trang_thai not in ("khong_ap_dung", "bao_cao")
+            and r.ma in TC.NGUOI_DOC_THEO_CHUAN.get(r.chuan, {})]
 
 
 def _dong_k17(r: KetQua) -> str:
@@ -1861,23 +1886,28 @@ def canh_bao_k17(md: str, thiet_ke: str, bien_the: Optional[str] = None) -> List
     return ra
 
 
-def do_tac_dong_strobe_epic(study: str, gate: str, out_dir: Path, ban_luu: str) -> Dict[str, object]:
-    """Phép đo của đợt chuẩn DC-20261222-STROBE-EPIC cho `dot_chuan.py tac-dong`. Chỉ đọc.
+def thieu_theo_dot(kq: Dict[str, object]) -> List[str]:
+    """Mục còn thiếu của chuẩn thuộc đợt đang dự thảo («SAGER 2016 B1.5»). Ở đề tài thật đó là cảnh báo; bài mẫu của bộ
+    giả lập thì phải đủ, vì đợt bật chặn là mọi bài mẫu trượt cùng lúc (26/12/2026)."""
+    return sorted(f"{r.chuan} {r.ma}" for r in kq["ket_qua"] if r.trang_thai == "canh_bao" and cho_dot_chuan(r.chuan))
+
+
+def _do_tac_dong_chuan(chuan: str, khong_ap_dung: str, study: str, gate: str, out_dir: Path,
+                       ban_luu: str) -> Dict[str, object]:
+    """Phép đo chung của các đợt chuẩn cộng thêm một CHUẨN BÁO CÁO vào K17 cho `dot_chuan.py tac-dong`. Chỉ đọc.
 
     Đề cương nộp Hội đồng nằm NGOÀI nội dung khoá G1 (bản lưu `qms/luu_tru/G1/` không chứa tệp này) ⇒ phép đo chạy trên
     đề cương hiện hành và không bao giờ trả KHONG_DAT: mục thiếu là việc sửa đề cương, không phải căn cứ mở khoá.
     DAT khi chuẩn không áp dụng, hoặc mọi mục bắt buộc/kế hoạch đều đủ yếu tố; còn lại CHUA_DO kèm mục thiếu."""
     if gate != "G1":
         return {"ket": "CHUA_DO",
-                "chi_tiet": [f"đợt STROBE-EPIC chưa có phép đo trên nội dung khoá {gate} — bản thảo do K18 đo khi có"]}
+                "chi_tiet": [f"đợt {chuan} chưa có phép đo trên nội dung khoá {gate} — bản thảo do K18 đo khi có"]}
     tep = Path(out_dir) / f"DE_CUONG_NOP_HOI_DONG_{study}.md"
     if not tep.is_file():
         return {"ket": "CHUA_DO", "chi_tiet": [f"không thấy {tep.name}"]}
     kq = doi_chieu(tep.read_text(encoding="utf-8"), _thiet_ke_cua(Path(out_dir)), bien_the=bien_the_cua(Path(out_dir)))
-    chuan = "STROBE-EPIC 2026"
     if chuan not in {c for c, _ in kq["chuan"]}:
-        return {"ket": "DAT",
-                "chi_tiet": ["mục tiêu không ước lượng tỷ lệ hiện mắc/mới mắc — STROBE-EPIC không áp dụng"]}
+        return {"ket": "DAT", "chi_tiet": [khong_ap_dung]}
     muc = [r for r in kq["ket_qua"] if r.chuan == chuan]
     thieu = [r for r in muc if r.trang_thai in ("thieu", "canh_bao")]
     dem = {t: sum(r.trang_thai == t for r in muc) for t in ("dat", "khong_ap_dung", "bao_cao")}
@@ -1885,6 +1915,20 @@ def do_tac_dong_strobe_epic(study: str, gate: str, out_dir: Path, ban_luu: str) 
            f"{dem['khong_ap_dung']} không áp dụng · {dem['bao_cao']} chỉ áp ở bài báo"]
     chi += [f"mục {r.ma} ({r.chu_de}) thiếu: {'; '.join(r.thieu)}" for r in thieu]
     return {"ket": "CHUA_DO" if thieu else "DAT", "chi_tiet": chi}
+
+
+def do_tac_dong_strobe_epic(study: str, gate: str, out_dir: Path, ban_luu: str) -> Dict[str, object]:
+    """Phép đo của đợt DC-20261222-STROBE-EPIC (`_do_tac_dong_chuan`)."""
+    return _do_tac_dong_chuan(
+        "STROBE-EPIC 2026", "mục tiêu không ước lượng tỷ lệ hiện mắc/mới mắc — STROBE-EPIC không áp dụng", study, gate,
+        out_dir, ban_luu)
+
+
+def do_tac_dong_sager(study: str, gate: str, out_dir: Path, ban_luu: str) -> Dict[str, object]:
+    """Phép đo của đợt DC-20261226-SAGER-2016 (`_do_tac_dong_chuan`)."""
+    return _do_tac_dong_chuan(
+        "SAGER 2016", "đề cương không phân tích hoặc so sánh theo giới tính — SAGER không áp dụng", study, gate,
+        out_dir, ban_luu)
 
 
 # ───────────────────────────── CLI ─────────────────────────────
@@ -1963,6 +2007,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         bc = f" · chỉ áp khi viết bài báo {dem['bao_cao']}" if a.che_do == "de_cuong" else ""
         print(f"  {dau} {ten} — {ly_do}: đạt {dem['dat']} · thiếu {dem['thieu']}{canh}{cd} · không áp dụng "
               f"{dem['khong_ap_dung']}{bc}")
+        for ma, cau in phan_nguoi_doc(nhom):
+            print(f"      👁 {ma}: {cau}")
     for r in thieu + [r for r in kqs if r.trang_thai == "canh_bao"]:
         dau = "✗" if r.trang_thai == "thieu" else "⚠"
         print(f"\n{dau} {r.chuan} {r.ma} ({r.chu_de}) — {r.tieu_chi}\n    thiếu: {'; '.join(r.thieu)}")

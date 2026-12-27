@@ -1,0 +1,37 @@
+{
+ "ma": "TD-20261226-v2-197",
+ "phien_ban": 2,
+ "luc": "2026-12-26T21:52:06Z",
+ "ly_do": "Chuẩn SAGER 2016 chỉ bật khi chữ giới tính giữ vai phân tích: công cụ đọc vai doc_gioi_tinh.py dùng chung cho bộ chấm và bộ dựng, vào sổ phân công và ba agent; sổ đột biến SAGER thêm mục, hai mục của sổ khác trỏ lại theo chuỗi mới",
+ "tep": [
+  "tools/doc_gioi_tinh.py",
+  "tests/test_doc_gioi_tinh_20261227.py",
+  "tests/test_sager_2016_20261226.py",
+  "tools/gioi_tinh_sager.py",
+  "tools/gia_lap_tron_vong.py",
+  "tools/kiem_chuan_de_cuong_theo_muc.py",
+  "tools/run_g7_auto.py",
+  "tools/tieu_chi_ban_thao.py",
+  "tools/tieu_chi_chuan_de_cuong.py",
+  "config/phan_cong_cong_cu.json",
+  ".claude/agents/thiet-ke-nghien-cuu.md",
+  ".claude/agents/thong-ke-vien-phan-bien.md",
+  ".claude/agents/viet-ban-thao.md",
+  "runtime/manifests/agent_source_manifest.csv",
+  "config/dot_bien/sager-2016-20261226.json",
+  "config/dot_bien/doc-bai-dac-thu-20261224.json",
+  "config/dot_bien/itt-so-sanh-tho-g7-20261223.json",
+  "config/dot_bien_thoi_gian.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "80e6a462"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

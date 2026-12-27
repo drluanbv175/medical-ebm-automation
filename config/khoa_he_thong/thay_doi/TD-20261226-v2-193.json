@@ -1,0 +1,52 @@
+{
+ "ma": "TD-20261226-v2-193",
+ "phien_ban": 2,
+ "luc": "2026-12-26T11:41:23Z",
+ "ly_do": "Hệ chấm được SAGER 2016 (24 mục, đọc toàn văn) ở đề cương K17 và bản thảo K18, chỉ khi đề tài tự đặt ra phân tích theo giới tính; bộ viết đề cương và bản thảo lấy câu từ điều đã khai ở G1, SAP và kết quả G6 nên bài mẫu đủ mục áp dụng; không nơi nào tự thêm phân tích theo giới tính. Đợt chuẩn ở trạng thái dự thảo: chỉ cảnh báo, không thêm mã tiêu chí cổng, không khoá nào đổi trạng thái",
+ "tep": [
+  ".claude/agents/thiet-ke-nghien-cuu.md",
+  ".claude/agents/thong-ke-vien-phan-bien.md",
+  ".claude/agents/viet-ban-thao.md",
+  "config/dot_bien/cai-tien-chat-luong-20261216.json",
+  "config/dot_bien/chuan-bao-cao-mo-rong-20261213.json",
+  "config/dot_bien/sager-2016-20261226.json",
+  "config/dot_bien_thoi_gian.json",
+  "config/dot_chuan_cong.json",
+  "config/lop_quy_chuan.json",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/fixtures/gia_lap_a12/a12_theo_pmid.json",
+  "tests/test_chuan_bao_cao_mo_rong_dieu_kien_20261213.py",
+  "tests/test_gia_lap_du_lieu_chuan_bao_cao_20261122.py",
+  "tests/test_sager_2016_20261226.py",
+  "tests/test_strobe_epic_luat54_nd330_20261222.py",
+  "tests/test_tep_nop_kem_20261225.py",
+  "tools/chuan_bien_the_items.py",
+  "tools/de_xuat_g0_g1.py",
+  "tools/g1_quality_gate.py",
+  "tools/gia_lap_bien_the_kho.py",
+  "tools/gia_lap_dinh_ky.py",
+  "tools/gia_lap_gioi_tinh.py",
+  "tools/gia_lap_tron_vong.py",
+  "tools/gioi_tinh_sager.py",
+  "tools/kiem_chuan_de_cuong_theo_muc.py",
+  "tools/kiem_gia_lap_16.py",
+  "tools/lop_quy_chuan.py",
+  "tools/run_g7_auto.py",
+  "tools/sinh_chuan_bien_the_items.py",
+  "tools/sinh_de_cuong_nop_hoi_dong.py",
+  "tools/tieu_chi_ban_thao.py",
+  "tools/tieu_chi_chuan_de_cuong.py",
+  "tools/viet_tat_ban_nop.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "8bc39bd6"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
