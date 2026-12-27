@@ -570,14 +570,23 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     sc = bien_the.get("song_con")
     if sc and pn:
         toi_da = float(sc.get("toi_da") or 36)
-        p_ev = float(g3.get("p_event") or 0.1)
+        p_ev = float(sc.get("p_nen") or g3.get("p_event") or 0.1)
         lam0 = -math.log(1 - p_ev) / toi_da
+        md, ph = sc.get("mat_dau"), sc.get("phu")
         for r in rows:
             lam = lam0 * (eff if r.get(pn) else 1.0)
             t = rng.expovariate(lam)
-            c = rng.uniform(6, toi_da)
-            r[sc["thoi_gian"]] = round(min(t, c), 1)
+            # 27/12/2026: thử nghiệm theo dõi mọi người cùng một hạn ⇒ kiểm duyệt ở tháng cuối, chỉ người mất dấu ra
+            # sớm; hồ sơ hồi cứu (không khai `mat_dau`) giữ cách rút cũ
+            roi = bool(md) and bool(_bern(rng, float(md["ty_le"])))
+            c = (rng.uniform(0.5, toi_da) if roi else toi_da) if md else rng.uniform(6, toi_da)
+            r[sc["thoi_gian"]] = max(0.1, round(min(t, c), 1)) if md else round(min(t, c), 1)
             r[sc["bien_co"]] = int(t <= c)
+            if md:
+                r[md["co"]] = int(roi and t > c)
+            if ph:  # kết cục phụ hai mức ở tháng cuối, theo việc biến cố đã xảy ra hay chưa; mất dấu thì không có số đo
+                r[ph["cot"]] = None if md and r[md["co"]] else _bern(
+                    rng, float(ph["sau_bien_co" if r[sc["bien_co"]] else "con_lai"]))
     kt = bien_the.get("kinh_te")
     if kt and kc and pn:  # chi phí 6 tháng: nền + chi phí chương trình (nhánh can thiệp) − tiết kiệm khi đạt kiểm soát
         for r in rows:

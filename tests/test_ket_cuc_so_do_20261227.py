@@ -517,7 +517,9 @@ def test_bo_sinh_so_do_tra_dung_mo_hinh_da_khai():
 
 def test_hai_kich_ban_so_do_co_trong_kho_va_duoc_phan():
     kb = TV._kich_ban_kho()
-    for nut, ma in K16.NGOAI_MA_TRAN.items():
+    hai = {nut: ma for nut, ma in K16.NGOAI_MA_TRAN.items() if "so_do" in ma}
+    assert len(hai) == 2
+    for nut, ma in hai.items():
         k = kb[ma]
         assert k["id_test"] == nut and k["pi"]["G3"]["effect_type"] == "MD" and k["bien_the"]["so_do"]
         assert k["pi"]["G1"]["primary_outcome"]["type"] == "liên tục"

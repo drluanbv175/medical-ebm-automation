@@ -119,9 +119,10 @@ CHAN_THUC = {f"{t}_chan_thuc": f"{t}_chan_thuc" for t in ("rct", "cross_sectiona
 
 
 # 27/12/2026 — kết cục chính là SỐ ĐO có giá trị nền: thử nghiệm song song (huyết áp tâm thu, có người mất dấu nên gán
-# đa trị) và thuần tập (T-score hai lần đo, chưa thấy khác biệt). Chưa có trong ma trận của workflow gia-lap-16 vì đổi
-# workflow là việc của bác sĩ; phán được tại máy bằng `--kich-ban`. Vào ma trận thì chuyển sang KICH_BAN.
-NGOAI_MA_TRAN = {"rct_so_do": "rct_so_do", "cohort_so_do": "thuan_tap_so_do"}
+# đa trị) và thuần tập (T-score hai lần đo, chưa thấy khác biệt); thử nghiệm song song có kết cục chính là THỜI GIAN ĐẾN
+# BIẾN CỐ (ngừng thuốc hạ áp, Cox). Chưa có trong ma trận của workflow gia-lap-16 vì đổi workflow là việc của bác sĩ;
+# phán được tại máy bằng `--kich-ban`. Vào ma trận thì chuyển sang KICH_BAN.
+NGOAI_MA_TRAN = {"rct_so_do": "rct_so_do", "cohort_so_do": "thuan_tap_so_do", "rct_song_con": "rct_song_con"}
 
 
 def kiem_chuan_bao_cao(j: Dict[str, Any]) -> List[str]:
