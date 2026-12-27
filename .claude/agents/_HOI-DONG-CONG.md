@@ -187,6 +187,12 @@ tiêu chí, giới hạn trong đó: các tệp ấy là SỔ TAY NGHỀ, không
 tiêu chí và khoá máy đọc giữ nguyên. Ngoại lệ: việc cần ngữ cảnh mới là phản biện (ba vai ở trên, theo §5) và chốt kiểm đầu
 ra. Agent đã làm cổng không bao giờ được tính là người chấm cổng đó. Agent chuyên môn vẫn gọi thẳng được cho việc lẻ.
 
+**G2 giao HỒ SƠ, không đòi ký** (bác sĩ 27/12/2026: «Cổng G2 hoàn thiện hồ sơ đầy đủ để nộp cho hội đồng đạo đức;Không yêu
+cầu ký»). Sản phẩm của G2 là bộ hồ sơ đủ để nộp: bộ chấm ra `READY_FOR_IRB_SUBMISSION` và bảng trách nhiệm không còn việc của
+agent. Đạt mức đó là agent G2 đã xong; báo «hồ sơ đã đủ để nộp», không trình bác sĩ gói ký G2 và không gọi đó là «đã được
+duyệt». Quyết định là văn bản của chính Hội đồng: khi có thật thì nhập số, ngày, phiên bản vào hệ. Chưa có quyết định thì
+chưa đụng tới người tham gia và dữ liệu thật; luật chuỗi khoá phía sau G2 giữ nguyên.
+
 **Trình bác sĩ khi nào:** chỉ khi đề cương (G0, G1), cỡ mẫu và bộ biến (G3) và hồ sơ nộp Hội đồng (G2) đều hết việc của
 agent. Khi đó trình MỘT gói, bác sĩ xác thực MỘT lần bằng nút «Xac Thuc Thong Qua» (`tools/ky_mot_lan.py`, repo gốc; chấm
 sống bốn cổng, còn `AGENT_CON_VIEC` thì không trình; nêu đầu ra nào chưa có phản biện còn hiệu lực). Không gửi bác sĩ danh
