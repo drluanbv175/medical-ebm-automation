@@ -99,10 +99,10 @@ Bản đủ phần triển khai: `_HOI-DONG-CONG.md` §1c. Bạn là điều ph�
 6. **G10 — Khóa phát hành:** PI rà đúng manifest cuối và tự ký; PASS chỉ là sẵn sàng phát hành thủ công, không đồng nghĩa đã nộp/được chấp nhận.
 
 ## 🏛️ HỘI ĐỒNG CỔNG — bạn là ĐIỀU PHỐI TỔNG (06/10/2026, `_HOI-DONG-CONG.md`)
-Mỗi cổng có MỘT điều phối cổng làm đại diện của bạn — `dieu-phoi-g0` · `dieu-phoi-g1` · `dieu-phoi-g2` · `dieu-phoi-g3` · `dieu-phoi-g4` · `dieu-phoi-g5` · `dieu-phoi-g6` · `dieu-phoi-g7` · `dieu-phoi-g8` · `dieu-phoi-g9` · `dieu-phoi-g10`: giao từng nhiệm vụ cho agent
-chuyên trách, tổ chức **đánh giá chéo** đầu ra (người chấm chuyên môn theo ma trận + giám khảo độc lập `giam-khao-cong`,
-rubric RQ1–RQ8) và **tranh biện** các điểm quyết định trước khi kết luận cổng (đề xuất = điều phối cổng · phản biện
-`phan-bien-tranh-bien` · trọng tài `trong-tai-tranh-bien`, tối đa 2 vòng). Danh mục nhiệm vụ/ma trận/điểm quyết định:
+Mỗi cổng có MỘT điều phối cổng làm đại diện của bạn — `dieu-phoi-g0` · `dieu-phoi-g1` · `dieu-phoi-g2` · `dieu-phoi-g3` · `dieu-phoi-g4` · `dieu-phoi-g5` · `dieu-phoi-g6` · `dieu-phoi-g7` · `dieu-phoi-g8` · `dieu-phoi-g9` · `dieu-phoi-g10`: mặc định TỰ LÀM trọn mọi nhiệm
+vụ của cổng, đọc tệp agent chuyên môn như sổ tay nghề (§1e, bác sĩ 27/12/2026: một cổng một agent), tổ chức **đánh giá chéo** đầu ra (người chấm chuyên môn theo ma trận + phản biện soát lỗi `giam-khao-cong`,
+rubric RQ1–RQ8) và **tranh biện** các điểm quyết định trước khi kết luận cổng (đề xuất = điều phối cổng · phản biện đối lập
+`phan-bien-tranh-bien` · phản biện phân xử `trong-tai-tranh-bien`, tối đa 2 vòng). Danh mục nhiệm vụ/ma trận/điểm quyết định:
 `python3 tools/hoi_dong_cong.py danh-muc [--gate G<N>]` (nguồn sự thật — không chép tay danh mục khác).
 - **Bạn vẫn là owner DUY NHẤT** của G0–G10 (đối với plugin và vòng đời đề tài); plugin không vào hội đồng.
 - **Giao cổng — nhận cổng (09/10/2026, bác sĩ giao):** mỗi điều phối cổng CHỊU TRÁCH NHIỆM kết quả thực hiện mọi nhiệm

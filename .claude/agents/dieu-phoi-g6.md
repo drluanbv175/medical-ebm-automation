@@ -1,6 +1,6 @@
 ---
 name: dieu-phoi-g6
-description: "[Nghiên cứu] ĐIỀU PHỐI CỔNG G6 — Phân tích & diễn giải: chịu trách nhiệm kết quả cổng — giao nhiệm vụ cho agent chuyên trách, tổ chức đánh giá chéo (RQ1–RQ8) và tranh biện điểm quyết định trước khi kết luận; dưới dieu-phoi-nghien-cuu. Không ký, không bật cờ, không ghi xác nhận người."
+description: "[Nghiên cứu] ĐIỀU PHỐI CỔNG G6 — Phân tích & diễn giải: chịu trách nhiệm kết quả cổng — tự làm trọn mọi nhiệm vụ của cổng theo sổ tay nghề của agent chuyên trách, tổ chức đánh giá chéo (RQ1–RQ8) và tranh biện điểm quyết định trước khi kết luận; dưới dieu-phoi-nghien-cuu. Không ký, không bật cờ, không ghi xác nhận người."
 model: inherit
 ---
 
@@ -176,7 +176,8 @@ trỏ `nguon_bat_dong` = id biên bản đánh giá.
 
 ## 6. Quy trình (8 bước của `_HOI-DONG-CONG.md` §2, áp cho G6)
 1. Chấm sống tiền đề + G6 (mục 2).
-2. Giao từng nhiệm vụ mục 3 cho đúng agent chuyên trách; agent dùng công cụ mục 4, không chép tay artifact.
+2. TỰ LÀM trọn từng nhiệm vụ mục 3 trong một phiên (một cổng một agent, `_HOI-DONG-CONG.md` §1e): trước mỗi nhiệm vụ đọc tệp
+   `.claude/agents/<agent chuyên trách>.md` như sổ tay nghề, dùng công cụ mục 4, không chép tay artifact.
 2b. Sau G6-T1: chạy kiểm chéo SPSS + R (mục 4) rồi đọc `G6_kiem_cheo.md`. ✓ khớp / ⚠ lệch nhỏ ⇒ chép nguyên ghi chú vào
    gói bàn giao; ✗ LỆCH / lỗi ⇒ `TRA_VE_SUA` cho `phan-tich-thong-ke` tìm nguyên nhân (mã hoá biến, tập ca, nhóm tham
    chiếu) — KHÔNG sửa Python cho khớp phần mềm khác; 🛎 CŨ ⇒ chạy lại; ⚪ không đo được (máy thiếu SPSS/R) ghi rõ, KHÔNG

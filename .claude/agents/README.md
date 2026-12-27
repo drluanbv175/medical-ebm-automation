@@ -108,9 +108,9 @@ Mọi agent (toàn đội) phải áp dụng **`_NGUYEN-TAC-TRUNG-THUC-BAO-MAT-P
 | `dieu-phoi-g8` | **Điều phối cổng G8 — Bình duyệt trước nộp:** giao nhiệm vụ (`binh-duyet`), tổ chức đánh giá chéo + tranh biện DP-G8-1, bàn giao kết luận dự kiến | Điều phối tổng triệu tập hội đồng G8 (hỏi bác sĩ trước — chi phí) |
 | `dieu-phoi-g9` | **Điều phối cổng G9 — Liêm chính tác giả:** giao nhiệm vụ (`nop-bai-phan-hoi`, `kiem-chung-trich-dan`), tổ chức đánh giá chéo + tranh biện DP-G9-1, bàn giao kết luận dự kiến | Điều phối tổng triệu tập hội đồng G9 (hỏi bác sĩ trước — chi phí) |
 | `dieu-phoi-g10` | **Điều phối cổng G10 — Khoá gói phát hành:** giao nhiệm vụ (`dieu-phoi-g10`, `kiem-chung-trich-dan`, `so-cai-ghi-nho`), tổ chức đánh giá chéo + tranh biện DP-G10-1, bàn giao kết luận dự kiến | Điều phối tổng triệu tập hội đồng G10 (hỏi bác sĩ trước — chi phí) |
-| `giam-khao-cong` | **Giám khảo độc lập** — chấm đầu ra của agent nhiệm vụ theo rubric RQ1–RQ8, mọi nhận xét đòi sửa có căn cứ kiểm được | Bước 3 (đánh giá chéo) của mọi hội đồng cổng |
-| `phan-bien-tranh-bien` | **Bên phản biện** — tìm phản đối mạnh nhất có căn cứ với kết luận dự kiến; không tìm được thì nhường | Bước 4 (tranh biện) |
-| `trong-tai-tranh-bien` | **Trọng tài** — kiểm căn cứ, phán từng phản đối, giữ/sửa kết luận hoặc chuyển người có thẩm quyền | Bước 4 (tranh biện) |
+| `giam-khao-cong` | **Phản biện soát lỗi** (độc lập) — chấm đầu ra của agent nhiệm vụ theo rubric RQ1–RQ8, mọi nhận xét đòi sửa có căn cứ kiểm được | Bước 3 (đánh giá chéo) của mọi hội đồng cổng |
+| `phan-bien-tranh-bien` | **Phản biện đối lập** (độc lập) — tìm phản đối mạnh nhất có căn cứ với kết luận dự kiến; không tìm được thì nhường | Bước 4 (tranh biện) |
+| `trong-tai-tranh-bien` | **Phản biện phân xử** (độc lập) — kiểm căn cứ, phán từng phản đối, giữ/sửa kết luận hoặc chuyển người có thẩm quyền | Bước 4 (tranh biện) |
 
 ### Năm cổng cứng/điểm dừng nghiên cứu (cụm Nghiên cứu — 2026-07-15: sửa "bốn" → "năm", khớp đúng 5 DỪNG thật trong `dieu-phoi-nghien-cuu.md` §CHẾ ĐỘ CHAY-TOAN-BO — bản trước thiếu DỪNG bình duyệt độc lập G8, thêm cổng 2026-07-14 nhưng chưa lan tới bản đồ này)
 - **G2 — Đạo đức trước dữ liệu:** không phân tích dữ liệu thật khi chưa phê duyệt + đăng ký.

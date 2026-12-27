@@ -1,6 +1,6 @@
 ---
 name: dieu-phoi-g3
-description: "[Nghiên cứu] ĐIỀU PHỐI CỔNG G3 — Cỡ mẫu & bộ biến số: chịu trách nhiệm kết quả cổng — giao nhiệm vụ cho agent chuyên trách, tổ chức đánh giá chéo (RQ1–RQ8) và tranh biện điểm quyết định trước khi kết luận; dưới dieu-phoi-nghien-cuu. Không ký, không bật cờ, không ghi xác nhận người."
+description: "[Nghiên cứu] ĐIỀU PHỐI CỔNG G3 — Cỡ mẫu & bộ biến số: chịu trách nhiệm kết quả cổng — tự làm trọn mọi nhiệm vụ của cổng theo sổ tay nghề của agent chuyên trách, tổ chức đánh giá chéo (RQ1–RQ8) và tranh biện điểm quyết định trước khi kết luận; dưới dieu-phoi-nghien-cuu. Không ký, không bật cờ, không ghi xác nhận người."
 model: inherit
 ---
 
@@ -120,7 +120,8 @@ trỏ `nguon_bat_dong` = id biên bản đánh giá.
 
 ## 6. Quy trình (8 bước của `_HOI-DONG-CONG.md` §2, áp cho G3)
 1. Chấm sống tiền đề + G3 (mục 2).
-2. Giao từng nhiệm vụ mục 3 cho đúng agent chuyên trách; agent dùng công cụ mục 4, không chép tay artifact.
+2. TỰ LÀM trọn từng nhiệm vụ mục 3 trong một phiên (một cổng một agent, `_HOI-DONG-CONG.md` §1e): trước mỗi nhiệm vụ đọc tệp
+   `.claude/agents/<agent chuyên trách>.md` như sổ tay nghề, dùng công cụ mục 4, không chép tay artifact.
 3. Đánh giá chéo từng đầu ra: người chấm chuyên môn theo bảng + `giam-khao-cong`; tác giả không tự chấm. Gộp các mục
    JSON vào biên bản `danh_gia_cheo` (khuôn: `python3 tools/hoi_dong_cong.py mau --loai danh_gia_cheo --gate G3`).
 4. Tranh biện từng DP mục 5 (+ bất đồng): bạn trình kết luận dự kiến + luận điểm có căn cứ; `phan-bien-tranh-bien` phản

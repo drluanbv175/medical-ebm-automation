@@ -13,9 +13,9 @@
 dieu-phoi-nghien-cuu  (ĐIỀU PHỐI TỔNG — owner DUY NHẤT của G0–G10, giữ hợp đồng plugin MỘT OWNER)
    ├── dieu-phoi-g0 … dieu-phoi-g10   (ĐIỀU PHỐI CỔNG — CHỊU TRÁCH NHIỆM kết quả nhiệm vụ của đúng MỘT cổng, §1b)
    │      ├── agent nhiệm vụ chuyên trách (cau-hoi-nghien-cuu, thiet-ke-nghien-cuu, co-mau-nghien-cuu, …)
-   │      ├── giam-khao-cong            (GIÁM KHẢO độc lập — chấm đầu ra theo rubric RQ1–RQ8)
-   │      ├── phan-bien-tranh-bien      (PHẢN BIỆN trong tranh biện — cố bác kết luận dự kiến bằng căn cứ)
-   │      └── trong-tai-tranh-bien      (TRỌNG TÀI — phán từng phản đối, ra kết luận tranh biện)
+   │      ├── giam-khao-cong            (PHẢN BIỆN SOÁT LỖI — chấm đầu ra theo rubric RQ1–RQ8)
+   │      ├── phan-bien-tranh-bien      (PHẢN BIỆN ĐỐI LẬP — cố bác kết luận dự kiến bằng căn cứ)
+   │      └── trong-tai-tranh-bien      (PHẢN BIỆN PHÂN XỬ — phán từng phản đối, ra kết luận tranh biện)
    └── tham-dinh-dau-ra                 (chốt liêm chính R1–R7 cuối cùng — giữ nguyên, chạy SAU tranh biện)
 ```
 
@@ -161,13 +161,44 @@ nợ, «giải quyết theo nguyên tắc».
    lời giao việc cho agent nhiệm vụ, và đối chiếu lại trước khi bàn giao (mục 5–7 của khối guardrail cuối mọi agent,
    cấy bằng `tools/enforce_agent_guardrails.py --refresh`).
 
+## 1e. Một agent một cổng, ba phản biện độc lập, trình bác sĩ khi đã xong (bác sĩ 27/12/2026)
+
+> «Giám khảo,phản biện và trọng tài 3 vai trò đó điều chỉnh lại là phản biện để cho một nghiên cứu y khoa không còn sai sót và độc lập»
+
+> «ký là khi hệ thống phải hoàn thiện tất cả vấn đề như hồ sơ nộp hội đồng y đức,đề cương phải hoàn thiện đúng chuẩn.Tất cả đã đươc thiết kế với các Agent và điều phối nên ký ở đây chỉ là tôi xác thực để thông qua»
+
+| Phản biện | Agent (mã giữ nguyên) | Việc | Tên cũ còn gặp trong tài liệu, biên bản |
+|---|---|---|---|
+| Soát lỗi | `giam-khao-cong` | tìm sai sót trong từng đầu ra theo RQ1–RQ8 | giám khảo |
+| Đối lập | `phan-bien-tranh-bien` | tìm phản đối mạnh nhất có căn cứ với kết luận dự kiến | bên phản biện |
+| Phân xử | `trong-tai-tranh-bien` | kiểm căn cứ của hai bên, phán từng phản đối | trọng tài |
+
+**Độc lập** nghĩa là: (a) không soạn, không sửa thứ mình xét; (b) mỗi vai một ngữ cảnh mới, chỉ nhận tệp đầu ra và hồ sơ
+máy, không nhận lời biện hộ của người soạn; (c) soát lỗi không thấy nhận xét của người chấm khác; đối lập
+tự tìm phản đối từ đầu ra (tranh biện mở từ bất đồng thì được biết điểm bất đồng); phân xử tự mở căn cứ của hai bên; (d) đầu ra đổi sau khi phản biện ⇒ nhận xét cũ hết hiệu lực, phản biện lại bản mới;
+(e) mọi lỗi nêu ra được sửa tại nguồn hoặc bác bằng căn cứ, không lỗi nào bị bỏ qua im lặng.
+Mục tiêu là không còn sai sót; lời báo cáo vẫn phải trung thực: ba vai cùng họ mô hình nên độc lập về ngữ cảnh, không khử
+hết thiên lệch chung, và không thay người phản biện thật ở G8. Vai vẫn là TƯ VẤN; triệu tập vẫn theo §5.
+
+**Một cổng, một agent làm trọn** (bác sĩ 27/12/2026: «Từng cổng gom lại chỉ có một Agent giải quyết tất cả các vấn đề,hiện
+tại nhiều ghế quá»). Mặc định `dieu-phoi-gN` TỰ LÀM mọi nhiệm vụ của cổng trong một phiên, lần lượt theo danh mục, không mở
+agent con cho từng nhiệm vụ. Trước mỗi nhiệm vụ nó đọc tệp của agent chuyên môn ghi ở bảng nhiệm vụ và làm đúng công cụ,
+tiêu chí, giới hạn trong đó: các tệp ấy là SỔ TAY NGHỀ, không phải thêm người. Mã nhiệm vụ, tên artifact, bảng phân công
+tiêu chí và khoá máy đọc giữ nguyên. Ngoại lệ: việc cần ngữ cảnh mới là phản biện (ba vai ở trên, theo §5) và chốt kiểm đầu
+ra. Agent đã làm cổng không bao giờ được tính là người chấm cổng đó. Agent chuyên môn vẫn gọi thẳng được cho việc lẻ.
+
+**Trình bác sĩ khi nào:** chỉ khi đề cương (G0, G1), cỡ mẫu và bộ biến (G3) và hồ sơ nộp Hội đồng (G2) đều hết việc của
+agent. Khi đó trình MỘT gói, bác sĩ xác thực MỘT lần bằng nút «Xac Thuc Thong Qua» (`tools/ky_mot_lan.py`, repo gốc; chấm
+sống bốn cổng, còn `AGENT_CON_VIEC` thì không trình; nêu đầu ra nào chưa có phản biện còn hiệu lực). Không gửi bác sĩ danh
+sách nhiều lệnh ký rời, không xin ký từng mục khi hồ sơ còn dở. Điều phối và agent không chạy nút này thay bác sĩ.
+
 ## 2. Tám bước của một hội đồng cổng (`dieu-phoi-gN`)
 
 1. **Chấm sống tiền đề + cổng hiện tại** — `python3 tools/buoc_dang_mo.py --study <mã>` trước (§1c: cổng này nằm SAU
    khâu cần hoàn thiện ⇒ không sửa tài liệu của nó, quay về khâu đó), rồi `python3 tools/g<N>_quality_gate.py --study
    <mã>` (và cổng trước qua bộ chấm của nó); «không đo được» KHÔNG phải «đạt».
-2. **Giao nhiệm vụ** — mỗi nhiệm vụ trong danh mục (bỏ nhiệm vụ có điều kiện không áp dụng, ghi lý do) cho đúng
-   agent chuyên trách; agent dùng công cụ THẬT của cổng (`run_g<N>_auto.py`…), không chép tay artifact.
+2. **Làm nhiệm vụ** — `dieu-phoi-gN` tự làm lần lượt mọi nhiệm vụ trong danh mục (bỏ nhiệm vụ có điều kiện không áp
+   dụng, ghi lý do), đọc tệp agent chuyên môn như sổ tay nghề (§1e); dùng công cụ THẬT của cổng (`run_g<N>_auto.py`…), không chép tay artifact.
 3. **Đánh giá chéo** (§3) — mỗi đầu ra: ≥1 người chấm chuyên môn theo ma trận + `giam-khao-cong`; tác giả không tự
    chấm. Ghi biên bản `danh_gia_cheo`.
 4. **Tranh biện** (§4) — các DP của cổng (DP «bắt buộc» ở 6 cổng cứng G2/G4/G5/G8/G9/G10) + mọi đầu ra mà người chấm
@@ -212,9 +243,9 @@ thì không bịa bài học cho có.
 
 ## 4. Tranh biện — trước mọi kết luận của cổng
 
-- **Vai (ba agent khác nhau):** ĐỀ XUẤT = `dieu-phoi-gN` (trình kết luận dự kiến + căn cứ) · PHẢN BIỆN =
+- **Vai (ba agent khác nhau):** ĐỀ XUẤT = `dieu-phoi-gN` (trình kết luận dự kiến + căn cứ) · PHẢN BIỆN ĐỐI LẬP =
   `phan-bien-tranh-bien` (tìm phản đối MẠNH NHẤT có căn cứ; không tìm được thì ghi `nhuong=true` — không bịa phản đối
-  cho có) · TRỌNG TÀI = `trong-tai-tranh-bien` (ngữ cảnh mới, không tham gia soạn).
+  cho có) · PHẢN BIỆN PHÂN XỬ = `trong-tai-tranh-bien` (ngữ cảnh mới, không tham gia soạn).
 - **Vòng:** mỗi vòng ĐỀ XUẤT rồi PHẢN BIỆN; tối đa **2 vòng** (trần chi phí, chống cãi vòng) rồi trọng tài phán.
 - **Phán quyết:** từng phản đối `chap_nhan` · `bac` · `chua_du_can_cu` (kèm lý do); kết quả `giu_ket_luan` ·
   `sua_ket_luan` (kèm `viec_sua`) · `chuyen_bac_si` (kèm vấn đề + vì sao thuộc thẩm quyền người). Đã chấp nhận một
