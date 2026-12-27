@@ -797,7 +797,7 @@
    "ma": "SHB-SO-CHU-SO-LE",
    "chot": "[Số trên hình 25/12] bộ ba trên hình dùng số chữ số lẻ của bản nộp, không cứng hai chữ số",
    "tep": "tools/bieu_do_chung.py",
-   "cu": "    nd = BN._chu_so_bo_ba(*map(QDSK.viet_so, x), ty_le) or 2\n",
+   "cu": "    nd = BN._chu_so_bo_ba(*map(QDSK.viet_so, x), ty_le, hieu=hieu) or 2\n",
    "moi": "    nd = 2\n",
    "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_bo_ba_cac_truong_hop_tung_in_sai"
   },
@@ -845,7 +845,7 @@
    "ma": "SHB-RUNG-UOC-LUONG",
    "chot": "hình rừng ước lượng in bộ ba qua bo_ba",
    "tep": "tools/bieu_do_hoi_quy.py",
-   "cu": "    u, lo, hi = BC.bo_ba(e[\"u\"], e[\"lo\"], e[\"hi\"], ngon_ngu, ty_le=do == \"RD\")\n",
+   "cu": "    u, lo, hi = BC.bo_ba(e[\"u\"], e[\"lo\"], e[\"hi\"], ngon_ngu, ty_le=do == \"RD\", hieu=do in (\"B\", \"β\", \"MD\"))\n",
    "moi": "    u, lo, hi = (so(e[k], 2, ngon_ngu) for k in (\"u\", \"lo\", \"hi\"))\n",
    "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_hinh_rung_uoc_luong_khong_lam_mat_can_sat_mot"
   },
@@ -853,16 +853,16 @@
    "ma": "SHB-RUNG-RD",
    "chot": "hiệu số nguy cơ trên hình rừng có ba chữ số lẻ",
    "tep": "tools/bieu_do_hoi_quy.py",
-   "cu": "ngon_ngu, ty_le=do == \"RD\")\n",
-   "moi": "ngon_ngu)\n",
+   "cu": "ngon_ngu, ty_le=do == \"RD\", hieu=do in (\"B\", \"β\", \"MD\"))\n",
+   "moi": "ngon_ngu, hieu=do in (\"B\", \"β\", \"MD\"))\n",
    "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_hinh_rung_uoc_luong_khong_lam_mat_can_sat_mot"
   },
   {
    "ma": "SHB-GOP-RD",
    "chot": "hình gộp in hiệu số nguy cơ ba chữ số lẻ như bài",
    "tep": "tools/bieu_do_gop.py",
-   "cu": "    c = BC.bo_ba(tf(u), tf(lo), tf(hi), ngon_ngu, ty_le=do == \"RD\")\n",
-   "moi": "    c = BC.bo_ba(tf(u), tf(lo), tf(hi), ngon_ngu)\n",
+   "cu": "    c = BC.bo_ba(tf(u), tf(lo), tf(hi), ngon_ngu, ty_le=do == \"RD\", hieu=do == \"MD\")\n",
+   "moi": "    c = BC.bo_ba(tf(u), tf(lo), tf(hi), ngon_ngu, hieu=do == \"MD\")\n",
    "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_hinh_gop_in_moi_bo_ba_nhu_ban_nop"
   },
   {

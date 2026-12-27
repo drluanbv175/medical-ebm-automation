@@ -237,8 +237,8 @@
    "ma": "CMG-DAU-CHAM",
    "chot": "[Chỉ mục và trang kết quả G6 26/12] hàng có p kèm dấu in vẫn viết dấu phẩy thập phân",
    "tep": "tools/run_g7_auto.py",
-   "cu": "bang_chung=any(\n            QDSK.khong_the_nhom_nghin(m.group(1)) for m in _DAU_IN_RE.finditer(d)))",
-   "moi": "bang_chung=False)",
+   "cu": "bang_chung=bool(_MOT_SO_RE.fullmatch(d)) or any(\n            QDSK.khong_the_nhom_nghin(m.group(1)) for m in _DAU_IN_RE.finditer(d)))",
+   "moi": "bang_chung=bool(_MOT_SO_RE.fullmatch(d)))",
    "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_hang_co_p_kem_dau_in_van_viet_dau_phay_thap_phan"
   },
   {

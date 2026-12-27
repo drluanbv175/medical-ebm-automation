@@ -397,8 +397,8 @@
    "ma": "TLD-MOC-HIEU-SO",
    "chot": "[Trích dẫn bản gửi 26/12] mốc không khác biệt của hiệu số chỉ là 0",
    "tep": "tools/ban_nop_g7.py",
-   "cu": "((Decimal(0),) if min(x) < 0 else (Decimal(0), Decimal(1)))",
-   "moi": "(Decimal(0), Decimal(1))",
+   "cu": "hieu = hieu or min(x) < 0\n",
+   "moi": "hieu = hieu or False\n",
    "test": "tests/test_trich_dan_ban_nop_20261226.py::test_moc_khong_khac_biet_cua_hieu_so_la_0"
   },
   {

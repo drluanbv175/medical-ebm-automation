@@ -1493,8 +1493,8 @@
    "ma": "SG-DOC-ANH",
    "chot": "[Đọc vai chữ giới 27/12] chữ thay thế của ảnh không phải câu văn",
    "tep": "tools/doc_gioi_tinh.py",
-   "cu": "r\"!\\[[^\\]\\n]*\\]\"",
-   "moi": "r\"xx!\\[[^\\]\\n]*\\]\"",
+   "cu": "r\"!\\[[^\\n]*\\](?=\\()\"",
+   "moi": "r\"xx!\\[[^\\n]*\\](?=\\()\"",
    "test": "tests/test_doc_gioi_tinh_20261227.py::test_vai_khac_bi_che_con_vai_phan_tich_thi_giu"
   },
   {

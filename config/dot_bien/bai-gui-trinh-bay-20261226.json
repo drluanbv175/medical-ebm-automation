@@ -285,8 +285,8 @@
    "ma": "GTK-CAU",
    "chot": "[Giá trị trung tính 26/12] câu mọi độ nhạy cùng phía",
    "tep": "tools/run_g7_auto.py",
-   "cu": "cùng phía với phân tích chính so với {_gia_tri_khong_g7(out_dir)}.\"",
-   "moi": "cùng phía với phân tích chính so với giá trị không có liên quan.\"",
+   "cu": "f\"cùng phía với phân tích chính so với {khong}\"",
+   "moi": "\"cùng phía với phân tích chính so với giá trị không có liên quan\"",
    "test": "tests/test_bai_gui_trinh_bay_20261226.py::test_thu_nghiem_noi_khong_khac_biet_quan_sat_noi_khong_lien_quan"
   },
   {

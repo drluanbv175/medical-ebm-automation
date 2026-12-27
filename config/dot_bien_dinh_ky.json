@@ -6165,8 +6165,8 @@
    "ma": "QE-K17-STROBE19-VE-KHONG",
    "chot": "[bán thực nghiệm] STROBE 19 nhận sai lệch về phía không",
    "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
-   "cu": "r\"về phía (không|giá trị không|null)|\"",
-   "moi": "r\"chưa có cụm này|\"",
+   "cu": "+ DBSL.VE_GIA_TRI_KHONG +",
+   "moi": "+ r\"|chưa có cụm này\" +",
    "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
   },
   {
