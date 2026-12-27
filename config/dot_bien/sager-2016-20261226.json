@@ -869,8 +869,8 @@
    "ma": "SG-G7-TEN-CHUAN",
    "chot": "[SAGER 26/12] tên chuẩn SAGER không phải chữ viết tắt chưa giải nghĩa",
    "tep": "tools/viet_tat_ban_nop.py",
-   "cu": "ROBINS SAGER SPIRIT",
-   "moi": "ROBINS SPIRIT",
+   "cu": "ROBINS SAGER SANRA",
+   "moi": "ROBINS SANRA",
    "test": "tests/test_sager_2016_20261226.py::test_ten_chuan_khong_bi_coi_la_chu_viet_tat_la"
   },
   {
@@ -1493,8 +1493,8 @@
    "ma": "SG-DOC-ANH",
    "chot": "[Đọc vai chữ giới 27/12] chữ thay thế của ảnh không phải câu văn",
    "tep": "tools/doc_gioi_tinh.py",
-   "cu": "r\"!\\[[^\\]\\n]*\\]\"",
-   "moi": "r\"xx!\\[[^\\]\\n]*\\]\"",
+   "cu": "r\"!\\[[^\\n]*\\](?=\\()\"",
+   "moi": "r\"xx!\\[[^\\n]*\\](?=\\()\"",
    "test": "tests/test_doc_gioi_tinh_20261227.py::test_vai_khac_bi_che_con_vai_phan_tich_thi_giu"
   },
   {

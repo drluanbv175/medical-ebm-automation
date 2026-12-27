@@ -132,7 +132,7 @@ def tach_cau(van: str) -> List[str]:
 
 # ───────────────────────────── nhận diện dòng ─────────────────────────────
 _DE_MUC = re.compile(r"^(#{1,6})\s+(.*\S)\s*$")
-_ANH = re.compile(r"^\s*!\[([^\]]*)\]\(([^)\s]+)\)")
+_ANH = re.compile(r"^\s*!\[(.*)\]\(([^()\s]+)\)")
 _CHU_THICH_HINH = re.compile(r"^\s*\*\*(Hình|Biểu đồ|Sơ đồ|Figure)\s", re.IGNORECASE)
 _TEN_BANG = re.compile(r"^\s*\*\*(Bảng|Table)\s", re.IGNORECASE)
 _PHAN_CACH_BANG = re.compile(r"^\s*\|?\s*:?-{3,}")

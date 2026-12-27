@@ -420,8 +420,7 @@ def test_bang_do_luong_phuong_trinh_cau_truc_khong_cat_nhan_giua_tu():
     nc = KBB.NguCanh("cross_sectional", ["Mô hình hài lòng"], bien, [], [],
                      pls={"cau_truc": [{"ma": "GT", "ten": "giao tiếp", "mode": "A", "muc": ["c1", "c2"]}]})
     o1, o2 = (d[1] for d in KBB._khung_pls(nc, 1, "Mô hình hài lòng")[0].dong)
-    assert 80 < len(vua) <= 110 < len(dai) and o1 == vua
-    assert o2.endswith("…") and len(o2) <= 110 and dai.startswith(o2[:-1]) and not dai[len(o2) - 1].isalnum()
+    assert 80 < len(vua) < len(dai) <= 200 and (o1, o2) == (vua, dai)  # 27/12/2026: đủ nguyên câu, không «…»
 
 
 def test_bland_altman_ghi_don_vi_mot_lan_va_nhan_dung_duong(hinh, tmp_path):
@@ -575,7 +574,7 @@ def test_so_do_chu_de_khong_cat_giua_tu():
     dai = "Mô tả trải nghiệm " + "và rào cản tuân thủ điều trị của người bệnh " * 8
     ngan = "Mô tả rào cản tuân thủ điều trị của người bệnh tăng huyết áp mới được kê insulin tại phòng khám"
     goc = [KBB._khung_dinh_tinh(None, 1, t)[1].dac_ta["goc"] for t in (dai, ngan)]
-    assert goc[1] == ngan and goc[0].endswith("…") and dai.startswith(goc[0][:-1] + " ")
+    assert goc[1] == ngan and goc[0] == dai.strip()  # không có ranh giới vế câu ⇒ giữ nguyên câu
 
 
 def test_kaplan_meier_cua_khau_phan_tich_khong_de_chu_len_duong(hinh, tmp_path, monkeypatch):

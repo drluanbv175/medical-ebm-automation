@@ -233,14 +233,21 @@ def test_bang_mot_trung_binh_moi_nguoi_cung_so_chu_so_le():
         "| R0003 | 3 | 12,3333 | −5,7456 đến 30,4123 | chứa 0 |",
         "| R0008 | 3 | 3,0000 | −1,9012 đến 7,9012 | chứa 0 |"]))
     so = re.findall(r"\| (−?[\d,]+) \| (−?[\d,]+) đến (−?[\d,]+) \|", ra)
-    assert len(so) == 2 and {len(x.split(",")[1]) for r in so for x in r} == {1}, ra
+    # 27/12/2026: hiệu số giữ hai chữ số lẻ tới 100, nên cả hai người cùng hai chữ số (trước đó cùng một)
+    assert len(so) == 2 and {len(x.split(",")[1]) for r in so for x in r} == {2}, ra
+    # một người có hiệu từ 100 trở lên (một chữ số lẻ) thì người còn lại theo cùng số chữ số
+    ra = "\n".join(BN._tron_so([
+        "## III. KẾT QUẢ", "", "| Người | Số chu kỳ | Trung bình | KTC 95% | Kết luận |", "|---|---|---|---|---|",
+        "| R0003 | 3 | 112,3333 | −15,7456 đến 240,4123 | chứa 0 |",
+        "| R0008 | 3 | 3,0000 | −1,9012 đến 7,9012 | chứa 0 |"]))
+    assert "| 112,3 | −15,7 đến 240,4 |" in ra and "| 3,0 | −1,9 đến 7,9 |" in ra, ra
 
 
 def test_bang_nhieu_bien_van_lam_tron_theo_tung_hang():
     ra = "\n".join(BN._tron_so([
         "## III. KẾT QUẢ", "", "| Biến | β | KTC 95% | p |", "|---|---|---|---|",
-        "| Tuổi | 12,3333 | −5,7456 đến 30,4123 | 0,2 |", "| Giới | 3,0000 | −1,9012 đến 7,9012 | 0,3 |"]))
-    assert "| 12,3 | −5,7 đến 30,4 |" in ra and "| 3,00 | −1,90 đến 7,90 |" in ra
+        "| Tiểu cầu | 112,3333 | −15,7456 đến 240,4123 | 0,2 |", "| Giới | 3,0000 | −1,9012 đến 7,9012 | 0,3 |"]))
+    assert "| 112,3 | −15,7 đến 240,4 |" in ra and "| 3,00 | −1,90 đến 7,90 |" in ra
 
 
 # ───────────────────────────── ca–thuần tập: chênh lệch tuyệt đối và đơn vị ─────────────────────────────

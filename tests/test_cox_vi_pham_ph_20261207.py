@@ -221,8 +221,9 @@ def test_kiem_dac_ta_song_con_hai_chieu_voi_sap():
 # ───────────────────────────────────────────────────────────────────────────── G7
 def test_g7_chep_hr_theo_thoi_diem_va_rmst(sv):
     s3 = "\n".join(G7._khoi_uoc_luong_g6({"survival": sv}, "G6_analysis_summary.json"))
-    assert "HR thay đổi theo thời gian và RMST" in s3 and "| Thời điểm (phân vị biến cố) | HR | 95% CI |" in s3
-    assert f"γ = {sv['xu_ly_ph']['tt']['tuong_tac_log_t']['he_so']!r}" in s3 and "RMST tới τ = 24.42" in s3
+    assert "HR tại từng thời điểm và RMST" in s3 and "| Phần biến cố đã xảy ra | HR | 95% CI |" in s3
+    assert f"γ = {sv['xu_ly_ph']['tt']['tuong_tac_log_t']['he_so']!r}" in s3 and "RMST tới mốc 24.42⟦2⟧ (" in s3
+    assert G7.kiem_so_trich_g6(s3, json.dumps({"survival": sv})) == [], "mọi số của khối là số nguyên văn của G6"
     loi = G7._khoi_xu_ly_ph_g7({"mo_hinh": "thô", "tt": {"error": "suy biến"}, "rmst": {"error": "τ vượt"}}, "[N]")
     assert sum("[CẦN THỐNG KÊ VIÊN — G6 báo lỗi" in x for x in loi) == 2
 

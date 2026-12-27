@@ -1939,7 +1939,7 @@ class BoChen:
                     i += 1
                 self.bang(bang)
                 continue
-            m_hinh = re.match(r"^\s*!\[([^\]]*)\]\(([^)\s]+)\)\s*$", s)
+            m_hinh = re.match(r"^\s*!\[(.*)\]\(([^()\s]+)\)\s*$", s)
             if m_hinh:
                 self.hinh(m_hinh.group(1), m_hinh.group(2))
                 i += 1

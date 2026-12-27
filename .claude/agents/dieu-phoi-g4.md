@@ -76,6 +76,7 @@ phần thuộc cổng khác thì tra theo tiêu đề; (2) làm bằng công c�
   - `tools/goi_ra_khuon_sap.py` — gói rà khuôn SAP theo thiết kế cho thống kê viên (8 thiết kế + cụm/không kém hơn/ghép cặp; nguyên văn SAP giả lập; ô…
   - `tools/hop_dong_sap.py` — hợp đồng SAP máy đọc G4_SAP_CONTRACT_<mã>.json — bộ đọc SAP duy nhất cho G6/G7, băm vào chứng chỉ khoá
   - `tools/khung_bieu_bang.py` — khung biểu bảng (bảng trống, biểu đồ, sơ đồ) cho «Dự kiến kết quả»
+  - `tools/khung_ho_phan_tich.py` — bảng và hình dự kiến theo họ phân tích đã khai ở SAP §4 và theo loại kết cục (tỷ lệ, số đo, số lần, thời gian): đúng…
   - `tools/run_g4_auto.py` — SAP final + chứng chỉ khoá SAP
 - **G4-T2** Phân tích giữa kỳ, quy tắc dừng, hội đồng theo dõi (SAP §13–§15) *(khi thiết kế can thiệp (RCT))*. Sổ tay: `.claude/agents/an-toan-nghien-cuu.md`. Tiêu chí: không có tiêu chí cổng, xem mục 4b. Tự soát bằng nghề: `phan-tich-thong-ke`. Công cụ:
   - `tools/interim_analysis_calc.py` — máy tính phân tích giữa kỳ (hàm chi tiêu alpha)

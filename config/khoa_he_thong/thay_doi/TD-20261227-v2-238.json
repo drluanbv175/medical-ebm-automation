@@ -1,0 +1,45 @@
+{
+ "ma": "TD-20261227-v2-238",
+ "phien_ban": 2,
+ "luc": "2026-12-27T16:32:56Z",
+ "ly_do": "Sổ đột biến theo mã mới và gương ba agent (thiết kế, phân tích, viết bản thảo) từ repo gốc",
+ "tep": [
+  "config/dot_bien/*.json",
+  "config/dot_bien_dinh_ky.json",
+  ".claude/agents/phan-tich-thong-ke.md",
+  ".claude/agents/thiet-ke-nghien-cuu.md",
+  ".claude/agents/viet-ban-thao.md",
+  "runtime/manifests/agent_source_manifest.csv"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "41b85042533af9def60ae3ed2b6b4fa6217b6ff4"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "ebf000738769263bca71c85c50f02af4ef07e17a"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "8ed372b491232289b2b735bf28e0b187c32221ee"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "103b362237e11868164f189e154e2d73173f6660"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "7952772110164c48809ffe69228401bb7fa96f06"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "bdf23542f3d36fbf8384395a767595cb55c72260"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

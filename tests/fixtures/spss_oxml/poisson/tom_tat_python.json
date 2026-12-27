@@ -1,10 +1,10 @@
 {
   "study": "F2-POISSON",
   "gate": "G6",
-  "generated": "2026-12-08T17:23:55.018134",
-  "data_source": "/var/folders/t_/nspjmxbs4gdb3yw_gwqk533h0000gn/T/f2-dc-n0tfgi7l/exports/F2-POISSON/05_clean_locked/k.csv",
+  "generated": "2026-12-28T02:44:13.503859",
+  "data_source": "/var/folders/t_/nspjmxbs4gdb3yw_gwqk533h0000gn/T/f2-dc-ex9ar764/exports/F2-POISSON/05_clean_locked/k.csv",
   "data_lock": {
-    "manifest": "/var/folders/t_/nspjmxbs4gdb3yw_gwqk533h0000gn/T/f2-dc-n0tfgi7l/exports/F2-POISSON/DATA_LOCK_manifest.json",
+    "manifest": "/var/folders/t_/nspjmxbs4gdb3yw_gwqk533h0000gn/T/f2-dc-ex9ar764/exports/F2-POISSON/DATA_LOCK_manifest.json",
     "locked_dataset_path": "05_clean_locked/k.csv",
     "sha256": "1ca37f2b6c4138739a4efabddd86a6e2069b12b6c9ffc8bd8792f17fe3143aab",
     "sha256_do_luc_chay": "1ca37f2b6c4138739a4efabddd86a6e2069b12b6c9ffc8bd8792f17fe3143aab",
@@ -154,8 +154,9 @@
           "0": "5.95 ± 0.98",
           "1": "6.00 ± 0.92"
         },
-        "p": 0.5384,
-        "test": "Welch's t-test"
+        "p": null,
+        "test": "không kiểm định (bảng mô tả, kế hoạch phân tích không định kiểm định)",
+        "n_thieu": 15
       },
       {
         "variable": "doi_tuong",
@@ -164,8 +165,9 @@
           "0": "1.0: 128(41%); 2.0: 93(30%); 3.0: 57(18%); 4.0: 35(11%)",
           "1": "1.0: 105(39%); 2.0: 82(31%); 3.0: 54(20%); 4.0: 25(9%)"
         },
-        "p": 0.8254,
-        "test": "Chi-square"
+        "p": null,
+        "test": "không kiểm định (bảng mô tả, kế hoạch phân tích không định kiểm định)",
+        "n_thieu": 21
       },
       {
         "variable": "hba1c3",
@@ -174,18 +176,20 @@
           "0": "0.0: 108(35%); 1.0: 102(33%); 2.0: 101(32%)",
           "1": "0.0: 100(37%); 1.0: 90(34%); 2.0: 78(29%)"
         },
-        "p": 0.6623,
-        "test": "Chi-square"
+        "p": null,
+        "test": "không kiểm định (bảng mô tả, kế hoạch phân tích không định kiểm định)",
+        "n_thieu": 21
       },
       {
         "variable": "pk",
         "type": "categorical",
         "gia_tri": {
-          "0": "2.0: 126(40%); 1.0: 115(36%); 3.0: 75(24%)",
+          "0": "1.0: 115(36%); 2.0: 126(40%); 3.0: 75(24%)",
           "1": "1.0: 113(43%); 2.0: 91(34%); 3.0: 61(23%)"
         },
-        "p": 0.2661,
-        "test": "Chi-square"
+        "p": null,
+        "test": "không kiểm định (bảng mô tả, kế hoạch phân tích không định kiểm định)",
+        "n_thieu": 19
       }
     ]
   },
@@ -412,7 +416,8 @@
         "pk_3"
       ]
     },
-    "phan_tan_pearson": 0.7101
+    "phan_tan_pearson": 0.7101,
+    "ten_ty_so": "PR"
   },
   "multiple_imputation": {
     "skipped": true,
@@ -421,6 +426,37 @@
     "n_total": 600,
     "n_complete_case": 527,
     "n_missing_rows": 73,
-    "reason": "đặc tả khai n_imputations = 0 — phân tích CA ĐẦY ĐỦ, không gán đa trị: ước lượng là mô hình ca đầy đủ ở Bảng 4 (527/600 quan sát đủ dữ liệu ở 6 biến phân tích)"
+    "reason": "đặc tả khai n_imputations = 0 — phân tích CA ĐẦY ĐỦ, không gán đa trị: ước lượng là mô hình ca đầy đủ ở Bảng 4 (527/600 quan sát đủ dữ liệu ở 6 biến phân tích)",
+    "ten_ty_so": "PR"
+  },
+  "da_cong_tuyen": {
+    "n": 527,
+    "bien": [
+      {
+        "bien": "pk",
+        "vif": 1.02,
+        "bac_tu_do": 2
+      },
+      {
+        "bien": "tuoi10",
+        "vif": 1.02,
+        "bac_tu_do": 1
+      },
+      {
+        "bien": "doi_tuong",
+        "vif": 1.01,
+        "bac_tu_do": 3
+      },
+      {
+        "bien": "hba1c3",
+        "vif": 1.01,
+        "bac_tu_do": 2
+      },
+      {
+        "bien": "insulin",
+        "vif": 1.01,
+        "bac_tu_do": 1
+      }
+    ]
   }
 }

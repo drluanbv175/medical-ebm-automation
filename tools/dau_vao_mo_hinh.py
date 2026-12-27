@@ -134,6 +134,51 @@ def ma_tran(df: pd.DataFrame, cot: Sequence[str]) -> pd.DataFrame:
     return pd.get_dummies(df[list(dict.fromkeys(cot))], drop_first=True).astype(float)
 
 
+def he_so_vif(X: pd.DataFrame, nhom: dict[str, Sequence[str]] | None = None) -> list[dict[str, Any]]:
+    """Hệ số phóng đại phương sai của từng biến trong ma trận dự báo `X` (không có hằng số), lớn trước.
+
+    Biến một cột: VIF = 1/(1 − R²). Biến phân loại nhiều cột giả (`nhom` = {tên biến: các cột}): GVIF^(1/bậc tự do) của
+    Fox và Monette 1992 (J Am Stat Assoc 87:178–183), so được với cùng ngưỡng của VIF; tính riêng từng cột giả thì kết
+    quả đổi theo mức tham chiếu. Dưới hai biến, hoặc thiếu hạng ⇒ []."""
+    nhom = {str(k): [c for c in v if c in X.columns] for k, v in (nhom or {}).items()}
+    trong = {c for v in nhom.values() for c in v}
+    khoi = [(k, v) for k, v in nhom.items() if v] + [(str(c), [c]) for c in X.columns if c not in trong]
+    if len(khoi) < 2:
+        return []
+    with np.errstate(all="ignore"):
+        R = np.corrcoef(np.asarray(X, float), rowvar=False)
+    tt = {c: i for i, c in enumerate(X.columns)}
+    dau, tong = np.linalg.slogdet(R)
+    if not (np.isfinite(R).all() and dau > 0):
+        return []
+    ra = []
+    for ten, cot in khoi:
+        a = [tt[c] for c in cot]
+        b = [i for i in range(len(R)) if i not in a]
+        log_gvif = np.linalg.slogdet(R[np.ix_(a, a)])[1] + np.linalg.slogdet(R[np.ix_(b, b)])[1] - tong
+        ra.append({"bien": ten, "vif": round(float(np.exp(log_gvif / len(a))), 2), "bac_tu_do": len(a)})
+    return sorted(ra, key=lambda r: -r["vif"])
+
+
+def da_cong_tuyen(df: pd.DataFrame, cot: Sequence[str], can_du: Sequence[str],
+                  nhom: dict[str, Sequence[str]] | None = None, bo_ghep: str | None = None) -> dict[str, Any] | None:
+    """Khối `da_cong_tuyen` của tóm tắt G6 (27/12/2026: SAP khuôn hứa «VIF < 5» mà chưa lượt nào tính): VIF của các biến
+    trong mô hình hiệu chỉnh, trên người có đủ kết cục (`can_du`) và mọi biến. Ghép cặp cá thể ⇒ tính trên chênh lệch
+    với trung bình của bộ, vì mô hình có điều kiện chỉ dùng khác biệt trong bộ. Một biến, thiếu hạng ⇒ None."""
+    cot = [c for c in dict.fromkeys(cot) if c in df.columns and c != bo_ghep]
+    ghep = [bo_ghep] if bo_ghep and bo_ghep in df.columns else []
+    du = df[list(dict.fromkeys([*cot, *(c for c in can_du if c in df.columns), *ghep]))].dropna()
+    if len(cot) < 2 or len(du) <= len(cot) + 1:
+        return None
+    X = ma_tran(du, cot)
+    chu = {c: [t for t in X.columns if str(t).startswith(f"{c}_")] for c in cot if c not in X.columns}
+    nhom = {**chu, **(nhom or {})}
+    if ghep:
+        X = X - X.groupby(du[bo_ghep]).transform("mean")
+    vif = he_so_vif(X, nhom)
+    return {"n": len(du), "bien": vif} if vif else None
+
+
 def loi_thieu_hang_du_lieu(df: pd.DataFrame, cot: Sequence[str], bo_ghep: str | None = None) -> str:
     """Thiếu hạng NGAY TRONG DỮ LIỆU: quan hệ còn đúng trên mọi người có đủ các cột dính líu, nên phân tích ca đầy đủ
     hay gán đa trị đều hỏng ⇒ dừng cả lượt. Quan hệ chỉ xuất hiện vì bỏ người thiếu số liệu ⇒ "" (hàm mô hình ca đầy đủ

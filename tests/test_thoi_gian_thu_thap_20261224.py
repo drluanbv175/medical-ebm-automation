@@ -285,7 +285,7 @@ def _moi_kich_ban():
 @pytest.mark.parametrize("hom_nay", [date(2026, 12, 24), date(2027, 1, 1), date(2027, 3, 31), date(2028, 2, 29)])
 def test_lich_moi_kich_ban_da_dien_ra_vao_ngay_chay(hom_nay):
     kb = _moi_kich_ban()
-    assert len(kb) == 60
+    assert len(kb) == 63
     for ma, k in kb.items():
         moi, lich = TV.lich_da_dien_ra(k, hom_nay)
         assert lich["tu"] <= lich["tuyen_den"] <= lich["den"] < hom_nay, (ma, lich)

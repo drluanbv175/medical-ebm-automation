@@ -1280,6 +1280,15 @@ def test_chu_nhiem_gia_lap_khai_dung_kich_ban_co_phan_nhom():
         GGT.chu_de("kich_ban_moi", {"kich_ban_moi": {}})
 
 
+@pytest.mark.parametrize("ten", sorted(GGT.CHU_DE))
+def test_loi_khai_cua_moi_chu_de_du_hai_muc_tong_quan(ten):
+    """28/12/2026: một chủ đề khai câu tổng quan mà không nói nghiên cứu trước đã xét giới tính tới mức nào; phải chạy
+    trọn vòng 40 phút mới thấy."""
+    k = GGT.CHU_DE[ten]
+    thay = {"B2.5": f"{k['khac_biet_da_biet']}.", "B2.6": f"{k['nghien_cuu_truoc']}."}
+    assert not {"B2.5", "B2.6"} & _dem(_cham(_de_cuong(**thay)), *THIEU)
+
+
 def test_loi_khai_theo_tieu_chuan_loai_cua_chinh_kich_ban():
     kb = copy.deepcopy(GL.KICH_BAN["rct_nhi_phan"])
     chu_de = GGT.chu_de("rct_nhi_phan", GL.KICH_BAN)

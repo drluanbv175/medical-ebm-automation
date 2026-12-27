@@ -745,7 +745,11 @@ def generate(study, topic, design_code, design_primary, reporting_std,
             "OR": "Hồi quy logistic → OR",
             "ARR%": "Hiệu nguy cơ (risk difference) + 95%CI; hiệu chỉnh: hồi quy nhị thức liên kết đồng nhất",
             "NI_PROPORTION": "Hiệu tỷ lệ (risk difference) + 95%CI (Newcombe) so với biên Δ",
-            "MD": "t-test hoặc Mann-Whitney; ANCOVA/hồi quy tuyến tính hiệu chỉnh giá trị nền",
+            # 27/12/2026 (hai đề tài diễn tập có kết cục là số đo): khuôn cũ «t-test hoặc Mann-Whitney; ANCOVA/…» không
+            # nói phân tích chính dùng cách nào và trái estimand G1 «hiệu số trung bình hiệu chỉnh»; bộ máy G6 luôn chạy
+            # hồi quy tuyến tính với các hiệp biến ở §5, hiệu số thô kèm KTC Welch chỉ đặt cạnh.
+            "MD": ("Hồi quy tuyến tính, ước lượng hiệu số trung bình giữa hai nhóm đã hiệu chỉnh các hiệp biến định "
+                   "trước, kèm KTC 95%; hiệu số trung bình thô kèm KTC 95% (Welch) đặt cạnh để đối chiếu"),
         }.get(str(effect_type or "").upper().replace("ARR", "ARR%").replace("%%", "%"), main_method)
 
     # 23/11/2026 (G7 phát hiện G6 lệch SAP bệnh–chứng): khuôn cũ in CỨNG «Conditional logistic regression» cho mọi đề tài
@@ -1028,7 +1032,7 @@ def generate(study, topic, design_code, design_primary, reporting_std,
             *([] if pls_sem else [f"- **Biến độc lập đưa vào:** Không áp dụng — {da_bien_bt}  "] if da_bien_bt else
               ["- **Biến độc lập đưa vào:** [CẦN BÁC SĨ LIỆT KÊ — kèm lý do lâm sàng / DAG]  "]),
             *([] if da_bien_bt else ["- **Phương pháp chọn biến:** Đưa vào toàn bộ (không stepwise)  "]),
-            *([] if pls_sem else ["- **Giả định:** [CẦN kiểm tra PH / normality theo thiết kế]  "]),
+            *([] if pls_sem else [G4Q.dong_khuon_gia_dinh(design_code, main_method, hon_hop)]),
             # 23/11/2026 (G7 phát hiện ở rct_cum: tổn hại 2 biến cố ⇒ rào EPV chặn logistic, bảng đa biến bản thảo để
             # trống): khai TRƯỚC phương pháp khi số biến cố không đủ cho hồi quy — G6 chạy đúng phương pháp này.
             # 23/11/2026: ghép cặp cá thể ⇒ khuôn chỉ có phương pháp có điều kiện (firth_dk)
@@ -1437,10 +1441,16 @@ def _dong_bo_chung_chi(sap: str) -> str:
 
     Giả lập trọn vòng: ô này luôn sinh «[CẦN BÁC SĨ ĐIỀN — từ SAP §2]» ⇒ người điền chép lại §2 bằng lời khác (thêm
     cách đo, thời điểm) và G4-AUTO-13 chặn vì «KQ chính» khác §2 (đề tài định tính). Chép đúng chuỗi §2 (bỏ chú thích
-    điền sẵn); §2 còn ô trống ⇒ giữ nguyên ô [CẦN …] cho người điền. Ô «Phân tích» (quần thể phân tích) không đổi."""
+    điền sẵn); §2 còn ô trống ⇒ giữ nguyên ô [CẦN …] cho người điền. 27/12/2026: ô «Phân tích» chép dòng «Quần thể phân
+    tích CHÍNH» của §4 khi SAP có dòng đó (thử nghiệm ngẫu nhiên) — trước đó người ký phải viết lại điều đã chốt cách
+    đó hai mục; thiết kế khác chỉ có «Phân tích đầy đủ» ở §4 nên ô vẫn chờ người."""
     import placeholder_contract as PC  # noqa: PLC0415
     import quyet_dinh_da_chot as QD  # noqa: PLC0415 — mẫu chú thích điền sẵn dùng chung
 
+    qt = re.search(r"^- \*\*Quần thể phân tích CHÍNH:\*\*\s*([^\n]+?)\s*$", sap, re.M)
+    qt_cau = HD._quan_the_chinh_bai_bao(QD.GHI_CHU_DIEN_SAN_RE.sub("", qt.group(1))) if qt else ""
+    if qt_cau:
+        sap = sap.replace("║ Phân tích : [CẦN BÁC SĨ ĐIỀN — quần thể phân tích]        ║", f"║ Phân tích : {qt_cau} ║", 1)
     m = re.search(r"^- \*\*Kết cục chính:\*\*\s*([^\n]+?)\s*$", sap, re.M)
     if not m:
         return sap
@@ -1450,15 +1460,18 @@ def _dong_bo_chung_chi(sap: str) -> str:
     return sap.replace("║ KQ chính  : [CẦN BÁC SĨ ĐIỀN — từ SAP §2]                 ║", f"║ KQ chính  : {kc} ║", 1)
 
 
-#: Cách phân tích một kết cục phụ theo kiểu biến của ma trận G3 — (đề tài so sánh nhóm, đề tài mô tả)
+#: Cách phân tích một kết cục phụ theo kiểu biến của ma trận G3 — (đề tài so sánh nhóm, đề tài mô tả). Thước đo gọi tên
+#: ở đây là thước đo đặc tả G6 phải tính (`hop_dong_sap.kiem_thuoc_do_phu_sap`)
 _CACH_PHU = {
-    "nhi_phan": ("tỷ lệ từng nhóm, tỷ số nguy cơ và hiệu số tỷ lệ kèm KTC 95%", "tỷ lệ kèm KTC 95%"),
+    "nhi_phan": ("tỷ lệ từng nhóm, hiệu số nguy cơ thô và tỷ số nguy cơ (RR) kèm KTC 95%, RR", "tỷ lệ kèm KTC 95%"),
     "lien_tuc": ("trung bình từng nhóm, hiệu số trung bình kèm KTC 95%", "trung bình (độ lệch chuẩn) hoặc trung vị (tứ "
                  "phân vị)"),
     "dem": ("tần suất từng nhóm, tỷ số tỷ suất kèm KTC 95%", "trung vị (tứ phân vị)"),
     "thoi_gian_den_su_kien": ("đường Kaplan–Meier, tỷ số hazard kèm KTC 95%", "đường Kaplan–Meier"),
 }
 _CACH_PHU_KHAC = ("phân bố theo mức ở từng nhóm", "phân bố theo mức kèm tỷ lệ")
+#: bệnh–chứng không ước lượng được nguy cơ nên không có RR, hiệu số nguy cơ
+_CACH_PHU_BENH_CHUNG = {"nhi_phan": "tỷ lệ từng nhóm, tỷ số chênh (OR) kèm KTC 95%, OR"}
 
 
 def _dong_ket_cuc_phu(ten: str, dc, design_code, bien_the: bool) -> str:
@@ -1475,11 +1488,12 @@ def _dong_ket_cuc_phu(ten: str, dc, design_code, bien_the: bool) -> str:
     cach = dc["cach"]
     if not cach:
         o = 0 if design_code in ("rct", "cohort", "case_control") and not bien_the else 1
-        cach = "; ".join(dict.fromkeys(_CACH_PHU.get(k, _CACH_PHU_KHAC)[o] for _, k in dc["bien"]))
+        rieng = _CACH_PHU_BENH_CHUNG if design_code == "case_control" and o == 0 else {}
+        cach = "; ".join(dict.fromkeys(rieng.get(k) or _CACH_PHU.get(k, _CACH_PHU_KHAC)[o] for _, k in dc["bien"]))
         if bien_the:
             cach += ", theo khung phân tích của §4"
         elif o == 0:
-            cach += ", hiệu chỉnh cùng hiệp biến với phân tích chính"
+            cach += (" " if cach.endswith((" RR", " OR")) else ", ") + "hiệu chỉnh cùng hiệp biến với phân tích chính"
     return f"{ten}" + (f" — biến {', '.join(thieu)}" if thieu else "") + f"; phân tích: {cach}; diễn giải thăm dò"
 
 

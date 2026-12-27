@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261227-v2-247",
+ "phien_ban": 2,
+ "luc": "2026-12-27T18:55:58Z",
+ "ly_do": "Ghép PR 798 với PR 800: bộ sinh bộ nghề của agent cổng liệt kê thêm công cụ khung bảng theo họ phân tích ở G1 và G4; sinh lại hai tệp và bản kê agent",
+ "tep": [
+  ".claude/agents/dieu-phoi-g1.md",
+  ".claude/agents/dieu-phoi-g4.md",
+  "runtime/manifests/agent_source_manifest.csv"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "bb35dd81c2a35392f887ee637ea7a81127c2e499"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

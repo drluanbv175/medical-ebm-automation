@@ -125,8 +125,8 @@
    "ma": "CBC-G7-TIEU-DE",
    "chot": "[Ca bắt chéo 24/12] tiêu đề phân tích ghi n trần",
    "tep": "tools/run_g7_auto.py",
-   "cu": "    return (f\"{_so_g6(tu['n_nguoi'])} {_mot_dong(tu['nguoi'])}, {_so_g6(tu['n_dong'])} {_mot_dong(tu['dong'])}\" if tu\n            else _so_g6(tt[\"n_total\"]))",
-   "moi": "    return _so_g6(tt[\"n_total\"])",
+   "cu": "    if tu:\n        return f\"{_so_g6(tu['n_nguoi'])} {_mot_dong(tu['nguoi'])}, {_so_g6(tu['n_dong'])} {_mot_dong(tu['dong'])}\"",
+   "moi": "    if False:\n        return \"\"",
    "test": "tests/test_ca_bat_cheo_dem_nguoi_20261224.py::test_ket_qua_noi_so_nguoi_benh_kem_so_cua_so"
   },
   {

@@ -237,8 +237,8 @@
    "ma": "NK-NOI-DOAN-DAU",
    "chot": "[Tệp nộp kèm bài 25/12] nơi báo cáo chỉ đoạn khớp đầu tiên, không phải đoạn đủ yếu tố",
    "tep": "tools/tieu_chi_ban_thao.py",
-   "cu": "        tot = max(ung, key=lambda u: (len(u[0] & con), u[1], u[2], -u[3]))",
-   "moi": "        tot = max(ung, key=lambda u: (bool(u[0] & con), -u[3]))",
+   "cu": "        tot = max(ung, key=lambda u: (bool(u[1] & con), u[0], len(u[1] & con), u[2], u[3], -u[4]))",
+   "moi": "        tot = max(ung, key=lambda u: (bool(u[1] & con), u[0], -u[4]))",
    "test": "tests/test_tep_nop_kem_20261225.py::test_noi_bao_cao_chi_doan_co_nhieu_yeu_to_nhat"
   },
   {

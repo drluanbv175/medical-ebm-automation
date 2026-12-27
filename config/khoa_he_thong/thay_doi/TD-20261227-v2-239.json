@@ -1,0 +1,24 @@
+{
+ "ma": "TD-20261227-v2-239",
+ "phien_ban": 2,
+ "luc": "2026-12-27T16:59:15Z",
+ "ly_do": "Bản gửi tạp chí của bài sống còn: câu số người có biến cố của từng nhóm ở Tóm tắt đi qua tự kiểm số rồi mới đổi dấu in; kết cục phụ nhị phân chỉ báo một thước đo dù kết cục chính là số đo hay thời gian đến biến cố; tên phân tích và tên hình không nói hai lần",
+ "tep": [
+  "tools/ban_nop_g7.py",
+  "tools/bang_hinh_ban_nop.py",
+  "tools/gia_lap_bien_the_kho.py",
+  "tools/run_g7_auto.py",
+  "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "f97d5b823fed3a04f2a2a110e60c0b0c8907672b"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

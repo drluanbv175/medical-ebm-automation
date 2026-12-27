@@ -489,7 +489,8 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     `_sinh_sinh_thai`. di_truyen (17/12/2026, loại 12/23): liên quan di truyền — mỗi dòng MỘT người, kiểu gen rút
     theo tần số của nhóm ca và nhóm chứng, xem `_sinh_di_truyen`. giai_thua (17/12/2026, loại 13/23): thử nghiệm
     giai thừa 2 × 2 — mỗi dòng MỘT người, hai yếu tố phân bổ ngẫu nhiên 1:1:1:1, kết cục liên tục có giá trị nền, xem
-    `_sinh_giai_thua`."""
+    `_sinh_giai_thua`. so_do (27/12/2026): thử nghiệm song song hoặc thuần tập có kết cục là SỐ ĐO kèm giá trị nền, mỗi
+    dòng MỘT người, xem `_sinh_so_do`."""
     p0 = float(g3.get("p0") or 0.3)
     eff = float(g3.get("effect_size") or 1.0)
     if bien_the.get("khong_kem") and kc and pn:
@@ -545,6 +546,9 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     gtt = bien_the.get("giai_thua")
     if gtt:  # 17/12/2026 (loại 13/23): mỗi dòng một NGƯỜI — hai yếu tố 0/1 cân bằng 1:1:1:1, giá trị nền, kết cục
         _sinh_giai_thua(rows, gtt, rng)
+    sdo = bien_the.get("so_do")
+    if sdo and pn:  # 27/12/2026: hai nhóm, kết cục là số đo có giá trị nền
+        _sinh_so_do(rows, sdo, pn, rng)
     dx = bien_the.get("diem_xu_huong")
     if dx:
         _sinh_diem_xu_huong(rows, dx, rng)
@@ -566,14 +570,23 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     sc = bien_the.get("song_con")
     if sc and pn:
         toi_da = float(sc.get("toi_da") or 36)
-        p_ev = float(g3.get("p_event") or 0.1)
+        p_ev = float(sc.get("p_nen") or g3.get("p_event") or 0.1)
         lam0 = -math.log(1 - p_ev) / toi_da
+        md, ph = sc.get("mat_dau"), sc.get("phu")
         for r in rows:
             lam = lam0 * (eff if r.get(pn) else 1.0)
             t = rng.expovariate(lam)
-            c = rng.uniform(6, toi_da)
-            r[sc["thoi_gian"]] = round(min(t, c), 1)
+            # 27/12/2026: thử nghiệm theo dõi mọi người cùng một hạn ⇒ kiểm duyệt ở tháng cuối, chỉ người mất dấu ra
+            # sớm; hồ sơ hồi cứu (không khai `mat_dau`) giữ cách rút cũ
+            roi = bool(md) and bool(_bern(rng, float(md["ty_le"])))
+            c = (rng.uniform(0.5, toi_da) if roi else toi_da) if md else rng.uniform(6, toi_da)
+            r[sc["thoi_gian"]] = max(0.1, round(min(t, c), 1)) if md else round(min(t, c), 1)
             r[sc["bien_co"]] = int(t <= c)
+            if md:
+                r[md["co"]] = int(roi and t > c)
+            if ph:  # kết cục phụ hai mức ở tháng cuối, theo việc biến cố đã xảy ra hay chưa; mất dấu thì không có số đo
+                r[ph["cot"]] = None if md and r[md["co"]] else _bern(
+                    rng, float(ph["sau_bien_co" if r[sc["bien_co"]] else "con_lai"]))
     kt = bien_the.get("kinh_te")
     if kt and kc and pn:  # chi phí 6 tháng: nền + chi phí chương trình (nhánh can thiệp) − tiết kiệm khi đạt kiểm soát
         for r in rows:
@@ -994,6 +1007,45 @@ def _sinh_giai_thua(rows: List[Dict[str, Any]], gt: Mapping[str, Any], rng: rand
         r[cn] = int(round(x0))
         y = float(gt["kq_tb"]) + rho * (r[cn] - nen_tb) + ba * a + bb * b + bab * a * b + rng.gauss(0, sd_du)
         r[ck] = int(min(max(round(y), lo_k), hi_k))
+
+
+def _sinh_so_do(rows: List[Dict[str, Any]], sd: Mapping[str, Any], pn: str, rng: random.Random) -> None:
+    """Dữ liệu MÔ PHỎNG cho kết cục là SỐ ĐO có giá trị nền, so hai nhóm (27/12/2026). Sửa tại chỗ, mỗi dòng MỘT người;
+    nhóm `pn` đã sinh theo thiết kế (1:1 ở thử nghiệm, theo tỷ lệ phơi nhiễm ở thuần tập).
+
+    Giá trị nền X = `nen["tb"]` + Σ a·(h − mốc) + N(0, `nen["sd"]`), cắt cụt trong `nen["khoang"]` bằng rút lại (không
+    dồn ở biên); `nen["theo"]` = {biến: (a, mốc)} có thể chứa cả biến nhóm khi hai nhóm của thuần tập khác nhau từ đầu.
+    Kết cục Y = `kq["tb"]` + Σ b·(h − mốc) + `kq["hieu"]`·nhóm + N(0, `kq["sd_du"]`), h gồm cả X — đúng mô hình hồi quy
+    tuyến tính hiệu chỉnh giá trị nền mà khâu phân tích ước lượng. Làm tròn `so_le` chữ số thập phân, ép vào khoảng.
+    `khoang_cach` (tuỳ chọn): số tháng giữa hai lần đo. `mat_dau` (tuỳ chọn): {"co": cột cờ, "ty_le"} — cờ 0 thì ô kết
+    cục để trống như người không quay lại đo. Không dùng lâm sàng."""
+    le = int(sd.get("so_le") or 0)
+
+    def tron(x: float) -> Any:
+        return int(round(x)) if le == 0 else round(x, le)
+
+    def cong(theo: Mapping[str, Sequence[float]], r: Mapping[str, Any]) -> float:
+        return sum(float(b) * (float(r[h]) - float(moc)) for h, (b, moc) in theo.items())
+
+    nen, kq, kc, md = sd["nen"], sd["kq"], sd.get("khoang_cach"), sd.get("mat_dau")
+    lo_n, hi_n = (float(x) for x in nen["khoang"])
+    lo_k, hi_k = (float(x) for x in kq["khoang"])
+    for r in rows:
+        tam = float(nen["tb"]) + cong(nen.get("theo") or {}, r)
+        x0 = rng.gauss(tam, float(nen["sd"]))
+        while not lo_n <= x0 <= hi_n:
+            x0 = rng.gauss(tam, float(nen["sd"]))
+        r[nen["cot"]] = tron(x0)
+        y = (float(kq["tb"]) + cong(kq.get("theo") or {}, r) + float(kq["hieu"]) * (1 if r[pn] else 0)
+             + rng.gauss(0, float(kq["sd_du"])))
+        r[kq["cot"]] = tron(min(max(y, lo_k), hi_k))
+        if kc:
+            lo, hi = (int(x) for x in kc["khoang"])
+            r[kc["cot"]] = min(max(int(round(rng.gauss(float(kc["tb"]), float(kc["sd"])))), lo), hi)
+        if md:
+            r[md["co"]] = 1 - _bern(rng, float(md["ty_le"]))
+            if not r[md["co"]]:
+                r[kq["cot"]] = None
 
 
 def _sinh_diem_xu_huong(rows: List[Dict[str, Any]], dx: Mapping[str, Any], rng: random.Random) -> None:
@@ -3085,11 +3137,12 @@ class TronVong:
                             bien_so: Mapping[str, Any]) -> List[Dict[str, Any]]:
         """Phân tích vai «phu» cho mỗi kết cục phụ SAP §2 gọi tên biến mà `ds` chưa tính (23/12/2026): cùng phép so
         sánh, hiệp biến, cụm và bộ lọc của phân tích chính. `sap` là hợp đồng SAP hoặc văn bản §2. Phân tích chính không
-        thuộc loại so sánh hai nhóm thường, hoặc kiểu biến chưa có mô hình tương ứng ⇒ không tự thêm: `kiem_dac_ta` báo
-        thiếu, người soạn đặc tả khai."""
+        so sánh hai nhóm bằng mô hình thường hoặc Cox, hoặc kiểu biến chưa có mô hình tương ứng ⇒ không tự thêm:
+        `kiem_dac_ta` báo thiếu, người soạn đặc tả khai."""
         import hop_dong_sap as HD  # noqa: PLC0415
 
-        if not (ts_chinh.get("outcome") and ts_chinh.get("group")) or ts_chinh.get("loai_dac_thu"):
+        co_ket_cuc = ts_chinh.get("outcome") or (ts_chinh.get("time") and ts_chinh.get("event"))
+        if not (co_ket_cuc and ts_chinh.get("group")) or ts_chinh.get("loai_dac_thu"):
             return []
         khai = {str(b[0]) for b in bien_so.get("bo_bien") or ()}
         kieu = {str(d[3]): str(d[4]) for d in bien_so.get("ma_tran") or ()}
@@ -3103,6 +3156,8 @@ class TronVong:
                 loai = cls._LOAI_KC_PHU.get(kieu.get(bien, ""))
                 if bien not in khai or loai is None:
                     continue
+                if loai == "binary":  # SAP §2 hứa RR thì chạy Poisson phương sai vững, hứa OR thì logistic
+                    loai = next(iter(HD.thuoc_do_phu(dong)[1]), loai)
                 ra.append({"id": f"KP_{bien}", "vai": "phu", "sap_muc": "§2", "sap_neo": ten, "mo_ta": ten,
                            "tham_so": {"outcome": bien, "outcome_type": loai,
                                        **{k: ts_chinh[k] for k in mang if ts_chinh.get(k)}}})
@@ -4370,7 +4425,7 @@ class TronVong:
             nc = (tom.get("kaplan_meier") or {}).get("nguy_co_tich_luy") or {}
             if nc.get("hieu"):  # nguy cơ tuyệt đối đi cùng HR ở Tóm tắt và Bàn luận (STROBE 16c)
                 pt = [self._so_vn(100 * v["nguy_co"], 1) for v in nc["groups"].values()]
-                h = [self._so_vn(100 * x, 1) for x in (nc["hieu"]["uoc_luong"], *nc["hieu"]["CI_95"])]
+                h = [G7.hien_so_g6(f"{x!r}⟦h⟧") for x in (nc["hieu"]["uoc_luong"], *nc["hieu"]["CI_95"])]
                 gt.update({"nc_moc": nc["moc"], "nc_0": pt[0], "nc_1": pt[1], "nc_hieu": h[0], "nc_duoi": h[1],
                            "nc_tren": h[2]})
         if tom.get("loai_dac_thu") == "canh_tranh":
@@ -4886,7 +4941,7 @@ class TronVong:
         import run_g7_auto as G7A  # noqa: PLC0415
 
         hs = self.kb.get("ho_so_tron_vong") or {}
-        tg, dt = hs.get("tac_gia_G7") or {}, hs.get("dac_ta_G10") or {}
+        tg, dt = self._tac_gia_g7(), hs.get("dac_ta_G10") or {}
         meta = self._meta()
         g7 = meta.setdefault("gate_params", {}).setdefault("G7", {})
         ghi: Dict[str, str] = {}
@@ -5196,11 +5251,25 @@ class TronVong:
                            "so sánh — dưới 10 thử nghiệm mỗi so sánh nên không kiểm bằng biểu đồ phễu nhưng tìm kiếm "
                            "gồm cả sổ đăng ký thử nghiệm, và PICO của mọi thử nghiệm khớp câu hỏi đã khoá")
 
+    def _mien_dong_thuan(self) -> bool:
+        """Đề tài khai xin miễn phiếu đồng thuận ở G2 (dữ liệu thứ cấp, không tiếp xúc người bệnh)."""
+        return _gp(self._meta(), "G2").get("icf_waiver_requested") is True
+
+    def _tac_gia_g7(self) -> Dict[str, Any]:
+        """Khai báo của tác giả ở kịch bản. Đề tài miễn phiếu đồng thuận không có «cam kết bảo mật với người tham gia»
+        để viện dẫn: lý do không chia sẻ là phạm vi Hội đồng Đạo đức cho dùng hồ sơ (27/12/2026)."""
+        tg = dict((self.kb.get("ho_so_tron_vong") or {}).get("tac_gia_G7") or {})
+        if self._mien_dong_thuan() and tg.get("data_sharing_statement"):
+            tg["data_sharing_statement"] = tg["data_sharing_statement"].replace(*CHIA_SE_HOI_CUU)
+        return tg
+
     def _loi_cam_on_theo_thiet_ke(self) -> List[Tuple[str, str]]:
         """Lời cảm ơn của thiết kế KHÔNG có người bệnh tham gia (25/12/2026: bài gộp mạng lưới, ngẫu nhiên Mendel, sinh
-        thái và Delphi từng cảm ơn «người bệnh đã tham gia»); thiết kế khác dùng câu chung."""
+        thái và Delphi từng cảm ơn «người bệnh đã tham gia»); thiết kế khác dùng câu chung. 27/12/2026: đề tài hồi cứu
+        được miễn phiếu đồng thuận cũng không có ai «tham gia», bài chỉ dùng hồ sơ có sẵn."""
         ma = str((_gp(self._meta(), "G1").get("bien_the_thiet_ke") or {}).get("ma") or "")
-        cau = LOI_CAM_ON_THEO_THIET_KE.get(ma) or LOI_CAM_ON_THEO_THIET_KE.get(self.thiet_ke)
+        cau = LOI_CAM_ON_THEO_THIET_KE.get(ma) or LOI_CAM_ON_THEO_THIET_KE.get(self.thiet_ke) or (
+            LOI_CAM_ON_HOI_CUU if self._mien_dong_thuan() else "")
         return [(r"ho tro ky thuat", f"{cau}; nghiên cứu không nhận tài trợ bên ngoài")] if cau else []
 
     def _ban_nop_tac_gia(self, khai: Any, gt: Mapping[str, Any], van: str) -> Any:
@@ -5223,7 +5292,7 @@ class TronVong:
 
     def g7(self) -> None:
         hs = self.kb.get("ho_so_tron_vong") or {}
-        tg = hs.get("tac_gia_G7") or {}
+        tg = self._tac_gia_g7()
         tap_chi = tg.get("target_journal") or "Tạp chí Y học Việt Nam"
         self._cau_phan_dinh_tinh_hon_hop()  # đề tài hỗn hợp: cấu phần định tính sau khi khoá phân tích định lượng
         self._khai_truoc_ban_thao()
@@ -5491,7 +5560,7 @@ Kết luận tổng thể: {ket_luan}
         d = _doc_json(p)
         if not d:
             return
-        tg = (self.kb.get("ho_so_tron_vong") or {}).get("tac_gia_G7") or {}
+        tg = self._tac_gia_g7()
         nay, luc = self.hom_nay.isoformat(), GL._bay_gio()
         vai = {"AUTHOR-01": ["Conceptualization", "Investigation", "Writing - original draft"],
                "AUTHOR-02": ["Formal analysis", "Methodology", "Writing - review & editing"]}
@@ -6089,6 +6158,10 @@ LOI_CAM_ON_THEO_THIET_KE: Dict[str, str] = {
     "ecological": "Cảm ơn các đơn vị đã cung cấp số liệu tổng hợp theo địa bàn",
     "consensus_delphi": "Cảm ơn các chuyên gia đã tham gia những vòng khảo sát",
 }
+#: đề tài hồi cứu được miễn phiếu đồng thuận: chỉ dùng hồ sơ có sẵn (27/12/2026)
+LOI_CAM_ON_HOI_CUU = "Cảm ơn nhân viên Khoa Khám bệnh đã hỗ trợ trích dữ liệu từ hồ sơ khám bệnh"
+CHIA_SE_HOI_CUU = ("theo cam kết bảo mật với người tham gia",
+                   "vì Hội đồng Đạo đức chỉ cho dùng hồ sơ khám bệnh trong phạm vi nghiên cứu này")
 
 
 # Câu trả lời CHUNG của các vai (thông tin hành chính, không PII thật): mẫu nhãn đã bỏ dấu → giá trị.

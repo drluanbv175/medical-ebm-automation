@@ -118,6 +118,13 @@ CHAN_THUC = {f"{t}_chan_thuc": f"{t}_chan_thuc" for t in ("rct", "cross_sectiona
                                                           "diagnostic", "prediction", "sr_ma", "qualitative")}
 
 
+# 27/12/2026 — kết cục chính là SỐ ĐO có giá trị nền: thử nghiệm song song (huyết áp tâm thu, có người mất dấu nên gán
+# đa trị) và thuần tập (T-score hai lần đo, chưa thấy khác biệt); thử nghiệm song song có kết cục chính là THỜI GIAN ĐẾN
+# BIẾN CỐ (ngừng thuốc hạ áp, Cox). Chưa có trong ma trận của workflow gia-lap-16 vì đổi workflow là việc của bác sĩ;
+# phán được tại máy bằng `--kich-ban`. Vào ma trận thì chuyển sang KICH_BAN.
+NGOAI_MA_TRAN = {"rct_so_do": "rct_so_do", "cohort_so_do": "thuan_tap_so_do", "rct_song_con": "rct_song_con"}
+
+
 def kiem_chuan_bao_cao(j: Dict[str, Any]) -> List[str]:
     """Lý do trượt về chuẩn báo cáo theo mục (K18) của bản thảo G7 và báo cáo tổng hợp nghiệm thu.
 
@@ -282,7 +289,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--kich-ban", nargs="*", help="tên nút (vd rct cohort); mặc định cả 16")
     ap.add_argument("--chan-thuc", action="store_true", help="phán 8 kịch bản chân thực thay cho 16 kịch bản")
     a = ap.parse_args(argv)
-    bang = CHAN_THUC if a.chan_thuc else {**KICH_BAN, **CHAN_THUC}
+    bang = CHAN_THUC if a.chan_thuc else {**KICH_BAN, **CHAN_THUC, **NGOAI_MA_TRAN}
     ten = a.kich_ban or list(CHAN_THUC if a.chan_thuc else KICH_BAN)
     la = [t for t in ten if t not in bang]
     if la:

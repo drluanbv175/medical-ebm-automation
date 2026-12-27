@@ -587,7 +587,8 @@ def test_khung_tac_hai_bon_nhom_dat_k17_muc_19_va_18b():
     assert [d[0] for d in at[0].dong][-2:] == ["Biến cố bất lợi nghiêm trọng", "Ngừng can thiệp do biến cố bất lợi"]
     assert any("tư thế" in d[0] for d in at[0].dong) and all(len(d) == 5 for d in at[0].dong)
     chu = " ".join(at[0].ghi_chu)
-    assert "tin nhắn nhắc uống thuốc (yếu tố A)" in chu and "tự đo huyết áp tại nhà (yếu tố B)" in chu
+    assert "yếu tố A (tin nhắn nhắc uống thuốc)" in chu and "yếu tố B (tự đo huyết áp tại nhà)" in chu
+    assert "(yếu tố A)" not in chu  # 27/12/2026: vai của ma trận từng in lặp trong ngoặc
     for ma in ("19", "18b"):
         for yt in TCC._CONSORT_GIAI_THUA[ma][3]:
             assert re.search(yt.mau, chu, re.IGNORECASE), (ma, yt.ten)

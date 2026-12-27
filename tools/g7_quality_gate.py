@@ -1631,9 +1631,16 @@ KHONG_AP_DUNG = "khong_ap_dung"  # thước đo ước lượng (tỷ lệ, trun
 # viên (G6), bộ chấm không tự suy.
 GIA_THUYET_BIEN = frozenset({"non_inferiority", "equivalence"})
 _PHAN_QUYET_BIEN = re.compile(r"khong\s+kem\s+hon|tuong\s+duong|non.?inferior|equivalen")
+# 27/12/2026 (diễn tập thuần tập có kết cục là số đo): «chưa thấy khác biệt», «không thấy liên quan» là cách viết thường
+# gặp nhất mà luật không nhận nên chặn oan. Chiều ngược lại, «không ghi nhận biến cố bất lợi» nói về an toàn, không phải
+# lời thừa nhận kết cục chính không khác nhau.
 _THUA_NHAN_KHONG_Y_NGHIA = re.compile(
-    r"khong\s+(?:co\s+)?(?:khac\s+biet|y\s+nghia|lien\s+quan|cai\s+thien)|khong\s+(?:cho\s+thay|ghi\s+nhan|tim\s+thay)"
-    r"|chua\s+(?:cho\s+thay|du\s+bang\s+chung|ghi\s+nhan)|\bno\s+(?:significant|statistically|evidence)"
+    r"khong\s+(?:co\s+)?(?:khac\s+biet|y\s+nghia|lien\s+quan|cai\s+thien)"
+    r"|(?:khong|chua)\s+(?:cho\s+thay|ghi\s+nhan|tim\s+thay)"
+    r"(?!\s+(?:duoc\s+|them\s+|co\s+)?(?:bien\s+co|tac\s+dung\s+(?:phu|khong)|tai\s+bien|(?:ca\s+)?tu\s+vong))"
+    r"|(?:khong|chua)\s+(?:nhan\s+|phat\s+hien\s+)?thay\s+(?:co\s+)?(?:su\s+|moi\s+|muc\s+)?"
+    r"(?:khac\s+(?:biet|nhau)|chenh|lien\s+quan|cai\s+thien|hieu\s+qua|loi\s+ich|bang\s+chung)"
+    r"|chua\s+du\s+bang\s+chung|\bno\s+(?:significant|statistically|evidence)"
     r"|\bdid\s+not\b|\bwas\s+not\b|\bwere\s+not\b|\bnot\s+(?:significant|associated)")
 
 
@@ -2378,6 +2385,8 @@ def _word_lac_hau(out_dir: Path, study: str, text: str) -> str:
     if khop is None:
         return ""
     if khop:
+        if hinh := BN.hinh_khong_vao_word(out_dir, study):
+            return f"{len(hinh)} hình không vào được bản Word, chỗ đó còn là chữ; dòng đầu: «{hinh[0][:120]}»"
         con = BN.chu_cua_he_ban_nop(out_dir, study)
         if con is None:
             return "chưa soát được chữ nội bộ của hệ trong bản nộp (dựng bản sạch lỗi)"

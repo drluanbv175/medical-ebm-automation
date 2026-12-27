@@ -699,7 +699,7 @@ def test_loi_cam_on_theo_thiet_ke():
     import types
 
     def cau(ma, thiet_ke):
-        tv = types.SimpleNamespace(thiet_ke=thiet_ke,
+        tv = types.SimpleNamespace(thiet_ke=thiet_ke, _mien_dong_thuan=lambda: False,
                                    _meta=lambda: {"gate_params": {"G1": {"bien_the_thiet_ke": {"ma": ma}}}})
         return "".join(v for _m, v in GL.TronVong._loi_cam_on_theo_thiet_ke(tv))
 

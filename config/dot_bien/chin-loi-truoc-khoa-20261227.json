@@ -1,0 +1,149 @@
+{
+ "ghi_chu": "Chín lỗi đã ghi sẵn, sửa trước khi khoá hệ thống (tests/test_chin_loi_truoc_khoa_20261227.py)",
+ "dot_bien": [
+  {
+   "ma": "CL1-TEN-RR",
+   "chot": "thử nghiệm và thuần tập gọi tỷ số Poisson vững là PR",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "return \"RR\" if design_code in THIET_KE_NGUY_CO_TICH_LUY else \"PR\"",
+   "moi": "return \"PR\"",
+   "test": "tests/test_chin_loi_truoc_khoa_20261227.py::test_ten_ty_so_theo_thiet_ke"
+  },
+  {
+   "ma": "CL1-DOC-KHOA",
+   "chot": "nơi in không đọc tên tỷ số mà bộ máy ghi",
+   "tep": "tools/dien_giai_ket_qua.py",
+   "cu": "return str((kq.get(\"ten_ty_so\") if isinstance(kq, Mapping) else None) or \"PR\")",
+   "moi": "return \"PR\"",
+   "test": "tests/test_chin_loi_truoc_khoa_20261227.py::test_ban_thao_goi_rr_o_moi_bang_cua_thu_nghiem"
+  },
+  {
+   "ma": "CL1-HANG-DON-BIEN",
+   "chot": "bảng gộp đơn biến của bản thảo in PR cho thử nghiệm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "(\"poisson_pr\", \"PR_adj\", ten_ty_so(tt.get(\"poisson_pr\")))",
+   "moi": "(\"poisson_pr\", \"PR_adj\", \"PR\")",
+   "test": "tests/test_chin_loi_truoc_khoa_20261227.py::test_ban_thao_goi_rr_o_moi_bang_cua_thu_nghiem"
+  },
+  {
+   "ma": "CL1-BANG-THO",
+   "chot": "bảng tỷ số thô của gán đa trị in PR cho thử nghiệm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "ten_do = ten_ty_so(mi) if do == \"PR\" else do",
+   "moi": "ten_do = do",
+   "test": "tests/test_chin_loi_truoc_khoa_20261227.py::test_ban_thao_goi_rr_o_moi_bang_cua_thu_nghiem"
+  },
+  {
+   "ma": "CL1-UOC-LUONG",
+   "chot": "câu ước lượng in PR cho thử nghiệm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "ten = ten_ty_so(mh) if ten == \"PR\" else ten",
+   "moi": "ten = str(ten)",
+   "test": "tests/test_chin_loi_truoc_khoa_20261227.py::test_ban_thao_goi_rr_o_moi_bang_cua_thu_nghiem"
+  },
+  {
+   "ma": "CL1-CHI-MUC",
+   "chot": "chỉ mục phân tích không mang tên tỷ số tới nơi in",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "                    ra[nhan][\"ten_ty_so\"] = ten_ty_so(mv)\n",
+   "moi": "                    pass\n",
+   "test": "tests/test_chin_loi_truoc_khoa_20261227.py::test_chi_muc_g6_mang_ten_toi_noi_in"
+  },
+  {
+   "ma": "CL1-CHI-MUC-MI",
+   "chot": "chỉ mục của gán đa trị không mang tên tỷ số",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "**({\"ten_ty_so\": ten_ty_so(mi)} if mi.get(\"ten_ty_so\") else {}),",
+   "moi": "**({} if mi.get(\"ten_ty_so\") else {}),",
+   "test": "tests/test_chin_loi_truoc_khoa_20261227.py::test_chi_muc_g6_mang_ten_toi_noi_in"
+  },
+  {
+   "ma": "CL1-DOI-CHIEU-R",
+   "chot": "bảng đối chiếu R in PR cho thử nghiệm",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "        do = ten_ty_so(pr)\n",
+   "moi": "        do = \"PR\"\n",
+   "test": "tests/test_chin_loi_truoc_khoa_20261227.py::test_bang_doi_chieu_r_dung_ten_rr"
+  },
+  {
+   "ma": "CL3-CHART",
+   "chot": "tên chuẩn CHART bị báo là chữ viết tắt chưa giải nghĩa",
+   "tep": "tools/viet_tat_ban_nop.py",
+   "cu": "CARE CENT CHART CHEERS",
+   "moi": "CARE CENT CHEERS",
+   "test": "tests/test_chin_loi_truoc_khoa_20261227.py::test_ten_chuan_bao_cao_khong_phai_chu_viet_tat_la[CHART]"
+  },
+  {
+   "ma": "CL6-DAU-CHAM",
+   "chot": "nhãn đối chiếu chen trước dấu chấm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "p tương tác {SPN.chu_p(s['p'])}. {NHAN_DOI_CHIEU_G6} \"",
+   "moi": "p tương tác {SPN.chu_p(s['p'])} {NHAN_DOI_CHIEU_G6}. \"",
+   "test": "tests/test_chin_loi_truoc_khoa_20261227.py::test_nhan_doi_chieu_dung_sau_dau_cham"
+  },
+  {
+   "ma": "CL8-TEN-HINH",
+   "chot": "bảng kiểm trỏ hình sau vào tên của hình trước",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "        if h := _TEN_HINH_RE.match(d):\n",
+   "moi": "        if h := None:\n",
+   "test": "tests/test_chin_loi_truoc_khoa_20261227.py::test_bang_kiem_tro_dung_hinh_va_nhan_dai"
+  },
+  {
+   "ma": "CL8-CACH-DONG",
+   "chot": "đoạn cách hình một dòng trống bị tính là của hình",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "            if all(x.strip() for x in dong[j:i + 1]):\n",
+   "moi": "            if True:\n",
+   "test": "tests/test_chin_loi_truoc_khoa_20261227.py::test_bang_kiem_tro_dung_hinh_va_nhan_dai"
+  },
+  {
+   "ma": "CL8-NHAN-DAI",
+   "chot": "nhãn đoạn dài để trống chỗ trỏ",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "    if rut and len(x) > 60:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_chin_loi_truoc_khoa_20261227.py::test_bang_kiem_tro_dung_hinh_va_nhan_dai"
+  },
+  {
+   "ma": "CL9-MUC-TIEU",
+   "chot": "«Kết quả theo mục tiêu 1» tính là chương Mục tiêu",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "r\"(?<!theo )MỤC TIÊU\"",
+   "moi": "r\"MỤC TIÊU\"",
+   "test": "tests/test_chin_loi_truoc_khoa_20261227.py::test_ket_qua_theo_muc_tieu_khong_phai_chuong_muc_tieu"
+  },
+  {
+   "ma": "CL10-CACH-LA",
+   "chot": "SAP ghi cách so sánh lạ mà bài nói là không định trước",
+   "tep": "tools/so_sanh_phan_nhom.py",
+   "cu": "chưa nhận ra phép nào]\"\n                if cau else ",
+   "moi": "chưa nhận ra phép nào]\"\n                if False else ",
+   "test": "tests/test_chin_loi_truoc_khoa_20261227.py::test_sap_ghi_cach_la_thi_de_o_cho_thong_ke_vien"
+  },
+  {
+   "ma": "CL10-KHONG-HIEU-QUA",
+   "chot": "bài không có phân tích hiệu quả vẫn đòi phép so sánh",
+   "tep": "tools/so_sanh_phan_nhom.py",
+   "cu": "cach = cach_sap7(hd) if co_hieu_qua else CACH_KHONG",
+   "moi": "cach = cach_sap7(hd)",
+   "test": "tests/test_chin_loi_truoc_khoa_20261227.py::test_sap_da_dinh_thi_cau_giu_nguyen"
+  },
+  {
+   "ma": "CL-SMD-BAN-THAO",
+   "chot": "bảng cân bằng của bản thảo gọi SMD là «hiệu chuẩn hoá»",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "\"| Biến | SMD trước trọng số | SMD sau trọng số |\"",
+   "moi": "\"| Biến | Hiệu chuẩn hoá trước trọng số | Hiệu chuẩn hoá sau trọng số |\"",
+   "test": "tests/test_chin_loi_truoc_khoa_20261227.py::test_bang_can_bang_cua_ban_thao_dung_smd"
+  },
+  {
+   "ma": "CL10-IM-LANG",
+   "chot": "SAP không nói cách so sánh mà bài không nói rõ là không định trước",
+   "tep": "tools/so_sanh_phan_nhom.py",
+   "cu": "giữa các phân nhóm nên không kiểm định \"\n                            \"tương tác\")",
+   "moi": "giữa các phân nhóm\")",
+   "test": "tests/test_chin_loi_truoc_khoa_20261227.py::test_sap_im_lang_thi_bai_noi_khong_dinh_truoc"
+  }
+ ]
+}

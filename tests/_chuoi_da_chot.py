@@ -432,6 +432,8 @@ def dien_sap_g4(text: str) -> str:
     import g4_quality_gate as G4Q
 
     dinh_tinh = "CHIẾN LƯỢC MÃ HÓA" in text
+    # 27/12/2026: ô «Giả định» §5 của mô hình tuyến tính, Cox, thứ bậc mang sẵn lời gợi ý — thống kê viên chốt lời đó
+    text = re.sub(r"(- \*\*Giả định:\*\*) \[CẦN nêu giả định được kiểm[^\]]*?vd: ([^\]]+)\]", r"\1 \2", text)
     # 23/11/2026: thống kê viên khai phương pháp biến cố hiếm ở §5 (G4-AUTO-04 đòi khi thiết kế có hồi quy nhị phân)
     for nhan, gia_tri in (*_DIEN_THEO_NHAN, (G4Q.NHAN_BIEN_CO_HIEM, G4Q.BIEN_CO_HIEM["mo_ta_chinh_xac"][0])):
         text = re.sub(rf"(- \*\*{re.escape(nhan)}:\*\*) \[CẦN[^\]]*\]", lambda m, g=gia_tri: f"{m.group(1)} {g}", text)

@@ -625,7 +625,7 @@ def _gioi_han_truc(lo_all: Sequence[float], hi_all: Sequence[float], log: bool, 
 def _chu_ktc(u: float, lo: float, hi: float, log: bool, ngon_ngu: str, do: str) -> str:
     """«0,87 [0,78; 0,97]» trên thang của thước đo `do`, làm tròn như bản nộp (`BC.bo_ba`)."""
     tf = math.exp if log else (lambda z: z)
-    c = BC.bo_ba(tf(u), tf(lo), tf(hi), ngon_ngu, ty_le=do == "RD")
+    c = BC.bo_ba(tf(u), tf(lo), tf(hi), ngon_ngu, ty_le=do == "RD", hieu=do == "MD")
     return f"{c[0]} [{c[1]}; {c[2]}]"
 
 

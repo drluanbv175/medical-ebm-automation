@@ -5252,16 +5252,16 @@
   {
    "ma": "ITS-KHUNG-NHANH",
    "chot": "[sơ đồ luồng ITS — điểm thời gian] khung đề cương không nhận biến thể ITS",
-   "tep": "tools/khung_bieu_bang.py",
-   "cu": "elif nc.bien_the == \"interrupted_time_series\":",
-   "moi": "elif nc.bien_the == \"interrupted_time_series_x\":",
+   "tep": "tools/khung_ho_phan_tich.py",
+   "cu": "\"chuoi_thoi_gian\": (\"its\", \"\", ",
+   "moi": "\"chuoi_thoi_gian_x\": (\"its\", \"\", ",
    "test": "tests/test_its_so_do_luong_20261205.py"
   },
   {
    "ma": "ITS-KHUNG-MAU",
    "chot": "[sơ đồ luồng ITS — điểm thời gian] khung đề cương ITS không lấy khuôn G6",
    "tep": "tools/khung_bieu_bang.py",
-   "cu": "mau_bt = [] if nc.luong else VB.mau_so_do_luong(\"its\", nc.hoi_cuu)",
+   "cu": "mau_bt = [] if nc.luong else VB.mau_so_do_luong(rieng[0], nc.hoi_cuu, bien_the=rieng[1])",
    "moi": "mau_bt = []",
    "test": "tests/test_its_so_do_luong_20261205.py"
   },
@@ -6165,8 +6165,8 @@
    "ma": "QE-K17-STROBE19-VE-KHONG",
    "chot": "[bán thực nghiệm] STROBE 19 nhận sai lệch về phía không",
    "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
-   "cu": "r\"về phía (không|giá trị không|null)|\"",
-   "moi": "r\"chưa có cụm này|\"",
+   "cu": "+ DBSL.VE_GIA_TRI_KHONG +",
+   "moi": "+ r\"|chưa có cụm này\" +",
    "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
   },
   {
@@ -7451,7 +7451,7 @@
   },
   {
    "ma": "M3-G6-SMD-NHI",
-   "chot": "[điểm xu hướng G6] hiệu chuẩn hoá biến 0/1 dùng p(1 − p) (Austin & Stuart 2015)",
+   "chot": "[điểm xu hướng G6] SMD của biến 0/1 dùng p(1 − p) (Austin & Stuart 2015)",
    "tep": "tools/mo_hinh_diem_xu_huong.py",
    "cu": "        if nhi:\n            return mu, mu * (1 - mu)",
    "moi": "        if False:\n            return mu, mu * (1 - mu)",
@@ -7643,7 +7643,7 @@
   },
   {
    "ma": "M3-G6-GD-CHUA-DO",
-   "chot": "[điểm xu hướng G6-AUTO-15] thiếu hiệu chuẩn hoá ⇒ chưa đo, không xanh",
+   "chot": "[điểm xu hướng G6-AUTO-15] thiếu SMD ⇒ chưa đo, không xanh",
    "tep": "tools/gia_dinh_mo_hinh.py",
    "cu": "    if smax is None or not cb:",
    "moi": "    if False:",
@@ -9597,8 +9597,8 @@
    "ma": "TV5-KB-NGUOI-DO-MUC",
    "chot": "[khung] bảng người đo nằm ở mục đặc điểm đối tượng",
    "tep": "tools/khung_bieu_bang.py",
-   "cu": "_bang_dac_diem(nc), _bang_nguoi_do(nc), _bang_bien_co(nc)",
-   "moi": "_bang_dac_diem(nc), _bang_bien_co(nc)",
+   "cu": "_bang_dac_diem(nc), _bang_nguoi_do(nc),\n",
+   "moi": "_bang_dac_diem(nc),\n",
    "test": "tests/test_tron_vong_dong_thuan_20261206.py::test_bang_nguoi_do_chi_cho_bien_the_dong_thuan"
   },
   {
@@ -10493,7 +10493,7 @@
    "ma": "G7-PH-CHEP",
    "chot": "[G7 §3] nháp chép HR theo thời điểm + RMST của xử lý vi phạm PH",
    "tep": "tools/run_g7_auto.py",
-   "cu": "s3 += _khoi_xu_ly_ph_g7(sv.get(\"xu_ly_ph\"), N)",
+   "cu": "s3 += _khoi_xu_ly_ph_g7(sv.get(\"xu_ly_ph\"), N, sv.get(\"time_col\"))",
    "moi": "s3 += []",
    "test": "tests/test_cox_vi_pham_ph_20261207.py"
   },
@@ -13069,8 +13069,8 @@
    "ma": "KBB-CAT-RANH-GIOI-TU",
    "chot": "[bảng chương 5] ô dài rút gọn ở ranh giới từ, không cắt giữa chữ",
    "tep": "tools/khung_bieu_bang.py",
-   "cu": "    return _cat_ranh_gioi_tu(s, 110)",
-   "moi": "    return s[:110]",
+   "cu": " else _cat_ranh_gioi_ve(s)\n",
+   "moi": " else s[:110]\n",
    "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
   },
   {

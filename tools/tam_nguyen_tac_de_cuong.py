@@ -76,6 +76,7 @@ BASE = Path(__file__).resolve().parents[1]
 if str(BASE / "tools") not in sys.path:
     sys.path.insert(0, str(BASE / "tools"))
 
+import du_bao_sai_lech as DBSL  # noqa: E402 — một mẫu «về phía giá trị không» cho mọi luật đọc chiều sai lệch
 import skill_standards as S  # noqa: E402
 import so_rui_ro as RR  # noqa: E402 — bảng khâu rủi ro dùng chung với G1-AUTO-08
 
@@ -3480,8 +3481,7 @@ def tn_tl_10(ctx: NguCanh) -> Optional[KetQuaDo]:
 # Chiều tác động của sai lệch lên ước lượng — kể cả tuyên bố «không xác định được chiều».
 _CHIEU_SAI_LECH_RE = re.compile(
     r"(?:ước lượng|đánh giá)\s+(?:quá\s+)?(?:cao|thấp)|(?:cao|thấp) hơn (?:thực tế|giá trị thật|giá trị thực)|"
-    r"phóng đại|kéo (?:ước lượng|hiệu ứng|kết quả)?\s*về (?:phía )?(?:giá trị )?(?:không|null|1|0)|"
-    r"hướng về (?:giá trị )?(?:không|null|1|0)|lệch về phía|"
+    r"phóng đại|" + DBSL.VE_GIA_TRI_KHONG + r"|lệch về phía|"
     r"chiều (?:lệch|tác động|ảnh hưởng)[^.|\n]{0,40}(?:không xác định|chưa xác định|cả hai (?:chiều|phía)|về phía)",
     re.IGNORECASE)
 

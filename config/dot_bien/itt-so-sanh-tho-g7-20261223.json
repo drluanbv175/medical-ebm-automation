@@ -101,8 +101,8 @@
    "ma": "ST-OR-THO",
    "chot": "[Bản thảo G7 23/12] tỷ số chênh thô đứng cạnh tỷ số nguy cơ",
    "tep": "tools/ban_nop_g7.py",
-   "cu": "            if rr_chinh and _OR_THO.match(d):",
-   "moi": "            if not rr_chinh and _OR_THO.match(d):",
+   "cu": "            if rr and _OR_THO.match(d):",
+   "moi": "            if not rr and _OR_THO.match(d):",
    "test": "tests/test_itt_va_so_sanh_tho_g7_20261223.py::test_bo_ty_so_chenh_tho_khi_uoc_luong_chinh_la_ty_so_nguy_co"
   },
   {

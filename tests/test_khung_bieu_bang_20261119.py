@@ -110,7 +110,8 @@ def test_k9_bat_ten_hinh_dat_tren_hinh_va_bang_nen_co_cot_p(tmp_path):
     j = md.index("**Hình 5.1.")
     dao = md[:i] + md[j:md.index("\n", j) + 1] + "\n" + md[i:j] + md[md.index("\n", j) + 1:]
     assert any("PHÍA DƯỚI" in x for x in KBB.kiem_bieu_bang(dao, "rct", 1))
-    p_nen = md.replace("| Đặc điểm | Can thiệp (n = …)", "| Đặc điểm | p | Can thiệp (n = …)", 1)
+    p_nen = md.replace("| Đặc điểm | Nhóm ", "| Đặc điểm | p | Nhóm ", 1)
+    assert p_nen != md
     assert any("cột p" in x for x in KBB.kiem_bieu_bang(p_nen, "rct", 1))
 
 

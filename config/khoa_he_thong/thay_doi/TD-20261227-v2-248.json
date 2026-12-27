@@ -1,0 +1,20 @@
+{
+ "ma": "TD-20261227-v2-248",
+ "phien_ban": 2,
+ "luc": "2026-12-27T19:53:45Z",
+ "ly_do": "Tệp mẫu hồi quy Poisson vững sinh lại bằng pipeline hiện hành: khối poisson_pr có thêm tên tỷ số, không đổi trị số nào",
+ "tep": [
+  "tests/fixtures/spss_oxml/poisson/tom_tat_python.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "c94ab04895b05aae4df42c5026ffb31c8fad0519"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

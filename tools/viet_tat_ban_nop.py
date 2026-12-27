@@ -37,6 +37,7 @@ NGHIA: Dict[str, str] = {
     "PPV": "giá trị dự báo dương", "NPV": "giá trị dự báo âm", "SAP": "kế hoạch phân tích thống kê",
     "SE": "sai số chuẩn", "MAR": "thiếu ngẫu nhiên có điều kiện", "CITL": "hiệu chuẩn tổng thể",
     "IPCW": "trọng số nghịch đảo xác suất kiểm duyệt", "NCP": "tham số phi trung tâm",
+    "RMST": "thời gian trung bình chưa có biến cố",
     "IRLS": "bình phương tối thiểu lặp có trọng số", "SUCRA": "diện tích dưới đường cong xếp hạng tích luỹ",
     "PICO": "người bệnh, can thiệp, so sánh, kết cục", "PCC": "quần thể, khái niệm, bối cảnh",
     "CCA": "diện tích che phủ đã hiệu chỉnh", "AR(1)": "tự hồi quy bậc 1",
@@ -89,8 +90,9 @@ NGHIA_ANH: Dict[str, str] = {
 }
 #: không cần giải nghĩa: chuẩn báo cáo, tổ chức và nguồn dữ liệu, tên riêng quen dùng, đơn vị đo
 _QUEN = frozenset(
-    "AI AMSTAR ACCORD CARE CENT CHEERS CONSORT COREQ COSMIN CRD CROSS GRADE GRAMMS GRRAS ICMJE MOOSE PRIOR PRISMA "
-    "PROBAST QUADAS RECORD ROBINS SAGER SPIRIT SQUIRE SRQR STARD STREGA STROBE TARGET TREND TRIPOD RoB StaRI TIDieR "
+    "AI AMSTAR ACCORD CARE CENT CHART CHEERS CONSORT COREQ COSMIN CRD CROSS GRADE GRAMMS GRIPP2 GRRAS ICMJE ISPOR "
+    "MOOSE PRIOR PRISMA PROBAST QUADAS RECORD ROBINS SAGER SANRA SPENT SPIRIT SQUIRE SRQR STARD STREGA STROBE TARGET "
+    "TREND TRIPOD RoB StaRI TIDieR "
     "CENTRAL CINAHL DOI EMBASE ICD ICTRP LILACS MEDLINE NCT PMID PROSPERO WHO WMA FDA EMA BHYT BYT "
     "ADN ARN COVID DNA HIV RNA ROC SMS IBM SPSS SAS STATA HbA1c IU UI MeSH PubMed REDCap CRediT EQ VN USD VNĐ AND NOT "
     "EBM BMJ JAMA JBI OSF ROBIS MASS UK BCG EDTA".split())
@@ -187,12 +189,19 @@ def thu_lai(chu: str, td: Mapping[str, str] = NGHIA) -> str:
 
 
 # ───────────────────────────── bảng ─────────────────────────────
+#: cột hệ số của mô hình tuyến tính. β không vào `NGHIA`: ở bài PLS-SEM hay ngẫu nhiên Mendel nó là thứ khác
+#: chỉ bảng hệ số của mô hình (cột đầu «Biến»); bảng đường dẫn của mô hình cấu trúc cũng có cột β nhưng nghĩa khác
+_COT_BETA = re.compile(r"^\|\s*Biến\s*\|(?:\s*Mức nêu trước[^|\n]*\|\s*Mức nêu sau[^|\n]*\|)?\s*β\s*\|", re.M)
+GIAI_BETA = ("β: hệ số hồi quy, tức chênh lệch trung bình của kết cục giữa hai mức (biến phân loại) hoặc khi biến tăng "
+             "một đơn vị (biến định lượng)")
+
+
 def _dong_chu_giai(bang: str, td: Mapping[str, str]) -> str:
     """«KTC: khoảng tin cậy; …» cho chữ viết tắt trong `bang` mà chỗ đó chưa tự nêu nghĩa («Tỷ số chênh (OR) thô»)."""
     bang = _CHE.sub(" ", bang)
     co = sorted((k for k, v in td.items() if v and v != "-" and _mau(k).search(bang)
                  and f"{v} ({k})".casefold() not in bang.casefold()), key=str.casefold)
-    return "; ".join(f"{k}: {td[k]}" for k in co)
+    return "; ".join([*(f"{k}: {td[k]}" for k in co), *([GIAI_BETA] if _COT_BETA.search(bang) else [])])
 
 
 def chu_giai_bang(chinh: str, bo_sung: str, td: Mapping[str, str]) -> Tuple[str, str]:

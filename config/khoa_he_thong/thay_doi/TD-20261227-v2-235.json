@@ -1,0 +1,25 @@
+{
+ "ma": "TD-20261227-v2-235",
+ "phien_ban": 2,
+ "luc": "2026-12-27T16:32:54Z",
+ "ly_do": "Đặc tả G6 tính đúng thước đo mà SAP đã hứa cho kết cục phụ nhị phân (tỷ số nguy cơ, không phải tỷ số chênh)",
+ "tep": [
+  "tools/chay_sap_g6.py",
+  "tools/hop_dong_sap.py",
+  "tools/run_g4_auto.py",
+  "tools/gia_lap_tron_vong.py",
+  "tests/test_ket_cuc_so_do_20261227.py",
+  "tests/test_thu_nghiem_song_con_20261227.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "dceb0ab8cd5df4218991dcaee755efc885578199"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

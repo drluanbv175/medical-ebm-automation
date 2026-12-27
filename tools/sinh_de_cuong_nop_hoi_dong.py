@@ -2142,8 +2142,15 @@ def xu_ly_mat_theo_doi(n: "Nguon") -> List[str]:
             or re.search(r"mất (?:theo dõi|dấu)", x, re.I)]
     if loai:
         phan.append("loại khỏi mẫu: " + "; ".join(loai))
+    # 27/12/2026: tiêu chuẩn chọn đã đòi đủ các lần đo thì người bỏ lần sau không vào mẫu; viết «xử lý như dữ liệu
+    # thiếu» là sai việc sẽ làm. «Lần khám» không tính: có mặt ở lần khám chưa phải đã có số đo
+    du_lan_do = any(re.search(r"\b(?:hai|ba|bốn|năm|\d+) lần đo\b", str(x), re.I)
+                    for x in _danh_sach(n.g1.get("inclusion_criteria")))
+    if du_lan_do:
+        phan.append("tiêu chuẩn chọn đòi đủ các lần đo, nên người không có lần đo sau không vào mẫu và được đếm ở "
+                    "sơ đồ luồng")
     kc = [r.get("bien") for r in n.ma_tran if r.get("vai_tro") == "ket_cuc_chinh" and r.get("bien")]
-    s6 = muc.get(6, [])
+    s6 = muc.get(6, []) if not du_lan_do else []
     chien_luoc = next((lam_sach(nd) for nh, nd in s6 if re.search(r"chiến lược", nh or "", re.I) and _co(nd)), "")
     if chien_luoc and kc and any(re.search(rf"\b{re.escape(b)}\b", n.sap_text) for b in kc) and any(
             re.search(rf"\b{re.escape(b)}\b", nd) for b in kc for _nh, nd in s6):
@@ -3470,7 +3477,8 @@ def chuong_du_kien(n: Nguon) -> List[str]:
                 # 22/11/2026 (GRAMMS 2008 mục 6): hiểu biết dự kiến thu được nhờ kết hợp, PI khai ở tích hợp
                 + ([_cau(HH.tich_hop(n.meta).get("hieu_biet_du_kien"))]
                    if _co(HH.tich_hop(n.meta).get("hieu_biet_du_kien")) else []))]))
-        dong, loi_ve = KBB.ve_chuong(cac_muc, 5, n.out, ve_anh=getattr(n, "ve_anh", False))
+        dong, loi_ve = KBB.ve_chuong(cac_muc, 5, n.out, ve_anh=getattr(n, "ve_anh", False),
+                                     mo_dau=KBB.gioi_thieu(ngu_canh))
         n.loi_ve_bieu_bang = loi_ve
         return dong + [""] + _ban_luan_han_che(n, dong)
     dong = ["# 5. DỰ KIẾN KẾT QUẢ", ""]

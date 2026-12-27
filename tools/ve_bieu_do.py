@@ -621,6 +621,12 @@ MAU_SO_DO_LUONG_BIEN_THE["rct_cum"] = [
     ("Được tuyển vào nghiên cứu", "chinh", "", "")] + [
     (f"Được tuyển ở các cụm thuộc nhóm {nh.lower()}", lo, nh, ly) if i % 6 == 0 else (b, lo, nh, ly)
     for i, (b, lo, nh, ly) in enumerate(MAU_SO_DO_LUONG["rct"][3:])]
+# 27/12/2026: can thiệp có nhóm chứng KHÔNG ngẫu nhiên — TREND 2004 mục 13 (Des Jarlais 2004, PMID 14998794): số người
+# thuộc từng nhóm, nhận can thiệp, theo dõi và phân tích. Khuôn thuần tập một trục cộng hai nhóm làm một nên bài không
+# nói được mỗi nhóm mất bao nhiêu người (lượt giả lập ghi 600 người phân tích, giấu 60 người mất dấu).
+MAU_SO_DO_LUONG_BIEN_THE["khong_ngau_nhien"] = _TRUC_QS[:3] + [
+    (f"Người tham gia thuộc nhóm {nh.lower()}" if i % 6 == 0 else b.replace("theo phân bổ", "theo phân nhóm"), lo, nh,
+     ly) for i, (b, lo, nh, ly) in enumerate(MAU_SO_DO_LUONG["rct"][3:])]
 # 15/12/2026: thử nghiệm ngẫu nhiên THÍ ĐIỂM/KHẢ THI — CONSORT Pilot 2016 mục 13a (Eldridge 2016, PMID 27777223): theo
 # từng nhóm, số được phân bổ, số nhận can thiệp dự định và số được đánh giá cho TỪNG mục tiêu khả thi. Các chỉ số khả
 # thi (giữ chân, tuân thủ, đủ dữ liệu) tính trên MỌI người được phân bổ — người không nhận can thiệp hay mất theo dõi
@@ -716,7 +722,15 @@ MAU_SO_DO_LUONG_BIEN_THE["ca_bat_cheo"] = [
     ("Không tham gia", "loai", "", "Không đủ tiêu chuẩn: ; Từ chối: ; Lý do khác: "),
     ("Đưa vào phân tích", "chinh", "", "")]
 #: khuôn của biến thể khi chỉ dùng hồ sơ có sẵn (không có bước mời, từ chối); vắng ⇒ khuôn biến thể ở trên
-MAU_SO_DO_LUONG_BIEN_THE_HOI_CUU: Dict[str, List[Tuple[str, str, str, str]]] = {"ca_bat_cheo": _TRUC_HC}
+MAU_SO_DO_LUONG_BIEN_THE_HOI_CUU: Dict[str, List[Tuple[str, str, str, str]]] = {
+    "ca_bat_cheo": _TRUC_HC,
+    # can thiệp có nhóm chứng, lấy số liệu từ hồ sơ có sẵn: không có bước mời, từ chối hay nhận can thiệp theo phân nhóm
+    "khong_ngau_nhien": _TRUC_HC[:4] + [("Hồ sơ đủ điều kiện nghiên cứu", "chinh", "", "")] + [
+        x for nh in ("Can thiệp", "Chứng") for x in (
+            (f"Hồ sơ thuộc nhóm {nh.lower()}", "chinh", nh, ""),
+            ("Không có kết cục ở mốc đánh giá", "loai", nh,
+             "Không có lần đo trong cửa sổ theo dõi đã định: ; Lý do khác: "),
+            ("Đưa vào phân tích", "chinh", nh, ""))]}
 MAU_SO_DO_LUONG_BIEN_THE["n_of_1"] = _TRUC_N1
 _HOI_CUU_RE = re.compile(r"có sẵn|hồi cứu", re.I)
 

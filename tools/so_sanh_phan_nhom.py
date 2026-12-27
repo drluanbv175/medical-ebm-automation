@@ -82,11 +82,14 @@ def phan_cach(cau: Any) -> Optional[str]:
     return None
 
 
+_DONG_SO_SANH = re.compile(r"^\W*(?:kiểm định tương tác|so sánh (?:giữa các )?(?:phân )?nhóm)[^:]*:\W*(.+)$", re.I)
+
+
 def cach_sap7(hd: Optional[Dict[str, Any]]) -> Optional[str]:
     """Phép so sánh phân nhóm SAP §7 định trước, đọc qua hợp đồng SAP máy đọc."""
     dong = HD.dong(hd, 7)
     for d in dong:
-        m = re.match(r"^\W*(?:kiểm định tương tác|so sánh (?:giữa các )?(?:phân )?nhóm)[^:]*:\W*(.+)$", _thuong(d))
+        m = _DONG_SO_SANH.match(_thuong(d))
         if m:
             return phan_cach(m[1])
     for d in dong:  # §7 viết tự do, không theo khuôn nhãn
@@ -337,7 +340,9 @@ def doi_chieu_do_nhay(ds: List[Any], ket: List[Any]) -> Dict[str, Any]:
     OR 1,11 (0,93–1,31); cả Kết quả lẫn Bàn luận đều không nhắc, đó là báo cáo chọn lọc. Trả {tong, khac: [{id, mo_ta,
     cap, chinh, do_nhay}]}; `khac` có một mục cho mỗi cặp so sánh. Phân tích không có ước lượng so được (tỷ lệ mô tả…)
     không tính vào tổng mà đếm ở `khac_dang` (khoá chỉ có khi > 0), để câu «cả N phân tích» không bị đọc là mọi phân
-    tích của bài. Phân tích cho đúng ước lượng và khoảng tin cậy của phân tích chính (phân tích chính vốn đã dùng
+    tích của bài. `deu_chua` (khoá chỉ có khi đúng): mọi khoảng tin cậy đem so, của phân tích chính lẫn độ nhạy, đều
+    chứa giá trị không có liên quan (27/12/2026: câu «cùng phía với phân tích chính» vô nghĩa khi không khoảng nào nằm
+    về một phía). Phân tích cho đúng ước lượng và khoảng tin cậy của phân tích chính (phân tích chính vốn đã dùng
     ca đầy đủ) là một phép tính in hai lần, không phải bằng chứng về độ vững ⇒ cũng không tính. Kết cục khác nhau mà dấu
     ngược nhau (tỷ lệ kiểm soát tăng, huyết áp trung bình giảm) thì dấu không so được ⇒ cũng không tính."""
     ts = {str(p.get("id")): p.get("tham_so") or {} for p in ds or [] if isinstance(p, dict)}
@@ -352,6 +357,7 @@ def doi_chieu_do_nhay(ds: List[Any], ket: List[Any]) -> Dict[str, Any]:
     co = [x for x in ket or [] if isinstance(x, dict) and x.get("trang_thai") == "DA_CHAY"]
     chinh = [(x, _dong(x)) for x in co if x.get("vai") == "chinh"]
     ra: Dict[str, Any] = {"tong": 0, "khac": []}
+    phia = set()
     for x in co:
         if x.get("vai") != "do_nhay":
             continue
@@ -364,12 +370,13 @@ def doi_chieu_do_nhay(ds: List[Any], ket: List[Any]) -> Dict[str, Any]:
         cap = [(a, b) for a, b in cap if any(a[k] != b[k] for k in ("thuoc_do", "uoc_luong", "ci_95"))
                and (cung_kc or _phia(a) * _phia(b) >= 0)]
         ra["tong"] += bool(cap)
+        phia |= {_phia(r) for c in cap for r in c}
         # 25/12/2026: phơi nhiễm liên tục thì ước lượng là cho mỗi k đơn vị; câu đối chiếu phải mang theo k
         dv_c, dv = (({"don_vi": k} if (k := (y.get("uoc_luong") or {}).get("don_vi_phoi_nhiem")) else {})
                     for y in (c[0][0] if cap else {}, x))
         ra["khac"] += [{"id": x.get("id"), "mo_ta": x.get("mo_ta") or "", "cap": b["cap"] if nhieu else "",
                         "chinh": a | dv_c, "do_nhay": b | dv} for a, b in cap if _phia(a) != _phia(b)]
-    return ra
+    return ra | ({"deu_chua": True} if phia == {0} else {})
 
 
 def ten_muc(m: Dict[str, Any]) -> str:
@@ -537,13 +544,22 @@ def cau_phuong_phap(hd: Optional[Dict[str, Any]], co_hieu_qua: bool = True, gop:
         return (f"Phân tích phân nhóm định trước theo {HD._ha_chu_dau(ten)}: mỗi phân nhóm được gộp riêng bằng "
                 "cùng mô hình, khác biệt giữa các phân nhóm được kiểm định bằng Q giữa nhóm (một giá trị p), không kết "
                 "luận từ giá trị p riêng của từng phân nhóm. ")
-    cach = cach_sap7(hd) if co_hieu_qua else None
+    cach = cach_sap7(hd) if co_hieu_qua else CACH_KHONG
+    if cach is None:
+        # 27/12/2026: SAP §7 không nói cách so sánh mà bài viết «không kiểm định tương tác» như điều đã định trước
+        cau = next((re.sub(r"[*`]", "", m[1]).strip(" .;") for d in HD.dong(hd, 7)
+                    if (m := _DONG_SO_SANH.match(re.sub(r"[*`]", "", unicodedata.normalize("NFC", d))))), "")
+        them = (f"[CẦN THỐNG KÊ VIÊN — SAP §7 ghi cách so sánh giữa các phân nhóm là «{cau}», chưa nhận ra phép nào]"
+                if cau else "kế hoạch phân tích không định trước phép so sánh giữa các phân nhóm nên không kiểm định "
+                            "tương tác")
+        return (f"Phân tích phân nhóm định trước theo {HD._ha_chu_dau(ten)}; chỉ mô tả ước lượng của từng phân nhóm; "
+                f"{them}. ")
     sau = {CACH_SO_SANH: ". Ước lượng giữa các phân nhóm được so sánh bằng kiểm định z cho hiệu của hai ước "
                          "lượng độc lập, trên thang log khi thước đo là tỷ số, hoặc Cochran Q khi có từ ba phân nhóm "
                          "trở lên; báo một giá trị p tương tác cho mỗi đặc điểm, không kết luận từ giá trị p riêng của "
                          "từng phân nhóm",
            CACH_SO_HANG: "; tương tác được kiểm định bằng số hạng tương tác trong mô hình",
-           CACH_KHONG: "; chỉ mô tả ước lượng của từng phân nhóm, không kiểm định tương tác"}.get(cach or CACH_KHONG)
+           CACH_KHONG: "; chỉ mô tả ước lượng của từng phân nhóm, không kiểm định tương tác"}[cach]
     return f"Phân tích phân nhóm định trước theo {HD._ha_chu_dau(ten)}{sau}. "
 
 

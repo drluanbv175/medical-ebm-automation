@@ -564,6 +564,8 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     kb["rct_bat_cheo"] = _bat_cheo(rct, vi, tt)  # 04/12/2026: biến thể bắt chéo 2 × 2 (Hills–Armitage)
     # 17/12/2026 (loại 13/23): thử nghiệm giai thừa 2 × 2 — cùng đề tài tin nhắn, thêm yếu tố B tự đo huyết áp tại nhà
     kb["rct_giai_thua"] = _giai_thua(rct, vi)
+    kb["rct_so_do"] = _rct_so_do(rct, vi)  # 27/12/2026: song song, kết cục chính là số đo có giá trị nền
+    kb["rct_song_con"] = _rct_song_con(rct, vi)  # 27/12/2026: song song, thời gian đến biến cố
     kb["rct_thi_diem"] = _thi_diem(rct, vi)  # 15/12/2026: thí điểm/khả thi (CONSORT Pilot 2016)
     kb["thuan_tap_its"] = _chuoi_thoi_gian(coh, vi, tt)  # 04/12/2026: chuỗi thời gian ngắt quãng (hồi quy phân đoạn)
     # 16/12/2026: cải tiến chất lượng (SQUIRE 2.0) — cùng đề tài ITS, khai biến thể kế thừa bộ máy ITS
@@ -578,6 +580,7 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     # 17/12/2026 (loại 8/23): ca–thuần tập — cùng đề tài sống còn, tiểu thuần tập ngẫu nhiên + mọi ca, Cox có trọng số
     kb["thuan_tap_ca_thuan_tap"] = _ca_thuan_tap(kb["thuan_tap_song_con"], vi)
     kb["thuan_tap_diem_xu_huong"] = _diem_xu_huong(coh, vi)  # 06/12/2026: thuần tập IPTW (điểm xu hướng, ATE)
+    kb["thuan_tap_so_do"] = _thuan_tap_so_do(coh, vi)  # 27/12/2026: thuần tập, kết cục chính là số đo hai lần
     # 16/12/2026 (loại 5/23): mô phỏng thử nghiệm đích — cùng đề tài IPTW, người mới khởi trị, TARGET 2025
     kb["thuan_tap_mo_phong_tn_dich"] = _mo_phong_tn_dich(kb["thuan_tap_diem_xu_huong"], vi)
     kb["thuan_tap_duoc_dich_te_rwd"] = _duoc_dich_te_rwd(kb["thuan_tap_diem_xu_huong"], vi)
@@ -1823,6 +1826,760 @@ def _giai_thua(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
     hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "sample_size_deviation_statement": LY_DO_TUYEN_BU}
     gt["ho_so_tron_vong"] = hs
     return gt
+
+
+#: 27/12/2026: thử nghiệm song song có kết cục chính là SỐ ĐO. Cỡ mẫu theo hiệu 5 mmHg — thận trọng hơn −6,50 mmHg của
+#: TEXT4BP sau 3 tháng (PMID 35342691); độ lệch chuẩn 20 mmHg là giả định chưa có nguồn y văn. Bộ sinh số liệu: giá trị
+#: nền 155 ± 10 mmHg cắt trong 140–179, hệ số giá trị nền 0,5, phần dư 19 mmHg ⇒ độ lệch chuẩn tháng 6 khoảng 20 mmHg.
+RCT_SO_DO = {"hieu": 5, "sd": 20, "bo_cuoc": 0.2, "mat_dau": 0.1}
+
+
+def _rct_so_do(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu kịch bản
+    """THỬ NGHIỆM SONG SONG, KẾT CỤC CHÍNH LÀ SỐ ĐO CÓ GIÁ TRỊ NỀN (27/12/2026).
+
+    Năm mươi kịch bản trước không có thử nghiệm song song nào lấy số đo làm kết cục chính, nên khung bảng, câu kết quả
+    và luật chuẩn báo cáo cho loại kết cục này chưa từng chạy trọn vòng. Kế thừa thử nghiệm tin nhắn nhắc uống thuốc
+    (cùng mã đề tài và chủ đề nên đọc thẳng nền G0 của gốc, `nen_g0_tu`; tiêu đề riêng `tieu_de`). Kết cục chính là
+    huyết áp tâm thu tháng 6; phân tích chính là hồi quy tuyến tính hiệu chỉnh giá trị nền, tuổi, giới. Một phần mười số
+    người không đo được huyết áp tháng 6 nên phân tích chính gán đa trị, ca đầy đủ là phân tích độ nhạy; kết cục phụ là
+    tỷ lệ đạt dưới 140 mmHg, máy tính từ số đo. Mọi số liệu là MÔ PHỎNG."""
+    p = RCT_SO_DO
+    sd = _sao(rct, id_test="rct_so_do", goc="rct_nhi_phan", nen_g0_tu="rct_nhi_phan",
+              mo_ta="RCT song song hai nhánh, kết cục chính là số đo có giá trị nền (hồi quy tuyến tính, gán đa trị)",
+              tieu_de=("Hiệu quả của tin nhắn nhắc uống thuốc so với chăm sóc thường quy lên huyết áp tâm thu sau 6 "
+                       "tháng ở người tăng huyết áp điều trị ngoại trú: thử nghiệm lâm sàng ngẫu nhiên có đối chứng"),
+              bien_the={"so_do": {
+                  "nen": {"cot": "ha_tt_nen", "tb": 155, "sd": 10, "khoang": [140, 179]},
+                  "kq": {"cot": "ha_tt_t6", "tb": 146, "hieu": -p["hieu"], "sd_du": 19, "khoang": [80, 220],
+                         "theo": {"ha_tt_nen": (0.5, 155), "tuoi": (0.1, 62)}},
+                  "mat_dau": {"co": "tai_kham_t6", "ty_le": p["mat_dau"]}}})
+    bc = ("0, Không | 1, Có", "", "", "")
+    sd["bien_so"] = {
+        "bo_bien": [
+            ("record_id", "text", "Mã nghiên cứu", "", "", "", ""),
+            ("ngay_ngau_nhien", "text", "Ngày ngẫu nhiên hoá", "", "date_dmy", "", ""),
+            ("nhom", "radio", "Nhóm phân bổ", "1, Tin nhắn SMS | 0, Chăm sóc thường quy", "", "", ""),
+            ("tuoi", "text", "Tuổi (năm)", "", "integer", "18", "100"),
+            ("gioi", "radio", "Giới", "1, Nam | 2, Nữ", "", "", ""),
+            ("ha_tt_nen", "text", "Huyết áp tâm thu lúc vào, trước ngẫu nhiên hoá (mmHg)", "", "integer", "140",
+             "179"),
+            ("tai_kham_t6", "radio", "Đo lại huyết áp ở tháng 6",
+             "1, Có đo lại tháng 6 | 0, Không đo được (mất dấu)", "", "", ""),
+            ("ha_tt_t6", "text", "Huyết áp tâm thu tháng 6 (mmHg)", "", "integer", "80", "220"),
+            ("dat_dich_t6", "calc", "Đạt huyết áp tâm thu tháng 6 dưới 140 mmHg (máy tự tính)",
+             "if([ha_tt_t6] < 140, 1, 0)", "", "", ""),
+            ("tuan_thu_de_cuong", "radio", "Tuân thủ đề cương (≥ 80% số lần can thiệp theo nhánh, không vi phạm đề "
+             "cương chính)", *bc),
+            ("bien_co_bat_loi", "radio", "Có biến cố bất lợi trong 6 tháng (phàn nàn, lo âu do tin nhắn hoặc cơn tăng "
+             "huyết áp)", *bc),
+            ("bien_co_nghiem_trong", "radio", "Có biến cố bất lợi nghiêm trọng trong 6 tháng (cơn tăng huyết áp ≥ "
+             "180/110 mmHg phải xử trí hoặc nhập viện)", *bc)],
+        "meta_bien": {"ha_tt_t6": {"nhanh": "[tai_kham_t6] = '1'"},
+                      "dat_dich_t6": {"nhanh": "[tai_kham_t6] = '1'"}},
+        "ma_tran": [
+            ("1", "huyết áp tâm thu tại tháng 6", "ket_cuc_chinh", "ha_tt_t6", "lien_tuc", "C1",
+             "Đo chuẩn hoá tháng 6: trung bình 2 lần đo sau 5 phút nghỉ, máy đo tự động đã hiệu chuẩn",
+             "SAP §4 kết cục chính"),
+            ("1", "nhóm nhận tin nhắn SMS", "phoi_nhiem", "nhom", "nhi_phan", "R1", "danh sách ngẫu nhiên",
+             "SAP §4 nhóm so sánh"),
+            ("1", "tỷ lệ người đạt huyết áp tâm thu dưới 140 mmHg tại tháng 6", "ket_cuc_phu", "dat_dich_t6",
+             "nhi_phan", "C2", "Tính từ huyết áp tâm thu tháng 6, ngưỡng 140 mmHg cố định trước khi thu dữ liệu",
+             "SAP §2 kết cục phụ"),
+            ("1", "tuân thủ đề cương", "tuan_thu_de_cuong", "tuan_thu_de_cuong", "nhi_phan", "C3",
+             "Tuân thủ đề cương: nhận ≥ 80% số lần can thiệp theo kế hoạch của nhánh phân bổ và không vi phạm đề cương "
+             "chính", "SAP §9 phân tích theo đề cương"),
+            ("1", "huyết áp tâm thu lúc vào", "hiep_bien", "ha_tt_nen", "lien_tuc", "A1",
+             "Đo chuẩn hoá trước ngẫu nhiên hoá, cùng máy, cùng quy trình với lần đo tháng 6", "SAP §5 hiệp biến"),
+            ("1", "tuổi", "hiep_bien", "tuoi", "lien_tuc", "A2", "phiếu", "SAP §5 hiệp biến"),
+            ("1", "giới", "hiep_bien", "gioi", "nhi_phan", "A3", "phiếu", "SAP §5 hiệp biến"),
+            ("1", "biến cố bất lợi (tổn hại)", "ton_hai", "bien_co_bat_loi", "nhi_phan", "S1", "phiếu biến cố",
+             "SAP §15 tổn hại"),
+            ("1", "biến cố bất lợi nghiêm trọng (tổn hại)", "ton_hai", "bien_co_nghiem_trong", "nhi_phan", "S2",
+             "phiếu biến cố", "SAP §15 tổn hại"),
+            ("1", "đo lại huyết áp ở tháng 6", "mo_ta", "tai_kham_t6", "nhi_phan", "M1", "phiếu tháng 6",
+             "Mô tả số người mất dấu theo nhóm")]}
+    g0, g1, g3 = sd["pi"]["G0"], sd["pi"]["G1"], sd["pi"]["G3"]
+    ket_cuc = "Huyết áp tâm thu phòng khám"
+    do_kc = "Trung bình 2 lần đo huyết áp tâm thu phòng khám chuẩn hoá (mmHg)"
+    moc = "Tháng thứ 6 sau ngẫu nhiên hoá"
+    phu = "Tỷ lệ người đạt huyết áp tâm thu dưới 140 mmHg tại tháng 6"
+    quan_the = ("Người trưởng thành ≥ 18 tuổi tăng huyết áp đang dùng thuốc hạ áp, huyết áp tâm thu lúc vào từ 140 đến "
+                "179 mmHg, quản lý ngoại trú, có điện thoại di động nhận tin nhắn")
+    g0.update({
+        "population": quan_the,
+        "outcomes": ["Huyết áp tâm thu tại tháng 6", phu, "Biến cố bất lợi trong 6 tháng"],
+        "primary_outcome": ket_cuc, "primary_outcome_measure": do_kc, "primary_outcome_timepoint": moc,
+        "hypothesis_h0": "Huyết áp tâm thu trung bình tháng 6 ở nhóm tin nhắn bằng nhóm chăm sóc thường quy",
+        "hypothesis_h1": "Huyết áp tâm thu trung bình tháng 6 ở nhóm tin nhắn khác nhóm chăm sóc thường quy",
+        "expected_direction": "Nhóm tin nhắn có huyết áp tâm thu tháng 6 thấp hơn",
+        "novelty_justification": vi("TEXT4BP (PMID 35342691) đo huyết áp sau 3 tháng nhận tin nhắn ở Nepal; chưa có "
+                                    "thử nghiệm tại Việt Nam đo huyết áp tâm thu sau 6 tháng"),
+        "ket_cuc_quan_trong_voi_nguoi_benh": vi("Huyết áp tâm thu là kết cục thay thế: người bệnh tự đo được và bác sĩ "
+                                                "dựa vào đó để chỉnh thuốc, nhưng nó không phải biến cố tim mạch mà "
+                                                "người bệnh muốn tránh")})
+    g1.update({
+        "design_rationale": vi("Câu hỏi điều trị (G0 treatment/superiority) — RCT song song 2 nhánh, tỷ lệ 1:1; kết "
+                               "cục là số đo huyết áp giữ nguyên thang mmHg để không mất thông tin khi cắt thành hai "
+                               "nhóm đạt và chưa đạt"),
+        "aim": ("Đánh giá hiệu quả của tin nhắn nhắc uống thuốc lên huyết áp tâm thu sau 6 tháng ở người tăng huyết áp "
+                "điều trị ngoại trú"),
+        "objectives": ["So sánh huyết áp tâm thu tại tháng 6 giữa nhóm nhận tin nhắn SMS nhắc uống thuốc và nhóm chăm "
+                       "sóc thường quy"],
+        "research_question": ("Ở người tăng huyết áp điều trị ngoại trú, tin nhắn nhắc uống thuốc có làm huyết áp tâm "
+                              "thu sau 6 tháng thấp hơn so với chăm sóc thường quy không?"),
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "liên tục",
+                            "analysis_metric": "giá trị tại tháng 6, hiệu chỉnh giá trị lúc vào (ANCOVA)",
+                            "aggregation": "trung bình theo nhóm; hiệu số trung bình hiệu chỉnh giữa hai nhóm"},
+        "secondary_outcomes": [phu],
+        "population": quan_the,
+        "inclusion_criteria": ["Tuổi ≥ 18", "Chẩn đoán tăng huyết áp, đang dùng ≥ 1 thuốc hạ áp",
+                               "Huyết áp tâm thu phòng khám lúc vào 140–179 mmHg",
+                               "Có điện thoại di động nhận được tin nhắn"],
+        "follow_up_schedule": "Ban đầu (trước ngẫu nhiên hoá), tháng 3 và tháng 6",
+        "study_schema_timeline": ("Sàng lọc → đo huyết áp lúc vào → ngẫu nhiên hoá → can thiệp 6 tháng → đánh giá "
+                                  "tháng 3 và tháng 6"),
+        "evidence_summary": ("TEXT4BP: 200 người tăng huyết áp ở Nepal, tin nhắn 3 lần mỗi tuần trong 3 tháng, hiệu "
+                             "huyết áp tâm thu điều chỉnh −6,50 mmHg (KTC 95% −12,6 đến −0,33) sau 3 tháng (PMID "
+                             "35342691)"),
+        "knowledge_gap": "Thiếu RCT tại Việt Nam đo huyết áp tâm thu sau 6 tháng nhận tin nhắn nhắc uống thuốc",
+        "estimand": {"population": "Người tăng huyết áp điều trị ngoại trú đủ tiêu chuẩn",
+                     "treatment_condition": "Tin nhắn SMS nhắc uống thuốc so với chăm sóc thường quy",
+                     "variable": "Huyết áp tâm thu phòng khám tháng 6",
+                     "intercurrent_events_strategy": "Treatment-policy cho ngừng nhận tin nhắn hoặc đổi thuốc",
+                     "population_summary_measure": "Hiệu số trung bình hiệu chỉnh giữa hai nhóm (mmHg)"}})
+    for k in ("p0", "p0_source"):
+        g3.pop(k, None)
+    g3.update({"effect_type": "MD", "effect_size": p["hieu"], "sd": p["sd"], "dropout": p["bo_cuoc"],
+               "sd_source": ("Giả định: độ lệch chuẩn của huyết áp tâm thu tháng 6 là 20 mmHg ở người tăng huyết áp "
+                             "ngoại trú — chưa có nguồn y văn"),
+               "effect_source": ("PMID: 35342691 (TEXT4BP) — hiệu huyết áp tâm thu điều chỉnh −6,50 mmHg sau 3 tháng "
+                                 "nhận tin nhắn; chọn thận trọng 5 mmHg"),
+               "powered_for_outcome": ket_cuc, "software": "run_g3_auto.py (so sánh hai trung bình)"})
+    hs = copy.deepcopy(rct["ho_so_tron_vong"])
+    hs["G2"] = {**hs["G2"], "public_title": "Tin nhắn nhắc uống thuốc và huyết áp tâm thu"}
+    hs["ky_G2"] = {**hs["ky_G2"], "--g2-registration-id": "NCT99999963"}
+    hs["tra_loi_G4"] = [
+        (r"dag|ly do lam sang", "Huyết áp tâm thu lúc vào là yếu tố tiên lượng mạnh nhất của huyết áp tháng 6; tuổi và "
+                                "giới cũng liên quan huyết áp. Ba biến vào mô hình để tăng độ chính xác, không phải để "
+                                "khử nhiễu, vì đã ngẫu nhiên hoá"),
+        (r"^gia dinh", "Phần dư xấp xỉ chuẩn (kiểm định D'Agostino–Pearson), quan hệ tuyến tính với huyết áp lúc vào "
+                       "và với tuổi (kiểm định RESET), VIF < 5; phương sai phần dư không đều (kiểm định Breusch–Pagan, "
+                       "p < 0,05) thì dùng sai số chuẩn vững HC3"),
+        (r"phan biet ngung can thiep", "ngừng nhận tin nhắn nhưng vẫn đến đo, không đo được huyết áp tháng 6 và rút "
+                                       "lại đồng ý tham gia, ghi riêng từng loại"),
+        (r"cong thuc tinh bien phai sinh", "đạt đích tháng 6 nhận giá trị 1 khi huyết áp tâm thu tháng 6 dưới 140 mmHg "
+                                           "và giá trị 0 khi từ 140 mmHg trở lên"),
+        *[x for x in hs["tra_loi_G4"] if x[0] not in (r"dag|ly do lam sang", r"^gia dinh")]]
+    hs["g6"] = [
+        {"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+         "mo_ta": "Huyết áp tâm thu tháng 6: tin nhắn SMS so với chăm sóc thường quy, hiệu chỉnh giá trị lúc vào",
+         "tham_so": {"outcome": "ha_tt_t6", "group": "nhom", "outcome_type": "continuous",
+                     "covariates": ["ha_tt_nen", "tuoi", "gioi"], "hiep_bien_phan_loai": ["gioi"]}},
+        *[a for a in hs["g6"] if a["id"] in ("NC_nam", "NC_nu", "DN_ca_day_du", "DN_tho")]]
+    don_vi = "Hiệu số trung bình hiệu chỉnh (tin nhắn − chăm sóc thường quy), mmHg"
+    md = "{md_hieu_chinh} mmHg (KTC 95% {md_hieu_chinh_duoi} đến {md_hieu_chinh_tren}; p = {md_hieu_chinh_p})"
+    hs["dien_giai"] = {
+        "bang": [_dong("Huyết áp tâm thu tháng 6", don_vi, "md_hieu_chinh", "G6",
+                       "Ước lượng chính, sau gán đa trị; số âm là huyết áp thấp hơn ở nhóm tin nhắn"),
+                 _dong("Nhóm nhỏ: nữ", don_vi, "md_hieu_chinh", "G6_NC_nu", "Thăm dò"),
+                 _dong("Nhóm nhỏ: nam", don_vi, "md_hieu_chinh", "G6_NC_nam", "Thăm dò"),
+                 _dong("Độ nhạy: ca đầy đủ", don_vi, "md_hieu_chinh", "G6_DN_ca_day_du",
+                       "Chỉ người đo được huyết áp tháng 6"),
+                 _dong("Độ nhạy: không hiệu chỉnh hiệp biến",
+                       "Hiệu số trung bình (tin nhắn − chăm sóc thường quy), mmHg", "md_hieu_chinh", "G6_DN_tho",
+                       "Đặt cạnh ước lượng hiệu chỉnh")],
+        "muc_2": (f"Sau 6 tháng, hiệu số trung bình của huyết áp tâm thu giữa nhóm tin nhắn và nhóm chăm sóc thường "
+                  f"quy là {md}, đã hiệu chỉnh huyết áp lúc vào, tuổi và giới. Số âm nghĩa là huyết áp thấp hơn ở nhóm "
+                  "tin nhắn. Về ý nghĩa lâm sàng, mức chênh này cần đặt cạnh mốc 10 mmHg tâm thu mà phân tích gộp Law "
+                  "2009 gắn với giảm khoảng 22% biến cố mạch vành và 41% đột quỵ (PMID 19454737). Hai trục được báo "
+                  "tách riêng: ý nghĩa thống kê không đồng nghĩa với độ lớn lâm sàng."),
+        "muc_3": ("Thử nghiệm TEXT4BP của Bhandari và cộng sự (2022) ở 200 người tăng huyết áp tại Nepal báo hiệu "
+                  "huyết áp tâm thu điều chỉnh −6,50 mmHg (KTC 95% −12,6 đến −0,33) sau 3 tháng nhận tin nhắn (PMID "
+                  "35342691). Thử nghiệm đó gửi tin 3 lần mỗi tuần và theo dõi 3 tháng, ngắn hơn nghiên cứu này, nên "
+                  "chỉ đối chiếu được chiều và độ lớn tương đối."),
+        "muc_4": ("Điểm mạnh: ngẫu nhiên hoá có giấu phân bổ, người đo huyết áp không biết nhóm, huyết áp đo chuẩn hoá "
+                  "ở cả hai lần, phân tích theo kế hoạch đã khoá trên {n} người. Hạn chế: người tham gia biết mình có "
+                  "nhận tin nhắn nên không loại được sai lệch thực hiện; {pct_thieu}% số người thiếu số đo tháng 6, "
+                  "được xử lý bằng gán đa trị với giả định thiếu ngẫu nhiên, nên nếu người không tái khám có huyết áp "
+                  "cao hơn mức mô hình dự đoán thì hiệu thật có thể khác ước lượng; độ lớn của hiệu số chưa được ước "
+                  "lượng chính xác vì khoảng tin cậy 95% trải từ {md_hieu_chinh_duoi} đến {md_hieu_chinh_tren} mmHg; "
+                  "chỉ đo huyết áp phòng khám; một cơ sở, theo dõi 6 tháng, chỉ gồm người có điện thoại nhận tin nhắn "
+                  "nên chưa biết hiệu quả có duy trì hoặc có khái quát được cho người không dùng điện thoại."),
+        "muc_5": ("Hàm ý cho thực hành: tin nhắn nhắc thuốc là biện pháp bổ trợ chi phí thấp, có thể cân nhắc cho "
+                  "người tăng huyết áp ngoại trú còn trị số cao; kết cục ở đây là số đo huyết áp, chưa phải biến cố "
+                  "tim mạch. Hướng tiếp: thử nghiệm nhiều cơ sở theo dõi từ 12 tháng, đo tuân thủ khách quan và biến "
+                  "cố tim mạch.")}
+    tl = dict(hs["tra_loi_G7"])
+    tl.update({
+        r"khong dien truoc khi phan tich": (f"Trong {{n}} người được phân tích, hiệu số trung bình của huyết áp tâm "
+                                            f"thu tháng 6 giữa nhóm tin nhắn và nhóm chăm sóc thường quy là {md}, đã "
+                                            f"hiệu "
+                                            "chỉnh huyết áp lúc vào, tuổi và giới."),
+        r"^conclusions?$|2.3 cau tom tat": ("Ở người tăng huyết áp điều trị ngoại trú, huyết áp tâm thu phòng khám "
+                                            "tháng 6 ở nhóm nhận tin nhắn nhắc uống thuốc thấp hơn nhóm chăm sóc "
+                                            "thường quy; hiệu số trung bình hiệu chỉnh là {md_hieu_chinh} mmHg (KTC "
+                                            "95% {md_hieu_chinh_duoi} đến {md_hieu_chinh_tren})."),
+        r"phan tich so sanh khi co ket qua": "Đối chiếu chi tiết ở đoạn so sánh với TEXT4BP (PMID 35342691)",
+        r"mesh terms": "Hypertension; Text Messaging; Blood Pressure; Medication Adherence; Randomized Controlled "
+                       "Trial"})
+    hs["tra_loi_G7"] = list(tl.items())
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": "Tin nhắn nhắc uống thuốc và huyết áp tâm thu sau 6 tháng",
+        "ly_do": (f"Ngẫu nhiên hoá, người đo huyết áp không biết nhóm và phân tích theo SAP đã khoá; hiệu số trung "
+                  f"bình hiệu chỉnh {md} đúng như tệp kết quả. Còn vài điểm trình bày theo CONSORT."),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ "
+                                              "MeSH"),
+                      ("Kết quả — từng nhóm", "Nêu trung bình và độ lệch chuẩn của huyết áp lúc vào và tháng 6 ở từng "
+                                              "nhóm (CONSORT 2025 mục 26)"),
+                      ("Phương pháp — số liệu thiếu", "Nêu các biến trong mô hình gán và số bộ gán (CONSORT 2025 mục "
+                                                      "21c)")],
+        "cau_hoi": ["Người không đo được huyết áp tháng 6 khác người còn lại thế nào, và tỷ lệ này có khác giữa hai "
+                    "nhóm không?",
+                    "Hiệu quả của tin nhắn có phụ thuộc huyết áp lúc vào không?"],
+        "checklist_thieu": "mục sơ đồ dòng người tham gia, mục tác hại (biến cố bất lợi do tin nhắn)"}
+    hs["dac_ta_G10"] = {
+        **hs["dac_ta_G10"],
+        "literature_review": ("TEXT4BP (Bhandari 2022, PMID 35342691) báo hiệu huyết áp tâm thu −6,50 mmHg sau 3 tháng "
+                              "nhận tin nhắn; chưa có thử nghiệm tại Việt Nam đo huyết áp tâm thu sau 6 tháng"),
+        "literature_disagreements": ("Hiệu quả của tin nhắn khác nhau theo tần suất gửi và thời gian theo dõi; ít thử "
+                                     "nghiệm đo huyết áp thay cho tuân thủ tự khai"),
+        "summary": ("Bối cảnh: tuân thủ thuốc hạ áp còn thấp. Mục tiêu: so sánh huyết áp tâm thu tháng 6 giữa nhóm "
+                    "nhận tin nhắn nhắc thuốc và nhóm chăm sóc thường quy. Phương pháp: thử nghiệm ngẫu nhiên hai "
+                    "nhánh, hồi quy tuyến tính hiệu chỉnh huyết áp lúc vào, tuổi và giới."),
+        "limitations": ("Một cơ sở; không làm mù người tham gia; kết cục là số đo huyết áp, không phải biến cố tim "
+                        "mạch; theo dõi 6 tháng; chỉ người có điện thoại nhận tin nhắn")}
+    sd["ho_so_tron_vong"] = hs
+    return sd
+
+
+#: 27/12/2026: thử nghiệm song song có kết cục chính là THỜI GIAN ĐẾN BIẾN CỐ. Khoảng một nửa người được kê thuốc hạ áp
+#: đã ngừng trong một năm (Vrijens 2008, PMID 18480115); tin nhắn giảm số người không dùng đủ thuốc từ 25% còn 9% sau 6
+#: tháng (Wald 2014, PMID 25479285), chọn thận trọng HR 0,70. Nhóm chứng 50% và HR 0,70 ⇒ nhóm tin nhắn 38%, tính
+#: chung 44% có biến cố. Bộ sinh: nguy cơ tức thời hằng định, theo dõi đủ 12 tháng trừ một phần mười bị mất dấu.
+RCT_SONG_CON = {"hr": 0.70, "p_nen": 0.50, "p_chung": 0.44, "bo_cuoc": 0.1}
+
+
+def _rct_song_con(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu kịch bản
+    """THỬ NGHIỆM SONG SONG, KẾT CỤC CHÍNH LÀ THỜI GIAN ĐẾN BIẾN CỐ (27/12/2026).
+
+    Kho kịch bản có thuần tập sống còn nhưng chưa có thử nghiệm ngẫu nhiên nào lấy thời gian đến biến cố làm kết cục
+    chính, nên cặp «thử nghiệm × tỷ số nguy cơ tức thời» chưa từng chạy trọn vòng. Kế thừa thử nghiệm tin nhắn nhắc
+    uống thuốc (cùng mã đề tài và chủ đề nên đọc thẳng nền G0 của gốc, `nen_g0_tu`; tiêu đề riêng `tieu_de`). Kết cục
+    chính là thời gian đến lần ngừng thuốc hạ áp đầu tiên trong 12 tháng; phân tích chính là hồi quy Cox hiệu chỉnh
+    tuổi, giới. Mọi số liệu là MÔ PHỎNG."""
+    p = RCT_SONG_CON
+    sc = _sao(rct, id_test="rct_song_con", goc="rct_nhi_phan", nen_g0_tu="rct_nhi_phan",
+              mo_ta="RCT song song hai nhánh, kết cục chính là thời gian đến biến cố (Cox, HR)",
+              tieu_de=("Hiệu quả của tin nhắn nhắc uống thuốc so với chăm sóc thường quy lên thời gian đến ngừng thuốc "
+                       "hạ áp trong 12 tháng ở người tăng huyết áp điều trị ngoại trú: thử nghiệm lâm sàng ngẫu nhiên "
+                       "có đối chứng"),
+              bien_the={"song_con": {"thoi_gian": "thoi_gian_den_ngung", "bien_co": "ngung_thuoc", "toi_da": 12,
+                                     "p_nen": p["p_nen"], "mat_dau": {"co": "mat_dau", "ty_le": p["bo_cuoc"]},
+                                     "phu": {"cot": "kiem_soat_t12", "con_lai": 0.6, "sau_bien_co": 0.35}}})
+    bc = ("0, Không | 1, Có", "", "", "")
+    sc["bien_so"] = {
+        "bo_bien": [
+            ("record_id", "text", "Mã nghiên cứu", "", "", "", ""),
+            ("ngay_ngau_nhien", "text", "Ngày ngẫu nhiên hoá", "", "date_dmy", "", ""),
+            ("nhom", "radio", "Nhóm phân bổ", "1, Tin nhắn SMS | 0, Chăm sóc thường quy", "", "", ""),
+            ("tuoi", "text", "Tuổi (năm)", "", "integer", "18", "100"),
+            ("gioi", "radio", "Giới", "1, Nam | 2, Nữ", "", "", ""),
+            ("ngung_thuoc", "radio", "Ngừng thuốc hạ áp trong 12 tháng (BIẾN CỐ)", *bc),
+            ("thoi_gian_den_ngung", "text", "Thời gian từ ngẫu nhiên hoá đến ngừng thuốc hoặc kiểm duyệt (tháng)", "",
+             "number", "0", "12"),
+            ("mat_dau", "radio", "Mất dấu trước tháng 12", *bc),
+            ("kiem_soat_t12", "radio", "Kiểm soát huyết áp tháng 12 (< 140/90 mmHg)", *bc),
+            ("tuan_thu_de_cuong", "radio", "Tuân thủ đề cương (≥ 80% số lần can thiệp theo nhánh, không vi phạm đề "
+             "cương chính)", *bc),
+            ("bien_co_bat_loi", "radio", "Có biến cố bất lợi trong 12 tháng (phàn nàn, lo âu do tin nhắn hoặc cơn tăng "
+             "huyết áp)", *bc),
+            ("bien_co_nghiem_trong", "radio", "Có biến cố bất lợi nghiêm trọng trong 12 tháng (cơn tăng huyết áp ≥ "
+             "180/110 mmHg phải xử trí hoặc nhập viện)", *bc)],
+        "meta_bien": {"kiem_soat_t12": {"nhanh": "[mat_dau] = '0'"}},
+        "ma_tran": [
+            ("1", "thời gian đến lần ngừng thuốc hạ áp đầu tiên", "ket_cuc_chinh", "thoi_gian_den_ngung",
+             "thoi_gian_den_su_kien", "C1", "Sổ cấp thuốc ngoại trú: từ ngày ngẫu nhiên hoá đến ngày đầu của khoảng "
+             "trống từ 30 ngày liên tục không có thuốc hạ áp", "SAP §4 kết cục chính"),
+            ("1", "ngừng thuốc hạ áp (chỉ báo biến cố: 1 = ngừng, 0 = kiểm duyệt)", "su_kien", "ngung_thuoc",
+             "nhi_phan", "C2", "Sổ cấp thuốc ngoại trú", "SAP §4 chỉ báo biến cố"),
+            ("1", "nhóm nhận tin nhắn SMS", "phoi_nhiem", "nhom", "nhi_phan", "R1", "danh sách ngẫu nhiên",
+             "SAP §4 nhóm so sánh"),
+            ("1", "tỷ lệ kiểm soát huyết áp tại tháng 12", "ket_cuc_phu", "kiem_soat_t12", "nhi_phan", "C3",
+             "đo huyết áp chuẩn hoá", "SAP §2 kết cục phụ"),
+            ("1", "tuân thủ đề cương", "tuan_thu_de_cuong", "tuan_thu_de_cuong", "nhi_phan", "C4",
+             "Tuân thủ đề cương: nhận ≥ 80% số lần can thiệp theo kế hoạch của nhánh phân bổ và không vi phạm đề cương "
+             "chính", "SAP §9 phân tích theo đề cương"),
+            ("1", "tuổi", "hiep_bien", "tuoi", "lien_tuc", "A1", "phiếu", "SAP §5 hiệp biến"),
+            ("1", "giới", "hiep_bien", "gioi", "nhi_phan", "A2", "phiếu", "SAP §5 hiệp biến"),
+            ("1", "biến cố bất lợi (tổn hại)", "ton_hai", "bien_co_bat_loi", "nhi_phan", "S1", "phiếu biến cố",
+             "SAP §15 tổn hại"),
+            ("1", "biến cố bất lợi nghiêm trọng (tổn hại)", "ton_hai", "bien_co_nghiem_trong", "nhi_phan", "S2",
+             "phiếu biến cố", "SAP §15 tổn hại"),
+            ("1", "mất dấu trước tháng 12", "mo_ta", "mat_dau", "nhi_phan", "M1", "sổ theo dõi",
+             "Mô tả số người mất dấu theo nhóm")]}
+    g0, g1, g3 = sc["pi"]["G0"], sc["pi"]["G1"], sc["pi"]["G3"]
+    ket_cuc = "Thời gian đến lần ngừng thuốc hạ áp đầu tiên"
+    do_kc = ("Số tháng từ ngày ngẫu nhiên hoá đến ngày đầu của khoảng trống từ 30 ngày liên tục không có thuốc hạ áp "
+             "theo sổ cấp thuốc ngoại trú; kiểm duyệt khi tử vong, mất dấu hoặc hết 12 tháng")
+    moc = "Theo dõi tối đa 12 tháng sau ngẫu nhiên hoá"
+    phu = "Tỷ lệ kiểm soát huyết áp tại tháng 12 (huyết áp dưới 140/90 mmHg)"
+    quan_the = ("Người trưởng thành ≥ 18 tuổi tăng huyết áp bắt đầu dùng thuốc hạ áp trong vòng 3 tháng, quản lý ngoại "
+                "trú, có điện thoại di động nhận tin nhắn")
+    g0.update({
+        "population": quan_the,
+        "intervention": ("Tin nhắn SMS tự động nhắc uống thuốc hạ áp hằng ngày kèm chăm sóc thường quy trong 12 "
+                         "tháng"),
+        "outcomes": ["Thời gian đến lần ngừng thuốc hạ áp đầu tiên", phu, "Biến cố bất lợi trong 12 tháng"],
+        "primary_outcome": ket_cuc, "primary_outcome_measure": do_kc, "primary_outcome_timepoint": moc,
+        "hypothesis_h0": "Nguy cơ tức thời ngừng thuốc hạ áp ở nhóm tin nhắn bằng nhóm chăm sóc thường quy (HR = 1)",
+        "hypothesis_h1": "Nguy cơ tức thời ngừng thuốc hạ áp ở nhóm tin nhắn khác nhóm chăm sóc thường quy (HR ≠ 1)",
+        "expected_direction": "Nhóm tin nhắn ngừng thuốc muộn hơn (HR < 1)",
+        # truy vấn của kịch bản gốc đã phủ «Medication Adherence»; MeSH xếp việc duy trì thuốc vào thuật ngữ này
+        "khai_niem_tim_kiem": {"O": ["Medication Adherence"]},
+        "novelty_justification": vi("Thử nghiệm INTERACT (PMID 25479285) đo mức dùng thuốc tại tháng 6 ở Anh; chưa có "
+                                    "thử nghiệm tại Việt Nam đo thời gian đến ngừng thuốc hạ áp trong 12 tháng"),
+        "ket_cuc_quan_trong_voi_nguoi_benh": vi("Ngừng thuốc hạ áp là hành vi người bệnh tự nhận biết và quyết định "
+                                                "được; nó làm mất tác dụng của điều trị nhưng chưa phải biến cố tim "
+                                                "mạch mà người bệnh muốn tránh")})
+    g1.update({
+        "design_rationale": vi("Câu hỏi điều trị (G0 treatment/superiority) — RCT song song 2 nhánh, tỷ lệ 1:1; kết "
+                               "cục là thời gian đến biến cố nên dùng được cả người mất dấu cho tới ngày cuối còn "
+                               "theo dõi"),
+        "aim": ("Đánh giá hiệu quả của tin nhắn nhắc uống thuốc lên thời gian đến ngừng thuốc hạ áp trong 12 tháng ở "
+                "người tăng huyết áp điều trị ngoại trú"),
+        "objectives": ["So sánh thời gian đến lần ngừng thuốc hạ áp đầu tiên trong 12 tháng giữa nhóm nhận tin nhắn "
+                       "SMS nhắc uống thuốc và nhóm chăm sóc thường quy"],
+        "research_question": ("Ở người tăng huyết áp điều trị ngoại trú, tin nhắn nhắc uống thuốc có làm giảm nguy cơ "
+                              "tức thời ngừng thuốc hạ áp (HR) trong 12 tháng so với chăm sóc thường quy không?"),
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "thời gian đến sự kiện",
+                            "analysis_metric": "thời gian đến biến cố",
+                            "aggregation": ("tỷ số nguy cơ tức thời giữa hai nhóm, kèm nguy cơ tích luỹ tới tháng 12 "
+                                            "của từng nhóm theo Kaplan–Meier")},
+        "secondary_outcomes": [phu],
+        "population": quan_the,
+        "inclusion_criteria": ["Tuổi ≥ 18", "Chẩn đoán tăng huyết áp, bắt đầu dùng thuốc hạ áp trong vòng 3 tháng",
+                               "Có điện thoại di động nhận được tin nhắn"],
+        "exclusion_criteria": ["Không đọc được tin nhắn", "Đang mang thai (theo khai báo của người bệnh)",
+                               "Dự kiến chuyển nơi điều trị trong 12 tháng"],
+        "study_period": "2027-03 đến 2029-03",
+        "intervention_or_exposure": ("Tin nhắn SMS tự động nhắc uống thuốc hạ áp mỗi ngày trong 12 tháng, kèm chăm sóc "
+                                     "thường quy"),
+        "follow_up_schedule": "Ban đầu, sau đó đối chiếu sổ cấp thuốc hằng tháng tới tháng 12; đo huyết áp ở tháng 12",
+        "estimand": {"population": "Người tăng huyết áp điều trị ngoại trú đủ tiêu chuẩn",
+                     "treatment_condition": "Tin nhắn SMS nhắc uống thuốc so với chăm sóc thường quy",
+                     "variable": "Thời gian đến lần ngừng thuốc hạ áp đầu tiên trong 12 tháng",
+                     "intercurrent_events_strategy": ("Treatment-policy cho ngừng nhận tin nhắn hoặc đổi thuốc hạ áp; "
+                                                      "tử vong thì kiểm duyệt tại ngày tử vong"),
+                     "population_summary_measure": ("Tỷ số nguy cơ tức thời (HR) hiệu chỉnh; trình bày kèm nguy cơ "
+                                                    "tích luỹ tới tháng 12 của từng nhóm")},
+        "background_problem": ("Khoảng một nửa số người được kê thuốc hạ áp đã ngừng thuốc trong vòng một năm (PMID "
+                               "18480115)"),
+        "evidence_summary": ("INTERACT: 303 người đang dùng thuốc hạ áp hoặc thuốc hạ lipid ở Anh, sau 6 tháng có 9% "
+                             "người ở nhóm tin nhắn và 25% người ở nhóm không nhận tin dùng dưới 80% số thuốc được kê, "
+                             "chênh 16 điểm phần trăm (KTC 95% 7 đến 24) (PMID 25479285)"),
+        "knowledge_gap": "Thiếu RCT tại Việt Nam đo thời gian đến ngừng thuốc hạ áp khi nhận tin nhắn nhắc uống thuốc",
+        "study_schema_timeline": ("Sàng lọc → ngẫu nhiên hoá → can thiệp 12 tháng, đối chiếu sổ cấp thuốc hằng tháng → "
+                                  "đánh giá tháng 12"),
+        "intervention_dose_adherence": ("1 tin nhắn/ngày trong 12 tháng; tuân thủ đo bằng tỷ lệ tin nhắn đã gửi thành "
+                                        "công"),
+        "critical_to_quality": vi("Ngày cấp thuốc ghi đủ trong sổ cấp thuốc ngoại trú; người ghi nhận ngừng thuốc "
+                                  "không biết nhóm; mất dấu < 15%"),
+        "blinding": ("Người đối chiếu sổ cấp thuốc, người đo huyết áp và thống kê viên được làm mù; người tham gia "
+                     "không làm mù được"),
+        "data_collection_method": ("Thu mới: nghiên cứu viên đối chiếu sổ cấp thuốc ngoại trú hằng tháng, đo huyết áp "
+                                   "chuẩn hoá ở tháng 12 và ghi phiếu thu thập")})
+    for k in ("p0", "p0_source"):
+        g3.pop(k, None)
+    g3.update({"effect_type": "HR", "effect_size": p["hr"], "p_event": p["p_chung"], "dropout": p["bo_cuoc"],
+               "effect_source": ("PMID: 25479285 (INTERACT) — 9% so với 25% người dùng dưới 80% số thuốc được kê sau 6 "
+                                 "tháng; chọn thận trọng HR = 0,70"),
+               "p_event_source": ("PMID: 18480115 (Vrijens 2008) — khoảng một nửa số người ngừng thuốc hạ áp trong một "
+                                  "năm; nhóm chứng 50% và HR 0,70 thì tính chung hai nhóm là 44%"),
+               "dropout_source": vi("Giả định 10% mất dấu trước tháng 12 — chưa có nguồn y văn"),
+               "powered_for_outcome": ket_cuc, "software": "run_g3_auto.py (log-rank — Schoenfeld)"})
+    hs = copy.deepcopy(rct["ho_so_tron_vong"])
+    hs["G2"] = {**hs["G2"], "public_title": "Tin nhắn nhắc uống thuốc và thời gian đến ngừng thuốc hạ áp"}
+    hs["ky_G2"] = {**hs["ky_G2"], "--g2-registration-id": "NCT99999962"}
+    hs["ke_hoach_an_toan"] = _an_toan_tin_nhan(
+        moc_cuoi="tái khám tháng 12",
+        khong_dsmb="can thiệp hành vi nguy cơ tối thiểu, theo dõi 12 tháng, không phân tích giữa kỳ")
+    hs["tra_loi_G4"] = [
+        (r"dag|ly do lam sang", "Tuổi và giới liên quan khả năng duy trì thuốc hạ áp. Hai biến vào mô hình để tăng độ "
+                                "chính xác, không phải để khử nhiễu, vì đã ngẫu nhiên hoá"),
+        (r"^gia dinh", "Nguy cơ tỷ lệ kiểm bằng phần dư Schoenfeld (cox.zph); bác bỏ (p < 0,05) thì báo hệ số "
+                       "thay đổi theo thời gian và RMST tới 12 tháng"),
+        (r"phan biet ngung can thiep", "ngừng nhận tin nhắn nhưng vẫn lĩnh thuốc, mất dấu và rút lại đồng ý tham gia, "
+                                       "ghi riêng từng loại kèm ngày"),
+        # lời đáp chung nói «tháng 3 và tháng 6», thử nghiệm này theo dõi 12 tháng
+        (r"cai thien va theo doi tuan thu", "Theo dõi tỷ lệ tin nhắn gửi thành công và sổ cấp thuốc hằng tháng tới "
+                                            "tháng 12"),
+        *[x for x in hs["tra_loi_G4"] if x[0] not in (r"dag|ly do lam sang", r"^gia dinh")]]
+    hs["g6"] = [
+        {"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+         "mo_ta": "Thời gian đến ngừng thuốc hạ áp: tin nhắn SMS so với chăm sóc thường quy (Cox)",
+         "tham_so": {"time": "thoi_gian_den_ngung", "event": "ngung_thuoc", "group": "nhom",
+                     "covariates": ["tuoi", "gioi"], "hiep_bien_phan_loai": ["gioi"],
+                     "xu_ly_gia_dinh": ["cox_thoi_gian"]}},
+        *[a for a in hs["g6"] if a["id"] in ("NC_nam", "NC_nu", "DN_ca_day_du", "DN_tho")]]
+    hr = "{hr_hieu_chinh} (KTC 95% {hr_hieu_chinh_duoi}–{hr_hieu_chinh_tren}; p = {hr_hieu_chinh_p})"
+    td = ("Tới tháng {nc_moc}, nguy cơ tích luỹ ngừng thuốc là {nc_1}% ở nhóm tin nhắn và {nc_0}% ở nhóm chăm sóc "
+          "thường quy, chênh {nc_hieu} điểm phần trăm (KTC 95% {nc_duoi} đến {nc_tren}, chưa hiệu chỉnh)")
+    hs["dien_giai"] = {
+        "bang": [_dong("Thời gian đến ngừng thuốc hạ áp", "HR hiệu chỉnh (Cox)", "hr_hieu_chinh", "G6",
+                       "Ước lượng chính; dưới 1 là ngừng thuốc muộn hơn ở nhóm tin nhắn"),
+                 _dong("Thời gian đến ngừng thuốc hạ áp", "HR thô (Cox)", "hr_tho", "G6",
+                       "Gần HR hiệu chỉnh, phù hợp với ngẫu nhiên hoá cân bằng"),
+                 _dong("Nhóm nhỏ: nữ", "HR hiệu chỉnh (Cox)", "hr_hieu_chinh", "G6_NC_nu", "Thăm dò"),
+                 _dong("Nhóm nhỏ: nam", "HR hiệu chỉnh (Cox)", "hr_hieu_chinh", "G6_NC_nam", "Thăm dò")],
+        "muc_2": (f"Trong 12 tháng, {{bien_co_sc}} trong {{n}} người ngừng thuốc hạ áp. Nguy cơ tức thời ngừng thuốc ở "
+                  f"nhóm tin nhắn thấp hơn nhóm chăm sóc thường quy: HR hiệu chỉnh {hr}. Về ý nghĩa lâm sàng, hiệu số "
+                  f"tuyệt đối cho biết nhiều hơn tỷ số. {td}. Hai trục được báo tách riêng: ý nghĩa thống kê không "
+                  "đồng nghĩa với độ lớn lâm sàng."),
+        "muc_3": ("Thử nghiệm INTERACT của Wald và cộng sự (2014) ở 303 người đang dùng thuốc hạ áp hoặc thuốc hạ "
+                  "lipid báo 9% người ở nhóm tin nhắn dùng dưới 80% số thuốc được kê sau 6 tháng, so với 25% ở nhóm "
+                  "không nhận tin (PMID 25479285). Thử nghiệm đó đo mức dùng thuốc tại một mốc và theo dõi 6 tháng, "
+                  "còn nghiên cứu này đo thời gian đến ngừng thuốc trong 12 tháng, nên chỉ đối chiếu được chiều tác "
+                  "động."),
+        "muc_4": ("Điểm mạnh: ngẫu nhiên hoá có giấu phân bổ, ngừng thuốc xác định từ sổ cấp thuốc chứ không từ lời "
+                  "khai, người đối chiếu sổ không biết nhóm, phân tích dùng trọn thông tin thời gian và kiểm duyệt "
+                  "trên {n} người. Hạn chế: người tham gia biết mình có nhận tin nhắn nên không loại được sai lệch "
+                  "thực hiện; sổ cấp thuốc cho biết người bệnh đã lĩnh thuốc, không cho biết đã uống, nên số người "
+                  "ngừng thuốc có thể bị ước tính thấp; người mất dấu được kiểm duyệt với giả định họ có cùng nguy cơ "
+                  "ngừng thuốc như người còn theo dõi; độ lớn của hiệu quả chưa được ước lượng chính xác vì khoảng tin "
+                  "cậy 95% của HR trải từ {hr_hieu_chinh_duoi} đến {hr_hieu_chinh_tren}; một cơ sở, chỉ gồm người có "
+                  "điện thoại nhận tin nhắn nên chưa khái quát được cho người không dùng điện thoại."),
+        "muc_5": ("Hàm ý cho thực hành: tin nhắn nhắc thuốc là biện pháp bổ trợ chi phí thấp, có thể cân nhắc cho "
+                  "người mới bắt đầu thuốc hạ áp; kết cục ở đây là ngừng thuốc, chưa phải biến cố tim mạch. Hướng "
+                  "tiếp: thử nghiệm nhiều cơ sở theo dõi trên 12 tháng, đo cả huyết áp và biến cố tim mạch.")}
+    tl = dict(hs["tra_loi_G7"])
+    tl.update({
+        r"khong dien truoc khi phan tich": (f"Trong {{n}} người được phân tích, {{bien_co_sc}} người ngừng thuốc hạ áp "
+                                            f"trong 12 tháng. HR hiệu chỉnh của nhóm tin nhắn so với nhóm chăm sóc "
+                                            f"thường quy là {hr}. {td}."),
+        r"^conclusions?$|2.3 cau tom tat": ("Ở người tăng huyết áp điều trị ngoại trú mới dùng thuốc hạ áp, tin nhắn "
+                                            "nhắc uống thuốc làm giảm nguy cơ tức thời ngừng thuốc trong 12 tháng so "
+                                            "với chăm sóc thường quy."),
+        r"giai thich sinh hoc": ("Cơ chế giả định là tin nhắn giảm quên liều nên người bệnh ít bỏ thuốc; nghiên cứu "
+                                 "này không đo số viên thuốc đã uống"),
+        r"phan tich so sanh khi co ket qua": "Đối chiếu chi tiết ở đoạn so sánh với INTERACT (PMID 25479285)",
+        r"mesh terms": "Hypertension; Text Messaging; Medication Adherence; Survival Analysis; Randomized Controlled "
+                       "Trial"})
+    hs["tra_loi_G7"] = list(tl.items())
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": "Tin nhắn nhắc uống thuốc và thời gian đến ngừng thuốc hạ áp",
+        "ly_do": (f"Ngẫu nhiên hoá, người xác định kết cục không biết nhóm và phân tích theo SAP đã khoá; HR hiệu "
+                  f"chỉnh {hr} đúng như tệp kết quả. Còn vài điểm trình bày theo CONSORT."),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ "
+                                              "MeSH"),
+                      ("Kết quả — Kaplan–Meier", "Đặt số người còn nguy cơ theo mốc dưới đường Kaplan–Meier"),
+                      ("Phương pháp — nguy cơ tỷ lệ", "Nêu kết quả kiểm định phần dư Schoenfeld")],
+        "cau_hoi": ["Số người mất dấu có khác giữa hai nhóm không, và họ mất dấu ở tháng nào?",
+                    "Khoảng trống 30 ngày có tính cả thuốc người bệnh còn dư từ lần cấp trước không?"],
+        "checklist_thieu": "mục sơ đồ dòng người tham gia, mục tác hại (biến cố bất lợi do tin nhắn)"}
+    hs["dac_ta_G10"] = {
+        **hs["dac_ta_G10"],
+        "bias_controls": ("Ngẫu nhiên hoá theo khối, giấu phân bổ; người đối chiếu sổ cấp thuốc không biết nhánh; phân "
+                          "tích theo ý định điều trị"),
+        "timeline": ("30 tháng: chuẩn bị, đạo đức, đăng ký 3 tháng; tuyển và can thiệp 21 tháng; phân tích 2 tháng; "
+                     "viết và công bố 4 tháng"),
+        "literature_review": ("Khoảng một nửa số người được kê thuốc hạ áp ngừng thuốc trong một năm (Vrijens 2008, "
+                              "PMID 18480115); INTERACT (Wald 2014, PMID 25479285) báo tin nhắn làm tăng tỷ lệ dùng đủ "
+                              "thuốc sau 6 tháng; chưa có thử nghiệm tại Việt Nam đo thời gian đến ngừng thuốc"),
+        "literature_disagreements": ("Độ lớn tác động khác nhau theo cách đo tuân thủ; ít thử nghiệm đo thời gian đến "
+                                     "ngừng thuốc"),
+        "summary": ("Bối cảnh: khoảng một nửa số người được kê thuốc hạ áp ngừng thuốc trong một năm (PMID 18480115). "
+                    "Mục tiêu: so sánh thời gian đến ngừng thuốc hạ áp giữa nhóm nhận tin nhắn nhắc thuốc và nhóm chăm "
+                    "sóc thường quy. Phương pháp: thử nghiệm ngẫu nhiên hai nhánh, theo dõi 12 tháng, hồi quy Cox hiệu "
+                    "chỉnh tuổi và giới."),
+        "limitations": ("Một cơ sở; không làm mù người tham gia; sổ cấp thuốc không cho biết người bệnh đã uống thuốc; "
+                        "chỉ người có điện thoại nhận tin nhắn"),
+        "unblinding_procedure": ("Người đối chiếu sổ cấp thuốc, người đo huyết áp và thống kê viên được làm mù; mở mù "
+                                 "chỉ khi có biến cố cần biết nhánh, do PI quyết định và ghi biên bản (SPIRIT 24c)"),
+        "blinding_how": ("Tách riêng người gửi tin nhắn và người đối chiếu sổ cấp thuốc; phiếu thu thập không ghi "
+                         "nhánh; thống kê viên nhận dữ liệu với mã nhánh che (A/B) đến khi khoá phân tích; tin nhắn và "
+                         "chăm sóc thường quy không thể làm giống nhau nên người tham gia biết nhánh (SPIRIT 24b)")}
+    sc["ho_so_tron_vong"] = hs
+    return sc
+
+
+#: 27/12/2026: thuần tập có kết cục chính là SỐ ĐO. Cỡ mẫu theo hiệu T-score 0,2 và độ lệch chuẩn 1,03 (gộp 1,11 và
+#: 0,95 của hai nhóm ở Arj 2016, PMID 27242025). Bộ sinh số liệu: người dùng thuốc có T-score lần đầu thấp hơn 0,25
+#: (chiều của Targownik 2012, PMID 22777336) còn thay đổi sau ba năm gần như không khác (Solomon 2015, PMID 25156141)
+#: ⇒ hiệu mô phỏng −0,02, để lượt chạy đi qua nhánh «chưa thấy khác biệt» của mọi câu kết quả.
+COHORT_SO_DO = {"hieu": 0.2, "sd": 1.03, "bo_hs": 0.1, "hieu_mo_phong": -0.02}
+
+
+def _thuan_tap_so_do(coh: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu
+    """THUẦN TẬP HỒI CỨU, KẾT CỤC CHÍNH LÀ SỐ ĐO LẶP HAI LẦN (27/12/2026).
+
+    Cặp với `_rct_so_do`: kho kịch bản chưa có thuần tập nào lấy số đo làm kết cục chính. Kế thừa thuần tập thuốc ức chế
+    bơm proton (cùng mã đề tài và chủ đề nên đọc thẳng nền G0 của gốc; tiêu đề riêng). Người từ 60 tuổi có hai lần đo
+    mật độ xương cách nhau khoảng ba năm; kết cục chính là T-score cổ xương đùi ở lần đo thứ hai, hồi quy tuyến tính
+    hiệu chỉnh lần đo thứ nhất, tuổi, giới, corticoid, thuốc điều trị loãng xương. Không ai thiếu số đo vì có đủ hai lần
+    đo là tiêu chuẩn chọn, nên phân tích ca đầy đủ là phân tích chính. Mọi số liệu là MÔ PHỎNG."""
+    p = COHORT_SO_DO
+    hb = ["tscore_nen", "tuoi", "gioi", "corticoid", "thuoc_loang_xuong"]
+    ct = _sao(coh, id_test="cohort_so_do", goc="thuan_tap_phoi_nhiem", nen_g0_tu="thuan_tap_phoi_nhiem",
+              mo_ta="Thuần tập hồi cứu, kết cục chính là số đo có giá trị nền (T-score sau ba năm, hồi quy tuyến tính)",
+              tieu_de=("Sử dụng thuốc ức chế bơm proton kéo dài và mật độ xương cổ xương đùi sau 3 năm ở người từ 60 "
+                       "tuổi điều trị ngoại trú: nghiên cứu thuần tập hồi cứu"),
+              bien_the={"so_do": {
+                  "so_le": 1,
+                  "nen": {"cot": "tscore_nen", "tb": -1.4, "sd": 0.95, "khoang": [-4.5, 2.0],
+                          "theo": {"ppi_dai_han": (-0.25, 0), "corticoid": (-0.2, 0), "tuoi": (-0.03, 72),
+                                   "gioi": (0.3, 0)}},
+                  "kq": {"cot": "tscore_3nam", "tb": -1.55, "hieu": p["hieu_mo_phong"], "sd_du": 0.45,
+                         "khoang": [-5.0, 3.0],
+                         "theo": {"tscore_nen": (0.95, -1.4), "tuoi": (-0.01, 72), "corticoid": (-0.15, 0),
+                                  "thuoc_loang_xuong": (0.12, 0), "gioi": (0.05, 0)}},
+                  "khoang_cach": {"cot": "thoi_gian_theo_doi", "tb": 36, "sd": 3, "khoang": [30, 42]}}})
+    ct["bien_so"] = {
+        "bo_bien": [
+            ("record_id", "text", "Mã nghiên cứu", "", "", "", ""),
+            ("tuoi", "text", "Tuổi tại lần đo thứ nhất (năm)", "", "integer", "60", "110"),
+            ("gioi", "radio", "Giới", "0, Nữ | 1, Nam", "", "", ""),
+            ("ppi_dai_han", "radio", "Dùng PPI liên tục ≥ 12 tháng trước lần đo thứ nhất (PHƠI NHIỄM)",
+             "0, Không | 1, Có", "", "", ""),
+            ("so_thang_ppi", "text", "Số tháng dùng PPI liên tục trước lần đo thứ nhất", "", "integer", "0", "240"),
+            ("corticoid", "yesno", "Dùng corticoid toàn thân ≥ 3 tháng trước lần đo thứ nhất", "", "", "", ""),
+            ("thuoc_loang_xuong", "yesno", "Đang dùng thuốc điều trị loãng xương tại lần đo thứ nhất", "", "", "", ""),
+            ("tscore_nen", "text", "T-score cổ xương đùi lần đo thứ nhất", "", "number", "-5", "3"),
+            ("tscore_3nam", "text", "T-score cổ xương đùi lần đo thứ hai (KẾT CỤC CHÍNH)", "", "number", "-5", "3"),
+            ("loang_xuong_3nam", "calc", "T-score lần đo thứ hai từ −2,5 trở xuống (máy tự tính)",
+             "if([tscore_3nam] <= -2.5, 1, 0)", "", "", ""),
+            ("thoi_gian_theo_doi", "text", "Thời gian theo dõi, từ lần đo thứ nhất đến lần đo thứ hai (tháng)", "",
+             "integer", "30", "42")],
+        "ma_tran": [
+            ("1", "T-score cổ xương đùi ở lần đo thứ hai", "ket_cuc_chinh", "tscore_3nam", "lien_tuc", "KC1",
+             "Phiếu kết quả đo mật độ xương bằng DXA, cùng máy với lần đo thứ nhất", "§4"),
+            ("1", "Dùng thuốc ức chế bơm proton kéo dài", "phoi_nhiem", "ppi_dai_han", "nhi_phan", "PN1",
+             "Đơn thuốc cấp phát (mã ATC A02BC)", "§4"),
+            ("1", "Dùng thuốc ức chế bơm proton kéo dài", "dinh_nghia_thay_the", "so_thang_ppi", "lien_tuc", "PN2",
+             "Thời lượng dùng PPI ở thang liên tục (tháng), hiệu ứng trên mỗi 1 SD — thang đo gốc thay cho ngưỡng ≥ 12 "
+             "tháng (Altman & Royston 2006, PMID 16675816)", "§9"),
+            ("1", "Tỷ lệ người có T-score cổ xương đùi từ −2,5 trở xuống ở lần đo thứ hai", "ket_cuc_phu",
+             "loang_xuong_3nam", "nhi_phan", "KC2", "Tính từ T-score lần đo thứ hai, ngưỡng −2,5 cố định trước", "§2"),
+            ("1", "T-score cổ xương đùi ở lần đo thứ nhất", "hiep_bien", "tscore_nen", "lien_tuc", "HB1",
+             "Phiếu kết quả đo mật độ xương bằng DXA", "§5"),
+            ("1", "Tuổi", "hiep_bien", "tuoi", "lien_tuc", "HB2", "Hồ sơ", "§5"),
+            ("1", "Giới", "hiep_bien", "gioi", "nhi_phan", "HB3", "Hồ sơ", "§5"),
+            ("1", "Corticoid toàn thân", "hiep_bien", "corticoid", "nhi_phan", "HB4",
+             "Đơn thuốc cấp phát (mã ATC H02AB)", "§5"),
+            ("1", "Thuốc điều trị loãng xương", "hiep_bien", "thuoc_loang_xuong", "nhi_phan", "HB5",
+             "Đơn thuốc cấp phát (mã ATC M05B)", "§5")]}
+    g0, g1, g3 = ct["pi"]["G0"], ct["pi"]["G1"], ct["pi"]["G3"]
+    ket_cuc = "T-score cổ xương đùi ở lần đo thứ hai"
+    do_kc = "T-score cổ xương đùi đo bằng hấp thụ tia X năng lượng kép (DXA), cùng máy với lần đo thứ nhất"
+    moc = "Lần đo thứ hai, cách lần đo thứ nhất 30 đến 42 tháng"
+    phu = "Tỷ lệ người có T-score cổ xương đùi từ −2,5 trở xuống ở lần đo thứ hai"
+    quan_the = ("Người từ 60 tuổi điều trị ngoại trú, có hai lần đo mật độ xương cổ xương đùi trên cùng một máy, cách "
+                "nhau 30 đến 42 tháng")
+    pn = ("Dùng thuốc ức chế bơm proton liên tục ≥ 12 tháng trước lần đo thứ nhất (≥ 80% số ngày có thuốc theo đơn "
+          "cấp)")
+    chung = ("Không dùng thuốc ức chế bơm proton liên tục từ 12 tháng trước lần đo thứ nhất (không có đơn thuốc, hoặc "
+             "đơn thuốc phủ dưới 80% số ngày)")
+    g0.update({
+        "population": quan_the, "intervention": f"{pn} — phơi nhiễm", "comparison": chung,
+        "outcomes": [ket_cuc, phu],
+        "primary_outcome": ket_cuc, "primary_outcome_measure": do_kc, "primary_outcome_timepoint": moc,
+        "hypothesis_h0": ("T-score cổ xương đùi ở lần đo thứ hai, có tính tới lần đo thứ nhất, của nhóm dùng PPI kéo "
+                          "dài bằng nhóm không dùng"),
+        "hypothesis_h1": ("T-score cổ xương đùi ở lần đo thứ hai, có tính tới lần đo thứ nhất, của nhóm dùng PPI kéo "
+                          "dài khác nhóm không dùng"),
+        "expected_direction": "Nhóm dùng PPI kéo dài có T-score ở lần đo thứ hai thấp hơn",
+        "finer_feasible": vi("Đạt — hồ sơ ngoại trú điện tử lưu từ 5 năm, phiếu đo mật độ xương lưu cùng hồ sơ"),
+        "novelty_justification": vi("Các thuần tập đo mật độ xương ở người dùng PPI được làm ở Canada và Hoa Kỳ (PMID "
+                                    "22777336, 25156141); chưa có thuần tập trên người cao tuổi ngoại trú Việt Nam"),
+        "ket_cuc_quan_trong_voi_nguoi_benh": vi("Mật độ xương là kết cục thay thế: người bệnh không tự cảm nhận được, "
+                                                "nhưng kết quả đo quyết định việc dùng thuốc điều trị loãng xương; kết "
+                                                "cục người bệnh cảm nhận là gãy xương, nghiên cứu này không đo")})
+    g1.update({
+        "design_rationale": vi("Câu hỏi tác hại (G0 harm) với phơi nhiễm không thể phân bổ ngẫu nhiên vì lý do đạo đức "
+                               "— thuần tập hồi cứu từ hồ sơ có sẵn; mỗi người có hai lần đo mật độ xương nên so sánh "
+                               "được có tính tới giá trị ban đầu"),
+        "aim": ("Đánh giá liên quan giữa dùng thuốc ức chế bơm proton kéo dài và mật độ xương cổ xương đùi sau 3 năm ở "
+                "người từ 60 tuổi điều trị ngoại trú"),
+        "objectives": ["So sánh T-score cổ xương đùi ở lần đo thứ hai giữa người từ 60 tuổi dùng thuốc ức chế bơm "
+                       "proton kéo dài và người không dùng, có tính tới lần đo thứ nhất"],
+        "research_question": ("Ở người từ 60 tuổi điều trị ngoại trú, dùng thuốc ức chế bơm proton từ 12 tháng có đi "
+                              "kèm T-score cổ xương đùi thấp hơn sau 3 năm so với không dùng không?"),
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "liên tục",
+                            "analysis_metric": "giá trị ở lần đo thứ hai, hiệu chỉnh giá trị ở lần đo thứ nhất",
+                            "aggregation": "trung bình theo nhóm; hiệu số trung bình hiệu chỉnh giữa hai nhóm"},
+        "secondary_outcomes": [phu],
+        "population": quan_the,
+        "inclusion_criteria": ["Tuổi ≥ 60 tại lần đo mật độ xương thứ nhất",
+                               "Có hai lần đo mật độ xương cổ xương đùi trên cùng một máy, cách nhau 30 đến 42 tháng",
+                               "Có ≥ 2 lần khám ngoại trú trong 12 tháng trước lần đo thứ nhất"],
+        "exclusion_criteria": ["Đã thay khớp háng hoặc gãy cổ xương đùi hai bên trước lần đo thứ hai",
+                               "Ung thư di căn xương hoặc đa u tuỷ (mã ICD-10 C79.5, C90.0 trong hồ sơ)",
+                               "Đang lọc máu chu kỳ tại lần đo thứ nhất (mã ICD-10 Z49.1 hoặc Z99.2 trong hồ sơ)"],
+        "intervention_or_exposure": pn, "comparator": chung,
+        "follow_up_schedule": ("Hai mốc đo: lần đo thứ nhất là ngày bắt đầu theo dõi, lần đo thứ hai sau 30 đến 42 "
+                               "tháng"),
+        "estimand": {"population": "Người từ 60 tuổi điều trị ngoại trú đủ tiêu chuẩn",
+                     "treatment_condition": "Dùng PPI kéo dài so với không dùng",
+                     "variable": ket_cuc,
+                     "intercurrent_events_strategy": ("Ngừng hoặc bắt đầu dùng PPI giữa hai lần đo: phân tích theo "
+                                                      "nhóm đã xác định tại lần đo thứ nhất"),
+                     "population_summary_measure": "Hiệu số trung bình hiệu chỉnh của T-score giữa hai nhóm"},
+        "background_problem": ("Dùng thuốc ức chế bơm proton đi kèm nguy cơ gãy xương cao hơn (PMID 26462494); giảm "
+                               "mật độ xương là một cách giải thích được nêu ra, nhưng các nghiên cứu đo mật độ xương "
+                               "cho kết quả chưa thống nhất"),
+        "evidence_summary": ("Nghiên cứu cắt ngang ở 80 người tham gia từ 20 đến 45 tuổi thấy T-score xương đùi của "
+                             "người dùng PPI thấp hơn người không dùng (−0,44 ± 1,11 so với 0,19 ± 0,95; p = 0,007; "
+                             "PMID 27242025). Ở thuần tập 8340 người tham gia tại Canada, người dùng PPI có mật độ "
+                             "xương ban đầu thấp hơn nhưng không mất xương nhanh hơn sau 5 và 10 năm (PMID 22777336); "
+                             "ở thuần tập SWAN tại Hoa Kỳ, thay đổi mật độ xương hằng năm của 207 người mới dùng PPI "
+                             "không khác 1676 người không dùng (PMID 25156141)"),
+        "knowledge_gap": "Thiếu thuần tập đo mật độ xương hai lần ở người cao tuổi ngoại trú Việt Nam dùng PPI kéo dài",
+        "study_schema_timeline": ("Xác định nhóm phơi nhiễm trong 12 tháng trước → lần đo thứ nhất (ngày bắt đầu theo "
+                                  "dõi) → lần đo thứ hai sau 30 đến 42 tháng"),
+        "critical_to_quality": ("Hai lần đo trên cùng một máy, cùng vị trí, máy hiệu chuẩn hằng ngày bằng mẫu chuẩn; "
+                                "định nghĩa phơi nhiễm thống nhất; đối chiếu 10% trị số với phiếu đo gốc"),
+        "bias_controls": [
+            {"sai_lech": ("Nhiễu do chỉ định: người dùng PPI kéo dài có nhiều bệnh kèm hơn và mật độ xương ban đầu có "
+                          "thể thấp hơn"),
+             "bien_phap": ("Hiệu chỉnh T-score lần đo thứ nhất, tuổi, giới, corticoid toàn thân và thuốc điều trị "
+                           "loãng xương theo DAG; phân tích độ nhạy với định nghĩa thay thế của phơi nhiễm"),
+             "chieu": "Nhiễu còn sót có thể làm hiệu số ước lượng âm hơn thực tế"},
+            {"sai_lech": "Sai lệch phân loại phơi nhiễm từ đơn cấp phát (thuốc mua ngoài không được ghi nhận)",
+             "bien_phap": "Định nghĩa phơi nhiễm bằng ít nhất 80% số ngày có thuốc theo đơn cấp trong 12 tháng",
+             "chieu": "Phân loại sai không phụ thuộc kết cục kéo hiệu số về phía 0"},
+            {"sai_lech": "Sai số đo mật độ xương giữa hai lần đo",
+             "bien_phap": "Chỉ nhận người có hai lần đo trên cùng một máy, cùng vị trí; máy hiệu chuẩn hằng ngày",
+             "chieu": "Sai số ngẫu nhiên làm khoảng tin cậy rộng hơn, không làm lệch hiệu số theo một chiều"},
+            {"sai_lech": "Sai lệch chọn: chỉ gồm người có hai lần đo mật độ xương",
+             "bien_phap": ("Kết luận chỉ áp dụng cho người có hai lần đo; số hồ sơ bị loại ở từng bước chọn được nêu ở "
+                           "sơ đồ dòng người tham gia"),
+             "chieu": ("Người được đo lại thường là người bác sĩ lo mất xương; nếu điều này khác nhau giữa hai nhóm "
+                       "thì hiệu số lệch theo chiều chưa biết trước")}]})
+    for k in ("p0", "p0_source"):
+        g3.pop(k, None)
+    g3.update({"effect_type": "MD", "effect_size": p["hieu"], "sd": p["sd"], "dropout": p["bo_hs"],
+               "sd_source": ("PMID: 27242025 (Arj 2016) — độ lệch chuẩn của T-score xương đùi là 1,11 và 0,95 ở hai "
+                             "nhóm, gộp lại là 1,03"),
+               "effect_source": ("PMID: 27242025 (Arj 2016) — T-score xương đùi −0,44 ở người dùng PPI so với 0,19 ở "
+                                 "người không dùng, hiệu 0,63; chọn thận trọng 0,2 vì đó là nghiên cứu cắt ngang ở "
+                                 "người trẻ"),
+               "dropout_source": ("Giả định 10% hồ sơ thiếu số liệu hiệp biến hoặc phiếu đo không đọc được — chưa có "
+                                  "nguồn y văn"),
+               "powered_for_outcome": ket_cuc, "software": "run_g3_auto.py (so sánh hai trung bình — thuần tập)"})
+    hs = copy.deepcopy(coh["ho_so_tron_vong"])
+    hs["G2"] = {**hs["G2"], "public_title": "PPI kéo dài và mật độ xương ở người cao tuổi",
+                "health_condition": "Loãng xương không kèm gãy xương (ICD-10 M81)"}
+    kich_ban = "Chỉ người có hai lần đo cách nhau từ 33 tháng"
+    hs["tra_loi_G4"] = [
+        (r"dag|ly do lam sang", "T-score lần đo thứ nhất, tuổi, giới, corticoid toàn thân và thuốc điều trị loãng "
+                                "xương liên quan cả việc được kê PPI kéo dài lẫn mật độ xương về sau (gây nhiễu trên "
+                                "DAG); không đưa biến trung gian"),
+        (r"^gia dinh", "Phần dư xấp xỉ chuẩn (kiểm định D'Agostino–Pearson), quan hệ tuyến tính với T-score lần đo thứ "
+                       "nhất và với tuổi (kiểm định RESET), VIF < 5; phương sai phần dư không đều (kiểm định "
+                       "Breusch–Pagan, p < 0,05) thì dùng sai số chuẩn vững HC3"),
+        (r"phan biet ngung can thiep", "không áp dụng, vì số liệu lấy từ hồ sơ có sẵn và có đủ hai lần đo là tiêu "
+                                       "chuẩn chọn"),
+        (r"cong thuc tinh bien phai sinh", "T-score lần đo thứ hai từ −2,5 trở xuống nhận giá trị 1, trên −2,5 nhận "
+                                           "giá trị 0"),
+        (r"kich ban cu the", kich_ban),
+        *[x for x in hs["tra_loi_G4"] if x[0] not in (r"dag|ly do lam sang", r"^gia dinh", r"kich ban cu the")]]
+    hs["g6"] = [
+        {"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+         "mo_ta": "T-score cổ xương đùi lần đo thứ hai: PPI kéo dài so với không dùng, hiệu chỉnh lần đo thứ nhất",
+         "tham_so": {"outcome": "tscore_3nam", "group": "ppi_dai_han", "outcome_type": "continuous",
+                     "covariates": hb}},
+        *[a for a in hs["g6"] if a["id"] in ("NC_nam", "NC_nu", "DN_ca_day_du", "DN_dinh_nghia")],
+        {"id": "DN_khoang_cach", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": kich_ban,
+         "mo_ta": "Độ nhạy: người có hai lần đo cách nhau từ 33 tháng", "ke_thua": True,
+         "tham_so": {"loc": "thoi_gian_theo_doi >= 33"}}]
+    don_vi = "Hiệu số trung bình hiệu chỉnh của T-score (dùng PPI − không dùng)"
+    md = "{md_hieu_chinh} (KTC 95% {md_hieu_chinh_duoi} đến {md_hieu_chinh_tren}; p = {md_hieu_chinh_p})"
+    hs["dien_giai"] = {
+        "bang": [_dong(ket_cuc, don_vi, "md_hieu_chinh", "G6",
+                       "Ước lượng chính; số âm là T-score thấp hơn ở người dùng PPI kéo dài"),
+                 _dong(f"{ket_cuc} — ước lượng thô", "Hiệu số trung bình của T-score (dùng PPI − không dùng)", "md_tho",
+                       "G6", "Còn chứa khác biệt có sẵn ở lần đo thứ nhất"),
+                 _dong("Nhóm nhỏ: nữ", don_vi, "md_hieu_chinh", "G6_NC_nu", "Thăm dò"),
+                 _dong("Nhóm nhỏ: nam", don_vi, "md_hieu_chinh", "G6_NC_nam", "Thăm dò"),
+                 _dong("Độ nhạy: hai lần đo cách nhau từ 33 tháng", don_vi, "md_hieu_chinh", "G6_DN_khoang_cach",
+                       "Loại người đo lại sớm")],
+        "muc_2": (f"Sau khi tính tới lần đo thứ nhất, tuổi, giới, corticoid và thuốc điều trị loãng xương, T-score cổ "
+                  f"xương đùi ở lần đo thứ hai của người dùng PPI kéo dài chênh {md} so với người không dùng. Hiệu số "
+                  "thô là {md_tho}; phần chênh này đã có từ lần đo thứ nhất, khi người dùng PPI có T-score thấp hơn. "
+                  "Khoảng tin cậy của hiệu số hiệu chỉnh chứa 0 và mọi giá trị trong khoảng đều nhỏ hơn mức 0,2 mà "
+                  "nghiên cứu được thiết kế để phát hiện, nên dữ liệu không ủng hộ một mức chênh từ 0,2 trở lên; điều "
+                  "này không chứng minh hai nhóm giống hệt nhau. Hai trục được báo tách riêng: ý nghĩa thống kê không "
+                  "đồng nghĩa với độ lớn lâm sàng."),
+        "muc_3": ("Kết quả cùng hướng với hai thuần tập ở Bắc Mỹ. Targownik và cộng sự (2012) theo dõi 8340 người ở "
+                  "Canada, thấy người dùng PPI có mật độ xương ban đầu thấp hơn nhưng không mất xương nhanh hơn sau 5 "
+                  "và 10 năm (PMID 22777336). Solomon và cộng sự (2015) thấy thay đổi mật độ xương hằng năm của 207 "
+                  "phụ nữ mới dùng PPI không khác 1676 người không dùng (PMID 25156141). Nghiên cứu cắt ngang của Arj "
+                  "và cộng sự (2016) thấy T-score xương đùi thấp hơn ở người dùng PPI (PMID 27242025), nhưng một lần "
+                  "đo không tách được khác biệt có sẵn với mất xương do thuốc."),
+        "muc_4": ("Điểm mạnh: mỗi người có hai lần đo trên cùng một máy nên so sánh được có tính tới giá trị ban đầu, "
+                  "phân tích theo kế hoạch đã khoá trên {n} người. Hạn chế: chỉ người được bác sĩ cho đo lại mới có "
+                  "hai lần đo, nên chưa khái quát được cho người chỉ đo một lần; T-score lần đo thứ nhất được đo "
+                  "khi người bệnh đã dùng PPI từ 12 tháng, nên nghiên cứu chỉ nói được về thay đổi sau thời điểm đó; "
+                  "phơi nhiễm lấy từ đơn cấp phát, không ghi nhận thuốc mua ngoài, có thể kéo hiệu số về phía 0; còn "
+                  "nhiễu chưa đo như canxi, vitamin D, vận động và cân nặng; một cơ sở ngoại trú."),
+        "muc_5": ("Hàm ý cho thực hành giới hạn ở mức liên quan, không phải quan hệ nhân quả: dữ liệu này không cho "
+                  "thấy cần đo mật độ xương sớm hơn chỉ vì người bệnh đang dùng PPI, và cũng không bác bỏ mối liên "
+                  "quan với gãy xương mà các nghiên cứu khác đã báo. Hướng tiếp: thuần tập đo mật độ xương trước khi "
+                  "bắt đầu dùng PPI và theo dõi cả gãy xương.")}
+    tl = dict(hs["tra_loi_G7"])
+    tl.update({
+        r"khong dien truoc khi phan tich": (f"Trong {{n}} người được phân tích, T-score cổ xương đùi ở lần đo thứ hai "
+                                            f"của người dùng PPI kéo dài chênh {md} so với người không dùng, đã hiệu "
+                                            "chỉnh lần đo thứ nhất, tuổi, giới, corticoid và thuốc điều trị loãng "
+                                            "xương."),
+        r"^conclusions?$|2.3 cau tom tat": ("Ở người từ 60 tuổi khám ngoại trú có hai lần đo mật độ xương, nghiên cứu "
+                                            "chưa thấy khác biệt về T-score cổ xương đùi ở lần đo thứ hai giữa người "
+                                            "dùng PPI kéo dài và người không dùng (hiệu số trung bình hiệu chỉnh "
+                                            "{md_hieu_chinh}; KTC 95% {md_hieu_chinh_duoi} đến {md_hieu_chinh_tren})."),
+        r"phan tich so sanh khi co ket qua": ("Đối chiếu chi tiết ở đoạn so sánh với Targownik 2012 (PMID 22777336) và "
+                                              "Solomon 2015 (PMID 25156141)"),
+        r"mesh terms": "Proton Pump Inhibitors; Bone Density; Aged; Cohort Studies"})
+    hs["tra_loi_G7"] = list(tl.items())
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": "PPI kéo dài và mật độ xương cổ xương đùi ở người từ 60 tuổi",
+        "ly_do": (f"Thiết kế, cỡ mẫu và phân tích theo SAP đã khoá; hiệu số T-score hiệu chỉnh {md} đúng như tệp kết "
+                  "quả. Còn vài điểm trình bày."),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ "
+                                              "MeSH"),
+                      ("Phương pháp — phơi nhiễm", "Mô tả cách xác định dùng PPI liên tục ≥ 12 tháng từ đơn cấp phát "
+                                                   "(STROBE mục 7)"),
+                      ("Kết quả — số đo từng nhóm", "Nêu trung bình và độ lệch chuẩn của T-score ở cả hai lần đo theo "
+                                                    "nhóm (STROBE mục 15)")],
+        "cau_hoi": ["Bao nhiêu người đủ tiêu chuẩn nhưng chỉ có một lần đo, và họ khác người được đưa vào thế nào?",
+                    "Người ngừng hoặc bắt đầu dùng PPI giữa hai lần đo được xếp vào nhóm nào?"],
+        "checklist_thieu": "mục 13 (sơ đồ dòng người tham gia)"}
+    hs["dac_ta_G10"] = {
+        **hs["dac_ta_G10"],
+        "bias_risks": ("Nhiễu do chỉ định PPI; sai lệch phân loại phơi nhiễm từ đơn cấp phát; chỉ gồm người có hai lần "
+                       "đo mật độ xương; sai số đo giữa hai lần"),
+        "bias_controls": ("Hiệu chỉnh đa biến theo DAG, gồm T-score lần đo thứ nhất; định nghĩa phơi nhiễm ≥ 12 tháng "
+                          "liên tục; hai lần đo trên cùng một máy; độ nhạy chỉ gồm người đo lại từ 33 tháng"),
+        "literature_review": ("Targownik 2012 (PMID 22777336) và Solomon 2015 (PMID 25156141) không thấy mất xương "
+                              "nhanh hơn ở người dùng PPI; Arj 2016 (PMID 27242025) thấy T-score thấp hơn ở một lần "
+                              "đo; dữ liệu ở người cao tuổi ngoại trú Việt Nam còn thiếu"),
+        "literature_consensus": ("Hai thuần tập đo lặp lại đều không thấy mất xương nhanh hơn ở người dùng PPI; mật độ "
+                                 "xương ban đầu ở người dùng thấp hơn trong thuần tập tại Canada"),
+        "literature_disagreements": ("Nghiên cứu cắt ngang thấy T-score thấp hơn ở người dùng PPI còn các thuần tập đo "
+                                     "lặp lại không thấy mất xương nhanh hơn; khác biệt có sẵn trước khi dùng thuốc có "
+                                     "thể giải thích một phần"),
+        "summary": ("Bối cảnh: PPI được kê kéo dài phổ biến ở người cao tuổi. Mục tiêu: so sánh T-score cổ xương đùi "
+                    "sau 3 năm giữa người dùng PPI kéo dài và không dùng. Phương pháp: thuần tập hồi cứu từ hồ sơ "
+                    "ngoại trú có hai lần đo mật độ xương, hồi quy tuyến tính hiệu chỉnh lần đo thứ nhất."),
+        "limitations": ("Một cơ sở ngoại trú; chỉ gồm người có hai lần đo; phơi nhiễm từ đơn cấp phát (không đo tuân "
+                        "thủ); T-score lần đo thứ nhất đo sau khi đã dùng PPI từ 12 tháng; không đo gãy xương"),
+        "routine_code_validation": ("Kết cục là trị số trên phiếu đo, không dựa vào mã chẩn đoán; nhóm đối chiếu trị "
+                                    "số trong hồ sơ điện tử với phiếu đo gốc ở 20 hồ sơ của đợt thử phiếu trích và ở "
+                                    "10% hồ sơ của mẫu nghiên cứu")}
+    hs["tham_so_G8"] = {**hs["tham_so_G8"], "primary_outcome": f"{ket_cuc} (tscore_3nam)"}
+    ct["ho_so_tron_vong"] = hs
+    return ct
 
 
 #: 15/12/2026 — thử nghiệm ngẫu nhiên THÍ ĐIỂM/KHẢ THI trước thử nghiệm xác định của chính câu hỏi tin nhắn nhắc uống
@@ -4383,7 +5140,7 @@ def _diem_xu_huong(coh: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, A
         "secondary_outcomes": ["Gãy cổ xương đùi trong 3 năm"],
         "bias_controls": _sai_lech(
             g1, nhieu=("Cân bằng tuổi, corticoid toàn thân và loãng xương trước đó bằng trọng số nghịch đảo xác suất "
-                       "điều trị, kiểm hiệu chuẩn hoá trước khi xem kết cục; phân tích độ nhạy ước lượng ATT"),
+                       "điều trị, kiểm SMD trước khi xem kết cục; phân tích độ nhạy ước lượng ATT"),
             mat=("Không loại ai theo thời gian theo dõi; báo số người thiếu kết cục theo từng nhóm và so đặc điểm "
                  "nền của họ với người còn lại"))})
     g1["estimand"] = {**g1["estimand"],
@@ -4400,7 +5157,7 @@ def _diem_xu_huong(coh: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, A
         "mo_hinh_diem_xu_huong": ("Hồi quy logistic của dùng PPI kéo dài theo tuổi (tuyến tính), corticoid toàn thân "
                                   "và loãng xương trước đó — các biến gây nhiễu định trước trên DAG; không đưa biến "
                                   "trung gian hay biến chỉ liên quan điều trị"),
-        "can_bang": ("Hiệu chuẩn hoá tuyệt đối có trọng số < 0,1 cho từng biến (Austin 2009); còn lệch ⇒ báo cáo là vi "
+        "can_bang": ("SMD tuyệt đối có trọng số < 0,1 cho từng biến (Austin 2009); còn lệch ⇒ báo cáo là vi "
                      "phạm giả định, không đổi mô hình sau khi xem kết cục"),
         "chong_lan": ("Báo khoảng điểm xu hướng chung và số người ngoài khoảng, trọng số lớn nhất và cỡ mẫu hiệu dụng "
                       "Kish theo nhóm; không cắt trọng số trong phân tích chính"),
@@ -6130,12 +6887,15 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
     hs["tra_loi_G4"] = _tra_loi_sap(
         "Không áp dụng — nghiên cứu quan sát hồi cứu, không có can thiệp do nghiên cứu chỉ định",
         "tuổi, corticoid toàn thân và loãng xương trước đó liên quan cả chỉ định PPI lẫn nguy cơ gãy xương (gây nhiễu "
-        "trên DAG)", "Giả định nguy cơ tương xứng kiểm bằng phần dư Schoenfeld (cox.zph)", nhom_gioi,
+        "trên DAG)", "Nguy cơ tỷ lệ kiểm bằng phần dư Schoenfeld (cox.zph); bác bỏ (p < 0,05) thì báo hệ số thay "
+        "đổi theo thời gian và RMST tới 36 tháng", nhom_gioi,
         "Loại người theo dõi dưới 12 tháng")
     hs["g6"] = [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
                  "mo_ta": "Thời gian đến gãy xương: HR hiệu chỉnh sau gán đa trị (Cox, MI m=20)",
                  "tham_so": {"time": "thoi_gian_den_gay", "event": "gay_xuong", "group": "ppi_dai_han",
-                             "covariates": ["tuoi", "corticoid", "loang_xuong"], "n_imputations": 20}},
+                             "covariates": ["tuoi", "corticoid", "loang_xuong"], "n_imputations": 20,
+                             # 27/12/2026: SAP §5 định trước cách xử lý khi Schoenfeld bác bỏ (G4-AUTO-04)
+                             "xu_ly_gia_dinh": ["cox_thoi_gian"]}},
                 *_nhom_gioi(1, 0),
                 {"id": "DN_ca_day_du", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": "Complete case vs MI",
                  "mo_ta": "Phân tích ca đầy đủ (không gán đa trị) đối chiếu MI", "ke_thua": True,
@@ -6189,7 +6949,7 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
     hs["phan_bien_G8"].update({"ten_bai": "PPI kéo dài và thời gian đến gãy xương",
                                "ly_do": ("Phân tích sống còn theo SAP, HR hiệu chỉnh sau gán đa trị {hr_mi} (KTC 95% "
                                          "{hr_mi_duoi}–{hr_mi_tren}), ca đầy đủ báo song song; cần báo kiểm định nguy "
-                                         "cơ tương xứng và biến cố cạnh tranh."),
+                                         "cơ tỷ lệ và biến cố cạnh tranh."),
                                "gop_y_nho": [("Từ khoá (trang đầu)", "Thay bằng thuật ngữ MeSH"),
                                              ("Kết quả — Kaplan–Meier", "Thêm đường Kaplan–Meier và số người còn nguy "
                                                                         "cơ theo mốc"),

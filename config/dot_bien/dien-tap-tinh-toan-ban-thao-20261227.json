@@ -1069,8 +1069,8 @@
    "ma": "DT27-TEN-GON-NGOAC",
    "chot": "[Diễn tập phân tích và bản thảo 27/12] tên phân tích bỏ ngoặc đối chiếu",
    "tep": "tools/bang_hinh_ban_nop.py",
-   "cu": "goc = _NGOAC_DOI_CHIEU.sub(\"\", ten)",
-   "moi": "goc = ten",
+   "cu": "goc = _NGOAC_DOI_CHIEU.sub(\"\", CON_TRO_BIEN.sub(\"\", ten))",
+   "moi": "goc = CON_TRO_BIEN.sub(\"\", ten)",
    "test": "tests/test_dien_tap_ban_thao_20261227.py::test_ten_gon_cua_phan_tich"
   },
   {
@@ -1629,8 +1629,8 @@
    "ma": "DT27-TOM-TAT-TY-LE-TRUOC",
    "chot": "[Diễn tập phân tích và bản thảo 27/12] đã có câu tỷ lệ của kết cục chính thì không thêm câu từng nhóm",
    "tep": "tools/run_g7_auto.py",
-   "cu": "\"\".join(kq6.get(\"ty_le_chinh\") or []) or next(",
-   "moi": "\"\" or next(",
+   "cu": "\"\".join(kq6.get(\"ty_le_chinh\") or []) or \"\".join(\n",
+   "moi": "\"\" or \"\".join(\n",
    "test": "tests/test_dien_tap_ban_thao_20261227.py::test_tom_tat_da_co_cau_ty_le_cua_ket_cuc_chinh_thi_khong_them_cau_tung_nhom"
   },
   {

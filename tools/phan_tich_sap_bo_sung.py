@@ -2421,7 +2421,13 @@ def tinh(study: str, loai: str, ch: Dict[str, Any], loc: Optional[str], gate: st
         kq = tuong_quan(df, ch["x"], ch["y"], ch.get("cum"), ch.get("so_lap"), ch.get("hat_giong"),
                         ch.get("quy_tac_cum"))
     elif loai == "poisson_chia_nhom":
+        import gate_contract as GC  # noqa: PLC0415
+        import run_stats_analysis as RSA  # noqa: PLC0415
+
         kq = poisson_chia_nhom(df, ch, _df_chon_mo_hinh(study, loai, ch, loc))
+        for mh in (kq.get("tuyen_tinh"), kq.get("chia_nhom")):
+            if isinstance(mh, dict):
+                mh["ten_ty_so"] = RSA.ten_ty_so_poisson(GC.resolve_design_code(d, default="")[0])
     elif loai in LOAI_CHAN_DOAN:
         kq = chan_doan_mo_hinh(df, loai, ch, _df_chon_mo_hinh(study, loai, ch, loc))
     elif loai == "ty_le_theo_muc":
@@ -2635,10 +2641,13 @@ def _cm_dong_thuan(b: Dict[str, Any], ch: Dict[str, Any]) -> tuple:
 
 
 def _cm_poisson(b: Dict[str, Any], ch: Dict[str, Any]) -> tuple:
-    """PR của phơi nhiễm trong mô hình đã chia nhóm: phơi nhiễm bị chia thì mỗi nhóm một dòng so với nhóm thấp nhất."""
+    """PR (RR) của phơi nhiễm trong mô hình đã chia nhóm; phơi nhiễm bị chia thì mỗi nhóm một dòng, so với nhóm
+    thấp nhất."""
+    from dien_giai_ket_qua import ten_ty_so  # noqa: PLC0415
+
     m, g = b.get("chia_nhom") or {}, str(ch.get("group"))
     ten = (m.get("nhom_bien") or {}).get(f"{g}_q")
-    nhan, ra = _nhan_or(ch, "PR"), []
+    nhan, ra = _nhan_or(ch, ten_ty_so(m)), []
     for x in m.get("results") or []:
         v = str(x.get("variable"))
         if v in (ten or [g]):

@@ -547,7 +547,7 @@
   },
   {
    "ma": "LV-COT-HIEU-CHUAN",
-   "chot": "[Lời văn bản gửi 26/12] cột hiệu chuẩn hoá cùng ba chữ số lẻ",
+   "chot": "[Lời văn bản gửi 26/12] cột SMD cùng ba chữ số lẻ",
    "tep": "tools/ban_nop_g7.py",
    "cu": "hieu_chuan = {}, [j for j, x in enumerate(dau) if _COT_HIEU_CHUAN.match(x)]\n",
    "moi": "hieu_chuan = {}, []\n",

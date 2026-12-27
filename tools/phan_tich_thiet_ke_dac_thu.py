@@ -27,7 +27,7 @@ qua G6 mà KHÔNG có một con số nào (chay_sap_g6 ghi «không tự động
   truoc_sau  (05/12/2026, biến thể trước–sau không nhóm chứng) CÙNG người đo hai lần, dữ liệu dạng rộng (một dòng mỗi
              người: cột trước, cột sau; ca thiếu một lần đo bị loại như mọi loại khác — phân tích cặp đủ). Liên tục:
              phép thử t ghép cặp — hiệu trung bình (sau − trước) + KTC 95% theo t, df = n − 1, tương quan trước–sau,
-             hiệu chuẩn hoá d_z. Nhị phân (0/1): hiệu hai tỷ lệ (sau − trước) + KTC «square-and-add» của Newcombe
+             hiệu số chuẩn hoá d_z. Nhị phân (0/1): hiệu hai tỷ lệ (sau − trước) + KTC «square-and-add» của Newcombe
              (phương pháp 10, hai khoảng Wilson + hệ số tương quan cặp có hiệu chỉnh; PMID 9839354); kiểm định
              McNemar tiệm cận (không hiệu chỉnh liên tục) là chính, McNemar mid-p là độ nhạy (Fagerland 2013 PMID
              23848987; 2014 PMID 24648355). Kiểm chéo: R t.test(paired = TRUE) / mcnemar.test(correct = FALSE) +
@@ -94,7 +94,7 @@ qua G6 mà KHÔNG có một con số nào (chay_sap_g6 ghi «không tự động
              người — kết cục (`--kieu-ket-cuc` lien_tuc | nhi_phan 0/1), nhóm 0/1, hiệp biến nền số `--covariates`
              (bắt buộc), ước lượng `--uoc-luong` ATE (mặc định) | ATT. Điểm xu hướng bằng hồi quy logistic; hiệu ứng là
              hệ số nhóm của GLM có trọng số (hiệu trung bình; nhị phân: hiệu nguy cơ — chính —, tỷ số nguy cơ, tỷ số
-             chênh), sai số chuẩn sandwich HC0; cân bằng bằng hiệu chuẩn hoá trước/sau trọng số (ngưỡng 0,1), chồng lấn
+             chênh), sai số chuẩn sandwich HC0; cân bằng xét bằng SMD trước/sau trọng số (ngưỡng 0,1), chồng lấn
              và cỡ mẫu hiệu dụng (Austin & Stuart 2015 PMID 26238958; Austin 2009 PMID 19757444). Bộ máy ở
              `mo_hinh_diem_xu_huong.py`. Kiểm chéo: R glm + sandwich::sandwich và SPSS LOGISTIC REGRESSION (điểm xu
              hướng) + GENLIN SCALEWEIGHT COVB=ROBUST (hiệu ứng). Ghép cặp điểm xu hướng: ngoài phạm vi (không chạy
@@ -1916,7 +1916,7 @@ def mo_ta_theo_moc(hang: List[Dict[str, Any]], outcome: str, thoi_diem: str,
 # tích), chia theo nhóm khi có (CONSORT/STROBE bảng đặc điểm nền); bỏ mã người, thời điểm và kết cục (quỹ đạo kết cục
 # là bảng kết quả của mô hình đo lặp).
 # 06/12/2026 (M3): điểm xu hướng — chia theo nhóm điều trị, KHÔNG trọng số (đặc điểm nền thô của mẫu — STROBE mục 14a);
-# bỏ cột kết cục. Cân bằng sau trọng số (hiệu chuẩn hoá) là bảng riêng của kết quả IPTW, không thay Bảng 1.
+# bỏ cột kết cục. Cân bằng sau trọng số (SMD) là bảng riêng của kết quả IPTW, không thay Bảng 1.
 KHONG_KIEM_DINH_CHUOI = "không kiểm định (chuỗi thời gian — so hai giai đoạn bằng hồi quy phân đoạn)"  # ≤ 80 ký tự
 # 17/12/2026 (loại 8/23): ca–thuần tập — Bảng 1 là đặc điểm nền trong TIỂU THUẦN TẬP (mẫu ngẫu nhiên đại diện thuần tập
 # nguồn) theo nhóm phơi nhiễm, quần thể = tiểu thuần tập phân tích được (đủ mọi cột phân tích); bỏ thời gian, biến cố,
@@ -2597,7 +2597,7 @@ R_CANH_TRANH = (
 
 
 #: điểm xu hướng (06/12/2026, M3) — glm logistic (điểm xu hướng) rồi glm có trọng số y ~ nhóm, sai số chuẩn
-#: sandwich::sandwich (HC0) — gaussian (md/rd), quasipoisson log (rr), quasibinomial logit (or); hiệu chuẩn hoá và cỡ
+#: sandwich::sandwich (HC0) — gaussian (md/rd), quasipoisson log (rr), quasibinomial logit (or); SMD và cỡ
 #: mẫu hiệu dụng cùng công thức mo_hinh_diem_xu_huong. Đo 06/12/2026: khớp Python tới 1e-13.
 R_DIEM_XU_HUONG = (
     'suppressMessages(library(sandwich))\n'
@@ -3637,7 +3637,7 @@ def dai_luong_spss(loai: str, py: Dict[str, float]) -> Optional[List[str]]:
         import mo_hinh_giai_thua as MGT  # noqa: PLC0415
 
         return MGT.khoa_spss(py)
-    if loai == "diem_xu_huong":  # SPSS: hệ số điểm xu hướng + hiệu ứng; hiệu chuẩn hoá, cỡ mẫu hiệu dụng, n chỉ R
+    if loai == "diem_xu_huong":  # SPSS: hệ số điểm xu hướng + hiệu ứng; SMD, cỡ mẫu hiệu dụng, n chỉ R
         return [k for k in py if k.startswith(("ps_", "md_", "rd_", "rr_", "or_"))]
     if loai == "nhi_thuc_am":  # SPSS: hệ số, SE quan sát đồng thời, α/θ; SE glm.nb, log hợp lý, n chỉ R
         return [k for k in py if (k.startswith("b_") and k.endswith(("_uoc", "_se_qs")))
@@ -3915,7 +3915,7 @@ def md_ket_qua(study: str, gate: str, loai: str, kq: Dict[str, Any], kc: Optiona
                    f"; tương quan trước–sau r = {so(kq['tuong_quan'])}",
                    f"- Hiệu trung bình (sau − trước) = {so(kq['hieu_tb'])} (KTC 95% {so(kq['ci_95'][0])} đến "
                    f"{so(kq['ci_95'][1])}); ĐLC của hiệu {so(kq['sd_hieu'])}; t = {so(kq['t'], 2)} (df {kq['df']}), "
-                   f"p = {so(kq['p'], 4)}; hiệu chuẩn hoá d_z = {so(kq['d_z'])}"]
+                   f"p = {so(kq['p'], 4)}; hiệu số chuẩn hoá d_z = {so(kq['d_z'])}"]
         else:
             bc = kq["bang_cap"]
             dl += [f"- {kq['n']} người đủ hai lần đo («{kq['cot_truoc']}» → «{kq['cot_sau']}»): tỷ lệ trước "
@@ -4073,7 +4073,7 @@ def md_diem_xu_huong(kq: Dict[str, Any], so: Any) -> List[str]:
           "| Hệ số | β | SE | p |", "|---|---|---|---|"]
     dl += [f"| {'Hằng số' if k == 'hang_so' else k} | {so(h['uoc'], 4)} | {so(h['se'], 4)} | {so(h['p'], 4)} |"
            for k, h in kq["mo_hinh_ps"].items()]
-    dl += ["", f"**Cân bằng hiệp biến — hiệu chuẩn hoá (ngưỡng |SMD| < {so(kq['smd_nguong'], 1)})**", "",
+    dl += ["", f"**Cân bằng hiệp biến — hiệu số trung bình chuẩn hoá (ngưỡng |SMD| < {so(kq['smd_nguong'], 1)})**", "",
            "| Hiệp biến | Kiểu | SMD trước | SMD sau | Cân bằng sau |", "|---|---|---|---|---|"]
     dl += [f"| {x['bien']} | {'0/1' if x['nhi_phan'] else 'liên tục'} | {so(x['smd_truoc'], 3)} | "
            f"{so(x['smd_sau'], 3)} | {'đạt' if abs(x['smd_sau']) < kq['smd_nguong'] else 'CHƯA'} |"

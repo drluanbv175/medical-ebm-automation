@@ -70,6 +70,7 @@ if str(BASE / "tools") not in sys.path:
     sys.path.insert(0, str(BASE / "tools"))
 
 import chuan_bao_cao_items as CBC  # noqa: E402
+import du_bao_sai_lech as DBSL  # noqa: E402 — một mẫu «về phía giá trị không» cho mọi luật đọc chiều sai lệch
 import skill_standards as S  # noqa: E402
 
 _C = re.IGNORECASE | re.MULTILINE
@@ -78,7 +79,8 @@ _C = re.IGNORECASE | re.MULTILINE
 PHAN: Dict[str, str] = {
     "bia": r"",  # chữ trước đề mục đầu tiên + «Thông tin chung»/«Tóm tắt»
     "dat_van_de": r"ĐẶT VẤN ĐỀ",
-    "muc_tieu": r"MỤC TIÊU",
+    # 27/12/2026: «Kết quả theo mục tiêu 1» của chương dự kiến kết quả từng tính là chương Mục tiêu
+    "muc_tieu": r"(?<!theo )MỤC TIÊU",
     # đề mục MỞ bằng «Mục tiêu», «Câu hỏi», «Giả thuyết»; không lấy «Kết quả theo mục tiêu 1», «Bàn luận theo…»
     "muc_tieu_nc": r"^(?:[\dIVX]+(?:\.\d+)*\.?\s+)?(?:MỤC TIÊU|Câu hỏi|Giả thuyết)",
     "cau_hoi": r"Câu hỏi|Giả thuyết",
@@ -278,7 +280,10 @@ DU_LIEU_THUONG_QUY = (r"\bHIS\b|bệnh án điện tử|hồ sơ bệnh án|ph�
 KHAO_SAT = (r"tự điền|phát phiếu|phiếu khảo sát|bảng hỏi|thu thập (số liệu )?bằng bộ câu hỏi|"
             r"phỏng vấn (trực tiếp )?(người bệnh|đối tượng|bệnh nhân|người tham gia)")
 CHON_TU_CSDL = (r"\bICD|khung mẫu.{0,120}(eHospital|\bHIS\b|phần mềm|cơ sở dữ liệu)|"
-                r"(danh sách|quần thể).{0,60}(lấy|trích|lọc) (từ|trên) (eHospital|\bHIS\b|phần mềm|cơ sở dữ liệu)")
+                r"(danh sách|quần thể).{0,60}(lấy|trích|lọc) (từ|trên) (eHospital|\bHIS\b|phần mềm|cơ sở dữ liệu)|"
+                # 27/12/2026: «Trích toàn bộ hồ sơ đủ tiêu chuẩn từ cơ sở dữ liệu ngoại trú» là chọn từ cơ sở dữ liệu
+                r"(trích|lấy|lọc|chọn) (toàn bộ|mọi|tất cả|các)?\s?(hồ sơ|bệnh án).{0,60}(từ|trên|trong) "
+                r"(eHospital|\bHIS\b|phần mềm|cơ sở dữ liệu)")
 MA_CHUAN = r"\bICD|mã ATC|mã (bệnh|thuốc|xét nghiệm)"
 CONG_CU_DO = (r"\bCVI\b|giá trị nội dung|phỏng vấn nhận thức|phân tích nhân tố|Cronbach|độ tin cậy (nội tại|lặp lại)"
               r"|thích ứng (văn hoá|văn hóa|xuyên)")
@@ -528,10 +533,16 @@ _STROBE_TIEU_CHI: Dict[Tuple[str, str], tuple] = {
                            (_y("thời gian theo dõi", r"thời gian theo dõi|người[\s-]năm"),)),
     ("15", "cat_ngang"): (("du_kien_kq",), "ke_hoach", "Lên kế hoạch báo cáo số ca/tỷ lệ kết cục.",
                           (_y("số ca/tỷ lệ kết cục", r"tỷ lệ|số (ca|người)"),)),
-    ("15", "thuan_tap"): (("du_kien_kq",), "ke_hoach", "Lên kế hoạch báo cáo số biến cố theo thời gian.",
-                          (_y("số biến cố theo thời gian", r"số biến cố|tỷ suất|người[\s-]năm|tích luỹ|tích lũy"),)),
+    # 27/12/2026: bảng gốc cho báo số biến cố HOẶC số tóm tắt theo thời gian. Chuỗi thời gian và đo lặp báo số tóm tắt ở
+    # từng thời điểm, kết cục là số đo báo ở lần đánh giá; cả ba không có số biến cố. Bệnh–chứng di truyền thì mức phơi
+    # nhiễm là kiểu gen (STREGA 2009 mục 15)
+    ("15", "thuan_tap"): (("du_kien_kq",), "ke_hoach",
+                          "Lên kế hoạch báo cáo số biến cố hoặc số tóm tắt của kết cục theo thời gian.",
+                          (_y("số biến cố hoặc số tóm tắt theo thời gian",
+                              r"số biến cố|tỷ suất|người[\s-]năm|tích luỹ|tích lũy|(?:từng|mỗi) thời điểm|"
+                              r"ở lần đánh giá"),)),
     ("15", "benh_chung"): (("du_kien_kq",), "ke_hoach", "Lên kế hoạch báo cáo số người theo mức phơi nhiễm.",
-                           (_y("số theo mức phơi nhiễm", r"phơi nhiễm"),)),
+                           (_y("số theo mức phơi nhiễm", r"phơi nhiễm|kiểu gen|\balen\b"),)),
     ("16a", "chung"): (("du_kien_kq", "phan_tich"), "ke_hoach",
                        "Lên kế hoạch trình bày ước lượng thô và hiệu chỉnh kèm khoảng tin cậy, nêu biến hiệu chỉnh và"
                        " lý do.",
@@ -555,8 +566,8 @@ _STROBE_TIEU_CHI: Dict[Tuple[str, str], tuple] = {
                                                          # 06/12/2026 (trọn vòng `cohort_quasi`): «kéo ước lượng về
                                                          # phía không» — sai lệch về phía giá trị không (toward the
                                                          # null) là chiều tác động
-                                                         r"về phía (không|giá trị không|null)|"
-                                                         r"chiều|(cả )?hai hướng|hướng về")), None, "", True),
+                                                         + DBSL.VE_GIA_TRI_KHONG +
+                                                         r"|chiều|(cả )?hai hướng|hướng về")), None, "", True),
     ("20", "chung"): ((), "bao_cao", "Diễn giải thận trọng khi viết bài báo.", ()),
     ("21", "chung"): (("han_che", "ban_luan"), "ke_hoach", "Bàn phạm vi suy rộng (giá trị ngoại) của kết quả.",
                       (_y("suy rộng/giá trị ngoại", r"suy rộng|khái quát|giá trị ngoại|tính đại diện|áp dụng cho",

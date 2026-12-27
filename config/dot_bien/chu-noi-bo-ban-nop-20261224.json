@@ -5,8 +5,8 @@
       "ma": "NB-DOI-CHU",
       "chot": "[Đọc bản sạch như phản biện 24/12] chữ của hệ đổi sang chữ của bài báo",
       "tep": "tools/ban_nop_g7.py",
-      "cu": "        d = mau.sub(chu, d)\n    m = ",
-      "moi": "        d = d if chu else d\n    m = ",
+      "cu": "        d = mau.sub(chu, d)\n    d = BH.CON_TRO_BIEN",
+      "moi": "        d = d if chu else d\n    d = BH.CON_TRO_BIEN",
       "test": "tests/test_chu_noi_bo_ban_nop_20261224.py::test_doi_chu_cua_he_sang_chu_bai_bao"
     },
     {

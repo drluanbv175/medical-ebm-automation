@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261227-v2-232",
+ "phien_ban": 2,
+ "luc": "2026-12-27T16:23:58Z",
+ "ly_do": "Khung của chuỗi thời gian và đo lặp nêu thời gian theo dõi (STROBE 14c): kịch bản cải tiến chất lượng đỏ trên CI của PR 800; phép thử hỏi đủ năm mục kế hoạch ở mọi họ phân tích",
+ "tep": [
+  "tools/khung_ho_phan_tich.py",
+  "tests/test_khung_ho_phan_tich_20261227.py",
+  "config/dot_bien/khung-ho-phan-tich-20261227.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "aba7cd289838a72d8740e2bfe3e0d768cd43b19f"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

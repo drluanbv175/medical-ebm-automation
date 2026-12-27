@@ -1173,8 +1173,8 @@
    "ma": "G4M-A04-NHIEU-CAT-NGANG-MO-TA",
    "chot": "[khoá hệ G4] G4-AUTO-04 chiến lược nhiễu: cắt ngang ước lượng tỷ lệ chỉ áp khi có mục tiêu phụ",
    "tep": "tools/g4_quality_gate.py",
-   "cu": "        return bool(co_muc_tieu_phu)\n    return True\n\n\ndef chien_luoc_nhieu_sap",
-   "moi": "        return True\n    return True\n\n\ndef chien_luoc_nhieu_sap",
+   "cu": "        return bool(co_muc_tieu_phu)\n    return True\n\n\n#: 27/12/2026 (hai đề tài diễn tập có kết cục là số đo)",
+   "moi": "        return True\n    return True\n\n\n#: 27/12/2026 (hai đề tài diễn tập có kết cục là số đo)",
    "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
   },
   {
@@ -1229,8 +1229,8 @@
    "ma": "G4M-A04-NHIEU-REVIEW",
    "chot": "[khoá hệ G4] G4-AUTO-04 chiến lược nhiễu: thiếu lời khai ⇒ REVIEW (SAP chưa ký)",
    "tep": "tools/g4_quality_gate.py",
-   "cu": "                else:\n                    epv_status = \"REVIEW\"\n    automatic.append(_criterion(",
-   "moi": "                else:\n                    pass\n    automatic.append(_criterion(",
+   "cu": "                else:\n                    epv_status = \"REVIEW\"\n        # 27/12/2026: giả định của mô hình chính",
+   "moi": "                else:\n                    pass\n        # 27/12/2026: giả định của mô hình chính",
    "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
   },
   {

@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261227-v2-246",
+ "phien_ban": 2,
+ "luc": "2026-12-27T17:50:51Z",
+ "ly_do": "Bản gửi tạp chí: nhãn đối chiếu đứng giữa hai câu bị bỏ thì chỉ còn một dấu cách (34 trong 61 bài diễn tập)",
+ "tep": [
+  "tools/ban_nop_g7.py",
+  "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py",
+  "config/dot_bien/*.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "dda64bbc99cd758c02618469fa0e5a43bffeb2f8"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

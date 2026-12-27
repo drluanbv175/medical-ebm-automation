@@ -1167,7 +1167,9 @@ def _init_document(title_page: Optional[Dict], profile: Optional[Dict] = None):
     return doc
 
 
-_ANH_RE = re.compile(r"^!\[([^\]]*)\]\(([^)\s]+)\)\s*$")
+#: chú thích hình được có ngoặc vuông của trích dẫn («… theo phương trình CKD-EPI 2021 [14]»): lấy tới cặp «](tệp)» cuối
+#: dòng. 27/12/2026: mẫu cũ dừng ở «]» đầu tiên, hình không vào Word và trang chỉ còn dòng mã
+_ANH_RE = re.compile(r"^!\[(.*)\]\(([^()\s]+)\)\s*$")
 _TEN_BIEU_BANG_RE = re.compile(r"^\*\*(?:Bảng|Hình|Biểu đồ|Sơ đồ)\s+\d+(?:\.\d+)*\.\s.+\*\*$")
 RONG_ANH_TOI_DA_CM = 15.0
 

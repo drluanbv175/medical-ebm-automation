@@ -481,7 +481,8 @@ _PRISMA_P: Dict[str, tuple] = {
                                                "cục.",
           (_y("quần thể", r"\bPICO\b|quần thể|người (bệnh|tham gia)|ở người"),
            _y("can thiệp/phơi nhiễm", r"can thiệp|phơi nhiễm|điều trị|thuốc|\bSGLT2"),
-           _y("so sánh", r"so (sánh|với)|đối chứng|giả dược"), _y("kết cục", r"kết cục|tử vong|nhập viện|biến cố"))),
+           _y("so sánh", r"so (sánh|với)|đối chứng|giả dược|nhóm chứng"),
+           _y("kết cục", r"kết cục|tử vong|nhập viện|biến cố"))),
     "8": (("doi_tuong", "chon_nc"), "bat_buoc",
           "Nêu tiêu chuẩn chọn: đặc điểm nghiên cứu (PICO, thiết kế) và đặc điểm báo cáo (năm, ngôn ngữ, tình trạng "
           "xuất "
@@ -3254,11 +3255,14 @@ TQ_PHAM_VI = r"tổng quan phạm vi|scoping review|tổng quan định phạm v
 #: mục 12 «đánh giá phê bình từng nguồn (tuỳ chọn)» và viết lại mục tổng hợp (14) thành «cách xử lý và tóm tắt dữ liệu
 #: đã lập bản đồ». Đề cương tổng quan phạm vi vì vậy không có tiêu chí gộp định lượng (PRISMA-P 15a), thước đo gộp và I²
 #: (15b), phân tích bổ sung (15c), sai lệch xuyên nghiên cứu (16) hay chấm mức chắc chắn của tập chứng cứ (17); đòi các
-#: mục đó là đòi đề cương viết phép gộp mà thiết kế không làm. Cách tóm tắt dữ liệu vẫn đo ở PRISMA-P 15d và PRISMA-ScR
-#: 14; đánh giá phê bình ở PRISMA-ScR 12. Áp ở `kiem_chuan_de_cuong_theo_muc.doi_chieu` (đề cương) và
-#: `tieu_chi_ban_thao.doi_chieu_giao_thuc` (bài báo giao thức) theo mã biến thể đã khai ở study_meta.
+#: mục đó là đòi đề cương viết phép gộp mà thiết kế không làm. Câu hỏi theo PICO (PRISMA-P 7) thay bằng PRISMA-ScR mục
+#: 4: tổng quan phạm vi hỏi theo dân số, khái niệm, bối cảnh và không có nhóm so sánh (27/12/2026). Cách tóm tắt dữ liệu
+#: vẫn đo ở PRISMA-P 15d và PRISMA-ScR 14; đánh giá phê bình ở PRISMA-ScR 12. Áp ở
+#: `kiem_chuan_de_cuong_theo_muc.doi_chieu` (đề cương) và `tieu_chi_ban_thao.doi_chieu_giao_thuc` (bài báo giao
+#: thức) theo mã biến thể đã khai ở study_meta.
 KHONG_AP_DUNG_THEO_BIEN_THE: Dict[Tuple[str, str], Dict[str, str]] = {
     ("PRISMA-P 2015", "scoping_review"): {
+        "7": "thay bằng PRISMA-ScR mục 4 (câu hỏi theo dân số, khái niệm, bối cảnh — không có nhóm so sánh)",
         "14": "thay bằng PRISMA-ScR mục 12 (đánh giá phê bình từng nguồn — tuỳ chọn)",
         "15a": "tổng quan phạm vi không tổng hợp định lượng (PRISMA-ScR mục 14: tóm tắt dữ liệu đã lập bản đồ)",
         "15b": "PRISMA-ScR bỏ mục thước đo tổng hợp — tổng quan phạm vi không ước lượng hiệu ứng",

@@ -269,6 +269,6 @@ def test_ten_phan_tich_giu_tron_bien_thay_the():
     a, b = "số ngày dùng thuốc giảm đau chống viêm trong 30 ngày trước ngày chỉ số", "đang dùng thuốc ở ngày chỉ số"
     dai = f"Định nghĩa thay thế: {a} thay cho {b} — vì định nghĩa chính bỏ qua liều và thời gian dùng"
     assert KBB._ten_phan_tich(dai) == f"Định nghĩa thay thế: {a} thay cho {b}"
-    khac = "Phân tích độ nhạy " + "rất dài " * 30
-    assert len(KBB._ten_phan_tich(khac)) <= 111 and KBB._ten_phan_tich("Ca đầy đủ — bỏ người thiếu") == \
-        "Ca đầy đủ — bỏ người thiếu"
+    khac = "Phân tích độ nhạy " + "rất dài " * 15
+    assert KBB._ten_phan_tich(khac + "; " + "chi tiết " * 20) == khac.strip()  # 27/12/2026: dừng ở vế câu
+    assert KBB._ten_phan_tich("Ca đầy đủ — bỏ người thiếu") == "Ca đầy đủ — bỏ người thiếu"

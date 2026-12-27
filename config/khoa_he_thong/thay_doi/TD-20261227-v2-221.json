@@ -1,0 +1,27 @@
+{
+ "ma": "TD-20261227-v2-221",
+ "phien_ban": 2,
+ "luc": "2026-12-27T12:15:57Z",
+ "ly_do": "Sáu lỗi đã ghi sẵn từ các lượt diễn tập: tên chuẩn báo cáo bị đòi giải nghĩa như chữ viết tắt, hook sau khi lưu không có quyền chạy, dấu chấm đứng sau nhãn đối chiếu, bảng kiểm trỏ nhầm hình, «Kết quả theo mục tiêu 1» bị tính là chương Mục tiêu, và bài nói đã so sánh phân nhóm khi kế hoạch phân tích không nêu cách",
+ "tep": [
+  "tools/viet_tat_ban_nop.py",
+  ".githooks/post-commit",
+  "tools/run_g7_auto.py",
+  "tools/tieu_chi_ban_thao.py",
+  "tools/kiem_chuan_de_cuong_theo_muc.py",
+  "tools/so_sanh_phan_nhom.py",
+  "tools/ban_nop_g7.py",
+  "tests/test_viet_tat_ban_nop_20261226.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "aab150c887461ce0cfe39ca72616457cfa0ed50e"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

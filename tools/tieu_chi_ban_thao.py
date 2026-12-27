@@ -437,10 +437,13 @@ THEO_DOI_CO_SO = (r"thời gian (?:theo dõi|quan sát)[^.\n|]{0,320}?(?:\d[\d.,
                   r"(?:trung vị|trung bình|median|mean)[^.\n]{0,40}(?:theo dõi|follow)[^.\n]{0,60}\d|"
                   r"(?:theo dõi|follow-?up)[^.\n|]{0,60}(?:trung vị|trung bình|median|mean)[^.\n]{0,60}\d")
 #: STROBE 15 (thuần tập) — số biến cố, tỷ suất hoặc tỷ lệ tích luỹ KÈM SỐ; «ca đầy đủ: 3148/4300» là số người đủ dữ liệu
+#: 27/12/2026: kết cục là số đo thì bài báo số tóm tắt theo nhóm («n = 57, trung bình 132,1 (SD 10,2)»), không có biến
+#: cố nào để đếm; trước đó bài thuần tập loại này bị báo thiếu mục 15
 BIEN_CO_CO_SO = (r"(?:biến cố|ca (?:mắc|tử vong|bệnh mới)|\bevents?\b)[^.\n]{0,60}?\d|"
                  r"\d[\d.,]*\s*(?:biến cố|ca (?:mắc|tử vong|bệnh mới)|events?\b)|"
                  r"(?:tỷ suất|tích lu[ỹy]|tích lũy|incidence)[^.\n]{0,80}?\d|"
                  r"^(?![^\n]*(?:ca đầy đủ|complete case|đủ dữ liệu))[^\n]*?\d+\s*/\s*\d+\s*\(\d|"
+                 r"\bn\s*=\s*\d[\d.]*\s*,\s*trung (?:bình|vị)\s+[−-]?\d[\d.,]*\s*[(\[]|"
                  r"chỉ số tóm tắt theo thời gian[^.\n\[]{0,40}\d")
 #: hàng bảng có số ở hai cột nhóm: số người, có thể kèm phần trăm («47 (24,4%) | 62 (16,1%)», «63 | 83»), hoặc số tóm
 #: tắt («72,0 [66,0–79,0] | 72,5 [67,0–79,0]»)
@@ -2637,12 +2640,60 @@ def doi_chieu_giao_thuc(md: str, thiet_ke: str, nghiem: bool = False,
 # («giấu phân bổ» chỉ sang đoạn Mô tả can thiệp); ở đây chọn đoạn chứa nhiều yếu tố của mục nhất; bằng nhau thì lấy
 # chương mà chuẩn xếp mục đó (chương đầu trong `phan`: STROBE 12e là mục Phương pháp dù Kết quả cũng nói tới độ nhạy),
 # rồi tới đoạn có tên gần với tiêu chí nhất.
-_NHAN_DAU_DONG_RE = re.compile(r"^\s*(?:[-•]\s+)?(\*{1,2})(?P<n>[^*\n]{2,90}?)\s*[:.]?\s*\1(?P<sau>.*)$")
+_NHAN_DAU_DONG_RE = re.compile(r"^\s*(?:[-•]\s+)?(\*{1,2})(?P<n>[^*\n]{2,140}?)\s*[:.]?\s*\1(?P<sau>.*)$")
 _TEN_BANG_RE = re.compile(r"^\s*\*{1,2}\s*(Bảng(?: (?:bổ sung|S))? ?\d+[a-z]?)\b")
+#: tên hình ở dòng ảnh («![Hình 10. …](…)») hoặc dòng in đậm; phần sau là lời của tên hình
+_TEN_HINH_RE = re.compile(r"^\s*(?:!\[|\*{1,2})\s*((?:Hình|Sơ đồ|Biểu đồ)(?: (?:bổ sung|S))? ?\d+[a-z]?)\b[.:]?\s*"
+                          r"([^*\]]*)")
 _DONG_BANG_CHUNG_RE = re.compile(r"^dòng (\d+): «")
 _TU_CHUNG = frozenset("và của cho các theo với trong không khi từng một mỗi nêu hay hoặc được là ở đã có số".split())
-#: số đoạn nêu cho mỗi chương: đủ để tìm, không biến ô bảng thành danh sách
-_SO_DOAN_NOI = 3
+#: số đoạn nêu cho mỗi chương: đủ để tìm, không biến ô bảng thành danh sách. Bốn vì STROBE 6a có bốn ý ở bốn đoạn
+#: (nhận, loại, cách chọn, cách theo dõi)
+_SO_DOAN_NOI = 4
+#: 27/12/2026: chủ đề của mục (tên mục trong chuẩn) ⇒ tên những đoạn mà bài báo dành riêng cho chủ đề đó, đoạn trước
+#: được chọn trước. Đoạn «Phân tích thống kê» dài nên chứa đủ chữ của gần như mọi mục phương pháp; chỉ đếm yếu tố thì
+#: bảng kiểm chỉ sang đó (đo 58 bài diễn tập: STROBE 9 về sai lệch chỉ sai ở mọi bài, STROBE 7 về định nghĩa biến chỉ
+#: sai ở 11/25 bài). Đoạn được chọn vẫn phải chứa ít nhất một yếu tố của mục.
+_DOAN_THEO_CHU_DE = tuple((re.compile(a, re.I), tuple(re.compile(x, re.I) for x in b)) for a, b in (
+    (r"^bias$", (r"^(?:kiểm soát|biện pháp giảm) sai lệch",)),
+    (r"^(?:trial )?setting(?: and location)?$", (r"^(?:cơ sở|thời gian thu thập|địa điểm)",)),
+    (r"^(?:participants|eligibility criteria|study population|participant flow\b.*)$",
+     (r"^(?:tiêu (?:chí|chuẩn) (?:nhận|chọn|loại)|cách (?:tuyển chọn|chọn|theo dõi)|tuyển chọn|nguồn nhóm chứng"
+      r"|định nghĩa ca)", r"^(?:cơ sở nghiên cứu|thời gian thu thập)")),
+    (r"^(?:variables|predictors|exposures?)$",
+     (r"^(?:mô tả )?(?:phơi nhiễm|can thiệp)|^nhóm can thiệp|^kết cục|^yếu tố dự báo|^định nghĩa|^đánh giá phơi nhiễm",
+      r"^phân tích thống kê")),
+    (r"^(?:outcomes?|outcome data|numbers analysed\b.*|main results|(?:selection|measurement) of outcomes)$",
+     (r"^kết cục|^bảng \d",)),
+    (r"^data (?:sources/measurement|collection (?:process|methods))$", (r"^(?:cách thu thập|đánh giá phơi nhiễm)",)),
+    (r"^(?:statistical|analytical) methods$|^quantitative variables$|^missing data$", (r"^phân tích thống kê",)),
+    (r"^(?:study|trial) design$", (r"^(?:loại nghiên cứu|hướng thời gian|thiết kế (?:nghiên cứu|thử nghiệm)$)",)),
+    (r"^randomisation: sequence", (r"^tạo trình tự",)),
+    (r"^(?:limitations|generalisability)$", (r"^hạn chế",)),
+    (r"^intervention(?:s|\(s\)| and comparator)?$|^comparators$",
+     (r"^(?:mô tả )?can thiệp|^nhóm (?:can thiệp|chứng|điều trị)",)),
+    (r"^harms$", (r"^(?:phân tích )?(?:tổn hại|tác hại)",)),
+    (r"^(?:other|ancillary) analyses$", (r"^phân (?:nhóm|tích độ nhạy)",)),
+    (r"^SAGER 2016: methods$", (r"^giới tính của người tham gia", r"^phân tích thống kê")),
+))
+#: từ có ở tên của quá nhiều đoạn nên trùng lời của mục cũng không nói được gì
+_TU_TEN_DOAN_CHUNG = _TU_CHUNG | frozenset(
+    "kết cục chính phụ quả dữ liệu nghiên cứu người tham gia phân tích nhóm can thiệp mô tả trình bày".split())
+#: mục đòi cả hai vế thì chỉ cả hai đoạn, dù một đoạn đã đủ yếu tố: chữ trong tiêu chí ⇒ tên hai đoạn
+_CAP_DOAN = ((re.compile(r"chính và phụ"), ("kết cục chính", "kết cục phụ")),
+             (re.compile(r"tiêu (?:chuẩn|chí) chọn(?: người tham gia \(chọn)?(?:/| và )loại"),
+              ("tiêu chí nhận", "tiêu chí loại")))
+
+
+def _uu_tien_doan(mau: Sequence["re.Pattern[str]"], tu_muc: set, doan: str, cha: bool = False) -> int:
+    """Độ ưu tiên của một đoạn theo TÊN nó: phần lớn từ của tên nằm trong lời của mục («Xử lý mất theo dõi» với STROBE
+    12d) đứng đầu, rồi tới các đoạn dành riêng cho chủ đề theo thứ tự khai; 0 ⇒ tên không nói gì về mục. Tên đoạn lớn
+    (`cha`) phải trùng nhiều hơn vì nó gồm nhiều đoạn con."""
+    tu = set(re.findall(r"\w{2,}", doan.casefold())) - _TU_TEN_DOAN_CHUNG
+    trung = len(tu & tu_muc)
+    if (trung >= 3 and trung >= (0.8 if cha else 0.6) * len(tu)) or (not cha and 2 == trung == len(tu)):
+        return len(mau) + 1
+    return next((len(mau) - i for i, x in enumerate(mau) if x.search(doan)), 0)
 
 
 def _ten_chuong_noi(tieu_de: str) -> str:
@@ -2656,14 +2707,26 @@ def _ten_chuong_noi(tieu_de: str) -> str:
     return ten[:1].upper() + ten[1:].lower() if ten.isupper() else ten
 
 
-def _nhan_doc_duoc(x: str) -> str:
-    """Nhãn đoạn viết được vào bảng kiểm; "" với số thứ tự «(1)», mã phân tích trong máy hay nhãn quá dài."""
+def _nhan_doc_duoc(x: str, rut: bool = False) -> str:
+    """Nhãn đoạn viết được vào bảng kiểm; "" với số thứ tự «(1)», mã phân tích trong máy hay nhãn quá dài. `rut` ⇒ nhãn
+    dài giữ phần trước dấu gạch hoặc ngoặc giải thích («Sự tham gia của người bệnh và cộng đồng — khác biệt…»)."""
     x = re.sub(r"^§\d+[a-z]?\s+", "", x).strip()
+    if rut and len(x) > 60:
+        x = re.split(r"\s+[—–]\s+|\s+\(", x, maxsplit=1)[0].rstrip(" :.,;")
     return x if len(x) <= 60 and not re.search(r"[`_|\[\]]", x) and re.search(r"[^\W\d_]{3}", x) else ""
 
 
-def _doan_noi(dong: Sequence[str], i: int, dau_chuong: int) -> str:
-    """Tên đoạn chứa dòng i: tên bảng với hàng bảng, nhãn đậm/nghiêng đầu dòng, hoặc nhãn đoạn gần nhất phía trên."""
+def _doan_noi(dong: Sequence[str], i: int, dau_chuong: int, cha: bool = False) -> str:
+    """Tên đoạn chứa dòng i: tên bảng với hàng bảng, nhãn đậm/nghiêng đầu dòng, hoặc nhãn đoạn gần nhất phía trên.
+    `cha` (27/12/2026) ⇒ tên đoạn lớn chứa nó: nhãn đậm đứng riêng hoặc đề mục («Kiểm soát sai lệch» của dòng «Nhiễu do
+    chỉ định: …»)."""
+    if cha:
+        for j in range(i, dau_chuong, -1):
+            m = _NHAN_DAU_DONG_RE.match(dong[j])
+            if _DE_MUC_RE.match(dong[j]) or (m and m[1] == "**" and not m.group("sau").strip()
+                                             and not _TEN_BANG_RE.match(dong[j]) and not _TEN_HINH_RE.match(dong[j])):
+                return _nhan_doc_duoc(m.group("n") if m else re.sub(r"^#+\s*", "", dong[j]).strip(" *"))
+        return ""
     la_bang = dong[i].lstrip().startswith("|")
     for j in range(i, dau_chuong - 1, -1):
         d = dong[j]
@@ -2672,16 +2735,37 @@ def _doan_noi(dong: Sequence[str], i: int, dau_chuong: int) -> str:
         b = _TEN_BANG_RE.match(d)
         if b and (la_bang or j == i):
             return b.group(1)
+        if h := _TEN_HINH_RE.match(d):
+            # 27/12/2026: dòng ảnh và tên hình dài không được nhận nên hàm leo tiếp lên lấy tên của hình TRƯỚC; tên hình
+            # chỉ nói cho chính nó và dòng liền ngay dưới, cách một dòng trống là đoạn khác
+            if all(x.strip() for x in dong[j:i + 1]):
+                return _nhan_doc_duoc(f"{h[1]}. {h[2].strip(' .')}", rut=True) or h[1]
+            continue
         m = None if b or la_bang else _NHAN_DAU_DONG_RE.match(d)
         # dòng phía trên chỉ cho tên đoạn khi nó là nhãn đứng riêng («**Cỡ mẫu:**»)
-        if m and (j == i or not m.group("sau").strip()) and (ten := _nhan_doc_duoc(m.group("n"))):
+        sau = bool(m and m.group("sau").strip())
+        if m and (j == i or not sau) and (ten := _nhan_doc_duoc(m.group("n"), rut=sau)):
             return ten
     return ""
 
 
+def _tach_theo_nhan(dv: Tuple[int, str]) -> List[Tuple[int, str]]:
+    """Đoạn văn ⇒ các đoạn con mở bằng một nhãn đầu dòng. «*Tiêu chí nhận:* …» và «*Cơ sở nghiên cứu:* …» viết liền dòng
+    nhau là một đoạn của Markdown, nên dò trên cả đoạn thì mọi yếu tố đều mang tên của dòng đầu (27/12/2026)."""
+    ra: List[Tuple[int, List[str]]] = []
+    for k, d in enumerate(dv[1].split("\n")):
+        if not ra or _NHAN_DAU_DONG_RE.match(d):
+            ra.append((dv[0] + k, []))
+        ra[-1][1].append(d)
+    return [(so, "\n".join(ds)) for so, ds in ra]
+
+
 def noi_bao_cao(bt: BanThao, muc: MucKiem, co_so_lieu: bool = True) -> str:
     """«Phương pháp (Tiêu chí nhận, Tiêu chí loại); Kết quả (Bảng 1)» — nơi bài báo cáo một mục đã đạt; "" khi không
-    định vị được."""
+    định vị được.
+
+    27/12/2026: chọn trước đoạn mà bài dành riêng cho chủ đề của mục (`_DOAN_THEO_CHU_DE`, hoặc tên đoạn trùng lời của
+    mục), rồi mới tới đoạn chứa nhiều yếu tố nhất; phần Kết quả đứng trước phần Kết quả bổ sung."""
     can = [y for y in muc.yeu_to if not y.cam and not (y.so_lieu and not co_so_lieu)
            and not (y.khi and not K.dieu_kien(y.khi, bt.md_sach, bt.cac_phan))]
     dong = bt.md_sach.split("\n")
@@ -2690,29 +2774,49 @@ def noi_bao_cao(bt: BanThao, muc: MucKiem, co_so_lieu: bool = True) -> str:
     for b, k in enumerate(muc.phan):
         for p in bt.khoi((k,)):
             bac.setdefault(p.dong_dau, b)
-    # (yếu tố có mặt, −thứ bậc của chương, độ gần tên, dòng, chương, đoạn)
-    ung: List[Tuple[set, int, int, int, str, str]] = []
+    mau_doan = next((b for a, b in _DOAN_THEO_CHU_DE
+                     if a.search(muc.chu_de) or a.search(f"{muc.chuan}: {muc.chu_de}")), ())
+    # (độ ưu tiên theo tên đoạn, yếu tố có mặt, −thứ bậc của chương, độ gần tên, dòng, chương, đoạn)
+    ung: List[Tuple[float, set, float, int, int, str, str]] = []
     rieng = {k: {q.dong_dau for q in bt.khoi(y.phan)} for k, y in enumerate(can) if y.phan}
-    for p in bt.khoi(muc.phan):
+
+    def do(p: "K.Phan", dv: Tuple[int, str]) -> None:
+        """Dò yếu tố trong một đoạn; có thì ghi đoạn vào danh sách ứng viên."""
+        co = {k: b for k, y in enumerate(can) if k not in rieng or p.dong_dau in rieng[k]
+              for b in [K._tim(y.mau, [dv], y.nhan, y.de_muc, y.che)] if b}
+        if not co:
+            return
+        i = min(int(_DONG_BANG_CHUNG_RE.match(b).group(1)) for b in co.values()) - 1
         chuong = _ten_chuong_noi(p.tieu_de)
+        doan = "" if chuong == "Tiêu đề" else _doan_noi(dong, i, p.dong_dau - 1)
+        uu = _uu_tien_doan(mau_doan, tu_muc, doan)
+        if not uu and not re.match(r"(?:Hình|Sơ đồ|Biểu đồ|Bảng) ", doan):
+            cha = _doan_noi(dong, i, p.dong_dau - 1, cha=True)
+            if uu := _uu_tien_doan(mau_doan, tu_muc, cha, cha=True):
+                doan = cha
+        gan = len(tu_muc & (set(re.findall(r"\w{2,}", doan.casefold())) - _TU_CHUNG))
+        # tên đoạn chỉ có nghĩa ở chương mà chuẩn xếp mục đó; phần bổ sung nhường đoạn cùng chủ đề ở phần chính
+        phu = "bổ sung" in chuong.casefold()
+        ung.append((0 if bac[p.dong_dau] else uu / 2 if phu else uu, set(co), -bac[p.dong_dau] - phu / 2, gan, i,
+                    chuong, doan))
+
+    for p in bt.khoi(muc.phan):
         for dv in K._don_vi(p, de_muc=any(y.de_muc for y in can)):
-            co = {k: b for k, y in enumerate(can) if k not in rieng or p.dong_dau in rieng[k]
-                  for b in [K._tim(y.mau, [dv], y.nhan, y.de_muc, y.che)] if b}
-            if not co:
-                continue
-            i = int(_DONG_BANG_CHUNG_RE.match(next(iter(co.values()))).group(1)) - 1
-            doan = "" if chuong == "Tiêu đề" else _doan_noi(dong, i, p.dong_dau - 1)
-            gan = len(tu_muc & (set(re.findall(r"\w{2,}", doan.casefold())) - _TU_CHUNG))
-            ung.append((set(co), -bac[p.dong_dau], gan, i, chuong, doan))
+            for doan_con in _tach_theo_nhan(dv):
+                do(p, doan_con)
     con, chon = set(range(len(can))), []
     while con and ung:
-        tot = max(ung, key=lambda u: (len(u[0] & con), u[1], u[2], -u[3]))
-        if not tot[0] & con:
+        tot = max(ung, key=lambda u: (bool(u[1] & con), u[0], len(u[1] & con), u[2], u[3], -u[4]))
+        if not tot[1] & con:
             break
         chon.append(tot)
-        con -= tot[0]
+        con -= tot[1]
+    for nhan in (x for mau, cap in _CAP_DOAN if mau.search(muc.tieu_chi) for x in cap):
+        them = [u for u in ung if u[6].casefold() == nhan]
+        if them and not any(u in chon for u in them):
+            chon.append(max(them, key=lambda u: (len(u[1]), u[2], -u[4])))
     noi: Dict[str, List[str]] = {}
-    for *_x, _i, chuong, doan in sorted(chon, key=lambda u: u[3]):
+    for *_x, chuong, doan in sorted(chon, key=lambda u: u[4]):
         ds = noi.setdefault(chuong, [])
         if doan and doan not in ds:
             ds.append(doan)

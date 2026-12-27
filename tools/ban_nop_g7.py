@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 import difflib
 import hashlib
+import html
 import itertools
 import json
 import re
@@ -337,7 +338,8 @@ def _doi_khoi_ten_may(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) 
             return TEN_MO_HINH.get(m[1]) or m[1]
         return QD.nhan_giua_cau(ten, m.string[:m.start()])
 
-    d = re.sub(r"^(- )`[A-Za-z0-9_]+` — ", r"\1", d)
+    # 28/12/2026: bỏ tên biến thì chữ sau nó thành chữ đầu dòng, phải viết hoa (17 trong 61 bài mở bằng chữ thường)
+    d = re.sub(r"^(- )`[A-Za-z0-9_]+` — (\w?)", lambda m: m[1] + m[2].upper(), d)
     # 24/12/2026: mốc và tổng thời gian theo dõi mang đơn vị của cột thời gian — lấy từ ngoặc cuối của nhãn từ điển
     d = re.sub(r"(\d\S*)? \(đơn vị của (?:biến )?`([A-Za-z0-9_]+)`\)",
                lambda m: _kem_don_vi(m[1], _nhan(m[2]), m[2]), d)
@@ -389,6 +391,7 @@ def _lam_sach_dong(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) -> 
         d = mau.sub("", d)
     for mau, chu in _DOI_CHU_HE:
         d = mau.sub(chu, d)
+    d = BH.CON_TRO_BIEN.sub("", d)
     m = _TIEU_DE_PT.match(d)
     if m:
         ten = _MUC_CHUAN.sub("", f"{_bo_so_muc(_doi_khoi_ten_may(BH.ten_gon_pt(m[2]), nhan, nhom))}**")
@@ -436,6 +439,8 @@ def _lam_sach_dong(d: str, nhan: Mapping[str, Any], nhom: Mapping[str, str]) -> 
     d = re.sub(r"(?<=Cỡ mẫu chốt trước khi thu thập dữ liệu) \(G3\)", "", d)
     d = d.replace("| văn bản không có điều kiện: ", "| không có tình huống này: ")
     d = re.sub(r"\bp = ([<>])\s*", r"p \1 ", d)
+    if not d.startswith("|"):  # 28/12/2026: nhãn đối chiếu đứng giữa hai câu, bỏ đi thì còn hai dấu cách liền nhau
+        d = re.sub(r"(?<=\S) {2,}(?=\S)", " ", d)
     return _viet_so_khoang(d)
 
 
@@ -500,6 +505,8 @@ _THUAT_NGU = (
 #: thử nghiệm và thuần tập có tỷ số nguy cơ là ước lượng chính: tỷ số chênh thô của bảng 2×2 không phải thước đo SAP
 #: chốt, đứng cạnh RR làm người đọc nhầm (RR thô đã có ở bảng riêng)
 _OR_THO = re.compile(r"^Ước lượng thô(?:[^:(]*)\([^)]*\): OR = ")
+#: hàng đầu của bảng RR hoặc PR: phân tích này lấy tỷ số nguy cơ (tỷ số tỷ lệ hiện mắc) làm thước đo
+_BANG_RR = re.compile(r"^\|[^|]*\| (?:RR|PR) hiệu chỉnh \|")
 _MD_THO = re.compile(r"^(Hiệu số trung bình thô([^:]*): MD = -?[\d.]+(?:,\d+)?(?: \((?:95% CI|KTC 95%) [^()]*\))?)\s*$")
 _PHEP_KIEM = re.compile(r"^Ước lượng của phép kiểm \([^:]*ngược chiều MD thô ở trên\): (.*?)\s*$", re.I)
 _MD_KTC = re.compile(r"^MD\s*=\s*(-?[\d.]+(?:,\d+)?) \((?:95% ?CI|KTC 95%) (-?[\d.]+(?:,\d+)?)\s*(?:–|đến)\s*"
@@ -1116,7 +1123,7 @@ def _bang_dien_giai(out_dir: Path, study: str) -> List[str]:
 
 
 #: lý do dài sau tên «Định nghĩa thay thế: «A» thay «B»» — giữ ở dòng tiêu đề của phân tích, bỏ ở tên bảng và tên hình
-_LY_DO_SAU_TEN = re.compile(r"(Định nghĩa thay thế: «[^»]*» thay «[^»]*»)( — .+)")
+_LY_DO_SAU_TEN = re.compile(r"(Định nghĩa thay thế: «[^»]*» thay «[^»]*»(?:, hiệu ứng trên mỗi [^—\n]*?)?)( — .+)")
 #: «p = 1,0» là số tròn của máy (kiểm định chính xác cho đúng 1), cạnh nó mọi giá trị p khác có ba chữ số lẻ
 _P_TRONG_CAU = re.compile(r"(?<!\w)(p = )(\d,\d{4,}|1,0)(?![\d%])")
 
@@ -1174,6 +1181,11 @@ _SO_LE = re.compile(rf"(?<![\w.,]){_N}(?![\d%]|,\d)")
 _KHONG_TRON = re.compile(r"(?:α|\b[pP]\b[^.;|]{0,18}|ngưỡng[^.;|]{0,30}|mức ý nghĩa[^.;|]{0,20}|"
                          r"\bbiên\b[^.;|]{0,20})\s*[=<>≤≥]?\s*$")
 _HIEU_TY_LE = re.compile(r"(?:\bRD|[Hh]iệu số (?:tỷ lệ|nguy cơ)|(?<!số )[Tt]ỷ lệ|ICC)[^=:]{0,60}[=:]?\s*$")
+#: ước lượng là hiệu số hoặc hệ số trên thang của số đo; không có tỷ số nào chen giữa tên và số
+_HIEU_SO_DO = re.compile(r"(?:\bMD\b|β|[Hh]iệu số trung bình|[Hh]ệ số hồi quy|[Cc]hênh lệch trung bình)"
+                         r"(?:(?!\b(?:OR|RR|PR|HR|SHR|IRR)\b|[Tt]ỷ số)[^.;\n]|(?<=\d)[.]|[.](?=\d)"
+                         r"|;(?= (?:KTC|95%))){0,120}$")
+_COT_HIEU_SO_DO = re.compile(r"\bMD\b|β|[Hh]iệu số trung bình|[Hh]ệ số hồi quy")
 _COT_P = re.compile(r"^\s*(?:giá trị )?p(?!\w)", re.I)
 _BANG_MO_HINH = re.compile(r"\|\s*(?:OR|HR|RR|β|Hệ số)\b")
 _COT_KTC = re.compile(rf"^\s*{_CI}")
@@ -1182,7 +1194,7 @@ _COT_SAI_SO = re.compile(r"^\s*(?:SD|SE|Độ lệch chuẩn|Sai số chuẩn)\s
 #: hệ số nằm giữa −1 và 1, cả cột cùng một thang: mọi hàng cùng số chữ số lẻ. Cột OR, PR thì không, vì hàng «mỗi năm
 #: tuổi» cần nhiều chữ số lẻ hơn hàng «nam so với nữ»
 _COT_CHUAN_HOA = re.compile(r"^\s*(?:Tải|Trọng số|r thô|β hiệu chỉnh|HTMT)\b")
-_COT_HIEU_CHUAN = re.compile(r"^\s*Hiệu chuẩn hoá\b")  # «−0,017» cạnh «−0,0075» trong cùng cột ở 12 bảng cân bằng
+_COT_HIEU_CHUAN = re.compile(r"^\s*(?:SMD|Hiệu chuẩn hoá)\b")  # «−0,017» cạnh «−0,0075» trong cùng cột ở 12 bảng
 _COT_KHAC = re.compile(r"^\s*(?:n|N|p\b.*|Bậc tự do|df|Nhóm|Nguồn|Ý nghĩa.*)\s*$")
 
 
@@ -1260,20 +1272,23 @@ def _tu_le(v: Decimal) -> int:
     return k
 
 
-def _chu_so_bo_ba(u: str, a: str, b: str, ty_le: bool = False, le_tu: int = 3) -> Optional[int]:
+def _chu_so_bo_ba(u: str, a: str, b: str, ty_le: bool = False, le_tu: int = 3, hieu: bool = False) -> Optional[int]:
     """Số chữ số lẻ chung cho ước lượng và hai cận; None khi không số nào dài tới `le_tu` chữ số lẻ.
 
     Đủ để thấy độ rộng của khoảng tin cậy, không hơn: hai chữ số lẻ (một khi ước lượng từ 10 trở lên), ba khi là hiệu số
     tỷ lệ, thêm khi khoảng tin cậy hẹp. Cận không bao giờ được làm tròn cho chạm 0 hoặc 1, vì người đọc không còn biết
     khoảng tin cậy có chứa giá trị «không khác biệt» hay không. Có số âm thì đó là hiệu số, mốc chỉ là 0 (26/12/2026:
-    «−2,435 (−5,873 đến 1,003)» đứng cạnh «−2,78 (−8,49 đến 2,93)»)."""
+    «−2,435 (−5,873 đến 1,003)» đứng cạnh «−2,78 (−8,49 đến 2,93)»). Hiệu số (`hieu`, hoặc có số âm) giữ hai chữ số lẻ
+    tới 100: đơn vị của nó là đơn vị đo nên hai phân nhóm phải cùng độ chính xác (27/12/2026: «−6,16» cạnh «−10,6»)."""
     dai = max(map(_so_le, (u, a, b)))
     if dai < le_tu:
         return None
     x = [_so(k) for k in (u, a, b)]
-    d = max(1 if abs(x[0]) >= 10 else 2, _tu_le(x[2] - x[1]) + 1, 3 if ty_le and max(map(abs, x)) <= 1 else 0)
+    hieu = hieu or min(x) < 0
+    d = max(1 if abs(x[0]) >= (100 if hieu else 10) else 2, _tu_le(x[2] - x[1]) + 1,
+            3 if ty_le and max(map(abs, x)) <= 1 else 0)
     while d < dai and any(k != m == k.quantize(Decimal(1).scaleb(-d), rounding=ROUND_HALF_UP)
-                          for k in x[1:] for m in ((Decimal(0),) if min(x) < 0 else (Decimal(0), Decimal(1)))):
+                          for k in x[1:] for m in ((Decimal(0),) if hieu else (Decimal(0), Decimal(1)))):
         d += 1
     return min(d, dai)
 
@@ -1298,7 +1313,8 @@ def _tron_cau(d: str, le_tu: int = 3) -> str:
         return f"\x00{len(giu) - 1}\x00"
 
     def _ba(m: "re.Match[str]") -> str:
-        k = _chu_so_bo_ba(m["u"], m["a"], m["b"], bool(_HIEU_TY_LE.search(d[:m.start()][-90:])), le_tu)
+        k = _chu_so_bo_ba(m["u"], m["a"], m["b"], bool(_HIEU_TY_LE.search(d[:m.start()][-90:])), le_tu,
+                          bool(_HIEU_SO_DO.search(d[:m.start()][-160:])))
         u, a, b = (m[x] if k is None else _in_so(m[x], k) for x in "uab")
         return _cat(f"{u}{m['g']}{a}{m['n']}{b}")
 
@@ -1400,7 +1416,8 @@ def _tron_bang(hang: List[str]) -> List[str]:
         m = _KTC_LE.match(r[ktc]) if ktc is not None and uoc is not None and la_so.match(r[uoc]) else None
         if m:
             k = _chu_so_bo_ba(r[uoc].strip(), m["a"], m["b"],
-                              bool(_COT_TY_LE.search(dau[uoc]) or do is not None and _COT_TY_LE.search(r[do])))
+                              bool(_COT_TY_LE.search(dau[uoc]) or do is not None and _COT_TY_LE.search(r[do])),
+                              hieu=bool(_COT_HIEU_SO_DO.search(dau[uoc] if do is None else r[do])))
             k = k if k_tb is None else k_tb
             if k is not None:
                 r[ktc] = f" {_in_so(m['a'], k)}{m['n']}{_in_so(m['b'], k)} "
@@ -2387,6 +2404,8 @@ def _dong_tac_hai_cum(d: str) -> str:
 def _gon_so_sanh_tho(dong: List[str], rr_chinh: bool) -> List[str]:
     """Khối so sánh thô của phần Kết quả viết như bài báo: một chiều duy nhất cho hiệu số trung bình (kèm KTC), bỏ tỷ số
     chênh thô khi ước lượng chính là tỷ số nguy cơ, và tác hại chỉ để số người, tỷ lệ, hiệu số nguy cơ (mô tả).
+    `rr_chinh`: kết cục chính của bài dùng tỷ số nguy cơ. Phân tích khác xét theo bảng của chính nó (27/12/2026: bài có
+    kết cục chính là số đo hoặc thời gian đến biến cố in OR 1,75 cạnh RR 1,36 của cùng một kết cục phụ).
 
     23/12/2026 (đọc như phản biện): «MD = -9,42» đứng cạnh «MD=9,420 (KTC 95% 5,673–13,167), ngược chiều MD thô ở trên»;
     bảng tác hại in «OR hiệu chỉnh» của mô hình không có hiệp biến nào trong khi phương pháp nói chỉ mô tả."""
@@ -2407,8 +2426,9 @@ def _gon_so_sanh_tho(dong: List[str], rr_chinh: bool) -> List[str]:
         elif any(_UOC_LUONG_CUM.match(d) for d in k):
             k = [_goi_ten_cum(d) for d in k if not (_DOC_LAP.search(d) and not d.startswith("[")
                                                     or rr_chinh and _OR_CUM.match(d))]
+        rr = rr_chinh or any(_BANG_RR.match(d) for d in k)
         for d in k:
-            if rr_chinh and _OR_THO.match(d):
+            if rr and _OR_THO.match(d):
                 continue
             m = _PHEP_KIEM.match(d)
             j = next((i for i in range(len(ra) - 1, max(len(ra) - 4, -1), -1) if _MD_THO.match(ra[i])), None)
@@ -2624,6 +2644,30 @@ def tep_ban_tieng_anh(out_dir: Path, study: str) -> Path:
 def cac_tep_word(out_dir: Path, study: str) -> List[Path]:
     """Các tệp Word đang có của bài: bài chính, phần bổ sung."""
     return [x for x in (tep_word(out_dir, study), tep_word_bo_sung(out_dir, study)) if x.is_file()]
+
+
+#: hình nằm lại ở dạng chữ trong tệp Word: cú pháp ảnh chưa được dựng, hoặc dòng báo thiếu tệp của `md2docx_vn`
+_HINH_THANH_CHU = re.compile(r"!\[.*\]\([^()\s]+\)|\[Thiếu tệp hình: ")
+
+
+def hinh_khong_vao_word(out_dir: Path, study: str) -> List[str]:
+    """Các đoạn của tệp Word (bài chính, phần bổ sung, bản tiếng Anh) mà hình còn là một dòng chữ. 27/12/2026: tên hình
+    có dấu ngoặc vuông của số trích dẫn thì bộ dựng không nhận ra hình; bản Word mất hình mà cổng vẫn đạt, vì cổng chỉ
+    đọc bản chữ. Tệp không đọc được ⇒ một dòng nói rõ (không coi là ổn)."""
+    ra: List[str] = []
+    anh = tep_ban_tieng_anh(out_dir, study).with_suffix(".docx")
+    for w in [*cac_tep_word(out_dir, study), *([anh] if anh.is_file() else [])]:
+        try:
+            with zipfile.ZipFile(w) as z:
+                x = z.read("word/document.xml").decode("utf-8", "replace")
+        except (OSError, KeyError, zipfile.BadZipFile):
+            ra.append(f"{w.name}: không đọc được tệp Word")
+            continue
+        for p in re.findall(r"<w:p[ >].*?</w:p>", x, re.S):
+            chu = html.unescape("".join(re.findall(r"<w:t(?:\s[^>]*)?>([^<]*)</w:t>", p)))
+            if _HINH_THANH_CHU.search(chu):
+                ra.append(chu.strip())
+    return ra
 
 
 def _dau_nguon(out_dir: Path, van: str) -> str:

@@ -67,6 +67,7 @@ for _s in (sys.stdout, sys.stderr):  # Windows cp1252 (BH55/R4)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cau_noi_spss as S  # noqa: E402 — dùng lại khoá dữ liệu, đặc tả, từ điển, ngưỡng đối chiếu
+from dien_giai_ket_qua import ten_ty_so  # noqa: E402 — tỷ số của Poisson vững tên RR hay PR do bộ máy ghi
 
 BASE = S.BASE
 MA_OK, MA_LECH, MA_KHONG_DO, MA_TU_CHOI = S.MA_OK, S.MA_LECH, S.MA_KHONG_DO, S.MA_TU_CHOI
@@ -3200,7 +3201,7 @@ def _mi(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
                                                      "không chặn được (B ước lượng với m − 1 bậc tự do)")]
     ra = _mi_he_so(ten_mh, mi, mi["results"], rr, rr.get("he_so"), m_py, m_r)
     if mi.get("tho"):  # 23/12/2026: PR thô trên cùng các bộ gán; 24/12/2026: HR thô của mô hình Cox
-        do = "HR thô" if mi.get("model") == "cox_mi" else "PR thô"
+        do = "HR thô" if mi.get("model") == "cox_mi" else f"{ten_ty_so(mi)} thô"
         if rr.get("he_so_tho"):
             ra += _mi_he_so(f"{ten_mh}, {do}", mi, mi["tho"], rr, rr["he_so_tho"], m_py, m_r)
         else:
@@ -3360,12 +3361,14 @@ def doi_chieu(tom: dict, r: dict) -> list[dict]:
     pr = tom.get("poisson_pr")
     if pr is not None or kq.get("poisson_hieu_chinh"):
         tho_py = {"results": (pr or {}).get("tho"), "n": (pr or {}).get("n")} if pr and not pr.get("error") else pr
-        dong += _he_so_hai_phia("Poisson HC0 — PR thô", tho_py, kq.get("poisson_tho"), loi_r.get("poisson"), ("PR",))
-        dong += _he_so_hai_phia("Poisson HC0 — PR hiệu chỉnh", pr, kq.get("poisson_hieu_chinh"), loi_r.get("poisson"),
-                                ("PR_adj",))  # fmt: skip
-        dong += _kiem_dinh_chung("Poisson — PR thô", _kd(pr, "nhom_phan_loai_tho"), kq.get("poisson_tho"),
+        do = ten_ty_so(pr)
+        dong += _he_so_hai_phia(f"Poisson HC0 — {do} thô", tho_py, kq.get("poisson_tho"), loi_r.get("poisson"), ("PR",))
+        dong += _he_so_hai_phia(f"Poisson HC0 — {do} hiệu chỉnh", pr, kq.get("poisson_hieu_chinh"),
+                                loi_r.get("poisson"), ("PR_adj",))
+        dong += _kiem_dinh_chung(f"Poisson — {do} thô", _kd(pr, "nhom_phan_loai_tho"), kq.get("poisson_tho"),
                                  (pr or {}).get("n"))
-        dong += _kiem_dinh_chung("Poisson — PR hiệu chỉnh", _kd(pr), kq.get("poisson_hieu_chinh"), (pr or {}).get("n"))
+        dong += _kiem_dinh_chung(f"Poisson — {do} hiệu chỉnh", _kd(pr), kq.get("poisson_hieu_chinh"),
+                                 (pr or {}).get("n"))
     # rào EPV chặn hồi quy có điều kiện (thay bằng Firth có điều kiện theo SAP) ⇒ không so OR thô của mô hình cố ý không
     # chạy (R vẫn khớp clogit) — như mô hình hiệu chỉnh ở trên
     if ((mv or {}).get("model") == "logistic_dk" or kq.get("da_bien_tho")) and not (

@@ -6552,7 +6552,7 @@ mot_nhanh <- function(df, y, p0, n1 = NULL, r1 = NULL, nk = NULL, r = NULL, gd =
 #: 06/12/2026 (M3): hàm IPTW nạp ở 00_setup.R khi SAP §4 khoá họ «diem_xu_huong» — CÙNG công thức với bộ máy G6
 #: (`mo_hinh_diem_xu_huong.phan_tich`) và kịch bản kiểm chéo (`phan_tich_thiet_ke_dac_thu.R_DIEM_XU_HUONG`): điểm xu
 #: hướng logistic; trọng số ATE 1/e, 1/(1 − e) hoặc ATT 1, e/(1 − e); GLM có trọng số chỉ gồm nhóm (gaussian ⇒ hiệu,
-#: quasipoisson log ⇒ RR, quasibinomial ⇒ OR), sai số chuẩn sandwich HC0; hiệu chuẩn hoá có trọng số; ESS Kish. Đặt ở
+#: quasipoisson log ⇒ RR, quasibinomial ⇒ OR), sai số chuẩn sandwich HC0; SMD có trọng số; ESS Kish. Đặt ở
 #: 00_setup.R (không ở 03) để dòng mô hình chính của 03_analysis.R là lời gọi `diem_xu_huong(` — glm logistic của điểm xu
 #: hướng nằm trong thân hàm không bị nhận nhầm là phân tích chính (G6-AUTO-09).
 HAM_R_DIEM_XU_HUONG = """\

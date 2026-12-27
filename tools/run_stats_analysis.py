@@ -1762,6 +1762,8 @@ def chan_doan_tuyen_tinh(model, y: pd.Series, X: pd.DataFrame, co_cum: bool) -> 
       thông tin (suy luận OLS vững với lệch chuẩn khi n lớn), không phải tiêu chí chặn.
     • HC3 (Long & Ervin 2000, Am Stat 54:217–224): β, KTC 95%, p với sai số vững — cách xử lý định sẵn khi Breusch–Pagan
       bác bỏ. Có hiệu chỉnh cụm ⇒ sai số sandwich theo cụm vốn vững với phương sai không đều ⇒ không tính thêm HC3.
+    • Dạng tuyến tính — RESET (Ramsey 1969, bình phương trị dự đoán, 27/12/2026): chỉ ghi thông tin. Có hiệu chỉnh cụm
+      ⇒ không tính, vì phép kiểm coi mọi quan sát là độc lập nên p nhỏ giả.
     Lỗi tính toán ⇒ ghi {"loi": …}, không bịa thống kê."""
     gd: dict = {}
     try:
@@ -1783,6 +1785,13 @@ def chan_doan_tuyen_tinh(model, y: pd.Series, X: pd.DataFrame, co_cum: bool) -> 
     if co_cum:
         gd["sai_so_vung"] = "sandwich theo cụm (vững với phương sai không đều)"
         return gd
+    try:  # 27/12/2026: dạng tuyến tính, RESET của Ramsey 1969 (bình phương trị dự đoán); chỉ ghi thông tin
+        from statsmodels.stats.diagnostic import linear_reset  # noqa: PLC0415
+
+        p_r = linear_reset(sm.OLS(y, X).fit(), power=2, use_f=True).pvalue
+        gd["dang_tuyen_tinh"] = {"phuong_phap": "RESET", "p": round(float(p_r), 4)}
+    except Exception as exc:  # noqa: BLE001
+        gd["dang_tuyen_tinh"] = {"loi": f"{type(exc).__name__}: {exc}"}
     try:
         m3 = sm.OLS(y, X).fit(cov_type="HC3")
         c3 = m3.conf_int()
@@ -4567,6 +4576,16 @@ def format_multivariate_text(mv: dict) -> str:
 THIET_KE_NGUY_CO_TICH_LUY = ("rct", "cohort")
 
 
+def ten_ty_so_poisson(design_code: str | None) -> str:
+    """Tên tỷ số của hồi quy Poisson vững theo thiết kế: «RR» khi kết cục là nguy cơ tích luỹ, «PR» khi là tỷ lệ
+    hiện mắc.
+
+    27/12/2026: chỉ bảng chữ của bộ máy gọi đúng tên; bản thảo, chỉ mục và bảng đối chiếu đọc khoá JSON `PR_adj` nên
+    bài thử nghiệm và thuần tập in «PR hiệu chỉnh» trong khi phần Phương pháp nói RR. Tên nay ghi vào `ten_ty_so` của
+    khối kết quả."""
+    return "RR" if design_code in THIET_KE_NGUY_CO_TICH_LUY else "PR"
+
+
 def dong_ktc_p(r: dict) -> str:
     """«(KTC 95% a–b)  p = …» của một ước lượng; không có KTC ⇒ nói lý do; ước lượng chỉ mô tả ⇒ nói kèm."""
     ci = r.get("CI_95") or [None, None]
@@ -4577,11 +4596,10 @@ def dong_ktc_p(r: dict) -> str:
 
 def format_poisson_text(pr: dict, design_code: str | None = None) -> str:
     """Bảng PR/RR thô + hiệu chỉnh (Poisson log-link, SE vững HC0)."""
+    ty_so = ten_ty_so_poisson(design_code)
     if pr.get("error"):
-        return f"POISSON VỮNG (PR) — LỖI: {pr['error']}\n{pr.get('note', '')}\nCần bác sĩ kiểm chứng.\n"
-    rr = design_code in THIET_KE_NGUY_CO_TICH_LUY
-    ty_so = "RR" if rr else "PR"
-    tieu_de = (f"tỷ số nguy cơ — nguy cơ tương đối, RR (thiết kế {design_code}: nguy cơ tích luỹ)" if rr
+        return f"POISSON VỮNG ({ty_so}) — LỖI: {pr['error']}\n{pr.get('note', '')}\nCần bác sĩ kiểm chứng.\n"
+    tieu_de = (f"tỷ số nguy cơ — nguy cơ tương đối, RR (thiết kế {design_code}: nguy cơ tích luỹ)" if ty_so == "RR"
                else "tỷ số tỷ lệ hiện mắc, PR")
     dong = [f"BẢNG 4 — HỒI QUY POISSON LIÊN KẾT LOG, PHƯƠNG SAI VỮNG HC0 ({tieu_de})",
             f"Zou 2004 (PMID 15033648) · n = {pr['n']} ca đầy đủ dữ liệu · {pr['n_bien_co']} biến cố",
@@ -4666,7 +4684,8 @@ def format_mi_text(mi: dict, mv: dict = None) -> str:
     # lượng in «?» (cả cột complete-case), tiêu đề ghi «OR/β» cho mô hình PR; người diễn giải không chép được số.
     poisson_mi = any("PR_adj" in r for r in mi.get("results", []))
     cox_mi = mi["model"] == "cox_mi"
-    nhan_uoc = "PR (MI)" if poisson_mi else "HR (MI)" if cox_mi else "OR/β (MI)"
+    ty_so = mi.get("ten_ty_so") or "PR"
+    nhan_uoc = f"{ty_so} (MI)" if poisson_mi else "HR (MI)" if cox_mi else "OR/β (MI)"
     lines.append(f"\n  {'Biến số':<22} {nhan_uoc:>14}  {'95%CI (MI)':>18}  {'p':>7}   {'so complete-case'}")
     lines.append("  " + "-" * 90)
     mv_lookup = {r["variable"]: r for r in (mv.get("results", []) if mv else [])}
@@ -4700,7 +4719,7 @@ def format_mi_text(mi: dict, mv: dict = None) -> str:
         lines += [f"  nhóm {c['nhom']} so với nhóm {c['chuan']}: {c['HR']}  {dong_ktc_p(c)}" for c in mi["cap"]]
     if mi.get("tho"):
         do = "HR" if cox_mi else "PR"
-        lines.append(f"\n  {do} THÔ (từng biến, cùng các bộ gán)")
+        lines.append(f"\n  {'HR' if cox_mi else ty_so} THÔ (từng biến, cùng các bộ gán)")
         lines += [f"  {r['variable']:30} {r.get(do)}  {dong_ktc_p(r)}" for r in mi["tho"]]
     lines.append("\n* p < 0.05 (MI). So sánh với complete-case để đánh giá độ nhạy với giả định thiếu dữ liệu.")
     gan = mi.get("phuong_phap_gan") or "PMM"
@@ -6097,6 +6116,7 @@ def main():
         if poisson:
             mv = poisson_pr_model(df, args.outcome, args.group, covariates, bien_gia_mh, cot_cum,
                                   dem_cum_co_ma=dem_co_ma)
+            mv["ten_ty_so"] = ten_ty_so_poisson(design_code)
             if dem_co_ma:
                 PSB.danh_dau_chi_mo_ta(summary["quy_tac_cum"], mv)
             (prefix.parent / f"{args.gate}_table4_poisson_pr.txt").write_text(
@@ -6169,6 +6189,8 @@ def main():
             PSB.danh_dau_chi_mo_ta(summary["quy_tac_cum"], mi)
         if ly_do_khong_nhanh and not mi.get("skipped"):
             mi.setdefault("canh_bao", []).append(ly_do_khong_nhanh)
+        if poisson:
+            mi["ten_ty_so"] = ten_ty_so_poisson(design_code)
         summary["multiple_imputation"] = mi
         if mi.get("skipped"):
             print(f"ℹ️  Multiple imputation: bỏ qua ({mi['reason']})")
@@ -6265,6 +6287,15 @@ def main():
             cum_rieng=bool(summary["dac_ta_phan_tich"].get("cum_thieu_ma")))
         (prefix.parent / f"{args.gate}_survival_syntax.R").write_text(r_script_surv, encoding="utf-8", newline="\n")
         print("✓ Script R (sống còn) tái lặp đã tạo")
+
+    # 27/12/2026: đa cộng tuyến của mô hình hiệu chỉnh (SAP khuôn: «VIF < 5 cho mọi biến»)
+    if args.group and covariates_mh and any(isinstance(summary.get(k), dict) for k in (
+            "multivariate", "poisson_pr", "ordinal", "survival")):
+        gia = {c: b["ten"] for c, b in bien_gia_mh.items()}
+        vif = DV.da_cong_tuyen(df, [*_cot_nhom(args.group, nhom_gia), *covariates_mh],
+                               [c for c in (args.outcome, args.time, args.event) if c], gia, bo_ghep)
+        if vif:
+            summary["da_cong_tuyen"] = vif
 
     # 8. JSON summary (cho agent)
     json_path = prefix.parent / f"{args.gate}_analysis_summary.json"

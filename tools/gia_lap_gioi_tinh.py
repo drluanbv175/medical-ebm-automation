@@ -32,6 +32,13 @@ CHU_DE: Dict[str, Dict[str, str]] = {
     "huyet_ap": {**_HUYET_AP, "du_kien": "Đề tài dự kiến tỷ lệ kiểm soát huyết áp có thể khác nhau giữa nam và nữ"},
     "huyet_ap_can_thiep": {
         **_HUYET_AP, "du_kien": "Đề tài chưa có căn cứ để dự kiến hiệu quả của can thiệp khác nhau giữa nam và nữ"},
+    "duy_tri_thuoc_ha_ap": {
+        "khac_biet_da_biet": "Phân tích gộp 82 nghiên cứu quan sát chưa thấy nam và nữ khác nhau về tuân thủ thuốc hạ "
+                             "áp (tỷ số chênh 1,04; KTC 95% 1,00–1,09) (Biffi 2020, PMID 32641331)",
+        "nghien_cuu_truoc": "Các nghiên cứu được gộp đều báo cáo mức tuân thủ theo giới tính, nhưng tác giả kết luận "
+                            "chưa đủ bằng chứng dứt khoát về khác biệt giữa nam và nữ",
+        "du_kien": "Đề tài chưa có căn cứ để dự kiến hiệu quả của can thiệp khác nhau giữa nam và nữ",
+        "ly_do_loai_co_thai": LOAI_CO_THAI},
     "gio_uong_thuoc": {
         "khac_biet_da_biet": "Trong một thử nghiệm bắt chéo trên 103 người, kết quả so sánh uống thuốc buổi sáng với "
                              "buổi tối không khác nhau khi phân tầng theo giới tính (Poulter 2018, PMID 30354703)",
@@ -43,6 +50,12 @@ CHU_DE: Dict[str, Dict[str, str]] = {
                              "gãy xương tương tự ở nam và nữ (Yu 2011, PMID 21605729)",
         "nghien_cuu_truoc": "Nghiên cứu vừa dẫn phân tích riêng cho nam và nữ",
         "du_kien": "Đề tài dự kiến mối liên quan không khác nhau giữa nam và nữ"},
+    "ppi_mat_do_xuong": {
+        "khac_biet_da_biet": "Phân tích gộp 11 nghiên cứu quan sát thấy mối liên quan giữa thuốc ức chế bơm proton và "
+                             "gãy xương tương tự ở nam và nữ (Yu 2011, PMID 21605729)",
+        "nghien_cuu_truoc": "Nghiên cứu vừa dẫn phân tích riêng cho nam và nữ; thuần tập SWAN về mật độ xương chỉ gồm "
+                            "nữ (Solomon 2015, PMID 25156141) nên không cho biết kết quả ở nam",
+        "du_kien": "Đề tài dự kiến mối liên quan với mật độ xương không khác nhau giữa nam và nữ"},
     "nsaid_xuat_huyet": {
         "khac_biet_da_biet": "Ở một nghiên cứu bệnh–chứng trên 875 ca và 2.682 chứng, tỷ số chênh của xuất huyết tiêu "
                              "hoá trên khi dùng thuốc giảm đau và thuốc chống viêm không steroid khác nhau theo giới "
@@ -81,7 +94,9 @@ CHU_DE: Dict[str, Dict[str, str]] = {
 THEO_KICH_BAN = {"rct_nhi_phan": "huyet_ap_can_thiep", "cat_ngang_mo_ta": "huyet_ap",
                  "thuan_tap_phoi_nhiem": "ppi_gay_xuong", "benh_chung": "nsaid_xuat_huyet", "chan_doan": "fib4",
                  "mo_hinh_du_bao": "suy_tim", "rct_bat_cheo": "gio_uong_thuoc", "cat_ngang_pls_sem": "tuan_thu",
-                 "cat_ngang_dong_thuan": "may_co_tay", "thuan_tap_ban_thuc_nghiem": "huyet_ap_can_thiep",
+                 "rct_song_con": "duy_tri_thuoc_ha_ap", "thuan_tap_so_do": "ppi_mat_do_xuong",
+                 "cat_ngang_dong_thuan": "may_co_tay",
+                 "thuan_tap_ban_thuc_nghiem": "huyet_ap_can_thiep",
                  "benh_chung_sccs": "nsaid_xuat_huyet", "benh_chung_di_truyen": "nsaid_xuat_huyet"}
 
 

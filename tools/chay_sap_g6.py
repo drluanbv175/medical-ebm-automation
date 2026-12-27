@@ -72,6 +72,7 @@ import gia_dinh_mo_hinh as GD  # noqa: E402 — G6-AUTO-15: chẩn đoán giả 
 import hop_dong_sap as HD  # noqa: E402 — hợp đồng SAP máy đọc: `kiem` đọc HỢP ĐỒNG, không dò chữ SAP
 import nhom_nhieu_muc as NM  # noqa: E402 — biến mã số nhiều mức phải khai là phân loại hay là số
 import so_sanh_phan_nhom as SPN  # noqa: E402 — so sánh ước lượng giữa các phân nhóm theo SAP §7
+from dien_giai_ket_qua import ten_ty_so  # noqa: E402 — tỷ số của Poisson vững tên RR hay PR do bộ máy ghi
 
 TEP_DAC_TA = "G6_DAC_TA_SAP.json"
 TEP_KQ_JSON, TEP_KQ_MD = "G6_SAP_ket_qua.json", "G6_SAP_ket_qua.md"
@@ -972,6 +973,7 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None, xet_neo: bool
 
         bien_dt = _bien_da_khai(d)
         loi += HD.kiem_ket_cuc_phu_sap(ds, hd_so, bien_dt, MT.bien_ngoai_bang1(d, bien_dt))
+        loi += HD.kiem_thuoc_do_phu_sap(ds, hd_so, bien_dt)
         loi += HD.kiem_ton_hai_sap(ds, hd_so, bien_dt)
         loi_hb, canh_hb = HD.kiem_hiep_bien_sap(ds, hd_so)
         loi += loi_hb
@@ -2419,6 +2421,7 @@ def _uu_tien_gan_da_tri(ra: dict, tom: dict, ts: dict | None, nhom: str | None) 
             continue
         ra[khoa] = {**{k: moi[k] for k in ("variable", "OR_adj", "beta", "PR_adj", "CI_95", "p", "khong_ktc",
                                            "chi_mo_ta") if k in moi},
+                    **({"ten_ty_so": ten_ty_so(mi)} if mi.get("ten_ty_so") else {}),
                     **({"chi_bien_nhom": True} if cu.get("chi_bien_nhom") else {}),
                     "gan_da_tri": int(mi.get("n_imputations") or m),
                     "ca_day_du": {k: v for k, v in cu.items() if k != "variable"}}
@@ -2506,6 +2509,8 @@ def _nhom_cap(tom: dict, ts: dict | None) -> dict | None:
                                       "ca_day_du": {k: ra[k] for k in ("cap", "p_chung")}}
         if khoa == "ordinal" and ra["thuoc_do"]:
             ra["thuoc_do"] = "OR chung hiệu chỉnh"
+        if khoa == "poisson_pr" and ra["thuoc_do"]:
+            ra["thuoc_do"] = f"{ten_ty_so(tom[khoa])} hiệu chỉnh"
         if ra["thuoc_do"] and _chi_co_bien_nhom(tom, tom[khoa], (tom.get("dac_ta_phan_tich") or {}).get("group")):
             ra |= {"chi_bien_nhom": True, "thuoc_do": ra["thuoc_do"].replace(" hiệu chỉnh", " thô")}
         return ra
@@ -2564,6 +2569,8 @@ def _tom_tat_uoc_luong(tom: dict, ts: dict | None = None) -> dict:
             if r.get("variable") in (nhom, f"{nhom}_dv") or str(r.get("variable", "")).startswith(f"{nhom}"):
                 ra[nhan] = {k: r.get(k) for k in ("variable", "OR_adj", "beta", "PR_adj", "OR", "CI_95", "p",
                                                   "khong_ktc", "chi_mo_ta") if k in r}
+                if mv.get("ten_ty_so"):
+                    ra[nhan]["ten_ty_so"] = ten_ty_so(mv)
                 if _chi_co_bien_nhom(tom, mv, nhom):
                     ra[nhan]["chi_bien_nhom"] = True
                 break
@@ -3467,6 +3474,7 @@ def ty_so_g6(u: dict):
         # 24/12/2026: «So sánh thô hai nhóm» (mô hình chỉ có biến nhóm) từng in «PR hiệu chỉnh»
         muc = " thô" if x.get("chi_bien_nhom") else " hiệu chỉnh"
         if x.get(k_ul) is not None:
+            nhan = f"{ten_ty_so(x)} hiệu chỉnh" if khoa == "poisson_pr" else nhan
             return nhan.replace(" hiệu chỉnh", muc), x.get(k_ul), x.get(k_ci)
         if khoa == "da_bien" and x.get("beta") is not None:
             return f"β{muc}", x.get("beta"), x.get("CI_95")
@@ -4015,7 +4023,9 @@ def md_chi_muc(cm: dict, hinh: str | None = None, nhan: dict | None = None) -> s
         dong.append(f"| {x['id']} | {_CHU_VAI.get(x['vai'], x['vai'])} | {x.get('sap_muc') or ''} | "
                     f"{_CHU_TRANG_THAI.get(x['trang_thai'], x['trang_thai'])} | {nd.replace('|', '/')} | {o} | "
                     f"{x.get('kiem_cheo', '—')} |")
-    dong += ["", "*Ghi chú:* PR: tỷ số tỷ lệ hiện mắc; OR: tỷ số chênh; HR: tỷ số nguy cơ tức thời; AUC: diện tích "
+    ty_so = [f"{k}: {v}" for k, v in (("PR", "tỷ số tỷ lệ hiện mắc"), ("RR", "nguy cơ tương đối"))
+             if re.search(rf"\b{k}\b", "\n".join(dong))] or ["PR: tỷ số tỷ lệ hiện mắc"]
+    dong += ["", f"*Ghi chú:* {'; '.join(ty_so)}; OR: tỷ số chênh; HR: tỷ số nguy cơ tức thời; AUC: diện tích "
              "dưới đường cong ROC; KTC: khoảng tin cậy. p ghi ba chữ số thập phân, «p < 0,001» khi nhỏ hơn."]
     if bien and not nhan:
         dong += ["", "*Biến:* tên đứng đầu ô là biến mà ước lượng nói tới; các biến khác của cùng mô hình nằm ở bảng "

@@ -1,0 +1,33 @@
+{
+ "ma": "TD-20261227-v2-236",
+ "phien_ban": 2,
+ "luc": "2026-12-27T16:32:55Z",
+ "ly_do": "Cột nơi báo cáo của bảng kiểm chỉ đúng đoạn dành cho chủ đề của mục; tên bảng hồi quy nói rõ ước lượng đã hiệu chỉnh theo gì; đề tài hồi cứu được miễn phiếu đồng thuận không cảm ơn người tham gia",
+ "tep": [
+  "tools/tieu_chi_ban_thao.py",
+  "tools/bang_hinh_ban_nop.py",
+  "tools/run_g7_auto.py",
+  "tools/gia_lap_tron_vong.py",
+  "tools/gia_lap_kich_ban_them.py",
+  "tests/test_g7_muc_bai_bao_k18_20261206.py",
+  "tests/test_mo_hinh_gop_mang_luoi_20261211.py",
+  "tests/test_noi_bao_cao_20261227.py",
+  "tests/test_tep_nop_kem_20261225.py",
+  "tests/test_bang_hinh_ban_nop_20261225.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "f000b258757883eec60ea1de7a96bb90cda165a4"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "a4ca328105aa25666b7abe3a9cc98f237573e6e3"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
