@@ -214,7 +214,7 @@
    "chot": "tỷ số đứng sau chữ «hiệu số» bị làm tròn như hiệu số",
    "tep": "tools/ban_nop_g7.py",
    "cu": "(?!\\b(?:OR|RR|PR|HR|SHR|IRR)\\b|[Tt]ỷ số)",
-   "moi": "",
+   "moi": "(?!\\x00)",
    "test": "tests/test_ket_cuc_so_do_20261227.py::test_hieu_so_giu_hai_chu_so_le_toi_mot_tram"
   },
   {
