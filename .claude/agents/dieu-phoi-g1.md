@@ -82,6 +82,7 @@ phần thuộc cổng khác thì tra theo tiêu đề; (2) làm bằng công c�
   - `tools/goi_y_thiet_ke.py` — gợi ý loại câu hỏi và thiết kế từ TÊN đề tài khi chủ nhiệm chưa chốt (luôn kèm cờ mơ hồ); gọi tên loại hình ngoài chuỗi…
   - `tools/ket_cuc_consort.py` — CONSORT-Outcomes 2022: chỉ số phân tích và cách tổng hợp của kết cục chính thử nghiệm
   - `tools/khung_bieu_bang.py` — khung biểu bảng (bảng trống, biểu đồ, sơ đồ) cho «Dự kiến kết quả»
+  - `tools/khung_ho_phan_tich.py` — bảng và hình dự kiến theo họ phân tích đã khai ở SAP §4 và theo loại kết cục (tỷ lệ, số đo, số lần, thời gian): đúng…
   - `tools/run_g1_auto.py` — tự động hoá G1: thiết kế + đề cương lõi + SAP khung
   - `tools/skill_standards.py` — canon chuẩn của skill nghiên cứu (thiết kế, khoá phần đề cương)
 - **G1-T2** Sổ bằng chứng và cơ sở lý luận. Sổ tay: `.claude/agents/tong-quan-y-van.md`. Tiêu chí: G1-AUTO-06, G1-HUMAN-07. Tự soát bằng nghề: `tham-dinh-phe-binh`. Công cụ:
