@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261227-v2-244",
+ "phien_ban": 2,
+ "luc": "2026-12-27T17:43:54Z",
+ "ly_do": "Bản gửi tạp chí: gạch đầu dòng viết hoa chữ đầu sau khi bỏ tên biến (17 trong 61 bài diễn tập mở dòng bằng chữ thường)",
+ "tep": [
+  "tools/ban_nop_g7.py",
+  "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py",
+  "config/dot_bien/*.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "ec20b140e6c700cbaf38a2b9153cfde9d5571af1"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
