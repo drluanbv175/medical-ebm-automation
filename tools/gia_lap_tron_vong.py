@@ -570,14 +570,23 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     sc = bien_the.get("song_con")
     if sc and pn:
         toi_da = float(sc.get("toi_da") or 36)
-        p_ev = float(g3.get("p_event") or 0.1)
+        p_ev = float(sc.get("p_nen") or g3.get("p_event") or 0.1)
         lam0 = -math.log(1 - p_ev) / toi_da
+        md, ph = sc.get("mat_dau"), sc.get("phu")
         for r in rows:
             lam = lam0 * (eff if r.get(pn) else 1.0)
             t = rng.expovariate(lam)
-            c = rng.uniform(6, toi_da)
-            r[sc["thoi_gian"]] = round(min(t, c), 1)
+            # 27/12/2026: thử nghiệm theo dõi mọi người cùng một hạn ⇒ kiểm duyệt ở tháng cuối, chỉ người mất dấu ra
+            # sớm; hồ sơ hồi cứu (không khai `mat_dau`) giữ cách rút cũ
+            roi = bool(md) and bool(_bern(rng, float(md["ty_le"])))
+            c = (rng.uniform(0.5, toi_da) if roi else toi_da) if md else rng.uniform(6, toi_da)
+            r[sc["thoi_gian"]] = max(0.1, round(min(t, c), 1)) if md else round(min(t, c), 1)
             r[sc["bien_co"]] = int(t <= c)
+            if md:
+                r[md["co"]] = int(roi and t > c)
+            if ph:  # kết cục phụ hai mức ở tháng cuối, theo việc biến cố đã xảy ra hay chưa; mất dấu thì không có số đo
+                r[ph["cot"]] = None if md and r[md["co"]] else _bern(
+                    rng, float(ph["sau_bien_co" if r[sc["bien_co"]] else "con_lai"]))
     kt = bien_the.get("kinh_te")
     if kt and kc and pn:  # chi phí 6 tháng: nền + chi phí chương trình (nhánh can thiệp) − tiết kiệm khi đạt kiểm soát
         for r in rows:
@@ -3128,11 +3137,12 @@ class TronVong:
                             bien_so: Mapping[str, Any]) -> List[Dict[str, Any]]:
         """Phân tích vai «phu» cho mỗi kết cục phụ SAP §2 gọi tên biến mà `ds` chưa tính (23/12/2026): cùng phép so
         sánh, hiệp biến, cụm và bộ lọc của phân tích chính. `sap` là hợp đồng SAP hoặc văn bản §2. Phân tích chính không
-        thuộc loại so sánh hai nhóm thường, hoặc kiểu biến chưa có mô hình tương ứng ⇒ không tự thêm: `kiem_dac_ta` báo
-        thiếu, người soạn đặc tả khai."""
+        so sánh hai nhóm bằng mô hình thường hoặc Cox, hoặc kiểu biến chưa có mô hình tương ứng ⇒ không tự thêm:
+        `kiem_dac_ta` báo thiếu, người soạn đặc tả khai."""
         import hop_dong_sap as HD  # noqa: PLC0415
 
-        if not (ts_chinh.get("outcome") and ts_chinh.get("group")) or ts_chinh.get("loai_dac_thu"):
+        co_ket_cuc = ts_chinh.get("outcome") or (ts_chinh.get("time") and ts_chinh.get("event"))
+        if not (co_ket_cuc and ts_chinh.get("group")) or ts_chinh.get("loai_dac_thu"):
             return []
         khai = {str(b[0]) for b in bien_so.get("bo_bien") or ()}
         kieu = {str(d[3]): str(d[4]) for d in bien_so.get("ma_tran") or ()}

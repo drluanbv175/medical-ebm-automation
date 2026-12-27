@@ -2850,6 +2850,28 @@
    "ban_song_song": {
     "ket_luan": "khong_thay"
    }
+  },
+  "25479285": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed",
+    "ban_song_song"
+   ],
+   "source": "pubmed",
+   "ban_song_song": {
+    "ket_luan": "khong_thay"
+   }
+  },
+  "32641331": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed",
+    "ban_song_song"
+   ],
+   "source": "pubmed",
+   "ban_song_song": {
+    "ket_luan": "khong_thay"
+   }
   }
  },
  "metadata": {
@@ -10925,6 +10947,49 @@
    "issue": "9",
    "pages": "765-71",
    "pmcid": "PMC4240017"
+  },
+  "25479285": {
+   "status": "resolved",
+   "title": "Randomised trial of text messaging on adherence to cardiovascular preventive treatment (INTERACT trial).",
+   "authors": "Wald DS, Bestwick JP, Raiman L, Brendell R, Wald NJ",
+   "journal": "PloS one",
+   "year": "2014",
+   "doi": "10.1371/journal.pone.0114268",
+   "n_authors": 5,
+   "authors_6": [
+    "Wald DS",
+    "Bestwick JP",
+    "Raiman L",
+    "Brendell R",
+    "Wald NJ"
+   ],
+   "journal_abbr": "PLoS One",
+   "volume": "9",
+   "issue": "12",
+   "pages": "e114268",
+   "pmcid": "PMC4257733"
+  },
+  "32641331": {
+   "status": "resolved",
+   "title": "Sex differences in the adherence of antihypertensive drugs: a systematic review with meta-analyses.",
+   "authors": "Biffi A, Rea F, Iannaccone T, Filippelli A, Mancia G",
+   "journal": "BMJ open",
+   "year": "2020",
+   "doi": "10.1136/bmjopen-2019-036418",
+   "n_authors": 6,
+   "authors_6": [
+    "Biffi A",
+    "Rea F",
+    "Iannaccone T",
+    "Filippelli A",
+    "Mancia G",
+    "Corrao G"
+   ],
+   "journal_abbr": "BMJ Open",
+   "volume": "10",
+   "issue": "7",
+   "pages": "e036418",
+   "pmcid": "PMC7348648"
   }
  }
 }

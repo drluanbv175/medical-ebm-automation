@@ -565,6 +565,7 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     # 17/12/2026 (loại 13/23): thử nghiệm giai thừa 2 × 2 — cùng đề tài tin nhắn, thêm yếu tố B tự đo huyết áp tại nhà
     kb["rct_giai_thua"] = _giai_thua(rct, vi)
     kb["rct_so_do"] = _rct_so_do(rct, vi)  # 27/12/2026: song song, kết cục chính là số đo có giá trị nền
+    kb["rct_song_con"] = _rct_song_con(rct, vi)  # 27/12/2026: song song, thời gian đến biến cố
     kb["rct_thi_diem"] = _thi_diem(rct, vi)  # 15/12/2026: thí điểm/khả thi (CONSORT Pilot 2016)
     kb["thuan_tap_its"] = _chuoi_thoi_gian(coh, vi, tt)  # 04/12/2026: chuỗi thời gian ngắt quãng (hồi quy phân đoạn)
     # 16/12/2026: cải tiến chất lượng (SQUIRE 2.0) — cùng đề tài ITS, khai biến thể kế thừa bộ máy ITS
@@ -2050,6 +2051,254 @@ def _rct_so_do(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
                         "mạch; theo dõi 6 tháng; chỉ người có điện thoại nhận tin nhắn")}
     sd["ho_so_tron_vong"] = hs
     return sd
+
+
+#: 27/12/2026: thử nghiệm song song có kết cục chính là THỜI GIAN ĐẾN BIẾN CỐ. Khoảng một nửa người được kê thuốc hạ áp
+#: đã ngừng trong một năm (Vrijens 2008, PMID 18480115); tin nhắn giảm số người không dùng đủ thuốc từ 25% còn 9% sau 6
+#: tháng (Wald 2014, PMID 25479285), chọn thận trọng HR 0,70. Nhóm chứng 50% và HR 0,70 ⇒ nhóm tin nhắn 38%, tính
+#: chung 44% có biến cố. Bộ sinh: nguy cơ tức thời hằng định, theo dõi đủ 12 tháng trừ một phần mười bị mất dấu.
+RCT_SONG_CON = {"hr": 0.70, "p_nen": 0.50, "p_chung": 0.44, "bo_cuoc": 0.1}
+
+
+def _rct_song_con(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu kịch bản
+    """THỬ NGHIỆM SONG SONG, KẾT CỤC CHÍNH LÀ THỜI GIAN ĐẾN BIẾN CỐ (27/12/2026).
+
+    Kho kịch bản có thuần tập sống còn nhưng chưa có thử nghiệm ngẫu nhiên nào lấy thời gian đến biến cố làm kết cục
+    chính, nên cặp «thử nghiệm × tỷ số nguy cơ tức thời» chưa từng chạy trọn vòng. Kế thừa thử nghiệm tin nhắn nhắc
+    uống thuốc (cùng mã đề tài và chủ đề nên đọc thẳng nền G0 của gốc, `nen_g0_tu`; tiêu đề riêng `tieu_de`). Kết cục
+    chính là thời gian đến lần ngừng thuốc hạ áp đầu tiên trong 12 tháng; phân tích chính là hồi quy Cox hiệu chỉnh
+    tuổi, giới. Mọi số liệu là MÔ PHỎNG."""
+    from gia_lap_dinh_ky import _TUAN_THU_DE_CUONG  # noqa: PLC0415 — tránh nhập vòng
+
+    p = RCT_SONG_CON
+    sc = _sao(rct, id_test="rct_song_con", goc="rct_nhi_phan", nen_g0_tu="rct_nhi_phan",
+              mo_ta="RCT song song hai nhánh, kết cục chính là thời gian đến biến cố (Cox, HR)",
+              tieu_de=("Hiệu quả của tin nhắn nhắc uống thuốc so với chăm sóc thường quy lên thời gian đến ngừng thuốc "
+                       "hạ áp trong 12 tháng ở người tăng huyết áp điều trị ngoại trú: thử nghiệm lâm sàng ngẫu nhiên "
+                       "có đối chứng"),
+              bien_the={"song_con": {"thoi_gian": "thoi_gian_den_ngung", "bien_co": "ngung_thuoc", "toi_da": 12,
+                                     "p_nen": p["p_nen"], "mat_dau": {"co": "mat_dau", "ty_le": p["bo_cuoc"]},
+                                     "phu": {"cot": "kiem_soat_t12", "con_lai": 0.6, "sau_bien_co": 0.35}}})
+    bc = ("0, Không | 1, Có", "", "", "")
+    sc["bien_so"] = {
+        "bo_bien": [
+            ("record_id", "text", "Mã nghiên cứu", "", "", "", ""),
+            ("ngay_ngau_nhien", "text", "Ngày ngẫu nhiên hoá", "", "date_dmy", "", ""),
+            ("nhom", "radio", "Nhóm phân bổ", "1, Tin nhắn SMS | 0, Chăm sóc thường quy", "", "", ""),
+            ("tuoi", "text", "Tuổi (năm)", "", "integer", "18", "100"),
+            ("gioi", "radio", "Giới", "1, Nam | 2, Nữ", "", "", ""),
+            ("ngung_thuoc", "radio", "Ngừng thuốc hạ áp trong 12 tháng (BIẾN CỐ)", *bc),
+            ("thoi_gian_den_ngung", "text", "Thời gian từ ngẫu nhiên hoá đến ngừng thuốc hoặc kiểm duyệt (tháng)", "",
+             "number", "0", "12"),
+            ("mat_dau", "radio", "Mất dấu trước tháng 12", *bc),
+            ("kiem_soat_t12", "radio", "Kiểm soát huyết áp tháng 12 (< 140/90 mmHg)", *bc),
+            ("tuan_thu_de_cuong", "radio", "Tuân thủ đề cương (≥ 80% số lần can thiệp theo nhánh, không vi phạm đề "
+             "cương chính)", *bc),
+            ("bien_co_bat_loi", "radio", "Có biến cố bất lợi trong 12 tháng (phàn nàn, lo âu do tin nhắn hoặc cơn tăng "
+             "huyết áp)", *bc),
+            ("bien_co_nghiem_trong", "radio", "Có biến cố bất lợi nghiêm trọng trong 12 tháng (cơn tăng huyết áp ≥ "
+             "180/110 mmHg phải xử trí hoặc nhập viện)", *bc)],
+        "meta_bien": {"kiem_soat_t12": {"nhanh": "[mat_dau] = '0'"}},
+        "ma_tran": [
+            ("1", "thời gian đến lần ngừng thuốc hạ áp đầu tiên", "ket_cuc_chinh", "thoi_gian_den_ngung",
+             "thoi_gian_den_su_kien", "C1", "Sổ cấp thuốc ngoại trú: từ ngày ngẫu nhiên hoá đến ngày đầu của khoảng "
+             "trống từ 30 ngày liên tục không có thuốc hạ áp", "SAP §4 kết cục chính"),
+            ("1", "ngừng thuốc hạ áp (chỉ báo biến cố: 1 = ngừng, 0 = kiểm duyệt)", "su_kien", "ngung_thuoc",
+             "nhi_phan", "C2", "Sổ cấp thuốc ngoại trú", "SAP §4 chỉ báo biến cố"),
+            ("1", "nhóm nhận tin nhắn SMS", "phoi_nhiem", "nhom", "nhi_phan", "R1", "danh sách ngẫu nhiên",
+             "SAP §4 nhóm so sánh"),
+            ("1", "tỷ lệ kiểm soát huyết áp tại tháng 12", "ket_cuc_phu", "kiem_soat_t12", "nhi_phan", "C3",
+             "đo huyết áp chuẩn hoá", "SAP §2 kết cục phụ"),
+            ("1", "tuân thủ đề cương", "tuan_thu_de_cuong", "tuan_thu_de_cuong", "nhi_phan", "C4",
+             _TUAN_THU_DE_CUONG, "SAP §9 phân tích theo đề cương"),
+            ("1", "tuổi", "hiep_bien", "tuoi", "lien_tuc", "A1", "phiếu", "SAP §5 hiệp biến"),
+            ("1", "giới", "hiep_bien", "gioi", "nhi_phan", "A2", "phiếu", "SAP §5 hiệp biến"),
+            ("1", "biến cố bất lợi (tổn hại)", "ton_hai", "bien_co_bat_loi", "nhi_phan", "S1", "phiếu biến cố",
+             "SAP §15 tổn hại"),
+            ("1", "biến cố bất lợi nghiêm trọng (tổn hại)", "ton_hai", "bien_co_nghiem_trong", "nhi_phan", "S2",
+             "phiếu biến cố", "SAP §15 tổn hại"),
+            ("1", "mất dấu trước tháng 12", "mo_ta", "mat_dau", "nhi_phan", "M1", "sổ theo dõi",
+             "Mô tả số người mất dấu theo nhóm")]}
+    g0, g1, g3 = sc["pi"]["G0"], sc["pi"]["G1"], sc["pi"]["G3"]
+    ket_cuc = "Thời gian đến lần ngừng thuốc hạ áp đầu tiên"
+    do_kc = ("Số tháng từ ngày ngẫu nhiên hoá đến ngày đầu của khoảng trống từ 30 ngày liên tục không có thuốc hạ áp "
+             "theo sổ cấp thuốc ngoại trú; kiểm duyệt khi tử vong, mất dấu hoặc hết 12 tháng")
+    moc = "Theo dõi tối đa 12 tháng sau ngẫu nhiên hoá"
+    phu = "Tỷ lệ kiểm soát huyết áp tại tháng 12"
+    quan_the = ("Người trưởng thành ≥ 18 tuổi tăng huyết áp bắt đầu dùng thuốc hạ áp trong vòng 3 tháng, quản lý ngoại "
+                "trú, có điện thoại di động nhận tin nhắn")
+    g0.update({
+        "population": quan_the,
+        "intervention": ("Tin nhắn SMS tự động nhắc uống thuốc hạ áp hằng ngày kèm chăm sóc thường quy trong 12 "
+                         "tháng"),
+        "outcomes": ["Thời gian đến lần ngừng thuốc hạ áp đầu tiên", phu, "Biến cố bất lợi trong 12 tháng"],
+        "primary_outcome": ket_cuc, "primary_outcome_measure": do_kc, "primary_outcome_timepoint": moc,
+        "hypothesis_h0": "Nguy cơ tức thời ngừng thuốc hạ áp ở nhóm tin nhắn bằng nhóm chăm sóc thường quy (HR = 1)",
+        "hypothesis_h1": "Nguy cơ tức thời ngừng thuốc hạ áp ở nhóm tin nhắn khác nhóm chăm sóc thường quy (HR ≠ 1)",
+        "expected_direction": "Nhóm tin nhắn ngừng thuốc muộn hơn (HR < 1)",
+        # truy vấn của kịch bản gốc đã phủ «Medication Adherence»; MeSH xếp việc duy trì thuốc vào thuật ngữ này
+        "khai_niem_tim_kiem": {"O": ["Medication Adherence"]},
+        "novelty_justification": vi("Thử nghiệm INTERACT (PMID 25479285) đo mức dùng thuốc tại tháng 6 ở Anh; chưa có "
+                                    "thử nghiệm tại Việt Nam đo thời gian đến ngừng thuốc hạ áp trong 12 tháng"),
+        "ket_cuc_quan_trong_voi_nguoi_benh": vi("Ngừng thuốc hạ áp là hành vi người bệnh tự nhận biết và quyết định "
+                                                "được; nó làm mất tác dụng của điều trị nhưng chưa phải biến cố tim "
+                                                "mạch mà người bệnh muốn tránh")})
+    g1.update({
+        "design_rationale": vi("Câu hỏi điều trị (G0 treatment/superiority) — RCT song song 2 nhánh, tỷ lệ 1:1; kết "
+                               "cục là thời gian đến biến cố nên dùng được cả người mất dấu cho tới ngày cuối còn "
+                               "theo dõi"),
+        "aim": ("Đánh giá hiệu quả của tin nhắn nhắc uống thuốc lên thời gian đến ngừng thuốc hạ áp trong 12 tháng ở "
+                "người tăng huyết áp điều trị ngoại trú"),
+        "objectives": ["So sánh thời gian đến lần ngừng thuốc hạ áp đầu tiên trong 12 tháng giữa nhóm nhận tin nhắn "
+                       "SMS nhắc uống thuốc và nhóm chăm sóc thường quy"],
+        "research_question": ("Ở người tăng huyết áp điều trị ngoại trú, tin nhắn nhắc uống thuốc có làm giảm nguy cơ "
+                              "tức thời ngừng thuốc hạ áp (HR) trong 12 tháng so với chăm sóc thường quy không?"),
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "thời gian đến sự kiện",
+                            "analysis_metric": "thời gian đến biến cố",
+                            "aggregation": ("tỷ số nguy cơ tức thời giữa hai nhóm, kèm nguy cơ tích luỹ tới tháng 12 "
+                                            "của từng nhóm theo Kaplan–Meier")},
+        "secondary_outcomes": [phu],
+        "population": quan_the,
+        "inclusion_criteria": ["Tuổi ≥ 18", "Chẩn đoán tăng huyết áp, bắt đầu dùng thuốc hạ áp trong vòng 3 tháng",
+                               "Có điện thoại di động nhận được tin nhắn"],
+        "exclusion_criteria": ["Không đọc được tin nhắn", "Đang mang thai (theo khai báo của người bệnh)",
+                               "Dự kiến chuyển nơi điều trị trong 12 tháng"],
+        "study_period": "2027-03 đến 2029-03",
+        "intervention_or_exposure": ("Tin nhắn SMS tự động nhắc uống thuốc hạ áp mỗi ngày trong 12 tháng, kèm chăm sóc "
+                                     "thường quy"),
+        "follow_up_schedule": "Ban đầu, sau đó đối chiếu sổ cấp thuốc hằng tháng tới tháng 12; đo huyết áp ở tháng 12",
+        "estimand": {"population": "Người tăng huyết áp điều trị ngoại trú đủ tiêu chuẩn",
+                     "treatment_condition": "Tin nhắn SMS nhắc uống thuốc so với chăm sóc thường quy",
+                     "variable": "Thời gian đến lần ngừng thuốc hạ áp đầu tiên trong 12 tháng",
+                     "intercurrent_events_strategy": ("Treatment-policy cho ngừng nhận tin nhắn hoặc đổi thuốc hạ áp; "
+                                                      "tử vong thì kiểm duyệt tại ngày tử vong"),
+                     "population_summary_measure": ("Tỷ số nguy cơ tức thời (HR) hiệu chỉnh; trình bày kèm nguy cơ "
+                                                    "tích luỹ tới tháng 12 của từng nhóm")},
+        "background_problem": ("Khoảng một nửa số người được kê thuốc hạ áp đã ngừng thuốc trong vòng một năm (PMID "
+                               "18480115)"),
+        "evidence_summary": ("INTERACT: 303 người đang dùng thuốc hạ áp hoặc thuốc hạ lipid ở Anh, sau 6 tháng có 9% "
+                             "người ở nhóm tin nhắn và 25% người ở nhóm không nhận tin dùng dưới 80% số thuốc được kê, "
+                             "chênh 16 điểm phần trăm (KTC 95% 7 đến 24) (PMID 25479285)"),
+        "knowledge_gap": "Thiếu RCT tại Việt Nam đo thời gian đến ngừng thuốc hạ áp khi nhận tin nhắn nhắc uống thuốc",
+        "study_schema_timeline": ("Sàng lọc → ngẫu nhiên hoá → can thiệp 12 tháng, đối chiếu sổ cấp thuốc hằng tháng → "
+                                  "đánh giá tháng 12"),
+        "intervention_dose_adherence": ("1 tin nhắn/ngày trong 12 tháng; tuân thủ đo bằng tỷ lệ tin nhắn đã gửi thành "
+                                        "công"),
+        "critical_to_quality": vi("Ngày cấp thuốc ghi đủ trong sổ cấp thuốc ngoại trú; người ghi nhận ngừng thuốc "
+                                  "không biết nhóm; mất dấu < 15%"),
+        "blinding": ("Người đối chiếu sổ cấp thuốc, người đo huyết áp và thống kê viên được làm mù; người tham gia "
+                     "không làm mù được"),
+        "data_collection_method": ("Thu mới: nghiên cứu viên đối chiếu sổ cấp thuốc ngoại trú hằng tháng, đo huyết áp "
+                                   "chuẩn hoá ở tháng 12 và ghi phiếu thu thập")})
+    for k in ("p0", "p0_source"):
+        g3.pop(k, None)
+    g3.update({"effect_type": "HR", "effect_size": p["hr"], "p_event": p["p_chung"], "dropout": p["bo_cuoc"],
+               "effect_source": ("PMID: 25479285 (INTERACT) — 9% so với 25% người dùng dưới 80% số thuốc được kê sau 6 "
+                                 "tháng; chọn thận trọng HR = 0,70"),
+               "p_event_source": ("PMID: 18480115 (Vrijens 2008) — khoảng một nửa số người ngừng thuốc hạ áp trong một "
+                                  "năm; nhóm chứng 50% và HR 0,70 thì tính chung hai nhóm là 44%"),
+               "dropout_source": vi("Giả định 10% mất dấu trước tháng 12 — chưa có nguồn y văn"),
+               "powered_for_outcome": ket_cuc, "software": "run_g3_auto.py (log-rank — Schoenfeld)"})
+    hs = copy.deepcopy(rct["ho_so_tron_vong"])
+    hs["G2"] = {**hs["G2"], "public_title": "Tin nhắn nhắc uống thuốc và thời gian đến ngừng thuốc hạ áp"}
+    hs["ky_G2"] = {**hs["ky_G2"], "--g2-registration-id": "NCT99999962"}
+    hs["ke_hoach_an_toan"] = _an_toan_tin_nhan(
+        moc_cuoi="tái khám tháng 12",
+        khong_dsmb="can thiệp hành vi nguy cơ tối thiểu, theo dõi 12 tháng, không phân tích giữa kỳ")
+    hs["tra_loi_G4"] = [
+        (r"dag|ly do lam sang", "Tuổi và giới liên quan khả năng duy trì thuốc hạ áp. Hai biến vào mô hình để tăng độ "
+                                "chính xác, không phải để khử nhiễu, vì đã ngẫu nhiên hoá"),
+        (r"^gia dinh", "Nguy cơ tương xứng kiểm bằng phần dư Schoenfeld (cox.zph); bác bỏ (p < 0,05) thì báo hệ số "
+                       "thay đổi theo thời gian và RMST tới 12 tháng"),
+        (r"phan biet ngung can thiep", "ngừng nhận tin nhắn nhưng vẫn lĩnh thuốc, mất dấu và rút lại đồng ý tham gia, "
+                                       "ghi riêng từng loại kèm ngày"),
+        *[x for x in hs["tra_loi_G4"] if x[0] not in (r"dag|ly do lam sang", r"^gia dinh")]]
+    hs["g6"] = [
+        {"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+         "mo_ta": "Thời gian đến ngừng thuốc hạ áp: tin nhắn SMS so với chăm sóc thường quy (Cox)",
+         "tham_so": {"time": "thoi_gian_den_ngung", "event": "ngung_thuoc", "group": "nhom",
+                     "covariates": ["tuoi", "gioi"], "hiep_bien_phan_loai": ["gioi"],
+                     "xu_ly_gia_dinh": ["cox_thoi_gian"]}},
+        *[a for a in hs["g6"] if a["id"] in ("NC_nam", "NC_nu", "DN_ca_day_du", "DN_tho")]]
+    hr = "{hr_hieu_chinh} (KTC 95% {hr_hieu_chinh_duoi}–{hr_hieu_chinh_tren}; p = {hr_hieu_chinh_p})"
+    td = ("Tới tháng {nc_moc}, nguy cơ tích luỹ ngừng thuốc là {nc_1}% ở nhóm tin nhắn và {nc_0}% ở nhóm chăm sóc "
+          "thường quy, chênh {nc_hieu} điểm phần trăm (KTC 95% {nc_duoi} đến {nc_tren}, chưa hiệu chỉnh)")
+    hs["dien_giai"] = {
+        "bang": [_dong("Thời gian đến ngừng thuốc hạ áp", "HR hiệu chỉnh (Cox)", "hr_hieu_chinh", "G6",
+                       "Ước lượng chính; dưới 1 là ngừng thuốc muộn hơn ở nhóm tin nhắn"),
+                 _dong("Thời gian đến ngừng thuốc hạ áp", "HR thô (Cox)", "hr_tho", "G6",
+                       "Gần HR hiệu chỉnh, phù hợp với ngẫu nhiên hoá cân bằng"),
+                 _dong("Nhóm nhỏ: nữ", "HR hiệu chỉnh (Cox)", "hr_hieu_chinh", "G6_NC_nu", "Thăm dò"),
+                 _dong("Nhóm nhỏ: nam", "HR hiệu chỉnh (Cox)", "hr_hieu_chinh", "G6_NC_nam", "Thăm dò")],
+        "muc_2": (f"Trong 12 tháng, {{bien_co_sc}} trong {{n}} người ngừng thuốc hạ áp. Nguy cơ tức thời ngừng thuốc ở "
+                  f"nhóm tin nhắn thấp hơn nhóm chăm sóc thường quy: HR hiệu chỉnh {hr}. Về ý nghĩa lâm sàng, hiệu số "
+                  f"tuyệt đối cho biết nhiều hơn tỷ số. {td}. Hai trục được báo tách riêng: ý nghĩa thống kê không "
+                  "đồng nghĩa với độ lớn lâm sàng."),
+        "muc_3": ("Thử nghiệm INTERACT của Wald và cộng sự (2014) ở 303 người đang dùng thuốc hạ áp hoặc thuốc hạ "
+                  "lipid báo 9% người ở nhóm tin nhắn dùng dưới 80% số thuốc được kê sau 6 tháng, so với 25% ở nhóm "
+                  "không nhận tin (PMID 25479285). Thử nghiệm đó đo mức dùng thuốc tại một mốc và theo dõi 6 tháng, "
+                  "còn nghiên cứu này đo thời gian đến ngừng thuốc trong 12 tháng, nên chỉ đối chiếu được chiều tác "
+                  "động."),
+        "muc_4": ("Điểm mạnh: ngẫu nhiên hoá có giấu phân bổ, ngừng thuốc xác định từ sổ cấp thuốc chứ không từ lời "
+                  "khai, người đối chiếu sổ không biết nhóm, phân tích dùng trọn thông tin thời gian và kiểm duyệt "
+                  "trên {n} người. Hạn chế: người tham gia biết mình có nhận tin nhắn nên không loại được sai lệch "
+                  "thực hiện; sổ cấp thuốc cho biết người bệnh đã lĩnh thuốc, không cho biết đã uống, nên số người "
+                  "ngừng thuốc có thể bị ước tính thấp; người mất dấu được kiểm duyệt với giả định họ có cùng nguy cơ "
+                  "ngừng thuốc như người còn theo dõi; độ lớn của hiệu quả chưa được ước lượng chính xác vì khoảng tin "
+                  "cậy 95% của HR trải từ {hr_hieu_chinh_duoi} đến {hr_hieu_chinh_tren}; một cơ sở, chỉ gồm người có "
+                  "điện thoại nhận tin nhắn nên chưa khái quát được cho người không dùng điện thoại."),
+        "muc_5": ("Hàm ý cho thực hành: tin nhắn nhắc thuốc là biện pháp bổ trợ chi phí thấp, có thể cân nhắc cho "
+                  "người mới bắt đầu thuốc hạ áp; kết cục ở đây là ngừng thuốc, chưa phải biến cố tim mạch. Hướng "
+                  "tiếp: thử nghiệm nhiều cơ sở theo dõi trên 12 tháng, đo cả huyết áp và biến cố tim mạch.")}
+    tl = dict(hs["tra_loi_G7"])
+    tl.update({
+        r"khong dien truoc khi phan tich": (f"Trong {{n}} người được phân tích, {{bien_co_sc}} người ngừng thuốc hạ áp "
+                                            f"trong 12 tháng. HR hiệu chỉnh của nhóm tin nhắn so với nhóm chăm sóc "
+                                            f"thường quy là {hr}. {td}."),
+        r"^conclusions?$|2.3 cau tom tat": ("Ở người tăng huyết áp điều trị ngoại trú mới dùng thuốc hạ áp, tin nhắn "
+                                            "nhắc uống thuốc làm giảm nguy cơ tức thời ngừng thuốc trong 12 tháng so "
+                                            "với chăm sóc thường quy."),
+        r"giai thich sinh hoc": ("Cơ chế giả định là tin nhắn giảm quên liều nên người bệnh ít bỏ thuốc; nghiên cứu "
+                                 "này không đo số viên thuốc đã uống"),
+        r"phan tich so sanh khi co ket qua": "Đối chiếu chi tiết ở đoạn so sánh với INTERACT (PMID 25479285)",
+        r"mesh terms": "Hypertension; Text Messaging; Medication Adherence; Survival Analysis; Randomized Controlled "
+                       "Trial"})
+    hs["tra_loi_G7"] = list(tl.items())
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": "Tin nhắn nhắc uống thuốc và thời gian đến ngừng thuốc hạ áp",
+        "ly_do": (f"Ngẫu nhiên hoá, người xác định kết cục không biết nhóm và phân tích theo SAP đã khoá; HR hiệu "
+                  f"chỉnh {hr} đúng như tệp kết quả. Còn vài điểm trình bày theo CONSORT."),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ "
+                                              "MeSH"),
+                      ("Kết quả — Kaplan–Meier", "Đặt số người còn nguy cơ theo mốc dưới đường Kaplan–Meier"),
+                      ("Phương pháp — nguy cơ tương xứng", "Nêu kết quả kiểm định phần dư Schoenfeld")],
+        "cau_hoi": ["Số người mất dấu có khác giữa hai nhóm không, và họ mất dấu ở tháng nào?",
+                    "Khoảng trống 30 ngày có tính cả thuốc người bệnh còn dư từ lần cấp trước không?"],
+        "checklist_thieu": "mục sơ đồ dòng người tham gia, mục tác hại (biến cố bất lợi do tin nhắn)"}
+    hs["dac_ta_G10"] = {
+        **hs["dac_ta_G10"],
+        "bias_controls": ("Ngẫu nhiên hoá theo khối, giấu phân bổ; người đối chiếu sổ cấp thuốc không biết nhánh; phân "
+                          "tích theo ý định điều trị"),
+        "timeline": ("30 tháng: chuẩn bị, đạo đức, đăng ký 3 tháng; tuyển và can thiệp 21 tháng; phân tích 2 tháng; "
+                     "viết và công bố 4 tháng"),
+        "literature_review": ("Khoảng một nửa số người được kê thuốc hạ áp ngừng thuốc trong một năm (Vrijens 2008, "
+                              "PMID 18480115); INTERACT (Wald 2014, PMID 25479285) báo tin nhắn làm tăng tỷ lệ dùng đủ "
+                              "thuốc sau 6 tháng; chưa có thử nghiệm tại Việt Nam đo thời gian đến ngừng thuốc"),
+        "literature_disagreements": ("Độ lớn tác động khác nhau theo cách đo tuân thủ; ít thử nghiệm đo thời gian đến "
+                                     "ngừng thuốc"),
+        "summary": ("Bối cảnh: nhiều người ngừng thuốc hạ áp trong năm đầu. Mục tiêu: so sánh thời gian đến ngừng "
+                    "thuốc hạ áp giữa nhóm nhận tin nhắn nhắc thuốc và nhóm chăm sóc thường quy. Phương pháp: thử "
+                    "nghiệm ngẫu nhiên hai nhánh, theo dõi 12 tháng, hồi quy Cox hiệu chỉnh tuổi và giới."),
+        "limitations": ("Một cơ sở; không làm mù người tham gia; sổ cấp thuốc không cho biết người bệnh đã uống thuốc; "
+                        "chỉ người có điện thoại nhận tin nhắn"),
+        "unblinding_procedure": ("Người đối chiếu sổ cấp thuốc, người đo huyết áp và thống kê viên được làm mù; mở mù "
+                                 "chỉ khi có biến cố cần biết nhánh, do PI quyết định và ghi biên bản (SPIRIT 24c)"),
+        "blinding_how": ("Tách riêng người gửi tin nhắn và người đối chiếu sổ cấp thuốc; phiếu thu thập không ghi "
+                         "nhánh; thống kê viên nhận dữ liệu với mã nhánh che (A/B) đến khi khoá phân tích; tin nhắn và "
+                         "chăm sóc thường quy không thể làm giống nhau nên người tham gia biết nhánh (SPIRIT 24b)")}
+    sc["ho_so_tron_vong"] = hs
+    return sc
 
 
 #: 27/12/2026: thuần tập có kết cục chính là SỐ ĐO. Cỡ mẫu theo hiệu T-score 0,2 và độ lệch chuẩn 1,03 (gộp 1,11 và
