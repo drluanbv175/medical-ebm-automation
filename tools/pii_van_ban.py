@@ -26,9 +26,10 @@ Cần bác sĩ kiểm chứng.
 from __future__ import annotations
 
 import re
-import unicodedata
 from dataclasses import dataclass
 from typing import Any, Iterable, List
+
+from placeholder_contract import chu_sach
 
 CHAT = "chat"
 HO_SO = "ho_so"
@@ -84,8 +85,8 @@ def co_nhan(van_ban: str, nhan: str) -> bool:
     hoa/thường, sau NFC). 21/11/2026 (giả lập cắt ngang CI): mã SHA-256 «…f95cccdadfdd…» của báo cáo phản biện chứa
     chuỗi con «cccd» ⇒ R2 của G8 báo PII, cả chuỗi G8→G10 BLOCKED; mã băm đổi mỗi lượt nên CI lúc xanh lúc đỏ. Nhãn
     đứng riêng («CCCD: …», «số CCCD») vẫn bị bắt."""
-    vb = unicodedata.normalize("NFC", str(van_ban or "")).lower()
-    n = unicodedata.normalize("NFC", str(nhan or "")).lower()
+    vb = chu_sach(van_ban).lower()
+    n = chu_sach(nhan).lower()
     return bool(n) and re.search(rf"(?<![0-9a-zà-ỹđ]){re.escape(n)}(?![0-9a-zà-ỹđ])", vb) is not None
 
 
@@ -93,7 +94,7 @@ def nhan_so_ho_so(van_ban: str) -> bool:
     """True khi văn bản ghi MỘT số hồ sơ cụ thể: «số hồ sơ: …», «số hồ sơ #…», hoặc «số hồ sơ …» kèm mã có ≥ 4 chữ số
     (không tính năm 19xx/20xx) trong 25 ký tự kế. Câu nói VỀ hồ sơ («số hồ sơ phải mở», «số hồ sơ đã trích») không phải
     PII. Văn bản nên được chuẩn hoá NFC trước."""
-    t = unicodedata.normalize("NFC", str(van_ban or ""))
+    t = chu_sach(van_ban)
     return bool(_SO_HO_SO_NHAN.search(t) or _SO_HO_SO_MA.search(t))
 
 
@@ -118,7 +119,7 @@ def _van_ban(v: Any) -> str:
         return "\n".join(f"{k}: {_van_ban(x)}" for k, x in v.items())
     if isinstance(v, (list, tuple, set)):
         return "\n".join(_van_ban(x) for x in v)
-    return unicodedata.normalize("NFC", str(v))
+    return chu_sach(str(v))
 
 
 def quet_pii_van_ban(van_ban: Any, *, che_do: str = CHAT, mien: Iterable[str] = ()) -> List[PhatHienPII]:
@@ -130,7 +131,7 @@ def quet_pii_van_ban(van_ban: Any, *, che_do: str = CHAT, mien: Iterable[str] = 
     if not vb.strip():
         return []
     vb = _DOI.sub(lambda m: "x" * len(m.group(0)), vb)
-    mien_set = {unicodedata.normalize("NFC", str(m)).strip() for m in mien if str(m or "").strip()}
+    mien_set = {chu_sach(m).strip() for m in mien if str(m or "").strip()}
     ra: List[PhatHienPII] = []
     da_thay: set = set()
     if che_do == CHAT:

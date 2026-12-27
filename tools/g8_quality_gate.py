@@ -455,7 +455,7 @@ def _present(value: Any) -> bool:
     if isinstance(value, bool):
         return value
     if isinstance(value, str):
-        text = value.strip()
+        text = PC.chu_sach(value).strip()
         if not text:
             return False
         if "[CẦN" in text.upper() or "[CAN" in text.upper():
@@ -505,7 +505,7 @@ def _manuscript_scan_regions(manuscript: str) -> list[str]:
 
 
 def _nfc(text: Any) -> str:
-    return unicodedata.normalize("NFC", str(text or ""))
+    return PC.chu_sach(text)
 
 
 def _excerpt(line: str, needle: str, width: int = 32) -> str:
@@ -606,7 +606,7 @@ def scan_internal_traces(manuscript: str) -> list[str]:
     Ô trống/ô mẫu chưa điền do ``manuscript_residues`` đảm nhận (bộ dò chung); hàm này giữ đúng các luật riêng
     của doctrine binh-duyet.md (Lăng kính 3, mục 8). Từ 03/10/2026 quét cả phần đuôi sau phụ lục (xem
     ``_manuscript_scan_regions``)."""
-    body = "\n".join(_manuscript_scan_regions(manuscript))
+    body = "\n".join(_manuscript_scan_regions(_nfc(manuscript)))
     found: list[str] = []
     for label, pattern in _INTERNAL_TRACE_PATTERNS:
         match = pattern.search(body)
@@ -1355,7 +1355,7 @@ def evaluate_g8_quality(
             "rows": _pipeline_rows,
             "n_pass": checkpoint.get("pipeline_pass_count", 0),
         }
-        fresh_guardrail = G8run.guardrail_g8(presubmission_text, _pipeline_for_guardrail)
+        fresh_guardrail = G8run.guardrail_g8(_nfc(presubmission_text), _pipeline_for_guardrail)
         guardrail_passed = bool(fresh_guardrail.get("passed"))
     except ImportError:  # pragma: no cover - lưới an toàn nếu import thất bại
         guardrail = checkpoint.get("guardrail")

@@ -60,6 +60,7 @@ from typing import Any, Mapping, Optional, Sequence
 import cong_song as CS
 import gate_contract as GC
 import pipeline_freshness as PF
+import placeholder_contract as PC
 import skill_standards as S
 
 for _s_r4 in (_sys_r4.stdout, _sys_r4.stderr):
@@ -492,7 +493,7 @@ def _present(value: Any) -> bool:
     if isinstance(value, (int, float)):
         return True
     if isinstance(value, str):
-        text = value.strip()
+        text = PC.chu_sach(value).strip()
         if not text:
             return False
         upper = text.upper()
@@ -862,7 +863,7 @@ def evaluate_g3_quality(
     g1_song: kết quả cong_song.trang_thai_song("G1") — G1 CHẤM SỐNG (evaluate_study truyền vào). Vắng thì dùng sự có
     mặt của G1_checkpoint như trước (đường tương thích cho nơi gọi trực tiếp)."""
     artifact_path = Path(artifact_path)
-    artifact_text = (
+    artifact_text = PC.chu_sach(
         artifact_path.read_text(encoding="utf-8") if artifact_path.exists() else ""
     )
     g3 = _g3_meta(meta)

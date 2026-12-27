@@ -400,7 +400,7 @@ def _present(value: Any) -> bool:
     if isinstance(value, (int, float)):
         return True
     if isinstance(value, str):
-        text = value.strip()
+        text = PC.chu_sach(value).strip()
         if not text:
             return False
         return not any(m in text.upper() for m in _PLACEHOLDER_MARKERS)
@@ -1932,7 +1932,7 @@ def evaluate_g7_quality(
     # ── Artifact ─────────────────────────────────────────────────────────────
     # LƯU Ý PHẠM VI (audit tautology vòng 2, 2026-07-31): tiêu chí này CHỈ bắt xóa/cắt SAU KHI SINH, KHÔNG thẩm định
     # nội dung khoa học — việc đó thuộc G7-HUMAN-04 (đọc lại toàn văn) và G8 (bình duyệt độc lập).
-    text = manuscript_text or ""
+    text = PC.chu_sach(manuscript_text)
     missing_sections = [s for s in REQUIRED_A8_SECTIONS
                         if s.casefold() not in text.casefold()]
     if not text.strip():
@@ -2293,7 +2293,7 @@ def evaluate_study(study: str, out_dir: Path, *, write: bool = True,
     # và có thể chấm nhầm bản sao lưu .bak cũ. Vắng ⇒ text rỗng ⇒ G7-AUTO-04 CHẶN.
     md_path = out_dir / f"G7_A8_MANUSCRIPT_{study}.md"
     try:
-        text = md_path.read_text(encoding="utf-8")
+        text = PC.chu_sach(md_path.read_text(encoding="utf-8"))
     except OSError:
         text = ""
 

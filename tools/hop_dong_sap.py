@@ -178,7 +178,7 @@ def bo_dau_d(s: str) -> str:
 
 
 def co_noi_dung(v: Any) -> bool:
-    t = str(v or "").strip()
+    t = PC.chu_sach(v).strip()
     return bool(t) and not PC.co_o_trong(t)
 
 

@@ -57,6 +57,7 @@ if str(TOOLS) not in sys.path:
 
 import bang_hinh_ban_nop as BH  # noqa: E402
 import chuan_trinh_bay as CTB  # noqa: E402
+import placeholder_contract as PC  # noqa: E402
 import quet_dien_sai_kieu as QDSK  # noqa: E402
 
 NHAN_TOM_TAT = {
@@ -2146,7 +2147,7 @@ def ban_sach(van: str, out_dir: Path, study: str, the_le: bool = True) -> Tuple[
     except (OSError, ValueError):
         tom = {}
     rr_chinh = bool(isinstance(tom, dict) and (tom.get("poisson_pr") or {}).get("results"))
-    phan = _tach_phan(van)
+    phan = _tach_phan(PC.chu_sach(van))
     tieu_de = next((next((x.strip() for x in ds if x.strip() and x.strip() != "---" and not x.startswith(">")), "")
                     for h, ds in phan if h.startswith("## TIÊU ĐỀ")), "")
     co_tieu_de = bool(tieu_de)
@@ -2197,7 +2198,8 @@ def ban_sach(van: str, out_dir: Path, study: str, the_le: bool = True) -> Tuple[
         import the_le_tap_chi as TL  # noqa: PLC0415 — hai mô-đun gọi nhau
 
         moi = TL.ap_dung(moi, Path(out_dir))
-    return _ngoac_kep_viet(_hoa_sau_nhan(_dong_bo_chuan_bao_cao(moi, Path(out_dir)))), thua
+    # tên bài, tên tạp chí lấy từ PubMed, Crossref cũng hay mang ký tự ẩn nên làm sạch thêm lần cuối
+    return PC.chu_sach(_ngoac_kep_viet(_hoa_sau_nhan(_dong_bo_chuan_bao_cao(moi, Path(out_dir))))), thua
 
 
 #: chuẩn báo cáo viết trong câu «báo cáo theo chuẩn …» của bộ sinh; câu tác giả viết khác thì không khớp và giữ nguyên

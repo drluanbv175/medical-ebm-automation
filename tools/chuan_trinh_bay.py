@@ -118,7 +118,7 @@ def lam_sach_van_ban(text: str, giu_o_kiem: bool = False) -> str:
     out = doi_mui_ten(out)
     for ch in _BO_HAN:
         out = out.replace(ch, "")
-    out = out.replace("️", "").replace("​", "")
+    out = _PC.chu_sach(out.replace("\ufe0f", ""))
     # Dọn khoảng trắng thừa do việc thay thế sinh ra (không đụng đầu dòng để
     # giữ thụt lề danh sách)
     out = re.sub(r"[ \t]{3,}", "  ", out)
@@ -156,6 +156,7 @@ from pathlib import Path as _Path  # noqa: E402
 
 if str(_Path(__file__).resolve().parent) not in _sys.path:
     _sys.path.insert(0, str(_Path(__file__).resolve().parent))
+import placeholder_contract as _PC  # noqa: E402
 import so_mu as _SM  # noqa: E402 — bảng ký hiệu có số mũ dùng chung với hệ chứng cứ
 
 _VI_RIENG = "ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ"

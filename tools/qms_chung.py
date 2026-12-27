@@ -38,6 +38,8 @@ TOOLS = BASE / "tools"
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
+import placeholder_contract as PC  # noqa: E402
+
 THU_MUC_QMS = "qms"
 CONG = tuple(f"G{i}" for i in range(11))
 _MA_DE_TAI = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
@@ -166,7 +168,7 @@ def co_noi_dung(v: Any) -> bool:
     if v is None:
         return False
     if isinstance(v, str):
-        return bool(v.strip())
+        return bool(PC.chu_sach(v).strip())
     if isinstance(v, (list, tuple, dict)):
         return len(v) > 0
     return True

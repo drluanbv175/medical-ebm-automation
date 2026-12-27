@@ -50,6 +50,7 @@ import clean_research_dataset as CLEAN  # noqa: E402
 import g5_quality_gate as G5Q  # noqa: E402
 import gate_contract as GC  # noqa: E402
 import import_real_dataset as RDI  # noqa: E402
+import placeholder_contract as PC  # noqa: E402
 import so_lieu_kem as SLK  # noqa: E402
 
 LOCKED_STATUS = "LOCKED_FOR_ANALYSIS"
@@ -73,7 +74,7 @@ def _safe_rel(path: Optional[Path], base: Path) -> Optional[str]:
 def _is_filled(value: Optional[str]) -> bool:
     if value is None:
         return False
-    s = str(value).strip()
+    s = PC.chu_sach(str(value)).strip()
     if not s:
         return False
     return not s.startswith("[CẦN")

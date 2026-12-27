@@ -2021,8 +2021,8 @@
    "ma": "DT27-NOI-DAY-HOA",
    "chot": "[Diễn tập phân tích và bản thảo 27/12] bước viết hoa sau nhãn nằm trong đường dựng bản nộp",
    "tep": "tools/ban_nop_g7.py",
-   "cu": "_ngoac_kep_viet(_hoa_sau_nhan(_dong_bo_chuan_bao_cao(moi, Path(out_dir)))), thua",
-   "moi": "_ngoac_kep_viet(_dong_bo_chuan_bao_cao(moi, Path(out_dir))), thua",
+   "cu": "_ngoac_kep_viet(_hoa_sau_nhan(_dong_bo_chuan_bao_cao(moi, Path(out_dir))))), thua",
+   "moi": "_ngoac_kep_viet(_dong_bo_chuan_bao_cao(moi, Path(out_dir)))), thua",
    "test": "tests/test_dien_tap_ban_thao_20261227.py::test_ban_sach_di_qua_cac_buoc_don_chu"
   },
   {
@@ -2032,6 +2032,318 @@
    "cu": "ROC SMS IBM SPSS SAS STATA",
    "moi": "ROC SMS SPSS SAS STATA",
    "test": "tests/test_viet_tat_ban_nop_20261226.py::test_cau_phan_mem_may_tu_viet_khong_bi_doi_giai_nghia"
+  },
+  {
+   "ma": "KTA-PC-BO-AN",
+   "chot": "[Ký tự không hiện 27/12] chữ so được bỏ hết ký tự không hiện",
+   "tep": "tools/placeholder_contract.py",
+   "cu": "_KY_TU_AN.sub(\"\", str(van_ban or \"\"))",
+   "moi": "str(van_ban or \"\")",
+   "test": "tests/test_ky_tu_an_20261227.py::test_bo_tung_loai_ky_tu_khong_hien"
+  },
+  {
+   "ma": "KTA-PC-GIU-CANH-BAO",
+   "chot": "[Ký tự không hiện 27/12] ký tự kiểu hiển thị của dấu cảnh báo vẫn giữ",
+   "tep": "tools/placeholder_contract.py",
+   "cu": "\\u2060-\\u206f\\ufeff",
+   "moi": "\\u2060-\\u206f\\ufe0f\\ufeff",
+   "test": "tests/test_ky_tu_an_20261227.py::test_giu_chu_nguoi_doc_thay_va_ghep_dau_tach_roi"
+  },
+  {
+   "ma": "KTA-PC-GHEP-DAU",
+   "chot": "[Ký tự không hiện 27/12] chữ tách dấu được ghép lại sau khi bỏ ký tự ẩn",
+   "tep": "tools/placeholder_contract.py",
+   "cu": "return unicodedata.normalize(\"NFC\", _KY_TU_AN.sub(",
+   "moi": "return (\"\".join)(_KY_TU_AN.sub(",
+   "test": "tests/test_ky_tu_an_20261227.py::test_giu_chu_nguoi_doc_thay_va_ghep_dau_tach_roi"
+  },
+  {
+   "ma": "KTA-PII-VAN-BAN",
+   "chot": "[Ký tự không hiện 27/12] số điện thoại có ký tự ẩn vẫn bị dò thấy",
+   "tep": "tools/pii_van_ban.py",
+   "cu": "    return chu_sach(str(v))\n",
+   "moi": "    return str(v)\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_bo_do_thong_tin_ca_nhan_khong_bi_ky_tu_an_qua_mat"
+  },
+  {
+   "ma": "KTA-PII-NHAN",
+   "chot": "[Ký tự không hiện 27/12] nhãn định danh có ký tự ẩn vẫn bị dò thấy",
+   "tep": "tools/pii_van_ban.py",
+   "cu": "    vb = chu_sach(van_ban).lower()\n",
+   "moi": "    vb = str(van_ban or \"\").lower()\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_bo_do_thong_tin_ca_nhan_khong_bi_ky_tu_an_qua_mat"
+  },
+  {
+   "ma": "KTA-PII-SO-HO-SO",
+   "chot": "[Ký tự không hiện 27/12] nhãn số hồ sơ có ký tự ẩn vẫn bị dò thấy",
+   "tep": "tools/pii_van_ban.py",
+   "cu": "    t = chu_sach(van_ban)\n",
+   "moi": "    t = str(van_ban or \"\")\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_bo_do_thong_tin_ca_nhan_khong_bi_ky_tu_an_qua_mat"
+  },
+  {
+   "ma": "KTA-G3-GIA-TRI",
+   "chot": "[Ký tự không hiện 27/12] G3 không nhận ô chờ có ký tự ẩn là giá trị thật",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "        text = PC.chu_sach(value).strip()\n",
+   "moi": "        text = value.strip()\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_o_cho_co_ky_tu_an_khong_duoc_tinh_la_da_dien"
+  },
+  {
+   "ma": "KTA-G4-GIA-TRI",
+   "chot": "[Ký tự không hiện 27/12] G4 không nhận ô chờ có ký tự ẩn là giá trị thật",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "        text = PC.chu_sach(value).strip()\n",
+   "moi": "        text = value.strip()\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_o_cho_co_ky_tu_an_khong_duoc_tinh_la_da_dien"
+  },
+  {
+   "ma": "KTA-G7-GIA-TRI",
+   "chot": "[Ký tự không hiện 27/12] G7 không nhận ô chờ có ký tự ẩn là giá trị thật",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "        text = PC.chu_sach(value).strip()\n",
+   "moi": "        text = value.strip()\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_o_cho_co_ky_tu_an_khong_duoc_tinh_la_da_dien"
+  },
+  {
+   "ma": "KTA-KHOA-GIA-TRI",
+   "chot": "[Ký tự không hiện 27/12] khoá dữ liệu không nhận ô chờ có ký tự ẩn",
+   "tep": "tools/lock_analysis_dataset.py",
+   "cu": "    s = PC.chu_sach(str(value)).strip()\n",
+   "moi": "    s = str(value).strip()\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_o_cho_co_ky_tu_an_khong_duoc_tinh_la_da_dien"
+  },
+  {
+   "ma": "KTA-NQ-GIA-TRI",
+   "chot": "[Ký tự không hiện 27/12] đối chiếu xuyên cổng không nhận ô chờ có ký tự ẩn",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "    s = PC.chu_sach(str(v)).strip()\n",
+   "moi": "    s = str(v).strip()\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_o_cho_co_ky_tu_an_khong_duoc_tinh_la_da_dien"
+  },
+  {
+   "ma": "KTA-HD-GIA-TRI",
+   "chot": "[Ký tự không hiện 27/12] hợp đồng kế hoạch phân tích không nhận ô chỉ có ký tự ẩn",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "    t = PC.chu_sach(v).strip()\n",
+   "moi": "    t = str(v or \"\").strip()\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_o_cho_co_ky_tu_an_khong_duoc_tinh_la_da_dien"
+  },
+  {
+   "ma": "KTA-QD-GIA-TRI",
+   "chot": "[Ký tự không hiện 27/12] quyết định đã chốt không nhận ô chỉ có ký tự ẩn",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "        return bool(PC.chu_sach(t).strip()) and not PC.co_o_trong(t)\n",
+   "moi": "        return not PC.co_o_trong(t)\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_o_cho_co_ky_tu_an_khong_duoc_tinh_la_da_dien"
+  },
+  {
+   "ma": "KTA-QMS-LY-DO",
+   "chot": "[Ký tự không hiện 27/12] lý do chỉ có ký tự ẩn không phải là lý do",
+   "tep": "tools/qms_chung.py",
+   "cu": "        return bool(PC.chu_sach(v).strip())\n",
+   "moi": "        return bool(v.strip())\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_ly_do_chi_co_ky_tu_an_khong_phai_la_ly_do"
+  },
+  {
+   "ma": "KTA-G0-VAN-BAN",
+   "chot": "[Ký tự không hiện 27/12] đề mục phiếu câu hỏi có ký tự ẩn vẫn đọc được",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "    artifact_text = PC.chu_sach(artifact_text)\n",
+   "moi": "    artifact_text = str(artifact_text)\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_g0_de_muc_co_ky_tu_an_van_la_de_muc_do"
+  },
+  {
+   "ma": "KTA-G1-VAN-BAN",
+   "chot": "[Ký tự không hiện 27/12] phân tích trái thiết kế có ký tự ẩn vẫn bị chặn",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    artifact_texts = {k: PC.chu_sach(v) for k, v in artifact_texts.items()}\n",
+   "moi": "    artifact_texts = dict(artifact_texts)\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_g1_phan_tich_trai_thiet_ke_van_bi_chan"
+  },
+  {
+   "ma": "KTA-G2-O-CHO",
+   "chot": "[Ký tự không hiện 27/12] ô chờ của hồ sơ đạo đức có ký tự ẩn vẫn bị đếm",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "        dong = PC.chu_sach(tho)\n",
+   "moi": "        dong = unicodedata.normalize(\"NFC\", tho)\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_g2_ho_so_dao_duc_con_o_cho_va_thong_tin_ca_nhan"
+  },
+  {
+   "ma": "KTA-G2-AN-TOAN",
+   "chot": "[Ký tự không hiện 27/12] kế hoạch an toàn có ô chờ chen ký tự ẩn vẫn chưa đạt",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "        text = PC.chu_sach((Path(out_dir) / ten).read_text(encoding=\"utf-8\"))\n",
+   "moi": "        text = unicodedata.normalize(\"NFC\", (Path(out_dir) / ten).read_text(encoding=\"utf-8\"))\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_g2_ho_so_dao_duc_con_o_cho_va_thong_tin_ca_nhan"
+  },
+  {
+   "ma": "KTA-G3-VAN-BAN",
+   "chot": "[Ký tự không hiện 27/12] bảng độ nhạy cỡ mẫu có ký tự ẩn vẫn đọc được",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "    artifact_text = PC.chu_sach(\n",
+   "moi": "    artifact_text = str(\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_g3_bang_do_nhay_van_doc_duoc"
+  },
+  {
+   "ma": "KTA-G4-VAN-BAN",
+   "chot": "[Ký tự không hiện 27/12] mục kế hoạch phân tích còn ô chờ chen ký tự ẩn vẫn bị thấy",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    sap_goc, artifact_text = artifact_text, PC.chu_sach(artifact_text)",
+   "moi": "    sap_goc, artifact_text = artifact_text, artifact_text",
+   "test": "tests/test_ky_tu_an_20261227.py::test_g4_muc_sap_van_doc_duoc_va_dau_noi_dung_tinh_tren_chu_goc"
+  },
+  {
+   "ma": "KTA-G4-DAU-GOC",
+   "chot": "[Ký tự không hiện 27/12] dấu nội dung kế hoạch phân tích tính trên chữ gốc",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    dau_hien_tai = dau_van_tay_g4(sap_goc)\n",
+   "moi": "    dau_hien_tai = dau_van_tay_g4(artifact_text)\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_g4_muc_sap_van_doc_duoc_va_dau_noi_dung_tinh_tren_chu_goc"
+  },
+  {
+   "ma": "KTA-G5-O-CHO",
+   "chot": "[Ký tự không hiện 27/12] tệp của khâu dữ liệu có ô chờ chen ký tự ẩn vẫn bị thấy",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "            text = PC.chu_sach(path.read_text(encoding=\"utf-8\"))\n",
+   "moi": "            text = path.read_text(encoding=\"utf-8\")\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_g5_kich_ban_va_ban_go_bang"
+  },
+  {
+   "ma": "KTA-G5-GO-BANG",
+   "chot": "[Ký tự không hiện 27/12] bản gỡ băng có số điện thoại chen ký tự ẩn vẫn bị chặn",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        noi_dung = PC.chu_sach(noi_dung)\n",
+   "moi": "        noi_dung = str(noi_dung)\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_g5_kich_ban_va_ban_go_bang"
+  },
+  {
+   "ma": "KTA-G5-DMP",
+   "chot": "[Ký tự không hiện 27/12] kế hoạch dữ liệu có ký tự ẩn vẫn đọc đủ mục",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        dmp_text = PC.chu_sach(dmp_path.read_text(encoding=\"utf-8\"))\n",
+   "moi": "        dmp_text = dmp_path.read_text(encoding=\"utf-8\")\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_g5_g6_tren_mot_de_tai_du_bo"
+  },
+  {
+   "ma": "KTA-PC-TIM",
+   "chot": "[Ký tự không hiện 27/12] bộ dò ô chờ theo dòng bỏ ký tự ẩn trước khi dò",
+   "tep": "tools/placeholder_contract.py",
+   "cu": "enumerate(chu_sach(van_ban).splitlines(), 1)",
+   "moi": "enumerate(str(van_ban or \"\").splitlines(), 1)",
+   "test": "tests/test_ky_tu_an_20261227.py::test_g5_g6_tren_mot_de_tai_du_bo"
+  },
+  {
+   "ma": "KTA-G7-VAN-BAN",
+   "chot": "[Ký tự không hiện 27/12] bản thảo còn ô chờ chen ký tự ẩn chưa đạt",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    text = PC.chu_sach(manuscript_text)\n",
+   "moi": "    text = manuscript_text or \"\"\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_g7_ban_thao_con_o_cho"
+  },
+  {
+   "ma": "KTA-G7-DOC-TEP",
+   "chot": "[Ký tự không hiện 27/12] mọi phép đối chiếu bản thảo nhận chữ đã làm sạch",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "        text = PC.chu_sach(md_path.read_text(encoding=\"utf-8\"))\n",
+   "moi": "        text = md_path.read_text(encoding=\"utf-8\")\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_g7_ban_thao_con_o_cho"
+  },
+  {
+   "ma": "KTA-G8-VET",
+   "chot": "[Ký tự không hiện 27/12] vệt công cụ nội bộ chen ký tự ẩn vẫn bị thấy",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "_manuscript_scan_regions(_nfc(manuscript)))\n    found",
+   "moi": "_manuscript_scan_regions(manuscript))\n    found",
+   "test": "tests/test_ky_tu_an_20261227.py::test_g8_quet_ban_thao"
+  },
+  {
+   "ma": "KTA-PC-DO-O-CHO",
+   "chot": "[Ký tự không hiện 27/12] bộ dò ô chờ chung bỏ ký tự ẩn trước khi dò",
+   "tep": "tools/placeholder_contract.py",
+   "cu": "    vb = chu_sach(van_ban)\n",
+   "moi": "    vb = unicodedata.normalize(\"NFC\", str(van_ban or \"\"))\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_bo_tung_loai_ky_tu_khong_hien"
+  },
+  {
+   "ma": "KTA-G9-TAI-LIEU",
+   "chot": "[Ký tự không hiện 27/12] thư gửi tạp chí có vệt nội bộ chen ký tự ẩn vẫn bị thấy",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            text = PC.chu_sach(path.read_text(encoding=\"utf-8\"))\n        except (OSError, UnicodeDecodeError):\n            return False, f\"unreadable={key}\", True\n",
+   "moi": "            text = path.read_text(encoding=\"utf-8\")\n        except (OSError, UnicodeDecodeError):\n            return False, f\"unreadable={key}\", True\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_g9_g10_tai_lieu_nop"
+  },
+  {
+   "ma": "KTA-G9-LIEN-HE",
+   "chot": "[Ký tự không hiện 27/12] số điện thoại chen ký tự ẩn trong gói nộp vẫn bị thấy",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "        text = PC.chu_sach(path.read_text(encoding=\"utf-8\"))\n    except (OSError, UnicodeDecodeError):\n        return None",
+   "moi": "        text = path.read_text(encoding=\"utf-8\")\n    except (OSError, UnicodeDecodeError):\n        return None",
+   "test": "tests/test_ky_tu_an_20261227.py::test_g9_g10_tai_lieu_nop"
+  },
+  {
+   "ma": "KTA-G10-LIEN-HE",
+   "chot": "[Ký tự không hiện 27/12] số điện thoại chen ký tự ẩn trong gói phát hành vẫn bị thấy",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "        text = PC.chu_sach(path.read_text(encoding=\"utf-8\"))\n    except (OSError, UnicodeDecodeError):\n        return None",
+   "moi": "        text = path.read_text(encoding=\"utf-8\")\n    except (OSError, UnicodeDecodeError):\n        return None",
+   "test": "tests/test_ky_tu_an_20261227.py::test_g9_g10_tai_lieu_nop"
+  },
+  {
+   "ma": "KTA-G10-DE-CUONG",
+   "chot": "[Ký tự không hiện 27/12] liên lạc cá nhân chen ký tự ẩn trong đề cương nộp vẫn bị thấy",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "    sach = _DOI_URL_RE.sub(\" \", PC.chu_sach(van))\n",
+   "moi": "    sach = _DOI_URL_RE.sub(\" \", van)\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_g9_g10_tai_lieu_nop"
+  },
+  {
+   "ma": "KTA-G10-BAN-NOP",
+   "chot": "[Ký tự không hiện 27/12] đề cương nộp còn ô chờ chen ký tự ẩn vẫn bị thấy",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "            nop_text = PC.chu_sach(files[\"irb_protocol_md\"].read_text(encoding=\"utf-8\"))\n",
+   "moi": "            nop_text = files[\"irb_protocol_md\"].read_text(encoding=\"utf-8\")\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_g9_g10_tai_lieu_nop"
+  },
+  {
+   "ma": "KTA-G10-WORD",
+   "chot": "[Ký tự không hiện 27/12] tệp Word còn ô chờ chen ký tự ẩn vẫn bị thấy",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "    return PC.chu_sach(\"\\n\".join(phan))\n",
+   "moi": "    return \"\\n\".join(phan)\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_g9_g10_tai_lieu_nop"
+  },
+  {
+   "ma": "KTA-G10-LAP",
+   "chot": "[Ký tự không hiện 27/12] đề cương lắp có vệt nội bộ chen ký tự ẩn vẫn bị thấy",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "            text = PC.chu_sach(path.read_text(encoding=\"utf-8\"))\n        except",
+   "moi": "            text = path.read_text(encoding=\"utf-8\")\n        except",
+   "test": "tests/test_ky_tu_an_20261227.py::test_g9_g10_tai_lieu_nop"
+  },
+  {
+   "ma": "KTA-BN-DAU",
+   "chot": "[Ký tự không hiện 27/12] bản gửi tạp chí dựng từ bản thảo đã làm sạch",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    phan = _tach_phan(PC.chu_sach(van))\n",
+   "moi": "    phan = _tach_phan(van)\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_ban_gui_tap_chi_va_tep_word_khong_con_ky_tu_an"
+  },
+  {
+   "ma": "KTA-BN-CUOI",
+   "chot": "[Ký tự không hiện 27/12] tên bài lấy từ kho ngoài được làm sạch trước khi gửi",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    return PC.chu_sach(_ngoac_kep_viet(_hoa_sau_nhan(_dong_bo_chuan_bao_cao(moi, Path(out_dir))))), thua\n",
+   "moi": "    return _ngoac_kep_viet(_hoa_sau_nhan(_dong_bo_chuan_bao_cao(moi, Path(out_dir)))), thua\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_ban_gui_tap_chi_va_tep_word_khong_con_ky_tu_an"
+  },
+  {
+   "ma": "KTA-WORD",
+   "chot": "[Ký tự không hiện 27/12] mọi tệp Word xuất ra không còn ký tự ẩn",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "    out = _PC.chu_sach(out.replace(\"\\ufe0f\", \"\"))\n",
+   "moi": "    out = out.replace(\"\\ufe0f\", \"\").replace(\"\\u200b\", \"\")\n",
+   "test": "tests/test_ky_tu_an_20261227.py::test_ban_gui_tap_chi_va_tep_word_khong_con_ky_tu_an"
   }
  ]
 }
