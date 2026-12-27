@@ -152,7 +152,7 @@ def test_cong_do_doc_dung_so_dang_in_ke_ca_khi_con_muc_nho():
 
 
 @pytest.mark.parametrize("nhan, ngoai", [
-    ("Chưa có creatinin dùng được", True), ("Không phân loại được", True), ("Thiếu", True), ("Không rõ", True),
+    ("Chưa có kết quả dùng được", True), ("Không phân loại được", True), ("Thiếu", True), ("Không rõ", True),
     ("G3a", False), ("Không hài lòng", False), ("Không bệnh", False), ("Chưa đạt đích", False)])
 def test_nhan_ngoai_thang(nhan, ngoai):
     assert bool(C._NGOAI_THANG.match(C._chuan(nhan))) is ngoai

@@ -423,12 +423,12 @@ def test_kiem_dac_ta_g6_ap_luat_phep_chan_doan(tmp_path):
 
 # ───────────────────────── ít cụm, ngưỡng công bố, nghiệm không hợp lệ ─────────────────────────
 def test_tu_bon_muoi_cum_co_ma_thi_khong_hoi_thong_ke_vien():
-    """Mốc 40 của cổng G3. Người thiếu mã, mỗi người một cụm riêng, không làm 20 bàn khám thành 79 cụm."""
-    ma = [*range(20), *(f"{P.TIEN_TO_THIEU_MA}{i}" for i in range(59))]
+    """Mốc 40 của cổng G3. Người thiếu mã, mỗi người một cụm riêng, không làm 20 cụm thành 50 cụm."""
+    ma = [*range(20), *(f"{P.TIEN_TO_THIEU_MA}{i}" for i in range(30))]
     assert RSA.canh_bao_so_cum(pd.Series(range(40))) == [] and RSA.SO_CUM_IT == 40
     assert RSA.canh_bao_so_cum(pd.Series(range(39)))[0].startswith("Số cụm = 39. KTC/p")
     cau = RSA.canh_bao_so_cum(pd.Series(ma))[0]
-    assert "Số cụm = 79 (gồm 59 cụm một người của người thiếu mã, 20 cụm có mã)." in cau
+    assert "Số cụm = 50 (gồm 30 cụm một người của người thiếu mã, 20 cụm có mã)." in cau
 
 
 SAP_NHIEU_NGUONG = """- Mọi bảng công bố ghi «< 5» cho ô dưới 5 người.

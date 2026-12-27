@@ -3544,9 +3544,9 @@ SO_CUM_IT = 40
 
 
 def canh_bao_so_cum(ma_cum) -> list[str]:
-    """Cảnh báo ít cụm của một cột mã cụm; từ `SO_CUM_IT` cụm CÓ MÃ ⇒ rỗng (27/12/2026: một bài 45 bàn khám mang tám ô
-    hỏi thống kê viên về «số cụm ít»). SAP cho người thiếu mã mỗi người một cụm riêng thì các cụm một người ấy không
-    tính vào mốc: 20 bàn khám kèm 59 người thiếu mã vẫn là ít cụm."""
+    """Cảnh báo ít cụm của một cột mã cụm; từ `SO_CUM_IT` cụm CÓ MÃ ⇒ rỗng (27/12/2026: một bài hơn bốn mươi cụm mang
+    tám ô hỏi thống kê viên về «số cụm ít»). SAP cho người thiếu mã mỗi người một cụm riêng thì các cụm một người ấy
+    không tính vào mốc: 20 cụm có mã kèm 30 người thiếu mã vẫn là ít cụm."""
     co_ma, tat_ca = so_cum_co_ma(ma_cum)
     return [_ghi_chu_so_cum(tat_ca, co_ma)] if co_ma < SO_CUM_IT else []
 

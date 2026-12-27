@@ -610,13 +610,13 @@ class Bang:
 
     def _so_thieu_in_ra(self, hang: Sequence[int], j: int) -> int:
         """Số người thiếu dữ liệu của một biến mà bảng in ra (hàng «…: thiếu dữ liệu»), 0 khi không in hoặc ghi «< k».
-        27/12/2026: bảng ghi «Cuối chiều < 5» cạnh 13, 7, 6 người và 59 người thiếu trên N = 87, ai cũng trừ ra 2."""
+        27/12/2026: bảng ghi «Mức D < 5» cạnh 13, 7, 6 người và 40 người thiếu trên N = 68, ai cũng trừ ra 2."""
         o = [self.o[(i, j, "thieu")] for i in hang if (i, j, "thieu") in self.o]
         return sum(so for kieu, so in o if kieu == "so" and so is not None and so >= self.k)
 
     def _mau_chung(self, o: Sequence[tuple]) -> Optional[int]:
         """Tổng số người của các mức mà tỷ lệ in cạnh số đếm cho biết: 13 (46,4%) và 7 (25,0%) đều trên 28 người, dù N
-        của cột là 87. Các tỷ lệ không cùng một mẫu số (tỷ lệ theo hàng, câu chọn nhiều đáp án) ⇒ None."""
+        của cột là 68. Các tỷ lệ không cùng một mẫu số (tỷ lệ theo hàng, câu chọn nhiều đáp án) ⇒ None."""
         lo, hi = 0, 0
         for i, j, phan in o:
             so = self.o[(i, j, phan)][1]

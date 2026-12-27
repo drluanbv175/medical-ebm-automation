@@ -304,9 +304,9 @@ def _hang_dac_thu(x: Dict[str, Any]) -> List[Dict[str, Any]]:
 
 def _hang_bo_sung(x: Dict[str, Any]) -> List[Dict[str, Any]]:
     """Tỷ số của phơi nhiễm ở phân tích SAP bổ sung (gán đa trị của mô hình thứ tự, hệ số chặn ngẫu nhiên, trọng số
-    khảo sát, bỏ điểm ảnh hưởng…), làm tròn ba chữ số lẻ như phân tích thường. Chỉ để đối chiếu độ nhạy. 27/12/2026: bài
-    có 19 phân tích độ nhạy mà câu đối chiếu ghi «cả 6 phân tích»: chín phân tích loại này bị bỏ im, một phân tích đổi
-    kết luận thì bài không nói ra."""
+    khảo sát, bỏ điểm ảnh hưởng…), làm tròn ba chữ số lẻ như phân tích thường. Chỉ để đối chiếu độ nhạy. 27/12/2026: câu
+    đối chiếu ghi «cả 6 phân tích» trong khi bài còn nhiều phân tích loại này: chúng bị bỏ im, một phân tích đổi kết
+    luận thì bài không nói ra."""
     import chay_sap_g6 as CSG  # noqa: PLC0415 — chay_sap_g6 nạp mô-đun này
 
     ts = CSG._ty_so_bo_sung(x.get("uoc_luong") or {}, x.get("vai"))

@@ -2662,7 +2662,7 @@ def _bang_mo_hinh_g6(tieu_de: str, mh: Any, chua_hieu_chinh: bool = False) -> li
         # không ghi «§5» trong câu: bộ tự kiểm số (kiem_so_trich_g6) coi mọi chữ số là số chép từ G6. 25/12/2026: câu cũ nói
         # «không chạy hồi quy» ngay trên một bảng hồi quy có phạt, và nêu «Peduzzi 1996» không có trong danh mục tài liệu
         it, so_bien = mh.get("so_bien_co"), mh.get("so_tham_so")
-        # 27/12/2026: `so_tham_so` đếm cả từng mức của biến phân loại; viết «19 biến» cho mô hình mười biến là sai
+        # 27/12/2026: `so_tham_so` đếm cả từng mức của biến phân loại; viết «12 biến» cho mô hình bảy biến là sai
         vi = (f"nhóm ít hơn của kết cục có {_so_g6(it)} {_mot_dong(mh.get('ten_dong') or 'người')} cho {_so_g6(so_bien)} tham số "
               f"của mô hình, dưới 10 cho mỗi tham số" if type(it) is int and type(so_bien) is int
               else _trong_o(mh.get("warning") or "số biến cố quá ít so với số biến của mô hình"))
@@ -3250,7 +3250,7 @@ def _muc_co_nguoi_g7(tt: Any) -> dict:
 def _muc_tham_chieu(ten: str, trong_bang: Any, nhan: dict, co_nguoi: Optional[dict] = None) -> str:
     """« so với Nam» cho hàng `gioi_2` của bảng hệ số (27/12/2026: bảng hồi quy của BTM in «HbA1c ≥ 7% | 0,96» mà không nói
     so với mức nào). Mức tham chiếu là mức DUY NHẤT của biến không có hàng trong chính bảng ấy; vắng hai mức trở lên thì
-    không đoán. `co_nguoi`: mức không người nào (Thứ Bảy, Chủ Nhật của khoa không khám cuối tuần) không kể là vắng."""
+    không đoán. `co_nguoi`: mức không người nào (Chủ Nhật ở nơi nghỉ ngày ấy) không kể là vắng."""
     for b in sorted((b for b in nhan if ten.startswith(b + "_")), key=len, reverse=True):
         ma = nhan[b].get("ma") or {}
         if ten[len(b) + 1:] in ma:
@@ -7027,7 +7027,7 @@ _NK_CON_RE = re.compile(r"mức (\S+) còn n = (\d+) < (\d+), quy tắc không n
 
 def _cau_gop_muc_g7(bien: Any, nhat_ky: Any) -> str:
     """Nhật ký gộp mức thưa viết thành câu, mỗi mức là «`bien=ma`» để `gan_ten_bien` đổi sang nhãn. 27/12/2026: bản thảo in
-    «nghề nghiệp: gộp mức 8 (n < 5 < 60) vào 9», người đọc không có bảng mã."""
+    «việc làm: gộp mức 8 (n < 5 < 50) vào 9», người đọc không có bảng mã."""
     dich, con, khac = {}, [], []
     for c in map(str, nhat_ky or []):
         if m := _NK_GOP_RE.fullmatch(c.strip()):
@@ -7045,7 +7045,7 @@ def _cau_gop_muc_g7(bien: Any, nhat_ky: Any) -> str:
 
 
 def _muc_it_nguoi_g7(bien: Any, bt: dict) -> str:
-    """«`uu_tien=1` chỉ có 16 người, dưới mốc 20»: mức làm biến bị bỏ khỏi mô hình; G6 không ghi phân bố ⇒ rỗng."""
+    """«`nang=1` chỉ có 16 người, dưới mốc 20»: mức làm biến bị bỏ khỏi mô hình; G6 không ghi phân bố ⇒ rỗng."""
     pb, moc = (bt.get("phan_bo") or {}).get(bien) or {}, bt.get("toi_thieu")
     it = [(m, n) for m, n in pb.items() if _la_so(n) and _la_so(moc) and n < moc]
     return " và ".join(f"{_muc_g6(bien, m)} chỉ có {_so_g6(n)} người" for m, n in it) + f", dưới mốc {_so_g6(moc)}" if it else ""
