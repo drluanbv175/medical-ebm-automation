@@ -94,7 +94,8 @@ _HET = r"(?![0-9%s_]|[.,·][0-9])" % _CHU
 _DV1 = r"(?:mg|g|[µμ]g|ng|pg|mL|ml|[µμ]L|L|mmol|[µμ]mol|nmol|mEq|U|IU|UI|kcal|kJ|m|cm|kg|W)"
 _DV2 = r"(?:kg|mg|g|[µμ]g|mcg|ng|IU|UI|U|mL|ml|L|l|lít|min|phút|giờ|h|day|ngày|W|kcal|kJ|Gy|mCi|MBq|mmol|mol|cells|tế bào|người|patients?)"
 _NOI = r"(?:\s?[·⋅.]\s?|\s)"
-_NHANH = r"(?<!I1 and )(?<!I1 và )(?<!I1\) and )(?<!I1, )(?<!I1/)"         # «I1 and I2 groups»: tên nhánh thử nghiệm, không phải thống kê I²
+_NHANH = (r"(?<!I1 and )(?<!I1 và )(?<!I1\) and )(?<!I1, )(?<!I1/)"         # «I1 and I2 groups»: tên nhánh thử nghiệm, không phải thống kê I²
+          r"(?<![Mm]ục )(?<!ACCORD )")                                     # «mục I2 của ACCORD»: mã mục của bảng kiểm báo cáo
 KY_HIEU = (
     # luỹ thừa của 10 có dấu mũ: «10^9», «10^(-3)», «10*9/L» (UCUM), «10(9)/L» (PubMed cũ)
     r"((?:^|[^0-9])10)\s?\^\s?[({]?([-−–+]?[0-9]{1,2})[)}^]?(?![0-9])",
@@ -128,7 +129,10 @@ KY_HIEU = (
     r"|bằng|dù|cả ở|cao|95%%|(?:assessed|measured|quantified|evaluated|calculated|estimated|expressed) (?:with|using|by|as|via)(?: the)?)[\s,(:—–]{1,4}I)(2)(?![0-9%s_])" % _CHU,
     r"((?:τ[2²]|[Tt]au[2²]|χ[2²]|[Cc]hi[2²]|Cochran Q|(?:^|[^%s])Q)\)?[\s,;/]{1,3}(?:và |and |hoặc |or )?I)(2)(?![0-9%s_])" % (_CHU, _CHU),
     r"((?:^|[^%s0-9])I)(2)(?=[\s,;/]{1,3}(?:và |and |hoặc |or )?(?:τ|[Tt]au|χ|[Cc]hi|Cochran|Q(?![%s])|khoảng dự báo|prediction interval))" % (_CHU, _CHU),
-    r"((?:^|\|)\s*I)(2)(?=\s*(?:\||$))",                     # ô bảng chỉ có «I2»
+    # ô bảng chỉ có «I2»: ở đầu hàng thì ô kế bên phải là số, vì «| I2 | Introduction |» là mã mục của bảng kiểm ACCORD; chữ «I2» đứng
+    # một mình không đủ căn cứ nên giữ nguyên
+    r"((?<!\n)(?<!^)\|[^\S\n]*I)(2)(?=\s*(?:\||$))",
+    r"((?:^|\n)[^\S\n]*\|[^\S\n]*I)(2)(?=[^\S\n]*\|[^\S\n]*(?:[0-9<>≤≥=≈~]|&[lg]t;))",
     r"((?:^|[^%s0-9])[IRr])\^(2)(?![0-9%s_*])" % (_CHU, _CHU),
     r"([χτσω]|ηp?|(?:^|[^%s_{\x22'])(?:[Cc]hi|[Tt]au|[Ee]ta))\^?(2)(?![0-9%s_]|[\s-]receptor)" % (_CHU, _CHU),
     r"((?:^|[^%s0-9])[Rr])(2)(?=\s*(?:[=<>≤≥≈]|&[lg]t;)\s*[-−]?(?:0?[.,][0-9]|[01](?![0-9.,])|[0-9.,]+\s?%%))" % _CHU,
