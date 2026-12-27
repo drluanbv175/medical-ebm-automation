@@ -201,6 +201,12 @@ _NHAC_NNT = re.compile(r"\b(NNT[BH]?|NNH)\b(\)?" + _NOI_NNT + r")(\d+(?:[.,]\d+)
 THIET_KE_HIEU_SO_NGUY_CO = ("rct", "cohort")  # cùng tập engine báo nguy cơ tích luỹ (THIET_KE_NGUY_CO_TICH_LUY)
 
 
+def ten_ty_so(kq: Any) -> str:
+    """Tên tỷ số của một khối Poisson vững trong tệp kết quả G6: «RR» hoặc «PR» theo khoá `ten_ty_so` mà bộ máy ghi; tệp
+    chạy trước 27/12/2026 không có khoá này ⇒ «PR», như tên khoá số `PR_adj`."""
+    return str((kq.get("ten_ty_so") if isinstance(kq, Mapping) else None) or "PR")
+
+
 def _doc_json(p: Path) -> dict:
     try:
         d = json.loads(p.read_text(encoding="utf-8"))

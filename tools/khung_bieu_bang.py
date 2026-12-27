@@ -67,6 +67,7 @@ if str(BASE / "tools") not in sys.path:
     sys.path.insert(0, str(BASE / "tools"))
 
 import chuan_trinh_bay as CTB  # noqa: E402  (viết hoa chữ đầu dùng chung, 25/12/2026)
+from dien_giai_ket_qua import THIET_KE_HIEU_SO_NGUY_CO  # noqa: E402  (thiết kế đo nguy cơ tích luỹ ⇒ RR)
 
 THU_MUC_HINH = "bieu-bang"  # gạch nối, KHÔNG gạch dưới — K4 bắt «a_b» trong văn xuôi là tên biến
 X = "…"  # ô số liệu trống của bảng dự kiến (chữ X ngắn để bảng khung đọc gọn trong mã)
@@ -1193,6 +1194,9 @@ def _phan_tich_cua(nc: NguCanh, k: int, bien_kq: Sequence[str]) -> List[Dict[str
 def _thuoc_do(p: Dict[str, Any], tk: str) -> Tuple[str, str, float]:
     ts = p.get("tham_so") or {}
     loai = str(ts.get("outcome_type") or ts.get("loai_dac_thu") or "").lower()
+    # nguy cơ tích luỹ: cùng tên với phần phân tích và bản thảo
+    if loai == "poisson_pr" and tk in THIET_KE_HIEU_SO_NGUY_CO:
+        return ("nguy cơ tương đối", "RR", 1.0)
     if loai in THUOC_DO:
         return THUOC_DO[loai]
     if tk == "case_control":

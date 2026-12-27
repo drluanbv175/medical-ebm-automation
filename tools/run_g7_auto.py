@@ -1497,7 +1497,9 @@ def _hang_don_bien_g7(tt: dict) -> Optional[tuple]:
     dt = tt.get("dac_ta_phan_tich") if isinstance(tt.get("dac_ta_phan_tich"), dict) else {}
     if not dt.get("group") or not dt.get("outcome") or dt.get("covariates") or dt.get("bo_ghep"):
         return None
-    for khoa, cot, ten in (("multivariate", "OR_adj", "OR"), ("poisson_pr", "PR_adj", "PR")):
+    from dien_giai_ket_qua import ten_ty_so  # noqa: PLC0415
+
+    for khoa, cot, ten in (("multivariate", "OR_adj", "OR"), ("poisson_pr", "PR_adj", ten_ty_so(tt.get("poisson_pr")))):
         kq = (tt.get(khoa) or {}).get("results") if isinstance(tt.get(khoa), dict) else None
         if not isinstance(kq, list) or len(kq) != 1 or not isinstance(kq[0], dict):
             continue
@@ -2698,7 +2700,9 @@ def _bang_mo_hinh_g6(tieu_de: str, mh: Any, chua_hieu_chinh: bool = False) -> li
     co_or = any("OR_adj" in r or "OR_adj" in (r.get("so_tho_khong_tin_cay") or {}) for r in kq)
     co_pr = any("PR_adj" in r or "PR_adj" in (r.get("so_tho_khong_tin_cay") or {}) for r in kq)  # Poisson robust
     co_hr = any("HR" in r or "HR" in (r.get("so_tho_khong_tin_cay") or {}) for r in kq)  # Cox gán đa trị (24/12/2026)
-    khoa, cot = (("OR_adj", "OR hiệu chỉnh") if co_or else ("PR_adj", "PR hiệu chỉnh") if co_pr
+    from dien_giai_ket_qua import ten_ty_so  # noqa: PLC0415
+
+    khoa, cot = (("OR_adj", "OR hiệu chỉnh") if co_or else ("PR_adj", f"{ten_ty_so(mh)} hiệu chỉnh") if co_pr
                  else ("HR", "HR hiệu chỉnh") if co_hr else ("beta", "β"))
     if chua_hieu_chinh:
         cot = cot.removesuffix(" hiệu chỉnh")
@@ -6056,9 +6060,11 @@ def _khoi_poisson_g6(tt: dict, tien_to: str = "G6", tien_to_tieu_de: str = "") -
     pp = tt.get("poisson_pr")
     if not isinstance(pp, dict):
         return []
-    tho = _khong_hiep_bien_g6(tt)
-    ten = ("Mô hình Poisson sai số robust chỉ có biến nhóm — PR chưa hiệu chỉnh hiệp biến" if tho else
-           "Mô hình đa biến Poisson sai số robust — PR hiệu chỉnh theo các biến trong bảng")
+    from dien_giai_ket_qua import ten_ty_so  # noqa: PLC0415
+
+    tho, do = _khong_hiep_bien_g6(tt), ten_ty_so(pp)
+    ten = (f"Mô hình Poisson sai số robust chỉ có biến nhóm — {do} chưa hiệu chỉnh hiệp biến" if tho else
+           f"Mô hình đa biến Poisson sai số robust — {do} hiệu chỉnh theo các biến trong bảng")
     return (_bang_mo_hinh_g6(f"{tien_to_tieu_de}{ten} (G6, `{tien_to}_table4_poisson_pr.txt`; "
                              f"{_so_g6(pp.get('n_bien_co'))} biến cố)", pp, chua_hieu_chinh=tho)
             + _ghi_chu_hang_nhom_g6(tt, pp))
@@ -6124,13 +6130,17 @@ def _dong_dich_mnar_g7(dm: Any) -> list[str]:
 
 
 def _bang_pr_tho_mi_g7(mi: dict) -> list[str]:
-    """PR (Cox: HR) THÔ tính trên cùng các bộ gán với ước lượng hiệu chỉnh (hai cột đứng cạnh nhau phải cùng tập người)."""
+    """PR hoặc RR (Cox: HR) THÔ tính trên cùng các bộ gán với ước lượng hiệu chỉnh (hai cột đứng cạnh nhau phải cùng tập
+    người)."""
+    from dien_giai_ket_qua import ten_ty_so  # noqa: PLC0415
+
     kq = [r for r in mi.get("tho") or [] if isinstance(r, dict)]
     if not kq:
         return []
-    do = "HR" if mi.get("model") == "cox_mi" else "PR"
-    dong = [f"*{do} thô (từng biến một) trên cùng các bộ gán đa trị* {NHAN_DOI_CHIEU_G6}  ", "",
-            f"| Biến | {do} thô | 95% CI | p |", "|---|---|---|---|"]
+    do = "HR" if mi.get("model") == "cox_mi" else "PR"  # khoá số trong tệp kết quả
+    ten_do = ten_ty_so(mi) if do == "PR" else do
+    dong = [f"*{ten_do} thô (từng biến một) trên cùng các bộ gán đa trị* {NHAN_DOI_CHIEU_G6}  ", "",
+            f"| Biến | {ten_do} thô | 95% CI | p |", "|---|---|---|---|"]
     for r in kq:
         ten = _mot_dong(r.get("variable", "?"))
         if r.get("khong_hoi_tu") or do not in r:
@@ -11908,9 +11918,11 @@ _KHOA_UOC_LUONG_HANG_G6 = (("PR_adj", "PR"), ("RR_adj", "RR"), ("OR_adj", "OR"),
                            ("PR", "PR"), ("RR", "RR"), ("OR", "OR"), ("HR", "HR"))
 
 
-def _uoc_luong_hang_g6(r: Any) -> str:
+def _uoc_luong_hang_g6(r: Any, mh: Any = None) -> str:
     """«PR 0.9477 (KTC 95% 0.8158–1.101)» của MỘT hàng kết quả mô hình G6 (số chép nguyên văn — `hien_so_g6` đổi kiểu
-    Việt ở dòng gọi); thiếu ước lượng hay KTC ⇒ ""."""
+    Việt ở dòng gọi); thiếu ước lượng hay KTC ⇒ "". `mh`: khối mô hình của hàng, cho biết tỷ số tên RR hay PR."""
+    from dien_giai_ket_qua import ten_ty_so  # noqa: PLC0415
+
     r = r if isinstance(r, dict) else {}
     ci = r.get("CI_95")
     if not (isinstance(ci, list) and len(ci) == 2
@@ -11918,6 +11930,7 @@ def _uoc_luong_hang_g6(r: Any) -> str:
         return ""
     for k, ten in _KHOA_UOC_LUONG_HANG_G6:
         if isinstance(r.get(k), (int, float)) and not isinstance(r.get(k), bool):
+            ten = ten_ty_so(mh) if ten == "PR" else ten
             return f"{ten} {_so_g6(r[k])} (KTC 95% {_so_g6(ci[0])}{' đến ' if k == 'beta' else '–'}{_so_g6(ci[1])})"
     return ""
 
@@ -12000,7 +12013,7 @@ def _khoi_bac_thang_g7(out_dir: Path, study: str, meta: dict, g1: dict, redcap_v
     hb = pl.get(cot) if isinstance(pl.get(cot), dict) else {}
     muc, ten = [str(x) for x in hb.get("muc") or []], [str(x) for x in hb.get("ten") or []]
     hang = {str(r.get("variable")): r for r in mh.get("results") or [] if isinstance(r, dict)}
-    uoc = [(m, _uoc_luong_hang_g6(hang.get(t))) for m, t in zip(muc, ten)]
+    uoc = [(m, _uoc_luong_hang_g6(hang.get(t), mh)) for m, t in zip(muc, ten)]
     if n_mh and muc and len(muc) == len(ten) and all(u for _, u in uoc):
         # n ở CUỐI câu: dấu chấm phân nghìn không được chen giữa «hiệu ứng thời gian» và KTC (K18 đọc theo câu)
         ra["ket_qua"] += [hien_so_g6(

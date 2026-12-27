@@ -3652,10 +3652,14 @@ def doi_chieu(tom: dict, kq: dict) -> list[dict]:
                                ty_so=True, lam_tron=LAM_TRON["ty_so"]))
     pr = tom.get("poisson_pr")
     if pr is not None:
+        from dien_giai_ket_qua import ten_ty_so  # noqa: PLC0415
+
+        do = ten_ty_so(pr)
         if pr.get("error"):
-            dong.append(_khong_so("Poisson vững (PR)", f"Python lỗi: {pr['error']}"))
-        for nhan, ds, khoa_py, khoa_sp in (("PR thô", pr.get("tho") or [], "PR", "poisson_tho"),
-                                           ("PR hiệu chỉnh", pr.get("results") or [], "PR_adj", "poisson_hieu_chinh")):
+            dong.append(_khong_so(f"Poisson vững ({do})", f"Python lỗi: {pr['error']}"))
+        for nhan, ds, khoa_py, khoa_sp in (
+                (f"{do} thô", pr.get("tho") or [], "PR", "poisson_tho"),
+                (f"{do} hiệu chỉnh", pr.get("results") or [], "PR_adj", "poisson_hieu_chinh")):
             nguon_pr = (kq.get(khoa_sp) or {}).get("he_so") or {}
             for r in ds:
                 v, sp = r.get("variable"), nguon_pr.get(r.get("variable"))
