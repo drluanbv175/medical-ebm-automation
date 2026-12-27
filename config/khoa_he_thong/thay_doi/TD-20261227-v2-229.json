@@ -1,0 +1,21 @@
+{
+ "ma": "TD-20261227-v2-229",
+ "phien_ban": 2,
+ "luc": "2026-12-27T14:10:34Z",
+ "ly_do": "Sơ đồ luồng của chuỗi thời gian ngắt quãng lấy từ một nguồn: bỏ nhánh rẽ ở khung đề cương trùng việc với bảng sơ đồ riêng theo họ phân tích, trỏ hai đột biến ITS về nguồn còn lại (đột biến ITS-KHUNG-NHANH sống sót trên CI vì có hai chỗ cùng cho kết quả đúng)",
+ "tep": [
+  "tools/khung_bieu_bang.py",
+  "config/dot_bien_dinh_ky.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "344fdc8ae15845c7847ee15011a91885fe2cf736"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
