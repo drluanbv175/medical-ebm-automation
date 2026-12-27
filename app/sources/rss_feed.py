@@ -56,7 +56,7 @@ logger = get_logger(__name__)
 
 def _bo_the(chu: str) -> str:
     """Bỏ thẻ HTML/JATS trong tên bài, tóm tắt của Crossref; `<sup>` thành ký tự mũ («10⁹/L»)."""
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", doi_sup_html(chu))).strip()
+    return re.sub(r"\s+", " ", re.sub(r"</?[A-Za-z!?][^>]*>", " ", doi_sup_html(chu))).strip()
 
 
 # --------------------------------------------------------------------------

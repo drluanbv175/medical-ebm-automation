@@ -101,48 +101,50 @@ KY_HIEU = (
     r"((?:^|[^0-9.,])10)\*([0-9]{1,2})(?=\s?/\s?[A-Za-zµμ])",
     r"((?:^|[^0-9.,])10)\(([0-9]{1,2})\)(?=\s?/\s?[A-Za-zµμ]|\s?(?:cells|CFU|copies|tế bào|bản sao))",
     # sau dấu nhân: «× 10−3», «× 109/L», «x 106 tế bào»; «·» không tính là dấu nhân vì «1·10–1·26» của Lancet là khoảng 1,10 đến 1,26
-    r"([×xX*]\s?10)([-−–][1-9])(?![0-9%]|[.,·][0-9])",
+    r"([×xX*]\s?10)([-−–][1-9]|−[1-9][0-9])(?![0-9%]|[.,·][0-9])",
+    r"((?:^|[^%s])[Pp](?:[- ](?:trend|value|interaction))?\s?(?:[=<≤]|&lt;)\s?[0-9][0-9.,·]*\s?[×xX*]\s?10)([-–][1-9][0-9])(?![0-9%%]|[.,·][0-9])" % _CHU,
     r"([×xX*]\s?10)([2-9]|1[0-3])(?=\s?/\s?(?:[Ll]|[µμu][Ll]|m[Ll]|d[Ll]|mm|cm|kg|g|lít)(?![A-Za-zÀ-ỹ])"
-    r"|\s?(?:cells?|CFU|cfu|copies|organisms?|platelets|tế bào|bản sao|tiểu cầu|bạch cầu|vi khuẩn|per|vg)(?![A-Za-zÀ-ỹ]))",
+    r"|\s?(?:cells?|CFU|cfu|copies|organisms?|platelets|tế bào|bản sao|tiểu cầu|bạch cầu|vi khuẩn|per|vg)(?![A-Za-zÀ-ỹ])"
+    r"|\s?(?:IU|UI|U)\s?/\s?m?[Ll]|\s?(?:to|and|đến|và|-|–)\s?[<≤]?\s?[0-9][0-9.,]*\s?[×xX]\s?10)",
     r"((?:^|[^0-9.,])10)(9|12)(?=\s?/\s?(?:[Ll]|lít)(?![A-Za-zÀ-ỹ]))",
     # diện tích, thể tích: «cm2», «mm3», «kg/m2», «1,73 m2», «(m2)»
     r"((?:^|[^%s_])[cdkmµμ]m)\^?([23])%s" % (_CHU, _HET),
     # «B/m2» trong công thức gộp ước lượng là số bộ dữ liệu gán bổ sung ⇒ «/m2» chỉ đổi khi trước dấu gạch là đơn vị đo
-    r"((?:(?:^|[^%s])%s\s?/\s?|per |mỗi |(?:^|[^%s0-9.,])[0-9][0-9.,]*\s?)m)\^?([23])%s" % (_CHU, _DV2, _CHU, _HET),
+    r"((?:(?:^|[^%s])(?:%s|[cm]?m[²³]?|Kg|grains|particles|spores|hạt)\s?/\s?|per |mỗi |(?:^|[^%s0-9.,])[0-9][0-9.,]*\s?)m)\^?([23])%s" % (_CHU, _DV2, _CHU, _HET),
     r"(\(\s?m)\^?([23])(?=\s?\))",
     # đơn vị có số mũ âm: «mL·kg−1·min−1»; «day» chỉ nhận dấu trừ thật vì «day-1» còn là ngày thứ nhất
-    r"((?:^|[^%s])%s%s(?:kg|min|h|L|l|mL|ml|dL|s|m|phút|giờ))([-−–][123])%s" % (_CHU, _DV1, _NOI, _HET),
+    r"((?:^|[^%s])%s%s(?:kg|min|hr?|L|l|mL|ml|dL|s|m|phút|giờ))([-−–][123])%s" % (_CHU, _DV1, _NOI, _HET),
     # mức lọc cầu thận viết bằng số mũ âm: «mL·min−1·1,73 m−2», «mL/min/1.73 m-2»
     r"((?:^|[^%s])%s%smin)([-−–]1)(?=\s?[·⋅.]?\s?\[?1[.,·]73\s?m)" % (_CHU, _DV1, _NOI),
     r"((?:^|[^0-9.,])1[.,·]73\s?m\]?)([-−–]2)%s" % _HET,
     r"((?:^|[^%s])%s%s(?:day|d|ngày|week|tuần))(−[123])%s" % (_CHU, _DV1, _NOI, _HET),
-    r"(⁻[¹²³]%s(?:kg|min|h|L|l|mL|ml|dL|s|m|day|d|phút|giờ|ngày|week|tuần))([-−–][123])%s" % (_NOI, _HET),
+    r"(⁻[¹²³]%s(?:kg|min|hr?|L|l|mL|ml|dL|s|m|day|d|phút|giờ|ngày|week|wk|month|year|yr|tuần|tháng|năm))([-−–][123])%s" % (_NOI, _HET),
     # thống kê: I², χ², τ², η², ω², σ², R²; «{tau2}», «"tau2"» trong khuôn câu là tên biến
     r"((?:^|[^%s0-9])%sI)(2)(?=\s*(?:[=:<>≤≥≈~¼…]|&[lg]t;)|\s?\(?\s?[0-9]{1,3}(?:[.,][0-9]+)?\s?%%|\s?\((?:%%|95)"
     r"|\s[0-9]{1,3}(?:[.,][0-9]+)?(?:[-–—,;)]|\s(?:phần trăm|với|và|ở)(?![%s]))"
-    r"|[-\s]+(?:statistics?|values?|results?|was|were|is|of|and|index|thống kê|là|cao|thấp|từ|trên|dưới|lớn|nhỏ|không|đều|gần|khoảng|chỉ|đến|tới|theo"
+    r"|[-\s]+(?:statistics?|values?|results?|tests?|was|were|is|of|and|index|thống kê|là|cao|thấp|từ|trên|dưới|lớn|nhỏ|không|đều|gần|khoảng|chỉ|đến|tới|theo"
     r"|cho|của|và|hoặc|rất|thường|vượt|bằng|nằm)(?![%s]))" % (_CHU, _NHANH, _CHU, _CHU),
     r"((?:[Hh]eterogeneity|[Ii]nconsistency|dị biệt|đồng nhất|nhất quán|thống kê|[Bb]áo cáo|[Bb]áo|[Đđ]ánh giá|[Đđ]o|[Gg]hi nhận|[Dd]ùng|[Nn]êu|[Nn]gưỡng"
-    r"|bằng|dù|cả ở|cao|95%%)[\s,(:—–]{1,4}I)(2)(?![0-9%s_])" % _CHU,
+    r"|bằng|dù|cả ở|cao|95%%|(?:assessed|measured|quantified|evaluated|calculated|estimated|expressed) (?:with|using|by|as|via)(?: the)?)[\s,(:—–]{1,4}I)(2)(?![0-9%s_])" % _CHU,
     r"((?:τ[2²]|[Tt]au[2²]|χ[2²]|[Cc]hi[2²]|Cochran Q|(?:^|[^%s])Q)\)?[\s,;/]{1,3}(?:và |and |hoặc |or )?I)(2)(?![0-9%s_])" % (_CHU, _CHU),
     r"((?:^|[^%s0-9])I)(2)(?=[\s,;/]{1,3}(?:và |and |hoặc |or )?(?:τ|[Tt]au|χ|[Cc]hi|Cochran|Q(?![%s])|khoảng dự báo|prediction interval))" % (_CHU, _CHU),
     r"((?:^|\|)\s*I)(2)(?=\s*(?:\||$))",                     # ô bảng chỉ có «I2»
     r"((?:^|[^%s0-9])[IRr])\^(2)(?![0-9%s_*])" % (_CHU, _CHU),
     r"([χτσω]|ηp?|(?:^|[^%s_{\x22'])(?:[Cc]hi|[Tt]au|[Ee]ta))\^?(2)(?![0-9%s_]|[\s-]receptor)" % (_CHU, _CHU),
     r"((?:^|[^%s0-9])[Rr])(2)(?=\s*(?:[=<>≤≥≈]|&[lg]t;)\s*[-−]?(?:0?[.,][0-9]|[01](?![0-9.,])|[0-9.,]+\s?%%))" % _CHU,
-    r"((?:[Aa]djusted|[Pp]seudo|Nagelkerke|McFadden|[Hh]ệ số xác định|hiệu chỉnh)[\s-]R)(2)(?![0-9%s])" % _CHU,
+    r"((?:[Aa]djusted|[Pp]seudo|Nagelkerke(?:['’]s)?|McFadden|[Hh]ệ số xác định|hiệu chỉnh)[\s-]R)(2)(?![0-9%s])" % _CHU,
     r"((?:regression|hồi quy)\s?\(R)(2)(?![0-9%s])" % _CHU,
     # ion, đồng vị phóng xạ, độ C
     r"((?:^|[^%s0-9])(?:Ca|Mg|Fe|Zn|Cu|Mn|Ba|Sr|Al|Cr|Pb|Hg|Cd|Ni))([23]\+)(?![0-9%s+])" % (_CHU, _CHU),
-    r"((?:^|[\s(\[,;>])(?<!itamin )(?:Na|K|H|Li))(\+)(?![0-9%s+])" % _CHU,
+    r"((?:^|[\s(\[,;>]|(?:[Ll]ow|[Hh]igh)-)(?<!itamin )(?:Na|K|H|Li))(\+)(?![0-9%s+])" % _CHU,
     r"(⁺\s?/\s?(?:Na|K|H|Li))(\+)(?![0-9%s+])" % _CHU,
-    r"((?:^|[^%s0-9.,]))(99m(?=Tc(?![a-zà-ỹ0-9]))|18(?=F-(?:[A-Z]|NaF|[Ff]lo|[Ff]lu))|6[78](?=Ga(?![a-zà-ỹ0-9]))"
+    r"((?:^|[^%s0-9.,]))(99m(?=Tc(?![a-zà-ỹ0-9]))|18(?=F-(?:[A-Z]|[Ff]l[ou]|tetraf|choline|piflu|fallyp|sodium))|6[78](?=Ga(?![a-zà-ỹ0-9]))"
     r"|177(?=Lu(?![a-zà-ỹ0-9]))|12[345](?=I(?![A-Za-zÀ-ỹ0-9]))|131(?=I(?![A-Za-zÀ-ỹ0-9]))|11(?=C-(?:PiB|PIB|acet|chol|meth))|13(?=N-(?:am|NH3))"
     r"|15(?=O-(?:H2O|water|nước))|64(?=Cu(?![a-zà-ỹ0-9]))|82(?=Rb(?![a-zà-ỹ0-9]))|89(?=Zr(?![a-zà-ỹ0-9]))|90(?=Y-)|111(?=In(?![a-zà-ỹ0-9]))"
     r"|201(?=Tl(?![a-zà-ỹ0-9]))|22[35](?=(?:Ra|Ac)(?![a-zà-ỹ0-9])))" % _CHU,
-    r"([\[(])(18(?=F[\])][A-Z])|1[14](?=C[\])][A-Za-z])|6[48](?=(?:Ga|Cu)[\])][A-Z]))",                      # «[18F]FDG», «[11C]Pittsburgh», «[14C]metformin»
+    r"([\[(])(18(?=F\\?(?:[\])]|\]-)[A-Za-z])|1[14](?=C\\?(?:[\])]|\]-)[A-Za-z])|6[48](?=(?:Ga|Cu)\\?(?:[\])]|\]-)[A-Z]))",                      # «[18F]FDG», «[11C]Pittsburgh», «[14C]metformin»
     # test hơi thở urê: «13C-UBT», «13C/14C», «13C or 14C urea»; «14C» của mục khuyến cáo (14A–14C) không đổi
-    r"((?:^|[^%s0-9.,]))(1[34])(?=C(?:[-‐–]?\s?(?:UBT|ure|or |and |hoặc |và )|\s?/\s?1[34]C)(?!\s?1[0-9][ABD]))" % _CHU,
+    r"((?:^|[^%s0-9.,]))(1[34])(?=C(?:[-‐–]?\s?(?:UBT|ure|label|or |and |hoặc |và |NMR|HSQC)|\s?/\s?1[34]C)(?!\s?1[0-9][ABD]))" % _CHU,
     r"((?:hơi thở|test thở|[Uu]rê|[Uu]rea|breath tests?)\s\(?|[1¹][3³]C\s?/\s?)(1[34])(?=C(?![a-zà-ỹ0-9]))",
     r"([0-9]\s?)(o)(?=C(?![%s0-9]))" % _CHU,
 )
@@ -150,7 +152,7 @@ KY_HIEU = (
 # nói về chính lỗi này («bản văn bản in «0.5×109 per litre», mất định dạng số mũ»).
 KY_HIEU_GIU = (r"((?:https?://|www\.)\S+|\b10\.[0-9]{4,9}/\S+|data:[a-z]+/[^\s\x22')<>]+|`[^`]*`|\[\[[^\]|]*|\]\([^)]*\)|</?[A-Za-z][^<>]*>"
                r"|«[^»]*»(?=[^.;»]{0,40}số mũ))")
-KY_HIEU_CO = (r"10\s?[\^*(]|[×xX*]\s?10[-−–0-9]|10(?:9|12)\s?/|m\^?[23]|[gnhLlsmtờydk\]][-−–][123]|[IRr]\^?2|(?:[χτσω]|ηp?|hi|au|ta)\^?2|[23]\+|(?:Na|K|H|Li)\+"
+KY_HIEU_CO = (r"10\s?[\^*(]|[×xX*]\s?10[-−–0-9]|10(?:9|12)\s?/|m\^?[23]|[gnhLlsmtờydkr\]][-−–][123]|[IRr]\^?2|(?:[χτσω]|ηp?|hi|au|ta)\^?2|[23]\+|(?:Na|K|H|Li)\+"
               r"|[0-9]m?(?:Tc|F|Ga|Lu|I|C|N-|O-|Cu|Rb|Zr|Y-|In|Tl|Ra|Ac)|oC")      # lọc nhanh: dòng không có dấu hiệu nào thì khỏi dò bảng
 _NANG = str.maketrans("0123456789+-−–mo", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁻ᵐ°")
 _RX_KY_HIEU, _RX_GIU, _RX_CO = tuple(re.compile(x) for x in KY_HIEU), re.compile(KY_HIEU_GIU), re.compile(KY_HIEU_CO)

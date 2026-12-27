@@ -11,6 +11,7 @@ from typing import Dict, List, Optional
 
 from app.services.extraction import extract_clinical_points, label_for, ordered_categories
 from app.services.translate import translate_vi
+from app.utils.text import clean_text
 
 # Khuyến cáo cố định gắn mọi bài (tham khảo, không thay khám bệnh).
 POST_DISCLAIMER = (
@@ -62,8 +63,7 @@ def eligible_for_post(row: Dict) -> Dict:
 # --------------------------------------------------------------------------
 def _clean(text: str) -> str:
     """Bỏ thẻ HTML (abstract cấu trúc EuropePMC hay có <h4>...</h4>) + gọn khoảng trắng."""
-    text = re.sub(r"<[^>]+>", " ", text or "")
-    return re.sub(r"\s+", " ", text.strip())
+    return re.sub(r"\s+", " ", clean_text(text) or "")
 
 
 def _is_internal_scoring(text: str) -> bool:

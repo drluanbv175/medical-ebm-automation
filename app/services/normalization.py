@@ -6,6 +6,7 @@ from typing import Dict, List, Tuple
 
 from app.services.filtering import ly_do_rut_bai
 from app.sources.base import RawRecord
+from app.utils.so_mu import ve_thuong
 from app.utils.text import clean_text
 
 
@@ -144,7 +145,7 @@ def _normalize_co_ban(record: RawRecord, raw: Dict) -> Dict:
 
 def normalized_title_key(title: str) -> str:
     """Chuẩn hóa tiêu đề cho so khớp trùng (lowercase, bỏ ký tự thừa)."""
-    t = (title or "").lower()
+    t = ve_thuong(title or "").lower()        # «kg/m²» và «kg/m2» là một tên bài
     t = re.sub(r"[^a-z0-9\s]", " ", t)
     t = re.sub(r"\s+", " ", t).strip()
     return t

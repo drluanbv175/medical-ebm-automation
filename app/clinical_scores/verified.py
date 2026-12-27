@@ -194,7 +194,7 @@ VERIFIED_SCORES: List[Dict] = [
         "clinical_situation": "Bệnh gan mạn (viêm gan virus, MASLD/NAFLD) – ước tính xơ hóa",
         "purpose": "Sàng lọc xơ hóa gan tiến triển không xâm lấn",
         "target_population": "Người lớn bệnh gan mạn",
-        "components": ["Tuổi (năm)", "AST (U/L)", "ALT (U/L)", "Tiểu cầu (10^9/L)"],
+        "components": ["Tuổi (năm)", "AST (U/L)", "ALT (U/L)", "Tiểu cầu (10⁹/L)"],
         "calculation_method": "FIB-4 = (Tuổi × AST) / (Tiểu cầu × √ALT).",
         "interpretation": "Phản ánh khả năng xơ hóa tiến triển (F3–F4). Ngưỡng KHÁC NHAU theo bối cảnh.",
         "action_thresholds": "MASLD/NAFLD (AASLD 2023, chăm sóc ban đầu): <1.3 nguy cơ THẤP (không cần thêm); "
@@ -214,7 +214,7 @@ VERIFIED_SCORES: List[Dict] = [
         "clinical_situation": "Bệnh gan mạn – ước tính xơ hóa/xơ gan",
         "purpose": "Sàng lọc xơ hóa/xơ gan không xâm lấn (nhất là viêm gan C, nguồn lực hạn chế)",
         "target_population": "Người lớn bệnh gan mạn",
-        "components": ["AST (U/L)", "Giới hạn trên AST (ULN)", "Tiểu cầu (10^9/L)"],
+        "components": ["AST (U/L)", "Giới hạn trên AST (ULN)", "Tiểu cầu (10⁹/L)"],
         "calculation_method": "APRI = [(AST / ULN_AST) × 100] / Tiểu cầu.",
         "interpretation": "Điểm cao gợi ý xơ hóa đáng kể/xơ gan.",
         "action_thresholds": "WHO: >0.5 gợi ý xơ hóa đáng kể; >1.0 gợi ý xơ gan (cân nhắc theo bối cảnh).",

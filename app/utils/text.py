@@ -14,6 +14,8 @@ from __future__ import annotations
 import html as _html
 import re as _re
 
+from app.utils.so_mu import chuan_ky_hieu, doi_sup_html
+
 _I = _re.IGNORECASE
 
 # Nhãn mục abstract có cấu trúc -> tiêu đề đọc được
@@ -34,6 +36,8 @@ _LIST_ITEM = _re.compile(r"<\s*li(?:st-item)?\b[^>]*>\s*", _I)
 # trong so sánh toán học. Thêm ràng buộc này để KHÔNG khớp "<90"/">30" mà
 # vẫn khớp đúng mọi thẻ thật (<sec>, </sec>, <a href="...">, <br/>...).
 _ANY_TAG = _re.compile(r"<\s*/?\s*[A-Za-z][^>]*>")
+# Europe PMC mã hoá thẻ trong tên bài hai lần («&lt;sup&gt;18&lt;/sup&gt;F-FDG»): giải mã xong mới thấy thẻ.
+_INLINE_TAG = _re.compile(r"</?(?:i|b|u|em|strong|sup|sub|small)\s*>", _I)
 _MULTISPACE = _re.compile(r"[ \t]+")
 _SPACE_NL = _re.compile(r"[ \t]*\n[ \t]*")
 _MULTINL = _re.compile(r"\n{3,}")
@@ -72,7 +76,7 @@ def clean_text(text, structured: bool = True) -> str | None:
     """
     if not text:
         return text
-    t = str(text)
+    t = doi_sup_html(str(text))      # «10<sup>9</sup>/L» ⇒ «10⁹/L»; bỏ thẻ trước khi đổi thì thành «109/L» (27/12/2026)
     if structured:
         # Nhãn <abstracttext label="BACKGROUND"> -> "\n\nBackground:\n"
         t = _ABSTRACT_LABEL.sub(lambda m: f"\n\n{m.group(1).strip().title()}:\n", t)
@@ -87,10 +91,11 @@ def clean_text(text, structured: bool = True) -> str | None:
     t = _ANY_TAG.sub("", t)
     # Giải mã ký tự HTML: &ge;->≥, &le;->≤, &lt;-><, &amp;->&, &#x...; ...
     t = _html.unescape(t)
+    t = _INLINE_TAG.sub("", doi_sup_html(t))
     # Abstract song ngữ TQ (Anh+Trung) -> bỏ phần Trung trùng lặp (tránh dịch rối)
     t = strip_secondary_cjk(t)
     # Dọn khoảng trắng
     t = _MULTISPACE.sub(" ", t)
     t = _SPACE_NL.sub("\n", t)
     t = _MULTINL.sub("\n\n", t)
-    return t.strip()
+    return chuan_ky_hieu(t.strip())  # nguồn gửi chữ thuần đã mất số mũ: «kg/m2», «I2 = 45%»

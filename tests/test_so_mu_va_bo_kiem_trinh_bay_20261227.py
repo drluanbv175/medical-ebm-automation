@@ -11,6 +11,7 @@ Phép thử đầy đủ của `tools/so_mu.py` ở repo gốc: `tools/test_so_m
 """
 from __future__ import annotations
 
+import html
 import io
 import re
 import sys
@@ -73,6 +74,35 @@ def test_abstract_pubmed_va_ten_bai_crossref_giu_so_mu():
     assert _full_text(ET.fromstring(the)) == "eGFR below 60 mL/min/1.73 m², 10⁹/L, P = 0.03"
     assert _full_text(None) == ""
     assert _bo_the("Platelets &lt;50 × 10<sup>9</sup>/L").startswith("Platelets &lt;50 × 10⁹/L")
+
+
+@pytest.mark.parametrize("vao,ra", [
+    ("<p>Below 50 × 10<sup>9</sup>/L, HbA<sub>1c</sub> 7%, HR 0.85<sup>20</sup></p>",
+     "Below 50 × 10⁹/L, HbA1c 7%, HR 0.85²⁰"),
+    # Europe PMC mã hoá thẻ hai lần trong tên bài
+    ("Value of &lt;sup&gt;18&lt;/sup&gt;F-FDG in <i>H. pylori</i>", "Value of ¹⁸F-FDG in H. pylori"),
+    ("eGFR &lt;60 mL/min/1.73 m2, I2 = 45%", "eGFR <60 mL/min/1.73 m², I² = 45%"),
+    ("the 1<sup>st</sup> visit, BioFire<sup>®</sup>", "the 1st visit, BioFire®"),
+    ("eGFR <90 and >30 mL/min, IL-1 and I2 groups", "eGFR <90 and >30 mL/min, IL-1 and I2 groups"),
+])
+def test_ban_ghi_tu_moi_nguon_giu_so_mu(vao, ra):
+    """Trước 27/12/2026 kho ứng viên có 561 tóm tắt bài mất số mũ và 24 tên bài hiện thẻ «<sup>» thô."""
+    import kiem_noi_dung_trich_dan as KN
+
+    from app.social.content import _clean
+    from app.sources.guideline_lanes import sach_van_ban
+    from app.utils.text import clean_text
+    assert clean_text(vao) == clean_text(vao, structured=False) == _clean(vao) == ra
+    assert clean_text(ra) == ra, "làm sạch lần nữa phải không đổi gì thêm"
+    assert sach_van_ban(html.unescape(vao)) == ra
+    if "<sup>st" not in vao and "&lt;sup" not in vao:
+        assert KN._bo_the(vao) == ra
+
+
+def test_ten_bai_co_so_mu_van_la_mot_bai():
+    from app.services.normalization import normalized_title_key
+    khoa = normalized_title_key
+    assert khoa("Obesity (BMI ≥30 kg/m²) and ¹⁸F-FDG") == khoa("Obesity (BMI ≥30 kg/m2) and 18F-FDG")
 
 
 def test_tach_cau_tieu_chuan_khi_so_chu_thich_dung_sau_dau_cham():

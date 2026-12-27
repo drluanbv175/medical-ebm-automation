@@ -14,4 +14,4 @@ if "so_mu" not in sys.modules:
     sys.modules["so_mu"] = _m
     _sp.loader.exec_module(_m)
 
-from so_mu import chu_trang, chu_xml, doi_sup_html, nfkc_giu_mu  # noqa: E402,F401
+from so_mu import chu_trang, chu_xml, chuan_ky_hieu, doi_sup_html, nfkc_giu_mu, ve_thuong  # noqa: E402,F401
