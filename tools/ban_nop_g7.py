@@ -57,6 +57,7 @@ if str(TOOLS) not in sys.path:
 
 import bang_hinh_ban_nop as BH  # noqa: E402
 import chuan_trinh_bay as CTB  # noqa: E402
+import quet_dien_sai_kieu as QDSK  # noqa: E402
 
 NHAN_TOM_TAT = {
     "Background": "Đặt vấn đề", "Objective": "Mục tiêu", "Design": "Thiết kế", "Setting": "Địa điểm và thời gian",
@@ -834,6 +835,12 @@ _MOT_KIEU = (
     (re.compile(r"\b([Bb])ệnh-([Cc])hứng\b"), r"\1ệnh–\2hứng"),
     (re.compile(r"(?<![\w/&?.])([Nn])=(?=\d)"), r"\1 = "),
     (re.compile(r"\bWriting - (?=original|review)"), "Writing – "),
+    # 27/12/2026: số bảng của đề cương trong ngoặc («Cân nặng lúc vào viện (Bảng 3.2)») không trỏ tới bảng nào của bài
+    (re.compile(r" ?\((?:xem )?(?:Bảng|Hình) \d+(?:\.\d+)+(?: của đề cương)?\)"), ""),
+    (QDSK.NHAC_BANG_DE_CUONG, QDSK.ghi_cua_de_cuong),
+    # «(đề cương (8))», «(SAP §8.2)»: mục của kế hoạch phân tích, chỉ để người soạn đối chiếu
+    (re.compile(r" ?\((?:đề cương|kế hoạch phân tích(?: thống kê)?|SAP)"
+                r"(?: (?:§|mục )?\d+(?:\.\d+)*[a-z]?(?: \(\d+[a-z]?\))?| \(\d+[a-z]?\))\)"), ""),
     # «(Độ đàn hồi gan (kPa)):» ⇒ «(Độ đàn hồi gan, kPa):»
     (re.compile(r"^(\*[^*()\n]+ \([^()\n]+?) \(([^()\n]+)\)\)(?=:\*)", re.M), r"\1, \2)"),
 )
@@ -1668,6 +1675,12 @@ def _du_chu_pmid(van: str) -> str:
 #: hoạch phân tích; người đọc Tóm tắt chỉ cần điều kiện để tính là có kết cục
 _MA_HOA_TOM_TAT = re.compile(r"^(\*\*Outcomes:\*\* Kết cục chính: [^\n]*?)\s*—\s*= 1 khi ([^\n]+?); = 0 khi "
                              r"[^\n]*?(;?\s*)$")
+#: 27/12/2026: bài trong nước chỉ có DOI nên Tóm tắt còn nguyên «(doi:…; doi:…)»; DOI có thể mang ngoặc riêng. Dòng Đăng
+#: ký giữ DOI vì đó là mã của bản đăng ký (OSF, Zenodo)
+_DOI_TOM_TAT = re.compile(r"[,;]?\s*(?:\bdoi:\s*|https?://(?:dx\.)?doi\.org/)10\.(?:[^\s;(),]|\([^\s()]*\)|,(?=\S))*"
+                          r"(?<![.,])", re.I)
+_NGOAC_RONG = re.compile(r"\s*\([\s,;]*\)")
+_DONG_DANG_KY = re.compile(r"^\*\*(?:[A-Za-z ]*registration|Đăng ký)\b", re.I)
 
 
 def _bo_trich_dan_tom_tat(dong: List[str]) -> List[str]:
@@ -1684,7 +1697,7 @@ def _bo_trich_dan_tom_tat(dong: List[str]) -> List[str]:
         d = _MA_HOA_TOM_TAT.sub(r"\1, nghĩa là \2\3", d)
         for m in reversed(CTD.tim_dau_trich(_TRICH, d)):
             d = d[:m.start()].rstrip(" ") + d[m.end():]
-        ra.append(d)
+        ra.append(d if _DONG_DANG_KY.match(d) else _NGOAC_RONG.sub("", _DOI_TOM_TAT.sub("", d)))
     return ra
 
 
@@ -2054,6 +2067,45 @@ def _muc_tieu_danh_so(van: str) -> str:
     return re.sub(r"\bMT(\d)\b", r"mục tiêu \1", van)
 
 
+_TY_LE_G3 = "tỷ lệ hiện mắc ước lượng"
+
+
+def _ty_le_dung_ten(van: str) -> str:
+    """Bước tính cỡ mẫu gọi mọi tỷ lệ của thiết kế cắt ngang là «tỷ lệ hiện mắc ước lượng». Bài không nói tới «hiện mắc»
+    ở chỗ nào khác thì tỷ lệ đó không phải của một bệnh (tỷ lệ tuân thủ, tỷ lệ đồng ý) ⇒ «tỷ lệ ước tính»."""
+    import tieu_chi_ban_thao as TCB  # noqa: PLC0415
+
+    con = TCB.than_bai(van).replace(_TY_LE_G3, "")
+    return van if re.search(r"hiện mắc|prevalence", con, re.I) else van.replace(_TY_LE_G3, "tỷ lệ ước tính")
+
+
+#: nhãn mở đầu dòng, kể cả sau dấu gạch đầu dòng hoặc số thứ tự
+_NHAN_DAM_DAU_DONG = re.compile(r"\s*(?:[-*•]\s+|\d+\.\s+)?\*\*[^*\n]+\*\*")
+
+
+def _bo_dam_giua_cau(van: str) -> str:
+    """Chữ đậm nhấn mạnh giữa câu là của kế hoạch phân tích («hồi quy **bậc thang** hai bước»); bài báo chỉ in đậm nhãn
+    đầu dòng, tên bảng, tên hình."""
+    ra = []
+    for d in van.split("\n"):
+        if "**" in d and not d.startswith(("|", "#", ">")):
+            m = _NHAN_DAM_DAU_DONG.match(d)
+            i = m.end() if m else 0
+            d = d[:i] + re.sub(r"\*\*([^*\n]+?)\*\*", r"\1", d[i:])
+        ra.append(d)
+    return "\n".join(ra)
+
+
+#: lời văn ngay sau nhãn đầu dòng, cùng dòng hoặc ở dòng kế; từ khoá viết thường theo lệ
+_SAU_NHAN = re.compile(r"^((\*{1,2})(?!\*|Từ khoá)[^*\n]+:\2(?: +| *\n))([^\W\d_][^\n]*)", re.M)
+
+
+def _hoa_sau_nhan(van: str) -> str:
+    """Lời văn sau nhãn mở bằng chữ hoa. Cùng một bài viết «*Tiêu chí loại:* Đang mang thai» rồi «*Hướng thời gian:* thu
+    thập tiến cứu» (27/12/2026: 17 trong 18 bài thử). Ký hiệu giữ nguyên («β = …», «eGFR»)."""
+    return _SAU_NHAN.sub(lambda m: m[1] + CTB.hoa_dau(m[3]), van)
+
+
 def _mot_don_vi(van: str) -> str:
     """Mọi tác giả cùng một đơn vị công tác thì khối tác giả không đánh số (25/12/2026: 59 bài in «¹Khoa Khám bệnh…» mà
     không tên nào mang số). Từ hai đơn vị thì giữ số; tên thiếu số do `the_le_tap_chi.loi_don_vi_tac_gia` báo."""
@@ -2130,7 +2182,7 @@ def ban_sach(van: str, out_dir: Path, study: str, the_le: bool = True) -> Tuple[
     moi = _danh_so_hinh(BH.dat_hinh(BH.doi_ten_hinh(moi, Path(out_dir))))
     if G7.mat_na_g7(Path(out_dir), study)["quy_tac"]["trang_thai"] == G7.CON.CO:
         moi, _ = G7.che_o_nho_g7(moi, Path(out_dir), study)  # bảng của bản diễn giải G6 chưa qua quy tắc ô nhỏ
-    moi = _muc_tieu_danh_so(moi)
+    moi = _ty_le_dung_ten(_bo_dam_giua_cau(_muc_tieu_danh_so(moi)))
     moi = _chuan_thuat_ngu(re.sub(r"[ \t]+([.,;:)])", r"\1", moi), _thiet_ke(Path(out_dir)),
                            _don_vi_bai(Path(out_dir)))
     # 24/12/2026: lời người viết trả lời ô chờ vào SAU bước hạ chữ hoa của bộ sinh («— CHƯA chứng minh được…»)
@@ -2145,7 +2197,7 @@ def ban_sach(van: str, out_dir: Path, study: str, the_le: bool = True) -> Tuple[
         import the_le_tap_chi as TL  # noqa: PLC0415 — hai mô-đun gọi nhau
 
         moi = TL.ap_dung(moi, Path(out_dir))
-    return _ngoac_kep_viet(_dong_bo_chuan_bao_cao(moi, Path(out_dir))), thua
+    return _ngoac_kep_viet(_hoa_sau_nhan(_dong_bo_chuan_bao_cao(moi, Path(out_dir)))), thua
 
 
 #: chuẩn báo cáo viết trong câu «báo cáo theo chuẩn …» của bộ sinh; câu tác giả viết khác thì không khớp và giữ nguyên

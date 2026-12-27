@@ -507,6 +507,22 @@ _DAU_BANG_GRADE = re.compile(r"^\|.*Mức chắc chắn \(GRADE\)", re.MULTILINE
 _PHAN_NHOM_DA_BAO_CAO = re.compile(r"phân nhóm theo `([^`\n]+)`", re.IGNORECASE)
 
 
+#: bảng, hình của bài báo đánh số liền («Bảng 1», «Bảng S1»); số có dấu chấm là của đề cương
+#: («cách pha ở Bảng 3.2»). Đứng đầu dòng là tên của chính bảng đó
+NHAC_BANG_DE_CUONG = re.compile(r"(?<=[^*\n])\b(?:Bảng|Hình) \d+(?:\.\d+)+(?:(?:–|, | và )\d+(?:\.\d+)+)*\b(?!\.\d)"
+                                r"(?! (?:của|đề cương)\b)")
+
+
+def da_noi_de_cuong(m: "re.Match[str]") -> bool:
+    """Tham chiếu vừa khớp nằm trong một cụm đã nói là của đề cương."""
+    return bool(_DA_NOI_DE_CUONG.search(m.string, max(0, m.start() - 70), m.start()))
+
+
+def ghi_cua_de_cuong(m: "re.Match[str]") -> str:
+    """«Phụ lục B.3», «Bảng 3.2» ⇒ thêm «của đề cương» khi câu chưa nói."""
+    return m[0] if da_noi_de_cuong(m) else f"{m[0]} của đề cương"
+
+
 def _khong_dau(s: str) -> str:
     s = unicodedata.normalize("NFD", s.lower().replace("đ", "d").replace("_", " "))
     return re.sub(r"\s+", " ", "".join(c for c in s if not unicodedata.combining(c))).strip()
@@ -518,8 +534,11 @@ _KAPPA_MA_HOA = re.compile(r"mã hoá giữa hai người[^\n]{0,40}?kappa Cohen
 _MUC_HAN_CHE = re.compile(r"^\*\*(?:§\d+ )?Hạn chế[^\n]*?\*\*(.*?)(?=^\*\*[^*\n]+\*\*|^## |\Z)",
                           re.MULTILINE | re.DOTALL)
 _NOI_THONG_NHAT = re.compile(r"thống nhất|kappa|bất đồng|đồng thuận", re.IGNORECASE)
-NHAC_PHU_LUC = re.compile(r"\b(?:Phụ lục [A-Z0-9]{1,2}|(?:ở|trong) phụ lục)\b"
-                          r"(?! (?:của|số|trực tuyến|kèm theo|ban hành|Thông tư|Nghị định|Luật|TT|NĐ))")
+#: số mục con đi liền chữ cái (27/12/2026: bài in «Phụ lục B của đề cương.3»)
+NHAC_PHU_LUC = re.compile(r"\b(?:Phụ lục [A-Z0-9]{1,2}(?:\.\d+)*|(?:ở|trong) phụ lục)\b(?!\.\d)"
+                          r"(?! (?:của|đề cương|số|trực tuyến|kèm theo|ban hành|Thông tư|Nghị định|Luật|TT|NĐ))")
+#: cụm tham chiếu đã mở bằng chữ «đề cương»: «(đề cương §4.2, Phụ lục B.3)»
+_DA_NOI_DE_CUONG = re.compile(r"đề cương(?:[ ,(§–-]|mục|chương|Phụ lục|Bảng|Hình|và|[A-Z]\b|[\d.])*$", re.IGNORECASE)
 _LA_BAN_THAO = re.compile(r"^## .*BÀN LUẬN", re.MULTILINE)
 _LA_HON_HOP = re.compile(r"Thiết kế hỗn hợp định lượng – định tính")
 _HUA_BANG_TICH_HOP = re.compile(r"bằng bảng tích hợp|\(joint display\)", re.IGNORECASE)
@@ -544,8 +563,8 @@ def _q6_ban_thao(van: str) -> List[Tuple[int, str]]:
                    "không nói tới độ thống nhất khi mã hoá"))
     tieu_de = [d.casefold() for d in re.findall(r"^#+ .*", van, re.MULTILINE) if "phụ lục" in d.casefold()]
     for m in NHAC_PHU_LUC.finditer(van):
-        ten = m[0].casefold() if m[0].startswith("P") else "phụ lục"
-        if any(re.search(rf"{ten}\b", d) for d in tieu_de):
+        ten = m[0].split(".")[0].casefold() if m[0].startswith("P") else "phụ lục"
+        if da_noi_de_cuong(m) or any(re.search(rf"{ten}\b", d) for d in tieu_de):
             continue
         ra.append((van.count("\n", 0, m.start()) + 1, f"bài dẫn «{m[0]}» nhưng không có phụ lục đó"))
     return ra + _q6_hon_hop(van)

@@ -191,6 +191,14 @@ def test_o_nho_khong_tinh_nguoc_duoc_qua_so_nguoi_thieu(thieu):
     assert C.kiem_ban_thao(ra, K)["vi_pham"] == []
 
 
+def test_bang_khong_in_ty_le_thi_so_nguoi_thieu_cho_biet_tong_cac_muc():
+    dong = ["| Đặc điểm | Nhóm X (n = 60) |", "|---|---|", *(f"| Nhóm máu: {t} | {x} |" for t, x in (
+        ("A", 10), ("B", 7), ("O", 6), ("AB", "< 5"), ("thiếu dữ liệu", 35)))]
+    lo = C.kiem_ban_thao("## III. KẾT QUẢ\n\n" + "\n".join(dong) + "\n", K)["vi_pham"]
+    assert len(lo) == 1 and "hàng «Nhóm máu: AB»" in lo[0]
+    assert C.kiem_ban_thao("## III. KẾT QUẢ\n\n" + "\n".join(dong[:-1]) + "\n", K)["vi_pham"] == []
+
+
 def test_it_nguoi_thieu_thi_ty_le_van_cho_biet_mau_so():
     """58 người có số liệu trên 60: số thiếu ghi «< 5», nhưng 30 (51,7%) cho biết mẫu số là 58."""
     bang = "\n".join(["| Đặc điểm | Nhóm X (n = 60) |", "|---|---|", "| Mức: a | 30 (51,7%) |",
@@ -211,6 +219,7 @@ def test_cau_chon_nhieu_dap_an_khong_bi_coi_la_cac_muc_cong_lai():
     (["10 (40,0%)", "7 (28,0%)", "8 (32,0%)"], 25),   # chung một mẫu số
     (["17 (85,0%)", "30 (75,0%)"], None),             # tỷ lệ theo hàng: 20 và 40 người
     (["40 (66,7%)", "30 (50,0%)"], None),             # chọn nhiều đáp án: cùng 60 người nhưng cộng ra 70
+    (["30 (43%)", "25 (36%)", "15 (21%)"], 70),       # mỗi tỷ lệ tròn cho vài mẫu số, chỉ 70 hợp với cả ba
     (["10", "7"], None)])                             # không in tỷ lệ
 def test_mau_so_chung_suy_tu_ty_le(cot, mau):
     b = C.Bang(["| Đặc điểm | Nhóm X (n = 60) |", "|---|---|", *(f"| Mức: m{i} | {x} |" for i, x in enumerate(cot))], K)
@@ -243,6 +252,7 @@ def test_nhom_nho_khong_suy_ra_duoc_tu_bang_mot_chieu():
 
 @pytest.mark.parametrize("tong, ten", [
     ((150, 90, 70, 40), "*Phân bố Nhóm máu (n = 350)*  "),       # mẫu còn nhóm thứ ba: hai cột không cộng thành tổng
+    ((150, 90, 56, 40), "*Phân bố Nhóm máu (n = 336)*  "),       # một mức tình cờ khớp (6 + 50 = 56), mức khác không
     (TONG, "*Phân bố Nhóm khác (n = 265)*  ")])                  # bảng một chiều của biến khác
 def test_hai_nhom_khong_chia_tron_mau_thi_khong_che_them(tong, ten):
     ra = C.che_ban_thao(_bai_hai_nhom(tong, NHOM_X, NHOM_Y, ten), K)[0]

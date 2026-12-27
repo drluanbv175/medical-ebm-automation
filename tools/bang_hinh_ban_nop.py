@@ -373,7 +373,10 @@ def _cau_hinh(so: str, ten: str) -> str:
     return f"Quá trình chọn {m[1]} trình bày ở Hình {so}." if m else f"{doan_dau(ten)} trình bày ở Hình {so}."
 
 
-_NHAC = re.compile(r"\b(Bảng|Hình) (S?)(\d+)(?:(?: đến | và |, |–)(?:\1 )?(S?)(\d+)(?=[\s.,;:)\]]|$))?")
+#: «Bảng 3.2» là bảng của đề cương hoặc của tài liệu khác, không phải lời nhắc tới Bảng 3 của bài (27/12/2026: Bảng 3 vì
+#: thế không có câu dẫn)
+_NHAC = re.compile(r"\b(Bảng|Hình) (S?)(\d+)(?!\.?\d)"
+                   r"(?:(?: đến | và |, |–)(?:\1 )?(S?)(\d+)(?!\.\d)(?=[\s.,;:)\]]|$))?")
 
 
 def duoc_nhac(chu: str) -> set:

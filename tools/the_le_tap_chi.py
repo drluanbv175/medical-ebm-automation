@@ -213,7 +213,9 @@ _NHAN_DONG = re.compile(r"^\*\*([^*]+?):?\*\*:?\s*(.*)$")
 _CAU_DEM_LUOT_TIM = re.compile(r"^Lượt tìm tài liệu của nghiên cứu này ghi nhận .*?\. Tuy nhiên, (.+)$", re.S)
 _CAU_CHUAN_BC = re.compile(r"\s*Báo cáo theo chuẩn [^\n]*$")
 _CHUAN_TRONG_CAU = re.compile(r", báo cáo theo [^;.]*")
-_TIEU_CHI_TUOI = re.compile(r"(?:người )?(?:từ \d+ tuổi|tuổi\b|\D{0,12}≥ \d+ tuổi)", re.I)
+_TIEU_CHI_TUOI = re.compile(r"(?:người )?(?:(?:từ )?(?:đủ )?\d+ tuổi|tuổi\b|\D{0,12}≥ \d+ tuổi)", re.I)
+#: tiêu chí mở bằng danh từ chỉ người là câu định nghĩa quần thể («Người mắc hen từ đủ 18 tuổi khám tại …»)
+_TIEU_CHI_NGUOI = re.compile(r"(?:người|bệnh nhân|trẻ|phụ nữ|sản phụ|thai phụ|nam giới|nữ giới|hộ gia đình)\b", re.I)
 _NGOAC_ANH = re.compile(r" \([A-Za-z][A-Za-z /–-]*\)")
 _DUOI_DANG_KY = re.compile(r",\s*https?://\S+|\s*\(đăng ký ngày [^)]*\)")
 #: chữ dẫn đứng trước nội dung của một mảnh: phần sau nó nằm giữa câu nên hạ chữ đầu
@@ -302,7 +304,8 @@ def _manh_doi_tuong(phan: str, chu: str, ket_qua: str, ten_bai: str, da_neu: str
     """«218 người được phân bổ ngẫu nhiên, 218 người được phân tích; tiêu chí nhận: A; B; C; tiêu chí loại: D; E.»
 
     Giữ tiêu chí nhận gần tên bài nhất mà đoạn khác chưa nêu (`da_neu`: can thiệp, kết cục), tức bệnh của quần thể
-    nghiên cứu; số người chỉ bỏ khi phần Kết quả đã nêu lại đúng số đó."""
+    nghiên cứu, và tiêu chí đầu tiên khi nó định nghĩa quần thể (27/12/2026: dòng Đối tượng chỉ còn «đã uống đủ thuốc»,
+    không nói ai); số người chỉ bỏ khi phần Kết quả đã nêu lại đúng số đó."""
     m = re.match(r"^(?:(?P<so>.*?); )?tiêu chí nhận: (?P<nhan>.*?)(?:; tiêu chí loại: (?P<loai>.*?))?\.?$", chu, re.S)
     if not m:
         return []
@@ -315,10 +318,11 @@ def _manh_doi_tuong(phan: str, chu: str, ket_qua: str, ten_bai: str, da_neu: str
     nhan = _tach_ngoai(m["nhan"], "; ")
     tuoi = [bool(_TIEU_CHI_TUOI.match(x)) for x in nhan]
     chinh = max(range(len(nhan)), key=lambda i: (not tuoi[i], _gan(nhan[i], da_neu) < 0.6, _gan(nhan[i], ten_bai), -i))
+    giu = {chinh, 0 if _TIEU_CHI_NGUOI.match(nhan[0]) and not tuoi[0] else chinh}
     ra.append(Manh(phan, "Đối tượng", 0, "tiêu chí nhận:", "; " if ra else "", "chu_dan"))
     for i, x in enumerate(nhan):
         ra.append(Manh(phan, "Đối tượng", 0, QD.ha_chu_dau(x), "; ",
-                       "" if i == chinh else "tuoi" if tuoi[i] else "tieu_chi_nhan"))
+                       "" if i in giu else "tuoi" if tuoi[i] else "tieu_chi_nhan"))
     if m["loai"]:
         ra.append(Manh(phan, "Đối tượng", 0, _ha_sau_dan(f"tiêu chí loại: {m['loai']}"), "; ", "tieu_chi_loai"))
     return ra

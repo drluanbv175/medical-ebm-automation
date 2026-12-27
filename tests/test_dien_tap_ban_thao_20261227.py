@@ -19,6 +19,7 @@ for _p in (ROOT / "tools", ROOT):
 import ban_nop_g7 as BN  # noqa: E402
 import bang_hinh_ban_nop as BH  # noqa: E402
 import g7_quality_gate as G7Q  # noqa: E402
+import quet_dien_sai_kieu as QDSK  # noqa: E402
 import run_g7_auto as G7  # noqa: E402
 import so_sanh_phan_nhom as SPN  # noqa: E402
 import the_le_tap_chi as TL  # noqa: E402
@@ -515,6 +516,9 @@ def test_muc_khong_nguoi_nao_khong_lam_mat_muc_tham_chieu():
     ("xác suất trội của mức 2 (AUC)", "xác suất trội của nhóm `gioi=2` (AUC)"), ("Spearman ρ", "Spearman ρ")])
 def test_ten_co_hieu_ung_noi_muc_bang_nhan(vao, ra):
     assert G7._ten_hieu_ung_g7(vao, "gioi") == ra
+    kb = {"ket_cuc": "y", "yeu_to": {"gioi": {"n": 50, "hieu_ung": {"ten": vao, "uoc_luong": 1.5, "ci_95": [1.1, 2.0]},
+                                              "kiem_dinh": {"ten": "χ²", "p": 0.02}}}}
+    assert f"; 0.02 | {ra}: 1.5" in next(d for d in G7._khoi_bs_don_bien(kb, {}, "G6") if d.startswith("| `gioi`"))
 
 
 # ───────────────────────── giả định, hệ số của biến điều chỉnh, câu chữ ─────────────────────────
@@ -527,6 +531,9 @@ def test_p_cua_kiem_dinh_brant_duoc_bao_khi_sap_da_dinh_cach_lam():
     for khong in (None, {}, {"error": "x", **nguong}, {"results": []}):
         assert G7._dong_brant_g7(br, khong, DOI) == []  # SAP không định: giữ ô hỏi thống kê viên
     assert G7._dong_brant_g7({"tong": {}}, nguong, DOI) == []
+    tt = _mo_hinh("ordinal", "OR_adj")
+    tt["ordinal"].update(brant=br, or_tung_nguong={"results": [_hang("g", "OR_adj", 1.1) | {"nguong": 2}]})
+    assert cau in G7._khoi_uoc_luong_g6(tt, "x.json")  # khối kết quả có in câu đó
 
 
 def test_bang_bien_co_hiem_cung_chi_con_phoi_nhiem_khi_sap_cam():
@@ -572,6 +579,9 @@ def test_cau_mo_ta_so_do_cung_so_chu_so_le_voi_bang_1():
     assert BN._tron_cau_mo_ta("Mô tả chênh: trung vị −5,00 (khoảng tứ phân vị −28,00 đến 11,25; n = 30)") == (
         "Mô tả chênh: trung vị −5,00 (khoảng tứ phân vị −28,00 đến 11,25; n = 30)")
     assert BN._tron_cau_mo_ta("Mô tả huyết áp: 134,90 ± 12,30 (n = 30)") == "Mô tả huyết áp: 134,9 ± 12,3 (n = 30)"
+    dong = "Mô tả tuổi: trung vị 47,00 (khoảng tứ phân vị 37,00–57,00; n = 30)"
+    assert BN._tron_so(["## III. KẾT QUẢ", dong, "## IV. BÀN LUẬN", dong])[1::2] == [
+        "Mô tả tuổi: trung vị 47 (khoảng tứ phân vị 37–57; n = 30)", dong]  # Bàn luận có thể trích số của bài khác
     tb = G7._dong_mo_ta_bien_g6(_tt_mo_ta("134.90 ± 12.30"))[0]
     assert "134.90 ± 12.30 (trung bình ± độ lệch chuẩn; n = 30" in tb
 
@@ -703,3 +713,133 @@ def test_bang_cung_so_nhung_khac_ten_van_in():
 def test_ten_hinh_khong_cat_giua_ngoac(mo_ta, con):
     d = G7.gon_chu_thich_hinh_g7([f"**Hình 3. {mo_ta} — Xác suất các mức (theo tháng)**"], {}, dai=40)
     assert d == [f"**Hình 3. {con} — Xác suất các mức (theo tháng)**"]
+
+
+# ───────────────────────── lời khai của đề cương chép sang bài ─────────────────────────
+@pytest.mark.parametrize("cau, ra", [
+    ("câu hỏi ở Phụ lục B.3, đã thử trước", "câu hỏi ở Phụ lục B.3 của đề cương, đã thử trước"),
+    ("cách đo (đề cương §4.2, Phụ lục B.3)", ""), ("cách đo ở Phụ lục B.3 đề cương", ""),
+    ("theo đề cương, Phụ lục C", "")])
+def test_phu_luc_co_so_muc_con_va_cum_da_noi_la_cua_de_cuong(cau, ra):
+    """«Phụ lục B.3» từng thành «Phụ lục B của đề cương.3»."""
+    assert G7._phu_luc_de_cuong_g7(cau) == (ra or cau)
+    van = "{}\n\n## IV. BÀN LUẬN\n\nX.\n"
+    assert not [x for x in QDSK.quet(van.format(ra or cau)) if "không có phụ lục đó" in x]
+
+
+def test_dan_muc_con_cua_phu_luc_co_that_thi_khong_bao():
+    van = "Xem Phụ lục B.3.\n\n## IV. BÀN LUẬN\n\nX.\n\n## PHỤ LỤC {}. BẢNG KIỂM\n\nX.\n"
+    assert not [x for x in QDSK.quet(van.format("B")) if "không có phụ lục đó" in x]
+    assert [x for x in QDSK.quet(van.format("A")) if "«Phụ lục B.3» nhưng không có phụ lục đó" in x]
+
+
+@pytest.mark.parametrize("cau, ra", [
+    ("Cách pha thuốc ở Bảng 3.2; ghi vào sổ.", "Cách pha thuốc ở Bảng 3.2 của đề cương; ghi vào sổ."),
+    ("Cách đo ở Bảng 3.2–3.4.", "Cách đo ở Bảng 3.2–3.4 của đề cương."),
+    ("Kết quả ở Bảng 3. Bảng 4 nêu tiếp.", ""), ("*Bảng 3.2. Tên bảng*", ""), ("| Nhóm (Bảng 3.2) | 5 |", ""),
+    ("Cách đo (đề cương, Bảng 3.2) như cũ.", "")])
+def test_so_bang_cua_de_cuong_duoc_noi_ro(cau, ra):
+    """Bảng của bài đánh số liền; «Bảng 3.2» là số của đề cương, người đọc bài không có bảng đó."""
+    assert G7.bo_dau_vet_noi_bo_g7(cau) == (ra or cau)
+
+
+@pytest.mark.parametrize("cau, ra", [
+    ("Cân nặng lúc vào viện (Bảng 3.2): Dưới 40", "Cân nặng lúc vào viện: Dưới 40"),
+    ("Cách pha thuốc ở Bảng 3.2; ghi", "Cách pha thuốc ở Bảng 3.2 của đề cương; ghi"),
+    ("Mô hình chính (đề cương (8)): hồi quy", "Mô hình chính: hồi quy"),
+    ("Mô hình chính (SAP §8.2) và", "Mô hình chính và"),
+    ("liều thấp hơn (đề cương, phần hạn chế)", ""), ("theo SAP (kế hoạch phân tích)", "")])
+def test_ban_nop_khong_con_so_muc_cua_ke_hoach(cau, ra):
+    assert BN._mot_kieu_viet(cau) == (ra or cau)
+
+
+def test_bang_cua_de_cuong_khong_tinh_la_loi_nhac_bang_cua_bai():
+    """«Bảng 3.2 của đề cương» từng được tính là đã nhắc Bảng 3, nên Bảng 3 của bài mất câu dẫn."""
+    assert BH.duoc_nhac("ở Bảng 3.2 của đề cương") == set() and BH.duoc_nhac("ở Bảng 3.") == {"Bảng 3"}
+    assert BH.duoc_nhac("Bảng 2 và 4.6") == {"Bảng 2"}
+    assert BH.duoc_nhac("Bảng 2 đến 4") == {"Bảng 2", "Bảng 3", "Bảng 4"}
+
+
+def test_moi_nguon_sai_lech_la_mot_cau():
+    g1 = {"bias_controls": [{"sai_lech": "Sai lệch chọn mẫu", "chieu": "Người ở xa ít đến; mẫu thiên về người ở gần"},
+                            {"sai_lech": "sai lệch nhớ lại", "chieu": "Ước lượng thấp hơn thực tế."}]}
+    assert G7._sai_lech_chot_g7({}, g1) == ("Sai lệch chọn mẫu — người ở xa ít đến; mẫu thiên về người ở gần. Sai lệch "
+                                            "nhớ lại — ước lượng thấp hơn thực tế")
+
+
+@pytest.mark.parametrize("khoang_trong, so_nguon, ra", [
+    ("Khoảng trống ở trẻ dưới 5 tuổi (chưa có bài nào) và về liều", 3,
+     "Mặc dù đã có nghiên cứu trên thế giới[2], vẫn còn khoảng trống ở trẻ dưới 5 tuổi (chưa có bài nào) và về liều"),
+    ("Khoảng trống ở trẻ dưới 5 tuổi (chưa có bài nào) và về liều", 0,
+     "Vẫn còn khoảng trống ở trẻ dưới 5 tuổi (chưa có bài nào) và về liều"),
+    ("Khoảng trống ở Việt Nam là thiếu số liệu", 3,
+     "Mặc dù đã có nghiên cứu trên thế giới[2], khoảng trống ở Việt Nam là thiếu số liệu")])
+def test_khoang_trong_khai_bang_cum_danh_tu_thi_viet_thanh_cau(khoang_trong, so_nguon, ra):
+    assert G7.cau_khoang_trong_g7(khoang_trong, so_nguon, "[2]") == ra
+
+
+# ───────────────────────── Tóm tắt và câu chữ của bản nộp ─────────────────────────
+@pytest.mark.parametrize("dong, ra", [
+    ("**Background:** Đã có hai thử nghiệm ở người lớn (doi:10.1234/abc.v1.55; doi:10.1234/abc.v2.7), và một ở trẻ em.",
+     "**Background:** Đã có hai thử nghiệm ở người lớn, và một ở trẻ em."),
+    ("**Background:** Một thử nghiệm (doi:10.1234/S01-67(20)30-5) cho kết quả khác.",
+     "**Background:** Một thử nghiệm cho kết quả khác."),
+    ("**Background:** Theo khảo sát trước (Nguyễn 2020, doi:10.1234/x.1).",
+     "**Background:** Theo khảo sát trước (Nguyễn 2020)."),
+    ("**Background:** Đã có hai khảo sát ([3]; https://doi.org/10.1234/x.1).", "**Background:** Đã có hai khảo sát."),
+    ("**Registration:** OSF, doi:10.1234/OSF.IO/ABC", "**Registration:** OSF, doi:10.1234/OSF.IO/ABC")])
+def test_tom_tat_ban_nop_khong_con_doi_tru_dong_dang_ky(dong, ra):
+    assert BN._bo_trich_dan_tom_tat([dong]) == [ra]
+
+
+@pytest.mark.parametrize("nhan, giu", [
+    ("Người mắc hen từ đủ 18 tuổi khám tại phòng khám; Đã uống đủ bốn tuần thuốc; Biết đọc", [0, 1]),
+    ("Từ đủ 18 tuổi trở lên; Đã uống đủ bốn tuần thuốc; Biết đọc", [1]),
+    ("Người từ 18 tuổi trở lên; Đã uống đủ bốn tuần thuốc; Biết đọc", [1])])
+def test_dong_doi_tuong_cua_tom_tat_luon_noi_quan_the(nhan, giu):
+    """Rút Tóm tắt từng chỉ giữ tiêu chí gần tên bài nhất, dòng Đối tượng không còn nói người tham gia là ai."""
+    chu = f"200 người được phân tích; tiêu chí nhận: {nhan}; tiêu chí loại: Có thai."
+    m = TL._manh_doi_tuong("phuong_phap", chu, "", "Mức đau sau khi đã uống đủ bốn tuần thuốc", "")
+    con = [x.chu for x in m if not x.bo and "người được phân tích" not in x.chu]
+    assert con == [TL.QD.ha_chu_dau(nhan.split("; ")[i]) for i in giu]
+
+
+@pytest.mark.parametrize("nhan", ["Từ đủ 18 tuổi trở lên", "Từ 18 tuổi trở lên", "Đủ 18 tuổi", "Tuổi ≥ 60"])
+def test_tu_du_bao_nhieu_tuoi_la_tieu_chi_tuoi(nhan):
+    m = TL._manh_doi_tuong("phuong_phap", f"tiêu chí nhận: {nhan}; Tăng huyết áp.", "", "", "")
+    assert [x.bo for x in m] == ["chu_dan", "tuoi", ""]
+
+
+def test_ty_le_khong_phai_cua_benh_thi_khong_goi_la_hien_mac():
+    van = "Công thức một tỷ lệ: tỷ lệ hiện mắc ước lượng p = 0,50.\nMục tiêu: tỷ lệ {}."
+    assert "một tỷ lệ: tỷ lệ ước tính p = 0,50" in BN._ty_le_dung_ten(van.format("uống đủ thuốc"))
+    assert BN._ty_le_dung_ten(van.format("hiện mắc hen")) == van.format("hiện mắc hen")
+
+
+def test_chu_dam_nhan_manh_giua_cau_khong_vao_ban_nop():
+    van = ("**Phân tích:** hồi quy **bậc thang**, báo **mỗi 5 năm**.\n- **Mục a:** chữ **đậm**\n"
+           "| **x** | a |\n**Bảng 1. Tên** (n = 5)")
+    assert BN._bo_dam_giua_cau(van) == ("**Phân tích:** hồi quy bậc thang, báo mỗi 5 năm.\n- **Mục a:** chữ đậm\n"
+                                        "| **x** | a |\n**Bảng 1. Tên** (n = 5)")
+
+
+@pytest.mark.parametrize("dong, ra", [
+    ("*Hướng thời gian:* thu thập tiến cứu.", "*Hướng thời gian:* Thu thập tiến cứu."),
+    ("**Mô hình thô:**  \nhồi quy tuyến tính.", "**Mô hình thô:**  \nHồi quy tuyến tính."),
+    ("**Từ khoá:** đau lưng; tuổi già", ""), ("*Hệ số:* β = 0,3", ""), ("*Thận:* eGFR giảm", ""),
+    ("*Ghi chú* chữ thường", "")])
+def test_loi_van_sau_nhan_mo_bang_chu_hoa(dong, ra):
+    assert BN._hoa_sau_nhan(dong) == (ra or dong)
+
+
+def test_ban_sach_di_qua_cac_buoc_don_chu(tmp_path, monkeypatch):
+    """Nối dây: các bước trên nằm trong đường dựng bản gửi tạp chí, không chỉ đúng khi gọi riêng."""
+    monkeypatch.setattr(G7, "nhan_bien_g7", lambda *_a: {})
+    monkeypatch.setattr(G7, "mat_na_g7", lambda *_a: {"quy_tac": {"trang_thai": "KHONG"}})
+    monkeypatch.setattr(BN, "_nhom_cua", lambda *_a: {})
+    van = ("## TIÊU ĐỀ\n\nMột bài\n\n## TÓM TẮT\n\n**Background:** Đã có khảo sát (doi:10.1234/x.1).\n\n"
+           "## II. PHƯƠNG PHÁP\n\n*Cỡ mẫu:* theo tỷ lệ hiện mắc ước lượng p = 0,50, dùng **một** công thức.\n\n"
+           "## III. KẾT QUẢ\n\nCó 12 người.\n")
+    sach, _ = BN.ban_sach(van, tmp_path, "X", the_le=False)
+    assert "Đã có khảo sát." in sach
+    assert "*Cỡ mẫu:* Theo tỷ lệ ước tính p = 0,50, dùng một công thức." in sach

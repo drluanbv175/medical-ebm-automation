@@ -8053,7 +8053,13 @@ def _cite_range(start: int, end: int) -> str:
 
 def cau_khoang_trong_g7(khoang_trong: str, so_nguon: int, trich_dan: str) -> str:
     """Câu mở §2 Giới thiệu, nói đúng lượng bằng chứng mà lượt tìm G0 đếm được (25/12/2026). Câu cũ viết sẵn «Mặc dù có bằng
-    chứng đáng kể trên thế giới» ở mọi bài, kể cả đề tài chỉ tìm được một tổng quan và đề tài không tìm được nguồn nào."""
+    chứng đáng kể trên thế giới» ở mọi bài, kể cả đề tài chỉ tìm được một tổng quan và đề tài không tìm được nguồn nào.
+    Lời khai chỉ là một cụm danh từ («Khoảng trống ở tuyến xã và về cách đo») thì thêm «vẫn còn» để thành câu
+    (27/12/2026)."""
+    cau_dau = re.sub(r"\([^()]*\)", "", re.split(r"\.(?:\s|$)", khoang_trong, maxsplit=1)[0])
+    if re.match(r"khoảng trống (?:ở|về|trong|tại)\b", khoang_trong, re.I) and not re.search(
+            r"\b(?:là|còn|vẫn|nằm|chưa|thiếu|gồm|có)\b", cau_dau):
+        khoang_trong = f"Vẫn còn {_ha_dau(khoang_trong)}"
     if so_nguon <= 0:
         return CTB.hoa_dau(khoang_trong)
     return (f"Mặc dù {'có bằng chứng đáng kể' if so_nguon >= 10 else 'đã có nghiên cứu'} trên thế giới{trich_dan}, "
@@ -8364,11 +8370,14 @@ def thoi_gian_thu_thap_g7(van: str, out_dir: Path) -> str:
 
 def bo_dau_vet_noi_bo_g7(van: str) -> str:
     """Bỏ dấu vết nội bộ khỏi bản thảo (22/12/2026, L29) — chỉ bỏ phần trỏ sổ/khoá máy, giữ nguyên nội dung khoa học. Phần
-    còn sót bị `g8_quality_gate.manuscript_residues` báo «chưa soạn» (G7-AUTO-05)."""
+    còn sót bị `g8_quality_gate.manuscript_residues` báo «chưa soạn» (G7-AUTO-05). Số bảng của đề cương còn lại trong câu
+    văn thì ghi rõ là của đề cương (27/12/2026)."""
     for mau, thay in _DAU_VET_NOI_BO:
         van = mau.sub(thay, van)
     # khối Kết quả mang tên biến ở dòng tiêu đề/bảng (cổng đối chiếu theo mã) — đã gọn ở `gan_ten_bien`
-    return "\n".join(d if d.startswith(("|", "**`", "!", "#")) else bo_ngoac_ten_may_g7(d) for d in van.split("\n"))
+    return "\n".join(d if d.startswith(("|", "**`", "!", "#")) else
+                     QDSK.NHAC_BANG_DE_CUONG.sub(QDSK.ghi_cua_de_cuong, bo_ngoac_ten_may_g7(d))
+                     for d in van.split("\n"))
 
 
 #: «…luận văn..», «…chẩn đoán.; MT2», «…làm UACR).).» — nối lời khai đã có dấu chấm vào khung câu (22/12/2026, L38)
@@ -10471,8 +10480,10 @@ def _sai_lech_chot_g7(meta: dict, g1: dict) -> str:
             continue
         sl, ch = _gia_tri_chot(x.get("sai_lech")).rstrip(". "), _gia_tri_chot(x.get("chieu")).rstrip(". ")
         if sl and ch:
-            phan.append(f"{sl} — {_ha_dau(ch)}".replace(" ⇒ ", ", do đó "))
-    return "; ".join(phan)
+            phan.append(CTB.hoa_dau(f"{sl} — {_ha_dau(ch)}".replace(" ⇒ ", ", do đó ")))
+    # 27/12/2026: mỗi mục một câu; nối bằng «; » thì lẫn với dấu chấm phẩy trong từng mục, người đọc không biết đâu là
+    # nguồn sai lệch kế tiếp
+    return ". ".join(phan)
 
 
 def _nguon_gon_g7(nguon: str, dai: int = 360) -> str:
@@ -11194,7 +11205,7 @@ _CO_BAN_DINH_TINH_G7 = (("central_phenomenon", "Hiện tượng trung tâm"), ("
 def _phu_luc_de_cuong_g7(cau: str) -> str:
     """Lời khai ở G1 dẫn «Phụ lục C» của ĐỀ CƯƠNG; chép sang bài báo mà không nói rõ thì người đọc tìm một phụ lục bài
     không có (24/12/2026)."""
-    return QDSK.NHAC_PHU_LUC.sub(r"\g<0> của đề cương", cau)
+    return QDSK.NHAC_PHU_LUC.sub(QDSK.ghi_cua_de_cuong, cau)
 
 
 def _phu_luc_phuong_phap_g7(van: str) -> str:
