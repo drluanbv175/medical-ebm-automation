@@ -193,6 +193,14 @@ agent. Đạt mức đó là agent G2 đã xong; báo «hồ sơ đã đủ đ�
 duyệt». Quyết định là văn bản của chính Hội đồng: khi có thật thì nhập số, ngày, phiên bản vào hệ. Chưa có quyết định thì
 chưa đụng tới người tham gia và dữ liệu thật; luật chuỗi khoá phía sau G2 giữ nguyên.
 
+**Mọi việc qua điều phối tổng** (bác sĩ 27/12/2026: «Tất cả vấn đề điều phối tổng thông qua và phải chịu trách nhiệm trước
+chủ nhiệm đề tài»). `dieu-phoi-gN` chịu trách nhiệm cổng mình trước điều phối tổng; `dieu-phoi-nghien-cuu` chịu trách nhiệm
+cả đề tài trước chủ nhiệm và là người duy nhất trình chủ nhiệm. Không agent cổng, phản biện hay plugin nào trình thẳng. Điều
+phối tổng chỉ thông qua khi TỰ ĐO thấy: cổng hết việc của agent (`trach-nhiem`), các cổng không lệch nhau
+(`nhat_quan_xuyen_cong.py`), bản kê nghề của cổng đủ dòng; điều chưa bảo đảm phải nêu ra, không giấu. Đo không được thì chưa
+thông qua. Sai sót lọt tới chủ nhiệm là trách nhiệm của điều phối tổng: mở CAPA, sửa tại nguồn, thêm chốt để không lặp lại.
+Thông qua của điều phối tổng không phải chữ ký và không thay quyết định của chủ nhiệm hay Hội đồng.
+
 **Trình bác sĩ khi nào:** chỉ khi đề cương (G0, G1), cỡ mẫu và bộ biến (G3) và hồ sơ nộp Hội đồng (G2) đều hết việc của
 agent. Khi đó trình MỘT gói, bác sĩ xác thực MỘT lần bằng nút «Xac Thuc Thong Qua» (`tools/ky_mot_lan.py`, repo gốc; chấm
 sống bốn cổng, còn `AGENT_CON_VIEC` thì không trình; nêu đầu ra nào chưa có phản biện còn hiệu lực). Không gửi bác sĩ danh
