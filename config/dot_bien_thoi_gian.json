@@ -135,6 +135,7 @@
   "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py::test_chenh_lech_khong_in_thanh_khong": 3.1,
   "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py::test_co_mau_neu_ty_le_bien_co": 3.0,
   "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py::test_cox_neu_ten_hai_nhom": 3.2,
+  "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py::test_hai_dau_cach_giua_cau_con_mot": 1.7,
   "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py::test_khoi_nguy_co_khong_ty_le_doc_duoc": 3.1,
   "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py::test_khong_phai_hai_nhom_thi_khong_doan": 3.1,
   "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py::test_moc_dinh_truoc_va_moc_nguyen": 3.1,
