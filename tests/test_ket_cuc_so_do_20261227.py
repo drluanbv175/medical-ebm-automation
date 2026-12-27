@@ -333,8 +333,8 @@ def test_ly_do_dai_khong_vao_ten_bang():
 
 # ───────────────────────── 8. theo dõi, mất theo dõi, phơi nhiễm ─────────────────────────
 HAI_LAN = ["Tuổi ≥ 60", "Có hai lần đo mật độ xương trên cùng một máy"]
-SAP_S6 = ("## §6 DỮ LIỆU THIẾU\n\n- **Chiến lược:** Gán đa trị  \n- **Biến:** `diem_sau`  \n\n"
-          "## §9 PHÂN TÍCH ĐỘ NHẠY\n\n- **Kịch bản:** ca đầy đủ  \n")
+SAP_S6 = ("### §6 DỮ LIỆU THIẾU\n\n- **Chiến lược:** Gán đa trị  \n- **Biến:** `diem_sau`  \n\n"
+          "### §9 PHÂN TÍCH ĐỘ NHẠY\n\n- **Kịch bản:** ca đầy đủ  \n")
 
 
 def _nguon(chon: list) -> SimpleNamespace:
@@ -346,7 +346,8 @@ def test_du_lan_do_la_tieu_chuan_chon_thi_khong_noi_du_lieu_thieu():
     cau = SDC.xu_ly_mat_theo_doi(_nguon(HAI_LAN))[0]
     assert "không vào mẫu" in cau and "dữ liệu thiếu" not in cau
     cau = SDC.xu_ly_mat_theo_doi(_nguon(["Tuổi ≥ 60", "Có ≥ 2 lần khám trong 12 tháng"]))[0]
-    assert "không vào mẫu" not in cau  # có mặt ở lần khám chưa phải đã có số đo
+    # có mặt ở lần khám chưa phải đã có số đo: kết cục thiếu vẫn theo kế hoạch gán đa trị của SAP
+    assert "không vào mẫu" not in cau and "xử lý như dữ liệu thiếu theo kế hoạch ở trên (gán đa trị)" in cau
 
 
 def test_bai_thuan_tap_noi_cach_xu_ly_mat_theo_doi(tmp_path):

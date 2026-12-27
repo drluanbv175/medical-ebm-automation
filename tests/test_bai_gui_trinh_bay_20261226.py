@@ -235,6 +235,12 @@ def test_bang_mot_trung_binh_moi_nguoi_cung_so_chu_so_le():
     so = re.findall(r"\| (−?[\d,]+) \| (−?[\d,]+) đến (−?[\d,]+) \|", ra)
     # 27/12/2026: hiệu số giữ hai chữ số lẻ tới 100, nên cả hai người cùng hai chữ số (trước đó cùng một)
     assert len(so) == 2 and {len(x.split(",")[1]) for r in so for x in r} == {2}, ra
+    # một người có hiệu từ 100 trở lên (một chữ số lẻ) thì người còn lại theo cùng số chữ số
+    ra = "\n".join(BN._tron_so([
+        "## III. KẾT QUẢ", "", "| Người | Số chu kỳ | Trung bình | KTC 95% | Kết luận |", "|---|---|---|---|---|",
+        "| R0003 | 3 | 112,3333 | −15,7456 đến 240,4123 | chứa 0 |",
+        "| R0008 | 3 | 3,0000 | −1,9012 đến 7,9012 | chứa 0 |"]))
+    assert "| 112,3 | −15,7 đến 240,4 |" in ra and "| 3,0 | −1,9 đến 7,9 |" in ra, ra
 
 
 def test_bang_nhieu_bien_van_lam_tron_theo_tung_hang():
