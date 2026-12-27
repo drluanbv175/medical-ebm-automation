@@ -69,3 +69,15 @@ def test_khong_con_cau_cua_thu_nghiem_sau_thang(kb):
     con = [s for s in _chuoi({k: v for k, v in kb.items() if k != "topic"})
            if ("tháng 6" in s or " 6 tháng" in s) and "INTERACT" not in s]
     assert not con, con
+
+
+def test_ket_cuc_phu_co_phan_tich_khi_phan_tich_chinh_la_cox(kb):
+    """Lượt trọn vòng đầu dừng ở G6: SAP §2 khai kết cục phụ mà bộ dựng đặc tả chỉ nhận phân tích chính có `outcome`."""
+    chinh = next(a for a in kb["ho_so_tron_vong"]["g6"] if a["vai"] == "chinh")
+    ts = {**chinh["tham_so"], "n_imputations": 20}
+    dong = "- **Kết cục phụ 1:** Tỷ lệ kiểm soát huyết áp tại tháng 12. Biến `kiem_soat_t12`; phân tích: tỷ số nguy cơ"
+    ra = TV.TronVong._dac_ta_ket_cuc_phu(ts, [{**chinh, "tham_so": ts}], dong, kb["bien_so"])
+    assert [(x["id"], x["vai"], x["sap_neo"]) for x in ra] == [
+        ("KP_kiem_soat_t12", "phu", "Tỷ lệ kiểm soát huyết áp tại tháng 12")]
+    assert ra[0]["tham_so"] == {"outcome": "kiem_soat_t12", "outcome_type": "binary", "group": "nhom",
+                                "covariates": ["tuoi", "gioi"], "hiep_bien_phan_loai": ["gioi"], "n_imputations": 20}

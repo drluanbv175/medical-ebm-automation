@@ -3137,11 +3137,12 @@ class TronVong:
                             bien_so: Mapping[str, Any]) -> List[Dict[str, Any]]:
         """Phân tích vai «phu» cho mỗi kết cục phụ SAP §2 gọi tên biến mà `ds` chưa tính (23/12/2026): cùng phép so
         sánh, hiệp biến, cụm và bộ lọc của phân tích chính. `sap` là hợp đồng SAP hoặc văn bản §2. Phân tích chính không
-        thuộc loại so sánh hai nhóm thường, hoặc kiểu biến chưa có mô hình tương ứng ⇒ không tự thêm: `kiem_dac_ta` báo
-        thiếu, người soạn đặc tả khai."""
+        so sánh hai nhóm bằng mô hình thường hoặc Cox, hoặc kiểu biến chưa có mô hình tương ứng ⇒ không tự thêm:
+        `kiem_dac_ta` báo thiếu, người soạn đặc tả khai."""
         import hop_dong_sap as HD  # noqa: PLC0415
 
-        if not (ts_chinh.get("outcome") and ts_chinh.get("group")) or ts_chinh.get("loai_dac_thu"):
+        co_ket_cuc = ts_chinh.get("outcome") or (ts_chinh.get("time") and ts_chinh.get("event"))
+        if not (co_ket_cuc and ts_chinh.get("group")) or ts_chinh.get("loai_dac_thu"):
             return []
         khai = {str(b[0]) for b in bien_so.get("bo_bien") or ()}
         kieu = {str(d[3]): str(d[4]) for d in bien_so.get("ma_tran") or ()}
