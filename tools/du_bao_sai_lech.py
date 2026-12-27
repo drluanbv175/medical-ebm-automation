@@ -69,8 +69,15 @@ KHONG_AP_DUNG = "KHONG_AP_DUNG"
 
 # Chiều dự báo (chỉ đọc từ lập luận của đề cương — Jurek 2005)
 PHONG_DAI, THU_NHO, VE_NULL, CHUA_RO, CHUA_DU_BAO = "PHONG_DAI", "THU_NHO", "VE_NULL", "CHUA_RO", "CHUA_DU_BAO"
-_CHIEU = ((VE_NULL, re.compile(r"về\s+phía\s+không|về\s+(?:giá\s+trị\s+)?null|towards?\s+the\s+null|làm\s+yếu|"
-                               r"giảm\s+độ\s+mạnh", re.I)),
+#: Cụm «về phía giá trị không» — MỘT mẫu cho mọi luật đọc chiều sai lệch (tệp này, bản diễn giải, STROBE mục 19 ở K17
+#: và K18, TN-TT-06). 27/12/2026 (hai đề tài diễn tập có kết cục là số đo): bốn luật viết bốn mẫu và không luật nào nhận
+#: «kéo hiệu số về phía 0», «kéo tỷ số chênh về phía 1» ⇒ câu nêu đúng chiều bị báo thiếu, bảng dự báo ghi «chưa rõ
+#: chiều». Giá trị không của hiệu số là 0, của tỷ số là 1. Số lớn hơn («về phía 10», «về phía 1,5») không phải giá trị
+#: không; «kéo dài … về …» không phải động từ kéo.
+_SO_KHONG = r"(?:không|null|[01](?![\d.,]*\d))"
+VE_GIA_TRI_KHONG = (rf"về\s+phía\s+(?:giá\s+trị\s+)?{_SO_KHONG}|về\s+(?:giá\s+trị\s+)?null|"
+                    rf"(?:hướng|kéo\s+(?!dài)[^.|\n]{{0,60}}?)\s*về\s+(?:giá\s+trị\s+)?{_SO_KHONG}")
+_CHIEU = ((VE_NULL, re.compile(VE_GIA_TRI_KHONG + r"|towards?\s+the\s+null|làm\s+yếu|giảm\s+độ\s+mạnh", re.I)),
           (PHONG_DAI, re.compile(r"ước\s+(?:lượng|tính)\s+cao|cao\s+hơn\s+thực\s+tế|phóng\s+đại|overestimat|"
                                  r"dồn\s+về\s+mức\s+cao|thổi\s+phồng", re.I)),
           (THU_NHO, re.compile(r"ước\s+(?:lượng|tính)\s+thấp|thấp\s+hơn\s+thực\s+tế|underestimat|bỏ\s+sót", re.I)))

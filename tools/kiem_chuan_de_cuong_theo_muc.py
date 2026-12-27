@@ -70,6 +70,7 @@ if str(BASE / "tools") not in sys.path:
     sys.path.insert(0, str(BASE / "tools"))
 
 import chuan_bao_cao_items as CBC  # noqa: E402
+import du_bao_sai_lech as DBSL  # noqa: E402 — một mẫu «về phía giá trị không» cho mọi luật đọc chiều sai lệch
 import skill_standards as S  # noqa: E402
 
 _C = re.IGNORECASE | re.MULTILINE
@@ -279,7 +280,10 @@ DU_LIEU_THUONG_QUY = (r"\bHIS\b|bệnh án điện tử|hồ sơ bệnh án|ph�
 KHAO_SAT = (r"tự điền|phát phiếu|phiếu khảo sát|bảng hỏi|thu thập (số liệu )?bằng bộ câu hỏi|"
             r"phỏng vấn (trực tiếp )?(người bệnh|đối tượng|bệnh nhân|người tham gia)")
 CHON_TU_CSDL = (r"\bICD|khung mẫu.{0,120}(eHospital|\bHIS\b|phần mềm|cơ sở dữ liệu)|"
-                r"(danh sách|quần thể).{0,60}(lấy|trích|lọc) (từ|trên) (eHospital|\bHIS\b|phần mềm|cơ sở dữ liệu)")
+                r"(danh sách|quần thể).{0,60}(lấy|trích|lọc) (từ|trên) (eHospital|\bHIS\b|phần mềm|cơ sở dữ liệu)|"
+                # 27/12/2026: «Trích toàn bộ hồ sơ đủ tiêu chuẩn từ cơ sở dữ liệu ngoại trú» là chọn từ cơ sở dữ liệu
+                r"(trích|lấy|lọc|chọn) (toàn bộ|mọi|tất cả|các)?\s?(hồ sơ|bệnh án).{0,60}(từ|trên|trong) "
+                r"(eHospital|\bHIS\b|phần mềm|cơ sở dữ liệu)")
 MA_CHUAN = r"\bICD|mã ATC|mã (bệnh|thuốc|xét nghiệm)"
 CONG_CU_DO = (r"\bCVI\b|giá trị nội dung|phỏng vấn nhận thức|phân tích nhân tố|Cronbach|độ tin cậy (nội tại|lặp lại)"
               r"|thích ứng (văn hoá|văn hóa|xuyên)")
@@ -562,8 +566,8 @@ _STROBE_TIEU_CHI: Dict[Tuple[str, str], tuple] = {
                                                          # 06/12/2026 (trọn vòng `cohort_quasi`): «kéo ước lượng về
                                                          # phía không» — sai lệch về phía giá trị không (toward the
                                                          # null) là chiều tác động
-                                                         r"về phía (không|giá trị không|null)|"
-                                                         r"chiều|(cả )?hai hướng|hướng về")), None, "", True),
+                                                         + DBSL.VE_GIA_TRI_KHONG +
+                                                         r"|chiều|(cả )?hai hướng|hướng về")), None, "", True),
     ("20", "chung"): ((), "bao_cao", "Diễn giải thận trọng khi viết bài báo.", ()),
     ("21", "chung"): (("han_che", "ban_luan"), "ke_hoach", "Bàn phạm vi suy rộng (giá trị ngoại) của kết quả.",
                       (_y("suy rộng/giá trị ngoại", r"suy rộng|khái quát|giá trị ngoại|tính đại diện|áp dụng cho",

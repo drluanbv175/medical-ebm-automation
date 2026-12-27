@@ -88,7 +88,7 @@ def doc_bang_uoc_luong(dong: Sequence[Dict[str, str]], do: str) -> Dict[str, Any
 
 def _chu_uoc_luong(e: Dict[str, Any], ngon_ngu: str, do: str = "") -> str:
     """«1,52 [1,18; 1,95]; p = 0,001», làm tròn như bản nộp (`BC.bo_ba`)."""
-    u, lo, hi = BC.bo_ba(e["u"], e["lo"], e["hi"], ngon_ngu, ty_le=do == "RD")
+    u, lo, hi = BC.bo_ba(e["u"], e["lo"], e["hi"], ngon_ngu, ty_le=do == "RD", hieu=do in ("B", "β", "MD"))
     chu = f"{u} [{lo}; {hi}]"
     return chu + (f"; {BC.p_chu(e['p'], ngon_ngu)}" if e.get("p") is not None else "")
 

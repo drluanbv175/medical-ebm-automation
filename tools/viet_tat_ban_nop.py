@@ -188,12 +188,19 @@ def thu_lai(chu: str, td: Mapping[str, str] = NGHIA) -> str:
 
 
 # ───────────────────────────── bảng ─────────────────────────────
+#: cột hệ số của mô hình tuyến tính. β không vào `NGHIA`: ở bài PLS-SEM hay ngẫu nhiên Mendel nó là thứ khác
+#: chỉ bảng hệ số của mô hình (cột đầu «Biến»); bảng đường dẫn của mô hình cấu trúc cũng có cột β nhưng nghĩa khác
+_COT_BETA = re.compile(r"^\|\s*Biến\s*\|(?:\s*Mức nêu trước[^|\n]*\|\s*Mức nêu sau[^|\n]*\|)?\s*β\s*\|", re.M)
+GIAI_BETA = ("β: hệ số hồi quy, tức chênh lệch trung bình của kết cục giữa hai mức (biến phân loại) hoặc khi biến tăng "
+             "một đơn vị (biến định lượng)")
+
+
 def _dong_chu_giai(bang: str, td: Mapping[str, str]) -> str:
     """«KTC: khoảng tin cậy; …» cho chữ viết tắt trong `bang` mà chỗ đó chưa tự nêu nghĩa («Tỷ số chênh (OR) thô»)."""
     bang = _CHE.sub(" ", bang)
     co = sorted((k for k, v in td.items() if v and v != "-" and _mau(k).search(bang)
                  and f"{v} ({k})".casefold() not in bang.casefold()), key=str.casefold)
-    return "; ".join(f"{k}: {td[k]}" for k in co)
+    return "; ".join([*(f"{k}: {td[k]}" for k in co), *([GIAI_BETA] if _COT_BETA.search(bang) else [])])
 
 
 def chu_giai_bang(chinh: str, bo_sung: str, td: Mapping[str, str]) -> Tuple[str, str]:

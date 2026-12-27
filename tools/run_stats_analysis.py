@@ -1762,6 +1762,8 @@ def chan_doan_tuyen_tinh(model, y: pd.Series, X: pd.DataFrame, co_cum: bool) -> 
       thông tin (suy luận OLS vững với lệch chuẩn khi n lớn), không phải tiêu chí chặn.
     • HC3 (Long & Ervin 2000, Am Stat 54:217–224): β, KTC 95%, p với sai số vững — cách xử lý định sẵn khi Breusch–Pagan
       bác bỏ. Có hiệu chỉnh cụm ⇒ sai số sandwich theo cụm vốn vững với phương sai không đều ⇒ không tính thêm HC3.
+    • Dạng tuyến tính — RESET (Ramsey 1969, bình phương trị dự đoán, 27/12/2026): chỉ ghi thông tin. Có hiệu chỉnh cụm
+      ⇒ không tính, vì phép kiểm coi mọi quan sát là độc lập nên p nhỏ giả.
     Lỗi tính toán ⇒ ghi {"loi": …}, không bịa thống kê."""
     gd: dict = {}
     try:
@@ -1783,6 +1785,13 @@ def chan_doan_tuyen_tinh(model, y: pd.Series, X: pd.DataFrame, co_cum: bool) -> 
     if co_cum:
         gd["sai_so_vung"] = "sandwich theo cụm (vững với phương sai không đều)"
         return gd
+    try:  # 27/12/2026: dạng tuyến tính, RESET của Ramsey 1969 (bình phương trị dự đoán); chỉ ghi thông tin
+        from statsmodels.stats.diagnostic import linear_reset  # noqa: PLC0415
+
+        p_r = linear_reset(sm.OLS(y, X).fit(), power=2, use_f=True).pvalue
+        gd["dang_tuyen_tinh"] = {"phuong_phap": "RESET", "p": round(float(p_r), 4)}
+    except Exception as exc:  # noqa: BLE001
+        gd["dang_tuyen_tinh"] = {"loi": f"{type(exc).__name__}: {exc}"}
     try:
         m3 = sm.OLS(y, X).fit(cov_type="HC3")
         c3 = m3.conf_int()
@@ -6278,6 +6287,15 @@ def main():
             cum_rieng=bool(summary["dac_ta_phan_tich"].get("cum_thieu_ma")))
         (prefix.parent / f"{args.gate}_survival_syntax.R").write_text(r_script_surv, encoding="utf-8", newline="\n")
         print("✓ Script R (sống còn) tái lặp đã tạo")
+
+    # 27/12/2026: đa cộng tuyến của mô hình hiệu chỉnh (SAP khuôn: «VIF < 5 cho mọi biến»)
+    if args.group and covariates_mh and any(isinstance(summary.get(k), dict) for k in (
+            "multivariate", "poisson_pr", "ordinal", "survival")):
+        gia = {c: b["ten"] for c, b in bien_gia_mh.items()}
+        vif = DV.da_cong_tuyen(df, [*_cot_nhom(args.group, nhom_gia), *covariates_mh],
+                               [c for c in (args.outcome, args.time, args.event) if c], gia, bo_ghep)
+        if vif:
+            summary["da_cong_tuyen"] = vif
 
     # 8. JSON summary (cho agent)
     json_path = prefix.parent / f"{args.gate}_analysis_summary.json"

@@ -2378,6 +2378,8 @@ def _word_lac_hau(out_dir: Path, study: str, text: str) -> str:
     if khop is None:
         return ""
     if khop:
+        if hinh := BN.hinh_khong_vao_word(out_dir, study):
+            return f"{len(hinh)} hình không vào được bản Word, chỗ đó còn là chữ; dòng đầu: «{hinh[0][:120]}»"
         con = BN.chu_cua_he_ban_nop(out_dir, study)
         if con is None:
             return "chưa soát được chữ nội bộ của hệ trong bản nộp (dựng bản sạch lỗi)"

@@ -1,0 +1,373 @@
+{
+ "ghi_chu": "Kết cục chính là số đo: các lỗi lộ ra khi hai kịch bản mới chạy trọn vòng (tests/test_ket_cuc_so_do_20261227.py)",
+ "dot_bien": [
+  {
+   "ma": "SD1-SO-KHONG",
+   "chot": "«về phía 0», «về phía 1» không được nhận là chiều sai lệch",
+   "tep": "tools/du_bao_sai_lech.py",
+   "cu": "_SO_KHONG = r\"(?:không|null|[01](?![\\d.,]*\\d))\"",
+   "moi": "_SO_KHONG = r\"(?:không|null)\"",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_mot_mau_ve_gia_tri_khong"
+  },
+  {
+   "ma": "SD1-SO-LON-HON",
+   "chot": "«về phía 10» bị tính là về phía giá trị không",
+   "tep": "tools/du_bao_sai_lech.py",
+   "cu": "_SO_KHONG = r\"(?:không|null|[01](?![\\d.,]*\\d))\"",
+   "moi": "_SO_KHONG = r\"(?:không|null|[01])\"",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_mot_mau_ve_gia_tri_khong"
+  },
+  {
+   "ma": "SD1-DIEN-GIAI",
+   "chot": "luật đọc bản diễn giải không dùng mẫu chung",
+   "tep": "tools/dien_giai_ket_qua.py",
+   "cu": "    + DBSL.VE_GIA_TRI_KHONG + r\"|về\\s+phía\\s+giả\\s+thuyết\\s+không|\"",
+   "moi": "    r\"về\\s+phía\\s+giả\\s+thuyết\\s+không|\"",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_moi_luat_doc_chieu_sai_lech_dung_chung_mau"
+  },
+  {
+   "ma": "SD1-K17",
+   "chot": "STROBE mục 19 không dùng mẫu chung",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "                                                         + DBSL.VE_GIA_TRI_KHONG +\n                                                         r\"|chiều|(cả )?hai hướng|hướng về\")), None, \"\", True),",
+   "moi": "                                                         r\"chiều|(cả )?hai hướng|hướng về\")), None, \"\", True),",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_moi_luat_doc_chieu_sai_lech_dung_chung_mau"
+  },
+  {
+   "ma": "SD1-NGUYEN-TAC",
+   "chot": "nguyên tắc TN-TT-06 không dùng mẫu chung",
+   "tep": "tools/tam_nguyen_tac_de_cuong.py",
+   "cu": "    r\"phóng đại|\" + DBSL.VE_GIA_TRI_KHONG + r\"|lệch về phía|\"",
+   "moi": "    r\"phóng đại|lệch về phía|\"",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_moi_luat_doc_chieu_sai_lech_dung_chung_mau"
+  },
+  {
+   "ma": "SD2-XU-LY-HC3",
+   "chot": "SAP không nêu cách xử lý khi phương sai không đều vẫn được coi là đủ",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    dat = bool(set(gd[\"xu_ly\"]) & set(nhan))",
+   "moi": "    dat = True",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_thieu_cach_xu_ly_gia_dinh"
+  },
+  {
+   "ma": "SD2-COX-PHAN-TANG",
+   "chot": "Cox chỉ khai phân tầng được coi là xử lý được biến nhóm",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "        dat = dat and bool({\"tt\", \"rmst\"} & set(HD.cach_cox_sap(gd[\"nguyen_van\"])))",
+   "moi": "        dat = dat",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_thieu_cach_xu_ly_gia_dinh"
+  },
+  {
+   "ma": "SD2-PHAM-VI",
+   "chot": "luật giả định áp cho cả thiết kế ngoài phạm vi",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if str(design_code or \"\").strip().lower() not in (\"rct\", \"cohort\", \"cross_sectional\"):\n        return None\n    import bien_the_thiet_ke as BT  # noqa: PLC0415\n\n    if BT.phuong_phap_sap4(meta):",
+   "moi": "    import bien_the_thiet_ke as BT  # noqa: PLC0415\n\n    if BT.phuong_phap_sap4(meta):",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_ho_mo_hinh_can_khai_cach_xu_ly"
+  },
+  {
+   "ma": "SD2-KHUON-GOI-Y",
+   "chot": "khuôn SAP không đưa lời gợi ý bộ máy chạy được",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "            f\"{GIA_DINH_THEO_HO[ho][1]}]  \")",
+   "moi": "            f\"kiểm định phù hợp]  \")",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_loi_goi_y_cua_khuon_tu_no_dat_luat"
+  },
+  {
+   "ma": "SD2-CHUNG-CHI",
+   "chot": "chứng chỉ khoá bỏ trống quần thể phân tích đã chốt ở §4",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "    if qt_cau:\n        sap = sap.replace(",
+   "moi": "    if False:\n        sap = sap.replace(",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_chung_chi_khoa_chep_quan_the_phan_tich_da_chot"
+  },
+  {
+   "ma": "SD3-WORD",
+   "chot": "bộ dựng Word bỏ hình có ngoặc vuông trong tên",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "_ANH_RE = re.compile(r\"^!\\[(.*)\\]\\(([^()\\s]+)\\)\\s*$\")",
+   "moi": "_ANH_RE = re.compile(r\"^!\\[([^\\]]*)\\]\\(([^()\\s]+)\\)\\s*$\")",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_moi_bo_doc_nhan_hinh_co_ngoac_vuong_trong_ten"
+  },
+  {
+   "ma": "SD3-SLIDE",
+   "chot": "bộ dựng bài bảo vệ bỏ hình có ngoặc vuông trong tên",
+   "tep": "tools/goi_bao_ve_hoi_dong.py",
+   "cu": "_HINH_RE = re.compile(r\"^!\\[.*\\]\\(([^()]+)\\)\\s*$\")",
+   "moi": "_HINH_RE = re.compile(r\"^!\\[[^\\]]*\\]\\(([^()]+)\\)\\s*$\")",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_moi_bo_doc_nhan_hinh_co_ngoac_vuong_trong_ten"
+  },
+  {
+   "ma": "SD3-SO-DOC",
+   "chot": "sổ đọc bỏ hình có ngoặc vuông trong tên",
+   "tep": "tools/so_doc_de_cuong.py",
+   "cu": "_ANH = re.compile(r\"^\\s*!\\[(.*)\\]\\(([^()\\s]+)\\)\")",
+   "moi": "_ANH = re.compile(r\"^\\s*!\\[([^\\]]*)\\]\\(([^()\\s]+)\\)\")",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_moi_bo_doc_nhan_hinh_co_ngoac_vuong_trong_ten"
+  },
+  {
+   "ma": "SD3-SOAT-HINH",
+   "chot": "không thấy hình còn là chữ trong tệp Word",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "            if _HINH_THANH_CHU.search(chu):",
+   "moi": "            if False:",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_cong_g7_thay_hinh_con_la_chu_trong_word"
+  },
+  {
+   "ma": "SD3-CONG-G7",
+   "chot": "cổng G7 không gọi phép soát hình trong Word",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "        if hinh := BN.hinh_khong_vao_word(out_dir, study):",
+   "moi": "        if hinh := []:",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_cong_g7_goi_phep_soat_hinh"
+  },
+  {
+   "ma": "SD4-DEU-CHUA",
+   "chot": "không báo khi mọi khoảng tin cậy đều chứa giá trị không",
+   "tep": "tools/so_sanh_phan_nhom.py",
+   "cu": "    return ra | ({\"deu_chua\": True} if phia == {0} else {})",
+   "moi": "    return ra",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_deu_chua_chi_khi_moi_khoang_chua_gia_tri_khong"
+  },
+  {
+   "ma": "SD4-CAU",
+   "chot": "câu vẫn nói «cùng phía» khi không khoảng nào nằm về một phía",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "nghia = f\"chứa {khong}, như phân tích chính\" if dc.get(\"deu_chua\") else",
+   "moi": "nghia = f\"chứa {khong}, như phân tích chính\" if False else",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_cau_do_nhay_noi_dung_nghia"
+  },
+  {
+   "ma": "SD5-HAI-NHOM",
+   "chot": "độ dốc theo biến định lượng bị gọi là hiệu số giữa hai nhóm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    return not dt.get(\"don_vi_phoi_nhiem\") and (dt.get(\"so_muc_nhom\") == 2 or dt.get(\"kieu_nhom\") == \"phan_loai\")",
+   "moi": "    return True",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_so_sanh_hai_nhom_hay_do_doc"
+  },
+  {
+   "ma": "SD5-BANG-CHINH",
+   "chot": "bảng phân tích chính vẫn ghi cột β",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        bang[0] = bang[0].replace(\"| β |\", f\"| {ten_he_so_g7(tt)} |\", 1)",
+   "moi": "        pass",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_bang_phan_tich_chinh_goi_hieu_so_trung_binh"
+  },
+  {
+   "ma": "SD5-PHAN-NHOM",
+   "chot": "câu so sánh phân nhóm vẫn gọi β",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "            do = ten_he_so_g7(tts[0], True) if len({so_sanh_hai_nhom_g7(t) for t in tts}) == 1 else do",
+   "moi": "            pass",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_do_nhay_va_phan_nhom_goi_dung_ten"
+  },
+  {
+   "ma": "SD5-DO-NHAY",
+   "chot": "câu độ nhạy vẫn gọi β",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if do == \"β\" and r.get(\"mo_hinh\") in (\"Hiệu chỉnh\", \"Thô\"):",
+   "moi": "        if False:",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_do_nhay_va_phan_nhom_goi_dung_ten"
+  },
+  {
+   "ma": "SD5-PHU-THO",
+   "chot": "kết cục phụ không hiệu chỉnh bị ghi là đã hiệu chỉnh",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "(\"\" if r.get(\"chi_bien_nhom\") else \" hiệu chỉnh\")",
+   "moi": "\" hiệu chỉnh\"",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_ket_cuc_phu_tach_co_va_khong_hieu_chinh"
+  },
+  {
+   "ma": "SD5-GIAI-BETA",
+   "chot": "bảng hệ số không giải nghĩa β",
+   "tep": "tools/viet_tat_ban_nop.py",
+   "cu": "*([GIAI_BETA] if _COT_BETA.search(bang) else [])",
+   "moi": "*[]",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_bang_he_so_co_chu_giai_beta"
+  },
+  {
+   "ma": "SD5-BANG-DUONG-DAN",
+   "chot": "bảng đường dẫn của mô hình cấu trúc bị giải nghĩa β sai",
+   "tep": "tools/viet_tat_ban_nop.py",
+   "cu": "_COT_BETA = re.compile(r\"^\\|\\s*Biến\\s*\\|",
+   "moi": "_COT_BETA = re.compile(r\"^\\|[^|\\n]*\\|",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_bang_he_so_co_chu_giai_beta"
+  },
+  {
+   "ma": "SD6-NGUONG-TRAM",
+   "chot": "hiệu số từ 10 trở lên chỉ còn một chữ số lẻ",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "(100 if hieu else 10)",
+   "moi": "10",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_bang_va_hinh_cung_luat_lam_tron_hieu_so"
+  },
+  {
+   "ma": "SD6-MOC-MOT",
+   "chot": "hiệu số bị giữ thêm chữ số lẻ để tránh chạm 1",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "((Decimal(0),) if hieu else (Decimal(0), Decimal(1)))",
+   "moi": "(Decimal(0), Decimal(1))",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_bang_va_hinh_cung_luat_lam_tron_hieu_so"
+  },
+  {
+   "ma": "SD6-TY-SO-CHEN",
+   "chot": "tỷ số đứng sau chữ «hiệu số» bị làm tròn như hiệu số",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "(?!\\b(?:OR|RR|PR|HR|SHR|IRR)\\b|[Tt]ỷ số)",
+   "moi": "",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_hieu_so_giu_hai_chu_so_le_toi_mot_tram"
+  },
+  {
+   "ma": "SD6-HINH",
+   "chot": "hình rừng làm tròn hiệu số khác bảng",
+   "tep": "tools/bieu_do_hoi_quy.py",
+   "cu": "hieu=do in (\"B\", \"β\", \"MD\"))",
+   "moi": "hieu=False)",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_bang_va_hinh_cung_luat_lam_tron_hieu_so"
+  },
+  {
+   "ma": "SD6-HINH-GOP",
+   "chot": "hình gộp làm tròn hiệu số trung bình khác bảng",
+   "tep": "tools/bieu_do_gop.py",
+   "cu": "hieu=do == \"MD\")",
+   "moi": "hieu=False)",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_bang_va_hinh_cung_luat_lam_tron_hieu_so"
+  },
+  {
+   "ma": "SD7-LY-DO",
+   "chot": "lý do dài của định nghĩa thay thế tràn vào tên bảng",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "(?:, hiệu ứng trên mỗi [^—\\n]*?)?)( — .+)\")",
+   "moi": ")( — .+)\")",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_ly_do_dai_khong_vao_ten_bang"
+  },
+  {
+   "ma": "SD8-DU-LAN-DO",
+   "chot": "người thiếu lần đo sau bị nói là xử lý như dữ liệu thiếu",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    s6 = muc.get(6, []) if not du_lan_do else []",
+   "moi": "    s6 = muc.get(6, [])",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_du_lan_do_la_tieu_chuan_chon_thi_khong_noi_du_lieu_thieu"
+  },
+  {
+   "ma": "SD8-O-CHO",
+   "chot": "ô còn chờ của đề cương lọt vào bài",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    return \"\" if SDC.CHAM in cau else cau.replace(",
+   "moi": "    return cau.replace(",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_bai_thuan_tap_noi_cach_xu_ly_mat_theo_doi"
+  },
+  {
+   "ma": "SD8-DINH-NGHIA",
+   "chot": "bài không in định nghĩa phơi nhiễm đã chốt",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if _ha_dau(phoi).casefold() != str(pn[0].get(\"khai_niem\") or \"\").strip().casefold():",
+   "moi": "        if False:",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_phoi_nhiem_co_dinh_nghia_va_nhom_so_sanh"
+  },
+  {
+   "ma": "SD8-NHOM-SO-SANH",
+   "chot": "bài không nói so với ai",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if so_voi := _gia_tri_chot(g1.get(\"comparator\")):",
+   "moi": "        if so_voi := \"\":",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_phoi_nhiem_co_dinh_nghia_va_nhom_so_sanh"
+  },
+  {
+   "ma": "SD8-CACH-THEO-DOI",
+   "chot": "bài thuần tập không in cách theo dõi",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if not theo_doi and GC.resolve_design_code(Path(out_dir))[0] == \"cohort\":",
+   "moi": "    if False:",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_phoi_nhiem_co_dinh_nghia_va_nhom_so_sanh"
+  },
+  {
+   "ma": "SD8-CSDL",
+   "chot": "trích hồ sơ từ cơ sở dữ liệu không được coi là chọn từ cơ sở dữ liệu",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "                r\"(trích|lấy|lọc|chọn) (toàn bộ|mọi|tất cả|các)?\\s?(hồ sơ|bệnh án).{0,60}(từ|trên|trong) \"\n                r\"(eHospital|\\bHIS\\b|phần mềm|cơ sở dữ liệu)\")",
+   "moi": "                r\"khongbaogiokhop\")",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_chon_mau_tu_co_so_du_lieu"
+  },
+  {
+   "ma": "SD9-CAU-KET-QUA",
+   "chot": "Kết quả im lặng về phép kiểm giả định",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    s3 += _dong_bien_dieu_chinh(tt_bang) + _dong_kiem_gia_dinh_g7(tt, chinh, sap)",
+   "moi": "    s3 += _dong_bien_dieu_chinh(tt_bang)",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_ket_qua_dung_tu_g6_co_cau_kiem_gia_dinh"
+  },
+  {
+   "ma": "SD9-HC3",
+   "chot": "phương sai thay đổi mà không đưa khoảng tin cậy vững",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "                f\", nên đọc thêm khoảng tin cậy theo sai số chuẩn vững HC3: {vung}\" if vung else",
+   "moi": "                \"\" if vung else",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_ket_qua_noi_ca_khi_gia_dinh_bi_vi_pham"
+  },
+  {
+   "ma": "SD9-VIF-NGUONG",
+   "chot": "VIF vượt ngưỡng định trước vẫn báo dưới ngưỡng",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "dưới ngưỡng định trước\" if vif[\"vif\"] < nguong else",
+   "moi": "dưới ngưỡng định trước\" if True else",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_ket_qua_noi_ca_khi_gia_dinh_bi_vi_pham"
+  },
+  {
+   "ma": "SD9-GVIF",
+   "chot": "biến nhiều mức không quy về cùng thang với VIF",
+   "tep": "tools/dau_vao_mo_hinh.py",
+   "cu": "np.exp(log_gvif / len(a))",
+   "moi": "np.exp(log_gvif)",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_gvif_quy_ve_cung_thang_voi_vif"
+  },
+  {
+   "ma": "SD9-GHEP",
+   "chot": "ghép cặp vẫn tính đa cộng tuyến trên khác biệt giữa các bộ",
+   "tep": "tools/dau_vao_mo_hinh.py",
+   "cu": "        X = X - X.groupby(du[bo_ghep]).transform(\"mean\")",
+   "moi": "        pass",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_vif_ghep_cap_tinh_tren_khac_biet_trong_bo"
+  },
+  {
+   "ma": "SD9-RESET",
+   "chot": "quan hệ cong không bị phát hiện",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "        p_r = linear_reset(sm.OLS(y, X).fit(), power=2, use_f=True).pvalue",
+   "moi": "        p_r = 1.0",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_reset_bat_quan_he_cong"
+  },
+  {
+   "ma": "SD0-HIEU",
+   "chot": "bộ sinh số đo không đưa hiệu số đã khai vào kết cục",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "float(kq[\"hieu\"]) * (1 if r[pn] else 0)",
+   "moi": "0.0",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_bo_sinh_so_do_tra_dung_mo_hinh_da_khai"
+  },
+  {
+   "ma": "SD0-MAT-DAU",
+   "chot": "người mất dấu vẫn có số đo",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "            if not r[md[\"co\"]]:\n                r[kq[\"cot\"]] = None",
+   "moi": "            if False:\n                r[kq[\"cot\"]] = None",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_bo_sinh_so_do_tra_dung_mo_hinh_da_khai"
+  },
+  {
+   "ma": "SD0-NGOAI-MA-TRAN",
+   "chot": "hai kịch bản số đo không phán được tại máy",
+   "tep": "tools/kiem_gia_lap_16.py",
+   "cu": "NGOAI_MA_TRAN = {\"rct_so_do\": \"rct_so_do\", \"cohort_so_do\": \"thuan_tap_so_do\"}",
+   "moi": "NGOAI_MA_TRAN = {\"rct_so_do\": \"rct_so_do\", \"cohort_so_do\": \"rct_so_do\"}",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_hai_kich_ban_so_do_co_trong_kho_va_duoc_phan"
+  },
+  {
+   "ma": "SD0-SO-TRAN",
+   "chot": "số nguyên văn đứng một mình in dấu chấm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "bang_chung=bool(_MOT_SO_RE.fullmatch(d)) or any(",
+   "moi": "bang_chung=any(",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_so_nguyen_van_mot_dau_cham_in_dau_phay"
+  }
+ ]
+}

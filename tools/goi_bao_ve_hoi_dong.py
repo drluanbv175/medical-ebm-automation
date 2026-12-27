@@ -1228,7 +1228,7 @@ DU_PHONG = 0.95   # khung chữ chỉ được dùng tới 95% chiều cao (sai 
 MAU_TIEU_DE = (0x1F, 0x3A, 0x5F)
 MAU_CHAN = (0x59, 0x59, 0x59)
 _PHONG: Dict[bool, Any] = {}
-_HINH_RE = re.compile(r"^!\[[^\]]*\]\(([^)]+)\)\s*$")
+_HINH_RE = re.compile(r"^!\[.*\]\(([^()]+)\)\s*$")
 _CHU_HINH_RE = re.compile(r"^\*\*((?:Hình|Biểu đồ)\s+\d+\.\d+)\.\s+(.+?)\.?\*\*\s*$")
 
 

@@ -54,6 +54,10 @@ for _luong in (sys.stdout, sys.stderr):
         pass
 
 BASE = Path(__file__).resolve().parents[1]
+if str(BASE / "tools") not in sys.path:
+    sys.path.insert(0, str(BASE / "tools"))
+
+import du_bao_sai_lech as DBSL  # noqa: E402 — một mẫu «về phía giá trị không» cho mọi luật đọc chiều sai lệch
 
 TEN_TEP = "G6_DIEN_GIAI_{study}.md"
 MUC = ("## 1. Kết quả chính", "## 2. Ý nghĩa thống kê và ý nghĩa lâm sàng", "## 3. Đối chiếu y văn",
@@ -104,7 +108,7 @@ _SAI_LECH = re.compile(
     r"làm\s+mù|che\s+giấu\s+phân\s+bổ|nhớ\s+lại|mất\s+(?:theo\s+dõi|dấu)|lạc\s+quan|quá\s+khớp|overfit", re.I)
 _HUONG_SAI_LECH = re.compile(
     r"(?:đánh\s+giá|ước\s+(?:lượng|tính))\s+(?:thấp|cao|quá|non)|(?:thấp|cao)\s+hơn\s+(?:thực|giá\s+trị\s+thật)|"
-    r"kéo\s+[^.]{0,60}?về\s+(?:phía\s+)?(?:giá\s+trị\s+)?(?:không|1\b|null)|về\s+phía\s+(?:không|giả\s+thuyết\s+không)|"
+    + DBSL.VE_GIA_TRI_KHONG + r"|về\s+phía\s+giả\s+thuyết\s+không|"
     r"phóng\s+đại|làm\s+(?:mạnh|yếu|tăng|giảm)\s+(?:thêm\s+)?(?:mối\s+liên\s+quan|ước\s+lượng|hiệu\s+(?:ứng|quả)|tỷ\s+lệ)|"
     r"hướng\s+(?:của\s+)?(?:sai\s+lệch|ảnh\s+hưởng)|độ\s+lớn\s+(?:của\s+)?(?:sai\s+lệch|ảnh\s+hưởng)|"
     r"phân\s+tích\s+sai\s+lệch\s+định\s+lượng|E-value|giá\s+trị\s+E\b", re.I)

@@ -510,6 +510,60 @@ def ap_dung_chien_luoc_nhieu(design_code: Any, sap4: str = "", co_muc_tieu_phu: 
     return True
 
 
+#: 27/12/2026 (hai đề tài diễn tập có kết cục là số đo): G6-AUTO-15 chặn khi giả định của mô hình chính bị vi phạm mà
+#: SAP §5 không định trước cách xử lý, còn G4 vẫn cho khoá SAP thiếu lời khai đó ⇒ lỗi chỉ lộ khi dữ liệu đã khoá, lúc
+#: không ai còn được chọn cách xử lý. Nay hỏi TRƯỚC khi khoá, chỉ cho ba họ mô hình mà bộ máy G6 có cả phép kiểm lẫn
+#: cách xử lý chạy được (Gamble 2017 mục 27d, PMID 29260229). Họ → (mã cách xử lý được nhận, lời gợi ý của ô «Giả
+#: định»).
+GIA_DINH_THEO_HO: dict[str, tuple[tuple[str, ...], str]] = {
+    "linear": (("hc3",), "phương sai phần dư không đều (kiểm định Breusch–Pagan, p < 0,05) thì dùng sai số chuẩn vững "
+                         "HC3"),
+    "cox": (("cox_thoi_gian",), "nguy cơ hai nhóm không tỷ lệ (kiểm định Schoenfeld, p < 0,05) thì báo hệ số thay đổi "
+                                "theo thời gian và RMST"),
+    "ordinal": (("partial_po", "or_tung_nguong"),
+                "tỷ lệ odds không giữ (kiểm định Brant, p < 0,05) thì dùng mô hình tỷ lệ odds từng phần, hoặc luôn "
+                "trình bày tỷ số chênh theo từng ngưỡng"),
+}
+
+
+def ho_can_xu_ly_gia_dinh(design_code: Any, sap4: str, meta: Optional[Mapping[str, Any]] = None) -> Optional[str]:
+    """Họ mô hình chính mà SAP §5 phải định trước cách xử lý khi giả định bị vi phạm, hoặc None. §4 khai nhiều họ (chưa
+    rõ mô hình chính) ⇒ None. Biến thể có phân tích chính riêng ⇒ None: bộ máy của biến thể có luật giả định riêng."""
+    if str(design_code or "").strip().lower() not in ("rct", "cohort", "cross_sectional"):
+        return None
+    import bien_the_thiet_ke as BT  # noqa: PLC0415
+
+    if BT.phuong_phap_sap4(meta):
+        return None
+    ho = HD.ho_mo_hinh(sap4 or "") - {"proportion"}  # tỷ lệ mô tả kèm theo không phải mô hình thứ hai
+    return next(iter(ho)) if len(ho) == 1 and ho <= set(GIA_DINH_THEO_HO) else None
+
+
+def thieu_xu_ly_gia_dinh(ho: Optional[str], body5: str) -> str:
+    """Vì sao ô «Giả định» của SAP §5 chưa định trước cách xử lý cho họ mô hình `ho`; đủ hoặc không áp dụng ⇒ "". Cùng
+    bộ đọc và cùng luật với G6-AUTO-15: Cox chỉ khai «phân tầng» không xử lý được vi phạm của chính biến nhóm."""
+    if not ho:
+        return ""
+    gd = HD.gia_dinh_sap(body5 or "")
+    nhan, goi_y = GIA_DINH_THEO_HO[ho]
+    dat = bool(set(gd["xu_ly"]) & set(nhan))
+    if ho == "cox":
+        dat = dat and bool({"tt", "rmst"} & set(HD.cach_cox_sap(gd["nguyen_van"])))
+    if dat:
+        return ""
+    ly = "ô «Giả định» còn trống" if gd["o_trong"] else "ô «Giả định» chưa nêu cách xử lý khi giả định bị vi phạm"
+    return f"{ly} — vd {goi_y}; thiếu thì G6 chặn sau khi dữ liệu đã khoá"
+
+
+def dong_khuon_gia_dinh(design_code: Any, sap4: str, meta: Optional[Mapping[str, Any]] = None) -> str:
+    """Dòng «Giả định» của §5 trong khuôn SAP: họ mô hình đã rõ ⇒ ô trống kèm lời gợi ý bộ máy G6 chạy được."""
+    ho = ho_can_xu_ly_gia_dinh(design_code, sap4, meta)
+    if not ho:
+        return "- **Giả định:** [CẦN kiểm tra PH / normality theo thiết kế]  "
+    return ("- **Giả định:** [CẦN nêu giả định được kiểm và cách xử lý định trước khi vi phạm, vd: "
+            f"{GIA_DINH_THEO_HO[ho][1]}]  ")
+
+
 def chien_luoc_nhieu_sap(body5: str) -> Optional[str]:
     """Cụm từ đầu tiên ở §5 nêu chiến lược kiểm soát nhiễu (đã bỏ ô «[CẦN …]»), hoặc None."""
     m = _MAU_CHIEN_LUOC_NHIEU.search(_O_GIU_CHO.sub(" ", body5 or ""))
@@ -1077,17 +1131,26 @@ def evaluate_g4_quality(
                     epv_evidence += " (SAP đã ký trước luật này — chỉ hiển thị; SAP sửa đổi phải khai)"
                 else:
                     epv_status = "REVIEW"
+        # 27/12/2026: giả định của mô hình chính phải có cách xử lý ĐỊNH TRƯỚC (G6-AUTO-15 đòi đúng lời khai này)
+        if thieu_gd := thieu_xu_ly_gia_dinh(
+                ho_can_xu_ly_gia_dinh(design_code, _section_body(artifact_text, "§4"), meta), body5):
+            epv_evidence += f"; {thieu_gd}"
+            if ledger_signed:
+                epv_evidence += " (SAP đã ký trước luật này — chỉ hiển thị; SAP sửa đổi phải khai)"
+            else:
+                epv_status = "REVIEW"
     automatic.append(_criterion(
         "G4-AUTO-04",
         "§5 phân tích đa biến có nhắc EPV/EPP/pmsampsize/VIF khi áp dụng (thiết kế quan sát: kèm chiến lược kiểm soát "
-        "nhiễu)",
+        "nhiễu); giả định của mô hình chính có cách xử lý định trước",
         epv_status,
         epv_evidence,
         "Ghi rõ EPV (Ogundimu 2016, PMID 26964707) hoặc VIF cho từng biến độc lập ở §5; thiết kế có hồi quy nhị "
         f"phân khai dòng «{NHAN_BIEN_CO_HIEM}» với một phương pháp: "
         + " | ".join(v[0] for v in BIEN_CO_HIEM.values()) + "; thiết kế quan sát nêu cách xử lý hiệu chỉnh nhiễu: DAG/"
         "biến gây nhiễu chọn theo kiến thức (VanderWeele 2019, PMID 30840181) hoặc khai rõ mục tiêu thăm dò không suy "
-        "nhân quả (Hiemstra 2019, PMID 31818263).",
+        "nhân quả (Hiemstra 2019, PMID 31818263); ô «Giả định» nêu phép kiểm và cách xử lý khi vi phạm (Gamble 2017 "
+        "mục 27d, PMID 29260229).",
     ))
 
     # ── G4-AUTO-05 — §6 dữ liệu thiếu đã điền (không chỉ đếm MCAR/MAR/MNAR) ─

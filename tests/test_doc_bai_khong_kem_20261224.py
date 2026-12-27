@@ -109,8 +109,10 @@ def test_ban_luan_neu_ket_cuc_phu_khac_nhau(tmp_path):
     out = _de_tai(tmp_path)
     _chi_muc(out, [_phu()])
     van = " ".join(G7.cau_ket_cuc_phu_g7(out, "Lời bàn chỉ nói kết cục chính.", TEN))
-    assert van.startswith("Kết cục phụ khác nhau giữa hai nhóm: huyết áp tâm thu tháng 6 (β của nhóm tái khám qua điện "
-                          "thoại so với nhóm tái khám trực tiếp = 4,4478; 95% CI 2,1427–6,7529)."), van
+    # 27/12/2026: chênh lệch giữa hai nhóm gọi là «hiệu số trung bình», không gọi là «β»
+    assert van.startswith("Kết cục phụ khác nhau giữa hai nhóm: huyết áp tâm thu tháng 6 (hiệu số trung bình hiệu "
+                          "chỉnh của nhóm tái khám qua điện thoại so với nhóm tái khám trực tiếp = 4,4478; 95% CI "
+                          "2,1427–6,7529)."), van
     assert "đọc cùng kết cục chính" in van and G7.NHAN_DOI_CHIEU_G6 in van
 
 

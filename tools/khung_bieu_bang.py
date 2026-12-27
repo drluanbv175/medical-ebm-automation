@@ -3209,7 +3209,7 @@ def kiem_bieu_bang(md: str, thiet_ke: str, so_muc_tieu: int, goc: Optional[Path]
             if not (truoc.startswith("![") or truoc.startswith("*Mô tả")):
                 loi.append(f"K9 dòng {so_dong}: tên {loai} {c}.{k} phải đặt ngay PHÍA DƯỚI hình")
             elif truoc.startswith("![") and goc is not None:
-                m2 = re.match(r"^!\[[^\]]*\]\(([^)]+)\)", truoc)
+                m2 = re.match(r"^!\[.*\]\(([^()]+)\)", truoc)
                 if m2 and not (Path(goc) / m2.group(1)).is_file():
                     loi.append(f"K9 {loai} {c}.{k}: thiếu tệp hình {m2.group(1)}")
     chu_ch = "\n".join(ch)
@@ -3461,7 +3461,7 @@ def _ve_lai_hinh_da_co(kq: List[str], ngu: NguCanh, out_dir: Optional[Path], ve_
         a = t - 1
         while a >= 0 and not kq[a].strip():
             a -= 1
-        anh = re.match(r"^!\[[^\]]*\]\(([^)]+)\)\s*$", kq[a].strip()) if a >= 0 else None
+        anh = re.match(r"^!\[.*\]\(([^()]+)\)\s*$", kq[a].strip()) if a >= 0 else None
         if not anh:
             continue
         rel = anh.group(1)

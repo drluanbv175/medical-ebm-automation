@@ -183,7 +183,7 @@ _VAI_KHAC: Tuple["re.Pattern[str]", ...] = tuple(re.compile(m, _C) for m in (
     r"(?:theo|về)(?![\w-])" + _DS,
     # quần thể đích: «nam và nữ từ 18 tuổi»; chữ thay thế của ảnh không phải câu văn
     cap_nam_nu(r"và|lẫn|hoặc|hay|,") + r"(?=,? (?:từ|trên|dưới|≥|>|đủ|trưởng thành|trong độ tuổi|\d))",
-    r"!\[[^\]\n]*\]",
+    r"!\[[^\n]*\](?=\()",
 ))
 #: «120 nam (60,0%) và 80 nữ (40,0%)»: hai tỷ lệ cộng lại bằng 100% là cơ cấu mẫu, không phải kết quả của từng giới
 _MOT_GIOI_PT = rf"(?<![/\d.,])\d+ {_DANH_TU}(?:{NAM}|{NU})\s*\((\d+(?:[.,]\d+)?) ?%\)"

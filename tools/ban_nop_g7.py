@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 import difflib
 import hashlib
+import html
 import itertools
 import json
 import re
@@ -1116,7 +1117,7 @@ def _bang_dien_giai(out_dir: Path, study: str) -> List[str]:
 
 
 #: lý do dài sau tên «Định nghĩa thay thế: «A» thay «B»» — giữ ở dòng tiêu đề của phân tích, bỏ ở tên bảng và tên hình
-_LY_DO_SAU_TEN = re.compile(r"(Định nghĩa thay thế: «[^»]*» thay «[^»]*»)( — .+)")
+_LY_DO_SAU_TEN = re.compile(r"(Định nghĩa thay thế: «[^»]*» thay «[^»]*»(?:, hiệu ứng trên mỗi [^—\n]*?)?)( — .+)")
 #: «p = 1,0» là số tròn của máy (kiểm định chính xác cho đúng 1), cạnh nó mọi giá trị p khác có ba chữ số lẻ
 _P_TRONG_CAU = re.compile(r"(?<!\w)(p = )(\d,\d{4,}|1,0)(?![\d%])")
 
@@ -1174,6 +1175,11 @@ _SO_LE = re.compile(rf"(?<![\w.,]){_N}(?![\d%]|,\d)")
 _KHONG_TRON = re.compile(r"(?:α|\b[pP]\b[^.;|]{0,18}|ngưỡng[^.;|]{0,30}|mức ý nghĩa[^.;|]{0,20}|"
                          r"\bbiên\b[^.;|]{0,20})\s*[=<>≤≥]?\s*$")
 _HIEU_TY_LE = re.compile(r"(?:\bRD|[Hh]iệu số (?:tỷ lệ|nguy cơ)|(?<!số )[Tt]ỷ lệ|ICC)[^=:]{0,60}[=:]?\s*$")
+#: ước lượng là hiệu số hoặc hệ số trên thang của số đo; không có tỷ số nào chen giữa tên và số
+_HIEU_SO_DO = re.compile(r"(?:\bMD\b|β|[Hh]iệu số trung bình|[Hh]ệ số hồi quy|[Cc]hênh lệch trung bình)"
+                         r"(?:(?!\b(?:OR|RR|PR|HR|SHR|IRR)\b|[Tt]ỷ số)[^.;\n]|(?<=\d)[.]|[.](?=\d)"
+                         r"|;(?= (?:KTC|95%))){0,120}$")
+_COT_HIEU_SO_DO = re.compile(r"\bMD\b|β|[Hh]iệu số trung bình|[Hh]ệ số hồi quy")
 _COT_P = re.compile(r"^\s*(?:giá trị )?p(?!\w)", re.I)
 _BANG_MO_HINH = re.compile(r"\|\s*(?:OR|HR|RR|β|Hệ số)\b")
 _COT_KTC = re.compile(rf"^\s*{_CI}")
@@ -1260,20 +1266,23 @@ def _tu_le(v: Decimal) -> int:
     return k
 
 
-def _chu_so_bo_ba(u: str, a: str, b: str, ty_le: bool = False, le_tu: int = 3) -> Optional[int]:
+def _chu_so_bo_ba(u: str, a: str, b: str, ty_le: bool = False, le_tu: int = 3, hieu: bool = False) -> Optional[int]:
     """Số chữ số lẻ chung cho ước lượng và hai cận; None khi không số nào dài tới `le_tu` chữ số lẻ.
 
     Đủ để thấy độ rộng của khoảng tin cậy, không hơn: hai chữ số lẻ (một khi ước lượng từ 10 trở lên), ba khi là hiệu số
     tỷ lệ, thêm khi khoảng tin cậy hẹp. Cận không bao giờ được làm tròn cho chạm 0 hoặc 1, vì người đọc không còn biết
     khoảng tin cậy có chứa giá trị «không khác biệt» hay không. Có số âm thì đó là hiệu số, mốc chỉ là 0 (26/12/2026:
-    «−2,435 (−5,873 đến 1,003)» đứng cạnh «−2,78 (−8,49 đến 2,93)»)."""
+    «−2,435 (−5,873 đến 1,003)» đứng cạnh «−2,78 (−8,49 đến 2,93)»). Hiệu số (`hieu`, hoặc có số âm) giữ hai chữ số lẻ
+    tới 100: đơn vị của nó là đơn vị đo nên hai phân nhóm phải cùng độ chính xác (27/12/2026: «−6,16» cạnh «−10,6»)."""
     dai = max(map(_so_le, (u, a, b)))
     if dai < le_tu:
         return None
     x = [_so(k) for k in (u, a, b)]
-    d = max(1 if abs(x[0]) >= 10 else 2, _tu_le(x[2] - x[1]) + 1, 3 if ty_le and max(map(abs, x)) <= 1 else 0)
+    hieu = hieu or min(x) < 0
+    d = max(1 if abs(x[0]) >= (100 if hieu else 10) else 2, _tu_le(x[2] - x[1]) + 1,
+            3 if ty_le and max(map(abs, x)) <= 1 else 0)
     while d < dai and any(k != m == k.quantize(Decimal(1).scaleb(-d), rounding=ROUND_HALF_UP)
-                          for k in x[1:] for m in ((Decimal(0),) if min(x) < 0 else (Decimal(0), Decimal(1)))):
+                          for k in x[1:] for m in ((Decimal(0),) if hieu else (Decimal(0), Decimal(1)))):
         d += 1
     return min(d, dai)
 
@@ -1298,7 +1307,8 @@ def _tron_cau(d: str, le_tu: int = 3) -> str:
         return f"\x00{len(giu) - 1}\x00"
 
     def _ba(m: "re.Match[str]") -> str:
-        k = _chu_so_bo_ba(m["u"], m["a"], m["b"], bool(_HIEU_TY_LE.search(d[:m.start()][-90:])), le_tu)
+        k = _chu_so_bo_ba(m["u"], m["a"], m["b"], bool(_HIEU_TY_LE.search(d[:m.start()][-90:])), le_tu,
+                          bool(_HIEU_SO_DO.search(d[:m.start()][-160:])))
         u, a, b = (m[x] if k is None else _in_so(m[x], k) for x in "uab")
         return _cat(f"{u}{m['g']}{a}{m['n']}{b}")
 
@@ -1400,7 +1410,8 @@ def _tron_bang(hang: List[str]) -> List[str]:
         m = _KTC_LE.match(r[ktc]) if ktc is not None and uoc is not None and la_so.match(r[uoc]) else None
         if m:
             k = _chu_so_bo_ba(r[uoc].strip(), m["a"], m["b"],
-                              bool(_COT_TY_LE.search(dau[uoc]) or do is not None and _COT_TY_LE.search(r[do])))
+                              bool(_COT_TY_LE.search(dau[uoc]) or do is not None and _COT_TY_LE.search(r[do])),
+                              hieu=bool(_COT_HIEU_SO_DO.search(dau[uoc] if do is None else r[do])))
             k = k if k_tb is None else k_tb
             if k is not None:
                 r[ktc] = f" {_in_so(m['a'], k)}{m['n']}{_in_so(m['b'], k)} "
@@ -2624,6 +2635,30 @@ def tep_ban_tieng_anh(out_dir: Path, study: str) -> Path:
 def cac_tep_word(out_dir: Path, study: str) -> List[Path]:
     """Các tệp Word đang có của bài: bài chính, phần bổ sung."""
     return [x for x in (tep_word(out_dir, study), tep_word_bo_sung(out_dir, study)) if x.is_file()]
+
+
+#: hình nằm lại ở dạng chữ trong tệp Word: cú pháp ảnh chưa được dựng, hoặc dòng báo thiếu tệp của `md2docx_vn`
+_HINH_THANH_CHU = re.compile(r"!\[.*\]\([^()\s]+\)|\[Thiếu tệp hình: ")
+
+
+def hinh_khong_vao_word(out_dir: Path, study: str) -> List[str]:
+    """Các đoạn của tệp Word (bài chính, phần bổ sung, bản tiếng Anh) mà hình còn là một dòng chữ. 27/12/2026: tên hình
+    có dấu ngoặc vuông của số trích dẫn thì bộ dựng không nhận ra hình; bản Word mất hình mà cổng vẫn đạt, vì cổng chỉ
+    đọc bản chữ. Tệp không đọc được ⇒ một dòng nói rõ (không coi là ổn)."""
+    ra: List[str] = []
+    anh = tep_ban_tieng_anh(out_dir, study).with_suffix(".docx")
+    for w in [*cac_tep_word(out_dir, study), *([anh] if anh.is_file() else [])]:
+        try:
+            with zipfile.ZipFile(w) as z:
+                x = z.read("word/document.xml").decode("utf-8", "replace")
+        except (OSError, KeyError, zipfile.BadZipFile):
+            ra.append(f"{w.name}: không đọc được tệp Word")
+            continue
+        for p in re.findall(r"<w:p[ >].*?</w:p>", x, re.S):
+            chu = html.unescape("".join(re.findall(r"<w:t(?:\s[^>]*)?>([^<]*)</w:t>", p)))
+            if _HINH_THANH_CHU.search(chu):
+                ra.append(chu.strip())
+    return ra
 
 
 def _dau_nguon(out_dir: Path, van: str) -> str:

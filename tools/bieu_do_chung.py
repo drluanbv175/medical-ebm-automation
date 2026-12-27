@@ -199,18 +199,19 @@ def _nua_len(x: float, nd: int) -> Decimal:
     return Decimal(repr(float(x))).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP)
 
 
-def bo_ba(u: float, lo: float, hi: float, ngon_ngu: str = "vi", ty_le: bool = False) -> Tuple[str, str, str]:
+def bo_ba(u: float, lo: float, hi: float, ngon_ngu: str = "vi", ty_le: bool = False,
+          hieu: bool = False) -> Tuple[str, str, str]:
     """(ước lượng, cận dưới, cận trên) để in trên hình, cùng số chữ số lẻ và cùng cách làm tròn với bản nộp
     (`ban_nop_g7._chu_so_bo_ba`), 25/12/2026. Hình rừng từng in cứng hai chữ số lẻ: cận 1,095 thành «1,09» trong khi
     bài in 1,10; cận 1,003 thành «1,00», không còn biết khoảng tin cậy có chứa 1 hay không; hiệu số nguy cơ 0,025
-    thành «0,03». `ty_le`: ước lượng là hiệu số của hai tỷ lệ."""
+    thành «0,03». `ty_le`: ước lượng là hiệu số của hai tỷ lệ; `hieu`: hiệu số hoặc hệ số trên thang của số đo."""
     import ban_nop_g7 as BN  # noqa: PLC0415 — luật làm tròn chỉ có một chỗ
     import quet_dien_sai_kieu as QDSK  # noqa: PLC0415
 
     x = [float(v) for v in (u, lo, hi)]
     if not all(map(math.isfinite, x)):
         return so(x[0], 2, ngon_ngu), so(x[1], 2, ngon_ngu), so(x[2], 2, ngon_ngu)
-    nd = BN._chu_so_bo_ba(*map(QDSK.viet_so, x), ty_le) or 2
+    nd = BN._chu_so_bo_ba(*map(QDSK.viet_so, x), ty_le, hieu=hieu) or 2
 
     def _in(v: float) -> str:
         # bài in từ số đã làm tròn còn `LE_TOI_DA` chữ số lẻ, nên khi cần đúng chừng ấy chữ số thì lấy lại số đó

@@ -340,7 +340,9 @@ def doi_chieu_do_nhay(ds: List[Any], ket: List[Any]) -> Dict[str, Any]:
     OR 1,11 (0,93–1,31); cả Kết quả lẫn Bàn luận đều không nhắc, đó là báo cáo chọn lọc. Trả {tong, khac: [{id, mo_ta,
     cap, chinh, do_nhay}]}; `khac` có một mục cho mỗi cặp so sánh. Phân tích không có ước lượng so được (tỷ lệ mô tả…)
     không tính vào tổng mà đếm ở `khac_dang` (khoá chỉ có khi > 0), để câu «cả N phân tích» không bị đọc là mọi phân
-    tích của bài. Phân tích cho đúng ước lượng và khoảng tin cậy của phân tích chính (phân tích chính vốn đã dùng
+    tích của bài. `deu_chua` (khoá chỉ có khi đúng): mọi khoảng tin cậy đem so, của phân tích chính lẫn độ nhạy, đều
+    chứa giá trị không có liên quan (27/12/2026: câu «cùng phía với phân tích chính» vô nghĩa khi không khoảng nào nằm
+    về một phía). Phân tích cho đúng ước lượng và khoảng tin cậy của phân tích chính (phân tích chính vốn đã dùng
     ca đầy đủ) là một phép tính in hai lần, không phải bằng chứng về độ vững ⇒ cũng không tính. Kết cục khác nhau mà dấu
     ngược nhau (tỷ lệ kiểm soát tăng, huyết áp trung bình giảm) thì dấu không so được ⇒ cũng không tính."""
     ts = {str(p.get("id")): p.get("tham_so") or {} for p in ds or [] if isinstance(p, dict)}
@@ -355,6 +357,7 @@ def doi_chieu_do_nhay(ds: List[Any], ket: List[Any]) -> Dict[str, Any]:
     co = [x for x in ket or [] if isinstance(x, dict) and x.get("trang_thai") == "DA_CHAY"]
     chinh = [(x, _dong(x)) for x in co if x.get("vai") == "chinh"]
     ra: Dict[str, Any] = {"tong": 0, "khac": []}
+    phia = set()
     for x in co:
         if x.get("vai") != "do_nhay":
             continue
@@ -367,12 +370,13 @@ def doi_chieu_do_nhay(ds: List[Any], ket: List[Any]) -> Dict[str, Any]:
         cap = [(a, b) for a, b in cap if any(a[k] != b[k] for k in ("thuoc_do", "uoc_luong", "ci_95"))
                and (cung_kc or _phia(a) * _phia(b) >= 0)]
         ra["tong"] += bool(cap)
+        phia |= {_phia(r) for c in cap for r in c}
         # 25/12/2026: phơi nhiễm liên tục thì ước lượng là cho mỗi k đơn vị; câu đối chiếu phải mang theo k
         dv_c, dv = (({"don_vi": k} if (k := (y.get("uoc_luong") or {}).get("don_vi_phoi_nhiem")) else {})
                     for y in (c[0][0] if cap else {}, x))
         ra["khac"] += [{"id": x.get("id"), "mo_ta": x.get("mo_ta") or "", "cap": b["cap"] if nhieu else "",
                         "chinh": a | dv_c, "do_nhay": b | dv} for a, b in cap if _phia(a) != _phia(b)]
-    return ra
+    return ra | ({"deu_chua": True} if phia == {0} else {})
 
 
 def ten_muc(m: Dict[str, Any]) -> str:
