@@ -210,7 +210,7 @@ Kết: **"Cần bác sĩ kiểm chứng."**
 - Điểm xu hướng — IPTW (06/12/2026, kịch bản `cohort_iptw`): G7 dựng §3 từ khối `dac_thu` loại `diem_xu_huong` — n
   theo nhóm, ước lượng đích (ATE/ATT), câu «mô hình điểm xu hướng gồm các biến gây nhiễu định trước …; mọi ước lượng có
   trọng số dưới đây là ước lượng hiệu chỉnh theo các biến này (biến và lý do chọn theo phần phân tích đa biến của SAP
-  đã khoá)» (STROBE 16a), bảng hiệu chuẩn hoá TỪNG biến trước/sau trọng số so ngưỡng định trước, chồng lấn điểm xu
+  đã khoá)» (STROBE 16a), bảng SMD TỪNG biến trước/sau trọng số so ngưỡng định trước, chồng lấn điểm xu
   hướng · trọng số lớn nhất · cỡ mẫu hiệu dụng Kish, SỐ BIẾN CỐ QUAN SÁT thô theo nhóm «k/n (tỷ lệ)» (STROBE 15; liên
   tục: trung bình và độ lệch chuẩn thô — khoá `ket_cuc_tho` của tóm tắt G6), kết cục có trọng số theo nhóm, bảng hiệu
   nguy cơ + tỷ số nguy cơ + tỷ số chênh có trọng số (liên tục: hiệu trung bình). §1 Tuyển chọn in số người theo K11

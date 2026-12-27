@@ -7451,7 +7451,7 @@
   },
   {
    "ma": "M3-G6-SMD-NHI",
-   "chot": "[điểm xu hướng G6] hiệu chuẩn hoá biến 0/1 dùng p(1 − p) (Austin & Stuart 2015)",
+   "chot": "[điểm xu hướng G6] SMD của biến 0/1 dùng p(1 − p) (Austin & Stuart 2015)",
    "tep": "tools/mo_hinh_diem_xu_huong.py",
    "cu": "        if nhi:\n            return mu, mu * (1 - mu)",
    "moi": "        if False:\n            return mu, mu * (1 - mu)",
@@ -7643,7 +7643,7 @@
   },
   {
    "ma": "M3-G6-GD-CHUA-DO",
-   "chot": "[điểm xu hướng G6-AUTO-15] thiếu hiệu chuẩn hoá ⇒ chưa đo, không xanh",
+   "chot": "[điểm xu hướng G6-AUTO-15] thiếu SMD ⇒ chưa đo, không xanh",
    "tep": "tools/gia_dinh_mo_hinh.py",
    "cu": "    if smax is None or not cb:",
    "moi": "    if False:",
