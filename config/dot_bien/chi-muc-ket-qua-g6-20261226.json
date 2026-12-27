@@ -205,7 +205,7 @@
    "ma": "CMG-BANG-DOC",
    "chot": "[Chỉ mục và trang kết quả G6 26/12] trang kết quả có bảng đọc được trước số nguyên văn",
    "tep": "tools/phan_tich_sap_bo_sung.py",
-   "cu": "        dong += _bang_doc_duoc(gate, loai, kq, dac_ta)\n",
+   "cu": "        dong += _bang_doc_duoc(gate, loai, kq, dac_ta, nhan)\n",
    "moi": "        dong += []\n",
    "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_trang_ket_qua_co_bang_doc_duoc_va_du_so_nguyen_van"
   },
@@ -261,8 +261,8 @@
    "ma": "CMG-COT-PR",
    "chot": "[Chỉ mục và trang kết quả G6 26/12] mô hình chia nhóm không có hiệp biến không ghi «PR hiệu chỉnh»",
    "tep": "tools/run_g7_auto.py",
-   "cu": "    tho = not _cau_hinh_bs(tt).get(\"covariates\")\n",
-   "moi": "    tho = False\n",
+   "cu": "    tho, dv = not ch.get(\"covariates\"), ch.get(\"don_vi_phoi_nhiem\")\n",
+   "moi": "    tho, dv = False, ch.get(\"don_vi_phoi_nhiem\")\n",
    "test": "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py::test_cot_uoc_luong_chi_ghi_hieu_chinh_khi_co_hiep_bien"
   },
   {

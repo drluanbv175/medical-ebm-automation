@@ -97,9 +97,10 @@ CAU = {
         ["| Biến | Toàn bộ người tham gia (N = 60) |", "Số người theo nhóm: 218."]),
     (TB, "THIEU_TUNG_BIEN"): (
         ["Tuổi (thiếu 3).", "12 người (5,5%) thiếu eGFR.", "Đủ dữ liệu mọi biến phân tích: 218/218 (100%).",
-         "Không biến nào thiếu số liệu.",
+         "Đủ dữ liệu ở mọi biến của phân tích chính: 218/218 người (100%).", "Không biến nào thiếu số liệu.",
          "Số người không vào phân tích chính vì thiếu dữ liệu: 22; biến thiếu: `Huyết áp tháng 6` (22 người)."],
         ["Đủ dữ liệu mọi biến phân tích: 200/218 (91,7%).", "Dữ liệu thiếu được gán đa trị.",
+         "Đủ dữ liệu ở mọi biến của phân tích chính: 200/218 người (91,7%).",
          "Biến thiếu: xem phụ lục."]),
     (TB, "THEO_DOI_CO_SO"): (
         ["Thời gian theo dõi là 12 tháng.", "Tổng thời gian theo dõi là 4.210 (đơn vị của `tg`).",

@@ -54,7 +54,7 @@ def test_diem_manh_tu_du_kien_da_chot_khong_o_cho():
                      "xem §6b) — nhiễu do chỉ định: hiệu chỉnh đa biến theo DAG, phân tích độ nhạy; sai lệch thông tin "
                      "do mã chẩn đoán: kiểm 10% hồ sơ biến cố bằng phim X-quang.  ")
     assert dm[2] == ("*(4)* Độ đầy đủ dữ liệu đo trên tập dữ liệu phân tích: 3448/4396 người (78,4%) đủ dữ liệu "
-                     "mọi biến phân tích (G6); dữ liệu thiếu xử lý theo SAP: Multiple Imputation (MI, m=20, "
+                     "mọi biến của phân tích chính (G6); dữ liệu thiếu xử lý theo SAP: Multiple Imputation (MI, m=20, "
                      f"method=pmm). {G7.NHAN_DOI_CHIEU_G6}  ")
     # câu (4) không thành khẳng định trần «đã khoá dữ liệu/SAP» khi cổng trước chưa có bằng chứng (G7-AUTO-06)
     assert G7Q.find_unsupported_claims("\n".join(dm), {}) == []

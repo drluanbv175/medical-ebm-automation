@@ -135,7 +135,8 @@ def doi_ten_hinh(van: str, out_dir: Path) -> str:
 # ───────────────────────────── chỗ đặt hình ─────────────────────────────
 #: (tệp hình, khối của phần Kết quả mà hình thuộc về)
 _CHO_HINH = (
-    (re.compile(r"/g6-so-do-(?:luong|thiet-ke)\."), re.compile(r"^\*\*Tuyển chọn\b")),
+    # 27/12/2026: bản sơ đồ đã che ô nhỏ tên `g7-so-do-luong-cong-bo`, từng không nhận ra nên nằm lại cuối phần Kết quả
+    (re.compile(r"/g[67]-so-do-(?:luong|thiet-ke)\b"), re.compile(r"^\*\*Tuyển chọn\b")),
     (re.compile(r"/g6-mt1-"), re.compile(r"^\*\*(?:Kết cục chính:|Chủ đề rút ra)")),
 )
 #: đoạn Phương pháp nói về sơ đồ thiết kế (RECORD-PE): sơ đồ đứng ngay sau đoạn này
@@ -198,6 +199,8 @@ _GON_TEN_BANG: Tuple[Tuple["re.Pattern[str]", object], ...] = (
     (re.compile(r" — phân tích chính theo SAP(?: — ([^—]+))?$"), lambda m: f" ({m[1]})" if m[1] else ""),
     (re.compile(r" — phân tích chính theo SAP(?= \()"), ""),
     (re.compile(r"(?:Biến cố hiếm|Gán đa trị) — (?=hồi quy)"), ""),
+    (re.compile(r"(?<=ca đầy đủ \(không gán đa trị\)) — độ nhạy so với gán đa trị theo SAP: "
+                r"(?:Mô hình|[Hh]ồi quy)[^—]+?(?= — )"), ""),
     (re.compile(r"Mô hình đa biến — hồi quy ((?:logistic|tuyến tính|Cox|Poisson)(?: có điều kiện)?)"),
      r"hồi quy \1 đa biến"),
     (re.compile(r"Mô hình đa biến Poisson sai số chuẩn vững"), "hồi quy Poisson đa biến với sai số chuẩn vững"),
@@ -276,6 +279,44 @@ def doan_dau(ten: str) -> str:
         if ten.startswith(a):
             return b + ten[len(a):]
     return ten
+
+
+#: ngoặc chỉ giúp người soạn đối chiếu: mục của kế hoạch, số bảng dự kiến, mã phân tích, mã 1/0 của biến
+_NGOAC_DOI_CHIEU = re.compile(r" \((?:[^()]*(?:\bSAP §|\b[A-Z]{1,3}\d*[a-z]?_\w)[^()]*|Bảng [A-Z]?\d+[a-z]?|1/0)\)")
+_SO_BANG_DU_KIEN = re.compile(r"^Bảng [A-Z]?\d+[a-z]?: ")
+
+
+def dau_ngoai_ngoac(ten: str, dau: str) -> List[int]:
+    """Vị trí của `dau` nằm ngoài mọi ngoặc đơn và ngoài «…»."""
+    ra, sau = [], 0
+    for i, c in enumerate(ten):
+        if c in "(«":
+            sau += 1
+        elif c in ")»":
+            sau = max(0, sau - 1)
+        elif not sau and ten.startswith(dau, i):
+            ra.append(i)
+    return ra
+
+
+def ten_gon_pt(ten: str, dai: int = 120, tran: int = 180) -> str:
+    """Tên một phân tích ở bản gửi tạp chí. 27/12/2026: lời tả trong đặc tả là cả một điều khoản của kế hoạch phân tích,
+    có bảng mang tên 1.500 ký tự lặp ba lần. Bỏ ngoặc đối chiếu; dài quá `dai` thì giữ phần trước dấu chấm phẩy đầu và
+    bỏ ngoặc giải thích dài; còn quá `tran` thì dừng ở dấu phẩy cuối trước mốc đó. Điều khoản đầy đủ ở Phương pháp."""
+    goc = _NGOAC_DOI_CHIEU.sub("", ten)
+    ten = _SO_BANG_DU_KIEN.sub("", goc)
+    ten = ten if ten == goc else CTB.hoa_dau(ten)
+    # «phòng khám theo dõi chính = 1 (nội tiết)»: mã của mức chỉ có nghĩa với người nhập liệu
+    ten = re.sub(r" = \d+ \(([^()\d=]{2,60})\)", r": \1", ten)
+    # vế sau dấu chấm phẩy là điều kiện chạy; tên ngắn mà vế đầu đã đủ nghĩa thì cũng bỏ, nếu không các phân nhóm mang
+    # hai kiểu tên («…; nhóm dưới 30 người chỉ báo số đếm» ở nhóm này, không có ở nhóm kia)
+    if (vi := dau_ngoai_ngoac(ten, "; ")) and (len(ten) > dai or vi[0] >= 40):
+        ten = ten[:vi[0]]
+    if len(ten) > dai:
+        ten = re.sub(r" \((?:[^()]|\([^()]*\)){40,}\)", "", ten)
+    if len(ten) > tran and (vi := [i for i in dau_ngoai_ngoac(ten, ", ") if dai // 2 <= i <= tran]):
+        ten = ten[:vi[-1]]
+    return CTB.hoa_dau(ten.rstrip(" ,;:"))
 
 
 def _cau_bang(so: str, ten: str, khoi: str, dem: Mapping[str, int], da_neu: set) -> str:

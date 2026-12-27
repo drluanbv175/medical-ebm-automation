@@ -144,7 +144,7 @@ def _thay(d: str, a: int, b: int, dau: int, vt: str, nghia: str) -> str:
     tu, tn = truoc.casefold().split(), nghia.casefold().split()
     trung = next((k for k in range(len(tn) - 1, 0, -1) if tu[-k:] == tn[:k]), 0)
     nghia = " ".join(nghia.split()[trung:])  # «phân độ NYHA», «chỉ số BMI»: không nhắc lại chữ đứng ngay trước
-    if not trung and (not truoc[dau:].strip() or re.search(r"[.!?] $", truoc)):
+    if not trung and (not truoc[dau:].strip(" *") or re.search(r"[.!?] $", truoc)):  # tiêu đề đậm: «**VIF cho …**»
         nghia = CTB.hoa_dau(nghia)
     if truoc.count("(") > truoc.count(")"):  # đang ở trong ngoặc đơn: dùng ngoặc vuông
         return f"{truoc}{nghia} [{vt}]{sau}"

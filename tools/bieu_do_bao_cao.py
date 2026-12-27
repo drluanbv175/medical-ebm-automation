@@ -140,17 +140,28 @@ def _chu_n(d: Dict[str, Any], ngon_ngu: str = "vi") -> str:
     return f" (n = {BC.so_dem(d['n'], ngon_ngu)})" if d["n"] is not None else ""
 
 
-def _chu_hop(b: Dict[str, Any], ngon_ngu: str = "vi") -> str:
-    chu = f"{b['buoc']}{_chu_n(b, ngon_ngu)}"
-    if b["ly_do"]:
-        chu += "\n" + "\n".join(f"• {d['ly_do']}{_chu_n(d, ngon_ngu)}" for d in b["ly_do"])
-    return chu
+#: bề ngang (inch) của sơ đồ khi in ở phần chữ của trang A4: rộng hơn thì chữ 7,6 pt bị thu nhỏ dưới 7 pt
+RONG_TOI_DA = 6.7
+_INCH_KY_TU = 0.064
+
+
+def _chu_hop(b: Dict[str, Any], ngon_ngu: str = "vi", rong: float = 0.0) -> str:
+    """Chữ của một hộp; `rong` (inch) > 0 ⇒ ngắt dòng cho hộp không rộng quá mức đó, dòng nối của một lý do thụt vào,
+    «(n = 214)» không bao giờ bị tách đôi."""
+    ds = [("", f"{b['buoc']}{_chu_n(b, ngon_ngu)}"),
+          *(("• ", f"{d['ly_do']}{_chu_n(d, ngon_ngu)}") for d in b["ly_do"] or [])]
+    if not rong:
+        return "\n".join(dau + chu for dau, chu in ds)
+    ky_tu = max(12, int((rong - 0.3) / _INCH_KY_TU))
+    lien = [(dau, re.sub(r"\(n[^()]*\)$", lambda m: m[0].replace(" ", "\u00a0"), chu)) for dau, chu in ds]
+    return "\n".join(dau + BC.xuong_dong(chu, ky_tu - 2 * bool(dau)).replace("\n", "\n" + "   " * bool(dau))
+                     for dau, chu in lien).replace("\u00a0", " ")
 
 
 def _kich_thuoc(chu: str, w_min: float = 2.2) -> tuple:
     """(rộng, cao) hộp theo inch: phông 7,6 pt ≈ 0,064 inch/ký tự, 0,15 inch/dòng."""
     dong = chu.split("\n")
-    return max(w_min, 0.064 * max(len(d) for d in dong) + 0.3), 0.16 + 0.15 * len(dong)
+    return max(w_min, _INCH_KY_TU * max(len(d) for d in dong) + 0.3), 0.16 + 0.15 * len(dong)
 
 
 def dan_trang_luong(k: Dict[str, Any], ngon_ngu: str = "vi") -> Dict[str, Any]:
@@ -160,34 +171,49 @@ def dan_trang_luong(k: Dict[str, Any], ngon_ngu: str = "vi") -> Dict[str, Any]:
     chung = k["nhanh"].get("", [])
     nhanh = [t for t in k["nhanh"] if t]
     hop, ten_nhanh, mui = [], [], []
-    w_chinh = max([_kich_thuoc(_chu_hop(b, ngon_ngu))[0] for b in chung if b["loai"] == "chinh"] + [2.4])
-    w_loai = max([_kich_thuoc(_chu_hop(b, ngon_ngu))[0] for b in chung if b["loai"] != "chinh"] + [0.0])
-    w_nhanh = max([_kich_thuoc(_chu_hop(b, ngon_ngu))[0] for t in nhanh for b in k["nhanh"][t]] + [2.2])
+
+    def _rong_hop(ds: Sequence[Dict[str, Any]], san: float, tran: float = 0.0) -> float:
+        return max([_kich_thuoc(_chu_hop(b, ngon_ngu, tran))[0] for b in ds] + [san])
+
+    ds_chinh, ds_loai = ([b for b in chung if (b["loai"] == "chinh") == la] for la in (True, False))
+    ds_nhanh = [b for t in nhanh for b in k["nhanh"][t]]
+    tran_c = tran_n = 0.0
+    w_chinh, w_loai, w_nhanh = _rong_hop(ds_chinh, 2.4), _rong_hop(ds_loai, 0.0), _rong_hop(ds_nhanh, 2.2)
     rong = max(w_chinh + (0.5 + w_loai) * 2 if w_loai else w_chinh, (w_nhanh + 0.5) * max(len(nhanh), 1)) + 0.4
     xc = rong / 2
+    if rong > RONG_TOI_DA:
+        # 27/12/2026: sơ đồ của BTM rộng 18,6 inch, một phần ba bên trái để trống; đưa vào trang A4 thì chữ còn 2,6 pt
+        tran_c = (RONG_TOI_DA - 0.9) / 2 if ds_loai else RONG_TOI_DA - 0.4
+        tran_n = max(2.2, (RONG_TOI_DA - 0.4) / max(len(nhanh), 1) - 0.5)
+        w_chinh, w_loai = _rong_hop(ds_chinh, 2.4, tran_c), _rong_hop(ds_loai, 0.0, tran_c)
+        w_nhanh = _rong_hop(ds_nhanh, 2.2, tran_n)
+        rong = max(w_chinh + (0.5 + w_loai if w_loai else 0.0), (w_nhanh + 0.5) * len(nhanh)) + 0.4
+        # hộp loại trừ chỉ nằm bên phải: trục chính lệch trái vừa đủ chỗ cho nó
+        xc = min(rong / 2, rong - 0.2 - (0.5 + w_loai if w_loai else 0.0) - w_chinh / 2)
     y = 0.0
     day_truoc = None
     i = 0
     while i < len(chung):
         b = chung[i]
         if b["loai"] == "chinh":
-            w, h = w_chinh, _kich_thuoc(_chu_hop(b, ngon_ngu))[1]
+            w, h = w_chinh, _kich_thuoc(_chu_hop(b, ngon_ngu, tran_c))[1]
             if day_truoc is not None:
                 mui.append(((xc, day_truoc), (xc, y)))
-            hop.append({"x": xc, "y": y, "w": w, "h": h, "chu": _chu_hop(b, ngon_ngu), "trai": False})
+            hop.append({"x": xc, "y": y, "w": w, "h": h, "chu": _chu_hop(b, ngon_ngu, tran_c), "trai": False})
             day_truoc = y - h
             y = day_truoc
             loai_sau = []
             while i + 1 < len(chung) and chung[i + 1]["loai"] != "chinh":  # hộp loại + hộp ghi nhận (bên phải)
                 i += 1
                 loai_sau.append(chung[i])
-            cao = sum(_kich_thuoc(_chu_hop(x, ngon_ngu))[1] for x in loai_sau)
+            cao = sum(_kich_thuoc(_chu_hop(x, ngon_ngu, tran_c))[1] for x in loai_sau)
             khe = max(0.45, cao + 0.18 * (len(loai_sau) + 1))
             yy = y - (khe - cao - 0.18 * (len(loai_sau) - 1)) / 2
             for x in loai_sau:
-                hx = _kich_thuoc(_chu_hop(x, ngon_ngu))[1]
+                hx = _kich_thuoc(_chu_hop(x, ngon_ngu, tran_c))[1]
                 xl = xc + w_chinh / 2 + 0.5 + w_loai / 2
-                hop.append({"x": xl, "y": yy, "w": w_loai, "h": hx, "chu": _chu_hop(x, ngon_ngu), "trai": True})
+                hop.append({"x": xl, "y": yy, "w": w_loai, "h": hx, "chu": _chu_hop(x, ngon_ngu, tran_c),
+                            "trai": True})
                 mui.append(((xc, yy - hx / 2), (xl - w_loai / 2, yy - hx / 2)))
                 yy -= hx + 0.18
             y -= khe
@@ -198,10 +224,11 @@ def dan_trang_luong(k: Dict[str, Any], ngon_ngu: str = "vi") -> Dict[str, Any]:
         ten_nhanh.append({"x": xj, "y": y_nhanh + 0.25, "chu": t, "mau": j})
         yy, day = y_nhanh, day_truoc
         for n_, b in enumerate(k["nhanh"][t]):
-            w, h = w_nhanh, _kich_thuoc(_chu_hop(b, ngon_ngu))[1]
+            w, h = w_nhanh, _kich_thuoc(_chu_hop(b, ngon_ngu, tran_n))[1]
             if day is not None:
                 mui.append(((xc if n_ == 0 else xj, day), (xj, yy)))
-            hop.append({"x": xj, "y": yy, "w": w, "h": h, "chu": _chu_hop(b, ngon_ngu), "trai": b["loai"] != "chinh"})
+            hop.append({"x": xj, "y": yy, "w": w, "h": h, "chu": _chu_hop(b, ngon_ngu, tran_n),
+                        "trai": b["loai"] != "chinh"})
             day = yy - h
             yy = day - 0.35
         y = min(y, yy)

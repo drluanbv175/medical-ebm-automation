@@ -378,7 +378,8 @@ def test_tron_du_nguoi_thi_chay_het_va_do_nhay_duoc_so_voi_goc(tmp_path, monkeyp
     assert {k: v["trang_thai"] for k, v in x.items()} == dict.fromkeys(x, "DA_CHAY")
     khau = json.loads((d / "G6_khau_analysis_summary.json").read_text(encoding="utf-8"))["bo_sung"]["khau"]
     assert khau[0]["chi_dem"] is True and khau[0]["N"] == 8 and khau[1]["ty_le"] == 130 / 400
-    assert x["dn1"]["so_voi_goc"]["id"] == "chinh" and x["dn1"]["so_voi_goc"]["khong_so_duoc"]  # 8 người ⇒ chỉ n/N
+    sv = x["dn1"]["so_voi_goc"]  # 8 người ⇒ chỉ n/N: chính SAP định thế, không phải việc chờ thống kê viên
+    assert sv["id"] == "chinh" and sv["theo_sap"] is True and "độ nhạy này có" in sv["khong_so_duoc"]
     assert {h["ten"] for h in x["dn3"]["so_voi_goc"]["hang"]} >= {"pk", "sc"}
     assert "sc" in x["dn2"]["so_voi_goc"]["chi_mot_ben"]
     dn2 = json.loads((d / "G6_dn2_analysis_summary.json").read_text(encoding="utf-8"))

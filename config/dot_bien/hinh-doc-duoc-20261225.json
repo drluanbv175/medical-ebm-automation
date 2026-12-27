@@ -1037,8 +1037,8 @@
    "ma": "SHB-DEM-LUONG-LOAI",
    "chot": "hộp loại trừ của sơ đồ luồng theo ngôn ngữ của hình",
    "tep": "tools/bieu_do_bao_cao.py",
-   "cu": "\"chu\": _chu_hop(x, ngon_ngu), \"trai\": True}",
-   "moi": "\"chu\": _chu_hop(x), \"trai\": True}",
+   "cu": "\"h\": hx, \"chu\": _chu_hop(x, ngon_ngu, tran_c),",
+   "moi": "\"h\": hx, \"chu\": _chu_hop(x, rong=tran_c),",
    "test": "tests/test_so_tren_hinh_nhu_bang_20261225.py::test_so_dem_tu_muoi_nghin_tach_hang_nghin_tren_moi_hinh"
   },
   {

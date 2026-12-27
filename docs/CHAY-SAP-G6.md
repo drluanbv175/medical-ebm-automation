@@ -89,6 +89,8 @@ SAP tốt định trước **khi nào** một mô hình được chạy, biến 
 | `nguong_do_lech` | biến liên tục «gần chuẩn» theo độ lệch, không theo kiểm định chuẩn | Bảng 1 báo trung bình ± SD khi trị tuyệt đối của độ lệch dưới mốc SAP, ngược lại trung vị [khoảng tứ phân vị]; chỉ dùng kèm `vars` |
 | `mau_so_toi_thieu`, `mau_so_mo_ta` | mẫu số nhỏ thì báo gì | dưới sàn thứ nhất chỉ báo n/N; dưới sàn thứ hai báo KTC và ghi «chỉ mô tả» |
 | `so_voi` | độ nhạy này so với phân tích nào, lệch bao nhiêu là đáng nói | bảng độ nhạy tính sẵn chênh lệch và so với mốc SAP §9 |
+| `ty_le_khau` với `su_kien`, `mau_so` | tỷ lệ của ĐÚNG một mức của biến mã số | đếm người có mã nêu ở `su_kien` («x == 2») trên mẫu số SAP định. Không dùng `nguong_ty_le` cho việc này khi biến có mã ngoài thang (27/12/2026): mã 9 «Không phân loại được» cũng thoả «≥ 2» nên bị đếm là đạt. `kiem` báo lỗi ở `nguong_ty_le`, `nguong_hai_long`, biểu thức của đặc tả và công thức biến phái sinh, viết cách nào cũng nhận ra («2 <= x», «not (x < 2)», `nhom`, `co_it_nhat`, «<= 2» khi mã 0 là «Không áp dụng»); bộ máy dừng trước khi tính. Mã đã bị loại ở `loc` hoặc khai là thiếu của biến thì ngưỡng dùng được |
+| biến mã số tính như điểm số (hiệp biến dạng số, kết cục thứ tự, phơi nhiễm «mỗi đơn vị», `tuong_quan`, `phan_bo_diem`, `tin_cay`) | mã không phải một bậc của thang có vào phép tính không | không (27/12/2026): mã 9 «Không trả lời» của thang 1–5 sẽ thành điểm 9, cao hơn mọi câu trả lời thật, nên `kiem` báo lỗi và bộ máy dừng. Khai mã đó là thiếu của biến ở `_ma-thieu-theo-bien.csv`, loại ở `loc`, dùng biến phái sinh `bo_ma(x, [9])`, hoặc `ma_thieu` của `tin_cay`. Biến khai phân loại thì mã đó là một nhóm riêng, không bị báo |
 | `ty_le_huu_han` với `mo_duoc`, `du_tieu_chuan` | hiệu chỉnh quần thể hữu hạn | ước tính số người đủ tiêu chuẩn từ khung mẫu, không lấy cả khung |
 
 Mẫu (tên cột chỉ để minh hoạ):
@@ -123,10 +125,13 @@ Mẫu câu máy đọc được (con số là ví dụ, người soạn SAP ch�
 | Không có câu nào | Không đổi con số nào |
 | Có một ngưỡng k | Ô 1 đến k−1 người ghi «< k»; số 0 ghi 0; n/N ghi «< k/N», bỏ tỷ lệ và khoảng tin cậy |
 | Có chữ «gộp» | Mức ít người gộp với mức liền kề (biến thứ bậc) hoặc với mức «khác»; lý do loại ít người vào «lý do khác» |
+| Có chữ «gộp», mức có MẪU SỐ dưới k (bảng n/N theo mức; hàng hoặc cột của bảng chéo) | Gộp cả mức đó với mức liền kề rồi tính lại n/N, tỷ lệ, khoảng tin cậy Wilson (27/12/2026); hàng «Không phân loại được» không nhận gộp. Tử số nhỏ trên mẫu số đủ người thì không gộp, ghi «< k/N» |
 | Có câu áp cả cho phần còn lại của nhóm (N − n) | «17/20» thành «không nêu/20», bỏ tỷ lệ và khoảng tin cậy, vì 3 người còn lại dưới ngưỡng; hình có số đếm như vậy không được nhúng |
 | Ghi rõ không xét phần còn lại, hoặc không nói gì về nó | «17/20» giữ nguyên |
 | Có câu bỏ tổng hàng, tổng cột | Chống tính ngược bằng cách bỏ tổng; không có câu này thì ẩn thêm ô («không nêu») và giữ tổng |
 | Hai ngưỡng khác nhau, nhắc ô nhỏ mà không có số, hoặc vừa đòi vừa bỏ phần còn lại | Không che; cổng ghi «chưa đo được» |
+
+Giới hạn: máy xét từng bảng và từng câu. Lấy số của một bảng trừ số của bảng khác, hoặc của hai phân tích trên hai tập người gần nhau, vẫn có thể ra một nhóm dưới k người. Trước khi công bố phải trừ thử bằng tay các bảng cùng nhóm người.
 
 Mẫu câu cho phần còn lại của nhóm (26/12/2026):
 

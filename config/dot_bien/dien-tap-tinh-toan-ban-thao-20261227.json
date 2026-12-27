@@ -1,0 +1,1205 @@
+{
+ "ghi_chu": "Lỗi tính toán, che ô nhỏ, hình và bản thảo tìm được khi chạy thử trọn khâu phân tích của một đề tài cắt ngang trên dữ liệu giả rồi đọc như một phản biện (27/12/2026).",
+ "dot_bien": [
+  {
+   "ma": "DT27-WILSON-HAI-DAU",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] khoảng Wilson của 0/n bắt đầu đúng 0, của n/n kết thúc đúng 1",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "[0.0 if p == 0 else max(0.0, tam - nua), 1.0 if p == 1 else min(1.0, tam + nua)]",
+   "moi": "[max(0.0, tam - nua), min(1.0, tam + nua)]",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_wilson_hai_dau_la_so_dung_o_moi_bo_tinh"
+  },
+  {
+   "ma": "DT27-WILSON-DAC-THU",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] bộ tính của thiết kế đặc thù cũng trả đúng hai đầu",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "[0.0 if k == 0 else max(0.0, tam - nua), 1.0 if k == n else min(1.0, tam + nua)]",
+   "moi": "[max(0.0, tam - nua), min(1.0, tam + nua)]",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_wilson_hai_dau_la_so_dung_o_moi_bo_tinh"
+  },
+  {
+   "ma": "DT27-SAU-CHU-SO",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] tỷ lệ lưu sáu chữ số, không làm tròn hai lần",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "\"ty_le\": round(p, 6),",
+   "moi": "\"ty_le\": round(p, 4),",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_ty_le_khong_bi_lam_tron_hai_lan"
+  },
+  {
+   "ma": "DT27-SAU-CHU-SO-KTC",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] khoảng tin cậy lưu sáu chữ số, không làm tròn hai lần",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "\"CI_95_wilson_doc_lap\": [round(v, 6) for v in ci_doc_lap],",
+   "moi": "\"CI_95_wilson_doc_lap\": [round(v, 4) for v in ci_doc_lap],",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_ty_le_khong_bi_lam_tron_hai_lan"
+  },
+  {
+   "ma": "DT27-SAU-CHU-SO-CUM",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] khoảng tin cậy theo cụm lưu sáu chữ số",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "out[\"CI_95\"] = [round(v, 6)",
+   "moi": "out[\"CI_95\"] = [round(v, 4)",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_ty_le_khong_bi_lam_tron_hai_lan"
+  },
+  {
+   "ma": "DT27-CUM-THO-HOI-LAI",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] SAP đã định cách làm khi ít cụm thì so sánh thô không hỏi lại",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "\"canh_bao\": [] if dem_cum_co_ma else [_ghi_chu_so_cum(k)]}",
+   "moi": "\"canh_bao\": [_ghi_chu_so_cum(k)]}",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_canh_bao_so_cum_khong_hoi_lai_dieu_sap_da_quyet"
+  },
+  {
+   "ma": "DT27-CUM-GAN-HOI-LAI",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] SAP đã định cách làm khi ít cụm thì phép gán đa trị không hỏi lại",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "[] if dem_cum_co_ma else [_ghi_chu_so_cum(g)])",
+   "moi": "[_ghi_chu_so_cum(g)])",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_canh_bao_so_cum_khong_hoi_lai_dieu_sap_da_quyet"
+  },
+  {
+   "ma": "DT27-NGUONG-MOI-BIEN",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] mã đã được loại hoặc xử lý riêng, hay biểu thức chỉ hỏi đúng mã đó, thì không báo",
+   "tep": "tools/nhom_nhieu_muc.py",
+   "cu": "if m in ngoai and kq[m] != 0 and kq[m] in bac]",
+   "moi": "if m in ngoai and kq[m] != 0]",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_nguong_lon_hon_dem_ca_ma_ngoai_thang"
+  },
+  {
+   "ma": "DT27-NGUONG-PHIA-KHONG",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] mã ngoài thang cho kết quả 0 là không đạt, không báo",
+   "tep": "tools/nhom_nhieu_muc.py",
+   "cu": "if m in ngoai and kq[m] != 0 and kq[m] in bac]",
+   "moi": "if m in ngoai and kq[m] in bac]",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_nguong_khong_bao_nham"
+  },
+  {
+   "ma": "DT27-NGUONG-DOI-VE",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] «2 <= x» đọc như «x >= 2»",
+   "tep": "tools/nhom_nhieu_muc.py",
+   "cu": "a, b, op = b, a, _DOI_VE.get(op, op)",
+   "moi": "a, b, op = b, a, op",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_nguong_viet_cach_nao_cung_nhan_ra"
+  },
+  {
+   "ma": "DT27-NGUONG-PHU-DINH",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] «not (x < 2)» đọc như «x >= 2»",
+   "tep": "tools/nhom_nhieu_muc.py",
+   "cu": "    if t in (\"khong\", \"am\"):\n        return _nguong_trong_cay(n[\"a\"], nguoc)",
+   "moi": "    if t in (\"khong\", \"am\"):\n        return _nguong_trong_cay(n[\"a\"], phia)",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_nguong_viet_cach_nao_cung_nhan_ra"
+  },
+  {
+   "ma": "DT27-NGUONG-SO-TRU",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] số trừ đảo phía được tính",
+   "tep": "tools/nhom_nhieu_muc.py",
+   "cu": "nguoc if n[\"op\"] == \"-\" else phia)",
+   "moi": "phia)",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_nguong_viet_cach_nao_cung_nhan_ra"
+  },
+  {
+   "ma": "DT27-NGUONG-NEU",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] neu(…, 0, 1) đảo phía được tính",
+   "tep": "tools/nhom_nhieu_muc.py",
+   "cu": "dk = ca_hai if co and khong else phia if co else nguoc if khong else ()",
+   "moi": "dk = phia",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_nguong_viet_cach_nao_cung_nhan_ra"
+  },
+  {
+   "ma": "DT27-NGUONG-NEU-THIEU",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] nhánh thieu() của neu là không tính",
+   "tep": "tools/nhom_nhieu_muc.py",
+   "cu": "(_hang(x) != 0 and (x[\"t\"], x.get(\"ten\")) != (\"ham\", \"thieu\") for x in doi[1:])",
+   "moi": "(_hang(x) != 0 for x in doi[1:])",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_nguong_khong_bao_nham"
+  },
+  {
+   "ma": "DT27-NGUONG-LONG",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] phép so lồng trong phép so khác vẫn được xét",
+   "tep": "tools/nhom_nhieu_muc.py",
+   "cu": "return _nguong_trong_cay(a, dung) + _nguong_trong_cay(b, tuple(not c for c in dung))",
+   "moi": "return []",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_nguong_viet_cach_nao_cung_nhan_ra"
+  },
+  {
+   "ma": "DT27-NGUONG-LONG-NHO-HON",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] tổng nhỏ hơn mốc thì phép so bên trong bị đảo phía",
+   "tep": "tools/nhom_nhieu_muc.py",
+   "cu": "dung = phia if op in (\">\", \">=\") else nguoc if op in _SO_SANH else ca_hai",
+   "moi": "dung = phia",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_nguong_viet_cach_nao_cung_nhan_ra"
+  },
+  {
+   "ma": "DT27-NGUONG-BO-MA",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] bo_ma(x, …) vẫn là ngưỡng trên x",
+   "tep": "tools/nhom_nhieu_muc.py",
+   "cu": "while a[\"t\"] == \"ham\" and a[\"ten\"] == \"bo_ma\":",
+   "moi": "while a[\"t\"] == \"bo_ma\":",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_nguong_viet_cach_nao_cung_nhan_ra"
+  },
+  {
+   "ma": "DT27-NGUONG-HAM-NHOM",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] mốc cắt của nhom(…) là ngưỡng",
+   "tep": "tools/nhom_nhieu_muc.py",
+   "cu": "if ten == \"nhom\" and doi[0][\"t\"] == \"cot\":",
+   "moi": "if ten == \"nhom_\":",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_nguong_viet_cach_nao_cung_nhan_ra"
+  },
+  {
+   "ma": "DT27-NGUONG-HAM-CO-IT-NHAT",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] co_it_nhat(…) là ngưỡng trên từng mục",
+   "tep": "tools/nhom_nhieu_muc.py",
+   "cu": "if ten == \"co_it_nhat\" and doi[1] in _SO_SANH:",
+   "moi": "if ten == \"co_it_nhat_\":",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_nguong_viet_cach_nao_cung_nhan_ra"
+  },
+  {
+   "ma": "DT27-NGUONG-MA-DAU",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] «0, Không sử dụng» là bậc thấp nhất, «8, Không nhớ» thì ngoài thang",
+   "tep": "tools/nhom_nhieu_muc.py",
+   "cu": "((m < 0 or m > min(ma)) and _NHAN_NGOAI_TRU_MA_DAU.search(n))",
+   "moi": "_NHAN_NGOAI_TRU_MA_DAU.search(n)",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_ma_ngoai_thang_doc_theo_nhan_va_vi_tri_cua_ma"
+  },
+  {
+   "ma": "DT27-NGUONG-MA-AM",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] mã âm «Không biết» là mã ngoài thang",
+   "tep": "tools/nhom_nhieu_muc.py",
+   "cu": "((m < 0 or m > min(ma))",
+   "moi": "((m > min(ma))",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_ma_ngoai_thang_doc_theo_nhan_va_vi_tri_cua_ma"
+  },
+  {
+   "ma": "DT27-DIEM-SO-NOI-DAY",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] bộ kiểm đặc tả báo mã ngoài thang bị tính như điểm số",
+   "tep": "tools/nhom_nhieu_muc.py",
+   "cu": "for x in loi_nguong(ts, ma_bien or {}) + loi_ma_tinh_nhu_so(ts, ma_bien or {})]",
+   "moi": "for x in loi_nguong(ts, ma_bien or {})]",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_kiem_dac_ta_g6_ap_luat_nguong_cho_dac_ta_va_bien_phai_sinh"
+  },
+  {
+   "ma": "DT27-DIEM-SO-LUC-CHAY",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] lệnh chạy dừng khi mã ngoài thang bị tính như điểm số",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "loi_ma = NM.loi_nguong(ts_ma, ma_bien) + NM.loi_ma_tinh_nhu_so(ts_ma, ma_bien)",
+   "moi": "loi_ma = NM.loi_nguong(ts_ma, ma_bien)",
+   "test": "tests/test_dien_tap_bai_day_du_20261227.py::test_lenh_chay_dung_truoc_khi_tinh_neu_ma_9_thanh_diem_so"
+  },
+  {
+   "ma": "DT27-DIEM-SO-HIEP-BIEN",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] hiệp biến khai phân loại thì mã ngoài thang là một nhóm riêng",
+   "tep": "tools/nhom_nhieu_muc.py",
+   "cu": "ra = [x for x in ds(\"covariates\") if x not in phan_loai]",
+   "moi": "ra = ds(\"covariates\")",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_ma_ngoai_thang_khong_duoc_tinh_nhu_diem_so"
+  },
+  {
+   "ma": "DT27-DIEM-SO-KET-CUC",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] kết cục số hoặc thứ tự được xét, kết cục hai mức có chốt riêng",
+   "tep": "tools/nhom_nhieu_muc.py",
+   "cu": "if not loai and c.get(\"outcome_type\") in (\"ordinal\", \"continuous\"):",
+   "moi": "if not loai:",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_ma_ngoai_thang_khong_duoc_tinh_nhu_diem_so"
+  },
+  {
+   "ma": "DT27-DIEM-SO-BO-SUNG",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] kết cục thứ tự, tương quan, phân bố điểm của phân tích bổ sung cũng được xét",
+   "tep": "tools/nhom_nhieu_muc.py",
+   "cu": "\"ppo\": [c.get(\"outcome\")], \"hon_hop\": [c.get(\"outcome\")]}.get(str(loai), [])",
+   "moi": "\"ppo\": [c.get(\"outcome\")], \"hon_hop\": [c.get(\"outcome\")]}.get(\"\", [])",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_ma_ngoai_thang_khong_duoc_tinh_nhu_diem_so"
+  },
+  {
+   "ma": "DT27-DIEM-SO-DON-BIEN",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] kết cục thứ tự của phân tích đơn biến cũng được xét",
+   "tep": "tools/nhom_nhieu_muc.py",
+   "cu": "if c.get(\"kieu_ket_cuc\") in (\"thu_tu\", \"lien_tuc\"):",
+   "moi": "if c.get(\"kieu_ket_cuc\") == \"\":",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_ma_ngoai_thang_khong_duoc_tinh_nhu_diem_so"
+  },
+  {
+   "ma": "DT27-DIEM-SO-PHOI-NHIEM",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] phơi nhiễm tính «mỗi đơn vị» cũng được xét",
+   "tep": "tools/nhom_nhieu_muc.py",
+   "cu": "(\"z\", \"z_don_vi\")) if c.get(dv)]",
+   "moi": "(\"z\", \"z_don_vi\")) if False]",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_ma_ngoai_thang_khong_duoc_tinh_nhu_diem_so"
+  },
+  {
+   "ma": "DT27-DIEM-SO-XU-HUONG",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] nhóm tính theo xu hướng cũng được xét",
+   "tep": "tools/nhom_nhieu_muc.py",
+   "cu": "    if c.get(\"kieu_nhom\") == \"xu_huong\":\n        ra.append(c.get(\"group\"))",
+   "moi": "    if c.get(\"kieu_nhom\") == \"\":\n        ra.append(c.get(\"group\"))",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_ma_ngoai_thang_khong_duoc_tinh_nhu_diem_so"
+  },
+  {
+   "ma": "DT27-DIEM-SO-MA-THIEU",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] mã đã nêu ở ma_thieu của độ tin cậy thì không báo",
+   "tep": "tools/nhom_nhieu_muc.py",
+   "cu": "con = [m for m in ngoai if m not in da_bo]",
+   "moi": "con = [*ngoai]",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_ma_ngoai_thang_khong_duoc_tinh_nhu_diem_so"
+  },
+  {
+   "ma": "DT27-DIEM-SO-LOC",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] mã đã loại ở bộ lọc thì không báo",
+   "tep": "tools/nhom_nhieu_muc.py",
+   "cu": "        if con and cay:\n",
+   "moi": "        if con and not cay:\n            pass\n        if False:\n",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_ma_ngoai_thang_khong_duoc_tinh_nhu_diem_so"
+  },
+  {
+   "ma": "DT27-DIEM-SO-MOT-BAC",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] biến chỉ còn một bậc thật thì không phải thang điểm",
+   "tep": "tools/nhom_nhieu_muc.py",
+   "cu": "if len(ma) - len(ngoai) < 2:",
+   "moi": "if len(ma) - len(ngoai) < 1:",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_bien_cung_ma_ngoai_thang_noi_mot_cau_va_bien_mot_bac_thi_bo_qua"
+  },
+  {
+   "ma": "DT27-NGUONG-NHAN",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] «Không ý kiến» là một bậc của thang hài lòng",
+   "tep": "tools/nhom_nhieu_muc.py",
+   "cu": "r\"(?:không|chưa) (?:thể )?(?:phân loại|xác định)",
+   "moi": "r\"(?:không|chưa) (?:thể )?(?:ý kiến|phân loại|xác định)",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_nguong_lon_hon_dem_ca_ma_ngoai_thang"
+  },
+  {
+   "ma": "DT27-NGUONG-THEO-LOC",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] điều kiện lọc đã loại mã ngoài thang thì ngưỡng dùng được",
+   "tep": "tools/nhom_nhieu_muc.py",
+   "cu": "ma_ngoai_thang_lot(f\"({loc}) and {phep}\" if loc else phep, ma_bien)",
+   "moi": "ma_ngoai_thang_lot(phep, ma_bien)",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_dac_ta_nguong_ty_le_nhan_ma_khong_phan_loai_duoc_la_loi"
+  },
+  {
+   "ma": "DT27-NGUONG-DAC-TA",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] bộ kiểm đặc tả xét ngưỡng của từng phân tích",
+   "tep": "tools/nhom_nhieu_muc.py",
+   "cu": "for x in loi_nguong(ts, ma_bien or {}) + loi_ma_tinh_nhu_so(ts, ma_bien or {})]",
+   "moi": "for x in loi_ma_tinh_nhu_so(ts, ma_bien or {})]",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_dac_ta_nguong_ty_le_nhan_ma_khong_phan_loai_duoc_la_loi"
+  },
+  {
+   "ma": "DT27-NGUONG-MA-THIEU",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] mã đã khai là thiếu cho riêng biến thì không xét",
+   "tep": "tools/nhom_nhieu_muc.py",
+   "cu": "if m is not None and (ten.casefold(), m) not in thieu}:",
+   "moi": "if m is not None}:",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_ma_cua_bien_doc_tu_dien_bien_phai_sinh_va_bo_ma_thieu_khai_rieng"
+  },
+  {
+   "ma": "DT27-NGUONG-NOI-DAY",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] lệnh kiểm đặc tả của G6 truyền mã của biến cho luật ngưỡng",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "tuple(\"23456789\")) if hd_so is not None else [], ma_bien)",
+   "moi": "tuple(\"23456789\")) if hd_so is not None else [])",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_kiem_dac_ta_g6_ap_luat_nguong_cho_dac_ta_va_bien_phai_sinh"
+  },
+  {
+   "ma": "DT27-NGUONG-PHAI-SINH",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] luật ngưỡng áp cả cho công thức biến phái sinh",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "loi += loi_ma + NM.loi_nguong_phai_sinh(d, ma_bien)",
+   "moi": "loi += loi_ma",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_kiem_dac_ta_g6_ap_luat_nguong_cho_dac_ta_va_bien_phai_sinh"
+  },
+  {
+   "ma": "DT27-NGUONG-LUC-CHAY",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] lệnh chạy dừng trước khi tính nếu ngưỡng đếm mã ngoài thang",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "    if loi_ma:\n        sys.exit(1)",
+   "moi": "    if not loi_ma:\n        pass",
+   "test": "tests/test_dien_tap_bai_day_du_20261227.py::test_lenh_chay_dung_truoc_khi_tinh_neu_nguong_dem_ma_khong_phan_loai"
+  },
+  {
+   "ma": "DT27-TRICH-LAI-O-TRONG",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] hai ô cùng trống ở cột số là khớp, không phải lệch",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "return _dem([(chuan(x), chuan(y)) for x, y in zip(bang[f\"{c}__a\"], bang[f\"{c}__b\"])])",
+   "moi": "return _dem(list(zip(bang[f\"{c}__a\"].map(chuan), bang[f\"{c}__b\"].map(chuan))))",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_dong_thuan_hai_o_cung_trong_o_cot_so_la_khop"
+  },
+  {
+   "ma": "DT27-TRICH-LAI-THEO-NGAY",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] form lặp so theo ngày đo, không theo thứ tự ô",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "return sorted((x for x in ds if x != (None, None)), key=lambda x: (str(x[0]), str(x[1]))) or None",
+   "moi": "return [x for x in ds if x != (None, None)] or None",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_dong_thuan_form_lap_so_theo_ngay_khong_theo_thu_tu_o"
+  },
+  {
+   "ma": "DT27-TRICH-LAI-COT-MAY",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] cột máy tính không vào bảng đồng thuận nhập tay",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "return [c for c in cot if c not in may and c not in cua_lap], lap",
+   "moi": "return [c for c in cot if c not in cua_lap], lap",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_dong_thuan_form_lap_so_theo_ngay_khong_theo_thu_tu_o"
+  },
+  {
+   "ma": "DT27-TRICH-LAI-NOI-DAY",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] lượt chạy đồng thuận truyền danh sách trường nhập tay",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "dong_thuan(da, db, ch, lambda bt: danh_gia(da, bt, ngay), nhap)",
+   "moi": "dong_thuan(da, db, ch, lambda bt: danh_gia(da, bt, ngay))",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_luot_dong_thuan_that_bo_cot_may_tinh_va_so_form_lap_theo_ngay"
+  },
+  {
+   "ma": "DT27-TRICH-LAI-CAU",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] chỉ mục nói bao nhiêu trường có hồ sơ lệch",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "lech = sum(x < 1 for x in tl)",
+   "moi": "lech = 0",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_chi_muc_dong_thuan_noi_so_truong_lech"
+  },
+  {
+   "ma": "DT27-MUC-KHONG-NGUOI",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] mức chỉ nhóm kia có thì nhóm này ghi 0 người",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "for b in ch.get(\"bien_phan_loai\") or []:  # mức chỉ nhóm kia có",
+   "moi": "for b in []:  # mức chỉ nhóm kia có",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_hai_nhom_muc_chi_mot_ben_co_ghi_khong_nguoi"
+  },
+  {
+   "ma": "DT27-EPV-TAP-HEP",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] số biến cố trên tham số đếm lại trên người của chính độ nhạy",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "if k_dung and (n_tap, k_dung) != (it, nk[-1][\"so_tham_so\"]):",
+   "moi": "if False:",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_epv_dem_lai_tren_nguoi_cua_chinh_do_nhay"
+  },
+  {
+   "ma": "DT27-EPV-TAP-HEP-BAI",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] bản thảo báo số biến cố trên tham số của tập hẹp hơn",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if isinstance(t := q.get(\"tap_nay\"), dict):",
+   "moi": "if False:",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_epv_cua_tap_hep_hon_bao_kem"
+  },
+  {
+   "ma": "DT27-SO-THEO-SAP",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] độ nhạy chỉ báo số người theo SAP không phải việc chờ thống kê viên",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "\"; \".join(ly_do), \"theo_sap\": True}",
+   "moi": "\"; \".join(ly_do)}",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_do_nhay_chi_dem_theo_sap_khong_phai_viec_cho"
+  },
+  {
+   "ma": "DT27-SO-THEO-SAP-BAI",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] bản thảo nói vì sao không so, không để ô chờ",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if sv.get(\"khong_so_duoc\") and sv.get(\"theo_sap\"):",
+   "moi": "if False:",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_chi_bao_so_nguoi_theo_sap_thi_khong_de_o_cho_thong_ke_vien"
+  },
+  {
+   "ma": "DT27-DOI-CHIEU-BA-SO",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] tỷ số đổi chiều mà làm tròn thành 1,00 thì in ba chữ số",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "return 3 if h.get(\"doi_chieu\") and \"1.00\" in",
+   "moi": "return 2 if h.get(\"doi_chieu\") and \"1.00\" in",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_ty_so_doi_chieu_ma_lam_tron_thanh_mot_thi_in_ba_chu_so"
+  },
+  {
+   "ma": "DT27-DOI-CHIEU-BA-SO-BAI",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] bản thảo in tỷ số đổi chiều cùng số chữ số với chỉ mục",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "cs = CSG.so_le_doi_chieu(h)",
+   "moi": "cs = 2",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_cau_so_voi_goc_khong_lap_moc_va_ke_bien_chia_phan_vi_mot_lan"
+  },
+  {
+   "ma": "DT27-PHAN-VI-KE-MOT-LAN",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] biến chia theo phân vị chỉ kể một lần ở câu không so",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "dict.fromkeys(re.sub(r\"_q_\\d+$\", \"\", str(t)) for t in",
+   "moi": "dict.fromkeys(str(t) for t in",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_bien_chia_phan_vi_ke_mot_lan_o_cau_khong_so"
+  },
+  {
+   "ma": "DT27-NHO-HON-01",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] tỷ lệ khác không mà làm tròn thành 0,0 thì ghi «< 0,1»",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "return \"< 0,1\" if x and not round(100 * x, 1) else _so(100 * x, 1)",
+   "moi": "return _so(100 * x, 1)",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_phan_tram_khac_khong_ma_lam_tron_thanh_khong_thi_ghi_nho_hon"
+  },
+  {
+   "ma": "DT27-NHO-HON-01-KHAU",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] phân tích bổ sung ghi khoảng tin cậy cùng quy ước",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "in_so, don_vi = (_pt, \"%\") if",
+   "moi": "in_so, don_vi = (lambda v: _so(100 * v, 1), \"%\") if",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_phan_tram_khac_khong_ma_lam_tron_thanh_khong_thi_ghi_nho_hon"
+  },
+  {
+   "ma": "DT27-MUC-LA-CHU",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] mức đã là chữ thì không thêm chữ «mức»",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "{'' if ' ' in str(x.get('muc')) else 'mức '}",
+   "moi": "{'mức '}",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_muc_da_la_chu_thi_khong_them_chu_muc"
+  },
+  {
+   "ma": "DT27-CHI-MUC-NOI-DUNG",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] cột nội dung nói phân tích tính gì, không lặp mã",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "nd = _y_dau(G7.gon_ten_may_g7(re.sub(r\"\\s+\", \" \", str(x.get(\"mo_ta\") or \"—\")).strip(), nhan or {}), 130)",
+   "moi": "nd = str(x.get(\"gate\"))",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_trang_chi_muc_in_noi_dung_va_nhan_bien"
+  },
+  {
+   "ma": "DT27-CHI-MUC-NHAN",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] trang chỉ mục đổi mọi tên máy sang nhãn",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "return \"\\n\".join(G7.gan_ten_bien(dong, nhan or {})) + \"\\n\"",
+   "moi": "return \"\\n\".join(dong) + \"\\n\"",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_trang_chi_muc_in_noi_dung_va_nhan_bien"
+  },
+  {
+   "ma": "DT27-CHI-MUC-MUC",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] trang chỉ mục in nhãn của mức, không in mã",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "_bo_sung(u).get(\"bien_muc\")",
+   "moi": "_bo_sung(u).get(\"khong_co\")",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_trang_chi_muc_in_noi_dung_va_nhan_bien"
+  },
+  {
+   "ma": "DT27-TRANG-KET-QUA-NHAN",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] trang kết quả của từng phân tích in nhãn",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "f\"{gate}_analysis_summary.json\", gate)), nhan or {}):",
+   "moi": "f\"{gate}_analysis_summary.json\", gate)), {}):",
+   "test": "tests/test_dien_tap_bai_day_du_20261227.py::test_trang_ket_qua_in_nhan_muc_khong_in_ma"
+  },
+  {
+   "ma": "DT27-TRANG-KET-QUA-NOI-DAY",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] lượt chạy truyền nhãn của từ điển cho trang kết quả",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "md_ket_qua(study, gate, loai, kq, tom[\"dac_ta_phan_tich\"], HG6._nhan_de_tai(d, study))",
+   "moi": "md_ket_qua(study, gate, loai, kq, tom[\"dac_ta_phan_tich\"])",
+   "test": "tests/test_dien_tap_bai_day_du_20261227.py::test_luot_chay_that_ghi_trang_ket_qua_bang_nhan_cua_tu_dien"
+  },
+  {
+   "ma": "DT27-GOP-NGOAI-THANG",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] một bậc của thang không gộp với hàng ngoài thang",
+   "tep": "tools/che_o_nho.py",
+   "cu": "if not ngoai(nhom[i]):      #",
+   "moi": "if False:      #",
+   "test": "tests/test_dien_tap_gop_o_nho_20261227.py::test_muc_ngoai_thang_khong_gop_voi_mot_bac_cua_thang"
+  },
+  {
+   "ma": "DT27-GOP-KTC",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] hàng đã gộp có đủ tỷ lệ và khoảng Wilson",
+   "tep": "tools/che_o_nho.py",
+   "cu": "_ktc_gop([(cu[t][x], d[t], n) for t in ten], s, n) if n else TRONG)",
+   "moi": "TRONG)",
+   "test": "tests/test_dien_tap_gop_o_nho_20261227.py::test_hang_gop_co_du_ty_le_va_khoang_tin_cay"
+  },
+  {
+   "ma": "DT27-GOP-KTC-KHAC",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] khoảng in ra không phải Wilson thì không tự tính khoảng cho hàng gộp",
+   "tep": "tools/che_o_nho.py",
+   "cu": "if not co or any(_ktc_nhu(o, PSB.wilson(a, b)) != o for o, a, b in co):",
+   "moi": "if not co:",
+   "test": "tests/test_dien_tap_gop_o_nho_20261227.py::test_khoang_khong_phai_wilson_thi_hang_gop_khong_bia_khoang"
+  },
+  {
+   "ma": "DT27-GOP-MAU-SO",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] mức có mẫu số dưới k gộp với mức khác của cùng biến",
+   "tep": "tools/che_o_nho.py",
+   "cu": "self._gop_hang() or self._gop_hang_phan_so() or",
+   "moi": "self._gop_hang() or",
+   "test": "tests/test_dien_tap_gop_o_nho_20261227.py::test_mau_so_duoi_k_gop_voi_muc_khac_cua_cung_bien"
+  },
+  {
+   "ma": "DT27-GOP-BANG-CHEO",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] bảng chéo gộp hàng, cột có tổng dưới k",
+   "tep": "tools/che_o_nho.py",
+   "cu": "self._gop_hang_phan_so() or self._gop_bang_cheo()",
+   "moi": "self._gop_hang_phan_so()",
+   "test": "tests/test_dien_tap_gop_o_nho_20261227.py::test_bang_cheo_gop_ca_hang_lan_cot_co_tong_duoi_k"
+  },
+  {
+   "ma": "DT27-GOP-NHAN",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] nhãn gộp nói tiền tố của biến một lần",
+   "tep": "tools/che_o_nho.py",
+   "cu": "if len(g) > 1 and len(dau) == 1 and all(\": \" in t for t in g):",
+   "moi": "if False:",
+   "test": "tests/test_dien_tap_gop_o_nho_20261227.py::test_mau_so_duoi_k_gop_voi_muc_khac_cua_cung_bien"
+  },
+  {
+   "ma": "DT27-GOP-DA-IN",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] số riêng của mức đã gộp không còn là số đã in",
+   "tep": "tools/che_o_nho.py",
+   "cu": "if gop and not b.o_chan_doan():",
+   "moi": "if False:",
+   "test": "tests/test_dien_tap_gop_o_nho_20261227.py::test_so_cua_muc_da_gop_khong_con_la_so_da_in_o_noi_khac"
+  },
+  {
+   "ma": "DT27-GOP-NHAN-NGOAI",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] «Không hài lòng» là một bậc của thang",
+   "tep": "tools/che_o_nho.py",
+   "cu": "không (?:có|làm|đo|rõ|phân loại|xác định|biết|trả lời|",
+   "moi": "không (?:hài|có|làm|đo|rõ|phân loại|xác định|biết|trả lời|",
+   "test": "tests/test_dien_tap_gop_o_nho_20261227.py::test_nhan_ngoai_thang"
+  },
+  {
+   "ma": "DT27-CUM-T",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] đường cong theo cụm dùng trị tới hạn t của số cụm",
+   "tep": "tools/bieu_do_hoi_quy.py",
+   "cu": "float(stats.t.ppf(0.975, g - 1))",
+   "moi": "Z975",
+   "test": "tests/test_dien_tap_hinh_20261227.py::test_spline_poisson_khop_glm_va_tinh_theo_cum"
+  },
+  {
+   "ma": "DT27-DUONG-CONG-PR",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] phân tích báo tỷ số tỷ lệ thì đường cong khớp bằng Poisson",
+   "tep": "tools/bieu_do_hoi_quy.py",
+   "cu": "poisson=thuoc_do in (\"PR\", \"RR\"),",
+   "moi": "poisson=False,",
+   "test": "tests/test_dien_tap_hinh_20261227.py::test_hinh_duong_cong_cung_thuoc_do_va_cung_sai_so_voi_bang"
+  },
+  {
+   "ma": "DT27-DUONG-CONG-CUM",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] đường cong tính sai số theo cụm như bảng",
+   "tep": "tools/hinh_g6.py",
+   "cu": "thuoc_do=do, cum=ma_cum)",
+   "moi": "thuoc_do=do)",
+   "test": "tests/test_dien_tap_hinh_20261227.py::test_hinh_duong_cong_cung_thuoc_do_va_cung_sai_so_voi_bang"
+  },
+  {
+   "ma": "DT27-DUONG-CONG-RR",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] thuần tập và thử nghiệm ghi nguy cơ tương đối",
+   "tep": "tools/hinh_g6.py",
+   "cu": "\"RR\" if thiet_ke in THIET_KE_HIEU_SO_NGUY_CO else \"PR\"",
+   "moi": "\"PR\"",
+   "test": "tests/test_dien_tap_hinh_20261227.py::test_hinh_duong_cong_cung_thuoc_do_va_cung_sai_so_voi_bang"
+  },
+  {
+   "ma": "DT27-DUONG-CONG-THIEU-MA",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] người thiếu mã cụm là một cụm riêng",
+   "tep": "tools/hinh_g6.py",
+   "cu": "[f\"_{i}\" if v != v or v is None else v for i, v in enumerate(goc.tolist())]",
+   "moi": "goc.tolist()",
+   "test": "tests/test_dien_tap_hinh_20261227.py::test_nguoi_thieu_ma_cum_la_mot_cum_rieng_nhu_luot_g6"
+  },
+  {
+   "ma": "DT27-DUONG-CONG-TRUNG",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] độ nhạy trùng đúng hình đã vẽ thì không vẽ lại",
+   "tep": "tools/hinh_g6.py",
+   "cu": "    if da_ve:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_dien_tap_hinh_20261227.py::test_do_nhay_chi_bo_duong_cong_khi_trung_dung_hinh_da_ve"
+  },
+  {
+   "ma": "DT27-DUONG-CONG-NGUOI",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] độ nhạy đổi người có đường cong riêng",
+   "tep": "tools/hinh_g6.py",
+   "cu": "str(ts.get(\"loc\") or \"\").strip(), ",
+   "moi": "\"\", ",
+   "test": "tests/test_dien_tap_hinh_20261227.py::test_do_nhay_chi_bo_duong_cong_khi_trung_dung_hinh_da_ve"
+  },
+  {
+   "ma": "DT27-DUONG-CONG-BIEN",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] độ nhạy đổi biến điều chỉnh có đường cong riêng",
+   "tep": "tools/hinh_g6.py",
+   "cu": "ts.get(\"group\"), sorted(ts.get(\"covariates\") or []),",
+   "moi": "ts.get(\"group\"),",
+   "test": "tests/test_dien_tap_hinh_20261227.py::test_do_nhay_chi_bo_duong_cong_khi_trung_dung_hinh_da_ve"
+  },
+  {
+   "ma": "DT27-DUONG-CONG-CHINH",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] phân tích chính luôn có hình của nó",
+   "tep": "tools/hinh_g6.py",
+   "cu": "cong.get(dau_vao) if pt.get(\"vai\") != \"chinh\" else None",
+   "moi": "cong.get(dau_vao)",
+   "test": "tests/test_dien_tap_hinh_20261227.py::test_phan_tich_chinh_luon_co_hinh_du_dung_sau_do_nhay"
+  },
+  {
+   "ma": "DT27-DUONG-CONG-NGANG-HANG",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] mô hình các biến ngang hàng không vẽ đường cong của một biến",
+   "tep": "tools/hinh_g6.py",
+   "cu": "    if ts.get(\"quy_tac_epv\"):\n        return (\"mô hình gồm",
+   "moi": "    if False:\n        return (\"mô hình gồm",
+   "test": "tests/test_dien_tap_hinh_20261227.py::test_khong_ve_duong_cong_khi_moi_bien_ngang_hang"
+  },
+  {
+   "ma": "DT27-HINH-THIEU-LOC",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] hình dữ liệu thiếu chỉ đếm người của phân tích chính",
+   "tep": "tools/hinh_g6.py",
+   "cu": "df = nap(study, can, ts.get(\"loc\"))",
+   "moi": "df = nap(study, can, None)",
+   "test": "tests/test_dien_tap_hinh_20261227.py::test_hinh_du_lieu_thieu_chi_dem_nguoi_cua_phan_tich_chinh"
+  },
+  {
+   "ma": "DT27-HINH-TEN-GON",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] tên phân tích trên hình không chép cả điều khoản của SAP",
+   "tep": "tools/hinh_g6.py",
+   "cu": "return BN.ten_phan_tich_gon(s)",
+   "moi": "return s",
+   "test": "tests/test_dien_tap_hinh_20261227.py::test_ten_phan_tich_tren_hinh_khong_chep_ca_dieu_khoan_sap"
+  },
+  {
+   "ma": "DT27-HINH-DON-VI",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] đơn vị nằm giữa nhãn được tách ra đúng",
+   "tep": "tools/hinh_g6.py",
+   "cu": "r\" \\((năm|tháng|",
+   "moi": "r\" \\((tháng|",
+   "test": "tests/test_dien_tap_hinh_20261227.py::test_don_vi_cua_phoi_nhiem_tach_khoi_nhan"
+  },
+  {
+   "ma": "DT27-HINH-PHOI-NHIEM",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] phơi nhiễm chung nói một lần ở tên hình",
+   "tep": "tools/hinh_g6.py",
+   "cu": "return co.pop() if len(co) == 1 else \"\"",
+   "moi": "return \"\"",
+   "test": "tests/test_dien_tap_hinh_20261227.py::test_phoi_nhiem_chung_neu_mot_lan_o_ten_hinh"
+  },
+  {
+   "ma": "DT27-HINH-PHOI-NHIEM-NOI-DAY",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] bước vẽ hình rừng truyền phơi nhiễm chung cho tên hình",
+   "tep": "tools/hinh_g6.py",
+   "cu": "_chu_thich_uoc_luong(do, bang, chung)",
+   "moi": "_chu_thich_uoc_luong(do, bang)",
+   "test": "tests/test_dien_tap_hinh_20261227.py::test_hinh_rung_noi_phoi_nhiem_o_ten_hinh_hoac_o_tung_dong"
+  },
+  {
+   "ma": "DT27-HINH-VAI",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] vai viết hoa đứng đầu nhãn không lên trục hình",
+   "tep": "tools/hinh_g6.py",
+   "cu": "if dau and _la_vai(dau[1]):\n        import chuan_trinh_bay as CTB",
+   "moi": "if False:\n        import chuan_trinh_bay as CTB",
+   "test": "tests/test_dien_tap_hinh_20261227.py::test_vai_viet_hoa_dung_dau_nhan_khong_len_hinh"
+  },
+  {
+   "ma": "DT27-HINH-CO-Y",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] hình cố ý không vẽ không bị ghi là lỗi",
+   "tep": "tools/hinh_g6.py",
+   "cu": "dau.get(h['trang_thai'], 'LỖI')",
+   "moi": "'LỖI'",
+   "test": "tests/test_dien_tap_hinh_20261227.py::test_hinh_co_y_khong_ve_khong_bi_ghi_la_loi"
+  },
+  {
+   "ma": "DT27-HINH-WILSON",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] hình cột của tỷ lệ dùng khoảng Wilson như bảng",
+   "tep": "tools/hinh_g6.py",
+   "cu": "ktc=\"wilson\", ngon_ngu=ngon_ngu,",
+   "moi": "ngon_ngu=ngon_ngu,",
+   "test": "tests/test_dien_tap_bai_day_du_20261227.py::test_hinh_cot_ty_le_dung_khoang_wilson_nhu_bang"
+  },
+  {
+   "ma": "DT27-SO-DO-RONG",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] sơ đồ luồng quá rộng thì ngắt dòng cho vừa trang",
+   "tep": "tools/bieu_do_bao_cao.py",
+   "cu": "    if rong > RONG_TOI_DA:",
+   "moi": "    if False:",
+   "test": "tests/test_dien_tap_hinh_20261227.py::test_so_do_luong_rong_qua_thi_ngat_dong_cho_vua_trang_giay"
+  },
+  {
+   "ma": "DT27-SO-DO-N",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] «(n = 214)» không bị tách đôi khi ngắt dòng",
+   "tep": "tools/bieu_do_bao_cao.py",
+   "cu": "lambda m: m[0].replace(\" \", \"\\u00a0\"), chu))",
+   "moi": "lambda m: m[0], chu))",
+   "test": "tests/test_dien_tap_hinh_20261227.py::test_so_do_luong_rong_qua_thi_ngat_dong_cho_vua_trang_giay"
+  },
+  {
+   "ma": "DT27-CAU-CHUNG-IM-LANG",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] có mô hình im lặng thì câu chung không nói thay cho nó",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if any(not any(d.startswith(loai) for d in dong[i:j]) for i, j in mo_hinh):\n            continue\n",
+   "moi": "        pass\n",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_cau_chung_khong_gop_khi_it_hoac_khi_co_mo_hinh_im_lang"
+  },
+  {
+   "ma": "DT27-CAU-CHUNG-IT",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] mới hai phân tích giống nhau thì chưa gộp câu",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "and len(trung) >= tu_lan:",
+   "moi": "and len(trung) >= 2:",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_cau_chung_khong_gop_khi_it_hoac_khi_co_mo_hinh_im_lang"
+  },
+  {
+   "ma": "DT27-CAU-CHUNG-NOI-DAY",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] mục độ nhạy gộp câu lặp",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    dong = _gop_cau_chung_g7(dong, vi_tri_dau)\n",
+   "moi": "    pass\n",
+   "test": "tests/test_dien_tap_bai_day_du_20261227.py::test_muc_do_nhay_noi_mot_lan_moc_va_cau_chung"
+  },
+  {
+   "ma": "DT27-MOC-NOI-DAY",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] mốc coi là đổi kết quả nói ở đầu mục",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    dong[vi_tri_dau:vi_tri_dau] = _dong_moc_do_nhay_g7(moc_sap)\n",
+   "moi": "    pass\n",
+   "test": "tests/test_dien_tap_bai_day_du_20261227.py::test_muc_do_nhay_noi_mot_lan_moc_va_cau_chung"
+  },
+  {
+   "ma": "DT27-TEN-GOC",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] câu so gọi phân tích gốc bằng tên",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if pt.get(\"vai\") == \"chinh\":\n        return f\"phân tích chính",
+   "moi": "if False:\n        return f\"phân tích chính",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_goi_phan_tich_goc_bang_ten_khong_chi_bang_ma"
+  },
+  {
+   "ma": "DT27-KHAC-HO-GAN",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] độ nhạy khác họ mô hình với phân tích chính vẫn đọc khối gán đa trị",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "return _phan_tich_chinh_g6(tt, ts, sap) or _phan_tich_chinh_g6(tt, ts, None)",
+   "moi": "return _phan_tich_chinh_g6(tt, ts, sap)",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_do_nhay_khac_ho_mo_hinh_voi_phan_tich_chinh_van_doc_khoi_gan_da_tri"
+  },
+  {
+   "ma": "DT27-TOM-TAT-CO-SO",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] Tóm tắt chép câu kết cục chính đã có số",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if not cau:\n        return \"[CẦN KẾT QUẢ THẬT — không điền",
+   "moi": "    if True:\n        return \"[CẦN KẾT QUẢ THẬT — không điền",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_ket_qua_tom_tat_chep_cau_ket_cuc_chinh_da_co"
+  },
+  {
+   "ma": "DT27-TUYEN-CHON-VE-DAU",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] chỉ xét vế đầu của lời tả khi xếp phân tích về tuyển chọn",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "str(mo_ta or \"\").split(\"; \")[0]))",
+   "moi": "str(mo_ta or \"\")))",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_phan_tich_mo_ta_ve_tuyen_chon_chi_xet_ve_dau"
+  },
+  {
+   "ma": "DT27-THU-TU-KET-QUA",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] kết cục chính đứng trước các bảng mô tả phụ",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "            *([*kq6[\"tuyen_chon_sap\"], \"\"] if kq6.get(\"tuyen_chon_sap\") else []),\n",
+   "moi": "            *([*kq6[\"mo_ta\"], \"\"] if kq6.get(\"mo_ta\") else []),\n            *([*kq6[\"tuyen_chon_sap\"], \"\"] if kq6.get(\"tuyen_chon_sap\") else []),\n",
+   "test": "tests/test_dien_tap_bai_day_du_20261227.py::test_ket_cuc_chinh_dung_truoc_cac_bang_mo_ta_tuyen_chon_dung_sau_bang_1"
+  },
+  {
+   "ma": "DT27-HAN-CHE-CAT-NGANG",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] hạn chế gợi ý đúng thiết kế cắt ngang",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "nên khó suy rộng...]  \"\n               if design_code == \"cross_sectional\" else",
+   "moi": "nên khó suy rộng...]  \"\n               if False else",
+   "test": "tests/test_dien_tap_bai_day_du_20261227.py::test_ket_cuc_chinh_dung_truoc_cac_bang_mo_ta_tuyen_chon_dung_sau_bang_1"
+  },
+  {
+   "ma": "DT27-NHOM-PHAN-VI",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] tên biến chia phân vị đổi được ở mọi kiểu viết",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "r\"(\\w+?)_q(?:(?:_?|=)(\\d))?\"",
+   "moi": "r\"(\\w+?)_q_?(\\d)\"",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_cau_co_ma_muc_doi_sang_nhan"
+  },
+  {
+   "ma": "DT27-MUC-THAM-CHIEU",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] vắng hai mức trở lên thì không đoán mức tham chiếu",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if len(vang) == 1 else \"\"\n    return \"\"",
+   "moi": "if vang else \"\"\n    return \"\"",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_vang_hai_muc_thi_khong_doan_muc_tham_chieu"
+  },
+  {
+   "ma": "DT27-MUC-THAM-CHIEU-IN",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] bảng hệ số nói so với mức nào",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "or (_muc_tham_chieu(m.group(1), he_so[k_dong], nhan) if",
+   "moi": "or (\"\" if",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_bang_he_so_noi_so_voi_muc_nao_va_cho_moi_bao_nhieu_don_vi"
+  },
+  {
+   "ma": "DT27-DON-VI-HANG",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] hàng phơi nhiễm nói cho mỗi bao nhiêu đơn vị, kể cả khai ở cấu hình bổ sung",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "dt = {**(dt.get(\"cau_hinh\") if isinstance(dt.get(\"cau_hinh\"), dict) else {}),",
+   "moi": "dt = {**{},",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_don_vi_khai_o_cau_hinh_cua_phan_tich_bo_sung_cung_vao_hang"
+  },
+  {
+   "ma": "DT27-DON-VI-LE",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] đơn vị không phải số nguyên thì không ghi vào hàng",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "or dv == 1 or float(dv) != int(dv):",
+   "moi": "or dv == 1:",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_don_vi_le_hoac_bang_mot_thi_hang_giu_nguyen"
+  },
+  {
+   "ma": "DT27-MUC-NGAN",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] tiêu đề bảng đã nêu tên biến thì ô chỉ in mức",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        d = _muc_ngan(d, k_dong)\n",
+   "moi": "        pass\n",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_bang_cheo_da_neu_ten_bien_o_tieu_de_thi_o_chi_in_muc"
+  },
+  {
+   "ma": "DT27-SO-NGUOI-DAU-CAU",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] câu «Số người …» cũng đổi tên máy",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "r\"^(Tỷ lệ|Số người) (\\w+",
+   "moi": "r\"^(Tỷ lệ) (\\w+",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_cau_co_ma_muc_doi_sang_nhan"
+  },
+  {
+   "ma": "DT27-CUM-MO-HINH",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] câu số cụm nói số cụm của chính mô hình khi khác cả mẫu",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "not in (None, nk.get(\"so_cum\"))]",
+   "moi": "is None]",
+   "test": "tests/test_dien_tap_bai_day_du_20261227.py::test_cau_so_cum_noi_so_cum_cua_chinh_mo_hinh"
+  },
+  {
+   "ma": "DT27-DIEM-CAT-HAI-DAU",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] không in giá trị nhỏ nhất, lớn nhất của một người",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "for x in v[1:-1])}",
+   "moi": "for x in v)}",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_diem_cat_khong_in_gia_tri_cua_mot_nguoi"
+  },
+  {
+   "ma": "DT27-BANG-DONG-THUAN",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] bảng đồng thuận chỉ kể trường có lệch",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if not tom or (v.get(\"ty_le\") or 0) < 1]",
+   "moi": "]",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_bang_dong_thuan_chi_ke_truong_co_lech"
+  },
+  {
+   "ma": "DT27-CAU-THO-THUA",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] phân tích phụ đã có mô hình thì bỏ câu không so sánh thô",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "bo_tho = vai_phu and",
+   "moi": "bo_tho = False and",
+   "test": "tests/test_dien_tap_bai_day_du_20261227.py::test_phan_tich_phu_co_mo_hinh_thi_bo_cau_khong_so_sanh_tho"
+  },
+  {
+   "ma": "DT27-GAN-O-CHO-KHAC",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] phân tích khác có gán đa trị thì không nói phép gán không cần dùng",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if gan_khac:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_co_phan_tich_khac_gan_da_tri_thi_khong_noi_phep_gan_khong_can_dung"
+  },
+  {
+   "ma": "DT27-GAN-O-CHO-KHAC-DOC",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] chỉ mục cho biết phân tích nào khác có gán đa trị",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if isinstance(mi, dict) and mi.get(\"model\"):\n                return True",
+   "moi": "if isinstance(mi, dict) and mi.get(\"model\"):\n                return False",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_co_phan_tich_khac_gan_da_tri_thi_khong_noi_phep_gan_khong_can_dung"
+  },
+  {
+   "ma": "DT27-BAI-DOI-CHIEU",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] đề tài quan sát đối chiếu với nghiên cứu quan sát trước",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "(\"observational\", \"sr_ma\", \"rct\") if quan_sat else",
+   "moi": "(\"rct\", \"sr_ma\", \"observational\") if quan_sat else",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_bai_doi_chieu_o_ban_luan_chon_dung_loai"
+  },
+  {
+   "ma": "DT27-SO-NGUON-NOI-LAM",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] câu số nguồn không gán nơi làm của đề tài cho bài tìm được",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "chu_de = _NOI_CUA_DE_TAI.sub(\"\", str(chu_de or \"\"))",
+   "moi": "chu_de = str(chu_de or \"\")",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_cau_so_nguon_khong_noi_bai_tim_duoc_lam_tai_benh_vien_cua_de_tai"
+  },
+  {
+   "ma": "DT27-KHONG-CAN-THIEP",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] ô phơi nhiễm bỏ vế «Không can thiệp»",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    phoi = re.sub(r\"^Không (?:có )?can thiệp[.;]\\s+(?=\\S)\", \"\", phoi)\n",
+   "moi": "    pass\n",
+   "test": "tests/test_dien_tap_bai_day_du_20261227.py::test_phoi_nhiem_khong_chep_ve_khong_can_thiep"
+  },
+  {
+   "ma": "DT27-KET-CUC-PHU-DONG",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] kết cục phụ có định nghĩa dài thì mỗi kết cục một dòng",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "and re.search(r\": .*[;.] \", kc_phu) else kc_phu),",
+   "moi": "and False else kc_phu),",
+   "test": "tests/test_dien_tap_bai_day_du_20261227.py::test_danh_sach_ket_cuc_phu_co_dinh_nghia_thi_moi_ket_cuc_mot_dong"
+  },
+  {
+   "ma": "DT27-KET-CUC-PHU-TOM-TAT",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] tên kết cục phụ ở Tóm tắt không mang định nghĩa",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "dau = t.split(\": \", 1)[0].strip()",
+   "moi": "dau = t",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_ten_ket_cuc_phu_o_tom_tat_khong_mang_dinh_nghia"
+  },
+  {
+   "ma": "DT27-TIEU-DE-NHO",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] tiêu đề phân tích dưới 5 người cũng được dọn",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "(= [\\d.]+(?: [^\\d,]+, [\\d.]+ [^\\d,]+?)?|< \\d+))?\\s*$\")",
+   "moi": "(= [\\d.]+(?: [^\\d,]+, [\\d.]+ [^\\d,]+?)?))?\\s*$\")",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_tieu_de_phan_tich_duoi_nam_nguoi_va_ma_phan_tich"
+  },
+  {
+   "ma": "DT27-TIEU-DE-SAP",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] tiêu đề phân tích không nhắc mục của SAP",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        ten = re.sub(r\",? (?:đã chọn )?(?:theo|như) SAP §\\d+[a-z]?(?:[–-]§?\\d+[a-z]?)?\", \"\", ten)\n",
+   "moi": "        pass\n",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_tieu_de_phan_tich_duoi_nam_nguoi_va_ma_phan_tich"
+  },
+  {
+   "ma": "DT27-MA-PHAN-TICH",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] câu so ở bản gửi tạp chí không mang mã phân tích",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    d = re.sub(r\"^((?:So|Không so) với phân tích [^`\\n]*?) \\(`[A-Za-z0-9_]+`\\)\", r\"\\1\", d)\n",
+   "moi": "    pass\n",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_tieu_de_phan_tich_duoi_nam_nguoi_va_ma_phan_tich"
+  },
+  {
+   "ma": "DT27-BANG-DUOI-NAM",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] bảng của phân tích dưới 5 người mang tên phân tích",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "_CO_SO_NGUOI = re.compile(r\"\\*\\* \\(n [=<] \")",
+   "moi": "_CO_SO_NGUOI = re.compile(r\"\\*\\* \\(n [=] \")",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_bang_cua_phan_tich_mang_ten_gon_ke_ca_khi_duoi_nam_nguoi"
+  },
+  {
+   "ma": "DT27-TEN-BANG-GON",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] tên bảng không kéo cả lời tả của phân tích",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "gon = pt[:vi[0]] if vi and vi[0] >= 30 else pt",
+   "moi": "gon = pt",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_ten_bang_khong_keo_ca_loi_ta_cua_phan_tich"
+  },
+  {
+   "ma": "DT27-PMID-DAY",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] mọi mã trong dãy PMID đều đổi được thành số tham khảo",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    van = _du_chu_pmid(van)\n",
+   "moi": "    pass\n",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_moi_ma_trong_day_pmid_deu_doi_duoc_thanh_so"
+  },
+  {
+   "ma": "DT27-MA-HOA-TOM-TAT",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] Tóm tắt nói điều kiện, không chép câu mã hoá 1/0",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        d = _MA_HOA_TOM_TAT.sub(r\"\\1, nghĩa là \\2\\3\", d)\n",
+   "moi": "        pass\n",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_tom_tat_ban_nop_noi_dieu_kien_khong_chep_cau_ma_hoa"
+  },
+  {
+   "ma": "DT27-MA-HOA-BANG",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] câu định nghĩa mã hoá viết thành lời",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    (re.compile(r\"\\s*—\\s*= 1 khi\\b\"), \": bằng 1 khi\"),\n",
+   "moi": "    (re.compile(r\"\\s*—\\s*= 1 khi\\b\"), \" — = 1 khi\"),\n",
+   "test": "tests/test_dien_tap_bai_day_du_20261227.py::test_cau_ma_hoa_cua_ke_hoach_viet_thanh_loi"
+  },
+  {
+   "ma": "DT27-DON-VI-GIUA-NHAN",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] đơn vị nằm giữa nhãn cũng nhận ra",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": " or re.search(r\" \\(([^()\\d]{1,15})\\)\", nhan)",
+   "moi": " or None",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_don_vi_phoi_nhiem_lay_o_giua_nhan"
+  },
+  {
+   "ma": "DT27-DIEM-CAT-DON-VI",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] điểm cắt đổi về đơn vị gốc của biến",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    (_DIEM_CAT, _diem_cat_don_vi_goc),\n",
+   "moi": "    (_DIEM_CAT, lambda m: m[0]),\n",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_diem_cat_cua_bien_da_chia_don_vi_doi_ve_don_vi_goc"
+  },
+  {
+   "ma": "DT27-TIEU-DE-GOI-Y",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] tiêu đề bài không lấy dòng gợi ý của khung",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "and not x.startswith(\">\")), \"\")",
+   "moi": "), \"\")",
+   "test": "tests/test_dien_tap_bai_day_du_20261227.py::test_tieu_de_ban_sach_khong_lay_dong_goi_y_cua_khung"
+  },
+  {
+   "ma": "DT27-DOAN-THONG-KE",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] đoạn thống kê dài tách thành ý ở đường dựng bản gửi tạp chí",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "tach_doan_thong_ke(_van_xuoi_phuong_phap(_mot_don_vi(moi)))",
+   "moi": "_van_xuoi_phuong_phap(_mot_don_vi(moi))",
+   "test": "tests/test_dien_tap_bai_day_du_20261227.py::test_ban_sach_tach_doan_thong_ke_va_danh_so_muc_tieu"
+  },
+  {
+   "ma": "DT27-DOAN-THONG-KE-NGUON",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] bỏ lý do chỉ khi tài liệu của nó còn dẫn ở chỗ khác",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "if ly and _ly_do_thua(ly[0]) else x",
+   "moi": "if ly else x",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_doan_thong_ke_dai_tach_theo_y_bai_ngan_giu_nguyen"
+  },
+  {
+   "ma": "DT27-DOAN-THONG-KE-NGAN",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] bài ngắn giữ một đoạn",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "if not m or len(m[\"doan\"]) < DAI_DOAN_THONG_KE:",
+   "moi": "if not m:",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_doan_thong_ke_dai_tach_theo_y_bai_ngan_giu_nguyen"
+  },
+  {
+   "ma": "DT27-MUC-TIEU-SO",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] mục tiêu của đề cương đánh số ở đường dựng bản gửi tạp chí",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    moi = _muc_tieu_danh_so(moi)\n",
+   "moi": "    pass\n",
+   "test": "tests/test_dien_tap_bai_day_du_20261227.py::test_ban_sach_tach_doan_thong_ke_va_danh_so_muc_tieu"
+  },
+  {
+   "ma": "DT27-MUC-TIEU-TEN-RIENG",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] tên riêng trùng chữ với mã mục tiêu giữ nguyên",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "    if not lk.search(van):\n        return van\n",
+   "moi": "    pass\n",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_muc_tieu_danh_so_chi_khi_bai_co_liet_ke"
+  },
+  {
+   "ma": "DT27-SO-DO-CHO",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] sơ đồ luồng đã che ô nhỏ về đúng mục Tuyển chọn",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "r\"/g[67]-so-do-(?:luong|thiet-ke)\\b\"",
+   "moi": "r\"/g6-so-do-(?:luong|thiet-ke)\\b\"",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_so_do_luong_da_che_ve_dung_muc_tuyen_chon"
+  },
+  {
+   "ma": "DT27-TEN-GON-NGOAC",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] tên phân tích bỏ ngoặc đối chiếu",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "goc = _NGOAC_DOI_CHIEU.sub(\"\", ten)",
+   "moi": "goc = ten",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_ten_gon_cua_phan_tich"
+  },
+  {
+   "ma": "DT27-TEN-GON-MA-MUC",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] tên phân tích không mang mã của mức",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "    ten = re.sub(r\" = \\d+ \\(([^()\\d=]{2,60})\\)\", r\": \\1\", ten)\n",
+   "moi": "    pass\n",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_ten_gon_cua_phan_tich"
+  },
+  {
+   "ma": "DT27-TEN-GON-DAI",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] tên quá dài dừng ở dấu phẩy ngoài ngoặc",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "if len(ten) > tran and (vi :=",
+   "moi": "if False and (vi :=",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_ten_rat_dai_dung_o_dau_phay_ngoai_ngoac"
+  },
+  {
+   "ma": "DT27-TEN-GON-NGOAC-KEP",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] dấu câu trong «…» không phải chỗ cắt",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "if c in \"(«\":",
+   "moi": "if c in \"(\":",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_ten_rat_dai_dung_o_dau_phay_ngoai_ngoac"
+  },
+  {
+   "ma": "DT27-TEN-BANG-CDD",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] tên bảng ca đầy đủ không nhắc lại mô hình",
+   "tep": "tools/bang_hinh_ban_nop.py",
+   "cu": "    (re.compile(r\"(?<=ca đầy đủ \\(không gán đa trị\\)) — độ nhạy so với gán đa trị theo SAP: \"\n                r\"(?:Mô hình|[Hh]ồi quy)[^—]+?(?= — )\"), \"\"),\n",
+   "moi": "    (re.compile(r\"(?!)\"), \"\"),\n",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_ten_bang_ca_day_du_khong_nhac_lai_mo_hinh"
+  },
+  {
+   "ma": "DT27-VIET-TAT-DAM",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] tiêu đề đậm mở bằng chữ viết tắt thì viết hoa đầu",
+   "tep": "tools/viet_tat_ban_nop.py",
+   "cu": "truoc[dau:].strip(\" *\")",
+   "moi": "truoc[dau:].strip()",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_tieu_de_dam_mo_bang_chu_viet_tat_thi_viet_hoa_dau"
+  },
+  {
+   "ma": "DT27-CUM-MOT",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] một cụm thì từ chối vẽ, không in khoảng giả",
+   "tep": "tools/bieu_do_hoi_quy.py",
+   "cu": "    if g < 2:\n        raise LoiBieuDo(\"sai số theo cụm cần ít nhất hai cụm\")\n",
+   "moi": "    pass\n",
+   "test": "tests/test_dien_tap_hinh_20261227.py::test_spline_mot_cum_thi_tu_choi"
+  },
+  {
+   "ma": "DT27-TRICH-LAI-KHONG-TU-DIEN",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] không đọc được từ điển thì giữ mọi cột",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "OSError):\n        return list(cot), {}",
+   "moi": "OSError):\n        return [], {}",
+   "test": "tests/test_dien_tap_tinh_toan_20261227.py::test_truong_nhap_tay_khong_doc_duoc_tu_dien_thi_giu_moi_cot"
+  },
+  {
+   "ma": "DT27-GOP-THEO-MAU",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] gộp theo mẫu số, tử số nhỏ thì chỉ che",
+   "tep": "tools/che_o_nho.py",
+   "cu": "[{t: so[i][1] for t, i in vi.items()}]",
+   "moi": "[{t: so[i][0] for t, i in vi.items()}]",
+   "test": "tests/test_dien_tap_gop_o_nho_20261227.py::test_tu_so_nho_tren_mau_so_du_nguoi_thi_khong_gop"
+  },
+  {
+   "ma": "DT27-GOP-THEO-TONG",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] bảng chéo gộp theo tổng của hàng, không theo ô nhỏ nhất",
+   "tep": "tools/che_o_nho.py",
+   "cu": "[{t: so[(i, tong[0])][1] for i, t in enumerate(ten_h)}]",
+   "moi": "[{t: min(so[(i, j)][1] for j in cot) for i, t in enumerate(ten_h)}]",
+   "test": "tests/test_dien_tap_gop_o_nho_20261227.py::test_bang_cheo_tong_du_nguoi_thi_khong_gop_chi_che"
+  },
+  {
+   "ma": "DT27-GOP-CONG-DO",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] cổng đo đọc đúng số đang in, không tự gộp thêm",
+   "tep": "tools/che_o_nho.py",
+   "cu": "_da_in(dong, k, gop=False)",
+   "moi": "_da_in(dong, k)",
+   "test": "tests/test_dien_tap_gop_o_nho_20261227.py::test_cong_do_doc_dung_so_dang_in_ke_ca_khi_con_muc_nho"
+  },
+  {
+   "ma": "DT27-GOP-DA-IN-COT",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] bảng chéo in số trần: chỉ đọc đúng cột tổng",
+   "tep": "tools/che_o_nho.py",
+   "cu": "kieu == \"so\" and j == cot[0]}",
+   "moi": "kieu == \"so\"}",
+   "test": "tests/test_dien_tap_gop_o_nho_20261227.py::test_bang_cheo_so_tran_khong_bi_doc_thanh_bang_mot_chieu"
+  },
+  {
+   "ma": "DT27-GOP-CHEO-SO-TRAN",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] bảng chéo in số trần vẫn đối chiếu tổng với bảng khác",
+   "tep": "tools/che_o_nho.py",
+   "cu": " == 1 and len(la) < 2:",
+   "moi": " == 1:",
+   "test": "tests/test_dien_tap_gop_o_nho_20261227.py::test_cong_do_bao_o_nho_tinh_nguoc_duoc_tu_tong_in_o_bang_khac"
+  },
+  {
+   "ma": "DT27-SO-DO-VUA",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] dòng còn vừa hộp thì giữ một dòng mỗi ý",
+   "tep": "tools/bieu_do_bao_cao.py",
+   "cu": "ky_tu = max(12, int((rong - 0.3) / _INCH_KY_TU))",
+   "moi": "ky_tu = 12",
+   "test": "tests/test_dien_tap_hinh_20261227.py::test_so_do_luong_vua_trang_thi_giu_mot_dong_moi_y"
+  },
+  {
+   "ma": "DT27-MOC-TRONG",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] SAP không định mốc thì không in câu mốc",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "làm tròn để in {NHAN_DOI_CHIEU_G6}  \"]), \"\"] if ve else []",
+   "moi": "làm tròn để in {NHAN_DOI_CHIEU_G6}  \"]), \"\"]",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_moc_doi_ket_qua_noi_mot_lan_va_noi_ro_tinh_truoc_khi_lam_tron"
+  },
+  {
+   "ma": "DT27-CAU-CHUNG-CHAM",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] câu chung có đúng một dấu chấm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "chung.append(\"- \" + re.sub(rf\"(?<![.;:\\s])(?=\\s*{re.escape(NHAN_DOI_CHIEU_G6)}\\s*$)\", \".\", cau))",
+   "moi": "chung.append(\"- \" + cau)",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_cau_giong_het_duoi_ba_phan_tich_noi_mot_lan_o_dau_muc"
+  },
+  {
+   "ma": "DT27-CAU-CHUNG-KHONG-BANG",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] phân tích không có bảng mô hình không cản việc gộp câu",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "mo_hinh = [(i, j) for i, j in khoi if any(d.startswith(\"| Biến |\") for d in dong[i:j])]",
+   "moi": "mo_hinh = khoi",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_phan_tich_khong_co_bang_mo_hinh_khong_can_nhac_cau_chung"
+  }
+ ]
+}

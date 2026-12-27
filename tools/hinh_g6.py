@@ -138,7 +138,14 @@ def bo_nhan_vai(t: Any) -> str:
     """Nhãn từ điển bỏ phần ghi cho người nhập liệu: vai viết hoa trong ngoặc («(KẾT CỤC CHÍNH)», «(XÉT NGHIỆM CẦN ĐÁNH
     GIÁ)») và «máy tự tính». 24/12/2026: hai chuỗi này đi nguyên vào cột bảng, tên hình và Tóm tắt của bài."""
     s = re.sub(r"\s*\(([^()]+)\)", _bo_vai_trong_ngoac, unicodedata.normalize("NFC", str(t or "")))
-    return re.sub(r"\s*(?:[—–;,-]\s*máy tự tính(?=\))|\(máy tự tính\))", "", s).strip()
+    s = re.sub(r"\s*(?:[—–;,-]\s*máy tự tính(?=\))|\(máy tự tính\))", "", s).strip()
+    # 27/12/2026: «KẾT CỤC CHÍNH — được xét nghiệm đủ…»: vai đứng ĐẦU nhãn, ngoài ngoặc, cũng in nguyên lên trục hình
+    dau = re.match(r"([^—–:]+?)\s*[—–:]\s+(?=\S)", s)
+    if dau and _la_vai(dau[1]):
+        import chuan_trinh_bay as CTB  # noqa: PLC0415
+
+        s = CTB.hoa_dau(s[dau.end():])
+    return s
 
 
 def _nhan_tu_dien(d: Path, study: str) -> Dict[str, Dict[str, Any]]:
@@ -333,10 +340,32 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
                 for h in _ve_phan_tich(study, pt, thu_muc, nap, ngon_ngu, thiet_ke, tu_doi_chung)]
 
 
+def _dau_vao_duong_cong(ts: Dict[str, Any]) -> str:
+    """Những gì quyết định đường cong liều–đáp ứng: cùng người, cùng biến, cùng thước đo, cùng cụm ⇒ cùng một hình."""
+    return json.dumps([ts.get("outcome"), ts.get("group"), sorted(ts.get("covariates") or []),
+                       str(ts.get("loc") or "").strip(), ts.get("outcome_type") or "auto", ts.get("cot_cum"),
+                       sorted(ts.get("hiep_bien_phan_loai") or [])], ensure_ascii=False)
+
+
+def _khong_ve_spline(ts: Dict[str, Any], da_ve: Any = None) -> str:
+    """Lý do không vẽ đường cong liều–đáp ứng; được vẽ ⇒ "". `da_ve`: phân tích đã vẽ đúng đường cong này.
+
+    27/12/2026 (diễn tập BTM): đường cong của một trong nhiều biến giải thích ngang hàng không trả lời câu hỏi nào của
+    đề tài; độ nhạy chỉ dịch giá trị gán thì hình (vẽ trên người đủ dữ liệu) giống hệt hình của phân tích gốc. Độ nhạy
+    đổi người, đổi biến hay đổi phơi nhiễm vẫn có hình riêng."""
+    if da_ve:
+        return f"đường cong trùng hình của phân tích «{da_ve}»: cùng người, cùng biến, cùng thước đo"
+    if ts.get("quy_tac_epv"):
+        return ("mô hình gồm nhiều biến giải thích ngang hàng, chọn theo quy tắc của SAP; không biến nào là phơi nhiễm "
+                "chính")
+    return ""
+
+
 def _ve_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Callable, ngon_ngu: str,
                   thiet_ke: Optional[str], tu_doi_chung: Optional[Dict[str, str]]) -> List[Dict]:
     """Thân của `hinh_cua_phan_tich`: chọn và vẽ hình theo loại phân tích."""
     import numpy as np  # noqa: PLC0415
+    from dien_giai_ket_qua import THIET_KE_HIEU_SO_NGUY_CO  # noqa: PLC0415
 
     ts = pt.get("tham_so") or {}
     pid, vai = pt["id"], pt.get("vai")
@@ -1076,7 +1105,8 @@ def _ve_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Callable, 
             tu_dien = _nhan_de_tai(thu_muc.parent, study)
             duoi = "" if ng is None else f" ({'giá trị' if ngon_ngu == 'vi' else 'value'} ≥ {float(ng):g})"
             MT.ve_cot_ktc(dai, "gia_tri", _them("cot-ktc", "Tỷ lệ các chỉ số" + duoi), muc="1", cot_nhom="chi_so",
-                          ngon_ngu=ngon_ngu, nhan_bien=("Tỷ lệ" if ngon_ngu == "vi" else "Proportion") + duoi,
+                          ktc="wilson", ngon_ngu=ngon_ngu,
+                          nhan_bien=("Tỷ lệ" if ngon_ngu == "vi" else "Proportion") + duoi,
                           nhan_nhom={c: (tu_dien.get(c) or {}).get("nhan") or c for c in cot})
         return ra
 
@@ -1084,7 +1114,9 @@ def _ve_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Callable, 
     if not (yt and g):
         return ra
     cov = list(ts.get("covariates") or [])
-    df = nap(study, [yt, g, *cov], loc)[[yt, g, *cov]].dropna()
+    cum = ts.get("cot_cum")
+    df_goc = nap(study, [yt, g, *cov, *([cum] if cum and cum not in (yt, g, *cov) else [])], loc)
+    df = df_goc[[yt, g, *cov]].dropna()
     kieu = ts.get("outcome_type") or "auto"
     ly = {"binary": "nhi_phan", "poisson_pr": "nhi_phan", "ordinal": "thu_tu", "continuous": "lien_tuc"}.get(kieu) \
         or ("nhi_phan" if loai_bien(df[yt]) == "nhi_phan" else "lien_tuc")
@@ -1131,10 +1163,21 @@ def _ve_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Callable, 
     elif ly in ("nhi_phan", "lien_tuc") and lg == "lien_tuc":
         import bieu_do_hoi_quy as HQ  # noqa: PLC0415
 
+        if ly_do := _khong_ve_spline(ts, pt.get("duong_cong_da_ve")):
+            return [{"loai": "spline", "trang_thai": "KHONG_CAN", "ly_do": ly_do}]
         y = df[yt].astype(float).to_numpy()
+        do = "MD" if ly == "lien_tuc" else "OR" if kieu != "poisson_pr" else \
+            "RR" if thiet_ke in THIET_KE_HIEU_SO_NGUY_CO else "PR"
+        ma_cum = None
+        if cum:     # người không có mã cụm là một cụm riêng, như lượt G6
+            goc = df_goc.loc[df.index, cum]
+            ma_cum = [f"_{i}" if v != v or v is None else v for i, v in enumerate(goc.tolist())]
+        thieu = len(df_goc) - len(df)
+        chu_n = f" ({len(df)} người đủ dữ liệu trên {len(df_goc)} người)" if thieu else ""
         HQ.ve_spline(df[g].astype(float).to_numpy(), y if ly == "lien_tuc" else y.astype(int),
-                     _them("spline", f"Đáp ứng liều {g_giua} → {y_giua}{chu_thich}"), _ten(g), kem,
-                     4 if len(df) >= 100 else 3, None, ly == "lien_tuc", ngon_ngu, ten_kem=nhan_kem, chu_kem=chu_kem)
+                     _them("spline", f"Đáp ứng liều {g_giua} → {y_giua}{chu_n}{chu_thich}"), _ten(g), kem,
+                     4 if len(df) >= 100 else 3, None, ly == "lien_tuc", ngon_ngu, ten_kem=nhan_kem, chu_kem=chu_kem,
+                     thuoc_do=do, cum=ma_cum)
     elif ly == "thu_tu" and lg == "lien_tuc":
         import bieu_do_hoi_quy as HQ  # noqa: PLC0415
 
@@ -1184,19 +1227,38 @@ def _ten_phan_tich(mo_ta: str, nhan: Dict[str, Dict[str, Any]]) -> str:
     from run_g7_auto import gon_ten_may_g7  # noqa: PLC0415 — một bộ đổi tên cho bản thảo và cho hình
 
     s = gon_ten_may_g7(str(mo_ta or ""), nhan)
-    return re.sub(r"^(Định nghĩa thay thế: «[^»]*» thay «[^»]*») — .*$", r"\1", s, flags=re.S)
+    s = re.sub(r"^(Định nghĩa thay thế: «[^»]*» thay «[^»]*») — .*$", r"\1", s, flags=re.S)
+    # 27/12/2026: đặc tả tả một phân tích bằng cả điều khoản SAP (900 ký tự) ⇒ hình in 20 dòng chữ, đè lên hàng dưới
+    import ban_nop_g7 as BN  # noqa: PLC0415
+
+    return BN.ten_phan_tich_gon(s)
 
 
-def _moi_don_vi(x: Dict[str, Any]) -> str:
+#: đơn vị đo ghi trong ngoặc của nhãn: «(năm)», «(mmHg)», «(kg/m²)»; ngoặc giải nghĩa khác không phải đơn vị
+_DON_VI_TRONG_NHAN = re.compile(r" \((năm|tháng|tuần|ngày|giờ|phút|giây|điểm|lần|lượt|viên|điếu|%|[µm]?g|kg|[cmk]?m|"
+                                r"[mµd]?L|mmHg|kPa|IU|U|kcal|[^\s()\d]+/[^\s()\d]+)\)")
+
+
+def _don_vi_cua_nhan(nhan: str) -> Tuple[str, str]:
+    """(tên, đơn vị) của một phơi nhiễm: «Tuổi (năm) tại lượt khám đầu» ⇒ («Tuổi tại lượt khám đầu», «năm»)."""
+    m = _DON_VI_TRONG_NHAN.search(nhan)
+    return (nhan[:m.start()] + nhan[m.end():], m[1]) if m else (nhan, "đơn vị")
+
+
+def _moi_don_vi(x: Dict[str, Any], nhan: str = "") -> str:
     """« (mỗi 1 độ lệch chuẩn, 6,92 đơn vị)» sau tên phân tích có phơi nhiễm đo bằng số (25/12/2026: hình rừng đặt OR
-    mỗi độ lệch chuẩn cạnh OR của phơi nhiễm có/không mà không nói, người đọc so hai số khác thang)."""
+    mỗi độ lệch chuẩn cạnh OR của phơi nhiễm có/không mà không nói, người đọc so hai số khác thang). `nhan`: nhãn của
+    phơi nhiễm ⇒ « (tuổi tại lượt khám đầu, mỗi 10 năm)» (27/12/2026: hình in PR 1,12 mà không nói PR của biến nào)."""
     from quet_dien_sai_kieu import viet_so  # noqa: PLC0415
 
     sd = (x.get("don_vi_1sd") or {}).get("sd")
     k = (x.get("uoc_luong") or {}).get("don_vi_phoi_nhiem")
     if sd:
         return f" (mỗi 1 độ lệch chuẩn, {viet_so(sd, 2)} đơn vị)"
-    return f" (mỗi {viet_so(k)} đơn vị)" if k else ""
+    if not k:
+        return ""
+    ten, dv = _don_vi_cua_nhan(nhan) if nhan else ("", "đơn vị")
+    return f" ({_giua(ten) + ', ' if ten else ''}mỗi {viet_so(k)} {dv})"
 
 
 def _bo_or_tho_thua(bang: Dict[str, List[Dict[str, str]]]) -> Dict[str, List[Dict[str, str]]]:
@@ -1206,7 +1268,13 @@ def _bo_or_tho_thua(bang: Dict[str, List[Dict[str, str]]]) -> Dict[str, List[Dic
     return {**bang, "OR": [d for d in bang["OR"] if d["mo_hinh"] != "Thô" or (d["bien"], d["muc"]) not in co_rr]}
 
 
-def _chu_thich_uoc_luong(do: str, bang: List[Dict[str, str]]) -> str:
+def _phoi_nhiem_chung(ds: List[Dict[str, Any]]) -> str:
+    """Phần « (tuổi, mỗi 10 năm)» giống nhau ở MỌI phân tích có ước lượng trên hình ⇒ nêu một lần ở tên hình."""
+    co = {str(x.get("don_vi_chu") or "") for x in ds if x.get("uoc_luong")}
+    return co.pop() if len(co) == 1 else ""
+
+
+def _chu_thich_uoc_luong(do: str, bang: List[Dict[str, str]], phoi_nhiem: str = "") -> str:
     vai = [v for v in ("Phân tích chính", "Phân tích phụ", "Nhóm nhỏ", "Độ nhạy") if any(d["muc"] == v for d in bang)]
     kieu = [k for k, co in (("thô", any(d["mo_hinh"].startswith("Thô") for d in bang)),
                             ("hiệu chỉnh", any(d["mo_hinh"].startswith("Hiệu chỉnh") for d in bang))) if co]
@@ -1214,7 +1282,8 @@ def _chu_thich_uoc_luong(do: str, bang: List[Dict[str, str]]) -> str:
            "Độ nhạy": "phân tích độ nhạy"}
     ds = [ten[v] for v in vai]
     chu = ", ".join(ds[:-1]) + (" và " if len(ds) > 1 else "") + ds[-1] if ds else "các phân tích"
-    return f"{TEN_THUOC_DO.get(do, do)}{' ' + ' và '.join(kieu) if kieu else ''}, khoảng tin cậy 95%: {chu}"
+    cua = f" của {phoi_nhiem.strip(' ()')}" if phoi_nhiem else ""
+    return f"{TEN_THUOC_DO.get(do, do)}{' ' + ' và '.join(kieu) if kieu else ''}{cua}, khoảng tin cậy 95%: {chu}"
 
 
 def _hieu_so_tac_hai(d: Path, x: Dict[str, Any]) -> Optional[Dict[str, Any]]:
@@ -1548,22 +1617,36 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
     thu_muc = Path(d) / THU_MUC
     thu_muc.mkdir(parents=True, exist_ok=True)
     ket: List[Dict[str, Any]] = []
+    cong: Dict[str, str] = {}       # đầu vào của đường cong đã vẽ → phân tích đã vẽ nó
     for pt in phan_tich:
         if pt.get("chua_tu_dong"):
             continue
+        dau_vao = _dau_vao_duong_cong(pt.get("tham_so") or {})
+        da_ve = cong.get(dau_vao) if pt.get("vai") != "chinh" else None     # phân tích chính luôn có hình của nó
         try:
-            for h in hinh_cua_phan_tich(study, pt, thu_muc, nap, ngon_ngu, thiet_ke, tu_doi_chung):
+            for h in hinh_cua_phan_tich(study, {**pt, "duong_cong_da_ve": da_ve}, thu_muc, nap, ngon_ngu, thiet_ke,
+                                        tu_doi_chung):
                 if pt.get("mo_ta") and h.get("mo_ta"):  # chú thích nói rõ hình thuộc phân tích SAP nào
                     h = {**h, "mo_ta": f"{pt['mo_ta']} — {h['mo_ta']}"}
                 ket.append({"id": pt["id"], "vai": pt.get("vai"), "trang_thai": "DA_VE", **h})
+                if h.get("loai") == "spline" and ket[-1]["trang_thai"] == "DA_VE":
+                    cong[dau_vao] = pt["id"]
         except Exception as e:  # noqa: BLE001 — một hình lỗi không làm hỏng các hình khác
             ket.append({"id": pt["id"], "vai": pt.get("vai"), "trang_thai": "LOI",
                         "ly_do": f"{type(e).__name__}: {str(e)[:300]}"})
     nhan_bien = _nhan_de_tai(Path(d), study)
+    nhom_cua = {str(p.get("id")): str((p.get("tham_so") or {}).get("group") or "") for p in phan_tich}
+    ds_ul = [{**x, "ten_gon": _ten_phan_tich(x.get("mo_ta") or x.get("id") or "", nhan_bien),
+              "don_vi_chu": _moi_don_vi(x, str((nhan_bien.get(nhom_cua.get(str(x.get("id")), "")) or {}).get("nhan")
+                                               or "")),
+              "hieu_so_tac_hai": _hieu_so_tac_hai(d, x)}
+             for x in (chi_muc or {}).get("phan_tich") or [] if isinstance(x, dict)]
+    # chỉ tính phân tích có ước lượng đưa vào hình rừng: phân tích tỷ lệ, mô tả không có phơi nhiễm
+    trong_hinh = {d_["bien"] for bang in _bang_tho_hieu_chinh(
+        {"phan_tich": [{**x, "mo_ta": str(x.get("id"))} for x in ds_ul]}).values() for d_ in bang}
+    chung = _phoi_nhiem_chung([x for x in ds_ul if str(x.get("id")) in trong_hinh])
     bang_do = _bang_tho_hieu_chinh({"phan_tich": [
-        {**x, "mo_ta": _ten_phan_tich(x.get("mo_ta") or x.get("id") or "", nhan_bien) + _moi_don_vi(x),
-         "hieu_so_tac_hai": _hieu_so_tac_hai(d, x)}
-        for x in (chi_muc or {}).get("phan_tich") or [] if isinstance(x, dict)]})
+        {**x, "mo_ta": x["ten_gon"] + ("" if chung else x["don_vi_chu"])} for x in ds_ul]})
     if thiet_ke in THIET_KE_HIEU_SO_NGUY_CO:
         bang_do = _bo_or_tho_thua(bang_do)
     for do, bang in bang_do.items():
@@ -1579,7 +1662,7 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
             HQ.ve_forest_uoc_luong(bang, do, thu_muc / ten, ngon_ngu,
                                    ten_cot="Phân tích" if ngon_ngu == "vi" else "Analysis")
             ket.append({"id": "G6", "loai": "forest-uoc-luong", "tep": f"{THU_MUC}/{ten}.png", "trang_thai": "DA_VE",
-                        "mo_ta": _chu_thich_uoc_luong(do, bang)})
+                        "mo_ta": _chu_thich_uoc_luong(do, bang, chung)})
         except Exception as e:  # noqa: BLE001
             ket.append({"id": "G6", "loai": "forest-uoc-luong", "trang_thai": "LOI", "ly_do": str(e)[:300]})
     chinh = next((p for p in phan_tich if p.get("vai") == "chinh" and not p.get("chua_tu_dong")), None)
@@ -1614,7 +1697,9 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
         can = list(dict.fromkeys(c for c in can if c))
         if len(can) >= 2:
             try:
-                df = nap(study, can, None)
+                # 27/12/2026: `loc` của phân tích chính, không phải mọi bản ghi — hồ sơ BTM có 84 người bị loại, hình in
+                # «thiếu 17,9%» ở mọi biến, kể cả kết cục chính mà mẫu 385 người không ai thiếu
+                df = nap(study, can, ts.get("loc"))
                 if not df[can].isna().to_numpy().any():
                     # 24/12/2026: không ô nào thiếu mà vẫn vẽ ⇒ hình trống trục từ −0,05 tới 0,05
                     ket.append({"id": chinh["id"], "loai": "thieu", "trang_thai": "KHONG_CAN",
@@ -1660,9 +1745,12 @@ def md_bieu_do(kq: Dict[str, Any]) -> str:
     dong = ["", "## Biểu đồ kết quả (tự sinh)", "",
             f"{kq['dem']['DA_VE']} hình đã vẽ · {kq['dem']['LOI']} lỗi. Mỗi hình kèm PDF vector và JSON số liệu.", "",
             "| phân tích | loại | tệp | ghi chú |", "|---|---|---|---|"]
+    # 27/12/2026: hình cố ý không vẽ từng bị ghi «LỖI», bác sĩ đọc tưởng bước vẽ hỏng
+    dau = {"KHONG_CAN": "không vẽ", "CHUA_DU_SO": "chờ số"}
     for h in kq["hinh"]:
         dong.append(f"| {h['id']} | {h.get('loai', '')} | {h.get('tep', '')} | "
-                    f"{h.get('mo_ta', '') if h['trang_thai'] == 'DA_VE' else 'LỖI: ' + h.get('ly_do', '')[:120]} |")
+                    f"{h.get('mo_ta', '') if h['trang_thai'] == 'DA_VE' else dau.get(h['trang_thai'], 'LỖI')}"
+                    f"{'' if h['trang_thai'] == 'DA_VE' else ': ' + h.get('ly_do', '')[:120]} |")
     xau = [h for h in kq["hinh"] if h.get("hinh_hoc")]
     if xau:
         dong += ["", f"{len(xau)} hình còn chữ đè nhau hoặc đè lên dữ liệu, sửa trước khi đưa vào bài:"]

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import itertools
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -173,8 +174,17 @@ def _gia_tri_kha_di(in_ra: list[list[str]], goc: list[list[int]]) -> dict[tuple,
     return ra
 
 
+def _doc_bang_da_che(md: str, goc: list[list[int]]) -> tuple[list[list[str]], list[list[int]]]:
+    """(chữ từng ô, số thật từng ô) theo đúng các mức công cụ đã gộp: hàng «h0 hoặc h1», cột «Nhóm 0 hoặc Nhóm 1»."""
+    dong = [C.tach_hang(d) for d in md.split("\n") if d.startswith("| ")]
+    cot, hang = ([[int(x) for x in re.findall(r"\d+", nhan)] for nhan in ds]
+                 for ds in (dong[0][1:-1], [d[0] for d in dong[1:-1]]))
+    return [d[1:] for d in dong[1:]], [[sum(goc[i][j] for i in h for j in c) for c in cot] for h in hang]
+
+
+@pytest.mark.parametrize("gop", [False, True], ids=["chi_che", "gop_roi_che"])
 @pytest.mark.parametrize("bo_tong", [False, True], ids=["giu_tong", "bo_tong"])
-def test_khong_o_nho_nao_tinh_nguoc_duoc_liet_ke_het(bo_tong):
+def test_khong_o_nho_nao_tinh_nguoc_duoc_liet_ke_het(bo_tong, gop):
     ngau = random.Random(20261223)
     so_o = so_cho = 0
     for _ in range(80):
@@ -182,8 +192,10 @@ def test_khong_o_nho_nao_tinh_nguoc_duoc_liet_ke_het(bo_tong):
         a = [[ngau.choice([0, 1, 3, 4, 6, 9, 14, 30]) for _ in range(n)] for _ in range(m)]
         if sum(map(sum, a)) < K:
             continue
-        md, _ = _che(_bang_cheo(a), bo_tong=bo_tong)
-        in_ra = [_hang(md, f"h{i}")[1:] for i in range(m)] + [_hang(md, "Tổng")[1:]]
+        md, _ = _che(_bang_cheo(a), bo_tong=bo_tong, gop=gop)
+        in_ra, a = _doc_bang_da_che(md, a)
+        m, n = len(a), len(a[0])
+        assert gop or (m, n) == (len(in_ra) - 1, len(in_ra[0]) - 1)
         for i, j in itertools.product(range(m), range(n)):
             assert (in_ra[i][j] == "< 5") == (1 <= a[i][j] < K), (a, in_ra)
         if "[CẦN CHỦ NHIỆM QUYẾT" in md:      # công cụ tự nhận không giấu được ⇒ có ô chờ cho người, không giả vờ

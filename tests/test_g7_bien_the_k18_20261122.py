@@ -151,8 +151,8 @@ def test_record_13_1_chep_so_sang_loc_va_du_lieu_thieu_g6(tmp_path, monkeypatch)
     _ghi(d / f"SO_DO_LUONG_{STUDY}.csv", LUONG_THUAN_TAP)
     kq = "\n".join(G7.khoi_chuan_bao_cao_g7(d, STUDY, "cohort", None, ["RECORD"])["ket_qua"])
     assert ("4 hồ sơ bị loại vì thiếu dữ liệu kết cục chính (sổ sàng lọc, hộp «Loại khỏi phân tích»); 90/106 hồ sơ "
-            "đưa vào phân tích đủ dữ liệu mọi biến phân tích; hồ sơ thiếu dữ liệu ở `corticoid` (10) và `loang_xuong` "
-            "(8) được giữ lại và gán đa trị (m = 20, G6).") in kq
+            "đưa vào phân tích đủ dữ liệu mọi biến của phân tích chính; hồ sơ thiếu dữ liệu ở `corticoid` (10) và "
+            "`loang_xuong` (8) được giữ lại và gán đa trị (m = 20, G6).") in kq
     assert "Lý do khác" not in kq and "Không đủ tiêu chuẩn" not in kq       # chỉ lý do thuộc nhóm dữ liệu
     assert _tt(_thuan_tap(d), "cohort", "RECORD 2015")["13.1"] == "dat"
     # không gán đa trị ⇒ nói đúng: hồ sơ thiếu không vào mô hình chính
