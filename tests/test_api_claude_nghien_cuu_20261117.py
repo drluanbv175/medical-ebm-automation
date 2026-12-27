@@ -89,7 +89,8 @@ def test_goi_model_hien_hanh_qua_beta_du_phong():
     kq = API.goi("x", he_thong="vai", client=kh, effort="medium")
     goi = kh.messages.goi[0]
     assert kq.van_ban == '{"a": 1}' and kq.token_vao == 100
-    assert goi["fallbacks"] == "default" and goi["output_config"] == {"effort": "medium"} and goi["system"] == "vai"
+    assert goi["fallbacks"] == "default" and goi["output_config"] == {"effort": "medium"}
+    assert goi["system"] == f"vai\n\n{API.RAO_TAI_LIEU}"
 
 
 def test_goi_model_khac_khong_them_tham_so_moi(monkeypatch):

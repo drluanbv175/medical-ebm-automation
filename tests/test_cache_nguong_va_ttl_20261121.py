@@ -108,7 +108,7 @@ def test_ttl_1h_gui_dung_truong():
 def test_ttl_chi_co_nghia_khi_bat_cache():
     """Không bật cache thì system vẫn là chuỗi trơn, TTL không tạo ra khối lạ."""
     p = API.tham_so("x", he_thong="vai", cache_ttl="1h")
-    assert p["system"] == "vai"
+    assert p["system"] == f"vai\n\n{API.RAO_TAI_LIEU}"
 
 
 @pytest.mark.parametrize("xau", ["10m", "1 h", "", "2h", "1H"])
@@ -208,7 +208,7 @@ def test_agent_spec_du_nguong_cho_model_nguong_512():
 def test_phan_bien_van_khong_cache_sau_khi_them_ttl():
     """Chốt lại sau khi thêm TTL: lượt MỘT LẦN vẫn không đánh dấu cache (ghi 1,25× mà không ai đọc lại)."""
     assert "cache_he_thong=True" not in (REPO / "tools" / "phan_bien_may_de_cuong.py").read_text(encoding="utf-8")
-    assert API.tham_so("x", he_thong=PBM.HE_THONG)["system"] == PBM.HE_THONG
+    assert API.tham_so("x", he_thong=PBM.HE_THONG)["system"] == f"{PBM.HE_THONG}\n\n{API.RAO_TAI_LIEU}"
 
 
 # ── 5. Luật hoà vốn `nen_cache` ──────────────────────────────────────────────────────────────────────────────────

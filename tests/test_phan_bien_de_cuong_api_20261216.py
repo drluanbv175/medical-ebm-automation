@@ -206,7 +206,7 @@ def test_loi_dan_la_ban_de_cuong(tmp_path, so):
         assert "nộp tạp chí" not in _he_thong(k)
         assert _noi_dung(k).startswith("ĐỀ CƯƠNG (đánh số dòng):")
     for k in tt:
-        assert _he_thong(k) == PB.HE_THONG_THAM_TRA_DE_CUONG
+        assert _he_thong(k) == f"{PB.HE_THONG_THAM_TRA_DE_CUONG}\n\n{API.RAO_TAI_LIEU}"
     assert PB.HE_THONG_THAM_TRA_DE_CUONG != PB.HE_THONG_THAM_TRA
     assert [x["loi_dan_sha256"] for x in _nguon_goc(out)["phan_bien"]] == [
         NG.bam(PB.HE_THONG_PHAN_BIEN_DE_CUONG.replace("{chuan}", PB.chuan_bao_cao(out)))] * 2

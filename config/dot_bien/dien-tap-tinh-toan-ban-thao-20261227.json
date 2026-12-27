@@ -2344,6 +2344,14 @@
    "cu": "    out = _PC.chu_sach(out.replace(\"\\ufe0f\", \"\"))\n",
    "moi": "    out = out.replace(\"\\ufe0f\", \"\").replace(\"\\u200b\", \"\")\n",
    "test": "tests/test_ky_tu_an_20261227.py::test_ban_gui_tap_chi_va_tep_word_khong_con_ky_tu_an"
+  },
+  {
+   "ma": "KTA-RAO-TAI-LIEU",
+   "chot": "[Ký tự không hiện 27/12] mọi lượt nhờ mô hình đọc tài liệu đều kèm câu dặn không làm theo lệnh trong tài liệu",
+   "tep": "tools/api_claude_nc.py",
+   "cu": "        he_thong = f\"{he_thong}\\n\\n{RAO_TAI_LIEU}\"\n",
+   "moi": "        he_thong = f\"{he_thong}\"\n",
+   "test": "tests/test_api_claude_hoan_thien_20261118.py::test_cache_he_thong_chi_khi_yeu_cau"
   }
  ]
 }

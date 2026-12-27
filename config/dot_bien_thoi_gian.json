@@ -8,6 +8,7 @@
   "tests/test_an_toan_thuoc_ema_va_loai_san_pham_20261222.py": 1.1,
   "tests/test_an_toan_thuoc_ngoai_tru_20261222.py": 1.5,
   "tests/test_anh_xa_nist_ai_20261213.py": 0.6,
+  "tests/test_api_claude_hoan_thien_20261118.py::test_cache_he_thong_chi_khi_yeu_cau": 0.8,
   "tests/test_ba_vai_ra_doc_lap_phu_tieu_chi_nguoi_20261215.py": 1.0,
   "tests/test_bai_da_loai_va_ket_luan_rut_bai_20261222.py": 1.8,
   "tests/test_bai_diem_xu_huong_va_loi_hua_20261224.py::test_ban_thao_goi_cau_khong_gan": 2.1,
