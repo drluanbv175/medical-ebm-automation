@@ -1,0 +1,32 @@
+{
+ "ma": "TD-20261227-v2-223",
+ "phien_ban": 2,
+ "luc": "2026-12-27T12:15:57Z",
+ "ly_do": "So từng lỗi chấm của 50 đề cương dựng bằng mã cũ và mã mới cho thấy khung mới làm chín thiết kế thiếu mục chuẩn. Khung được bổ sung; luật STROBE 15 nhận số tóm tắt theo thời gian và số theo kiểu gen, PRISMA-P 7 nhường cho PRISMA-ScR 4 ở tổng quan phạm vi. Bảng giờ đột biến đo đủ 73 đích mới",
+ "tep": [
+  "tools/khung_ho_phan_tich.py",
+  "tools/khung_bieu_bang.py",
+  "tools/kiem_chuan_de_cuong_theo_muc.py",
+  "tools/tieu_chi_ban_thao.py",
+  "tools/tieu_chi_chuan_de_cuong.py",
+  "tests/test_khung_ho_phan_tich_20261227.py",
+  "config/dot_bien/*.json",
+  "config/dot_bien_dinh_ky.json",
+  "config/dot_bien_thoi_gian.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "22b5d53d033a5efb80ee06bc9e760e28859b1357"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "9869f9f3192bd1c36dc65b12d34a61af68c433ed"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

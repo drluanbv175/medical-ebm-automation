@@ -1,0 +1,28 @@
+{
+ "ma": "TD-20261227-v2-219",
+ "phien_ban": 2,
+ "luc": "2026-12-27T12:15:56Z",
+ "ly_do": "Bài của thử nghiệm và thuần tập in «PR hiệu chỉnh» ở bảng, chỉ mục kết quả và bảng đối chiếu trong khi phần Phương pháp nói RR, vì mọi nơi in đọc tên khoá PR_adj. Nay tên tỷ số của hồi quy Poisson vững đi theo thiết kế, ghi ở khối kết quả và mọi nơi in đọc từ đó",
+ "tep": [
+  "tools/run_stats_analysis.py",
+  "tools/dien_giai_ket_qua.py",
+  "tools/phan_tich_sap_bo_sung.py",
+  "tools/chay_sap_g6.py",
+  "tools/run_g7_auto.py",
+  "tools/cau_noi_r.py",
+  "tools/cau_noi_spss.py",
+  "tests/test_chin_loi_truoc_khoa_20261227.py",
+  "config/dot_bien/chin-loi-truoc-khoa-20261227.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "30fe67554333cf271d2d4fbc34e8afae3d628f75"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
