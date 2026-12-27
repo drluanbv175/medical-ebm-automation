@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261227-v2-243",
+ "phien_ban": 2,
+ "luc": "2026-12-27T17:33:52Z",
+ "ly_do": "Kịch bản thử nghiệm sống còn: câu tổng quan nói nghiên cứu trước đã xét giới tính tới mức nào (SAGER 2016 B2.6); phép thử soi câu tổng quan của mọi chủ đề",
+ "tep": [
+  "tools/gia_lap_gioi_tinh.py",
+  "tests/test_sager_2016_20261226.py",
+  "config/dot_bien/*.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "05965637ddb46d07a630d983198c4bb8cc4d5087"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
