@@ -515,6 +515,21 @@ def test_dot_du_thao_canh_bao_dot_hieu_luc_chan(tmp_path, monkeypatch):
     assert K.thieu_theo_dot(K.doi_chieu(md, "rct")) == [] and [d for d in K.loi_k17(md, "rct") if SG in d]
 
 
+def test_cau_canh_bao_noi_dung_dong_quyet_trong_so(tmp_path, monkeypatch):
+    """Bác sĩ 27/12/2026: «Giữ cảnh báo». Câu máy in phải theo dòng «duyet» của sổ, không mời bác sĩ duyệt lần nữa."""
+    dot = DC.tim_dot(DC.doc_so(), DOT)
+    assert dot["trang_thai"] == "du_thao" and dot["hieu_luc"] is None and "«Giữ cảnh báo»" in dot["duyet"]
+    cau = K.cho_dot_chuan(SG)
+    assert dot["duyet"] in cau and "chờ bác sĩ duyệt" not in cau and cau.endswith("không tính là đạt")
+    so = json.loads(DC.TEP_SO.read_text(encoding="utf-8"))
+    for d in so["dot"]:
+        if d["ma"] == DOT:
+            d["duyet"] = "chờ bác sĩ duyệt gói thử"
+    (tmp_path / "so.json").write_text(json.dumps(so, ensure_ascii=False), encoding="utf-8", newline="\n")
+    monkeypatch.setattr(DC, "TEP_SO", tmp_path / "so.json")
+    assert "chờ bác sĩ duyệt gói thử" in K.cho_dot_chuan(SG)
+
+
 def test_phep_do_tac_dong_cua_dot(tmp_path):
     d = DC.tim_dot(DC.doc_so(), DOT)
     assert d["cong"] == ["G1", "G7"] and callable(DC._ham_do(d["phep_do"]))

@@ -939,8 +939,8 @@ def uoc_luong_ty_le_la_muc_tieu(md: str) -> bool:
 
 
 #: Chuẩn mới nối vào K17/K18 qua một ĐỢT CHUẨN (`config/dot_chuan_cong.json`, quy trình `dot_chuan.py`): đợt còn
-#: «du_thao» (bác sĩ chưa duyệt) ⇒ mục thiếu chỉ CẢNH BÁO kèm mã đợt; «hieu_luc»/«da_xu_ly» ⇒ chặn như mọi chuẩn. Không
-#: đọc được sổ hoặc không có đợt ⇒ CHẶN (sổ hỏng không được làm chuẩn thôi chặn).
+#: «du_thao» (bác sĩ chưa duyệt chặn) ⇒ mục thiếu chỉ CẢNH BÁO kèm mã đợt; «hieu_luc»/«da_xu_ly» ⇒ chặn như mọi
+#: chuẩn. Không đọc được sổ hoặc không có đợt ⇒ CHẶN (sổ hỏng không được làm chuẩn thôi chặn).
 CHUAN_THEO_DOT: Dict[str, str] = {"STROBE-EPIC 2026": "DC-20261222-STROBE-EPIC",
                                   "SAGER 2016": "DC-20261226-SAGER-2016"}
 
@@ -958,7 +958,8 @@ def cho_dot_chuan(chuan: str) -> str:
         return ""
     if dot.get("trang_thai") != "du_thao":
         return ""
-    return f"đợt chuẩn {ma} còn dự thảo, chờ bác sĩ duyệt — chỉ cảnh báo, không tính là đạt"
+    # 27/12/2026: tình trạng duyệt đọc từ sổ; câu viết cứng «chờ bác sĩ duyệt» vẫn in sau khi bác sĩ đã quyết.
+    return f"đợt chuẩn {ma} còn dự thảo ({dot['duyet']}) — chỉ cảnh báo, không tính là đạt"
 
 
 _HO_QUAN_SAT = frozenset({"cross_sectional", "cohort", "case_control"})
