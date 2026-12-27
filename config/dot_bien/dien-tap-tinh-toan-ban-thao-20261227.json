@@ -757,8 +757,8 @@
    "ma": "DT27-TOM-TAT-CO-SO",
    "chot": "[Diễn tập phân tích và bản thảo 27/12] Tóm tắt chép câu kết cục chính đã có số",
    "tep": "tools/run_g7_auto.py",
-   "cu": "    if not cau:\n        return \"[CẦN KẾT QUẢ THẬT — không điền",
-   "moi": "    if True:\n        return \"[CẦN KẾT QUẢ THẬT — không điền",
+   "cu": "    if not cau:\n        return O_CHO_TOM_TAT\n",
+   "moi": "    if True:\n        return O_CHO_TOM_TAT\n",
    "test": "tests/test_dien_tap_ban_thao_20261227.py::test_ket_qua_tom_tat_chep_cau_ket_cuc_chinh_da_co"
   },
   {
@@ -1533,9 +1533,57 @@
    "ma": "DT27-TOM-TAT-KHONG-SO-THO",
    "chot": "[Diễn tập phân tích và bản thảo 27/12] mô hình chính chưa ra số thì không lấy số thô",
    "tep": "tools/run_g7_auto.py",
-   "cu": "\"\" if kq6.get(\"chinh\") in _KHOI_CUA_CHINH else next(iter(uv), \"\"))",
-   "moi": "next(iter(uv), \"\"))",
+   "cu": "\"\" if loai or kq6.get(\"chinh\") in _KHOI_CUA_CHINH else next(iter(uv), \"\"))",
+   "moi": "\"\" if loai else next(iter(uv), \"\"))",
    "test": "tests/test_dien_tap_ban_thao_20261227.py::test_mo_hinh_chinh_chua_ra_so_thi_tom_tat_giu_o_cho_khong_lay_so_tho"
+  },
+  {
+   "ma": "DT27-TOM-TAT-DAC-THU",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] thiết kế mà một câu không đủ thì Tóm tắt giữ ô chờ",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "or (loai and loai not in _DAC_THU_DU_MOT_CAU):",
+   "moi": "or False:",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_thiet_ke_ma_mot_cau_khong_du_thi_tom_tat_giu_o_cho"
+  },
+  {
+   "ma": "DT27-TOM-TAT-DUNG-CANH",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] loại đặc thù không có câu mang nhãn chính thì không lấy câu đứng cạnh",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "\"\" if loai or kq6.get(\"chinh\") in _KHOI_CUA_CHINH",
+   "moi": "\"\" if kq6.get(\"chinh\") in _KHOI_CUA_CHINH",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_loai_dac_thu_du_mot_cau_thi_chep_cau_mang_nhan_chinh"
+  },
+  {
+   "ma": "DT27-TOM-TAT-BIEN-THE",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] Tóm tắt của bài bắt chéo, bậc thang do người viết soạn",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if bien_the in _BIEN_THE_TU_VIET_TOM_TAT or (loai",
+   "moi": "if (loai",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_bien_the_co_tom_tat_rieng_thi_nguoi_viet_soan"
+  },
+  {
+   "ma": "DT27-TOM-TAT-HAI-DAU",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] câu tả cách tính khoảng tin cậy không phải là kết quả",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "and _KTC_HAI_DAU.search(d) and not",
+   "moi": "and not",
+   "test": "tests/test_dien_tap_ban_thao_20261227.py::test_cau_ta_cach_tinh_khong_phai_la_ket_qua"
+  },
+  {
+   "ma": "DT27-NOI-DAY-TOM-TAT-BIEN-THE",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] bản nháp truyền biến thể cho dòng Results",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "f\"**Results:** {ket_qua_tom_tat_g7(kq6, bien_the)}  \",",
+   "moi": "f\"**Results:** {ket_qua_tom_tat_g7(kq6)}  \",",
+   "test": "tests/test_dien_tap_bai_day_du_20261227.py::test_bai_bat_cheo_giu_o_cho_o_tom_tat_va_khong_noi_da_co_cau_ket_qua"
+  },
+  {
+   "ma": "DT27-NOI-DAY-LOI-DAN-BIEN-THE",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] lời dặn «đã có câu kết cục chính» theo đúng biến thể",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "in ket_qua_tom_tat_g7(kq6, bien_the) else [])",
+   "moi": "in ket_qua_tom_tat_g7(kq6) else [])",
+   "test": "tests/test_dien_tap_bai_day_du_20261227.py::test_bai_bat_cheo_giu_o_cho_o_tom_tat_va_khong_noi_da_co_cau_ket_qua"
   },
   {
    "ma": "DT27-TOM-TAT-TY-LE",

@@ -2322,19 +2322,36 @@ def _cau_tu_bang_g7(bang: Any) -> str:
     return CTB.hoa_dau("; ".join(ve)) + f" {NHAN_DOI_CHIEU_G6}"
 
 
-def ket_qua_tom_tat_g7(kq6: Any) -> str:
+#: loại phân tích đặc thù mà một câu ước lượng chính là đủ cho dòng Results. Loại khác thì kết quả chính nằm trong cả một
+#: bảng (Se và Sp, hệ số từng đoạn, giới hạn đồng thuận, mạng lưới), gồm hai so sánh (giai thừa) hoặc phải là số đã hiệu
+#: chỉnh lạc quan (dự báo): lấy một câu thì Tóm tắt thiếu hoặc sai ý
+_DAC_THU_DU_MOT_CAU = frozenset({"ca_thuan_tap", "canh_tranh", "di_truyen", "diem_xu_huong", "do_lap", "gop", "mot_nhanh",
+                                 "nhi_thuc_am", "sccs", "sinh_thai", "truoc_sau"})
+#: biến thể mà chuẩn đòi Tóm tắt nêu thêm số người hoặc số cụm theo trình tự (CONSORT bắt chéo 2019 và CONSORT-SW 2018,
+#: mục 1b); hệ số trong bảng của thử nghiệm bắt chéo còn mang tên biến trình tự, không phải tên can thiệp
+_BIEN_THE_TU_VIET_TOM_TAT = frozenset({"crossover", "stepped_wedge"})
+#: khoảng tin cậy có đủ hai đầu là số; «KTC 95% theo t (bậc tự do số chu kỳ − 1)» là câu nói về cách tính
+_KTC_HAI_DAU = re.compile(r"\b(?:CI|KTC)\b(?:\s*95\s*%)?[^\d\n]{0,30}[-−]?\d+(?:[.,]\d+)?%?\s*(?:–|đến)\s*[-−]?\d")
+O_CHO_TOM_TAT = "[CẦN KẾT QUẢ THẬT — không điền trước khi phân tích xong]"
+
+
+def ket_qua_tom_tat_g7(kq6: Any, bien_the: str = "") -> str:
     """Dòng «Results» của Tóm tắt: ước lượng CHÍNH theo SAP, còn nhãn đối chiếu; đề tài có mục tiêu mô tả thì câu tỷ lệ của
     kết cục chính đứng trước. 27/12/2026: G6 đã có số mà Tóm tắt vẫn là ô trống, người viết phải tự chép số. Bản sửa đầu
     lấy câu có khoảng tin cậy gặp trước tiên, mà mục Kết quả in ước lượng thô rồi mới tới mô hình chính: bài Cox và bài
-    Poisson báo số thô ở Tóm tắt. Kết quả phụ là phần tác giả chọn thêm, lời dặn ở đầu bản nháp. Không có ước lượng nào
-    mang khoảng tin cậy (bài định tính, G6 chưa chạy, mô hình chính chưa ra số) ⇒ ô chờ như cũ."""
+    Poisson báo số thô ở Tóm tắt. Soi 55 bài thử còn thấy loạt N-of-1 chép câu tả cách tính, ngẫu nhiên Mendel chép thống
+    kê F của biến công cụ, mô hình dự báo chép AUC trong mẫu, thử nghiệm giai thừa chỉ có một yếu tố. Nên máy chỉ điền khi
+    chắc câu đó là ước lượng chính và đủ nghĩa; còn lại giữ ô chờ. Kết quả phụ là phần tác giả chọn thêm."""
     kq6 = kq6 or {}
+    loai = (kq6.get("tom_tat_g6") or {}).get("loai_dac_thu")
+    if bien_the in _BIEN_THE_TU_VIET_TOM_TAT or (loai and loai not in _DAC_THU_DU_MOT_CAU):
+        return O_CHO_TOM_TAT
     uv = [d.strip() for d in kq6.get("s3") or [] if NHAN_DOI_CHIEU_G6 in d and "95%" in d and len(d) <= 420
-          and re.search(r"\d[^\n]*(?:CI|KTC)\b", d) and not re.match(r"\s*(?:[|>#*-]|\[CẦN)", d)]
+          and _KTC_HAI_DAU.search(d) and not re.match(r"\s*(?:[|>#*-]|\[CẦN)", d)]
     cau = _cau_tu_bang_g7(kq6.get("bang_chinh")) or next((d for d in uv if NHAN_UOC_LUONG_CHINH[0] in d), "") or (
-        "" if kq6.get("chinh") in _KHOI_CUA_CHINH else next(iter(uv), ""))
+        "" if loai or kq6.get("chinh") in _KHOI_CUA_CHINH else next(iter(uv), ""))
     if not cau:
-        return "[CẦN KẾT QUẢ THẬT — không điền trước khi phân tích xong]"
+        return O_CHO_TOM_TAT
     ty_le = "" if cau.startswith("Tỷ lệ ") else "".join(kq6.get("ty_le_chinh") or [])
     return f"{ty_le.replace(NHAN_DOI_CHIEU_G6, '').strip()}. {cau}" if ty_le else cau
 
@@ -13536,7 +13553,7 @@ def generate_manuscript(
          "> • Phần **Results** và **Conclusions** chứa TOÀN BỘ placeholder `[CẦN KẾT QUẢ THẬT]`.  "),
         *(["> • Dòng **Results** của Tóm tắt có câu kết cục chính. Muốn nêu thêm kết cục phụ hoặc mô hình thì lấy theo thứ "
            "tự của SAP, không chọn theo giá trị p, và chép đúng số ở mục Kết quả.  "]
-          if NHAN_DOI_CHIEU_G6 in ket_qua_tom_tat_g7(kq6) else []),
+          if NHAN_DOI_CHIEU_G6 in ket_qua_tom_tat_g7(kq6, bien_the) else []),
         "> • **KHÔNG điền số liệu giả** vào bất kỳ ô `[CẦN KẾT QUẢ THẬT]` nào.  ",
         "> • Các ô `[CẦN]` khác (tiêu đề, tác giả, cơ sở…) cần bác sĩ điền thông tin thực.  ",
         "> • PMIDs từ G0 dùng làm seed TLTK — **kiểm chứng tác giả/năm/trang toàn văn** trước khi nộp.  ",
@@ -13594,7 +13611,7 @@ def generate_manuscript(
         *khung_dt["tom_tat_ket_cuc"](outcome_primary_compact, outcome_secondary_compact),
         "",
         *_tt_truoc,
-        f"**Results:** {ket_qua_tom_tat_g7(kq6)}  ",
+        f"**Results:** {ket_qua_tom_tat_g7(kq6, bien_the)}  ",
         "",
         *(dong_tac_hai_tom_tat_g7((kq6 or {}).get("ton_hai")) if design_code == "rct" else []),
         # 24/12/2026: dòng cấu phần định tính là KẾT QUẢ của phỏng vấn nên đứng sau Results, trước Conclusions

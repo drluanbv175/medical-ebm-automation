@@ -56,6 +56,15 @@ def test_ket_cuc_chinh_dung_truoc_cac_bang_mo_ta_tuyen_chon_dung_sau_bang_1():
     assert "LTFU" in _sinh(design_code="cohort", design_primary="Thuần tập", reporting_std="STROBE", ket_qua_g6=_kq6())
 
 
+def test_bai_bat_cheo_giu_o_cho_o_tom_tat_va_khong_noi_da_co_cau_ket_qua():
+    dau = {bt: _sinh(design_code="rct", design_primary="RCT", reporting_std="CONSORT", bien_the=bt, ket_qua_g6=_kq6())
+           for bt in ("crossover", "")}
+    dau = {bt: van[:van.index("## III. KẾT QUẢ")] for bt, van in dau.items()}
+    for bt, co in (("crossover", False), ("", True)):
+        assert ("**Results:** Tỷ lệ: 50/200 = 25%" in dau[bt]) is co, bt
+        assert ("Dòng **Results** của Tóm tắt có câu kết cục chính" in dau[bt]) is co, bt
+
+
 # ───────────────────────── câu số cụm ─────────────────────────
 NK = {"cot": "phong", "quy_tac": {}, "n": 400, "so_cum": 27, "co_cum_lon_nhat": 40, "so_thieu_ma": 0,
       "kich_hoat": False, "ly_do": [], "sai_so_chuan": "vững theo cụm"}

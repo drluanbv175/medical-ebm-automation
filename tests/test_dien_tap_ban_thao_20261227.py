@@ -422,6 +422,52 @@ def test_mo_hinh_chinh_chua_ra_so_thi_tom_tat_giu_o_cho_khong_lay_so_tho():
                                   "bang_chinh": G7.hang_uoc_luong_chinh_g7(hong, "multivariate")}) == CHO
 
 
+CHINH = G7.NHAN_UOC_LUONG_CHINH[0]
+
+
+def _dac_thu(loai: str, *cau: str) -> str:
+    s3 = [f"{c} {DOI}  " for c in cau]
+    return G7.ket_qua_tom_tat_g7({"s3": s3, "chinh": loai, "tom_tat_g6": {"loai_dac_thu": loai}})
+
+
+@pytest.mark.parametrize("loai, cau", [
+    ("mr", "Giả định biến công cụ: F trung bình 40,2; hệ số chặn MR-Egger 0,01 (95% CI -0,02–0,04; p = 0,4)"),
+    ("du_bao", "C-statistic (AUC trong mẫu) = 0,72 (95% CI 0,68–0,76)"),   # chưa hiệu chỉnh lạc quan
+    ("chan_doan", "AUC = 0,81 (95% CI 0,74–0,88)"),                        # kết quả chính là Se và Sp
+    ("chuoi_thoi_gian", "Thay đổi mức ngay sau can thiệp 4,2 (95% CI 1,1–7,3)"),
+    ("dong_thuan", f"Ước lượng chính — {CHINH}: độ chệch = 1,2 (95% CI 0,4–2,0)"),  # thiếu giới hạn đồng thuận
+    ("giai_thua", f"Ước lượng chính — {CHINH} — hiệu ứng chính của yếu tố A: hiệu = -3,1 (95% CI -5,9–-0,3)")])
+def test_thiet_ke_ma_mot_cau_khong_du_thi_tom_tat_giu_o_cho(loai, cau):
+    """Soi 55 bài thử: mỗi loại này từng chép một câu đứng cạnh kết quả chính vào Tóm tắt."""
+    assert _dac_thu(loai, cau) == CHO
+
+
+def test_loai_dac_thu_du_mot_cau_thi_chep_cau_mang_nhan_chinh():
+    phu, chinh = "Chỉ số lúc vào 0,31 (95% CI 0,25–0,37)", f"Hiệu hai tỷ lệ ghép cặp — {CHINH}: 0,14 (95% CI 0,05–0,23)"
+    assert _dac_thu("truoc_sau", phu, chinh) == f"{chinh} {DOI}"
+    assert _dac_thu("truoc_sau", phu) == CHO            # không có câu mang nhãn chính thì không lấy câu đứng cạnh
+    for loai in G7._DAC_THU_DU_MOT_CAU:
+        assert chinh in _dac_thu(loai, chinh), loai
+
+
+@pytest.mark.parametrize("bien_the, giu_cho", [
+    ("crossover", True), ("stepped_wedge", True), ("", False), ("pilot", False)])
+def test_bien_the_co_tom_tat_rieng_thi_nguoi_viet_soan(bien_the, giu_cho):
+    """Bắt chéo và bậc thang phải nêu số người, số cụm theo trình tự; hệ số của bài bắt chéo mang tên biến trình tự."""
+    tt = _mo_hinh("multivariate", "OR_adj")
+    kq = {"chinh": "multivariate", "bang_chinh": G7.hang_uoc_luong_chinh_g7(tt, "multivariate")}
+    assert (G7.ket_qua_tom_tat_g7(kq, bien_the) == CHO) is giu_cho
+
+
+@pytest.mark.parametrize("cau, co_so", [
+    ("Gộp 30 người, KTC 95% theo t (bậc tự do số chu kỳ − 1)", False),
+    ("Tần suất của 42 nguồn (n, %, KTC 95% Wilson), không gộp", False),
+    ("RD = -0,04 (95% CI -0,11–0,02)", True), ("tỷ lệ thô kèm 95% CI Clopper–Pearson 39,0–69,1%", True),
+    ("hiệu −3,3 mmHg (KTC 95% −6,1 đến −0,5)", True)])
+def test_cau_ta_cach_tinh_khong_phai_la_ket_qua(cau, co_so):
+    assert (G7.ket_qua_tom_tat_g7({"s3": [f"{cau} {DOI}"], "chinh": None}) != CHO) is co_so
+
+
 @pytest.mark.parametrize("kieu", ["nhan_cu", "bon_phan", "mot_doan"])
 def test_rut_gon_tom_tat_theo_gioi_han_tu_khong_bo_uoc_luong_chinh(kieu):
     """Bài vừa mô tả vừa phân tích: rút xuống giới hạn từ của tạp chí từng bỏ mất câu của mô hình chính."""
