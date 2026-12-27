@@ -31,7 +31,7 @@ def _phieu():
         "van_de": {"cau_hoi": "Cổng G1 đã đủ để trình chủ nhiệm chưa?", "cho_ai": "chủ nhiệm đề tài",
                    "dat_khi": ["bảng trách nhiệm G1 không còn việc của agent"]},
         "du_lieu": [{"noi_dung": "Bảng trách nhiệm G1 ra mã 0", "pham_vi": "cả cổng G1, bản đang có",
-                     "luc": "2026-12-27T18:00",
+                     "luc": "2026-12-27T08:00+07:00",  # kèm múi giờ và đã qua ở mọi nơi: máy CI chạy giờ UTC
                      "can_cu": [{"loai": "lenh", "gia_tri": "trach-nhiem --gate G1", "ket_qua": "mã 0"}]}],
         "bang_chung": [{"noi_dung": "phép chấm sống của cổng", "muc": "phep_do", "vi_sao": "chạy lại ra cùng kết quả"}],
         "phan_bien": [{"sai_neu": "đề cương đổi sau lần chấm", "da_tim": "so mã băm đề cương với bản chấm",
@@ -188,7 +188,7 @@ def test_chu_nhiem_doc_duoc_du_bay_buoc(tmp_path):
     for chu in ("Phần việc của agent ở G1 đã xong", "mức chắc chắn cao", "Cổng G1 đã đủ", "Bảng trách nhiệm G1 ra mã 0",
                 "phép đo lặp lại được", "đề cương đổi sau lần chấm", "Phương án «Trình ngay»",
                 "Phương án «Hoãn một tuần»", "KHÔNG đảo ngược được", "N ở tóm tắt khác N ở G3",
-                "tham-dinh-dau-ra: có ý kiến", "thiếu đơn vị ở bảng 2", "đo lúc 18:00 27/12/2026"):
+                "tham-dinh-dau-ra: có ý kiến", "thiếu đơn vị ở bảng 2", "đo lúc 08:00 27/12/2026"):
         assert chu in van, chu
     p.update(chua_lam_duoc=[{"buoc": 3, "vi_sao": "chưa có toàn văn"}], chac_chan="vua")
     assert "CHƯA LÀM ĐƯỢC bước 3" in "\n".join(T.cho_nguoi(p))
