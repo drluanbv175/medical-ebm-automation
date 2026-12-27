@@ -84,6 +84,48 @@
     "ma": "claude-code"
    },
    "thay_the": 1
+  },
+  {
+   "so": 3,
+   "khoa_luc": "2026-12-27T22:33:13Z",
+   "commit": "bdeadfee9598dc1cb6bfb4cf612e13b527635ffa",
+   "theo_doi": "origin/feat/r1-1-2-design-gap-remediation",
+   "vung": [
+    "tools",
+    "config",
+    "scripts",
+    ".claude/agents",
+    "runtime",
+    "tests",
+    ".github/workflows",
+    ".githooks",
+    "requirements.txt",
+    "requirements.lock.txt",
+    "app/core",
+    "pytest.ini",
+    "ruff.toml"
+   ],
+   "bao_dong_app": 121,
+   "so_tep": 2675,
+   "bam_bang_ke": "73bd5044ed9bb6b22ed26345e29e06425f0ee96af9a73504c8f8ae62c8e34425",
+   "dieu_kien": {
+    "lop_he": "xanh",
+    "tieu_chuan": "xanh",
+    "nguyen_tac": "xanh",
+    "capa_he": "xanh",
+    "dot_bien": "xanh",
+    "agent": "xanh",
+    "git": "xanh",
+    "ci": "xanh",
+    "nam_truc": "xanh"
+   },
+   "bam_danh_gia": "c97a6b85dd216fd83fbcffda81588dd11d5765a2a7f7233234886fbfd7c41844",
+   "loi_bac_si": "Khoá hệ thống nghiên cứu,khoá cổng để xác nhận hệ thống nghiên cứu đã đạt chuẩn và các cổng đã đạt chuẩn về hệ thống;Hệ thống có thể thực hiện tất cả các đề tài nghiên cứu y khoa một cách tự đồng và đạt chuẩn.Còn vấn đề 2 đề tài đó là riêng",
+   "tac_nhan": {
+    "vai": "agent",
+    "ma": "claude-code"
+   },
+   "thay_the": 2
   }
  ],
  "thay_doi": [
