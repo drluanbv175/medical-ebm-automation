@@ -28,6 +28,8 @@ _DOC_VAN_THAT = D._doc_van  # bộ đọc PDF/XML thật — fixture tự dùng 
 sys.path.insert(0, str(ROOT / "tests"))
 import ho_tro_nam_truc_20261210 as NT5  # noqa: E402
 
+from tests import de_tai_mau as DTM  # noqa: E402
+
 FX = json.loads((ROOT / "tests" / "fixtures" / "doi_chieu_nguon_g0_lich_su.json").read_text(encoding="utf-8"))
 C1A, BTM = "hai-long-benh-nhan-C1a-BVQY175", "btm-dtd2-ngoai-tru-BVQY175"
 
@@ -271,15 +273,14 @@ def test_moc_that_duoc_dang_ky_trong_nguon_that():
 # ── bản lưu thật (chỉ khi cây có dữ liệu đề tài — dữ liệu nằm ngoài git) ─────────────────────────────────────────────
 # Tới 27/12/2026 phép thử này ghim số lệch của từng bản lưu. Bản lưu đứng yên, còn sổ bản ghi nguồn được sửa có chủ đích
 # theo CAPA, nên số ghim sai ngay ở lần sửa kế tiếp: 13 ca đỏ từ các lần sửa 20–22/12, mà CI không thấy vì máy GitHub
-# không có hồ sơ thật. Nay canh những điều không phụ thuộc lần sửa. Lỗi lịch sử đã có phép thử riêng ở trên, chạy bằng
-# fixture nên không trôi theo sổ thật.
+# không có hồ sơ thật. Nay canh những điều không phụ thuộc lần sửa, và có tên trong `CHI_CHAY_KHI_CO_HO_SO` để mỗi lần
+# `ho_so_rieng.py chup` đều chạy. Lỗi lịch sử đã có phép thử riêng ở trên, chạy bằng fixture nên không trôi theo sổ.
 @pytest.mark.parametrize("st", [C1A, BTM])
 def test_ban_luu_that_khi_co_du_lieu(monkeypatch, st):
-    out = ROOT / "exports" / st
+    out = DTM.ho_so_that(st, D.tep_so(Path(), st).as_posix())
     so = sorted(int(p.name[1:]) for p in (out / "qms" / "luu_tru" / "G0").glob("v*")
                 if p.name[1:].isdigit() and D.tep_bang(out, st, p.name).exists())
-    if not so or not D.tep_so(out, st).exists():
-        pytest.skip("cây này không có bản lưu QMS của đề tài thật (dữ liệu ngoài git)")
+    assert so, "hồ sơ có mà không còn bản lưu G0 nào"
     monkeypatch.setattr(D, "_doc_van", _doc_van_that)  # bỏ bộ đọc chữ thuần của fixture — đọc PDF/XML thật
     song, luu = D.doi_chieu(st, out), [D.doi_chieu(st, out, ban_luu=f"v{i}") for i in so]
     assert (song["ket"], song["so_lech"], song["so_chua_do"]) == ("DAT", 0, 0), "bảng đang dùng lệch sổ bản ghi nguồn"

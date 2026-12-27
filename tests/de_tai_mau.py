@@ -36,6 +36,7 @@ CHI_CHAY_KHI_CO_HO_SO = frozenset({
     "test_de_tai_that_dong_bo_xuyen_cong_20261222.py::test_co_de_tai_that_de_cham",
     "test_de_tai_that_dong_bo_xuyen_cong_20261222.py::test_dac_ta_sap_bo_bien_va_ban_nop_dong_bo",
     "test_de_tai_that_dong_bo_xuyen_cong_20261222.py::test_moi_ban_ke_hoach_nop_deu_khai_dau_neo",
+    "test_doi_chieu_nguon_g0_20261216.py::test_ban_luu_that_khi_co_du_lieu",
     "test_dong_bo_danh_sach_can_bo_20261201.py::test_de_cuong_that_btm_da_du_vai_khong_doi_danh_sach",
     "test_dong_bo_danh_sach_can_bo_20261201.py::test_de_cuong_that_c1a_du_13_vai_giu_chu_nhiem_va_lan_hai_khong_doi",
     "test_dq_so_sanh_ngay_t0_20261202.py::test_luat_that_btm_chan_ngay_trich_truoc_t0",
