@@ -348,16 +348,20 @@ def tai_lieu_cong(out_dir: Path, study: str, gate: str) -> List[Dict[str, Any]]:
     """Tài liệu của cổng kèm SHA-256 — đúng tệp người ký đọc (artifact `<G>_A*`, checkpoint, bản nộp với G10)."""
     out_dir = Path(out_dir)
     tep = sorted(p for p in out_dir.glob(f"{gate}_A*") if p.suffix in (".md", ".docx") and p.is_file()
+                 and ".bak-" not in p.name  # bản lưu máy để lại khi ghi lại tài liệu: không phải thứ người ký phải đọc
                  and not p.name.startswith(f"{gate}0"))  # «G1_A…» không khớp «G10_A…»
     cp = out_dir / f"{gate}_checkpoint.json"
     if cp.is_file():
         tep.append(cp)
-    if gate == "G10":
-        for ten in ("DE_CUONG_NOP_HOI_DONG_{s}.md", "DE_CUONG_NOP_HOI_DONG_{s}.docx", "DE_CUONG_THONG_NHAT_{s}.md",
-                    "DE_CUONG_THONG_NHAT_{s}.docx"):
-            p = out_dir / ten.format(s=study)
-            if p.is_file():
-                tep.append(p)
+    if gate == "G10":  # gói gồm bài báo thì người ký phải đọc cả bản thảo và thư nộp bài, không chỉ đề cương
+        try:
+            goi = json.loads(cp.read_text(encoding="utf-8"))["release_manifest"]["files"]
+            trong_goi = {str(x["path"]) for x in goi.values()}
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            trong_goi = set()
+        for goc in ("DE_CUONG_NOP_HOI_DONG", "DE_CUONG_THONG_NHAT", "G7_A8_MANUSCRIPT", "G9_COVER_LETTER"):
+            if goc.startswith("DE_CUONG") or f"{goc}_{study}.md" in trong_goi:
+                tep += [p for p in (out_dir / f"{goc}_{study}{duoi}" for duoi in (".md", ".docx")) if p.is_file()]
     return [{"tep": p.name, "sha256": _sha256(p)} for p in tep]
 
 
