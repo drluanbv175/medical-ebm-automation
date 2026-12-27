@@ -1,0 +1,20 @@
+{
+ "ma": "TD-20261227-v2-242",
+ "phien_ban": 2,
+ "luc": "2026-12-27T17:10:43Z",
+ "ly_do": "Thêm ba đột biến định kỳ canh danh sách tài liệu mà người ký phải đọc (bản lưu của máy, gói phát hành có bài báo, bản thảo ngoài gói). Chỉ chặt thêm phép kiểm; không đổi cổng, vai ký, tiêu chí hay bộ chấm.",
+ "tep": [
+  "config/dot_bien/danh-sach-phai-doc-20261228.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "pr",
+   "gia_tri": "drluanbv175/EBM-drluanbv175#1013"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

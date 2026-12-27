@@ -1,0 +1,29 @@
+{
+ "ghi_chu": "28/12/2026 — danh sách tài liệu mà người ký phải đọc (gói ký Word và nút xác thực dùng chung). Lỗi thật: thử nút bằng công cụ thật thấy G7 kê cả bản lưu cũ, G10 nộp tạp chí không kê bản thảo.",
+ "dot_bien": [
+  {
+   "ma": "PHAI-DOC-BAN-LUU",
+   "chot": "[gói ký] bản lưu «.bak-…» do máy để lại nằm trong danh sách phải đọc",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "                 and \".bak-\" not in p.name  # bản lưu",
+   "moi": "                 and True  # bản lưu",
+   "test": "tests/test_dung_goi_ky_20261123.py"
+  },
+  {
+   "ma": "PHAI-DOC-G10-THIEU-BAI",
+   "chot": "[gói ký] gói phát hành có bài báo mà không kê bản thảo và thư nộp bài",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": " or f\"{goc}_{study}.md\" in trong_goi:",
+   "moi": ":",
+   "test": "tests/test_dung_goi_ky_20261123.py"
+  },
+  {
+   "ma": "PHAI-DOC-G10-NGOAI-GOI",
+   "chot": "[gói ký] bản thảo nháp không thuộc gói phát hành vẫn bị kê là phải đọc",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "            if goc.startswith(\"DE_CUONG\") or f\"{goc}_{study}.md\" in trong_goi:",
+   "moi": "            if True:",
+   "test": "tests/test_dung_goi_ky_20261123.py"
+  }
+ ]
+}
