@@ -38,7 +38,7 @@
    "chot": "chuỗi thời gian thiếu hàng thay đổi độ dốc",
    "tep": "tools/khung_ho_phan_tich.py",
    "cu": "            [\"Thay đổi độ dốc sau can thiệp (mỗi khoảng đo)\", UOC, X],\n",
-   "moi": "",
+   "moi": "            # thiếu hàng thay đổi độ dốc\n",
    "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_dung_thuoc_do_cua_ho[chuoi_thoi_gian-3]"
   },
   {
@@ -86,7 +86,7 @@
    "chot": "ngẫu nhiên Mendel thiếu MR-Egger",
    "tep": "tools/khung_ho_phan_tich.py",
    "cu": "\"MR-Egger (độ dốc)\", ",
-   "moi": "",
+   "moi": "\"IVW nhắc lại\", ",
    "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_dung_thuoc_do_cua_ho[mr-9]"
   },
   {
@@ -110,7 +110,7 @@
    "chot": "liên quan di truyền thiếu tần số alen thứ yếu",
    "tep": "tools/khung_ho_phan_tich.py",
    "cu": "        [\"Tần số alen thứ yếu (KTC 95%)\", UOC, UOC],\n",
-   "moi": "",
+   "moi": "        # thiếu hàng tần số alen\n",
    "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_dung_thuoc_do_cua_ho[di_truyen-11]"
   },
   {
@@ -382,7 +382,7 @@
    "chot": "lời thay hình của sơ đồ hai nhánh để trống",
    "tep": "tools/khung_bieu_bang.py",
    "cu": "        cac += [\" → \".join(x.split(\"\\n\")[0] for x in nh) for nh in d.get(\"tach\", [])]\n",
-   "moi": "",
+   "moi": "        cac += []\n",
    "test": "tests/test_khung_ho_phan_tich_20261227.py::test_loi_thay_hinh_cua_so_do_khong_co_truc_chung"
   },
   {

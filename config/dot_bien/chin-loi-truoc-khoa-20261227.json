@@ -54,7 +54,7 @@
    "chot": "chỉ mục của gán đa trị không mang tên tỷ số",
    "tep": "tools/chay_sap_g6.py",
    "cu": "**({\"ten_ty_so\": ten_ty_so(mi)} if mi.get(\"ten_ty_so\") else {}),",
-   "moi": "",
+   "moi": "**({} if mi.get(\"ten_ty_so\") else {}),",
    "test": "tests/test_chin_loi_truoc_khoa_20261227.py::test_chi_muc_g6_mang_ten_toi_noi_in"
   },
   {
