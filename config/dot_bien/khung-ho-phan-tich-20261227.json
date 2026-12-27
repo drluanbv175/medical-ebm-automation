@@ -495,7 +495,7 @@
    "tep": "tools/khung_ho_phan_tich.py",
    "cu": "\"Hàng đầu là kết cục thô của từng nhóm, chưa trọng số và chưa hiệu chỉnh; các",
    "moi": "\"Hàng đầu là kết cục quan sát của từng nhóm; các",
-   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_cua_ho_giu_du_muc_strobe[dxh-so-do]"
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_dung_thuoc_do_cua_ho"
   },
   {
    "ma": "KHP-SCCS-TD",
@@ -551,7 +551,7 @@
    "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
    "cu": "(_y(\"số theo mức phơi nhiễm\", r\"phơi nhiễm|kiểu gen|\\balen\\b\"),)),",
    "moi": "(_y(\"số theo mức phơi nhiễm\", r\"phơi nhiễm\"),)),",
-   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_khung_cua_ho_giu_du_muc_strobe[di-truyen]"
+   "test": "tests/test_khung_ho_phan_tich_20261227.py::test_k17_nhan_kieu_gen_la_muc_phoi_nhiem_cua_benh_chung"
   },
   {
    "ma": "TC-PCC",

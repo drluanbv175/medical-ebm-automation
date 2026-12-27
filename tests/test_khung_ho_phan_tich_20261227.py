@@ -128,10 +128,12 @@ HO = [
      ["Thay đổi mức ngay sau can thiệp", "Thay đổi độ dốc sau can thiệp", "tự tương quan"],
      ["OR ", "n/N", "người tham gia"]),
     ("diem_xu_huong", "cohort", dict(outcome="dat_mt", nhom="nhom", covariates=["tuoi"], kieu_ket_cuc="nhi_phan"),
-     ["SMD sau trọng số", "RD có trọng số, ước lượng chính", "Cỡ mẫu hiệu dụng", "toàn quần thể nghiên cứu (ATE)"],
+     ["SMD sau trọng số", "RD có trọng số, ước lượng chính", "Cỡ mẫu hiệu dụng", "toàn quần thể nghiên cứu (ATE)",
+      "Kết cục thô, chưa trọng số: n/N (%)", "chưa trọng số và chưa hiệu chỉnh"],
      ["MD có trọng số", "hiệu chuẩn hoá"]),
     ("diem_xu_huong", "cohort", dict(outcome="ha_tt", nhom="nhom", uoc_luong="ATT", kieu_ket_cuc="lien_tuc"),
-     ["MD có trọng số, ước lượng chính", "người thuộc nhóm phơi nhiễm (ATT)"], ["RD có trọng số", "OR có trọng số"]),
+     ["MD có trọng số, ước lượng chính", "người thuộc nhóm phơi nhiễm (ATT)", "Kết cục thô, chưa trọng số: TB ± ĐLC",
+      "chưa trọng số và chưa hiệu chỉnh"], ["RD có trọng số", "OR có trọng số"]),
     ("nhi_thuc_am", "rct", dict(outcome="so_dot", nhom="nhom", thoi_gian_phoi_nhiem="thang_td"),
      ["IRR hiệu chỉnh (KTC 95%)", "Tổng số biến cố", "Tỷ suất thô", "Tổng thời gian theo dõi (tháng)"],
      ["n/N (%)", " RR "]),
@@ -538,6 +540,17 @@ def test_khung_cua_ho_giu_du_muc_strobe(loai, tk, ts, muc):
     mt = [NHOM, _mt("ha_tt", "ket_cuc_chinh", "huyết áp tâm thu"), HB, _mt("gioi", "mo_ta", "giới")]
     nc = _nc(tk, mt, [_pt(loai_dac_thu=loai, **ts)])
     assert not _thieu_strobe(nc, muc)
+
+
+def test_k17_nhan_kieu_gen_la_muc_phoi_nhiem_cua_benh_chung():
+    """STREGA 2009 mục 15: nghiên cứu di truyền báo số người theo kiểu gen. Chương không có chữ «phơi nhiễm» vẫn đạt nhờ
+    kiểu gen; bỏ cả kiểu gen thì thiếu."""
+    nc = _nc("case_control", [NHOM, HB], [_pt(loai_dac_thu="di_truyen", nhom="nhom", kieu_gen="gioi")])
+    m15 = next(m for m in KCM._muc_strobe("case_control") if m.ma == "15")
+    md = _chuong(nc).replace("phơi nhiễm", "yếu tố")
+    assert KCM.cham_muc(m15, md, KCM.tach_phan(md)).trang_thai == "dat"
+    bo = re.sub(r"kiểu gen|alen", "yếu tố", md, flags=re.I)
+    assert KCM.cham_muc(m15, bo, KCM.tach_phan(bo)).trang_thai == "thieu"
 
 
 def test_thuan_tap_ket_cuc_so_do_co_bang_theo_doi_va_so_tom_tat():
