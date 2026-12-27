@@ -65,9 +65,9 @@ kiện thật (thuốc, máy, người, quy định tại nơi dùng).
   luận chạm người bệnh, sổ cái, cổng, tiền, hoặc khó đảo ngược: ghi kết quả từng bước vào gói trình và nhờ một agent chưa tham gia soạn
   kiểm lại. Nhiều agent song song hay gọi Claude API vẫn phải hỏi bác sĩ trước.
 - **Điều phối tổng có chốt máy** (bác sĩ 27/12/2026 nêu đích danh: «Điều phối tổng khi đưa ra bất kỳ kết luận hoặc khuyến nghị nào,
-  phải thực hiện quy trình thẩm định độc lập»). Ghi bảy bước vào phiếu `tools/tham_dinh_ket_luan.py` (repo y khoa): máy đòi đủ bước,
-  căn cứ có thật, có phương án hoãn hoặc không làm, mọi phương án chấm cùng sáu tiêu chí trên, phương án được khuyến nghị không hỏng
-  an toàn và không thua hẳn phương án khác, một agent khác đã thử bác bỏ. Máy không biết nội dung từng ô đúng hay sai.
+  phải thực hiện quy trình thẩm định độc lập»). Ghi bảy bước vào phiếu `medical-ebm-automation/tools/tham_dinh_ket_luan.py`: máy đòi đủ
+  bước, căn cứ có thật, có phương án hoãn hoặc không làm, mọi phương án chấm cùng sáu tiêu chí trên, phương án được khuyến nghị không
+  hỏng an toàn và không thua hẳn phương án khác, một agent khác đã thử bác bỏ. Máy không biết nội dung từng ô đúng hay sai.
 - **Cờ đỏ và lỗi an toàn báo NGAY**, không chờ đủ bảy bước.
 - **Viết cho bác sĩ:** kết luận trước, rồi căn cứ, các phương án đã so và lý do chọn, rủi ro, điều còn chưa chắc. Chỉ viết kết quả của
   từng bước, không viết dòng suy nghĩ.
