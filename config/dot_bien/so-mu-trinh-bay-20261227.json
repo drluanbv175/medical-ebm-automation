@@ -392,6 +392,38 @@
    "cu": "ve_thuong(title or \"\")",
    "moi": "(title or \"\")",
    "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ten_bai_co_so_mu_van_la_mot_bai"
+  },
+  {
+   "ma": "SM-MA-MUC-I2-O-DAU-HANG",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: mã mục I2 ở đầu hàng của bảng kiểm thành I²",
+   "tep": "tools/so_mu.py",
+   "cu": "    r\"((?<!\\n)(?<!^)\\|[^\\S\\n]*I)(2)(?=\\s*(?:\\||$))\",",
+   "moi": "    r\"(\\|[^\\S\\n]*I)(2)(?=\\s*(?:\\||$))\",",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ma_muc_i2_cua_bang_kiem_khong_phai_thong_ke"
+  },
+  {
+   "ma": "SM-MA-MUC-I2-TRONG-CAU",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: «mục I2 của ACCORD» thành I²",
+   "tep": "tools/so_mu.py",
+   "cu": "          r\"(?<![Mm]ục )(?<!ACCORD )\")",
+   "moi": "          r\"\")",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ma_muc_i2_cua_bang_kiem_khong_phai_thong_ke"
+  },
+  {
+   "ma": "SM-I2-DAU-HANG-KE-SO",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: hàng «I2 | 45%» không còn được đổi",
+   "tep": "tools/so_mu.py",
+   "cu": "(?:[0-9<>≤≥=≈~]|&[lg]t;))\",\n    r\"((?:^|[^%s0-9])[IRr])",
+   "moi": "(?:&[lg]t;))\",\n    r\"((?:^|[^%s0-9])[IRr])",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ma_muc_i2_cua_bang_kiem_khong_phai_thong_ke"
+  },
+  {
+   "ma": "SM-MA-MUC-I2-TRONG-WORD",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: ô chỉ có I2 trong bản Word thành I²",
+   "tep": "tools/so_mu.py",
+   "cu": "    r\"((?<!\\n)(?<!^)\\|[^\\S\\n]*I)(2)(?=\\s*(?:\\||$))\",",
+   "moi": "    r\"((?:^\\s*|(?<!\\n)(?<!^)\\|[^\\S\\n]*)I)(2)(?=\\s*(?:\\||$))\",",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ma_muc_i2_trong_ban_word_giu_nguyen"
   }
  ]
 }

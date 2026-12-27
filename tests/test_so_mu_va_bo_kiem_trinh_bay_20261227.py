@@ -181,6 +181,31 @@ def test_cot_vi_tri_trong_word_cung_giu_so_muc(tmp_path):
     assert "2.2" in o and "4.1–4.3" in o and any("2,5%" in x for x in o)
 
 
+BANG_ACCORD = ("| Mục | Nội dung yêu cầu | Trạng thái |\n|---|---|---|\n| I1 | Introduction | đã báo cáo |\n"
+               "| I2 | Introduction | đã báo cáo |\n| I3 | Introduction | không áp dụng |\n")
+
+
+@pytest.mark.parametrize("vao, ra", [
+    (BANG_ACCORD, BANG_ACCORD), ("mục I2 của ACCORD", "mục I2 của ACCORD"),
+    ("ACCORD I2: mục đích", "ACCORD I2: mục đích"),
+    ("| Kết cục | I2 | I2 |", "| Kết cục | I² | I² |"), ("|  | I2 | p |", "|  | I² | p |"),
+    ("| I2 | 45% |", "| I² | 45% |"), ("giá trị I2 của phân tích gộp", "giá trị I² của phân tích gộp")])
+def test_ma_muc_i2_cua_bang_kiem_khong_phai_thong_ke(vao, ra):
+    """27/12/2026: bảng kiểm ACCORD có mục I1, I2, I3; bộ kiểm báo «I2» viết dính nên kịch bản đồng thuận Delphi đỏ."""
+    assert SM.chuan_ky_hieu(vao) == ra
+    assert (ra != vao) == any("số mũ viết dính" in (K.loi_so_do(d) or "") for d in vao.splitlines())
+
+
+def test_ma_muc_i2_trong_ban_word_giu_nguyen(tmp_path):
+    docx = pytest.importorskip("docx")
+    (tmp_path / "a.md").write_text("# Bảng kiểm ACCORD\n\n" + BANG_ACCORD, encoding="utf-8", newline="\n")
+    MD.convert_markdown_file(tmp_path / "a.md", tmp_path / "a.docx")
+    doc = docx.Document(str(tmp_path / "a.docx"))
+    assert "I2" in [c.text for b in doc.tables for h in b.rows for c in h.cells]
+    assert not [r.text for b in doc.tables for h in b.rows for c in h.cells for q in c.paragraphs for r in q.runs
+                if r.font.superscript], "mã mục I2 không được thành chữ I kèm số mũ 2"
+
+
 @pytest.mark.parametrize("ten, la", [
     ("Vị trí", True), ("Vị trí trong bản thảo", True), ("**Vị trí (mục, trang)**", True),
     ("Vị trí gãy xương", False), ("Vị trí 95% CI", False), ("Giá trị", False)])
