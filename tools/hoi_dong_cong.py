@@ -59,6 +59,7 @@ if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
 import clinical_checkpoint as CC  # noqa: E402  (một định nghĩa mẫu PII cho văn bản tự do do agent viết)
+import pii_van_ban as PII  # noqa: E402
 
 # v2 (06/10/2026): phán quyết trọng tài bắt buộc `giai_phap_tot_nhat` — bác sĩ quyết hội đồng ĐƯA RA GIẢI PHÁP TỐT
 # NHẤT.
@@ -635,6 +636,7 @@ def _tim_tep(duong: str, out_dir: Path, repo_root: Path) -> Optional[Path]:
 def _quet_pii(nhan: str, van_ban: Any, loi: List[str]) -> None:
     if not isinstance(van_ban, str):
         return
+    van_ban = PII.che_doi(van_ban)  # biên bản dẫn nguồn bằng DOI: hậu tố DOI không phải số điện thoại hay căn cước
     for ten, mau in CC._PII_PATTERNS:
         if mau.search(van_ban):
             loi.append(f"{nhan}: có mẫu định danh ({ten}) — biên bản KHÔNG được chứa PII")

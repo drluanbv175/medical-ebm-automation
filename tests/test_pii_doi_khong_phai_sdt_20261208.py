@@ -53,3 +53,23 @@ def test_khong_che_so_khong_phai_doi():
     assert P._DOI.search("210.1234/5678") is None
     assert P._DOI.search("1.10.1234/5678") is None
     assert P.quet_pii_van_ban("0912345678", che_do=P.CHAT)
+
+
+# 27/12/2026: lượt giao việc thử trên hồ sơ giả lập vấp «10.1080/08989621.2011.557296» (Wager 2011, bị đọc thành số điện
+# thoại) khi soạn tổng hợp bằng chứng G0. Hai nơi tự dò bằng mẫu của clinical_checkpoint chưa dùng luật DOI ở trên.
+DOI_BI_OAN = ("10.1080/08989621.2011.557296", "10.3390/ijerph181910305")
+
+
+@pytest.mark.parametrize("noi", ["g0_tong_hop", "hoi_dong_cong"])
+@pytest.mark.parametrize("doi", DOI_BI_OAN)
+def test_noi_tu_do_mau_cung_khong_bat_oan_doi_nhung_van_bat_sdt(noi, doi):
+    import importlib
+
+    import clinical_checkpoint as CC
+
+    quet = importlib.import_module(noi)._quet_pii
+    assert any(mau.search(doi) for _, mau in CC._PII_PATTERNS), "ví dụ phải là DOI từng bị bắt oan"
+    sach, ban = [], []
+    quet("bản tổng hợp", f"nguồn doi:{doi}", sach)
+    quet("bản tổng hợp", f"nguồn doi:{doi}; liên hệ 09" + "12345678", ban)
+    assert sach == [] and len(ban) == 1 and "mẫu định danh (SĐT_VN)" in ban[0]

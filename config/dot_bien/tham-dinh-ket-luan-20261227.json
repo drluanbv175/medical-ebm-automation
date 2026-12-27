@@ -1,0 +1,205 @@
+{
+ "ghi_chu": "27/12/2026 — bác sĩ dặn điều phối tổng phải thẩm định độc lập bảy bước trước mọi kết luận, khuyến nghị. Mười ba đột biến canh từng luật của phiếu; ba đột biến canh việc dò số định danh không bắt oan DOI mà vẫn bắt số điện thoại thật; chín đột biến canh phiếu chốt G0-G1: đếm đủ bài đã sàng, ngày tra COMET do bác sĩ ghi, ngày lẻ bị báo sớm.",
+ "dot_bien": [
+  {
+   "ma": "TDKL-AN-TOAN",
+   "chot": "[thẩm định bảy bước 27/12] khuyến nghị phương án hỏng an toàn vẫn qua ⇒ đỏ",
+   "tep": "tools/tham_dinh_ket_luan.py",
+   "cu": "        if diem[chon][\"an_toan\"] == DIEM[\"khong_dat\"]:",
+   "moi": "        if False:",
+   "test": "tests/test_tham_dinh_ket_luan_20261227.py"
+  },
+  {
+   "ma": "TDKL-THUA-HAN",
+   "chot": "[thẩm định bảy bước 27/12] khuyến nghị phương án thua hẳn phương án khác vẫn qua ⇒ đỏ",
+   "tep": "tools/tham_dinh_ket_luan.py",
+   "cu": "        if hon:",
+   "moi": "        if False:",
+   "test": "tests/test_tham_dinh_ket_luan_20261227.py"
+  },
+  {
+   "ma": "TDKL-DOI-GOI",
+   "chot": "[thẩm định bảy bước 27/12] gói đã đổi mà phiếu cũ vẫn còn hiệu lực ⇒ đỏ",
+   "tep": "tools/tham_dinh_ket_luan.py",
+   "cu": "        if dau and dt.get(\"dau\") != dau:",
+   "moi": "        if False:",
+   "test": "tests/test_tham_dinh_ket_luan_20261227.py"
+  },
+  {
+   "ma": "TDKL-SUA-SAU-CAT",
+   "chot": "[thẩm định bảy bước 27/12] phiếu bị sửa sau khi cất vẫn còn hiệu lực ⇒ đỏ",
+   "tep": "tools/tham_dinh_ket_luan.py",
+   "cu": "        if b.get(\"bam\") != bam(p):",
+   "moi": "        if False:",
+   "test": "tests/test_tham_dinh_ket_luan_20261227.py"
+  },
+  {
+   "ma": "TDKL-HOAN",
+   "chot": "[thẩm định bảy bước 27/12] không xét phương án hoãn hoặc không làm vẫn qua ⇒ đỏ",
+   "tep": "tools/tham_dinh_ket_luan.py",
+   "cu": "    if not any(x.get(\"kieu\") in (\"hoan\", \"khong_lam\") for x in ds):",
+   "moi": "    if False:",
+   "test": "tests/test_tham_dinh_ket_luan_20261227.py"
+  },
+  {
+   "ma": "TDKL-TU-KIEM",
+   "chot": "[thẩm định bảy bước 27/12] người soạn tự kiểm phiếu của mình vẫn qua ⇒ đỏ",
+   "tep": "tools/tham_dinh_ket_luan.py",
+   "cu": "k.get(\"agent\") == p.get(\"nguoi_soan\")",
+   "moi": "False",
+   "test": "tests/test_tham_dinh_ket_luan_20261227.py"
+  },
+  {
+   "ma": "TDKL-BO-NGUOI-KIEM",
+   "chot": "[thẩm định bảy bước 27/12] phiếu đầy đủ thiếu người kiểm độc lập vẫn qua ⇒ đỏ",
+   "tep": "tools/tham_dinh_ket_luan.py",
+   "cu": "    if not gon:\n        _nguoi_kiem(p, loi)",
+   "moi": "    if False:\n        _nguoi_kiem(p, loi)",
+   "test": "tests/test_tham_dinh_ket_luan_20261227.py"
+  },
+  {
+   "ma": "TDKL-BUOC-NEN",
+   "chot": "[thẩm định bảy bước 27/12] bỏ được bước nêu vấn đề, kiểm dữ liệu hay soát nhất quán ⇒ đỏ",
+   "tep": "tools/tham_dinh_ket_luan.py",
+   "cu": "        elif so in KHONG_DUOC_BO:",
+   "moi": "        elif False:",
+   "test": "tests/test_tham_dinh_ket_luan_20261227.py"
+  },
+  {
+   "ma": "TDKL-CHUA-SO",
+   "chot": "[thẩm định bảy bước 27/12] chưa so phương án vẫn khuyến nghị được ⇒ đỏ",
+   "tep": "tools/tham_dinh_ket_luan.py",
+   "cu": "        if kn:\n            loi.append(\"chưa so phương án thì không được khuyến nghị\")",
+   "moi": "        if False:\n            loi.append(\"chưa so phương án thì không được khuyến nghị\")",
+   "test": "tests/test_tham_dinh_ket_luan_20261227.py"
+  },
+  {
+   "ma": "TDKL-RUT-BAI",
+   "chot": "[thẩm định bảy bước 27/12] dẫn y văn mà không nói đã kiểm rút bài vẫn qua ⇒ đỏ",
+   "tep": "tools/tham_dinh_ket_luan.py",
+   "cu": "    if y_van and not _co(p.get(\"rut_bai\")):",
+   "moi": "    if False:",
+   "test": "tests/test_tham_dinh_ket_luan_20261227.py"
+  },
+  {
+   "ma": "TDKL-CHAC-CAO",
+   "chot": "[thẩm định bảy bước 27/12] còn bước chưa làm được vẫn ghi mức chắc chắn cao ⇒ đỏ",
+   "tep": "tools/tham_dinh_ket_luan.py",
+   "cu": "        if bo or (y_van and",
+   "moi": "        if (y_van and",
+   "test": "tests/test_tham_dinh_ket_luan_20261227.py"
+  },
+  {
+   "ma": "TDKL-GOI-MUC-GON",
+   "chot": "[thẩm định bảy bước 27/12] gói xác thực dùng mức gọn vẫn qua ⇒ đỏ",
+   "tep": "tools/tham_dinh_ket_luan.py",
+   "cu": "(gon and goi)",
+   "moi": "False",
+   "test": "tests/test_tham_dinh_ket_luan_20261227.py"
+  },
+  {
+   "ma": "TDKL-GIO-DO",
+   "chot": "[thẩm định bảy bước 27/12] phiếu mới ghi ngày, chưa ghi giờ đo, vẫn qua ⇒ đỏ",
+   "tep": "tools/tham_dinh_ket_luan.py",
+   "cu": "elif not (luc.hour or luc.minute or luc.second):",
+   "moi": "elif False:",
+   "test": "tests/test_tham_dinh_ket_luan_20261227.py"
+  },
+  {
+   "ma": "TDKL-DOI-HOI-DONG",
+   "chot": "[thẩm định bảy bước 27/12] biên bản hội đồng lại bắt oan DOI là số điện thoại ⇒ đỏ",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "van_ban = PII.che_doi(van_ban)",
+   "moi": "pass",
+   "test": "tests/test_pii_doi_khong_phai_sdt_20261208.py"
+  },
+  {
+   "ma": "TDKL-DOI-G0",
+   "chot": "[thẩm định bảy bước 27/12] bản tổng hợp G0 lại bắt oan DOI là số điện thoại ⇒ đỏ",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "van = PII.che_doi(van)",
+   "moi": "pass",
+   "test": "tests/test_pii_doi_khong_phai_sdt_20261208.py"
+  },
+  {
+   "ma": "TDKL-DOI-CHE-HET",
+   "chot": "[thẩm định bảy bước 27/12] che cả văn bản nên sót số điện thoại thật ⇒ đỏ",
+   "tep": "tools/pii_van_ban.py",
+   "cu": "return _DOI.sub(lambda m: \"x\" * len(m.group(0)), van_ban)",
+   "moi": "return \"x\" * len(van_ban)",
+   "test": "tests/test_pii_doi_khong_phai_sdt_20261208.py"
+  },
+  {
+   "ma": "DX-DEM-BA-NHANH",
+   "chot": "[đề xuất G0–G1] phiếu đếm đủ bài đã sàng ở cả ba nhánh",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "for k in DCN.NHOM_BANG}",
+   "moi": "for k in DCN.NHOM_BANG[:2]}",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_phieu_dem_du_bai_da_sang_o_ca_ba_nhanh"
+  },
+  {
+   "ma": "DX-NGAY-LE",
+   "chot": "[đề xuất G0–G1] ngày lẻ dd/mm/yyyy bị báo trước khi chấm thử",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "        if le:\n            loi.append(f\"G0: ngày",
+   "moi": "        if False:\n            loi.append(f\"G0: ngày",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_ngay_le_bi_bao_truoc_khi_cham_thu_dung_luat_bo_sinh"
+  },
+  {
+   "ma": "DX-KHOANG-NGAY",
+   "chot": "[đề xuất G0–G1] khoảng ngày của nghiên cứu không bị báo như ngày sinh",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "_KHOANG_NGAY.sub(\" \", gt)",
+   "moi": "gt",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_ngay_le_bi_bao_truoc_khi_cham_thu_dung_luat_bo_sinh"
+  },
+  {
+   "ma": "DX-COMET-HOI",
+   "chot": "[đề xuất G0–G1] lệnh chốt hỏi ngày bác sĩ tự tra COMET",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "*(((\"comet\", \"COMET\"),) if can_comet(dx, meta) else ())",
+   "moi": "*()",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_ngay_tra_comet_la_ngay_bac_si_tu_tra"
+  },
+  {
+   "ma": "DX-COMET-GHI",
+   "chot": "[đề xuất G0–G1] ngày bác sĩ tra COMET thay ngày agent ghi",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "    _dat_ngay_comet(dx, meta, ngay.get(\"comet\"))\n",
+   "moi": "\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_ngay_tra_comet_la_ngay_bac_si_tu_tra"
+  },
+  {
+   "ma": "DX-COMET-PHIEU",
+   "chot": "[đề xuất G0–G1] phiếu không in ngày tra COMET của máy",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "    _dat_ngay_comet(dx, meta, None)\n",
+   "moi": "\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_ngay_tra_comet_la_ngay_bac_si_tu_tra"
+  },
+  {
+   "ma": "DX-COMET-CHAM-THU",
+   "chot": "[đề xuất G0–G1] agent không có ngày tra COMET thì chấm thử không buộc bịa ngày",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "    _dat_ngay_comet(dx, meta, hom_nay)\n",
+   "moi": "\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_ngay_tra_comet_la_ngay_bac_si_tu_tra"
+  },
+  {
+   "ma": "DX-COMET-HO-SO",
+   "chot": "[đề xuất G0–G1] hồ sơ đã có ngày tra COMET thì không hỏi lại",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "            and not G0Q._present(XNL._gate_params(dict(meta), \"G0\").get(\"bo_ket_cuc_cot_loi\")))\n",
+   "moi": "            )\n",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_khong_hoi_lai_comet_khi_ho_so_da_co_hoac_khong_ap_dung"
+  },
+  {
+   "ma": "DX-COMET-KHONG-AP-DUNG",
+   "chot": "[đề xuất G0–G1] khung không có kết cục so sánh thì không bắt tra COMET",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "gt.get(\"ket_qua\") != \"khong_ap_dung\"",
+   "moi": "True",
+   "test": "tests/test_de_xuat_g0_g1_20261222.py::test_khong_hoi_lai_comet_khi_ho_so_da_co_hoac_khong_ap_dung"
+  }
+ ]
+}

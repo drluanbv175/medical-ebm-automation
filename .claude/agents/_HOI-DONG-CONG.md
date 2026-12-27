@@ -207,6 +207,9 @@ sẽ xử lí và chịu trách nhiệm trước chủ nhiệm đề tài;Các c
 - **Thông qua.** Chỉ khi điều phối tổng TỰ ĐO thấy: cổng hết việc của agent (`hoi_dong_cong.py trach-nhiem`), các cổng không
   lệch nhau (`nhat_quan_xuyen_cong.py`), bản kê nghề của cổng đủ dòng. Điều chưa bảo đảm phải nêu ra, không giấu. Không đo
   được thì chưa thông qua.
+- **Thẩm định trước khi kết luận** (bác sĩ 27/12/2026). Mỗi kết luận hay khuyến nghị điều phối tổng đưa ra phải qua đủ bảy bước
+  ở `_TU-CHINH-SUA-PROTOCOL.md` §0.1, ghi thành phiếu bằng `tools/tham_dinh_ket_luan.py` và được một agent chưa tham gia soạn
+  thử bác bỏ. Không có phiếu còn hiệu lực thì nút «Xac Thuc Thong Qua» không mời bác sĩ, và việc giao từ bản đồ 3D bị trả lại.
 - **Chịu trách nhiệm.** `dieu-phoi-gN` chịu trách nhiệm cổng mình trước điều phối tổng; điều phối tổng chịu trách nhiệm cả đề
   tài trước chủ nhiệm. Sai sót lọt tới chủ nhiệm thì điều phối tổng nhận, mở CAPA, sửa tại nguồn và thêm chốt để không lặp lại.
   Lời thông qua của điều phối tổng không phải chữ ký và không thay quyết định của chủ nhiệm hay Hội đồng.

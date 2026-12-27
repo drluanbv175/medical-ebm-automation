@@ -122,6 +122,12 @@ def _van_ban(v: Any) -> str:
     return chu_sach(str(v))
 
 
+def che_doi(van_ban: str) -> str:
+    """Che mọi DOI bằng «x» trước khi dò mẫu số (xem `_DOI`); số điện thoại, căn cước đứng cạnh DOI vẫn còn nguyên. Nơi
+    nào tự dò bằng `clinical_checkpoint._PII_PATTERNS` trên văn bản có trích dẫn thì gọi hàm này trước."""
+    return _DOI.sub(lambda m: "x" * len(m.group(0)), van_ban)
+
+
 def quet_pii_van_ban(van_ban: Any, *, che_do: str = CHAT, mien: Iterable[str] = ()) -> List[PhatHienPII]:
     """Danh sách chỗ nghi PII trong văn bản/giá trị (dict/list duyệt đệ quy). Rỗng ⇒ không thấy (không phải «chắc chắn
     sạch»). `mien`: các chuỗi CHÍNH XÁC được miễn (số IRB thật, mã đăng ký)."""
@@ -130,7 +136,7 @@ def quet_pii_van_ban(van_ban: Any, *, che_do: str = CHAT, mien: Iterable[str] = 
     vb = _van_ban(van_ban)
     if not vb.strip():
         return []
-    vb = _DOI.sub(lambda m: "x" * len(m.group(0)), vb)
+    vb = che_doi(vb)
     mien_set = {chu_sach(m).strip() for m in mien if str(m or "").strip()}
     ra: List[PhatHienPII] = []
     da_thay: set = set()
