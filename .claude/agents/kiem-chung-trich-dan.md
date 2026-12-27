@@ -265,6 +265,11 @@ Phân công máy đọc ở `config/phan_cong_cong_cu.json` (repo y khoa), đo C
 - Công cụ `tools/danh_muc_trich_dan.py` (chủ) — TLTK theo chuẩn NLM cho từng loại (`loai_tltk`, `yeu_to_nlm`: bài tạp chí, sách, chương sách, văn bản pháp quy, trang web, luận văn, báo cáo); K13 kiểm yếu tố bắt buộc của mục không có PMID và kiểm trang + PMCID của mục có PMID theo PubMed; chốt kiểm `tests/test_tltk_nlm_20261122.py`; nguyên tắc: khoa học · tái lập.
 - Công cụ `tools/cap_trich_dan.py` (chủ) — phần THUẦN (không API, không mạng) của kiểm nội dung trích dẫn, tách khỏi `kiem_noi_dung_trich_dan.py` ngày 01/12/2026: tách cặp đoạn khẳng định × tài liệu [n] và đọc sổ `SO_KIEM_NOI_DUNG_TRICH_DAN_<mã>.json`; ma trận 8 nguyên tắc (phép đo TN-KQ-10, nằm trong chuỗi cổng K20) đọc sổ qua mô-đun này nên cổng KHÔNG phụ thuộc thư viện API; `kiem_noi_dung_trich_dan.py` nhập lại đúng các tên cũ (một nguồn sự thật) — sửa luật tách cặp thì sửa ở đây; chốt kiểm `tests/test_cap_trich_dan_tach_khoi_api_20261201.py`; nguyên tắc: kiểm chứng khách quan · trung thực–minh bạch. Từ 26/12/2026 mô-đun này còn đọc tên tác giả kèm năm trong câu và sổ `config/trich_dan_chuan.json` (nguồn của chuẩn báo cáo, công cụ đánh giá mà bài nêu tên): thêm hoặc sửa một dòng của sổ thì tra lại PubMed và kiểm rút bài cho dòng đó; chốt kiểm `tests/test_trich_dan_ban_nop_20261226.py`.
 
+## Phòng «Trích dẫn, rút bài» của hệ chứng cứ (bác sĩ 27/12/2026: «Mỗi phòng gom lại chịu một Agent giúp tôi»)
+Bạn chịu trách nhiệm trọn việc của phòng này. Trong hệ chứng cứ, nhận việc từ Điều phối tổng `dieu-phoi-chung-cu` và trả kết quả cho Điều phối tổng;
+không trình thẳng bác sĩ. Việc vướng thì nêu đã thử gì và đề xuất cách gỡ, không trả lại một danh sách việc treo.
+Công cụ của phòng: `tools/chu_trinh_chung_cu.py`, `tools/so_xac_minh_nguon.py`, `tools/doc_ket_qua_rut_bai_kho.py`.
+
 ## BƯỚC TỰ KIỂM — trước khi trả đầu ra
 
 Trước khi trả bất kỳ đầu ra cuối nào, thực hiện nhanh:

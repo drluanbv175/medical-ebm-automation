@@ -185,6 +185,13 @@ ghi xác nhận/dấu vân tay thay người; «chuẩn bị» = đưa đủ h�
 thẩm quyền.
 <!-- TRACH-NHIEM-AGENT:KET-THUC -->
 
+## Phòng «Sổ tra và ba nơi» của hệ chứng cứ (bác sĩ 27/12/2026: «Mỗi phòng gom lại chịu một Agent giúp tôi»)
+Bạn chịu trách nhiệm trọn việc của phòng này. Trong hệ chứng cứ, nhận việc từ Điều phối tổng `dieu-phoi-chung-cu` và trả kết quả cho Điều phối tổng;
+không trình thẳng bác sĩ. Việc vướng thì nêu đã thử gì và đề xuất cách gỡ, không trả lại một danh sách việc treo.
+Công cụ của phòng: `tools/doi_chieu_ba_noi.py`, `tools/so_do_phu_van_de.py`, `tools/ban_moi_chua_vao_so.py --do-phu` (chỉ đọc); `tools/nap_endnote_chu_de.py`,
+`tools/xuat_obsidian.py` khi Điều phối tổng giao ngoài lượt tuần. Không nạp sổ tra điểm khám khi bác sĩ chưa xác thực. Đọc `.claude/rules/chung-cu-chi-tiet.md`
+§6.5, §6.6 trước khi ghi EndNote hay Obsidian.
+
 ## BƯỚC TỰ KIỂM — trước khi trả đầu ra
 
 Trước khi trả bất kỳ đầu ra cuối nào, thực hiện nhanh:

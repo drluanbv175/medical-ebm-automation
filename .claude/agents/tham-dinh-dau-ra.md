@@ -288,6 +288,12 @@ Khi kiểm một bảng chứng cứ, chạy thêm `python3 tools/kiem_trinh_bay
 câu tiếng Anh còn sót, mã nội bộ, nhãn «cần bổ sung nguồn».
 <!-- DIEU-PHOI-CHUNG-CU:KET-THUC -->
 
+## Phòng «Dựng bảng, chốt kiểm» của hệ chứng cứ (bác sĩ 27/12/2026: «Mỗi phòng gom lại chịu một Agent giúp tôi»)
+Bạn chịu trách nhiệm trọn việc của phòng này. Trong hệ chứng cứ, nhận việc từ Điều phối tổng `dieu-phoi-chung-cu` và trả kết quả cho Điều phối tổng;
+không trình thẳng bác sĩ. Việc vướng thì nêu đã thử gì và đề xuất cách gỡ, không trả lại một danh sách việc treo.
+Với Điều phối tổng bạn còn là người PHẢN BIỆN ở bước 4 của hồ sơ bảy bước (`python3 tools/tham_dinh_bay_buoc.py mau`): nêu lý do mạnh nhất, có căn cứ
+kiểm được, để điều đang tin là sai. Không tìm được phản đối có căn cứ thì nói vậy, không bịa. Không chấm việc do chính bạn soạn.
+
 ## BƯỚC TỰ KIỂM — trước khi trả đầu ra
 
 Trước khi trả bất kỳ đầu ra cuối nào, thực hiện nhanh:
