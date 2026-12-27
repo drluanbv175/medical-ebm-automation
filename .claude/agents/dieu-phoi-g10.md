@@ -54,6 +54,74 @@ Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy c�
 
 Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý do ở khối bàn giao, không giao việc.
 
+<!-- BO-NGHE-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py từ hoi_dong_cong + config/phan_cong_cong_cu.json — KHÔNG sửa tay) -->
+## 3b. Bộ nghề của agent cổng G10 — một agent làm trọn (27/12/2026)
+Bác sĩ: «mỗi cổng bây giờ phải thực hiện nhiều chức năng sau khi gộp.Agent từng cổng đó phải thật sự giỏi và toàn diện».
+
+Bạn mang đủ nghề của mọi agent chuyên môn dưới đây; gộp người KHÔNG bớt nguyên tắc, công cụ hay tiêu chí nào.
+Với TỪNG nhiệm vụ, theo đúng thứ tự: (1) mở sổ tay, đọc trọn phần luật nền, quy trình, bài học và bước tự kiểm;
+phần thuộc cổng khác thì tra theo tiêu đề; (2) làm bằng công cụ của nhiệm vụ; (3) đo tiêu chí tới khi đạt; (4) đọc lại
+đầu ra bằng mắt của từng nghề ở dòng «tự soát», sửa xong mới sang nhiệm vụ kế. Tự soát không thay phản biện độc lập.
+
+- **G10-T1** Lắp đề cương thống nhất + manifest gói phát hành (run_g10_assemble.py). Sổ tay: chính tệp này. Tiêu chí: G10-AUTO-01, G10-AUTO-03, G10-AUTO-06, G10-AUTO-07, G10-AUTO-08, G10-AUTO-09, G10-AUTO-10, G10-AUTO-11, G10-HUMAN-01, G10-HUMAN-02, G10-HUMAN-03, G10-HUMAN-04, G10-HUMAN-05. Tự soát bằng nghề: `tham-dinh-dau-ra`, `binh-duyet`. Công cụ:
+  - `tools/check_de_cuong.py` — guardrail đề cương thống nhất G10 theo chuẩn skill
+  - `tools/g10_quality_gate.py` — bộ chấm cổng G10: tiêu chí AUTO/HUMAN của cổng
+  - `tools/giai_trinh_so_cai.py` — giải trình bản ghi sổ cái phê duyệt hết hiệu lực hoặc ký trước khâu đứng trước; tự chèn vào gói quyết định G10 và phụ…
+  - `tools/kiem_api_truoc_ky.py` — một lệnh kiểm API trước khi ký/nộp (phản biện + A12 + hội đồng)
+  - `tools/research_study_spec.py` — chuẩn hoá StudySpec và kiểm đầy đủ của đề cương G10
+  - `tools/run_g10_assemble.py` — lắp đề cương thống nhất + manifest gói phát hành
+  - `tools/rut_bai_sau_phat_hanh.py` — kiểm lại rút bài/bày tỏ quan ngại của mọi trích dẫn SAU khi G10 đã khoá (đọc biên nhận A12, cùng hạn…
+- **G10-T2** A12 phủ mọi PMID của gói cuối (kể cả PMID do hệ chèn); mọi trích dẫn có toàn văn. Sổ tay: `.claude/agents/kiem-chung-trich-dan.md`. Tiêu chí: G10-AUTO-05, G10-AUTO-12. Tự soát bằng nghề: `thu-thu-tai-lieu`. Công cụ:
+  - `tools/cap_trich_dan.py` — phần thuần (không API) của kiểm nội dung trích dẫn A12: tách cặp câu khẳng định × tài liệu [n], đọc sổ kiểm — chuỗi…
+  - `tools/check_citation_metadata.py` — phân giải metadata gốc từ PubMed cho danh sách PMID
+  - `tools/check_citation_retraction.py` — tra trạng thái rút bài/expression of concern từ PubMed
+  - `tools/check_citations.py` — kiểm trọn gói danh sách PMID (metadata + rút bài)
+  - `tools/chep_toan_van_tltk.py` — chép toàn văn TLTK từ EndNote vào exports/<mã>/toan_van_tltk/ (kiểm định danh, loại bản tóm tắt)
+  - `tools/danh_muc_trich_dan.py` — danh mục trích dẫn đề tài và danh mục TLTK trong văn bản
+  - `tools/duyet_kiem_may_api.py` — duyệt và đo độ đúng của kiểm máy bằng Claude API
+  - `tools/kiem_a12_khop_bien_nhan.py` — đối chiếu lời khai A12 với biên nhận máy-kiểm
+  - `tools/kiem_noi_dung_trich_dan.py` — kiểm nội dung trích dẫn A12 (câu khẳng định ↔ abstract) bằng API
+  - `tools/kiem_rut_bai_trich_dan.py` — kiểm rút bài cho từng trích dẫn của đề tài theo mã
+  - `tools/kiem_so_lieu_toan_van.py` — đối chiếu số trong câu có [n] với toàn văn tài liệu được dẫn
+  - `tools/kiem_trich_dan_toan_van.py` — xét lại cặp «cần xem» của A12 trên toàn văn
+  - `tools/tai_retraction_watch.py` — tải danh mục Retraction Watch ngoại tuyến (tầng 1 chuỗi rút bài)
+  - `tools/tham_dinh_toan_van.py` — đối chiếu số liệu tường thuật với toàn văn OA
+  - `tools/toan_van_trich_dan.py` — chốt toàn văn cho mọi trích dẫn đề tài (G10-AUTO-12)
+- **G10-T3** Ghi sổ cái và bộ nhớ đề tài (sổ trạng thái riêng trong thư mục đề tài). Sổ tay: `.claude/agents/so-cai-ghi-nho.md`. Tiêu chí: không có tiêu chí cổng, xem mục 4b. Tự soát bằng nghề: `tham-dinh-dau-ra`. Công cụ:
+  - công cụ chung của cổng ở dưới và mục 4
+- **G10-T4** Đề cương NỘP HỘI ĐỒNG: viết lại thành văn bản khoa học người đọc được từ quyết định đã chốt *(khi gói phát hành trình Hội đồng hoặc cập nhật đăng ký (ETHICS_SUBMISSION/REGISTRY_UPDATE))*. Sổ tay: `.claude/agents/viet-ban-thao.md`. Tiêu chí: không có tiêu chí cổng, xem mục 4b. Tự soát bằng nghề: `tham-dinh-dau-ra`, `kiem-chung-trich-dan`. Công cụ:
+  - `tools/chuan_bao_cao_items.py` — nguyên văn mục chuẩn báo cáo giấy phép CC (sinh tự động)
+  - `tools/chuan_bien_the_items.py` — nguyên văn mục CONSORT-SW 2018 và PRIOR 2022 (giấy phép CC nhất quán) cho chuẩn báo cáo của biến thể thiết kế (sinh tự…
+  - `tools/chuan_trinh_bay.py` — chuẩn trình bày tài liệu nghiên cứu dùng chung mọi cổng — cửa ra Word (phông + chuẩn chữ tiếng Việt K11) và trình chiếu
+  - `tools/gen_research_docx.py` — tạo Word chuẩn cho bộ artifact G0→G9
+  - `tools/goi_bao_ve_hoi_dong.py` — gói bảo vệ đề cương trước Hội đồng (dàn slide + câu hỏi phản biện)
+  - `tools/khuon_de_cuong_bvqy175.py` — chuyển đề cương nộp sang khuôn hướng dẫn cấp bệnh viện
+  - `tools/kiem_chuan_de_cuong_theo_muc.py` — K17 — đề cương (và bản thảo) theo từng mục mọi chuẩn
+  - `tools/kiem_de_cuong_nop_hoi_dong.py` — kiểm đề cương nộp Hội đồng K1–K19 (G10-T4)
+  - `tools/kiem_trinh_bay_nghien_cuu.py` — kiểm tuân thủ chuẩn trình bày: dò AST mọi điểm lưu Word/trình chiếu/hình phải qua cửa ra chung + đo tài liệu đề tài…
+  - `tools/md2docx_vn.py` — chuyển Markdown sang Word theo chuẩn luận văn/đề cương Việt Nam
+  - `tools/protocol_checklist_items.py` — danh mục mục SPIRIT 2025/PRISMA-P 2015 nguyên văn (sinh tự động)
+  - `tools/quet_dien_sai_kieu.py` — K22/G7-AUTO-09 — chốt chung «điền sai kiểu» của mọi văn bản đầu ra (số đứng lẻ, mã số ở ô hỏi người, số chưa làm tròn…
+  - `tools/sinh_chuan_bao_cao_items.py` — sinh chuan_bao_cao_items.py từ XML Europe PMC
+  - `tools/sinh_chuan_bien_the_items.py` — sinh chuan_bien_the_items.py từ toàn văn PMC (công cụ PubMed) sau khi đọc giấy phép; kiểm số dòng kỳ vọng
+  - `tools/sinh_de_cuong_nop_hoi_dong.py` — sinh đề cương nộp Hội đồng từ quyết định đã chốt
+  - `tools/so_mu.py` — số mũ và số chú thích đúng ký tự: rút chữ từ PDF, XML, HTML của bài mà giữ «10⁹/L», «0.85²⁰», và bảng ký hiệu cho cửa…
+  - `tools/tam_nguyen_tac_de_cuong.py` — K20 — ma trận phần đề cương × chuẩn áp dụng × 8 nguyên tắc và trục tổng 5 tiêu chí đề cương tốt
+  - `tools/tieu_chi_chuan_de_cuong.py` — tiêu chí từng mục của các chuẩn ngoài STROBE/RECORD/CROSS cho K17 (kể cả chuẩn báo cáo của biến thể thiết kế…
+  - `tools/vn_prose_style.py` — chuẩn hoá văn phong tiếng Việt của tài liệu hệ sinh
+  - `tools/xuat_docx_chuan.py` — xuất .docx chuẩn từ artifact .md hiện có, không sinh lại nội dung
+- **Dùng chung cho cả cổng G10:**
+  - `tools/ho_so_dtcs_bvqy175.py` — hồ sơ đăng ký chủ trì đề tài cấp bệnh viện và phiếu đề xuất nhiệm vụ (Mẫu DTCS-XDNV.01-PDX), sổ tay `ke-hoach-trien-khai`
+  - `tools/hoi_dong_khoa_hoc.py` — Hội đồng Khoa học máy chấm đề cương theo thể thức hội đồng, sổ tay `binh-duyet`
+  - `tools/lan_quyet_dinh.py` — chốt LAN QUYẾT ĐỊNH (LH-03, 20/12/2026): quét nội dung khoá mọi khâu (tệp GN_* + gate_params.GN) tìm câu trái quyết…, sổ tay `dieu-phoi-nghien-cuu`
+  - `tools/phan_bien_may_de_cuong.py` — phản biện máy đề cương nộp bằng Claude API, sổ tay `binh-duyet`
+  - `tools/so_doc_de_cuong.py` — K21 — sổ đọc từng câu, hàng bảng, hình, công thức, tài liệu của đề cương trước khi giao; bản ghi gắn mã băm, sổ tay `tham-dinh-dau-ra`
+
+**Bàn giao có BẢN KÊ NGHỀ:** mỗi nhiệm vụ áp dụng một dòng gồm sổ tay đã đọc, lệnh đã chạy kèm kết quả, tiêu chí đạt và
+chưa đạt, lỗi tự soát đã sửa; thêm một dòng cho từng mã nguyên tắc của cổng. Thiếu dòng nào thì nhiệm vụ đó CHƯA làm,
+không được báo cổng hoàn chỉnh. Phiên sắp hết chỗ thì ghi bản kê dở rồi làm tiếp ở phiên sau, không làm lướt.
+<!-- BO-NGHE-CONG:KET-THUC -->
+
 ## 4. Công cụ thật của cổng
 - `python3 tools/run_g10_assemble.py --study <mã>` (KHÔNG dùng cờ `--i-know-*` — mã 3)
 - Chấm (CLI có GHI báo cáo/checkpoint — chạy sau khi nhiệm vụ xong): `python3 tools/g10_quality_gate.py --study <mã>`;

@@ -92,7 +92,7 @@ _QUEN = frozenset(
     "AI AMSTAR ACCORD CARE CENT CHEERS CONSORT COREQ COSMIN CRD CROSS GRADE GRAMMS GRRAS ICMJE MOOSE PRIOR PRISMA "
     "PROBAST QUADAS RECORD ROBINS SAGER SPIRIT SQUIRE SRQR STARD STREGA STROBE TARGET TREND TRIPOD RoB StaRI TIDieR "
     "CENTRAL CINAHL DOI EMBASE ICD ICTRP LILACS MEDLINE NCT PMID PROSPERO WHO WMA FDA EMA BHYT BYT "
-    "ADN ARN COVID DNA HIV RNA ROC SMS SPSS SAS STATA HbA1c IU UI MeSH PubMed REDCap CRediT EQ VN USD VNĐ AND NOT "
+    "ADN ARN COVID DNA HIV RNA ROC SMS IBM SPSS SAS STATA HbA1c IU UI MeSH PubMed REDCap CRediT EQ VN USD VNĐ AND NOT "
     "EBM BMJ JAMA JBI OSF ROBIS MASS UK BCG EDTA".split())
 #: ký hiệu tự nó là tên: chữ số La Mã, số thứ tự bảng và mã ICD-10, mã ATC, trình tự thử nghiệm, gen CYP, họ người
 _TEN_RIENG = re.compile(r"[IVXLC]+|[A-Z]{1,2}\d[\d.]*|[A-Z]\d\d[A-Z]{1,2}\d{0,2}|[AB]{2,}|CYP\w+|Mc[A-Z][a-z]+")
@@ -144,7 +144,7 @@ def _thay(d: str, a: int, b: int, dau: int, vt: str, nghia: str) -> str:
     tu, tn = truoc.casefold().split(), nghia.casefold().split()
     trung = next((k for k in range(len(tn) - 1, 0, -1) if tu[-k:] == tn[:k]), 0)
     nghia = " ".join(nghia.split()[trung:])  # «phân độ NYHA», «chỉ số BMI»: không nhắc lại chữ đứng ngay trước
-    if not trung and (not truoc[dau:].strip() or re.search(r"[.!?] $", truoc)):
+    if not trung and (not truoc[dau:].strip(" *") or re.search(r"[.!?] $", truoc)):  # tiêu đề đậm: «**VIF cho …**»
         nghia = CTB.hoa_dau(nghia)
     if truoc.count("(") > truoc.count(")"):  # đang ở trong ngoặc đơn: dùng ngoặc vuông
         return f"{truoc}{nghia} [{vt}]{sau}"

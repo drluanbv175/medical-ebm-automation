@@ -142,7 +142,7 @@ def test_chi_gui_doan_trich_va_ngu_canh_khong_gui_toan_van():
     noi = json.dumps(kw["messages"], ensure_ascii=False)
     assert "Tổng cỡ mẫu dự kiến 380" in noi and "Lấy mẫu thuận tiện" in noi
     assert "Câu-đánh-dấu-xa-không-được-gửi" not in noi
-    assert _he_thong(kw) == PBM.HE_THONG_THAM_TRA
+    assert _he_thong(kw) == f"{PBM.HE_THONG_THAM_TRA}\n\n{API.RAO_TAI_LIEU}"
 
 
 def test_khong_co_phat_hien_thi_khong_goi():
@@ -162,7 +162,7 @@ def _goc(tmp_path, ma="S1"):
 
 def _khach_hai_luot(pq):
     phat_hien = json.dumps({"phat_hien": [PH_CAO, PH_VUA]}, ensure_ascii=False)
-    return KhachGia(lambda kw: pq if _he_thong(kw) == PBM.HE_THONG_THAM_TRA else phat_hien)
+    return KhachGia(lambda kw: pq if _he_thong(kw) == f"{PBM.HE_THONG_THAM_TRA}\n\n{API.RAO_TAI_LIEU}" else phat_hien)
 
 
 def test_main_tham_tra_loai_ghi_bao_cao_va_json(tmp_path, monkeypatch):

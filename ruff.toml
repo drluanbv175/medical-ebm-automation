@@ -25,6 +25,8 @@ select = ["E", "F", "W", "I", "FA102"]
 # Nguyên văn CONSORT-SW 2018 / PRIOR 2022 do tools/sinh_chuan_bien_the_items.py sinh (02/12/2026): không bẻ dòng.
 "tools/chuan_bien_the_items.py" = ["E501"]
 "app/sources/_fixtures.py" = ["E501"]
+# Trùng byte với tools/so_mu.py của repo gốc (repo gốc cho dòng dài hơn); bảng ký hiệu là biểu thức chính quy, bẻ dòng thì khó so từng mẫu.
+"tools/so_mu.py" = ["E501"]
 # Chronic Care synthetic shadow module có nhiều chuỗi lâm sàng/narrative dài đang ở nhánh khác;
 # giữ nguyên nội dung để không làm sai fixture khi chạy kiểm định Phase 2D.
 "app/chronic_care/*.py" = ["E501", "I001"]

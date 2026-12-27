@@ -350,8 +350,29 @@ def _ols(X, y):
     return b, XtX_inv * s2
 
 
+def _hoi_quy_vung(X, y, poisson: bool, cum=None):
+    """(hệ số, hiệp phương sai, trị tới hạn 95%) của GLM: Poisson liên kết log với sai số vững HC0 (Zou 2004, PMID
+    15033648), hoặc logistic; có `cum` ⇒ sai số theo cụm, trị tới hạn t(G − 1), như lượt G6."""
+    import numpy as np  # noqa: PLC0415
+    import statsmodels.api as sm  # noqa: PLC0415
+    from scipy import stats  # noqa: PLC0415
+
+    ho = sm.families.Poisson() if poisson else sm.families.Binomial()
+    if cum is None:
+        m = sm.GLM(y, X, family=ho).fit(cov_type="HC0") if poisson else sm.GLM(y, X, family=ho).fit()
+        return np.asarray(m.params), np.asarray(m.cov_params()), Z975
+    ma = np.unique(np.asarray(cum, dtype=str), return_inverse=True)[1]
+    g = int(ma.max()) + 1
+    if g < 2:
+        raise LoiBieuDo("sai số theo cụm cần ít nhất hai cụm")
+    m = sm.GLM(y, X, family=ho).fit(cov_type="cluster", cov_kwds={"groups": ma})
+    return np.asarray(m.params), np.asarray(m.cov_params()), float(stats.t.ppf(0.975, g - 1))
+
+
 def spline(x, y, kem=None, so_nut: int = 4, tham_chieu: Optional[float] = None, tuyen_tinh: bool = False,
-           diem: int = 200) -> Dict[str, Any]:
+           diem: int = 200, poisson: bool = False, cum=None) -> Dict[str, Any]:
+    """`poisson`: kết cục 0/1 mà phân tích báo tỷ số tỷ lệ (PR, RR) ⇒ đường cong cùng thước đo với bảng; `cum`: mã cụm
+    của từng người (27/12/2026: bảng in PR theo cụm bác sĩ, hình lại vẽ tỷ số chênh không tính cụm)."""
     import numpy as np  # noqa: PLC0415
     from bieu_do_chan_doan import _hoi_quy_logistic  # noqa: PLC0415
     from scipy import stats  # noqa: PLC0415
@@ -364,7 +385,10 @@ def spline(x, y, kem=None, so_nut: int = 4, tham_chieu: Optional[float] = None, 
     else:
         if set(np.unique(y).tolist()) - {0, 1}:
             raise LoiBieuDo("kết cục logistic phải là 0/1 (dùng --tuyen-tinh cho kết cục liên tục)")
-        b, V = _hoi_quy_logistic(X, y)
+        b, V, toi_han = _hoi_quy_vung(X, y, poisson, cum) if poisson or cum is not None else \
+            (*_hoi_quy_logistic(X, y), Z975)
+    if tuyen_tinh:
+        toi_han = Z975
     ks = B.shape[1]
     bs, Vs = b[1:1 + ks], V[1:1 + ks, 1:1 + ks]
     ref = float(np.median(x)) if tham_chieu is None else float(tham_chieu)
@@ -376,8 +400,8 @@ def spline(x, y, kem=None, so_nut: int = 4, tham_chieu: Optional[float] = None, 
     chi2 = float(nl @ np.linalg.solve(Vs[1:, 1:], nl)) if ks > 1 else 0.0
     tf = (lambda z: z) if tuyen_tinh else np.exp
     return {"nut": nut, "tham_chieu": ref, "x": xs.tolist(), "uoc_luong": tf(f).tolist(),
-            "duoi": tf(f - Z975 * se).tolist(), "tren": tf(f + Z975 * se).tolist(), "he_so": b.tolist(),
-            "V_spline": Vs.tolist(),
+            "duoi": tf(f - toi_han * se).tolist(), "tren": tf(f + toi_han * se).tolist(), "he_so": b.tolist(),
+            "V_spline": Vs.tolist(), "tri_toi_han": toi_han,
             "phi_tuyen": {"chi2": chi2, "df": ks - 1, "p": float(stats.chi2.sf(chi2, ks - 1))},
             "tuyen_tinh": tuyen_tinh, "n": int(len(y))}
 
@@ -392,17 +416,31 @@ def du_doan_spline(kq: Dict[str, Any], x_moi: Sequence[float], ktc: bool = False
     if not ktc:
         return tf(f).tolist()
     se = np.sqrt(np.einsum("ij,jk,ik->i", D, np.asarray(kq["V_spline"]), D))
-    return tf(f).tolist(), tf(f - Z975 * se).tolist(), tf(f + Z975 * se).tolist()
+    t = float(kq.get("tri_toi_han") or Z975)
+    return tf(f).tolist(), tf(f - t * se).tolist(), tf(f + t * se).tolist()
+
+
+#: thước đo của đường cong ⇒ tên trục tung (tiếng Việt, tiếng Anh)
+_TRUC_SPLINE = {"MD": ("Hiệu số so với tham chiếu", "Difference vs reference"),
+                "OR": ("Tỷ số chênh so với tham chiếu (thang log)", "Odds ratio vs reference (log scale)"),
+                "PR": ("Tỷ số tỷ lệ hiện mắc so với tham chiếu (thang log)",
+                       "Prevalence ratio vs reference (log scale)"),
+                "RR": ("Nguy cơ tương đối so với tham chiếu (thang log)", "Risk ratio vs reference (log scale)")}
 
 
 def ve_spline(x, y, dich: Path, ten_x: str, kem=None, so_nut: int = 4, tham_chieu: Optional[float] = None,
               tuyen_tinh: bool = False, ngon_ngu: str = "vi", don_vi: str = "", ten_kem: Sequence[str] = (),
-              chu_kem: str = "") -> Dict:
-    """`chu_kem`: chữ thay danh sách hiệp biến trong hình khi danh sách dài (danh sách đầy đủ để ở chú thích)."""
+              chu_kem: str = "", thuoc_do: str = "", cum=None) -> Dict:
+    """`chu_kem`: chữ thay danh sách hiệp biến trong hình khi danh sách dài (danh sách đầy đủ để ở chú thích).
+    `thuoc_do`: OR (mặc định) · PR · RR — PR và RR khớp bằng Poisson sai số vững; `cum`: mã cụm của từng người."""
     BC.kiem_ngon_ngu(ngon_ngu)
     plt = BC.plt_chuan()
     vi = ngon_ngu == "vi"
-    s = spline(x, y, kem, so_nut, tham_chieu, tuyen_tinh)
+    thuoc_do = "MD" if tuyen_tinh else thuoc_do or "OR"
+    if thuoc_do not in _TRUC_SPLINE:
+        raise LoiBieuDo(f"thước đo của spline phải là một trong {', '.join(_TRUC_SPLINE)}")
+    s = spline(x, y, kem, so_nut, tham_chieu, tuyen_tinh, poisson=thuoc_do in ("PR", "RR"),
+               cum=None if tuyen_tinh else cum)
     fig = plt.figure(figsize=(5.8, 5.2))
     gs = fig.add_gridspec(2, 1, height_ratios=[4.2, 1.0], hspace=0.06)
     ax = fig.add_subplot(gs[0])
@@ -425,9 +463,7 @@ def ve_spline(x, y, dich: Path, ten_x: str, kem=None, so_nut: int = 4, tham_chie
     for t in s["nut"]:
         ax.plot([t], [0.0 if tuyen_tinh else 1.0], marker="|", color="#a23b2a", ms=10, mew=1.2)
     ax.tick_params(labelbottom=False)
-    ylab = ("Hiệu số so với tham chiếu" if vi else "Difference vs reference") if tuyen_tinh else \
-        ("Tỷ số chênh so với tham chiếu (thang log)" if vi else "Odds ratio vs reference (log scale)")
-    ax.set_ylabel(ylab)
+    ax.set_ylabel(_TRUC_SPLINE[thuoc_do][0 if vi else 1])
     ten_giua = [BC.nhan_giua_cau(t) for t in ten_kem] if vi else ten_kem
     chu = [f"{'Tham chiếu' if vi else 'Reference'}: {ten_x} = {BC.so_gon(s['tham_chieu'], 1, ngon_ngu)}",
            f"{'Phi tuyến' if vi else 'Non-linearity'}: χ² = {so(s['phi_tuyen']['chi2'], 2, ngon_ngu)} "
@@ -441,8 +477,9 @@ def ve_spline(x, y, dich: Path, ten_x: str, kem=None, so_nut: int = 4, tham_chie
     axh.spines["left"].set_visible(False)
     BC.dinh_dang_truc(axh, ngon_ngu, "x")
     axh.set_xlabel(BC.xuong_dong(ten_x + (f" ({don_vi})" if don_vi else ""), 70))
-    s.update({"loai": "spline", "ghi_chu": "Spline bậc ba giới hạn (Harrell); KTC 95% phương pháp delta; kiểm định phi "
-                                           "tuyến Wald (như anova của rms). Cần bác sĩ kiểm chứng."})
+    s.update({"loai": "spline", "thuoc_do": thuoc_do,
+              "ghi_chu": "Spline bậc ba giới hạn (Harrell); KTC 95% phương pháp delta; kiểm định phi tuyến Wald (như "
+                         "anova của rms). Cần bác sĩ kiểm chứng."})
     BC.luu(fig, dich, so_lieu=s)
     return s
 

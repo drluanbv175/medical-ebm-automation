@@ -138,12 +138,12 @@
    ],
    "hieu_luc": null,
    "trang_thai": "du_thao",
-   "duyet": "chờ bác sĩ duyệt — chưa trình gói",
+   "duyet": "bác sĩ quyết 27/12/2026 «Giữ cảnh báo», thiếu mục không chặn cổng",
    "phep_do": {
     "mo_dun": "kiem_chuan_de_cuong_theo_muc",
     "ham": "do_tac_dong_sager"
    },
-   "ghi_chu": "Đang dự thảo: K17/K18 in mục thiếu dạng cảnh báo kèm mã đợt, ma trận tám nguyên tắc không lập ô, không khoá nào đổi trạng thái. Chuyển sang «hieu_luc» thì mục thiếu CHẶN nộp ở đề tài có phân tích theo giới tính; đề tài chỉ dùng giới làm biến hiệu chỉnh không bị áp. Bảng mục gốc đọc toàn văn 26/12/2026 (PMID 29451543, PMC5793986, CC BY 4.0); đính chính 2024 (PMID 39707570) không đổi mục nào. Phép đo đọc đề cương nộp hiện hành (ngoài nội dung khoá G1) nên chỉ ra DAT/CHUA_DO, không bao giờ KHONG_DAT."
+   "ghi_chu": "Đang dự thảo: K17/K18 in mục thiếu dạng cảnh báo kèm mã đợt, ma trận tám nguyên tắc không lập ô, không khoá nào đổi trạng thái. Bác sĩ 27/12/2026 trả lời «Giữ cảnh báo» cho câu «Đề tài thiếu mục SAGER 2016 thì chỉ cảnh báo hay chặn cổng G1 và G7?». Chuyển sang «hieu_luc» thì mục thiếu CHẶN nộp ở đề tài có phân tích theo giới tính; đề tài chỉ dùng giới làm biến hiệu chỉnh không bị áp. Bảng mục gốc đọc toàn văn 26/12/2026 (PMID 29451543, PMC5793986, CC BY 4.0); đính chính 2024 (PMID 39707570) không đổi mục nào. Phép đo đọc đề cương nộp hiện hành (ngoài nội dung khoá G1) nên chỉ ra DAT/CHUA_DO, không bao giờ KHONG_DAT."
   }
  ]
 }

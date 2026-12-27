@@ -205,8 +205,8 @@
    "ma": "ON-GOP-HOP",
    "chot": "[ô nhỏ công bố 23/12] hai bước loại kề nhau có bước quá ít người mà không gộp",
    "tep": "tools/che_o_nho.py",
-   "cu": "        cap = [(a, b) for a, b in zip(loai, loai[1:]) if (a in nho or b in nho)",
-   "moi": "        cap = [(a, b) for a, b in zip(loai, loai[1:]) if False",
+   "cu": "        cap = [(b - a, a, b) for a, b in zip(loai, loai[1:]) if (a in nho or b in nho)",
+   "moi": "        cap = [(b - a, a, b) for a, b in zip(loai, loai[1:]) if False",
    "test": "tests/test_che_o_nho_20261223.py"
   },
   {

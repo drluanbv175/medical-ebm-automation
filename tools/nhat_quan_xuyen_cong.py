@@ -64,6 +64,7 @@ if str(TOOLS) not in sys.path:
 
 import han_bien_nhan_de_tai as HB  # noqa: E402 — 14/12/2026: hạn biên nhận rút bài chỉ chặn khi khoá đề tài
 import hop_dong_sap as HD  # noqa: E402 — 24/11/2026: phía SAP của mọi trục đọc HỢP ĐỒNG SAP máy đọc
+import placeholder_contract as PC  # noqa: E402
 
 MUC_KHOP = "khop"
 MUC_LECH_CUNG = "lech_cung"
@@ -148,7 +149,7 @@ def _co_that(v: Any) -> bool:
         return True
     if isinstance(v, (list, dict)):
         return any(_co_that(x) for x in (v.values() if isinstance(v, dict) else v))
-    s = str(v).strip()
+    s = PC.chu_sach(str(v)).strip()
     return bool(s) and not _O_TRONG.match(s) and "[CẦN" not in s.upper()
 
 

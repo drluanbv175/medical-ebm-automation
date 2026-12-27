@@ -53,6 +53,39 @@ Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy c�
 
 Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý do ở khối bàn giao, không giao việc.
 
+<!-- BO-NGHE-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py từ hoi_dong_cong + config/phan_cong_cong_cu.json — KHÔNG sửa tay) -->
+## 3b. Bộ nghề của agent cổng G2 — một agent làm trọn (27/12/2026)
+Bác sĩ: «mỗi cổng bây giờ phải thực hiện nhiều chức năng sau khi gộp.Agent từng cổng đó phải thật sự giỏi và toàn diện».
+
+Bạn mang đủ nghề của mọi agent chuyên môn dưới đây; gộp người KHÔNG bớt nguyên tắc, công cụ hay tiêu chí nào.
+Với TỪNG nhiệm vụ, theo đúng thứ tự: (1) mở sổ tay, đọc trọn phần luật nền, quy trình, bài học và bước tự kiểm;
+phần thuộc cổng khác thì tra theo tiêu đề; (2) làm bằng công cụ của nhiệm vụ; (3) đo tiêu chí tới khi đạt; (4) đọc lại
+đầu ra bằng mắt của từng nghề ở dòng «tự soát», sửa xong mới sang nhiệm vụ kế. Tự soát không thay phản biện độc lập.
+
+- **G2-T1** Hồ sơ Hội đồng Đạo đức, phiếu đồng thuận, đăng ký, DMP bản cho Hội đồng. Sổ tay: `.claude/agents/dao-duc-dang-ky.md`. Tiêu chí: G2-AUTO-01, G2-AUTO-02b, G2-AUTO-03, G2-AUTO-03b, G2-AUTO-04, G2-AUTO-05, G2-AUTO-06, G2-AUTO-06b, G2-AUTO-07, G2-AUTO-08, G2-AUTO-08b, G2-AUTO-09, G2-AUTO-10, G2-AUTO-11, G2-AUTO-12, G2-HUMAN-01, G2-HUMAN-02. Tự soát bằng nghề: `an-toan-nghien-cuu`, `quan-ly-du-lieu`. Công cụ:
+  - `tools/annex2_quality_gate.py` — kiểm ICH E6(R3) Annex 2 cho thử nghiệm có yếu tố mới
+  - `tools/can_cu_dao_duc.py` — căn cứ đạo đức/pháp lý cho đề nghị miễn đồng thuận
+  - `tools/ho_so_g2_da_soan.py` — nội dung hồ sơ G2 đã soạn để sinh lại đúng bản đang nộp
+  - `tools/ho_so_hdd_bvqy175.py` — nháp hồ sơ Hội đồng Đạo đức cấp bệnh viện
+  - `tools/ho_so_nguon_chung.py` — nguồn chung và ba loại ô chưa điền (suy được · gói ký · dữ kiện cần nhập) của mọi bộ hồ sơ trình đơn vị; đối chiếu nhất…
+  - `tools/ho_so_sau_chap_thuan.py` — đơn đề nghị thay đổi đề cương, báo cáo tiến độ, báo cáo kết quả gửi Hội đồng Đạo đức sau chấp thuận (nội dung Thông tư…
+  - `tools/run_g2_auto.py` — tự động hoá G2: hồ sơ Hội đồng Đạo đức, ICF, đăng ký, DMP
+  - `tools/xung_dot_loi_ich.py` — xung đột lợi ích, tài trợ, quản trị dữ liệu của hồ sơ đạo đức
+- **G2-T2** Kế hoạch an toàn (định nghĩa/phân độ biến cố, báo cáo, hội đồng theo dõi) *(khi thiết kế can thiệp (RCT))*. Sổ tay: `.claude/agents/an-toan-nghien-cuu.md`. Tiêu chí: G2-AUTO-07. Tự soát bằng nghề: `dao-duc-dang-ky`. Công cụ:
+  - `tools/hien_chuong_dmc.py` — DAMOCLES 2005: mục 4 kế hoạch an toàn nói rõ có/không lập DSMB, hiến chương G2 7 mục, sổ khuyến nghị G5 3 mục
+- **Dùng chung cho cả cổng G2:**
+  - `tools/dau_may_sinh.py` — dấu bản máy sinh cho hồ sơ G2/G4 để phân biệt bản người đã biên tập, sổ tay `dieu-phoi-nghien-cuu`
+  - `tools/g2_quality_gate.py` — bộ chấm cổng G2: tiêu chí AUTO/HUMAN của cổng, sổ tay `dieu-phoi-g2`
+  - `tools/giai_trinh_so_cai.py` — giải trình bản ghi sổ cái phê duyệt hết hiệu lực hoặc ký trước khâu đứng trước; tự chèn vào gói quyết định G10 và phụ…, sổ tay `dieu-phoi-g10`
+  - `tools/lan_quyet_dinh.py` — chốt LAN QUYẾT ĐỊNH (LH-03, 20/12/2026): quét nội dung khoá mọi khâu (tệp GN_* + gate_params.GN) tìm câu trái quyết…, sổ tay `dieu-phoi-nghien-cuu`
+  - `tools/trial_registry.py` — tra sổ đăng ký ClinicalTrials.gov (G0 + G2), sổ tay `khoang-trong-nghien-cuu`
+  - `tools/trinh_ky_cong.py` — trợ lý trình ký G2 (Hội đồng Đạo đức) và G8 (phản biện độc lập), sổ tay `dieu-phoi-nghien-cuu`
+
+**Bàn giao có BẢN KÊ NGHỀ:** mỗi nhiệm vụ áp dụng một dòng gồm sổ tay đã đọc, lệnh đã chạy kèm kết quả, tiêu chí đạt và
+chưa đạt, lỗi tự soát đã sửa; thêm một dòng cho từng mã nguyên tắc của cổng. Thiếu dòng nào thì nhiệm vụ đó CHƯA làm,
+không được báo cổng hoàn chỉnh. Phiên sắp hết chỗ thì ghi bản kê dở rồi làm tiếp ở phiên sau, không làm lướt.
+<!-- BO-NGHE-CONG:KET-THUC -->
+
 ## 4. Công cụ thật của cổng
 - `python3 tools/run_g2_auto.py --study <mã> --design <mã thiết kế>` (chạy từ gốc repo y khoa — công cụ ghi `exports/<mã>` theo thư mục làm việc)
   Chạy lại khi hồ sơ ĐÃ BIÊN TẬP (ít ô trống hơn khuôn) ⇒ bộ sinh GIỮ NGUYÊN hồ sơ từng byte (không đè `.docx`

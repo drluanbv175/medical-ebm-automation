@@ -50,6 +50,7 @@ for _d in (REPO, REPO / "tools"):
 import api_claude_nc as API  # noqa: E402
 import duyet_kiem_may_api as DK  # noqa: E402
 import kiem_noi_dung_trich_dan as KND  # noqa: E402
+import so_mu as SM  # noqa: E402
 
 TOI_DA_KY_TU = 16000  # mỗi tài liệu: ~10 nghìn token (1,6 ký tự/token)
 CUA_SO = 900
@@ -103,7 +104,7 @@ def van_pmc_xml(p: Path) -> str:
     for the in goc.iter():
         ten = the.tag.rsplit("}", 1)[-1]
         if ten in ("article-title", "title", "p", "td", "th", "caption"):
-            s = " ".join("".join(the.itertext()).split())
+            s = " ".join(SM.chu_xml(the).split())
             if s and (not dong or dong[-1] != s):
                 dong.append(s)
     return "\n".join(dong)
@@ -249,7 +250,8 @@ def pdf_endnote(tl: Any, thu_vien: Optional[Path], es: Any) -> Tuple[Optional[Pa
 
 
 def _tu_dai(s: str) -> set:
-    return {w for w in re.findall(r"\w{5,}", unicodedata.normalize("NFKC", s or "").lower()) if not w.isdigit()}
+    chu = unicodedata.normalize("NFKC", SM.khong_mu(s or "")).lower()
+    return {w for w in re.findall(r"\w{5,}", chu) if not w.isdigit()}
 
 
 def khop_tieu_de(tl: Any, van: str) -> float:
@@ -259,13 +261,14 @@ def khop_tieu_de(tl: Any, van: str) -> float:
 
 
 def tim_toan_van(so: int, tl: Any, out_dir: Path, thu_vien: Optional[Path], es: Any) -> Tuple[str, str]:
-    """(chữ toàn văn đã chuẩn NFKC, nguồn) — chữ rỗng thì nguồn là lý do không có. 21/11/2026: chữ PDF tiếng Việt
-    trích ra ở dạng tổ hợp (không NFC) ⇒ câu trích của model (NFC) không bao giờ khớp nguyên văn; nay chuẩn NFKC một lần
+    """(chữ toàn văn đã chuẩn NFKC mà giữ số mũ, nguồn) — chữ rỗng thì nguồn là lý do không có. 21/11/2026: chữ PDF
+    tiếng Việt trích ra ở dạng tổ hợp (không NFC) ⇒ câu trích của model (NFC) không bao giờ khớp nguyên văn; nay
+    chuẩn NFKC một lần
     (cũng gỡ chữ ghép ﬁ/ﬂ) trước khi gửi và đối chiếu. Toàn văn không khớp tiêu đề dòng TLTK ⇒ không dùng."""
     chu, nguon = _tim_toan_van_tho(so, tl, out_dir, thu_vien, es)
     if not chu:
         return chu, nguon
-    chu = unicodedata.normalize("NFKC", chu)
+    chu = SM.nfkc_giu_mu(chu)
     ty_le = khop_tieu_de(tl, chu)
     if ty_le < NGUONG_TIEU_DE:
         return "", f"{nguon}: phần đầu toàn văn chỉ khớp {ty_le:.0%} từ của dòng TLTK — nghi gắn nhầm bài, không dùng"

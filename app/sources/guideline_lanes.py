@@ -31,6 +31,7 @@ from typing import Any, Dict, List, Optional
 from defusedxml.ElementTree import fromstring as _safe_fromstring  # chống XXE/billion-laughs
 
 from app.utils.logging_config import get_logger
+from app.utils.so_mu import chuan_ky_hieu, doi_sup_html
 
 logger = get_logger(__name__)
 
@@ -63,13 +64,15 @@ RE_LA_KHUYEN_CAO = re.compile(
     r"scientific statement|practice advisory|focused update|clinical practice|criteria|hướng dẫn|khuyến cáo)\b",
     re.IGNORECASE)
 _RE_THE_DONG = re.compile(r"</?(?:i|b|u|em|strong|sup|sub|span|small|mark)\b[^>]*>", re.IGNORECASE)   # thẻ trong dòng
-_RE_THE = re.compile(r"<[^>]+>")
+# Thẻ luôn mở đầu bằng chữ: «eGFR <90 and >30» là dấu so sánh, không phải thẻ (27/12/2026).
+_RE_THE = re.compile(r"</?[A-Za-z!?][^>]*>")
 _RE_KHOANG = re.compile(r"\s+")
 
 
 def sach_van_ban(text: object) -> str:
     """Bỏ thẻ HTML/JATS và gộp khoảng trắng. Thẻ TRONG DÒNG (in nghiêng, chỉ số…) bỏ hẳn, không chèn dấu cách."""
-    return _RE_KHOANG.sub(" ", _RE_THE.sub(" ", _RE_THE_DONG.sub("", str(text or "")))).strip()
+    chu = _RE_THE.sub(" ", _RE_THE_DONG.sub("", doi_sup_html(str(text or ""))))
+    return chuan_ky_hieu(_RE_KHOANG.sub(" ", chu).strip())
 
 
 def _tu_ngay(since_date: Optional[str], so_ngay: int) -> str:

@@ -94,7 +94,7 @@ def test_moi_loai_co_cau_uoc_luong_va_khu_hoi_json(ma):
                           "cho đường thẳng, n = 287"),
     ("tin_cay", "Cronbach α: A 0,89; B 0,92; C 0,93; D 0,80; E 0,75; G 0,89"),
     ("bang_cheo", "n = 150; mức 0: 39,3%; mức 1: 39,3%; mức 2: 21,3%"),
-    ("vif", "GVIF lớn nhất 1,13 (nhom_doi_tuong); VIF lớn nhất của biến còn lại 1,31 (so_nhom_ha_glucose)"),
+    ("vif", "GVIF lớn nhất 1,13 (`nhom_doi_tuong`); VIF lớn nhất của biến còn lại 1,31 (`so_nhom_ha_glucose`)"),
 ])
 def test_cau_uoc_luong(ma, mong):
     assert CS.dinh_dang_uoc_luong(_u(ma)) == mong
@@ -168,7 +168,8 @@ def test_vif_lon_nhat_khong_lam_nguoi_doc_tuong_ca_bien_gia():
     """Bảng có biến giả VIF 2,40 mà chỉ mục ghi «VIF lớn nhất 1,30»: số đó chỉ của các biến không có GVIF."""
     co = PSB.tom_chi_muc("vif", {"vif": {"a_2": 2.4, "b": 1.3}, "gvif": {"a": {"gvif": 1.2}}}, {})["chu"]
     khong = PSB.tom_chi_muc("vif", {"vif": {"b": 1.3}}, {})["chu"]
-    assert co == "GVIF lớn nhất 1,20 (a); VIF lớn nhất của biến còn lại 1,30 (b)" and khong == "VIF lớn nhất 1,30 (b)"
+    assert co == "GVIF lớn nhất 1,20 (`a`); VIF lớn nhất của biến còn lại 1,30 (`b`)"
+    assert khong == "VIF lớn nhất 1,30 (`b`)"
 
 
 def test_so_hai_phan_vi_khong_gan_don_vi():
@@ -264,7 +265,7 @@ def test_luot_nhieu_ty_le_in_du_tung_cot_kem_ten():
     tl = [{"cot": f"g{k}", "n": 400, "ty_le": 0.8 + k / 100, "CI_95": [0.7 + k / 100, 0.9]} for k in range(8)]
     u = CS._tom_tat_uoc_luong({"n_total": 400, "ty_le": tl}, {})
     chu = CS.dinh_dang_uoc_luong(u)
-    assert chu.startswith("Tỷ lệ g0: 80,0% (KTC 95% 70,0–90,0); n = 400; g1: 81,0%") and "g7: 87,0%" in chu
+    assert chu.startswith("Tỷ lệ `g0`: 80,0% (KTC 95% 70,0–90,0); n = 400; `g1`: 81,0%") and "`g7`: 87,0%" in chu
     mot = CS._tom_tat_uoc_luong({"n_total": 400, "ty_le": tl[:1]}, {})
     assert CS.dinh_dang_uoc_luong(mot) == "Tỷ lệ 80,0% (KTC 95% 70,0–90,0); n = 400"
 

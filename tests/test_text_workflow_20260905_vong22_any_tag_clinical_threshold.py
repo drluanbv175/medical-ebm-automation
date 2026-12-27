@@ -125,5 +125,5 @@ class TestKichBanThatTuNguonJsonThat:
             "- Pregnancy"
         )
         result = clean_text(text, structured=False)
-        assert "eGFR <90 and >30 mL/min/1.73m2" in result
+        assert "eGFR <90 and >30 mL/min/1.73m²" in result      # từ 27/12/2026 số mũ viết đúng ký tự
         assert "HbA1c <10%" in result

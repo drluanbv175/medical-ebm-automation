@@ -1,0 +1,429 @@
+{
+ "ghi_chu": "Số mũ, số chú thích đúng dạng khi đọc bài và ở cửa ra; bộ kiểm trình bày bắt đúng, không báo nhầm; chuẩn hoá tệp viết tay của cả đề tài (27/12/2026, lời bác sĩ: «số chú thích hoặc số mũ đôi phải đúng chuẩn định dạng»).",
+ "dot_bien": [
+  {
+   "ma": "SM-CUA-RA-KHONG-VIET-SO-MU",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: cửa ra không viết số mũ",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "return _SM.chuan_ky_hieu(s)                  #",
+   "moi": "return s                  #",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_cua_ra_viet_dung_so_mu"
+  },
+  {
+   "ma": "SM-CUA-RA-DOI-SO-O-COT-VI-TRI",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: cửa ra đổi số ở cột vị trí",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "if q is not None and q.la_cot_vi_tri(x)}",
+   "moi": "if False}",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_cot_vi_tri_la_so_muc_khong_phai_so_thap_phan"
+  },
+  {
+   "ma": "SM-WORD-DOI-SO-O-COT-VI-TRI",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: Word đổi số ở cột vị trí",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "cot_so = _cot_khong_doi_so([o.text for o in o_hang], cot_nv)",
+   "moi": "cot_so = frozenset(cot_nv)",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_cot_vi_tri_trong_word_cung_giu_so_muc"
+  },
+  {
+   "ma": "SM-LOI-TRICH-DAI-MAT-VUNG-BAO-VE",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: lời trích dài mất vùng bảo vệ",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "_NGOAC_CONG_RE = re.compile(r\"“[^“”\\n]*”\")",
+   "moi": "_NGOAC_CONG_RE = re.compile(r\"“[^”\\n]{0,400}”\")",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_loi_trich_dai_giu_nguyen_tung_chu"
+  },
+  {
+   "ma": "SM-DE-BAN-WORD-DA-SUA-TAY",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: đè bản Word đã sửa tay",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "                if chi_o_cu:",
+   "moi": "                if False:",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_khong_de_ban_word_da_sua_tay"
+  },
+  {
+   "ma": "SM-CHAY-KHO-VAN-GHI",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: chạy khô vẫn ghi",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "if ap_dung and sau < truoc:",
+   "moi": "if sau < truoc:",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_chay_kho_khong_ghi_gi"
+  },
+  {
+   "ma": "SM-KHONG-SAO-LUU",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: không sao lưu",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "                shutil.copy2(p, luu / t[\"tep\"])\n",
+   "moi": "                pass\n",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ap_dung_co_sao_luu_va_chi_dung_tep_viet_tay"
+  },
+  {
+   "ma": "SM-SUA-CA-ARTIFACT-CONG",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: sửa cả artifact cổng",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "not in (\"nop\", \"noi_bo\", \"van_hanh\"):",
+   "moi": "not in (\"nop\", \"noi_bo\", \"van_hanh\", \"lam_viec\", \"luu_tru\"):",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ap_dung_co_sao_luu_va_chi_dung_tep_viet_tay"
+  },
+  {
+   "ma": "SM-MA-DE-TAI-SAI-KHONG-BAO",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: mã đề tài sai không báo",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "if not (a.exports_root / a.study).is_dir():",
+   "moi": "if False:",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ma_de_tai_sai_bao_loi"
+  },
+  {
+   "ma": "SM-BO-KIEM-BO-QUA-SO-MU",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: bộ kiểm bỏ qua số mũ",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "    if dung != s:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_bo_kiem_bao_so_mu_viet_dinh"
+  },
+  {
+   "ma": "SM-TIEN-TO-SO-MU-KHONG-THUOC-NHOM-SO-DO",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: tiền tố số mũ không thuộc nhóm số đo",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": ", \"số mũ viết dính\")",
+   "moi": ")",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_bo_kiem_bao_so_mu_viet_dinh"
+  },
+  {
+   "ma": "SM-BAO-NHAM-TEP-MAU-MAU",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: báo nhầm tệp mẫu MAU_",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "(?!MAU_)",
+   "moi": "(?!MAUX_)",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_dau_vet_soan_thao"
+  },
+  {
+   "ma": "SM-BAO-NHAM-PHIEU-DE-XUAT-NHIEM-VU",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: báo nhầm phiếu đề xuất nhiệm vụ",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "(?! (?:nhiệm vụ|được trình bày))",
+   "moi": "(?! (?:xx))",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_dau_vet_soan_thao"
+  },
+  {
+   "ma": "SM-BAO-NHAM-THAY-CHO",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: báo nhầm «(thay cho)»",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "(?<!\\(thay )",
+   "moi": "(?<!\\(xxxx )",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_dau_vet_soan_thao"
+  },
+  {
+   "ma": "SM-BAO-NHAM-KHAI-BAO-DUNG-AI",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: báo nhầm khai báo dùng AI",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "and not (khai_bao_ai and nhan == \"«AI soạn»\")",
+   "moi": "and True",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_khai_bao_dung_tri_tue_nhan_tao_theo_icmje_khong_phai_loi"
+  },
+  {
+   "ma": "SM-MIEN-MOI-DONG-NOI-AI-SOAN",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: miễn mọi dòng nói AI soạn",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "if bt.search(dong) and not (khai_bao_ai and nhan == \"«AI soạn»\"):",
+   "moi": "if bt.search(dong) and nhan != \"«AI soạn»\":",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_dau_vet_soan_thao"
+  },
+  {
+   "ma": "SM-BAO-NHAM-NGAY-TRONG-MA-XAC-NHAN",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: báo nhầm ngày trong mã xác nhận",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "(?![\\w-]|:\\w)\")\n_NGOAC_KEP",
+   "moi": "(?![\\w-])\")\n_NGOAC_KEP",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ngay_trong_ma_xac_nhan_khong_phai_ngay_iso"
+  },
+  {
+   "ma": "SM-TEP-NOI-BO-BI-CHAM-NHU-TEP-NOP",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: tệp nội bộ bị chấm như tệp nộp",
+   "tep": "tools/kiem_trinh_bay_nghien_cuu.py",
+   "cu": "return \"noi_bo\" if any(x in ten for x in NOI_BO) else \"nop\"",
+   "moi": "return \"nop\"",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_lop_theo_ten"
+  },
+  {
+   "ma": "SM-BO-LOI-TU-KHAI-O-DAU-TEP",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: bỏ lời tự khai ở đầu tệp",
+   "tep": "tools/kiem_trinh_bay_nghien_cuu.py",
+   "cu": "_TU_KHAI_NOI_BO_RE.search(\"\\n\".join(dau)) else lop",
+   "moi": "False else lop",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_lop_theo_loi_tu_khai"
+  },
+  {
+   "ma": "SM-LOI-TU-KHAI-O-DAU-CUNG-NHAN",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: lời tự khai ở đâu cũng nhận",
+   "tep": "tools/kiem_trinh_bay_nghien_cuu.py",
+   "cu": "if d.strip()][:SO_DONG_TU_KHAI]",
+   "moi": "if d.strip()]",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_lop_theo_loi_tu_khai"
+  },
+  {
+   "ma": "SM-BAN-CU-VAN-BI-DO",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: bản cũ vẫn bị đo",
+   "tep": "tools/kiem_trinh_bay_nghien_cuu.py",
+   "cu": "if dau and _TU_KHAI_BAN_CU_RE.search(dau[0]):",
+   "moi": "if False:",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_lop_theo_loi_tu_khai"
+  },
+  {
+   "ma": "SM-LOI-CHU-NHIEM-CHEP-NGUYEN-VAN-BI-SUA",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: lời chủ nhiệm chép nguyên văn bị sửa",
+   "tep": "tools/kiem_trinh_bay_nghien_cuu.py",
+   "cu": " or _LOI_CHU_NHIEM_RE.search(ten)",
+   "moi": " or False",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_lop_theo_ten"
+  },
+  {
+   "ma": "SM-TEP-NOI-BO-KHONG-DO-GI",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: tệp nội bộ không đo gì",
+   "tep": "tools/kiem_trinh_bay_nghien_cuu.py",
+   "cu": "\"noi_bo\": (\"K11\", \"K22\")}",
+   "moi": "\"noi_bo\": ()}",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_noi_bo_van_do_chu_va_so_chi_mien_dau_vet_may"
+  },
+  {
+   "ma": "SM-DONG-GACH-DIEN-TAY-BI-BAO",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: dòng gạch điền tay bị báo",
+   "tep": "tools/kiem_trinh_bay_nghien_cuu.py",
+   "cu": "^(?![_\\s]+$)[─",
+   "moi": "^[─",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_dong_gach_dien_tay_khong_phai_khung_ve"
+  },
+  {
+   "ma": "SM-MA-DIEN-O-PHIEU-BI-BAO",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: mã điền ở phiếu bị báo",
+   "tep": "tools/kiem_trinh_bay_nghien_cuu.py",
+   "cu": "if kq and \"PHIEU_THU_THAP\" in rel:",
+   "moi": "if False:",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ma_dien_phieu_chi_mien_o_phieu_thu_thap"
+  },
+  {
+   "ma": "SM-MA-DIEN-DUOC-MIEN-O-MOI-TEP",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: mã điền được miễn ở mọi tệp",
+   "tep": "tools/kiem_trinh_bay_nghien_cuu.py",
+   "cu": "if kq and \"PHIEU_THU_THAP\" in rel:",
+   "moi": "if kq:",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ma_dien_phieu_chi_mien_o_phieu_thu_thap"
+  },
+  {
+   "ma": "SM-BO-KIEM-BAO-COT-VI-TRI",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: bộ kiểm báo cột vị trí",
+   "tep": "tools/quet_dien_sai_kieu.py",
+   "cu": "cot_vi_tri = {i for i, x in enumerate(dau_bang, 1) if la_cot_vi_tri(x)}",
+   "moi": "cot_vi_tri = set()",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_cot_vi_tri_la_so_muc_khong_phai_so_thap_phan"
+  },
+  {
+   "ma": "SM-COT-VI-TRI-GAY-XUONG-THANH-COT-VI-TRI",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: cột «Vị trí gãy xương» thành cột vị trí",
+   "tep": "tools/quet_dien_sai_kieu.py",
+   "cu": "vi tri\\W*(?:$|\\(|(?:trong|goi y|cua|o) )",
+   "moi": "vi tri",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ten_cot_vi_tri"
+  },
+  {
+   "ma": "SM-DAY-SO-MUC-BI-DOI",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: dãy số mục bị đổi",
+   "tep": "tools/quet_dien_sai_kieu.py",
+   "cu": "if m.start() < het_so_muc:",
+   "moi": "if False:",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_day_so_muc_o_dau_o_khac_khoang_so_do"
+  },
+  {
+   "ma": "SM-KHOANG-SO-DO-O-DAU-O-KHONG-DOI",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: khoảng số đo ở đầu ô không đổi",
+   "tep": "tools/quet_dien_sai_kieu.py",
+   "cu": "if m and len(set(re.findall(r\"(\\d+)(?:\\.\\d+)+\", m[0]))) == 1 else dau",
+   "moi": "if m else dau",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_khoang_so_do_doi_ca_hai_dau"
+  },
+  {
+   "ma": "SM-BAO-NHAM-PHU-LUC-CUA-THONG-TU",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: báo nhầm phụ lục của Thông tư",
+   "tep": "tools/quet_dien_sai_kieu.py",
+   "cu": "        if _CUA_VAN_BAN_RE.search(van[max(0, m.start() - 90):m.start()]):\n            continue\n",
+   "moi": "        if False:\n            continue\n",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_phu_luc_cua_van_ban_phap_quy_khong_phai_phu_luc_cua_bai"
+  },
+  {
+   "ma": "SM-WORD-KHONG-RA-CHI-SO-TREN",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: Word không ra chỉ số trên",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "text = so_mu.chuan_ky_hieu(_font_safe(text))",
+   "moi": "text = _font_safe(text)",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_word_in_so_mu_bang_chi_so_tren_that"
+  },
+  {
+   "ma": "SM-SO-KHOANH-TRON-THANH-O-VUONG",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: số khoanh tròn thành ô vuông",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "    **{chr(0x2460 + i): f\"({i + 1})\" for i in range(20)},\n",
+   "moi": "    **{},\n",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_word_in_so_mu_bang_chi_so_tren_that"
+  },
+  {
+   "ma": "SM-ABSTRACT-PUBMED-MAT-SO-MU",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: abstract PubMed mất số mũ",
+   "tep": "app/sources/pubmed.py",
+   "cu": "return chu_xml(elem)",
+   "moi": "return \"\".join(elem.itertext()) if elem is not None else \"\"",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_abstract_pubmed_va_ten_bai_crossref_giu_so_mu"
+  },
+  {
+   "ma": "SM-TEN-BAI-CROSSREF-MAT-SO-MU",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: tên bài Crossref mất số mũ",
+   "tep": "app/sources/rss_feed.py",
+   "cu": "doi_sup_html(chu)",
+   "moi": "chu",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_abstract_pubmed_va_ten_bai_crossref_giu_so_mu"
+  },
+  {
+   "ma": "SM-PDF-TOAN-VAN-MAT-SO-MU",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: PDF toàn văn mất số mũ",
+   "tep": "tools/kiem_so_lieu_toan_van.py",
+   "cu": "SM.chu_trang(trang)",
+   "moi": "trang.extract_text()",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_doc_pdf_xml_giu_so_mu"
+  },
+  {
+   "ma": "SM-XML-TOAN-VAN-MAT-SO-MU",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: XML toàn văn mất số mũ",
+   "tep": "tools/kiem_so_lieu_toan_van.py",
+   "cu": "SM.chu_xml(e)",
+   "moi": "\" \".join(e.itertext())",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_doc_pdf_xml_giu_so_mu"
+  },
+  {
+   "ma": "SM-PDF-TAI-LIEU-THAM-KHAO-MAT-SO-MU",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: PDF tài liệu tham khảo mất số mũ",
+   "tep": "tools/chep_toan_van_tltk.py",
+   "cu": "SM.chu_trang(t)",
+   "moi": "t.extract_text()",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_doc_pdf_xml_giu_so_mu"
+  },
+  {
+   "ma": "SM-DOC-TOAN-VAN-MAT-SO-MU",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: đọc toàn văn mất số mũ",
+   "tep": "tools/doc_toan_van.py",
+   "cu": "SM.chu_xml(goc)",
+   "moi": "\" \".join(goc.itertext())",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_doc_pdf_xml_giu_so_mu"
+  },
+  {
+   "ma": "SM-CAU-TIEU-CHUAN-DINH-CAU-SAU",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: câu tiêu chuẩn dính câu sau",
+   "tep": "tools/doi_chieu_nguon_g0.py",
+   "cu": "(?=\\s)(?:(?<=;)|\" + SM.SAU_CAU + r\")\\s+",
+   "moi": "(?<=[.;!?])\\s+",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_tach_cau_tieu_chuan_khi_so_chu_thich_dung_sau_dau_cham"
+  },
+  {
+   "ma": "SM-TU-KHOA-DINH-SO-CHU-THICH",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: từ khoá dính số chú thích",
+   "tep": "tools/kiem_trich_dan_toan_van.py",
+   "cu": "SM.khong_mu(s or \"\")",
+   "moi": "(s or \"\")",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_tu_khoa_khong_dinh_so_chu_thich"
+  },
+  {
+   "ma": "SM-LAM-SACH-BO-THE-TRUOC",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: hàm làm sạch chung bỏ thẻ mà không đổi số mũ",
+   "tep": "app/utils/text.py",
+   "cu": "t = doi_sup_html(str(text))",
+   "moi": "t = str(text)",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ban_ghi_tu_moi_nguon_giu_so_mu"
+  },
+  {
+   "ma": "SM-LAM-SACH-THE-MA-HOA-HAI-LAN",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: hàm làm sạch chung để sót thẻ mã hoá hai lần",
+   "tep": "app/utils/text.py",
+   "cu": "    t = _INLINE_TAG.sub(\"\", doi_sup_html(t))\n",
+   "moi": "    t = str(t)\n",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ban_ghi_tu_moi_nguon_giu_so_mu"
+  },
+  {
+   "ma": "SM-LAM-SACH-CHU-THUAN",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: hàm làm sạch chung không trả số mũ cho chữ thuần",
+   "tep": "app/utils/text.py",
+   "cu": "return chuan_ky_hieu(t.strip())",
+   "moi": "return t.strip()",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ban_ghi_tu_moi_nguon_giu_so_mu"
+  },
+  {
+   "ma": "SM-LANE-HUONG-DAN-MAT-SO-MU",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: lane hướng dẫn bỏ thẻ mà không đổi số mũ",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": "_RE_THE_DONG.sub(\"\", doi_sup_html(str(text or \"\")))",
+   "moi": "_RE_THE_DONG.sub(\"\", str(text or \"\"))",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ban_ghi_tu_moi_nguon_giu_so_mu"
+  },
+  {
+   "ma": "SM-LANE-HUONG-DAN-XOA-NGUONG-SO",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: lane hướng dẫn coi «<90 and >» là thẻ",
+   "tep": "app/sources/guideline_lanes.py",
+   "cu": "_RE_THE = re.compile(r\"</?[A-Za-z!?][^>]*>\")",
+   "moi": "_RE_THE = re.compile(r\"<[^>]+>\")",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ban_ghi_tu_moi_nguon_giu_so_mu"
+  },
+  {
+   "ma": "SM-TRICH-DAN-DOI-MAT-SO-MU",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: abstract theo DOI mất số mũ",
+   "tep": "tools/kiem_noi_dung_trich_dan.py",
+   "cu": "SM.doi_sup_html(s or \"\")",
+   "moi": "(s or \"\")",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ban_ghi_tu_moi_nguon_giu_so_mu"
+  },
+  {
+   "ma": "SM-TRICH-DAN-DOI-XOA-NGUONG-SO",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: abstract theo DOI mất ngưỡng số",
+   "tep": "tools/kiem_noi_dung_trich_dan.py",
+   "cu": "re.sub(r\"</?[A-Za-z!?][^>]*>\", \" \", SM",
+   "moi": "re.sub(r\"<[^>]+>\", \" \", SM",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ban_ghi_tu_moi_nguon_giu_so_mu"
+  },
+  {
+   "ma": "SM-KHOA-TEN-BAI-LECH-VI-SO-MU",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: khoá so tên bài lệch vì số mũ",
+   "tep": "app/services/normalization.py",
+   "cu": "ve_thuong(title or \"\")",
+   "moi": "(title or \"\")",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ten_bai_co_so_mu_van_la_mot_bai"
+  },
+  {
+   "ma": "SM-MA-MUC-I2-O-DAU-HANG",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: mã mục I2 ở đầu hàng của bảng kiểm thành I²",
+   "tep": "tools/so_mu.py",
+   "cu": "    r\"((?<!\\n)(?<!^)\\|[^\\S\\n]*I)(2)(?=\\s*(?:\\||$))\",",
+   "moi": "    r\"(\\|[^\\S\\n]*I)(2)(?=\\s*(?:\\||$))\",",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ma_muc_i2_cua_bang_kiem_khong_phai_thong_ke"
+  },
+  {
+   "ma": "SM-MA-MUC-I2-TRONG-CAU",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: «mục I2 của ACCORD» thành I²",
+   "tep": "tools/so_mu.py",
+   "cu": "          r\"(?<![Mm]ục )(?<!ACCORD )\")",
+   "moi": "          r\"\")",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ma_muc_i2_cua_bang_kiem_khong_phai_thong_ke"
+  },
+  {
+   "ma": "SM-I2-DAU-HANG-KE-SO",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: hàng «I2 | 45%» không còn được đổi",
+   "tep": "tools/so_mu.py",
+   "cu": "(?:[0-9<>≤≥=≈~]|&[lg]t;))\",\n    r\"((?:^|[^%s0-9])[IRr])",
+   "moi": "(?:&[lg]t;))\",\n    r\"((?:^|[^%s0-9])[IRr])",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ma_muc_i2_cua_bang_kiem_khong_phai_thong_ke"
+  },
+  {
+   "ma": "SM-MA-MUC-I2-TRONG-WORD",
+   "chot": "[số mũ, trình bày 27/12] bẻ thử: ô chỉ có I2 trong bản Word thành I²",
+   "tep": "tools/so_mu.py",
+   "cu": "    r\"((?<!\\n)(?<!^)\\|[^\\S\\n]*I)(2)(?=\\s*(?:\\||$))\",",
+   "moi": "    r\"((?:^\\s*|(?<!\\n)(?<!^)\\|[^\\S\\n]*)I)(2)(?=\\s*(?:\\||$))\",",
+   "test": "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py::test_ma_muc_i2_trong_ban_word_giu_nguyen"
+  }
+ ]
+}

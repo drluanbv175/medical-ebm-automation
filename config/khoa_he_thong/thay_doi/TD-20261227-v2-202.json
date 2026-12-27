@@ -1,0 +1,71 @@
+{
+ "ma": "TD-20261227-v2-202",
+ "phien_ban": 2,
+ "luc": "2026-12-27T01:25:39Z",
+ "ly_do": "Sửa lỗi tìm được khi chạy thử trọn khâu phân tích trên dữ liệu giả: mã ngoài thang ở ngưỡng và trong phép tính, đồng thuận hai bản trích, làm tròn, che nhóm ít người, hình, bản thảo G7; gương bốn agent",
+ "tep": [
+  ".claude/agents/bien-so-nghien-cuu.md",
+  ".claude/agents/dieu-phoi-g4.md",
+  ".claude/agents/phan-tich-thong-ke.md",
+  ".claude/agents/viet-ban-thao.md",
+  "config/dot_bien/bai-diem-xu-huong-loi-hua-20261224.json",
+  "config/dot_bien/chi-muc-ket-qua-g6-20261226.json",
+  "config/dot_bien/dien-tap-tinh-toan-ban-thao-20261227.json",
+  "config/dot_bien/doan-co-mau-don-vi-20261225.json",
+  "config/dot_bien/doc-bai-nhu-phan-bien-20261224.json",
+  "config/dot_bien/hinh-doc-duoc-20261225.json",
+  "config/dot_bien/nhom-tu-ba-muc-20261223.json",
+  "config/dot_bien/ten-bang-ban-nop-20261224.json",
+  "config/dot_bien/trich-dan-ban-nop-20261226.json",
+  "config/dot_bien_thoi_gian.json",
+  "docs/CHAY-SAP-G6.md",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_che_o_nho_20261223.py",
+  "tests/test_che_phan_con_lai_20261226.py",
+  "tests/test_chi_muc_uoc_luong_bo_sung_20261226.py",
+  "tests/test_dien_tap_bai_day_du_20261227.py",
+  "tests/test_dien_tap_ban_thao_20261227.py",
+  "tests/test_dien_tap_gop_o_nho_20261227.py",
+  "tests/test_dien_tap_hinh_20261227.py",
+  "tests/test_dien_tap_tinh_toan_20261227.py",
+  "tests/test_doc_bai_dac_thu_20261224.py",
+  "tests/test_g7_bien_the_k18_20261122.py",
+  "tests/test_g7_diem_manh_du_kien_20261123.py",
+  "tests/test_g7_du_phan_tich_sap_20261222.py",
+  "tests/test_g7_phan_tich_chinh_sai_lech_20261123.py",
+  "tests/test_ket_qua_da_hua_phai_tinh_20261225.py",
+  "tests/test_nhom_ba_muc_quy_tac_20261223.py",
+  "tests/test_quy_tac_sap_20261223.py",
+  "tests/test_run_stats_ty_le_wilson_cum_20260928.py",
+  "tests/test_tieu_chi_bang_chung_dung_cau_20261225.py",
+  "tests/test_trich_dan_ban_nop_20261226.py",
+  "tools/ban_nop_g7.py",
+  "tools/bang_hinh_ban_nop.py",
+  "tools/bieu_do_bao_cao.py",
+  "tools/bieu_do_hoi_quy.py",
+  "tools/chay_sap_g6.py",
+  "tools/che_o_nho.py",
+  "tools/hinh_g6.py",
+  "tools/nhom_nhieu_muc.py",
+  "tools/phan_tich_sap_bo_sung.py",
+  "tools/phan_tich_thiet_ke_dac_thu.py",
+  "tools/run_g7_auto.py",
+  "tools/run_stats_analysis.py",
+  "tools/viet_tat_ban_nop.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "9759958e"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "11cf301a"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "dieu-phoi-nghien-cuu"
+ }
+}

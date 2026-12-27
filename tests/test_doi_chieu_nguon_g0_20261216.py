@@ -28,6 +28,8 @@ _DOC_VAN_THAT = D._doc_van  # bộ đọc PDF/XML thật — fixture tự dùng 
 sys.path.insert(0, str(ROOT / "tests"))
 import ho_tro_nam_truc_20261210 as NT5  # noqa: E402
 
+from tests import de_tai_mau as DTM  # noqa: E402
+
 FX = json.loads((ROOT / "tests" / "fixtures" / "doi_chieu_nguon_g0_lich_su.json").read_text(encoding="utf-8"))
 C1A, BTM = "hai-long-benh-nhan-C1a-BVQY175", "btm-dtd2-ngoai-tru-BVQY175"
 
@@ -269,29 +271,23 @@ def test_moc_that_duoc_dang_ky_trong_nguon_that():
 
 
 # ── bản lưu thật (chỉ khi cây có dữ liệu đề tài — dữ liệu nằm ngoài git) ─────────────────────────────────────────────
-# Số đo 16/12/2026 với sổ bản ghi PHỦ ĐỦ (C1a 57 · BTM 84 nguồn). Bản hiện hành C1a v6 còn 6 lệch nhãn
-# (5 nguồn khác nước ghi «gián tiếp» trái thang 18/11 «khác nước VẪN là trực tiếp»; 1 nguồn SERVQUAL ghi «trực tiếp»
-# trái ví dụ 18/11); BTM v4 còn 2 lệch + 2 chưa đo — trình bác sĩ trong gói TQ-11
-# `GOI-QUYET-DINH-DOT-CHUAN-HIEU-LUC-TIEN-CUU_20261216`; máy KHÔNG sửa bảng đã khoá. Đổi số ở đây chỉ khi bản ghi/bảng
-# đổi có chủ đích (CAPA), không nới để test xanh.
-# Đổi số 16/12/2026 tối theo CAPA-20261216-01 (bản ghi sửa có chủ đích, theo lời bác sĩ «Duyệt theo đề xuất» và
-# «Duyệt cả hai»): C1a mọi bản −1 — bản ghi PMID 40295132 quan_the → rong_khong_so_rieng nên suy «gián tiếp», khớp nhãn
-# các bảng cũ; BTM mọi bản +1 — doi:10.59354/ydth175.2023.227 đọc toàn văn nên bản ghi suy «gián tiếp», các bảng cũ ghi
-# «không» (trước là chưa đo), còn ADA 41358900 nay đo được và khớp. Bản khoá mới (C1a v7 · BTM v5) 0 lệch.
-# Đổi số lần hai 16/12/2026 theo CAPA-20261216-01 mục 28 (bác sĩ «Duyệt mục 28»): bản ghi doi:10.51298/vmj.v540i1.10302
-# quan_the cung → con theo tiêu chuẩn chọn/loại trừ toàn văn (chỉ nhận người có ≥ 1 chỉ định cận lâm sàng) nên suy
-# «gián tiếp»; các bảng C1a v1–v7 đều ghi «trực tiếp» ⇒ mọi bản +1. Bản khoá mới C1a v8 0 lệch. BTM không đổi.
-@pytest.mark.parametrize("st,ban,so_lech", [(C1A, "v1", 15), (C1A, "v2", 15), (C1A, "v3", 15), (C1A, "v4", 10),
-                                            (C1A, "v5", 9), (C1A, "v6", 6), (C1A, "v7", 1), (C1A, "v8", 0),
-                                            (BTM, "v1", 24), (BTM, "v2", 24), (BTM, "v3", 12), (BTM, "v4", 3),
-                                            (BTM, "v5", 0)])
-def test_ban_luu_that_khi_co_du_lieu(monkeypatch, st, ban, so_lech):
-    out = ROOT / "exports" / st
-    if not D.tep_bang(out, st, ban).exists() or not D.tep_so(out, st).exists():
-        pytest.skip("cây này không có bản lưu QMS của đề tài thật (dữ liệu ngoài git)")
+# Tới 27/12/2026 phép thử này ghim số lệch của từng bản lưu. Bản lưu đứng yên, còn sổ bản ghi nguồn được sửa có chủ đích
+# theo CAPA, nên số ghim sai ngay ở lần sửa kế tiếp: 13 ca đỏ từ các lần sửa 20–22/12, mà CI không thấy vì máy GitHub
+# không có hồ sơ thật. Nay canh những điều không phụ thuộc lần sửa, và có tên trong `CHI_CHAY_KHI_CO_HO_SO` để mỗi lần
+# `ho_so_rieng.py chup` đều chạy. Lỗi lịch sử đã có phép thử riêng ở trên, chạy bằng fixture nên không trôi theo sổ.
+@pytest.mark.parametrize("st", [C1A, BTM])
+def test_ban_luu_that_khi_co_du_lieu(monkeypatch, st):
+    out = DTM.ho_so_that(st, D.tep_so(Path(), st).as_posix())
+    so = sorted(int(p.name[1:]) for p in (out / "qms" / "luu_tru" / "G0").glob("v*")
+                if p.name[1:].isdigit() and D.tep_bang(out, st, p.name).exists())
+    assert so, "hồ sơ có mà không còn bản lưu G0 nào"
     monkeypatch.setattr(D, "_doc_van", _doc_van_that)  # bỏ bộ đọc chữ thuần của fixture — đọc PDF/XML thật
-    kq = D.doi_chieu(st, out, ban_luu=ban)
-    assert kq["so_lech"] == so_lech
+    song, luu = D.doi_chieu(st, out), [D.doi_chieu(st, out, ban_luu=f"v{i}") for i in so]
+    assert (song["ket"], song["so_lech"], song["so_chua_do"]) == ("DAT", 0, 0), "bảng đang dùng lệch sổ bản ghi nguồn"
+    assert (luu[-1]["so_lech"], luu[-1]["so_chua_do"]) == (0, 0), f"bản khoá mới nhất v{so[-1]} lệch sổ bản ghi nguồn"
+    lech = [k["so_lech"] for k in luu]
+    assert lech[0] > 0, "bản đầu từng có lỗi nội dung lọt khoá; không bắt được lỗi nào là chốt đã mù trên hồ sơ thật"
+    assert lech == sorted(lech, reverse=True), f"một bản sau lệch nhiều hơn bản trước: {lech}"
 
 
 def _doc_van_that(p):

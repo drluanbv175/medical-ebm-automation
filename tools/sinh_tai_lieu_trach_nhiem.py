@@ -11,6 +11,8 @@ Công cụ này sinh hai loại khối từ `hoi_dong_cong.PHAN_CONG` / `NHIEM_V
 - (30/11/2026) khối «Nguyên tắc riêng của cổng» của 11 điều phối cổng (chèn trước «## 2.», ngoài mọi vùng sinh khác)
   từ `config/nguyen_tac_cong.json` qua `tools/nguyen_tac_cong.py`; khối chấm theo nguyên tắc cho `giam-khao-cong`; khối
   «Hệ chất lượng + quyền quyết định của bác sĩ» cho `dieu-phoi-nghien-cuu`.
+- (27/12/2026) khối «3b. Bộ nghề» của 11 điều phối cổng: sổ tay, công cụ, tiêu chí, mắt soát của mọi agent chuyên môn đã
+  gộp vào MỘT agent cổng — nguồn `hoi_dong_cong` + `config/phan_cong_cong_cu.json`.
 Agent nhiệm vụ biết đúng tiêu chí nào nó phải đưa tới ĐẠT, hồ sơ nào nó phải chuẩn bị cho người, đầu ra nào nó chấm
 chéo; điều phối cổng có bảng của cả cổng. Đổi bảng phân công ⇒ chạy lại `--ghi`; test báo lệch.
 
@@ -24,6 +26,7 @@ Mã thoát: 0 khớp/đã ghi · 1 lệch (chế độ kiểm) · 2 thiếu tệ
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -61,6 +64,11 @@ DAU_GIAM_KHAO_NT = ("<!-- NGUYEN-TAC-GIAM-KHAO:BAT-DAU (sinh bằng tools/sinh_t
                     "tay) -->", "<!-- NGUYEN-TAC-GIAM-KHAO:KET-THUC -->")
 DAU_QMS = ("<!-- HE-CHAT-LUONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py — KHÔNG sửa tay) -->",
            "<!-- HE-CHAT-LUONG:KET-THUC -->")
+# 27/12/2026 — bác sĩ gom mỗi cổng còn MỘT agent, rồi dặn agent đó phải giỏi và toàn diện: khối này đưa vào điều
+# phối cổng
+# trọn nghề của mọi agent chuyên môn đã gộp (sổ tay, công cụ, tiêu chí, mắt soát). Thiếu một công cụ của sổ ⇒ test đỏ.
+DAU_BO_NGHE = ("<!-- BO-NGHE-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py từ hoi_dong_cong + "
+               "config/phan_cong_cong_cu.json — KHÔNG sửa tay) -->", "<!-- BO-NGHE-CONG:KET-THUC -->")
 GIAM_KHAO = "giam-khao-cong"
 DIEU_PHOI_TONG = "dieu-phoi-nghien-cuu"
 QUYEN_BAC_SI = ("Khi cổng CHẶN: nêu NGAY cho bác sĩ cổng nào, lý do chặn, hai lựa chọn (hệ làm tiếp cho tới khi hết "
@@ -375,6 +383,82 @@ def ap_dung_nguyen_tac(van_ban: str, gate: str) -> str:
     return van_ban[:m.start()] + khoi + "\n" + van_ban[m.start():]
 
 
+def _cong_cu_cua_cong(gate: str) -> Dict[str, Dict]:
+    """Mọi công cụ nghiên cứu gắn cổng này trong sổ phân công công cụ (tên tệp → mục)."""
+    so = json.loads((BASE / "config" / "phan_cong_cong_cu.json").read_text(encoding="utf-8"))["cong_cu"]
+    return {ten: m for ten, m in sorted(so.items())
+            if m.get("pham_vi") == "nghien_cuu" and gate in (m.get("cong") or [])}
+
+
+def _nhiem_vu_cua_cong_cu(gate: str, muc: Dict) -> str:
+    """Nhiệm vụ dùng công cụ: ô khai trong sổ trước, rồi nhiệm vụ đầu tiên của agent chủ; không có ⇒ '' (dùng chung)."""
+    cua_cong = {nv["ma"]: nv["agent"] for nv in HD.NHIEM_VU[gate]}
+    khai = next((m for m in muc.get("nhiem_vu") or [] if m in cua_cong), "")
+    return khai or next((m for m, a in cua_cong.items() if a == muc.get("chu")), "")
+
+
+def _ngan(chu: str, dai: int = 120) -> str:
+    chu = " ".join(str(chu or "").split())
+    return chu if len(chu) <= dai else chu[:dai].rsplit(" ", 1)[0].rstrip(" ,;:(") + "…"
+
+
+def khoi_bo_nghe(gate: str) -> str:
+    """Mục 3b của `dieu-phoi-gN.md`: trọn nghề của các agent chuyên môn đã gộp vào một agent cổng."""
+    theo_nv: Dict[str, List[str]] = {}
+    for ten, m in _cong_cu_cua_cong(gate).items():
+        ma = _nhiem_vu_cua_cong_cu(gate, m)
+        chu = "" if ma else f", sổ tay `{m.get('chu')}`"
+        theo_nv.setdefault(ma, []).append(f"  - `tools/{ten}` — {_ngan(m.get('viec'))}{chu}")
+    tieu_chi: Dict[str, List[str]] = {}
+    for tc, spec in HD.PHAN_CONG[gate].items():
+        for ma in re.findall(r"G\d+-T\d+", spec):
+            tieu_chi.setdefault(ma, []).append(tc)
+    dong = [DAU_BO_NGHE[0], f"## 3b. Bộ nghề của agent cổng {gate} — một agent làm trọn (27/12/2026)",
+            "Bác sĩ: «mỗi cổng bây giờ phải thực hiện nhiều chức năng sau khi gộp.Agent từng cổng đó phải thật "
+            "sự giỏi và "
+            "toàn diện».", "",
+            "Bạn mang đủ nghề của mọi agent chuyên môn dưới đây; gộp người KHÔNG bớt nguyên tắc, công cụ hay "
+            "tiêu chí nào.",
+            "Với TỪNG nhiệm vụ, theo đúng thứ tự: (1) mở sổ tay, đọc trọn phần luật nền, quy trình, bài học và "
+            "bước tự kiểm;",
+            "phần thuộc cổng khác thì tra theo tiêu đề; (2) làm bằng công cụ của nhiệm vụ; (3) đo tiêu chí tới "
+            "khi đạt; (4) đọc lại",
+            "đầu ra bằng mắt của từng nghề ở dòng «tự soát», sửa xong mới sang nhiệm vụ kế. Tự soát không thay "
+            "phản biện độc lập.", ""]
+    for nv in HD.NHIEM_VU[gate]:
+        ma, tu_lam = nv["ma"], nv["agent"] == HD.dieu_phoi_cong(gate)
+        so_tay = "chính tệp này" if tu_lam else f"`.claude/agents/{nv['agent']}.md`"
+        soat = ", ".join(f"`{a}`" for a in nv["cham_chuyen_mon"]) or "—"
+        dk = f" *(khi {nv['dieu_kien']})*" if nv.get("dieu_kien") else ""
+        dong.append(f"- **{ma}** {nv['viec']}{dk}. Sổ tay: {so_tay}. Tiêu chí: "
+                    f"{', '.join(tieu_chi.get(ma, [])) or 'không có tiêu chí cổng, xem mục 4b'}. Tự soát bằng "
+                    f"nghề: {soat}. Công cụ:")
+        dong += theo_nv.get(ma) or ["  - công cụ chung của cổng ở dưới và mục 4"]
+    if theo_nv.get(""):
+        dong += [f"- **Dùng chung cho cả cổng {gate}:**", *theo_nv[""]]
+    dong += ["",
+             "**Bàn giao có BẢN KÊ NGHỀ:** mỗi nhiệm vụ áp dụng một dòng gồm sổ tay đã đọc, lệnh đã chạy kèm "
+             "kết quả, tiêu chí đạt và",
+             "chưa đạt, lỗi tự soát đã sửa; thêm một dòng cho từng mã nguyên tắc của cổng. Thiếu dòng nào thì "
+             "nhiệm vụ đó CHƯA làm,",
+             "không được báo cổng hoàn chỉnh. Phiên sắp hết chỗ thì ghi bản kê dở rồi làm tiếp ở phiên sau, "
+             "không làm lướt.",
+             DAU_BO_NGHE[1], ""]
+    return "\n".join(dong)
+
+
+def ap_dung_bo_nghe(van_ban: str, gate: str) -> str:
+    """Thay khối giữa dấu mốc; lần đầu chèn TRƯỚC «## 4.»."""
+    khoi = khoi_bo_nghe(gate)
+    moi = _thay_giua_dau(van_ban, DAU_BO_NGHE, khoi)
+    if moi:
+        return moi
+    m = re.search(r"^## 4\. ", van_ban, re.M)
+    if not m:
+        raise ValueError(f"{gate}: không tìm thấy «## 4.» để chèn bộ nghề")
+    return van_ban[:m.start()] + khoi + "\n" + van_ban[m.start():]
+
+
 def khoi_giam_khao_nt() -> str:
     return "\n".join([
         DAU_GIAM_KHAO_NT[0],
@@ -433,6 +517,7 @@ def ke_hoach(thu_muc: Path) -> List[Tuple[Path, str, str]]:
     for g in HD.CONG:
         _doi(thu_muc / f"{HD.dieu_phoi_cong(g)}.md", lambda v, g=g: ap_dung_cong(v, g))
         _doi(thu_muc / f"{HD.dieu_phoi_cong(g)}.md", lambda v, g=g: ap_dung_nguyen_tac(v, g))
+        _doi(thu_muc / f"{HD.dieu_phoi_cong(g)}.md", lambda v, g=g: ap_dung_bo_nghe(v, g))
     for agent in sorted(vai_agent()):
         _doi(thu_muc / f"{agent}.md", lambda v, a=agent: ap_dung_agent(v, a))
     vai_ls = vai_lam_sang((thu_muc / f"{NHAC_TRUONG_LS}.md").read_text(encoding="utf-8"))

@@ -60,10 +60,10 @@ THAY = {"thay_the_theo_sap": True, "so_bien_co": 28, "so_tham_so": 3, "warning":
 
 def test_mo_hinh_bi_thay_noi_ly_do_bang_loi():
     cau = "".join(G7._bang_mo_hinh_g6("Mô hình đa biến", THAY))
-    assert "nhóm ít hơn của kết cục có 28 người cho 3 biến của mô hình, dưới 10 cho mỗi biến" in cau
+    assert "nhóm ít hơn của kết cục có 28 người cho 3 tham số của mô hình, dưới 10 cho mỗi tham số" in cau
     assert "được thay bằng phương pháp dành cho biến cố hiếm (bảng ngay dưới)" in cau
     assert "không chạy hồi quy" not in cau and "Peduzzi" not in cau
-    assert "28 cửa sổ thời gian cho 3 biến" in "".join(
+    assert "28 cửa sổ thời gian cho 3 tham số" in "".join(
         G7._bang_mo_hinh_g6("Mô hình đa biến", {**THAY, "ten_dong": "cửa sổ thời gian"}))
     # G6 cũ không ghi số biến cố ⇒ giữ lý do G6 ghi, không in số trống
     cu = "".join(G7._bang_mo_hinh_g6("Mô hình đa biến", {"thay_the_theo_sap": True, "warning": "biến cố quá ít"}))
@@ -87,7 +87,7 @@ def test_phuong_phap_khai_mo_hinh_da_thay_va_dung_o_dau(tmp_path):
     d = _ho_so(tmp_path, lan, {"G6": "firth_dk", "G6_PN_1": "firth_dk", "G6_PN_2": "firth_dk", "G6_DN_1": "firth_dk",
                                "G6_P_1": None})
     cau = G7.cau_bien_co_hiem_g7(d)
-    assert cau.count("Khi nhóm ít hơn của kết cục có dưới 10 người cho mỗi biến") == 1
+    assert cau.count("Khi nhóm ít hơn của kết cục có dưới 10 người cho mỗi tham số") == 1
     assert "bằng hồi quy logistic có điều kiện có phạt Firth theo bộ ghép" in cau
     assert cau.endswith("cách này được dùng cho phân tích kết cục chính, phân nhóm và phân tích độ nhạy. ")
     assert "kết cục phụ" not in cau  # phân tích phụ không bị thay mô hình

@@ -205,8 +205,8 @@
       "ma": "NBM-KIEM-GOI",
       "chot": "[biến mã số nhiều mức 23/12] `chay_sap_g6 kiem` không cộng lỗi khai kiểu biến ⇒ đỏ",
       "tep": "tools/chay_sap_g6.py",
-      "cu": "    loi += loi_ma\n",
-      "moi": "    loi += []\n",
+      "cu": "    loi += loi_ma + NM.loi_nguong_phai_sinh(d, ma_bien)\n",
+      "moi": "    loi += NM.loi_nguong_phai_sinh(d, ma_bien)\n",
       "test": "tests/test_nhom_ba_muc_quy_tac_20261223.py"
     },
     {

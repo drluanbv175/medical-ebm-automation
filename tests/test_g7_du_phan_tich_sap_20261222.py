@@ -146,7 +146,7 @@ def test_mo_ta_va_phan_nhom_vao_ban_thao_va_cong_dem_du(tmp_path):
     out = _de_tai(tmp_path, DT_VAI)
     _da_chay(out, DT_VAI, {i: _tt(**MAU["ty_le_khau"]) for i in ("MO_1", "NC_1", "PH_1")})
     bt = _ban_thao(out)
-    assert "**§2b Kết quả mô tả theo SAP:**" in bt and "**§3b Phân nhóm tiền định (SAP):**" in bt
+    assert "**§3a Kết quả mô tả theo SAP:**" in bt and "**§3b Phân nhóm tiền định (SAP):**" in bt
     r = G7Q.doi_chieu_phan_tich_khac_g6(out, bt)
     assert r["status"] == "PASS" and "3/3" in r["evidence"]
     dong = next(d for d in bt.splitlines() if d.startswith("**`NC_1`**"))

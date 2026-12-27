@@ -25,6 +25,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
 from app.utils.logging_config import get_logger
+from app.utils.so_mu import chu_trang
 
 logger = get_logger(__name__)
 
@@ -139,7 +140,7 @@ def trich_van_ban_tu_pdf(
         tong_do_dai = 0
         dung_som = False
         for so, trang in enumerate(reader.pages, start=1):
-            chu = trang.extract_text() or ""
+            chu = chu_trang(trang)      # số mũ, số chú thích giữ đúng dạng: «10⁹/L», «treatment.²⁰»
             if not chu:
                 continue
             moc.append((so, vi_tri))

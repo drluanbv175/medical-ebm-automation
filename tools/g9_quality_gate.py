@@ -210,7 +210,7 @@ def _real_text(value: Any) -> bool:
     SỬA 05/10/2026 (soát từng cổng G9-01): giữ chốt cũ rồi AND thêm vị từ dùng chung placeholder_contract.
     co_noi_dung_that — trước đây «___», «-», «[TO BE COMPLETED]», «[BÁC SĨ ĐIỀN]», «[đơn vị]», «TBD» trần đều là «đã
     điền» (đo trực tiếp _real_text('___') == True)."""
-    text = str(value or "").strip()
+    text = PC.chu_sach(value).strip()
     return bool(
         text
         and not _PLACEHOLDER_RE.search(text)
@@ -920,7 +920,7 @@ def _documents_clean(files: Mapping[str, Optional[Path]]) -> tuple[bool, str, bo
         if path is None:  # chỉ bản tiếng Anh vắng được; bốn tệp kia đã xét ở `required`
             continue
         try:
-            text = path.read_text(encoding="utf-8")
+            text = PC.chu_sach(path.read_text(encoding="utf-8"))
         except (OSError, UnicodeDecodeError):
             return False, f"unreadable={key}", True
         if key.startswith("manuscript"):
@@ -946,7 +946,7 @@ def quet_lien_he(path: Path) -> Tuple[Optional[bool], str]:
     tài hội đồng cổng đi tìm PII không có thật, và đề nghị bằng chứng phải nêu tệp/dòng.
     """
     try:
-        text = path.read_text(encoding="utf-8")
+        text = PC.chu_sach(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError):
         return None, f"chưa có hoặc không đọc được {path.name} — chưa đo được (vẫn chặn)"
     vi_tri = []
@@ -1114,7 +1114,7 @@ def evaluate_study(
     try:
         import run_g9_auto as G9run  # noqa: PLC0415
         a10_path = out_dir / f"G9_A10_AUTHOR_INTEGRITY_{study}.md"
-        a10_text = a10_path.read_text(encoding="utf-8") if a10_path.exists() else ""
+        a10_text = PC.chu_sach(a10_path.read_text(encoding="utf-8")) if a10_path.exists() else ""
         # 05/10/2026 (G9-03): chấm lại gói người đã điền — R2 (DOI thật của Data Availability) và R4 (gỡ nhãn DRAFT/CHỜ
         # khi đã chốt) chỉ còn là cảnh báo; R1/R3/R6/R7 giữ nguyên.
         fresh_guardrail = G9run.guardrail_check_g9(a10_text, cham_lai=True)

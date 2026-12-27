@@ -72,6 +72,7 @@ if str(BASE / "tools") not in sys.path:
 
 import kiem_de_cuong_nop_hoi_dong as KDN  # noqa: E402
 import kiem_so_lieu_toan_van as KSL  # noqa: E402
+import so_mu as SM  # noqa: E402
 
 THU_MUC = "toan_van_tltk"
 BIEN_NHAN = "CHEP_TU_ENDNOTE.jsonl"
@@ -162,7 +163,7 @@ def doc_pdf(p: Path) -> Tuple[int, str]:
         return 0, ""
     try:
         doc = PdfReader(str(p))
-        return len(doc.pages), "\n".join((t.extract_text() or "") for t in doc.pages)
+        return len(doc.pages), "\n".join(SM.chu_trang(t) for t in doc.pages)
     except Exception:  # noqa: BLE001 — PDF hỏng/mã hoá: coi như không đọc được
         return 0, ""
 

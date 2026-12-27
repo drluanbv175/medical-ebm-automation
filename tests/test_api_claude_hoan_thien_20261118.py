@@ -157,7 +157,7 @@ def test_khong_dung_so_that_duoi_pytest(monkeypatch):
 def test_uoc_toi_da_tinh_ca_anh_va_toan_bo_max_tokens():
     p = API.tham_so([{"type": "image"}, {"type": "text", "text": "abc"}], he_thong="xyz", max_tokens=1000,
                     model="claude-sonnet-5-5")
-    vao = API.uoc_token("xyz\nabc") + API.TOKEN_UOC_MOI_ANH
+    vao = API.uoc_token(f"xyz\n\n{API.RAO_TAI_LIEU}\nabc") + API.TOKEN_UOC_MOI_ANH
     assert API.uoc_toi_da(p) == pytest.approx((vao * 2 + 1000 * 10) / 1e6)
     assert API.uoc_toi_da(p, batch=True) == pytest.approx(API.uoc_toi_da(p) / 2)
 
@@ -185,10 +185,11 @@ def test_ket_qua_batch_ghi_so_mot_lan_theo_id(so):
 
 # ── Prompt caching ───────────────────────────────────────────────────────────────────────────────────────────────
 def test_cache_he_thong_chi_khi_yeu_cau():
-    assert API.tham_so("x", he_thong="vai")["system"] == "vai"
+    assert API.tham_so("x", he_thong="vai")["system"] == f"vai\n\n{API.RAO_TAI_LIEU}"
     p = API.tham_so("x", he_thong="vai", cache_he_thong=True)
-    assert p["system"] == [{"type": "text", "text": "vai", "cache_control": {"type": "ephemeral"}}]
-    assert API.van_ban_he_thong(p) == "vai"
+    assert p["system"] == [{"type": "text", "text": f"vai\n\n{API.RAO_TAI_LIEU}",
+                            "cache_control": {"type": "ephemeral"}}]
+    assert API.van_ban_he_thong(p) == f"vai\n\n{API.RAO_TAI_LIEU}"
 
 
 def test_kiem_a12_danh_dau_cache_moi_lo(tmp_path, so):

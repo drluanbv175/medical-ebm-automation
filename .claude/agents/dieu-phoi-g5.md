@@ -55,6 +55,46 @@ Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy c�
 
 Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý do ở khối bàn giao, không giao việc.
 
+<!-- BO-NGHE-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py từ hoi_dong_cong + config/phan_cong_cong_cu.json — KHÔNG sửa tay) -->
+## 3b. Bộ nghề của agent cổng G5 — một agent làm trọn (27/12/2026)
+Bác sĩ: «mỗi cổng bây giờ phải thực hiện nhiều chức năng sau khi gộp.Agent từng cổng đó phải thật sự giỏi và toàn diện».
+
+Bạn mang đủ nghề của mọi agent chuyên môn dưới đây; gộp người KHÔNG bớt nguyên tắc, công cụ hay tiêu chí nào.
+Với TỪNG nhiệm vụ, theo đúng thứ tự: (1) mở sổ tay, đọc trọn phần luật nền, quy trình, bài học và bước tự kiểm;
+phần thuộc cổng khác thì tra theo tiêu đề; (2) làm bằng công cụ của nhiệm vụ; (3) đo tiêu chí tới khi đạt; (4) đọc lại
+đầu ra bằng mắt của từng nghề ở dòng «tự soát», sửa xong mới sang nhiệm vụ kế. Tự soát không thay phản biện độc lập.
+
+- **G5-T1** Nạp, làm sạch, đóng truy vấn, khử định danh, khoá dữ liệu, gói tái lặp. Sổ tay: `.claude/agents/quan-ly-du-lieu.md`. Tiêu chí: G5-AUTO-00, G5-AUTO-01, G5-AUTO-02, G5-AUTO-03, G5-AUTO-04, G5-AUTO-04b, G5-AUTO-06, G5-AUTO-07, G5-AUTO-07b, G5-AUTO-08, G5-AUTO-09, G5-AUTO-10, G5-AUTO-11, G5-AUTO-12, G5-AUTO-14, G5-AUTO-15, G5-AUTO-16, G5-AUTO-17, G5-HUMAN-01. Tự soát bằng nghề: `phan-tich-thong-ke`, `dao-duc-dang-ky`. Công cụ:
+  - `tools/clean_research_dataset.py` — làm sạch dữ liệu trên bản sao, có nhật ký truy vấn
+  - `tools/deidentify_research_dataset.py` — khử định danh CSV nghiên cứu trước khi nạp
+  - `tools/dien_tap_spss_r.py` — diễn tập khai báo biến ở SPSS và R trước thu thập
+  - `tools/import_real_dataset.py` — cổng tiếp nhận dữ liệu thật đã khử định danh
+  - `tools/lock_analysis_dataset.py` — khoá bộ dữ liệu phân tích có audit trail, không PII
+  - `tools/nhap_lieu_cuc_bo.py` — hệ nhập liệu cục bộ theo từ điển REDCap của G5 (chưa có REDCap): kho SQLite ngoài OneDrive/git, nhập kép hai người…
+  - `tools/nhap_lieu_cuc_bo_web.py` — giao diện web cục bộ (chỉ 127.0.0.1) của hệ nhập liệu theo từ điển G5: biểu mẫu theo instrument, logic nhánh do máy chủ…
+  - `tools/nhap_lieu_excel.py` — nhập liệu tay qua Excel → CSV chuẩn cho cổng tiếp nhận; bộ đánh giá logic REDCap (nhánh, calc, luật DQ — so ngày ISO ba…
+  - `tools/nhap_lieu_lap.py` — lõi biểu mẫu lặp dùng chung cho nhập liệu cục bộ và Excel: đọc nhóm lặp từ _nhom-lap.csv của đề tài (bộ đọc của…
+  - `tools/pii_van_ban.py` — bộ dò PII dùng chung cho văn bản và giá trị trường của hồ sơ
+  - `tools/pseudonymize_research_dataset.py` — mã hoá thay thế với bảng ánh xạ bảo vệ riêng
+  - `tools/quy_trinh_du_lieu.py` — quy trình thu thập · nhập liệu · lưu trữ ↔ đề cương ↔ G2 ↔ DMP
+  - `tools/redcap_api.py` — REDCap Connector: API chỉ đọc (version/project/metadata/record), chạy khô mặc định, https + token 32 hex từ biến môi…
+  - `tools/run_g5_auto.py` — hạ tầng quản trị dữ liệu: DMP, từ điển REDCap, script QC
+  - `tools/secure_permissions.py` — khoá quyền chỉ-chủ cho tệp nhạy cảm (PII, bảng ánh xạ, khoá ký)
+  - `tools/sinh_du_lieu_redcap.py` — sinh dữ liệu mô phỏng theo từ điển REDCap để thử luật kiểm
+  - `tools/so_lieu_kem.py` — tệp số liệu đi kèm bộ dữ liệu chính mà SAP và sơ đồ luồng đọc thêm (sổ khung mẫu, sổ chọn mẫu và từ chối, số tổng hợp…
+- **G5-T2** Trích xuất dữ liệu cấp nghiên cứu cho tổng quan hệ thống (bảng cho phân tích gộp) *(khi tổng quan hệ thống có gộp định lượng)*. Sổ tay: `.claude/agents/trich-xuat-y-van.md`. Tiêu chí: không có tiêu chí cổng, xem mục 4b. Tự soát bằng nghề: `meta-phan-tich`. Công cụ:
+  - công cụ chung của cổng ở dưới và mục 4
+- **Dùng chung cho cả cổng G5:**
+  - `tools/bang_chung_dinh_tinh.py` — kiểm bằng chứng thủ tục cho độ tin cậy định tính (credibility, dependability, transferability) và khuôn ba tệp bằng…, sổ tay `nghien-cuu-dinh-tinh`
+  - `tools/g5_quality_gate.py` — bộ chấm cổng G5: tiêu chí AUTO/HUMAN của cổng, sổ tay `dieu-phoi-g5`
+  - `tools/lan_quyet_dinh.py` — chốt LAN QUYẾT ĐỊNH (LH-03, 20/12/2026): quét nội dung khoá mọi khâu (tệp GN_* + gate_params.GN) tìm câu trái quyết…, sổ tay `dieu-phoi-nghien-cuu`
+  - `tools/so_do_luong_tu_dong.py` — điền số vào sơ đồ luồng người tham gia từ tệp số liệu đi kèm và dữ liệu đã khoá theo bản khai nguồn của đề tài; hộp…, sổ tay `phan-tich-thong-ke`
+
+**Bàn giao có BẢN KÊ NGHỀ:** mỗi nhiệm vụ áp dụng một dòng gồm sổ tay đã đọc, lệnh đã chạy kèm kết quả, tiêu chí đạt và
+chưa đạt, lỗi tự soát đã sửa; thêm một dòng cho từng mã nguyên tắc của cổng. Thiếu dòng nào thì nhiệm vụ đó CHƯA làm,
+không được báo cổng hoàn chỉnh. Phiên sắp hết chỗ thì ghi bản kê dở rồi làm tiếp ở phiên sau, không làm lướt.
+<!-- BO-NGHE-CONG:KET-THUC -->
+
 ## 4. Công cụ thật của cổng
 - `python3 tools/run_g5_auto.py --study <mã>`
 - Nhập liệu bằng tay qua Excel: `python3 tools/nhap_lieu_excel.py mau|so-sanh|nhap --study <mã> …` — giao

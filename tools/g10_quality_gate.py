@@ -340,7 +340,7 @@ def _co_lien_lac_ca_nhan(van: str) -> bool:
     16/11/2026: dò số điện thoại TỪNG DÒNG — chữ hiển thị của .docx nối các ô bảng bằng xuống dòng, nên ô «1.0» rồi ô
     «2026-11-16 17:34» của bảng Lịch sử phiên bản ghép thành «0⏎2026-11-16 17» khớp mẫu số điện thoại. Số điện thoại
     thật không vắt qua hai ô/hai dòng."""
-    sach = _DOI_URL_RE.sub(" ", van)
+    sach = _DOI_URL_RE.sub(" ", PC.chu_sach(van))
     return bool(_EMAIL_RE.search(sach) or any(_PHONE_RE.search(dong) for dong in sach.splitlines()))
 
 
@@ -388,7 +388,7 @@ def _real_text(value: Any, *, ho: Optional[tuple[str, ...]] = None) -> bool:
     `placeholder_contract.co_noi_dung_that` — trước đây «___», «……», «[XÁC NHẬN THỦ CÔNG NGOÀI HỆ THỐNG]», «[DỰ THẢO]»,
     «[TO BE COMPLETED]», «[đơn vị]», «?», «-» đều được coi là mã thật nên G10-HUMAN-01/04 PASS (đã đo). `ho=None` ⇒
     MỌI họ dấu hiệu; đường dẫn truyền _HO_DUONG_DAN."""
-    text = unicodedata.normalize("NFC", str(value or "")).strip()
+    text = PC.chu_sach(value).strip()
     return bool(
         text
         and not _PLACEHOLDER_RE.search(text)
@@ -736,7 +736,7 @@ def _placeholder_hits(text: Any) -> list[str]:
     MAU_CHUNG của hợp đồng chung + câu mặc định thiếu nguồn dữ liệu; (3) dư lượng riêng của khuôn G10: «?» đứng một
     mình thay số liệu, «`None`», băng-rôn bản nháp, ô giá trị trống của bảng kiểm soát phiên bản. Bằng chứng chỉ mang
     số dòng + dấu hiệu mẫu (không chép cả dòng — tránh kéo tên người vào báo cáo)."""
-    vb = unicodedata.normalize("NFC", str(text or ""))
+    vb = PC.chu_sach(text)
     hits: list[tuple[int, str]] = []
     for m in _PLACEHOLDER_RE.finditer(vb):
         hits.append((_so_dong(vb, m.start()), m.group(0)))
@@ -794,7 +794,7 @@ def _docx_visible_text(archive: zipfile.ZipFile, document_xml: str) -> str:
                 for tc in re.finditer(r"<w:tc\b[^>]*>(.*?)</w:tc>", tr.group(1), re.S)
             ]
             phan.append("| " + " | ".join(cells) + " |")
-    return "\n".join(phan)
+    return PC.chu_sach("\n".join(phan))
 
 
 def _documents_clean(
@@ -815,7 +815,7 @@ def _documents_clean(
     for key in ("final_protocol_md", "decision_package"):
         path = files[key]
         try:
-            text = path.read_text(encoding="utf-8")
+            text = PC.chu_sach(path.read_text(encoding="utf-8"))
         except (OSError, UnicodeDecodeError):
             return False, f"unreadable_text={key}", True
         found = _placeholder_hits(text)
@@ -852,7 +852,7 @@ def _documents_clean(
         # Bản nộp Hội đồng: quét chữ HIỂN THỊ của .docx (DOI có thể bị tách qua nhiều thẻ w:t trong XML thô, làm hỏng
         # bước bỏ DOI trước khi dò số điện thoại).
         try:
-            nop_text = files["irb_protocol_md"].read_text(encoding="utf-8")
+            nop_text = PC.chu_sach(files["irb_protocol_md"].read_text(encoding="utf-8"))
             with zipfile.ZipFile(files["irb_protocol_docx"]) as archive:
                 nop_xml = archive.read("word/document.xml").decode("utf-8", errors="strict")
                 nop_visible = _docx_visible_text(archive, nop_xml)
@@ -887,7 +887,7 @@ def quet_lien_he(path: Path) -> Tuple[Optional[bool], str]:
     tài hội đồng cổng đi tìm PII không có thật, và đề nghị bằng chứng phải nêu tệp/dòng.
     """
     try:
-        text = path.read_text(encoding="utf-8")
+        text = PC.chu_sach(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError):
         return None, f"chưa có hoặc không đọc được {path.name} — chưa đo được (vẫn chặn)"
     vi_tri = []

@@ -1,0 +1,21 @@
+{
+ "ma": "TD-20261227-v2-212",
+ "phien_ban": 2,
+ "luc": "2026-12-27T07:24:15Z",
+ "ly_do": "Phép thử đối chiếu bảng G0 với sổ nguồn tự bỏ qua khi không có hồ sơ mà không khai vào danh sách chung, nên các lượt lưu hồ sơ không chạy nó và nó đỏ âm thầm từ 20/12. Nay đi qua ho_so_that() và có tên trong danh sách, mỗi lần lưu hồ sơ vào kho riêng đều chạy",
+ "tep": [
+  "tests/test_doi_chieu_nguon_g0_20261216.py",
+  "tests/de_tai_mau.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "pr",
+   "gia_tri": "796"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

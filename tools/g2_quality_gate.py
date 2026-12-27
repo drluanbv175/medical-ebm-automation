@@ -384,7 +384,7 @@ def kiem_ke_hoach_an_toan(out_dir: Path, study: str, design_code: str,
         return "PASS", "không phải RCT và PI không khai safety_plan_required=true — kế hoạch an toàn theo nguy cơ"
     ten = ten_ke_hoach_an_toan(study)
     try:
-        text = unicodedata.normalize("NFC", (Path(out_dir) / ten).read_text(encoding="utf-8"))
+        text = PC.chu_sach((Path(out_dir) / ten).read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError):
         return "REVIEW", f"thiếu {ten} — thử nghiệm can thiệp phải có kế hoạch an toàn riêng (run_g2_auto dựng khung)"
     phan: dict[str, str] = {}
@@ -434,7 +434,7 @@ def kiem_liem_chinh_noi_dung(package_text: str, attestation: Optional[Mapping[st
     dang_ky = att.get("registration") if isinstance(att.get("registration"), Mapping) else {}
     mien = [str(x).strip() for x in (att.get("approval_number"), dang_ky.get("registration_id"))
             if str(x or "").strip()]
-    base = unicodedata.normalize("NFC", strip_attestation(package_text or ""))
+    base = PC.chu_sach(strip_attestation(package_text or ""))
     loi: list[str] = []
     pii = PII.quet_pii_van_ban(base, che_do=PII.HO_SO, mien=mien)
     if pii:
@@ -556,7 +556,7 @@ def _real_text(value: Any) -> Optional[str]:
     # dưới dạng "{'name': ..., 'measure': ...}" mà G2-AUTO-08 vẫn PASS vì chuỗi đó «không trống».
     if isinstance(value, (Mapping, list, tuple, set)):
         return None
-    text = str(value or "").strip()
+    text = PC.chu_sach(value).strip()
     if (
         not text
         or _CAN_KHONG_DAU_RE.search(text)
@@ -669,7 +669,7 @@ def kiem_bao_ve_nhom(package_text: str, nhom: list[dict[str, Any]]) -> list[str]
     """Lỗi của TÀI LIỆU 3b so với các nhóm phát hiện được; [] = đủ (hoặc không có nhóm)."""
     if not nhom:
         return []
-    t = unicodedata.normalize("NFC", strip_attestation(package_text or ""))
+    t = PC.chu_sach(strip_attestation(package_text or ""))
     dau = t.find(TIEU_DE_TL3B)
     if dau < 0:
         return [f"hồ sơ thiếu «{TIEU_DE_TL3B[3:]}» cho: " + ", ".join(n["ten"] for n in nhom)]
@@ -1303,7 +1303,7 @@ def _dong_con_o_trong(package_text: str) -> list[tuple[str, str]]:
     da_co: set[str] = set()
     trong_khoi_huong_dan = False
     for tho in base.splitlines():
-        dong = unicodedata.normalize("NFC", tho)
+        dong = PC.chu_sach(tho)
         if _TIEU_DE_RE.match(dong):
             trong_khoi_huong_dan = bool(_KHOI_HUONG_DAN_RE.match(dong))
         con = _o_trong_cua_dong(tho, dong, quet_ho_moi=not trong_khoi_huong_dan)

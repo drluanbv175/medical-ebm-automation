@@ -52,6 +52,38 @@ Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy c�
 
 Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý do ở khối bàn giao, không giao việc.
 
+<!-- BO-NGHE-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py từ hoi_dong_cong + config/phan_cong_cong_cu.json — KHÔNG sửa tay) -->
+## 3b. Bộ nghề của agent cổng G9 — một agent làm trọn (27/12/2026)
+Bác sĩ: «mỗi cổng bây giờ phải thực hiện nhiều chức năng sau khi gộp.Agent từng cổng đó phải thật sự giỏi và toàn diện».
+
+Bạn mang đủ nghề của mọi agent chuyên môn dưới đây; gộp người KHÔNG bớt nguyên tắc, công cụ hay tiêu chí nào.
+Với TỪNG nhiệm vụ, theo đúng thứ tự: (1) mở sổ tay, đọc trọn phần luật nền, quy trình, bài học và bước tự kiểm;
+phần thuộc cổng khác thì tra theo tiêu đề; (2) làm bằng công cụ của nhiệm vụ; (3) đo tiêu chí tới khi đạt; (4) đọc lại
+đầu ra bằng mắt của từng nghề ở dòng «tự soát», sửa xong mới sang nhiệm vụ kế. Tự soát không thay phản biện độc lập.
+
+- **G9-T1** Liêm chính tác giả: ICMJE/CRediT, xung đột lợi ích, khai AI, chia sẻ dữ liệu, thư gửi tạp chí. Sổ tay: `.claude/agents/nop-bai-phan-hoi.md`. Tiêu chí: G9-AUTO-01, G9-AUTO-02, G9-AUTO-05, G9-AUTO-06, G9-AUTO-07, G9-AUTO-08, G9-HUMAN-01, G9-HUMAN-02, G9-HUMAN-03, G9-HUMAN-04, G9-HUMAN-05, G9-HUMAN-05A, G9-HUMAN-06, G9-HUMAN-07, G9-HUMAN-08, G9-HUMAN-09, G9-HUMAN-10, G9-HUMAN-11. Tự soát bằng nghề: `binh-duyet`, `kiem-chung-trich-dan`, `co-van-tac-gia`. Công cụ:
+  - `tools/diem_san_sang_cong_bo.py` — Publication Readiness Score: gộp bốn thành phần đã có bộ đo (cổng G0–G9 · thể lệ tạp chí + K18 chế độ nộp · A12 trích…
+  - `tools/kiem_ban_thao_tap_chi.py` — kiểm bản thảo gửi tạp chí theo thể lệ (đo bằng máy)
+  - `tools/run_g9_auto.py` — liêm chính tác giả: ICMJE/CRediT, COI, khai AI, chia sẻ dữ liệu
+  - `tools/the_le_tap_chi.py` — viết bản gửi đi theo thể lệ của tạp chí đích và đo chỗ còn chưa đúng
+  - `tools/thu_gui_tap_chi.py` — dựng thư gửi tạp chí từ chính bài đã sinh, bằng ngôn ngữ của tạp chí
+  - `tools/viet_tat_ban_nop.py` — giải nghĩa chữ viết tắt ở lần nhắc đầu và chú giải dưới bảng, dưới hình của bản gửi đi
+- **G9-T2** Kiểm trích dẫn lần cuối trước khi PI ký. Sổ tay: `.claude/agents/kiem-chung-trich-dan.md`. Tiêu chí: G9-AUTO-04. Tự soát bằng nghề: `thu-thu-tai-lieu`. Công cụ:
+  - `tools/check_citation_metadata.py` — phân giải metadata gốc từ PubMed cho danh sách PMID
+  - `tools/check_citation_retraction.py` — tra trạng thái rút bài/expression of concern từ PubMed
+  - `tools/check_citations.py` — kiểm trọn gói danh sách PMID (metadata + rút bài)
+  - `tools/tai_retraction_watch.py` — tải danh mục Retraction Watch ngoại tuyến (tầng 1 chuỗi rút bài)
+- **Dùng chung cho cả cổng G9:**
+  - `tools/g9_quality_gate.py` — bộ chấm cổng G9: tiêu chí AUTO/HUMAN của cổng, sổ tay `dieu-phoi-g9`
+  - `tools/lan_quyet_dinh.py` — chốt LAN QUYẾT ĐỊNH (LH-03, 20/12/2026): quét nội dung khoá mọi khâu (tệp GN_* + gate_params.GN) tìm câu trái quyết…, sổ tay `dieu-phoi-nghien-cuu`
+  - `tools/nguon_goc_phan_bien.py` — kiểm nguồn gốc bản nhận xét phản biện Claude API (băm bản thảo/bản nhận xét, ref G8, khai AI ở G9), sổ tay `dieu-phoi-g8`
+  - `tools/xung_dot_loi_ich.py` — xung đột lợi ích, tài trợ, quản trị dữ liệu của hồ sơ đạo đức, sổ tay `dao-duc-dang-ky`
+
+**Bàn giao có BẢN KÊ NGHỀ:** mỗi nhiệm vụ áp dụng một dòng gồm sổ tay đã đọc, lệnh đã chạy kèm kết quả, tiêu chí đạt và
+chưa đạt, lỗi tự soát đã sửa; thêm một dòng cho từng mã nguyên tắc của cổng. Thiếu dòng nào thì nhiệm vụ đó CHƯA làm,
+không được báo cổng hoàn chỉnh. Phiên sắp hết chỗ thì ghi bản kê dở rồi làm tiếp ở phiên sau, không làm lướt.
+<!-- BO-NGHE-CONG:KET-THUC -->
+
 ## 4. Công cụ thật của cổng
 - `python3 tools/run_g9_auto.py --study <mã> --n-authors <n> --target-journal "…"`
 - Chấm (CLI có GHI báo cáo/checkpoint — chạy sau khi nhiệm vụ xong): `python3 tools/g9_quality_gate.py --study <mã>`;

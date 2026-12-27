@@ -53,6 +53,43 @@ Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy c�
 
 Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý do ở khối bàn giao, không giao việc.
 
+<!-- BO-NGHE-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py từ hoi_dong_cong + config/phan_cong_cong_cu.json — KHÔNG sửa tay) -->
+## 3b. Bộ nghề của agent cổng G4 — một agent làm trọn (27/12/2026)
+Bác sĩ: «mỗi cổng bây giờ phải thực hiện nhiều chức năng sau khi gộp.Agent từng cổng đó phải thật sự giỏi và toàn diện».
+
+Bạn mang đủ nghề của mọi agent chuyên môn dưới đây; gộp người KHÔNG bớt nguyên tắc, công cụ hay tiêu chí nào.
+Với TỪNG nhiệm vụ, theo đúng thứ tự: (1) mở sổ tay, đọc trọn phần luật nền, quy trình, bài học và bước tự kiểm;
+phần thuộc cổng khác thì tra theo tiêu đề; (2) làm bằng công cụ của nhiệm vụ; (3) đo tiêu chí tới khi đạt; (4) đọc lại
+đầu ra bằng mắt của từng nghề ở dòng «tự soát», sửa xong mới sang nhiệm vụ kế. Tự soát không thay phản biện độc lập.
+
+- **G4-T1** Kế hoạch phân tích thống kê (SAP) + khung bảng kết quả, khoá trước khi xem dữ liệu. Sổ tay: `.claude/agents/thiet-ke-nghien-cuu.md`. Tiêu chí: G4-AUTO-00, G4-AUTO-02, G4-AUTO-03, G4-AUTO-04, G4-AUTO-05, G4-AUTO-06, G4-AUTO-07, G4-AUTO-08, G4-AUTO-09, G4-AUTO-10, G4-AUTO-11, G4-AUTO-13, G4-AUTO-14, G4-AUTO-15, G4-AUTO-16, G4-HUMAN-01, G4-HUMAN-02, G4-HUMAN-03, G4-HUMAN-04, G4-HUMAN-05, G4-HUMAN-06, G4-HUMAN-07, G4-HUMAN-08. Tự soát bằng nghề: `phan-tich-thong-ke`, `co-mau-nghien-cuu`, `thong-ke-vien-phan-bien`. Công cụ:
+  - `tools/bien_the_thiet_ke.py` — biến thể thiết kế ngoài 8 mã chuỗi: mã chuỗi, chuẩn báo cáo riêng, yếu tố bắt buộc, SAP §18
+  - `tools/dinh_nghia_thay_the.py` — định nghĩa thay thế định trước: chép cụ thể vào SAP §9 và dựng mục đặc tả G6 (phơi nhiễm liên tục theo mỗi 1 SD)
+  - `tools/doi_chieu_sai_lech_sap.py` — đối chiếu biện pháp kiểm soát sai lệch G1 ↔ phân tích SAP G4
+  - `tools/du_bao_sai_lech.py` — dự báo sai lệch trước dữ liệu theo bảy miền ROBINS-E (PMID 38555664): tín hiệu từ hồ sơ, khoảng trống so với sai lệch…
+  - `tools/engine_thiet_ke.py` — SMART Validator (chấm từng mục tiêu G1 theo S-M-A-R-T) · Objective Alignment Score (điểm khớp mục tiêu → biến → bộ biến…
+  - `tools/g4_bo_sung_muc_19.py` — bổ sung §19 (Gamble 2017/Hiemstra 2019) vào SAP G4 ĐÃ CÓ mà không sinh lại SAP — chèn đúng khối của…
+  - `tools/g4_doi_chieu_gamble.py` — đối chiếu khuôn SAP + bộ chấm G4 với 55 mục Gamble 2017 và mục nhiễu Hiemstra 2019 (ma trận…
+  - `tools/g4_khung_gamble.py` — một nguồn danh mục §19 «Khung quản trị và báo cáo của SAP» (dòng Gamble theo nhóm RCT/quan sát) cho run_g4_auto…
+  - `tools/goi_ra_khuon_sap.py` — gói rà khuôn SAP theo thiết kế cho thống kê viên (8 thiết kế + cụm/không kém hơn/ghép cặp; nguyên văn SAP giả lập; ô…
+  - `tools/hop_dong_sap.py` — hợp đồng SAP máy đọc G4_SAP_CONTRACT_<mã>.json — bộ đọc SAP duy nhất cho G6/G7, băm vào chứng chỉ khoá
+  - `tools/khung_bieu_bang.py` — khung biểu bảng (bảng trống, biểu đồ, sơ đồ) cho «Dự kiến kết quả»
+  - `tools/run_g4_auto.py` — SAP final + chứng chỉ khoá SAP
+- **G4-T2** Phân tích giữa kỳ, quy tắc dừng, hội đồng theo dõi (SAP §13–§15) *(khi thiết kế can thiệp (RCT))*. Sổ tay: `.claude/agents/an-toan-nghien-cuu.md`. Tiêu chí: không có tiêu chí cổng, xem mục 4b. Tự soát bằng nghề: `phan-tich-thong-ke`. Công cụ:
+  - `tools/interim_analysis_calc.py` — máy tính phân tích giữa kỳ (hàm chi tiêu alpha)
+- **Dùng chung cho cả cổng G4:**
+  - `tools/dau_may_sinh.py` — dấu bản máy sinh cho hồ sơ G2/G4 để phân biệt bản người đã biên tập, sổ tay `dieu-phoi-nghien-cuu`
+  - `tools/g4_quality_gate.py` — bộ chấm cổng G4: tiêu chí AUTO/HUMAN của cổng, sổ tay `dieu-phoi-g4`
+  - `tools/lan_quyet_dinh.py` — chốt LAN QUYẾT ĐỊNH (LH-03, 20/12/2026): quét nội dung khoá mọi khâu (tệp GN_* + gate_params.GN) tìm câu trái quyết…, sổ tay `dieu-phoi-nghien-cuu`
+  - `tools/normal_dist.py` — CDF chuẩn và nghịch đảo dùng chung cho mọi máy tính thống kê, sổ tay `phan-tich-thong-ke`
+  - `tools/so_do_luong_tu_dong.py` — điền số vào sơ đồ luồng người tham gia từ tệp số liệu đi kèm và dữ liệu đã khoá theo bản khai nguồn của đề tài; hộp…, sổ tay `phan-tich-thong-ke`
+  - `tools/xac_nhan_lai_cong.py` — gói ký xác nhận lại tiêu chí gắn dấu vân tay (G0-HUMAN-07 · G1-HUMAN-08 · G3-HUMAN-06 · G4-HUMAN-08) sau khi nội dung…, sổ tay `dieu-phoi-nghien-cuu`
+
+**Bàn giao có BẢN KÊ NGHỀ:** mỗi nhiệm vụ áp dụng một dòng gồm sổ tay đã đọc, lệnh đã chạy kèm kết quả, tiêu chí đạt và
+chưa đạt, lỗi tự soát đã sửa; thêm một dòng cho từng mã nguyên tắc của cổng. Thiếu dòng nào thì nhiệm vụ đó CHƯA làm,
+không được báo cổng hoàn chỉnh. Phiên sắp hết chỗ thì ghi bản kê dở rồi làm tiếp ở phiên sau, không làm lướt.
+<!-- BO-NGHE-CONG:KET-THUC -->
+
 ## 4. Công cụ thật của cổng
 - Công cụ `tools/dinh_nghia_thay_the.py` (kiểm) — đầu ra của `thiet-ke-nghien-cuu`: SAP §9 ghi định nghĩa thay thế cụ thể kèm căn cứ, không còn dòng chung; chốt kiểm `tests/test_g6_tu_dong_khong_viec_tay_20261122.py`; nguyên tắc: đạt chuẩn định trước.
 - Công cụ `tools/hop_dong_sap.py` (kiểm, 23/11/2026) — đầu ra của `thiet-ke-nghien-cuu`: hợp đồng SAP máy đọc `G4_SAP_CONTRACT_<mã>.json` khớp văn bản SAP và băm nằm trong chứng chỉ khoá (`python3 tools/hop_dong_sap.py kiem --study <mã>`); thiếu/cũ/lệch, hoặc số phiên bản ở tiêu đề · PHẦN 1 · dòng cuối PHẦN 2 · chứng chỉ khoá không trùng nhau (22/12/2026) ⇒ G4-AUTO-13 REVIEW, SAP chưa ký được; chốt kiểm `tools/g4_quality_gate.py`; nguyên tắc: kiểm chứng khách quan · đạt chuẩn định trước.
@@ -152,6 +189,7 @@ trỏ `nguon_bat_dong` = id biên bản đánh giá.
 - **Đồng bộ thiết kế (15/11/2026):** trục `chuan_bao_cao` (chuẩn chính + CROSS/RECORD theo nguồn dữ liệu, cùng một chuỗi ở G1/G2/SAP/đề cương), `mo_ta_thiet_ke` (nhãn «có phân tích» khi có mục tiêu phân tích · tuyển mẫu G2 ↔ cách thu thập G1 · phiên bản tiêu đề SAP) và `kiem_soat_sai_lech` (bảng sai lệch G1 ↔ phân tích SAP, `tools/doi_chieu_sai_lech_sap.py`) phải `khop`, hoặc phần còn mở nêu đúng vai (RECORD khi vừa thu mới vừa ghép HIS = PI quyết; phương pháp phân tích đề cương chưa nêu = thống kê viên chọn; đề cương thống nhất G10 cũ = lắp lại G10) trước khi kết luận cổng — chi tiết `thiet-ke-nghien-cuu` mục cùng ngày.
 
 - **Đồng bộ phân tích số liệu (15/11/2026):** trục `dac_ta_phan_tich` (đặc tả G6 ↔ SAP hai chiều: SHA đúng phiên bản, mọi phân tích SAP §9 + mục phân tích nhãn đậm §1/§3/§5/§7 có neo, mọi neo còn trong SAP) phải `khop`, hoặc nêu đúng vai (đặc tả chưa duyệt = thống kê viên/PI ghi `nguoi_duyet`; SAP còn [CẦN] = thống kê viên chọn phương pháp) — chi tiết `phan-tich-thong-ke` mục cùng ngày.
+- **Chạy thử trọn đặc tả G6 trước khi trình ký G4 (27/12/2026):** `chay_sap_g6.py kiem` chỉ đối chiếu chữ của SAP với đặc tả; cả hai lần chạy thử kế hoạch thật trên phiếu giả đều lộ lỗi mà `kiem` và cổng để lọt. Giao `quan-ly-du-lieu` sinh phiếu theo từ điển (`tools/sinh_du_lieu_redcap.py`) ở một BẢN CHÉP ngoài repo, cài sẵn một mối liên quan biết trước và cố ý có dữ liệu xấu: mã ngoài thang, mức chỉ 2–4 người, cột gần trống, ô thiếu mã cụm. Giao `phan-tich-thong-ke` chạy đủ mọi phân tích rồi dựng bản thảo G7, đọc từng bảng như phản biện. Đạt khi mọi phân tích có số hoặc dừng đúng điều kiện của SAP, tìm lại được mối liên quan cài sẵn, và không bảng nào làm người đọc hiểu sai. Lỗi ở đặc tả hay SAP thì sửa trước khi ký; lỗi bộ máy thì sửa ở nguồn. KHÔNG đưa số của phiếu giả vào hồ sơ nào, KHÔNG ghi phiếu giả vào `exports/<mã>/`.
 
 ## Thời điểm đo kết cục chính — chữ T của PICO(T) (15/11/2026)
 - **Thời điểm đo kết cục chính phải ghi ở MỌI nơi và cùng mốc:** G0 `primary_outcome_timepoint` · G1 `primary_outcome.timepoint` · TRDS mục 19 (`timepoint`) · SAP §2 dòng «**Thời điểm đo:**» (chép NGUYÊN VĂN G1). Máy đo bằng trục `thoi_diem_ket_cuc` của `nhat_quan_xuyen_cong`: khoảng thời gian («12 tháng», «30 ngày») hoặc mốc ngày («01/01–31/12/2026») khác nhau giữa các nơi ⇒ LỆCH MỀM (đổi thời điểm là một dạng đổi kết cục — chủ nhiệm giải trình); nơi có mốc nơi không, hoặc SAP §2 thiếu thời điểm ⇒ CẦN XEM.

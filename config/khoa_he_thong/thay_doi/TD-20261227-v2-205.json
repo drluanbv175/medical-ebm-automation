@@ -1,0 +1,45 @@
+{
+ "ma": "TD-20261227-v2-205",
+ "phien_ban": 2,
+ "luc": "2026-12-27T04:05:01Z",
+ "ly_do": "Bác sĩ 27/12/2026: «số chú thích hoặc số mũ đôi phải đúng chuẩn định dạng», «Tất cả vấn đề chỉnh bày phải đúng chuẩn định dạng». Đọc bài từ PDF, XML, HTML làm phẳng số mũ («10⁹/L» thành «109/L», «0.85²⁰» thành «0.8520»); cửa ra để «kg/m2» viết dính và đổi số mục ở cột vị trí thành số thập phân; bộ kiểm trình bày báo nhầm ở tài liệu nội bộ, mẫu DTCS, phiếu thu thập. Sửa ở một bảng ký hiệu và một bộ đọc dùng chung với repo gốc",
+ "tep": [
+  ".claude/agents/viet-ban-thao.md",
+  "app/sources/guideline_fulltext_common.py",
+  "app/sources/pubmed.py",
+  "app/sources/rss_feed.py",
+  "app/utils/so_mu.py",
+  "config/dot_bien/so-mu-trinh-bay-20261227.json",
+  "config/dot_bien_dinh_ky.json",
+  "config/dot_bien_thoi_gian.json",
+  "ruff.toml",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_so_mu_va_bo_kiem_trinh_bay_20261227.py",
+  "tools/chep_toan_van_tltk.py",
+  "tools/chuan_trinh_bay.py",
+  "tools/doc_toan_van.py",
+  "tools/doi_chieu_nguon_g0.py",
+  "tools/goi_ra_khuon_sap.py",
+  "tools/kiem_de_cuong_nop_hoi_dong.py",
+  "tools/kiem_so_lieu_toan_van.py",
+  "tools/kiem_tong_quan_g0_api.py",
+  "tools/kiem_trich_dan_toan_van.py",
+  "tools/kiem_trinh_bay_nghien_cuu.py",
+  "tools/md2docx_vn.py",
+  "tools/quet_dien_sai_kieu.py",
+  "tools/run_g3_auto.py",
+  "tools/sinh_chuan_bao_cao_items.py",
+  "tools/so_mu.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "196e9a27"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

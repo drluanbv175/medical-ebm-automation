@@ -26,6 +26,9 @@ không thể đi tìm và sửa từng vấn đề nhỏ nhặt được». Chu�
      ĐỌC và là nội dung khoá P-13 (bộ chấm đọc ký hiệu «0.50», ngày ISO trong đó) ⇒ không đo, không sửa; thiếu bản
      Word ⇒ không đo được;
    · `van_hanh` (tệp Word khác của đề tài): K11; tệp .md vận hành (danh mục máy, nhật ký) không đo;
+   · `noi_bo` (tệp soạn cho chủ nhiệm, tự khai ở đầu tệp là không nộp): K11 + K22, không K8 — nó được phép nói tới máy
+   soạn, tên tệp, «Cần bác sĩ kiểm chứng» (27/12/2026: gói câu hỏi bảo vệ của hai đề tài chiếm 376 trong 962 lỗi, toàn
+   bộ là K8 báo nhầm);
    · `luu_tru` (bản sao lưu, bản lưu bất biến P-13, hội đồng tư vấn): KHÔNG đo — không được sửa.
    Word được trích THEO CẤU TRÚC: đề mục theo kiểu đoạn ⇒ «#», chữ số chỉ số trên ⇒ «²», đề mục tài liệu tham khảo theo
    chữ, hàng tiêu đề bảng có dòng phân cách (để luật cột nguyên văn/định danh nhận đúng), ô nhiều đoạn ⇒ dòng con cùng
@@ -292,6 +295,10 @@ def do_phu_ma(goc: Path = BASE) -> List[Dict[str, Any]]:
 
 # ─────────────────────────────── ② ĐO TÀI LIỆU ───────────────────────────────
 #: thư mục/tên tệp của bản LƯU (bất biến, sao lưu, hội đồng tư vấn) — không đo, không được sửa
+#: tài liệu soạn cho người trong nhóm, nhận theo tên: README gói nộp, thể lệ tóm tắt, bảng tự kiểm, mục lục dự kiến
+NOI_BO = ("README", "THE_LE_", "BANG_KIEM_NOP", "MUC_LUC_DU_KIEN")
+#: «SOP_X_QUYET_DINH_20260101.md»: lời chủ nhiệm chép nguyên văn để truy vết ⇒ lưu trữ
+_LOI_CHU_NHIEM_RE = re.compile(r"_QUYET_DINH_20\d{6}\.")
 LUU_TRU = ("_sao_luu", "_khong-nop", "_tai-lieu-mo-coi", "backup", "luu_tru", "hoi_dong/", "_reskin_backup")
 MAU_CHINH_THUC = ("ho_so_hdd/", "ho_so_dtcs/")
 #: báo cáo phản biện máy của đề cương (tên có «DE_CUONG_NOP» nhưng KHÔNG phải văn bản nộp) — vận hành
@@ -299,7 +306,15 @@ VAN_HANH_TRUOC = ("PHAN_BIEN_",)
 NOP = ("HO-SO-NOP-IRB", "tap_chi/", "DE_CUONG_NOP", "PHIEU_THU_THAP", "GOI_BAO_VE", "Bai-bao", "SOP_",
        "du_lieu_his/", "De-cuong_")
 LUAT_THEO_LOP = {"mau_chinh_thuc": ("K11-hoa", "K8", "K22"), "nop": ("K11", "K8", "K22"),
-                 "lam_viec": ("K11", "K22"), "van_hanh": ("K11",)}
+                 "lam_viec": ("K11", "K22"), "van_hanh": ("K11",), "noi_bo": ("K11", "K22")}
+#: lời tự khai ở đầu tệp: «không nộp Hội đồng», «KHÔNG nộp.», «không phải văn bản nộp», «Tài liệu nội bộ của nhóm tác
+#: giả»
+_TU_KHAI_NOI_BO_RE = re.compile(
+    r"không nộp(?= Hội đồng|[.;,]|\s*$)|không phải (?:là )?(?:văn bản|bản|tài liệu) (?:để )?nộp|"
+    r"tài liệu (?:chuẩn bị )?nội bộ", re.IGNORECASE | re.MULTILINE)
+SO_DONG_TU_KHAI = 12
+#: bản đã có bản thay thế, tự ghi ở dòng đầu («BẢN CŨ — ĐÃ THAY BẰNG DE_CUONG_NOP_…») ⇒ lưu trữ: không đo, không sửa
+_TU_KHAI_BAN_CU_RE = re.compile(r"\bbản cũ\W{1,6}đã thay bằng\b", re.IGNORECASE)
 _ARTIFACT_RE = re.compile(r"^G\d{1,2}_A\d")
 #: bản sao lưu cạnh tệp gốc («G0_A1_….bak-20261120-202126.md», «x.docx.bak», «x.bak.md») — lưu trữ, không đo
 #: (06/12/2026: đo thật C1a/BTM tính 3 bản .bak của G0_A1 như tài liệu làm việc, cộng 233 vi phạm không ai đọc).
@@ -311,15 +326,16 @@ _TLTK_RE = re.compile(r"(?:[IVX\d]+\.?\s*)?(?:TÀI LIỆU THAM KHẢO|Tài liệ
 def lop_tai_lieu(rel: str) -> str:
     """Lớp của một tệp theo đường dẫn tương đối trong exports/<mã>/ (dùng «/» làm dấu phân cách)."""
     rel = rel.replace("\\", "/")
-    if any(x in rel for x in LUU_TRU) or _BAN_SAO_LUU_RE.search(Path(rel).name):
+    ten = Path(rel).name
+    if any(x in rel for x in LUU_TRU) or _BAN_SAO_LUU_RE.search(ten) or _LOI_CHU_NHIEM_RE.search(ten):
         return "luu_tru"
     if any(x in rel for x in MAU_CHINH_THUC):
         return "mau_chinh_thuc"
-    if Path(rel).name.startswith(VAN_HANH_TRUOC):
+    if ten.startswith(VAN_HANH_TRUOC):
         return "van_hanh"
     if any(x in rel for x in NOP):
-        return "nop"
-    if _ARTIFACT_RE.match(Path(rel).name):
+        return "noi_bo" if any(x in ten for x in NOI_BO) else "nop"
+    if _ARTIFACT_RE.match(ten):
         return "lam_viec"
     return "van_hanh"
 
@@ -352,7 +368,8 @@ _W2_MAU = (
     ("dấu «**» in nguyên", re.compile(r"\*\*")),
     ("ô danh sách việc «[ ]»/«[x]» in nguyên", re.compile(r"^\s*(?:[-*+]\s+|\d+[.)]\s+)?\[[ xX]\]\s")),
     ("dấu «#» đề mục in nguyên", re.compile(r"^#{1,6}\s")),
-    ("đường kẻ/khung vẽ bằng ký tự in thành chữ", re.compile(r"^[─-╿\-=_*+\s]{5,}$")),
+    # chỉ gồm «_» là chỗ điền tay của phiếu, không phải đường kẻ
+    ("đường kẻ/khung vẽ bằng ký tự in thành chữ", re.compile(r"^(?![_\s]+$)[─-╿\-=_*+\s]{5,}$")),
 )
 
 
@@ -433,7 +450,7 @@ def chu_docx(doc: Any) -> str:
     return "\n".join(ra)
 
 
-_NGOAC_CONG_RE = re.compile(r"“[^”\n]{0,400}”")
+_NGOAC_CONG_RE = re.compile(r"“[^“”\n]*”")                       # cùng mẫu với cửa ra `chuan_trinh_bay`
 #: gán giá trị kiểu mã trong văn xuôi («cov_type="HC0"») và chuỗi tìm kiếm có toán tử Boole — chữ của máy/cơ sở dữ liệu
 _GAN_MA_RE = re.compile(r"\b\w+\s*=\s*\"[^\"\n]*\"")
 _TIM_KIEM_BOOLE_RE = re.compile(r"\"[^\"\n]+\"[^|]*\b(?:OR|AND|NOT)\b|\b(?:OR|AND|NOT)\b[^|]*\"[^\"\n]+\"")
@@ -474,6 +491,15 @@ def loc_theo_cua_ra(chu: str) -> str:
     return "\n".join(ra)
 
 
+def lop_theo_chu(lop: str, chu: str) -> str:
+    """Lớp sau khi đọc lời tự khai ở đầu tệp: bản đã có bản thay thế ⇒ `luu_tru`; tệp xếp lớp nộp/mẫu theo tên mà tự
+    khai không nộp ⇒ `noi_bo`."""
+    dau = [d for d in chu.split("\n") if d.strip()][:SO_DONG_TU_KHAI]
+    if dau and _TU_KHAI_BAN_CU_RE.search(dau[0]):
+        return "luu_tru"
+    return "noi_bo" if lop in ("nop", "mau_chinh_thuc") and _TU_KHAI_NOI_BO_RE.search("\n".join(dau)) else lop
+
+
 def ap_luat(chu: str, luat: Iterable[str]) -> List[str]:
     import kiem_de_cuong_nop_hoi_dong as K  # noqa: PLC0415
 
@@ -494,6 +520,13 @@ def ap_luat(chu: str, luat: Iterable[str]) -> List[str]:
 
 def do_tep(p: Path, rel: str) -> Optional[Dict[str, Any]]:
     """Đo MỘT tệp (.docx hoặc .md) theo lớp. None ⇒ tệp không thuộc diện đo (lưu trữ, .md vận hành)."""
+    kq = _do_tep(p, rel)
+    if kq and "PHIEU_THU_THAP" in rel:  # «(phần A: đủ tiêu chuẩn = 1)» chỉ cho người điền phiếu biết phải ghi mã nào
+        kq["loi"] = [x for x in kq["loi"] if "mã biến trong văn xuôi" not in x]
+    return kq
+
+
+def _do_tep(p: Path, rel: str) -> Optional[Dict[str, Any]]:
     lop = lop_tai_lieu(rel)
     if lop == "luu_tru" or p.name.startswith(("~", ".")):
         return None
@@ -511,6 +544,9 @@ def do_tep(p: Path, rel: str) -> Optional[Dict[str, Any]]:
             return {"tep": rel, "lop": lop, "loi": [],
                     "khong_do_duoc": "bản máy đọc chưa có bản Word người đọc cùng tên — dựng Word qua cửa ra"}
         chu = p.read_text(encoding="utf-8", errors="replace")
+        lop = lop_theo_chu(lop, chu)
+        if lop == "luu_tru":
+            return None
     else:
         try:
             import docx  # noqa: PLC0415
@@ -521,8 +557,12 @@ def do_tep(p: Path, rel: str) -> Optional[Dict[str, Any]]:
             chu = chu_docx(tai_lieu)
         except Exception as e:  # noqa: BLE001 — tệp hỏng/khoá ⇒ không đo được, KHÔNG coi là đạt
             return {"tep": rel, "lop": lop, "khong_do_duoc": f"không mở được ({type(e).__name__})", "loi": []}
-        # W1/W2 chỉ đo bản Word do HỆ dựng (nộp + làm việc); mẫu chính thức của cơ quan giữ nguyên định dạng gốc.
-        cau_truc = loi_cau_truc_word(tai_lieu) if lop in ("nop", "lam_viec") else []
+        lop = lop_theo_chu(lop, chu)
+        if lop == "luu_tru":
+            return None
+        # W1/W2 chỉ đo bản Word do HỆ dựng (nộp + làm việc + nội bộ); mẫu chính thức của cơ quan giữ nguyên định dạng
+        # gốc.
+        cau_truc = loi_cau_truc_word(tai_lieu) if lop in ("nop", "lam_viec", "noi_bo") else []
         return {"tep": rel, "lop": lop, "loi": ap_luat(chu, LUAT_THEO_LOP[lop]) + cau_truc}
     return {"tep": rel, "lop": lop, "loi": ap_luat(chu, LUAT_THEO_LOP[lop])}
 

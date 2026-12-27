@@ -135,7 +135,8 @@ def doi_ten_hinh(van: str, out_dir: Path) -> str:
 # ───────────────────────────── chỗ đặt hình ─────────────────────────────
 #: (tệp hình, khối của phần Kết quả mà hình thuộc về)
 _CHO_HINH = (
-    (re.compile(r"/g6-so-do-(?:luong|thiet-ke)\."), re.compile(r"^\*\*Tuyển chọn\b")),
+    # 27/12/2026: bản sơ đồ đã che ô nhỏ tên `g7-so-do-luong-cong-bo`, từng không nhận ra nên nằm lại cuối phần Kết quả
+    (re.compile(r"/g[67]-so-do-(?:luong|thiet-ke)\b"), re.compile(r"^\*\*Tuyển chọn\b")),
     (re.compile(r"/g6-mt1-"), re.compile(r"^\*\*(?:Kết cục chính:|Chủ đề rút ra)")),
 )
 #: đoạn Phương pháp nói về sơ đồ thiết kế (RECORD-PE): sơ đồ đứng ngay sau đoạn này
@@ -198,6 +199,8 @@ _GON_TEN_BANG: Tuple[Tuple["re.Pattern[str]", object], ...] = (
     (re.compile(r" — phân tích chính theo SAP(?: — ([^—]+))?$"), lambda m: f" ({m[1]})" if m[1] else ""),
     (re.compile(r" — phân tích chính theo SAP(?= \()"), ""),
     (re.compile(r"(?:Biến cố hiếm|Gán đa trị) — (?=hồi quy)"), ""),
+    (re.compile(r"(?<=ca đầy đủ \(không gán đa trị\)) — độ nhạy so với gán đa trị theo SAP: "
+                r"(?:Mô hình|[Hh]ồi quy)[^—]+?(?= — )"), ""),
     (re.compile(r"Mô hình đa biến — hồi quy ((?:logistic|tuyến tính|Cox|Poisson)(?: có điều kiện)?)"),
      r"hồi quy \1 đa biến"),
     (re.compile(r"Mô hình đa biến Poisson sai số chuẩn vững"), "hồi quy Poisson đa biến với sai số chuẩn vững"),
@@ -267,15 +270,74 @@ _LA_MO_HINH = re.compile(r"\bhồi quy\b|\bhazard dưới phân phối\b")
 _DAU_TEN = (("Từng ", "Kết quả của từng "), ("Tách nút", "Kết quả tách nút"), ("Gán đa trị", "Kết quả sau gán đa trị"))
 
 
+#: tên biến, câu hỏi đặt trong ngoặc kép: một khối, không dừng câu ở dấu chấm bên trong
+_TRONG_KEP = re.compile(r"“[^“”]*”|«[^«»]*»")
+
+
 def doan_dau(ten: str) -> str:
-    """Phần đầu của tên bảng, tên hình đủ để viết câu dẫn: bỏ lời trong ngoặc, dừng ở dấu ngăn đầu tiên."""
+    """Phần đầu của tên bảng, tên hình đủ để viết câu dẫn: bỏ lời trong ngoặc, dừng ở dấu ngăn đầu tiên.
+
+    27/12/2026: «Mô hình chính thay “Câu 3. Có hút thuốc…?” bằng “Câu 4…”» từng dừng ở dấu chấm của «Câu 3.», câu dẫn
+    thành «Kết quả phân tích mô hình chính thay “Câu 3 trình bày ở Bảng 5»."""
+    giu: List[str] = []
+
+    def _cat(m: "re.Match[str]") -> str:
+        giu.append(m[0])
+        return f"\x00{len(giu) - 1}\x00"
+
+    ten = _TRONG_KEP.sub(_cat, ten)
     while _NGOAC.search(ten):
         ten = _NGOAC.sub("", ten)
     ten = _HET_DAU_TEN.split(ten, maxsplit=1)[0].strip(" ,.;:")
+    ten = re.sub(r"\x00(\d+)\x00", lambda m: giu[int(m[1])], ten)
     for a, b in _DAU_TEN:
         if ten.startswith(a):
             return b + ten[len(a):]
     return ten
+
+
+#: ngoặc chỉ giúp người soạn đối chiếu: mục của kế hoạch, số bảng dự kiến, mã phân tích, mã 1/0 của biến
+_NGOAC_DOI_CHIEU = re.compile(r" \((?:[^()]*(?:\bSAP §|\b[A-Z]{1,3}\d*[a-z]?_\w)[^()]*|Bảng [A-Z]?\d+[a-z]?|1/0)\)")
+_SO_BANG_DU_KIEN = re.compile(r"^Bảng [A-Z]?\d+[a-z]?: ")
+_NHAN_SAU_TEN = re.compile(r" — _[^_\n]+_\s*$")
+
+
+def dau_ngoai_ngoac(ten: str, dau: str) -> List[int]:
+    """Vị trí của `dau` nằm ngoài mọi ngoặc đơn và ngoài «…», “…”."""
+    ra, sau = [], 0
+    for i, c in enumerate(ten):
+        if c in "(«“":
+            sau += 1
+        elif c in ")»”":
+            sau = max(0, sau - 1)
+        elif not sau and ten.startswith(dau, i):
+            ra.append(i)
+    return ra
+
+
+def ten_gon_pt(ten: str, dai: int = 120, tran: int = 180) -> str:
+    """Tên một phân tích ở bản gửi tạp chí. 27/12/2026: lời tả trong đặc tả là cả một điều khoản của kế hoạch phân tích,
+    có bảng mang tên 1.500 ký tự lặp ba lần. Bỏ ngoặc đối chiếu; dài quá `dai` thì giữ phần trước dấu chấm phẩy đầu và
+    bỏ ngoặc giải thích dài; còn quá `tran` thì dừng ở dấu phẩy cuối trước mốc đó. Điều khoản đầy đủ ở Phương pháp.
+
+    Nhãn «— _Phân tích thăm dò: …_» sau tên không thuộc tên: tên rút xong mới gắn lại (27/12/2026: câu bị cắt giữa nhãn,
+    một phân tích phụ ra bản gửi mà không còn chữ «thăm dò»)."""
+    if nhan := _NHAN_SAU_TEN.search(ten):
+        return ten_gon_pt(ten[:nhan.start()], dai, tran) + nhan[0]
+    goc = _NGOAC_DOI_CHIEU.sub("", ten)
+    ten = _SO_BANG_DU_KIEN.sub("", goc)
+    ten = ten if ten == goc else CTB.hoa_dau(ten)
+    # «phòng khám theo dõi chính = 1 (nội tiết)»: mã của mức chỉ có nghĩa với người nhập liệu
+    ten = re.sub(r" = \d+ \(([^()\d=]{2,60})\)", r": \1", ten)
+    # vế sau dấu chấm phẩy là điều kiện chạy; tên ngắn mà vế đầu đã đủ nghĩa thì cũng bỏ, nếu không các phân nhóm mang
+    # hai kiểu tên («…; nhóm dưới 30 người chỉ báo số đếm» ở nhóm này, không có ở nhóm kia)
+    if (vi := dau_ngoai_ngoac(ten, "; ")) and (len(ten) > dai or vi[0] >= 40):
+        ten = ten[:vi[0]]
+    if len(ten) > dai:
+        ten = re.sub(r" \((?:[^()]|\([^()]*\)){40,}\)", "", ten)
+    if len(ten) > tran and (vi := [i for i in dau_ngoai_ngoac(ten, ", ") if dai // 2 <= i <= tran]):
+        ten = ten[:vi[-1]]
+    return CTB.hoa_dau(ten.rstrip(" ,;:"))
 
 
 def _cau_bang(so: str, ten: str, khoi: str, dem: Mapping[str, int], da_neu: set) -> str:
@@ -293,6 +355,9 @@ def _cau_bang(so: str, ten: str, khoi: str, dem: Mapping[str, int], da_neu: set)
         return f"{dau}{them} trình bày ở Bảng {so}."
     if khoi.startswith("**Kết cục chính") and _LA_MO_HINH.search(dau):
         dau = "Phân tích chính"
+    if dau.startswith("Kết quả ") and dau not in da_neu:  # `doan_dau` đã đổi «Gán đa trị…» thành «Kết quả sau gán…»
+        da_neu.add(dau)
+        return f"{dau} trình bày ở Bảng {so}."
     viec = QD.ha_chu_dau(dau) if dau.startswith("Phân tích") else f"phân tích {QD.ha_chu_dau(dau)}"
     if dau in da_neu:
         loai = "Phân tích ca đầy đủ" if re.search(r"ca đầy đủ \(không gán", sau) else \
@@ -308,7 +373,10 @@ def _cau_hinh(so: str, ten: str) -> str:
     return f"Quá trình chọn {m[1]} trình bày ở Hình {so}." if m else f"{doan_dau(ten)} trình bày ở Hình {so}."
 
 
-_NHAC = re.compile(r"\b(Bảng|Hình) (S?)(\d+)(?:(?: đến | và |, |–)(?:\1 )?(S?)(\d+)(?=[\s.,;:)\]]|$))?")
+#: «Bảng 3.2» là bảng của đề cương hoặc của tài liệu khác, không phải lời nhắc tới Bảng 3 của bài (27/12/2026: Bảng 3 vì
+#: thế không có câu dẫn)
+_NHAC = re.compile(r"\b(Bảng|Hình) (S?)(\d+)(?!\.?\d)"
+                   r"(?:(?: đến | và |, |–)(?:\1 )?(S?)(\d+)(?!\.\d)(?=[\s.,;:)\]]|$))?")
 
 
 def duoc_nhac(chu: str) -> set:

@@ -293,7 +293,7 @@ def _chuoi_that(value: str) -> bool:
     «……», ký hiệu đứng một mình («?», «…», «-») và chuỗi chỉ toàn ô tick «☐ tăng ☐ giảm». Ba chấm ASCII «...»
     trong văn xuôi vẫn hợp lệ (C1a primary_outcome_measure).
     """
-    text = value.strip()
+    text = PC.chu_sach(value).strip()
     if not text:
         return False
     upper = text.upper()
@@ -876,6 +876,7 @@ def evaluate_g0_quality(
     `t3_t4_check` = {"loi_t3": [...], "loi_t4": [...]} khi người gọi ĐÃ tự kiểm T3/T4 (test, công cụ đã chạy
     `g0_tong_hop.kiem_t3_t4`); vắng ⇒ bộ chấm tự kiểm trên thư mục của A1 (đường `evaluate_study` luôn đi lối này)."""
     artifact_paths = artifact_paths or {}
+    artifact_text = PC.chu_sach(artifact_text)
     automatic: List[Dict[str, str]] = []
     human: List[Dict[str, str]] = []
 

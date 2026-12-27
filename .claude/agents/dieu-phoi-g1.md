@@ -58,6 +58,60 @@ Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy c�
 
 Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý do ở khối bàn giao, không giao việc.
 
+<!-- BO-NGHE-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py từ hoi_dong_cong + config/phan_cong_cong_cu.json — KHÔNG sửa tay) -->
+## 3b. Bộ nghề của agent cổng G1 — một agent làm trọn (27/12/2026)
+Bác sĩ: «mỗi cổng bây giờ phải thực hiện nhiều chức năng sau khi gộp.Agent từng cổng đó phải thật sự giỏi và toàn diện».
+
+Bạn mang đủ nghề của mọi agent chuyên môn dưới đây; gộp người KHÔNG bớt nguyên tắc, công cụ hay tiêu chí nào.
+Với TỪNG nhiệm vụ, theo đúng thứ tự: (1) mở sổ tay, đọc trọn phần luật nền, quy trình, bài học và bước tự kiểm;
+phần thuộc cổng khác thì tra theo tiêu đề; (2) làm bằng công cụ của nhiệm vụ; (3) đo tiêu chí tới khi đạt; (4) đọc lại
+đầu ra bằng mắt của từng nghề ở dòng «tự soát», sửa xong mới sang nhiệm vụ kế. Tự soát không thay phản biện độc lập.
+
+- **G1-T1** Chọn thiết kế, kiểm soát sai lệch, estimand, đề cương lõi. Sổ tay: `.claude/agents/thiet-ke-nghien-cuu.md`. Tiêu chí: G1-AUTO-00, G1-AUTO-02, G1-AUTO-02b, G1-AUTO-02c, G1-AUTO-02d, G1-AUTO-02e, G1-AUTO-02f, G1-AUTO-03, G1-AUTO-03b, G1-AUTO-04, G1-AUTO-04b, G1-AUTO-04c, G1-AUTO-05, G1-AUTO-07, G1-HUMAN-01, G1-HUMAN-02, G1-HUMAN-03, G1-HUMAN-04, G1-HUMAN-05, G1-HUMAN-08. Tự soát bằng nghề: `co-mau-nghien-cuu`, `phan-tich-thong-ke`. Công cụ:
+  - `tools/bien_the_thiet_ke.py` — biến thể thiết kế ngoài 8 mã chuỗi: mã chuỗi, chuẩn báo cáo riêng, yếu tố bắt buộc, SAP §18
+  - `tools/chat_luong_chon_mau.py` — điểm chất lượng chọn mẫu cho đề cương cắt ngang theo bốn mục chọn mẫu JBI 2014 (Munn, PMID 25197676); kết luận theo mục…
+  - `tools/de_xuat_g0_g1.py` — đề xuất đủ câu hỏi và đề cương lõi ở tệp riêng, chấm thử G0–G1 trên bản sao, in phiếu để bác sĩ đọc và tự chốt
+  - `tools/doc_gioi_tinh.py` — đọc vai của chữ giới, nam, nữ trong câu: phân tích theo giới tính, biến hiệu chỉnh, cơ cấu mẫu hay tên riêng
+  - `tools/doi_chieu_sai_lech_sap.py` — đối chiếu biện pháp kiểm soát sai lệch G1 ↔ phân tích SAP G4
+  - `tools/du_bao_sai_lech.py` — dự báo sai lệch trước dữ liệu theo bảy miền ROBINS-E (PMID 38555664): tín hiệu từ hồ sơ, khoảng trống so với sai lệch…
+  - `tools/engine_thiet_ke.py` — SMART Validator (chấm từng mục tiêu G1 theo S-M-A-R-T) · Objective Alignment Score (điểm khớp mục tiêu → biến → bộ biến…
+  - `tools/g1_design_blocks.py` — khối thiết kế + khung bảng kết quả riêng theo từng thiết kế
+  - `tools/gioi_tinh_sager.py` — câu của đề cương nộp và bản thảo về phân tích theo giới tính (SAGER 2016), lấy từ lời khai ở G1, SAP §7 và kết quả G6
+  - `tools/goi_y_thiet_ke.py` — gợi ý loại câu hỏi và thiết kế từ TÊN đề tài khi chủ nhiệm chưa chốt (luôn kèm cờ mơ hồ); gọi tên loại hình ngoài chuỗi…
+  - `tools/ket_cuc_consort.py` — CONSORT-Outcomes 2022: chỉ số phân tích và cách tổng hợp của kết cục chính thử nghiệm
+  - `tools/khung_bieu_bang.py` — khung biểu bảng (bảng trống, biểu đồ, sơ đồ) cho «Dự kiến kết quả»
+  - `tools/run_g1_auto.py` — tự động hoá G1: thiết kế + đề cương lõi + SAP khung
+  - `tools/skill_standards.py` — canon chuẩn của skill nghiên cứu (thiết kế, khoá phần đề cương)
+- **G1-T2** Sổ bằng chứng và cơ sở lý luận. Sổ tay: `.claude/agents/tong-quan-y-van.md`. Tiêu chí: G1-AUTO-06, G1-HUMAN-07. Tự soát bằng nghề: `tham-dinh-phe-binh`. Công cụ:
+  - `tools/prisma_tu_dong.py` — PRISMA tự động: nhập tệp xuất nhiều CSDL (RIS/MEDLINE/CSV) hoặc tra sống PubMed/Europe PMC (từ chối nguồn giả lập) →…
+- **G1-T3** Kế hoạch triển khai, sổ rủi ro, kinh phí. Sổ tay: `.claude/agents/ke-hoach-trien-khai.md`. Tiêu chí: G1-AUTO-08, G1-HUMAN-06. Tự soát bằng nghề: `quan-ly-du-lieu`, `co-van-tac-gia`. Công cụ:
+  - `tools/ho_so_dtcs_bvqy175.py` — hồ sơ đăng ký chủ trì đề tài cấp bệnh viện và phiếu đề xuất nhiệm vụ (Mẫu DTCS-XDNV.01-PDX)
+  - `tools/ho_so_nguon_chung.py` — nguồn chung và ba loại ô chưa điền (suy được · gói ký · dữ kiện cần nhập) của mọi bộ hồ sơ trình đơn vị; đối chiếu nhất…
+- **G1-T4** Phát triển/thích nghi & kiểm định công cụ đo lường (COSMIN) *(khi khi đề tài phát triển, sửa đổi hoặc dịch–thích nghi bộ câu hỏi/thang đo)*. Sổ tay: `.claude/agents/cong-cu-do-luong.md`. Tiêu chí: không có tiêu chí cổng, xem mục 4b. Tự soát bằng nghề: `bien-so-nghien-cuu`. Công cụ:
+  - `tools/bieu_do_do_luong.py` — biểu đồ kiểm định công cụ đo (scree, tải, CFA, Bland–Altman)
+  - `tools/kiem_tin_cay_thang_do.py` — chỉ số độ tin cậy thang đo trên dữ liệu pilot
+  - `tools/pha_phat_trien_cong_cu.py` — số liệu pha phát triển bộ câu hỏi (CVI + phỏng vấn nhận thức)
+  - `tools/phan_tich_nhan_to_r.py` — giá trị cấu trúc bộ câu hỏi: EFA nửa mẫu + CFA nửa còn lại
+- **G1-T5** An toàn người tham gia trong thiết kế can thiệp *(khi thiết kế can thiệp (RCT))*. Sổ tay: `.claude/agents/an-toan-nghien-cuu.md`. Tiêu chí: không có tiêu chí cổng, xem mục 4b. Tự soát bằng nghề: `thiet-ke-nghien-cuu`. Công cụ:
+  - công cụ chung của cổng ở dưới và mục 4
+- **G1-T6** Đặc tả mô hình dự báo (TRIPOD+AI): yếu tố dự báo ứng viên, khung thời gian dự báo *(khi thiết kế mô hình dự báo (prediction))*. Sổ tay: `.claude/agents/mo-hinh-tien-luong.md`. Tiêu chí: không có tiêu chí cổng, xem mục 4b. Tự soát bằng nghề: `thiet-ke-nghien-cuu`. Công cụ:
+  - công cụ chung của cổng ở dưới và mục 4
+- **G1-T7** Thiết kế định tính (COREQ/SRQR): hiện tượng trung tâm, cách tiếp cận, cách thu thập dữ liệu *(khi thiết kế định tính (qualitative))*. Sổ tay: `.claude/agents/nghien-cuu-dinh-tinh.md`. Tiêu chí: không có tiêu chí cổng, xem mục 4b. Tự soát bằng nghề: `thiet-ke-nghien-cuu`. Công cụ:
+  - `tools/hon_hop.py` — thiết kế hỗn hợp định lượng–định tính trên chuỗi G0–G10
+- **G1-T8** Kế hoạch đánh giá kinh tế y tế (CEA/CUA/CBA/BIA — CHEERS 2022, ISPOR BIA GPP II) *(khi đề tài có cấu phần kinh tế y tế)*. Sổ tay: `.claude/agents/kinh-te-y-te.md`. Tiêu chí: không có tiêu chí cổng, xem mục 4b. Tự soát bằng nghề: `thiet-ke-nghien-cuu`. Công cụ:
+  - `tools/health_econ_calc.py` — máy tính kinh tế y tế (ICER, Markov, chiết khấu)
+- **Dùng chung cho cả cổng G1:**
+  - `tools/annex2_quality_gate.py` — kiểm ICH E6(R3) Annex 2 cho thử nghiệm có yếu tố mới, sổ tay `dao-duc-dang-ky`
+  - `tools/co_mau_bien_the.py` — bộ tính cỡ mẫu riêng của biến thể: stepped-wedge (Hussey & Hughes 2007), một nhánh Simon hai giai đoạn (Simon 1989)…, sổ tay `co-mau-nghien-cuu`
+  - `tools/g1_quality_gate.py` — bộ chấm cổng G1: tiêu chí AUTO/HUMAN của cổng, sổ tay `dieu-phoi-g1`
+  - `tools/lan_quyet_dinh.py` — chốt LAN QUYẾT ĐỊNH (LH-03, 20/12/2026): quét nội dung khoá mọi khâu (tệp GN_* + gate_params.GN) tìm câu trái quyết…, sổ tay `dieu-phoi-nghien-cuu`
+  - `tools/xac_nhan_lai_cong.py` — gói ký xác nhận lại tiêu chí gắn dấu vân tay (G0-HUMAN-07 · G1-HUMAN-08 · G3-HUMAN-06 · G4-HUMAN-08) sau khi nội dung…, sổ tay `dieu-phoi-nghien-cuu`
+
+**Bàn giao có BẢN KÊ NGHỀ:** mỗi nhiệm vụ áp dụng một dòng gồm sổ tay đã đọc, lệnh đã chạy kèm kết quả, tiêu chí đạt và
+chưa đạt, lỗi tự soát đã sửa; thêm một dòng cho từng mã nguyên tắc của cổng. Thiếu dòng nào thì nhiệm vụ đó CHƯA làm,
+không được báo cổng hoàn chỉnh. Phiên sắp hết chỗ thì ghi bản kê dở rồi làm tiếp ở phiên sau, không làm lướt.
+<!-- BO-NGHE-CONG:KET-THUC -->
+
 ## 4. Công cụ thật của cổng
 - **Đề xuất đủ G0–G1 cho đề tài mới (22/12/2026):** `gate_params.G1` còn trống thì KHÔNG trình bác sĩ ô trống: giao `thiet-ke-nghien-cuu`, `ke-hoach-trien-khai` (và `cau-hoi-nghien-cuu` cho phần G0) soạn `exports/<mã>/DE_XUAT_G0_G1_<mã>.json` theo quy trình ở `cau-hoi-nghien-cuu.md`, chạy `python3 tools/de_xuat_g0_g1.py kiem --study <mã>` tới khi chấm thử đạt, rồi `chay_xuyen_suot.py chay` in phiếu. Bác sĩ đọc MỘT phiếu và tự chạy `chot` (ghi cả G0 lẫn G1); điều phối không ghi `gate_params`, không chạy `chot`.
 - `python3 tools/run_g1_auto.py --study <mã> [--question-type …]` — đọc loại câu hỏi từ G0

@@ -13,6 +13,9 @@ chạy) và `g6_quality_gate` (chặn kết quả cũ) cùng gọi.
         từng cặp và một kiểm định chung;
       – số/thứ tự có chủ ý: `don_vi_phoi_nhiem`, hoặc `kieu_nhom = xu_huong` khi SAP viết xu hướng tuyến tính.
   • HIỆP BIẾN mã nguyên có 3–10 mức phải nằm ở `hiep_bien_phan_loai` (biến giả) hoặc `hiep_bien_so` (giữ dạng số).
+  • MÃ NGOÀI THANG của biến mã số (27/12/2026): ngưỡng «≥ 2» trên thang 0/1/2 có mã 9 «không phân loại được» đếm cả
+    người không phân loại được là có bệnh — `loi_nguong`, `loi_nguong_phai_sinh`; mã 9 «không trả lời» của thang 1–5 vào
+    mô hình dạng số thành điểm cao nhất — `loi_ma_tinh_nhu_so`.
 
 Kiểm định chung «mọi nhóm như nhau» (k mức ⇒ q = k − 1 bậc tự do), đúng thống kê của mô hình đã khớp:
   • `wald`: W = b'V⁻¹b ~ χ²(q); có bậc tự do mẫu (tuyến tính: n − p; sai số theo cụm: G − 1) ⇒ F = W/q ~ F(q, bậc đó).
@@ -27,6 +30,7 @@ from __future__ import annotations
 
 import csv
 import math
+import operator
 import re
 from pathlib import Path
 from typing import Any
@@ -215,6 +219,231 @@ def mo_ta_loai(loai: dict, ten: str) -> str:
     return "biến phân loại" if k is None else f"biến phân loại {k} mức" if k >= 3 else "biến số"
 
 
+# ── Mã ngoài thang của biến mã số: ở ngưỡng và trong phép tính ───────────────────────────────────────
+
+#: nhãn của mã KHÔNG phải một bậc của thang («Không ý kiến», «Không hài lòng» là bậc của thang nên không nằm ở đây)
+_NHAN_NGOAI_THANG = re.compile(
+    r"(?:không|chưa) (?:thể )?(?:phân loại|xác định)(?!\w)|từ chối(?!\w)"
+    r"|không (?:áp dụng|(?:muốn )?trả lời|có thông tin|đọc được)(?!\w)"
+    r"|(?<!\w)(?:unknown|unclassif\w*|not applicable|refused|missing|no answer|prefer not)(?!\w)", re.I)
+#: nhãn vẫn là bậc THẤP NHẤT khi mang mã nhỏ nhất («0, Không sử dụng | 1, Ít | 2, Nhiều»); mang mã khác thì ngoài thang
+_NHAN_NGOAI_TRU_MA_DAU = re.compile(
+    r"(?:không|chưa) (?:thể )?(?:rõ|biết|nhớ|sử dụng|ghi nhận|đánh giá|tính|đo)(?!\w)|(?<!\w)don'?t know(?!\w)", re.I)
+_SO_SANH = {">": operator.gt, ">=": operator.ge, "<": operator.lt, "<=": operator.le}
+_DOI_VE = {">": "<", ">=": "<=", "<": ">", "<=": ">="}  # «2 <= x» là «x >= 2»
+_DAO = {">": "<=", ">=": "<", "<": ">=", "<=": ">"}  # «not (x < 2)» là «x >= 2»
+
+
+def _ma_so(o: str) -> float | None:
+    try:
+        return float(o.strip())
+    except ValueError:
+        return None
+
+
+def ma_cua_bien(d: Path, study: str) -> dict[str, dict[float, str]]:
+    """{tên thường: {mã số: nhãn}} của biến chọn một và biến phái sinh có danh mục mã, cùng nguồn với
+    `loai_bien_tu_dien`. Bỏ mã khai thiếu cho riêng biến đó ở `_ma-thieu-theo-bien.csv`: bước làm sạch đã đổi nó thành ô
+    trống."""
+    td = next((p for p in (d / f"G5_REDCap_dictionary_{study}.csv", d / "_bo-bien-rieng.csv") if p.is_file()), None)
+    hang = [(r.get("Variable / Field Name", ""), r.get("Choices, Calculations, OR Slider Labels", ""))
+            for r in (_doc_csv(td) if td else []) if r.get("Field Type", "").lower() in ("radio", "dropdown")]
+    hang += [(r.get("ten_bien", ""), r.get("nhan_gia_tri", "")) for r in _doc_csv(d / "_bien-phai-sinh.csv")]
+    thieu = {(r.get("bien", "").casefold(), _ma_so(r.get("ma", ""))) for r in _doc_csv(d / "_ma-thieu-theo-bien.csv")}
+    ra: dict[str, dict[float, str]] = {}
+    for ten, o in hang:
+        cap = ((_ma_so(x.split(",", 1)[0]), x.split(",", 1)[1].strip()) for x in o.split("|") if "," in x)
+        if ma := {m: n for m, n in cap if m is not None and (ten.casefold(), m) not in thieu}:
+            ra[ten.casefold()] = ma
+    return ra
+
+
+def ma_ngoai_thang(ma: dict) -> dict[float, str]:
+    """Các mã của một biến không phải một bậc của thang: «9, Không phân loại được», «8, Không nhớ»."""
+    return {m: n for m, n in ma.items() if _NHAN_NGOAI_THANG.search(n)
+            or ((m < 0 or m > min(ma)) and _NHAN_NGOAI_TRU_MA_DAU.search(n))}
+
+
+def _hang(n: dict) -> float | None:
+    """Số của một nút hằng, kể cả số âm; nút khác ⇒ None."""
+    if n["t"] == "am":
+        return None if (k := _hang(n["a"])) is None else -k
+    return n["v"] if n["t"] == "so" else None
+
+
+def _nguong_trong_cay(n: dict, phia: tuple = (True,)) -> list[tuple[str, str, float, bool]]:
+    """[(biến, phép, mốc, phía được tính)] của mọi phép «≥ > ≤ <» giữa một biến với một số trong cây biểu thức.
+
+    Phía được tính là vế đúng hay vế sai của phép so: `not (…)`, `neu(…, 0, 1)` và số trừ đảo phía, nên «not (x < 2)» và
+    «neu(x < 2, 0, 1)» đọc như «x >= 2»."""
+    nguoc, ca_hai = tuple(not c for c in phia), (True, False)
+    t = n["t"]
+    if t == "ss":
+        a, b, op = n["a"], n["b"], n["op"]
+        if _hang(a) is not None:
+            a, b, op = b, a, _DOI_VE.get(op, op)
+        while a["t"] == "ham" and a["ten"] == "bo_ma":  # «bo_ma(x, [8]) >= 2» vẫn là ngưỡng trên x
+            a = a["a"][0]
+        if a["t"] == "cot":
+            k = _hang(b)
+            return [(a["ten"], op, k, c) for c in phia] if k is not None and op in _SO_SANH else []
+        dung = phia if op in (">", ">=") else nguoc if op in _SO_SANH else ca_hai
+        return _nguong_trong_cay(a, dung) + _nguong_trong_cay(b, tuple(not c for c in dung))
+    if t in ("va", "hoac"):
+        return [x for y in n["ds"] for x in _nguong_trong_cay(y, phia)]
+    if t in ("khong", "am"):
+        return _nguong_trong_cay(n["a"], nguoc)
+    if t == "op":
+        return _nguong_trong_cay(n["a"], phia) + _nguong_trong_cay(n["b"], nguoc if n["op"] == "-" else phia)
+    if t != "ham":
+        return []
+    ten, doi = n["ten"], n["a"]
+    if ten == "neu":
+        co, khong = (_hang(x) != 0 and (x["t"], x.get("ten")) != ("ham", "thieu") for x in doi[1:])
+        dk = ca_hai if co and khong else phia if co else nguoc if khong else ()
+        return [x for y, c in zip(doi, (dk, phia, phia)) for x in _nguong_trong_cay(y, c)]
+    if ten == "nhom" and doi[0]["t"] == "cot":  # nhom(x, [mốc…], [mã nhóm…]): nhóm trên cùng và nhóm dưới cùng
+        dau_cuoi = ((">=", doi[1][-1], doi[2][-1]), ("<", doi[1][0], doi[2][0]))
+        return [(doi[0]["ten"], op, k, True) for op, k, ma in dau_cuoi if ma]
+    if ten == "co_it_nhat" and doi[1] in _SO_SANH:
+        return [(b, doi[1], doi[2], c) for b in doi[0] for c in phia]
+    return [x for y in doi if isinstance(y, dict) for x in _nguong_trong_cay(y, ca_hai)]
+
+
+def _theo_tung_ma(cay: dict, bien: str, ma: list) -> list[float | None]:
+    """Kết quả biểu thức khi `bien` lần lượt mang từng mã, biến khác để trống (logic ba trị); trống ⇒ None."""
+    import bien_phai_sinh as BPS  # noqa: PLC0415 — chỉ nạp khi có biểu thức phải thử
+    import pandas as pd  # noqa: PLC0415
+
+    idx = pd.RangeIndex(len(ma))
+    cot = {c: pd.Series(ma if c == bien else math.nan, index=idx, dtype="float64") for c in BPS.cot_cua_cay(cay)}
+    return [None if math.isnan(x) else x for x in BPS.tinh_cay(cay, cot, idx)]
+
+
+def _cay_bieu_thuc(bieu_thuc) -> dict | None:
+    """Cây của biểu thức; chữ thường hoặc sai cú pháp ⇒ None (biểu thức sai cú pháp đã có câu lỗi riêng)."""
+    import bien_phai_sinh as BPS  # noqa: PLC0415
+
+    try:
+        return BPS.phan_tich(str(bieu_thuc or ""))
+    except BPS.LoiCongThuc:
+        return None
+
+
+def ma_ngoai_thang_lot(bieu_thuc: str, ma_bien: dict) -> list[tuple[str, float, str]]:
+    """[(phép so, mã, nhãn)]: mã ngoài thang được tính là đạt CÙNG một bậc ở phía được tính của một phép «≥ > ≤ <».
+
+    Tính thử bằng đúng bộ máy biểu thức, nên mã đã được loại («and x != 9») hay xử lý riêng («neu(x >= 8, thieu(), …)»)
+    cho kết quả khác các bậc và không bị báo."""
+    if not re.search(r"[<>]|\b(?:nhom|co_it_nhat)\(", str(bieu_thuc or "")):
+        return []
+    ra: list[tuple[str, float, str]] = []
+    if (cay := _cay_bieu_thuc(bieu_thuc)) is None:
+        return ra
+    for b, op, k, dung in dict.fromkeys(_nguong_trong_cay(cay)):
+        ma = ma_bien.get(b.casefold(), {})
+        ngoai, cung = ma_ngoai_thang(ma), [m for m in ma if _SO_SANH[op](m, k) is dung]
+        if not any(m in ngoai for m in cung):
+            continue
+        kq = dict(zip(cung, _theo_tung_ma(cay, b, cung)))
+        bac = [kq[m] for m in cung if m not in ngoai]
+        ra += [(f"{b} {op if dung else _DAO[op]} {ma_chu(k)}", m, ngoai[m]) for m in cung
+               if m in ngoai and kq[m] != 0 and kq[m] in bac]
+    return ra
+
+
+def _cau_nguong(lot: list, cach: str) -> list[str]:
+    return [f"«{phep}» nhận cả mã {ma_chu(m)} «{n}» — mã này không phải một bậc của thang mà bị đếm là đạt ngưỡng. "
+            + cach.format(b=phep.split()[0], m=ma_chu(m)) for phep, m, n in lot]
+
+
+_CACH_NGUONG = ("Dùng loai_bo_sung «ty_le_khau» với su_kien nêu đúng mã («{b} == …»), hoặc loại mã {m} ở loc khi SAP "
+                "không để mã đó trong mẫu số")
+_CACH_BIEU_THUC = "Nêu đúng mã («{b} == …», «trong({b}, […])»), hoặc thêm «and {b} != {m}»"
+
+
+def _chuoi(x) -> list[str]:
+    if isinstance(x, str):
+        return [x]
+    return [s for v in (x.values() if isinstance(x, dict) else x if isinstance(x, list) else ()) for s in _chuoi(v)]
+
+
+def loi_nguong(ts: dict, ma_bien: dict) -> list[str]:
+    """Câu lỗi khi ngưỡng của một phân tích (`nguong_ty_le`, `cau_hinh.nguong_hai_long`, dấu «≥ > ≤ <» trong biểu thức)
+    đếm cả mã ngoài thang. `loc` đã loại mã đó thì ngưỡng dùng được."""
+    ch = ts.get("cau_hinh") if isinstance(ts.get("cau_hinh"), dict) else {}
+    loc = str(ts.get("loc") or "").strip()
+    cap = [(b, ts.get("nguong_ty_le")) for b in ts.get("ty_le") or []]
+    cap += [(ch.get(k), ch.get("nguong_hai_long")) for k in ("outcome", "ket_cuc")]
+    loi = []
+    for b, k in cap:
+        if isinstance(b, str) and isinstance(k, (int, float)):
+            phep = f"{b} >= {ma_chu(k)}"
+            lot = [x for x in ma_ngoai_thang_lot(f"({loc}) and {phep}" if loc else phep, ma_bien) if x[0] == phep]
+            loi += _cau_nguong(lot, _CACH_NGUONG)
+    for bt in _chuoi(ts):
+        loi += _cau_nguong(ma_ngoai_thang_lot(bt, ma_bien), _CACH_BIEU_THUC)
+    return list(dict.fromkeys(loi))
+
+
+def loi_nguong_phai_sinh(d: Path, ma_bien: dict) -> list[str]:
+    """Cùng luật cho công thức biến phái sinh (`_bien-phai-sinh.csv`)."""
+    return [f"biến phái sinh «{r.get('ten_bien')}»: {x}" for r in _doc_csv(d / "_bien-phai-sinh.csv")
+            for x in _cau_nguong(ma_ngoai_thang_lot(r.get("cong_thuc", ""), ma_bien), _CACH_BIEU_THUC)]
+
+
+def _bien_la_so(ts: dict) -> list[str]:
+    """Biến mà phân tích tính như một điểm số hoặc một bậc cao thấp: hiệp biến không khai phân loại, kết cục số hay thứ
+    tự, phơi nhiễm «mỗi đơn vị» hay xu hướng, biến của tương quan, phân bố điểm và độ tin cậy."""
+    loai = ts.get("loai_bo_sung")
+    c = ts.get("cau_hinh") if loai else ts
+    if not isinstance(c, dict):
+        return []
+
+    def ds(khoa: str) -> list:
+        return c[khoa] if isinstance(c.get(khoa), list) else []
+
+    phan_loai = [*ds("phan_loai"), *ds("hiep_bien_phan_loai")]
+    ra = [x for x in ds("covariates") if x not in phan_loai]
+    ra += [*ds("yeu_to_lien_tuc"), *ds("bien_lien_tuc"), *ds("lien_tuc")]
+    ra += {"tuong_quan": [c.get("x"), c.get("y")], "phan_bo_diem": ds("bien"), "thu_tu": [c.get("outcome")],
+           "ppo": [c.get("outcome")], "hon_hop": [c.get("outcome")]}.get(str(loai), [])
+    if loai == "tin_cay" and isinstance(c.get("thang"), dict):
+        ra += [x for muc in c["thang"].values() if isinstance(muc, list) for x in muc]
+    if not loai and c.get("outcome_type") in ("ordinal", "continuous"):
+        ra.append(c.get("outcome"))
+    if c.get("kieu_ket_cuc") in ("thu_tu", "lien_tuc"):
+        ra.append(c.get("ket_cuc"))
+    ra += [c.get(b) for b, dv in (("group", "don_vi_phoi_nhiem"), ("x", "x_don_vi"), ("z", "z_don_vi")) if c.get(dv)]
+    if c.get("kieu_nhom") == "xu_huong":
+        ra.append(c.get("group"))
+    return list(dict.fromkeys(x for x in ra if isinstance(x, str)))
+
+
+def loi_ma_tinh_nhu_so(ts: dict, ma_bien: dict) -> list[str]:
+    """Câu lỗi khi biến còn mã ngoài thang lại được tính như điểm số: «9, Không trả lời» của thang 1–5 thành điểm 9, cao
+    hơn mọi câu trả lời thật (27/12/2026). Mã đã khai thiếu, đã loại ở `loc` hay ở `ma_thieu` thì không xét."""
+    ch = ts.get("cau_hinh") if isinstance(ts.get("cau_hinh"), dict) else {}
+    da_bo = {_ma_so(str(m)) for m in ch.get("ma_thieu") or []}
+    cay = _cay_bieu_thuc(ts.get("loc")) if ts.get("loc") else None
+    theo_ma: dict[tuple, list[str]] = {}
+    for b in _bien_la_so(ts):
+        ma = ma_bien.get(b.casefold(), {})
+        ngoai = ma_ngoai_thang(ma)
+        if len(ma) - len(ngoai) < 2:
+            continue
+        con = [m for m in ngoai if m not in da_bo]
+        if con and cay:
+            con = [m for m, x in zip(con, _theo_tung_ma(cay, b, con)) if x != 0]
+        if con:
+            theo_ma.setdefault(tuple((m, ngoai[m]) for m in con), []).append(b)
+    return [f"{', '.join(f'«{b}»' for b in bien)} được tính như điểm số mà còn mã "
+            + ", ".join(f"{ma_chu(m)} «{n}»" for m, n in cap)
+            + " — mã này không phải một bậc của thang, tính vào thì kết quả sai. Khai mã đó là thiếu của biến ở "
+              "_ma-thieu-theo-bien.csv, hoặc loại ở loc, hoặc dùng biến phái sinh «bo_ma(…)»"
+            for cap, bien in theo_ma.items()]
+
+
 # ── SAP nói gì về cách đưa một biến vào mô hình ──────────────────────────────────────────────────────
 
 _XU_HUONG_RE = re.compile(r"xu hướng (?:tuyến tính|thứ bậc)|\bp for trend\b|\blinear trend\b"
@@ -327,11 +556,12 @@ def _kiem_bo_sung(loai_pt: str, ch: dict, loc, loai: dict, dong) -> list[str]:
     return loi
 
 
-def kiem_dac_ta(ds: list, loai: dict, dong) -> tuple[list[str], dict[str, list[str]]]:
-    """Lỗi đặc tả thiếu khai «phân loại hay là số» cho biến nhóm và hiệp biến, TRƯỚC khi chạy.
+def kiem_dac_ta(ds: list, loai: dict, dong, ma_bien: dict | None = None) -> tuple[list[str], dict[str, list[str]]]:
+    """Lỗi đặc tả thiếu khai «phân loại hay là số» cho biến nhóm và hiệp biến, ngưỡng đếm cả mã ngoài thang, mã ngoài
+    thang bị tính như điểm số, TRƯỚC khi chạy.
 
-    `loai` = `loai_bien_tu_dien(…)`; `dong` = các dòng SAP §2–§9 đã casefold. Trả (câu lỗi, {id phân tích: hiệp biến
-    được nhận là số}) — `chay` truyền danh sách đó cho bộ máy qua `--hiep-bien-so`."""
+    `loai` = `loai_bien_tu_dien(…)`; `dong` = các dòng SAP §2–§9 đã casefold; `ma_bien` = `ma_cua_bien(…)`. Trả (câu
+    lỗi, {id phân tích: hiệp biến được nhận là số}) — `chay` truyền danh sách đó cho bộ máy qua `--hiep-bien-so`."""
     loi: list[str] = []
     la_so: dict[str, list[str]] = {}
     for pt in ds:
@@ -339,6 +569,7 @@ def kiem_dac_ta(ds: list, loai: dict, dong) -> tuple[list[str], dict[str, list[s
         if not isinstance(ts, dict):
             continue
         pid, cov = pt.get("id"), ts.get("covariates") if isinstance(ts.get("covariates"), list) else []
+        loi += [f"{pid}: {x}" for x in loi_nguong(ts, ma_bien or {}) + loi_ma_tinh_nhu_so(ts, ma_bien or {})]
         khai_so = ts.get("hiep_bien_so") if isinstance(ts.get("hiep_bien_so"), list) else []
         pl = ts.get("hiep_bien_phan_loai") if isinstance(ts.get("hiep_bien_phan_loai"), list) else []
         if ts.get("loai_bo_sung"):

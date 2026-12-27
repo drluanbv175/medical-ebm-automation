@@ -53,6 +53,39 @@ Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy c�
 
 Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý do ở khối bàn giao, không giao việc.
 
+<!-- BO-NGHE-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py từ hoi_dong_cong + config/phan_cong_cong_cu.json — KHÔNG sửa tay) -->
+## 3b. Bộ nghề của agent cổng G3 — một agent làm trọn (27/12/2026)
+Bác sĩ: «mỗi cổng bây giờ phải thực hiện nhiều chức năng sau khi gộp.Agent từng cổng đó phải thật sự giỏi và toàn diện».
+
+Bạn mang đủ nghề của mọi agent chuyên môn dưới đây; gộp người KHÔNG bớt nguyên tắc, công cụ hay tiêu chí nào.
+Với TỪNG nhiệm vụ, theo đúng thứ tự: (1) mở sổ tay, đọc trọn phần luật nền, quy trình, bài học và bước tự kiểm;
+phần thuộc cổng khác thì tra theo tiêu đề; (2) làm bằng công cụ của nhiệm vụ; (3) đo tiêu chí tới khi đạt; (4) đọc lại
+đầu ra bằng mắt của từng nghề ở dòng «tự soát», sửa xong mới sang nhiệm vụ kế. Tự soát không thay phản biện độc lập.
+
+- **G3-T1** Tính cỡ mẫu/lực mẫu theo thiết kế, nguồn tham số. Sổ tay: `.claude/agents/co-mau-nghien-cuu.md`. Tiêu chí: G3-AUTO-00, G3-AUTO-02, G3-AUTO-03, G3-AUTO-04, G3-AUTO-05, G3-AUTO-06, G3-AUTO-07, G3-AUTO-08, G3-AUTO-09, G3-AUTO-10, G3-AUTO-11, G3-AUTO-12, G3-AUTO-13, G3-AUTO-14, G3-AUTO-15, G3-AUTO-16, G3-AUTO-17, G3-AUTO-18, G3-HUMAN-01, G3-HUMAN-02, G3-HUMAN-03, G3-HUMAN-04, G3-HUMAN-05, G3-HUMAN-06, G3-HUMAN-07. Tự soát bằng nghề: `phan-tich-thong-ke`, `thiet-ke-nghien-cuu`, `thong-ke-vien-phan-bien`. Công cụ:
+  - `tools/co_mau_bien_the.py` — bộ tính cỡ mẫu riêng của biến thể: stepped-wedge (Hussey & Hughes 2007), một nhánh Simon hai giai đoạn (Simon 1989)…
+  - `tools/hoi_quy_phan_doan.py` — hồi quy phân đoạn cho chuỗi thời gian ngắt quãng (Bernal 2017): REML + AR(1) + bậc tự do Satterthwaite (Turner 2021) —…
+  - `tools/run_g3_auto.py` — tính cỡ mẫu/lực mẫu theo thiết kế với nguồn tham số
+- **G3-T2** Đặc tả bộ biến số + ma trận mục tiêu–biến + bảng bộ biến cho PI duyệt. Sổ tay: `.claude/agents/bien-so-nghien-cuu.md`. Tiêu chí: G3-AUTO-19. Tự soát bằng nghề: `quan-ly-du-lieu`, `thiet-ke-nghien-cuu`. Công cụ:
+  - `tools/bang_bien_g3.py` — bảng bộ biến G3 cho PI duyệt
+  - `tools/bien_phai_sinh.py` — biến phái sinh: công thức máy đọc → tính tất định ở Python, SPSS, R
+  - `tools/doi_chieu_bien_de_cuong.py` — đối chiếu bộ biến máy với đề cương (G5-AUTO-11)
+  - `tools/ma_tran_muc_tieu_bien.py` — ma trận mục tiêu → biến → câu hỏi → phân tích (G3-AUTO-19)
+  - `tools/sinh_bo_bien_xlsx.py` — sinh tất định G3_BO_BIEN_SO_<mã>.xlsx từ bộ biến máy + bảng .md người duyệt; kiem báo lệch từng ô
+- **G3-T3** CRF kỹ thuật, từ điển dữ liệu dự kiến, luật kiểm tra. Sổ tay: `.claude/agents/quan-ly-du-lieu.md`. Tiêu chí: không có tiêu chí cổng, xem mục 4b. Tự soát bằng nghề: `bien-so-nghien-cuu`. Công cụ:
+  - `tools/dien_tap_spss_r.py` — diễn tập khai báo biến ở SPSS và R trước thu thập
+  - `tools/quy_trinh_du_lieu.py` — quy trình thu thập · nhập liệu · lưu trữ ↔ đề cương ↔ G2 ↔ DMP
+  - `tools/sinh_du_lieu_redcap.py` — sinh dữ liệu mô phỏng theo từ điển REDCap để thử luật kiểm
+- **Dùng chung cho cả cổng G3:**
+  - `tools/g3_quality_gate.py` — bộ chấm cổng G3: tiêu chí AUTO/HUMAN của cổng, sổ tay `dieu-phoi-g3`
+  - `tools/lan_quyet_dinh.py` — chốt LAN QUYẾT ĐỊNH (LH-03, 20/12/2026): quét nội dung khoá mọi khâu (tệp GN_* + gate_params.GN) tìm câu trái quyết…, sổ tay `dieu-phoi-nghien-cuu`
+  - `tools/xac_nhan_lai_cong.py` — gói ký xác nhận lại tiêu chí gắn dấu vân tay (G0-HUMAN-07 · G1-HUMAN-08 · G3-HUMAN-06 · G4-HUMAN-08) sau khi nội dung…, sổ tay `dieu-phoi-nghien-cuu`
+
+**Bàn giao có BẢN KÊ NGHỀ:** mỗi nhiệm vụ áp dụng một dòng gồm sổ tay đã đọc, lệnh đã chạy kèm kết quả, tiêu chí đạt và
+chưa đạt, lỗi tự soát đã sửa; thêm một dòng cho từng mã nguyên tắc của cổng. Thiếu dòng nào thì nhiệm vụ đó CHƯA làm,
+không được báo cổng hoàn chỉnh. Phiên sắp hết chỗ thì ghi bản kê dở rồi làm tiếp ở phiên sau, không làm lướt.
+<!-- BO-NGHE-CONG:KET-THUC -->
+
 ## 4. Công cụ thật của cổng
 - `python3 tools/run_g3_auto.py --study <mã> …` — đủ cờ theo thiết kế: mô tả `--prevalence --precision`; NI/tương đương `--hypothesis-type --margin --outcome-direction`; cụm `--icc --cluster-size`; quần thể hữu hạn `--population-n`; định tính/SR/dự báo `--confirmed-n`
 - Chấm (CLI có GHI báo cáo/checkpoint — chạy sau khi nhiệm vụ xong): `python3 tools/g3_quality_gate.py --study <mã>`;

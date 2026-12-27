@@ -39,6 +39,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 import api_claude_nc as API  # noqa: E402
+import so_mu as SM  # noqa: E402
 
 # Phần THUẦN (tách cặp câu–trích dẫn, đọc sổ) nằm ở `cap_trich_dan` — không nạp API, để chuỗi cổng (K20, phép
 # đo TN-KQ-10) đọc sổ mà không kéo thư viện anthropic vào cây import (tests/test_moi_truong_venv_20261118.py).
@@ -427,10 +428,11 @@ def ket_qua_may(cau_ds: Sequence[Cau], tltk: Dict[int, TaiLieu], tai_lieu: Dict[
 
 
 def _bo_the(s: str) -> str:
-    """Bỏ thẻ JATS/HTML (abstract Crossref dạng <jats:p>…) và khoảng trắng thừa."""
+    """Bỏ thẻ JATS/HTML (abstract Crossref dạng <jats:p>…) và khoảng trắng thừa; «<140 mm Hg» là chữ, không phải thẻ."""
     import html  # noqa: PLC0415
 
-    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
+    chu = html.unescape(re.sub(r"</?[A-Za-z!?][^>]*>", " ", SM.doi_sup_html(s or "")))
+    return SM.chuan_ky_hieu(re.sub(r"\s+", " ", chu).strip())
 
 
 def lay_abstract_theo_doi(dois: Sequence[str], http: Any = None) -> Dict[str, Dict[str, Any]]:

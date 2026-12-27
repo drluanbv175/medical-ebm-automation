@@ -121,6 +121,19 @@ def test_liet_ke_chu_chua_ai_giai_nghia():
     assert VT.chua_giai_nghia("Tràn khí màng phổi (TKMP) gặp ở 3 người.", TD) == []
 
 
+def test_cau_phan_mem_may_tu_viet_khong_bi_doi_giai_nghia(tmp_path):
+    """Máy có SPSS thì câu phần mềm có «IBM SPSS Statistics». Chạy thử 27/12/2026: cổng G7 của bài cắt ngang dừng vì chữ
+    «IBM» do chính hệ viết ra; máy GitHub không có SPSS nên không thấy."""
+    for ten, d in ((G7.TEP_SAP_KET_QUA_G6, {"phan_mem": {"python": "3.12.1", "goi": {"statsmodels": "0.14.6"}}}),
+                   ("G6_kiem_cheo.json", {"phan_mem": {"r": {"trang_thai": "KHOP"}, "spss": {"trang_thai": "KHOP"}}}),
+                   ("G6_r_ket_qua.json", {"r_phien_ban": "R version 4.6.2 (2026-10-29)"}),
+                   ("G6_spss_ket_qua.json", {"spss_phien_ban": "31.0"})):
+        (tmp_path / ten).write_text(json.dumps(d), encoding="utf-8", newline="\n")
+    cau = G7.phan_mem_da_chay_g7(tmp_path)
+    assert "bằng R 4.6.2 và IBM SPSS Statistics 31.0 và cho kết quả khớp" in cau
+    assert VT.chua_giai_nghia(f"Phần mềm: {cau}.", TD) == []
+
+
 def test_tap_chi_doi_giai_nghia_thi_chan_noi_khac_chi_bao(out, capsys):
     TT._sua_bai(out, ("**Hạn chế:** Một phòng khám", "**Hạn chế:** Chưa đo ABPM. Một phòng khám"))
     loi = TL.loi_ban_gui(out, TT.MA)

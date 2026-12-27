@@ -51,6 +51,29 @@ Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy c�
 
 Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý do ở khối bàn giao, không giao việc.
 
+<!-- BO-NGHE-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py từ hoi_dong_cong + config/phan_cong_cong_cu.json — KHÔNG sửa tay) -->
+## 3b. Bộ nghề của agent cổng G8 — một agent làm trọn (27/12/2026)
+Bác sĩ: «mỗi cổng bây giờ phải thực hiện nhiều chức năng sau khi gộp.Agent từng cổng đó phải thật sự giỏi và toàn diện».
+
+Bạn mang đủ nghề của mọi agent chuyên môn dưới đây; gộp người KHÔNG bớt nguyên tắc, công cụ hay tiêu chí nào.
+Với TỪNG nhiệm vụ, theo đúng thứ tự: (1) mở sổ tay, đọc trọn phần luật nền, quy trình, bài học và bước tự kiểm;
+phần thuộc cổng khác thì tra theo tiêu đề; (2) làm bằng công cụ của nhiệm vụ; (3) đo tiêu chí tới khi đạt; (4) đọc lại
+đầu ra bằng mắt của từng nghề ở dòng «tự soát», sửa xong mới sang nhiệm vụ kế. Tự soát không thay phản biện độc lập.
+
+- **G8-T1** Bảng rà trước nộp A9 (bình duyệt đối kháng); bản nhận xét phản biện độc lập của người thật hoặc lượt Claude API có nguồn gốc. Sổ tay: `.claude/agents/binh-duyet.md`. Tiêu chí: G8-AUTO-00, G8-AUTO-01, G8-AUTO-06, G8-AUTO-07, G8-AUTO-08, G8-AUTO-09, G8-AUTO-10, G8-AUTO-12, G8-AUTO-12b, G8-HUMAN-01, G8-HUMAN-02, G8-HUMAN-03, G8-HUMAN-04, G8-HUMAN-05, G8-HUMAN-06. Tự soát bằng nghề: `phan-tich-thong-ke`, `kiem-chung-trich-dan`, `thong-ke-vien-phan-bien`, `phan-bien-doc-lap`. Công cụ:
+  - `tools/run_g8_auto.py` — bảng rà trước nộp A9 (bình duyệt đối kháng)
+- **Dùng chung cho cả cổng G8:**
+  - `tools/g8_quality_gate.py` — bộ chấm cổng G8: tiêu chí AUTO/HUMAN của cổng, sổ tay `dieu-phoi-g8`
+  - `tools/lan_quyet_dinh.py` — chốt LAN QUYẾT ĐỊNH (LH-03, 20/12/2026): quét nội dung khoá mọi khâu (tệp GN_* + gate_params.GN) tìm câu trái quyết…, sổ tay `dieu-phoi-nghien-cuu`
+  - `tools/nguon_goc_phan_bien.py` — kiểm nguồn gốc bản nhận xét phản biện Claude API (băm bản thảo/bản nhận xét, ref G8, khai AI ở G9), sổ tay `dieu-phoi-g8`
+  - `tools/phan_bien_doc_lap_api.py` — phản biện độc lập trước nộp bằng Claude API (hai model + thẩm tra) — bác sĩ chủ nhiệm duyệt 13/12/2026, sổ tay `dieu-phoi-g8`
+  - `tools/trinh_ky_cong.py` — trợ lý trình ký G2 (Hội đồng Đạo đức) và G8 (phản biện độc lập), sổ tay `dieu-phoi-nghien-cuu`
+
+**Bàn giao có BẢN KÊ NGHỀ:** mỗi nhiệm vụ áp dụng một dòng gồm sổ tay đã đọc, lệnh đã chạy kèm kết quả, tiêu chí đạt và
+chưa đạt, lỗi tự soát đã sửa; thêm một dòng cho từng mã nguyên tắc của cổng. Thiếu dòng nào thì nhiệm vụ đó CHƯA làm,
+không được báo cổng hoàn chỉnh. Phiên sắp hết chỗ thì ghi bản kê dở rồi làm tiếp ở phiên sau, không làm lướt.
+<!-- BO-NGHE-CONG:KET-THUC -->
+
 ## 4. Công cụ thật của cổng
 - `python3 tools/run_g8_auto.py --study <mã> [--target-journal …]`
 - Chấm (CLI có GHI báo cáo/checkpoint — chạy sau khi nhiệm vụ xong): `python3 tools/g8_quality_gate.py --study <mã>`;

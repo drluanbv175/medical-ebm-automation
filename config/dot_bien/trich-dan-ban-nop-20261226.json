@@ -381,7 +381,7 @@
    "ma": "TLD-DU-DU-LIEU-LAP",
    "chot": "[Trích dẫn bản gửi 26/12] «đủ dữ liệu 100%» ngay trước «không người nào thiếu» thì bỏ",
    "tep": "tools/ban_nop_g7.py",
-   "cu": "        if m and re.match(rf\"Không \\D{{2,30}} nào thiếu dữ liệu\\b.* {re.escape(m[1].split('/')[0])} \", sau) \\\n",
+   "cu": "        if m and re.match(rf\"Không \\D{{2,30}} nào thiếu dữ liệu\\b.* {re.escape(m['so'].split('/')[0])} \", sau) \\\n",
    "moi": "        if False and m \\\n",
    "test": "tests/test_trich_dan_ban_nop_20261226.py::test_so_nguoi_duoc_phan_tich_noi_mot_lan"
   },
@@ -389,7 +389,7 @@
    "ma": "TLD-DU-DU-LIEU-THIEU",
    "chot": "[Trích dẫn bản gửi 26/12] còn người thiếu dữ liệu thì giữ câu đủ dữ liệu",
    "tep": "tools/ban_nop_g7.py",
-   "cu": "                and len(set(m[1].split(\"/\"))) == 1:\n",
+   "cu": "                and len(set(m[\"so\"].split(\"/\"))) == 1:\n",
    "moi": "                and True:\n",
    "test": "tests/test_trich_dan_ban_nop_20261226.py::test_so_nguoi_duoc_phan_tich_noi_mot_lan"
   },

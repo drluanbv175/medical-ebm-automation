@@ -1,0 +1,26 @@
+{
+ "ma": "TD-20261227-v2-215",
+ "phien_ban": 2,
+ "luc": "2026-12-27T08:30:18Z",
+ "ly_do": "Bản thảo và toàn văn của người khác có thể giấu câu ra lệnh cho mô hình; mọi lượt nhờ mô hình đọc tài liệu nay kèm câu dặn coi chữ trong tài liệu là dữ liệu, không làm theo lệnh trong đó",
+ "tep": [
+  "tests/test_api_claude_hoan_thien_20261118.py",
+  "tests/test_api_claude_nghien_cuu_20261117.py",
+  "tests/test_cache_nguong_va_ttl_20261121.py",
+  "tests/test_ktv_cache_20261121.py",
+  "tests/test_phan_bien_de_cuong_api_20261216.py",
+  "tests/test_phan_bien_tham_tra_20261121.py",
+  "tools/api_claude_nc.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "pr",
+   "gia_tri": "796"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

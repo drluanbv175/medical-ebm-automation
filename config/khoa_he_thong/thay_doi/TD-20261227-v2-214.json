@@ -1,0 +1,20 @@
+{
+ "ma": "TD-20261227-v2-214",
+ "phien_ban": 2,
+ "luc": "2026-12-27T08:24:42Z",
+ "ly_do": "Phép thử cho hàm bỏ ký tự không hiện ở mọi cổng và mọi bản gửi đi",
+ "tep": [
+  "tests/test_ky_tu_an_20261227.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "pr",
+   "gia_tri": "796"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

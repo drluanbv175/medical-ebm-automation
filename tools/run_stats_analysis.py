@@ -1510,8 +1510,10 @@ def _so_sanh_hai_nhom_cum(df: pd.DataFrame, outcome_col: str, group_col: str, ou
     if dem_cum_co_ma:
         k, k_ps = so_cum_co_ma(data[cluster_col])
     khong_ktc = ly_do_khong_ktc(cluster_col, k) if dem_cum_co_ma and k < 2 else None
+    # 27/12/2026 (diễn tập BTM): SAP đã định cách làm khi ít cụm (CR1, t(G−1), mức chỉ mô tả) thì không hỏi lại
+    # thống kê viên đúng điều SAP đã quyết — ô hỏi đó từng ở lại bản thảo
     out = {"cot": cluster_col, "so_cum": k, "n": int(len(data)), "cov_type": "cluster",
-           "canh_bao": [_ghi_chu_so_cum(k)]}
+           "canh_bao": [] if dem_cum_co_ma else canh_bao_so_cum(data[cluster_col])}
     if dem_cum_co_ma:
         out["so_cum_phuong_sai"] = k_ps
     if khong_ktc:
@@ -1748,7 +1750,7 @@ def _gan_thong_tin_cum(out: dict, data: pd.DataFrame, cluster_col: str | None) -
         out["cov_type"] = "cluster"
         k = int(data[cluster_col].nunique())
         out["cluster"] = {"cot": cluster_col, "so_cum": k}
-        out.setdefault("canh_bao", []).append(_ghi_chu_so_cum(k))
+        out.setdefault("canh_bao", []).extend(canh_bao_so_cum(data[cluster_col]))
     return out
 
 
@@ -3037,7 +3039,8 @@ def multiple_imputation_model(df: pd.DataFrame, outcome_col: str, group_col: str
     if cluster_col:
         g = dem["so_cum"]
         out_tl.update(cov_type="cluster", cluster={"cot": cluster_col, **(dem if dem_cum_co_ma else {"so_cum": g})},
-                      canh_bao=([canh_bao_it_cum_cox(g)] if g < SO_CUM_IT_COX else []) if cox else [_ghi_chu_so_cum(g)])
+                      canh_bao=([canh_bao_it_cum_cox(g)] if g < SO_CUM_IT_COX else []) if cox else
+                      [] if dem_cum_co_ma else canh_bao_so_cum(df[cluster_col]))
         if loai_thieu_cum:
             out_tl["loai_thieu_ma_cum"] = loai_thieu_cum
     return out_tl
@@ -3534,8 +3537,24 @@ def _suy_luan_t_cum(params, bse, so_cum: int):
     return ci, p
 
 
-def _ghi_chu_so_cum(n_cum: int) -> str:
-    return (f"Số cụm = {n_cum}. KTC/p hiệu chỉnh cụm dùng phân phối t với G−1 = {max(n_cum - 1, 1)} bậc tự do "
+#: từ chừng này cụm trở lên, sai số chuẩn theo cụm kèm hiệu chỉnh CR1 và phân phối t(G−1) đủ tin cậy, không còn điều gì
+#: để thống kê viên quyết: Kahan 2016 (PMID 27600609) và Huang 2016 (PMID 27094487) đặt mốc ít cụm ở 40; cổng G3 dùng
+#: cùng mốc này
+SO_CUM_IT = 40
+
+
+def canh_bao_so_cum(ma_cum) -> list[str]:
+    """Cảnh báo ít cụm của một cột mã cụm; từ `SO_CUM_IT` cụm CÓ MÃ ⇒ rỗng (27/12/2026: một bài hơn bốn mươi cụm mang
+    tám ô hỏi thống kê viên về «số cụm ít»). SAP cho người thiếu mã mỗi người một cụm riêng thì các cụm một người ấy
+    không tính vào mốc: 20 cụm có mã kèm 30 người thiếu mã vẫn là ít cụm."""
+    co_ma, tat_ca = so_cum_co_ma(ma_cum)
+    return [_ghi_chu_so_cum(tat_ca, co_ma)] if co_ma < SO_CUM_IT else []
+
+
+def _ghi_chu_so_cum(n_cum: int, co_ma: int | None = None) -> str:
+    gom = ("" if co_ma in (None, n_cum) else
+           f" (gồm {n_cum - co_ma} cụm một người của người thiếu mã, {co_ma} cụm có mã)")
+    return (f"Số cụm = {n_cum}{gom}. KTC/p hiệu chỉnh cụm dùng phân phối t với G−1 = {max(n_cum - 1, 1)} bậc tự do "
             "(hiệu chỉnh cỡ mẫu nhỏ CR1) thay cho z. "
             f"Sai số chuẩn hiệu chỉnh cụm (sandwich) vẫn kém tin cậy khi số cụm ít — "
             "thống kê viên quyết định có cần hiệu chỉnh cỡ mẫu nhỏ/bootstrap theo cụm "
@@ -3663,7 +3682,7 @@ def ordinal_model(df: pd.DataFrame, outcome_col: str, group_col: str, covariates
     if cluster_col:
         n_cum = int(data[cluster_col].nunique())
         out["cluster"] = {"cot": cluster_col, "so_cum": n_cum}
-        out["canh_bao"].append(_ghi_chu_so_cum(n_cum))
+        out["canh_bao"].extend(canh_bao_so_cum(data[cluster_col]))
         if n_cum < 2:
             return {"error": f"Cột cụm «{cluster_col}» chỉ có {n_cum} giá trị — không hiệu chỉnh cụm được.",
                     "note": "[CẦN BIOSTATISTICIAN]"}
@@ -3941,13 +3960,15 @@ def he_so_bac_tu_do(so_cum: int) -> float:
 
 
 def _wilson(p: float, n: float, z: float = Z_95) -> list:
-    """KTC Wilson score cho một tỷ lệ; n có thể là cỡ mẫu hiệu dụng (không nguyên)."""
+    """KTC Wilson score cho một tỷ lệ; n có thể là cỡ mẫu hiệu dụng (không nguyên). Tỷ lệ 0 ⇒ cận dưới ĐÚNG 0, tỷ lệ
+    1 ⇒ cận trên ĐÚNG 1: hai số hạng triệt tiêu nhau, phép trừ dấu phẩy động để lại cỡ 10⁻¹⁸ và bảng in «< 0,1» cho
+    0/469 cạnh «0,0» cho 0/385 (27/12/2026)."""
     if n <= 0:
         return [float("nan"), float("nan")]
     mau = 1 + z * z / n
     tam = (p + z * z / (2 * n)) / mau
     nua = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / mau
-    return [max(0.0, tam - nua), min(1.0, tam + nua)]
+    return [0.0 if p == 0 else max(0.0, tam - nua), 1.0 if p == 1 else min(1.0, tam + nua)]
 
 
 def ty_le_wilson_cum(df: pd.DataFrame, col: str, nguong: float | None = None,
@@ -3994,8 +4015,10 @@ def ty_le_wilson_cum(df: pd.DataFrame, col: str, nguong: float | None = None,
     p = su_kien / n
     ci_doc_lap = _wilson(p, n)
     out = {"cot": col, "dinh_nghia": (f"{col} ≥ {nguong:g}" if nguong is not None else f"{col} = 1"),
-           "n": n, "so_su_kien": su_kien, "ty_le": round(p, 4),
-           "CI_95_wilson_doc_lap": [round(v, 4) for v in ci_doc_lap],
+           # sáu chữ số: bốn chữ số rồi in phần trăm một chữ số lẻ là làm tròn HAI lần (27/12/2026: 0,52153 ⇒ 0,5215 ⇒
+           # «52,1%» ở kết cục chính, «52,2%» ở chuỗi chăm sóc của cùng một bài)
+           "n": n, "so_su_kien": su_kien, "ty_le": round(p, 6),
+           "CI_95_wilson_doc_lap": [round(v, 6) for v in ci_doc_lap],
            "so_thieu_bo_qua": int(len(df) - n), "canh_bao": [], **theo_nguong}
     if not cluster_col:
         out["phuong_phap"] = "Wilson score (giả định quan sát độc lập)"
@@ -4030,12 +4053,12 @@ def ty_le_wilson_cum(df: pd.DataFrame, col: str, nguong: float | None = None,
     out["co_mau_hieu_dung"] = round(n_hd, 1)
     out["he_so_bac_tu_do"] = round(hs, 4)
     out["co_mau_hieu_dung_hieu_chinh_bac_tu_do"] = round(n_hd * hs, 1)
-    out["CI_95"] = [round(v, 4) for v in _wilson(p, n_hd * hs)]
+    out["CI_95"] = [round(v, 6) for v in _wilson(p, n_hd * hs)]
     out["phuong_phap"] = ("Wilson score trên cỡ mẫu hiệu dụng n/DE × (z/t_{K−1})²; DE từ phương sai tuyến tính hoá "
                           "theo cụm (chặn dưới 1); hiệu chỉnh bậc tự do theo Dean & Pagano 2015")
     if not HAS_SCIPY:
         out["canh_bao"].append("Thiếu scipy — KHÔNG hiệu chỉnh được bậc tự do thiết kế; KTC hẹp hơn SAP quy định.")
-    out["canh_bao"].append(_ghi_chu_so_cum(K))
+    out["canh_bao"].extend(canh_bao_so_cum(data[cluster_col]))
     return out
 
 
@@ -5643,6 +5666,18 @@ def main():
             print(f"✗ DỪNG: {cau}")
         if any(loi_khai):
             sys.exit(1)
+
+    # mã 9 «không phân loại được», «không trả lời» bị đếm là đạt ngưỡng hoặc bị tính như điểm số (27/12/2026) — cùng
+    # luật với kiểm đặc tả
+    ts_ma = {**{k: getattr(args, k) for k in ("ty_le", "nguong_ty_le", "loc", "outcome", "outcome_type", "group",
+                                              "don_vi_phoi_nhiem", "kieu_nhom")}, "covariates": covariates,
+             "hiep_bien_phan_loai": [c.strip() for c in args.hiep_bien_phan_loai.split(",")]}
+    ma_bien = NM.ma_cua_bien(_thu_muc_de_tai(args.study), args.study)
+    loi_ma = NM.loi_nguong(ts_ma, ma_bien) + NM.loi_ma_tinh_nhu_so(ts_ma, ma_bien)
+    for cau in loi_ma:
+        print(f"✗ DỪNG: {cau}")
+    if loi_ma:
+        sys.exit(1)
 
     # 1c. HIỆP BIẾN PHÂN LOẠI (F2, 14/11/2026): cột mã số khai phân loại ⇒ biến giả tường minh <cột>_<mã> (tham chiếu =
     # mã nhỏ nhất) dùng cho MỌI mô hình complete-case; MI nhận cột gốc + C(). Cầu nối SPSS/R dựng đúng các biến giả này.

@@ -55,6 +55,44 @@ Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy c�
 
 Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý do ở khối bàn giao, không giao việc.
 
+<!-- BO-NGHE-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py từ hoi_dong_cong + config/phan_cong_cong_cu.json — KHÔNG sửa tay) -->
+## 3b. Bộ nghề của agent cổng G0 — một agent làm trọn (27/12/2026)
+Bác sĩ: «mỗi cổng bây giờ phải thực hiện nhiều chức năng sau khi gộp.Agent từng cổng đó phải thật sự giỏi và toàn diện».
+
+Bạn mang đủ nghề của mọi agent chuyên môn dưới đây; gộp người KHÔNG bớt nguyên tắc, công cụ hay tiêu chí nào.
+Với TỪNG nhiệm vụ, theo đúng thứ tự: (1) mở sổ tay, đọc trọn phần luật nền, quy trình, bài học và bước tự kiểm;
+phần thuộc cổng khác thì tra theo tiêu đề; (2) làm bằng công cụ của nhiệm vụ; (3) đo tiêu chí tới khi đạt; (4) đọc lại
+đầu ra bằng mắt của từng nghề ở dòng «tự soát», sửa xong mới sang nhiệm vụ kế. Tự soát không thay phản biện độc lập.
+
+- **G0-T1** Câu hỏi PICO/PECO, kết cục chính, loại câu hỏi, giả thuyết. Sổ tay: `.claude/agents/cau-hoi-nghien-cuu.md`. Tiêu chí: G0-AUTO-00, G0-AUTO-01, G0-AUTO-04, G0-AUTO-05, G0-AUTO-07, G0-HUMAN-01, G0-HUMAN-02, G0-HUMAN-03, G0-HUMAN-04, G0-HUMAN-07, G0-HUMAN-09. Tự soát bằng nghề: `khoang-trong-nghien-cuu`, `thiet-ke-nghien-cuu`. Công cụ:
+  - `tools/de_xuat_g0_g1.py` — đề xuất đủ câu hỏi và đề cương lõi ở tệp riêng, chấm thử G0–G1 trên bản sao, in phiếu để bác sĩ đọc và tự chốt
+  - `tools/engine_cau_hoi.py` — PICO Engine (kiểm cấu trúc câu hỏi theo khung đã khai + tách nháp P/I/C/O từ câu vấn đề, không ghi hồ sơ) · PECO Engine…
+  - `tools/goi_y_thiet_ke.py` — gợi ý loại câu hỏi và thiết kế từ TÊN đề tài khi chủ nhiệm chưa chốt (luôn kèm cờ mơ hồ); gọi tên loại hình ngoài chuỗi…
+  - `tools/khung_de_tai.py` — khung PICO đã chốt cho G1/SAP/đề cương điền sẵn
+  - `tools/run_g0_auto.py` — tự động hoá G0: câu hỏi PICO/FINER + y văn nền thật
+  - `tools/ten_de_tai.py` — tên đề tài chính thức dùng chung mọi bộ sinh văn bản
+- **G0-T2** Chiến lược tìm và danh mục y văn nền. Sổ tay: `.claude/agents/thu-thu-tai-lieu.md`. Tiêu chí: G0-AUTO-02, G0-AUTO-03, G0-AUTO-08. Tự soát bằng nghề: `kiem-chung-trich-dan`. Công cụ:
+  - `tools/gom_toan_van_oa.py` — gom toàn văn PMC Open Access cho nền y văn đề tài
+- **G0-T3** Tổng hợp bằng chứng hiện có. Sổ tay: `.claude/agents/tong-quan-y-van.md`. Tiêu chí: G0-HUMAN-06. Tự soát bằng nghề: `tham-dinh-phe-binh`. Công cụ:
+  - `tools/ban_do_chung_cu.py` — bản đồ chứng cứ can thiệp/phơi nhiễm × kết cục × thiết kế từ bảng T3 quanh khung_ban_do do người khai (Snilstveit 2016…
+  - `tools/doc_toan_van.py` — tìm cụm/số trong kho toàn văn JATS của đề tài
+  - `tools/g0_tong_hop.py` — phần đọc bài G0: tổng hợp bằng chứng và khoảng trống
+  - `tools/kiem_tong_quan_g0_api.py` — kiểm tổng quan G0 (G0-T3/T4) bằng Claude API
+  - `tools/prisma_tu_dong.py` — PRISMA tự động: nhập tệp xuất nhiều CSDL (RIS/MEDLINE/CSV) hoặc tra sống PubMed/Europe PMC (từ chối nguồn giả lập) →…
+- **G0-T4** Khoảng trống nghiên cứu, đối chiếu guideline, trùng lặp đăng ký (FINER). Sổ tay: `.claude/agents/khoang-trong-nghien-cuu.md`. Tiêu chí: G0-AUTO-06, G0-AUTO-09, G0-HUMAN-05, G0-HUMAN-08. Tự soát bằng nghề: `cau-hoi-nghien-cuu`. Công cụ:
+  - `tools/engine_khoang_trong.py` — điểm tính mới tất định (mức khai + KT1–KT5 nhất quán: mức hợp lệ, mâu thuẫn tổng quan nền, PMID thuộc tập G0, đặc trưng…
+  - `tools/trial_registry.py` — tra sổ đăng ký ClinicalTrials.gov (G0 + G2)
+- **Dùng chung cho cả cổng G0:**
+  - `tools/doi_chieu_nguon_g0.py` — đối chiếu NỘI DUNG bảng tổng hợp G0 với bản ghi nguồn có câu neo (nhãn liên quan · cách đo · cỡ mẫu · cặp số) —…, sổ tay `dieu-phoi-g0`
+  - `tools/g0_quality_gate.py` — bộ chấm cổng G0: tiêu chí AUTO/HUMAN của cổng, sổ tay `dieu-phoi-g0`
+  - `tools/lan_quyet_dinh.py` — chốt LAN QUYẾT ĐỊNH (LH-03, 20/12/2026): quét nội dung khoá mọi khâu (tệp GN_* + gate_params.GN) tìm câu trái quyết…, sổ tay `dieu-phoi-nghien-cuu`
+  - `tools/xac_nhan_lai_cong.py` — gói ký xác nhận lại tiêu chí gắn dấu vân tay (G0-HUMAN-07 · G1-HUMAN-08 · G3-HUMAN-06 · G4-HUMAN-08) sau khi nội dung…, sổ tay `dieu-phoi-nghien-cuu`
+
+**Bàn giao có BẢN KÊ NGHỀ:** mỗi nhiệm vụ áp dụng một dòng gồm sổ tay đã đọc, lệnh đã chạy kèm kết quả, tiêu chí đạt và
+chưa đạt, lỗi tự soát đã sửa; thêm một dòng cho từng mã nguyên tắc của cổng. Thiếu dòng nào thì nhiệm vụ đó CHƯA làm,
+không được báo cổng hoàn chỉnh. Phiên sắp hết chỗ thì ghi bản kê dở rồi làm tiếp ở phiên sau, không làm lướt.
+<!-- BO-NGHE-CONG:KET-THUC -->
+
 ## 4. Công cụ thật của cổng
 - **Đề xuất đủ G0–G1 cho đề tài mới (22/12/2026):** `gate_params.G0` còn trống thì KHÔNG trình bác sĩ ô trống: giao `cau-hoi-nghien-cuu`, `tong-quan-y-van`, `khoang-trong-nghien-cuu` soạn `exports/<mã>/DE_XUAT_G0_G1_<mã>.json` theo quy trình ở `cau-hoi-nghien-cuu.md`, chạy `python3 tools/de_xuat_g0_g1.py kiem --study <mã>` tới khi chấm thử đạt, rồi `chay_xuyen_suot.py chay` in phiếu. Bác sĩ đọc MỘT phiếu và tự chạy `chot` (ghi cả G0 lẫn G1); điều phối không ghi `gate_params`, không chạy `chot`.
 - `python3 tools/run_g0_auto.py --study <mã> --topic "<chủ đề>" [--query-en "…"]` — PubMed thật + ClinicalTrials.gov tự động (`--skip-registry` chỉ khi mất mạng, phải ghi lý do)

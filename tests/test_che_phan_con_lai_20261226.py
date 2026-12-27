@@ -13,6 +13,7 @@ from __future__ import annotations
 import itertools
 import json
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -271,37 +272,52 @@ def _khop(chu: str, so: int) -> bool:
     return 1 <= so < K if chu == "< 5" else so >= K if chu == C.AN else so == int(chu)
 
 
+HANG_CHEO, COT_CHEO = ("h0", "h1", "h2"), ("Hài lòng", "Bình thường", "Không hài lòng")
+
+
+def _bang_cheo_da_in(md: str, a: list[list[int]]) -> tuple[list[list[str]], list[list[int]]]:
+    """(chữ từng ô, số thật từng ô kể cả hàng và cột tổng) theo đúng các mức công cụ đã gộp («h0 hoặc h1»)."""
+    dong = [C.tach_hang(d) for d in md.split("\n") if d.startswith("| ")]
+    cot, hang = ([[ten.index(x) for x in re.split(r", | hoặc ", t)] for t in ds]
+                 for ten, ds in ((COT_CHEO, dong[0][1:-1]), (HANG_CHEO, [d[0] for d in dong[1:-1]])))
+    day = [[sum(a[i][j] for i in h for j in c) for c in cot] for h in hang]
+    day = [[*h, sum(h)] for h in day]
+    return [d[1:] for d in dong[1:]], [*day, [sum(c) for c in zip(*day)]]
+
+
+@pytest.mark.parametrize("gop", [False, True], ids=["chi_che", "gop_roi_che"])
 @pytest.mark.parametrize("bo_tong", [False, True], ids=["giu_tong", "bo_tong"])
-def test_liet_ke_bang_cheo_ba_muc(bo_tong):
+def test_liet_ke_bang_cheo_ba_muc(bo_tong, gop):
     """17, 2, 1 trên tổng 20: hai ô nhỏ đã ghi «< 5» mà 17 cạnh 20 vẫn cho biết 3 người còn lại."""
     ngau = random.Random(26122026)
     so_o = cho = 0
     for _ in range(60):
         a = [[ngau.choice([0, 1, 2, 3, 9, 14, 30]) for _ in range(3)] for _ in range(3)]
-        day = [[*h, sum(h)] for h in a]
-        day.append([sum(c) for c in zip(*day)])
-        d = ["| Mức | Hài lòng | Bình thường | Không hài lòng | Tổng |", "|---|---|---|---|---|"]
-        d += [f"| {t} | " + " | ".join(map(str, h)) + " |" for t, h in zip(("h0", "h1", "h2", "Tổng"), day)]
-        md, _ = _che("\n".join(d), bo_tong=bo_tong)
-        in_ra = [_hang(md, t)[1:] for t in ("h0", "h1", "h2", "Tổng")]
+        d = [f"| Mức | {' | '.join(COT_CHEO)} | Tổng |", "|---|---|---|---|---|"]
+        d += [f"| {t} | " + " | ".join(map(str, [*h, sum(h)])) + " |"
+              for t, h in zip((*HANG_CHEO, "Tổng"), [*a, [sum(c) for c in zip(*a)]])]
+        md, _ = _che("\n".join(d), bo_tong=bo_tong, gop=gop)
         if "[CẦN CHỦ NHIỆM QUYẾT" in md:
             cho += 1
             continue
         assert C.kiem_ban_thao(md, K, True)["vi_pham"] == [], md
+        in_ra, day = _bang_cheo_da_in(md, a)
+        h_, c_ = len(day) - 1, len(day[0]) - 1
+        assert gop or (h_, c_) == (3, 3)
         # (ô, ô tổng của hàng hoặc cột chứa nó) mà phần còn lại dưới 5 người
-        cap = [((i, j), t) for i in range(3) for j in range(3) for t in ((i, 3), (3, j))
+        cap = [((i, j), t) for i in range(h_) for j in range(c_) for t in ((i, c_), (h_, j))
                if day[i][j] >= K and 1 <= day[t[0]][t[1]] - day[i][j] < K]
         for (i, j), t in cap:
             assert not (in_ra[i][j].isdigit() and in_ra[t[0]][t[1]].isdigit()), (day, in_ra)
         gt: dict = {c: set() for c in cap}
         thu = [[x for x in range(max(0, day[i][j] - 4), day[i][j] + 5) if _khop(in_ra[i][j], x)]
-               for i in range(3) for j in range(3)]
+               for i in range(h_) for j in range(c_)]
         for b in itertools.product(*thu):
-            m = [[*b[3 * i:3 * i + 3], sum(b[3 * i:3 * i + 3])] for i in range(3)]
-            if not all(_khop(in_ra[i][3], m[i][3]) for i in range(3)):
+            m = [[*b[c_ * i:c_ * i + c_], sum(b[c_ * i:c_ * i + c_])] for i in range(h_)]
+            if not all(_khop(in_ra[i][c_], m[i][c_]) for i in range(h_)):
                 continue
             m.append([sum(c) for c in zip(*m)])
-            if all(_khop(in_ra[3][j], m[3][j]) for j in range(4)):
+            if all(_khop(in_ra[h_][j], m[h_][j]) for j in range(c_ + 1)):
                 for (o, t), s in gt.items():
                     s.add(m[t[0]][t[1]] - m[o[0]][o[1]])
                 if all(len(s) >= 2 for s in gt.values()):
