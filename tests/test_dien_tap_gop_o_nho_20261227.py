@@ -218,6 +218,7 @@ def test_cau_chon_nhieu_dap_an_khong_bi_coi_la_cac_muc_cong_lai():
 @pytest.mark.parametrize("cot, mau", [
     (["10 (40,0%)", "7 (28,0%)", "8 (32,0%)"], 25),   # chung một mẫu số
     (["17 (85,0%)", "30 (75,0%)"], None),             # tỷ lệ theo hàng: 20 và 40 người
+    (["8 (40,0%)", "12 (30,0%)"], None),              # cũng 20 và 40 người, mà cộng ra đúng 20
     (["40 (66,7%)", "30 (50,0%)"], None),             # chọn nhiều đáp án: cùng 60 người nhưng cộng ra 70
     (["30 (43%)", "25 (36%)", "15 (21%)"], 70),       # mỗi tỷ lệ tròn cho vài mẫu số, chỉ 70 hợp với cả ba
     (["10", "7"], None)])                             # không in tỷ lệ
