@@ -2024,6 +2024,14 @@
    "cu": "_ngoac_kep_viet(_hoa_sau_nhan(_dong_bo_chuan_bao_cao(moi, Path(out_dir)))), thua",
    "moi": "_ngoac_kep_viet(_dong_bo_chuan_bao_cao(moi, Path(out_dir))), thua",
    "test": "tests/test_dien_tap_ban_thao_20261227.py::test_ban_sach_di_qua_cac_buoc_don_chu"
+  },
+  {
+   "ma": "DT27-IBM-TEN-RIENG",
+   "chot": "[Diễn tập phân tích và bản thảo 27/12] câu phần mềm của máy có SPSS không bị đòi giải nghĩa chữ IBM",
+   "tep": "tools/viet_tat_ban_nop.py",
+   "cu": "ROC SMS IBM SPSS SAS STATA",
+   "moi": "ROC SMS SPSS SAS STATA",
+   "test": "tests/test_viet_tat_ban_nop_20261226.py::test_cau_phan_mem_may_tu_viet_khong_bi_doi_giai_nghia"
   }
  ]
 }

@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261227-v2-211",
+ "phien_ban": 2,
+ "luc": "2026-12-27T07:07:06Z",
+ "ly_do": "Máy có SPSS thì câu phần mềm do hệ tự viết có «IBM SPSS Statistics», mà chốt chữ viết tắt lại đòi giải nghĩa «IBM», nên cổng G7 dừng ở bài nộp tạp chí đòi giải nghĩa. Máy GitHub không có SPSS nên không thấy; tìm ra khi chạy thử kịch bản cắt ngang tại máy. Xếp IBM vào nhóm tên riêng",
+ "tep": [
+  "tools/viet_tat_ban_nop.py",
+  "tests/test_viet_tat_ban_nop_20261226.py",
+  "config/dot_bien/dien-tap-tinh-toan-ban-thao-20261227.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "pr",
+   "gia_tri": "796"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
