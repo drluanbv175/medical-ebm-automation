@@ -1,0 +1,37 @@
+{
+ "ma": "TD-20261227-v2-226",
+ "phien_ban": 2,
+ "luc": "2026-12-27T13:54:43Z",
+ "ly_do": "Bác sĩ 27/12/2026: điều phối tổng phải thẩm định độc lập bảy bước trước mọi kết luận, khuyến nghị. Thêm phiếu máy kiểm được; gói xác thực chỉ báo sẵn sàng khi xác thực xong là khoá được (luật R-26 có sẵn); phiếu chốt G0-G1 đếm đủ bài đã sàng và ngày tra COMET do bác sĩ ghi. Không đổi cổng, vai ký hay thẩm quyền.",
+ "tep": [
+  ".claude/agents/_HOI-DONG-CONG.md",
+  ".claude/agents/_TU-CHINH-SUA-PROTOCOL.md",
+  ".claude/agents/cau-hoi-nghien-cuu.md",
+  ".claude/agents/dieu-phoi-nghien-cuu.md",
+  ".claude/agents/tham-dinh-dau-ra.md",
+  "config/dot_bien/pii-doi-20261208.json",
+  "config/dot_bien/tham-dinh-ket-luan-20261227.json",
+  "config/phan_cong_cong_cu.json",
+  "tests/test_de_xuat_g0_g1_20261222.py",
+  "tests/test_goi_xac_thuc_tieu_chi_nguoi_20261215.py",
+  "tests/test_pii_doi_khong_phai_sdt_20261208.py",
+  "tests/test_tham_dinh_ket_luan_20261227.py",
+  "tools/de_xuat_g0_g1.py",
+  "tools/g0_tong_hop.py",
+  "tools/goi_xac_thuc.py",
+  "tools/hoi_dong_cong.py",
+  "tools/pii_van_ban.py",
+  "tools/tham_dinh_ket_luan.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "pr",
+   "gia_tri": "drluanbv175/EBM-drluanbv175#1013"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

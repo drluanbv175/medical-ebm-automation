@@ -16,14 +16,18 @@ CÁCH LÀM (chỉ đọc — không ký, không ghi `gate_params`/sổ cái, kh�
   3. Ba chốt TRƯỚC KÝ của `approve_gate.py` chạy chỉ đọc (thứ tự khâu `buoc_dang_mo.khau_truoc_chua_khoa` · cửa vào
      `cua_vao_cong.kiem_thu_muc` · ba trục `nguyen_tac_cong.kiem_ba_truc` với ghi_vet=False — gồm nguyên tắc cổng, sổ
      khoá, CAPA mở, vết kiểm toán): còn lý do ⇒ không trình, vì người xác thực xong vẫn bị từ chối ký.
+  3b. CHUẨN KHOÁ (27/12/2026, luật R-26 «gói ký chỉ trình khi `chuan_khoa.py kiem --truoc-ky` đạt»): chỉ đo khi mọi thứ
+     khác đã sạch. Trước đó công cụ này báo G0 «sẵn sàng xác thực» trong khi chuẩn khoá nói chưa đo đủ, hai công cụ nói
+     ngược nhau. G0, G1 của đề tài mới chưa chốt lần nào thì chưa có nội dung để xác thực từng mục: chủ nhiệm chốt một
+     lần trên phiếu đề xuất (`de_xuat_g0_g1.py`), không trình rời.
   4. Trạng thái gói của từng mục (fail-closed):
        DA_XAC_THUC        bộ chấm báo PASS — người đã xác thực, máy đã đối chiếu (dấu vân tay nếu cổng có).
        SAN_SANG_XAC_THUC  phần máy của cổng xong (kết luận AGENT_XONG_CHO_NGUOI), hội đồng không treo, mọi nhiệm vụ
-                          chỉ bảo đảm bằng đánh giá chéo đã qua, ba chốt trước ký sạch, sổ có phần người ⇒ TRÌNH người
-                          xác thực.
+                          chỉ bảo đảm bằng đánh giá chéo đã qua, ba chốt trước ký sạch, chuẩn khoá đạt, sổ có phần
+                          người ⇒ TRÌNH người xác thực.
        CHUA_SAN_SANG      còn việc máy/agent, chờ cổng trước, hội đồng treo, chất lượng chưa bảo đảm, chốt trước ký còn
-                          lý do (khâu trước chưa khoá, cửa vào lỗi, CAPA/nguyên tắc/vết), bộ chấm chưa phát tiêu chí,
-                          hoặc sổ thiếu mã ⇒ KHÔNG trình, kèm lý do đúng như máy đo.
+                          lý do (khâu trước chưa khoá, cửa vào lỗi, CAPA/nguyên tắc/vết), chưa chốt lần đầu, chuẩn khoá
+                          chưa đạt, bộ chấm chưa phát tiêu chí, hoặc sổ thiếu mã ⇒ KHÔNG trình, kèm lý do như máy đo.
        KHONG_DO_DUOC      bộ chấm/bảng trách nhiệm không chạy được — không bao giờ là «sẵn sàng».
   Chỉ mục SAN_SANG_XAC_THUC được đưa người xác thực; «không đo được» không bao giờ thành «đạt».
 
@@ -185,11 +189,33 @@ def chot_truoc_ky(study: str, gate: str, out_dir: Path) -> List[str]:
     return ly
 
 
+def chot_chuan_khoa(study: str, gate: str, out_dir: Path) -> List[str]:
+    """Xác thực xong có khoá được không: chuẩn khoá như một gói sắp trình (R-26), hoặc cổng còn chưa chốt lần đầu.
+
+    Rỗng ⇒ khoá được. Không đo được ⇒ một lý do (fail-closed)."""
+    try:
+        meta = json.loads((Path(out_dir) / "study_meta.json").read_text(encoding="utf-8"))
+        gp = ((meta.get("gate_params") or {}).get(gate) or {})
+        if gate in ("G0", "G1") and not gp.get("dau_van_tay_chot"):
+            return ["chưa chốt lần đầu: chủ nhiệm chốt câu hỏi và đề cương lõi một lần trên phiếu đề xuất "
+                    "(de_xuat_g0_g1.py), không xác thực rời từng mục"]
+        import chuan_khoa as CK  # noqa: PLC0415
+        import so_khoa as SK  # noqa: PLC0415
+
+        muc_so = (SK.doc_so(Path(out_dir) / "qms").get("cong") or {}).get(gate) or {}
+        kq = CK.danh_gia(study, gate, Path(out_dir), capa_mo=muc_so.get("mo_boi_capa"), truoc_ky=True)
+        if kq["ket"] == CK.DAT:
+            return []
+        return [f"chuẩn khoá {kq['ket']}: {str(x)[:200]}" for x in (kq["do"] + kq["chua_do"])[:8]]
+    except Exception as exc:  # noqa: BLE001
+        return [f"không đo được chuẩn khoá: {type(exc).__name__}: {str(exc)[:120]}"]
+
+
 def lap_goi_cong(study: str, gate: str, out_dir: Path, so: Dict[str, Dict[str, Any]], *,
                  cham: Optional[Any] = None, trach: Optional[Any] = None,
-                 chot: Optional[Any] = None) -> Dict[str, Any]:
-    """Gói xác thực MỘT cổng. `cham`/`trach`/`chot` thay được trong test (mặc định: bộ chấm, bảng trách nhiệm và ba chốt
-    trước ký thật)."""
+                 chot: Optional[Any] = None, chuan: Optional[Any] = None) -> Dict[str, Any]:
+    """Gói xác thực MỘT cổng. `cham`/`trach`/`chot`/`chuan` thay được trong test (mặc định: bộ chấm, bảng trách nhiệm,
+    ba chốt trước ký và chuẩn khoá thật)."""
     import hoi_dong_cong as H  # noqa: PLC0415
 
     cham = cham or H.cham_song
@@ -209,6 +235,8 @@ def lap_goi_cong(study: str, gate: str, out_dir: Path, so: Dict[str, Dict[str, A
                 "muc": []}
     ly_chot = list(chot(study, gate, out_dir))
     xong = phan_may_xong(tn)
+    if xong and not ly_chot and any((rows.get(m) or {}).get("status") != "PASS" for m in ma_human(gate)):
+        ly_chot = list((chuan or chot_chuan_khoa)(study, gate, out_dir))  # phép đo nặng: chỉ chạy khi sắp báo sẵn sàng
     ly_do_cong = ([] if xong else _ly_do_chua_san_sang(tn)) + [f"chốt trước ký: {x}" for x in ly_chot]
     muc: List[Dict[str, Any]] = []
     for ma in ma_human(gate):
