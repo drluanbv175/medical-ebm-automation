@@ -368,6 +368,30 @@
    "cu": "bang_chung=bool(_MOT_SO_RE.fullmatch(d)) or any(",
    "moi": "bang_chung=any(",
    "test": "tests/test_ket_cuc_so_do_20261227.py::test_so_nguyen_van_mot_dau_cham_in_dau_phay"
+  },
+  {
+   "ma": "SD10-CHUA-THAY",
+   "chot": "«chưa thấy khác biệt» không được nhận là thừa nhận kết quả không khác nhau",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "(?:khong|chua)\\s+(?:nhan\\s+|phat\\s+hien\\s+)?thay\\s+",
+   "moi": "(?:zkhong|zchua)\\s+(?:nhan\\s+|phat\\s+hien\\s+)?thay\\s+",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_ket_luan_thua_nhan_khong_khac_biet"
+  },
+  {
+   "ma": "SD10-BIEN-CO-BAT-LOI",
+   "chot": "«không ghi nhận biến cố bất lợi» bị nhận là thừa nhận kết cục chính không khác nhau",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "(?:bien\\s+co|tac\\s+dung\\s+(?:phu|khong)|tai\\s+bien|(?:ca\\s+)?tu\\s+vong))\"",
+   "moi": "(?:zzz))\"",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_ket_luan_thua_nhan_khong_khac_biet"
+  },
+  {
+   "ma": "SD10-NGUON-QUY-TAC",
+   "chot": "quy tắc tính của biến phái sinh lọt vào danh sách nguồn số liệu",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "and not nguon_la_quy_tac_tinh(r.get(\"cong_cu\"))))",
+   "moi": "))",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_nguon_so_lieu_khong_gom_quy_tac_tinh"
   }
  ]
 }

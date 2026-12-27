@@ -217,6 +217,16 @@ def nguon_la_thang_do(nguon: str) -> bool:
     return bool(_THANG_DO.search(unicodedata.normalize("NFC", str(nguon or ""))))
 
 
+#: 27/12/2026 (hai đề tài diễn tập có kết cục là số đo): ô «công cụ» của biến máy tính ra mang QUY TẮC TÍNH («Tính từ
+#: huyết áp tâm thu tháng 6, ngưỡng 140 mmHg»), không phải nguồn đo. Đề cương từng in quy tắc ấy vào câu «Nguồn số liệu»
+#: và câu chọn quần thể từ dữ liệu thường quy; số liệu gốc của biến đã có dòng riêng trong ma trận
+_QUY_TAC_TINH = re.compile(r"^\s*(?:máy\s+)?(?:tự\s+)?tính\s+(?:từ|bằng|theo)\b", re.IGNORECASE)
+
+
+def nguon_la_quy_tac_tinh(nguon: Any) -> bool:
+    return bool(_QUY_TAC_TINH.match(unicodedata.normalize("NFC", str(nguon or ""))))
+
+
 def ma_tran(out_dir: Path, study: str) -> List[Dict[str, str]]:
     """Dòng của ma trận mục tiêu–biến — CHỈ khi ma trận ĐẠT (G3 đã duyệt); vắng/chưa đạt ⇒ []."""
     try:
@@ -624,7 +634,8 @@ def rut(out_dir: Path, study: str, meta: Mapping[str, Any]) -> Dict[str, Tuple[A
     # chí tuân thủ) ở cột công cụ, không phải nguồn đo — «thang liên tục», «thang đo gốc» trong định nghĩa thay thế từng
     # làm luật thang đo bên dưới tưởng đề tài có thang đo/PROM ⇒ G10 để trống công cụ đo (thuần tập, dự báo giả lập)
     cong_cu = list(dict.fromkeys(str(r.get("cong_cu") or "").strip() for r in mt if co_noi_dung(r.get("cong_cu"))
-                                 and r.get("vai_tro") not in VAI_MANG_DINH_NGHIA))
+                                 and r.get("vai_tro") not in VAI_MANG_DINH_NGHIA
+                                 and not nguon_la_quy_tac_tinh(r.get("cong_cu"))))
     if cong_cu:
         dat("data_source", "; ".join(cong_cu) + " (nguồn đo từng biến — ma trận mục tiêu–biến G3)",
             "ma trận mục tiêu–biến G3 (cột công cụ)")

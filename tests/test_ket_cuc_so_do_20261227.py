@@ -540,3 +540,30 @@ def test_cong_g7_goi_phep_soat_hinh(tmp_path, monkeypatch):
     assert "1 hình không vào được bản Word" in G7Q._word_lac_hau(tmp_path, MA, "Bài có chữ")
     monkeypatch.setattr(BN, "hinh_khong_vao_word", lambda *_a: [])
     assert "hình" not in G7Q._word_lac_hau(tmp_path, MA, "Bài có chữ")
+
+
+# ─────────────────────────── lượt trọn vòng thứ hai của thuần tập có kết cục là số đo ───────────────────────
+@pytest.mark.parametrize("cau, nhan", [
+    ("nghiên cứu chưa thấy khác biệt về T-score giữa hai nhóm", True),
+    ("Không thấy mối liên quan giữa phơi nhiễm và kết cục", True),
+    ("chưa nhận thấy sự khác nhau giữa hai nhóm", True),
+    ("Nghiên cứu không ghi nhận khác biệt giữa hai nhóm", True),
+    ("chưa cho thấy hiệu quả của can thiệp", True),
+    ("Tin nhắn cải thiện kiểm soát huyết áp; không ghi nhận biến cố bất lợi nghiêm trọng", False),
+    ("Tin nhắn cải thiện kiểm soát huyết áp và chưa ghi nhận ca tử vong nào", False),
+    ("Tin nhắn cải thiện kiểm soát huyết áp; người bệnh chưa thấy phiền vì tin nhắn", False),
+])
+def test_ket_luan_thua_nhan_khong_khac_biet(cau, nhan):
+    assert bool(G7Q._THUA_NHAN_KHONG_Y_NGHIA.search(G7Q._khong_dau(cau))) is nhan
+
+
+def test_nguon_so_lieu_khong_gom_quy_tac_tinh(tmp_path, monkeypatch):
+    dong = [{"vai_tro": v, "bien": b, "khai_niem": b, "cong_cu": c} for v, b, c in (
+        ("ket_cuc_chinh", "tscore_3nam", "Phiếu kết quả đo mật độ xương"),
+        ("phoi_nhiem", "ppi", "Đơn thuốc cấp phát (mã ATC A02BC)"),
+        ("ket_cuc_phu", "loang_xuong", "Tính từ T-score lần đo thứ hai, ngưỡng −2,5 cố định trước"))]
+    monkeypatch.setattr(QD, "ma_tran", lambda *_a: dong)
+    ra = QD.rut(tmp_path, "ZZ-THU", {"gate_params": {"G1": {"design": "cohort"}}})
+    assert ra["data_source"][0].startswith("Phiếu kết quả đo mật độ xương; Đơn thuốc cấp phát (mã ATC A02BC) (")
+    assert ra["instrument"][0]["source"] == "Phiếu kết quả đo mật độ xương; Đơn thuốc cấp phát (mã ATC A02BC)"
+    assert not QD.nguon_la_quy_tac_tinh("Phiếu nhập trên máy tính bảng")

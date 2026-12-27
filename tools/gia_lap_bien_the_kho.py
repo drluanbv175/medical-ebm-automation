@@ -2103,7 +2103,7 @@ def _thuan_tap_so_do(coh: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str,
             ("1", "T-score cổ xương đùi ở lần đo thứ hai", "ket_cuc_chinh", "tscore_3nam", "lien_tuc", "KC1",
              "Phiếu kết quả đo mật độ xương bằng DXA, cùng máy với lần đo thứ nhất", "§4"),
             ("1", "Dùng thuốc ức chế bơm proton kéo dài", "phoi_nhiem", "ppi_dai_han", "nhi_phan", "PN1",
-             "Đơn thuốc cấp phát", "§4"),
+             "Đơn thuốc cấp phát (mã ATC A02BC)", "§4"),
             ("1", "Dùng thuốc ức chế bơm proton kéo dài", "dinh_nghia_thay_the", "so_thang_ppi", "lien_tuc", "PN2",
              "Thời lượng dùng PPI ở thang liên tục (tháng), hiệu ứng trên mỗi 1 SD — thang đo gốc thay cho ngưỡng ≥ 12 "
              "tháng (Altman & Royston 2006, PMID 16675816)", "§9"),
@@ -2113,9 +2113,10 @@ def _thuan_tap_so_do(coh: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str,
              "Phiếu kết quả đo mật độ xương bằng DXA", "§5"),
             ("1", "Tuổi", "hiep_bien", "tuoi", "lien_tuc", "HB2", "Hồ sơ", "§5"),
             ("1", "Giới", "hiep_bien", "gioi", "nhi_phan", "HB3", "Hồ sơ", "§5"),
-            ("1", "Corticoid toàn thân", "hiep_bien", "corticoid", "nhi_phan", "HB4", "Đơn thuốc", "§5"),
-            ("1", "Thuốc điều trị loãng xương", "hiep_bien", "thuoc_loang_xuong", "nhi_phan", "HB5", "Đơn thuốc",
-             "§5")]}
+            ("1", "Corticoid toàn thân", "hiep_bien", "corticoid", "nhi_phan", "HB4",
+             "Đơn thuốc cấp phát (mã ATC H02AB)", "§5"),
+            ("1", "Thuốc điều trị loãng xương", "hiep_bien", "thuoc_loang_xuong", "nhi_phan", "HB5",
+             "Đơn thuốc cấp phát (mã ATC M05B)", "§5")]}
     g0, g1, g3 = ct["pi"]["G0"], ct["pi"]["G1"], ct["pi"]["G3"]
     ket_cuc = "T-score cổ xương đùi ở lần đo thứ hai"
     do_kc = "T-score cổ xương đùi đo bằng hấp thụ tia X năng lượng kép (DXA), cùng máy với lần đo thứ nhất"
