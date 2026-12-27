@@ -81,7 +81,9 @@ AGENTS = BASE / ".claude" / "agents"
 DIEU_PHOI_CHUNG_CU = "dieu-phoi-chung-cu"
 CHUC_NANG_CHUNG_CU = {"F-01": ("lap-luot",), "F-02": ("cho-giao",), "F-03": ("ghi-ket-qua",),
                       "F-04": ("lap-kiem", "cham-kiem"), "F-05": ("dong-luot",)}
-AGENT_CHUNG_CU = ("ke-don-an-toan", "cap-nhat-guideline", "trich-xuat-y-van", "huong-dan-lam-sang", "tham-dinh-dau-ra")
+# 27/12/2026 — phòng «Các bảng nói cùng một điều» gộp vào phòng Thẩm định: `tham-dinh-grade-nnt` nhận phiếu thay
+# `huong-dan-lam-sang` (vai này còn là sổ tay nghề của phòng Thẩm định).
+AGENT_CHUNG_CU = ("ke-don-an-toan", "cap-nhat-guideline", "trich-xuat-y-van", "tham-dinh-grade-nnt", "tham-dinh-dau-ra")
 KHOI_DAY_CHUNG_CU = "<!-- DIEU-PHOI-CHUNG-CU:BAT-DAU"
 VAI_HOI_DONG = frozenset({HD.GIAM_KHAO, HD.PHAN_BIEN, HD.TRONG_TAI, "dieu-phoi-nghien-cuu"}
                          | {HD.dieu_phoi_cong(g) for g in HD.CONG})

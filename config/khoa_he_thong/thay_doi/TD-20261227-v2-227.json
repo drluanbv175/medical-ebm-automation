@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261227-v2-227",
+ "phien_ban": 2,
+ "luc": "2026-12-27T13:56:42Z",
+ "ly_do": "Bác sĩ 27/12/2026 cho gộp các phòng của hệ chứng cứ, mỗi phòng một agent: phòng Thẩm định (tham-dinh-grade-nnt) nhận luôn việc đối chiếu các bảng ghi khác nhau thay huong-dan-lam-sang; thước đo E2 và phép thử đổi theo đúng phân công mới",
+ "tep": [
+  ".claude/agents/tham-dinh-grade-nnt.md",
+  "tools/tieu_chuan_hoan_thien.py",
+  "tests/test_tieu_chuan_hoan_thien_20261010.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "pr",
+   "gia_tri": "EBM-drluanbv175#1014"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
