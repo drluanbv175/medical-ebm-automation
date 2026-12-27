@@ -1,0 +1,37 @@
+{
+ "ma": "TD-20261227-v2-222",
+ "phien_ban": 2,
+ "luc": "2026-12-27T12:15:57Z",
+ "ly_do": "«Hiệu chuẩn hoá» là cách gọi sai của standardized mean difference ở bảng, hình, câu chữ và tài liệu agent. Nay gọi là hiệu số trung bình chuẩn hoá (SMD) ở mọi nơi; ba agent chủ nhắc tên khung mới, sổ phân công công cụ có khung này",
+ "tep": [
+  "tools/mo_hinh_diem_xu_huong.py",
+  "tools/bang_hinh_ban_nop.py",
+  "tools/bieu_do_hoi_quy.py",
+  "tools/gia_dinh_mo_hinh.py",
+  "tools/hinh_g6.py",
+  "tools/phan_tich_thiet_ke_dac_thu.py",
+  "tools/run_g6_auto.py",
+  "tests/test_diem_xu_huong_g6_20261206.py",
+  "tests/test_hinh_dung_noi_dung_20261225.py",
+  ".claude/agents/phan-tich-thong-ke.md",
+  ".claude/agents/thiet-ke-nghien-cuu.md",
+  ".claude/agents/viet-ban-thao.md",
+  "config/phan_cong_cong_cu.json",
+  "runtime/manifests/agent_source_manifest.csv"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "aab150c887461ce0cfe39ca72616457cfa0ed50e"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "e2e8b15fe747644d3708aa27c42b47378b45a45c"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
