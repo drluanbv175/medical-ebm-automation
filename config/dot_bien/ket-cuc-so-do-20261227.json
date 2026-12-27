@@ -888,6 +888,14 @@
    "cu": "    return \"\\n\".join(dict.fromkeys(\n        f\"- `{r.get('bien')}`",
    "moi": "    return \"\\n\".join(list(\n        f\"- `{r.get('bien')}`",
    "test": "tests/test_bai_song_con_nguy_co_khong_ty_le_20261227.py::test_can_thiep_cua_thu_nghiem_noi_cach_xep_nhom"
+  },
+  {
+   "ma": "SD12-GIOI-TONG-QUAN",
+   "chot": "câu tổng quan của kịch bản duy trì thuốc hạ áp không nói nghiên cứu trước đã xét giới tính tới mức nào",
+   "tep": "tools/gia_lap_gioi_tinh.py",
+   "cu": "        \"nghien_cuu_truoc\": \"Các nghiên cứu được gộp đều báo cáo mức tuân thủ theo giới tính, nhưng tác giả kết luận \"\n",
+   "moi": "        \"nghien_cuu_truoc\": \"Tổng quan vừa dẫn kết luận \"\n",
+   "test": "tests/test_sager_2016_20261226.py::test_loi_khai_cua_moi_chu_de_du_hai_muc_tong_quan"
   }
  ]
 }

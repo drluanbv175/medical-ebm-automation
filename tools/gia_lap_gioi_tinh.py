@@ -35,7 +35,8 @@ CHU_DE: Dict[str, Dict[str, str]] = {
     "duy_tri_thuoc_ha_ap": {
         "khac_biet_da_biet": "Phân tích gộp 82 nghiên cứu quan sát chưa thấy nam và nữ khác nhau về tuân thủ thuốc hạ "
                              "áp (tỷ số chênh 1,04; KTC 95% 1,00–1,09) (Biffi 2020, PMID 32641331)",
-        "nghien_cuu_truoc": "Tổng quan vừa dẫn kết luận chưa đủ bằng chứng dứt khoát về khác biệt giữa nam và nữ",
+        "nghien_cuu_truoc": "Các nghiên cứu được gộp đều báo cáo mức tuân thủ theo giới tính, nhưng tác giả kết luận "
+                            "chưa đủ bằng chứng dứt khoát về khác biệt giữa nam và nữ",
         "du_kien": "Đề tài chưa có căn cứ để dự kiến hiệu quả của can thiệp khác nhau giữa nam và nữ",
         "ly_do_loai_co_thai": LOAI_CO_THAI},
     "gio_uong_thuoc": {
