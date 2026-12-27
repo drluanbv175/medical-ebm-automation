@@ -2664,6 +2664,46 @@ def kiem_ket_cuc_phu_sap(ds: Sequence[Any], hd: Any, bien_khai: Iterable[str],
     return loi
 
 
+#: Thước đo tương đối mà dòng «Kết cục phụ» của SAP §2 hứa → kiểu kết cục của đặc tả G6 tính ra đúng thước đo đó.
+#: «tỷ số nguy cơ tức thời» là HR, không phải RR.
+_THUOC_DO_PHU = (
+    ("tỷ số nguy cơ (RR)", re.compile(r"\b(?:RR|PR)\b|tỷ số nguy cơ(?! tức thời)|tỷ số (?:tỷ lệ )?hiện mắc"),
+     ("poisson_pr",)),
+    ("tỷ số chênh (OR)", re.compile(r"\bOR\b|tỷ số chênh"), ("binary", "auto")),
+)
+
+
+def thuoc_do_phu(dong_sap: Any) -> Tuple[str, Tuple[str, ...]]:
+    """(tên thước đo, các `outcome_type` tính ra nó) mà phần «phân tích:» của một dòng kết cục phụ gọi tên; không gọi
+    tên thước đo tương đối nào, hoặc gọi hai thước đo ⇒ ("", ())."""
+    cach = unicodedata.normalize("NFC", str(dong_sap or "")).partition("phân tích:")[2]
+    co = [(ten, loai) for ten, bt, loai in _THUOC_DO_PHU if bt.search(cach)]
+    return co[0] if len(co) == 1 else ("", ())
+
+
+def kiem_thuoc_do_phu_sap(ds: Sequence[Any], hd: Any, bien_khai: Iterable[str]) -> List[str]:
+    """LỖI khi SAP §2 hứa một thước đo cho kết cục phụ mà đặc tả G6 tính thước đo khác (27/12/2026).
+
+    Thử nghiệm diễn tập khoá SAP «tỷ số nguy cơ» cho tỷ lệ đạt đích, đặc tả chạy hồi quy logistic nên bài báo OR 1,75
+    trong khi 47,5% so với 34,1% là RR khoảng 1,4; không cổng nào thấy. Kết cục phụ không có phân tích nào thì
+    `kiem_ket_cuc_phu_sap` đã báo."""
+    khai = {str(b).lower() for b in bien_khai}
+    loi: List[str] = []
+    for d in dong_ket_cuc_phu(hd):
+        ten, loai = thuoc_do_phu(d)
+        if not ten:
+            continue
+        for bien in (b for b in ket_cuc_phu_bien(d) if b in khai):
+            kieu = [str(ts.get("outcome_type") or "auto") for pt in ds if isinstance(pt, dict)
+                    and isinstance(ts := pt.get("tham_so"), dict) and str(ts.get("outcome") or "").lower() == bien
+                    and not ts.get("loai_dac_thu")]
+            if kieu and not set(kieu) & set(loai):
+                loi.append(f"SAP §2 hứa {ten} cho kết cục phụ «{bien}» nhưng đặc tả G6 tính bằng outcome_type "
+                           f"«{', '.join(dict.fromkeys(kieu))}» — đổi thành {' hoặc '.join(loai)} để ra đúng thước "
+                           "đo đã khoá, hoặc sửa SAP bằng bản sửa đổi có lý do")
+    return loi
+
+
 #: nhãn SAP mang danh sách biến tổn hại phải báo (`run_g4_auto._them_bien_ton_hai` ghi từ ma trận mục tiêu–biến)
 _NHAN_TON_HAI = ((15, "Biến tổn hại theo dõi"), (3, "Biến tổn hại (báo riêng, không thuộc đặc điểm mẫu)"))
 

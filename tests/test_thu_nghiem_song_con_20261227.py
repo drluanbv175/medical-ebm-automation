@@ -79,5 +79,5 @@ def test_ket_cuc_phu_co_phan_tich_khi_phan_tich_chinh_la_cox(kb):
     ra = TV.TronVong._dac_ta_ket_cuc_phu(ts, [{**chinh, "tham_so": ts}], dong, kb["bien_so"])
     assert [(x["id"], x["vai"], x["sap_neo"]) for x in ra] == [
         ("KP_kiem_soat_t12", "phu", "Tỷ lệ kiểm soát huyết áp tại tháng 12")]
-    assert ra[0]["tham_so"] == {"outcome": "kiem_soat_t12", "outcome_type": "binary", "group": "nhom",
+    assert ra[0]["tham_so"] == {"outcome": "kiem_soat_t12", "outcome_type": "poisson_pr", "group": "nhom",
                                 "covariates": ["tuoi", "gioi"], "hiep_bien_phan_loai": ["gioi"], "n_imputations": 20}

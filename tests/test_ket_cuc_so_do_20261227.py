@@ -43,6 +43,7 @@ import du_bao_sai_lech as DBSL  # noqa: E402
 import g4_quality_gate as G4Q  # noqa: E402
 import g7_quality_gate as G7Q  # noqa: E402
 import gia_lap_tron_vong as TV  # noqa: E402
+import hop_dong_sap as HD  # noqa: E402
 import kiem_chuan_de_cuong_theo_muc as K17  # noqa: E402
 import kiem_gia_lap_16 as K16  # noqa: E402
 import md2docx_vn as MD  # noqa: E402
@@ -569,3 +570,56 @@ def test_nguon_so_lieu_khong_gom_quy_tac_tinh(tmp_path, monkeypatch):
     assert ra["data_source"][0].startswith("Phiếu kết quả đo mật độ xương; Đơn thuốc cấp phát (mã ATC A02BC) (")
     assert ra["instrument"][0]["source"] == "Phiếu kết quả đo mật độ xương; Đơn thuốc cấp phát (mã ATC A02BC)"
     assert not QD.nguon_la_quy_tac_tinh("Phiếu nhập trên máy tính bảng")
+
+
+# ─────────────────────────── kết cục phụ: SAP hứa thước đo nào thì tính thước đo đó ───────────────────────
+def _dong_phu(cach):
+    return f"- **Kết cục phụ 1:** Tỷ lệ đạt đích — biến `dat_dich`; phân tích: {cach}; diễn giải thăm dò"
+
+
+@pytest.mark.parametrize("cach, ten", [
+    ("tỷ lệ từng nhóm, hiệu số nguy cơ thô và tỷ số nguy cơ (RR) kèm KTC 95%", "tỷ số nguy cơ (RR)"),
+    ("hồi quy logistic đa biến, OR hiệu chỉnh kèm KTC 95%", "tỷ số chênh (OR)"),
+    ("đường Kaplan–Meier, tỷ số nguy cơ tức thời kèm KTC 95%", ""),
+    ("RR, hoặc OR khi mô hình Poisson không hội tụ", ""),
+    ("trung bình từng nhóm, hiệu số trung bình kèm KTC 95%", ""),
+])
+def test_doc_thuoc_do_ket_cuc_phu_cua_sap(cach, ten):
+    assert HD.thuoc_do_phu(_dong_phu(cach))[0] == ten
+
+
+@pytest.mark.parametrize("cach, kieu, loi", [
+    ("tỷ số nguy cơ (RR) kèm KTC 95%", "binary", True),
+    ("tỷ số nguy cơ (RR) kèm KTC 95%", None, True),
+    ("tỷ số nguy cơ (RR) kèm KTC 95%", "poisson_pr", False),
+    ("tỷ số chênh (OR) kèm KTC 95%", "poisson_pr", True),
+    ("tỷ số chênh (OR) kèm KTC 95%", "binary", False),
+    ("tỷ lệ từng nhóm", "binary", False),
+])
+def test_dac_ta_phai_tinh_dung_thuoc_do_sap_da_hua(cach, kieu, loi):
+    hd = {"noi_dung": {"muc": {"2": {"tieu_de": "KẾT CỤC", "dong": [_dong_phu(cach)]}}}}
+    ds = [{"id": "KP", "vai": "phu", "tham_so": {"outcome": "dat_dich", "group": "nhom",
+                                                 **({"outcome_type": kieu} if kieu else {})}}]
+    assert bool(HD.kiem_thuoc_do_phu_sap(ds, hd, ["dat_dich", "nhom"])) is loi
+
+
+def test_khuon_sap_va_bo_dung_dac_ta_cung_thuoc_do():
+    """Câu khuôn của SAP, luật đọc và bộ dựng đặc tả phải khớp nhau ở cả hai loại thiết kế."""
+    dc = {"ten": "Tỷ lệ đạt đích", "bien": [("dat_dich", "nhi_phan")], "trang_thai": "co", "cach": "", "ly_do": ""}
+    bs = {"bo_bien": [(b,) for b in ("dat_dich", "ha", "nhom")],
+          "ma_tran": [("1", "đạt đích", "ket_cuc_phu", "dat_dich", "nhi_phan")]}
+    for tk, chu, kieu in (("rct", "RR hiệu chỉnh cùng hiệp biến", "poisson_pr"),
+                          ("cohort", "RR hiệu chỉnh cùng hiệp biến", "poisson_pr"),
+                          ("case_control", "OR hiệu chỉnh cùng hiệp biến", "binary")):
+        dong = "- **Kết cục phụ 1:** " + G4._dong_ket_cuc_phu("Tỷ lệ đạt đích", dc, tk, False)
+        assert chu in dong and ("hiệu số nguy cơ" in dong) is (tk != "case_control"), dong
+        ra = TV.TronVong._dac_ta_ket_cuc_phu({"outcome": "ha", "group": "nhom"}, [], dong, bs)
+        assert [x["tham_so"]["outcome_type"] for x in ra] == [kieu]
+
+
+def test_kiem_dac_ta_goi_luat_thuoc_do_ket_cuc_phu():
+    import ast  # noqa: PLC0415
+
+    goi = {n.func.attr for n in ast.walk(ast.parse((ROOT / "tools" / "chay_sap_g6.py").read_text(encoding="utf-8")))
+           if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)}
+    assert "kiem_thuoc_do_phu_sap" in goi

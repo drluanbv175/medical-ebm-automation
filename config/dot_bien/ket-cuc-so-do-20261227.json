@@ -392,6 +392,54 @@
    "cu": "and not nguon_la_quy_tac_tinh(r.get(\"cong_cu\"))))",
    "moi": "))",
    "test": "tests/test_ket_cuc_so_do_20261227.py::test_nguon_so_lieu_khong_gom_quy_tac_tinh"
+  },
+  {
+   "ma": "SD11-HR-LA-RR",
+   "chot": "«tỷ số nguy cơ tức thời» bị đọc thành tỷ số nguy cơ",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "|tỷ số nguy cơ(?! tức thời)|",
+   "moi": "|tỷ số nguy cơ|",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_doc_thuoc_do_ket_cuc_phu_cua_sap"
+  },
+  {
+   "ma": "SD11-HAI-THUOC-DO",
+   "chot": "dòng gọi hai thước đo vẫn bị coi là hứa thước đo đầu",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "return co[0] if len(co) == 1 else (\"\", ())",
+   "moi": "return co[0] if co else (\"\", ())",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_doc_thuoc_do_ket_cuc_phu_cua_sap"
+  },
+  {
+   "ma": "SD11-KHOP-THUOC-DO",
+   "chot": "đặc tả tính thước đo khác lời SAP mà không báo",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "if kieu and not set(kieu) & set(loai):",
+   "moi": "if False:",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_dac_ta_phai_tinh_dung_thuoc_do_sap_da_hua"
+  },
+  {
+   "ma": "SD11-NOI-DAY",
+   "chot": "bộ kiểm đặc tả G6 không gọi luật khớp thước đo",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        loi += HD.kiem_thuoc_do_phu_sap(ds, hd_so, bien_dt)\n",
+   "moi": "        pass\n",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_kiem_dac_ta_goi_luat_thuoc_do_ket_cuc_phu"
+  },
+  {
+   "ma": "SD11-BO-DUNG",
+   "chot": "bộ dựng đặc tả chạy logistic khi SAP hứa RR",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "loai = next(iter(HD.thuoc_do_phu(dong)[1]), loai)",
+   "moi": "loai = str(loai)",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_khuon_sap_va_bo_dung_dac_ta_cung_thuoc_do"
+  },
+  {
+   "ma": "SD11-BENH-CHUNG",
+   "chot": "khuôn SAP bệnh–chứng hứa tỷ số nguy cơ",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "if design_code == \"case_control\" and o == 0 else {}",
+   "moi": "if False else {}",
+   "test": "tests/test_ket_cuc_so_do_20261227.py::test_khuon_sap_va_bo_dung_dac_ta_cung_thuoc_do"
   }
  ]
 }

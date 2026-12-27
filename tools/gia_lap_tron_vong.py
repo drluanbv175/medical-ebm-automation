@@ -3156,6 +3156,8 @@ class TronVong:
                 loai = cls._LOAI_KC_PHU.get(kieu.get(bien, ""))
                 if bien not in khai or loai is None:
                     continue
+                if loai == "binary":  # SAP §2 hứa RR thì chạy Poisson phương sai vững, hứa OR thì logistic
+                    loai = next(iter(HD.thuoc_do_phu(dong)[1]), loai)
                 ra.append({"id": f"KP_{bien}", "vai": "phu", "sap_muc": "§2", "sap_neo": ten, "mo_ta": ten,
                            "tham_so": {"outcome": bien, "outcome_type": loai,
                                        **{k: ts_chinh[k] for k in mang if ts_chinh.get(k)}}})

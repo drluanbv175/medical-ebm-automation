@@ -1460,15 +1460,18 @@ def _dong_bo_chung_chi(sap: str) -> str:
     return sap.replace("║ KQ chính  : [CẦN BÁC SĨ ĐIỀN — từ SAP §2]                 ║", f"║ KQ chính  : {kc} ║", 1)
 
 
-#: Cách phân tích một kết cục phụ theo kiểu biến của ma trận G3 — (đề tài so sánh nhóm, đề tài mô tả)
+#: Cách phân tích một kết cục phụ theo kiểu biến của ma trận G3 — (đề tài so sánh nhóm, đề tài mô tả). Thước đo gọi tên
+#: ở đây là thước đo đặc tả G6 phải tính (`hop_dong_sap.kiem_thuoc_do_phu_sap`)
 _CACH_PHU = {
-    "nhi_phan": ("tỷ lệ từng nhóm, tỷ số nguy cơ và hiệu số tỷ lệ kèm KTC 95%", "tỷ lệ kèm KTC 95%"),
+    "nhi_phan": ("tỷ lệ từng nhóm, hiệu số nguy cơ thô và tỷ số nguy cơ (RR) kèm KTC 95%, RR", "tỷ lệ kèm KTC 95%"),
     "lien_tuc": ("trung bình từng nhóm, hiệu số trung bình kèm KTC 95%", "trung bình (độ lệch chuẩn) hoặc trung vị (tứ "
                  "phân vị)"),
     "dem": ("tần suất từng nhóm, tỷ số tỷ suất kèm KTC 95%", "trung vị (tứ phân vị)"),
     "thoi_gian_den_su_kien": ("đường Kaplan–Meier, tỷ số hazard kèm KTC 95%", "đường Kaplan–Meier"),
 }
 _CACH_PHU_KHAC = ("phân bố theo mức ở từng nhóm", "phân bố theo mức kèm tỷ lệ")
+#: bệnh–chứng không ước lượng được nguy cơ nên không có RR, hiệu số nguy cơ
+_CACH_PHU_BENH_CHUNG = {"nhi_phan": "tỷ lệ từng nhóm, tỷ số chênh (OR) kèm KTC 95%, OR"}
 
 
 def _dong_ket_cuc_phu(ten: str, dc, design_code, bien_the: bool) -> str:
@@ -1485,11 +1488,12 @@ def _dong_ket_cuc_phu(ten: str, dc, design_code, bien_the: bool) -> str:
     cach = dc["cach"]
     if not cach:
         o = 0 if design_code in ("rct", "cohort", "case_control") and not bien_the else 1
-        cach = "; ".join(dict.fromkeys(_CACH_PHU.get(k, _CACH_PHU_KHAC)[o] for _, k in dc["bien"]))
+        rieng = _CACH_PHU_BENH_CHUNG if design_code == "case_control" and o == 0 else {}
+        cach = "; ".join(dict.fromkeys(rieng.get(k) or _CACH_PHU.get(k, _CACH_PHU_KHAC)[o] for _, k in dc["bien"]))
         if bien_the:
             cach += ", theo khung phân tích của §4"
         elif o == 0:
-            cach += ", hiệu chỉnh cùng hiệp biến với phân tích chính"
+            cach += (" " if cach.endswith((" RR", " OR")) else ", ") + "hiệu chỉnh cùng hiệp biến với phân tích chính"
     return f"{ten}" + (f" — biến {', '.join(thieu)}" if thieu else "") + f"; phân tích: {cach}; diễn giải thăm dò"
 
 

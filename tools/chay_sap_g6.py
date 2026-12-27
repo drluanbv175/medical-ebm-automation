@@ -973,6 +973,7 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None, xet_neo: bool
 
         bien_dt = _bien_da_khai(d)
         loi += HD.kiem_ket_cuc_phu_sap(ds, hd_so, bien_dt, MT.bien_ngoai_bang1(d, bien_dt))
+        loi += HD.kiem_thuoc_do_phu_sap(ds, hd_so, bien_dt)
         loi += HD.kiem_ton_hai_sap(ds, hd_so, bien_dt)
         loi_hb, canh_hb = HD.kiem_hiep_bien_sap(ds, hd_so)
         loi += loi_hb
