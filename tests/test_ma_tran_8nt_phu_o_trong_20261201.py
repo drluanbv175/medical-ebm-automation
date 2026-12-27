@@ -64,7 +64,8 @@ def test_ton_10_bat_sdt_khong_in_gia_tri(tmp_path):
 
 
 @pytest.mark.parametrize("dinh_vi", ["doi:10.1108/EJM-02-2019-0189", "https://doi.org/10.1108/EJM-02-2019-0189",
-                                     "PMID: 0912345678", "ISBN 0-912-345-678"])
+                                     "PMID: 0912345678", "ISBN 0-912-345-678",
+                                     "sha256 a0912345678b" + "c1" * 26])
 def test_ton_10_dinh_vi_thu_muc_khong_phai_so_dien_thoai(tmp_path, dinh_vi):
     # 01/12/2026: DOI ở ngưỡng PLS-SEM của kế hoạch phân tích bị nhận là SĐT (lane gia-lap cross_sectional_pls_sem)
     md = DE_CUONG.replace("Hồi quy logistic thứ tự.",

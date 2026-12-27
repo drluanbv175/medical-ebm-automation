@@ -171,8 +171,8 @@ def test_vet_bam_hex_khong_bi_nhan_nham_la_so_can_cuoc(repo):
     """Lỗi thật 30/11/2026: bam_ban_ghi ngẫu nhiên chứa 12 chữ số liền ⇒ bị chặn như số căn cước."""
     q = qd(repo)
     assert len(BAM_12_SO) == 64
-    import pii_van_ban as PII  # fixture phải tái hiện lỗi: chuỗi thô bị bộ dò nhận là số căn cước
-    assert PII.quet_pii_van_ban(BAM_12_SO, che_do=PII.HO_SO)
+    import pii_van_ban as PII  # fixture phải tái hiện lỗi: mẫu thô khớp ngay giữa mã băm, chỉ bước che mới cứu được
+    assert dict(PII._MAU_HINH[PII.HO_SO])["số căn cước"].search(BAM_12_SO)
     V.ghi_su_kien(q, "GHI_CHU", "DE_TAI", TN, f"đối chiếu băm {BAM_12_SO}", {"bam_ban_ghi": BAM_12_SO})
     assert V.kiem_chuoi(q)[0]
     # nhưng số căn cước thật vẫn bị bắt, kể cả khi nằm cạnh một băm và trong trường mang tên «bam»

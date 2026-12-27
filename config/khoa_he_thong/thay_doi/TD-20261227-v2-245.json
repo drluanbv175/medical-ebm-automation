@@ -1,0 +1,35 @@
+{
+ "ma": "TD-20261227-v2-245",
+ "phien_ban": 2,
+ "luc": "2026-12-27T17:46:59Z",
+ "ly_do": "Bộ dò số định danh dùng chung bỏ qua mã băm. 15,2% mã SHA-256 có dãy chữ số giống căn cước hoặc số điện thoại, nên phiếu thẩm định mang dấu băm của gói bị từ chối oan và gói không trình được; biên bản hội đồng, tổng hợp và hồ sơ G0, đề cương, sổ trạng thái cũng có thể bị chặn oan như vậy. Số định danh đứng cạnh mã băm vẫn bị bắt. Bỏ bản vá riêng ở qms_chung. Không đổi cổng, vai ký hay tiêu chí.",
+ "tep": [
+  "config/dot_bien/pii-doi-20261208.json",
+  "config/dot_bien/tham-dinh-ket-luan-20261227.json",
+  "config/dot_bien_thoi_gian.json",
+  "tests/test_ma_tran_8nt_phu_o_trong_20261201.py",
+  "tests/test_qms_he_chat_luong_20261130.py",
+  "tests/test_tham_dinh_ket_luan_20261227.py",
+  "tools/clinical_checkpoint.py",
+  "tools/g0_tong_hop.py",
+  "tools/hoi_dong_cong.py",
+  "tools/pii_van_ban.py",
+  "tools/qms_chung.py",
+  "tools/run_g0_auto.py",
+  "tools/so_khoa.py",
+  "tools/tam_nguyen_tac_de_cuong.py",
+  "config/dot_bien/pii-ma-bam-20261228.json",
+  "tests/test_pii_ma_bam_20261228.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "pr",
+   "gia_tri": "drluanbv175/EBM-drluanbv175#1013"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

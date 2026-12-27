@@ -48,6 +48,13 @@ _TIEN_TO_HOC_THUAT = re.compile(r"(?:pmid|pmcid|nct|doi|isbn|issn|irb|ethics|hđ
 # trước khi quét; số điện thoại/email/căn cước đứng CẠNH DOI (cách bằng khoảng trắng/dấu chấm phẩy) vẫn bị bắt.
 _DOI = re.compile(r"(?<![\d.])10\.\d{4,9}/[-._;()/:A-Za-z0-9]+")
 
+# 28/12/2026 (thử nút «Xác thực thông qua» bằng công cụ thật): MÃ BĂM KHÔNG PHẢI PII. Mẫu căn cước và số điện thoại chỉ
+# xét chữ số hai bên nên khớp ngay giữa mã băm: đo 200.000 mã SHA-256, 15,2% dính. Phiếu thẩm định bảy bước mang dấu băm
+# của gói ⇒ cứ bảy gói thì một gói không trình được, và kẹt luôn vì dấu chỉ đổi khi hồ sơ đổi. Lỗi này từng vá riêng ở
+# nhiều nơi (co_nhan 21/11, qms_chung 30/11, verify_exports_integrity 04/12); nay chính bộ dò chung biết mã băm. Che từ
+# hex chữ thường ≥ 16 ký tự CÓ chữ a–f. Không che số thuần chữ số, không che «cccd» viết liền số.
+_MA_BAM = re.compile(r"(?<![^\W_])(?!cccd\d)(?=\d*[a-f])[0-9a-f]{16,}(?![^\W_])")
+
 # Số tiền (kinh phí «150000000 đồng») không phải số căn cước.
 _HAU_TO_TIEN = re.compile(r"\s*(?:đ\b|đồng|vnđ|vnd|usd|\$)", re.IGNORECASE)
 
@@ -122,10 +129,12 @@ def _van_ban(v: Any) -> str:
     return chu_sach(str(v))
 
 
-def che_doi(van_ban: str) -> str:
-    """Che mọi DOI bằng «x» trước khi dò mẫu số (xem `_DOI`); số điện thoại, căn cước đứng cạnh DOI vẫn còn nguyên. Nơi
-    nào tự dò bằng `clinical_checkpoint._PII_PATTERNS` trên văn bản có trích dẫn thì gọi hàm này trước."""
-    return _DOI.sub(lambda m: "x" * len(m.group(0)), van_ban)
+def che_ma_may(van_ban: str) -> str:
+    """Che mọi DOI và mã băm bằng «x» trước khi dò mẫu số (xem `_DOI`, `_MA_BAM`); số điện thoại, căn cước đứng cạnh vẫn
+    còn nguyên. Nơi nào tự dò mẫu số trên văn bản do máy hoặc agent viết thì gọi hàm này trước."""
+    for mau in (_DOI, _MA_BAM):
+        van_ban = mau.sub(lambda m: "x" * len(m.group(0)), van_ban)
+    return van_ban
 
 
 def quet_pii_van_ban(van_ban: Any, *, che_do: str = CHAT, mien: Iterable[str] = ()) -> List[PhatHienPII]:
@@ -136,7 +145,7 @@ def quet_pii_van_ban(van_ban: Any, *, che_do: str = CHAT, mien: Iterable[str] = 
     vb = _van_ban(van_ban)
     if not vb.strip():
         return []
-    vb = che_doi(vb)
+    vb = che_ma_may(vb)
     mien_set = {chu_sach(m).strip() for m in mien if str(m or "").strip()}
     ra: List[PhatHienPII] = []
     da_thay: set = set()

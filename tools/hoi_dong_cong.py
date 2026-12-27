@@ -636,7 +636,7 @@ def _tim_tep(duong: str, out_dir: Path, repo_root: Path) -> Optional[Path]:
 def _quet_pii(nhan: str, van_ban: Any, loi: List[str]) -> None:
     if not isinstance(van_ban, str):
         return
-    van_ban = PII.che_doi(van_ban)  # biên bản dẫn nguồn bằng DOI: hậu tố DOI không phải số điện thoại hay căn cước
+    van_ban = PII.che_ma_may(van_ban)  # DOI và mã băm không phải số điện thoại hay căn cước
     for ten, mau in CC._PII_PATTERNS:
         if mau.search(van_ban):
             loi.append(f"{nhan}: có mẫu định danh ({ten}) — biên bản KHÔNG được chứa PII")

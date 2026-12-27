@@ -109,7 +109,7 @@
    "ma": "TDKL-DOI-HOI-DONG",
    "chot": "[thẩm định bảy bước 27/12] biên bản hội đồng lại bắt oan DOI là số điện thoại ⇒ đỏ",
    "tep": "tools/hoi_dong_cong.py",
-   "cu": "van_ban = PII.che_doi(van_ban)",
+   "cu": "van_ban = PII.che_ma_may(van_ban)",
    "moi": "pass",
    "test": "tests/test_pii_doi_khong_phai_sdt_20261208.py"
   },
@@ -117,7 +117,7 @@
    "ma": "TDKL-DOI-G0",
    "chot": "[thẩm định bảy bước 27/12] bản tổng hợp G0 lại bắt oan DOI là số điện thoại ⇒ đỏ",
    "tep": "tools/g0_tong_hop.py",
-   "cu": "van = PII.che_doi(van)",
+   "cu": "van = PII.che_ma_may(van)",
    "moi": "pass",
    "test": "tests/test_pii_doi_khong_phai_sdt_20261208.py"
   },
@@ -125,7 +125,7 @@
    "ma": "TDKL-DOI-CHE-HET",
    "chot": "[thẩm định bảy bước 27/12] che cả văn bản nên sót số điện thoại thật ⇒ đỏ",
    "tep": "tools/pii_van_ban.py",
-   "cu": "return _DOI.sub(lambda m: \"x\" * len(m.group(0)), van_ban)",
+   "cu": "van_ban = mau.sub(lambda m: \"x\" * len(m.group(0)), van_ban)",
    "moi": "return \"x\" * len(van_ban)",
    "test": "tests/test_pii_doi_khong_phai_sdt_20261208.py"
   },

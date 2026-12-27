@@ -170,6 +170,18 @@ def test_cat_roi_doc_lai_dung_doi_tuong_va_dau(tmp_path, monkeypatch):
     assert T.hieu_luc("thu", "goi_xac_thuc", dau="a" * 16) == (None, ["phiếu bị sửa sau khi cất"])
 
 
+@pytest.mark.parametrize("so", ["0123" + "45678901", "123456789", "0912" + "345678"])
+def test_dau_bam_co_day_so_van_cat_duoc_phieu(tmp_path, monkeypatch, so):
+    """Khoảng 15% dấu băm có dãy số giống căn cước; phiếu của gói ấy phải cất được, còn số định danh thật thì không."""
+    monkeypatch.setattr(T, "noi_cat", lambda study: tmp_path / "tham_dinh")
+    p = _phieu()
+    p["doi_tuong"] = {"loai": "goi_xac_thuc", "ma": "thu", "dau": ("a" + so + "bc1" * 20)[:64]}
+    assert T.ghi(p, "thu")[1] == []
+    p["ket_luan"] = f"Đã xong phần của người số {so}."
+    tep, loi = T.ghi(p, "thu")
+    assert tep is None and any("mẫu định danh" in x for x in loi)
+
+
 def test_phieu_hong_thi_khong_cat(tmp_path, monkeypatch):
     monkeypatch.setattr(T, "noi_cat", lambda s: tmp_path / s / "tham_dinh")
     p = _phieu()

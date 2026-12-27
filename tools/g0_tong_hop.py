@@ -277,7 +277,7 @@ def _quet_pii(nhan: str, du_lieu: Any, loi: List[str]) -> None:
         import pii_van_ban as PII  # noqa: PLC0415
     except ImportError:  # pragma: no cover - lưới an toàn khi chạy rời
         return
-    van = PII.che_doi(van)  # 27/12/2026: «10.1080/08989621.2011.557296» từng bị chặn như số điện thoại
+    van = PII.che_ma_may(van)  # 27/12/2026: «10.1080/08989621.2011.557296» từng bị chặn như số điện thoại
     for ten, mau in CC._PII_PATTERNS:
         if mau.search(van):
             loi.append(f"{nhan}: có mẫu định danh ({ten}) — tệp tổng hợp KHÔNG được chứa PII")

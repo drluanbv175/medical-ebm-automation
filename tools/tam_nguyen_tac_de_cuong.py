@@ -1821,6 +1821,7 @@ def tn_ton_10(ctx: NguCanh) -> List[KetQuaDo]:
 
     KHÔNG in giá trị bắt được (chỉ loại + dòng) — báo cáo không được thành nơi chép lại định danh."""
     import clinical_checkpoint as CC  # noqa: PLC0415
+    from pii_van_ban import che_ma_may  # noqa: PLC0415
 
     ten = "Văn bản phần không làm lộ định danh người tham gia (SĐT, CCCD, email)"
     ly = ("bảo vệ riêng tư người tham gia ở mọi phần của hồ sơ trình (Helsinki §24; Luật 91/2025/QH15) — đề cương "
@@ -1833,7 +1834,7 @@ def tn_ton_10(ctx: NguCanh) -> List[KetQuaDo]:
         if not dong:
             continue
         bat = [f"dòng {so}: {nhan}" for so, d in dong for nhan, mau in CC._PII_PATTERNS
-               if mau.search(_DINH_VI_THU_MUC_RE.sub(" ", d))]
+               if mau.search(che_ma_may(_DINH_VI_THU_MUC_RE.sub(" ", d)))]
         ra.append(_kq("TN-TON-10", ten, p, "ton_trong", DO if bat else XANH, ly,
                       bat[:8] or [f"không thấy SĐT/CCCD/email trong {len(dong)} dòng"]))
     return ra
