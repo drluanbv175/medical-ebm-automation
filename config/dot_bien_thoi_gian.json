@@ -1630,6 +1630,7 @@
   "tests/test_kiem_nhanh_truoc_day_20261216.py::test_ca_hai_ho_so_co_buoc_chep_ho_so": 0.9,
   "tests/test_kiem_nhanh_truoc_day_20261216.py::test_chay_tep_thu_vua_doi_va_chi_tep_do": 1.5,
   "tests/test_kiem_nhanh_truoc_day_20261216.py::test_chi_doi_du_lieu_thi_chi_con_buoc_chep_ho_so": 1.0,
+  "tests/test_kiem_nhanh_truoc_day_20261216.py::test_doi_tep_chi_dan_thi_phep_thu_doc_tep_do_phai_chay": 7.6,
   "tests/test_kiem_nhanh_truoc_day_20261216.py::test_he_that_gom_phep_thu_can_manh_dot_bien": 0.6,
   "tests/test_kiem_nhanh_truoc_day_20261216.py::test_nap_ca_bo_phep_thu_trong_dieu_kien_khong_co_r": 1.3,
   "tests/test_kiem_nhanh_truoc_day_20261216.py::test_nap_ca_phep_thu_khong_doi_khi_mo_dun_no_dung_da_doi": 1.4,
