@@ -71,6 +71,7 @@ if str(REPO / "tools") not in sys.path:
     sys.path.insert(0, str(REPO / "tools"))
 
 import g0_tong_hop as GT  # noqa: E402
+import so_mu as SM  # noqa: E402
 
 SCHEMA_SO = "g0/ban_ghi_nguon/v1"
 SCHEMA_TOM_TAT = "g0/tom_tat_nguon/v1"
@@ -364,14 +365,15 @@ def _van_pmc_xml(p: Path) -> str:
     dong: List[str] = []
     for the in ET.parse(p).getroot().iter():
         if the.tag.rsplit("}", 1)[-1] in ("article-title", "title", "p", "td", "th", "caption"):
-            s = " ".join("".join(the.itertext()).split())
+            s = " ".join(SM.chu_xml(the).split())
             if s and (not dong or dong[-1] != s):
                 dong.append(s)
     return "\n".join(dong)
 
 
 def _doc_van(p: Path) -> str:
-    """Chữ của tệp toàn văn (NFKC) — cùng cách `kiem_tong_quan_g0_api._doc_toan_van`; hỏng/không đọc được ⇒ rỗng."""
+    """Chữ của tệp toàn văn (NFKC, giữ số mũ và số chú thích) — cùng cách `kiem_tong_quan_g0_api._doc_toan_van`;
+    hỏng/không đọc được ⇒ rỗng."""
     try:
         if p.suffix.lower() == ".xml":
             van = _van_pmc_xml(p)
@@ -386,7 +388,7 @@ def _doc_van(p: Path) -> str:
             van = trich_van_ban_tu_pdf(p.read_bytes(), None) or ""
     except Exception:  # XML hỏng / PDF không đọc được — không dùng, không đoán
         return ""
-    return unicodedata.normalize("NFKC", van or "")
+    return SM.nfkc_giu_mu(van)
 
 
 # ── khẳng định trong ô bảng ───────────────────────────────────────────────────────────────────────────────────────
@@ -500,7 +502,8 @@ def kiem_neo(rec: Dict[str, Any], khoa: str, out_dir: Path, tom_tat: Dict[str, s
 def cau_tieu_chuan(van: str) -> List[str]:
     """Các câu của một văn bản nguồn khớp `TIEU_CHUAN_CHON` (gộp khoảng trắng trước — PDF ngắt dòng giữa câu)."""
     gon = re.sub(r"\s+", " ", van or "")
-    cau = re.split(r"(?<=[.;!?])\s+", gon)
+    # «… were eligible.¹² Patients …»: số chú thích đứng giữa hai câu
+    cau = re.split(r"(?=\s)(?:(?<=;)|" + SM.SAU_CAU + r")\s+", gon)
     return [c.strip() for c in cau if TIEU_CHUAN_CHON.search(c) and 12 <= len(c.strip()) <= CAU_TOI_DA]
 
 

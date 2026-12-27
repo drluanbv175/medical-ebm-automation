@@ -17,6 +17,7 @@ from app.sources._fixtures import mock_records_for
 from app.sources.base import RawRecord, SourceClient
 from app.utils.http import HttpClient
 from app.utils.logging_config import get_logger
+from app.utils.so_mu import chu_xml
 
 logger = get_logger(__name__)
 
@@ -247,10 +248,9 @@ def _full_text(elem: Optional[ET.Element]) -> str:
     a " — MẤT TRẮNG toàn bộ số liệu, không có ngoại lệ nào báo. Tiêu đề/abstract
     cụt đi thẳng vào cổng kiểm trích dẫn A12 và bị `kiem_so_lieu.py` đọc nhầm
     thành "⚪ tóm tắt không nêu" (an toàn nhưng sai) thay vì so được số thật.
-    `itertext()` duyệt cả thẻ con nên không mất nội dung."""
-    if elem is None:
-        return ""
-    return "".join(elem.itertext())
+    `itertext()` duyệt cả thẻ con nên không mất nội dung, nhưng làm phẳng `<sup>`: «10<sup>9</sup>/L» thành «109/L».
+    `chu_xml` (27/12/2026) giữ đủ chữ và trả số mũ, số chú thích về đúng dạng: «10⁹/L»."""
+    return chu_xml(elem)
 
 
 def _nam_tu_medline_date(medline_date: Optional[str]) -> Optional[str]:

@@ -56,6 +56,7 @@ BASE = Path(__file__).resolve().parents[1]
 if str(BASE / "tools") not in sys.path:
     sys.path.insert(0, str(BASE / "tools"))
 import chuan_trinh_bay as _CTB  # noqa: E402 — cửa ra Word chung (06/12/2026)
+import so_mu  # noqa: E402 — số mũ đúng ký tự, đều cỡ trong bản in PDF
 
 SCHEMA = "goi_ra_khuon_sap/v1"
 CAN_KIEM = "Cần bác sĩ kiểm chứng."
@@ -239,7 +240,7 @@ def in_pdf(html_van: str, ra: Path) -> bool:
         return False
     with tempfile.TemporaryDirectory() as td:
         h = Path(td) / "trang.html"
-        h.write_text(html_van, encoding="utf-8", newline="\n")
+        h.write_text(so_mu.gan_phong_so_mu(so_mu.chuan_ky_hieu(html_van)), encoding="utf-8", newline="\n")
         try:
             subprocess.run([tr, "--headless", "--disable-gpu", "--no-pdf-header-footer", f"--print-to-pdf={ra}",
                             h.as_uri()], capture_output=True, timeout=120, check=False)

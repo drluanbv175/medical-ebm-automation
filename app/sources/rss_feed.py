@@ -49,8 +49,14 @@ from app.sources.safety_lanes import (
 )
 from app.utils.http import HttpClient
 from app.utils.logging_config import get_logger
+from app.utils.so_mu import doi_sup_html
 
 logger = get_logger(__name__)
+
+
+def _bo_the(chu: str) -> str:
+    """Bỏ thẻ HTML/JATS trong tên bài, tóm tắt của Crossref; `<sup>` thành ký tự mũ («10⁹/L»)."""
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", doi_sup_html(chu))).strip()
 
 
 # --------------------------------------------------------------------------
@@ -424,11 +430,11 @@ class RSSFeedClient(SourceClient):
         for it in items:
             if not isinstance(it, dict):
                 continue
-            tieu_de = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", str((it.get("title") or [""])[0] or ""))).strip()
+            tieu_de = _bo_the(str((it.get("title") or [""])[0] or ""))
             if not tieu_de:
                 continue
             ngay = self._ngay_crossref(it)
-            tom_tat = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", str(it.get("abstract") or ""))).strip()
+            tom_tat = _bo_the(str(it.get("abstract") or ""))
             doi = str(it.get("DOI") or "").strip().lower() or None
             rec = self._to_record(tieu_de, str(it.get("URL") or "") or None, ngay or None, tom_tat)
             rec.doi = doi

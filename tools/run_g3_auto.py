@@ -1333,7 +1333,7 @@ def _phan_luc_muc_tieu_phu(kq):
         f"**Thận trọng:** OR nhỏ nhất phát hiện được {lo:.2f}–{hi:.2f} cho mỗi {buoc} (chiều giảm {g_lo:.2f}–{g_hi:.2f}).",
         "",
         f"n hiệu dụng = {kq['n_danh_nghia']} × (1 − dự phòng phiếu hỏng) = {kq['n_phan_tich']}, chia DE "
-        f"{kq['design_effect']:g} của kết cục chính. DE này là CHẶN TRÊN: với phơi nhiễm đo ở cấp cá nhân, phương "
+        f"{round(kq['design_effect'], 4):g} của kết cục chính. DE này là CHẶN TRÊN: với phơi nhiễm đo ở cấp cá nhân, phương "
         "sai của hệ số hồi quy phóng đại khoảng 1 + (m − 1)·ρₓ·ρᵧ ≤ DE — giả định thận trọng của nhóm, "
         "[CẦN THỐNG KÊ VIÊN KIỂM]; ICC thật của phơi nhiễm ước lượng từ dữ liệu.",
         "",
