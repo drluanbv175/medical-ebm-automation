@@ -47,7 +47,7 @@ def test_moi_lenh_khai_bao_chay_duoc():
 # ── ràng buộc sổ ↔ mã ────────────────────────────────────────────────────────────────────────────
 @pytest.mark.parametrize("score_id,manh", [
     ("fib4", ["√ALT", "<1.3", "trên 65 tuổi: <2.0", "≥2.0", ">2.67", "<1.45", ">3.25"]),
-    ("apri", ["× 100", ">0.5", ">1.0"]),
+    ("apri", ["× 100", ">0.5", "≥1.0"]),
     ("anion_gap", ["Na+ − (Cl− + HCO3−)", "+2.5", "10 g/L", "40"]),
     ("homa_ir", ["22.5", "405"]),
     ("maddrey_df", ["4.6", "≥32"]),
@@ -91,7 +91,8 @@ def test_fib4_hcv_va_tu_choi():
 # ── APRI ──────────────────────────────────────────────────────────────────────────────────────────
 def test_apri_nguong_who():
     assert RS.apri(40, 40, 200)["score"] == 0.5 and "≤0,5" in RS.apri(40, 40, 200)["category"]
-    assert RS.apri(80, 40, 200)["score"] == 1.0 and "xơ hoá đáng kể" in RS.apri(80, 40, 200)["category"]
+    assert RS.apri(79, 40, 200)["score"] == 0.99 and "xơ hoá đáng kể" in RS.apri(79, 40, 200)["category"]
+    assert RS.apri(80, 40, 200)["score"] == 1.0 and "xơ gan" in RS.apri(80, 40, 200)["category"]
     assert "xơ gan" in RS.apri(82, 40, 200)["category"]
     with pytest.raises(RS.RiskScoreError):
         RS.apri(40, 0, 200)

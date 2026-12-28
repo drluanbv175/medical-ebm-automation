@@ -128,3 +128,12 @@ def test_fib4_dung_2_0_o_nguoi_tren_65_tuoi_la_buoc_hai():
     assert RS.fib4(70, 39.8, 49, 200)["score"] == 1.99 and "THẤP" in RS.fib4(70, 39.8, 49, 200)["category"]
     assert RS.fib4(65, 28, 49, 200)["score"] == 1.3 and "bước 2" in RS.fib4(65, 28, 49, 200)["category"]
     assert "trên 65 tuổi: <2.0" in SO["fib4"]["action_thresholds"]
+
+
+# ── APRI đúng ngưỡng 1,0 (thẻ EVID-2026-5317) ─────────────────────────────────────────────────────
+def test_apri_dung_1_0_la_goi_y_xo_gan():
+    r = RS.apri(80, 40, 200)
+    assert r["score"] == 1.0 and "xơ gan" in r["category"]
+    assert any("WHO" in n and "Bộ Y tế" in n for n in r["notes"]), "đúng 1,0 thì hai nguồn khác nhau, phải nêu cả hai"
+    assert RS.apri(79, 40, 200)["score"] == 0.99 and "xơ hoá đáng kể" in RS.apri(79, 40, 200)["category"]
+    assert "≥1.0" in SO["apri"]["action_thresholds"] and "2855/QĐ-BYT" in SO["apri"]["guideline_reference"]

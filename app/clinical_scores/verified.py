@@ -218,11 +218,13 @@ VERIFIED_SCORES: List[Dict] = [
         "components": ["AST (U/L)", "Giới hạn trên AST (ULN)", "Tiểu cầu (10⁹/L)"],
         "calculation_method": "APRI = [(AST / ULN_AST) × 100] / Tiểu cầu.",
         "interpretation": "Điểm cao gợi ý xơ hóa đáng kể/xơ gan.",
-        "action_thresholds": "WHO: >0.5 gợi ý xơ hóa đáng kể; >1.0 gợi ý xơ gan (cân nhắc theo bối cảnh).",
+        "action_thresholds": ">0.5 gợi ý xơ hóa đáng kể; ≥1.0 gợi ý xơ gan (cân nhắc theo bối cảnh). Đúng 1.0: Bộ Y tế "
+                             "2024 (viêm gan C) tính là xơ gan, WHO 2024 (viêm gan B) chỉ tính khi trên 1.0.",
         "clinical_action": "Dùng phối hợp FIB-4/đàn hồi gan khi có.",
         "limitations": "Độ chính xác trung bình; phụ thuộc ULN của phòng xét nghiệm.",
         "source": "Wai CT, et al. Hepatology 2003;38:518-526.",
-        "guideline_reference": "WHO hepatitis B/C guidelines.",
+        "guideline_reference": "Quyết định 2855/QĐ-BYT ngày 25/09/2024 (viêm gan C); WHO 2024 viêm gan B "
+                               "(PMID 38614110). Thẻ EVID-2026-5317.",
     },
     {
         "score_id": "child_pugh",

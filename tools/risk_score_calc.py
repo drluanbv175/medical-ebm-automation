@@ -678,22 +678,28 @@ def fib4(age: float, ast: float, alt: float, platelets: float, context: str = "m
 
 
 def apri(ast: float, ast_uln: float, platelets: float) -> Dict:
-    """APRI = [(AST / ULN_AST) × 100] / Tiểu cầu (10^9/L). WHO: >0,5 gợi ý xơ hoá đáng kể; >1,0 gợi ý xơ gan.
+    """APRI = [(AST / ULN_AST) × 100] / Tiểu cầu (10^9/L). >0,5 gợi ý xơ hoá đáng kể; ≥1,0 gợi ý xơ gan (Quyết định
+    2855/QĐ-BYT 2024, viêm gan C, thẻ EVID-2026-5317; WHO 2024 cho viêm gan B viết «trên 1,0», chỉ khác ở đúng 1,0).
     ULN là của CHÍNH phòng xét nghiệm — không có giá trị mặc định. Nguồn: Wai CT, Hepatology 2003 (PMID 12883497)."""
     ast_ = _so_trong_mien("ast", ast, 0, 20000, lo_mo=True)
     uln = _so_trong_mien("ast_uln", ast_uln, 0, 500, lo_mo=True)
     plt = _so_trong_mien("platelets", platelets, 0, 3000, lo_mo=True)
     val = round((ast_ / uln) * 100 / plt, 2)
-    if val > 1.0:
-        category = "gợi ý xơ gan (>1,0 — WHO; cân nhắc theo bối cảnh)"
+    ghi_chu = ["Độ chính xác trung bình; phối hợp FIB-4/đàn hồi gan khi có."]
+    if val >= 1.0:
+        category = "gợi ý xơ gan (≥1,0 — cân nhắc theo bối cảnh)"
+        if val == 1.0:
+            ghi_chu.append("Đúng 1,0: Bộ Y tế 2024 (viêm gan C) tính là xơ gan, WHO 2024 (viêm gan B) chỉ tính khi "
+                           "trên 1,0. Xác nhận bằng đàn hồi gan.")
     elif val > 0.5:
         category = "gợi ý xơ hoá đáng kể (>0,5 — WHO)"
     else:
         category = "không vượt ngưỡng WHO (≤0,5)"
     return {"score": val, "category": category,
             "components": {"ast": ast_, "ast_uln": uln, "platelets": plt},
-            "notes": ["Độ chính xác trung bình; phối hợp FIB-4/đàn hồi gan khi có."],
-            "source": "Wai CT et al. Hepatology. 2003;38:518-526 (PMID 12883497)."}
+            "notes": ghi_chu,
+            "source": "Wai CT et al. Hepatology. 2003;38:518-526 (PMID 12883497); Quyết định 2855/QĐ-BYT ngày "
+                      "25/09/2024; WHO 2024 (PMID 38614110)."}
 
 
 def anion_gap(na: float, cl: float, hco3: float, albumin_g_l: float | None = None) -> Dict:
