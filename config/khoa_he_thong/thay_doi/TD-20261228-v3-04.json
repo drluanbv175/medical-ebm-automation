@@ -1,0 +1,25 @@
+{
+ "ma": "TD-20261228-v3-04",
+ "phien_ban": 3,
+ "luc": "2026-12-28T02:39:01Z",
+ "ly_do": "Bỏ thẻ HTML ở nhãn, ghi chú REDCap không còn nuốt chữ nằm giữa dấu nhỏ hơn và dấu lớn hơn; khung biểu bảng dùng chung hàm này",
+ "tep": [
+  "tools/cau_noi_spss.py",
+  "tools/khung_bieu_bang.py",
+  "tests/test_bo_the_html_giu_dau_so_sanh_20261228.py",
+  "config/dot_bien/bo-the-html-20261228.json",
+  "config/phan_cong_cong_cu.json",
+  "config/dot_bien_thoi_gian.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "4b42ca337fbfb24954ac45862f122f76a21d145f"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

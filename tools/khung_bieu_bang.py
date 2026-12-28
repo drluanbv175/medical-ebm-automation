@@ -66,6 +66,7 @@ BASE = Path(__file__).resolve().parents[1]
 if str(BASE / "tools") not in sys.path:
     sys.path.insert(0, str(BASE / "tools"))
 
+import cau_noi_spss as CNS  # noqa: E402  (bỏ thẻ HTML mà giữ dấu so sánh, 28/12/2026)
 import chuan_trinh_bay as CTB  # noqa: E402  (viết hoa chữ đầu dùng chung, 25/12/2026)
 from dien_giai_ket_qua import THIET_KE_HIEU_SO_NGUY_CO  # noqa: E402  (thiết kế đo nguy cơ tích luỹ ⇒ RR)
 
@@ -219,7 +220,7 @@ def _doc_json(p: Path) -> Dict[str, Any]:
 
 
 def _bo_html(s: str) -> str:
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", str(s or ""))).strip()
+    return re.sub(r"\s+", " ", CNS.bo_html(str(s or ""))).strip()
 
 
 def _tach_don_vi(nhan: str) -> Tuple[str, str]:
