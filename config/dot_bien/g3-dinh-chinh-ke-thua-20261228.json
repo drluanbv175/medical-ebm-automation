@@ -1,5 +1,5 @@
 {
- "ghi_chu": "Mảnh của PR đính chính phần kế thừa bảng bộ biến G3 (28/12/2026): bảng máy soạn chép nguyên văn các mục người soạn của bản đã khoá, nên chép cả điều đã được quyết khác về sau; nay mỗi chỗ khai ở _dinh-chinh-ke-thua.csv được ghi «→ nay là: …» ngay sau chữ cũ và liệt kê kèm số mục, khai sai thì không soạn. Kèm bốn cột của trường mới lấy ở bộ biến và câu về trường không gắn mục tiêu.",
+ "ghi_chu": "Mảnh của PR đính chính phần kế thừa bảng bộ biến G3 (28/12/2026): bảng máy soạn chép nguyên văn các mục người soạn của bản đã khoá, nên chép cả điều đã được quyết khác về sau; nay mỗi chỗ khai ở _dinh-chinh-ke-thua.csv được ghi «[nay là: …]» ngay sau chữ cũ và liệt kê kèm số mục, khai sai thì không soạn. Kèm bốn cột của trường mới lấy ở bộ biến và câu về trường không gắn mục tiêu.",
  "dot_bien": [
   {
    "ma": "DCKT-TAI-CHO",
@@ -7,6 +7,14 @@
    "tep": "tools/bang_bien_g3.py",
    "cu": "                than[j] = than[j].replace(cu, ghi_moi)",
    "moi": "                pass",
+   "test": "tests/test_bang_bien_g3_dinh_chinh_20261228.py"
+  },
+  {
+   "ma": "DCKT-MUI-TEN",
+   "chot": "[đính chính G3] lời «nay là» không dùng mũi tên, vì ra Word mũi tên thành «đến»",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "        ghi_moi = f\"{cu} [nay là: {_o(nay)} ({_o(theo)})]\"",
+   "moi": "        ghi_moi = f\"{cu} → nay là: {_o(nay)} ({_o(theo)})\"",
    "test": "tests/test_bang_bien_g3_dinh_chinh_20261228.py"
   },
   {

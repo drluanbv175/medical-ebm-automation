@@ -38,7 +38,7 @@ và đưa vào «Điểm PI cần xem tay». Phần kế thừa nằm trong vùn
 
 CHỖ KẾ THỪA ĐÃ LỖI THỜI (28/12/2026): chép nguyên văn thì chép cả điều đã được quyết khác sau khi khoá bản trước, và
 PI duyệt một bảng tự nói hai điều. Agent khai từng chỗ ở `_dinh-chinh-ke-thua.csv` (cột `chu_cu,nay_la,theo`); máy giữ
-chữ cũ, ghi «→ nay là: …» ngay sau nó và liệt kê mọi chỗ ở đầu phần kế thừa (tệp xlsx dựng từ bảng nên mang theo).
+chữ cũ, ghi «[nay là: …]» ngay sau nó và liệt kê mọi chỗ ở đầu phần kế thừa (tệp xlsx dựng từ bảng nên mang theo).
 `chu_cu` phải nằm trọn trong một dòng của phần chép; sai một dòng khai thì không soạn, vì đính chính không trỏ vào đâu
 làm PI tưởng đã đọc hết chỗ cũ. Trường MỚI (bảng trước không có) khai bốn cột ngay ở «Field Annotation» của bộ biến:
 «Nhóm: …; Vai trò: …; Mã chuẩn: …; Lý do: …»; khai thiếu một cột thì để «—».
@@ -548,8 +548,10 @@ def _bon_cot_khai(row: Mapping[str, str]) -> Tuple[Dict[str, str], str]:
 
 def doc_dinh_chinh(out_dir: Path, muc: Sequence[Tuple[str, List[str]]]
                    ) -> Tuple[List[Tuple[str, List[str]]], List[Dict[str, Any]], List[str]]:
-    """(phần kế thừa đã ghi «→ nay là: …» sau từng chữ cũ, các chỗ đã được thay kèm thứ tự mục từ 0, lỗi khai).
+    """(phần kế thừa đã ghi «[nay là: …]» sau từng chữ cũ, các chỗ đã được thay kèm thứ tự mục từ 0, lỗi khai).
 
+    Dùng ngoặc vuông chứ không dùng mũi tên: ra Word thì «→» thành « đến », lời ghi thêm đọc thành «… đến nay là: …».
+    Ngoặc cũng cho thấy lời ghi thêm dừng ở đâu trong câu cũ.
     Chạy lại trên bản đã ghi sẵn (bảng mới khoá rồi được kế thừa tiếp) thì không ghi lần hai."""
     goc = [(t, list(than)) for t, than in muc]
     try:
@@ -570,7 +572,7 @@ def doc_dinh_chinh(out_dir: Path, muc: Sequence[Tuple[str, List[str]]]
         if not noi:
             loi.append(f"{TEP_DINH_CHINH} dòng {i}: không dòng nào của phần kế thừa có chữ «{cu[:80]}»")
             continue
-        ghi_moi = f"{cu} → nay là: {_o(nay)} ({_o(theo)})"
+        ghi_moi = f"{cu} [nay là: {_o(nay)} ({_o(theo)})]"
         for k, j in noi:
             than = moi[k][1]
             if than[j].count(cu) != goc[k][1][j].count(cu):
@@ -797,7 +799,7 @@ def soan(out_dir: Path, study: str, *, meta: Optional[Mapping[str, Any]] = None,
         if kt["dinh_chinh"]:
             dl += ["", f"## {so_muc}. Nội dung kế thừa từ bảng đã duyệt v{kt['so']}", "",
                    dau + f" đã thay {len(kt['dinh_chinh'])} chỗ dưới đây. Ở các mục chép, chữ cũ được giữ và ghi thêm "
-                         "«→ nay là: …» ngay sau nó; chỗ không có trong bảng này vẫn dùng như cũ.", "",
+                         "«[nay là: …]» ngay sau nó; chỗ không có trong bảng này vẫn dùng như cũ.", "",
                    "| Mục | Chữ trong bảng cũ | Nay là | Theo |", "|---|---|---|---|"]
             dl += ["| " + " | ".join((", ".join(str(so_muc + 1 + k) for k in r["muc"]),
                                       *(_o(r[c]) for c in COT_DINH_CHINH))) + " |" for r in kt["dinh_chinh"]]
