@@ -47,7 +47,7 @@ def test_cli_ma_thoat_va_loc_agent(capsys):
 def test_a8_noi_ro_vai_nao_chua_thi_va_khong_vao_ma_thoat(monkeypatch, capsys):
     ket = {"giam-khao-cong": "dat", "dieu-phoi-g3": "chua_dat"}
     mau = {"dung": 11, "tong": 12, "ktc": [0.646, 0.985], "bai": ["A x"], "mo_hinh": ["m"], "ngay": "2026-12-28",
-           "lan_cu": None}
+           "lan_cu": None, "nham": 0, "bay": 0}
     goi = []
     monkeypatch.setattr(TC.THI, "trang_thai", lambda ag, ten: goi.append((ag, set(ten))) or {
         t: {**mau, "ket": ket.get(t, "chua_thi")} for t in ten})

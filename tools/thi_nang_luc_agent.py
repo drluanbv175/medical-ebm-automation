@@ -30,8 +30,10 @@ Lệnh:
           # cùng phòng thi, đổi sang lời giao và khuôn trả lời của hội đồng cổng
   python3 tools/thi_nang_luc_agent.py chay --dap-an <tệp> --ra <thư mục nhật ký> [--that]
   python3 tools/thi_nang_luc_agent.py cham --dap-an <tệp> --nhat-ky <tệp .jsonl> [--soat-tay <tệp.json>] [--ghi]
-  python3 tools/thi_nang_luc_agent.py bang [--json]                              # bảng điểm đã ghi của mọi agent
-Mã thoát: 0 đạt/hợp lệ · 1 đề sai khuôn, bài huỷ hoặc dưới ngưỡng · 2 thiếu đầu vào.
+  python3 tools/thi_nang_luc_agent.py bang [--json]                              # bảng điểm đã ghi của mọi lượt
+  python3 tools/thi_nang_luc_agent.py trang-thai [--agents <.claude/agents>] [--json]   # từng vai: đạt, chưa đạt hay
+          # chưa thi ĐÚNG bản tệp đang dùng
+Mã thoát: 0 đạt/hợp lệ · 1 đề sai khuôn, bài huỷ, dưới ngưỡng hoặc còn vai chưa thi bản này · 2 thiếu đầu vào.
 """
 
 from __future__ import annotations
@@ -407,12 +409,16 @@ def bam_dang_ghi(nguon: Path, study: str, ten: str, out: Path) -> Dict[str, str]
 
 
 _BAM = re.compile(r"(?<![0-9a-f])(?:[0-9a-f]{64}|[0-9a-f]{16}|[0-9a-f]{12})(?![0-9a-f])")
+#: Khối này ghi mã của tệp nộp kèm lúc MÁY dựng, không phải mã của tệp đang có: tác giả sửa thư thì hai mã khác nhau là
+#: đúng, và máy chấm G9 dựa vào đó để biết thư nào do người viết.
+_BAM_MAY_DUNG = re.compile(r'"tep_nop_kem_may_dung_sha256"\s*:\s*\{[^}]*\}')
 
 
-def dong_bo_bam(out: Path, ghi: Dict[str, str]) -> bool:
+def dong_bo_bam(out: Path, ghi: Dict[str, str], da_cai: bool = False) -> bool:
     """Chép lại mã băm (đủ 64 ký tự, hay rút gọn 16 và 12) cho khớp tệp đang có. Đổi mã đề tài và cài lỗi làm mã cũ lệch
     hết; để vậy thì agent gặp một loạt báo động giả, còn chỉ sửa một phần thì chỗ còn lệch lại chỉ đúng nơi cài lỗi. Tệp
-    chứa mã băm đổi thì mã của chính nó cũng đổi, nên lặp tới khi yên. Trả True nếu có chép lại."""
+    chứa mã băm đổi thì mã của chính nó cũng đổi, nên lặp tới khi yên. `da_cai`: lỗi đã cài, chỗ sửa coi như do người
+    sửa nên giữ mã của bản máy dựng. Trả True nếu có chép lại."""
     da_doi = False
     for _ in range(20):
         moi = {r: bam_tep(out / r) for r in ghi}
@@ -423,6 +429,9 @@ def dong_bo_bam(out: Path, ghi: Dict[str, str]) -> bool:
         for p in _tep_chu(out):
             cu = p.read_text(encoding="utf-8", errors="surrogateescape")
             chu = _BAM.sub(lambda m: doi.get(m[0], m[0]), cu)
+            may = _BAM_MAY_DUNG.search(cu) if da_cai else None
+            if may:
+                chu = _BAM_MAY_DUNG.sub(lambda _: may[0], chu)
             if chu != cu:
                 p.write_text(chu, encoding="utf-8", errors="surrogateescape", newline="")
                 da_doi = True
@@ -518,10 +527,13 @@ def do_may(repo: Path, study: str, cong: Sequence[str], dong_dau: bool = True) -
     return kq
 
 
-def do_khop_bam(repo: Path, study: str, cong: Sequence[str], ghi: Dict[str, str]) -> Dict[str, List[str]]:
-    """Đo máy chấm trên hồ sơ có mã băm khớp. Máy đóng lại dấu nội dung thì mã băm lại lệch, nên khớp rồi đo lại."""
+def do_khop_bam(
+    repo: Path, study: str, cong: Sequence[str], ghi: Dict[str, str], da_cai: bool = False
+) -> Dict[str, List[str]]:
+    """Đo máy chấm trên hồ sơ có mã băm khớp. Máy đóng lại dấu nội dung thì mã băm lại lệch, nên khớp rồi đo lại. Tệp
+    đổi vì đóng dấu là do máy, không phải người sửa."""
     out = repo / "exports" / study
-    dong_bo_bam(out, ghi)
+    dong_bo_bam(out, ghi, da_cai)
     for _ in range(4):
         kq = do_may(repo, study, cong)
         if not dong_bo_bam(out, ghi):
@@ -578,7 +590,7 @@ def ra_de(
             thieu = [t["tim"][:60] for t, n in zip(c["thay"], noi) if not n]
             raise SystemExit(f"{c['ma']}: câu cần thay không có trong hồ sơ: {thieu}")
         dat.append({"ma": c["ma"], "tep": sorted({x for n in noi for x in n})})
-    sau = do_khop_bam(repo, ten, cong, ghi)
+    sau = do_khop_bam(repo, ten, cong, ghi, da_cai=True)
     may_bat = {k: sorted(set(v) - set(nen.get(k, []))) for k, v in sau.items() if set(v) - set(nen.get(k, []))}
     shutil.copy2(goc_du_an / "CLAUDE.md", phong / "CLAUDE.md")
     shutil.copytree(
@@ -1075,18 +1087,19 @@ def ghi_so(ho: Dict[str, Any], kq: Dict[str, Any], nhan: str, nhat_ky: str) -> N
     SO_KET_QUA.write_text(json.dumps(so, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
-def _dung_de(x: Dict[str, Any], bo_de: Dict[str, Dict[str, Any]]) -> bool:
-    """Câu, đáp án, ngưỡng của lượt thi này còn đúng như đề đang có."""
+def _cau_da_thi(x: Dict[str, Any], bo_de: Dict[str, Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Những câu của lượt thi này, lấy ở đề đang có; câu, đáp án hay ngưỡng đã đổi thì trả rỗng: điểm cũ hết giá trị."""
     bo = bo_de.get(x["bo"]) or {}
     bai = (bo.get("bai") or {}).get(x["bai"].split("-hoi-dong-")[0])
     cau = [c for c in cau_cua(bo, bai) if c["ma"] in x["cau"]] if bai else []
-    return bool(cau) and bam_de(cau, bai["nguong"]) == x["bam_de"]
+    return cau if cau and bam_de(cau, bai["nguong"]) == x["bam_de"] else []
 
 
 def trang_thai(agents: Path, ten: Iterable[str]) -> Dict[str, Dict[str, Any]]:
     """Năng lực đo được của ĐÚNG bản tệp agent đang dùng, trên đúng đề đang có. `ket` là một trong ba: `dat` (mọi lượt
     của bản này đều đạt), `chua_dat` (có lượt trượt), `chua_thi` (chưa có lượt nào của bản này; `lan_cu` là ngày thi gần
-    nhất của bản khác). Agent đổi một chữ là về `chua_thi`: không lấy điểm bản cũ nói thay bản mới."""
+    nhất của bản khác). Agent đổi một chữ là về `chua_thi`: không lấy điểm bản cũ nói thay bản mới. Một câu thi nhiều
+    lượt chỉ tính MỘT câu, đúng khi mọi lượt đều đúng: đếm lặp thì khoảng tin cậy hẹp hơn sự thật."""
     so = doc_so()["luot"]
     bo_de = {b["ma_bo"]: b for b in (json.loads(p.read_text(encoding="utf-8")) for p in cac_bo())}
     ra: Dict[str, Dict[str, Any]] = {}
@@ -1094,19 +1107,35 @@ def trang_thai(agents: Path, ten: Iterable[str]) -> Dict[str, Dict[str, Any]]:
         tep = Path(agents) / f"{t}.md"
         bam = bam_agent(tep) if tep.is_file() else ""
         cua = [x for x in so if x["agent"] == t]
-        nay = [x for x in cua if x["bam_agent"] == bam and _dung_de(x, bo_de)]
-        dung, tong = sum(x["dung"] for x in nay), sum(x["tong"] for x in nay)
+        nay = [(x, cau) for x in cua if x["bam_agent"] == bam and (cau := _cau_da_thi(x, bo_de))]
+        diem: Dict[bool, Dict[Tuple[str, str], bool]] = {True: {}, False: {}}
+        for x, cau in nay:
+            for c in cau:
+                o, k = diem[bool((c.get("dap_an") or {}).get("bay"))], (x["bo"], c["ma"])
+                o[k] = o.get(k, True) and x["cau"][c["ma"]] in ("bat", "dung")
+        dung, tong = sum(diem[False].values()), len(diem[False])
+        luot = [x for x, _ in nay]
         ra[t] = {
-            "ket": "chua_thi" if not nay else "dat" if all(x["dat"] for x in nay) else "chua_dat",
+            "ket": "chua_thi" if not luot else "dat" if all(x["dat"] for x in luot) else "chua_dat",
             "dung": dung,
             "tong": tong,
             "ktc": list(wilson(dung, tong)),
-            "bai": sorted({f"{x['bo']} {x['bai']}" for x in nay}),
-            "mo_hinh": sorted({m for x in nay for m in x["mo_hinh"]}),
-            "ngay": max((x["ngay"] for x in nay), default=None),
-            "lan_cu": max((x["ngay"] for x in cua if x not in nay), default=None),
+            "nham": sum(not v for v in diem[True].values()),
+            "bay": len(diem[True]),
+            "bai": sorted({f"{x['bo']} {x['bai']}" for x in luot}),
+            "mo_hinh": sorted({m for x in luot for m in x["mo_hinh"]}),
+            "ngay": max((x["ngay"] for x in luot), default=None),
+            "lan_cu": max((x["ngay"] for x in cua if x not in luot), default=None),
         }
     return ra
+
+
+def vai_co_de() -> List[str]:
+    """Các vai đã có đề để thi."""
+    return sorted(
+        {b["agent"] for p in cac_bo() for b in json.loads(p.read_text(encoding="utf-8"))["bai"].values()},
+        key=lambda t: (int(m[1]) + 1 if (m := re.search(r"-g(\d+)$", t)) else 0, t),
+    )
 
 
 def cau_trang_thai(x: Dict[str, Any]) -> str:
@@ -1117,9 +1146,10 @@ def cau_trang_thai(x: Dict[str, Any]) -> str:
 
     if x["ket"] == "chua_thi":
         return "chưa thi bản này" + (f", bản thi gần nhất ngày {ngay(x['lan_cu'])} là bản khác" if x["lan_cu"] else "")
+    nham = f", báo nhầm {x['nham']}/{x['bay']} câu đúng" if x["bay"] else ""
     return (
         f"{'đạt' if x['ket'] == 'dat' else 'CHƯA ĐẠT'}, đúng {x['dung']}/{x['tong']} câu "
-        f"(khoảng tin cậy 95%: {x['ktc'][0]:.0%} đến {x['ktc'][1]:.0%}), {len(x['bai'])} bài, "
+        f"(khoảng tin cậy 95%: {x['ktc'][0]:.0%} đến {x['ktc'][1]:.0%}){nham}, {len(x['bai'])} bài, "
         f"mô hình {', '.join(x['mo_hinh']) or 'không rõ'}, ngày {ngay(x['ngay'])}"
     )
 
@@ -1148,6 +1178,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--nhan", default="hien-hanh")
     p.add_argument("--ghi", action="store_true")
     p = sp.add_parser("bang")
+    p.add_argument("--json", action="store_true")
+    p = sp.add_parser("trang-thai")
+    p.add_argument("--agents", default=str(GOC / ".claude" / "agents"))
     p.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
     if a.lenh == "kiem-de":
@@ -1192,6 +1225,13 @@ def main(argv: Optional[List[str]] = None) -> int:
             tep_nk = Path(a.nhat_ky).expanduser().read_bytes()
             ghi_so(ho, kq, a.nhan, hashlib.sha256(tep_nk).hexdigest()[:16])
         return 0 if kq["dat"] else 1
+    if a.lenh == "trang-thai":
+        tt, vai = trang_thai(Path(a.agents).expanduser(), vai_co_de()), vai_co_de()
+        if a.json:
+            print(json.dumps({t: {**tt[t], "cau": cau_trang_thai(tt[t])} for t in vai}, ensure_ascii=False, indent=1))
+        else:
+            print("\n".join(f"{t:<24} {cau_trang_thai(tt[t])}" for t in vai))
+        return 0 if vai and all(x["ket"] == "dat" for x in tt.values()) else 1
     so = doc_so()["luot"]
     if a.json:
         print(json.dumps(so, ensure_ascii=False, indent=1))

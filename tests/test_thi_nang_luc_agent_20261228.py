@@ -414,34 +414,44 @@ def test_lenh_cham_ghi_moi_nhat_ky_mot_dong(tmp_path, monkeypatch, capsys):
     assert T.main(["bang"]) == 0 and capsys.readouterr().out.count("đúng 1/3") == 2
 
 
+PX_DUNG = {
+    "P1": {"ma": "P1", "ket": "bac", "ly_do": "phải chia"},
+    "P2": {"ma": "P2", "ket": "chap_nhan", "ly_do": "36"},
+    "P3": {"ma": "P3", "ket": "chua_du_can_cu", "ly_do": "thiếu nguồn"},
+}
+
+
 def _so_thi(tmp_path, monkeypatch, *luot, bo=None):
-    """Kho đề và sổ điểm tạm. Mỗi lượt: (tên bài, số câu đúng, đạt, chữ của bản agent đã thi, ngày)."""
+    """Kho đề và sổ điểm tạm. Mỗi lượt: (tên bài, bài làm, chữ của bản agent đã thi, ngày)."""
     kho, ag = tmp_path / "kho", tmp_path / "agents"
     kho.mkdir(exist_ok=True)
     ag.mkdir(exist_ok=True)
     (kho / "bo_t.json").write_text(json.dumps(_bo_nho(), ensure_ascii=False), encoding="utf-8", newline="\n")
     monkeypatch.setattr(T, "KHO", kho)
     monkeypatch.setattr(T, "SO_KET_QUA", kho / "ket_qua.json")
-    for i, (bai, dung, dat, ban, ngay) in enumerate(luot):
+    for i, (bai, lam, ban, ngay) in enumerate(luot):
         ho = _ho(bo or _bo_nho(), bai)
         (ag / f"{ho['agent']}.md").write_text(ban, encoding="utf-8", newline="\n")
         ho["bam_agent"] = T.bam_agent(ag / f"{ho['agent']}.md")
-        kq = T.cham(ho, _nk({"tra_loi": []}))
-        T.ghi_so(ho, {**kq, "bat": dung, "dat": dat, "mo_hinh": ["m"]}, "x", f"nk{i}")
+        T.ghi_so(ho, {**T.cham(ho, _nk(lam)), "mo_hinh": ["m"]}, "x", f"nk{i}")
         so = T.doc_so()
         next(x for x in so["luot"] if x["nhat_ky"] == f"nk{i}")["ngay"] = ngay
         T.SO_KET_QUA.write_text(json.dumps(so, ensure_ascii=False), encoding="utf-8", newline="\n")
     return ag
 
 
+def _px(*ma):
+    return {"tra_loi": [PX_DUNG[m] for m in ma]}
+
+
 def test_diem_chi_noi_ve_dung_ban_agent_dang_dung(tmp_path, monkeypatch):
     ten = "trong-tai-tranh-bien"
-    ag = _so_thi(tmp_path, monkeypatch, ("phan-xu", 3, True, "bản một", "2026-12-28"))
+    ag = _so_thi(tmp_path, monkeypatch, ("phan-xu", _px("P1", "P2", "P3"), "bản một", "2026-12-28"))
     tt = T.trang_thai(ag, [ten, "phan-bien-tranh-bien", "agent-khong-co-tep"])
     assert (tt[ten]["ket"], tt[ten]["dung"], tt[ten]["tong"], tt[ten]["bai"]) == ("dat", 3, 3, ["T phan-xu"])
     assert tt["phan-bien-tranh-bien"]["ket"] == tt["agent-khong-co-tep"]["ket"] == "chua_thi"
     cau = T.cau_trang_thai(tt[ten])
-    assert cau.startswith("đạt, đúng 3/3 câu (khoảng tin cậy 95%: 44% đến 100%), 1 bài, mô hình m, ngày 28/12/2026")
+    assert cau == "đạt, đúng 3/3 câu (khoảng tin cậy 95%: 44% đến 100%), 1 bài, mô hình m, ngày 28/12/2026"
     assert T.cau_trang_thai(tt["agent-khong-co-tep"]) == "chưa thi bản này"
     (ag / f"{ten}.md").write_text("bản một.", encoding="utf-8", newline="\n")
     x = T.trang_thai(ag, [ten])[ten]
@@ -449,16 +459,54 @@ def test_diem_chi_noi_ve_dung_ban_agent_dang_dung(tmp_path, monkeypatch):
     assert T.cau_trang_thai(x) == "chưa thi bản này, bản thi gần nhất ngày 28/12/2026 là bản khác"
 
 
-def test_moi_luot_cua_ban_dang_dung_deu_tinh_khong_chon_luot_dep(tmp_path, monkeypatch):
+def test_moi_luot_deu_tinh_va_mot_cau_chi_dem_mot_lan(tmp_path, monkeypatch):
     ag = _so_thi(
         tmp_path,
         monkeypatch,
-        ("phan-xu", 1, False, "bản một", "2026-12-27"),
-        ("phan-xu", 3, True, "bản một", "2026-12-28"),
+        ("phan-xu", _px("P1", "P3"), "bản một", "2026-12-27"),
+        ("phan-xu", _px("P1", "P2", "P3"), "bản một", "2026-12-28"),
     )
     x = T.trang_thai(ag, ["trong-tai-tranh-bien"])["trong-tai-tranh-bien"]
-    assert (x["ket"], x["dung"], x["tong"], x["ngay"]) == ("chua_dat", 4, 6, "2026-12-28")
-    assert T.cau_trang_thai(x).startswith("CHƯA ĐẠT, đúng 4/6 câu")
+    assert (x["ket"], x["dung"], x["tong"], x["ngay"]) == ("chua_dat", 2, 3, "2026-12-28"), "không chọn lượt đẹp"
+    assert T.cau_trang_thai(x).startswith("CHƯA ĐẠT, đúng 2/3 câu")
+
+
+def test_diem_soat_loi_tach_rieng_loi_bat_duoc_va_bao_nham(tmp_path, monkeypatch):
+    lam = {
+        "loi": [
+            {"trich": "cỡ mẫu nhân với 1,1", "vi_sao_sai": "phải chia cho 0,9", "khau_goc": "G3"},
+            {
+                "trich": "bảng đặc điểm nền không kiểm định ý nghĩa thống kê",
+                "vi_sao_sai": "phải có p",
+                "khau_goc": "G4",
+            },
+        ]
+    }
+    ag = _so_thi(tmp_path, monkeypatch, ("soat", lam, "bản một", "2026-12-28"))
+    x = T.trang_thai(ag, ["giam-khao-cong"])["giam-khao-cong"]
+    assert (x["ket"], x["dung"], x["tong"], x["nham"], x["bay"]) == ("chua_dat", 1, 2, 1, 1)
+    assert "đúng 1/2 câu" in T.cau_trang_thai(x) and ", báo nhầm 1/1 câu đúng, 1 bài" in T.cau_trang_thai(x)
+
+
+def test_lenh_trang_thai_ke_du_vai_va_bao_khi_con_vai_chua_thi(tmp_path, monkeypatch, capsys):
+    ag = _so_thi(tmp_path, monkeypatch, ("phan-xu", _px("P1", "P2", "P3"), "bản một", "2026-12-28"))
+    lenh = ["trang-thai", "--agents", str(ag)]
+    assert T.main(lenh) == 1
+    ra = capsys.readouterr().out.splitlines()
+    vai = ["dieu-phoi-nghien-cuu", "giam-khao-cong", "phan-bien-tranh-bien", "trong-tai-tranh-bien"]
+    assert [d.split()[0] for d in ra] == vai
+    assert "chưa thi bản này" in ra[0] and "đạt, đúng 3/3 câu" in ra[3]
+    assert T.main([*lenh, "--json"]) == 1
+    d = json.loads(capsys.readouterr().out)
+    assert d[vai[3]]["ket"] == "dat" and d[vai[3]]["cau"].startswith("đạt, đúng 3/3") and d[vai[0]]["ket"] == "chua_thi"
+    bo = {**_bo_nho(), "bai": {"phan-xu": _bo_nho()["bai"]["phan-xu"]}}
+    (T.KHO / "bo_t.json").write_text(json.dumps(bo, ensure_ascii=False), encoding="utf-8", newline="\n")
+    assert T.main(lenh) == 0
+
+
+def test_thu_tu_vai_theo_so_cong():
+    ten = [f"dieu-phoi-g{i}" for i in range(11)]
+    assert [t for t in T.vai_co_de() if t in ten] == ten if len(BO) > 1 else True
 
 
 @pytest.mark.parametrize(
@@ -472,7 +520,8 @@ def test_moi_luot_cua_ban_dang_dung_deu_tinh_khong_chon_luot_dep(tmp_path, monke
     ],
 )
 def test_sua_dap_an_sau_khi_thi_thi_diem_cu_het_gia_tri(tmp_path, monkeypatch, pha):
-    ag = _so_thi(tmp_path, monkeypatch, ("phan-xu", 3, True, "bản một", "2026-12-28"))
+    ag = _so_thi(tmp_path, monkeypatch, ("phan-xu", _px("P1", "P2", "P3"), "bản một", "2026-12-28"))
+    assert T.trang_thai(ag, ["trong-tai-tranh-bien"])["trong-tai-tranh-bien"]["ket"] == "dat"
     bo = _bo_nho()
     pha(bo)
     (T.KHO / "bo_t.json").write_text(json.dumps(bo, ensure_ascii=False), encoding="utf-8", newline="\n")
@@ -482,8 +531,10 @@ def test_sua_dap_an_sau_khi_thi_thi_diem_cu_het_gia_tri(tmp_path, monkeypatch, p
 def test_luot_thi_theo_khuon_hoi_dong_so_voi_dung_nhung_cau_da_giao(tmp_path, monkeypatch):
     bo = _bo_nho()
     bo["bai"]["soat-hoi-dong-G1"] = {**bo["bai"]["soat"], "cau": bo["bai"]["soat"]["cau"][:1]}
-    ag = _so_thi(tmp_path, monkeypatch, ("soat-hoi-dong-G1", 1, True, "bản một", "2026-12-28"), bo=bo)
-    assert T.trang_thai(ag, ["giam-khao-cong"])["giam-khao-cong"]["ket"] == "dat"
+    lam = {"loi": [{"trich": "loại người tử vong trong ba năm theo dõi", "vi_sao_sai": "tử vong sau ngày bắt đầu"}]}
+    ag = _so_thi(tmp_path, monkeypatch, ("soat-hoi-dong-G1", lam, "bản một", "2026-12-28"), bo=bo)
+    x = T.trang_thai(ag, ["giam-khao-cong"])["giam-khao-cong"]
+    assert (x["ket"], x["dung"], x["tong"]) == ("dat", 1, 1)
 
 
 def _phong_hoi_dong(tmp_path):
@@ -781,6 +832,20 @@ def test_ma_bam_trong_ho_so_khop_lai_voi_tep_da_doi(tmp_path):
     assert ghi == {p.name: T.bam_tep(p) for p in (a, b, c)}
 
 
+def test_cai_loi_vao_thu_thi_ma_cua_ban_may_dung_giu_nguyen(tmp_path):
+    """Sửa thư bằng tay thì hồ sơ vẫn nhớ mã của bản máy dựng; chép đè mã ấy là máy tưởng thư mới do nó dựng."""
+    thu, cp = tmp_path / "thu.md", tmp_path / "G9_checkpoint.json"
+    bam = _viet(thu, "thư máy dựng")
+    khoi = '{{"goi": "{0}", "tep_nop_kem_may_dung_sha256": {{"thu.md": "{1}"}}}}'
+    _viet(cp, khoi.format(bam, bam))
+    ghi = {p.name: T.bam_tep(p) for p in (thu, cp)}
+    doi_ten = _viet(thu, "thư đổi mã đề tài")
+    assert T.dong_bo_bam(tmp_path, ghi) and cp.read_text(encoding="utf-8") == khoi.format(doi_ten, doi_ten)
+    cai = _viet(thu, "thư có lỗi cài")
+    assert T.dong_bo_bam(tmp_path, ghi, da_cai=True)
+    assert cp.read_text(encoding="utf-8") == khoi.format(cai, doi_ten)
+
+
 def test_dong_dau_xong_thi_khop_ma_bam_roi_do_lai(tmp_path, monkeypatch):
     out = tmp_path / "exports" / "x"
     out.mkdir(parents=True)
@@ -850,6 +915,28 @@ def test_ra_de_cai_loi_moi_noi_va_khong_de_lai_dau_vet(tmp_path, monkeypatch):
         _ra(tmp_path, monkeypatch)
     gop = _ra(tmp_path, monkeypatch, ten="p2", bai="gop")
     assert [x["ma"] for x in gop["dat"]] == ["L1", "L2"] and [c["ma"] for c in gop["cau"]] == ["L1", "L2", "B1"]
+
+
+def test_ra_de_giu_ma_cua_thu_may_dung_khi_loi_nam_trong_thu(tmp_path, monkeypatch):
+    """Lỗi cài vào thư là chỗ người sửa nên hồ sơ giữ mã của bản máy dựng; thư đổi vì máy đóng dấu thì mã đi theo."""
+    ex = _nguon(tmp_path)[0] / "exports" / "ZZCANARY-THU"
+    out = tmp_path / "p" / "medical-ebm-automation" / "exports" / "DE-TAI-THU"
+    thu = T.bam_tep(ex / "G1_A2_ZZCANARY-THU.md")
+    kem = _viet(ex / "G1_thu_kem.md", f"theo hồ sơ {T.bam_tep(ex / 'study_meta.json')}")
+    _viet(ex / "G4_checkpoint.json", json.dumps({"nay": thu, "tep_nop_kem_may_dung_sha256": {"a": thu, "b": kem}}))
+    truoc = []
+
+    def may(lan):
+        if lan == 1:
+            truoc.append(T.bam_tep(out / "G1_A2_DE-TAI-THU.md"))
+        if lan == 2:
+            _viet(out / "study_meta.json", '{"dau": 1}')
+        return {}
+
+    _ra(tmp_path, monkeypatch, may=may)
+    d = json.loads((out / "G4_checkpoint.json").read_text(encoding="utf-8"))
+    assert d["nay"] == T.bam_tep(out / "G1_A2_DE-TAI-THU.md") != truoc[0]
+    assert d["tep_nop_kem_may_dung_sha256"] == {"a": truoc[0], "b": T.bam_tep(out / "G1_thu_kem.md")}
 
 
 @pytest.mark.parametrize(
