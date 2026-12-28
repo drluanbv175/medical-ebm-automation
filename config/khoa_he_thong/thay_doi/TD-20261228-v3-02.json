@@ -1,0 +1,23 @@
+{
+ "ma": "TD-20261228-v3-02",
+ "phien_ban": 3,
+ "luc": "2026-12-28T02:06:27Z",
+ "ly_do": "Bảng bộ biến G3 chép từ bản đã khoá: chỗ đã được thay ghi «→ nay là» ngay tại chỗ theo tệp khai của đề tài; trường mới lấy bốn cột ở bộ biến; tách trường đi vào biến tính khỏi trường phải hỏi",
+ "tep": [
+  "tools/bang_bien_g3.py",
+  "tests/test_bang_bien_g3_dinh_chinh_20261228.py",
+  "config/dot_bien/g3-dinh-chinh-ke-thua-20261228.json",
+  "config/phan_cong_cong_cu.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "3b496368df5c64821ba6b24aae40261d78801d4e"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
