@@ -133,6 +133,9 @@ def chuoi_spss(s: str, tran_dong: int = 100, *, gop_trang: bool = True) -> str:
 #: dòng cú pháp dài hơn mức này thì ngắt. Đo SPSS 31 ngày 28/12/2026: một dòng 1.024 ký tự chạy đúng, 2.047 ký tự bị cắt
 #: đuôi và SPSS báo «syntax is incomplete»; cùng lệnh đó ngắt thành nhiều dòng ngắn thì chạy đúng
 DONG_SPSS_TOI_DA, DONG_SPSS_NGAT = 1000, 200
+#: Đo 28/12/2026 trên SPSS 31: một lệnh CROSSTABS nhận tối đa 200 biến kể cả biến nhóm (199 biến × nhóm chạy, 200 thì
+#: «Serious error» và mất cả lượt). Bảng rộng của đề tài có biểu mẫu lặp có hơn 300 cột. MEANS với 400 biến vẫn chạy.
+CROSSTABS_TOI_DA = 150
 _TU_CU_PHAP = re.compile(r"""(?:'[^']*'|"[^"]*"|[^\s'"])+""")
 
 
@@ -2459,9 +2462,11 @@ def cu_phap_phan_tich(
         m = bien[dt["outcome"]].get("muc")
         loai = "binary" if (m is not None and len(m) == 2) else "continuous"
     muc_g = bien[dt["group"]].get("muc") if g else None
-    # Cùng luật với run_stats_analysis.py: kết cục THỨ TỰ + phơi nhiễm > 10 giá trị ⇒ phơi nhiễm LIÊN TỤC (C1a: thời
-    # gian chờ) — không có Bảng 1 phân nhóm, không có so sánh thô 2 nhóm.
-    phoi_lien_tuc = bool(g) and loai == "ordinal" and (muc_g is None or len(muc_g) > 10)
+    # Cùng luật với run_stats_analysis.phoi_nhiem_khong_chia_cot: phơi nhiễm > 10 giá trị ⇒ LIÊN TỤC (C1a: thời gian
+    # chờ) — không có Bảng 1 phân nhóm, không có so sánh thô 2 nhóm. 28/12/2026: mọi loại kết cục, không riêng thứ bậc.
+    nhom_phan_loai = dt.get("kieu_nhom") == "phan_loai" or bool(dt.get("cox_nhieu_nhanh"))
+    phoi_lien_tuc = bool(g) and (muc_g is None or len(muc_g) > 10) and (
+        loai == "ordinal" or (bool(y or (t and e)) and bool(so.get(g)) and not nhom_phan_loai))
     dong = [
         _chu_thich("Sinh bởi tools/cau_noi_spss.py cu-phap — khớp đặc tả G6 (run_stats_analysis.py). Cần bác sĩ kiểm."),
         "SET OLANG=ENGLISH TVARS=NAMES TNUMBERS=VALUES.",
@@ -2516,8 +2521,9 @@ def cu_phap_phan_tich(
         lenh = []
         if lt:
             lenh.append(f"MEANS TABLES={goi_ds(lt)}\n    BY {g} /CELLS=MEAN STDDEV COUNT.")
-        if pl:
-            lenh.append(f"CROSSTABS /TABLES={goi_ds(pl)}\n    BY {g} /CELLS=COUNT COLUMN /STATISTICS=CHISQ.")
+        for i in range(0, len(pl), CROSSTABS_TOI_DA):
+            lenh.append(f"CROSSTABS /TABLES={goi_ds(pl[i:i + CROSSTABS_TOI_DA])}\n    BY {g} /CELLS=COUNT COLUMN "
+                        "/STATISTICS=CHISQ.")
         if lenh:
             khoi("bang1", lenh)
     # Kết cục chính — Poisson (F2) so thô như NHỊ PHÂN, đúng như Python (compare_primary_outcome «binary»)

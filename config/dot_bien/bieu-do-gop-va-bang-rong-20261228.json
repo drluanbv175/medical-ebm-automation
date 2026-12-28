@@ -1,5 +1,5 @@
 {
- "ghi_chu": "Diễn tập trọn kế hoạch phân tích của một đề tài cắt ngang có biểu mẫu lặp trên phiếu giả, ngày 28/12/2026: ba biểu đồ đề cương hứa không ra vì mỗi cột là một phân tích một tỷ lệ; cầu nối R, SPSS và khối tính lại biến phái sinh chưa hiểu bảng rộng sau xoay nên không có phần mềm thứ hai tính lại; chỉ mục G6 làm tròn hai lần; SPSS cắt đuôi dòng lệnh quá dài nên từ chối mọi biến đọc cả nhóm lặp, và không so được nhóm chỉ báo số người.",
+ "ghi_chu": "Diễn tập trọn kế hoạch phân tích của một đề tài cắt ngang có biểu mẫu lặp trên phiếu giả, ngày 28/12/2026: ba biểu đồ đề cương hứa không ra vì mỗi cột là một phân tích một tỷ lệ; cầu nối R, SPSS và khối tính lại biến phái sinh chưa hiểu bảng rộng sau xoay nên không có phần mềm thứ hai tính lại; chỉ mục G6 làm tròn hai lần; SPSS cắt đuôi dòng lệnh quá dài nên từ chối mọi biến đọc cả nhóm lặp, và không so được nhóm chỉ báo số người; mô hình có biến đầu tiên là tuổi ra Bảng 1 chia mỗi tuổi một cột, và lệnh CROSSTABS của bảng đó vượt trần 200 biến của SPSS.",
  "dot_bien": [
   {
    "ma": "BG-KTC-CUM",
@@ -216,6 +216,70 @@
    "cu": "        if x.get(\"chi_dem\"):  # 28/12/2026: mẫu số dưới mức SAP",
    "moi": "        if False:  # 28/12/2026: mẫu số dưới mức SAP",
    "test": "tests/test_cau_noi_bang_rong_20261228.py::test_nhom_chi_bao_so_dem_thi_spss_so_so_dem_nhu_r"
+  },
+  {
+   "ma": "BR-B1-MOI-KET-CUC",
+   "chot": "[Bảng 1] phơi nhiễm là con số thì không chia cột, với mọi loại kết cục",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "    return kieu_ket_cuc == \"ordinal\" or (co_mo_hinh and not phan_loai and pd.api.types.is_numeric_dtype(cot))\n",
+   "moi": "    return kieu_ket_cuc == \"ordinal\"\n",
+   "test": "tests/test_cau_noi_bang_rong_20261228.py::test_phoi_nhiem_la_con_so_thi_bang_1_khong_chia_cot"
+  },
+  {
+   "ma": "BR-B1-PHAN-LOAI",
+   "chot": "[Bảng 1] nhóm khai phân loại vẫn chia cột",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "    return kieu_ket_cuc == \"ordinal\" or (co_mo_hinh and not phan_loai and pd.api.types.is_numeric_dtype(cot))\n",
+   "moi": "    return kieu_ket_cuc == \"ordinal\" or (co_mo_hinh and pd.api.types.is_numeric_dtype(cot))\n",
+   "test": "tests/test_cau_noi_bang_rong_20261228.py::test_phoi_nhiem_la_con_so_thi_bang_1_khong_chia_cot"
+  },
+  {
+   "ma": "BR-B1-MO-TA",
+   "chot": "[Bảng 1] bảng mô tả theo nhóm không kèm mô hình vẫn chia cột",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "    return kieu_ket_cuc == \"ordinal\" or (co_mo_hinh and not phan_loai and pd.api.types.is_numeric_dtype(cot))\n",
+   "moi": "    return kieu_ket_cuc == \"ordinal\" or (not phan_loai and pd.api.types.is_numeric_dtype(cot))\n",
+   "test": "tests/test_cau_noi_bang_rong_20261228.py::test_phoi_nhiem_la_con_so_thi_bang_1_khong_chia_cot"
+  },
+  {
+   "ma": "BR-B1-CHU",
+   "chot": "[Bảng 1] nhóm bằng chữ vẫn chia cột",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "    return kieu_ket_cuc == \"ordinal\" or (co_mo_hinh and not phan_loai and pd.api.types.is_numeric_dtype(cot))\n",
+   "moi": "    return kieu_ket_cuc == \"ordinal\" or (co_mo_hinh and not phan_loai)\n",
+   "test": "tests/test_cau_noi_bang_rong_20261228.py::test_phoi_nhiem_la_con_so_thi_bang_1_khong_chia_cot"
+  },
+  {
+   "ma": "BR-B1-NOI",
+   "chot": "[Bảng 1] lượt chạy thật có dùng luật này",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "        df[args.group], args.outcome_type, co_mo_hinh, args.kieu_nhom == ",
+   "moi": "        df[args.group], args.outcome_type, False, args.kieu_nhom == ",
+   "test": "tests/test_cau_noi_bang_rong_20261228.py::test_mo_hinh_co_bien_dau_la_con_so_ra_bang_1_mot_nhom"
+  },
+  {
+   "ma": "BR-B1-SPSS",
+   "chot": "[Bảng 1] SPSS theo cùng luật với Python",
+   "tep": "tools/cau_noi_spss.py",
+   "cu": "        loai == \"ordinal\" or (bool(y or (t and e)) and bool(so.get(g)) and not nhom_phan_loai))\n",
+   "moi": "        loai == \"ordinal\")\n",
+   "test": "tests/test_cau_noi_bang_rong_20261228.py::test_spss_theo_cung_luat_bang_1_voi_python"
+  },
+  {
+   "ma": "BR-B1-SPSS-PHAN-LOAI",
+   "chot": "[Bảng 1] SPSS: nhóm khai phân loại vẫn chia cột",
+   "tep": "tools/cau_noi_spss.py",
+   "cu": "bool(so.get(g)) and not nhom_phan_loai))\n",
+   "moi": "bool(so.get(g))))\n",
+   "test": "tests/test_cau_noi_bang_rong_20261228.py::test_spss_theo_cung_luat_bang_1_voi_python"
+  },
+  {
+   "ma": "BR-B1-SPSS-TRAN",
+   "chot": "[Bảng 1] một lệnh CROSSTABS không quá 200 biến",
+   "tep": "tools/cau_noi_spss.py",
+   "cu": "CROSSTABS_TOI_DA = 150\n",
+   "moi": "CROSSTABS_TOI_DA = 1500\n",
+   "test": "tests/test_cau_noi_bang_rong_20261228.py::test_bang_1_cua_bang_rong_chia_thanh_nhieu_lenh_spss"
   }
  ]
 }

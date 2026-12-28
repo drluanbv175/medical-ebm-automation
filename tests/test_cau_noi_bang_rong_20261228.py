@@ -3,7 +3,8 @@
 Diễn tập trọn kế hoạch phân tích trên phiếu giả: bộ dữ liệu khoá là bảng rộng sau xoay (`hba_1_gt`, `hba_2_gt`…) còn
 từ điển khai trường dạng dài (`hba_gt`). Bộ làm sạch, bộ khoá và cổng G5 hiểu quan hệ này từ 22/12/2026; cầu nối R từ
 chối cả bộ dữ liệu, cầu nối SPSS lấy tên cột làm nhãn, và khối tính lại biến phái sinh từ chối mọi biến đọc cả nhóm
-lặp. Số liệu ở đây dựng riêng cho kiểm thử."""
+lặp. Cùng lượt ấy, mô hình có biến đầu tiên là tuổi ra Bảng 1 chia mỗi tuổi một cột, và lệnh SPSS của bảng này vượt số
+biến tối đa. Số liệu ở đây dựng riêng cho kiểm thử."""
 from __future__ import annotations
 
 import csv
@@ -11,13 +12,17 @@ import json
 import sys
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import bien_phai_sinh as BPS  # noqa: E402
 import cau_noi_r as R  # noqa: E402
 import cau_noi_spss as S  # noqa: E402
+import run_stats_analysis as RSA  # noqa: E402
+import test_chay_sap_g6_20261114 as CSG  # noqa: E402
 
 MA = "ZZLAP"
 COT = ["Variable / Field Name", "Form Name", "Field Type", "Field Label", "Choices, Calculations, OR Slider Labels",
@@ -209,3 +214,60 @@ def test_nhom_chi_bao_so_dem_thi_spss_so_so_dem_nhu_r(k, n, mong):
     dong = S.doi_chieu_ty_le(tom, {"ty_le": {"dat": {"n": n, "so_su_kien": k, "ty_le": k / n,
                                                      "ci_doc_lap": [0.23, 0.61]}}})
     assert [x["trang_thai"] for x in dong] == [mong] and dong[0]["muc"].startswith("Số đếm")
+
+
+# ── Bảng 1 khi phơi nhiễm là con số nhiều giá trị, và khi bảng rộng có hàng trăm cột ───────────────────────
+@pytest.mark.parametrize("gia_tri, kieu, mo_hinh, phan_loai, mong", [
+    (range(40), "poisson_pr", True, False, True),       # tuổi là biến đầu tiên của mô hình
+    (range(40), "ordinal", True, True, True),           # luật cũ của kết cục thứ bậc giữ nguyên
+    (range(10), "binary", True, False, False),          # mười giá trị trở xuống: vẫn chia cột
+    (range(12), "binary", True, True, False),           # mười hai khoa, khai phân loại
+    (range(12), "binary", False, False, False),         # mô tả theo tháng, không kèm mô hình
+    ([f"khoa {i}" for i in range(12)], "binary", True, False, False)])
+def test_phoi_nhiem_la_con_so_thi_bang_1_khong_chia_cot(gia_tri, kieu, mo_hinh, phan_loai, mong):
+    assert RSA.phoi_nhiem_khong_chia_cot(pd.Series(list(gia_tri) * 3), kieu, mo_hinh, phan_loai) is mong
+
+
+def test_mo_hinh_co_bien_dau_la_con_so_ra_bang_1_mot_nhom(tmp_path, monkeypatch):
+    """Lượt chạy thật: kết cục nhị phân, biến đầu tiên có hàng trăm giá trị ⇒ một cột «Toàn bộ», đủ biến của mô hình."""
+    CSG._de_tai(tmp_path)
+    d = tmp_path / "exports" / "SAP"
+    CSG._vao_tien_trinh(monkeypatch, tmp_path, d)
+    monkeypatch.setattr(sys, "argv", ["run_stats_analysis.py", "--data", str(d / "05_clean_locked" / "k.csv"),
+                                      "--study", "SAP", "--gate", "G6", "--outcome", "nhom", "--group", "cho",
+                                      "--covariates", "kg", "--hiep-bien-phan-loai", "kg", "--outcome-type", "binary",
+                                      "--n-imputations", "2", "--don-vi-phoi-nhiem", "10"])
+    RSA.main()
+    t1 = json.loads((d / "G6_analysis_summary.json").read_text(encoding="utf-8"))["table1"]
+    assert list(t1["n_per_group"].values()) == [300] and {r["variable"] for r in t1["rows"]} == {"cho", "kg"}
+
+
+def _man_spss(tmp_path, so_cot: int, muc_nhom) -> dict:
+    cot = [("kq", ["0", "1"]), ("nhom", muc_nhom), *((f"c{i}", ["0", "1"]) for i in range(so_cot))]
+    return {"sav": str(tmp_path / "x.sav"), "bien": [
+        {"cot": c, "ten": c, "so": True, "bo": False, "muc_do": "NOMINAL" if m else "SCALE", "nhan": c, "muc": m,
+         "nhan_gia_tri": {}, "ma_chu": {}, "ma_thieu_so": []} for c, m in cot]}
+
+
+def test_bang_1_cua_bang_rong_chia_thanh_nhieu_lenh_spss(tmp_path):
+    """SPSS nhận tối đa 200 biến ở một lệnh CROSSTABS: 420 cột phải thành nhiều lệnh, đủ cột, không trùng."""
+    dt = {"outcome": "kq", "group": "nhom", "covariates": [], "outcome_type": "binary", "time": None, "event": None,
+          "cot_cum": None}
+    vb = S.cu_phap_phan_tich("X", _man_spss(tmp_path, 420, ["0", "1"]), dt, tmp_path)[0]
+    khoi = vb.split("/TAG='bang1'.")[1].split("OMSEND TAG='bang1'.")[0]
+    ds = [x.split("BY nhom")[0].split() for x in khoi.split("CROSSTABS /TABLES=")[1:]]
+    assert len(ds) > 2 and max(map(len, ds)) < 200
+    assert [c for x in ds for c in x] == [f"c{i}" for i in range(420)]
+
+
+@pytest.mark.parametrize("muc, them, co_bang", [
+    (None, {}, False),                                                      # tuổi: không chia cột, như Python
+    ([str(i) for i in range(12)], {}, False),
+    ([str(i) for i in range(12)], {"kieu_nhom": "phan_loai"}, True),        # mười hai khoa khai phân loại
+    (["0", "1"], {}, True)])
+def test_spss_theo_cung_luat_bang_1_voi_python(tmp_path, muc, them, co_bang):
+    dt = {"outcome": "kq", "group": "nhom", "covariates": [], "outcome_type": "binary", "time": None, "event": None,
+          "cot_cum": None, **them}
+    vb, canh_bao, _ = S.cu_phap_phan_tich("X", _man_spss(tmp_path, 3, muc), dt, tmp_path)
+    assert ("/TAG='bang1'" in vb) is co_bang
+    assert any("bỏ phân nhóm theo nhom" in c for c in canh_bao) is not co_bang
