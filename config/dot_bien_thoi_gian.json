@@ -226,6 +226,7 @@
   "tests/test_bang1_khong_kiem_dinh_20261226.py::test_sap_khong_dinh_cot_p_o_bang_dac_diem_nen": 4.3,
   "tests/test_bang1_khong_kiem_dinh_20261226.py::test_sap_rct_co_cot_p_van_khong_kiem_dinh": 5.1,
   "tests/test_bang1_khong_kiem_dinh_20261226.py::test_thiet_ke_dac_thu_cung_mot_luat": 4.2,
+  "tests/test_bang_bien_g3_dinh_chinh_20261228.py": 2.0,
   "tests/test_bang_bien_g3_ke_thua_20261212.py": 1.8,
   "tests/test_bang_dac_diem_nghien_cuu_20261224.py::test_bien_trich_xuat_khong_ke_truong_may_tinh": 2.2,
   "tests/test_bang_dac_diem_nghien_cuu_20261224.py::test_cau_giong_nhau_bo_truong_may_tinh": 3.7,
