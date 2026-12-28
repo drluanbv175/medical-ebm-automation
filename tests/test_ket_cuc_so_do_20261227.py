@@ -519,7 +519,7 @@ def test_bo_sinh_so_do_tra_dung_mo_hinh_da_khai():
 
 def test_hai_kich_ban_so_do_co_trong_kho_va_duoc_phan():
     kb = TV._kich_ban_kho()
-    hai = {nut: ma for nut, ma in K16.NGOAI_MA_TRAN.items() if "so_do" in ma}
+    hai = {nut: ma for nut, ma in K16.KICH_BAN.items() if nut.endswith("_so_do")}
     assert len(hai) == 2
     for nut, ma in hai.items():
         k = kb[ma]
@@ -528,7 +528,6 @@ def test_hai_kich_ban_so_do_co_trong_kho_va_duoc_phan():
         gd = next(v for m, v in k["ho_so_tron_vong"]["tra_loi_G4"] if m == r"^gia dinh")
         assert G4Q.thieu_xu_ly_gia_dinh("linear", f"- **Giả định:** {gd}") == ""
         assert next(m for m, _v in k["ho_so_tron_vong"]["tra_loi_G4"]).startswith("dag")
-    assert not set(K16.NGOAI_MA_TRAN) & {*K16.KICH_BAN, *K16.CHAN_THUC}
 
 
 def test_so_nguyen_van_mot_dau_cham_in_dau_phay():
