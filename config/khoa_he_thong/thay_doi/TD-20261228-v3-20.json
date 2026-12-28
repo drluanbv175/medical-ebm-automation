@@ -1,0 +1,37 @@
+{
+ "ma": "TD-20261228-v3-20",
+ "phien_ban": 3,
+ "luc": "2026-12-28T23:00:07Z",
+ "ly_do": "Đặc tả G6 nhận cách gán dữ liệu thiếu theo loại biến khi SAP §6 định trước: biến hai mức gán bằng hồi quy logistic, biến định danh từ ba mức bằng hồi quy đa danh, biến còn lại so khớp như cũ. Trước đây bộ máy so khớp mọi biến trên mã số nên hệ số của biến định danh có người thiếu bị kéo về 0. Lượt chính chạy bằng gói mice của R, Python gán lại để so theo sai số Monte Carlo; lệnh kiểm đặc tả đối chiếu hai chiều với SAP, bản thảo nói đúng cách đã gán. Không khai thì mọi số giữ nguyên. Không đổi ngưỡng hay tiêu chí của cổng nào",
+ "tep": [
+  "tools/gan_theo_loai_bien.py",
+  "tools/cau_noi_r.py",
+  "tools/chay_sap_g6.py",
+  "tools/phan_tich_sap_bo_sung.py",
+  "tools/run_g7_auto.py",
+  "tools/run_stats_analysis.py",
+  "config/phan_cong_cong_cu.json",
+  "config/dot_bien_thoi_gian.json",
+  "config/dot_bien/gan-theo-loai-bien-20261229.json",
+  "tests/test_gan_theo_loai_bien_20261229.py",
+  "tests/test_gan_theo_loai_bien_r_20261229.py",
+  "tests/test_cach_gan_dac_ta_va_bai_20261229.py",
+  ".claude/agents/dieu-phoi-g6.md",
+  ".claude/agents/phan-tich-thong-ke.md",
+  ".claude/agents/thiet-ke-nghien-cuu.md",
+  ".claude/agents/thong-ke-vien-phan-bien.md",
+  "runtime/manifests/agent_source_manifest.csv",
+  "docs/CHAY-SAP-G6.md"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "d4365985a27144a5c51af7b463f40e4318f286a5"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
