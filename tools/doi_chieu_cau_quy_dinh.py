@@ -105,9 +105,9 @@ def trich_muc(goc: Path = GOC) -> List[Dict[str, Any]]:
 
 
 def bam(dong: Dict[str, Any]) -> str:
-    """Băm gắn câu với kết luận và chỗ đã mở trong chuẩn."""
+    """Băm gắn câu với kết luận và chỗ đã mở trong chuẩn. Chữ «b» đứng đầu để bộ quét không đọc nhầm mười hai chữ số."""
     phan = [str(dong.get(k) or "") for k in ("tep", "bang", "ma", "cau", "loai", "ket_luan", "chuan", "vi_tri")]
-    return hashlib.sha256("\x1f".join(phan).encode("utf-8")).hexdigest()[:12]
+    return "b" + hashlib.sha256("\x1f".join(phan).encode("utf-8")).hexdigest()[:12]
 
 
 def doc_so(tep: Path = SO) -> Dict[str, Any]:
