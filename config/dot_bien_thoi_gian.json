@@ -1282,6 +1282,7 @@
   "tests/test_ghi_nhat_ky_buoc_20261212.py": 0.8,
   "tests/test_gia_lap_ci_20261117.py::test_cong_phan_do_khi_g6_co_phan_tich_loi_20261123": 1.0,
   "tests/test_gia_lap_ci_20261117.py::test_cong_phan_do_khi_kiem_cheo_khong_khop_20261123": 1.0,
+  "tests/test_gia_lap_dinh_ky_20261115.py::test_cau_may_dich_da_do_dung_chu_de_thi_qua_cong_khong_phai_khiem_khuyet": 2.9,
   "tests/test_gia_lap_dinh_ky_20261115.py::test_cong_g0_cho_cau_tim_lac_de_lot_thi_moi_la_khiem_khuyet": 4.7,
   "tests/test_gia_lap_dinh_ky_20261115.py::test_luong_day_du_dem_can_thiep_va_khoa_khiem_khuyet": 4.9,
   "tests/test_gia_lap_du_lieu_that_20261117.py::test_don_mien_de_cuong_noi_ro_truong_hop_thong_tu_43": 1.3,

@@ -21,7 +21,8 @@ A. DÂY CHUYỀN THẬT TRÊN BẢN SAO TẠM. Chép `tools/ app/ config/ templa
    kịch bản vào `study_meta.json → gate_params`, chép dấu vân tay cổng in ra, chạy lại. Mỗi lần như vậy là một «can
    thiệp như PI». Can thiệp ĐÚNG THIẾT KẾ là điền nội dung và xác nhận dấu vân tay của G0/G1/G3, mỗi loại một lần.
    Viết câu tìm tiếng Anh cũng đúng thiết kế (việc của agent thu-thu-tai-lieu) KHI hệ tự thấy câu máy dịch chưa đúng
-   chủ đề: G0 dừng xin từ khoá, hoặc G0-AUTO-08 không cho qua. Mọi can thiệp khác (khai `query_en` mà G0-AUTO-08 đã cho
+   chủ đề: G0 dừng xin từ khoá, hoặc G0-AUTO-08 không cho qua; và khi câu máy dịch là câu đã đo là đúng chủ đề
+   (`cau_may_dich_dung` của kịch bản). Mọi can thiệp khác (khai `query_en` mà G0-AUTO-08 đã cho
    câu máy dịch lọt — K4; tự chạy cổng vì pipeline không chạy lại — N4; điền lặp lại) là khiếm khuyết của máy.
    Đo: số can thiệp, cổng dừng (đúng thiết kế là G5: chờ ký SAP), cổng cứng có bị «đạt» khi chưa ký không, thiết kế
    máy tự suy ở G1 (K1), crash (traceback, mã thoát lạ), và bảng `kiem_chi_tiet_he_nghien_cuu` của đề tài tạm.
@@ -945,6 +946,9 @@ class GiaLap:
                 if self._he_tu_bat_cau_tim(cp0):
                     self._ghi_can_thiep("G0", "viet_cau_tim_g0", "G0-T2: agent thu-thu-tai-lieu viết câu tìm — hệ tự "
                                         "thấy câu máy dịch chưa đúng chủ đề (G0 dừng xin từ khoá hoặc G0-AUTO-08)")
+                elif cp0.get("base_query") == self.kb.get("cau_may_dich_dung"):
+                    self._ghi_can_thiep("G0", "viet_cau_tim_g0", "G0-T2: câu máy dịch đúng chủ đề (đã đo trên PubMed); "
+                                        "agent thu-thu-tai-lieu viết lại cho đủ từ đồng nghĩa")
                 else:
                     self._ghi_can_thiep("G0", "khai_query_en", "máy dịch lạc chủ đề mà G0-AUTO-08 cho qua (K4)")
                 return "G0"

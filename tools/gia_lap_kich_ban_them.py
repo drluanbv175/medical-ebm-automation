@@ -603,6 +603,9 @@ def kich_ban_them(vi: Callable[[str], str], tien_to: str, hom_nay: str = "<HOM_N
         "mo_ta": "Tổng quan hệ thống và phân tích gộp RCT (PRISMA 2020, PRISMA-P)",
         "topic": ("Hiệu quả của thuốc ức chế SGLT2 lên nhập viện vì suy tim ở người đái tháo đường típ 2 không có suy "
                   "tim lúc đầu: tổng quan hệ thống và phân tích gộp các thử nghiệm ngẫu nhiên"),
+        # Câu máy dịch của chủ đề này ĐÚNG chủ đề (PubMed 28/12/2026: 1.307 trong 2.161 bài nhắc nhập viện hay tử
+        # vong) nên qua cổng không phải khiếm khuyết. Ghim đúng từng chữ: bộ dịch cho câu khác thì canary hỏi lại.
+        "cau_may_dich_dung": "heart failure diabetes mellitus SGLT2 inhibitors SGLT2",
         "query_en": ('("Sodium-Glucose Transporter 2 Inhibitors"[MeSH] OR "SGLT2 inhibitor*"[tiab] OR '
                      'empagliflozin[tiab] OR dapagliflozin[tiab] OR canagliflozin[tiab]) AND ("Diabetes Mellitus, '
                      'Type 2"[MeSH] OR "type 2 diabetes"[tiab]) AND ("heart failure"[tiab] OR "Heart Failure"[MeSH]) '

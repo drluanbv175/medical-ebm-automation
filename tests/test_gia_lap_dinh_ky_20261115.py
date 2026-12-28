@@ -149,10 +149,10 @@ class TheGioi:
         return {"status": "DRAFT_READY_NEEDS_HUMAN_REVIEW", "automatic_criteria": auto, "human_criteria": human}
 
 
-def _chay_kb(tmp_path, the_gioi: TheGioi, truc_tuyen=True, nen=None):
+def _chay_kb(tmp_path, the_gioi: TheGioi, truc_tuyen=True, nen=None, kb=None):
     repo = tmp_path / "repo"
     (repo / "exports").mkdir(parents=True, exist_ok=True)
-    gl = GL.GiaLap("thu", KB_THU, repo, truc_tuyen, chay=the_gioi.chay, cham=the_gioi.cham,
+    gl = GL.GiaLap("thu", kb or KB_THU, repo, truc_tuyen, chay=the_gioi.chay, cham=the_gioi.cham,
                    nen_g0_dir=nen or (tmp_path / "nen"))
     return gl, gl.chay_kich_ban()
 
@@ -192,6 +192,21 @@ def test_cong_g0_cho_cau_tim_lac_de_lot_thi_moi_la_khiem_khuyet(tmp_path, monkey
     _gl, kq = _chay_kb(tmp_path, TheGioi(n4=False, kct_do=()))
     assert _loai(kq)[0] == ("G0", "khai_query_en")
     assert kq["khiem_khuyet"] == ["thu:can_thiep_do_may:G0:khai_query_en"]
+
+
+def test_cau_may_dich_da_do_dung_chu_de_thi_qua_cong_khong_phai_khiem_khuyet(tmp_path, monkeypatch):
+    """Câu máy dịch của tổng quan SGLT2 đúng chủ đề: báo «lọt cổng» mỗi tháng là báo động giả. Ghim đúng chữ đã đo."""
+    _cong_cho_lot(monkeypatch)
+    for ghim, loai in (("hypertension treatment", "viet_cau_tim_g0"), ("hypertension", "khai_query_en")):
+        kb = {**KB_THU, "cau_may_dich_dung": ghim}
+        _gl, kq = _chay_kb(tmp_path / loai, TheGioi(n4=False, kct_do=()), kb=kb)
+        assert _loai(kq)[0] == ("G0", loai)
+    import run_g0_auto as R0
+    co = {ma: kb for ma, kb in GL.KICH_BAN.items() if "cau_may_dich_dung" in kb}
+    assert list(co) == ["tong_quan_gop"]
+    for kb in co.values():
+        assert R0.build_pubmed_query(kb["topic"], None, meta={"gate_params": {"G0": kb["pi"]["G0"]}})["base"] == \
+            kb["cau_may_dich_dung"], "bộ dịch đã cho câu khác: đo lại trên PubMed rồi mới ghim"
 
 
 def test_g0_dung_xin_tu_khoa_la_he_tu_bat(tmp_path, monkeypatch):

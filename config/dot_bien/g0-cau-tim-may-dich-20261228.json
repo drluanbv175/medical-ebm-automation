@@ -56,6 +56,14 @@
    "cu": "        if \"trang_theo_doi\" in c and not",
    "moi": "        if \"trang_theo_doi_\" in c and not",
    "test": "tests/test_lop_quy_chuan_20261203.py::test_q2_muc_thieu_hoac_sai_la_loi"
+  },
+  {
+   "ma": "G0-CT-CANARY-GHIM",
+   "chot": "[canary] câu máy dịch đúng chủ đề bị báo là lọt cổng mỗi tháng, hoặc câu lạc đề được coi là đã đo",
+   "tep": "tools/gia_lap_dinh_ky.py",
+   "cu": "elif cp0.get(\"base_query\") == self.kb.get(\"cau_may_dich_dung\"):",
+   "moi": "elif cp0.get(\"base_query\") != self.kb.get(\"cau_may_dich_dung\"):",
+   "test": "tests/test_gia_lap_dinh_ky_20261115.py::test_cau_may_dich_da_do_dung_chu_de_thi_qua_cong_khong_phai_khiem_khuyet"
   }
  ]
 }
