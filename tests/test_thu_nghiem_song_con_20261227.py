@@ -27,7 +27,7 @@ def _so_lieu(kb, n=4000, seed=7):
 
 
 def test_kich_ban_co_trong_kho_va_duoc_phan(kb):
-    assert K16.NGOAI_MA_TRAN["rct_song_con"] == "rct_song_con" == kb["id_test"]
+    assert K16.KICH_BAN["rct_song_con"] == "rct_song_con" == kb["id_test"]
     assert kb["pi"]["G3"]["effect_type"] == "HR" and kb["pi"]["G1"]["design"] == "rct"
     assert kb["pi"]["G1"]["primary_outcome"]["type"] == "thời gian đến sự kiện"
     ts = next(a for a in kb["ho_so_tron_vong"]["g6"] if a["vai"] == "chinh")["tham_so"]

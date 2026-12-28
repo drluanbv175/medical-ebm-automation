@@ -1,0 +1,53 @@
+{
+ "ghi_chu": "Kho kịch bản, bảng phán và ma trận GitHub là một danh sách (tests/test_ma_tran_gia_lap_du_kich_ban_20261228.py)",
+ "dot_bien": [
+  {
+   "ma": "MT63-THIEU-DONG",
+   "chot": "một kịch bản rơi khỏi ma trận GitHub",
+   "tep": ".github/workflows/gia-lap-16.yml",
+   "cu": "          - { kb: rct_song_con, node: ",
+   "moi": "          # - { kb: rct_song_con, node: ",
+   "test": "tests/test_ma_tran_gia_lap_du_kich_ban_20261228.py::test_moi_kich_ban_trong_kho_deu_chay_tren_github"
+  },
+  {
+   "ma": "MT63-GOI-NHAM",
+   "chot": "dòng ma trận gọi nhầm kịch bản khác",
+   "tep": ".github/workflows/gia-lap-16.yml",
+   "cu": "- { kb: cohort_so_do, node: \"test_gia_lap_bien_the_kho[cohort_so_do]\" }",
+   "moi": "- { kb: cohort_so_do, node: \"test_gia_lap_bien_the_kho[rct_so_do]\" }",
+   "test": "tests/test_ma_tran_gia_lap_du_kich_ban_20261228.py::test_moi_dong_ma_tran_goi_dung_kich_ban_cua_no"
+  },
+  {
+   "ma": "MT63-NHAM-HAM",
+   "chot": "dòng ma trận gọi nhầm nhóm phép thử",
+   "tep": ".github/workflows/gia-lap-16.yml",
+   "cu": "node: \"test_gia_lap_bien_the_kho[rct_song_con]\"",
+   "moi": "node: \"test_gia_lap_tron_vong[rct_song_con]\"",
+   "test": "tests/test_ma_tran_gia_lap_du_kich_ban_20261228.py::test_moi_dong_ma_tran_goi_dung_kich_ban_cua_no"
+  },
+  {
+   "ma": "MT63-HAI-DONG",
+   "chot": "một kịch bản nằm hai dòng của ma trận",
+   "tep": ".github/workflows/gia-lap-16.yml",
+   "cu": "          - { kb: rct_so_do, node: \"test_gia_lap_bien_the_kho[rct_so_do]\" }\n",
+   "moi": "          - { kb: rct_so_do, node: \"test_gia_lap_bien_the_kho[rct_so_do]\" }\n          - { kb: rct_so_do, node: \"test_gia_lap_bien_the_kho[rct_so_do]\" }\n",
+   "test": "tests/test_ma_tran_gia_lap_du_kich_ban_20261228.py::test_ma_tran_va_bang_phan_la_mot_danh_sach"
+  },
+  {
+   "ma": "MT63-BANG-PHAN-THIEU",
+   "chot": "ma trận chạy kịch bản mà bảng phán không biết",
+   "tep": "tools/kiem_gia_lap_16.py",
+   "cu": "    \"rct_song_con\": \"rct_song_con\",\n",
+   "moi": "    \"rct_song_con_cu\": \"rct_song_con\",\n",
+   "test": "tests/test_ma_tran_gia_lap_du_kich_ban_20261228.py::test_ma_tran_va_bang_phan_la_mot_danh_sach"
+  },
+  {
+   "ma": "MT63-BANG-PHAN-TRO-LAC",
+   "chot": "bảng phán trỏ mã không có trong kho",
+   "tep": "tools/kiem_gia_lap_16.py",
+   "cu": "    \"cohort_so_do\": \"thuan_tap_so_do\",\n",
+   "moi": "    \"cohort_so_do\": \"thuan_tap_so_do_cu\",\n",
+   "test": "tests/test_ma_tran_gia_lap_du_kich_ban_20261228.py::test_bang_phan_tro_dung_kich_ban_trong_kho"
+  }
+ ]
+}

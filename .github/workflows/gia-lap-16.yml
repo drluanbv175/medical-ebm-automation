@@ -191,6 +191,11 @@ jobs:
           - { kb: case_control_di_truyen, node: "test_gia_lap_bien_the_kho[case_control_di_truyen]" }
           # 17/12/2026 (loại 13/23): thử nghiệm giai thừa 2 × 2, phân tích giai thừa + tương tác (CONSORT giai thừa 2023)
           - { kb: rct_giai_thua, node: "test_gia_lap_bien_the_kho[rct_giai_thua]" }
+          # 28/12/2026 (bác sĩ: «Đồng ý»): kết cục chính là SỐ ĐO có giá trị nền, thử nghiệm song song (CONSORT 2025) và
+          # thuần tập (STROBE 2007); thử nghiệm song song có kết cục chính là THỜI GIAN ĐẾN BIẾN CỐ, hồi quy Cox
+          - { kb: rct_so_do, node: "test_gia_lap_bien_the_kho[rct_so_do]" }
+          - { kb: cohort_so_do, node: "test_gia_lap_bien_the_kho[cohort_so_do]" }
+          - { kb: rct_song_con, node: "test_gia_lap_bien_the_kho[rct_song_con]" }
           # 17/11/2026 — 8 kịch bản CHÂN THỰC (phiếu nhiều phần, sàng lọc, nhánh, calc, dữ liệu sinh từ từ điển G5) +
           # phép kiểm độ chính xác: ước lượng chính phải tìm lại tham số dùng để sinh dữ liệu (tools/gia_lap_chan_thuc.py)
           - { kb: rct_chan_thuc, node: "test_gia_lap_chan_thuc[rct_chan_thuc]" }
@@ -351,9 +356,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Cả 31 kịch bản phải xanh (huỷ/bỏ qua cũng là ĐỎ)
+      - name: Mọi kịch bản trong ma trận phải xanh (huỷ/bỏ qua cũng là ĐỎ)
         env:
           KET_QUA: ${{ needs.kich-ban.result }}
         run: |
           [ "$KET_QUA" = "success" ] || { echo "kich-ban: $KET_QUA" >&2; exit 1; }
-          echo "✅ 31/31 kịch bản giả lập khoá được gói G10 (8 kịch bản chân thực tìm lại đúng tham số)"
+          echo "✅ mọi kịch bản giả lập trong ma trận khoá được gói G10 (8 kịch bản chân thực tìm lại đúng tham số)"
