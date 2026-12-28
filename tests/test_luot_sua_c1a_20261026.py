@@ -317,7 +317,7 @@ def test_bien_ban_xu_ly_can_cu_theo_mau_noi_dung(de_tai):  # noqa: F811 — fixt
     _sua_sap(de_tai, "Dòng 1\n§9 Dữ liệu thiếu: MICE 20 bộ\nDòng 3\n")
 
     def _xl_mau(**cc):
-        xl = _xl(goc, "giam-khao-cong:RQ5")
+        xl = _xl(goc, "giam-khao-cong:RQ5:1")
         xl["viec"][0]["can_cu"] = [{"loai": "tep", "gia_tri": SAP_XL, **cc}]
         return xl
 
@@ -347,7 +347,7 @@ def test_ghi_lai_xu_ly_chi_khi_chi_checkpoint_doi(de_tai):  # noqa: F811 — fix
     goc_bb["dau_ra"]["tai_lieu"] = [SAP_XL, "G4_checkpoint.json"]
     goc = _ghi_ok(de_tai, goc_bb)
     _sua_sap(de_tai)
-    xl = _ghi_ok(de_tai, _xl(goc, "giam-khao-cong:RQ5"))
+    xl = _ghi_ok(de_tai, _xl(goc, "giam-khao-cong:RQ5:1"))
     assert HD.ghi_lai_xu_ly("TK-THU", "G4", de_tai) == [], "xử lý còn hiệu lực ⇒ không có gì để ghi lại"
     (de_tai / "G4_checkpoint.json").write_text('{"gate": "G4", "dau_van_tay_luc_cham": "moi"}\n', encoding="utf-8",
                                                newline="\n")

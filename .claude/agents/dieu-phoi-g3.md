@@ -193,9 +193,13 @@ tiền đề.
 4. Không PII; mọi căn cứ đã tự mở/tự chạy để kiểm; `tham-dinh-dau-ra` đã ĐẠT.
 5. `python3 tools/hoi_dong_cong.py trach-nhiem --study <mã> --gate G3 --ghi` ra mã 0 (mục 4b); mã 1 ⇒ KHÔNG
    bàn giao «hoàn chỉnh» — giao lại việc agent, hoặc nêu rõ chờ người/chờ cổng trước.
+6. Đã ghi MỐC ĐO của từng biến trong ma trận và so với lúc bắt đầu can thiệp hoặc phơi nhiễm. Hiệp biến, biến phân tầng và
+   biến chia nhóm nhỏ phải có trước mốc đó. Biến đo sau mốc chỉ giữ vai kết cục, trung gian hoặc mô tả: hiệu chỉnh theo nó
+   là lấy mất một phần tác động (ICH E9; EMA/CHMP/295050/2013 về hiệp biến nền). Thiết kế cắt ngang đo mọi biến cùng lúc thì
+   xét biến nào có trước theo bản chất (tuổi, giới, bệnh nền) và nêu rõ đó là giả định.
 ```
 ✦ SELF-CHECK dieu-phoi-g3 — Cổng G3:
-  ĐÃ ĐẠT: [tiêu chí 1–5 đã đáp ứng]
+  ĐÃ ĐẠT: [tiêu chí 1–6 đã đáp ứng]
   CÒN THIẾU: [liệt kê hoặc "không có"]
   KẾT: ĐẠT TỰ KIỂM / CÒN 🔴 → [hành động cụ thể]
 ```

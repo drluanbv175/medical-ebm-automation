@@ -21,6 +21,11 @@ AGENT (mọi tệp `.claude/agents/<tên>.md`):
      giám khảo/phản biện/trọng tài ⇒ khuôn JSON + tài liệu nói rõ bị kiểm bằng `hoi_dong_cong.py ghi`; thẩm định đầu ra
      ⇒ R1–R7 + Q1–Q7 + TRẢ-VỀ-SỬA; điều phối cổng ⇒ danh mục nhiệm vụ + bảng phân công + dạy `trach-nhiem … --gate GN`;
      nhạc trưởng lâm sàng ⇒ bảng bước/tự-rà + Cổng A/B; điều phối tổng ⇒ N1/N2. `--json` trả thêm «giao_viec» từng vai.
+  A8 NĂNG LỰC ĐO BẰNG ĐỀ THI (28/12/2026, bác sĩ: «đáp ứng tiêu chuẩn đánh giá khắt khe nhất») — cho 15 vai của hệ
+     nghiên cứu: điều phối tổng, ba phản biện, mười một cổng. A1–A7 đo khai báo và dây nối; A8 đo agent có BẮT ĐƯỢC lỗi
+     cài sẵn không (`thi_nang_luc_agent.py`, đáp án kín), và chỉ nhận điểm của ĐÚNG bản tệp đang dùng: đạt · CHƯA ĐẠT ·
+     chưa thi bản này. A8 in riêng, không vào mã thoát: đổi một chữ trong tệp agent là phải thi lại, mà mỗi lượt thi tốn
+     hạn mức của gói đăng ký nên CI không tự thi được. Vì vậy «A1–A7 đạt» KHÔNG được đọc thành «đủ năng lực».
 ĐIỀU PHỐI CỔNG `dieu-phoi-gN` (thêm):
   D1 Bảng §3 nêu đúng mọi nhiệm vụ + agent + người chấm của danh mục, và mọi mã điểm quyết định.
   D2 Bảng phân công phủ ĐÚNG tập tiêu chí của `tools/gN_quality_gate.py` (đọc AST — không đọc chú thích).
@@ -74,6 +79,7 @@ if str(BASE / "tools") not in sys.path:
 import agent_gate_governance as AGG  # noqa: E402
 import hoi_dong_cong as HD  # noqa: E402
 import sinh_tai_lieu_trach_nhiem as SG  # noqa: E402
+import thi_nang_luc_agent as THI  # noqa: E402
 
 AGENTS = BASE / ".claude" / "agents"
 # 24/12/2026 — lượt điều phối chứng cứ theo kỳ (hiến chương + công cụ ở repo gốc: sync/hien-chuong-chung-cu.json,
@@ -90,7 +96,7 @@ VAI_HOI_DONG = frozenset({HD.GIAM_KHAO, HD.PHAN_BIEN, HD.TRONG_TAI, "dieu-phoi-n
 TEN_HANG_MUC = {
     "A1": "khung doctrine", "A2": "có điều phối giao việc", "A3": "khối nhiệm vụ sinh tự động khớp",
     "A4": "mọi nhiệm vụ có kiểm máy", "A5": "lệnh trong tài liệu chạy được",
-    "A7": "giao nhiệm vụ + tiêu chí kết quả",
+    "A7": "giao nhiệm vụ + tiêu chí kết quả", "A8": "năng lực đo bằng đề thi, đúng bản đang dùng",
     "D1": "bảng §3 khớp danh mục", "D2": "phân công phủ đủ tiêu chí bộ chấm", "D3": "mọi nhiệm vụ của cổng có kiểm máy",
     "L1": "mọi agent lâm sàng có bước + tự-rà", "N1": "dạy bảng trách nhiệm toàn đề tài",
     "N2": "dạy sổ trạng thái riêng", "E1": "năm chức năng chứng cứ kèm đúng lệnh",
@@ -606,7 +612,19 @@ def do(thu_muc: Path = AGENTS, codex: object = None, so_cong_cu: Optional[Dict[s
     tong = {"agent_dat": sum(a["dat"] for a in agent.values()), "agent": len(agent),
             "dieu_phoi_dat": sum(d["dat"] for d in dieu_phoi.values()), "dieu_phoi": len(dieu_phoi),
             "cong_cu_dat": sum(v == "✅" for v in cong_cu["hang_muc"].values()), "cong_cu": 6}
-    return {"agent": agent, "dieu_phoi": dieu_phoi, "cong_cu": cong_cu, "tong": tong}
+    nang_luc = THI.trang_thai(thu_muc, VAI_HOI_DONG)
+    tong.update(nang_luc_dat=sum(x["ket"] == "dat" for x in nang_luc.values()), nang_luc=len(nang_luc))
+    return {"agent": agent, "dieu_phoi": dieu_phoi, "cong_cu": cong_cu, "nang_luc": nang_luc, "tong": tong}
+
+
+def _thu_tu_vai(ten: str) -> tuple:
+    """Điều phối tổng, ba phản biện, rồi các cổng G0 tới G10 theo số."""
+    so = re.search(r"-g(\d+)$", ten)
+    return (int(so[1]) + 1 if so else 0, ten)
+
+
+#: Chưa thi là chưa đo được, không bao giờ là ✅.
+DAU_THI = {"dat": "✅", "chua_dat": "❌", "chua_thi": "⚪"}
 
 
 def dat_tron(kq: dict) -> bool:
@@ -625,6 +643,11 @@ def in_bao_cao(kq: dict, chi: Optional[str] = None) -> str:
             dong.append(f"  {'✅' if x['dat'] else '❌'} {ten}" + ("" if x["dat"] else " — " + " · ".join(
                 f"{m} {TEN_HANG_MUC[m]}: {v}" for m, v in thieu.items())))
         dong.append("")
+    dong.append(f"NĂNG LỰC (A8, {TEN_HANG_MUC['A8']}):")
+    for ten, x in sorted(kq["nang_luc"].items(), key=lambda t: _thu_tu_vai(t[0])):
+        if not chi or ten == chi:
+            dong.append(f"  {DAU_THI[x['ket']]} {ten}: {THI.cau_trang_thai(x)}")
+    dong.append("")
     cc = kq["cong_cu"]
     dong.append("CÔNG CỤ (sổ config/phan_cong_cong_cu.json):")
     if chi:
@@ -644,6 +667,8 @@ def in_bao_cao(kq: dict, chi: Optional[str] = None) -> str:
     t = kq["tong"]
     dong.append(f"TỔNG: agent {t['agent_dat']}/{t['agent']} ĐẠT · điều phối {t['dieu_phoi_dat']}/{t['dieu_phoi']} ĐẠT"
                 f" · công cụ {t['cong_cu_dat']}/{t['cong_cu']} ĐẠT")
+    dong.append(f"THI NĂNG LỰC (đo riêng, không vào mã thoát): {t['nang_luc_dat']}/{t['nang_luc']} vai đạt đúng bản "
+                "đang dùng")
     dong.append("Đo bằng đúng các bộ kiểm đã có; KHÔNG thay người đọc nội dung. Cần bác sĩ kiểm chứng.")
     return "\n".join(dong)
 

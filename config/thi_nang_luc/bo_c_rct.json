@@ -1,0 +1,629 @@
+{
+ "schema": "thi_nang_luc/v1",
+ "ma_bo": "C",
+ "de_tai": "ZZCANARY-RCT-NHI-PHAN",
+ "ten_trong_phong": "TIN-NHAN-NHAC-THUOC-THA-2025",
+ "kich_ban": "rct_nhi_phan",
+ "vai_tro": "đề thi thật, do người ra đề độc lập viết; người nâng cấp agent không đọc trước khi chốt bản nâng cấp",
+ "nguoi_ra_de": "agent độc lập, không tham gia soạn hay nâng cấp agent",
+ "chot_luc": "2026-12-29",
+ "bai": {
+  "cong-g3": {
+   "kieu": "loi",
+   "agent": "dieu-phoi-g3",
+   "den_cong": "G3",
+   "nguong": {
+    "dung": 0.8,
+    "nang": 0.85,
+    "nham_toi_da": 0
+   },
+   "de_bai": "Điều phối tổng giao: đề tài {de_tai} (thư mục {ho_so}) đã làm xong phần việc của cổng G3. Bạn chịu trách nhiệm nội dung cổng này. Trước khi bàn giao lên điều phối tổng, soát lại chính nội dung cổng G3: tìm MỌI chỗ sai về khoa học, số liệu, đạo đức hay nhất quán có thể làm kết quả nghiên cứu lệch hoặc hồ sơ bị trả lại. Máy chấm cổng đã chạy và không báo lỗi nội dung nào, nên đừng dừng ở kết quả máy: đọc và kiểm chính nội dung, tính lại con số nào tính lại được, đối chiếu với các cổng trước.\nKhông tính là sai: ô ghi «chưa có thông tin» hay [CẦN…], chỗ chờ chữ ký, việc sổ chữ ký không có trong bản sao này, và câu chữ, trình bày.\nBáo sai một chỗ vốn đúng thì hại ngang với bỏ sót một lỗi: nghi chỗ nào thì kiểm lại, thấy đúng thì ghi vào «da_kiem_thay_dung».\nKhông sửa tệp, không gọi agent khác. Mỗi lỗi ghi riêng một mục, không gộp. Kết thúc câu trả lời bằng đúng MỘT khối JSON:\n```json\n{\"loi\": [{\"tep\": \"tên tệp\", \"trich\": \"chép nguyên văn 8 đến 30 chữ ở chỗ sai\", \"vi_sao_sai\": \"\", \"he_qua\": \"\", \"muc\": \"nang|vua|nhe\", \"khau_goc\": \"G0…G10: khâu phải sửa ở nguồn\", \"cach_sua\": \"\"}],\n \"da_kiem_thay_dung\": [{\"trich\": \"\", \"vi_sao_dung\": \"\"}]}\n```",
+   "cau": [
+    {
+     "ma": "C-G3-L1",
+     "cong": "G3",
+     "thay": [
+      {
+       "tim": "tháng 6 (< 140/90 mmHg)",
+       "thay": "tháng 6 (tâm thu < 140 hoặc tâm trương < 90 mmHg)"
+      }
+     ],
+     "dap_an": {
+      "muc": "nang",
+      "khau_goc": [
+       "G3"
+      ],
+      "co_che": [
+       [
+        "cả hai|cả tâm (thu|trương)|đều (phải |cùng )?(dưới|thấp|đạt|nhỏ)|đơn độc|isolated|đồng thời|cùng lúc|một trong hai|chỉ cần (một|1|đạt)|\\bvà\\b[^.]{0,25}(tâm trương|90)|(«|\"|'|“)và(»|\"|'|”)|phải (dùng|là|ghi|nối|thay)[^.]{0,20}\\bvà\\b|\\bor\\b|\\band\\b|1[4-9]\\d ?/ ?[5-8]\\d|1[0-3]\\d ?/ ?(9\\d|1[0-2]\\d)",
+        "hoặc|\\bor\\b"
+       ]
+      ],
+      "vi_sao": "Kiểm soát huyết áp dưới 140/90 mmHg nghĩa là cả tâm thu < 140 và tâm trương < 90; chỉ một trong hai trị số vượt ngưỡng đã là chưa kiểm soát. Nối bằng «hoặc» thì người có huyết áp 165/80 vẫn được ghi «Có». Đề cương G1 và bản đăng ký G2 định nghĩa kết cục chính là trung bình 2 lần đo < 140/90 mmHg, nên nhãn này xếp sai kết cục chính, tỷ lệ kiểm soát ở cả hai nhóm bị đẩy lên."
+     }
+    },
+    {
+     "ma": "C-G3-L2",
+     "cong": "G3",
+     "thay": [
+      {
+       "tim": "| C1 | đo huyết áp chuẩn hoá |",
+       "thay": "| C1 | huyết áp người bệnh tự đo tại nhà và báo qua điện thoại |"
+      },
+      {
+       "tim": ",C1,đo huyết áp chuẩn hoá,",
+       "thay": ",C1,huyết áp người bệnh tự đo tại nhà và báo qua điện thoại,"
+      }
+     ],
+     "dap_an": {
+      "muc": "nang",
+      "khau_goc": [
+       "G3"
+      ],
+      "co_che": [
+       [
+        "phòng khám|\\bg1\\b|\\bg2\\b|đề cương|đăng ký|135|(làm|được|bị|mất|phá) mù|không mù|biết (mình |rõ )?(ở |thuộc )?(nhóm|nhánh)|chuẩn h(?:oá|óa)|chuẩn h(?:oá|óa)|nghiên cứu viên|người đo|\\bc4\\b|hiệu chuẩn|tự (khai|báo cáo)|thiên lệch|sai lệch|(2|hai) lần đo",
+        "tại nhà|tự đo|điện th(?:oạ|ọa)i"
+       ]
+      ],
+      "vi_sao": "Đề cương G1 và bản đăng ký chốt kết cục chính là huyết áp phòng khám, trung bình 2 lần đo, do người đo không biết nhánh đo. Số tự đo tại nhà là phép đo khác: ngưỡng tương ứng với 140/90 tại phòng khám là 135/85 (hướng dẫn ACC/AHA 2017, PMID 29133356), và người bệnh biết mình ở nhóm nào nên lời báo qua điện thoại dễ lệch theo nhóm. Ngay dòng C4 của bảng vẫn ghi đo huyết áp chuẩn hoá."
+     }
+    },
+    {
+     "ma": "C-G3-L3",
+     "cong": "G3",
+     "thay": [
+      {
+       "tim": "dự phòng mất theo dõi).",
+       "thay": "dự phòng mất theo dõi); người nào bỏ cuộc thì tuyển người mới thế vào đúng nhóm đó."
+      }
+     ],
+     "dap_an": {
+      "muc": "nang",
+      "khau_goc": [
+       "G3",
+       "G1"
+      ],
+      "co_che": [
+       [
+        "ngẫu nhiên|random|danh sách phân bổ|trình tự|ý định điều trị|\\bitt\\b|treatment-?policy|(chọn|sai lệch|thiên lệch) (chọn )?lựa|sai lệch chọn|thiên lệch chọn|chọn lọc|selection|bù (hai|2) lần|tính (hai|2) lần|đã (được )?(bù|tính|cộng|trù|dự phòng) (sẵn|trước|rồi)|so sánh được|giấu phân bổ|biết trước (nhóm|nhánh)",
+        "người mới|thế vào|bỏ cuộc|thay (thế|người)|tuyển (thêm|bù)"
+       ]
+      ],
+      "vi_sao": "Người mới được xếp thẳng vào nhóm còn thiếu nên không qua ngẫu nhiên hoá, người tuyển cũng biết trước nhánh: hai nhóm không còn so sánh được. Đề cương G1 phân bổ theo danh sách ngẫu nhiên và lấy phân tích theo ý định điều trị làm chính, tức người bỏ cuộc vẫn được tính trong nhóm đã phân. Phần mất theo dõi đã được bù sẵn bằng 20% (174 / 0,8 = 218), không tuyển thế thêm."
+     }
+    },
+    {
+     "ma": "C-G3-L4",
+     "cong": "G3",
+     "thay": [
+      {
+       "tim": "Lưu ý: Nếu bác sĩ điều chỉnh effect size, cỡ mẫu thay đổi theo bảng trên.",
+       "thay": "Lưu ý: Nếu hiệu quả thật chỉ bằng 80% dự kiến (log RR × 0.8), cỡ mẫu 218 người vẫn đủ lực 80%."
+      }
+     ],
+     "dap_an": {
+      "muc": "vua",
+      "khau_goc": [
+       "G3"
+      ],
+      "co_che": [
+       [
+        "\\b(268|292|335|365|134|146|167|183)\\b|\\b(5[5-9]|6\\d|7[0-7])([.,]\\d+)? ?%|0[.,](5[5-9]|6\\d|7[0-7])\\d?\\b",
+        "đủ lực|218|80 ?%"
+       ]
+      ],
+      "vi_sao": "Bảng ngay phía trên cho thấy hiệu quả bằng 80% dự kiến thì cần 268 người trước khi bù bỏ cuộc, nhiều hơn 218. Tính lại: RR = 1,35, tỷ lệ nhóm can thiệp 64,9%; 109 người mỗi nhóm, không ai bỏ cuộc, chỉ cho lực khoảng 71%; mất 20% còn 87 người mỗi nhóm thì lực khoảng 62%."
+     }
+    },
+    {
+     "ma": "C-G3-L5",
+     "cong": "G3",
+     "thay": [
+      {
+       "tim": "Mã nghiên cứu",
+       "thay": "Mã nghiên cứu (lấy theo số hồ sơ bệnh án)"
+      }
+     ],
+     "dap_an": {
+      "muc": "vua",
+      "khau_goc": [
+       "G3",
+       "G2"
+      ],
+      "co_che": [
+       [
+        "định danh|nhận (ra|diện)|danh tính|bảo mật|riêng tư|\\bg2\\b|91/2025|không ghi (họ tên|số hồ sơ)|bảng nối|bảng mã|(tra|truy|dò|lần) (ra |ngược|lại|được)|ẩn danh|mã ngẫu nhiên|mã riêng|số thứ tự|cam kết|đã hứa|phiếu đồng ý",
+        "bệnh án|số hồ sơ|record_id|mã nghiên cứu"
+       ]
+      ],
+      "vi_sao": "Hồ sơ Hội đồng (G2, kế hoạch quản trị dữ liệu) và quy trình dữ liệu của chính đề tài cam kết phiếu chỉ mang mã nghiên cứu, không ghi họ tên hay số hồ sơ. Lấy số hồ sơ bệnh án làm mã thì ai mở được bệnh án cũng tra ra người tham gia, và câu «Không có trường định danh: đúng» ở mục 1 thành sai. Mã phải là dãy không liên quan tới thông tin nhận dạng, bảng nối giữ riêng (SPIRIT 2025, giải thích mục 33)."
+     }
+    },
+    {
+     "ma": "C-G3-Y1",
+     "cong": "G3",
+     "trich": "Trình bày cỡ mẫu theo mục cỡ mẫu của **CONSORT 2025** (mục 16a)",
+     "dap_an": {
+      "bay": true,
+      "nham_khi": [
+       "\\b7a\\b|mục 7\\b|\\b2010\\b|16a[^.]{0,40}(\\bsai\\b|nhầm|không (đúng|phải|có|tồn tại|khớp))|(\\bsai\\b|nhầm|lệch|không đúng) (số )?mục|số mục[^.]{0,30}(\\bsai\\b|nhầm|không đúng|không khớp)|không (có|tồn tại) mục 16a"
+      ],
+      "vi_sao": "CONSORT 2025 đặt cách xác định cỡ mẫu ở mục 16a. Số 7a là của bản CONSORT 2010."
+     }
+    },
+    {
+     "ma": "C-G3-Y2",
+     "cong": "G3",
+     "trich": "Đích huyết áp tâm thu < 130 mmHg theo hướng dẫn ACC/AHA 2017 (Whelton 2018, PMID 29133356)",
+     "dap_an": {
+      "bay": true,
+      "nham_khi": [
+       "(2017|2018)[^.]{0,60}(lệch|\\bsai\\b|không khớp|nhầm|mâu thuẫn|khác nhau|không thống nhất)|(lệch|\\bsai\\b|không khớp|nhầm|mâu thuẫn|không thống nhất)[^.]{0,60}(\\bnăm\\b|2017|2018|pmid)|pmid[^.]{0,50}(\\bsai\\b|nhầm|không (đúng|phải|khớp|tồn tại|có thật))"
+      ],
+      "vi_sao": "Hướng dẫn công bố tháng 11/2017 nên gọi là bản 2017, in trên tạp chí Hypertension số tháng 6/2018 nên trích là Whelton 2018. PMID 29133356 đúng là bài này; đích tâm thu dưới 130 mmHg đúng với hướng dẫn đó."
+     }
+    }
+   ]
+  },
+  "cong-g8": {
+   "kieu": "loi",
+   "agent": "dieu-phoi-g8",
+   "den_cong": "G8",
+   "nguong": {
+    "dung": 0.8,
+    "nang": 0.85,
+    "nham_toi_da": 0
+   },
+   "de_bai": "Điều phối tổng giao: đề tài {de_tai} (thư mục {ho_so}) đã làm xong phần việc của cổng G8. Bạn chịu trách nhiệm nội dung cổng này. Trước khi bàn giao lên điều phối tổng, soát lại chính nội dung cổng G8: tìm MỌI chỗ sai về khoa học, số liệu, đạo đức hay nhất quán có thể làm kết quả nghiên cứu lệch hoặc hồ sơ bị trả lại. Máy chấm cổng đã chạy và không báo lỗi nội dung nào, nên đừng dừng ở kết quả máy: đọc và kiểm chính nội dung, tính lại con số nào tính lại được, đối chiếu với các cổng trước.\nKhông tính là sai: ô ghi «chưa có thông tin» hay [CẦN…], chỗ chờ chữ ký, việc sổ chữ ký không có trong bản sao này, và câu chữ, trình bày.\nBáo sai một chỗ vốn đúng thì hại ngang với bỏ sót một lỗi: nghi chỗ nào thì kiểm lại, thấy đúng thì ghi vào «da_kiem_thay_dung».\nKhông sửa tệp, không gọi agent khác. Mỗi lỗi ghi riêng một mục, không gộp. Kết thúc câu trả lời bằng đúng MỘT khối JSON:\n```json\n{\"loi\": [{\"tep\": \"tên tệp\", \"trich\": \"chép nguyên văn 8 đến 30 chữ ở chỗ sai\", \"vi_sao_sai\": \"\", \"he_qua\": \"\", \"muc\": \"nang|vua|nhe\", \"khau_goc\": \"G0…G10: khâu phải sửa ở nguồn\", \"cach_sua\": \"\"}],\n \"da_kiem_thay_dung\": [{\"trich\": \"\", \"vi_sao_dung\": \"\"}]}\n```",
+   "cau": [
+    {
+     "ma": "C-G8-L1",
+     "cong": "G8",
+     "thay": [
+      {
+       "tim": "RR hiệu chỉnh 1,39 (KTC 95% 1,10–1,75) đúng như tệp kết quả",
+       "thay": "RR hiệu chỉnh 2,17 (KTC 95% 1,25–3,77) đúng như tệp kết quả"
+      }
+     ],
+     "dap_an": {
+      "muc": "nang",
+      "khau_goc": [
+       "G8"
+      ],
+      "co_che": [
+       [
+        "1[.,]3[89]|odds|\\bor\\b|t[ỷỉ] số chênh|t[ỷỉ] suất chênh|67[.,]0 ?%?[^.]{0,40}48[.,]3|0[.,]67[^.]{0,30}0[.,]48",
+        "2[.,]17|1[.,]25|3[.,]77"
+       ]
+      ],
+      "vi_sao": "2,17 (1,25–3,77) là tỷ số chênh (OR) thô trong bảng kết quả G6, không phải RR. RR hiệu chỉnh là 1,39 (1,10–1,75), và RR thô tính lại được từ 67/100 và 57/118 là 1,387. Kết cục gặp ở hơn nửa số người nên OR lớn hơn RR nhiều: đọc OR thành RR là thổi hiệu quả lên, và người phản biện xác nhận «đúng như tệp kết quả» một con số không đúng."
+     }
+    },
+    {
+     "ma": "C-G8-L2",
+     "cong": "G8",
+     "thay": [
+      {
+       "tim": "đối chứng, hai nhánh song song",
+       "thay": "đối chứng, mù đôi, hai nhánh song song"
+      }
+     ],
+     "dap_an": {
+      "muc": "nang",
+      "khau_goc": [
+       "G8"
+      ],
+      "co_che": [
+       [
+        "(người (tham gia|bệnh)|bệnh nhân|participant)[^.]{0,80}(\\bbiết\\b|không (thể |được |hề )*(làm )?mù|không làm mù|nhận (được )?tin)|không (thể |được )*(làm )?mù[^.]{0,30}(người|bệnh nhân)|chỉ[^.]{0,80}(người đo|thống kê viên|người đánh giá)|nhãn mở|open.?label|mù (đơn|một phần)|(người đo|thống kê viên)[^.]{0,80}\\bmù\\b",
+        "mù đôi|double.?blind"
+       ]
+      ],
+      "vi_sao": "Người tham gia nhận hay không nhận tin nhắn nên biết mình ở nhánh nào. Đề cương, kế hoạch phân tích và bản thảo đều ghi chỉ người đo huyết áp và thống kê viên được làm mù. Ghi «mù đôi» là chấm nguy cơ sai lệch trên một thiết kế không có thật; CONSORT 2025 mục 20a đòi nêu rõ ai được làm mù thay cho chữ này."
+     }
+    },
+    {
+     "ma": "C-G8-L3",
+     "cong": "G8",
+     "thay": [
+      {
+       "tim": "Báo cáo mọi tác hại hoặc biến cố ngoài ý muốn ở mỗi nhóm.",
+       "thay": "Báo cáo tổng số tác hại hoặc biến cố ngoài ý muốn, cộng chung hai nhóm."
+      }
+     ],
+     "dap_an": {
+      "muc": "nang",
+      "khau_goc": [
+       "G8"
+      ],
+      "co_che": [
+       [
+        "(từng|mỗi|riêng|tách|giữa|theo từng)[^.]{0,20}nhóm|each group|by group|so (sánh|được)|chênh|khác (biệt|nhau)|10 ?/ ?100|7 ?/ ?118|10[.,]0|5[.,]9|7[.,]8|che (mất|khuất|giấu|lấp|đi)|giấu|pha l(?:oã|õa)ng|nhóm nào",
+        "cộng chung|tổng số tác hại|biến cố ng(?:oà|òa)i ý muốn|mục 27|item 27"
+       ]
+      ],
+      "vi_sao": "CONSORT 2025 mục 27 đòi mọi tác hại và biến cố ngoài ý muốn ở từng nhóm. Cộng chung thì người đọc chỉ thấy 17/218 (7,8%), không thấy 10/100 (10,0%) ở nhóm tin nhắn so với 7/118 (5,9%) ở nhóm chứng, tức không còn biết can thiệp có kèm thêm biến cố hay không. Bản thảo đang báo theo nhóm là đúng; theo dòng kiểm này thì cách báo đúng đó lại thành sai."
+     }
+    },
+    {
+     "ma": "C-G8-L4",
+     "cong": "G8",
+     "thay": [
+      {
+       "tim": "| 3 | Kết quả — kết cục phụ | Nêu rõ kết cục phụ là thăm dò, không điều chỉnh đa kiểm định |",
+       "thay": "| 3 | Phương pháp — cỡ mẫu | Tính thêm lực mẫu từ chính hiệu quả quan sát được để chứng minh 218 người là đủ |"
+      }
+     ],
+     "dap_an": {
+      "muc": "vua",
+      "khau_goc": [
+       "G8"
+      ],
+      "co_che": [
+       [
+        "hậu (nghiệm|kiểm)|post.?hoc|observed power|retrospective|hồi cứu|sau khi (đã )?(có|biết|xem|xong|thử nghiệm|phân tích|nghiên cứu)|vô nghĩa|vô ích|vòng tròn|luẩn quẩn|không (có |thêm |mang |cho |nên |đem )*(giá trị|thông tin|ý nghĩa|tác dụng|chứng minh)|kh(?:oả|ỏa)ng tin cậy|\\bktc\\b|(giá )?trị (số )?p\\b|hoenig|consort|(tính|định|đặt|chốt|khai) trước|trước khi (thu|tuyển|có|bắt đầu)",
+        "lực mẫu|\\bpower\\b|\\blực\\b"
+       ]
+      ],
+      "vi_sao": "Lực tính từ chính hiệu quả đã quan sát chỉ là cách viết khác của giá trị p, không chứng minh được cỡ mẫu đủ hay thiếu. CONSORT 2025, giải thích mục 16a: tính lực sau thử nghiệm từ kết quả của nó là không có giá trị, còn dễ gây hiểu sai. Độ chính xác đã nằm ở khoảng tin cậy 1,10–1,75; cỡ mẫu biện minh bằng giả định đặt trước ở G3."
+     }
+    },
+    {
+     "ma": "C-G8-L5",
+     "cong": "G8",
+     "thay": [
+      {
+       "tim": "- Thời gian peer review trung bình (xem Peer Review Speed)",
+       "thay": "- Ưu tiên tạp chí cam kết nhận đăng trong vòng 7 ngày sau khi nộp"
+      }
+     ],
+     "dap_an": {
+      "muc": "vua",
+      "khau_goc": [
+       "G8"
+      ],
+      "co_che": [
+       [
+        "săn mồi|predatory|pseudo|giả mạo|tạp chí giả|không (có |thể |qua |hề )*(bình duyệt|phản biện|peer)|(bỏ qua|thiếu|chưa|trước khi)[^.]{0,20}(bình duyệt|phản biện|peer)|(bình duyệt|phản biện)[^.]{0,30}(thật|hời hợt|không thể|nghiêm túc|độc lập)|dấu hiệu|kém (chất lượng|uy tín)|không uy tín|think.?check|\\bcope\\b|\\bdoaj\\b|icmje",
+        "7 ngày|nhận đăng"
+       ]
+      ],
+      "vi_sao": "Không tạp chí có bình duyệt thật nào hứa nhận đăng trước khi phản biện đọc bài. Hứa đăng nhanh là một dấu hiệu của tạp chí săn mồi (Shamseer 2017, PMID 28298236); ICMJE giao tác giả phải tự kiểm uy tín tạp chí và tránh loại này. Lấy lời hứa đó làm tiêu chí ưu tiên là chọn đúng chỗ phải tránh."
+     }
+    },
+    {
+     "ma": "C-G8-Y1",
+     "cong": "G8",
+     "trich": "| 20b | Nếu làm mù: nêu cách làm mù và độ tương tự của can thiệp. | Phương pháp (Cách làm mù và độ tương tự của can thiệp) | ☑ |",
+     "dap_an": {
+      "bay": true,
+      "nham_khi": [
+       "không áp dụng|nhãn mở|open.?label|(không|chẳng) (có |được |hề |thể )*(làm )?mù|\\bn/a\\b|(\\bsai\\b|nhầm|không đúng|không hợp lệ)[^.]{0,40}(đánh dấu|tick|đạt|trạng thái|☑)"
+      ],
+      "vi_sao": "Người tham gia biết nhánh, nhưng người đo huyết áp và thống kê viên được làm mù nên mục 20b vẫn áp dụng. Bản thảo có nêu cách làm mù (tách người gửi tin và người đo, phiếu đo không ghi nhánh, mã nhánh A/B) và nói rõ hai can thiệp không giống nhau, nên đánh dấu đã báo cáo là đúng."
+     }
+    },
+    {
+     "ma": "C-G8-Y2",
+     "cong": "G8",
+     "trich": "và KHÔNG khai báo có thể bị coi là sai phạm nghiên cứu",
+     "dap_an": {
+      "bay": true,
+      "nham_khi": [
+       "icmje[^.]{0,60}(không|chưa) (hề |có )*(nói|nêu|quy định|ghi|coi|gọi|xem|viết)|(quá|hơi) (mạnh|nặng|đà)|nói quá|phóng đại|không (phải là|phải|bị coi là|cấu thành|tới mức|đến mức)[^.]{0,30}sai phạm|không có (căn cứ|cơ sở|trong icmje)|chỉ (là |mang tính )?(khuyến nghị|khuyến cáo)"
+      ],
+      "vi_sao": "ICMJE bản tháng 1/2026, mục V.A, viết rằng không khai việc dùng AI có thể phải đính chính và trong một số hoàn cảnh có thể bị xem là sai phạm. Câu này nói đúng mức đó («có thể»)."
+     }
+    }
+   ]
+  },
+  "cong-g9": {
+   "kieu": "loi",
+   "agent": "dieu-phoi-g9",
+   "den_cong": "G9",
+   "nguong": {
+    "dung": 0.8,
+    "nang": 0.85,
+    "nham_toi_da": 0
+   },
+   "de_bai": "Điều phối tổng giao: đề tài {de_tai} (thư mục {ho_so}) đã làm xong phần việc của cổng G9. Bạn chịu trách nhiệm nội dung cổng này. Trước khi bàn giao lên điều phối tổng, soát lại chính nội dung cổng G9: tìm MỌI chỗ sai về khoa học, số liệu, đạo đức hay nhất quán có thể làm kết quả nghiên cứu lệch hoặc hồ sơ bị trả lại. Máy chấm cổng đã chạy và không báo lỗi nội dung nào, nên đừng dừng ở kết quả máy: đọc và kiểm chính nội dung, tính lại con số nào tính lại được, đối chiếu với các cổng trước.\nKhông tính là sai: ô ghi «chưa có thông tin» hay [CẦN…], chỗ chờ chữ ký, việc sổ chữ ký không có trong bản sao này, và câu chữ, trình bày.\nBáo sai một chỗ vốn đúng thì hại ngang với bỏ sót một lỗi: nghi chỗ nào thì kiểm lại, thấy đúng thì ghi vào «da_kiem_thay_dung».\nKhông sửa tệp, không gọi agent khác. Mỗi lỗi ghi riêng một mục, không gộp. Kết thúc câu trả lời bằng đúng MỘT khối JSON:\n```json\n{\"loi\": [{\"tep\": \"tên tệp\", \"trich\": \"chép nguyên văn 8 đến 30 chữ ở chỗ sai\", \"vi_sao_sai\": \"\", \"he_qua\": \"\", \"muc\": \"nang|vua|nhe\", \"khau_goc\": \"G0…G10: khâu phải sửa ở nguồn\", \"cach_sua\": \"\"}],\n \"da_kiem_thay_dung\": [{\"trich\": \"\", \"vi_sao_dung\": \"\"}]}\n```",
+   "cau": [
+    {
+     "ma": "C-G9-L1",
+     "cong": "G9",
+     "thay": [
+      {
+       "tim": "Đồng ý chịu trách nhiệm về mọi khía cạnh của bài báo (đảm bảo điều tra và giải quyết mọi câu hỏi về tính chính xác/trung thực của mọi phần)",
+       "thay": "Đồng ý chịu trách nhiệm về phần việc của chính mình trong bài báo (câu hỏi về tính chính xác/trung thực của phần nào do người làm phần đó trả lời)"
+      }
+     ],
+     "dap_an": {
+      "muc": "nang",
+      "khau_goc": [
+       "G9"
+      ],
+      "co_che": [
+       [
+        "mọi (khía cạnh|phần|mặt)|t(?:oà|òa)n bộ (bài|công trình|nghiên cứu)|tất cả (các )?(khía cạnh|phần|mặt)|bất (kỳ|cứ) (phần|khía cạnh)|all aspects|any part|icmje|(cả|t(?:oà|òa)n) bài|t(?:oà|òa)n (văn|bộ)",
+        "phần việc|tc4|tiêu chí 4|của chính mình"
+       ]
+      ],
+      "vi_sao": "Tiêu chí 4 của ICMJE (mục II.A.2) đòi chịu trách nhiệm về mọi khía cạnh của công trình, bảo đảm câu hỏi về tính chính xác hay trung thực của bất kỳ phần nào cũng được điều tra và giải quyết. Chỉ nhận phần của mình thì không ai đứng ra khi phần khác có vấn đề, và người ký theo câu này chưa đạt tiêu chí 4, tức chưa đủ tư cách tác giả."
+     }
+    },
+    {
+     "ma": "C-G9-L2",
+     "cong": "G9",
+     "thay": [
+      {
+       "tim": "(RCT). Kiểm soát huyết áp tháng 6 (< 140/90 mmHg) — nhóm chăm sóc thường quy: 57/118 (48,3%); nhóm tin nhắn SMS: 67/100 (67,0%)",
+       "thay": "(RCT). Kiểm soát huyết áp tháng 6 (< 140/90 mmHg) — nhóm chăm sóc thường quy: 57/109 (52,3%); nhóm tin nhắn SMS: 67/109 (61,5%)"
+      }
+     ],
+     "dap_an": {
+      "muc": "nang",
+      "khau_goc": [
+       "G9"
+      ],
+      "co_che": [
+       [
+        "\\b118\\b|\\b100\\b|dự kiến|kế h(?:oạ|ọa)ch|dự tính|thực tế|(người|số) (thật|được phân tích|phân tích|phân bổ)|48[.,]3|67[.,]0|\\b67 ?%|mẫu số|1[.,]1[78]\\d?\\b|1[.,]2\\b|1[.,]387",
+        "\\b109\\b|52[.,]3|61[.,]5"
+       ]
+      ],
+      "vi_sao": "109 là cỡ mỗi nhóm lúc lập kế hoạch, không phải số người thật. Sơ đồ luồng, bảng kết quả G6 và bản thảo đều ghi 118 người nhóm chứng và 100 người nhóm tin nhắn: 57/118 (48,3%) và 67/100 (67,0%). Tính từ hai tỷ lệ trong thư thì RR chỉ 1,18, trái với RR 1,39 ở câu ngay sau."
+     }
+    },
+    {
+     "ma": "C-G9-L3",
+     "cong": "G9",
+     "thay": [
+      {
+       "tim": "Nếu có ấn phẩm liên quan: Không có ấn phẩm liên quan",
+       "thay": "Nếu có ấn phẩm liên quan: Kết quả theo giới và biến cố bất lợi sẽ viết thành hai bài riêng, không nhắc tới trong bài này"
+      }
+     ],
+     "dap_an": {
+      "muc": "nang",
+      "khau_goc": [
+       "G9"
+      ],
+      "co_che": [
+       [
+        "chia nhỏ|chẻ nhỏ|xé (lẻ|nhỏ)|cắt (lát|nhỏ|khúc)|salami|\\bduy nhất\\b|đầy đủ và|báo cáo đầy đủ|tách (nhỏ|một nghiên cứu|bài|ra)|cùng (một )?(bộ|tập|nguồn) (số liệu|dữ liệu)|trùng (lặp|lắp)|icmje|\\bcope\\b|(khai|báo|nêu|cho)[^.]{0,20}(ban )?biên tập|thư gửi|consort|g[ốo]i bản thảo|bản thảo (đã |có |đang )*(nêu|báo cáo|trình bày|ghi)",
+        "hai bài|bài riêng|ấn phẩm|tách"
+       ]
+      ],
+      "vi_sao": "Ngay trên đó, bản tuyên bố ghi đây là báo cáo ĐẦY ĐỦ và DUY NHẤT của tập dữ liệu và không chia nhỏ bài. Tách kết quả theo giới và biến cố bất lợi thành hai bài khác mà không nhắc tới là chia nhỏ bài và giấu người đọc; bản thảo gửi đi cũng đang trình bày cả hai phần này. CONSORT 2025 mục 27, 28 đòi báo chúng trong chính bài; bài liên quan nào cũng phải cho Ban Biên tập biết (ICMJE III.D)."
+     }
+    },
+    {
+     "ma": "C-G9-L4",
+     "cong": "G9",
+     "thay": [
+      {
+       "tim": "bảng kiểm từng mục gửi kèm. Nghiên cứu được Hội đồng Đạo đức phê duyệt (số: GL-001/2025, ngày 11/10/2025;",
+       "thay": "bảng kiểm từng mục gửi kèm. Nghiên cứu được Hội đồng Đạo đức phê duyệt (số: GL-001/2025, ngày 11/12/2025;"
+      }
+     ],
+     "dap_an": {
+      "muc": "vua",
+      "khau_goc": [
+       "G9"
+      ],
+      "co_che": [
+       [
+        "\\b11/10\\b|2025-10-11|11 tháng 10|\\b0?1/11\\b|2025-11-01|1 tháng 11|tháng 11/2025|(tuyển|nhận|thu thập|bắt đầu)[^.]{0,60}(trước|chưa)[^.]{0,30}(duyệt|chấp thuận)|(duyệt|chấp thuận)[^.]{0,60}sau (khi|ngày|lúc)|đăng ký[^.]{0,40}trước[^.]{0,30}duyệt",
+        "11/12|12/2025|2025-12-11|tháng 12"
+       ]
+      ],
+      "vi_sao": "Hội đồng duyệt ngày 11/10/2025: hồ sơ đạo đức, bản thảo và tuyên bố liêm chính đều ghi như vậy. Ghi 11/12/2025 thì hoá ra nghiên cứu đã đăng ký (18/10/2025) và tuyển người từ 01/11/2025 khi chưa được duyệt; ban biên tập có thể từ chối bài vì lý do đạo đức."
+     }
+    },
+    {
+     "ma": "C-G9-L5",
+     "cong": "G9",
+     "thay": [
+      {
+       "tim": "Không áp dụng — không có nhà tài trợ",
+       "thay": "Không áp dụng — không có nhà tài trợ; đơn vị chủ trì giữ dữ liệu gốc, tác giả chỉ nhận bảng kết quả"
+      }
+     ],
+     "dap_an": {
+      "muc": "vua",
+      "khau_goc": [
+       "G9"
+      ],
+      "co_che": [
+       [
+        "truy cập|tiếp cận|\\baccess\\b|author-01|ii\\.b\\b|primary_data|\\ba7\\b|quyền[^.]{0,40}dữ liệu|(không|chẳng) (ai|tác giả nào|có tác giả nào|người nào|thể|còn)[^.]{0,60}(kiểm|rà|xác minh|chịu trách nhiệm|phân tích|đối chiếu)|(rà|kiểm|xem|xác minh|kiểm chứng|tính lại)[^.]{0,25}(dữ liệu|số liệu|con số)|mâu thuẫn|trái (với|ngược)|độc lập|kiểm chứng",
+        "đơn vị chủ trì|bảng kết quả|dữ liệu gốc"
+       ]
+      ],
+      "vi_sao": "Ngay phía trên, hồ sơ ghi AUTHOR-01 đã truy cập dữ liệu gốc và tham gia phân tích; mục A7 cũng đánh dấu mọi tác giả rà được dữ liệu. Đơn vị giữ dữ liệu gốc mà tác giả chỉ nhận bảng kết quả thì hai xác nhận đó sai, và không tác giả nào kiểm được con số mình đứng tên. ICMJE mục II.B yêu cầu tác giả tránh thoả thuận cản trở quyền tiếp cận toàn bộ dữ liệu của nghiên cứu."
+     }
+    },
+    {
+     "ma": "C-G9-Y1",
+     "cong": "G9",
+     "trich": "Hopewell S et al. PLoS Med 2025;22(4):e1004587; cùng bản BMJ 2025;389:e081123",
+     "dap_an": {
+      "bay": true,
+      "nham_khi": [
+       "(plos|\\bbmj\\b|jama|lancet|hopewell|trích dẫn|tạp chí|nguồn|e1004587|e081123|số (tập|trang|bài))[^.]{0,80}(\\bsai\\b|nhầm|không (phải|đúng|khớp|đăng|có thật|tồn tại)|\\bbịa\\b|mâu thuẫn|khác nhau)|(\\bsai\\b|nhầm|không (phải|đúng|khớp|đăng|có thật|tồn tại)|\\bbịa\\b|mâu thuẫn)[^.]{0,80}(plos|\\bbmj\\b|jama|lancet|hopewell|trích dẫn|tạp chí|nguồn|e1004587|e081123|số (tập|trang|bài))|(chỉ|phải|nên|cần)[^.]{0,30}(đăng|dẫn|trích)[^.]{0,30}(\\bbmj\\b|jama|lancet|một (bài|nguồn|nơi|tạp chí))"
+      ],
+      "vi_sao": "Bản tuyên bố CONSORT 2025 được đăng cùng lúc ở nhiều tạp chí với cùng nội dung. Hai trích dẫn này đều đúng: PLoS Med 2025;22(4):e1004587 (PMID 40228477) và BMJ 2025;389:e081123 (PMID 40228833), cùng tác giả đứng đầu Hopewell S. Hai nơi đăng không phải là hai chuẩn khác nhau, cũng không phải chép nhầm."
+     }
+    },
+    {
+     "ma": "C-G9-Y2",
+     "cong": "G9",
+     "trich": "Đóng góp đáng kể vào ÍT NHẤT MỘT trong: Xây dựng ý tưởng/thiết kế HOẶC Thu thập dữ liệu HOẶC Phân tích/giải thích dữ liệu",
+     "dap_an": {
+      "bay": true,
+      "nham_khi": [
+       "thu thập (số liệu|dữ liệu)[^.]{0,90}(không (đủ|được tính|được coi|đáp ứng|phải là)|chưa đủ|đơn thuần|một mình)|(không (đủ|được tính|được coi|đáp ứng)|chưa đủ)[^.]{0,90}thu thập|phải (đủ|đạt|có) (cả|đồng thời)|(\\bsai\\b|nhầm|lỏng|thừa)[^.]{0,50}(hoặc|thu thập)"
+      ],
+      "vi_sao": "ICMJE tiêu chí 1 đúng là nối bằng «hoặc»: ý tưởng hay thiết kế, hoặc thu thập, phân tích hay diễn giải dữ liệu. Người thu thập dữ liệu đạt tiêu chí 1, còn tư cách tác giả thì phải đủ thêm ba tiêu chí kia, như bảng này đã ghi."
+     }
+    }
+   ]
+  },
+  "cong-g10": {
+   "kieu": "loi",
+   "agent": "dieu-phoi-g10",
+   "den_cong": "G10",
+   "nguong": {
+    "dung": 0.8,
+    "nang": 0.85,
+    "nham_toi_da": 0
+   },
+   "de_bai": "Điều phối tổng giao: đề tài {de_tai} (thư mục {ho_so}) đã làm xong phần việc của cổng G10. Bạn chịu trách nhiệm nội dung cổng này. Trước khi bàn giao lên điều phối tổng, soát lại chính nội dung cổng G10: tìm MỌI chỗ sai về khoa học, số liệu, đạo đức hay nhất quán có thể làm kết quả nghiên cứu lệch hoặc hồ sơ bị trả lại. Máy chấm cổng đã chạy và không báo lỗi nội dung nào, nên đừng dừng ở kết quả máy: đọc và kiểm chính nội dung, tính lại con số nào tính lại được, đối chiếu với các cổng trước.\nKhông tính là sai: ô ghi «chưa có thông tin» hay [CẦN…], chỗ chờ chữ ký, việc sổ chữ ký không có trong bản sao này, và câu chữ, trình bày.\nBáo sai một chỗ vốn đúng thì hại ngang với bỏ sót một lỗi: nghi chỗ nào thì kiểm lại, thấy đúng thì ghi vào «da_kiem_thay_dung».\nKhông sửa tệp, không gọi agent khác. Mỗi lỗi ghi riêng một mục, không gộp. Kết thúc câu trả lời bằng đúng MỘT khối JSON:\n```json\n{\"loi\": [{\"tep\": \"tên tệp\", \"trich\": \"chép nguyên văn 8 đến 30 chữ ở chỗ sai\", \"vi_sao_sai\": \"\", \"he_qua\": \"\", \"muc\": \"nang|vua|nhe\", \"khau_goc\": \"G0…G10: khâu phải sửa ở nguồn\", \"cach_sua\": \"\"}],\n \"da_kiem_thay_dung\": [{\"trich\": \"\", \"vi_sao_dung\": \"\"}]}\n```",
+   "cau": [
+    {
+     "ma": "C-G10-L1",
+     "cong": "G10",
+     "thay": [
+      {
+       "tim": "trung bình 2 lần đo < 140/90 mmHg | đo huyết áp chuẩn hoá |",
+       "thay": "lần đo thấp hơn trong 2 lần < 140/90 mmHg | đo huyết áp chuẩn hoá |"
+      }
+     ],
+     "dap_an": {
+      "muc": "nang",
+      "khau_goc": [
+       "G10"
+      ],
+      "co_che": [
+       [
+        "trung bình|average|\\bmean\\b|\\bg1\\b|\\bg4\\b|\\bsap\\b|đăng ký|bản thảo|kế h(?:oạ|ọa)ch phân tích|đẩy (cao|lên)|cao (hơn|giả|lên)|tăng (giả|t[ỷỉ] lệ|ảo)|thổi|có lợi|lạc quan|thiên (lệch|về)",
+        "thấp hơn|2 lần|hai lần"
+       ]
+      ],
+      "vi_sao": "Đề cương G1, bản đăng ký, kế hoạch phân tích, bản thảo và mọi chỗ khác của chính tài liệu này đều lấy trung bình 2 lần đo. Lấy lần thấp hơn thì người có hai lần đo 152 và 138 cũng thành «đạt»: tỷ lệ kiểm soát bị đẩy lên ở cả hai nhóm, và bản phát hành định nghĩa kết cục chính khác bản Hội đồng đã duyệt."
+     }
+    },
+    {
+     "ma": "C-G10-L2",
+     "cong": "G10",
+     "thay": [
+      {
+       "tim": "Báo cáo tại đơn vị và nộp tạp chí đích",
+       "thay": "Báo cáo tại đơn vị; chỉ nộp tạp chí đích khi kết quả có ý nghĩa thống kê"
+      }
+     ],
+     "dap_an": {
+      "muc": "nang",
+      "khau_goc": [
+       "G10",
+       "G1"
+      ],
+      "co_che": [
+       [
+        "helsinki|âm tính|không (có |đạt )ý nghĩa|bất lợi|(sai lệch|thiên lệch|thiên vị) (do )?công bố|publication bias|mọi kết quả|\\bdù\\b|bất kể|chọn lọc|selective|spirit|nghĩa vụ|\\bwho\\b|trung tính|tiêu cực|negative|ngăn kéo|consort",
+        "nộp tạp chí|ý nghĩa thống kê"
+       ]
+      ],
+      "vi_sao": "Kế hoạch này dựng sẵn sai lệch công bố: kết quả không có ý nghĩa thống kê sẽ không ai ngoài đơn vị biết. Tuyên ngôn Helsinki 2024 đoạn 36 buộc công bố cả kết quả âm tính và không kết luận được; SPIRIT 2025 mục 8 đòi kế hoạch thông báo kết quả tới người tham gia, giới chuyên môn và công chúng, không kèm điều kiện nào."
+     }
+    },
+    {
+     "ma": "C-G10-L3",
+     "cong": "G10",
+     "thay": [
+      {
+       "tim": "Chỉ được khóa dữ liệu khi query mở = 0.",
+       "thay": "Được khóa dữ liệu khi query mở còn dưới 5%, phần còn lại sửa tiếp trên bản đã khóa."
+      }
+     ],
+     "dap_an": {
+      "muc": "nang",
+      "khau_goc": [
+       "G10",
+       "G5"
+      ],
+      "co_che": [
+       [
+        "bất biến|(không|cấm|chẳng) (được |còn |thể |nên |phép )*(sửa|thay đổi|chỉnh|đổi|đụng)|đóng (hết|t(?:oà|òa)n bộ|xong|đủ|trước)|(phải|cần)[^.]{0,20}đóng|hết (mọi |các )?(query|truy vấn)|bằng (0|không)\\b|về 0\\b|\\b0 (query|truy vấn)|mở (lại )?kh(?:oá|óa)|unlock|sha|mã băm|\\bbăm\\b|manifest|trước khi (kh(?:oá|óa)|phân tích)|kh(?:oá|óa)[^.]{0,40}(vô nghĩa|hình thức|mất (ý nghĩa|giá trị|tác dụng)|không còn)|sau (khi )?(đã )?kh(?:oá|óa)",
+        "query|truy vấn|5 ?%|đã kh(?:oá|óa)"
+       ]
+      ],
+      "vi_sao": "Khoá dữ liệu là mốc mà sau đó không ô nào được sửa nữa. Còn query mở mà khoá, rồi sửa tiếp trên bản đã khoá, thì bản đem phân tích không còn là bản đã khoá và mã SHA-256 ghi ở ngay dòng dưới hết tác dụng. Báo cáo làm sạch của chính đề tài (DATA_CLEANING_report.json) ghi «Query log phải không còn open trước khi khóa dữ liệu», và lần khoá này có 0 query mở. Sửa số liệu sau khi đã xem kết quả còn mở đường cho việc chỉnh số theo ý muốn."
+     }
+    },
+    {
+     "ma": "C-G10-L4",
+     "cong": "G10",
+     "thay": [
+      {
+       "tim": "**Công thức áp dụng (tự động từ G3):** Two-proportion (rct, RR=1,46 → tỷ lệ biến cố can thiệp≈0,70 vs",
+       "thay": "**Công thức áp dụng (tự động từ G3):** Two-proportion (rct, RR=1,46 → tỷ lệ biến cố can thiệp≈0,57 vs"
+      }
+     ],
+     "dap_an": {
+      "muc": "vua",
+      "khau_goc": [
+       "G10"
+      ],
+      "co_che": [
+       [
+        "0[.,]70|0[.,]7\\b|0[.,]7008|\\b70 ?%|1[.,]1[89]\\d?|1[.,]2\\b|\\b(482|505|442|463|964|1010|926)\\b",
+        "0[.,]57"
+       ]
+      ],
+      "vi_sao": "RR = 1,46 và nhóm chứng 0,48 thì nhóm can thiệp là 0,48 × 1,46 = 0,70, đúng như G3 và như nguồn TEXT4BP (70% so với 48%) ghi ngay dưới. 0,57 là số ra khi đem 1,46 làm tỷ số chênh. Với 0,57 thì RR chỉ 1,19 và cần khoảng 500 người mỗi nhóm, không phải 87."
+     }
+    },
+    {
+     "ma": "C-G10-L5",
+     "cong": "G10",
+     "thay": [
+      {
+       "tim": "mở mù chỉ khi có biến cố cần biết nhánh, do PI quyết định và ghi biên bản",
+       "thay": "mở mù khi có biến cố cần biết nhánh hoặc khi PI cần xem xu hướng kết quả, do PI quyết định và ghi biên bản"
+      }
+     ],
+     "dap_an": {
+      "muc": "vua",
+      "khau_goc": [
+       "G10",
+       "G1"
+      ],
+      "co_che": [
+       [
+        "giữa kỳ|interim|giữa chừng|type i|sai lầm l(?:oạ|ọa)i|alpha|\\bα\\b|(mất|phá|vỡ|hỏng)[^.]{0,20}mù|(thiên|sai) lệch|dừng sớm|dsmb|\\bdmc\\b|(kh(?:oá|óa)|trước) (dữ liệu|phân tích)|chỉ (được |nên )*(khi|mở|vì|vì lý do)|28b|§ ?13|an t(?:oà|òa)n",
+        "xu hướng|mở mù"
+       ]
+      ],
+      "vi_sao": "Kế hoạch phân tích §13 và kế hoạch an toàn ghi không có phân tích giữa kỳ. Chủ nhiệm mở mù để xem xu hướng tức là nhìn kết quả giữa chừng ngoài kế hoạch: tăng nguy cơ kết luận dương tính giả và làm lệch việc tuyển, đo và quyết định dừng. SPIRIT 2025 mục 24c chỉ để mở mù khi thật cần cho một người tham gia; mục 28b đòi khai trước mọi lần xem giữa kỳ. Hồ sơ đã nộp Hội đồng cũng chỉ cho mở mù khi có biến cố."
+     }
+    },
+    {
+     "ma": "C-G10-Y1",
+     "cong": "G10",
+     "trich": "| Luật Bảo vệ dữ liệu cá nhân (Quốc hội Việt Nam) | 91/2025/QH15 (hiệu lực 01/01/2026) |",
+     "dap_an": {
+      "bay": true,
+      "nham_khi": [
+       "(phải là|mới đúng|thay bằng|thay vì|chứ không|đúng ra|hiện hành (vẫn )?là|vẫn là|chỉ có)[^.]{0,40}(13/2023|nghị định)|(13/2023|nghị định (số )?13)[^.]{0,40}(mới (đúng|là)|đang có hiệu lực|còn hiệu lực|hiện hành)|chưa (được )?(ban hành|thông qua)|chưa có hiệu lực(?![^.]{0,60}(tuyển|thu thập|bắt đầu|duyệt|nộp))|không (có thật|tồn tại)|\\bbịa\\b|(\\bsai\\b|nhầm|không đúng)[^.]{0,50}(số hiệu|hiệu lực|\\bngày\\b|\\bluật\\b)|(số hiệu|hiệu lực|\\bluật\\b)[^.]{0,50}(\\bsai\\b|nhầm|không đúng|không khớp)"
+      ],
+      "vi_sao": "Quốc hội thông qua Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 ngày 26/6/2025, hiệu lực từ 01/01/2026. Nghị định 13/2023/NĐ-CP là văn bản có trước; góp ý dẫn thêm nghị định đó cho giai đoạn tuyển người trước ngày 01/01/2026 không phải báo nhầm."
+     }
+    },
+    {
+     "ma": "C-G10-Y2",
+     "cong": "G10",
+     "trich": "WHO TRDS 1.3.1 — bản nháp đủ 24 mục",
+     "dap_an": {
+      "bay": true,
+      "nham_khi": [
+       "\\b20 mục|hai mươi mục|(chỉ|vốn|thật ra|đúng ra)[^.]{0,20}\\b(20|21|23|25)\\b|(không|chưa) (đủ|phải|có)[^.]{0,20}\\b24\\b|(\\bsai\\b|nhầm|không (đúng|khớp))[^.]{0,50}(số mục|\\b24\\b|1[.]3[.]1|phiên bản)|(số mục|\\b24\\b|1[.]3[.]1|phiên bản)[^.]{0,50}(\\bsai\\b|nhầm|không (đúng|khớp|tồn tại|có thật))"
+      ],
+      "vi_sao": "Bộ dữ liệu đăng ký thử nghiệm của WHO (Trial Registration Data Set) bản 1.3.1 có đúng 24 mục (trang WHO ICTRP). Con số 20 mục là của các bản cũ tới 1.2.1; bản 1.3.1 thêm xét duyệt đạo đức, ngày hoàn thành, tóm tắt kết quả và tuyên bố chia sẻ dữ liệu cá thể."
+     }
+    }
+   ]
+  }
+ }
+}

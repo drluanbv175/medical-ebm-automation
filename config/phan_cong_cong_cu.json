@@ -4217,6 +4217,24 @@
     "nt:khach_quan": "mọi phương án chấm cùng sáu tiêu chí; phương án khuyến nghị không thua hẳn phương án khác; một agent khác thử bác bỏ",
     "nt:trung_thuc": "bước chưa làm được phải khai và hạ mức chắc chắn; công cụ nói rõ phần nào nó không đo được"
    }
+  },
+  "thi_nang_luc_agent.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "tham-dinh-dau-ra",
+   "cong": [
+    "*"
+   ],
+   "viec": "thi năng lực điều phối tổng, ba phản biện và mười một cổng trên hồ sơ đề tài giả có cài lỗi, đáp án kín; điểm chỉ nói về đúng bản tệp agent đã thi (mục A8 của tieu_chuan_hoan_thien.py)",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": [
+    "tests/test_thi_nang_luc_agent_20261228.py"
+   ],
+   "nguyen_tac": {
+    "tong:kiem_chung": "đủ năng lực phải đo bằng lỗi bắt được, không bằng khai báo trong tệp agent",
+    "nt:khach_quan": "đáp án và ngưỡng chốt trước khi thi, để ngoài phòng thi; người giữ bài thi không nằm trong số được thi",
+    "nt:trung_thuc": "mọi lượt thi đều ghi sổ kèm khoảng tin cậy; bản chưa thi thì nói chưa thi"
+   }
   }
  }
 }

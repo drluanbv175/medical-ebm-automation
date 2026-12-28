@@ -94,7 +94,8 @@ cổng đó chịu trách nhiệm về kết quả thực hiện nhiệm vụ c�
     khi hoàn thiện để khỏi tốn thời gian và Token»): `python3 tools/tieu_chuan_hoan_thien.py [--agent <tên>]` (repo y
     khoa) đo MỘT bộ hạng mục — agent A1 khung doctrine · A2 có điều phối giao việc · A3 khối sinh khớp · A4 mọi
     nhiệm vụ có kiểm máy · A5 lệnh chạy được · (A6 bản Codex — bỏ 19/11/2026) · A7 giao nhiệm vụ + tiêu chí kết quả + người
-    kiểm (mọi vai, `--json` → «giao_viec»); điều phối cổng D1 bảng §3 khớp · D2 phủ đủ tiêu chí
+    kiểm (mọi vai, `--json` → «giao_viec») · A8 điểm thi của đúng bản đang dùng (15 vai của hệ nghiên cứu; in riêng,
+    không vào mã thoát; A1–A7 đạt chưa phải là đủ năng lực); điều phối cổng D1 bảng §3 khớp · D2 phủ đủ tiêu chí
     bộ chấm · D3 mọi nhiệm vụ có kiểm máy; nhạc trưởng lâm sàng L1; điều phối tổng N1/N2. Mã 0 = mọi agent + điều
     phối ĐẠT; test chốt không cho lùi. Làm việc theo danh sách công cụ in ra — không rà mở lại từ đầu.
 13. **Ô trống gửi đích danh người ⇒ «CHỜ NGƯỜI», không phải «agent còn việc»** (10/10/2026, đo trên C1a): tiêu chí giao
@@ -173,7 +174,7 @@ nợ, «giải quyết theo nguyên tắc».
 | Đối lập | `phan-bien-tranh-bien` | tìm phản đối mạnh nhất có căn cứ với kết luận dự kiến | bên phản biện |
 | Phân xử | `trong-tai-tranh-bien` | kiểm căn cứ của hai bên, phán từng phản đối | trọng tài |
 
-**Độc lập** nghĩa là: (a) không soạn, không sửa thứ mình xét; (b) mỗi vai một ngữ cảnh mới, chỉ nhận tệp đầu ra và hồ sơ
+**Độc lập** nghĩa là: (a) không soạn, không sửa thứ mình xét (từ 28/12/2026 quyền cũng chỉ còn đọc và tra cứu, khai ở dòng `tools` của ba tệp agent); (b) mỗi vai một ngữ cảnh mới, chỉ nhận tệp đầu ra và hồ sơ
 máy, không nhận lời biện hộ của người soạn; (c) soát lỗi không thấy nhận xét của người chấm khác; đối lập
 tự tìm phản đối từ đầu ra (tranh biện mở từ bất đồng thì được biết điểm bất đồng); phân xử tự mở căn cứ của hai bên; (d) đầu ra đổi sau khi phản biện ⇒ nhận xét cũ hết hiệu lực, phản biện lại bản mới;
 (e) mọi lỗi nêu ra được sửa tại nguồn hoặc bác bằng căn cứ, không lỗi nào bị bỏ qua im lặng.
@@ -256,6 +257,11 @@ Mức mỗi trục: `dat` · `can_sua` · `loi_do` · `khong_ap_dung` (phải n�
 `dat_co_luu_y` · `tra_ve_sua`. Luật công cụ kiểm: đủ 8 trục; `can_sua`/`loi_do` phải có nhận xét + căn cứ; lỗi đỏ tầng
 0 ⇒ bắt buộc `tra_ve_sua`; còn mục cần sửa/lỗi đỏ thì không được `dat`. **Đồng thuận** = mọi người chấm cùng phía
 (qua: `dat`/`dat_co_luu_y` · không qua: `tra_ve_sua`); khác phía ⇒ **bất đồng ⇒ phải tranh biện**.
+
+**Mỗi lỗi một mục** (28/12/2026, khuôn biên bản v3): trục `can_sua`/`loi_do` tách từng lỗi ở `phat_hien` = `trich` (câu
+sai chép nguyên văn, hoặc «thiếu: …») · `vi_sao_sai` · `khau_goc` (G0–G10, nơi phải sửa) · `de_xuat`, `can_cu` nếu có.
+Biên bản xử lý phải đóng từng lỗi theo mã `<người chấm>:<RQ>:<n>`; trước đây đóng theo cả trục nên sửa một lỗi là các
+lỗi còn lại trong ô trôi mất. `hoi_dong_cong.py ghi` từ chối khi thiếu; biên bản v1, v2 đã có giữ nguyên hiệu lực.
 
 **Căn cứ kiểm được** (mọi nhận xét đòi sửa và mọi luận điểm tranh biện): `tep` (đường dẫn tương đối thư mục đề tài/
 repo, có thể `:dòng` hoặc `:dòng-dòng`) · `tieu_chi` (`G4-AUTO-09`, `G4-HUMAN-04`…) · `pmid` · `doi` · `lenh` (câu
@@ -356,7 +362,7 @@ lịch tự chạy (tốn token, chưa bảo đảm hoàn thiện) ⇒ KHÔNG c�
 vừa rồi»).** Biên bản gắn SHA-256 tài liệu, nên sửa đúng việc hội đồng giao cũng làm biên bản «CŨ» và hồ sơ máy đòi họp
 lại toàn bộ cổng (C1a G0: 4,2–8,7 triệu token). Sau bước 3–4, với MỖI biên bản đã thực hiện:
 `python3 tools/hoi_dong_cong.py mau --loai xu_ly_viec_sua --gate G<N>` → điền `bien_ban_goc` + một mục `viec` cho TỪNG
-việc biên bản giao (đánh giá chéo: `<người chấm>:<RQ>` của mọi tiêu chí chưa «đạt»; tranh biện: `viec_sua:<n>`), mỗi mục
+việc biên bản giao (đánh giá chéo: `<người chấm>:<RQ>:<n>` cho từng lỗi, biên bản cũ chưa tách thì `<người chấm>:<RQ>`; tranh biện: `viec_sua:<n>`), mỗi mục
 `cach_xu_ly` ∈ `da_sua` · `chuyen_pi` (ghi `noi_trinh_pi`) · `khong_sua_co_ly_do`, `mo_ta`, `can_cu` kiểm được → `ghi
 --tep`. Công cụ từ chối khi thiếu việc, khi kiểm máy cấp nhiệm vụ còn lỗi, khi mô tả tự tuyên bố ký/duyệt/PASS. Hiệu lực:
 gốc «qua» (kể cả «đạt có lưu ý») ⇒ vẫn «qua»; gốc «trả về sửa»/bất đồng ⇒ chỉ thành «ĐÃ SỬA — CHỜ CHẤM LẠI» (không bao

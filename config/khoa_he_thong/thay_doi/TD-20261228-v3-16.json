@@ -1,0 +1,24 @@
+{
+ "ma": "TD-20261228-v3-16",
+ "phien_ban": 3,
+ "luc": "2026-12-28T18:54:02Z",
+ "ly_do": "Bài thi có cài lỗi cho thấy điều phối cổng G8, G9, G10 đọc lướt qua câu quy định sai nằm trong đoạn văn mẫu, và G3 không để ý hiệp biến đo sau can thiệp. Bốn sổ tay thêm đúng bước tự kiểm cho loại lỗi đã sót: G8, G9 bắt buộc lập bảng câu quy định đối chiếu với chuẩn gốc; G3 và sổ tay biến số kiểm thời điểm đo của hiệp biến. Đã thi lại bằng đề mới. Không đổi thẩm quyền, không đổi tiêu chí cổng",
+ "tep": [
+  ".claude/agents/dieu-phoi-g3.md",
+  ".claude/agents/dieu-phoi-g8.md",
+  ".claude/agents/dieu-phoi-g9.md",
+  ".claude/agents/dieu-phoi-g10.md",
+  ".claude/agents/bien-so-nghien-cuu.md"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "35c21f27f8e843106eeca47d9893869c8555488a"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

@@ -64,7 +64,8 @@ def _danh_gia(kl_chuyen_mon: str = "dat", kl_giam_khao: str = "dat") -> dict:
                        {"nguoi_cham": HD.GIAM_KHAO, "vai": "giam_khao", "tieu_chi": _tc(), "ket_luan": kl_giam_khao}]}
     if kl_chuyen_mon == kl_giam_khao == "tra_ve_sua":
         t = next(t for t in bb["danh_gia"][1]["tieu_chi"] if t["ma"] == "RQ5")
-        t.update(muc="loi_do", nhan_xet="Thiếu §9", can_cu=CAN_CU)
+        t.update(muc="loi_do", nhan_xet="Thiếu §9", can_cu=CAN_CU,
+                 phat_hien=[{"trich": "thiếu: §9", "vi_sao_sai": "SAP bắt buộc có §9", "khau_goc": "G4"}])
     return bb
 
 
