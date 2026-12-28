@@ -175,7 +175,7 @@ RISK_PROFILES = {
     },
     "cohort": {
         "risk_level": "TỐI THIỂU",
-        "irb_route": "EXPEDITED REVIEW (Rút gọn — nếu chỉ quan sát + lấy mẫu tối thiểu)",
+        "irb_route": "EXPEDITED REVIEW (Rút gọn — chỉ khi nguy cơ tối thiểu, Thông tư 43/2024/TT-BYT Điều 16 khoản 6)",
         # SỬA 2026-07-17 (phát hiện khi chạy demo thật cho đề tài hài lòng bệnh
         # nhân C1a BVQY175 — cắt ngang TIẾN CỨU tuyển người tham gia mới): dòng
         # cũ "KHUYẾN KHÍCH... không bắt buộc với quan sát thuần túy" SAI với
@@ -236,7 +236,7 @@ RISK_PROFILES = {
     },
     "cross_sectional": {
         "risk_level": "TỐI THIỂU",
-        "irb_route": "EXPEDITED REVIEW (hoặc EXEMPT nếu không có PII và rủi ro tối thiểu)",
+        "irb_route": "EXPEDITED REVIEW (Rút gọn — chỉ khi nguy cơ tối thiểu, Thông tư 43/2024/TT-BYT Điều 16 khoản 6)",
         # SỬA 2026-07-17 — PHÁT HIỆN QUA CHẠY DEMO THẬT cho đề tài hài lòng
         # bệnh nhân C1a BVQY175 (cắt ngang TIẾN CỨU khảo sát bệnh nhân mới đến
         # khám, không phải hồi cứu hồ sơ có sẵn): dòng cũ "KHÔNG BẮT BUỘC" cho
@@ -286,7 +286,8 @@ RISK_PROFILES = {
     },
     "sr_ma": {
         "risk_level": "TỐI THIỂU (không tiếp xúc người tham gia)",
-        "irb_route": "EXEMPT hoặc WAIVER ICF (dữ liệu đã công bố, không có PII)",
+        "irb_route": ("Hội đồng quyết định có xét hay miễn (dữ liệu đã công bố, không có người tham gia; "
+                      "Thông tư 43/2024/TT-BYT không có hạng miễn xét duyệt)"),
         "registration": "BẮT BUỘC đăng ký PROSPERO trước tìm kiếm",
         "register_where": "PROSPERO (https://www.crd.york.ac.uk/prospero/)",
         "icf_required": False,

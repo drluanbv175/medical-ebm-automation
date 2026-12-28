@@ -1,0 +1,221 @@
+{
+ "ghi_chu": "29/12/2026 — máy soạn hồ sơ nghiên cứu in sai hoặc in thiếu (quyền tác giả, mã khoá dữ liệu, tình trạng khoá của cổng trước, số trong bản thảo, tạp chí, cỡ mẫu, phép kiểm định, bài lạc, khai trí tuệ nhân tạo, lộ trình xét duyệt) và máy canh câu quy định đã đối chiếu với chuẩn gốc.",
+ "dot_bien": [
+  {
+   "ma": "CAU-QD-CAU-MOI",
+   "chot": "[máy canh câu quy định 29/12] không so câu trong mã với sổ ⇒ đổi chữ mà không đỏ",
+   "tep": "tools/doi_chieu_cau_quy_dinh.py",
+   "cu": "        moi = [x for x in song if khoa(x) not in trong_so]",
+   "moi": "        moi = []",
+   "test": "tests/test_doi_chieu_cau_quy_dinh_20261229.py"
+  },
+  {
+   "ma": "CAU-QD-CAU-MAT",
+   "chot": "[máy canh câu quy định 29/12] câu đã bỏ khỏi mã mà sổ còn giữ ⇒ không báo",
+   "tep": "tools/doi_chieu_cau_quy_dinh.py",
+   "cu": "        mat = [x for x in trong_so.values() if khoa(x) not in {khoa(y) for y in song}]",
+   "moi": "        mat = []",
+   "test": "tests/test_doi_chieu_cau_quy_dinh_20261229.py"
+  },
+  {
+   "ma": "CAU-QD-BAM",
+   "chot": "[máy canh câu quy định 29/12] bỏ phép so băm ⇒ thay chữ ở cả mã lẫn sổ thì lọt",
+   "tep": "tools/doi_chieu_cau_quy_dinh.py",
+   "cu": "    if x.get(\"bam\") != bam(x):",
+   "moi": "    if False:",
+   "test": "tests/test_doi_chieu_cau_quy_dinh_20261229.py"
+  },
+  {
+   "ma": "CAU-QD-NGUON",
+   "chot": "[máy canh câu quy định 29/12] câu ghi «khớp» mà không có chuẩn, vị trí ⇒ vẫn nhận",
+   "tep": "tools/doi_chieu_cau_quy_dinh.py",
+   "cu": "        loi.append(\"thiếu chuẩn hoặc vị trí đã mở\")",
+   "moi": "        pass",
+   "test": "tests/test_doi_chieu_cau_quy_dinh_20261229.py"
+  },
+  {
+   "ma": "CAU-QD-KHUNG-THIEU",
+   "chot": "[máy canh câu quy định 29/12] khung chưa điền mà vẫn ghi vào sổ",
+   "tep": "tools/doi_chieu_cau_quy_dinh.py",
+   "cu": "    if loi:\n        print(\"Không ghi vì khung điền thiếu",
+   "moi": "    if False:\n        print(\"Không ghi vì khung điền thiếu",
+   "test": "tests/test_doi_chieu_cau_quy_dinh_20261229.py"
+  },
+  {
+   "ma": "SOAN-G9-MA-KHOA",
+   "chot": "[tuyên bố liêm chính 29/12] không in mã SHA-256 của bộ dữ liệu đã khoá",
+   "tep": "tools/run_g9_auto.py",
+   "cu": "\"ma\": lay(\"locked_dataset_sha256\"),",
+   "moi": "\"ma\": \"\",",
+   "test": "tests/test_may_soan_cau_quy_dinh_20261229.py::test_tuyen_bo_liem_chinh_in_ma_khoa_du_lieu_khong_in_so_dao_duc"
+  },
+  {
+   "ma": "SOAN-G9-NGAY-KHOA",
+   "chot": "[tuyên bố liêm chính 29/12] đọc lại tên trường không công cụ nào ghi",
+   "tep": "tools/run_g9_auto.py",
+   "cu": "\"ngay\": lay(\"data_lock_date\", \"db_lock_date\")",
+   "moi": "\"ngay\": lay(\"db_lock_date\")",
+   "test": "tests/test_may_soan_cau_quy_dinh_20261229.py::test_phieu_g9_in_ngay_khoa_ma_cong_cu_khoa_ghi"
+  },
+  {
+   "ma": "SOAN-G9-CHAM-SONG",
+   "chot": "[tình trạng khoá 29/12] bỏ vế chấm sống của G4 ⇒ SAP đã ký mà phiếu ghi chưa",
+   "tep": "tools/run_g9_auto.py",
+   "cu": "\"G4\": bool(sap or _cong_song_dat(\"G4\", study)),",
+   "moi": "\"G4\": bool(sap),",
+   "test": "tests/test_may_soan_cau_quy_dinh_20261229.py::test_phieu_va_checkpoint_g9_noi_cung_mot_tinh_trang_khoa"
+  },
+  {
+   "ma": "SOAN-G9-CHECKPOINT-RIENG",
+   "chot": "[tình trạng khoá 29/12] checkpoint không theo cùng phép đo với phiếu",
+   "tep": "tools/run_g9_auto.py",
+   "cu": "    if not da_khoa[\"G4\"]:",
+   "moi": "    if True:",
+   "test": "tests/test_may_soan_cau_quy_dinh_20261229.py::test_phieu_va_checkpoint_g9_noi_cung_mot_tinh_trang_khoa"
+  },
+  {
+   "ma": "SOAN-G8-SO-LOT",
+   "chot": "[số trong bản thảo 29/12] không dò số kết quả ⇒ số không nguồn lọt",
+   "tep": "tools/run_g8_auto.py",
+   "cu": "    co_so = bool(nhan or _SO_KET_QUA_RE.search(than))",
+   "moi": "    co_so = bool(nhan)",
+   "test": "tests/test_may_soan_cau_quy_dinh_20261229.py::test_ban_thao_co_so_ma_khong_co_dau_ra_g6_thi_khong_duoc_ghi_chi_co_cho_trong"
+  },
+  {
+   "ma": "SOAN-G8-SO-GIOI-THIEU",
+   "chot": "[số trong bản thảo 29/12] số của y văn ở phần Giới thiệu bị tính là kết quả",
+   "tep": "tools/run_g8_auto.py",
+   "cu": "    co_so = bool(nhan or _SO_KET_QUA_RE.search(than))",
+   "moi": "    co_so = bool(nhan or _SO_KET_QUA_RE.search(text))",
+   "test": "tests/test_may_soan_cau_quy_dinh_20261229.py::test_ban_thao_chi_co_o_cho_thi_noi_con_may_o"
+  },
+  {
+   "ma": "SOAN-G8-KHOP-G6",
+   "chot": "[số trong bản thảo 29/12] kết quả khớp G6 mà vẫn ghi chưa đối chiếu được",
+   "tep": "tools/run_g8_auto.py",
+   "cu": "    if dc[\"status\"] == \"PASS\":\n        return {\"tinh_trang\": \"khop_g6\"",
+   "moi": "    if False:\n        return {\"tinh_trang\": \"khop_g6\"",
+   "test": "tests/test_may_soan_cau_quy_dinh_20261229.py::test_ban_thao_co_ket_qua_khop_g6_thi_noi_dung_la_da_co"
+  },
+  {
+   "ma": "SOAN-G8-NGAY-KHOA",
+   "chot": "[tờ A9 29/12] không đọc tên trường mà công cụ khoá ghi ⇒ đã khoá mà in ô trống",
+   "tep": "tools/run_g8_auto.py",
+   "cu": "        if v and not v.startswith(\"[\"):\n            return v",
+   "moi": "        if v and t.startswith((\"db_\", \"sap_\")):\n            return v",
+   "test": "tests/test_may_soan_cau_quy_dinh_20261229.py::test_to_a9_doc_dung_ten_truong_ma_cong_cu_khoa_ghi"
+  },
+  {
+   "ma": "SOAN-G10-HE-SO-TAP-CHI",
+   "chot": "[tạp chí 29/12] in lại hệ số ảnh hưởng không nguồn của checkpoint cũ",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "            js_txt += f\"| {j.get('journal','?')} | {j.get('note','')} |\\n\"",
+   "moi": "            js_txt += f\"| {j.get('journal','?')} | {j.get('if','')} {j.get('note','')} |\\n\"",
+   "test": "tests/test_may_soan_cau_quy_dinh_20261229.py::test_goi_g10_khong_in_lai_he_so_cua_checkpoint_g8_cu"
+  },
+  {
+   "ma": "SOAN-G3-O-HIEU-CHINH",
+   "chot": "[bảng độ nhạy 29/12] không ghi ô nào đã hiệu chỉnh liên tục",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "                o_hieu_chinh.append((pwr, m, n, kq[\"hieu_chinh_lien_tuc\"]))",
+   "moi": "                o_hieu_chinh.append((pwr, m, n, False))",
+   "test": "tests/test_may_soan_cau_quy_dinh_20261229.py::test_bang_do_nhay_noi_ro_o_nao_da_hieu_chinh_lien_tuc"
+  },
+  {
+   "ma": "SOAN-G3-CHU-THICH",
+   "chot": "[bảng độ nhạy 29/12] phiếu cỡ mẫu không in chú thích hiệu chỉnh",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "ghi_chu_do_nhay=cau_o_hieu_chinh(o_hieu_chinh),",
+   "moi": "ghi_chu_do_nhay=None,",
+   "test": "tests/test_may_soan_cau_quy_dinh_20261229.py::test_phieu_co_mau_in_chu_thich_va_bo_cham_van_doc_dung_bang"
+  },
+  {
+   "ma": "SOAN-BANG1-KY-VONG",
+   "chot": "[Bảng 1, 29/12] chọn Fisher theo số người quan sát, không theo tần số kỳ vọng",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "        if (ky_vong < 5).any():",
+   "moi": "        if ct.values.min() < 5:",
+   "test": "tests/test_may_soan_cau_quy_dinh_20261229.py::test_chon_phep_kiem_theo_tan_so_ky_vong"
+  },
+  {
+   "ma": "SOAN-G6-KHUON-THUAN-TAP",
+   "chot": "[khuôn G6, 29/12] khuôn thuần tập luôn chạy χ², không gọi tên phép kiểm",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "                p, ten = p_bang_phan_loai(pd.crosstab(df[col], df[exposure])) if kiem_nen else (None, \"\")",
+   "moi": "                p, ten = stats.chi2_contingency(pd.crosstab(df[col], df[exposure]))[1], \"χ²\"",
+   "test": "tests/test_may_soan_cau_quy_dinh_20261229.py::test_khuon_g6_goi_ten_phep_kiem_va_dung_fisher_khi_ky_vong_duoi_5"
+  },
+  {
+   "ma": "SOAN-G6-KHUON-BENH-CHUNG",
+   "chot": "[khuôn G6, 29/12] khuôn bệnh–chứng luôn chạy χ², không gọi tên phép kiểm",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "                p, ten = p_bang_phan_loai(pd.crosstab(df[col], df[outcome])) if kiem_nen else (None, \"\")",
+   "moi": "                p, ten = stats.chi2_contingency(pd.crosstab(df[col], df[outcome]))[1], \"χ²\"",
+   "test": "tests/test_may_soan_cau_quy_dinh_20261229.py::test_khuon_g6_goi_ten_phep_kiem_va_dung_fisher_khi_ky_vong_duoi_5"
+  },
+  {
+   "ma": "SOAN-G6-KIEM-NEN",
+   "chot": "[khuôn G6, 29/12] vẫn kiểm định đặc điểm nền khi kế hoạch phân tích không định",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "    print(\"\\n📊 Tạo Table 1...\")\n    kiem_nen = sap_dinh_kiem_nen()",
+   "moi": "    print(\"\\n📊 Tạo Table 1...\")\n    kiem_nen = True",
+   "test": "tests/test_may_soan_cau_quy_dinh_20261229.py::test_khuon_g6_khong_kiem_dac_diem_nen_khi_sap_khong_dinh"
+  },
+  {
+   "ma": "SOAN-BAI-LAC-MA-THUOC",
+   "chot": "[sàng bài 29/12] «SMS 201-995» lại được tính là tin nhắn SMS",
+   "tep": "tools/gia_lap_van_ban_tac_tu.py",
+   "cu": "    return re.search(r\"(?<![a-z0-9])\" + re.escape(tn) + _DUOI_MA_THUOC, tieu_de) is not None",
+   "moi": "    return re.search(r\"(?<![a-z0-9])\" + re.escape(tn), tieu_de) is not None",
+   "test": "tests/test_may_soan_cau_quy_dinh_20261229.py::test_ma_thuoc_trung_chu_viet_tat_khong_phai_khai_niem"
+  },
+  {
+   "ma": "SOAN-BAI-LAC-DONG-VAT",
+   "chot": "[sàng bài 29/12] nghiên cứu trên chuột lại được xếp liên quan",
+   "tep": "tools/gia_lap_van_ban_tac_tu.py",
+   "cu": "    if THONG_BAO_BIEN_TAP.match(td) or tren_dong_vat(td):",
+   "moi": "    if THONG_BAO_BIEN_TAP.match(td):",
+   "test": "tests/test_may_soan_cau_quy_dinh_20261229.py::test_nghien_cuu_tren_dong_vat_la_khong_lien_quan"
+  },
+  {
+   "ma": "SOAN-BAI-LAC-CO-NGUOI",
+   "chot": "[sàng bài 29/12] bài trên người có nhắc con vật bị loại nhầm",
+   "tep": "tools/gia_lap_van_ban_tac_tu.py",
+   "cu": "    return bool(_TREN_DONG_VAT.search(td)) and not _CO_NGUOI.search(td)",
+   "moi": "    return bool(_TREN_DONG_VAT.search(td))",
+   "test": "tests/test_may_soan_cau_quy_dinh_20261229.py::test_nghien_cuu_tren_dong_vat_la_khong_lien_quan"
+  },
+  {
+   "ma": "SOAN-G7-AI-PHUONG-PHAP",
+   "chot": "[khai AI 29/12] phần Phương pháp không nói mã phân tích do AI viết và chạy",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "Mã phân tích do {CONG_CU_AI} viết và chạy theo \"",
+   "moi": "Mã phân tích chạy theo \"",
+   "test": "tests/test_may_soan_cau_quy_dinh_20261229.py::test_ban_thao_khai_ai_ca_o_phan_phuong_phap"
+  },
+  {
+   "ma": "SOAN-G8-BANG-KIEM-RIENG",
+   "chot": "[bảng kiểm 29/12] G8 rà theo bảng khác bảng G7 đã in",
+   "tep": "tools/run_g8_auto.py",
+   "cu": "    return [(ma, mo_ta) for ma, mo_ta, _tu_dien in BKC.CONSORT_NI_EXTENSION_ITEMS]",
+   "moi": "    return [(ma, mo_ta) for ma, mo_ta, _tu_dien in BKC.CONSORT_NI_EXTENSION_ITEMS[:-1]]",
+   "test": "tests/test_may_soan_cau_quy_dinh_20261229.py::test_g7_va_g8_in_cung_mot_bang_kiem"
+  },
+  {
+   "ma": "SOAN-DC-LO-TRINH",
+   "chot": "[lộ trình xét duyệt 29/12] «EXPEDITED hoặc FULL» chỉ in ngả rút gọn",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    if (\"RÚT GỌN\" in s or \"EXPEDITED\" in s) and \"FULL\" in s:",
+   "moi": "    if \"RÚT GỌN\" in s and \"FULL\" in s:",
+   "test": "tests/test_may_soan_cau_quy_dinh_20261229.py::test_lo_trinh_in_du_cac_nga"
+  },
+  {
+   "ma": "SOAN-DC-MIEN-XET",
+   "chot": "[lộ trình xét duyệt 29/12] lại đề nghị hạng miễn xét duyệt mà Thông tư 43 không có",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "        return \"Đề nghị Hội đồng quyết định đề tài có phải xét duyệt hay không.\"",
+   "moi": "        return \"Đề nghị Hội đồng xem xét miễn xét duyệt.\"",
+   "test": "tests/test_may_soan_cau_quy_dinh_20261229.py::test_khong_thiet_ke_nao_de_nghi_hang_mien_xet_duyet"
+  }
+ ]
+}
