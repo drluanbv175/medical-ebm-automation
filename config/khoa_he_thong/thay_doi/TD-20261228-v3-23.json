@@ -1,0 +1,26 @@
+{
+ "ma": "TD-20261228-v3-23",
+ "phien_ban": 3,
+ "luc": "2026-12-28T23:50:16Z",
+ "ly_do": "Phép quét câu trái quyết định báo nhầm cả câu phủ định đúng với quyết định đã chốt (quyết định bỏ một kỹ thuật, văn bản ghi «không dùng» kỹ thuật ấy). Nay cụm bị phủ định ngay trước nó thì không tính là trái, trừ khi vế sau vẫn đòi có. Kèm giờ của ba đích kiểm đột biến mới",
+ "tep": [
+  "tools/lan_quyet_dinh.py",
+  "tests/test_cau_phu_dinh_quyet_dinh_20261229.py",
+  "config/dot_bien_thoi_gian.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "c584874a973adfa16be0742765b45e05ac8e5be1"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "628d1de752b53cd5f93f4556d19a3aa59ede166b"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

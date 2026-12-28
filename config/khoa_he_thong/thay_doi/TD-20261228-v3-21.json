@@ -1,0 +1,27 @@
+{
+ "ma": "TD-20261228-v3-21",
+ "phien_ban": 3,
+ "luc": "2026-12-28T23:50:15Z",
+ "ly_do": "Cổng G3, G4 đếm là đã điền khi ô đòi nguồn, biện minh hay giải trình chỉ ghi «chưa có nguồn», «chưa có thông tin», «sẽ bổ sung sau». Nay ô như vậy là ô trống; xét từng mệnh đề nên câu trả lời thật có chữ «chưa» vẫn được nhận. Máy chấm chặt hơn, không bớt tiêu chí, không hạ ngưỡng; soát chỉ đọc hai đề tài thật thì kết quả chấm không đổi. Chạm tiêu chí cổng nên chờ lời bác sĩ mới gộp",
+ "tep": [
+  "tools/placeholder_contract.py",
+  "tools/g3_quality_gate.py",
+  "tools/g4_quality_gate.py",
+  "tests/test_o_nguon_chi_khai_thieu_20261229.py",
+  "tests/test_g4_hoan_thien_20261004.py",
+  "config/dot_bien/g4-khoa-he-20261208.json",
+  "config/dot_bien/may-cham-o-trong-phan-bo-20261229.json",
+  "config/dot_bien_dinh_ky.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "c584874a973adfa16be0742765b45e05ac8e5be1"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
