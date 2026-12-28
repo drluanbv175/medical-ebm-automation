@@ -103,6 +103,8 @@ DAG sơ đồ (văn bản):
 ⚠ Đề nghị vẽ DAG chính thức với dagitty.net trước khi khóa SAP
 → Chuyển thiet-ke-nghien-cuu chốt tập biến hiệu chỉnh tối thiểu
 ```
+**Mốc đo quyết định vai trò:** ghi cho từng biến đo lúc nào so với lúc bắt đầu can thiệp hoặc phơi nhiễm. Biến đo sau mốc đó
+không được làm hiệp biến, biến phân tầng hay biến chia nhóm nhỏ, dù nó liên quan mạnh với kết cục (ICH E9; EMA/CHMP/295050/2013).
 
 ---
 

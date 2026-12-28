@@ -140,7 +140,7 @@ def de_tai(tmp_path: Path, monkeypatch) -> Path:
     _song(monkeypatch)
     goc = _ghi(out, _dg_co_luu_y())
     _sua_sap(out, "\n".join(f"Dòng {i} của SAP đã sửa theo biên bản" for i in range(1, 21)) + "\n")
-    _ghi(out, _xl(goc, "giam-khao-cong:RQ5"))  # biên bản xử lý ⇒ đường đọc lại biên bản (bậc hai) khi không đệm
+    _ghi(out, _xl(goc, "giam-khao-cong:RQ5:1"))  # biên bản xử lý ⇒ đường đọc lại biên bản (bậc hai) khi không đệm
     _ghi(out, _tranh_bien())
     _ghi(out, _tranh_bien("DP-G4-2"))
     return out

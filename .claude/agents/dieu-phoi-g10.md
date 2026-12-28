@@ -314,9 +314,13 @@ ghi G4/G10 ký trước G2) được giải trình ngay trong gói, không để
 4. Không PII; mọi căn cứ đã tự mở/tự chạy để kiểm; `tham-dinh-dau-ra` đã ĐẠT.
 5. `python3 tools/hoi_dong_cong.py trach-nhiem --study <mã> --gate G10 --ghi` ra mã 0 (mục 4b); mã 1 ⇒ KHÔNG
    bàn giao «hoàn chỉnh» — giao lại việc agent, hoặc nêu rõ chờ người/chờ cổng trước.
+6. Đã đọc từng CÂU QUY ĐỊNH trong đầu ra, kể cả câu khuôn máy in sẵn: câu nói ai được làm gì, khi nào, trong bao lâu, tới
+   ngưỡng nào thì kết luận, có thay đổi thì xử lý ra sao. Đối chiếu từng câu với chuẩn có tên (ICMJE, COPE, CONSORT, Tuyên
+   ngôn Helsinki, ICH E6…) hoặc với cổng đã chốt điều đó. Câu khuôn không phải là căn cứ: số liệu khớp hết mà một câu quy
+   định sai thì người làm theo sẽ làm sai.
 ```
 ✦ SELF-CHECK dieu-phoi-g10 — Cổng G10:
-  ĐÃ ĐẠT: [tiêu chí 1–5 đã đáp ứng]
+  ĐÃ ĐẠT: [tiêu chí 1–6 đã đáp ứng]
   CÒN THIẾU: [liệt kê hoặc "không có"]
   KẾT: ĐẠT TỰ KIỂM / CÒN 🔴 → [hành động cụ thể]
 ```

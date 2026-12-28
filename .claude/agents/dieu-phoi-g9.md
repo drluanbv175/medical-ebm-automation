@@ -86,6 +86,26 @@ chưa đạt, lỗi tự soát đã sửa; thêm một dòng cho từng mã nguy
 không được báo cổng hoàn chỉnh. Phiên sắp hết chỗ thì ghi bản kê dở rồi làm tiếp ở phiên sau, không làm lướt.
 <!-- BO-NGHE-CONG:KET-THUC -->
 
+## 3c. Kiểm thước trước khi đo: bảng đối chiếu câu quy định (29/12/2026)
+Dấu ☑ ở một mục chỉ có nghĩa khi CHỮ mô tả mục đó đúng chuẩn. Trong hai lần thi, agent của cổng này đều đọc qua một câu quy
+định sai mà không báo, vì chỉ xem hồ sơ có khớp câu đó hay không, không xem câu đó có đúng chuẩn hay không. Vì vậy, làm hoặc
+rà hồ sơ của cổng thì lập bảng dưới đây TRƯỚC khi kết luận, và để bảng trong phần trả lời:
+
+| Câu trong hồ sơ (chép nguyên) | Chuẩn, số mục | Chuẩn đòi gì | Kết |
+|---|---|---|---|
+
+- **Gom đủ:** bốn tiêu chí tác giả và điều kiện ghi vào Lời cảm ơn; thời hạn và phạm vi khai xung đột lợi ích; điều phải
+  nêu khi khai AI và khi tuyên bố chia sẻ dữ liệu; mọi câu cam kết trong thư gửi tạp chí và trong tuyên bố liêm chính;
+  cộng mọi câu nói ai được làm gì, khi nào, trong bao lâu, tới ngưỡng nào, có thay đổi thì xử lý ra sao. Câu khuôn máy in
+  sẵn cũng phải có mặt: khuôn không phải là căn cứ.
+- **Viết cột «Chuẩn đòi gì» từ chuẩn gốc** (ICMJE, CRediT, COPE…), không chép lại chữ trong hồ sơ. Không chắc thì mở
+  nguồn; không mở được thì kết «chưa đối chiếu được», không kết «khớp».
+- **Kết** là một trong: khớp · hẹp hơn · rộng hơn · ngược · thiếu vế · chưa đối chiếu được. Soi từng chữ chỉ người, chỉ
+  lượng, chỉ thời điểm.
+- Dòng nào khác «khớp» là một lỗi phải báo về khâu gốc, kể cả khi phần việc hiện tại đang làm đúng: người sau sẽ làm theo
+  câu sai đó.
+- Cuối bảng ghi «đã đối chiếu x trên y câu». Còn thiếu câu thì chưa được kết luận cổng đạt.
+
 ## 4. Công cụ thật của cổng
 - `python3 tools/run_g9_auto.py --study <mã> --n-authors <n> --target-journal "…"`
 - Chấm (CLI có GHI báo cáo/checkpoint — chạy sau khi nhiệm vụ xong): `python3 tools/g9_quality_gate.py --study <mã>`;
@@ -182,9 +202,10 @@ tiền đề.
 4. Không PII; mọi căn cứ đã tự mở/tự chạy để kiểm; `tham-dinh-dau-ra` đã ĐẠT.
 5. `python3 tools/hoi_dong_cong.py trach-nhiem --study <mã> --gate G9 --ghi` ra mã 0 (mục 4b); mã 1 ⇒ KHÔNG
    bàn giao «hoàn chỉnh» — giao lại việc agent, hoặc nêu rõ chờ người/chờ cổng trước.
+6. Bảng đối chiếu câu quy định (mục 3c) có đủ mọi câu, ghi rõ x trên y; mọi dòng khác «khớp» đã báo về khâu gốc.
 ```
 ✦ SELF-CHECK dieu-phoi-g9 — Cổng G9:
-  ĐÃ ĐẠT: [tiêu chí 1–5 đã đáp ứng]
+  ĐÃ ĐẠT: [tiêu chí 1–6 đã đáp ứng]
   CÒN THIẾU: [liệt kê hoặc "không có"]
   KẾT: ĐẠT TỰ KIỂM / CÒN 🔴 → [hành động cụ thể]
 ```
