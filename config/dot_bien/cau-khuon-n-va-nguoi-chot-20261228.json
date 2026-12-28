@@ -1,0 +1,29 @@
+{
+ "ghi_chu": "Ba câu khuôn phản biện thống kê nêu ngày 28/12/2026: khung bảng nộp trước khi thu thập không in cỡ mẫu dự kiến ở đầu cột (hết khung mẫu thì N thật ít hơn); tài liệu G1, G3 không nói chỉ thống kê viên mới chốt được cỡ mẫu.",
+ "dot_bien": [
+  {
+   "ma": "CK-N-DU-KIEN",
+   "chot": "[khung biểu bảng] đầu cột bảng đặc điểm chung không in cỡ mẫu dự kiến",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "        nhom = [f\"Toàn mẫu (N = {X})\", \"Số thiếu, n (%)\"]",
+   "moi": "        nhom = [f\"Toàn mẫu (N = {nc.n or X})\", \"Số thiếu, n (%)\"]",
+   "test": "tests/test_khung_bieu_bang_mi_viet_tat_20261120.py::test_bang_dac_diem_chung_khong_in_co_mau_du_kien"
+  },
+  {
+   "ma": "CK-G1-NGUOI-CHOT",
+   "chot": "[tài liệu G1] bước tiếp theo nêu cả chủ nhiệm",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "3. G3: chủ nhiệm hoặc thống kê viên chốt cỡ mẫu",
+   "moi": "3. G3: thống kê viên chốt cỡ mẫu",
+   "test": "tests/test_g1_hoan_thien_20261004.py::test_g1_03_sinh_lai_sao_luu_ban_sua_tay"
+  },
+  {
+   "ma": "CK-G3-NGUOI-CHOT",
+   "chot": "[tài liệu cỡ mẫu G3] nêu cả chủ nhiệm",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "khi chủ nhiệm hoặc thống kê viên chốt G3",
+   "moi": "khi thống kê viên chốt G3",
+   "test": "tests/test_hoan_thien_nghien_cuu_20261028.py::test_tieu_chi_g3_khong_in_viec_cua_may_thanh_o_viec_nguoi"
+  }
+ ]
+}

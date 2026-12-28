@@ -128,6 +128,13 @@ def test_bang_lien_quan_ghi_buoc_tang_va_bo_ghi_chu_noi_bo():
     assert "| Có kết cục | Không có kết cục |" in ch and "Có kết cục: n (%)" not in ch
 
 
+def test_bang_dac_diem_chung_khong_in_co_mau_du_kien():
+    """Khung biểu nộp trước khi thu thập: N thật chỉ biết khi trích xong, hết khung mẫu thì ít hơn số dự kiến."""
+    assert _ngu_canh().n == 385
+    chuong = _chuong()
+    assert f"| Đặc điểm | Toàn mẫu (N = {KBB.X}) | Số thiếu, n (%) |" in chuong and "385" not in chuong
+
+
 def test_bang_mo_ta_dung_don_vi_goc():
     ngu = _ngu_canh()
     ngu.bien["bmi_5"] = KBB.Bien("bmi_5", "BMI", "lien_tuc", [], "đơn vị 5 kg/m²")

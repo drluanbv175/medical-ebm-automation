@@ -350,6 +350,7 @@ def test_g1_03_sinh_lai_sao_luu_ban_sua_tay(tmp_path, monkeypatch, cham_lai_giua
     a2 = d / "G1_A2_PROTOCOL_DESIGN_TEST-G1-MAIN.md"
     a13b = d / "G1_A13b_RISK_REGISTER_TEST-G1-MAIN.md"
     assert a2.is_file() and a13b.is_file()
+    assert "G3: chủ nhiệm hoặc thống kê viên chốt cỡ mẫu" in a2.read_text(encoding="utf-8")  # 28/12/2026
     for p in (a2, a13b):
         p.write_text(p.read_text(encoding="utf-8") + "\nPI SỬA TAY — không được mất\n", encoding="utf-8", newline="\n")
     if cham_lai_giua_chung:  # chấm lại (ghi báo cáo) giữa lúc sửa tay và lúc sinh lại — mốc lúc sinh phải còn
