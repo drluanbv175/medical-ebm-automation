@@ -99,7 +99,7 @@ STANDARDS_BASIS = (
     {
         "standard": "ICH E6(R3)",
         "scope": "IRB/IEC, informed consent, safety and protocol control for clinical trials",
-        "url": "https://database.ich.org/sites/default/files/ICH_E6%28R3%29_Step4_FinalGuideline_2025_0106.pdf",
+        "url": "https://ich.org/guidelines/e6/",
     },
     {
         "standard": A2X.VERSION,

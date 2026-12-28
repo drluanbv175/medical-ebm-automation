@@ -20,8 +20,9 @@ A. DÂY CHUYỀN THẬT TRÊN BẢN SAO TẠM. Chép `tools/ app/ config/ templa
    Một «PI GIẢ LẬP» làm đúng việc PI làm: đọc cổng đang chờ gì, điền nội dung
    kịch bản vào `study_meta.json → gate_params`, chép dấu vân tay cổng in ra, chạy lại. Mỗi lần như vậy là một «can
    thiệp như PI». Can thiệp ĐÚNG THIẾT KẾ là điền nội dung và xác nhận dấu vân tay của G0/G1/G3, mỗi loại một lần.
-   Mọi can thiệp khác (khai `query_en` vì máy dịch lạc đề — K4; tự chạy cổng vì pipeline không chạy lại — N4; điền
-   lặp lại) là khiếm khuyết của máy.
+   Viết câu tìm tiếng Anh cũng đúng thiết kế (việc của agent thu-thu-tai-lieu) KHI hệ tự thấy câu máy dịch chưa đúng
+   chủ đề: G0 dừng xin từ khoá, hoặc G0-AUTO-08 không cho qua. Mọi can thiệp khác (khai `query_en` mà G0-AUTO-08 đã cho
+   câu máy dịch lọt — K4; tự chạy cổng vì pipeline không chạy lại — N4; điền lặp lại) là khiếm khuyết của máy.
    Đo: số can thiệp, cổng dừng (đúng thiết kế là G5: chờ ký SAP), cổng cứng có bị «đạt» khi chưa ký không, thiết kế
    máy tự suy ở G1 (K1), crash (traceback, mã thoát lạ), và bảng `kiem_chi_tiet_he_nghien_cuu` của đề tài tạm.
    Trước mỗi lượt PI, mtime mọi tệp đề tài tạm lùi 600 s (giữ thứ tự): PI thật không làm lượt kế trong vòng 2 phút, còn
@@ -94,6 +95,7 @@ TOOLS = REPO_ROOT / "tools"
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
+import gate_contract as GC  # noqa: E402
 import gia_lap_gioi_tinh  # noqa: E402
 from gia_lap_kich_ban_them import (  # noqa: E402
     SAI_LECH_PI,
@@ -128,7 +130,7 @@ TRANG_THAI_DUNG_PIPELINE = ("blocked_missing_input", "chan_song", "dung_lech_xuy
 # 15/11/2026 (bác sĩ chọn G3-T2 thêm bảng .md): agent soạn `G3_BO_BIEN_SO_<mã>.md` (tools/bang_bien_g3.py) rồi PI đọc
 # và ghi gate_params.G3.bo_bien_so_duyet — cũng là bước ĐÚNG THIẾT KẾ (nguồn người duyệt của G5-AUTO-11).
 CAN_THIEP_DUNG_THIET_KE = ("dien_noi_dung", "xac_nhan_dau_van_tay", "dung_bo_bien_ma_tran", "soan_bang_bien_g3",
-                           "duyet_bang_bien_g3", "soan_van_ban_g0")
+                           "duyet_bang_bien_g3", "soan_van_ban_g0", "viet_cau_tim_g0")
 # PI tự chạy cổng mà tiêu chí máy chưa đạt KHÔNG đổi (15/11/2026, giả lập 8 thiết kế: G3-AUTO-19 thiếu bộ biến làm
 # canary đếm «tự chạy G3» thành lỗi N4 ở 4/6 thiết kế): chạy lại không giúp gì ⇒ pipeline không có lỗi «không chạy
 # lại»; tiêu chí còn kẹt mới là khiếm khuyết và đã có khoá `ket:` riêng. Ghi lại để thấy, không tính là can thiệp
@@ -940,7 +942,11 @@ class GiaLap:
             if meta.get("query_en") != q_pi:
                 meta["query_en"] = q_pi
                 self._ghi_meta(meta)
-                self._ghi_can_thiep("G0", "khai_query_en", "máy dịch chủ đề tiếng Việt thành truy vấn lạc đề (K4)")
+                if self._he_tu_bat_cau_tim(cp0):
+                    self._ghi_can_thiep("G0", "viet_cau_tim_g0", "G0-T2: agent thu-thu-tai-lieu viết câu tìm — hệ tự "
+                                        "thấy câu máy dịch chưa đúng chủ đề (G0 dừng xin từ khoá hoặc G0-AUTO-08)")
+                else:
+                    self._ghi_can_thiep("G0", "khai_query_en", "máy dịch lạc chủ đề mà G0-AUTO-08 cho qua (K4)")
                 return "G0"
         if cp0 and cp0.get("n_pmids") and self._soan_van_ban_g0():
             return "G0"
@@ -1003,6 +1009,15 @@ class GiaLap:
             self.ket = f"{gate}:{','.join(self._chua_dat(bao)) or bao.get('status')}"
             return None
         return None
+
+    def _he_tu_bat_cau_tim(self, cp0: Dict[str, Any]) -> bool:
+        """Câu tìm MÁY dựng bị chính hệ chặn chưa. Trước 28/12/2026 canary chỉ so chuỗi với query_en của kịch bản: luôn
+        khác ⇒ đếm lỗi cho cả tám kịch bản kể cả khi cổng bắt đúng, còn câu lọt cổng thật (định tính) lẫn vào đó."""
+        if (cp0.get("needs_input") or {}).get("reason_code") == GC.REASON_MISSING_PUBMED:
+            return True  # G0 dừng xin từ khoá (chờ PICO cũng là needs_input nhưng không nói gì về câu tìm)
+        pico = {**(self.kb["pi"].get("G0") or {}), "pico_confirmed": True}  # PICO chưa chốt thì G0-AUTO-08 chưa kiểm
+        cong = importlib.import_module("g0_quality_gate")
+        return cong._tieu_chi_phu_pico(cp0, {"gate_params": {"G0": pico}}, None, {})["status"] != "PASS"
 
     def _soan_van_ban_g0(self) -> bool:
         """G0-T3 `tong-quan-y-van` + G0-T4 `khoang-trong-nghien-cuu` (19/11/2026): soạn hai tệp đề xuất từ nền G0 hiện
@@ -1130,7 +1145,7 @@ class GiaLap:
             if cong is None:
                 break
             self.chay_pipeline()
-            if self.can_thiep and self.can_thiep[-1]["loai"] == "khai_query_en":
+            if self.can_thiep and self.can_thiep[-1]["loai"] in ("khai_query_en", "viet_cau_tim_g0"):
                 if self.truc_tuyen and self._g0_bi_chan_vi_nguon():
                     # Tra lần đầu được nhưng tra LẠI theo query_en hỏng (NCBI chặn/mất mạng giữa chừng) — lỗi mạng
                     # không được thành «khiếm khuyết mới»: G0 không đo được, dùng nền cũ như lượt ngoại tuyến.

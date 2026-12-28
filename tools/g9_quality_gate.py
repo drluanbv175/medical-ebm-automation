@@ -149,7 +149,7 @@ STANDARDS_BASIS = (
     {
         "standard": "ICH E6(R3) — Good Clinical Practice (2025)",
         "scope": "NTC-G9-5: trách nhiệm điều tra viên, quyền truy cập dữ liệu",
-        "url": "https://database.ich.org/sites/default/files/ICH_E6%28R3%29_Step4_FinalGuideline_2025_0106.pdf",
+        "url": "https://ich.org/guidelines/e6/",
     },
 )
 

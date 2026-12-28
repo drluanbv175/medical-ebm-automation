@@ -114,7 +114,7 @@ def test_g0_auto_08_khoa_la_o_mau_khong_phai_pi_viet():
     for khai in ({"C": ["usual care"]}, {"ghi_chu": "sẽ khai sau"}, {"I": ["[CẦN PI ĐIỀN]"]}, {"O": ["N/A"]}):
         meta = _g0_mo_ta(khai)
         q = R0.build_pubmed_query("Điểm số Y ở người bệnh khoa khám bệnh", None, meta=meta)
-        assert q["nguon"] == "tu_dien", khai
+        assert q["nguon"] == R0.NGUON_CHUA_DICH, khai  # 28/12/2026: chủ đề này từ điển không nhận ra chữ nào
         c = G0Q._tieu_chi_phu_pico({"base_query": q["base"]}, meta, {"query": q["base"]}, {})
         assert c["status"] == "REVIEW" and "MÁY tự dịch" in c["evidence"], (khai, c["evidence"])
 
