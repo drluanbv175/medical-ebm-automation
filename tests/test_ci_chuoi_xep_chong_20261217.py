@@ -217,7 +217,7 @@ class _GiaGh:
 def test_chay_cho_ban_gop_moi_roi_phat_dung_workflow_dung_dau_vao():
     g = _GiaGh([(_pr(), [X, D], True), (_pr(), [B, D], False), (_pr(), [B, D], True)])
     ma = C.chay(697, REPO, doc=g.doc, lay_tep=lambda r, s: ["tools/a.py"], phat=g.lam_phat,
-                ngu=lambda s: setattr(g, "ngu", g.ngu + 1))
+                ngu=lambda s: setattr(g, "ngu", g.ngu + 1), so_cay=lambda *a: False)
     assert ma == 0 and g.lan == 3 and g.ngu == 2
     assert [x[2] for x in g.phat] == ["offline-ci.yml", "gia-lap-16.yml"], "dot-bien không khớp paths ⇒ không phát"
     assert g.phat[0] == ["workflow", "run", "offline-ci.yml", "--repo", REPO, "--ref", "claude/x",

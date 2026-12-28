@@ -22,11 +22,18 @@ VÌ SAO
 
   Không gì ở đây nới chốt: PR thiếu lượt phát lại thì vẫn THIẾU `ci-ok` (bị chặn gộp), không bao giờ được coi là xanh.
 
+BẢN GỘP THỬ CŨ (28/12/2026, đo trên mọi lượt chạy thật từ 17/12)
+  11/17 lượt đỏ, đều vì chờ hết 10 phút mà GitHub không tính lại bản gộp thử sau khi TỰ đổi base (lượt nào GitHub có
+  tính lại thì xong ngay ở vòng đầu). Ở 5/10 PR đó cây tệp của bản gộp cũ trùng từng byte với cây git tự gộp từ nền
+  mới + đầu PR: thử trên bản cũ chính là thử mã sẽ vào nền ⇒ phát ngay.
+  Khác cây dù một byte, hay không đo được ⇒ vẫn chờ, hết giờ thì ĐỎ; cách gỡ là gộp nền vào nhánh PR rồi đẩy.
+
 LỆNH
   python3 tools/ci_doi_nen.py chay --pr <số> [--repo <chủ/tên>] [--thu]   # --thu: chỉ in, không phát
   python3 tools/ci_doi_nen.py kiem-luot                                    # trong job CI (biến môi trường bên dưới)
 
-Đường dự phòng khi GitHub không bắn `edited`: `gh workflow run ci-doi-nen.yml -f pr=<số>` (cùng đường kiểm này).
+Đường dự phòng: gộp nền vào nhánh PR rồi đẩy (luôn chạy CI như mọi PR). GitHub không bắn `edited`, hay lượt đỏ vì mạng:
+`gh workflow run ci-doi-nen.yml -f pr=<số>` (cùng đường kiểm này).
 """
 from __future__ import annotations
 
@@ -168,7 +175,8 @@ def can_chay(mau_paths: Optional[Sequence[str]], tep_doi: Sequence[str]) -> bool
 
 
 # ══════════════════════════════ kiểm bản gộp thử của PR (thuần, không mạng) ══════════════════════════════
-def kiem_ban_gop(pr: Dict, cha_me: Optional[Sequence[str]], tren_nen: Optional[bool], repo: str) -> Tuple[str, str]:
+def kiem_ban_gop(pr: Dict, cha_me: Optional[Sequence[str]], tren_nen: Optional[bool], repo: str,
+                 cung_cay: Optional[bool] = None) -> Tuple[str, str]:
     """(OK|CHO|HONG, lý do). OK chỉ khi bản gộp thử là gộp ĐẦU PR HIỆN TẠI vào MỘT ĐỈNH CỦA NHÁNH NỀN.
 
     Đo 17/12/2026 trên PR thật: GitHub KHÔNG tính lại bản gộp thử mỗi khi nhánh nền tiến (#698, #685: cha thứ nhất
@@ -176,6 +184,9 @@ def kiem_ban_gop(pr: Dict, cha_me: Optional[Sequence[str]], tren_nen: Optional[b
     (chờ vô hạn), mà đòi: cha = [`base.sha`, đầu PR] và `base.sha` nằm trên đường first-parent của nhánh nền
     (`tren_nen`). Bản gộp CŨ sau khi đổi base có cha thứ nhất là đỉnh nhánh của PR dưới — commit đó vào nhánh nền
     qua cha THỨ HAI của commit gộp, không bao giờ nằm trên đường first-parent ⇒ bị loại.
+
+    `cung_cay` (28/12/2026) = `cay_ban_gop_trung` đã đo: bản gộp thử tuy còn với nhánh cũ nhưng cây tệp trùng từng byte
+    với bản gộp `base.sha` + đầu PR. Chỉ True mới mở; vẫn đòi đúng hai cha, cha thứ hai là đầu PR, `base.sha` trên nền.
 
     CHO = GitHub chưa tính xong (thử lại); HONG = không bao giờ thành (PR đóng, sai base, xung đột, nhánh từ fork)."""
     if pr.get("state") != "open":
@@ -197,6 +208,9 @@ def kiem_ban_gop(pr: Dict, cha_me: Optional[Sequence[str]], tren_nen: Optional[b
         return CHO, "chưa đọc được cha của bản gộp thử"
     nen, dau_sha = str(base.get("sha") or ""), str(dau.get("sha") or "")
     if list(cha_me) != [nen, dau_sha]:
+        if cung_cay is True and tren_nen and len(cha_me) == 2 and cha_me[1] == dau_sha:
+            return OK, (f"bản gộp thử {gop[:8]} còn là với nhánh cũ @{str(cha_me[0])[:8]}, nhưng cây tệp trùng từng "
+                        f"byte với bản gộp nhánh nền @{nen[:8]} + đầu PR {dau_sha[:8]}")
         return CHO, (f"bản gộp thử {gop[:8]} có cha {[str(c)[:8] for c in cha_me]} ≠ [base.sha {nen[:8]}, "
                      f"đầu PR {dau_sha[:8]}] — GitHub chưa tính lại")
     if tren_nen is None:
@@ -222,6 +236,24 @@ def tren_duong_nen(goc: Path, sha: str, so_commit: int = 1000) -> Optional[bool]
     except (subprocess.SubprocessError, OSError):
         return None
     return sha in ds
+
+
+def cay_ban_gop_trung(goc: Path, so_pr: int, nen: str, dau: str, gop: str, so_commit: int = 1000) -> Optional[bool]:
+    """Cây tệp của bản gộp thử `gop` có trùng TỪNG BYTE với cây git tự gộp từ `nen` + `dau` không.
+    None khi chưa đo được: git/mạng hỏng, thiếu commit, hoặc hai bên xung đột (`merge-tree` trả mã 1) — không bao giờ
+    coi là trùng. Chỉ kéo đối tượng về, không tạo ref nào trong bản sao."""
+    def g(*a: str) -> str:
+        return subprocess.run(["git", "-C", str(goc), *a], capture_output=True, text=True, check=True,
+                              timeout=300).stdout
+    try:
+        keo = ["fetch", "--quiet", "--no-tags", "origin", f"refs/pull/{so_pr}/head", f"refs/pull/{so_pr}/merge"]
+        if g("rev-parse", "--is-shallow-repository").strip() == "true":
+            keo.insert(2, f"--depth={so_commit}")
+        g(*keo)
+        tu_gop = g("merge-tree", "--write-tree", nen, dau).split()
+        return tu_gop[:1] == g("rev-parse", "--verify", f"{gop}^{{tree}}").split()
+    except (subprocess.SubprocessError, OSError):
+        return None
 
 
 # ══════════════════════════════ gọi GitHub (gh) ══════════════════════════════
@@ -275,19 +307,30 @@ def chay(so_pr: int, repo: str, goc: Path = GOC, thu: bool = False, cho_toi_da: 
          doc: Callable[[str, int], Tuple[Dict, Optional[List[str]], Optional[bool]]] = doc_trang_thai,
          lay_tep: Callable[[str, int], List[str]] = tep_doi_cua_pr,
          phat: Callable[[List[str]], str] = lambda lenh: _gh(*lenh),
-         ngu: Callable[[float], None] = time.sleep) -> int:
+         ngu: Callable[[float], None] = time.sleep,
+         so_cay: Optional[Callable[[int, str, str, str], Optional[bool]]] = None) -> int:
     """Chờ bản gộp thử mới rồi phát lại các workflow CI cần chạy. Mã: 0 xong · 1 hỏng/hết giờ · 2 phát lỗi.
-    `doc`, `lay_tep`, `phat`, `ngu` thay được khi kiểm thử (mặc định: GitHub thật qua `gh`)."""
+    `doc`, `lay_tep`, `phat`, `ngu`, `so_cay` thay được khi kiểm thử (mặc định: GitHub thật qua `gh`, git ở `goc`)."""
     bat_dau = time.monotonic()
+    so_cay = so_cay or (lambda *a: cay_ban_gop_trung(goc, *a))
+    da_so: Dict[Tuple[str, str, str], Optional[bool]] = {}      # (nền, đầu PR, bản gộp) → đã so một lần thì thôi
     while True:
         pr, cha, tren = doc(repo, so_pr)
         kq, ly_do = kiem_ban_gop(pr, cha, tren, repo)
+        if kq == CHO and tren and cha and cha[-1] == pr["head"]["sha"]:     # bản gộp của đúng đầu PR, với nhánh cũ
+            bo_ba = (pr["base"]["sha"], pr["head"]["sha"], pr["merge_commit_sha"])
+            if da_so.get(bo_ba) is None:
+                da_so[bo_ba] = so_cay(so_pr, *bo_ba)
+            kq, ly_do = kiem_ban_gop(pr, cha, tren, repo, cung_cay=da_so[bo_ba])
         print(f"PR #{so_pr}: {kq} — {ly_do}", flush=True)
         if kq == OK:
             break
         if kq == HONG or time.monotonic() - bat_dau >= cho_toi_da:
+            nhanh_pr = (pr.get("head") or {}).get("ref")
             print("⛔ KHÔNG phát lại CI — PR vẫn THIẾU `ci-ok` (bị chặn gộp, không bao giờ coi là xanh). "
-                  f"Thử lại: gh workflow run ci-doi-nen.yml -f pr={so_pr}", file=sys.stderr)
+                  f"Cách gỡ: gộp nền vào nhánh PR rồi đẩy (ở nhánh «{nhanh_pr}»: git merge origin/{NHANH_NEN}), "
+                  "CI chạy như mọi PR. Chỉ khi lý do trên là chưa đọc được dữ liệu (mạng, git) mới chạy lại: "
+                  f"gh workflow run ci-doi-nen.yml -f pr={so_pr}", file=sys.stderr)
             return 1
         ngu(nghi)
     dau, nhanh, gop = pr["head"]["sha"], pr["head"]["ref"], pr["merge_commit_sha"]
