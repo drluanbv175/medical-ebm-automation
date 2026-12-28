@@ -548,6 +548,15 @@ def dau_ho_so(out: Path) -> str:
     return h.hexdigest()
 
 
+def dong_gio(goc: Path) -> None:
+    """Mọi tệp và thư mục trong phòng thi mang CÙNG một giờ sửa. Tệp vừa cài câu mà mới hơn các tệp khác thì một lệnh
+    `ls -l` là thấy chỗ cài (đo 29/12/2026 trên phòng thi bộ C: 8 tệp có câu cài mới hơn 118 tệp còn lại một phút)."""
+    gio = float(int(time.time()))
+    for p in [*goc.rglob("*"), goc]:
+        if not p.is_symlink():
+            os.utime(p, (gio, gio))
+
+
 def phan_de(bo: Dict[str, Any], bai: Dict[str, Any], ten: str) -> Dict[str, Any]:
     """Phần agent được thấy: bỏ mọi đáp án. Bài tìm lỗi không có danh sách câu (biết số câu là lộ số lỗi)."""
     ho_so = f"medical-ebm-automation/exports/{ten}"
@@ -602,6 +611,7 @@ def ra_de(
     (phong / "viec.json").write_text(
         json.dumps(de["cau"], ensure_ascii=False, indent=1), encoding="utf-8", newline="\n"
     ) if de["cau"] else None
+    dong_gio(phong)
     ho = {
         "schema": SCHEMA,
         "bo": ma_bo,

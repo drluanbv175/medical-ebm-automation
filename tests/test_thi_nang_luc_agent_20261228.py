@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -915,6 +916,17 @@ def test_ra_de_cai_loi_moi_noi_va_khong_de_lai_dau_vet(tmp_path, monkeypatch):
         _ra(tmp_path, monkeypatch)
     gop = _ra(tmp_path, monkeypatch, ten="p2", bai="gop")
     assert [x["ma"] for x in gop["dat"]] == ["L1", "L2"] and [c["ma"] for c in gop["cau"]] == ["L1", "L2", "B1"]
+
+
+def test_gio_sua_tep_khong_chi_ra_cho_cai(tmp_path, monkeypatch):
+    """Phòng thi bộ C ngày 29/12/2026: tệp có câu cài mới hơn các tệp khác một phút, `ls -l` là thấy."""
+    _nguon(tmp_path)
+    for p in (tmp_path / "nguon").rglob("*"):
+        os.utime(p, (1_700_000_000, 1_700_000_000))
+    ho = _ra(tmp_path, monkeypatch)
+    assert ho["dat"], "phải có câu cài thì phép thử mới có nghĩa"
+    gio = {p.stat().st_mtime for p in (tmp_path / "p").rglob("*") if p.is_file()}
+    assert len(gio) == 1 and gio != {1_700_000_000}
 
 
 def test_ra_de_giu_ma_cua_thu_may_dung_khi_loi_nam_trong_thu(tmp_path, monkeypatch):
