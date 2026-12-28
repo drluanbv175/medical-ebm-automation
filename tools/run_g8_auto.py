@@ -41,6 +41,7 @@ TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE))
 sys.path.insert(0, str(TOOLS))
 
+import bang_kiem_bao_cao as BKC  # noqa: E402  (mục các bảng kiểm báo cáo — 29/12/2026)
 import cong_song as CS  # noqa: E402  (chấm SỐNG cổng trước + hợp đồng băm A9 — 05/10/2026)
 import gate_contract as GC  # noqa: E402  (hợp đồng DỪNG dùng chung — chỉ dùng load_study_meta)
 import quet_dien_sai_kieu as QDSK  # noqa: E402  (quy ước số tiếng Việt cho văn bản sinh ra — 24/11/2026)
@@ -56,56 +57,14 @@ import run_g10_assemble as G10  # noqa: E402
 # ============================================================================
 
 # STROBE 2007 (22 muc -- cohort, case-control, cross-sectional)
-STROBE_ITEMS = [
-    ("Title & Abstract", "1",
-     "Chi ro thiet ke nghien cuu trong tieu de hoac tom tat; co tom tat co cau truc"),
-    ("Background/Rationale", "2",
-     "Giai thich co so khoa hoc va ly do cua nghien cuu"),
-    ("Objectives", "3",
-     "Neu muc tieu cu the, bao gom gia thuyet tien nghiem neu co"),
-    ("Study design", "4",
-     "Mo ta yeu to thiet ke quan trong ngay tu dau bao cao"),
-    ("Setting", "5",
-     "Mo ta boi canh, dia diem, thoi gian lien quan"),
-    ("Participants", "6",
-     "Tieu chi chon/loai doi tuong; nguon va phuong phap chon mau"),
-    ("Variables", "7",
-     "Dinh nghia tat ca bien ket cuc, phoi nhiem, tien doan, yeu to nhieu"),
-    ("Data sources/Measurement", "8",
-     "Mo ta nguon du lieu va cach do luong tung bien"),
-    ("Bias", "9",
-     "Mo ta moi no luc giai quyet sai lech tiem an"),
-    ("Study size", "10",
-     "Giai thich cach xac dinh co mau"),
-    ("Quantitative variables", "11",
-     "Cach xu ly bien dinh luong trong phan tich"),
-    ("Statistical methods", "12",
-     "Mo ta tat ca phuong phap thong ke, bao gom kiem soat confounding"),
-    ("Enrollment flow (Results)", "13",
-     # Vá 2026-07-17 (round 5): ten muc cu "Participants (Results)" chua tu khoa
-     # "participant" -> bi _item_auto_check() tu-danh-dau "da xong" qua rule
-     # participant->G1, dù day la MUC KET QUA can so lieu tuyen chon THAT (chua
-     # co khi G1 vua xong). Doi ten de tranh trung tu khoa, giu nguyen noi dung.
-     "Bao cao so nguoi tham gia tung buoc; ly do loai tru"),
-    ("Descriptive data", "14",
-     "Dac diem nguoi tham gia; thieu du lieu"),
-    ("Outcome data", "15",
-     "Bao cao so bien co hoac do luong tom tat theo thoi gian"),
-    ("Main results", "16",
-     "Uoc luong khong hieu chinh va hieu chinh; do chinh xac (CI 95%)"),
-    ("Other analyses", "17",
-     "Phan tich khac: phan nhom, tuong tac, do nhay"),
-    ("Key results", "18",
-     "Tom tat ket qua chinh theo muc tieu"),
-    ("Limitations", "19",
-     "Han che; nguon sai lech tiem an; huong va do lon"),
-    ("Interpretation", "20",
-     "Giai thich than trong, xem xet muc tieu, han che, tong the bang chung"),
-    ("Generalisability", "21",
-     "Kha nang tong quat hoa ket qua"),
-    ("Funding", "22",
-     "Nguon tai tro va vai tro cua nha tai tro"),
-]
+STROBE_ITEMS = BKC.kem_mo_ta("strobe", [
+    ("Title & Abstract", "1"), ("Background/Rationale", "2"), ("Objectives", "3"), ("Study design", "4"),
+    ("Setting", "5"), ("Participants", "6"), ("Variables", "7"), ("Data sources/Measurement", "8"), ("Bias", "9"),
+    ("Study size", "10"), ("Quantitative variables", "11"), ("Statistical methods", "12"),
+    ("Enrollment flow (Results)", "13"), ("Descriptive data", "14"), ("Outcome data", "15"), ("Main results", "16"),
+    ("Other analyses", "17"), ("Key results", "18"), ("Limitations", "19"), ("Interpretation", "20"),
+    ("Generalisability", "21"), ("Funding", "22"),
+])
 
 # Va 2026-07-17 (round audit doi khang 4, chuan quoc te): CONSORT_ITEMS ban CU chi co 25
 # dong nhung KHONG khop 25 muc CONSORT that -- danh so nhay tu "15" thang "17a" (bo qua
@@ -115,64 +74,20 @@ STROBE_ITEMS = [
 # JAMA/Lancet/Nature Medicine/PLOS Medicine 4/2025 -- xac minh truc tiep PMC11996237) --
 # 30 muc chinh thuc, mot so muc co tach chu cai (vd 21a-d). Khop dung nhan "CONSORT 2025"
 # ma doctrine da tuyen bo o nhieu noi nhung code truoc day van dung noi dung 2010.
-CONSORT_ITEMS = [
-    ("Title", "1a", "Nhan dien la thu nghiem ngau nhien (RCT) ngay trong tieu de"),
-    ("Abstract", "1b",
-     "Tom tat co cau truc ve thiet ke, phuong phap, ket qua, ket luan"),
-    ("Trial registration", "2",
-     "Ten noi dang ky, so dang ky (kem URL), va ngay dang ky"),
-    ("Protocol/SAP access", "3",
-     "Noi co the truy cap protocol va ke hoach phan tich thong ke (SAP)"),
-    ("Data/code access", "4",
-     "Noi co the truy cap du lieu an danh, ma thong ke, tai lieu"),
-    ("Funding", "5a", "Nguon tai tro + ho tro khac (vd cung cap thuoc); vai tro nha tai tro"),
-    ("Author COI", "5b", "Xung dot loi ich tai chinh va khac cua cac tac gia ban thao"),
-    ("Background", "6", "Boi canh khoa hoc va ly do nghien cuu"),
-    ("Objectives", "7", "Muc tieu cu the lien quan loi ich va tac hai"),
-    ("Patient & public involvement", "8",
-     "Chi tiet su tham gia cua benh nhan/cong chung trong thiet ke, thuc hien, bao cao"),
-    ("Trial design", "9", "Mo ta thiet ke thu nghiem gom loai va khung (song song, factorial...)"),
-    ("Protocol changes", "10", "Thay doi quan trong trong protocol sau khi bat dau"),
-    ("Setting", "11", "Boi canh (vd cong dong, benh vien) va dia diem thuc hien thu nghiem"),
-    ("Eligibility (participants)", "12a", "Tieu chi nhan cho nguoi tham gia"),
-    ("Eligibility (sites/providers)", "12b",
-     "Tieu chi nhan cho dia diem va nguoi thuc hien can thiep"),
-    ("Interventions", "13", "Can thiep va nhom so sanh voi du chi tiet de tai lap"),
-    ("Outcomes", "14", "Ket cuc chinh/phu dinh truoc voi chi tiet cach do va thoi diem"),
-    ("Harms definition", "15", "Cach dinh nghia va danh gia tac hai (vd he thong, khong he thong)"),
-    ("Sample size", "16a", "Xac dinh co mau gom cac gia dinh"),
-    ("Interim analyses", "16b", "Giai thich phan tich trung gian va quy tac dung (neu co)"),
-    ("Randomisation sequence", "17a", "Phuong phap tao chuoi ngau nhien + nhan su thuc hien"),
-    ("Randomisation type", "17b", "Loai ngau nhien hoa + chi tiet han che (vd phan tang, block)"),
-    ("Allocation concealment", "18", "Co che che giau phan bo"),
-    ("Implementation", "19", "Nhan su tiep can chuoi phan bo (ai tao, ai tuyen, ai phan bo)"),
-    ("Blinding (who)", "20a", "Ai duoc lam mu sau khi phan nhom can thiep"),
-    ("Blinding (method)", "20b", "Phuong phap lam mu + do tuong dong can thiep"),
-    ("Statistical methods", "21a",
-     "Phuong phap thong ke so sanh nhom cho ket cuc chinh va phu"),
-    ("Analysis populations", "21b", "Dinh nghia quan the phan tich va cac nhom"),
-    ("Missing data", "21c", "Cach xu ly du lieu thieu trong phan tich"),
-    ("Additional analyses methods", "21d",
-     "Phuong phap phan tich them, phan biet dinh truoc voi post hoc"),
-    ("Enrollment numbers by group (Results)", "22a",
-     # Vá 2026-07-17 (round 5): ten cu "Participant numbers" chua tu khoa
-     # "participant" -> tu-danh-dau nham qua G1, du day la MUC KET QUA
-     # (Participant flow) can so lieu tuyen chon THAT tu thu nghiem.
-     "So nguoi tham gia theo nhom (duoc phan bo, nhan dieu tri, phan tich)"),
-    ("Losses & exclusions", "22b", "Mat/loai tru sau ngau nhien hoa, kem ly do"),
-    ("Recruitment dates", "23a", "Ngay xac dinh giai doan tuyen va theo doi"),
-    ("Trial ending", "23b", "Ly do thu nghiem ket thuc/dung som (neu co)"),
-    ("Interventions as administered", "24a", "Can thiep va so sanh nhu da thuc hien thuc te"),
-    ("Concomitant care", "24b", "Cham soc dong thoi nhan duoc trong thu nghiem cho moi nhom"),
-    ("Baseline data", "25", "Bang dac diem nhan khau va lam sang nen"),
-    ("Outcomes and estimation", "26",
-     "Ket qua ket cuc chinh/phu theo nhom kem uoc luong hieu qua + do chinh xac"),
-    ("Harms", "27", "Moi tac hai hoac bien co khong mong muon o MOI nhom"),
-    ("Other analyses", "28", "Phan tich khac da thuc hien, phan biet dinh truoc voi post hoc"),
-    ("Interpretation", "29", "Dien giai nhat quan voi ket qua, can bang loi ich va tac hai"),
-    ("Limitations", "30",
-     "Han che thu nghiem, de cap nguon sai lech/do chinh xac/kha nang khai quat hoa"),
-]
+CONSORT_ITEMS = BKC.kem_mo_ta("rct", [
+    ("Title", "1a"), ("Abstract", "1b"), ("Trial registration", "2"), ("Protocol/SAP access", "3"),
+    ("Data/code access", "4"), ("Funding", "5a"), ("Author COI", "5b"), ("Background", "6"), ("Objectives", "7"),
+    ("Patient & public involvement", "8"), ("Trial design", "9"), ("Protocol changes", "10"), ("Setting", "11"),
+    ("Eligibility (participants)", "12a"), ("Eligibility (sites/providers)", "12b"), ("Interventions", "13"),
+    ("Outcomes", "14"), ("Harms definition", "15"), ("Sample size", "16a"), ("Interim analyses", "16b"),
+    ("Randomisation sequence", "17a"), ("Randomisation type", "17b"), ("Allocation concealment", "18"),
+    ("Implementation", "19"), ("Blinding (who)", "20a"), ("Blinding (method)", "20b"), ("Statistical methods", "21a"),
+    ("Analysis populations", "21b"), ("Missing data", "21c"), ("Additional analyses methods", "21d"),
+    ("Enrollment numbers by group (Results)", "22a"), ("Losses & exclusions", "22b"), ("Recruitment dates", "23a"),
+    ("Trial ending", "23b"), ("Interventions as administered", "24a"), ("Concomitant care", "24b"),
+    ("Baseline data", "25"), ("Outcomes and estimation", "26"), ("Harms", "27"), ("Other analyses", "28"),
+    ("Interpretation", "29"), ("Limitations", "30"),
+])
 
 # THEM 2026-07-24 (vong lap kiem tra-hoan thien vong 17, phat hien HIGH): CONSORT
 # co phu luc RIENG cho non-inferiority/equivalence trial -- Piaggio G, Elbourne DR,
@@ -182,14 +97,12 @@ CONSORT_ITEMS = [
 # trang bai bao JAMA. run_g8_auto.py truoc day dung CHUNG CONSORT_ITEMS superiority
 # cho MOI RCT bat ke hypothesis_type (ghi o G3_checkpoint.json tu vong 15) -- cong
 # kiem truoc nop bai co the cham PASS du ban thao thieu cac muc rieng cua thiet ke
-# NI/equivalence. Danh sach PARAPHRASE (khong chep nguyen van) khop voi
-# CONSORT_NI_EXTENSION_ITEMS trong run_g7_auto.py.
-# 25/12/2026: danh sach lay THANG tu run_g7_auto (mot nguon, tieng Viet co dau, du 12 muc ca 7b) qua
-# `_muc_khong_kem_hon()`; ban chep o day thieu muc 7b va khong bao gio duoc cham.
+# NI/equivalence. Danh sach PARAPHRASE (khong chep nguyen van).
+# 25/12/2026: danh sach lay THANG tu mot nguon (tieng Viet co dau, du 12 muc ca 7b) qua `_muc_khong_kem_hon()`;
+# ban chep o day thieu muc 7b va khong bao gio duoc cham. 29/12/2026: nguon do la `bang_kiem_bao_cao`.
 def _muc_khong_kem_hon() -> list:
-    import run_g7_auto as G7  # noqa: PLC0415 — mô-đun lớn, chỉ nạp khi cần
+    return [(ma, mo_ta) for ma, mo_ta, _tu_dien in BKC.CONSORT_NI_EXTENSION_ITEMS]
 
-    return [(ma, mo_ta) for ma, mo_ta, _tu_dien in G7.CONSORT_NI_EXTENSION_ITEMS]
 
 # PRISMA 2020 (27 muc chinh thuc / 42 dong checklist -- SR/MA)
 # Vá 2026-07-17 (round audit doi khang 5): ban cu 27 "muc" nhung DANH SO SAI hoan
@@ -200,92 +113,26 @@ def _muc_khong_kem_hon() -> list:
 # that) -- ten muc CO CHU Y tranh cac tu khoa "bias"/"missing"/"participant" ma
 # _item_auto_check() dung de tu-danh-dau, vi cac muc nay la KET QUA khong phai
 # ke hoach phuong phap (tranh tu-danh-dau nham "da xong" khi chua co du lieu that).
-PRISMA_ITEMS = [
-    ("Title", "1", "Xac dinh la SR, MA, hoac ca hai ngay trong tieu de"),
-    ("Abstract (structured)", "2",
-     "Trinh bay tom tat theo checklist PRISMA for Abstracts rieng"),
-    ("Rationale", "3",
-     "Giai thich ly do thuc hien tong quan trong boi canh hieu biet hien tai"),
-    ("Objectives", "4", "Neu muc tieu/cau hoi PICO ma tong quan tra loi"),
-    ("Eligibility criteria", "5",
-     "Tieu chi nhan/loai va cach nhom nghien cuu de tong hop"),
-    ("Information sources (search)", "6",
-     "Liet ke moi nguon da tim kiem va ngay tim cuoi cung"),
-    ("Search strategy", "7",
-     "Trinh bay day du chien luoc tim kiem cho it nhat 1 co so du lieu"),
-    ("Selection process", "8",
-     "Quy trinh sang loc: so nguoi doc doc lap, cong cu tu dong (neu co)"),
-    ("Data collection process", "9",
-     "Quy trinh trich xuat du lieu: so nguoi, doc lap, lien he tac gia"),
-    ("Outcomes sought", "10a",
-     "Liet ke/dinh nghia moi ket cuc tim kiem; cach xu ly ket qua khong day du"),
-    ("Other variables sought", "10b",
-     "Liet ke/dinh nghia cac bien khac (dac diem PICOS, nguon tai tro...)"),
-    ("Risk of bias assessment method", "11",
-     "Phuong phap va cong cu danh gia RoB tung nghien cuu, so nguoi danh gia"),
-    ("Effect measures", "12",
-     "Thuoc do hieu qua chinh dung cho tung ket cuc (RR, MD...)"),
-    ("Synthesis -- eligibility per analysis", "13a",
-     "Quy trinh quyet dinh nghien cuu nao du dieu kien cho tung tong hop cu the"),
-    ("Synthesis -- data preparation", "13b",
-     "Cac buoc chuan bi du lieu truoc tong hop (chuyen doi thong ke, xu ly thieu)"),
-    ("Synthesis -- tabulation methods", "13c",
-     "Phuong phap trinh bay bang/hinh ve ket qua tung nghien cuu va tong hop"),
-    ("Synthesis method & model", "13d",
-     "Phuong phap tong hop, mo hinh (fixed/random effects), khong dong nhat, phan mem"),
-    ("Synthesis -- heterogeneity exploration", "13e",
-     "Phuong phap kham pha khong dong nhat (subgroup, meta-regression)"),
-    ("Synthesis -- sensitivity analysis", "13f",
-     "Phan tich do nhay kiem tra do vung cua ket qua gop"),
-    ("Reporting bias assessment methods", "14",
-     "Phuong phap danh gia sai lech bao cao (missing results) trong tung tong hop"),
-    ("Certainty assessment method", "15",
-     "Phuong phap danh gia do chac chan bang chung (vd GRADE) cho tung ket cuc"),
-    ("Study selection results (flow diagram)", "16a",
-     "Ket qua tim kiem/sang loc theo tung giai doan, ly tuong co so do dong"),
-    ("Studies excluded with reasons", "16b",
-     "Liet ke nghien cuu co ve du dieu kien nhung bi loai, kem ly do"),
-    ("Included-study characteristics (Results)", "17",
-     "Trich dan tung nghien cuu dua vao va tom tat dac diem"),
-    ("Study-level quality appraisal (Results)", "18",
-     "Trinh bay danh gia RoB THAT cho tung nghien cuu dua vao"),
-    ("Individual study results", "19",
-     "So lieu tom tat tung nghien cuu va uoc luong hieu qua kem do chinh xac"),
-    ("Pooled-analysis results -- characteristics", "20a",
-     # Vá 2026-07-17 (round 5): ten cu "Synthesis results" chua tu khoa
-     # "synthesis" -> bi _item_auto_check() tu-danh-dau nham qua G4, du day la
-     # MUC KET QUA can so lieu gop THAT. Doi ten tranh trung tu khoa.
-     "Tom tat dac diem/chat luong cac nghien cuu dong gop cho tung tong hop"),
-    ("Pooled-analysis results -- estimate", "20b",
-     "Ket qua tung tong hop thong ke: uoc luong gop, do chinh xac, khong dong nhat"),
-    ("Pooled-analysis results -- heterogeneity", "20c",
-     "Ket qua kham pha nguyen nhan khong dong nhat"),
-    ("Pooled-analysis results -- sensitivity", "20d",
-     "Ket qua phan tich do nhay"),
-    ("Evidence-completeness findings (per pooled analysis)", "21",
-     "Ket qua danh gia sai lech bao cao THAT cho tung tong hop"),
-    ("Certainty of evidence (Results)", "22",
-     "Ket qua xep hang do chac chan bang chung THAT cho tung ket cuc quan trong"),
-    ("Discussion -- interpretation", "23a",
-     "Dien giai chung ket qua trong boi canh bang chung khac"),
-    ("Discussion -- limitations of evidence", "23b",
-     "Ban luan han che cua bang chung duoc dua vao"),
-    ("Discussion -- limitations of review process", "23c",
-     "Ban luan han che cua chinh quy trinh tong quan"),
-    ("Discussion -- implications", "23d",
-     "Y nghia doi voi thuc hanh, chinh sach, nghien cuu tuong lai"),
-    ("Registration", "24a",
-     "Chi tiet dang ky (PROSPERO...) hoac neu khong dang ky"),
-    ("Protocol availability", "24b",
-     "Noi truy cap giao thuc tong quan, hoac neu chua co giao thuc"),
-    ("Protocol amendments", "24c",
-     "Mo ta/giai thich moi thay doi so voi dang ky/giao thuc goc"),
-    ("Funding/support", "25", "Nguon tai tro/ho tro va vai tro nha tai tro"),
-    ("Competing interests", "26",
-     "Khai bao xung dot loi ich cua tac gia tong quan"),
-    ("Availability of data, code, materials", "27",
-     "Neu ro tai lieu (form sang loc, du lieu trich xuat, code) truy cap o dau"),
-]
+PRISMA_ITEMS = BKC.kem_mo_ta("sr_ma", [
+    ("Title", "1"), ("Abstract (structured)", "2"), ("Rationale", "3"), ("Objectives", "4"),
+    ("Eligibility criteria", "5"), ("Information sources (search)", "6"), ("Search strategy", "7"),
+    ("Selection process", "8"), ("Data collection process", "9"), ("Outcomes sought", "10a"),
+    ("Other variables sought", "10b"), ("Risk of bias assessment method", "11"), ("Effect measures", "12"),
+    ("Synthesis -- eligibility per analysis", "13a"), ("Synthesis -- data preparation", "13b"),
+    ("Synthesis -- tabulation methods", "13c"), ("Synthesis method & model", "13d"),
+    ("Synthesis -- heterogeneity exploration", "13e"), ("Synthesis -- sensitivity analysis", "13f"),
+    ("Reporting bias assessment methods", "14"), ("Certainty assessment method", "15"),
+    ("Study selection results (flow diagram)", "16a"), ("Studies excluded with reasons", "16b"),
+    ("Included-study characteristics (Results)", "17"), ("Study-level quality appraisal (Results)", "18"),
+    ("Individual study results", "19"), ("Pooled-analysis results -- characteristics", "20a"),
+    ("Pooled-analysis results -- estimate", "20b"), ("Pooled-analysis results -- heterogeneity", "20c"),
+    ("Pooled-analysis results -- sensitivity", "20d"), ("Evidence-completeness findings (per pooled analysis)", "21"),
+    ("Certainty of evidence (Results)", "22"), ("Discussion -- interpretation", "23a"),
+    ("Discussion -- limitations of evidence", "23b"), ("Discussion -- limitations of review process", "23c"),
+    ("Discussion -- implications", "23d"), ("Registration", "24a"), ("Protocol availability", "24b"),
+    ("Protocol amendments", "24c"), ("Funding/support", "25"), ("Competing interests", "26"),
+    ("Availability of data, code, materials", "27"),
+])
 
 # STARD 2015 (30 muc chinh thuc / 34 dong checklist -- chan doan)
 # Vá 2026-07-17 (round audit doi khang 5): ban cu THIEU HAN muc 18 (co mau --
@@ -295,71 +142,20 @@ PRISMA_ITEMS = [
 # 12a/12b, 13a/13b, 21a/21b tach doi). Muc KET QUA (19-27) luon "☐" -- ten muc
 # tranh tu khoa "participant"/"bias"/"missing" de khong bi _item_auto_check()
 # tu-danh-dau nham khi chua co du lieu that.
-STARD_ITEMS = [
-    ("Title/Abstract", "1",
-     "Xac dinh la NC do chinh xac chan doan, neu it nhat 1 chi so do (Se/Sp/AUC)"),
-    ("Abstract", "2",
-     "Trinh bay dang chuan hoa: boi canh, phuong phap, ket qua, ket luan"),
-    ("Background", "3",
-     "Boi canh khoa hoc/lam sang -- vai tro du kien cua index test"),
-    ("Objectives", "4", "Muc tieu nghien cuu va gia thuyet"),
-    ("Study design", "5",
-     "Huong thu thap du lieu -- truoc (tien cuu) hay sau (hoi cuu) index test"),
-    ("Eligibility criteria", "6", "Tieu chi chon nguoi tham gia"),
-    ("Participant identification", "7",
-     "Cach xac dinh nguoi du dieu kien (trieu chung, XN truoc, danh sach BN)"),
-    ("Setting and dates", "8", "Noi va thoi gian xac dinh nguoi tham gia"),
-    ("Sampling type", "9",
-     "Tuyen lien tiep, mau ngau nhien, hay mau thuan tien"),
-    ("Index test description", "10a",
-     "Mo ta index test du chi tiet de nguoi khac lap lai"),
-    ("Reference standard description", "10b",
-     "Mo ta reference standard du chi tiet de nguoi khac lap lai"),
-    ("Reference standard rationale", "11",
-     "Ly do chon reference standard, neu co nhieu lua chon kha di"),
-    ("Index test cutoffs", "12a",
-     "Nguong cat/phan loai ket qua index test -- dinh truoc hay do tim sau"),
-    ("Reference standard cutoffs", "12b",
-     "Nguong cat/phan loai ket qua reference standard -- dinh truoc hay do tim sau"),
-    ("Blinding of index-test readers", "13a",
-     "Nguoi doc index test co biet thong tin lam sang/ket qua reference standard"),
-    ("Blinding of reference-standard readers", "13b",
-     "Nguoi doc reference standard co biet thong tin lam sang/ket qua index test"),
-    ("Statistical analysis methods", "14",
-     "Phuong phap uoc luong/so sanh cac chi so do chinh xac chan doan"),
-    ("Indeterminate results handling", "15",
-     "Cach xu ly ket qua khong xac dinh (indeterminate) cua index/reference"),
-    ("Missing data handling", "16",
-     "Cach xu ly du lieu thieu cua index test/reference standard"),
-    ("Subgroup analysis plan", "17",
-     "Phan tich bien thien do chinh xac theo phan nhom -- dinh truoc hay do tim sau"),
-    ("Sample size", "18", "Co mau du kien va cach tinh"),
-    ("Flow diagram (Results)", "19",
-     "So do dong nguoi tham gia (STARD flow diagram)"),
-    ("Baseline characteristics (Results)", "20",
-     "Dac diem nhan khau hoc va lam sang nen"),
-    ("Disease severity distribution (Results)", "21a",
-     "Phan bo muc do nang benh o nhom co benh muc tieu"),
-    ("Alternative diagnoses distribution (Results)", "21b",
-     "Phan bo cac chan doan thay the o nhom khong co benh muc tieu"),
-    ("Time interval between tests (Results)", "22",
-     "Khoang thoi gian va can thiep lam sang xen giua index test va reference"),
-    ("Cross tabulation (Results)", "23",
-     "Bang cheo (2x2) doi chieu ket qua index test voi reference standard"),
-    ("Accuracy estimates (Results)", "24",
-     "Uoc luong do chinh xac chan doan (Se/Sp/PPV/NPV...) kem 95% CI"),
-    ("Adverse events (Results)", "25",
-     "Bien co bat loi khi thuc hien index test hoac reference standard"),
-    ("Limitations (Discussion)", "26",
-     "Han che nghien cuu -- nguon sai lech, bat dinh thong ke, kha nang khai quat"),
-    ("Clinical implications (Discussion)", "27",
-     "Y nghia lam sang -- vai tro du kien cua index test trong thuc hanh"),
-    ("Registration", "28", "So dang ky va ten co quan dang ky nghien cuu"),
-    ("Protocol availability", "29",
-     "Noi co the truy cap giao thuc nghien cuu day du"),
-    ("Sources of funding", "30",
-     "Nguon tai tro va vai tro cua nha tai tro"),
-]
+STARD_ITEMS = BKC.kem_mo_ta("diagnostic", [
+    ("Title/Abstract", "1"), ("Abstract", "2"), ("Background", "3"), ("Objectives", "4"), ("Study design", "5"),
+    ("Eligibility criteria", "6"), ("Participant identification", "7"), ("Setting and dates", "8"),
+    ("Sampling type", "9"), ("Index test description", "10a"), ("Reference standard description", "10b"),
+    ("Reference standard rationale", "11"), ("Index test cutoffs", "12a"), ("Reference standard cutoffs", "12b"),
+    ("Blinding of index-test readers", "13a"), ("Blinding of reference-standard readers", "13b"),
+    ("Statistical analysis methods", "14"), ("Indeterminate results handling", "15"), ("Missing data handling", "16"),
+    ("Subgroup analysis plan", "17"), ("Sample size", "18"), ("Flow diagram (Results)", "19"),
+    ("Baseline characteristics (Results)", "20"), ("Disease severity distribution (Results)", "21a"),
+    ("Alternative diagnoses distribution (Results)", "21b"), ("Time interval between tests (Results)", "22"),
+    ("Cross tabulation (Results)", "23"), ("Accuracy estimates (Results)", "24"), ("Adverse events (Results)", "25"),
+    ("Limitations (Discussion)", "26"), ("Clinical implications (Discussion)", "27"), ("Registration", "28"),
+    ("Protocol availability", "29"), ("Sources of funding", "30"),
+])
 
 # TRIPOD+AI 2024 (27 muc chinh thuc / 52 dong checklist -- tien luong/du doan,
 # THAY THE HOAN TOAN TRIPOD 2015).
@@ -375,116 +171,29 @@ STARD_ITEMS = [
 # D=Development, E=Evaluation, D;E=ca hai trong item_desc. Muc KET QUA/THAO LUAN
 # (20 tro di) luon "☐" -- ten muc tranh tu khoa "participant"/"bias"/"missing" de
 # khong bi _item_auto_check() tu-danh-dau nham khi chua co du lieu that.
-TRIPOD_ITEMS = [
-    ("Title", "1",
-     "[D;E] Xac dinh dang phat trien/danh gia mo hinh, quan the dich, ket cuc du doan"),
-    ("Abstract (structured)", "2",
-     "[D;E] Hoan thanh checklist rieng TRIPOD+AI for Abstracts"),
-    ("Background -- context", "3a",
-     "[D;E] Boi canh lam sang (chan doan/tien luong), ly do, tham chieu mo hinh co san"),
-    ("Background -- target population", "3b",
-     "[D;E] Quan the dich, muc dich su dung trong quy trinh cham soc, nguoi dung du kien"),
-    ("Background -- health inequalities", "3c",
-     "[D;E] Bat binh dang suc khoe da biet giua cac nhom nhan khau xa hoi lien quan"),
-    ("Objectives", "4",
-     "[D;E] Neu ro day la phat trien, danh gia, hay ca hai"),
-    ("Data sources", "5a",
-     "[D;E] Nguon du lieu rieng cho phat trien/danh gia, ly do, tinh dai dien, du lieu tong hop (neu co)"),
-    ("Accrual dates", "5b",
-     "[D;E] Ngay bat dau tuyen va ngay ket thuc theo doi"),
-    ("Study setting", "6a",
-     "[D;E] Boi canh nghien cuu, so luong/vi tri trung tam"),
-    ("Eligibility criteria", "6b",
-     "[D;E] Tieu chi chon nguoi tham gia"),
-    ("Treatments received", "6c",
-     "[D;E] Dieu tri nhan duoc va cach xu ly trong qua trinh phat trien/danh gia"),
-    ("Data preparation", "7",
-     "[D;E] Tien xu ly/lam sach/feature engineering, kiem tra chat luong, tinh nhat quan giua cac nhom"),
-    ("Outcome definition", "8a",
-     "[D;E] Dinh nghia ket cuc + moc thoi gian, ly do, tinh nhat quan giua cac nhom"),
-    ("Outcome assessors", "8b",
-     "[D;E] Trinh do/dac diem nguoi danh gia ket cuc (neu ket cuc mang tinh chu quan)"),
-    ("Outcome blinding", "8c",
-     "[D;E] Lam mu khi danh gia ket cuc (tranh ro ri nhan/label leakage)"),
-    ("Predictor selection", "9a",
-     "[D] Cach chon/nguon bien tien doan ban dau va moi tien-loc truoc khi xay mo hinh"),
-    ("Predictor definitions", "9b",
-     "[D;E] Dinh nghia moi bien tien doan, cach/thoi diem do, lam mu"),
-    ("Predictor assessors", "9c",
-     "[D;E] Trinh do/dac diem nguoi danh gia bien tien doan (neu mang tinh chu quan)"),
-    ("Sample size", "10",
-     "[D;E] Cach xac dinh co mau, rieng cho phat trien/danh gia, kem chi tiet tinh toan"),
-    ("Missing data handling", "11",
-     "[D;E] Cach xu ly du lieu thieu, ly do thieu"),
-    ("Data partitioning", "12a",
-     "[D] Cach chia du lieu (phat trien, tuning, danh gia), kiem tra ro ri du lieu (leakage)"),
-    ("Predictor handling", "12b",
-     "[D] Dang ham/chuan hoa/bien doi cua bien tien doan"),
-    ("Model building method", "12c",
-     "[D] Loai mo hinh + ly do, cac buoc xay dung, tuning sieu tham so, validation noi bo"),
-    ("Cluster heterogeneity (methods)", "12d",
-     "[D;E] Do khong dong nhat giua cum (benh vien/quoc gia); doi chieu TRIPOD-Cluster"),
-    ("Performance measures specified", "12e",
-     "[D;E] Chi so/bieu do danh gia hieu nang da xac dinh (phan biet, hieu chinh, loi ich lam sang)"),
-    ("Model updating method", "12f",
-     "[E] Cap nhat/hieu chinh lai mo hinh phat sinh tu danh gia"),
-    ("Prediction calculation method", "12g",
-     "[E] Cach tinh du doan khi danh gia (cong thuc/code/object/API)"),
-    ("Class imbalance handling", "13",
-     "[D;E] Co dung phuong phap xu ly mat can bang lop (SMOTE...) va tai hieu chinh khong"),
-    ("Fairness approach", "14",
-     "[D;E] Cach tiep can dam bao cong bang/giam thien kien mo hinh va ly do"),
-    ("Model output type", "15",
-     "[D] Loai dau ra (xac suat/phan loai), ly do nguong cat, khoang bat dinh"),
-    ("Development vs evaluation differences", "16",
-     "[D;E] Khac biet giua du lieu phat trien va danh gia (boi canh, tieu chi, ket cuc, tien doan)"),
-    ("Ethical approval", "17",
-     "[D;E] Ten hoi dong dao duc/IRB, dong thuan hoac ly do mien"),
-    ("Open Science -- funding", "18a",
-     "[D;E] Nguon tai tro va vai tro nha tai tro"),
-    ("Open Science -- conflicts of interest", "18b",
-     "[D;E] Xung dot loi ich/khai bao tai chinh cua moi tac gia"),
-    ("Open Science -- protocol availability", "18c",
-     "[D;E] Noi truy cap giao thuc nghien cuu, hoac neu chua co"),
-    ("Open Science -- registration", "18d",
-     "[D;E] Ten/so dang ky, hoac neu chua dang ky"),
-    ("Open Science -- data sharing", "18e",
-     "[D;E] Chi tiet kha nang tiep can du lieu, dieu kien, tu dien du lieu"),
-    ("Open Science -- code sharing", "18f",
-     "[D;E] Kha nang tiep can code phan tich, moi truong tinh toan/phien ban phan mem-phan cung"),
-    ("Patient and public involvement", "19",
-     "[D;E] PPI trong thiet ke/thuc hien/bao cao/pho bien, hoac neu khong co (GRIPP2)"),
-    ("Results -- flow and follow-up", "20a",
-     "[D;E] Luong nguoi tham gia, so ket cuc, tom tat theo doi"),
-    ("Results -- baseline characteristics", "20b",
-     "[D;E] Dac diem chung/theo nguon, gom khac biet giua nhom nhan khau xa hoi"),
-    ("Results -- comparison to development data", "20c",
-     "[E] So sanh phan bo bien tien doan/ket cuc voi du lieu phat trien"),
-    ("Model development counts", "21",
-     "[D;E] So nguoi tham gia va so ket cuc trong tung phan tich (phat trien, tuning, danh gia)"),
-    ("Model specification (Results)", "22",
-     "[D] Chi tiet day du mo hinh (cong thuc/code/object/API) de ben thu ba su dung, han che tiep can neu co"),
-    ("Model performance estimates (Results)", "23a",
-     "[D;E] Uoc luong hieu nang kem CI, gom cac phan nhom quan trong, bieu do"),
-    ("Performance heterogeneity across clusters (Results)", "23b",
-     "[D;E] Do khong dong nhat hieu nang giua cac cum; doi chieu TRIPOD-Cluster"),
-    ("Model updating results", "24",
-     "[E] Ket qua cap nhat mo hinh (neu co), mo hinh va hieu nang sau cap nhat"),
-    ("Discussion -- interpretation", "25",
-     "[D;E] Dien giai tong the, gom cong bang, so voi muc tieu/nghien cuu truoc"),
-    ("Discussion -- limitations", "26",
-     "[D;E] Han che nghien cuu va anh huong den sai lech/bat dinh/kha nang khai quat"),
-    ("Usability -- poor-quality input handling", "27a",
-     "[D] Cach xu ly du lieu dau vao kem chat luong/khong co khi trien khai thuc te"),
-    ("Usability -- human-AI interaction", "27b",
-     "[D] Co can tuong tac nguoi-AI khong, muc do chuyen mon can thiet"),
-    ("Next steps and generalisability", "27c",
-     # Vá 2026-07-17 (round 5): ten cu "Future research implications" chua chuoi
-     # con "search" AN TRONG chu "reSEARCH" -> vo tinh khop tu khoa
-     # background/rationale/search/eligibility cua _item_auto_check() -> tu
-     # danh dau nham. Doi ten, giu nguyen noi dung mo ta.
-     "[D;E] Buoc tiep theo cho nghien cuu tuong lai, kha nang khai quat hoa"),
-]
+TRIPOD_ITEMS = BKC.kem_mo_ta("prediction", [
+    ("Title", "1"), ("Abstract (structured)", "2"), ("Background -- context", "3a"),
+    ("Background -- target population", "3b"), ("Background -- health inequalities", "3c"), ("Objectives", "4"),
+    ("Data sources", "5a"), ("Accrual dates", "5b"), ("Study setting", "6a"), ("Eligibility criteria", "6b"),
+    ("Treatments received", "6c"), ("Data preparation", "7"), ("Outcome definition", "8a"),
+    ("Outcome assessors", "8b"), ("Outcome blinding", "8c"), ("Predictor selection", "9a"),
+    ("Predictor definitions", "9b"), ("Predictor assessors", "9c"), ("Sample size", "10"),
+    ("Missing data handling", "11"), ("Data partitioning", "12a"), ("Predictor handling", "12b"),
+    ("Model building method", "12c"), ("Cluster heterogeneity (methods)", "12d"),
+    ("Performance measures specified", "12e"), ("Model updating method", "12f"),
+    ("Prediction calculation method", "12g"), ("Class imbalance handling", "13"), ("Fairness approach", "14"),
+    ("Model output type", "15"), ("Development vs evaluation differences", "16"), ("Ethical approval", "17"),
+    ("Open Science -- funding", "18a"), ("Open Science -- conflicts of interest", "18b"),
+    ("Open Science -- protocol availability", "18c"), ("Open Science -- registration", "18d"),
+    ("Open Science -- data sharing", "18e"), ("Open Science -- code sharing", "18f"),
+    ("Patient and public involvement", "19"), ("Results -- flow and follow-up", "20a"),
+    ("Results -- baseline characteristics", "20b"), ("Results -- comparison to development data", "20c"),
+    ("Model development counts", "21"), ("Model specification (Results)", "22"),
+    ("Model performance estimates (Results)", "23a"), ("Performance heterogeneity across clusters (Results)", "23b"),
+    ("Model updating results", "24"), ("Discussion -- interpretation", "25"), ("Discussion -- limitations", "26"),
+    ("Usability -- poor-quality input handling", "27a"), ("Usability -- human-AI interaction", "27b"),
+    ("Next steps and generalisability", "27c"),
+])
 
 # SRQR 2014 (21 muc -- Standards for Reporting Qualitative Research, O'Brien BC
 # et al., Acad Med 2014;89:1245-1251). THEM 2026-07-21 (vong lap kiem tra-hoan
@@ -492,85 +201,38 @@ TRIPOD_ITEMS = [
 # "qualitative" -- build_reporting_checklist() fallback ve STROBE 2007 (22 muc
 # ngau nhien hoa/mu/phoi nhiem) cho nghien cuu dinh tinh, du run_g1_auto.py va
 # run_g7_auto.py da gan DUNG chuan SRQR cho thiet ke nay tu 2026-07-19.
-# Noi dung dong bo Y HET voi run_g7_auto.py::CHECKLIST_ITEMS["qualitative"] (21
-# muc, da vetted 2026-07-19) -- tranh dung lop loi "2 file xu ly cung khai niem
-# nhung lech nhau" da gap nhieu lan trong du an nay.
-SRQR_ITEMS = [
-    ("Title", "1",
-     "Neu ro nghien cuu la DINH TINH hoac ten cach tiep can (vd hien tuong hoc)"),
-    ("Abstract", "2", "Tom luoc muc tieu, phuong phap, ket qua chinh theo cau truc"),
-    ("Problem formulation", "3", "Mo ta van de nghien cuu va tong quan y van lien quan"),
-    ("Purpose/research question", "4", "Neu ro cau hoi nghien cuu khop paradigm dinh tinh"),
-    ("Qualitative approach and research paradigm", "5",
-     "Hien tuong hoc/grounded theory/phan tich chu de..., ly do chon"),
-    ("Researcher characteristics and reflexivity", "6",
-     "Kinh nghiem, dao tao, moi quan he voi nguoi tham gia, gia dinh (reflexivity)"),
-    ("Context", "7", "Co so/dia diem nghien cuu va ly do chon"),
-    ("Sampling strategy", "8", "Cach chon nguoi tham gia (purposive/snowball...), tieu chi, cach tiep can"),
-    ("Ethical issues pertaining to human subjects", "9",
-     "Chap thuan IRB, dong thuan tham gia, bao mat, can nhac dac thu nghien cuu dinh tinh"),
-    ("Data collection methods", "10",
-     "Hinh thuc (phong van/nhom/quan sat), thoi gian, so lan lap, ly do dung"),
-    ("Data collection instruments and technologies", "11",
-     "Huong dan phong van/quan sat, thu nghiem truoc, ai thu thap, thay doi trong qua trinh"),
-    ("Units of study", "12", "So nguoi/nhom tham gia, muc do tham gia, dac diem nhan khau"),
-    ("Data processing", "13", "Go bang, ghi chu hien truong, quan ly du lieu, khu dinh danh"),
-    ("Data analysis", "14", "Quy trinh ma hoa, ai phan tich, phan mem ho tro (neu co)"),
-    ("Techniques to enhance trustworthiness", "15",
-     "Trustworthiness (credibility/transferability/dependability/confirmability), triangulation, member checking, audit trail"),
-    # SUA 2026-07-21 (vong lap kiem tra-hoan thien vong 3, phat hien LOW, do
-    # tin cay trung binh): ten muc 16/18 truoc day ("Results/findings"/
-    # "Integration with theory") khong khop checklist SRQR 2014 chinh thuc
-    # (O'Brien BC et al., Acad Med 2014;89:1245-1251) -- muc 16 la "Synthesis
-    # and interpretation" (khong phai ten muc lon "Results/findings" gom ca
-    # 16-17), muc 18 la "Integration with other literature". Sua dong bo ca
-    # run_g7_auto.py.
-    ("Synthesis and interpretation", "16", "Trinh bay phat hien chinh co ho tro bang du lieu (quote/trich doan) THAT"),
-    ("Links to empirical data", "17", "Ket luan co bam sat/duoc minh hoa boi du lieu thu thap"),
-    ("Integration with other literature", "18", "Doi chieu phat hien voi khung ly thuyet/y van hien co"),
-    ("Limitations", "19", "Han che nghien cuu, anh huong den do tin cay/kha nang chuyen giao ket qua"),
-    ("Conflicts of interest", "20", "Khai bao xung dot loi ich cua nhom nghien cuu"),
-    ("Funding source", "21", "Nguon tai tro va vai tro nha tai tro trong thiet ke/thuc hien/cong bo"),
-]
+# 29/12/2026: nội dung mọi bảng lấy từ `bang_kiem_bao_cao` (một nguồn cho G7 và G8), ở đây chỉ còn tên mục và mã.
+SRQR_ITEMS = BKC.kem_mo_ta("qualitative", [
+    ("Title", "1"), ("Abstract", "2"), ("Problem formulation", "3"), ("Purpose/research question", "4"),
+    ("Qualitative approach and research paradigm", "5"), ("Researcher characteristics and reflexivity", "6"),
+    ("Context", "7"), ("Sampling strategy", "8"), ("Ethical issues pertaining to human subjects", "9"),
+    ("Data collection methods", "10"), ("Data collection instruments and technologies", "11"),
+    ("Units of study", "12"), ("Data processing", "13"), ("Data analysis", "14"),
+    ("Techniques to enhance trustworthiness", "15"), ("Synthesis and interpretation", "16"),
+    ("Links to empirical data", "17"), ("Integration with prior work, implications, transferability", "18"),
+    ("Limitations", "19"), ("Conflicts of interest", "20"), ("Funding source", "21"),
+])
 
 # THEM 2026-07-23 (vong lap kiem tra-hoan thien vong 12, phat hien MEDIUM):
 # CHEERS 2022 (28 muc chinh thuc) -- dong bo Y HET noi dung da xac minh truc
 # tiep Table 1 (Husereau D et al. Value Health. 2022;25(1):3-9) va da dung o
 # run_g7_auto.py::CHECKLIST_ITEMS["economic"] (vong 11) -- tranh dung lop loi
 # "2 file xu ly cung khai niem nhung lech nhau".
-CHEERS_ITEMS = [
-    ("Title", "1", "Xac dinh day la danh gia kinh te y te va neu ro cac can thiep duoc so sanh"),
-    ("Abstract", "2", "Tom tat co cau truc -- boi canh, phuong phap chinh, ket qua, phan tich thay the"),
-    ("Background and objectives", "3", "Boi canh nghien cuu, cau hoi nghien cuu, y nghia thuc tien cho quyet dinh"),
-    ("Health economic analysis plan", "4", "Neu ro da xay dung ke hoach phan tich kinh te y te hay chua, noi truy cap"),
-    ("Study population", "5", "Dac diem quan the nghien cuu (tuoi, nhan khau hoc, kinh te-xa hoi, lam sang)"),
-    ("Setting and location", "6", "Thong tin boi canh lien quan co the anh huong ket qua"),
-    ("Comparators", "7", "Cac can thiep/chien luoc duoc so sanh va ly do chon"),
-    ("Perspective", "8", "Goc nhin cua nghien cuu va ly do chon"),
-    ("Time horizon", "9", "Khung thoi gian cua nghien cuu va ly do phu hop"),
-    ("Discount rate", "10", "Ty le chiet khau va ly do chon"),
-    ("Selection of outcomes", "11", "Ket cuc nao duoc dung lam thuoc do loi ich/tac hai"),
-    ("Measurement of outcomes", "12", "Cach do luong cac ket cuc dung de nam bat loi ich/tac hai"),
-    ("Valuation of outcomes", "13", "Quan the va phuong phap dung de do luong va dinh gia ket cuc"),
-    ("Measurement and valuation of resources and costs", "14", "Cach dinh gia chi phi"),
-    ("Currency, price date, and conversion", "15", "Thoi diem uoc tinh nguon luc/don gia, don vi tien te, nam quy doi"),
-    ("Rationale and description of model", "16", "Neu co mo hinh hoa: mo ta chi tiet va ly do; mo hinh co cong khai khong"),
-    ("Analytics and assumptions", "17", "Phuong phap phan tich/bien doi thong ke, ngoai suy, tham dinh mo hinh"),
-    ("Characterizing heterogeneity", "18", "Phuong phap uoc tinh ket qua khac nhau the nao giua cac nhom nho"),
-    ("Characterizing distributional effects", "19", "Cach tac dong duoc phan bo giua cac ca nhan/dieu chinh nhom uu tien"),
-    ("Characterizing uncertainty", "20", "Phuong phap mo ta dac diem cac nguon bat dinh trong phan tich"),
-    ("Approach to engagement with patients and others affected by the study", "21",
-     "Cach tiep can de benh nhan/cong dong/ben lien quan tham gia thiet ke nghien cuu"),
-    ("Study parameters", "22", "Moi tham so dau vao phan tich (gia tri, khoang, nguon) kem gia dinh bat dinh"),
-    ("Summary of main results", "23", "Gia tri trung binh cho cac nhom chi phi/ket cuc chinh, tong hop bang thuoc do phu hop"),
-    ("Effect of uncertainty", "24", "Bat dinh ve nhan dinh/dau vao/du phong anh huong ket qua the nao"),
-    ("Effect of engagement with patients and others affected by the study", "25",
-     "Su tham gia cua benh nhan/cong dong da thay doi cach tiep can/ket qua ra sao"),
-    ("Study findings, limitations, generalizability, and current knowledge", "26",
-     "Phat hien chinh, han che, can nhac dao duc/cong bang chua nam bat, anh huong benh nhan/chinh sach"),
-    ("Source of funding", "27", "Nguon tai tro va vai tro nha tai tro trong xac dinh/thiet ke/trien khai/bao cao"),
-    ("Conflicts of interest", "28", "Xung dot loi ich cua tac gia theo yeu cau tap chi hoac ICMJE"),
-]
+CHEERS_ITEMS = BKC.kem_mo_ta("economic", [
+    ("Title", "1"), ("Abstract", "2"), ("Background and objectives", "3"), ("Health economic analysis plan", "4"),
+    ("Study population", "5"), ("Setting and location", "6"), ("Comparators", "7"), ("Perspective", "8"),
+    ("Time horizon", "9"), ("Discount rate", "10"), ("Selection of outcomes", "11"),
+    ("Measurement of outcomes", "12"), ("Valuation of outcomes", "13"),
+    ("Measurement and valuation of resources and costs", "14"), ("Currency, price date, and conversion", "15"),
+    ("Rationale and description of model", "16"), ("Analytics and assumptions", "17"),
+    ("Characterizing heterogeneity", "18"), ("Characterizing distributional effects", "19"),
+    ("Characterizing uncertainty", "20"),
+    ("Approach to engagement with patients and others affected by the study", "21"), ("Study parameters", "22"),
+    ("Summary of main results", "23"), ("Effect of uncertainty", "24"),
+    ("Effect of engagement with patients and others affected by the study", "25"),
+    ("Study findings, limitations, generalizability, and current knowledge", "26"), ("Source of funding", "27"),
+    ("Conflicts of interest", "28"),
+])
 
 # Anh xa design_code -> (ten chuan, danh sach muc)
 DESIGN_CHECKLIST_MAP = {
@@ -1041,7 +703,7 @@ _MUC_KET_QUA = (
 )
 _MUC_BAN_LUAN = (
     "interpretation", "limitations", "generalis", "implications", "next steps", "key results",
-    "integration with other literature", "study findings", "usability",
+    "integration with prior work", "study findings", "usability",
 )
 _MUC_KHAI_BAO = (
     "funding", "conflict", "author coi", "competing", "protocol/sap access", "protocol availability",
