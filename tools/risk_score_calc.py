@@ -916,7 +916,7 @@ KHONG_CO_BO_TINH: Dict[str, str] = {
                 "phân giai đoạn G/A từ eGFR có sẵn: kdigo-stage"),
     "kdigo_grid": "sổ chưa ghi bảng ô màu G×A; phân giai đoạn G/A: kdigo-stage",
     "meld_na": "sổ dặn dùng công cụ chính thức (MELD-Na/MELD 3.0), không nhập hệ số tay",
-    "ascvd_pce": "hệ số hồi quy đa biến — dùng máy tính chính thức",
+    "ascvd_pce": "hệ số hồi quy đa biến — dùng máy tính PREVENT chính thức của AHA (PCE là bản cũ)",
     "score2": "hệ số hồi quy đa biến tái chuẩn hoá theo vùng — dùng máy tính chính thức",
     "score2_diabetes": "hệ số hồi quy đa biến — dùng máy tính chính thức",
     "news2": "sổ chưa ghi bảng điểm từng thông số (RCP 2017) — dùng biểu đồ NEWS2 chính thức",

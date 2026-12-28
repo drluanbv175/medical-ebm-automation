@@ -45,7 +45,7 @@ CORE_SCORES: List[Dict] = [
            "Suy tim", "Phân độ chức năng theo triệu chứng"),
     _score("bnp_ntprobnp", "BNP/NT-proBNP theo bối cảnh suy tim", "Tim mạch",
            "Nghi suy tim", "Hỗ trợ chẩn đoán/loại trừ suy tim (cut-off theo bối cảnh)"),
-    _score("ascvd_pce", "ASCVD Risk (Pooled Cohort)", "Tim mạch",
+    _score("ascvd_pce", "Nguy cơ ASCVD (PREVENT)", "Tim mạch",
            "Dự phòng tim mạch nguyên phát", "Ước tính nguy cơ 10 năm"),
     _score("score2", "SCORE2 / SCORE2-OP", "Tim mạch",
            "Dự phòng tim mạch (châu Âu)", "Ước tính nguy cơ tim mạch 10 năm"),

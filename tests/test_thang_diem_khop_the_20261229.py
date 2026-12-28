@@ -81,3 +81,14 @@ def test_so_gold_abe_noi_cung_nguong():
     for cu in ("≥2 đợt cấp", "≤1 đợt cấp", "GOLD Report 2025", "GOLD 2025"):
         assert cu not in ca_muc, f"sổ gold_abe còn câu cũ «{cu}»"
     assert "GOLD Report 2027" in SO["gold_abe"]["source"]
+
+
+# ── PREVENT (thẻ EVID-2026-5076, 5083, 5556; EVID-0000-1804) ──────────────────────────────────────
+def test_so_nguy_co_tim_mach_theo_prevent_2026():
+    s, chu = SO["ascvd_pce"], _chu("ascvd_pce")
+    for manh in ("PREVENT", "<3% thấp", "3–<5% ranh giới", "5–<10% trung bình", "≥10% cao"):
+        assert manh in chu, f"sổ ascvd_pce thiếu «{manh}»"
+    for cu in ("<5% thấp", "5–<7.5%", "7.5–<20%", "≥7.5%", "≥20%"):
+        assert cu not in chu, f"sổ ascvd_pce còn ngưỡng cũ của PCE «{cu}»"
+    assert "chưa được mandate" not in s["limitations"], "ACC/AHA 2026 đã dùng PREVENT thay PCE"
+    assert "41824590" in s["source"] + s["guideline_reference"]

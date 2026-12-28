@@ -64,9 +64,9 @@ def test_gold_abe_2027():
     _assert_pins("gold_abe", ["ABE", "300", "GOLD Report 2027", "≥1 đợt cấp trung bình hoặc nặng", "một LAMA"])
 
 
-def test_ascvd_prevent_caveat_2023():
-    # AHA PREVENT 2023: cảnh báo PCE có thể ước tính cao; PREVENT bỏ chủng tộc
-    _assert_pins("ascvd_pce", ["PREVENT", "2023"])
+def test_ascvd_prevent_2026():
+    # ACC/AHA 2026 thay bản 2018: dùng PREVENT với ngưỡng 3%, 5%, 10%; không áp ngưỡng 7,5% của PCE lên PREVENT
+    _assert_pins("ascvd_pce", ["PREVENT", "ACC/AHA 2026", "<3% thấp", "5–<10% trung bình", "≥10% cao"])
 
 
 def test_gad7_uspstf_2023_grade_b():

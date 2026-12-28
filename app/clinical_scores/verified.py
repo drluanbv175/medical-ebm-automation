@@ -573,26 +573,32 @@ VERIFIED_SCORES: List[Dict] = [
     },
     {
         "score_id": "ascvd_pce",
-        "score_name": "ASCVD Risk (Pooled Cohort Equations)",
+        "score_name": "Nguy cơ ASCVD 10 năm (PREVENT, thay PCE)",
         "clinical_area": "Tim mạch",
-        "clinical_situation": "Dự phòng tim mạch nguyên phát (40–79 tuổi)",
+        "clinical_situation": "Dự phòng tim mạch nguyên phát (30–79 tuổi)",
         "purpose": "Ước tính nguy cơ ASCVD 10 năm để quyết định statin",
-        "target_population": "Người 40–79 tuổi chưa có ASCVD",
-        "components": ["Tuổi", "Giới", "Chủng tộc", "HA tâm thu (± điều trị)",
-                       "Cholesterol TP & HDL", "Hút thuốc", "ĐTĐ"],
-        "calculation_method": "Dùng Pooled Cohort Equations (phương trình phức tạp) – "
-                              "BẮT BUỘC dùng công cụ chính thức ACC/AHA, KHÔNG tự nhập hệ số tay.",
-        "interpretation": "Phân tầng nguy cơ 10 năm: <5% thấp, 5–<7.5% giới hạn, "
-                          "7.5–<20% trung bình, ≥20% cao.",
-        "action_thresholds": "≥7.5%: thảo luận statin (cân nhắc yếu tố tăng nặng risk-enhancers, "
-                             "CAC nếu chưa chắc). ≥20%: statin cường độ cao.",
+        "target_population": "Người 30–79 tuổi chưa có bệnh tim mạch. LDL-C từ 190 mg/dL hoặc tăng cholesterol gia đình thì "
+                             "điều trị luôn, không cần tính",
+        "components": ["Tuổi", "Giới", "HA tâm thu (± điều trị)", "Cholesterol TP & HDL", "Hút thuốc", "ĐTĐ",
+                       "eGFR", "Statin đang dùng"],
+        "calculation_method": "Dùng phương trình PREVENT bằng công cụ chính thức của AHA – KHÔNG tự nhập hệ số tay. "
+                              "Pooled Cohort Equations (PCE) là bản cũ: hướng dẫn ACC/AHA 2026 dùng PREVENT.",
+        "interpretation": "Nguy cơ ASCVD 10 năm theo PREVENT: <3% thấp, 3–<5% ranh giới, 5–<10% trung bình, ≥10% cao. "
+                          "KHÔNG đem ngưỡng 7,5% của PCE áp vào con số PREVENT: PREVENT cho con số thấp hơn nên người cần "
+                          "thuốc sẽ bị bỏ qua.",
+        "action_thresholds": "5–<10%: khuyên dùng ít nhất statin cường độ trung bình sau khi bàn lợi hại; còn phân vân thì "
+                             "xét yếu tố tăng nguy cơ hoặc điểm vôi hóa động mạch vành. ≥10%: statin cường độ cao. "
+                             "Dưới 5%: statin là lựa chọn bàn bạc, dựa vào LDL-C 160–189 mg/dL, nguy cơ 30 năm và yếu tố "
+                             "tăng nguy cơ.",
         "clinical_action": "Ra quyết định chung với người bệnh; cá thể hóa.",
-        "limitations": "PCE có thể ước tính LỆCH (thường cao) ở quần thể hiện đại; cần công cụ chính thức. "
-                       "CẬP NHẬT: AHA công bố phương trình PREVENT (2023) – bỏ chủng tộc, cho nguy cơ 10 & 30 năm, "
-                       "thường ước tính THẤP HƠN PCE; PREVENT chưa được mandate thay thế PCE trong guideline statin "
-                       "hiện hành nhưng đang được áp dụng tăng dần. Đối chiếu công cụ cơ sở đang dùng (PCE vs PREVENT).",
-        "source": "Goff DC, et al. Circulation 2014;129(25 Suppl 2):S49-73; Khan SS, et al. AHA PREVENT, Circulation 2023.",
-        "guideline_reference": "2018 ACC/AHA Cholesterol; 2019 Primary Prevention; AHA PREVENT 2023 (mới).",
+        "limitations": "PREVENT xây từ dữ liệu người Mỹ, chưa hiệu chỉnh cho người Việt Nam: đọc «nguy cơ thấp» thận trọng. "
+                       "Bốn ngưỡng trên chỉ dùng cho nguy cơ ASCVD; ngưỡng 7,5% trong hướng dẫn 2026 là của nguy cơ tim mạch "
+                       "toàn bộ, dùng để quyết định thuốc huyết áp.",
+        "source": "Khan SS, et al. (PREVENT) Circulation 2024;149:430-449; Blumenthal RS, et al. J Am Coll Cardiol "
+                  "2026;87:2624-2757 (PMID 41824590). PCE cũ: Goff DC, et al. Circulation 2014;129(25 Suppl 2):S49-73.",
+        "guideline_reference": "ACC/AHA 2026 rối loạn lipid máu (PMID 41824590, thay bản 2018); ACC/AHA 2026 dự phòng tiên "
+                               "phát (PMID 43170459, thay bản 2019). Thẻ EVID-2026-5076, EVID-2026-5083, EVID-2026-5556, "
+                               "EVID-0000-1804.",
     },
     {
         "score_id": "score2",
@@ -851,7 +857,7 @@ _VERIFIED_IDS: Dict[str, Dict[str, Optional[str]]] = {
     "findrisc":        {"pmid": "12610029", "doi": "10.2337/diacare.26.3.725"},
     "homa_ir":         {"pmid": "3899825", "doi": "10.1007/BF00280883"},
     "timi":            {"pmid": "10938172", "doi": "10.1001/jama.284.7.835"},
-    "ascvd_pce":       {"pmid": "24222018", "doi": "10.1161/01.cir.0000437741.48606.98"},
+    "ascvd_pce":       {"pmid": "37947085", "doi": "10.1161/CIRCULATIONAHA.123.067626"},  # PREVENT; PCE cũ: 24222018
     "score2":          {"pmid": "34120177", "doi": "10.1093/eurheartj/ehab309"},
     "beers":           {"pmid": "37139824", "doi": "10.1111/jgs.18372"},
     "stopp_start":     {"pmid": "37256475", "doi": "10.1007/s41999-023-00777-y"},
