@@ -1,0 +1,23 @@
+{
+ "ma": "TD-20261228-v3-10",
+ "phien_ban": 3,
+ "luc": "2026-12-28T07:44:07Z",
+ "ly_do": "G0-AUTO-08: với câu tìm do máy dịch, chữ mượn của quần thể hay can thiệp không tính là đã hỏi kết cục; bệnh bị loại trừ không tính là chữ của quần thể. Đổi cách chấm của cổng: chỉ gộp khi bác sĩ đồng ý (TQ-12, mục G0-AUTO-08-KET-CUC của sổ quyết định)",
+ "tep": [
+  "tools/g0_quality_gate.py",
+  "tests/test_g0_auto08_ket_cuc_muon_chu_20261228.py",
+  "config/dot_bien/g0-auto08-ket-cuc-muon-chu-20261228.json",
+  "config/dot_bien_thoi_gian.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "fa24fcb0c3871b1c67f272fe27a2f244c5fd272b"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
