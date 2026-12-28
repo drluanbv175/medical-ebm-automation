@@ -1,0 +1,109 @@
+{
+ "ghi_chu": "28/12/2026 — phát lại CI khi GitHub tự đổi nền mà không tính lại bản gộp thử: chỉ nhận bản gộp cũ khi cây tệp trùng từng byte với bản git tự gộp từ nền mới + đầu PR; khác cây hay chưa đo được vẫn đỏ, kèm cách gỡ đúng.",
+ "dot_bien": [
+  {
+   "ma": "CDN-CAY-BO-SO",
+   "chot": "[CI đổi nền] bản gộp thử cũ chỉ được nhận khi đã đo là cây tệp trùng",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "        if cung_cay is True and tren_nen and len(cha_me) == 2 and cha_me[1] == dau_sha:\n",
+   "moi": "        if tren_nen and len(cha_me) == 2 and cha_me[1] == dau_sha:\n",
+   "test": "tests/test_ci_doi_nen_cung_cay_20261228.py"
+  },
+  {
+   "ma": "CDN-CAY-CHUA-DO-LA-TRUNG",
+   "chot": "[CI đổi nền] chưa đo được cây tệp không phải là trùng",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "        if cung_cay is True and tren_nen and",
+   "moi": "        if cung_cay is not False and tren_nen and",
+   "test": "tests/test_ci_doi_nen_cung_cay_20261228.py"
+  },
+  {
+   "ma": "CDN-CAY-BO-DUONG-NEN",
+   "chot": "[CI đổi nền] bản gộp cũ chỉ được nhận khi `base.sha` là đỉnh của nhánh nền",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "        if cung_cay is True and tren_nen and len(cha_me)",
+   "moi": "        if cung_cay is True and len(cha_me)",
+   "test": "tests/test_ci_doi_nen_cung_cay_20261228.py"
+  },
+  {
+   "ma": "CDN-CAY-BO-DAU-PR",
+   "chot": "[CI đổi nền] bản gộp cũ phải của đúng đầu PR hiện tại",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": " and len(cha_me) == 2 and cha_me[1] == dau_sha:\n",
+   "moi": " and len(cha_me) == 2:\n",
+   "test": "tests/test_ci_doi_nen_cung_cay_20261228.py"
+  },
+  {
+   "ma": "CDN-CAY-BO-HAI-CHA",
+   "chot": "[CI đổi nền] bản gộp cũ phải có đúng hai cha",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "        if cung_cay is True and tren_nen and len(cha_me) == 2 and cha_me[1]",
+   "moi": "        if cung_cay is True and tren_nen and cha_me[1]",
+   "test": "tests/test_ci_doi_nen_cung_cay_20261228.py"
+  },
+  {
+   "ma": "CDN-SO-VOI-DAU-PR",
+   "chot": "[CI đổi nền] so cây với bản gộp nền + đầu PR, không so với riêng đầu PR",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "        tu_gop = g(\"merge-tree\", \"--write-tree\", nen, dau).split()\n",
+   "moi": "        tu_gop = g(\"rev-parse\", \"--verify\", f\"{dau}^{{tree}}\").split()\n",
+   "test": "tests/test_ci_doi_nen_cung_cay_20261228.py"
+  },
+  {
+   "ma": "CDN-SO-LUON-TRUNG",
+   "chot": "[CI đổi nền] cây khác nhau thì không được trả là trùng",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "        return tu_gop[:1] == g(\"rev-parse\", \"--verify\", f\"{gop}^{{tree}}\").split()\n",
+   "moi": "        return bool(tu_gop)\n",
+   "test": "tests/test_ci_doi_nen_cung_cay_20261228.py"
+  },
+  {
+   "ma": "CDN-SO-HONG-LA-TRUNG",
+   "chot": "[CI đổi nền] git hỏng, thiếu commit hay xung đột ⇒ chưa đo được",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "        return tu_gop[:1] == g(\"rev-parse\", \"--verify\", f\"{gop}^{{tree}}\").split()\n    except (subprocess.SubprocessError, OSError):\n        return None\n",
+   "moi": "        return tu_gop[:1] == g(\"rev-parse\", \"--verify\", f\"{gop}^{{tree}}\").split()\n    except (subprocess.SubprocessError, OSError):\n        return True\n",
+   "test": "tests/test_ci_doi_nen_cung_cay_20261228.py"
+  },
+  {
+   "ma": "CDN-SO-BAN-NONG",
+   "chot": "[CI đổi nền] bản sao nông trên máy GitHub phải kéo sâu để thấy gốc chung",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "        keo = [\"fetch\", \"--quiet\", \"--no-tags\", \"origin\", f\"refs/pull/{so_pr}/head\", f\"refs/pull/{so_pr}/merge\"]\n        if g(\"rev-parse\", \"--is-shallow-repository\").strip() == \"true\":\n            keo.insert(2, f\"--depth={so_commit}\")\n",
+   "moi": "        keo = [\"fetch\", \"--quiet\", \"--no-tags\", \"origin\", f\"refs/pull/{so_pr}/head\", f\"refs/pull/{so_pr}/merge\"]\n        if g(\"rev-parse\", \"--is-shallow-repository\").strip() == \"true\":\n            keo.insert(2, \"--depth=1\")\n",
+   "test": "tests/test_ci_doi_nen_cung_cay_20261228.py"
+  },
+  {
+   "ma": "CDN-CHAY-KHONG-SO",
+   "chot": "[CI đổi nền] `chay` phải so cây khi GitHub giữ bản gộp cũ",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "        if kq == CHO and tren and cha and cha[-1] == pr[\"head\"][\"sha\"]:",
+   "moi": "        if False and cha[-1] == pr[\"head\"][\"sha\"]:",
+   "test": "tests/test_ci_doi_nen_cung_cay_20261228.py"
+  },
+  {
+   "ma": "CDN-CHAY-SO-MOI-VONG",
+   "chot": "[CI đổi nền] khác cây thì so một lần, không kéo git lại ở mỗi vòng",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "            if da_so.get(bo_ba) is None:\n",
+   "moi": "            if not da_so.get(bo_ba):\n",
+   "test": "tests/test_ci_doi_nen_cung_cay_20261228.py"
+  },
+  {
+   "ma": "CDN-CHAY-KHONG-DO-LAI",
+   "chot": "[CI đổi nền] chưa đo được thì vòng sau đo lại",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "            if da_so.get(bo_ba) is None:\n",
+   "moi": "            if bo_ba not in da_so:\n",
+   "test": "tests/test_ci_doi_nen_cung_cay_20261228.py"
+  },
+  {
+   "ma": "CDN-LOI-KHUYEN",
+   "chot": "[CI đổi nền] lượt đỏ phải khuyên gộp nền vào nhánh PR rồi đẩy",
+   "tep": "tools/ci_doi_nen.py",
+   "cu": "                  f\"Cách gỡ: gộp nền vào nhánh PR rồi đẩy (ở nhánh «{nhanh_pr}»: git merge origin/{NHANH_NEN}), \"\n",
+   "moi": "                  f\"Thử lại sau (nhánh {nhanh_pr}). \"\n",
+   "test": "tests/test_ci_doi_nen_cung_cay_20261228.py"
+  }
+ ]
+}

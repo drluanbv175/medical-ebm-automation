@@ -1,0 +1,24 @@
+{
+ "ma": "TD-20261228-v3-12",
+ "phien_ban": 3,
+ "luc": "2026-12-28T09:59:45Z",
+ "ly_do": "Phát lại CI sau khi GitHub tự đổi nền: nhận bản gộp thử cũ khi cây tệp trùng từng byte với bản git tự gộp từ nền mới và đầu PR; khác cây hay chưa đo được vẫn đỏ, kèm cách gỡ đúng (11/17 lượt chạy thật từ 17/12/2026 đỏ vì cùng nguyên nhân)",
+ "tep": [
+  "tools/ci_doi_nen.py",
+  "tests/test_ci_doi_nen_cung_cay_20261228.py",
+  "tests/test_ci_chuoi_xep_chong_20261217.py",
+  "config/dot_bien/ci-doi-nen-cung-cay-20261228.json",
+  "config/dot_bien_thoi_gian.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "lenh",
+   "gia_tri": "python3 tools/ci_doi_nen.py chay --pr 807 --thu"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

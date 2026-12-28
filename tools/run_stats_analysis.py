@@ -4343,6 +4343,17 @@ def bien_bang1_mo_ta(df: pd.DataFrame, ung_vien: list, bo: tuple = ()) -> list:
     return ra
 
 
+def phoi_nhiem_khong_chia_cot(cot: pd.Series, kieu_ket_cuc: str, co_mo_hinh: bool, phan_loai: bool = False) -> bool:
+    """Phơi nhiễm là CON SỐ nhiều giá trị (tuổi, thời gian chờ) thì Bảng 1 trình bày một nhóm, không chia cột theo nó.
+
+    28/12/2026 (diễn tập trọn kế hoạch phân tích trên phiếu giả): luật này chỉ áp cho kết cục thứ bậc, nên mô hình có
+    biến đầu tiên là tuổi ra Bảng 1 chia 53 cột, mỗi tuổi một cột vài người — vô nghĩa và lộ ô rất ít người. Nhóm khai
+    phân loại, và bảng mô tả theo nhóm không kèm mô hình (theo tháng, theo khoa) thì vẫn chia cột."""
+    if cot.nunique() <= 10:
+        return False
+    return kieu_ket_cuc == "ordinal" or (co_mo_hinh and not phan_loai and pd.api.types.is_numeric_dtype(cot))
+
+
 def bo_ngoai_bang1(df: pd.DataFrame, cot: list, out_dir: Path) -> tuple:
     """(cột còn lại, {cột bỏ: lý do}) cho Bảng 1 mà đặc tả KHÔNG khai biến (25/12/2026): chỉ giữ đặc điểm lúc vào nghiên
     cứu theo ma trận mục tiêu – biến của đề tài (`ma_tran_muc_tieu_bien.bien_ngoai_bang1`)."""
@@ -5893,8 +5904,8 @@ def main():
             kiem_dinh_nen=sap_dinh_kiem_nen(args.study))
         if theo_benh:
             summary["theo_benh"] = theo_benh
-    phoi_nhiem_lien_tuc = bool(args.group and args.group in df.columns
-                               and args.outcome_type == "ordinal" and df[args.group].nunique() > 10)
+    phoi_nhiem_lien_tuc = bool(args.group and args.group in df.columns and phoi_nhiem_khong_chia_cot(
+        df[args.group], args.outcome_type, co_mo_hinh, args.kieu_nhom == "phan_loai" or bool(args.cox_nhieu_nhanh)))
     if phoi_nhiem_lien_tuc:
         print(f"ℹ️  Bảng 1: không chia nhóm theo «{args.group}» ({df[args.group].nunique()} giá trị — biến liên tục).")
         # 22/12/2026 (diễn tập C1a): phơi nhiễm liên tục ⇒ Bảng 1 MỘT nhóm, không phải «không có Bảng 1». Đặc tả không

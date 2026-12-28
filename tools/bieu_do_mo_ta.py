@@ -132,14 +132,18 @@ def _nhom(dong, cot_nhom: Optional[str]) -> List[str]:
 # ════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 def ve_cot_ktc(dong, bien: str, dich: Path, muc: Optional[str] = None, cot_nhom: Optional[str] = None,
                trung_binh: bool = False, ktc: str = "clopper-pearson", ngon_ngu: str = "vi", don_vi: str = "",
-               nhan_bien: str = "", nhan_nhom: Optional[Dict[str, str]] = None, nhan_muc: str = "") -> Dict[str, Any]:
+               nhan_bien: str = "", nhan_nhom: Optional[Dict[str, str]] = None, nhan_muc: str = "",
+               nhom_san: Optional[Dict[str, Dict[str, Any]]] = None) -> Dict[str, Any]:
+    """Cột tỷ lệ (hoặc trung bình) kèm KTC 95%. `nhom_san`: {nhóm: {"k", "n", "ty_le", "duoi", "tren"}} đã tính ở nơi
+    khác (tỷ lệ 0–1) ⇒ vẽ đúng các số đó, không đếm lại từ `dong`."""
     BC.kiem_ngon_ngu(ngon_ngu)
     plt = BC.plt_chuan()
     vi = ngon_ngu == "vi"
-    g = _nhom(dong, cot_nhom)
-    nhom_ds = thu_tu_nhom(g)
-    kq: Dict[str, Any] = {"loai": "cot_ktc", "bien": bien, "trung_binh": trung_binh, "nhom": {}, "thieu": 0}
-    for k in nhom_ds:
+    g = [] if nhom_san else _nhom(dong, cot_nhom)
+    nhom_ds = list(nhom_san) if nhom_san else thu_tu_nhom(g)
+    kq: Dict[str, Any] = {"loai": "cot_ktc", "bien": bien, "trung_binh": trung_binh, "nhom": dict(nhom_san or {}),
+                          "thieu": 0}
+    for k in [] if nhom_san else nhom_ds:
         vals = [r[bien] for r, gg in zip(dong, g) if gg == k and r[bien] not in THIEU]
         kq["thieu"] += sum(1 for r, gg in zip(dong, g) if gg == k and r[bien] in THIEU)
         if trung_binh:
@@ -185,6 +189,86 @@ def ve_cot_ktc(dong, bien: str, dich: Path, muc: Optional[str] = None, cot_nhom:
     ax.yaxis.grid(True, color="#e5e5e5", lw=0.6)
     ax.set_axisbelow(True)
     kq["ghi_chu"] = (("KTC 95% theo t." if trung_binh else f"KTC 95% {ktc}.") + " Cần bác sĩ kiểm chứng.")
+    BC.luu(fig, dich, so_lieu=kq)
+    return kq
+
+
+def ve_ty_le_nhom(hang: Sequence[Dict[str, Any]], dich: Path, chung: Optional[Dict[str, Any]] = None,
+                  ngon_ngu: str = "vi", ten_cot: str = "", truc_x: str = "") -> Dict[str, Any]:
+    """Tỷ lệ của từng nhóm nhỏ kèm KTC 95%, mỗi nhóm một hàng, trục 0–100% (28/12/2026).
+
+    `hang`, `chung`: {"nhan", "k", "n", "ty_le", "duoi", "tren"} đã tính ở bảng kết quả (tỷ lệ 0–1); hàm không ước lượng
+    lại. Nhóm dưới mức mẫu số định trước mang `chi_dem` (không có `ty_le`) ⇒ chỉ in k/n, không chấm điểm, không khoảng
+    tin cậy. `chung`: hàng toàn mẫu ở cuối, kèm đường dọc đứt tại tỷ lệ đó."""
+    BC.kiem_ngon_ngu(ngon_ngu)
+    plt = BC.plt_chuan()
+    vi = ngon_ngu == "vi"
+    ds = [dict(h) for h in hang] + ([{**chung, "chung": True}] if chung else [])
+    if not hang:
+        raise LoiBieuDo("không có nhóm nhỏ nào để vẽ")
+    for h in ds:
+        if h.get("ty_le") is None:
+            if not h.get("chi_dem"):
+                raise LoiBieuDo(f"{h['nhan']}: chưa có tỷ lệ")
+        elif h.get("duoi") is None or h.get("tren") is None or not 0 <= h["duoi"] <= h["ty_le"] <= h["tren"] <= 1:
+            raise LoiBieuDo(f"{h['nhan']}: cần 0 ≤ dưới ≤ tỷ lệ ≤ trên ≤ 1")
+    nhan_hang = [BC.xuong_dong(str(h["nhan"]), 44) for h in ds]
+    cao = [1.0 + 0.72 * c.count("\n") for c in nhan_hang]
+    n = sum(cao)
+    tam, dinh = [], n - 0.5
+    for c in cao:
+        tam.append(dinh - c / 2)
+        dinh -= c
+    chu_so = []
+    for h in ds:
+        dem = f"{BC.so_dem(h['k'], ngon_ngu)}/{BC.so_dem(h['n'], ngon_ngu)}"
+        if h.get("ty_le") is None:
+            chu_so.append((dem, "chỉ báo số người" if vi else "counts only"))
+        else:
+            u, lo, hi = (so(100 * h[x], 1, ngon_ngu) for x in ("ty_le", "duoi", "tren"))
+            chu_so.append((dem, f"{u} [{lo}; {hi}]"))
+    dau = (ten_cot or ("Nhóm nhỏ" if vi else "Subgroup"), "n/N", f"% [{BC.nhan('ktc95', ngon_ngu)}]")
+    rong_nhan = max(BC.rong_chu_inch(dau[0], dam=True),
+                    *(BC.rong_chu_inch(c, dam=bool(h.get("chung"))) for c, h in zip(nhan_hang, ds)))
+    rong_dem = max(BC.rong_chu_inch(c, co=8) for c in [dau[1], *(x[0] for x in chu_so)])
+    rong_phai = max(BC.rong_chu_inch(c, dam=i == 0, co=8.5) for i, c in enumerate([dau[2], *(x[1] for x in chu_so)]))
+    rong_trai = (rong_nhan + rong_dem + 0.35) / BC.PHAN_KHUNG
+    rong_phai = (rong_phai + 0.15) / BC.PHAN_KHUNG
+    fig = plt.figure(figsize=(rong_trai + 3.2 + rong_phai, 0.26 * (n + 2) + 0.7))
+    gs = fig.add_gridspec(1, 3, width_ratios=[rong_trai, 3.2, rong_phai], wspace=0.03)
+    ax_t, ax, ax_p = fig.add_subplot(gs[0]), fig.add_subplot(gs[1]), fig.add_subplot(gs[2])
+    for a in (ax_t, ax_p):
+        a.axis("off")
+        a.set_xlim(0, 1)
+    for a in (ax_t, ax, ax_p):
+        a.set_ylim(-0.6, n + 0.9)
+    ax_t.text(0, n + 0.4, dau[0], weight="bold", va="center")
+    ax_t.text(0.97, n + 0.4, dau[1], weight="bold", va="center", ha="right")
+    ax_p.text(0.03, n + 0.4, dau[2], weight="bold", va="center", fontsize=8.5)
+    if chung and chung.get("ty_le") is not None:
+        ax.axvline(100 * chung["ty_le"], color="#777777", lw=0.8, ls="--", zorder=0)
+    for h, y, chu, (dem, uoc) in zip(ds, tam, nhan_hang, chu_so):
+        dam = "bold" if h.get("chung") else "normal"
+        ax_t.text(0, y, chu, va="center", weight=dam)
+        ax_t.text(0.97, y, dem, va="center", ha="right", fontsize=8, weight=dam)
+        ax_p.text(0.03, y, uoc, va="center", fontsize=8, weight=dam,
+                  color="#222222" if h.get("ty_le") is not None else "#555555")
+        if h.get("ty_le") is None:
+            continue
+        ax.plot([100 * h["duoi"], 100 * h["tren"]], [y, y], color=MAU[0], lw=1.0)
+        ax.plot([100 * h["ty_le"]], [y], marker="D" if h.get("chung") else "s", ms=5.4 if h.get("chung") else 4.6,
+                color=MAU[1] if h.get("chung") else MAU[0])
+    ax.set_xlim(0, 100)
+    ax.set_xticks(list(range(0, 101, 20)))
+    BC.dinh_dang_truc(ax, ngon_ngu, "x")
+    ax.set_yticks([])
+    ax.spines["left"].set_visible(False)
+    ax.set_xlabel(truc_x or (f"Tỷ lệ (%) và {BC.nhan('ktc95', ngon_ngu)}" if vi else
+                             f"Proportion (%) with {BC.nhan('ktc95', ngon_ngu)}"))
+    kq = {"loai": "nhom_nho", "thuoc_do": "ty_le", "ngon_ngu": ngon_ngu,
+          "dong": [{x: h.get(x) for x in ("nhan", "k", "n", "ty_le", "duoi", "tren", "chi_dem", "chung")
+                    if h.get(x) is not None} for h in ds],
+          "ghi_chu": "Vẽ đúng số trong bảng kết quả G6 (không ước lượng lại). Cần bác sĩ kiểm chứng."}
     BC.luu(fig, dich, so_lieu=kq)
     return kq
 

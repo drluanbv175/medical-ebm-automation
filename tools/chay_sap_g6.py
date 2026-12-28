@@ -2581,14 +2581,16 @@ def _tom_tat_uoc_luong(tom: dict, ts: dict | None = None) -> dict:
     if tom.get("ty_le"):
         # 22/11/2026: tóm tắt ghi tỷ lệ 0–1 + «CI_95» (cụm) / «CI_95_wilson_doc_lap»; chỉ mục (và
         # dinh_dang_uoc_luong) dùng PHẦN TRĂM + «ci_95». Bản cũ chép thẳng ⇒ «Tỷ lệ 0,4%» và mất KTC.
+        # 28/12/2026: giữ bốn chữ số lẻ — làm tròn hai chữ số rồi trang lại làm tròn một chữ số in 49,2538 thành «49,2»,
+        # trong khi biểu đồ và bài in «49,3»
         ds_tl = []
         for x in tom["ty_le"]:
             ci = x.get("CI_95") or x.get("CI_95_wilson_doc_lap")
             mot = {"cot": x.get("cot"), "n": x.get("n")}
             if x.get("ty_le") is not None:
-                mot["ty_le"] = round(100 * float(x["ty_le"]), 2)
+                mot["ty_le"] = round(100 * float(x["ty_le"]), 4)
             if isinstance(ci, (list, tuple)) and len(ci) == 2 and None not in ci:
-                mot["ci_95"] = [round(100 * float(v), 2) for v in ci]
+                mot["ci_95"] = [round(100 * float(v), 4) for v in ci]
             if x.get("error"):
                 mot["loi"] = x["error"]
             if x.get("chi_dem") or x.get("chi_mo_ta"):  # 23/12/2026: mẫu số dưới mức SAP định trước

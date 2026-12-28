@@ -294,8 +294,8 @@ def test_chi_muc_g6_ghi_phan_tram_va_ktc_tu_tom_tat_that():
         x = RSA.ty_le_wilson_cum(df, "y", None, cum)
         u = CS6._tom_tat_uoc_luong({"n_total": len(df), "ty_le": [x]})
         ci = x["CI_95"] if cum else x["CI_95_wilson_doc_lap"]
-        assert u["ty_le"][0]["ty_le"] == round(100 * x["ty_le"], 2)
-        assert u["ty_le"][0]["ci_95"] == [round(100 * v, 2) for v in ci]
+        assert u["ty_le"][0]["ty_le"] == round(100 * x["ty_le"], 4)
+        assert u["ty_le"][0]["ci_95"] == [round(100 * v, 4) for v in ci]
         dong = CS6.dinh_dang_uoc_luong(u)
         assert dong == (f"Tỷ lệ {100 * x['ty_le']:.1f}% (KTC 95% {100 * ci[0]:.1f}–{100 * ci[1]:.1f}); "
                         f"n = {x['n']}").replace(".", ","), dong
