@@ -86,7 +86,9 @@ KHUON = {
     "cham": (
         '{"tieu_chi": [{"ma": "RQ1", "muc": "dat|can_sua|loi_do|khong_ap_dung", "nhan_xet": "…", "can_cu": '
         + _CAN_CU
-        + '}, … đủ RQ1–RQ8], "ket_luan": "dat|dat_co_luu_y|tra_ve_sua", '
+        + ', "phat_hien": [{"trich": "câu sai chép nguyên văn, hoặc «thiếu: …»", "vi_sao_sai": "…", "khau_goc": '
+        '"G0…G10, nơi phải sửa"}] (chỉ khi can_sua hoặc loi_do: MỖI LỖI một mục, không gộp)}'
+        ', … đủ RQ1–RQ8], "ket_luan": "dat|dat_co_luu_y|tra_ve_sua", '
         + _BAI_HOC
         + "}"
     ),

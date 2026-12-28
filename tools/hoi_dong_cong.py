@@ -63,7 +63,9 @@ import pii_van_ban as PII  # noqa: E402
 
 # v2 (06/10/2026): phán quyết trọng tài bắt buộc `giai_phap_tot_nhat` — bác sĩ quyết hội đồng ĐƯA RA GIẢI PHÁP TỐT
 # NHẤT.
-SCHEMA = "hoi_dong_cong/v2"
+SCHEMA = "hoi_dong_cong/v3"
+#: Biên bản ghi từ khuôn này trở đi phải tách từng lỗi (`phat_hien`); biên bản v1, v2 đã có giữ nguyên hiệu lực.
+SCHEMA_TACH_LOI = ("hoi_dong_cong/v3",)
 CONG = tuple(f"G{i}" for i in range(11))
 THU_MUC = "hoi_dong"
 MAX_VONG = 2  # trần vòng tranh biện (chi phí + chống «cãi vòng»)
@@ -702,6 +704,38 @@ def _kiem_bai_hoc(nhan: str, ds: Any, out_dir: Path, repo_root: Path, loi: List[
         _kiem_can_cu(n, b.get("can_cu"), out_dir, repo_root, loi, kiem_tep)
 
 
+def _kiem_phat_hien(nhan: str, t: Dict[str, Any], bat_buoc: bool, out_dir: Path, repo_root: Path, loi: List[str],
+                    kiem_tep: bool = True) -> None:
+    """MỖI LỖI MỘT MỤC (28/12/2026). Trước đây một trục chỉ có một «nhan_xet»: nhiều lỗi dồn vào một ô, còn biên bản xử
+    lý đóng theo «<người chấm>:<RQ>», nên sửa một lỗi là cả ô thành «đã xử lý» và lỗi còn lại trôi mất, trái luật «mọi
+    lỗi nêu ra được sửa tại nguồn hoặc bác bằng căn cứ» (_HOI-DONG-CONG §1e). Nay lỗi nào cũng có câu sai, vì sao sai,
+    khâu phải sửa; `viec_can_xu_ly` đòi đóng từng lỗi."""
+    ds, can_sua = t.get("phat_hien"), t.get("muc") in ("can_sua", "loi_do")
+    if ds is None or ds == []:
+        if bat_buoc and can_sua:
+            loi.append(f"{nhan}: mức {t.get('muc')} phải tách từng lỗi ở phat_hien (trich, vi_sao_sai, khau_goc), "
+                       "không gộp nhiều lỗi vào một nhận xét")
+        return
+    if not isinstance(ds, list):
+        loi.append(f"{nhan}.phat_hien phải là danh sách")
+        return
+    if not can_sua:
+        loi.append(f"{nhan}: mức {t.get('muc')} mà còn phat_hien (có lỗi thì mức phải là can_sua hoặc loi_do)")
+    for i, x in enumerate(ds, 1):
+        n = f"{nhan} lỗi #{i}"
+        if not isinstance(x, dict):
+            loi.append(f"{n}: mỗi lỗi phải là đối tượng")
+            continue
+        for k, y in (("trich", "câu sai chép nguyên văn, hoặc «thiếu: …»"), ("vi_sao_sai", "sai theo lẽ gì")):
+            if not _co_noi_dung(x.get(k)):
+                loi.append(f"{n}: thiếu {k} ({y})")
+        if x.get("khau_goc") not in CONG:
+            loi.append(f"{n}: khau_goc phải là cổng nơi sửa ({CONG[0]}–{CONG[-1]})")
+        _quet_pii(n, " ".join(str(x.get(k) or "") for k in ("trich", "vi_sao_sai", "de_xuat")), loi)
+        if x.get("can_cu"):
+            _kiem_can_cu(n, x["can_cu"], out_dir, repo_root, loi, kiem_tep)
+
+
 def _bam_tai_lieu(tai_lieu: Any, out_dir: Path, loi: List[str]) -> List[Dict[str, str]]:
     ra: List[Dict[str, str]] = []
     if not isinstance(tai_lieu, list) or not tai_lieu:
@@ -773,6 +807,7 @@ def _kiem_danh_gia(bb: Dict[str, Any], gate: str, out_dir: Path, repo_root: Path
                 _kiem_can_cu(f"{ai} {ma}", t.get("can_cu"), out_dir, repo_root, loi, kiem_tep)
                 if not _co_noi_dung(t.get("nhan_xet")):
                     loi.append(f"{ai} {ma}: mức {muc} phải kèm nhận xét")
+            _kiem_phat_hien(f"{ai} {ma}", t, bb.get("schema") in SCHEMA_TACH_LOI, out_dir, repo_root, loi, kiem_tep)
             if muc == "khong_ap_dung" and not _co_noi_dung(t.get("nhan_xet")):
                 loi.append(f"{ai} {ma}: khong_ap_dung phải nêu lý do")
             co_do = co_do or muc == "loi_do"
@@ -969,11 +1004,14 @@ def _giai_mau_can_cu(bb: Dict[str, Any], out_dir: Path, repo_root: Path, loi: Li
 
 
 def viec_can_xu_ly(goc: Dict[str, Any]) -> List[str]:
-    """Mã các việc mà một biên bản giao — đánh giá chéo: «<người chấm>:<RQ>» cho mọi tiêu chí chưa «đạt»; tranh biện:
-    «viec_sua:<n>» theo `phan_quyet.viec_sua`. Biên bản xử lý phải phủ ĐỦ danh sách này."""
+    """Mã các việc mà một biên bản giao — đánh giá chéo: «<người chấm>:<RQ>:<n>» cho từng lỗi đã tách ở `phat_hien`,
+    biên bản cũ chưa tách thì «<người chấm>:<RQ>» cho mọi tiêu chí chưa «đạt»; tranh biện: «viec_sua:<n>» theo
+    `phan_quyet.viec_sua`. Biên bản xử lý phải phủ ĐỦ danh sách này."""
     if goc.get("loai") == "danh_gia_cheo":
-        return [f"{d.get('nguoi_cham')}:{t.get('ma')}" for d in goc.get("danh_gia") or [] if isinstance(d, dict)
-                for t in d.get("tieu_chi") or [] if isinstance(t, dict) and t.get("muc") in ("can_sua", "loi_do")]
+        return [m for d in goc.get("danh_gia") or [] if isinstance(d, dict)
+                for t in d.get("tieu_chi") or [] if isinstance(t, dict) and t.get("muc") in ("can_sua", "loi_do")
+                for ma in [f"{d.get('nguoi_cham')}:{t.get('ma')}"]
+                for m in ([f"{ma}:{i}" for i, _ in enumerate(t.get("phat_hien") or [], 1)] or [ma])]
     if goc.get("loai") == "tranh_bien":
         return [f"viec_sua:{i}" for i, _ in enumerate((goc.get("phan_quyet") or {}).get("viec_sua") or [], 1)]
     return []
@@ -1370,6 +1408,13 @@ def _markdown(bb: Dict[str, Any]) -> str:
             tc = {t.get("ma"): t.get("muc") for t in d.get("tieu_chi", [])}
             dong.append(f"| `{d.get('nguoi_cham')}` | {d.get('vai')} | "
                         + " | ".join(ky.get(tc.get(m), "?") for m in RUBRIC) + f" | {d.get('ket_luan')} |")
+        lt = [(d.get("nguoi_cham"), t, i, x) for d in bb.get("danh_gia", []) for t in d.get("tieu_chi", [])
+              for i, x in enumerate(t.get("phat_hien") or [], 1)]
+        if lt:
+            dong += ["", f"### Từng lỗi phải xử lý ({len(lt)})", ""]
+            dong += [f"{k}. {ky.get(t.get('muc'), '?')} «{' '.join(str(x.get('trich')).split())}» "
+                     f"{' '.join(str(x.get('vi_sao_sai')).split())} Sửa ở {x.get('khau_goc')}. "
+                     f"(`{ai}:{t.get('ma')}:{i}`)" for k, (ai, t, i, x) in enumerate(lt, 1)]
     elif bb["loai"] == LOAI_XU_LY:
         nhan = {"da_sua": "đã sửa", "chuyen_pi": "chuyển PI", "khong_sua_co_ly_do": "không sửa — có lý do"}
         dong += [f"## Xử lý việc sửa của biên bản `{bb.get('bien_ban_goc')}`", "",
@@ -1410,7 +1455,7 @@ def mau_bien_ban(loai: str, gate: str) -> Dict[str, Any]:
     if loai == LOAI_XU_LY:
         return {"loai": LOAI_XU_LY, "bien_ban_goc": "(id biên bản đánh giá chéo/tranh biện đã họp)",
                 "nguoi_ghi": f"{dieu_phoi_cong(gate)} (agent làm việc sửa — không phải người chấm độc lập)",
-                "viec": [{"nguon": "<người chấm>:<RQ> (đánh giá chéo) | viec_sua:<n> (tranh biện)",
+                "viec": [{"nguon": "<người chấm>:<RQ>:<n> (đánh giá chéo, từng lỗi) | viec_sua:<n> (tranh biện)",
                           "noi_dung": "(việc biên bản giao, tóm một câu)",
                           "cach_xu_ly": "|".join(CACH_XU_LY), "mo_ta": "(đã làm gì / vì sao không sửa)",
                           "can_cu": [{"loai": "tep|lenh|commit|pmid|doi", "gia_tri": "", "ket_qua": "(với lenh)",
@@ -1420,7 +1465,9 @@ def mau_bien_ban(loai: str, gate: str) -> Dict[str, Any]:
     if loai == "danh_gia_cheo":
         nv = NHIEM_VU[gate][0]
         tc = [{"ma": ma, "muc": "dat|can_sua|loi_do|khong_ap_dung", "nhan_xet": "",
-               "can_cu": [{"loai": "tep|tieu_chi|pmid|doi|lenh", "gia_tri": "", "ket_qua": "(chỉ với lenh)"}]}
+               "can_cu": [{"loai": "tep|tieu_chi|pmid|doi|lenh", "gia_tri": "", "ket_qua": "(chỉ với lenh)"}],
+               "phat_hien": [{"trich": "(can_sua, loi_do: mỗi LỖI một mục; câu sai chép nguyên văn hoặc «thiếu: …»)",
+                              "vi_sao_sai": "", "khau_goc": "G0…G10 (nơi phải sửa)", "de_xuat": "(tuỳ chọn)"}]}
               for ma in RUBRIC]
         return {"loai": "danh_gia_cheo", "dau_ra": {"ma_nhiem_vu": nv["ma"], "tac_gia": nv["agent"],
                                                     "tai_lieu": [t.replace("<mã>", "<mã đề tài>")

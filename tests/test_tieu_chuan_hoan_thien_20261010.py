@@ -43,6 +43,28 @@ def test_cli_ma_thoat_va_loc_agent(capsys):
     assert "kinh-te-y-te" in ra and "hieu-dinh-song-ngu" not in ra
 
 
+# ── A8 (28/12/2026): năng lực đo bằng đề thi, đúng bản đang dùng ────────────────────────────────────────────────────
+def test_a8_noi_ro_vai_nao_chua_thi_va_khong_vao_ma_thoat(monkeypatch, capsys):
+    ket = {"giam-khao-cong": "dat", "dieu-phoi-g3": "chua_dat"}
+    mau = {"dung": 11, "tong": 12, "ktc": [0.646, 0.985], "bai": ["A x"], "mo_hinh": ["m"], "ngay": "2026-12-28",
+           "lan_cu": None}
+    goi = []
+    monkeypatch.setattr(TC.THI, "trang_thai", lambda ag, ten: goi.append((ag, set(ten))) or {
+        t: {**mau, "ket": ket.get(t, "chua_thi")} for t in ten})
+    assert TC.main([]) == 0, "chưa thi hay thi trượt thì báo rõ, không làm đỏ mọi PR khác"
+    ra = capsys.readouterr().out
+    vai = {"dieu-phoi-nghien-cuu", "giam-khao-cong", "phan-bien-tranh-bien", "trong-tai-tranh-bien"}
+    assert goi == [(TC.AGENTS, vai | {f"dieu-phoi-g{i}" for i in range(11)})]
+    assert "  ✅ giam-khao-cong: đạt, đúng 11/12 câu (khoảng tin cậy 95%: 65% đến 98%)" in ra
+    assert "  ❌ dieu-phoi-g3: CHƯA ĐẠT" in ra and "  ⚪ trong-tai-tranh-bien: chưa thi bản này" in ra
+    assert "THI NĂNG LỰC (đo riêng, không vào mã thoát): 1/15 vai đạt đúng bản đang dùng" in ra
+    cho = [ra.index(f" {t}: ") for t in ("dieu-phoi-nghien-cuu", "giam-khao-cong", "dieu-phoi-g2", "dieu-phoi-g10")]
+    assert cho == sorted(cho)
+    assert TC.main(["--agent", "giam-khao-cong"]) == 0
+    ra = capsys.readouterr().out
+    assert "giam-khao-cong: đạt" in ra and "dieu-phoi-g3" not in ra
+
+
 # ── Mỗi hạng mục bắt được vi phạm (bản sao thư mục agent) ───────────────────────────────────────────────────────────
 @pytest.fixture
 def ban_sao(tmp_path):

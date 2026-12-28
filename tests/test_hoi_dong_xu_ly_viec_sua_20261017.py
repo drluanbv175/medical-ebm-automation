@@ -51,7 +51,9 @@ def _dg_co_luu_y() -> dict:
     bb = _danh_gia("dat_co_luu_y", "dat_co_luu_y")
     t = next(t for t in bb["danh_gia"][1]["tieu_chi"] if t["ma"] == "RQ5")
     t.update(muc="can_sua", nhan_xet="§9 chưa nêu cách xử lý dữ liệu thiếu",
-             can_cu=[{"loai": "tep", "gia_tri": f"{SAP}:9"}])
+             can_cu=[{"loai": "tep", "gia_tri": f"{SAP}:9"}],
+             phat_hien=[{"trich": "Dòng 9 của SAP", "vi_sao_sai": "chưa nêu cách xử lý dữ liệu thiếu",
+                         "khau_goc": "G4"}])
     return bb
 
 
@@ -70,7 +72,7 @@ def test_goc_qua_co_luu_y_xu_ly_du_thi_van_qua(de_tai):
     goc = _ghi_ok(de_tai, _dg_co_luu_y())
     _sua_sap(de_tai)
     assert _nv(HD.ho_so_cong(STUDY, "G4", de_tai), "G4-T1")["danh_gia_cheo"]["trang_thai"] == "cu"
-    xl = _ghi_ok(de_tai, _xl(goc, "giam-khao-cong:RQ5"))
+    xl = _ghi_ok(de_tai, _xl(goc, "giam-khao-cong:RQ5:1"))
     assert xl.startswith("G4-XL-")
     dg = HD.danh_gia_cheo_moi_nhat("G4", de_tai)["G4-T1"]
     assert dg == {"trang_thai": "qua", "id": goc, "xu_ly": xl}
@@ -82,14 +84,14 @@ def test_goc_qua_co_luu_y_xu_ly_du_thi_van_qua(de_tai):
 def test_thieu_mot_viec_thi_tu_choi(de_tai):
     goc = _ghi_ok(de_tai, _dg_co_luu_y())
     p, kq = _ghi(de_tai, _xl(goc, "phan-tich-thong-ke:RQ5"))
-    assert p is None and any("chưa xử lý 1 việc" in x and "giam-khao-cong:RQ5" in x for x in kq["loi"])
+    assert p is None and any("chưa xử lý 1 việc" in x and "giam-khao-cong:RQ5:1" in x for x in kq["loi"])
 
 
 def test_goc_tra_ve_sua_chi_thanh_da_sua_cho_cham_lai(de_tai):
     goc = _ghi_ok(de_tai, _danh_gia("tra_ve_sua", "tra_ve_sua"))
     assert any(x["id"] == "G4-T1:danh-gia-cheo" for x in HD.trach_nhiem(STUDY, "G4", de_tai)["agent_con_viec"])
     _sua_sap(de_tai)
-    xl = _ghi_ok(de_tai, _xl(goc, "giam-khao-cong:RQ5"))
+    xl = _ghi_ok(de_tai, _xl(goc, "giam-khao-cong:RQ5:1"))
     dg = HD.danh_gia_cheo_moi_nhat("G4", de_tai)["G4-T1"]
     assert dg["trang_thai"] == "da_sua_cho_cham_lai" and dg["xu_ly"] == xl, "tự sửa KHÔNG bao giờ tự thành «qua»"
     t1 = _nv(HD.ho_so_cong(STUDY, "G4", de_tai), "G4-T1")
@@ -103,7 +105,7 @@ def test_goc_tra_ve_sua_chi_thanh_da_sua_cho_cham_lai(de_tai):
 def test_tai_lieu_doi_sau_bien_ban_xu_ly_thi_lai_cu(de_tai):
     goc = _ghi_ok(de_tai, _dg_co_luu_y())
     _sua_sap(de_tai)
-    _ghi_ok(de_tai, _xl(goc, "giam-khao-cong:RQ5"))
+    _ghi_ok(de_tai, _xl(goc, "giam-khao-cong:RQ5:1"))
     _sua_sap(de_tai, "SAP đổi THÊM sau khi ghi biên bản xử lý\n")
     assert HD.danh_gia_cheo_moi_nhat("G4", de_tai)["G4-T1"]["trang_thai"] == "cu"
 
@@ -111,7 +113,7 @@ def test_tai_lieu_doi_sau_bien_ban_xu_ly_thi_lai_cu(de_tai):
 def test_kiem_may_con_loi_thi_tu_choi(de_tai, monkeypatch):
     goc = _ghi_ok(de_tai, _dg_co_luu_y())
     monkeypatch.setattr(HD, "KIEM_NHIEM_VU", {"G4-T1": ("kiểm giả", lambda _o, _s: ["§9 vẫn trống"])})
-    p, kq = _ghi(de_tai, _xl(goc, "giam-khao-cong:RQ5"))
+    p, kq = _ghi(de_tai, _xl(goc, "giam-khao-cong:RQ5:1"))
     assert p is None and any("kiểm máy G4-T1 còn lỗi sau khi sửa: §9 vẫn trống" in x for x in kq["loi"])
 
 
@@ -132,11 +134,11 @@ def test_tranh_bien_sua_ket_luan_da_xu_ly_thi_khong_can_sua(de_tai):
 
 def test_rao_tham_quyen_va_chuyen_pi(de_tai):
     goc = _ghi_ok(de_tai, _dg_co_luu_y())
-    bb = _xl(goc, "giam-khao-cong:RQ5")
+    bb = _xl(goc, "giam-khao-cong:RQ5:1")
     bb["viec"][0]["mo_ta"] = "Đã sửa, cổng PASS_G4_SAP_LOCKED"
     p, kq = _ghi(de_tai, bb)
     assert p is None and any("thẩm quyền người" in x for x in kq["loi"])
-    bb = _xl(goc, "giam-khao-cong:RQ5")
+    bb = _xl(goc, "giam-khao-cong:RQ5:1")
     bb["viec"][0].update(cach_xu_ly="chuyen_pi", can_cu=[])
     p, kq = _ghi(de_tai, bb)
     assert p is None and any("noi_trinh_pi" in x for x in kq["loi"])
@@ -145,21 +147,21 @@ def test_rao_tham_quyen_va_chuyen_pi(de_tai):
 
 
 def test_goc_khong_ton_tai_thi_tu_choi(de_tai):
-    p, kq = _ghi(de_tai, _xl("G4-DG-20990101T000000-deadbeef", "giam-khao-cong:RQ5"))
+    p, kq = _ghi(de_tai, _xl("G4-DG-20990101T000000-deadbeef", "giam-khao-cong:RQ5:1"))
     assert p is None and any("bien_ban_goc" in x for x in kq["loi"])
 
 
 def test_markdown_va_khuon(de_tai):
     goc = _ghi_ok(de_tai, _dg_co_luu_y())
     _sua_sap(de_tai)
-    p, _kq = _ghi(de_tai, _xl(goc, "giam-khao-cong:RQ5"))
+    p, _kq = _ghi(de_tai, _xl(goc, "giam-khao-cong:RQ5:1"))
     md = p.with_suffix(".md").read_text(encoding="utf-8")
     assert f"Xử lý việc sửa của biên bản `{goc}`" in md and "KHÔNG phải đánh giá độc lập" in md
-    assert "| `giam-khao-cong:RQ5` |" in md
+    assert "| `giam-khao-cong:RQ5:1` |" in md
     khuon = HD.mau_bien_ban(HD.LOAI_XU_LY, "G4")
     assert khuon["loai"] == HD.LOAI_XU_LY and khuon["viec"][0]["cach_xu_ly"] == "|".join(HD.CACH_XU_LY)
     assert HD.viec_can_xu_ly(json.loads(Path(str(p).replace(p.name, f"{goc}.json")).read_text(
-        encoding="utf-8"))) == ["giam-khao-cong:RQ5"]
+        encoding="utf-8"))) == ["giam-khao-cong:RQ5:1"]
 
 
 def test_sua_ket_luan_xu_ly_o_tai_lieu_khac_thi_het_can_sua(de_tai):

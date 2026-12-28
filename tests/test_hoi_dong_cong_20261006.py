@@ -167,6 +167,8 @@ def test_danh_gia_vi_pham_vai_hoac_rubric_khong_duoc_ghi(de_tai, sua, can):
 
 def _sua_tieu_chi(bb: dict, ma: str, **kv) -> dict:
     t = next(t for t in bb["danh_gia"][1]["tieu_chi"] if t["ma"] == ma)
+    if kv.get("muc") in ("can_sua", "loi_do"):  # từ khuôn v3 (28/12/2026) mỗi lỗi là một mục riêng
+        t["phat_hien"] = [{"trich": "§9 của SAP", "vi_sao_sai": "chưa nêu cách xử lý thiếu", "khau_goc": "G4"}]
     t.update(kv)
     return bb
 
@@ -574,7 +576,7 @@ def test_tom_tat_hien_giai_phap_tot_nhat(de_tai):
     assert p is not None, kq.get("loi")
     md = p.with_suffix(".md").read_text(encoding="utf-8")
     assert "Giải pháp tốt nhất (khuyến nghị):" in md and "không chọn vì lệch estimand" in md
-    assert HD.SCHEMA == "hoi_dong_cong/v2" and '"hoi_dong_cong/v2"' in p.read_text(encoding="utf-8")
+    assert HD.SCHEMA == "hoi_dong_cong/v3" and '"hoi_dong_cong/v3"' in p.read_text(encoding="utf-8")
 
 
 def test_thoi_diem_giu_micro_giay_hai_bien_ban_cung_giay_van_xep_dung(de_tai):
