@@ -1,0 +1,36 @@
+{
+ "ma": "TD-20261228-v3-14",
+ "phien_ban": 3,
+ "luc": "2026-12-28T18:54:01Z",
+ "ly_do": "Bộ tiêu chuẩn agent chỉ hỏi tệp có khai đủ phần không, nên không trả lời được agent làm đúng tới đâu. Thêm công cụ thi agent bằng hồ sơ giả có cài lỗi và đáp án kín, bốn bộ đề, sổ điểm gắn với đúng bản tệp agent, và hạng mục A8 in điểm thi riêng. Không đổi tiêu chí, ngưỡng hay cách chấm của cổng nào; A8 không vào mã thoát",
+ "tep": [
+  "tools/thi_nang_luc_agent.py",
+  "config/thi_nang_luc/*.json",
+  "tools/tieu_chuan_hoan_thien.py",
+  "tests/test_thi_nang_luc_agent_20261228.py",
+  "tests/test_tieu_chuan_hoan_thien_20261010.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "c1173c2598b2b49110092adcdeecb14b4dda00d5"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "3757c66a38e133baf0c3c423dd6da7e83fc235bb"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "75c75424707fe53e88b5df1eecd2c49bcb52a213"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "6930e057bf43b7289869e06442623a8172ef4fd3"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

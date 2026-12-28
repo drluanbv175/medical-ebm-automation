@@ -1,0 +1,29 @@
+{
+ "ma": "TD-20261228-v3-15",
+ "phien_ban": 3,
+ "luc": "2026-12-28T18:54:01Z",
+ "ly_do": "Biên bản hội đồng cho mỗi trục một ô nhận xét: nhiều lỗi dồn vào một ô, sửa một lỗi là các lỗi còn lại trôi mất. Biên bản v3 tách mỗi lỗi một mục và đóng từng lỗi một; biên bản v1, v2 đã có giữ nguyên hiệu lực. Ba phản biện trước chỉ được dặn không sửa hồ sơ, nay tệp agent chỉ khai quyền đọc và tra cứu. Hội đồng vẫn là tư vấn, triệu tập vẫn hỏi bác sĩ",
+ "tep": [
+  "tools/hoi_dong_cong.py",
+  "tools/hoi_dong_cong_batch.py",
+  ".claude/agents/_HOI-DONG-CONG.md",
+  ".claude/agents/giam-khao-cong.md",
+  ".claude/agents/phan-bien-tranh-bien.md",
+  ".claude/agents/trong-tai-tranh-bien.md",
+  ".claude/agents/tham-dinh-dau-ra.md",
+  "tests/test_hoi_dong_*.py",
+  "tests/test_luot_sua_c1a_20261026.py",
+  "tests/test_phan_bien_tach_loi_20261228.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "c1173c2598b2b49110092adcdeecb14b4dda00d5"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
