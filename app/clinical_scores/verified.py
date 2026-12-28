@@ -381,10 +381,11 @@ VERIFIED_SCORES: List[Dict] = [
         "action_thresholds": "Khởi đầu, người chưa dùng thuốc duy trì. A: một LAMA. B: LABA+LAMA. "
                              "E: LABA+LAMA; cân nhắc BỘ BA LABA+LAMA+ICS ngay khi bạch cầu ái toan ≥300/µL. "
                              "Không dùng LABA+ICS cho COPD đơn thuần; COPD kèm hen thì bắt buộc có ICS. "
-                             "Theo dõi, còn đợt cấp: đang LABA+LAMA mà bạch cầu ái toan ≥100/µL ⇒ lên bộ ba, dưới 100 ⇒ "
-                             "cân nhắc azithromycin (người không còn hút thuốc) hoặc roflumilast (đủ ba: FEV1 <50%, viêm phế "
-                             "quản mạn, từng có đợt cấp nặng); đã dùng bộ ba mà ≥300/µL ⇒ chuyển chuyên khoa hô hấp xét "
-                             "dupilumab (có viêm phế quản mạn) hoặc mepolizumab.",
+                             "Theo dõi, còn đợt cấp: đang LABA+LAMA mà bạch cầu ái toan ≥100/µL ⇒ lên bộ ba; dưới 100 ⇒ "
+                             "cân nhắc azithromycin (người không còn hút thuốc; đo QTc, hỏi thính lực trước, thẻ EVID-2026-0087) "
+                             "hoặc roflumilast (đủ ba: FEV1 <50%, viêm phế quản mạn, từng có đợt cấp nặng; thẻ EVID-2026-0086). "
+                             "Đã dùng bộ ba ⇒ cân nhắc hai thuốc ấy với cùng điều kiện; bạch cầu ái toan ≥300/µL ⇒ chuyển chuyên "
+                             "khoa hô hấp xét dupilumab (có viêm phế quản mạn) hoặc mepolizumab (thẻ EVID-2026-1617).",
         "clinical_action": "Phân biệt phân nhóm ban đầu với theo dõi điều trị (đường follow-up khác).",
         "limitations": "Phân nhóm phục vụ điều trị KHỞI ĐẦU, không thay theo dõi cá thể hóa. Ngưỡng một đợt cấp dựa trên "
                        "dữ liệu quan sát; GOLD không gắn mức chứng cứ riêng.",
