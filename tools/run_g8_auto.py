@@ -604,90 +604,92 @@ CREDIT_ROLES = [
     "Funding Acquisition",
 ]
 
-# Goi y tap chi theo design + linh vuc
+# Goi y tap chi theo design + linh vuc: (tên tạp chí, ghi chú).
+# 29/12/2026: KHÔNG ghi hệ số ảnh hưởng. Bản cũ in «IF (2024 ước tính)» cho từng tạp chí, không nguồn nào; chỉ số này
+# đổi mỗi năm nên người chọn tạp chí tra ở bản hiện hành (NOI_TRA_HE_SO_ANH_HUONG). Số bác sĩ tự khai thì vẫn in.
 JOURNAL_SUGGESTIONS = {
     "sr_ma": {
         "default": [
-            ("Cochrane Database of Systematic Reviews", 8.8, "SR/MA moi linh vuc"),
-            ("BMJ", 105.7, "SR/MA anh huong lam sang cao"),
-            ("JAMA", 120.7, "SR/MA lam sang co y nghia thuc hanh"),
-            ("Lancet", 202.7, "SR/MA dot pha suc khoe toan cau"),
-            ("Systematic Reviews (BioMed Central)", 4.9, "SR/MA phuong phap luan"),
+            ("Cochrane Database of Systematic Reviews", "SR/MA moi linh vuc"),
+            ("BMJ", "SR/MA anh huong lam sang cao"),
+            ("JAMA", "SR/MA lam sang co y nghia thuc hanh"),
+            ("Lancet", "SR/MA dot pha suc khoe toan cau"),
+            ("Systematic Reviews (BioMed Central)", "SR/MA phuong phap luan"),
         ],
         "cardiology": [
-            ("European Heart Journal", 39.3, "Tim mach SR/MA"),
-            ("JACC", 24.0, "The tich lon tim mach"),
+            ("European Heart Journal", "Tim mach SR/MA"),
+            ("JACC", "The tich lon tim mach"),
         ],
         "endocrine": [
-            ("Diabetes Care", 16.2, "DTD va noi tiet"),
-            ("Diabetologia", 8.4, "DTD co che va dieu tri"),
+            ("Diabetes Care", "DTD va noi tiet"),
+            ("Diabetologia", "DTD co che va dieu tri"),
         ],
     },
     "rct": {
         "default": [
-            ("NEJM", 176.1, "RCT dot pha, co mau lon"),
-            ("JAMA", 120.7, "RCT lam sang anh huong cao"),
-            ("Lancet", 202.7, "RCT suc khoe toan cau"),
-            ("BMJ", 105.7, "RCT lam sang thuc hanh"),
-            ("Trials (BioMed Central)", 2.0, "RCT phuong phap + giao thuc"),
+            ("NEJM", "RCT dot pha, co mau lon"),
+            ("JAMA", "RCT lam sang anh huong cao"),
+            ("Lancet", "RCT suc khoe toan cau"),
+            ("BMJ", "RCT lam sang thuc hanh"),
+            ("Trials (BioMed Central)", "RCT phuong phap + giao thuc"),
         ],
         "cardiology": [
-            ("European Heart Journal", 39.3, "RCT tim mach"),
-            ("JACC", 24.0, "RCT tim mach can thiep"),
+            ("European Heart Journal", "RCT tim mach"),
+            ("JACC", "RCT tim mach can thiep"),
         ],
     },
     "cohort": {
         "default": [
-            ("BMJ Open", 2.9, "Cohort quan sat, tiep can mo"),
-            ("PLOS ONE", 3.7, "Cohort da linh vuc mo"),
-            ("BMC Medicine", 7.0, "Cohort y khoa lam sang"),
-            ("Journal of Epidemiology & Community Health", 5.5, "Cohort dich te"),
-            ("International Journal of Epidemiology", 7.7, "Cohort dich te lon"),
+            ("BMJ Open", "Cohort quan sat, tiep can mo"),
+            ("PLOS ONE", "Cohort da linh vuc mo"),
+            ("BMC Medicine", "Cohort y khoa lam sang"),
+            ("Journal of Epidemiology & Community Health", "Cohort dich te"),
+            ("International Journal of Epidemiology", "Cohort dich te lon"),
         ],
         "cardiology": [
-            ("American Heart Journal", 4.3, "Cohort tim mach"),
-            ("European Journal of Preventive Cardiology", 8.1, "Du phong tim mach"),
+            ("American Heart Journal", "Cohort tim mach"),
+            ("European Journal of Preventive Cardiology", "Du phong tim mach"),
         ],
         "vietnam": [
-            ("BMC Health Services Research", 3.4, "Dich vu y te + boi canh chau A"),
-            ("Tropical Medicine & International Health", 3.0, "Boi canh nhiet doi"),
+            ("BMC Health Services Research", "Dich vu y te + boi canh chau A"),
+            ("Tropical Medicine & International Health", "Boi canh nhiet doi"),
         ],
     },
     "cross_sectional": {
         "default": [
-            ("BMC Public Health", 4.5, "Cross-sectional suc khoe cong dong"),
-            ("PLOS ONE", 3.7, "Da linh vuc, tiep can mo"),
-            ("BMJ Open", 2.9, "Cross-sectional lam sang + cong dong"),
-            ("Journal of Public Health", 3.0, "Suc khoe cong dong"),
+            ("BMC Public Health", "Cross-sectional suc khoe cong dong"),
+            ("PLOS ONE", "Da linh vuc, tiep can mo"),
+            ("BMJ Open", "Cross-sectional lam sang + cong dong"),
+            ("Journal of Public Health", "Suc khoe cong dong"),
         ],
     },
     "case_control": {
         "default": [
-            ("American Journal of Epidemiology", 5.0, "Case-control dich te phan tich"),
-            ("International Journal of Epidemiology", 7.7, "Case-control dich te lon"),
-            ("BMJ Open", 2.9, "Case-control lam sang + cong dong"),
-            ("PLOS ONE", 3.7, "Case-control da linh vuc, tiep can mo"),
-            ("Journal of Epidemiology & Community Health", 5.5, "Case-control dich te"),
+            ("American Journal of Epidemiology", "Case-control dich te phan tich"),
+            ("International Journal of Epidemiology", "Case-control dich te lon"),
+            ("BMJ Open", "Case-control lam sang + cong dong"),
+            ("PLOS ONE", "Case-control da linh vuc, tiep can mo"),
+            ("Journal of Epidemiology & Community Health", "Case-control dich te"),
         ],
         "cardiology": [
-            ("American Heart Journal", 4.3, "Case-control tim mach"),
+            ("American Heart Journal", "Case-control tim mach"),
         ],
     },
     "diagnostic": {
         "default": [
-            ("Radiology", 19.7, "Chan doan hinh anh"),
-            ("JAMA Internal Medicine", 24.7, "Chan doan noi khoa"),
-            ("Clinical Chemistry", 9.3, "Xet nghiem sinh hoa"),
-            ("Annals of Internal Medicine", 39.2, "Chan doan lam sang"),
-            ("Diagnostic and Prognostic Research", 4.2, "Chan doan & tien luong"),
+            ("Radiology", "Chan doan hinh anh"),
+            ("JAMA Internal Medicine", "Chan doan noi khoa"),
+            ("Clinical Chemistry", "Xet nghiem sinh hoa"),
+            ("Annals of Internal Medicine", "Chan doan lam sang"),
+            ("Diagnostic and Prognostic Research", "Chan doan & tien luong"),
         ],
     },
     "prediction": {
         "default": [
-            ("BMC Medical Informatics and Decision Making", 3.3,
+            ("BMC Medical Informatics and Decision Making",
              "Mo hinh du doan lam sang"),
-            ("PLOS Medicine", 10.5, "Mo hinh y hoc chinh xac"),
-            ("Journal of Clinical Epidemiology", 5.9, "TRIPOD prediction models"),
+            ("PLOS Medicine", "Mo hinh y hoc chinh xac"),
+            ("Journal of Clinical Epidemiology", "TRIPOD prediction models"),
         ],
     },
     # THEM 2026-07-21 (vong lap kiem tra-hoan thien vong 5, phat hien MEDIUM): key
@@ -699,11 +701,11 @@ JOURNAL_SUGGESTIONS = {
     # 2 dict nay dinh nghia SONG SONG theo design_code nhung duoc bao tri doc lap.
     "qualitative": {
         "default": [
-            ("Qualitative Health Research", 2.9, "Dinh tinh y te noi chung"),
-            ("BMC Medical Research Methodology", 4.4, "Phuong phap luan dinh tinh/hon hop"),
-            ("International Journal of Qualitative Methods", 2.5,
+            ("Qualitative Health Research", "Dinh tinh y te noi chung"),
+            ("BMC Medical Research Methodology", "Phuong phap luan dinh tinh/hon hop"),
+            ("International Journal of Qualitative Methods",
              "Dinh tinh da phuong phap, open access"),
-            ("Global Qualitative Nursing Research", 2.5, "Dinh tinh dieu duong/cham soc suc khoe"),
+            ("Global Qualitative Nursing Research", "Dinh tinh dieu duong/cham soc suc khoe"),
         ],
     },
 }
@@ -807,6 +809,18 @@ def _gate_artifact_name(gate_key: str) -> str:
     }.get(gate_key, f"{gate_key}_ARTIFACT")
 
 
+def _ngay_khoa(cp: dict, *ten: str, cho: str = "[CAN]") -> str:
+    """Ngày khoá đã ghi ở checkpoint, đọc lần lượt các tên trường; vắng hoặc còn là ô chờ thì trả ô chờ.
+
+    29/12/2026: bản cũ chỉ đọc `db_lock_date` và `sap_signed_date`, hai tên không công cụ nào ghi, nên đã khoá thật mà tờ
+    A9 vẫn in ô trống. Công cụ khoá ghi `data_lock_date` (lock_analysis_dataset) và `g4_lock_date` (bộ chấm G4)."""
+    for t in ten:
+        v = str(cp.get(t) or "").strip()
+        if v and not v.startswith("["):
+            return v
+    return cho
+
+
 def _gate_pending_actions(cp: dict, gate_key: str) -> str:
     """Tra ve chuo mo ta viec con ton dong cua gate."""
     if not cp.get("_file_exists"):
@@ -824,8 +838,8 @@ def _gate_pending_actions(cp: dict, gate_key: str) -> str:
         "G1": "Bac si chon thiet ke cuoi",
         "G2": f"IRB: {cp.get('g2_irb_number','[CAN SO IRB]')}",
         "G3": f"N={cp.get('n_adjusted', cp.get('n_total','[CAN]'))} -- kiem dropout",
-        "G4": f"SAP ky ngay: {cp.get('sap_signed_date','[CAN]')}",
-        "G5": f"DB lock: {cp.get('db_lock_date','[CAN NGAY KHOA]')}",
+        "G4": f"SAP ky ngay: {_ngay_khoa(cp, 'g4_lock_date', 'sap_signed_date')}",
+        "G5": f"DB lock: {_ngay_khoa(cp, 'data_lock_date', 'db_lock_date', cho='[CAN NGAY KHOA]')}",
         "G6": "Xem xet scripts; KHONG chay tren du lieu that cho den G5",
         "G7": "Dien Section III Results + V Conclusion khi co ket qua that",
     }
@@ -864,9 +878,9 @@ def analyze_pipeline(gates: dict, study: str, song: dict = None) -> dict:
         elif key == "G3":
             extra = f"N={cp.get('n_adjusted', cp.get('n_total','?'))}"
         elif key == "G4":
-            extra = f"SAP ky: {cp.get('sap_signed_date','[CAN]')}"
+            extra = f"SAP ky: {_ngay_khoa(cp, 'g4_lock_date', 'sap_signed_date')}"
         elif key == "G5":
-            extra = f"DB lock: {cp.get('db_lock_date','[CAN]')}"
+            extra = f"DB lock: {_ngay_khoa(cp, 'data_lock_date', 'db_lock_date')}"
         elif key == "G7":
             # SỬA: word_estimate là dict {current_skeleton, when_complete, note}
             # (xem run_g7_auto.py) — in thẳng dict ra str() cho bác sĩ đọc là
@@ -1212,6 +1226,44 @@ def build_reporting_checklist(design_code: str, gates: dict, specialist_modules:
 # 5. KIEM TRA TINH TOAN VEN THONG KE
 # ============================================================================
 
+# Số kết quả ở Tóm tắt và Kết quả của bản thảo: ước lượng có dấu «=» hoặc «:», khoảng tin cậy (viết kiểu Anh hay kiểu
+# Việt), trị số p. Không bỏ qua hoa thường ở tên ước lượng: «or» của câu tiếng Anh không phải OR.
+_SO_KET_QUA_RE = re.compile(
+    r"\b(?:a?HR|[ac]?OR|[ac]?RR|PR|ARR|IRR|RD|MD|SMD|AUC|NNT)\s*[=:]\s*[-−]?\d|(?:\bbeta|β)\s*[=:]\s*[-−]?\d"
+    r"|(?:95\s*%\s*(?:CI|KTC)|(?:CI|KTC|[Kk]hoảng tin cậy)\s*95\s*%)\s*[:=;,(\[]*\s*(?:từ\s+)?[-−]?\d"
+    r"|\b[pP]\s*[=<>≤≥]\s*[01][.,]\d")
+
+
+def so_ket_qua_ban_thao(text: str, study: str, out_dir: Path) -> dict:
+    """{tinh_trang, dat, cau, canh_bao}: số kết quả trong bản thảo A8 lấy từ đâu.
+
+    29/12/2026: bản cũ chỉ dò mẫu «HR = 0.64 (95%CI» rồi mọi trường hợp còn lại đều ghi «chỉ có chỗ trống», kể cả khi bản
+    thảo đã mang kết quả thật; số viết kiểu Việt («KTC 95%») và số nằm cạnh ô chờ thì lọt. Nay tách ba tình trạng, đo bằng
+    chính phép đối chiếu của cổng G7 (doi_chieu_ket_qua_g6): khớp đầu ra G6 · còn ô chờ, chưa có số · có số mà không đối
+    chiếu được. Dòng mang nhãn «đối chiếu G6» là số máy chép từ G6, tính là CÓ số."""
+    import g7_quality_gate as G7Q  # noqa: PLC0415 — import lười
+    nhan = text.count(G7Q.NHAN_DOI_CHIEU_G6)
+    o_cho = len(re.findall(r"\[C(?:ẦN KẾT QUẢ THẬT|AN KET QUA THAT)", text)) - nhan
+    than = "\n".join(d for dau, cuoi in (("TÓM TẮT", "I. GIỚI THIỆU"), ("III. KẾT QUẢ", "IV. BÀN LUẬN"))
+                     for d in G7Q._section(text, dau, cuoi).splitlines() if not d.lstrip().startswith(">"))
+    co_so = bool(nhan or _SO_KET_QUA_RE.search(than))
+    dc = G7Q.doi_chieu_ket_qua_g6(study, out_dir, text)
+    con = "".join([f"; {nhan} dòng số còn nhãn chờ tác giả đối chiếu" if nhan else "",
+                   f"; còn {o_cho} ô chờ kết quả" if o_cho else ""])
+    if dc["status"] == "PASS":
+        return {"tinh_trang": "khop_g6", "dat": True, "canh_bao": None,
+                "cau": f"☑ Bản thảo A8 đã có kết quả phân tích, đối chiếu được với đầu ra G6: {dc['evidence']}{con}"}
+    if co_so:
+        return {"tinh_trang": "co_so_khong_doi_chieu_duoc", "dat": False,
+                "canh_bao": "Bản thảo có số kết quả chưa đối chiếu được với đầu ra G6",
+                "cau": f"☐ Bản thảo A8 có số kết quả mà chưa đối chiếu được với đầu ra G6: {dc['evidence']}{con}"}
+    if o_cho:
+        return {"tinh_trang": "con_o_cho", "dat": True, "canh_bao": None,
+                "cau": f"☑ Bản thảo A8 chưa có số kết quả nào, còn {o_cho} ô chờ kết quả phân tích thật"}
+    return {"tinh_trang": "khong_co_gi", "dat": False, "canh_bao": None,
+            "cau": f"☐ Bản thảo A8 không có số kết quả và cũng không còn ô chờ, chưa có gì để đối chiếu: {dc['evidence']}"}
+
+
 def check_statistical_integrity(gates: dict) -> dict:
     """
     Kiem tra tinh toan ven thong ke tu checkpoints G3, G4, G6, G7.
@@ -1272,28 +1324,20 @@ def check_statistical_integrity(gates: dict) -> dict:
     else:
         checks.append("☐ SAP + Scripts chua co (G4+G6 chua chay)")
 
-    # Kiem 4 -- Khong co ket qua hardcoded trong ban thao G7
+    # Kiem 4 -- So ket qua trong ban thao G7 lay tu dau (so_ket_qua_ban_thao)
     study_id = g7.get("study", "")
     g7_checked = False
     if g7.get("_file_exists") and study_id:
         g7_md = Path(g7.get("_file_path", "")).parent / f"G7_A8_MANUSCRIPT_{study_id}.md"
         if g7_md.exists():
-            text = g7_md.read_text(encoding="utf-8")
-            fake = re.search(r'(?:HR|OR|RR|beta|AUC)\s*=\s*\d+\.\d+\s*\(95%CI', text)
-            has_placeholder = "[CAN KET QUA THAT" in text or "[CẦN KẾT QUẢ THẬT" in text
-            if fake and not has_placeholder:
-                checks.append(
-                    "☐ Phat hien ket qua co the hardcoded trong A8 -- [CAN XEM XET]"
-                )
-                warnings.append("Nguy co ket qua hardcoded trong ban thao")
-            else:
-                checks.append(
-                    "☑ Ban thao A8 khong co ket qua hardcoded (chi placeholder [CAN...])"
-                )
-                passed_count += 1
+            so = so_ket_qua_ban_thao(g7_md.read_text(encoding="utf-8"), study_id, g7_md.parent)
+            checks.append(so["cau"])
+            if so["canh_bao"]:
+                warnings.append(so["canh_bao"])
+            passed_count += int(so["dat"])
             g7_checked = True
     if not g7_checked:
-        checks.append("☐ Ban thao G7 chua co de kiem tra ket qua hardcoded")
+        checks.append("☐ Chưa có bản thảo G7 để kiểm số kết quả lấy từ đâu")
 
     # Kiem 5 -- Phan tich post-hoc
     if g4.get("_file_exists"):
@@ -1327,19 +1371,24 @@ def check_statistical_integrity(gates: dict) -> dict:
 # 6. GOI Y TAP CHI
 # ============================================================================
 
+NOI_TRA_HE_SO_ANH_HUONG = ("Hệ số ảnh hưởng đổi mỗi năm nên bảng này không ghi. Khi chọn tạp chí, tra ở Journal Citation "
+                           "Reports (Clarivate), bản hiện hành.")
+
+
 def suggest_journals(design_code: str, topic: str, target_journal: str,
                      impact_factor: float, gates: dict) -> list:
     """
     Goi y tap chi dua tren thiet ke + chu de.
     Neu --target-journal duoc cung cap, uu tien hien thi dau tien.
+    `impact_factor` là số bác sĩ khai cho tạp chí đích; máy không gắn hệ số cho tạp chí nào khác.
     """
     suggestions = []
 
     if target_journal:
+        khai = (f" (hệ số ảnh hưởng bác sĩ khai: {QDSK.viet_so(impact_factor)})" if impact_factor else "")
         suggestions.append({
             "journal": target_journal,
-            "if": impact_factor if impact_factor else "N/A",
-            "note": "TAP CHI MUC TIEU do bac si chi dinh",
+            "note": "TAP CHI MUC TIEU do bac si chi dinh" + khai,
             "priority": "HIGH",
         })
 
@@ -1365,12 +1414,11 @@ def suggest_journals(design_code: str, topic: str, target_journal: str,
 
     seen = {target_journal} if target_journal else set()
     for sublist_key in sublists_to_use:
-        for jname, jif, jnote in design_journals.get(sublist_key, []):
+        for jname, jnote in design_journals.get(sublist_key, []):
             if jname not in seen:
                 seen.add(jname)
                 suggestions.append({
                     "journal": jname,
-                    "if": jif,
                     "note": jnote,
                     "priority": "SUGGESTED",
                 })
@@ -1405,7 +1453,7 @@ def build_presubmission_checklist(pipeline: dict, reporting: dict,
     sap_khoa = (g4.get("_sap_khoa") is True if "_sap_khoa" in g4
                 else bool(g4.get("sap_signed_date") or g4.get("sap_locked")))
     du_lieu_khoa = (g5.get("_du_lieu_khoa") is True if "_du_lieu_khoa" in g5
-                    else bool(g5.get("db_lock_date") and "[CAN" not in str(g5.get("db_lock_date", ""))))
+                    else bool(_ngay_khoa(g5, "data_lock_date", "db_lock_date", cho="")))
     g7_pass = gates.get("G7", {}).get("_g7_song_pass") is True
 
     # SỬA 2026-07-23 (vòng lặp kiểm tra-hoàn thiện vòng 12, phát hiện HIGH):
@@ -1784,7 +1832,7 @@ def generate_a9_artifact(
 
     if target_journal:
         ln(f"> **Tạp chí mục tiêu do bác sĩ chỉ định:** {target_journal}" +
-           (f" (IF: {impact_factor})" if impact_factor else ""))
+           (f" (hệ số ảnh hưởng bác sĩ khai: {QDSK.viet_so(impact_factor)})" if impact_factor else ""))
         ln()
     else:
         ln("> **Lưu ý quan trọng:** Danh sách dưới đây là GỢI Ý dựa trên thiết kế + chủ đề.")
@@ -1792,13 +1840,14 @@ def generate_a9_artifact(
         ln(f"> Cơ sở gợi ý: thiết kế `{design_code}` + chủ đề: *{topic[:60]}*")
         ln()
 
-    ln("| Tạp chí | IF (2024 ước tính) | Ghi chú | Ưu tiên |")
-    ln("|---------|-------------------|---------|---------|")
+    ln("| Tạp chí | Ghi chú | Ưu tiên |")
+    ln("|---------|---------|---------|")
 
     for sug in journal_suggestions:
-        if_val = str(sug["if"])
-        ln(f"| {sug['journal']} | {if_val} | {sug['note']} | {sug['priority']} |")
+        ln(f"| {sug['journal']} | {sug['note']} | {sug['priority']} |")
 
+    ln()
+    ln(NOI_TRA_HE_SO_ANH_HUONG)
     ln()
     ln("**Tiêu chí bổ sung khi chọn tạp chí:**")
     ln("- Scope có phù hợp thiết kế và quần thể nghiên cứu không?")
@@ -1855,14 +1904,17 @@ def generate_a9_artifact(
     ln("### 5.5 Khai báo sử dụng AI (ICMJE Mục V, bản cập nhật 1/2026)")
     ln()
     ln("Nghiên cứu này sử dụng **EBM Copilot** (Claude-based AI tool) để hỗ trợ:")
-    ln("1. Tổng quan y văn tự động: tìm kiếm PubMed, phân loại bằng chứng (G0)")
-    ln("2. Sinh skeleton SAP và R/Python scripts (G4, G6)")
-    ln("3. Soạn thảo IMRAD skeleton dựa trên checkpoints (G7)")
+    ln("1. Tìm kiếm y văn trên PubMed, phân loại bằng chứng (G0)")
+    ln("2. Đề xuất thiết kế, soạn hồ sơ đạo đức, tính cỡ mẫu (G1, G2, G3)")
+    ln("3. Soạn kế hoạch phân tích; viết và chạy mã phân tích số liệu (G4, G6)")
+    ln("4. Dựng khung bản thảo dựa trên checkpoints (G7)")
     ln()
     ln("Tất cả nội dung khoa học, kết quả, diễn giải do tác giả người kiểm chứng và chịu trách nhiệm.")
     ln("Theo ICMJE Mục V.A (bản 1/2026), AI KHÔNG được liệt kê là tác giả; việc dùng AI")
     ln("phải khai ở **cả cover letter lẫn bản thảo**; nội dung do AI sinh KHÔNG được")
-    ln("trích dẫn như nguồn gốc; và KHÔNG khai báo có thể bị coi là sai phạm nghiên cứu.")
+    ln("trích dẫn như nguồn gốc; và KHÔNG khai báo có thể bị coi là sai phạm trong một số trường hợp.")
+    ln("Chỗ khai trong bản thảo (ICMJE Mục II.A.3, II.A.4): AI dùng khi viết thì nêu ở Lời cảm ơn; AI dùng")
+    ln("để thu thập, phân tích số liệu hay vẽ hình thì tả ở phần Phương pháp, kèm công cụ và phiên bản.")
     ln("Người phản biện (Mục V.B) cũng phải khai việc dùng AI và không được tải bản thảo")
     ln("lên công cụ AI không bảo đảm bảo mật khi chưa được tạp chí cho phép.")
     ln()
@@ -2195,7 +2247,7 @@ def write_g8_checkpoint(
         "target_journal": target_journal or None,
         "target_journal_if": impact_factor or None,
         "journal_suggestions": [
-            {"journal": s["journal"], "if": s["if"], "note": s["note"]}
+            {"journal": s["journal"], "note": s["note"]}
             for s in journal_suggestions
         ],
 
@@ -2373,7 +2425,7 @@ def main():
     )
     print(f"  -> {len(journal_suggestions)} goi y")
     for sug in journal_suggestions[:3]:
-        print(f"    - {sug['journal']} (IF: {sug['if']})")
+        print(f"    - {sug['journal']}")
 
     # 6. Diem tu kiem 30 diem
     print("\nBuoc 6/7: Tinh diem tu kiem (30 diem)...")

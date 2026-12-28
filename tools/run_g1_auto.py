@@ -1932,7 +1932,7 @@ def generate_g1_artifact(
         sap_analysis_note = ("Phát triển mô hình đa biến (logistic/Cox tùy kết cục) + "
                              "shrinkage/penalization (LASSO/ridge) chống quá khớp\n"
                              "Kiểm định nội (bootstrap optimism, B ≥ 200) + kiểm định ngoại "
-                             "(quần thể độc lập — bắt buộc, TRIPOD+AI M7)\n"
+                             "(quần thể độc lập, phải có trước khi khuyến nghị dùng mô hình trong lâm sàng)\n"
                              "Hiệu năng: discrimination (C-statistic/AUC) + calibration "
                              "(slope + intercept-in-the-large) + DCA")
         quanso_note = "Toàn bộ ca có đủ biến tiên đoán + kết cục (Complete case); Sensitivity: MI"

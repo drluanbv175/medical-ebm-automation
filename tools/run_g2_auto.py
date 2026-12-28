@@ -316,7 +316,7 @@ RISK_PROFILES = {
              "Khử định danh trước phân tích; bảng liên kết ID lưu riêng, khóa mật khẩu mạnh"),
             ("Mô hình dự báo sai lệch (miscalibration) nếu triển khai lâm sàng trước khi thẩm định đủ",
              "Thấp", "Tiềm tàng cao nếu áp dụng lâm sàng sớm",
-             "Internal + external validation (TRIPOD+AI) trước khi khuyến nghị dùng lâm sàng"),
+             "Kiểm định nội và kiểm định ngoại (quần thể độc lập) trước khi khuyến nghị dùng lâm sàng"),
         ],
         "benefits": "Cung cấp công cụ tiên lượng/dự báo hỗ trợ quyết định lâm sàng; không có can thiệp/thuốc thử nghiệm nên nguy cơ trực tiếp cho NTG rất thấp",
     },

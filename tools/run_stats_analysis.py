@@ -407,15 +407,17 @@ def kc_hieu_trung_binh_welch(a: pd.Series, b: pd.Series) -> tuple | None:
 
 
 def _compare_categorical(col: pd.Series, grp: pd.Series) -> dict:
-    """Chi-square hoặc Fisher's exact cho biến phân loại."""
+    """Chi-square hoặc Fisher's exact cho biến phân loại. Quy tắc khai trước: bảng 2×2 có ô mà tần số KỲ VỌNG dưới 5 thì
+    dùng Fisher (29/12/2026: bản cũ xét số người QUAN SÁT được, nên ô 3 người ở mẫu lớn chuyển sang Fisher còn ô kỳ vọng
+    dưới 5 mà quan sát từ 5 trở lên vẫn chạy χ²); còn lại χ², bảng 2×2 có hiệu chỉnh liên tục Yates."""
     if not HAS_SCIPY:
         return {"p": None, "effect": "N/A", "test": "N/A"}
     ct = pd.crosstab(col, grp)
     if ct.shape[0] < 2:  # 25/12/2026: mọi người cùng một mức thì không có gì để so, χ² bậc tự do 0 trả p = 1
         return {"p": None, "effect": "N/A", "test": KHONG_KIEM_DINH_MOT_MUC}
     if ct.shape == (2, 2):
-        _, p, _, _ = sp_stats.chi2_contingency(ct)
-        if ct.values.min() < 5:
+        _, p, _, ky_vong = sp_stats.chi2_contingency(ct)
+        if (ky_vong < 5).any():
             _, p = sp_stats.fisher_exact(ct.values)
             return {"p": round(float(p), 4), "effect": "N/A", "test": "Fisher exact"}
         return {"p": round(float(p), 4), "effect": "N/A", "test": "Chi-square"}

@@ -309,8 +309,8 @@ NHIEU_MUC = "I: 5(20%); II: 10(40%); III: 10(40%)"
     ([_hang("Chi-square", loai="categorical", o="A: 5(20%); B: 20(80%)")],
      "biến phân loại dùng kiểm định χ² có hiệu chỉnh liên tục Yates"),
     ([_hang("Chi-square"), _hang("Chi-square", loai="categorical", o=NHIEU_MUC), _hang("Fisher exact")],
-     "biến phân loại dùng kiểm định χ² (hiệu chỉnh liên tục Yates ở biến hai mức), phép kiểm chính xác Fisher khi biến "
-     "hai mức có ô dưới 5 người"),
+     "biến phân loại dùng kiểm định χ² (hiệu chỉnh liên tục Yates ở biến hai mức), phép kiểm chính xác Fisher khi có ô "
+     "tần số kỳ vọng dưới 5"),
     ([_hang("Fisher exact")], "biến phân loại dùng phép kiểm chính xác Fisher"),
     ([_hang("Welch's t-test", loai="continuous")], "biến định lượng dùng kiểm định t Welch"),
     ([_hang("Mann-Whitney", loai="continuous"), _hang("Fisher exact")],

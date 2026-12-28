@@ -93,7 +93,7 @@ def n_two_proportion(p1, p2, alpha=0.05, power=0.80, continuity_correction=False
 
     continuity_correction=False (mặc định, KHÔNG đổi để không phá vỡ giá trị
     đã khóa ở tests/test_gate_g3_formulas.py::test_known_case) giữ nguyên xấp
-    xỉ chuẩn cổ điển. Khi True, áp hiệu chỉnh liên tục Fleiss-Tytun-Ubhaya
+    xỉ chuẩn cổ điển. Khi True, áp hiệu chỉnh liên tục Fleiss, Tytun & Ury
     (1980) — xem n_two_proportion_auto() để tự động quyết định khi nào cần,
     theo đúng ngưỡng doctrine co-mau-nghien-cuu.md dòng 69 ("với cỡ mẫu nhỏ/
     tỷ lệ gần biên dùng hiệu chỉnh liên tục")."""
@@ -113,7 +113,7 @@ def n_two_proportion(p1, p2, alpha=0.05, power=0.80, continuity_correction=False
     if continuity_correction:
         # SỬA 2026-07-24 (vòng lặp kiểm tra-hoàn thiện vòng 15, phát hiện
         # MEDIUM): Fleiss JL, Levin B, Paik MC. Statistical Methods for Rates
-        # and Proportions, 3rd ed., 2003 — công thức 3.19 (Fleiss-Tytun-Ubhaya
+        # and Proportions, 3rd ed., 2003 — công thức 3.19 (Fleiss, Tytun & Ury
         # 1980): n' = n/4 × [1 + sqrt(1 + 4/(n×δ))]², δ=|p1-p2|. Luôn cho
         # n' ≥ n (bảo thủ hơn) — chính xác hơn xấp xỉ chuẩn khi n nhỏ/tỷ lệ
         # gần biên (kiểm định z rời rạc, không liên tục).
@@ -694,13 +694,15 @@ def tinh_n_loi(design_code, effect_type, effect_val, alpha, power, *, p0=0.30, p
 
     VÁ 04/10/2026 (soát từng cổng, G3-06): trước đây bảng độ nhạy tự tính lại theo cách riêng (không Fleiss, không làm
     tròn theo nhóm, d cố định 0,05, không FPC/cụm, NI không có bảng) nên ô cơ sở lệch N đã kết luận và G3-AUTO-09 REVIEW
-    vĩnh viễn ở nhiều đường hợp lệ. Trả dict: n_per_group, n_total, formula, missing_sd, n_benh, n_khong_benh.
+    vĩnh viễn ở nhiều đường hợp lệ. Trả dict: n_per_group, n_total, formula, missing_sd, n_benh, n_khong_benh,
+    hieu_chinh_lien_tuc (N đã áp hiệu chỉnh liên tục Fleiss hay chưa).
     Ném InvalidEffectSizeError khi tham số ngoài miền (không kẹp im lặng).
     `ghep_ca_the` (23/11/2026) = {"so_chung": M, "phi": φ} ⇒ bệnh–chứng ghép cặp CÁ THỂ tính theo Dupont 1988 (n_per_group
     = số ca = số bộ ghép, n_total = số ca × (1 + M)), không dùng công thức hai tỷ lệ không ghép.
     `chia` (26/12/2026): cách chia hai nhóm lệch nhau (`chia_hai_nhom_khai`) ⇒ công thức theo đúng tỷ lệ đó, n_per_group
     là None vì không có một con số «mỗi nhóm»; vắng ⇒ hai nhóm bằng nhau."""
-    kq = {"n_per_group": 0, "n_total": 0, "formula": "", "missing_sd": False, "n_benh": None, "n_khong_benh": None}
+    kq = {"n_per_group": 0, "n_total": 0, "formula": "", "missing_sd": False, "n_benh": None, "n_khong_benh": None,
+          "hieu_chinh_lien_tuc": False}
     lech = CMBT.ty_le_nhom_dau(chia) if ghep_ca_the is None else None
     ve = f"; {CMBT.ve_nhom_lech(chia, design_code)}" if lech is not None else ""
 
@@ -772,6 +774,7 @@ def tinh_n_loi(design_code, effect_type, effect_val, alpha, power, *, p0=0.30, p
                     "ngoài (0,1). Kiểm lại RR/p0, hoặc dùng OR.")
         n, fleiss = (n_two_proportion_auto(p1, p0, alpha, power) if lech is None else
                      n_hai_ty_le_lech(p1, p0, lech, alpha, power))
+        kq["hieu_chinh_lien_tuc"] = fleiss
         if lech is not None:
             _lech(n)
         else:
@@ -815,6 +818,7 @@ def tinh_n_loi(design_code, effect_type, effect_val, alpha, power, *, p0=0.30, p
         p1 = odds1 / (1 + odds1)
         n, fleiss = (n_two_proportion_auto(p1, p0, alpha, power) if lech is None else
                      n_hai_ty_le_lech(p1, p0, lech, alpha, power))
+        kq["hieu_chinh_lien_tuc"] = fleiss
         if lech is not None:
             _lech(n)
         else:
@@ -852,6 +856,7 @@ def tinh_n_loi(design_code, effect_type, effect_val, alpha, power, *, p0=0.30, p
         # p1 là tỷ lệ ở nhóm chứng, p2 ở nhóm can thiệp hoặc phơi nhiễm ⇒ phần của nhóm đứng trước là 1 − lech
         n, fleiss = (n_two_proportion_auto(p1, p2, alpha, power) if lech is None else
                      n_hai_ty_le_lech(p1, p2, 1 - lech, alpha, power))
+        kq["hieu_chinh_lien_tuc"] = fleiss
         if lech is not None:
             _lech(n)
         else:
@@ -1102,12 +1107,14 @@ def bien_thien_hieu_ung(effect_val, effect_type, m):
 def sensitivity_table(design_code, base_n, effect_val, effect_type, alpha, p_event=0.30, p0=0.30, sd=None, *,
                       power=0.80, precision=0.05, prevalence=None, hypothesis_type="superiority", margin=None,
                       outcome_direction=None, population_n=None, icc=None, cluster_size=None, cluster_cv=None,
-                      ghep_ca_the=None, chia=None):
+                      ghep_ca_the=None, chia=None, o_hieu_chinh=None):
     """Bảng độ nhạy N tổng (TRƯỚC dropout, SAU FPC/cụm như N chính): hàng = power, cột = biến thiên tham số chính.
 
     Superiority: ES × 0,8/1,0/1,2 (AUC: biến thiên phần vượt 0,5; tỷ số OR/RR/HR: biến thiên trên thang log, ES^m —
     xem `bien_thien_hieu_ung`). Non-inferiority: biên Δ × 0,8/1,0/1,2. Mọi ô gọi CHÍNH tinh_n_loi + ap_fpc_cum như
-    main() ⇒ ô (power đang dùng, ×1,0) BẰNG N chính theo cấu trúc (G3-06). base_n giữ chỗ cho chữ ký cũ (không dùng)."""
+    main() ⇒ ô (power đang dùng, ×1,0) BẰNG N chính theo cấu trúc (G3-06). base_n giữ chỗ cho chữ ký cũ (không dùng).
+    `o_hieu_chinh` (29/12/2026): danh sách do nơi gọi đưa vào, mỗi ô ra số thêm một bộ (power, hệ số, N, đã áp hiệu chỉnh
+    liên tục hay chưa); `cau_o_hieu_chinh` viết thành chú thích dưới bảng."""
     powers = sorted({0.70, 0.80, 0.90, round(float(power), 4)})
     mults = [0.80, 1.00, 1.20]
     rows = []
@@ -1134,8 +1141,27 @@ def sensitivity_table(design_code, base_n, effect_val, effect_type, alpha, p_eve
                 row.append("N/A")
                 continue
             row.append(n)
+            if o_hieu_chinh is not None:
+                o_hieu_chinh.append((pwr, m, n, kq["hieu_chinh_lien_tuc"]))
         rows.append((pwr, row))
     return rows, mults
+
+
+def cau_o_hieu_chinh(o_hieu_chinh):
+    """Chú thích dưới bảng độ nhạy: ô nào đã áp hiệu chỉnh liên tục Fleiss; None khi không ô nào áp.
+
+    29/12/2026: hiệu chỉnh chỉ bật khi mỗi nhóm dưới 100 người hoặc tỷ lệ gần biên (`n_two_proportion_auto`), nên trong
+    cùng một bảng có ô cao hẳn lên vì hiệu chỉnh chứ không vì tham số. Bản cũ chỉ nói ở câu công thức của ô cơ sở. Ghi ở
+    chú thích, không chèn ký hiệu vào ô: bộ chấm G3 đọc mỗi ô là một con số."""
+    co = [o for o in o_hieu_chinh or [] if o[3]]
+    if not co:
+        return None
+    nguon = "hiệu chỉnh liên tục Fleiss (khi mỗi nhóm dưới 100 người hoặc có tỷ lệ dưới 10% hay trên 90%)"
+    if len(co) == len(o_hieu_chinh):
+        return f"Mọi ô của bảng đã áp {nguon}."
+    ds = "; ".join(f"lực {round(p * 100)}% ở cột × {m}: {n}" for p, m, n, _ in co)
+    return (f"Ô đã áp {nguon}: {ds}. Các ô còn lại theo công thức xấp xỉ chuẩn, không hiệu chỉnh; chênh lệch giữa hai loại "
+            "ô có một phần do hiệu chỉnh.")
 
 
 # Tham số được nhân 0,8/1,0/1,2 trong bảng độ nhạy của bộ tính biến thể, khi không phải «hiệu ứng» (ES) — đồng thuận
@@ -1421,7 +1447,7 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
                       n_khong_benh=None, population_n=None, icc=None, cluster_size=None, cluster_cv=None, nguon_mo_ta=None,
                       luc_phu=None, bien_the=None, ly_do_khong_co_mau=None, kich_ban_phu=None, xac_nhan=None,
                       chia=None, cau_co_mau=None, phia=None, phuong_phap_chot=None, p0=None, ghep_ca_the=None,
-                      chuan_bien_the=()):
+                      chuan_bien_the=(), ghi_chu_do_nhay=None):
     """Sinh A4 — Kế hoạch cỡ mẫu.
 
     VÁ 04/10/2026 (soát từng cổng, G3-08): cột «Nguồn» in theo XUẤT XỨ THẬT của từng tham số (CLI / study_meta / đặc
@@ -1814,6 +1840,7 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
             lines.append(f"| {round(pwr * 100)}% | {r[0]} | {r[1]} | {r[2]} |")
         lines += [
             "",
+            *([f"> *{ghi_chu_do_nhay}*", ""] if ghi_chu_do_nhay else []),
             "> *Lưu ý: Nếu bác sĩ điều chỉnh effect size, cỡ mẫu thay đổi theo bảng trên.*",
             "",
         ]
@@ -2458,7 +2485,7 @@ def main():
     print("🧮 Bước 3/6: Tính cỡ mẫu...")
     n_per_group, n_total, n_adjusted = 0, 0, 0
     formula_used = ""
-    sens_rows, sens_mults = [], [0.80, 1.00, 1.20]
+    sens_rows, sens_mults, o_hieu_chinh = [], [0.80, 1.00, 1.20], []
     missing_sd = False  # THÊM: cờ riêng cho ca "có MD nhưng thiếu SD" — khác "chưa có công thức"
     n_benh = n_khong_benh = None
     design_effect = n_clusters = n_total_truoc_de = None
@@ -2640,7 +2667,7 @@ def main():
             precision=precision, prevalence=args.prevalence, hypothesis_type=args.hypothesis_type,
             margin=args.margin, outcome_direction=args.outcome_direction, population_n=args.population_n,
             icc=args.icc, cluster_size=args.cluster_size, cluster_cv=args.cluster_cv, ghep_ca_the=ghep_ca_the,
-            chia=chia_khai)
+            chia=chia_khai, o_hieu_chinh=o_hieu_chinh)
         print(f"  → {_ke_n(chia, n_total, n_adjusted, design_code)}")
 
     # 04/12/2026 (kịch bản trọn vòng bậc thang): G1 khai BIẾN THỂ có bộ tính của hệ (stepped-wedge · Simon hai giai
@@ -2654,6 +2681,7 @@ def main():
         design_effect = n_total_truoc_de = None
         formula_used = bien_the_g3["formula"]
         sens_rows, sens_mults = bang_do_nhay_bien_the(_study_meta, power, alpha)
+        o_hieu_chinh = []  # bảng nay theo bộ tính biến thể, không còn là các ô vừa ghi
         print(f"  → Biến thể «{bien_the_g3['ket_qua']['ma']}»: N theo bộ tính = {n_total} (điều chỉnh bỏ cuộc "
               f"{n_adjusted}) — thay công thức của mã chuỗi {design_code}")
     elif bien_the_g3:
@@ -2688,7 +2716,7 @@ def main():
         kich_ban_phu=kich_ban_phu, xac_nhan=xac_nhan,
         chia=chia, cau_co_mau=BTTK.cau_co_mau(_study_meta), phia=BTTK.sap_g4(_study_meta, "alpha_phia"),
         phuong_phap_chot=_g3_pinned.get("confirmed_n_method"), p0=args.p0, ghep_ca_the=ghep_ca_the,
-        chuan_bien_the=BTTK.chuan_bao_cao(_study_meta),
+        chuan_bien_the=BTTK.chuan_bao_cao(_study_meta), ghi_chu_do_nhay=cau_o_hieu_chinh(o_hieu_chinh),
     )
     md_path = out_dir / f"G3_A4_SAMPLE_SIZE_{study}.md"
     md_path.write_text(artifact, encoding="utf-8", newline="\n")

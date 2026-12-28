@@ -983,6 +983,13 @@ def build_pmid_meta(pubmed_raw: dict) -> dict:
 # Mỗi dòng số mang nhãn đối chiếu sát bên (R5 của guardrail nhận ô «[CẦN KẾT QUẢ THẬT» trong cửa sổ ±80 ký tự quanh
 # ước lượng): số đã là số THẬT của G6 nhưng bác sĩ CHƯA đối chiếu — đối chiếu xong mới xoá nhãn và đặt results_final.
 NHAN_DOI_CHIEU_G6 = "[CẦN KẾT QUẢ THẬT — đối chiếu G6]"
+#: Tên công cụ AI, dùng chung cho phần Phương pháp và phần Khai báo. ICMJE (bản cập nhật tháng 1/2026): AI dùng để làm
+#: nghiên cứu, thu thập hay phân tích số liệu, vẽ hình thì tả ở phần Phương pháp (mục II.A.4, IV.A.3.d); dùng khi viết
+#: thì nêu ở Lời cảm ơn (II.A.3); khai ở cả bài lẫn thư gửi, nêu công cụ nào và để làm gì (V, V.A).
+CONG_CU_AI = "công cụ trí tuệ nhân tạo EBM Copilot (nền Claude, Anthropic)"
+#: 29/12/2026: câu cũ thiếu soạn kế hoạch phân tích, viết và chạy mã phân tích, là hai việc AI làm ở G4 và G6
+VIEC_CUA_AI = ("tìm kiếm y văn, đề xuất thiết kế, soạn hồ sơ đạo đức, tính cỡ mẫu, soạn kế hoạch phân tích, viết và chạy "
+               "mã phân tích số liệu, dựng khung bản thảo")
 # Khoá của tóm tắt Python CLI (run_stats_analysis.py) mang ước lượng; tóm tắt khối cuối 03_analysis.R chỉ có n_total.
 _KHOA_UOC_LUONG_G6 = ("primary_outcome", "poisson_pr", "ordinal", "survival", "multivariate", "ty_le", "dac_thu",
                       "pls_sem")
@@ -4474,7 +4481,7 @@ def cau_phep_kiem_bang1(hang: Any) -> str:
     if hai_muc:
         ten = ("kiểm định χ²" if not any(hai_muc) else TEN_PHEP_KIEM["Chi-square"] if all(hai_muc)
                else "kiểm định χ² (hiệu chỉnh liên tục Yates ở biến hai mức)")
-        fisher = f", {TEN_PHEP_KIEM['Fisher exact']} khi biến hai mức có ô dưới 5 người" if "Fisher exact" in kiem else ""
+        fisher = f", {TEN_PHEP_KIEM['Fisher exact']} khi có ô tần số kỳ vọng dưới 5" if "Fisher exact" in kiem else ""
         ve.append(f"biến phân loại dùng {ten}{fisher}")
     elif "Fisher exact" in kiem:
         ve.append(f"biến phân loại dùng {TEN_PHEP_KIEM['Fisher exact']}")
@@ -9466,7 +9473,8 @@ def khung_theo_thiet_ke_g7(design_code: str, ket_cuc_phu_g1: Optional[list],
         cau_ci = (f"trình bày ước lượng theo SAP §4: {tb}" if tb and re.search(r"(?:KTC|CI)\s*(?!95)\d{2}\s*%", tb)
                   else "mọi ước lượng kèm 95%CI")
         return ["**§6 Phân tích thống kê:**  ",
-                f"Phân tích theo {sap_lock_text}. Phần mềm: {phan_mem}. " + cau_qt + method_line
+                f"Phân tích theo {sap_lock_text}. Phần mềm: {phan_mem}. Mã phân tích do {CONG_CU_AI} viết và chạy theo "
+                "kế hoạch này. " + cau_qt + method_line
                 + (sap.get("thay_mo_hinh") or "") + cau_dn
                 + f"Dữ liệu thiếu: {sap.get('du_lieu_thieu') or '[CẦN — multiple imputation m=20 hoặc complete case]'}. "
                 + (f"{khong_kiem_dinh}.  " if khong_kiem_dinh else
@@ -14079,7 +14087,7 @@ def generate_manuscript(
         f"[CẦN — tài trợ (tên tổ chức, mã số đề tài nếu có); "
         f"IRB: {irb_number}; hỗ trợ kỹ thuật/thống kê; "
         "bệnh nhân tham gia; nhân viên y tế hỗ trợ thu thập dữ liệu]  ",
-        "*(Không liệt kê AI là tác giả — ghi trong Khai báo)*",
+        "*(Không liệt kê AI là tác giả. Dùng AI khi viết bài thì nêu ở mục này, ICMJE mục II.A.3)*",
         "",
         "---",
         "",
@@ -14094,8 +14102,7 @@ def generate_manuscript(
         "",
         "**Công cụ AI:**  ",
         # 24/12/2026: gọi đúng tên «trí tuệ nhân tạo» (G8-AUTO-06 và tạp chí tìm theo tên này) và bỏ mã cổng nội bộ.
-        "Các tác giả dùng công cụ trí tuệ nhân tạo EBM Copilot (nền Claude, Anthropic) để hỗ trợ tìm kiếm y văn, "
-        "đề xuất thiết kế, soạn hồ sơ đạo đức, tính cỡ mẫu và dựng khung bản thảo. "
+        f"Các tác giả dùng {CONG_CU_AI} để hỗ trợ {VIEC_CUA_AI}. "
         "Mọi nội dung khoa học được tác giả kiểm chứng độc lập. "
         "Công cụ này không được liệt kê là tác giả (ICMJE, bản cập nhật tháng 1/2026, Mục V).  ",
         "",
