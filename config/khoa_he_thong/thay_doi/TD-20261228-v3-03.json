@@ -1,0 +1,20 @@
+{
+ "ma": "TD-20261228-v3-03",
+ "phien_ban": 3,
+ "luc": "2026-12-28T02:10:51Z",
+ "ly_do": "Giờ đo của đích phép thử mới tests/test_bang_bien_g3_dinh_chinh_20261228.py trong bảng chia mảnh sổ đột biến",
+ "tep": [
+  "config/dot_bien_thoi_gian.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "01cf1203e48a7f3135aef9a75f69d497a94b09d9"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
