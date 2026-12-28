@@ -1,0 +1,37 @@
+{
+ "ghi_chu": "28/12/2026 — G0-AUTO-08 không tính chữ mượn của quần thể hay can thiệp là phủ kết cục. Đo trên 55 đề tài diễn tập: giữ đúng một câu máy dịch lạc đề, không giữ oan câu nào.",
+ "dot_bien": [
+  {
+   "ma": "G0-A08-CHU-MUON",
+   "chot": "[G0-AUTO-08] kết cục được tính là đã phủ nhờ chữ mượn của quần thể hay can thiệp",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "        if ma == \"O\" and not pi_viet:",
+   "moi": "        if ma == \"O\" and pi_viet is None:",
+   "test": "tests/test_g0_auto08_ket_cuc_muon_chu_20261228.py"
+  },
+  {
+   "ma": "G0-A08-PHU-DINH",
+   "chot": "[G0-AUTO-08] bệnh bị loại trừ («không có suy tim») tính là chữ của quần thể nên giữ oan câu đúng chủ đề",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "_thuat_ngu_phu(_PHU_DINH_BENH.sub(\" \", str(thanh_phan.get(k) or \"\")), tu_dien)}",
+   "moi": "_thuat_ngu_phu(str(thanh_phan.get(k) or \"\"), tu_dien)}",
+   "test": "tests/test_g0_auto08_ket_cuc_muon_chu_20261228.py"
+  },
+  {
+   "ma": "G0-A08-NGUOI-VIET",
+   "chot": "[G0-AUTO-08] luật chữ mượn áp cả cho câu tìm do người viết",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "        if ma == \"O\" and not pi_viet:",
+   "moi": "        if ma == \"O\":",
+   "test": "tests/test_g0_auto08_ket_cuc_muon_chu_20261228.py"
+  },
+  {
+   "ma": "G0-A08-I-KHONG",
+   "chot": "[G0-AUTO-08] can thiệp «không áp dụng» vẫn bị đòi có trong câu tìm",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "        del thanh_phan[\"I\"]",
+   "moi": "        pass",
+   "test": "tests/test_g0_auto08_ket_cuc_muon_chu_20261228.py"
+  }
+ ]
+}

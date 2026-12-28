@@ -574,6 +574,8 @@ def expected_reporting_standard(design_hint: Optional[str], meta: Optional[Mappi
 # Đánh giá
 # ════════════════════════════════════════════════════════════════════════════
 
+#: «đái tháo đường típ 2 KHÔNG CÓ suy tim»: suy tim là điều loại trừ, không phải khái niệm của quần thể.
+_PHU_DINH_BENH = re.compile(r"\b(?:không|chưa)\s+(?:có|mắc|bị|kèm)\s[^,;.()]*", re.I)
 _KHONG_CAN_THIEP = re.compile(r"không (?:có )?can thiệp|không áp dụng|^\s*n/?a\b|không có nhóm so sánh|mô tả", re.I)
 
 
@@ -655,8 +657,8 @@ def _tieu_chi_phu_pico(checkpoint: Mapping[str, Any], meta: Mapping[str, Any],
     PASS_G0_CONFIRMED vì không phép kiểm nào đối chiếu truy vấn với câu hỏi. Luật:
       • khái niệm ánh xạ được qua từ điển VI→EN (hoặc PI khai gate_params.G0.khai_niem_tim_kiem.{P,I,O}) ⇒ BẮT BUỘC có
         trong cả hai truy vấn, thiếu ⇒ REVIEW;
-      • khái niệm không ánh xạ được: truy vấn MÁY tự dịch ⇒ REVIEW (không kiểm được không phải «đạt»); truy vấn PI tự
-        viết (query_en) ⇒ ghi chú, không chặn (PI chịu trách nhiệm phủ khái niệm);
+      • khái niệm không ánh xạ được (với kết cục: không còn chữ nào ngoài chữ của P/I): truy vấn MÁY tự dịch ⇒ REVIEW
+        (không kiểm được không phải «đạt»); truy vấn PI tự viết (query_en) ⇒ ghi chú, không chặn (PI chịu trách nhiệm);
       • PICO chưa chốt ⇒ chưa kiểm (PASS kèm ghi chú — chốt rồi mới đối chiếu).
     Đề tài đã ký G4/G10 trước mốc luật được miễn trừ hiển thị (không hạ cấp quyết định đã ký)."""
     nhan = "Truy vấn PubMed và ClinicalTrials.gov phủ khái niệm PICO đã chốt (P · I/E · O)"
@@ -688,13 +690,19 @@ def _tieu_chi_phu_pico(checkpoint: Mapping[str, Any], meta: Mapping[str, Any],
         khai, loai_kn, pi_khai = {}, [], False
     pi_viet = bool(str(meta.get("query_en") or "").strip()) or pi_khai
     thanh_phan = {"P": g0.get("population"), "I": g0.get("intervention"), "O": g0.get("primary_outcome")}
+    if not str(thanh_phan["I"] or "").strip() or _KHONG_CAN_THIEP.search(str(thanh_phan["I"])):
+        del thanh_phan["I"]
     thieu: List[str] = []
     khong_kiem: List[str] = []
     for ma, van in thanh_phan.items():
         van = str(van or "")
-        if ma == "I" and (not van.strip() or _KHONG_CAN_THIEP.search(van)):
-            continue
         rut = _thuat_ngu_phu(van, tu_dien)
+        if ma == "O" and not pi_viet:
+            # 28/12/2026: kết cục hay nhắc lại chữ của P/I («trải nghiệm, rào cản khi bắt đầu tiêm insulin»). Chữ mượn
+            # có trong câu máy dịch «diabetes mellitus insulin therapy treatment» không chứng minh nó hỏi kết cục.
+            cua_p_i = {x.lower() for k in ("P", "I")
+                       for x in _thuat_ngu_phu(_PHU_DINH_BENH.sub(" ", str(thanh_phan.get(k) or "")), tu_dien)}
+            rut = [x for x in rut if x.lower() not in cua_p_i]
         tu_dien_en = {str(x).lower() for x in tu_dien.values()}
         tn = [x for x in rut if str(x).lower() in tu_dien_en] + list(khai.get(ma) or [])
         # Chữ viết tắt/thuật ngữ Latin PI viết sẵn trong PICO (SMS, FIB-4, HbA1c…) chỉ là PHƯƠNG ÁN THAY THẾ: thêm khi

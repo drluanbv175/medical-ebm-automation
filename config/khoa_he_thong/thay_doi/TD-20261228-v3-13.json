@@ -1,0 +1,23 @@
+{
+ "ma": "TD-20261228-v3-13",
+ "phien_ban": 3,
+ "luc": "2026-12-28T13:41:41Z",
+ "ly_do": "Cho bác sĩ điền quyết định của Hội đồng Đạo đức bằng một phiếu trên bản đồ 3D ngày 28/12/2026 lộ trợ lý trình ký G2 lệch với công cụ ký: tổng quan hệ thống không tuyển người mới thì trợ lý không hỏi nơi, mã và ngày đăng ký đề cương, còn công cụ ký đòi đủ, nên bác sĩ trả lời hết rồi mới bị từ chối. Nay hai công cụ dùng cùng một luật. Phiếu chốt câu hỏi và đề cương chỉ thêm đường chốt trên bản đồ. Không đổi tiêu chí, không đổi thẩm quyền",
+ "tep": [
+  "tools/trinh_ky_cong.py",
+  "tools/de_xuat_g0_g1.py",
+  "tests/test_trinh_ky_g2_dang_ky_khop_cong_cu_ky_20261228.py",
+  "tests/test_trinh_ky_cong_workflow_20260905_vong25_missing_first_search_date.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "38a1e39ce60421d1246c873b7a649bf64abe8e2f"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
