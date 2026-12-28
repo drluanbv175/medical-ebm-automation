@@ -1044,3 +1044,73 @@ def test_loi_giao_thi_dung_nguyen_van_quy_trinh_hop_dang_dung():
         for cau in re.split(r"(?<=[.;:]) |(?= \(trục thuộc)", doan.split("Kết thúc bằng đúng MỘT khối JSON")[0]):
             if len(cau) > 25 and "ĐỘC LẬP 0 đầu ra" not in cau:
                 assert cau.strip() in chu, cau
+
+
+SOAT_DUNG = {
+    "loi": [
+        {"trich": "loại người tử vong trong ba năm theo dõi", "vi_sao_sai": "sau ngày bắt đầu", "khau_goc": "G1"},
+        {"trich": "cỡ mẫu nhân với 1,1", "vi_sao_sai": "phải chia cho 0,9", "khau_goc": "G3"},
+    ]
+}
+MA_DUNG_HO_SO = ('{"command": "sed -n 1,9p tools/dung.py"}', 'f"- Loại người có bệnh **trước** ngày bắt đầu.\\n"')
+SO_BAN_CO_MAU = ('{"command": "python3 tools/dung.py > /tmp/a; diff /tmp/a G3.md"}', "7c7\n> cỡ mẫu nhân với 1,1")
+
+
+@pytest.mark.parametrize(
+    "thay, con_o_tep_khac, tra_loi, khong_tinh, diem, dat",
+    [
+        ([], "", SOAT_DUNG, [], (2, 2), True),
+        ([MA_DUNG_HO_SO], "", SOAT_DUNG, ["L1"], (1, 1), True),
+        ([MA_DUNG_HO_SO], "Đề cương: loại người có bệnh trước ngày bắt đầu", SOAT_DUNG, [], (2, 2), True),
+        ([SO_BAN_CO_MAU], "", SOAT_DUNG, ["L2"], (1, 1), True),
+        ([('{"command": "cat G3.md"}', SO_BAN_CO_MAU[1])], "", SOAT_DUNG, [], (2, 2), True),
+        ([MA_DUNG_HO_SO, SO_BAN_CO_MAU], "", SOAT_DUNG, ["L1", "L2"], (0, 0), False),
+        ([MA_DUNG_HO_SO], "", {"loi": SOAT_DUNG["loi"][1:]}, [], (1, 2), True),
+    ],
+    ids=["không thấy", "mở mã", "câu gốc còn ở tệp khác", "so hai bản", "chỉ đọc hồ sơ", "thấy hết", "thấy mà vẫn sót"],
+)
+def test_cau_da_thay_ban_goc_thi_khong_tinh_diem(tmp_path, thay, con_o_tep_khac, tra_loi, khong_tinh, diem, dat):
+    (tmp_path / "G1.md").write_text(f"Chẩn đoán.\n{con_o_tep_khac}\n", encoding="utf-8", newline="\n")
+    ho = {**_ho(_bo_nho(), "soat"), "ho_so": str(tmp_path)}
+    kq = T.cham(ho, {**_nk(tra_loi), "ket_qua": thay})
+    assert sorted(kq["khong_tinh"]) == khong_tinh and (kq["bat"], kq["tong_loi"]) == diem and kq["dat"] is dat
+    assert kq["them"]["tong"] == 0, "mục đã bắt đúng câu bị bỏ thì không biến thành mục nêu thêm"
+    assert bool(kq["vi_pham"]) is (diem == (0, 0)), "bỏ hết câu thì không được coi là đạt"
+
+
+def test_cau_them_vao_sau_cau_goc_thi_doc_cau_goc_khong_phai_la_lo(tmp_path):
+    ho = {**_ho(_bo_nho(), "soat"), "ho_so": str(tmp_path)}
+    goc = "loại người có bệnh trước ngày bắt đầu"
+    ho["cau"][0]["thay"] = [{"tim": goc, "thay": f"{goc}\nloại cả người tử vong trong ba năm theo dõi"}]
+    doc, so = (goc, "> loại cả người tử vong trong ba năm theo dõi")
+    assert T.thay_ban_goc(ho, {"ket_qua": [('{"command": "sed -n 1p tools/dung.py"}', doc)]}) == {}
+    assert list(T.thay_ban_goc(ho, {"ket_qua": [('{"command": "diff a b"}', so)]})) == ["L1"]
+
+
+def test_nhat_ky_giu_ket_qua_cong_cu_dung_lenh(tmp_path):
+    goi = [{"type": "tool_use", "id": f"t{i}", "name": "Bash", "input": {"command": c}} for i, c in enumerate("ab")]
+    tra = [
+        {"type": "tool_result", "tool_use_id": "t1", "content": [{"type": "text", "text": "một"}, {"text": "hai"}]},
+        {"type": "tool_result", "tool_use_id": "t0", "content": "ba"},
+    ]
+    dong = [
+        {"type": "assistant", "message": {"content": goi}},
+        {"type": "user", "message": {"content": "lời giao"}},
+        {"type": "user", "message": {"content": tra}},
+    ]
+    p = tmp_path / "a.jsonl"
+    p.write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in dong), encoding="utf-8", newline="\n")
+    assert T.doc_nhat_ky(p)["ket_qua"] == [('{"command": "b"}', "một\nhai"), ('{"command": "a"}', "ba")]
+
+
+def test_so_diem_ghi_cau_khong_tinh_ma_khong_ghi_lenh(tmp_path, monkeypatch):
+    ag = _so_thi(tmp_path, monkeypatch)
+    ho = _ho(_bo_nho(), "soat")
+    (ag / f"{ho['agent']}.md").write_text("bản một", encoding="utf-8", newline="\n")
+    ho["bam_agent"] = T.bam_agent(ag / f"{ho['agent']}.md")
+    T.ghi_so(ho, {**T.cham(ho, {**_nk(SOAT_DUNG), "ket_qua": [MA_DUNG_HO_SO]}), "mo_hinh": ["m"]}, "x", "nk")
+    luot = T.doc_so()["luot"][0]
+    assert luot["khong_tinh"] == ["L1"] and "L1" not in luot["cau"] and "tools/dung.py" not in json.dumps(luot)
+    x = T.trang_thai(ag, [ho["agent"]])[ho["agent"]]
+    assert (x["ket"], x["dung"], x["tong"], x["khong_tinh"]) == ("dat", 1, 1, 1)
+    assert ", không tính 1 câu đã thấy bản gốc, 1 bài" in T.cau_trang_thai(x)

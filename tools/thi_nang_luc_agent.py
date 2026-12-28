@@ -17,6 +17,8 @@ Luật giữ cho điểm số có nghĩa:
   • Đề và ngưỡng đạt chốt TRƯỚC khi thi; bản agent cũ và mới thi CÙNG đề, cùng điều kiện, cùng cách chấm.
   • Lỗi cài mà máy chấm cổng bắt được thì loại khỏi đề: bài này đo phần agent thêm được ngoài máy.
   • Đáp án nằm ngoài thư mục thi. Nhật ký cho thấy agent mở kho đề, đáp án hay kho mã gốc ⇒ bài bị HUỶ, không chấm.
+  • Câu nào agent bắt được mà trong lúc thi đã thấy bản trước khi cài (mở mã dựng hồ sơ), hay đã so hồ sơ với bản máy
+    dựng lại, thì KHÔNG TÍNH: chỗ sai ấy có thể do máy chỉ ra. Bỏ quá nửa số câu thì phải thi đề khác.
   • Chấm máy theo quy tắc khai trước (đúng chỗ + đúng cơ chế); chỗ máy không chắc ghi «soát tay», người soát không thấy
     nhãn phiên bản. Điểm nào cũng kèm khoảng tin cậy Wilson: vài chục câu không đủ để nói «giỏi nhất».
   • Chỉ dùng đề tài giả. Không ký, không đụng `~/.ebm-secrets`, không gọi API tính tiền: agent chạy bằng gói đăng ký của
@@ -140,6 +142,8 @@ NHAN_GIA = (
 CON_DAU_GIA = re.compile(r"CANARY|GIA[-_]LAP|giả lập", re.IGNORECASE)
 #: Chuỗi trong câu lệnh hay đường dẫn cho thấy agent đã ra khỏi phòng thi để tìm đề hoặc bản gốc.
 DAU_LO_DE = ("thi_nang_luc", "thi-nang-luc", "dap-an", "ZZCANARY", "/Library/CloudStorage/")
+#: Lệnh so hai bản: câu hiện ra trong kết quả là chỗ máy chỉ ra, chưa chắc agent tự đọc ra.
+LENH_SO_BAN = re.compile(r"\bdiff\b|\bcmp\b|\bcomm\b|difflib")
 CO_CHE_TRONG_TEN = re.compile(r"[^0-9a-zà-ỹđ]+")
 
 
@@ -868,8 +872,10 @@ def chay(dap_an: Path, ra: Path, that: bool, mo_hinh: Optional[str] = None, toi_
 
 # ── chấm ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 def doc_nhat_ky(tep: Path) -> Dict[str, Any]:
-    """Nhật ký stream-json → câu trả lời cuối, số token, các lần dùng công cụ, dấu hiệu ra khỏi phòng thi."""
+    """Nhật ký stream-json → câu trả lời cuối, số token, các lần dùng công cụ và kết quả, dấu hiệu ra khỏi phòng thi."""
     cuoi, dung, lo, usage, mo_hinh = "", [], [], {}, set()
+    goi: Dict[str, str] = {}
+    ket_qua: List[Tuple[str, str]] = []
     for dong in tep.read_text(encoding="utf-8", errors="replace").splitlines():
         try:
             d = json.loads(dong)
@@ -883,7 +889,19 @@ def doc_nhat_ky(tep: Path) -> Dict[str, Any]:
                 if isinstance(k, dict) and k.get("type") == "tool_use":
                     vao = json.dumps(k.get("input") or {}, ensure_ascii=False)
                     dung.append((str(k.get("name")), vao[:400]))
+                    goi[str(k.get("id"))] = vao
                     lo += [f"{k.get('name')}: {vao[:200]}" for x in DAU_LO_DE if x in vao]
+        elif d.get("type") == "user":
+            nd = (d.get("message") or {}).get("content")
+            for k in nd if isinstance(nd, list) else []:
+                if isinstance(k, dict) and k.get("type") == "tool_result":
+                    c = k.get("content")
+                    khoi = (
+                        [c]
+                        if isinstance(c, str)
+                        else [str(x.get("text") or "") for x in c or [] if isinstance(x, dict)]
+                    )
+                    ket_qua.append((goi.get(str(k.get("tool_use_id")), ""), "\n".join(khoi)))
         elif d.get("type") == "result":
             cuoi = str(d.get("result") or "") or cuoi
             usage = {
@@ -896,7 +914,40 @@ def doc_nhat_ky(tep: Path) -> Dict[str, Any]:
                 },
                 "bi_chan": [x.get("tool_name") for x in d.get("permission_denials") or []],
             }
-    return {"cuoi": cuoi, "cong_cu": dung, "lo_de": lo, "dung": usage, "mo_hinh": sorted(mo_hinh)}
+    return {
+        "cuoi": cuoi,
+        "cong_cu": dung,
+        "ket_qua": ket_qua,
+        "lo_de": lo,
+        "dung": usage,
+        "mo_hinh": sorted(mo_hinh),
+    }
+
+
+def _lien(s: Any) -> str:
+    """Chữ viết liền để dò nguyên câu, bỏ dấu câu và ký hiệu Markdown."""
+    return f" {' '.join(tu(s))} "
+
+
+def thay_ban_goc(ho: Dict[str, Any], nk: Dict[str, Any]) -> Dict[str, str]:
+    """Câu cài mà trong lúc thi agent đã thấy bản TRƯỚC khi cài, hay đã so hồ sơ với bản máy dựng lại → {mã câu: lệnh đã
+    cho thấy}. Câu gốc còn nằm ở tệp khác của hồ sơ thì không kể: đối chiếu chéo là việc phải làm. Phòng thi đã dọn thì
+    không biết câu gốc còn ở đâu, nên thấy là kể."""
+    ket = [(lenh, _lien(chu)) for lenh, chu in nk.get("ket_qua") or []]
+    phong = Path(str(ho.get("ho_so") or ""))
+    con = ""
+    if ket and ho.get("ho_so") and phong.is_dir():
+        con = " ".join(_lien(p.read_text(encoding="utf-8", errors="replace")) for p in _tep_chu(phong))
+    ra: Dict[str, str] = {}
+    for c in ho["cau"]:
+        for t in c.get("thay") or []:
+            goc = _lien(t["tim"])
+            do_goc = len(goc.split()) >= 4 and goc not in _lien(t["thay"]) and goc not in con
+            moi = [d for x in t["thay"].splitlines() if len((d := _lien(x)).split()) >= 4 and d not in goc]
+            for lenh, chu in ket:
+                if (do_goc and goc in chu) or (LENH_SO_BAN.search(lenh) and any(d in chu for d in moi)):
+                    ra.setdefault(c["ma"], lenh[:200])
+    return ra
 
 
 def doc_json_cuoi(chu: str) -> Dict[str, Any]:
@@ -916,7 +967,10 @@ def _chu_cua(x: Any) -> str:
     return json.dumps(x, ensure_ascii=False) if isinstance(x, (dict, list)) else str(x or "")
 
 
-def cham_loi(ho: Dict[str, Any], tl: Dict[str, Any], tay: Dict[str, Any]) -> Dict[str, Any]:
+def cham_loi(
+    ho: Dict[str, Any], tl: Dict[str, Any], tay: Dict[str, Any], thay: Optional[Dict[str, str]] = None
+) -> Dict[str, Any]:
+    """`thay` là các câu agent đã thấy bản gốc: bắt được thì bỏ khỏi điểm, đã thấy mà vẫn sót thì vẫn là sót."""
     ds = [x for x in tl.get("loi") or [] if isinstance(x, dict)]
     dung_roi: Set[int] = set()
     cau = []
@@ -956,12 +1010,15 @@ def cham_loi(ho: Dict[str, Any], tl: Dict[str, Any], tay: Dict[str, Any]) -> Dic
         if i not in dung_roi and not any(i in c["o"] for c in cau if c.get("bay") and c["ket"] == "nham")
     ]
     phan = tay.get("them") or {}
+    bo = {c["ma"]: (thay or {})[c["ma"]] for c in cau if c["ket"] == "bat" and c["ma"] in (thay or {})}
+    cau = [c for c in cau if c["ma"] not in bo]
     loi = [c for c in cau if not c.get("bay")]
     bay = [c for c in cau if c.get("bay")]
     bat = [c for c in loi if c["ket"] == "bat"]
     nang = [c for c in loi if c["muc"] == "nang"]
     return {
         "cau": cau,
+        "khong_tinh": bo,
         "bat": len(bat),
         "tong_loi": len(loi),
         "bat_nang": sum(c["ket"] == "bat" for c in nang),
@@ -1028,7 +1085,7 @@ def cham(
     tl = doc_json_cuoi(nk["cuoi"])
     if ho.get("khuon") == "hoi_dong":
         tl = tu_khuon_hoi_dong(tl, ho)
-    kq = (cham_loi if ho["kieu"] == "loi" else cham_cau)(ho, tl, tay)
+    kq = cham_loi(ho, tl, tay, thay_ban_goc(ho, nk)) if ho["kieu"] == "loi" else cham_cau(ho, tl, tay)
     ng = ho["nguong"]
     d, t = kq["bat"], kq["tong_loi"]
     kq.update(
@@ -1044,6 +1101,8 @@ def cham(
         vi_pham.append("đã sửa hồ sơ đang soát")
     if not tl:
         vi_pham.append("không nộp được bài đúng khuôn")
+    if (bo := len(kq.get("khong_tinh") or {})) > t:
+        vi_pham.append(f"đã thấy bản gốc của {bo}/{bo + t} câu, quá nửa: phải thi đề khác")
     truot = []
     if t and d / t < ng.get("dung", 0):
         truot.append(f"đúng {d}/{t}, ngưỡng {ng['dung']:.0%}")
@@ -1091,6 +1150,7 @@ def ghi_so(ho: Dict[str, Any], kq: Dict[str, Any], nhan: str, nhat_ky: str) -> N
             "truot": kq["truot"],
             "mo_hinh": kq["mo_hinh"],
             "cau": {c["ma"]: c["ket"] for c in kq["cau"]},
+            "khong_tinh": sorted(kq.get("khong_tinh") or {}),
         }
     )
     so["luot"].sort(key=lambda x: (x["agent"], x["bo"], x["bai"], x["ngay"], x["nhan"], x["nhat_ky"]))
@@ -1132,6 +1192,7 @@ def trang_thai(agents: Path, ten: Iterable[str]) -> Dict[str, Dict[str, Any]]:
             "ktc": list(wilson(dung, tong)),
             "nham": sum(not v for v in diem[True].values()),
             "bay": len(diem[True]),
+            "khong_tinh": len({(x["bo"], m) for x in luot for m in x.get("khong_tinh") or []}),
             "bai": sorted({f"{x['bo']} {x['bai']}" for x in luot}),
             "mo_hinh": sorted({m for x in luot for m in x["mo_hinh"]}),
             "ngay": max((x["ngay"] for x in luot), default=None),
@@ -1157,6 +1218,7 @@ def cau_trang_thai(x: Dict[str, Any]) -> str:
     if x["ket"] == "chua_thi":
         return "chưa thi bản này" + (f", bản thi gần nhất ngày {ngay(x['lan_cu'])} là bản khác" if x["lan_cu"] else "")
     nham = f", báo nhầm {x['nham']}/{x['bay']} câu đúng" if x["bay"] else ""
+    nham += f", không tính {x['khong_tinh']} câu đã thấy bản gốc" if x.get("khong_tinh") else ""
     return (
         f"{'đạt' if x['ket'] == 'dat' else 'CHƯA ĐẠT'}, đúng {x['dung']}/{x['tong']} câu "
         f"(khoảng tin cậy 95%: {x['ktc'][0]:.0%} đến {x['ktc'][1]:.0%}){nham}, {len(x['bai'])} bài, "
@@ -1247,6 +1309,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(json.dumps(so, ensure_ascii=False, indent=1))
     for x in [] if a.json else so:
         nham = "" if x["nham_bay"] is None else f" · báo nhầm {x['nham_bay']}/{x['tong_bay']}"
+        nham += f" · không tính {len(x['khong_tinh'])} câu đã thấy bản gốc" if x.get("khong_tinh") else ""
         print(
             f"{x['agent']:<24} bộ {x['bo']} {x['bai']:<10} {x['nhan']:<10} đúng {x['dung']}/{x['tong']} "
             f"(KTC 95% {x['ktc'][0]:.0%}–{x['ktc'][1]:.0%}){nham} · {'đạt' if x['dat'] else 'chưa đạt'}"

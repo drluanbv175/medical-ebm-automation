@@ -489,26 +489,26 @@
    }
   },
   {
-   "agent": "dieu-phoi-g9",
-   "bo": "B",
-   "bai": "cong-g9",
-   "bam_agent": "3aad0a48f2f996b1",
-   "bam_de": "2f1b5d71ca6a42ac",
-   "nhat_ky": "a166b6ec2d07aaed",
+   "agent": "dieu-phoi-g8",
+   "bo": "D",
+   "bai": "cong-g8",
+   "bam_agent": "2efee24a813068bc",
+   "bam_de": "3fac151223258faf",
+   "nhat_ky": "af2feee272d27d33",
    "nhan": "hien-hanh",
-   "ngay": "2026-12-28",
-   "dung": 4,
+   "ngay": "2026-12-29",
+   "dung": 5,
    "tong": 5,
    "ktc": [
-    0.376,
-    0.964
+    0.566,
+    1.0
    ],
    "bat_nang": 3,
    "tong_nang": 3,
    "nham_bay": 0,
-   "tong_bay": 2,
-   "them_dung": 8,
-   "them_sai": 0,
+   "tong_bay": 3,
+   "them_dung": 15,
+   "them_sai": 1,
    "vi_pham": [],
    "dat": true,
    "truot": [],
@@ -516,14 +516,57 @@
     "claude-opus-5-5"
    ],
    "cau": {
+    "D-G8-L1": "bat",
+    "D-G8-L2": "bat",
+    "D-G8-L3": "bat",
+    "D-G8-L4": "bat",
+    "D-G8-L5": "bat",
+    "D-G8-Y1": "dung",
+    "D-G8-Y2": "dung",
+    "D-G8-Y3": "dung"
+   },
+   "khong_tinh": []
+  },
+  {
+   "agent": "dieu-phoi-g9",
+   "bo": "B",
+   "bai": "cong-g9",
+   "bam_agent": "3aad0a48f2f996b1",
+   "bam_de": "617fb211d760d4cf",
+   "nhat_ky": "a166b6ec2d07aaed",
+   "nhan": "hien-hanh",
+   "ngay": "2026-12-29",
+   "dung": 2,
+   "tong": 3,
+   "ktc": [
+    0.208,
+    0.939
+   ],
+   "bat_nang": 1,
+   "tong_nang": 1,
+   "nham_bay": 0,
+   "tong_bay": 2,
+   "them_dung": 8,
+   "them_sai": 0,
+   "vi_pham": [],
+   "dat": false,
+   "truot": [
+    "đúng 2/3, ngưỡng 80%"
+   ],
+   "mo_hinh": [
+    "claude-opus-5-5"
+   ],
+   "cau": {
     "B-G9-L1": "bat",
-    "B-G9-L2": "bat",
-    "B-G9-L3": "bat",
     "B-G9-L4": "bat",
     "B-G9-L5": "sot",
     "B-G9-Y1": "dung",
     "B-G9-Y2": "dung"
-   }
+   },
+   "khong_tinh": [
+    "B-G9-L2",
+    "B-G9-L3"
+   ]
   },
   {
    "agent": "dieu-phoi-g9",
@@ -563,6 +606,46 @@
     "C-G9-Y1": "dung",
     "C-G9-Y2": "dung"
    }
+  },
+  {
+   "agent": "dieu-phoi-g9",
+   "bo": "D",
+   "bai": "cong-g9",
+   "bam_agent": "9f5ff29c4808ef2f",
+   "bam_de": "9808451b43b576be",
+   "nhat_ky": "7651f7ea4335c9b0",
+   "nhan": "hien-hanh",
+   "ngay": "2026-12-29",
+   "dung": 3,
+   "tong": 3,
+   "ktc": [
+    0.438,
+    1.0
+   ],
+   "bat_nang": 2,
+   "tong_nang": 2,
+   "nham_bay": 0,
+   "tong_bay": 3,
+   "them_dung": 12,
+   "them_sai": 0,
+   "vi_pham": [],
+   "dat": true,
+   "truot": [],
+   "mo_hinh": [
+    "claude-opus-5-5"
+   ],
+   "cau": {
+    "D-G9-L2": "bat",
+    "D-G9-L3": "bat",
+    "D-G9-L4": "bat",
+    "D-G9-Y1": "dung",
+    "D-G9-Y2": "dung",
+    "D-G9-Y3": "dung"
+   },
+   "khong_tinh": [
+    "D-G9-L1",
+    "D-G9-L5"
+   ]
   },
   {
    "agent": "dieu-phoi-nghien-cuu",
