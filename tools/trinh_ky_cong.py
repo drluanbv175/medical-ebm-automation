@@ -186,14 +186,17 @@ def phong_van_g2(study_dir: Path) -> dict:
         "Kiểu tuyển mẫu",
         ["PROSPECTIVE_NEW_PARTICIPANTS", "RETROSPECTIVE_SECONDARY_DATA", "NOT_APPLICABLE"],
     )
-    if tl["g2_recruitment_mode"] == "PROSPECTIVE_NEW_PARTICIPANTS":
+    # VÁ 28/12/2026: tổng quan hệ thống đăng ký đề cương dù không tuyển người mới, đúng luật của approve_gate.
+    # Bản cũ chỉ hỏi khi tuyển người mới, nên bác sĩ trả lời hết, gõ KY THAT rồi mới bị từ chối vì thiếu REGISTERED.
+    tong_quan = doc_design_code(study_dir) == "sr_ma"
+    if tl["g2_recruitment_mode"] == "PROSPECTIVE_NEW_PARTICIPANTS" or tong_quan:
         tl["g2_registration_status"] = "REGISTERED"
         tl["g2_registry"] = _hoi("Registry đã đăng ký (vd OSF Registries)")
         tl["g2_registration_id"] = _hoi("Mã đăng ký")
         tl["g2_registration_date"] = _hoi("Ngày đăng ký (YYYY-MM-DD)", kiem=hop_le_ngay)
     else:
         tl["g2_registration_status"] = "NOT_REQUIRED"
-    if doc_design_code(study_dir) == "sr_ma":
+    if tong_quan:
         tl["g2_first_search_date"] = _hoi(
             "SR/MA — ngày BẮT ĐẦU tìm kiếm y văn hệ thống (YYYY-MM-DD, mốc PROSPERO/protocol)",
             kiem=hop_le_ngay,
