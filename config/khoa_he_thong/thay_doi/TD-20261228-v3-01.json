@@ -1,0 +1,27 @@
+{
+ "ma": "TD-20261228-v3-01",
+ "phien_ban": 3,
+ "luc": "2026-12-28T01:10:27Z",
+ "ly_do": "Ba kịch bản giả lập mới (hai kết cục là số đo, một thử nghiệm có kết cục là thời gian đến biến cố) vào ma trận GitHub, đủ 63 kịch bản; thêm phép thử buộc kho, bảng phán và ma trận là một danh sách. Bác sĩ duyệt 28/12/2026, nguyên văn «Đồng ý» (TQ-09, mục GIA-LAP-BA-DE-TAI của sổ quyết định)",
+ "tep": [
+  ".github/workflows/gia-lap-16.yml",
+  "tools/kiem_gia_lap_16.py",
+  "config/dot_bien/ma-tran-gia-lap-du-20261228.json",
+  "config/dot_bien/ket-cuc-so-do-20261227.json",
+  "config/dot_bien_thoi_gian.json",
+  "tests/test_ma_tran_gia_lap_du_kich_ban_20261228.py",
+  "tests/test_ket_cuc_so_do_20261227.py",
+  "tests/test_thu_nghiem_song_con_20261227.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "437a0bdf809004f7d2580e4167ab014124ba06eb"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
