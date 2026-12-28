@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import os
 import sys
@@ -877,6 +878,17 @@ def test_ma_bam_dang_ghi_lay_tu_ho_so_nen(tmp_path):
     assert T.bam_dang_ghi(tmp_path / "n", "ZZCANARY-A", "DE-TAI", out) == {"G1_DE-TAI.md": bam}
 
 
+def test_dau_ho_so_giong_nhau_tren_mac_va_windows(tmp_path):
+    chu = {"a/z.md": "1", "B.md": "2", "a-b.md": "3", "c.md": "4"}
+    for ten, c in chu.items():
+        (tmp_path / ten).parent.mkdir(exist_ok=True)
+        (tmp_path / ten).write_bytes(c.encode())
+    h = hashlib.sha256()
+    for ten in ("B.md", "a/z.md", "a-b.md", "c.md"):
+        h.update(ten.encode() + b"\0" + chu[ten].encode())
+    assert T.dau_ho_so(tmp_path) == h.hexdigest()
+
+
 def _ra(tmp_path, monkeypatch, bo=None, may=lambda i: {}, ten="p", bai="soat"):
     ng, ag, goc = (
         _nguon(tmp_path) if not (tmp_path / "nguon").exists() else [tmp_path / x for x in ("nguon", "agents", "goc")]
@@ -892,7 +904,7 @@ def test_ra_de_cai_loi_moi_noi_va_khong_de_lai_dau_vet(tmp_path, monkeypatch):
         tmp_path, monkeypatch, may=lambda i: {"G1": ["A"], "G3": ["C"]} if i == 1 else {"G1": ["A", "B"], "G3": ["C"]}
     )
     out = Path(ho["ho_so"])
-    assert sorted(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file()) == [
+    assert sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()) == [
         "G1_A2_DE-TAI-THU.md",
         "phu-luc/G3_DE-TAI-THU.md",
         "phu-luc/chay.log",

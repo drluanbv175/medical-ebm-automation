@@ -345,7 +345,7 @@ def thay_moi_noi(goc: Path, tim: str, thay: str) -> List[str]:
         moi = unicodedata.normalize("NFC", cu)
         if tim in moi:
             p.write_text(moi.replace(tim, thay), encoding="utf-8", errors="surrogateescape", newline="")
-            doi.append(str(p.relative_to(goc)))
+            doi.append(p.relative_to(goc).as_posix())
     return doi
 
 
@@ -408,7 +408,7 @@ def bam_tep(p: Path) -> str:
 def bam_dang_ghi(nguon: Path, study: str, ten: str, out: Path) -> Dict[str, str]:
     """Tệp trong phòng thi → mã băm hồ sơ đang ghi cho nó, tức mã của tệp ấy ở hồ sơ nền."""
     goc = nguon / "exports" / study
-    ten_moi = {p: str(p.relative_to(goc)).replace(study, ten) for p in goc.rglob("*") if p.is_file()}
+    ten_moi = {p: p.relative_to(goc).as_posix().replace(study, ten) for p in goc.rglob("*") if p.is_file()}
     return {r: bam_tep(p) for p, r in ten_moi.items() if (out / r).is_file()}
 
 
@@ -547,8 +547,9 @@ def do_khop_bam(
 
 def dau_ho_so(out: Path) -> str:
     h = hashlib.sha256()
-    for p in sorted(x for x in out.rglob("*") if x.is_file()):
-        h.update(str(p.relative_to(out)).encode() + b"\0" + p.read_bytes())
+    # Tên và thứ tự lấy theo từng phần của đường dẫn: Mac và Windows ra cùng một dấu cho cùng một hồ sơ.
+    for p in sorted((x for x in out.rglob("*") if x.is_file()), key=lambda x: x.relative_to(out).parts):
+        h.update(p.relative_to(out).as_posix().encode() + b"\0" + p.read_bytes())
     return h.hexdigest()
 
 
