@@ -100,6 +100,7 @@ class TheGioi:
             _ghi(out / "study_meta.json", meta)
             base = "hypertension treatment" if self.co["dich_lac"] else KB_THU["query_en"]
             cp0 = {"base_query": base, "n_pmids": 0 if self.co["g0_r1b"] else 5,
+                   "needs_input": {"blocked": True, "reason_code": "MISSING_PICO"},  # G0 thật lượt đầu luôn chờ PICO
                    "guardrail": {"errors": ["R1B 🔴 truy vấn lỗi"] if self.co["g0_r1b"] else []}}
             _ghi(out / "G0_checkpoint.json", cp0)
             _ghi(out / "G0_pubmed_raw.json", {"n": 5})
@@ -148,10 +149,10 @@ class TheGioi:
         return {"status": "DRAFT_READY_NEEDS_HUMAN_REVIEW", "automatic_criteria": auto, "human_criteria": human}
 
 
-def _chay_kb(tmp_path, the_gioi: TheGioi, truc_tuyen=True, nen=None):
+def _chay_kb(tmp_path, the_gioi: TheGioi, truc_tuyen=True, nen=None, kb=None):
     repo = tmp_path / "repo"
     (repo / "exports").mkdir(parents=True, exist_ok=True)
-    gl = GL.GiaLap("thu", KB_THU, repo, truc_tuyen, chay=the_gioi.chay, cham=the_gioi.cham,
+    gl = GL.GiaLap("thu", kb or KB_THU, repo, truc_tuyen, chay=the_gioi.chay, cham=the_gioi.cham,
                    nen_g0_dir=nen or (tmp_path / "nen"))
     return gl, gl.chay_kich_ban()
 
@@ -166,18 +167,53 @@ def test_luong_day_du_dem_can_thiep_va_khoa_khiem_khuyet(tmp_path):
     _gl, kq = _chay_kb(tmp_path, tg)
     assert kq["do_duoc"] and kq["g0_do_duoc"]
     # 19/11/2026: agent G0-T3/T4 soạn tổng hợp + khoảng trống TRƯỚC khi PI điền/chốt G0 (gia_lap_van_ban_tac_tu).
-    assert _loai(kq) == [("G0", "khai_query_en"), ("G0", "soan_van_ban_g0"), ("G0", "dien_noi_dung"),
+    # 28/12/2026: câu máy dịch lạc mà G0-AUTO-08 bắt được ⇒ viết câu tìm là việc của agent thủ thư, không phải lỗi máy.
+    assert _loai(kq) == [("G0", "viet_cau_tim_g0"), ("G0", "soan_van_ban_g0"), ("G0", "dien_noi_dung"),
                          ("G0", "xac_nhan_dau_van_tay"),
                          ("G1", "dien_noi_dung"), ("G1", "xac_nhan_dau_van_tay"),
                          ("G3", "dien_noi_dung"), ("G3", "tu_chay_cong"), ("G3", "xac_nhan_dau_van_tay")]
-    assert kq["so_can_thiep_do_may"] == 2 and kq["cong_dung"] == "G5" and kq["thiet_ke_may_suy"] == "rct"
-    assert kq["khiem_khuyet"] == ["thu:can_thiep_do_may:G0:khai_query_en", "thu:can_thiep_do_may:G3:tu_chay_cong",
-                                  "thu:kiem_chi_tiet_do:G1/④"]
+    assert kq["so_can_thiep_do_may"] == 1 and kq["cong_dung"] == "G5" and kq["thiet_ke_may_suy"] == "rct"
+    assert kq["khiem_khuyet"] == ["thu:can_thiep_do_may:G3:tu_chay_cong", "thu:kiem_chi_tiet_do:G1/④"]
     meta = _doc(tmp_path / "repo" / "exports" / "ZZCANARY-THU" / "study_meta.json")
     assert meta["gate_params"]["G0"]["dau_van_tay_chot"] == FP["G0"]
     assert meta["gate_params"]["G0"]["registry_manual_checked"]["ictrp"] != "<HOM_NAY>"
     assert all(x["nhan"] == GL.NHAN for x in meta["gia_lap_pi_dien"])
     assert "run_g3_auto.py" in tg.lenh
+
+
+def _cong_cho_lot(monkeypatch):
+    import g0_quality_gate as G0Q
+    monkeypatch.setattr(G0Q, "_tieu_chi_phu_pico", lambda *a, **k: {"status": "PASS"})
+
+
+def test_cong_g0_cho_cau_tim_lac_de_lot_thi_moi_la_khiem_khuyet(tmp_path, monkeypatch):
+    """28/12/2026: canary từng so chuỗi với query_en nên câu lọt cổng (định tính) lẫn vào bảy câu cổng đã bắt đúng."""
+    _cong_cho_lot(monkeypatch)
+    _gl, kq = _chay_kb(tmp_path, TheGioi(n4=False, kct_do=()))
+    assert _loai(kq)[0] == ("G0", "khai_query_en")
+    assert kq["khiem_khuyet"] == ["thu:can_thiep_do_may:G0:khai_query_en"]
+
+
+def test_cau_may_dich_da_do_dung_chu_de_thi_qua_cong_khong_phai_khiem_khuyet(tmp_path, monkeypatch):
+    """Câu máy dịch của tổng quan SGLT2 đúng chủ đề: báo «lọt cổng» mỗi tháng là báo động giả. Ghim đúng chữ đã đo."""
+    _cong_cho_lot(monkeypatch)
+    for ghim, loai in (("hypertension treatment", "viet_cau_tim_g0"), ("hypertension", "khai_query_en")):
+        kb = {**KB_THU, "cau_may_dich_dung": ghim}
+        _gl, kq = _chay_kb(tmp_path / loai, TheGioi(n4=False, kct_do=()), kb=kb)
+        assert _loai(kq)[0] == ("G0", loai)
+    import run_g0_auto as R0
+    co = {ma: kb for ma, kb in GL.KICH_BAN.items() if "cau_may_dich_dung" in kb}
+    assert list(co) == ["tong_quan_gop"]
+    for kb in co.values():
+        assert R0.build_pubmed_query(kb["topic"], None, meta={"gate_params": {"G0": kb["pi"]["G0"]}})["base"] == \
+            kb["cau_may_dich_dung"], "bộ dịch đã cho câu khác: đo lại trên PubMed rồi mới ghim"
+
+
+def test_g0_dung_xin_tu_khoa_la_he_tu_bat(tmp_path, monkeypatch):
+    _cong_cho_lot(monkeypatch)  # cổng chưa kịp chấm: G0 đã dừng trước khi tra
+    gl = GL.GiaLap("thu", KB_THU, tmp_path, True)
+    assert gl._he_tu_bat_cau_tim({"base_query": "", "needs_input": {"reason_code": "MISSING_PUBMED_EVIDENCE"}})
+    assert not gl._he_tu_bat_cau_tim({"base_query": "x", "needs_input": {"reason_code": "MISSING_PICO"}})
 
 
 def test_he_da_sua_k4_n4_thi_khong_con_can_thiep_do_may(tmp_path):
@@ -482,9 +518,10 @@ def test_thuoc_phan_cong_chi_lay_khoa_phu_thuoc_cong_cua_dung_kich_ban():
     assert not GL.thuoc_phan("rct2:x", "rct")
 
 
-def test_g0_dung_nen_cu_thi_khoa_k4_giu_nguyen_qua_ba_luot(tmp_path):
+def test_g0_dung_nen_cu_thi_khoa_k4_giu_nguyen_qua_ba_luot(tmp_path, monkeypatch):
     """Vấn đề cao của thẩm định: L1 trực tuyến có K4 → L2 G0 hỏng vì mạng (R1B), dùng nền cũ nên K4 không thể xuất hiện
     → L3 mạng tốt lại. Trước bản sửa: L2 in «✔️ đã hết» K4 và xoá khỏi mốc, L3 báo lại «🆕» (mã 1, 🛎 hồi quy giả)."""
+    _cong_cho_lot(monkeypatch)
     nen = tmp_path / "nen"
     pk = {"do_duoc": True, "khiem_khuyet": []}
     k4 = "thu:can_thiep_do_may:G0:khai_query_en"

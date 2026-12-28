@@ -215,6 +215,14 @@ VI_EN_TERMS: dict[str, str] = {
     "tầm soát": "screening",
 }
 
+#: Chữ nói loại việc, không nói chủ đề (nhóm cuối của từ điển). Câu tìm chỉ còn các chữ này là CHƯA DỊCH ĐƯỢC. Đo 28/12/2026 trên tám
+#: chủ đề của canary: «thuốc ức chế bơm proton kéo dài và nguy cơ gãy xương…» rút còn đúng «treatment», G0 vẫn dựng nền chứng cứ từ đó.
+_CHU_KHONG_NOI_CHU_DE = frozenset({"treatment", "prevention", "prognosis", "diagnosis", "screening"})
+NGUON_CHUA_DICH = "chua_dich_duoc"
+#: MỘT âm tiết tiếng Việt không dấu. Chữ đầu câu «Suy tim…», «Hen phế quản…» từng bị giữ như từ tiếng Anh ⇒ PubMed tra
+#: «asthma Hen» (AND). Chữ viết tắt (THA, SGLT2) không qua luật này.
+_AM_TIET_VIET_RE = re.compile(r"(?:ngh?|gh?|[ckt]h|nh|ph|qu|tr|[bcdhklmnrstvx])?[aeiouy]{1,3}(?:ch|n[gh]?|[cmpt])?")
+
 # ════════════════════════════════════════════════════════════════════════════
 # 2. XÂY DỰNG TRUY VẤN PUBMED
 # ════════════════════════════════════════════════════════════════════════════
@@ -284,6 +292,33 @@ def _reject_empty_topic(topic: str) -> None:
         raise SystemExit(GC.EXIT_BLOCKED)
 
 
+def _dung_vi_chua_dich(study: str, topic: str, chu_chung: str) -> int:
+    """Dừng G0 TRƯỚC khi tra: ghi checkpoint BLOCKED + needs_input (cùng hợp đồng với topic rỗng), không sinh A1.
+
+    Tra bằng câu tiếng Việt hay bằng «treatment» rồi viết «không thấy SR/RCT» là kết luận từ một câu tìm không hỏi chủ đề."""
+    out_dir = _thu_muc_de_tai(study)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    thay = f"chỉ nhận ra chữ chung ({chu_chung})" if chu_chung else "không nhận ra chữ nào của chủ đề"
+    (out_dir / "G0_checkpoint.json").write_text(json.dumps({
+        "study": study, "gate": "G0", "gate_status": "BLOCKED — chủ đề chưa dịch được sang từ khoá PubMed",
+        "generated_at": datetime.now().isoformat(), "topic": topic, "base_query": "",
+        "core_value": GC.core_value("n_pmids", 0, is_empty=True),
+        "needs_input": GC.needs_input(
+            GC.REASON_MISSING_PUBMED,
+            f"G0 CHƯA TRA PubMed: từ điển của máy {thay}. Cần TỪ KHÓA TIẾNG ANH phủ P · I/E · O — agent "
+            "thu-thu-tai-lieu viết query_en (hoặc khai gate_params.G0.khai_niem_tim_kiem) rồi chạy lại.",
+            f'python tools/run_g0_auto.py --study {study} --topic "{topic}" --query-en "<từ khóa tiếng Anh>"',
+            must_not_fabricate=["PMID"], study_meta_patch={"query_en": "<từ khóa PubMed tiếng Anh>"}),
+        "guardrail": {"passed": False, "n_errors": 1,
+                      "errors": ["R1 🔴 Chưa tra PubMed — chưa có từ khoá tiếng Anh nói đúng chủ đề"]},
+        "disclaimer": "Cần bác sĩ kiểm chứng.",
+    }, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
+    GC.ensure_study_meta(out_dir, seed={"title": topic, "topic": topic})
+    print("  🚧 G0 DỪNG: chủ đề chưa dịch được sang từ khoá PubMed — cần --query-en (hệ KHÔNG dựng nền chứng cứ từ câu tìm "
+          "lạc đề).")
+    return GC.EXIT_BLOCKED
+
+
 def build_pubmed_query(topic: str, query_en: Optional[str] = None,
                        meta: Optional[dict] = None) -> dict[str, str]:
     """Chuyển topic (VI hoặc EN) thành bộ truy vấn PubMed đa chiều.
@@ -291,7 +326,8 @@ def build_pubmed_query(topic: str, query_en: Optional[str] = None,
     Thứ tự nguồn truy vấn (15/11/2026, K4 giả lập lần 3): query_en PI viết > khái niệm PI khai
     (gate_params.G0.khai_niem_tim_kiem — khung_de_tai.truy_van_tu_khai_niem: OR trong khái niệm, AND giữa các khái niệm)
     > chủ đề tiếng Anh nguyên văn > từ điển VI→EN trên chủ đề VÀ các trường P · I/E · O của G0 (trước đây chỉ trên chủ
-    đề ⇒ khái niệm chỉ có ở PICO bị rơi). Khoá «nguon» của kết quả cho biết đã dùng nguồn nào.
+    đề ⇒ khái niệm chỉ có ở PICO bị rơi). Khoá «nguon» của kết quả cho biết đã dùng nguồn nào; `NGUON_CHUA_DICH` =
+    từ điển không nhận ra chữ nào nói chủ đề ⇒ không có câu tìm (không có khoá broad/sr_ma/…), nơi gọi dừng xin query_en.
 
     Trả về dict: {query_type: query_string}.
     DỪNG ngay nếu topic rỗng (xem _reject_empty_topic).
@@ -338,10 +374,13 @@ def build_pubmed_query(topic: str, query_en: Optional[str] = None,
                     seen_en.add(en)
         # Giữ lại từ tiếng Anh/viết tắt trong topic (ALL CAPS hoặc có số)
         for word in re.findall(r'\b[A-Z][A-Za-z0-9-]{2,}\b', topic):
-            if word not in seen_en and len(word) <= 20:
+            la_tieng_viet = word[1:].islower() and _AM_TIET_VIET_RE.fullmatch(word.lower())
+            if word not in seen_en and len(word) <= 20 and not la_tieng_viet:
                 english_terms.append(word)
                 seen_en.add(word)
-        base = " ".join(english_terms) if english_terms else topic
+        if all(t in _CHU_KHONG_NOI_CHU_DE for t in english_terms):
+            return {"base": topic, "nguon": NGUON_CHUA_DICH, "chu_chung": ", ".join(english_terms)}
+        base = " ".join(english_terms)
 
     # SỬA: "2020:2026[dp]" từng hardcode cứng — script chạy sau 2026 sẽ bỏ
     # sót mọi bài xuất bản 2027+ trong truy vấn "gần đây", làm n_recent luôn
@@ -1948,7 +1987,15 @@ def main():
 
     # 1. Xây truy vấn
     print("📋 Bước 1/7: Xây dựng truy vấn PubMed...")
-    queries = build_pubmed_query(args.topic, args.query_en, meta=GC.load_study_meta(_thu_muc_de_tai(study)))
+    _meta = GC.load_study_meta(_thu_muc_de_tai(study))
+    if not args.query_en:
+        # 28/12/2026: chạy THẲNG lệnh này mà không gõ --query-en thì câu tìm đã khai trong study_meta từng bị bỏ qua (chỉ
+        # run_pipeline đọc), G0 tra bằng câu máy dịch còn G0-AUTO-08 lại coi là câu do người viết. Một luật đọc cho cả hai.
+        from run_pipeline import _query_en_mong_muon  # noqa: PLC0415
+        args.query_en = _query_en_mong_muon(_meta)[0]
+    queries = build_pubmed_query(args.topic, args.query_en, meta=_meta)
+    if queries["nguon"] == NGUON_CHUA_DICH:
+        return _dung_vi_chua_dich(study, args.topic, queries["chu_chung"])
     print(f"  Base query: {queries['base']}  (nguồn: {queries.get('nguon')})")
 
     # 2. Tìm kiếm PubMed thật
@@ -1973,7 +2020,6 @@ def main():
 
     # 3. Phân tích khoảng trống
     print("\n📊 Bước 4/8: Phân tích bằng chứng & khoảng trống...")
-    _meta = GC.load_study_meta(_thu_muc_de_tai(study))
     gaps = analyze_evidence_gaps(results, args.topic, registry=registry, meta=_meta,
                                  base_query=queries.get("base", ""))
     print(f"  → Mức độ evidence: {gaps['evidence_level']}")

@@ -15,7 +15,8 @@ LÀM GÌ — tám phép đo, mỗi phép có kết quả riêng
   Q1 Cơ sở chuẩn của TỪNG cổng G0–G10: cổng phải khai `STANDARDS_BASIS`; mỗi mục có tên chuẩn và truy được nguồn
      (url https · PMID · DOI). Cổng không khai ⇒ lỗi; mục không truy được ⇒ lỗi.
   Q2 Sổ quy chuẩn `config/lop_quy_chuan.json` hợp lệ: mỗi chuẩn có mã, tên, phiên bản, nguồn chính thức (hoặc ghi rõ
-     vì sao chưa có), cổng áp dụng.
+     vì sao chưa có), cổng áp dụng. Nguồn là tệp có ngày trong tên thì khai thêm `trang_theo_doi` (https): trang của nơi
+     ban hành, nơi bản mới xuất hiện — tệp cũ mở được mãi nên không cho biết đã có bản thay thế.
   Q3 Truy nguyên điều khoản ↔ mã: quét mã `tools/*.py` tìm trích dẫn cấp điều khoản; điều khoản có trong mã mà sổ
      chưa đăng ký ⇒ «mồ côi»; điều khoản đã đăng ký mà không còn trong mã công cụ nào ⇒ «mất chốt». Mỗi điều khoản ghi
      MỨC truy nguyên: «thi_hanh» (có trong hằng chuỗi mà công cụ phát ra) hay chỉ «chu_thich» (chú thích/docstring —
@@ -348,6 +349,8 @@ def do_q2(so: Any) -> Dict[str, Any]:
         nguon = str(c.get("nguon") or "")
         if not (nguon.startswith("https://") or str(c.get("ly_do_chua_co_nguon") or "").strip()):
             loi.append(f"{ma}: thiếu nguồn chính thức (https) và không ghi lý do")
+        if "trang_theo_doi" in c and not str(c["trang_theo_doi"]).startswith("https://"):
+            loi.append(f"{ma}: «trang_theo_doi» phải là địa chỉ https của nơi ban hành")
         cong = c.get("ap_dung_cong") or []
         if not cong or any(g not in CONG for g in cong):
             loi.append(f"{ma}: «ap_dung_cong» phải là danh sách cổng G0–G10")

@@ -1,0 +1,38 @@
+{
+ "ma": "TD-20261228-v3-08",
+ "phien_ban": 3,
+ "luc": "2026-12-28T07:31:57Z",
+ "ly_do": "Chủ đề tiếng Việt chưa dịch được thì G0 dừng xin từ khoá trước khi tra PubMed; canary tách câu lạc đề cổng đã bắt với câu lọt cổng; sổ chuẩn rà Helsinki, ICH E6(R3), Annex 2 ngày 28/12/2026 và nguồn ICH về trang bản hợp nhất. Không đổi cách chấm của cổng nào. Bác sĩ duyệt 28/12/2026, nguyên văn «thêm tác vụ tuần» (TQ-09, mục BAO-TRI-VA-LOI-TUAN của sổ quyết định)",
+ "tep": [
+  ".claude/agents/dieu-phoi-g0.md",
+  ".claude/agents/thu-thu-tai-lieu.md",
+  "config/dot_bien/g0-cau-tim-may-dich-20261228.json",
+  "config/dot_bien_thoi_gian.json",
+  "config/lop_quy_chuan.json",
+  "docs/G10_QUALITY_GATE.md",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_g0_cau_tim_may_dich_20261228.py",
+  "tests/test_g0_truy_van_khai_niem_20261115.py",
+  "tests/test_gia_lap_dinh_ky_20261115.py",
+  "tests/test_lop_quy_chuan_20261203.py",
+  "tools/annex2_quality_gate.py",
+  "tools/g10_quality_gate.py",
+  "tools/g2_quality_gate.py",
+  "tools/g8_quality_gate.py",
+  "tools/g9_quality_gate.py",
+  "tools/gia_lap_dinh_ky.py",
+  "tools/lop_quy_chuan.py",
+  "tools/run_g0_auto.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "2e7750385e92e6d397c4e2096cf6719f96a3de27"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

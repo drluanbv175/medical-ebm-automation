@@ -30,7 +30,7 @@ path,sha256,size_bytes
 
 .claude/agents/dieu-phoi-chung-cu.md,4aff3cf5e8644ec701edef1b7d5e858dc90ee4458eb86bb7675c9cab38d57119,29020
 
-.claude/agents/dieu-phoi-g0.md,cd2988d790874fd06c6e6f75020e64cfcaed64da7ba202bfddd0a0abadb6b0dd,45103
+.claude/agents/dieu-phoi-g0.md,f01b2ffce0d69e69dd9de5e4127e501463eb144ea7cfdb4c792bce1146add70c,45747
 
 .claude/agents/dieu-phoi-g1.md,3a59f552110bb7ab8dbdee8e2236f84d86c243063ce0efc095aae74fe27c4809,49441
 
@@ -122,7 +122,7 @@ path,sha256,size_bytes
 
 .claude/agents/thong-ke-vien-phan-bien.md,804b247c8a1c547b696e251a8e449642f26d03baf3ba886c2cfda36a17eb0f4d,37016
 
-.claude/agents/thu-thu-tai-lieu.md,ca3140de0d70b1cc4f1cb64e683ebf14f1188883f6298520afdc22d7e0f3771a,34352
+.claude/agents/thu-thu-tai-lieu.md,591e9a2ed4a63c815ce94b3830d3240aeff5d943bb1b71b2b6d0673734299e2f,34759
 
 .claude/agents/tong-quan-y-van.md,553ca9829a0a6131519fd559e774fefa7f2b3e69ec5599c751372e2196f86ee7,45187
 

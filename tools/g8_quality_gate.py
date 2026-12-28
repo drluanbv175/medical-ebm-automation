@@ -366,7 +366,7 @@ STANDARDS_BASIS: Sequence[Mapping[str, str]] = (
     {
         "standard": "ICH E6(R3) — Good Clinical Practice (2025)",
         "scope": "NTC-G8-2: hồ sơ điện tử, truy vết bình duyệt",
-        "url": "https://database.ich.org/sites/default/files/ICH_E6%28R3%29_Step4_FinalGuideline_2025_0106.pdf",
+        "url": "https://ich.org/guidelines/e6/",
     },
     {
         "standard": "CONSORT 2025",

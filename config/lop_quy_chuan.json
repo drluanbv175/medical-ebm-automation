@@ -1,6 +1,6 @@
 {
  "schema": "ebm.lop_quy_chuan/1",
- "cap_nhat": "2026-12-22",
+ "cap_nhat": "2026-12-28",
  "mo_ta": "SỔ QUY CHUẨN (Regulatory Layer) — bác sĩ yêu cầu 03/12/2026 «gắn chặt với các chuẩn quốc tế». Mỗi chuẩn: phiên bản, nguồn chính thức, cổng áp dụng, chuỗi phiên bản trong mã (Q4), điều khoản được mã trích dẫn (Q3), ngày + căn cứ rà soát nguồn chính thức (Q5 — chỉ ghi khi ĐÃ đọc được nguồn; chưa đọc được ⇒ null + ghi chú). Kiểm: python3 tools/lop_quy_chuan.py kiem. Không phải ý kiến pháp lý.",
  "han_ra_soat_ngay": 365,
  "chuan": [
@@ -37,8 +37,8 @@
     "35",
     "36"
    ],
-   "ngay_ra_soat": "2026-12-03",
-   "can_cu_ra_soat": "Trang WMA ghi «adopted by the 75th WMA General Assembly, Helsinki, Finland, October 2024».",
+   "ngay_ra_soat": "2026-12-28",
+   "can_cu_ra_soat": "Trang WMA đọc 28/12/2026: lần sửa gần nhất vẫn là «by the 75th WMA General Assembly, Helsinki, Finland, October 2024».",
    "khop_can_cu": "Helsinki",
    "bac_uu_tien": 2
   },
@@ -46,7 +46,7 @@
    "ma": "ICH-E6R3",
    "ten": "ICH E6(R3) Guideline for Good Clinical Practice",
    "phien_ban": "Final version (Step 4) — adopted 06/01/2025",
-   "nguon": "https://database.ich.org/sites/default/files/ICH_E6%28R3%29_Step4_FinalGuideline_2025_0106.pdf",
+   "nguon": "https://ich.org/guidelines/e6/",
    "ap_dung_cong": [
     "G1",
     "G2",
@@ -66,8 +66,8 @@
     "2.8.10",
     "4.2"
    ],
-   "ngay_ra_soat": "2026-12-03",
-   "can_cu_ra_soat": "PDF trang 1: «Final version Adopted on 06 January 2025».",
+   "ngay_ra_soat": "2026-12-28",
+   "can_cu_ra_soat": "Trang ICH E6(R3) đọc 28/12/2026: «Adopted (Step 4): 6 January 2025», đã gộp cùng phần phụ lục phi tập trung thành «E6(R3) Consolidated Guideline» (bìa: «Adopted on 16 June 2026»). So từng từ với bản 06/01/2025: chỉ sửa lỗi chữ và tham chiếu (1.2.5, 3.16.4…); các điều hệ trích 2.8.10, 4.1.1, 4.1.4, 4.2, 4.3.4 không đổi.",
    "khop_can_cu": "E6\\(R3\\)",
    "khop_thi_hanh": "ICH-GCP",
    "bac_uu_tien": 2
@@ -76,7 +76,7 @@
    "ma": "ICH-E6R3-ANNEX2",
    "ten": "ICH E6(R3) Annex 2 — thử nghiệm phi tập trung, thực dụng, dữ liệu thực tế",
    "phien_ban": "Annex 2 — Step 4, adopted 03/06/2026",
-   "nguon": "https://database.ich.org/sites/default/files/ICH_E6%28R3%29_Annex%202_Guideline_Step%204_2026_0603_0.pdf",
+   "nguon": "https://ich.org/guidelines/e6/",
    "ap_dung_cong": [
     "G1",
     "G2"
@@ -93,8 +93,8 @@
     }
    ],
    "dieu_khoan": [],
-   "ngay_ra_soat": "2026-12-03",
-   "can_cu_ra_soat": "PDF trang 1: «E6(R3) Annex 2 Final version Adopted on 03 June 2026».",
+   "ngay_ra_soat": "2026-12-28",
+   "can_cu_ra_soat": "Trang ICH E6(R3) đọc 28/12/2026: «Annex 2 was subsequently adopted on 3 June 2026», bản rời «will be available through the end of 2026 only»; phần này trong bản hợp nhất giống nguyên văn bản rời.",
    "khop_can_cu": "E6\\(R3\\)[^;]*Annex 2",
    "bac_uu_tien": 2
   },
@@ -103,6 +103,7 @@
    "ten": "ICH E9(R1) Addendum on Estimands and Sensitivity Analysis in Clinical Trials",
    "phien_ban": "Final version (Step 4) — adopted 20/11/2019",
    "nguon": "https://database.ich.org/sites/default/files/E9-R1_Step4_Guideline_2019_1203.pdf",
+   "trang_theo_doi": "https://ich.org/guidelines/e9-r1/",
    "ap_dung_cong": [
     "G0",
     "G1",
@@ -134,6 +135,7 @@
    "ten": "International Ethical Guidelines for Health-related Research Involving Humans (CIOMS/WHO)",
    "phien_ban": "Geneva 2016",
    "nguon": "https://cioms.ch/wp-content/uploads/2017/01/WEB-CIOMS-EthicalGuidelines.pdf",
+   "trang_theo_doi": "https://cioms.ch/publications/",
    "ap_dung_cong": [
     "G2"
    ],
@@ -830,6 +832,7 @@
    "ten": "21 CFR Part 11 — Electronic Records; Electronic Signatures",
    "phien_ban": "CFR ấn bản 2024 (Title 21 Vol 1)",
    "nguon": "https://www.govinfo.gov/content/pkg/CFR-2024-title21-vol1/pdf/CFR-2024-title21-vol1-part11.pdf",
+   "trang_theo_doi": "https://www.ecfr.gov/api/versioner/v1/versions/title-21.json?part=11",
    "ap_dung_cong": [
     "G5"
    ],
@@ -875,6 +878,7 @@
    "ten": "EudraLex Volume 4 — GMP Annex 11: Computerised Systems",
    "phien_ban": "Annex 11 (SANCO/C8/AM/sl/ares(2010)1064599)",
    "nguon": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf",
+   "trang_theo_doi": "https://health.ec.europa.eu/medicinal-products/eudralex/eudralex-volume-4_en",
    "ap_dung_cong": [
     "G5"
    ],
@@ -898,6 +902,7 @@
    "ten": "ICMJE Recommendations for the Conduct, Reporting, Editing, and Publication of Scholarly Work in Medical Journals",
    "phien_ban": "Updated January 2026",
    "nguon": "https://www.icmje.org/icmje-recommendations.pdf",
+   "trang_theo_doi": "https://www.icmje.org/recommendations/",
    "ap_dung_cong": [
     "G0",
     "G1",
@@ -3190,6 +3195,7 @@
    "ten": "Cochrane EPOC — Suggested risk of bias criteria for EPOC reviews (mục 2: interrupted time series)",
    "phien_ban": "EPOC Resources for review authors, 2017 (bản «Suggested Risk of bias 2017 08»)",
    "nguon": "https://epoc.cochrane.org/sites/epoc.cochrane.org/files/uploads/Resources-for-authors2017/suggested_risk_of_bias_criteria_for_epoc_reviews.pdf",
+   "trang_theo_doi": "https://epoc.cochrane.org/resources/epoc-resources-review-authors",
    "ap_dung_cong": [
     "G1"
    ],

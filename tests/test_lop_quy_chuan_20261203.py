@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import copy
 import datetime as dt
+import importlib
 import json
 import re
 import sys
@@ -135,9 +136,14 @@ def test_q2_so_hop_le_la_dat():
 
 
 @pytest.mark.parametrize("sua", [{"nguon": ""}, {"ten": ""}, {"phien_ban": " "}, {"ap_dung_cong": ["G11"]},
-                                 {"ap_dung_cong": []}, {"nguon": "http://a"}])
+                                 {"ap_dung_cong": []}, {"nguon": "http://a"}, {"trang_theo_doi": "http://a"},
+                                 {"trang_theo_doi": ""}])
 def test_q2_muc_thieu_hoac_sai_la_loi(sua):
     assert LQ.do_q2(_so(_chuan(**sua)))["trang_thai"] == LQ.LOI
+
+
+def test_q2_trang_theo_doi_https_la_hop_le():
+    assert LQ.do_q2(_so(_chuan(trang_theo_doi="https://a/ban-moi")))["trang_thai"] == LQ.DAT
 
 
 def test_q2_thieu_nguon_co_ly_do_thi_hop_le_trung_ma_la_loi():
@@ -272,6 +278,23 @@ def test_q6_that_g2_khai_cioms_g5_khai_part11_annex11():
     assert any("CIOMS" in x["standard"] for x in g2.STANDARDS_BASIS)
     assert any("21 CFR Part 11" in x["standard"] for x in g5.STANDARDS_BASIS)
     assert any("Annex 11" in x["standard"] for x in g5.STANDARDS_BASIS)
+
+
+def test_ich_e6r3_cac_cong_dan_dung_nguon_trong_so():
+    """28/12/2026: ICH gộp phụ lục 2 vào bản E6(R3) hợp nhất và chỉ giữ bản rời tới hết 2026. Cổng còn dẫn tệp PDF rời
+    trong khi sổ đã đổi thì người đọc bấm vào bản cũ, sau đó là trang lỗi."""
+    nguon = {c["ma"]: c["nguon"] for c in SO_THAT["chuan"]}
+    thay_duoc = 0
+    for i in range(11):
+        m = importlib.import_module(f"g{i}_quality_gate")
+        for x in getattr(m, "STANDARDS_BASIS", None) or getattr(m, "_STANDARDS_BASIS", None) or []:
+            if "E6(R3)" in str(x.get("standard")) and "ich.org" in str(x.get("url")):
+                ma = "ICH-E6R3-ANNEX2" if "Annex 2" in x["standard"] else "ICH-E6R3"
+                assert x["url"] == nguon[ma], f"G{i}: {x['standard']}"
+                thay_duoc += 1
+    assert thay_duoc >= 4  # không cổng nào khớp là phép thử mù, không phải «đạt»
+    import annex2_quality_gate as a2
+    assert a2.SOURCE_URL == nguon["ICH-E6R3-ANNEX2"]
 
 
 # ───────────────────────────────────────────────────────────────────────────── TỔNG + MÃ THOÁT

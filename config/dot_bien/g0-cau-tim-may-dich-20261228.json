@@ -1,0 +1,69 @@
+{
+ "ghi_chu": "28/12/2026 — câu tìm G0 do máy dịch. Lỗi thật đo trên tám chủ đề của canary: «thuốc ức chế bơm proton kéo dài và nguy cơ gãy xương» rút còn đúng «treatment» mà G0 vẫn dựng nền chứng cứ.",
+ "dot_bien": [
+  {
+   "ma": "G0-CT-CHU-CHUNG",
+   "chot": "[G0] câu tìm chỉ còn chữ chung («treatment») vẫn được tra và dựng nền chứng cứ",
+   "tep": "tools/run_g0_auto.py",
+   "cu": "        if all(t in _CHU_KHONG_NOI_CHU_DE for t in english_terms):",
+   "moi": "        if not english_terms:",
+   "test": "tests/test_g0_cau_tim_may_dich_20261228.py"
+  },
+  {
+   "ma": "G0-CT-KHONG-DUNG",
+   "chot": "[G0] chủ đề chưa dịch được mà G0 không dừng trước khi tra PubMed",
+   "tep": "tools/run_g0_auto.py",
+   "cu": "    if queries[\"nguon\"] == NGUON_CHUA_DICH:",
+   "moi": "    if queries[\"nguon\"] == \"khong_bao_gio\":",
+   "test": "tests/test_g0_cau_tim_may_dich_20261228.py"
+  },
+  {
+   "ma": "G0-CT-AM-TIET",
+   "chot": "[G0] chữ đầu câu tiếng Việt («Suy», «Hen») bị giữ như từ tiếng Anh trong câu tìm",
+   "tep": "tools/run_g0_auto.py",
+   "cu": " and len(word) <= 20 and not la_tieng_viet:",
+   "moi": " and len(word) <= 20:",
+   "test": "tests/test_g0_cau_tim_may_dich_20261228.py"
+  },
+  {
+   "ma": "G0-CT-QUERY-META",
+   "chot": "[G0] chạy thẳng G0 bỏ qua câu tìm đã khai trong study_meta.json",
+   "tep": "tools/run_g0_auto.py",
+   "cu": "        args.query_en = _query_en_mong_muon(_meta)[0]",
+   "moi": "        args.query_en = None",
+   "test": "tests/test_g0_cau_tim_may_dich_20261228.py"
+  },
+  {
+   "ma": "G0-CT-CANARY-CONG",
+   "chot": "[canary] câu tìm lạc đề đã bị G0-AUTO-08 bắt mà canary vẫn đếm là lỗi máy",
+   "tep": "tools/gia_lap_dinh_ky.py",
+   "cu": "None, {})[\"status\"] != \"PASS\"",
+   "moi": "None, {})[\"status\"] == \"KHONG_CO\"",
+   "test": "tests/test_gia_lap_dinh_ky_20261115.py::test_luong_day_du_dem_can_thiep_va_khoa_khiem_khuyet"
+  },
+  {
+   "ma": "G0-CT-CANARY-LOT",
+   "chot": "[canary] câu tìm lạc đề lọt cổng mà canary coi là đúng thiết kế",
+   "tep": "tools/gia_lap_dinh_ky.py",
+   "cu": "                if self._he_tu_bat_cau_tim(cp0):",
+   "moi": "                if cp0 is not None:",
+   "test": "tests/test_gia_lap_dinh_ky_20261115.py::test_cong_g0_cho_cau_tim_lac_de_lot_thi_moi_la_khiem_khuyet"
+  },
+  {
+   "ma": "LQC-TRANG-THEO-DOI",
+   "chot": "[Q2] trang theo dõi của chuẩn không phải https mà sổ vẫn đạt",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "        if \"trang_theo_doi\" in c and not",
+   "moi": "        if \"trang_theo_doi_\" in c and not",
+   "test": "tests/test_lop_quy_chuan_20261203.py::test_q2_muc_thieu_hoac_sai_la_loi"
+  },
+  {
+   "ma": "G0-CT-CANARY-GHIM",
+   "chot": "[canary] câu máy dịch đúng chủ đề bị báo là lọt cổng mỗi tháng, hoặc câu lạc đề được coi là đã đo",
+   "tep": "tools/gia_lap_dinh_ky.py",
+   "cu": "elif cp0.get(\"base_query\") == self.kb.get(\"cau_may_dich_dung\"):",
+   "moi": "elif cp0.get(\"base_query\") != self.kb.get(\"cau_may_dich_dung\"):",
+   "test": "tests/test_gia_lap_dinh_ky_20261115.py::test_cau_may_dich_da_do_dung_chu_de_thi_qua_cong_khong_phai_khiem_khuyet"
+  }
+ ]
+}

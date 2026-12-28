@@ -223,10 +223,7 @@ STANDARDS_BASIS = (
             "Quality by design, độ tin cậy kết quả, quản trị dữ liệu và hồ sơ "
             "thiết yếu của thử nghiệm"
         ),
-        "url": (
-            "https://database.ich.org/sites/default/files/"
-            "ICH_E6%28R3%29_Step4_FinalGuideline_2025_0106.pdf"
-        ),
+        "url": "https://ich.org/guidelines/e6/",
     },
     {
         "standard": "WHO Trial Registration Data Set v1.3.1",

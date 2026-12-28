@@ -18,10 +18,7 @@ import placeholder_contract as PC
 
 VERSION = "ICH E6(R3) Annex 2 Step 4"
 ADOPTED_DATE = "2026-06-03"
-SOURCE_URL = (
-    "https://database.ich.org/sites/default/files/"
-    "ICH_E6%28R3%29_Annex%202_Guideline_Step%204_2026_0603_0.pdf"
-)
+SOURCE_URL = "https://ich.org/guidelines/e6/"  # bản rời của Annex 2 chỉ để tới hết 2026, nay nằm trong bản hợp nhất
 METHODS = {"decentralised", "pragmatic", "rwd"}
 
 #: PRECIS-2 (Loudon 2015, BMJ 350:h2147, PMID 25956159): thử nghiệm khai yếu tố «pragmatic» phải đặt từng miền

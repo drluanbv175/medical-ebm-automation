@@ -90,10 +90,11 @@ chặn; cần điều tra và ghi quyết định G10 mới có chủ ý trướ
 - ICMJE Recommendations, cập nhật tháng 1/2026: phê duyệt bản cuối và trách nhiệm
   tác giả.
 - EQUATOR Network: dùng checklist đúng loại thiết kế.
-- SPIRIT 2025: DOI `10.1136/bmj-2024-081477`, PMID `42290521`.
-- CONSORT 2025: DOI `10.1136/bmj-2024-081123`, PMID `40228499`.
+- SPIRIT 2025: DOI `10.1136/bmj-2024-081477`, PMID `40294953`.
+- CONSORT 2025: DOI `10.1136/bmj-2024-081123`, PMID `40228833`.
 - ICH E6(R3) Good Clinical Practice, Step 4 ngày 06/01/2025; Annex 2 được ICH
-  thông qua ngày 03/06/2026, thời điểm hiệu lực phụ thuộc từng khu vực pháp lý.
+  thông qua ngày 03/06/2026, hai phần nay chung một bản hợp nhất (16/06/2026);
+  thời điểm hiệu lực phụ thuộc từng khu vực pháp lý.
 - WHO Trial Registration Data Set v1.3.1 và hướng dẫn công khai kết quả thử nghiệm.
 - FAIR Guiding Principles: DOI `10.1038/sdata.2016.18`, PMID `26978244`.
 
