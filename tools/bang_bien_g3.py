@@ -36,6 +36,13 @@ Anh_xa_xet_nghiem (CI đỏ ở chốt xlsx dữ liệu thật). Nay khi sổ kh
 (`MUC_MAY_SINH_LAI`) và bốn cột theo tên trường (trường đại diện nhóm lặp lấy dòng ô 1 của bảng cũ); thiếu thì để «—»
 và đưa vào «Điểm PI cần xem tay». Phần kế thừa nằm trong vùng tính dấu ⇒ PI duyệt cả nó.
 
+CHỖ KẾ THỪA ĐÃ LỖI THỜI (28/12/2026): chép nguyên văn thì chép cả điều đã được quyết khác sau khi khoá bản trước, và
+PI duyệt một bảng tự nói hai điều. Agent khai từng chỗ ở `_dinh-chinh-ke-thua.csv` (cột `chu_cu,nay_la,theo`); máy giữ
+chữ cũ, ghi «[nay là: …]» ngay sau nó và liệt kê mọi chỗ ở đầu phần kế thừa (tệp xlsx dựng từ bảng nên mang theo).
+`chu_cu` phải nằm trọn trong một dòng của phần chép; sai một dòng khai thì không soạn, vì đính chính không trỏ vào đâu
+làm PI tưởng đã đọc hết chỗ cũ. Trường MỚI (bảng trước không có) khai bốn cột ngay ở «Field Annotation» của bộ biến:
+«Nhóm: …; Vai trò: …; Mã chuẩn: …; Lý do: …»; khai thiếu một cột thì để «—».
+
 Lệnh:
   python3 tools/bang_bien_g3.py soan --study <mã> [--ghi] [--ghi-de] [--thay-ban-da-luu]
       mã 0 đã ghi/xem trước · 1 từ chối · 2 thiếu đầu vào
@@ -102,6 +109,11 @@ MUC_MAY_SINH_LAI = ("cách dùng", "tóm tắt", "bảng bộ biến", "biến p
 #: Bốn cột người soạn của bảng trường — `sinh_bo_bien_xlsx.COT_THEM_BO_BIEN` đọc đúng các tên này.
 COT_KE_THUA = ("Nhóm", "Vai trò", "Mã chuẩn", "Lý do")
 TEP_NHOM_LAP = "_nhom-lap.csv"
+#: Chỗ của phần kế thừa đã được thay sau khi khoá bản trước (tệp tuỳ chọn, agent khai).
+TEP_DINH_CHINH = "_dinh-chinh-ke-thua.csv"
+COT_DINH_CHINH = ("chu_cu", "nay_la", "theo")
+_BON_COT_RE = re.compile(r"(?:^|;)\s*(Nhóm|Vai trò|Mã chuẩn|Lý do):\s*(.*?)\s*"
+                         r"(?=;\s*(?:Nhóm|Vai trò|Mã chuẩn|Lý do|Tên SPSS):|;?\s*$)")
 _MUC2_RE = re.compile(r"^##\s+(?:\d+\.\s*)?(.+?)\s*$")
 _DONG_KE_MD_RE = re.compile(r"^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?$")
 
@@ -188,6 +200,8 @@ def dau_nguon(out_dir: Path) -> str:
             phan.append(hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest())
         except OSError:
             phan.append("<vắng>")
+    if (d / TEP_DINH_CHINH).is_file():  # chỉ tính khi có, để dấu của mọi bảng đã soạn trước đây giữ nguyên
+        phan.append(hashlib.sha256((d / TEP_DINH_CHINH).read_bytes().replace(b"\r\n", b"\n")).hexdigest())
     return CS.dau_van_tay(*phan)
 
 
@@ -195,7 +209,8 @@ def _dau_nguon_v1(out_dir: Path) -> str:
     """Dấu nguồn kiểu trước 17/11/2026 (băm nguyên tệp) — bảng đã soạn trước đó ghi dấu này, vẫn nhận để không báo đỏ
     giả cho bảng cũ."""
     d = Path(out_dir)
-    return CS.dau_van_tay_tep(d / MT.TEP_BO_BIEN, d / MT.TEP_PHAI_SINH, d / MT.TEP_MA_TRAN, d / TEP_MA_THIEU)
+    them = [d / TEP_DINH_CHINH] if (d / TEP_DINH_CHINH).is_file() else []
+    return CS.dau_van_tay_tep(d / MT.TEP_BO_BIEN, d / MT.TEP_PHAI_SINH, d / MT.TEP_MA_TRAN, d / TEP_MA_THIEU, *them)
 
 
 def _bo_dong_dau_may(than: str) -> str:
@@ -522,12 +537,61 @@ def _dai_dien_nhom_lap(out_dir: Path, bo: Mapping[str, Mapping[str, str]]) -> Di
     return ra
 
 
+def _bon_cot_khai(row: Mapping[str, str]) -> Tuple[Dict[str, str], str]:
+    """(bốn cột khai ở «Field Annotation» của trường | {} khi thiếu một cột, phần ghi chú còn lại)."""
+    chu = str(row.get("Field Annotation") or "").strip()
+    co = dict(_BON_COT_RE.findall(chu))
+    if any(not co.get(c) for c in COT_KE_THUA):
+        return {}, chu
+    return {c: co[c] for c in COT_KE_THUA}, _BON_COT_RE.sub("", chu).strip("; ")
+
+
+def doc_dinh_chinh(out_dir: Path, muc: Sequence[Tuple[str, List[str]]]
+                   ) -> Tuple[List[Tuple[str, List[str]]], List[Dict[str, Any]], List[str]]:
+    """(phần kế thừa đã ghi «[nay là: …]» sau từng chữ cũ, các chỗ đã được thay kèm thứ tự mục từ 0, lỗi khai).
+
+    Dùng ngoặc vuông chứ không dùng mũi tên: ra Word thì «→» thành « đến », lời ghi thêm đọc thành «… đến nay là: …».
+    Ngoặc cũng cho thấy lời ghi thêm dừng ở đâu trong câu cũ.
+    Chạy lại trên bản đã ghi sẵn (bảng mới khoá rồi được kế thừa tiếp) thì không ghi lần hai."""
+    goc = [(t, list(than)) for t, than in muc]
+    try:
+        dong, _, loi_doc = MT._doc_csv(Path(out_dir) / TEP_DINH_CHINH)
+    except AttributeError:  # csv trả danh sách cho phần thừa khi một dòng nhiều ô hơn tiêu đề
+        dong, loi_doc = None, f"{TEP_DINH_CHINH} có dòng nhiều ô hơn tiêu đề — bọc ô có dấu phẩy trong ngoặc kép"
+    if loi_doc:
+        return goc, [], [loi_doc]
+    moi = [(t, list(than)) for t, than in muc]
+    ra: List[Dict[str, Any]] = []
+    loi: List[str] = []
+    for i, r in enumerate(dong or [], 2):
+        cu, nay, theo = (str(r.get(c) or "").strip() for c in COT_DINH_CHINH)
+        noi = [(k, j) for k, (_, than) in enumerate(goc) for j, d in enumerate(than) if cu and cu in d]
+        if not (cu and nay and theo):
+            loi.append(f"{TEP_DINH_CHINH} dòng {i}: phải có đủ {', '.join(COT_DINH_CHINH)}")
+            continue
+        if not noi:
+            loi.append(f"{TEP_DINH_CHINH} dòng {i}: không dòng nào của phần kế thừa có chữ «{cu[:80]}»")
+            continue
+        ghi_moi = f"{cu} [nay là: {_o(nay)} ({_o(theo)})]"
+        for k, j in noi:
+            than = moi[k][1]
+            if than[j].count(cu) != goc[k][1][j].count(cu):
+                loi.append(f"{TEP_DINH_CHINH} dòng {i}: chữ «{cu[:80]}» trùng với chữ của một dòng khai trước đó")
+                break
+            if ghi_moi not in than[j]:
+                than[j] = than[j].replace(cu, ghi_moi)
+        ra.append({"chu_cu": cu, "nay_la": nay, "theo": theo, "muc": sorted({k for k, _ in noi})})
+    return moi, ra, loi
+
+
 def ke_thua(out_dir: Path, study: str, bo: Mapping[str, Mapping[str, str]]) -> Dict[str, Any]:
     """Phần người soạn của bản lưu G3 hiện hành để chép sang bản máy soạn (xem docstring đầu tệp).
 
-    Trả {"cot": tên → 4 ô | None khi bản lưu không có bốn cột, "muc": [(tiêu đề, thân)], "nguon", "sha", "so",
-    "xem": [việc PI cần xem tay]}. Không có bản lưu ⇒ cot None, muc rỗng (bảng như trước)."""
-    ra: Dict[str, Any] = {"cot": None, "muc": [], "nguon": None, "sha": None, "so": None, "capa": "", "xem": []}
+    Trả {"cot": tên → 4 ô | None khi bản lưu không có bốn cột, "muc": [(tiêu đề, thân)], "dinh_chinh": các chỗ đã được
+    thay, "loi": lỗi khai đính chính (có thì không soạn), "nguon", "sha", "so", "xem": [việc PI cần xem tay]}. Không có
+    bản lưu ⇒ cot None, muc rỗng (bảng như trước)."""
+    ra: Dict[str, Any] = {"cot": None, "muc": [], "dinh_chinh": [], "loi": [], "nguon": None, "sha": None, "so": None,
+                          "capa": "", "xem": []}
     bl, canh_bao = ban_luu_hien_hanh(out_dir, study)
     if canh_bao:
         ra["xem"].append(canh_bao)
@@ -547,17 +611,24 @@ def ke_thua(out_dir: Path, study: str, bo: Mapping[str, Mapping[str, str]]) -> D
         ra["cot"] = {}
         thieu: List[str] = []
         lay_o1: List[str] = []
+        khai: List[str] = []
         for ten in bo:
             if ten in cot:
                 ra["cot"][ten] = cot[ten]
             elif dai_dien.get(ten) in cot:
                 ra["cot"][ten] = cot[dai_dien[ten]]
                 lay_o1.append(f"`{ten}`←`{dai_dien[ten]}`")
+            elif bon_cot := _bon_cot_khai(bo[ten])[0]:
+                ra["cot"][ten] = bon_cot
+                khai.append(f"`{ten}`")
             else:
                 thieu.append(f"`{ten}`")
         if lay_o1:
             ra["xem"].append(f"{len(lay_o1)} trường form lặp lấy Nhóm/Vai trò/Mã chuẩn/Lý do của ô 1 ở bảng "
                              f"v{bl['so']}: " + ", ".join(lay_o1) + " — PI xem lại cho dạng dài")
+        if khai:
+            ra["xem"].append(f"{len(khai)} trường mới so với bảng v{bl['so']}, Nhóm/Vai trò/Mã chuẩn/Lý do lấy ở bộ "
+                             "biến: " + ", ".join(khai) + " — PI đọc bốn cột này")
         if thieu:
             ra["xem"].append(f"{len(thieu)} trường không có ở bảng v{bl['so']} nên Nhóm/Vai trò/Mã chuẩn/Lý do để «—»: "
                              + ", ".join(thieu) + " — PI điền")
@@ -566,9 +637,26 @@ def ke_thua(out_dir: Path, study: str, bo: Mapping[str, Mapping[str, str]]) -> D
             ra["xem"].append(f"{len(khong_con)} trường của bảng v{bl['so']} không còn trong bộ biến: "
                              + ", ".join(f"`{t}`" for t in khong_con[:20]) + (" …" if len(khong_con) > 20 else ""))
     if ra["muc"]:
-        ra["xem"].append(f"{len(ra['muc'])} mục chép NGUYÊN VĂN từ bảng v{bl['so']} (cuối bảng) — quyết định sau khi "
-                         "khoá v" + str(bl["so"]) + " có thể đã thay một phần; PI đối chiếu và sửa")
+        ra["muc"], ra["dinh_chinh"], ra["loi"] = doc_dinh_chinh(out_dir, ra["muc"])
+        ra["xem"].append(f"{len(ra['muc'])} mục chép NGUYÊN VĂN từ bảng v{bl['so']} (cuối bảng) — " + (
+            f"{len(ra['dinh_chinh'])} chỗ trong đó đã được thay, liệt kê ở đầu phần chép và ghi «nay là» tại chỗ; PI "
+            "đọc các chỗ này" if ra["dinh_chinh"] else
+            f"quyết định sau khi khoá v{bl['so']} có thể đã thay một phần: agent đối chiếu, khai từng chỗ ở "
+            f"`{TEP_DINH_CHINH}` rồi soạn lại; không khai thì PI phải tự đối chiếu và sửa"))
     return ra
+
+
+def _nguon_bien_tinh(out_dir: Path, bo: Mapping[str, Mapping[str, str]],
+                     phai_sinh: Mapping[str, Mapping[str, str]]) -> set:
+    """Các trường nhập đi vào một biến tính (ô calc hoặc biến phái sinh). Trường của biểu mẫu lặp và ô đánh số được
+    nhận qua tên ô lặp của công thức: «x_k_gt» lấy từ «x_gt» (dạng dài) hoặc «x_1_gt», «x_2_gt» (dạng rộng)."""
+    def dang_k(ten: str) -> str:
+        return re.sub(r"(?<=_)\d{1,3}(?=_|$)", "k", ten)
+
+    nguon = {dang_k(x) for r in (*bo.values(), *phai_sinh.values()) for x in (
+        *MT._nguon_cong_thuc(r), *re.findall(r"\w+", str(r.get("cong_thuc") or "").replace("{k}", "k")))}
+    o1 = _dai_dien_nhom_lap(out_dir, bo)
+    return {t for t in bo if {dang_k(t), dang_k(o1.get(t, t))} & nguon}
 
 
 def soan(out_dir: Path, study: str, *, meta: Optional[Mapping[str, Any]] = None,
@@ -597,6 +685,8 @@ def soan(out_dir: Path, study: str, *, meta: Optional[Mapping[str, Any]] = None,
     ngoai_ma_tran = [t for t in bo if t not in theo_bien and t.lower() != "record_id"
                      and str(bo[t].get("Field Type") or "").strip().lower() != "descriptive"]
     kt = ke_thua(out_dir, study, bo)
+    if kt["loi"]:
+        return None, kt["loi"]
     cot_kt: Optional[Dict[str, Dict[str, str]]] = kt["cot"]
 
     dl: List[str] = [
@@ -641,8 +731,7 @@ def soan(out_dir: Path, study: str, *, meta: Optional[Mapping[str, Any]] = None,
             loi_ma = _tu_kiem_ma(ten, row, gt)
             if loi_ma:
                 xem.append(loi_ma)
-            ghi_chu = [x for x in (str(row.get("Field Note") or "").strip(),
-                                   str(row.get("Field Annotation") or "").strip()) if x]
+            ghi_chu = [x for x in (str(row.get("Field Note") or "").strip(), _bon_cot_khai(row)[1]) if x]
             if str(row.get("Field Type") or "").strip().lower() == "slider" and str(
                     row.get("Choices, Calculations, OR Slider Labels") or "").strip():
                 ghi_chu.append("nhãn thanh trượt: " + str(row["Choices, Calculations, OR Slider Labels"]).strip())
@@ -692,19 +781,31 @@ def soan(out_dir: Path, study: str, *, meta: Optional[Mapping[str, Any]] = None,
     else:
         dl.append(f"Không khai (`{TEP_MA_THIEU}` vắng) — ô trống là dữ liệu thiếu.")
     if ngoai_ma_tran:
-        xem.append(f"{len(ngoai_ma_tran)} trường chưa gắn mục tiêu nào trong ma trận (mô tả/sàng lọc?): "
-                   + ", ".join(f"`{t}`" for t in ngoai_ma_tran[:15]) + (" …" if len(ngoai_ma_tran) > 15 else ""))
+        goc = _nguon_bien_tinh(out_dir, bo, phai_sinh)
+        roi = [t for t in ngoai_ma_tran if t not in goc]
+        xem.append(f"{len(ngoai_ma_tran)} trường không gắn thẳng mục tiêu nào trong ma trận: "
+                   f"{len(ngoai_ma_tran) - len(roi)} trường đi vào một biến tính (ô tính sẵn hoặc biến phái sinh)"
+                   + (f"; {len(roi)} trường còn lại PI xem thu để làm gì: " + ", ".join(f"`{t}`" for t in roi)
+                      if roi else ""))
     xem += kt["xem"]
     dl += ["", "## 6. Điểm PI cần xem tay", ""]
     dl += [f"- {x}" for x in xem] or ["- Máy không thấy điểm nào cần xem tay (vẫn cần PI đọc toàn bảng)."]
     if kt["muc"]:
         so_muc = 7
-        dl += ["", f"## {so_muc}. Nội dung kế thừa từ bảng đã duyệt v{kt['so']}", "",
-               f"Các mục {so_muc + 1}–{so_muc + len(kt['muc'])} chép NGUYÊN VĂN từ bản lưu bất biến `{kt['nguon']}` "
+        dau = (f"Các mục {so_muc + 1}–{so_muc + len(kt['muc'])} chép NGUYÊN VĂN từ bản lưu bất biến `{kt['nguon']}` "
                f"(SHA-256 `{str(kt['sha'])[:16]}…`); máy không sửa chữ nào, chỉ đánh lại số mục và bỏ chân trang "
                f"«Cần bác sĩ kiểm chứng» của bảng cũ. Quyết định sau khi khoá v{kt['so']}"
-               + (f" — nhất là quyết định của {kt['capa']}, CAPA đang mở G3 —" if kt["capa"] else "")
-               + " có thể đã thay một phần: PI đối chiếu và sửa trước khi duyệt."]
+               + (f" — nhất là quyết định của {kt['capa']}, CAPA đang mở G3 —" if kt["capa"] else ""))
+        if kt["dinh_chinh"]:
+            dl += ["", f"## {so_muc}. Nội dung kế thừa từ bảng đã duyệt v{kt['so']}", "",
+                   dau + f" đã thay {len(kt['dinh_chinh'])} chỗ dưới đây. Ở các mục chép, chữ cũ được giữ và ghi thêm "
+                         "«[nay là: …]» ngay sau nó; chỗ không có trong bảng này vẫn dùng như cũ.", "",
+                   "| Mục | Chữ trong bảng cũ | Nay là | Theo |", "|---|---|---|---|"]
+            dl += ["| " + " | ".join((", ".join(str(so_muc + 1 + k) for k in r["muc"]),
+                                      *(_o(r[c]) for c in COT_DINH_CHINH))) + " |" for r in kt["dinh_chinh"]]
+        else:
+            dl += ["", f"## {so_muc}. Nội dung kế thừa từ bảng đã duyệt v{kt['so']}", "",
+                   dau + " có thể đã thay một phần: PI đối chiếu và sửa trước khi duyệt."]
         for i, (tieu, than) in enumerate(kt["muc"], start=so_muc + 1):
             dl += ["", f"## {i}. {tieu}"] + [d.rstrip() for d in than]
             while dl and not dl[-1].strip():
@@ -774,7 +875,7 @@ def ghi(out_dir: Path, study: str, *, ghi_de: bool = False, thay_ban_da_luu: boo
     p = out_dir / ten_tep(study)
     chu, xem = soan(out_dir, study, meta=meta)
     if chu is None:
-        return None, xem[0], 2
+        return None, "; ".join(xem), 2
     if p.is_file():
         st = trang_thai(out_dir, study, meta)
         if not st.get("doc_duoc", True):  # thẩm định #274, XÁM 8: tệp không đọc được KHÔNG BAO GIỜ bị ghi đè
@@ -943,9 +1044,9 @@ def goi_duyet(out_dir: Path, study: str) -> Dict[str, Any]:
             ra["chan"] = f"ghi xác nhận mà bảng vẫn chưa thành nguồn người duyệt: {thu['ly_do']}"
             return ra
     else:
-        moi, _ = soan(out_dir, study)
+        moi, ly_do = soan(out_dir, study)
         if moi is None:
-            ra.update(khong_do=True, chan=f"không soạn lại được bảng từ bộ biến máy (thiếu {MT.TEP_BO_BIEN})")
+            ra.update(khong_do=True, chan=f"không soạn lại được bảng từ bộ biến máy: {'; '.join(ly_do)}")
             return ra
         if dau_noi_dung_khong_dau_may(moi) != dau_noi_dung_khong_dau_may(chu):
             ra["bang_moi"] = chu = moi
@@ -1106,7 +1207,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if not a.ghi:
         chu, xem = soan(out, study)
         if chu is None:
-            print("• " + xem[0])
+            print("• " + "; ".join(xem))
             return 2
         sys.stdout.write(chu)
         return 0

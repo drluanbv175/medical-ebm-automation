@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261228-v3-05",
+ "phien_ban": 3,
+ "luc": "2026-12-28T04:22:48Z",
+ "ly_do": "Lời «nay là» trong bảng bộ biến G3 ghi trong ngoặc vuông thay cho mũi tên: ra Word mũi tên thành «đến» nên lời ghi đọc sai nghĩa",
+ "tep": [
+  "tools/bang_bien_g3.py",
+  "tests/test_bang_bien_g3_dinh_chinh_20261228.py",
+  "config/dot_bien/g3-dinh-chinh-ke-thua-20261228.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "495cb8cf1dbe6f7871acaf91dd4ef8534028bb9f"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

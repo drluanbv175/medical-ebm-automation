@@ -1952,7 +1952,7 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
         "",
         # 28/10/2026 (kiểm C1a): hai dòng này là việc của MÁY nhưng từng in thành ô «- [ ]» ⇒ study_readiness đếm là
         # việc người còn nợ khi G3 chưa chốt.
-        "Máy tự làm, không phải ô việc của người: khi thống kê viên chốt G3, `G3_checkpoint.json` ghi N đã duyệt "
+        "Máy tự làm, không phải ô việc của người: khi chủ nhiệm hoặc thống kê viên chốt G3, `G3_checkpoint.json` ghi N đã duyệt "
         "(`confirmed_n`); khối cỡ mẫu ở PHẦN 4 dùng để dán vào đề cương.",
         "",
         "---",

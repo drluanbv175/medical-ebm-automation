@@ -1,0 +1,26 @@
+{
+ "ma": "TD-20261228-v3-06",
+ "phien_ban": 3,
+ "luc": "2026-12-28T05:02:40Z",
+ "ly_do": "Ba câu khuôn theo lượt rà thống kê độc lập ngày 28/12/2026: khung bảng đặc điểm chung không in cỡ mẫu dự kiến; tài liệu G1 và G3 nêu cả chủ nhiệm khi nói ai chốt cỡ mẫu",
+ "tep": [
+  "tools/khung_bieu_bang.py",
+  "tools/run_g1_auto.py",
+  "tools/run_g3_auto.py",
+  "tests/test_khung_bieu_bang_mi_viet_tat_20261120.py",
+  "tests/test_g1_hoan_thien_20261004.py",
+  "tests/test_hoan_thien_nghien_cuu_20261028.py",
+  "config/dot_bien/cau-khuon-n-va-nguoi-chot-20261228.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "5c257202bf7956fb01c87e0f76ec2dc788a8288f"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

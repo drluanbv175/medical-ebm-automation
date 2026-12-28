@@ -2241,7 +2241,7 @@ Không yêu cầu random seed trừ khi có bước lấy mẫu/ngẫu nhiên b�
         f"`python3 tools/study_readiness.py --study {study_name}`\n"
         "2. Sửa nội dung G1 = sửa `study_meta.json → gate_params.G1` rồi chạy lại G1 (tệp này được sinh lại); nội dung "
         "đổi thì xác nhận cũ của PI hết hiệu lực (dấu vân tay) — PI xác nhận lại\n"
-        f"3. G3: thống kê viên chốt cỡ mẫu (`python tools/run_g3_auto.py --study {study_name}`); G4: SAP khoá bằng chữ "
+        f"3. G3: chủ nhiệm hoặc thống kê viên chốt cỡ mẫu (`python tools/run_g3_auto.py --study {study_name}`); G4: SAP khoá bằng chữ "
         "ký thống kê viên/PI (`tools/approve_gate.py`) — hệ không tự ký.")
     if internal == "sr_ma":
         effect_gate_line = (

@@ -579,10 +579,6 @@ def _buoc_tang(b: Optional["Bien"], ts: Dict[str, Any], ten: str) -> str:
     return f"mỗi {goc} tăng thêm" if goc else "mỗi đơn vị tăng thêm"
 
 
-def _so(n: Optional[int]) -> str:
-    return f"{n:,}".replace(",", ".") if isinstance(n, int) else X
-
-
 def _so_gon(x: float) -> str:
     """5.0 ⇒ «5»; 2.5 ⇒ «2,5» (dấu phẩy thập phân)."""
     return str(int(x)) if float(x).is_integer() else str(x).replace(".", ",")
@@ -1138,7 +1134,8 @@ def _bang_dac_diem(nc: NguCanh) -> Khung:
         ten = "Đặc điểm của người tham gia theo kết quả tiêu chuẩn tham chiếu"
         them = ["Cột cuối là số người thiếu dữ liệu của từng biến trên toàn mẫu."]
     else:
-        nhom = [f"Toàn mẫu (N = {_so(nc.n) if nc.n else X})", "Số thiếu, n (%)"]
+        # 28/12/2026 (phản biện thống kê, V12): không in cỡ mẫu DỰ KIẾN ở đầu cột, vì hết khung mẫu thì N thật ít hơn
+        nhom = [f"Toàn mẫu (N = {X})", "Số thiếu, n (%)"]
         ten = "Đặc điểm chung của đối tượng nghiên cứu"
         them = ["Cột cuối là số người thiếu dữ liệu của từng biến."]
     so_cot = len(nhom)

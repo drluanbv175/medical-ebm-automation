@@ -56,6 +56,8 @@ def test_tieu_chi_g3_khong_in_viec_cua_may_thanh_o_viec_nguoi(tmp_path, monkeypa
     o_viec = [x for x in p5.splitlines() if x.startswith("- [ ]")]
     assert o_viec and all("[CẦN BÁC SĨ]" in x for x in o_viec), o_viec
     assert "Máy tự làm, không phải ô việc của người" in p5 and "confirmed_n" in p5
+    # 28/12/2026: chủ nhiệm kiêm nhiệm cũng chốt được G3, không chỉ thống kê viên
+    assert "khi chủ nhiệm hoặc thống kê viên chốt G3" in p5
 
 
 def test_g1_day_du_cung_xuat_word_tai_lieu_ho_tro(tmp_path, monkeypatch):

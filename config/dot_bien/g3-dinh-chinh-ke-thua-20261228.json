@@ -1,0 +1,141 @@
+{
+ "ghi_chu": "Mảnh của PR đính chính phần kế thừa bảng bộ biến G3 (28/12/2026): bảng máy soạn chép nguyên văn các mục người soạn của bản đã khoá, nên chép cả điều đã được quyết khác về sau; nay mỗi chỗ khai ở _dinh-chinh-ke-thua.csv được ghi «[nay là: …]» ngay sau chữ cũ và liệt kê kèm số mục, khai sai thì không soạn. Kèm bốn cột của trường mới lấy ở bộ biến và câu về trường không gắn mục tiêu.",
+ "dot_bien": [
+  {
+   "ma": "DCKT-TAI-CHO",
+   "chot": "[đính chính G3] lời «nay là» ghi ngay sau chữ cũ",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "                than[j] = than[j].replace(cu, ghi_moi)",
+   "moi": "                pass",
+   "test": "tests/test_bang_bien_g3_dinh_chinh_20261228.py"
+  },
+  {
+   "ma": "DCKT-MUI-TEN",
+   "chot": "[đính chính G3] lời «nay là» không dùng mũi tên, vì ra Word mũi tên thành «đến»",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "        ghi_moi = f\"{cu} [nay là: {_o(nay)} ({_o(theo)})]\"",
+   "moi": "        ghi_moi = f\"{cu} → nay là: {_o(nay)} ({_o(theo)})\"",
+   "test": "tests/test_bang_bien_g3_dinh_chinh_20261228.py"
+  },
+  {
+   "ma": "DCKT-CHAN",
+   "chot": "[đính chính G3] khai sai một dòng thì không soạn bảng",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "    if kt[\"loi\"]:\n        return None, kt[\"loi\"]",
+   "moi": "    if False:\n        return None, kt[\"loi\"]",
+   "test": "tests/test_bang_bien_g3_dinh_chinh_20261228.py"
+  },
+  {
+   "ma": "DCKT-KHOP",
+   "chot": "[đính chính G3] chữ cũ không có trong phần chép thì báo lỗi",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "        if not noi:\n            loi.append(",
+   "moi": "        if False:\n            loi.append(",
+   "test": "tests/test_bang_bien_g3_dinh_chinh_20261228.py"
+  },
+  {
+   "ma": "DCKT-DU-O",
+   "chot": "[đính chính G3] mỗi dòng khai phải đủ ba ô",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "        if not (cu and nay and theo):",
+   "moi": "        if not cu:",
+   "test": "tests/test_bang_bien_g3_dinh_chinh_20261228.py"
+  },
+  {
+   "ma": "DCKT-LAP",
+   "chot": "[đính chính G3] kế thừa tiếp từ bản đã ghi chú không ghi lần hai",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "            if ghi_moi not in than[j]:",
+   "moi": "            if True:",
+   "test": "tests/test_bang_bien_g3_dinh_chinh_20261228.py"
+  },
+  {
+   "ma": "DCKT-TRUNG",
+   "chot": "[đính chính G3] chữ cũ nằm trong lời thay của dòng khác thì báo lỗi",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "            if than[j].count(cu) != goc[k][1][j].count(cu):",
+   "moi": "            if False:",
+   "test": "tests/test_bang_bien_g3_dinh_chinh_20261228.py"
+  },
+  {
+   "ma": "DCKT-O-THUA",
+   "chot": "[đính chính G3] dòng CSV nhiều ô hơn tiêu đề thì báo cách sửa, không chết giữa chừng",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "    except AttributeError:  # csv trả danh sách",
+   "moi": "    except KeyError:  # csv trả danh sách",
+   "test": "tests/test_bang_bien_g3_dinh_chinh_20261228.py"
+  },
+  {
+   "ma": "DCKT-DAU",
+   "chot": "[đính chính G3] sửa tệp khai sau khi soạn thì dấu nguồn đổi",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "    if (d / TEP_DINH_CHINH).is_file():  # chỉ tính khi có",
+   "moi": "    if False:  # chỉ tính khi có",
+   "test": "tests/test_bang_bien_g3_dinh_chinh_20261228.py"
+  },
+  {
+   "ma": "DCKT-DAU-V1",
+   "chot": "[đính chính G3] dấu nguồn kiểu cũ cũng đổi khi có tệp khai",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "    them = [d / TEP_DINH_CHINH] if (d / TEP_DINH_CHINH).is_file() else []",
+   "moi": "    them = []",
+   "test": "tests/test_bang_bien_g3_dinh_chinh_20261228.py"
+  },
+  {
+   "ma": "DCKT-LIET-KE",
+   "chot": "[đính chính G3] mọi chỗ đã thay được liệt kê kèm số mục ở đầu phần chép",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "        if kt[\"dinh_chinh\"]:\n            dl += [",
+   "moi": "        if False:\n            dl += [",
+   "test": "tests/test_bang_bien_g3_dinh_chinh_20261228.py"
+  },
+  {
+   "ma": "DCKT-GOI",
+   "chot": "[đính chính G3] gói trình PI nói đúng lý do không soạn lại được bảng",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "không soạn lại được bảng từ bộ biến máy: {'; '.join(ly_do)}",
+   "moi": "không soạn lại được bảng từ bộ biến máy",
+   "test": "tests/test_bang_bien_g3_dinh_chinh_20261228.py"
+  },
+  {
+   "ma": "DCKT-BON-COT",
+   "chot": "[kế thừa G3] trường mới khai thiếu một cột thì để «—», không đoán",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "    if any(not co.get(c) for c in COT_KE_THUA):\n        return {}, chu\n    return {c: co[c] for c in COT_KE_THUA}",
+   "moi": "    if not co:\n        return {}, chu\n    return {c: co.get(c) or \"x\" for c in COT_KE_THUA}",
+   "test": "tests/test_bang_bien_g3_dinh_chinh_20261228.py"
+  },
+  {
+   "ma": "DCKT-GHI-CHU",
+   "chot": "[kế thừa G3] cột «Ghi chú» không lặp lại bốn cột đã khai",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "str(row.get(\"Field Note\") or \"\").strip(), _bon_cot_khai(row)[1])",
+   "moi": "str(row.get(\"Field Note\") or \"\").strip(), str(row.get(\"Field Annotation\") or \"\").strip())",
+   "test": "tests/test_bang_bien_g3_dinh_chinh_20261228.py"
+  },
+  {
+   "ma": "DCKT-CONG-THUC",
+   "chot": "[bảng G3] trường chỉ có mặt trong công thức vẫn tính là đi vào biến tính",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "*re.findall(r\"\\w+\", str(r.get(\"cong_thuc\") or \"\").replace(\"{k}\", \"k\")))}",
+   "moi": "*())}",
+   "test": "tests/test_bang_bien_g3_dinh_chinh_20261228.py"
+  },
+  {
+   "ma": "DCKT-DANG-K",
+   "chot": "[bảng G3] trường của biểu mẫu lặp và ô đánh số nhận qua tên ô lặp của công thức",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "if {dang_k(t), dang_k(o1.get(t, t))} & nguon}",
+   "moi": "if {t} & nguon}",
+   "test": "tests/test_bang_bien_g3_dinh_chinh_20261228.py"
+  },
+  {
+   "ma": "DCKT-ROI",
+   "chot": "[bảng G3] trường không vào biến tính nào được nêu đích danh cho PI",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "        roi = [t for t in ngoai_ma_tran if t not in goc]",
+   "moi": "        roi = []",
+   "test": "tests/test_bang_bien_g3_dinh_chinh_20261228.py"
+  }
+ ]
+}
