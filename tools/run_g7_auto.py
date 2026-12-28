@@ -12884,7 +12884,7 @@ def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_va
     # 17/12/2026 (loại 11/23): nghiên cứu sinh thái — K18 Việt Nam DLCN, STROBE 2007 mục 20 (giới hạn nhân quả)
     for k, v in _khoi_sinh_thai_g7(meta).items():
         ra[k] += v
-    # 17/12/2026 (loại 13/23): thử nghiệm giai thừa 2 × 2 — CONSORT giai thừa 2023 mục 3a, 7a, 12a, 20
+    # 17/12/2026 (loại 13/23): thử nghiệm giai thừa 2 × 2 — CONSORT giai thừa 2023 mục 2a, 7a, 12a, 20
     for k, v in _khoi_giai_thua_g7(meta).items():
         ra[k] += v
     # 17/12/2026 (loại 12/23): liên quan di truyền — STREGA 2009 mục 8b, 12f, 12g + K18 Việt Nam DLCN

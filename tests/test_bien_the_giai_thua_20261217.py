@@ -423,7 +423,8 @@ def test_g7_khoi_consort_giai_thua_va_gioi_han_dien_giai():
 
     kh = G7._khoi_giai_thua_g7(_meta(KB_GT))
     pp, bl = "\n".join(kh["phuong_phap_3"]), "\n".join(kh["ban_luan_han_che"])
-    for muc in ("mục 3a", "mục 7a", "mục 12a"):
+    # 29/12/2026: lý do chọn thiết kế giai thừa là mục 2a của CONSORT giai thừa 2023 (mục 3a là mô tả loại thiết kế)
+    for muc in ("mục 2a", "mục 7a", "mục 12a"):
         assert muc in pp, muc
     # chép NGUYÊN VĂN mục G1 đã khoá — không tự viết lại thiết kế
     assert KB_GT["pi"]["G1"]["bien_the_thiet_ke"]["gia_dinh_tuong_tac"][:80] in pp

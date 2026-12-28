@@ -2872,6 +2872,17 @@
    "ban_song_song": {
     "ket_luan": "khong_thay"
    }
+  },
+  "34785096": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed",
+    "ban_song_song"
+   ],
+   "source": "pubmed",
+   "ban_song_song": {
+    "ket_luan": "khong_thay"
+   }
   }
  },
  "metadata": {
@@ -10990,6 +11001,22 @@
    "issue": "7",
    "pages": "e036418",
    "pmcid": "PMC7348648"
+  },
+  "34785096": {
+   "status": "resolved",
+   "title": "Sample sizes for saturation in qualitative research: A systematic review of empirical tests.",
+   "authors": "Hennink M, Kaiser BN",
+   "journal": "Social science & medicine (1982)",
+   "year": "2022",
+   "doi": "10.1016/j.socscimed.2021.114523",
+   "n_authors": 2,
+   "authors_6": [
+    "Hennink M",
+    "Kaiser BN"
+   ],
+   "journal_abbr": "Soc Sci Med",
+   "volume": "292",
+   "pages": "114523"
   }
  }
 }
