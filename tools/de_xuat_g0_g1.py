@@ -503,7 +503,8 @@ def dung_phieu(study: str, goc: Path, kq: Mapping[str, Any]) -> str:
                  f"đang ghi «{_ket_qua_comet(dx)}»; tra ra khác thì nói với Claude, đừng chốt. Lệnh chốt hỏi ngày tra."]
                 if can_comet(dx, meta) else []), ""]
     d += [muc("Chốt"), "", "Máy đã chấm thử bằng bộ chấm của cổng: " + ", ".join(
-        f"{c} đạt" for c in can) + " nếu mọi dữ kiện chỉ bác sĩ biết đều đúng. Bác sĩ tự chạy ở Terminal:", "",
+        f"{c} đạt" for c in can) + " nếu mọi dữ kiện chỉ bác sĩ biết đều đúng. "
+          "Bác sĩ chốt ngay trên bản đồ 3D bằng nút «Điền phiếu chốt», hoặc tự chạy ở Terminal:", "",
           "```bash", lenh_chot(study, goc), "```", "", CAN_KIEM, ""]
     return "\n".join(d)
 

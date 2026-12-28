@@ -99,6 +99,7 @@ class TestPhongVanG2HoiFirstSearchDateChoSRMA:
             "2",                    # hiệu lực -> "Không ghi hạn (xác nhận)"
             "2",                    # ICF -> "Được MIỄN ICF"
             "3",                    # kiểu tuyển mẫu -> NOT_APPLICABLE
+            "PROSPERO", "CRD42026000001", "2026-01-10",  # tổng quan cũng đăng ký đề cương (28/12/2026)
             "2026-01-15",           # g2_first_search_date (SR/MA — câu MỚI)
             "",                     # approval_scope (Enter để bỏ qua)
         ]
