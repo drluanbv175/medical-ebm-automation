@@ -1,0 +1,29 @@
+{
+ "ghi_chu": "Mảnh của PR bỏ thẻ HTML mà giữ dấu so sánh (28/12/2026): mẫu cũ «<[^>]+>» nuốt mọi chữ nằm giữa dấu nhỏ hơn và dấu lớn hơn kế sau, nên trang nhập liệu và tệp Excel mất luật ghi «< X» trong ghi chú của một ô kết quả.",
+ "dot_bien": [
+  {
+   "ma": "BTH-MAU-CU",
+   "chot": "[bỏ thẻ HTML] chữ giữa hai dấu so sánh không phải thẻ",
+   "tep": "tools/cau_noi_spss.py",
+   "cu": "    return THE_HTML_RE.sub(\"\", s or \"\").strip()",
+   "moi": "    return re.sub(r\"<[^>]+>\", \"\", s or \"\").strip()",
+   "test": "tests/test_bo_the_html_giu_dau_so_sanh_20261228.py"
+  },
+  {
+   "ma": "BTH-KHONG-BO",
+   "chot": "[bỏ thẻ HTML] thẻ thật vẫn phải bỏ",
+   "tep": "tools/cau_noi_spss.py",
+   "cu": "    return THE_HTML_RE.sub(\"\", s or \"\").strip()",
+   "moi": "    return (s or \"\").strip()",
+   "test": "tests/test_bo_the_html_giu_dau_so_sanh_20261228.py"
+  },
+  {
+   "ma": "BTH-KHUNG-BANG",
+   "chot": "[bỏ thẻ HTML] nhãn ở khung biểu bảng dùng chung một hàm",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    return re.sub(r\"\\s+\", \" \", CNS.bo_html(str(s or \"\"))).strip()",
+   "moi": "    return re.sub(r\"\\s+\", \" \", re.sub(r\"<[^>]+>\", \"\", str(s or \"\"))).strip()",
+   "test": "tests/test_bo_the_html_giu_dau_so_sanh_20261228.py"
+  }
+ ]
+}

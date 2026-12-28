@@ -130,8 +130,16 @@ def chuoi_spss(s: str, tran_dong: int = 100, *, gop_trang: bool = True) -> str:
     return " +\n    ".join("'" + d.replace("'", "''") + "'" for d in doan)
 
 
+#: Thẻ HTML thật của nhãn REDCap: «<» dính liền tên thẻ, thuộc tính nào cũng có dấu «=». 28/12/2026 — mẫu cũ «<[^>]+>»
+#: coi mọi chữ nằm giữa dấu nhỏ hơn và dấu lớn hơn kế sau là thẻ: ghi chú «dạng «< X»: ghi 0. Dạng «> X»: ghi X + 1»
+#: hiện trên trang nhập liệu và tệp Excel thành «dạng « X»: ghi X + 1»: mất luật đầu, luật sau đọc sai.
+THE_HTML_RE = re.compile(
+    r"""<!--.*?-->|</?[A-Za-z][\w:-]*(?:\s+[\w:-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'<>]+))*\s*/?>""", re.S)
+
+
 def bo_html(s: str) -> str:
-    return re.sub(r"<[^>]+>", "", s or "").strip()
+    """Bỏ thẻ HTML của nhãn, ghi chú; GIỮ dấu so sánh («< 3», «<30 và >300», «a<b và c>d»)."""
+    return THE_HTML_RE.sub("", s or "").strip()
 
 
 def dd_spss(p: Path | str) -> str:
