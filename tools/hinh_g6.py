@@ -15,7 +15,8 @@ CÙNG quần thể phân tích (dữ liệu khoá + biến phái sinh đã duy�
   kết cục liên tục × nhóm phân loại       → hộp theo nhóm; × phơi nhiễm liên tục → spline tuyến tính
   kết cục liên tục (phân tích chính)      → bốn đồ thị chẩn đoán hồi quy tuyến tính
   thời gian + biến cố                     → Kaplan–Meier (+ log(−log S) cho phân tích chính có nhóm)
-  tỷ lệ mô tả (ty_le)                     → cột tỷ lệ các chỉ số
+  tỷ lệ mô tả (ty_le)                     → cột tỷ lệ các chỉ số; các phân tích một tỷ lệ gộp lại thành biểu đồ
+                                            của từng mục tiêu và biểu đồ nhóm nhỏ, đúng khung của đề cương
   chẩn đoán mô hình logistic hai mức      → hiệu chuẩn trên chính mẫu phân tích
   đặc thù: chẩn đoán → ROC + phân bố + Fagan · dự báo → hiệu chuẩn + ROC + DCA · gộp → forest (+ phễu khi ≥ 10, bỏ
   từng nghiên cứu) · kinh tế → mặt phẳng CE + CEAC (CÙNG các lần lặp bootstrap, cùng hạt giống của G6)
@@ -1094,6 +1095,9 @@ def _ve_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Callable, 
 
         cot = list(ts["ty_le"])
         # 25/12/2026 (đọc bài thí điểm): sáu hình, mỗi hình MỘT cột cho một con số đã có đủ trong câu văn
+        if len(cot) == 1 and pt.get("trong_bieu_do_gop"):  # 28/12/2026: không lặp lại một cột đã có ở biểu đồ gộp
+            return [{"loai": "cot-ktc", "trang_thai": "KHONG_CAN",
+                     "ly_do": f"đã có trong biểu đồ «{pt['trong_bieu_do_gop']}»"}]
         if len(cot) == 1 and vai != "chinh":
             return [{"loai": "cot-ktc", "trang_thai": "KHONG_CAN",
                      "ly_do": "chỉ một tỷ lệ, câu văn đã nêu đủ tử số, mẫu số và khoảng tin cậy"}]
@@ -1584,6 +1588,95 @@ def _so_do_thiet_ke(d: Path, thu_muc: Path, ket: List[Dict[str, Any]], ngon_ngu:
         ket.append({**goc, "trang_thai": "LOI", "ly_do": f"{type(e).__name__}: {str(e)[:300]}"})
 
 
+def _so_ty_le(d: Path, x: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Số của một phân tích chỉ có MỘT tỷ lệ, chép từ tệp tóm tắt của lượt chạy: {"cot", "k", "n", "ty_le", "duoi",
+    "tren"} (tỷ lệ 0–1), hoặc `chi_dem` khi mẫu số dưới mức SAP định trước. Chưa có số ⇒ None."""
+    try:
+        tom = json.loads((Path(d) / f"{x.get('gate') or 'G6'}_analysis_summary.json").read_text(encoding="utf-8"))
+        r = tom["ty_le"][0] if len(tom["ty_le"]) == 1 else None
+    except (OSError, ValueError, KeyError, TypeError, IndexError):
+        return None
+    if not isinstance(r, dict) or not r.get("n") or r.get("so_su_kien") is None:
+        return None
+    ra = {"cot": str(r.get("cot")), "k": int(r["so_su_kien"]), "n": int(r["n"])}
+    ci = r.get("CI_95") or r.get("CI_95_wilson_doc_lap")  # cùng thứ tự ưu tiên với bảng kết quả
+    if r.get("chi_dem"):
+        return {**ra, "chi_dem": True}
+    if r.get("ty_le") is None or not isinstance(ci, (list, tuple)) or len(ci) != 2 or None in ci:
+        return None
+    return {**ra, "ty_le": float(r["ty_le"]), "duoi": float(ci[0]), "tren": float(ci[1])}
+
+
+def _bieu_do_ty_le_gop(study: str, d: Path, thu_muc: Path, chi_muc: Optional[Dict[str, Any]],
+                       ngon_ngu: str) -> Tuple[List[Dict[str, Any]], Dict[str, str]]:
+    """Biểu đồ GỘP các phân tích một tỷ lệ, đúng những biểu đồ mà chương dự kiến kết quả của đề cương đã hứa:
+    tỷ lệ các chỉ số chính của từng mục tiêu, và tỷ lệ kết cục chính theo nhóm nhỏ. Trả (danh sách hình, {mã phân tích:
+    tên biểu đồ đã mang nó}).
+
+    28/12/2026: mỗi nhóm nhỏ, mỗi chỉ số là một phân tích riêng chỉ có một tỷ lệ nên bước vẽ bỏ qua từng cái; đề cương
+    một đề tài cắt ngang hứa bốn biểu đồ mà lượt chạy chỉ ra một. Tên biểu đồ, nhãn và thứ tự lấy từ CÙNG khung của đề
+    cương (`khung_bieu_bang`), số chép từ bảng kết quả, không ước lượng lại."""
+    import bieu_do_mo_ta as MT  # noqa: PLC0415
+    import khung_bieu_bang as KBB  # noqa: PLC0415
+
+    theo_ma = {str(x.get("id")): x for x in (chi_muc or {}).get("phan_tich") or [] if isinstance(x, dict)}
+    so = {ma: r for ma, x in theo_ma.items() if x.get("trang_thai") == "DA_CHAY" and (r := _so_ty_le(d, x))}
+    if not so:
+        return [], {}
+    khung = [kh for m in KBB.dung_khung(KBB.nap_ngu_canh(Path(d), study)) for kh in m.khung if kh.loai == "bieu_do"]
+    ra: List[Dict[str, Any]] = []
+    trong: Dict[str, str] = {}
+
+    def _bo(loai: str, kh: Any, ly_do: str) -> None:
+        ra.append({"id": "G6", "loai": loai, "trang_thai": "KHONG_CAN", "ly_do": f"«{kh.ten}»: {ly_do}"})
+
+    def _ve(loai: str, kh: Any, ten: str, ve: Callable[[Path], Any], ma: Sequence[str], them: str = "") -> None:
+        try:
+            ve(thu_muc / ten)
+        except Exception as e:  # noqa: BLE001 — một hình lỗi không làm hỏng các hình khác
+            ra.append({"id": "G6", "loai": loai, "trang_thai": "LOI", "ly_do": f"{type(e).__name__}: {str(e)[:300]}"})
+            return
+        ra.append({"id": "G6", "loai": loai, "tep": f"{THU_MUC}/{ten}.png", "trang_thai": "DA_VE",
+                   "mo_ta": kh.ten + them, "phan_tich": list(ma)})
+        trong.update(dict.fromkeys(ma, kh.ten))
+
+    for i, kh in enumerate((k for k in khung if k.dac_ta.get("kieu") == "cot_ktc" and k.dac_ta.get("bien")), 1):
+        # một biến có thể nằm ở phân tích chính, phụ và nhiều phân tích độ nhạy: biểu đồ chỉ lấy hai vai đầu
+        cap = [(nhan, next((ma for ma, r in so.items() if r["cot"] == b and theo_ma[ma].get("vai") in ("chinh", "phu")),
+                           None)) for b, nhan in zip(kh.dac_ta["bien"], kh.dac_ta["nhan"])]
+        cap = [(nhan, ma) for nhan, ma in cap if ma]
+        co = [(nhan, ma) for nhan, ma in cap if not so[ma].get("chi_dem")]
+        dem = "; ".join(f"{nhan}: {so[ma]['k']}/{so[ma]['n']} người, chưa tính tỷ lệ vì mẫu số nhỏ"
+                        for nhan, ma in cap if so[ma].get("chi_dem"))
+        if len(co) < 2:
+            if len(cap) >= 2:
+                _bo("cot-ktc", kh, f"còn dưới hai tỷ lệ ({dem})")
+            continue
+        nhom = {nhan: {k: so[ma][k] for k in ("k", "n", "ty_le", "duoi", "tren")} for nhan, ma in co}
+        _ve("cot-ktc", kh, f"g6-ty-le-muc-tieu-{i}",
+            lambda dich, nhom=nhom: MT.ve_cot_ktc([], "chi_so", dich, ngon_ngu=ngon_ngu, nhom_san=nhom, ktc="wilson",
+                                                  muc="1", nhan_bien="Tỷ lệ" if ngon_ngu == "vi" else "Proportion"),
+            [ma for _nhan, ma in co], f". {dem}" if dem else "")
+    for kh in khung:
+        if not (kh.dac_ta.get("ma") and kh.dac_ta.get("phan_tram")):
+            continue
+        cap = [(nhan, ma) for nhan, ma in zip(kh.dac_ta["nhan_du"], kh.dac_ta["ma"]) if ma in so]
+        if len(cap) < 2:
+            continue
+        cot = {so[ma]["cot"] for _nhan, ma in cap}
+        chinh = next((ma for ma, r in so.items() if theo_ma[ma].get("vai") == "chinh" and {r["cot"]} == cot), None)
+        if all(so[ma].get("chi_dem") for _nhan, ma in cap):
+            _bo("nhom-nho", kh, "mọi nhóm đều dưới mức mẫu số định trước")
+            continue
+        _ve("nhom-nho", kh, "g6-ty-le-nhom-nho",
+            lambda dich, cap=cap, chinh=chinh: MT.ve_ty_le_nhom(
+                [{"nhan": nhan, **so[ma]} for nhan, ma in cap], dich,
+                chung={"nhan": "Chung" if ngon_ngu == "vi" else "Overall", **so[chinh]} if chinh else None,
+                ngon_ngu=ngon_ngu),
+            [ma for _nhan, ma in cap])
+    return ra, trong
+
+
 def _meta_de_tai(d: Path) -> Dict[str, Any]:
     try:
         meta = json.loads((Path(d) / "study_meta.json").read_text(encoding="utf-8"))
@@ -1619,6 +1712,12 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
     thu_muc = Path(d) / THU_MUC
     thu_muc.mkdir(parents=True, exist_ok=True)
     ket: List[Dict[str, Any]] = []
+    trong_gop: Dict[str, str] = {}
+    try:
+        ket, trong_gop = _bieu_do_ty_le_gop(study, Path(d), thu_muc, chi_muc, ngon_ngu)
+    except Exception as e:  # noqa: BLE001 — khung đề cương hỏng thì từng phân tích vẫn có hình của nó
+        ket.append({"id": "G6", "loai": "cot-ktc", "trang_thai": "LOI",
+                    "ly_do": f"biểu đồ gộp các tỷ lệ — {type(e).__name__}: {str(e)[:300]}"})
     cong: Dict[str, str] = {}       # đầu vào của đường cong đã vẽ → phân tích đã vẽ nó
     for pt in phan_tich:
         if pt.get("chua_tu_dong"):
@@ -1626,8 +1725,9 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
         dau_vao = _dau_vao_duong_cong(pt.get("tham_so") or {})
         da_ve = cong.get(dau_vao) if pt.get("vai") != "chinh" else None     # phân tích chính luôn có hình của nó
         try:
-            for h in hinh_cua_phan_tich(study, {**pt, "duong_cong_da_ve": da_ve}, thu_muc, nap, ngon_ngu, thiet_ke,
-                                        tu_doi_chung):
+            for h in hinh_cua_phan_tich(study, {**pt, "duong_cong_da_ve": da_ve,
+                                                "trong_bieu_do_gop": trong_gop.get(str(pt["id"]))}, thu_muc, nap,
+                                        ngon_ngu, thiet_ke, tu_doi_chung):
                 if pt.get("mo_ta") and h.get("mo_ta"):  # chú thích nói rõ hình thuộc phân tích SAP nào
                     h = {**h, "mo_ta": f"{pt['mo_ta']} — {h['mo_ta']}"}
                 ket.append({"id": pt["id"], "vai": pt.get("vai"), "trang_thai": "DA_VE", **h})

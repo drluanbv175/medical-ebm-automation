@@ -130,6 +130,49 @@ def chuoi_spss(s: str, tran_dong: int = 100, *, gop_trang: bool = True) -> str:
     return " +\n    ".join("'" + d.replace("'", "''") + "'" for d in doan)
 
 
+#: dòng cú pháp dài hơn mức này thì ngắt. Đo SPSS 31 ngày 28/12/2026: một dòng 1.024 ký tự chạy đúng, 2.047 ký tự bị cắt
+#: đuôi và SPSS báo «syntax is incomplete»; cùng lệnh đó ngắt thành nhiều dòng ngắn thì chạy đúng
+DONG_SPSS_TOI_DA, DONG_SPSS_NGAT = 1000, 200
+#: Đo 28/12/2026 trên SPSS 31: một lệnh CROSSTABS nhận tối đa 200 biến kể cả biến nhóm (199 biến × nhóm chạy, 200 thì
+#: «Serious error» và mất cả lượt). Bảng rộng của đề tài có biểu mẫu lặp có hơn 300 cột. MEANS với 400 biến vẫn chạy.
+CROSSTABS_TOI_DA = 150
+_TU_CU_PHAP = re.compile(r"""(?:'[^']*'|"[^"]*"|[^\s'"])+""")
+
+
+def ngat_dong_dai(cu_phap: str) -> str:
+    """Ngắt mỗi dòng dài hơn `DONG_SPSS_TOI_DA` ở khoảng trắng nằm ngoài nháy, dòng nối thụt vào hai dấu cách.
+
+    28/12/2026: đề tài có biểu mẫu lặp xoay rộng sinh lệnh xoá gần 800 biến tạm trên MỘT dòng 9.485 ký tự, nên mọi phân
+    tích dùng biến đọc cả nhóm đều không kiểm chéo được bằng SPSS. Không ngắt ngay sau dấu chấm (SPSS coi dấu chấm cuối
+    dòng là hết lệnh) và không ngắt trước dấu sao (đầu dòng thành chú thích). Khối BEGIN DATA, BEGIN PROGRAM và dòng
+    không tách được trọn chữ thì giữ nguyên."""
+    ra: list[str] = []
+    khoi = ""
+    for dong in cu_phap.split("\n"):
+        dau = dong.strip().upper()
+        if khoi or len(dong) <= DONG_SPSS_TOI_DA:
+            ra.append(dong)
+            if khoi and dau.startswith(f"END {khoi}"):
+                khoi = ""
+            elif not khoi and (m := re.match(r"BEGIN (DATA|PROGRAM)\b", dau)):
+                khoi = m[1]
+            continue
+        tu = _TU_CU_PHAP.findall(dong)
+        if re.sub(r"\s", "", "".join(tu)) != re.sub(r"\s", "", dong):
+            ra.append(dong)
+            continue
+        thut = dong[: len(dong) - len(dong.lstrip())]
+        nay = thut + tu[0]
+        for x in tu[1:]:
+            if len(nay) + 1 + len(x) > DONG_SPSS_NGAT and not nay.endswith(".") and not x.startswith("*"):
+                ra.append(nay)
+                nay = f"{thut}  {x}"
+            else:
+                nay += f" {x}"
+        ra.append(nay)
+    return "\n".join(ra)
+
+
 #: Thẻ HTML thật của nhãn REDCap: «<» dính liền tên thẻ, thuộc tính nào cũng có dấu «=». 28/12/2026 — mẫu cũ «<[^>]+>»
 #: coi mọi chữ nằm giữa dấu nhỏ hơn và dấu lớn hơn kế sau là thẻ: ghi chú «dạng «< X»: ghi 0. Dạng «> X»: ghi X + 1»
 #: hiện trên trang nhập liệu và tệp Excel thành «dạng « X»: ghi X + 1»: mất luật đầu, luật sau đọc sai.
@@ -515,6 +558,32 @@ def doc_tu_dien(p: Path) -> dict[str, dict]:
             ten = (r.get(cot["ten"]) or "").strip()
             if ten:
                 ra[ten] = {k: (r.get(c) or "").strip() if c else "" for k, c in cot.items()}
+    return ra
+
+
+def them_cot_rong(td: dict[str, dict], td_p: Path) -> dict[str, dict]:
+    """Từ điển kèm một mục cho từng CỘT RỘNG của biểu mẫu lặp khai ở `_nhom-lap.csv` cạnh từ điển.
+
+    28/12/2026 (diễn tập trọn 64 phân tích của một đề tài có biểu mẫu lặp): từ điển khai `creat_gt`, bộ dữ liệu khoá là
+    bảng rộng sau xoay (`creat_1_gt` … `creat_100_gt`). Bộ làm sạch, bộ khoá và cổng G5 hiểu quan hệ này từ 22/12/2026;
+    cầu nối R thì từ chối cả bộ («380 cột không có trong từ điển»), cầu nối SPSS lấy tên cột làm nhãn và không thấy dấu
+    định danh của trường gốc. Cột rộng mang đúng kiểu, lựa chọn, khoảng hợp lệ, dấu định danh của trường gốc, nhãn thêm
+    «lần k». Danh sách cột rộng lấy từ `clean_research_dataset._mo_rong_nhom_lap`, nơi duy nhất mở rộng nhóm lặp."""
+    import clean_research_dataset as CRD  # noqa: PLC0415 — chỉ đề tài có biểu mẫu lặp mới cần
+
+    if not Path(td_p).with_name(CRD.TEP_NHOM_LAP).is_file():
+        return td
+    luat = CRD._load_dictionary(Path(td_p))
+    if luat.get("blocker"):
+        raise TuChoi(f"{CRD.TEP_NHOM_LAP}: {luat['blocker']}")
+    ra = dict(td)
+    for r in luat["variables"]:
+        if not r.get("o_lap"):
+            continue
+        goc, ten = (re.sub(r"___[^_].*$", "", r[k]) for k in ("truong_dai", "name"))  # checkbox: <trường>___<mã>
+        if goc in td and ten not in ra:  # «Tên SPSS» của trường gốc không chép: mọi lần sẽ mang cùng một tên
+            ra[ten] = {**td[goc], "ten": ten, "chu_thich": "",
+                       "nhan": f"{td[goc]['nhan'] or goc} (lần {r['o_lap'][1]})"}
     return ra
 
 
@@ -1094,7 +1163,7 @@ def cu_phap_nhan_bien(csv_p: Path, sav_p: Path, ke: list[dict], *, ghi_chu: list
     luu = f"SAVE OUTFILE={dd_spss(sav_p)} /COMPRESSED"
     luu += f"\n  /DROP={goi_ds(bo)}." if bo else "."
     dong += ["EXECUTE.", luu, ""]
-    return "\n".join(dong)
+    return ngat_dong_dai("\n".join(dong))
 
 
 # ───────────────────────────── khứ hồi từng ô (E3) + kiểm từ điển .sav (E2) ─────────────────────────────
@@ -1967,7 +2036,7 @@ def lenh_xuat_sav(args) -> int:
     if not td_p.exists():
         raise KhongDoDuoc(f"không thấy từ điển G5: {td_p}")
     mt_p = Path(args.ma_thieu).expanduser() if args.ma_thieu else d / "_ma-thieu-theo-bien.csv"
-    td, mt = doc_tu_dien(td_p), doc_ma_thieu(mt_p)
+    td, mt = them_cot_rong(doc_tu_dien(td_p), td_p), doc_ma_thieu(mt_p)
     tieu_de, tk, n = quet_csv(csv_p)
     _, hang_csv = doc_hang_csv(csv_p)
     nhieu_dong = [
@@ -2393,9 +2462,11 @@ def cu_phap_phan_tich(
         m = bien[dt["outcome"]].get("muc")
         loai = "binary" if (m is not None and len(m) == 2) else "continuous"
     muc_g = bien[dt["group"]].get("muc") if g else None
-    # Cùng luật với run_stats_analysis.py: kết cục THỨ TỰ + phơi nhiễm > 10 giá trị ⇒ phơi nhiễm LIÊN TỤC (C1a: thời
-    # gian chờ) — không có Bảng 1 phân nhóm, không có so sánh thô 2 nhóm.
-    phoi_lien_tuc = bool(g) and loai == "ordinal" and (muc_g is None or len(muc_g) > 10)
+    # Cùng luật với run_stats_analysis.phoi_nhiem_khong_chia_cot: phơi nhiễm > 10 giá trị ⇒ LIÊN TỤC (C1a: thời gian
+    # chờ) — không có Bảng 1 phân nhóm, không có so sánh thô 2 nhóm. 28/12/2026: mọi loại kết cục, không riêng thứ bậc.
+    nhom_phan_loai = dt.get("kieu_nhom") == "phan_loai" or bool(dt.get("cox_nhieu_nhanh"))
+    phoi_lien_tuc = bool(g) and (muc_g is None or len(muc_g) > 10) and (
+        loai == "ordinal" or (bool(y or (t and e)) and bool(so.get(g)) and not nhom_phan_loai))
     dong = [
         _chu_thich("Sinh bởi tools/cau_noi_spss.py cu-phap — khớp đặc tả G6 (run_stats_analysis.py). Cần bác sĩ kiểm."),
         "SET OLANG=ENGLISH TVARS=NAMES TNUMBERS=VALUES.",
@@ -2450,8 +2521,9 @@ def cu_phap_phan_tich(
         lenh = []
         if lt:
             lenh.append(f"MEANS TABLES={goi_ds(lt)}\n    BY {g} /CELLS=MEAN STDDEV COUNT.")
-        if pl:
-            lenh.append(f"CROSSTABS /TABLES={goi_ds(pl)}\n    BY {g} /CELLS=COUNT COLUMN /STATISTICS=CHISQ.")
+        for i in range(0, len(pl), CROSSTABS_TOI_DA):
+            lenh.append(f"CROSSTABS /TABLES={goi_ds(pl[i:i + CROSSTABS_TOI_DA])}\n    BY {g} /CELLS=COUNT COLUMN "
+                        "/STATISTICS=CHISQ.")
         if lenh:
             khoi("bang1", lenh)
     # Kết cục chính — Poisson (F2) so thô như NHỊ PHÂN, đúng như Python (compare_primary_outcome «binary»)
@@ -2585,7 +2657,7 @@ def cu_phap_phan_tich(
     if dt.get("ty_le"):
         dong += _cu_phap_ty_le(dt, ten, so, cum, thu_muc_kq)
     dong += ["OMSEND TAG='ebm_spv'.", ""]
-    return "\n".join(dong), canh_bao, phu
+    return ngat_dong_dai("\n".join(dong)), canh_bao, phu
 
 
 #: Biến tạm của khối Bảng 1b (tiền tố ebm_ — .sav có biến trùng tên thì từ chối, như khối bổ sung).
@@ -3524,6 +3596,11 @@ def doi_chieu_ty_le(tom: dict, kq: dict) -> list[dict]:
         if not s:
             ra.append(_khong_so(f"Tỷ lệ — {cot}", "SPSS không có cột này", py={"uoc_luong": x.get("ty_le")}))
             continue
+        if x.get("chi_dem"):  # 28/12/2026: mẫu số dưới mức SAP ⇒ Python chỉ báo n/N ⇒ so số đếm, như cầu nối R
+            ra.append(_dong_tat_dinh(f"Số đếm (mẫu số dưới mức SAP, không báo tỷ lệ) — {cot}",
+                                     {"uoc_luong": x.get("so_su_kien")}, {"uoc_luong": s.get("so_su_kien")}, 0,
+                                     x.get("n"), s.get("n")))  # fmt: skip
+            continue
         ra.append(_dong_tat_dinh(f"Tỷ lệ + KTC Wilson độc lập — {cot}",
                                  {"uoc_luong": x.get("ty_le"), "ci": x.get("CI_95_wilson_doc_lap")},
                                  {"uoc_luong": s.get("ty_le"), "ci": s.get("ci_doc_lap")}, DUNG_SAI_TY_LE,
@@ -4236,7 +4313,7 @@ def cu_phap_bo_sung(
 
     if not dong or not any(x.startswith("OMSEND") for x in dong):
         return "", canh_bao, phu
-    return "\n".join(dau + dong + ["OMSEND TAG='ebm_spv_bs'.", ""]), canh_bao, phu
+    return ngat_dong_dai("\n".join(dau + dong + ["OMSEND TAG='ebm_spv_bs'.", ""])), canh_bao, phu
 
 
 def doc_ket_qua_bo_sung(thu_muc_kq: Path, dt: dict, man: dict) -> dict:

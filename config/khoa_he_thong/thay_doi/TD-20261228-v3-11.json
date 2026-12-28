@@ -1,0 +1,44 @@
+{
+ "ma": "TD-20261228-v3-11",
+ "phien_ban": 3,
+ "luc": "2026-12-28T07:53:53Z",
+ "ly_do": "Chạy thử trọn kế hoạch phân tích của một đề tài cắt ngang có biểu mẫu lặp trên phiếu giả ngày 28/12/2026 lộ tám lỗi công cụ ở bước phân tích và kiểm chéo: biểu đồ gộp các tỷ lệ mà đề cương hứa không tự ra; phần nối R và SPSS không hiểu bảng rộng của biểu mẫu lặp; bảng đặc điểm chia cột theo biến là con số; SPSS từ chối dòng lệnh quá dài và bảng quá 200 biến. Không lỗi nào làm sai ước lượng",
+ "tep": [
+  "tools/hinh_g6.py",
+  "tools/khung_bieu_bang.py",
+  "tools/bieu_do_mo_ta.py",
+  "tools/cau_noi_spss.py",
+  "tools/cau_noi_r.py",
+  "tools/bien_phai_sinh.py",
+  "tools/chay_sap_g6.py",
+  "tools/run_stats_analysis.py",
+  "tests/test_bieu_do_ty_le_gop_20261228.py",
+  "tests/test_cau_noi_bang_rong_20261228.py",
+  "tests/test_cau_noi_r_ty_le_20261122.py",
+  "config/dot_bien/bieu-do-gop-va-bang-rong-20261228.json",
+  "config/dot_bien_thoi_gian.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "2915a737c1be330a7674ea259da2691d03c966d8"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "1ec4fce7c086d53e737fc4892656a4f208178863"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "e48c7127d25f7d6d1b5c88ea1dbe64ab1a82bcf9"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "b091756e8dafe9a49e769f2cfc84b9054444ea60"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
