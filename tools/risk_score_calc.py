@@ -880,24 +880,36 @@ def gold_abe(moderate_exacerbations_12m: int, hospitalized_exacerbations_12m: in
 def kdigo_stage(egfr: float, acr_mg_g: float | None = None) -> Dict:
     """Phân giai đoạn KDIGO từ eGFR ĐÃ CÓ (mL/phút/1,73m²) và albumin niệu ACR (mg/g) — KHÔNG tính eGFR (sổ dặn dùng
     công cụ đã thẩm định cho phương trình CKD-EPI 2021). G1 ≥90 · G2 60–89 · G3a 45–59 · G3b 30–44 · G4 15–29 · G5 <15;
-    A1 <30 · A2 30–300 · A3 >300. G3b–G5 hoặc A3 ⇒ cân nhắc chuyên khoa thận + rà liều thuốc theo eGFR.
-    Ô màu nguy cơ (heat map) KHÔNG trả — sổ chưa ghi bảng ô. Nguồn: Inker LA, NEJM 2021 (PMID 34554658); KDIGO 2024."""
+    A1 <30 · A2 30–300 · A3 >300. Nhắc CHUYỂN chuyên khoa thận khi eGFR <30 hoặc ACR >700; ACR ≥300 thì chuyển khi
+    kèm đái máu; G3b thì rà liều thuốc và tính nguy cơ suy thận 5 năm (KDIGO 2024 điểm thực hành 5.1.1, Hình 48; thẻ
+    EVID-2026-5513). Ô màu nguy cơ (heat map) KHÔNG trả — sổ chưa ghi bảng ô. Nguồn: Inker LA, NEJM 2021
+    (PMID 34554658); KDIGO 2024 (PMID 38490803)."""
     e = _so_trong_mien("egfr", egfr, 0, 250)
     g = ("G1" if e >= 90 else "G2" if e >= 60 else "G3a" if e >= 45 else "G3b" if e >= 30
          else "G4" if e >= 15 else "G5")
-    a = None
+    a, canh_bao = None, []
+    if e < 30:
+        canh_bao.append("eGFR dưới 30: CHUYỂN chuyên khoa thận; rà hiệu chỉnh liều thuốc theo eGFR.")
+    elif g == "G3b":
+        canh_bao.append("G3b: rà hiệu chỉnh liều thuốc theo eGFR; tính nguy cơ suy thận 5 năm, trên 3–5% thì chuyển.")
     if acr_mg_g is not None:
         acr = _so_trong_mien("acr_mg_g", acr_mg_g, 0, 50000)
         a = "A1" if acr < 30 else "A2" if acr <= 300 else "A3"
-    canh_bao = []
-    if g in ("G3b", "G4", "G5") or a == "A3":
-        canh_bao.append("G3b–G5 hoặc A3: chuyển/nhắc chuyên khoa thận tùy bối cảnh; "
-                        "rà hiệu chỉnh liều thuốc theo eGFR.")
+        if acr > 700:
+            canh_bao.append("ACR trên 700 mg/g: CHUYỂN chuyên khoa thận.")
+        elif acr >= 300:
+            canh_bao.append("ACR từ 300 mg/g: chuyển khi kèm đái máu kéo dài; không kèm thì tính nguy cơ suy thận "
+                            "5 năm, trên 3–5% thì chuyển.")
     return {"g_stage": g, "a_stage": a, "category": f"{g}{' ' + a if a else ''}", "alerts": canh_bao,
             "components": {"egfr": e, "acr_mg_g": acr_mg_g},
             "notes": ["eGFR phải lấy từ công cụ/phòng xét nghiệm đã thẩm định (CKD-EPI 2021); "
-                      "ô màu nguy cơ tra bảng KDIGO 2024."],
-            "source": "Inker LA et al. N Engl J Med. 2021;385:1737-1749 (PMID 34554658); KDIGO 2024 CKD."}
+                      "ô màu nguy cơ tra bảng KDIGO 2024.",
+                      "Máy không tính được, bác sĩ tự xét thêm tiêu chí chuyển: eGFR giảm kéo dài trên 20% (trên 30% "
+                      "sau khi bắt đầu thuốc tác động huyết động thận), nguy cơ suy thận 5 năm trên 3–5%, đái máu kéo "
+                      "dài, albumin niệu tăng gấp đôi, kali bất thường kéo dài, huyết áp không hạ dù từ 4 thuốc, nghi "
+                      "bệnh di truyền hoặc không rõ nguyên nhân."],
+            "source": "Inker LA et al. N Engl J Med. 2021;385:1737-1749 (PMID 34554658); KDIGO 2024 CKD "
+                      "(PMID 38490803), điểm thực hành 5.1.1 và Hình 48; thẻ EVID-2026-5513."}
 
 
 # ── Sổ bao phủ: MỌI thang verified phải nằm ở ĐÚNG MỘT trong hai bảng dưới (test chốt) ─────────────

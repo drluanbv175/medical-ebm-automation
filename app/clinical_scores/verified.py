@@ -402,12 +402,15 @@ VERIFIED_SCORES: List[Dict] = [
                               "KHÔNG tự nhập hệ số tay – dùng công cụ/thư viện đã thẩm định.",
         "interpretation": "Giai đoạn G: G1 ≥90, G2 60–89, G3a 45–59, G3b 30–44, G4 15–29, G5 <15 "
                           "(mL/phút/1.73m²). Albumin niệu A1 <30, A2 30–300, A3 >300 mg/g.",
-        "action_thresholds": "G3b–G5 hoặc A3: chuyển/nhắc chuyên khoa thận tùy bối cảnh; "
-                             "rà soát hiệu chỉnh liều thuốc theo eGFR.",
+        "action_thresholds": "Chuyển chuyên khoa thận khi có MỘT trong các điều sau: eGFR <30; ACR ≥300 mg/g kèm đái máu kéo "
+                             "dài; ACR >700 mg/g; eGFR giảm kéo dài >20% (>30% sau khi bắt đầu thuốc tác động huyết động "
+                             "thận); nguy cơ suy thận 5 năm >3–5%. G3b chưa đủ tiêu chí ấy: rà liều thuốc theo eGFR và tính "
+                             "nguy cơ 5 năm.",
         "clinical_action": "Kết hợp eGFR + albumin niệu để định vị ô nguy cơ KDIGO (xem kdigo_grid).",
         "limitations": "eGFR ước tính kém chính xác ở khối cơ bất thường/cấp tính.",
         "source": "Inker LA, et al. N Engl J Med 2021;385:1737-1749.",
-        "guideline_reference": "KDIGO 2024 CKD.",
+        "guideline_reference": "KDIGO 2024 CKD (PMID 38490803): điểm thực hành 5.1.1 và Hình 48 cho ngưỡng chuyển chuyên "
+                               "khoa thận. Thẻ EVID-2026-5513.",
     },
     {
         "score_id": "kdigo_grid",

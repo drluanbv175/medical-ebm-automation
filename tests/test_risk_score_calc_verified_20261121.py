@@ -209,8 +209,10 @@ def test_kdigo_g(e, g):
 
 def test_kdigo_a_va_canh_bao():
     assert [RS.kdigo_stage(70, a)["a_stage"] for a in (29.9, 30, 300, 300.1)] == ["A1", "A2", "A2", "A3"]
+    # Ngưỡng chuyển theo KDIGO 2024 (thẻ EVID-2026-5513); đủ ca biên ở test_thang_diem_khop_the
     assert not RS.kdigo_stage(50, 100)["alerts"], "G3a A2 không vào ngưỡng chuyên khoa của sổ"
-    assert RS.kdigo_stage(40, 10)["alerts"] and RS.kdigo_stage(70, 400)["alerts"]
+    assert "5 năm" in RS.kdigo_stage(40, 10)["alerts"][0], "G3b chưa chuyển ngay: tính nguy cơ 5 năm"
+    assert "đái máu" in RS.kdigo_stage(70, 400)["alerts"][0], "A3 chuyển khi kèm đái máu"
 
 
 def test_cli_json_mot_lenh():

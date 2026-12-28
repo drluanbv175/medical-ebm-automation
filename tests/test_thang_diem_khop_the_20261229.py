@@ -92,3 +92,30 @@ def test_so_nguy_co_tim_mach_theo_prevent_2026():
         assert cu not in chu, f"sổ ascvd_pce còn ngưỡng cũ của PCE «{cu}»"
     assert "chưa được mandate" not in s["limitations"], "ACC/AHA 2026 đã dùng PREVENT thay PCE"
     assert "41824590" in s["source"] + s["guideline_reference"]
+
+
+# ── Chuyển chuyên khoa thận (KDIGO 2024 điểm thực hành 5.1.1, Hình 48; thẻ EVID-2026-5513) ─────────
+@pytest.mark.parametrize("egfr,acr,chuyen", [
+    (29.9, None, True), (29.9, 10, True), (10, 10, True), (30, None, False), (44.9, 10, False), (40, 10, False),
+    (70, 700, False), (70, 700.1, True), (70, 300, False), (50, 100, False), (95, 5, False),
+])
+def test_kdigo_chi_nhac_chuyen_khi_du_tieu_chi(egfr, acr, chuyen):
+    c = RS.kdigo_stage(egfr, acr)["alerts"]
+    assert any("CHUYỂN chuyên khoa thận" in x for x in c) is chuyen
+
+
+def test_kdigo_vung_can_them_du_kien_van_co_canh_bao():
+    g3b = " ".join(RS.kdigo_stage(40, 10)["alerts"])
+    assert "liều thuốc" in g3b and "5 năm" in g3b, "G3b: rà liều thuốc, tính nguy cơ suy thận 5 năm"
+    for acr in (300, 400, 700):
+        assert "đái máu" in " ".join(RS.kdigo_stage(70, acr)["alerts"]), f"ACR {acr}: chuyển khi kèm đái máu"
+    assert not RS.kdigo_stage(70, 299.9)["alerts"] and not RS.kdigo_stage(50, 100)["alerts"]
+    ghi = " ".join(RS.kdigo_stage(95, 5)["notes"])
+    assert "20%" in ghi and "30%" in ghi and "3–5%" in ghi, "tiêu chí máy không tính được phải nhắc trong ghi chú"
+
+
+def test_so_kdigo_noi_cung_nguong_chuyen():
+    chu = SO["ckd_epi"]["action_thresholds"]
+    for manh in ("eGFR <30", "≥300 mg/g kèm đái máu", ">700 mg/g", ">20%", ">3–5%"):
+        assert manh in chu, f"sổ ckd_epi thiếu «{manh}»"
+    assert "G3b–G5 hoặc A3" not in chu
