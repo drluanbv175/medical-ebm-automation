@@ -57,7 +57,7 @@ CORE_SCORES: List[Dict] = [
            "Nghi PE nguy cơ thấp", "Loại trừ PE không cần D-dimer"),
     _score("curb65", "CURB-65", "Hô hấp",
            "Viêm phổi cộng đồng", "Phân tầng mức độ nặng/nơi điều trị"),
-    _score("gold_abe", "GOLD ABE/ABCD", "Hô hấp",
+    _score("gold_abe", "GOLD ABE", "Hô hấp",
            "COPD", "Phân nhóm để định hướng điều trị"),
     _score("gina_assessment", "GINA Assessment of control", "Hô hấp",
            "Hen", "Đánh giá kiểm soát hen"),

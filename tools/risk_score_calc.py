@@ -837,34 +837,44 @@ def timi_ua_nstemi(age_ge_65: int, ge_3_cad_risk_factors: int, known_cad_ge_50: 
 
 def gold_abe(moderate_exacerbations_12m: int, hospitalized_exacerbations_12m: int,
              mmrc: int | None = None, cat: int | None = None) -> Dict:
-    """GOLD ABE (2023+, sổ ghi GOLD 2025): E = ≥2 đợt cấp vừa HOẶC ≥1 đợt nhập viện (bất kể triệu chứng);
-    còn lại A (mMRC 0–1 / CAT <10) hoặc B (mMRC ≥2 / CAT ≥10). Cần ít nhất một trong mMRC/CAT. Hai thước đo cho
-    hai nhóm KHÁC NHAU ⇒ KHÔNG tự chọn (trả nhóm None, ghi lệch) — bác sĩ quyết. Chỉ cho bệnh nhân COPD đã xác định
-    bằng hô hấp ký; phục vụ điều trị KHỞI ĐẦU. Nguồn: GOLD Report 2025."""
+    """Nhóm A, B, E theo GOLD Report 2027 v1.1 (Hình 2.14, 3.8) và thẻ đã duyệt EVID-2026-0080, EVID-2026-0081.
+    E = từ MỘT đợt cấp trung bình hoặc nặng trong 12 tháng, bất kể triệu chứng (GOLD 2026 hạ ngưỡng, bản 2027 giữ).
+    Không có đợt nào: A khi mMRC 0–1 và CAAT <10; B khi mMRC ≥2 hoặc CAAT ≥10. Cần ít nhất một trong hai thang.
+    Đợt trung bình = phải dùng corticoid toàn thân hoặc kháng sinh; đợt nặng = phải cấp cứu hoặc nhập viện
+    (`hospitalized_exacerbations_12m` đếm MỌI đợt nặng). `cat` là điểm CAT, GOLD 2027 gọi là CAAT. Hai thang lệch
+    nhau ⇒ xếp B vì thẻ ghi «hoặc», kèm ghi chú để bác sĩ xem lại. Chỉ cho COPD đã xác định bằng hô hấp ký, chọn thuốc
+    KHỞI ĐẦU ở người chưa dùng thuốc duy trì."""
     mod = _muc_0_n("moderate_exacerbations_12m", moderate_exacerbations_12m, 50)
-    hosp = _muc_0_n("hospitalized_exacerbations_12m", hospitalized_exacerbations_12m, 50)
+    nang = _muc_0_n("hospitalized_exacerbations_12m", hospitalized_exacerbations_12m, 50)
     if mmrc is None and cat is None:
-        raise RiskScoreError("Cần mMRC hoặc CAT để phân nhóm A/B.")
-    trieu_chung = {}
+        raise RiskScoreError("Cần mMRC hoặc CAAT (tên cũ: CAT) để phân nhóm A/B.")
+    nhieu_trieu_chung = []
     if mmrc is not None:
-        trieu_chung["mmrc_nhieu"] = _muc_0_n("mmrc", mmrc, 4) >= 2
+        nhieu_trieu_chung.append(_muc_0_n("mmrc", mmrc, 4) >= 2)
     if cat is not None:
-        trieu_chung["cat_nhieu"] = _muc_0_n("cat", cat, 40) >= 10
+        nhieu_trieu_chung.append(_muc_0_n("cat", cat, 40) >= 10)
     ghi_chu = []
-    if mod >= 2 or hosp >= 1:
+    if mod >= 1 or nang >= 1:
         nhom = "E"
-    elif len(set(trieu_chung.values())) > 1:
-        nhom = None
-        ghi_chu.append("mMRC và CAT cho hai nhóm khác nhau (A vs B) — công cụ không tự chọn; bác sĩ quyết.")
     else:
-        nhom = "B" if next(iter(trieu_chung.values())) else "A"
-    dieu_tri = {"A": "1 thuốc giãn phế quản", "B": "LABA+LAMA",
-                "E": "LABA+LAMA; có thể bắt đầu bộ ba LABA+LAMA+ICS ngay nếu eosinophil ≥300 (GOLD 2025)"}
-    return {"group": nhom, "category": (f"nhóm {nhom} — khởi đầu: {dieu_tri[nhom]}" if nhom else "chưa phân được A/B"),
-            "components": {"moderate_exacerbations_12m": mod, "hospitalized_exacerbations_12m": hosp,
+        nhom = "B" if any(nhieu_trieu_chung) else "A"
+        if any(nhieu_trieu_chung) and not all(nhieu_trieu_chung):
+            ghi_chu.append("mMRC và CAAT: hai thang lệch nhau. Xếp B vì một thang đạt ngưỡng là đủ "
+                           "(thẻ EVID-2026-0080); bác sĩ hỏi lại triệu chứng.")
+    dieu_tri = {"A": "một LAMA (không có thì thuốc giãn phế quản tác dụng ngắn)", "B": "LABA+LAMA",
+                "E": "LABA+LAMA; cân nhắc bộ ba LABA+LAMA+ICS ngay khi bạch cầu ái toan ≥300/µL"}
+    ghi_chu += [
+        "Đợt trung bình: phải dùng corticoid toàn thân hoặc kháng sinh. Đợt nặng: phải cấp cứu hoặc nhập viện. "
+        "Đếm cả đợt đã điều trị ở nơi khác.",
+        "Chỉ cho COPD đã xác định bằng hô hấp ký và chưa dùng thuốc duy trì; "
+        "người đang điều trị thì theo lưu đồ theo dõi.",
+        "Không dùng LABA+ICS cho COPD đơn thuần; COPD kèm hen thì bắt buộc có corticoid hít.",
+    ]
+    return {"group": nhom, "category": f"nhóm {nhom} — khởi đầu: {dieu_tri[nhom]}",
+            "components": {"moderate_exacerbations_12m": mod, "hospitalized_exacerbations_12m": nang,
                            "mmrc": mmrc, "cat": cat},
-            "notes": ghi_chu + ["Chỉ cho COPD đã xác định bằng hô hấp ký; phân nhóm khởi đầu, không thay theo dõi."],
-            "source": "GOLD Report 2025 (ABE)."}
+            "notes": ghi_chu,
+            "source": "GOLD Report 2027 v1.1 (20/11/2026), Hình 2.14 và 3.8; thẻ EVID-2026-0080, EVID-2026-0081."}
 
 
 def kdigo_stage(egfr: float, acr_mg_g: float | None = None) -> Dict:
@@ -1110,10 +1120,13 @@ def main() -> int:
     ti.add_argument("--json", action="store_true")
 
     ga = sub.add_parser("gold-abe")
-    ga.add_argument("--moderate-exacerbations-12m", type=int, required=True, dest="moderate_exacerbations_12m")
-    ga.add_argument("--hospitalized-exacerbations-12m", type=int, required=True, dest="hospitalized_exacerbations_12m")
-    ga.add_argument("--mmrc", type=int, default=None)
-    ga.add_argument("--cat", type=int, default=None)
+    ga.add_argument("--moderate-exacerbations-12m", type=int, required=True, dest="moderate_exacerbations_12m",
+                    help="số đợt TRUNG BÌNH 12 tháng qua: phải dùng corticoid toàn thân hoặc kháng sinh")
+    ga.add_argument("--hospitalized-exacerbations-12m", "--severe-exacerbations-12m", type=int, required=True,
+                    dest="hospitalized_exacerbations_12m",
+                    help="số đợt NẶNG 12 tháng qua: phải cấp cứu hoặc nhập viện")
+    ga.add_argument("--mmrc", type=int, default=None, help="mMRC 0–4")
+    ga.add_argument("--cat", "--caat", type=int, default=None, help="CAAT (tên cũ: CAT) 0–40")
     ga.add_argument("--json", action="store_true")
 
     ks = sub.add_parser("kdigo-stage")

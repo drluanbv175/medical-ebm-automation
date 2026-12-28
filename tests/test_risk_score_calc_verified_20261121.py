@@ -56,7 +56,7 @@ def test_moi_lenh_khai_bao_chay_duoc():
     ("audit_c", ["0–4", "≥4 (nam)", "≥3 (nữ)"]),
     ("frail_scale", ["1–2", "3–5"]),
     ("timi", ["0–7", "≥3"]),
-    ("gold_abe", ["mMRC 0–1", "CAT<10", "mMRC≥2", "CAT≥10", "≥2 đợt cấp vừa", "≥1 đợt nhập viện"]),
+    ("gold_abe", ["mMRC 0–1", "CAAT <10", "mMRC ≥2", "CAAT ≥10", "≥1 đợt cấp trung bình hoặc nặng"]),
     ("ckd_epi", ["G1 ≥90", "G2 60–89", "G3a 45–59", "G3b 30–44", "G4 15–29", "G5 <15",
                  "A1 <30", "A2 30–300", "A3 >300"]),
 ])
@@ -186,13 +186,14 @@ def test_frail_va_timi_bien():
 
 # ── GOLD ABE ──────────────────────────────────────────────────────────────────────────────────────
 def test_gold_abe_phan_nhom():
-    assert RS.gold_abe(0, 1, mmrc=0)["group"] == "E", "≥1 đợt nhập viện ⇒ E bất kể triệu chứng"
-    assert RS.gold_abe(2, 0, cat=3)["group"] == "E"
-    assert RS.gold_abe(1, 0, mmrc=1, cat=5)["group"] == "A"
-    assert RS.gold_abe(1, 0, cat=10)["group"] == "B"
+    # GOLD 2027 (thẻ EVID-2026-0080): MỘT đợt trung bình hoặc nặng đã là E; đủ ca biên ở test_thang_diem_khop_the
+    assert RS.gold_abe(0, 1, mmrc=0)["group"] == "E", "một đợt nặng ⇒ E bất kể triệu chứng"
+    assert RS.gold_abe(1, 0, mmrc=1, cat=5)["group"] == "E", "một đợt trung bình ⇒ E bất kể triệu chứng"
+    assert RS.gold_abe(0, 0, mmrc=1, cat=5)["group"] == "A"
+    assert RS.gold_abe(0, 0, cat=10)["group"] == "B"
     assert RS.gold_abe(0, 0, mmrc=2)["group"] == "B"
     lech = RS.gold_abe(0, 0, mmrc=1, cat=15)
-    assert lech["group"] is None and "không tự chọn" in lech["notes"][0]
+    assert lech["group"] == "B" and "lệch nhau" in lech["notes"][0]
     with pytest.raises(RS.RiskScoreError):
         RS.gold_abe(0, 0)
     with pytest.raises(RS.RiskScoreError):

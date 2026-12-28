@@ -367,21 +367,28 @@ VERIFIED_SCORES: List[Dict] = [
         "purpose": "Phân nhóm theo triệu chứng & tiền sử đợt cấp để chọn thuốc khởi đầu",
         "target_population": "Bệnh nhân COPD đã xác định bằng hô hấp ký",
         "components": [
-            "Triệu chứng: mMRC và/hoặc CAT",
-            "Tiền sử đợt cấp 12 tháng qua (số đợt; có nhập viện hay không)",
+            "Triệu chứng: mMRC và/hoặc CAAT (tên mới của CAT)",
+            "Số đợt cấp trung bình hoặc nặng trong 12 tháng qua, kể cả đợt điều trị ở nơi khác",
         ],
-        "calculation_method": "Phân nhóm A/B/E (GOLD 2023 gộp C+D thành E):",
-        "interpretation": "A: ít triệu chứng (mMRC 0–1 / CAT<10) & ≤1 đợt cấp nhẹ. "
-                          "B: nhiều triệu chứng (mMRC≥2 / CAT≥10) & ≤1 đợt cấp nhẹ. "
-                          "E: ≥2 đợt cấp vừa hoặc ≥1 đợt nhập viện (bất kể triệu chứng).",
-        "action_thresholds": "A: 1 thuốc giãn phế quản. B: LABA+LAMA. "
-                             "E: LABA+LAMA; có thể bắt đầu BỘ BA LABA+LAMA+ICS ngay nếu eosinophil ≥300 "
-                             "(GOLD 2025). Theo dõi: leo thang ICS nếu eos ≥100; cân nhắc dupilumab nếu "
-                             "eos ≥300 + viêm phế quản mạn còn đợt cấp.",
+        "calculation_method": "Phân nhóm A/B/E. Đợt trung bình = phải dùng corticoid toàn thân hoặc kháng sinh; "
+                              "đợt nặng = phải cấp cứu hoặc nhập viện.",
+        "interpretation": "A: không có đợt cấp trung bình hoặc nặng & ít triệu chứng (mMRC 0–1 và CAAT <10). "
+                          "B: không có đợt cấp trung bình hoặc nặng & nhiều triệu chứng (mMRC ≥2 hoặc CAAT ≥10). "
+                          "E: ≥1 đợt cấp trung bình hoặc nặng (bất kể triệu chứng).",
+        "action_thresholds": "Khởi đầu, người chưa dùng thuốc duy trì. A: một LAMA. B: LABA+LAMA. "
+                             "E: LABA+LAMA; cân nhắc BỘ BA LABA+LAMA+ICS ngay khi bạch cầu ái toan ≥300/µL. "
+                             "Không dùng LABA+ICS cho COPD đơn thuần; COPD kèm hen thì bắt buộc có ICS. "
+                             "Theo dõi, còn đợt cấp: đang LABA+LAMA mà bạch cầu ái toan ≥100/µL ⇒ lên bộ ba, dưới 100 ⇒ "
+                             "cân nhắc azithromycin (người không còn hút thuốc) hoặc roflumilast (đủ ba: FEV1 <50%, viêm phế "
+                             "quản mạn, từng có đợt cấp nặng); đã dùng bộ ba mà ≥300/µL ⇒ chuyển chuyên khoa hô hấp xét "
+                             "dupilumab (có viêm phế quản mạn) hoặc mepolizumab.",
         "clinical_action": "Phân biệt phân nhóm ban đầu với theo dõi điều trị (đường follow-up khác).",
-        "limitations": "Phân nhóm phục vụ điều trị KHỞI ĐẦU, không thay theo dõi cá thể hóa.",
-        "source": "GOLD Report 2025.",
-        "guideline_reference": "GOLD 2025 (eosinophil ≥300 cho ICS; ABE).",
+        "limitations": "Phân nhóm phục vụ điều trị KHỞI ĐẦU, không thay theo dõi cá thể hóa. Ngưỡng một đợt cấp dựa trên "
+                       "dữ liệu quan sát; GOLD không gắn mức chứng cứ riêng.",
+        "source": "GOLD Report 2027 v1.1 (20/11/2026), Hình 2.14, 3.8, 3.9 và trang 68–70: "
+                  "https://goldcopd.org/wp-content/uploads/2026/11/GOLD-Report-2027-FINAL-v1.1-20Nov2026_WMV.pdf",
+        "guideline_reference": "GOLD 2026 hạ ngưỡng nhóm E xuống ≥1 đợt cấp trung bình hoặc nặng; GOLD 2027 giữ ngưỡng ấy và "
+                               "đổi nhóm A sang một LAMA (thẻ EVID-2026-0080, EVID-2026-0081).",
     },
     {
         "score_id": "ckd_epi",

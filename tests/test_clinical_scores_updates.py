@@ -59,9 +59,9 @@ def test_meld_3_0_since_2023():
     _assert_pins("meld_na", ["MELD 3.0", "2023"])
 
 
-def test_gold_abe_2025():
-    # GOLD 2025: nhóm A/B/E; eosinophil ≥300 để cân nhắc ICS
-    _assert_pins("gold_abe", ["ABE", "300", "2025"])
+def test_gold_abe_2027():
+    # GOLD 2026 hạ ngưỡng nhóm E xuống một đợt cấp trung bình hoặc nặng; GOLD 2027 giữ ngưỡng, nhóm A khởi trị một LAMA
+    _assert_pins("gold_abe", ["ABE", "300", "GOLD Report 2027", "≥1 đợt cấp trung bình hoặc nặng", "một LAMA"])
 
 
 def test_ascvd_prevent_caveat_2023():
