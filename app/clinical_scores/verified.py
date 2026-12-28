@@ -198,14 +198,15 @@ VERIFIED_SCORES: List[Dict] = [
         "calculation_method": "FIB-4 = (Tuổi × AST) / (Tiểu cầu × √ALT).",
         "interpretation": "Phản ánh khả năng xơ hóa tiến triển (F3–F4). Ngưỡng KHÁC NHAU theo bối cảnh.",
         "action_thresholds": "MASLD/NAFLD (AASLD 2023, chăm sóc ban đầu): <1.3 nguy cơ THẤP (không cần thêm); "
-                             "≥1.3 cần đánh giá bước 2 (đàn hồi gan/ELF); ở người >65 tuổi dùng ngưỡng >2.0; "
+                             "≥1.3 cần đánh giá bước 2 (đàn hồi gan/ELF); trên 65 tuổi: <2.0 nguy cơ THẤP, ≥2.0 bước 2; "
                              ">2.67 nhiều khả năng xơ hóa tiến triển. "
                              "Bản gốc viêm gan C (Sterling 2006): <1.45 và >3.25.",
         "clinical_action": "Ở MASLD dùng FIB-4 là bước sàng lọc đầu tiên ngoại trú; áp ngưỡng <1.3 (AASLD 2023).",
         "limitations": "Kém chính xác ở <35 và >65 tuổi (cần ngưỡng tuổi cao hơn); ảnh hưởng bởi nguyên nhân "
                        "thay đổi men gan/tiểu cầu.",
         "source": "Sterling RK, et al. Hepatology 2006;43:1317-1325; AASLD MASLD Practice Guidance 2023 (Rinella, Hepatology 2023).",
-        "guideline_reference": "AASLD 2023 MASLD Practice Guidance (ngưỡng <1.3); EASL.",
+        "guideline_reference": "AASLD 2023 MASLD Practice Guidance (ngưỡng <1.3); EASL–EASD–EASO 2024 (PMID 38851997: "
+                               "trên 65 tuổi dùng 2.0 thay 1.3). Thẻ EVID-2026-4045, EVID-2026-4763, EVID-2026-4764.",
     },
     {
         "score_id": "apri",

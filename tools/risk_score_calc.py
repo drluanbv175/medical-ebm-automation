@@ -640,8 +640,8 @@ def _muc_0_n(name: str, v: int, n: int) -> int:
 
 def fib4(age: float, ast: float, alt: float, platelets: float, context: str = "masld") -> Dict:
     """FIB-4 = (Tuổi × AST) / (Tiểu cầu × √ALT). AST/ALT U/L; tiểu cầu 10^9/L.
-    context="masld" (AASLD 2023, chăm sóc ban đầu): <1,3 nguy cơ thấp; ≥1,3 đánh giá bước 2 (đàn hồi gan/ELF);
-    người >65 tuổi dùng ngưỡng >2,0; >2,67 nhiều khả năng xơ hoá tiến triển.
+    context="masld" (AASLD 2023, EASL 2024, chăm sóc ban đầu): <1,3 nguy cơ thấp; ≥1,3 đánh giá bước 2 (đàn hồi
+    gan/ELF); người >65 tuổi: <2,0 thấp, ≥2,0 bước 2; >2,67 nhiều khả năng xơ hoá tiến triển.
     context="hcv" (Sterling 2006): <1,45 / >3,25.
     Nguồn: Sterling RK, Hepatology 2006 (PMID 16729309); AASLD MASLD 2023."""
     a = _so_trong_mien("age", age, 0, 130)
@@ -652,12 +652,12 @@ def fib4(age: float, ast: float, alt: float, platelets: float, context: str = "m
     ghi_chu = []
     if context == "masld":
         nguong_thap = 2.0 if a > 65 else 1.3
-        thap = (val <= 2.0) if a > 65 else (val < 1.3)
+        thap = val < nguong_thap
         if val > 2.67:
             category = "nhiều khả năng xơ hoá tiến triển (>2,67) — đánh giá bước 2/chuyên khoa"
         elif thap:
             them = " cho người >65 tuổi" if a > 65 else ""
-            category = f"nguy cơ THẤP xơ hoá tiến triển (ngưỡng {nguong_thap:g}{them})"
+            category = f"nguy cơ THẤP xơ hoá tiến triển (dưới {nguong_thap:g}{them})"
         else:
             category = "cần đánh giá bước 2 (đàn hồi gan/ELF)"
     elif context == "hcv":
@@ -673,7 +673,8 @@ def fib4(age: float, ast: float, alt: float, platelets: float, context: str = "m
         ghi_chu.append("Kém chính xác ở <35 và >65 tuổi (giới hạn ghi trong sổ).")
     return {"score": val, "category": category, "context": context,
             "components": {"age": a, "ast": ast_, "alt": alt_, "platelets": plt}, "notes": ghi_chu,
-            "source": "Sterling RK et al. Hepatology. 2006;43:1317-1325 (PMID 16729309); AASLD MASLD 2023."}
+            "source": "Sterling RK et al. Hepatology. 2006;43:1317-1325 (PMID 16729309); AASLD MASLD 2023; "
+                      "EASL–EASD–EASO 2024 (PMID 38851997)."}
 
 
 def apri(ast: float, ast_uln: float, platelets: float) -> Dict:

@@ -119,3 +119,12 @@ def test_so_kdigo_noi_cung_nguong_chuyen():
     for manh in ("eGFR <30", "≥300 mg/g kèm đái máu", ">700 mg/g", ">20%", ">3–5%"):
         assert manh in chu, f"sổ ckd_epi thiếu «{manh}»"
     assert "G3b–G5 hoặc A3" not in chu
+
+
+# ── FIB-4 đúng ngưỡng 2,0 ở người trên 65 tuổi (thẻ EVID-2026-4045, 4763, 4764) ───────────────────
+def test_fib4_dung_2_0_o_nguoi_tren_65_tuoi_la_buoc_hai():
+    r = RS.fib4(70, 40, 49, 200)
+    assert r["score"] == 2.0 and "bước 2" in r["category"]
+    assert RS.fib4(70, 39.8, 49, 200)["score"] == 1.99 and "THẤP" in RS.fib4(70, 39.8, 49, 200)["category"]
+    assert RS.fib4(65, 28, 49, 200)["score"] == 1.3 and "bước 2" in RS.fib4(65, 28, 49, 200)["category"]
+    assert "trên 65 tuổi: <2.0" in SO["fib4"]["action_thresholds"]

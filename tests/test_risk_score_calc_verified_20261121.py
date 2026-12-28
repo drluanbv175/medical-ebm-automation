@@ -46,7 +46,7 @@ def test_moi_lenh_khai_bao_chay_duoc():
 
 # ── ràng buộc sổ ↔ mã ────────────────────────────────────────────────────────────────────────────
 @pytest.mark.parametrize("score_id,manh", [
-    ("fib4", ["√ALT", "<1.3", ">65", ">2.0", ">2.67", "<1.45", ">3.25"]),
+    ("fib4", ["√ALT", "<1.3", "trên 65 tuổi: <2.0", "≥2.0", ">2.67", "<1.45", ">3.25"]),
     ("apri", ["× 100", ">0.5", ">1.0"]),
     ("anion_gap", ["Na+ − (Cl− + HCO3−)", "+2.5", "10 g/L", "40"]),
     ("homa_ir", ["22.5", "405"]),
@@ -71,7 +71,7 @@ def test_fib4_cong_thuc_va_nguong_masld():
     assert RS.fib4(70, 40, 30, 150)["score"] == 3.41
     assert "THẤP" in RS.fib4(50, 20, 25, 160)["category"]          # 1,25 < 1,3
     assert "bước 2" in RS.fib4(50, 20, 25, 150)["category"]        # 1,33 ≥ 1,3
-    assert "THẤP" in RS.fib4(66, 20, 25, 150)["category"]          # 1,76 ≤ 2,0 ở người >65
+    assert "THẤP" in RS.fib4(66, 20, 25, 150)["category"]          # 1,76 < 2,0 ở người >65
     assert "bước 2" in RS.fib4(65, 20, 25, 150)["category"]        # 65 tuổi KHÔNG phải >65 ⇒ ngưỡng 1,3
     assert "tiến triển" in RS.fib4(70, 40, 30, 150)["category"]    # >2,67
 
