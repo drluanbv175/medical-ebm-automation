@@ -371,7 +371,7 @@ def kiem_pii(study: str, csv_p: Path, tu_dien: str | None = None) -> Path:
             f"từ điển G5 ({td_p.name}) không có cột «Identifier?» — không kiểm được cột định danh; "
             "bổ sung cột đó (y = định danh) rồi chạy lại"
         )
-    td = S.doc_tu_dien(td_p)
+    td = S.them_cot_rong(S.doc_tu_dien(td_p), td_p)
     dinh_danh, ngoai = [], []
     for cot in tieu_de_csv(csv_p):
         d = td.get(cot) or td.get(re.sub(r"___[^_].*$", "", cot))
@@ -2437,7 +2437,7 @@ def lenh_xuat_rds(args) -> int:
     if not td_p.exists():
         raise KhongDoDuoc(f"không thấy từ điển G5: {td_p}")
     mt_p = Path(args.ma_thieu).expanduser() if args.ma_thieu else d / "_ma-thieu-theo-bien.csv"
-    td, mt = S.doc_tu_dien(td_p), S.doc_ma_thieu(mt_p)
+    td, mt = S.them_cot_rong(S.doc_tu_dien(td_p), td_p), S.doc_ma_thieu(mt_p)
     tieu_de, tk, n = S.quet_csv(csv_p)
     ke, canh_bao, _ = S.ke_hoach_bien(tieu_de, tk, td, mt, giu_ghi_chu=getattr(args, "giu_ghi_chu", False))
     S.kiem_noi_dung_bien(d, args.study, td_p, ke)  # E4 — nội dung biến đúng mục tiêu (15/11/2026)

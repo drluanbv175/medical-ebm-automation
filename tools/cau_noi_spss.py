@@ -518,6 +518,32 @@ def doc_tu_dien(p: Path) -> dict[str, dict]:
     return ra
 
 
+def them_cot_rong(td: dict[str, dict], td_p: Path) -> dict[str, dict]:
+    """Từ điển kèm một mục cho từng CỘT RỘNG của biểu mẫu lặp khai ở `_nhom-lap.csv` cạnh từ điển.
+
+    28/12/2026 (diễn tập trọn 64 phân tích của một đề tài có biểu mẫu lặp): từ điển khai `creat_gt`, bộ dữ liệu khoá là
+    bảng rộng sau xoay (`creat_1_gt` … `creat_100_gt`). Bộ làm sạch, bộ khoá và cổng G5 hiểu quan hệ này từ 22/12/2026;
+    cầu nối R thì từ chối cả bộ («380 cột không có trong từ điển»), cầu nối SPSS lấy tên cột làm nhãn và không thấy dấu
+    định danh của trường gốc. Cột rộng mang đúng kiểu, lựa chọn, khoảng hợp lệ, dấu định danh của trường gốc, nhãn thêm
+    «lần k». Danh sách cột rộng lấy từ `clean_research_dataset._mo_rong_nhom_lap`, nơi duy nhất mở rộng nhóm lặp."""
+    import clean_research_dataset as CRD  # noqa: PLC0415 — chỉ đề tài có biểu mẫu lặp mới cần
+
+    if not Path(td_p).with_name(CRD.TEP_NHOM_LAP).is_file():
+        return td
+    luat = CRD._load_dictionary(Path(td_p))
+    if luat.get("blocker"):
+        raise TuChoi(f"{CRD.TEP_NHOM_LAP}: {luat['blocker']}")
+    ra = dict(td)
+    for r in luat["variables"]:
+        if not r.get("o_lap"):
+            continue
+        goc, ten = (re.sub(r"___[^_].*$", "", r[k]) for k in ("truong_dai", "name"))  # checkbox: <trường>___<mã>
+        if goc in td and ten not in ra:  # «Tên SPSS» của trường gốc không chép: mọi lần sẽ mang cùng một tên
+            ra[ten] = {**td[goc], "ten": ten, "chu_thich": "",
+                       "nhan": f"{td[goc]['nhan'] or goc} (lần {r['o_lap'][1]})"}
+    return ra
+
+
 def lua_chon(td: dict) -> dict[str, str]:
     loai = td.get("loai", "").lower()
     if loai == "yesno":
@@ -1967,7 +1993,7 @@ def lenh_xuat_sav(args) -> int:
     if not td_p.exists():
         raise KhongDoDuoc(f"không thấy từ điển G5: {td_p}")
     mt_p = Path(args.ma_thieu).expanduser() if args.ma_thieu else d / "_ma-thieu-theo-bien.csv"
-    td, mt = doc_tu_dien(td_p), doc_ma_thieu(mt_p)
+    td, mt = them_cot_rong(doc_tu_dien(td_p), td_p), doc_ma_thieu(mt_p)
     tieu_de, tk, n = quet_csv(csv_p)
     _, hang_csv = doc_hang_csv(csv_p)
     nhieu_dong = [

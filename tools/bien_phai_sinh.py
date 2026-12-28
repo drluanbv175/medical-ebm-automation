@@ -1689,7 +1689,10 @@ def khoi_cho_cau_noi(
             "run_stats_analysis.py rồi mới kiểm chéo"
         )
     df = _doc_csv_chu(csv_khoa)
-    dm = DanhMuc(cot=set(df.columns), ngay=set(info.get("cot_ngay") or []), nguon="cột dữ liệu khoá + cột ngày đã dùng")
+    # 28/12/2026: thiếu khai báo nhóm lặp thì luật «mất kết quả» coi `uacr_1…uacr_60` là họ ô cố định rồi từ chối mọi
+    # biến đọc cả nhóm; lượt Python đọc từ điển nên không vướng
+    dm = DanhMuc(cot=set(df.columns), ngay=set(info.get("cot_ngay") or []), nguon="cột dữ liệu khoá + cột ngày đã dùng",
+                 nhom_lap=doc_nhom_lap(study_dir))
     kq = kiem_dac_ta(bien, dm)
     moi = tinh_df(df, kq, dm, ds)  # ném TuChoi nếu công thức không còn tính được
     if dang == "spss":
@@ -1711,7 +1714,8 @@ def ma_r_tinh_lai(study_dir: Path, csv_khoa: Path, ten: list[str], cot_ngay: lis
     trị theo nhánh của cầu nối R: mỗi bộ gán tính lại biến phái sinh từ cột nguồn đã gán, cùng công thức đã duyệt."""
     bien = doc_dac_ta(study_dir)
     df = _doc_csv_chu(csv_khoa)
-    dm = DanhMuc(cot=set(df.columns), ngay=set(cot_ngay or []), nguon="cột dữ liệu khoá + cột ngày đã dùng")
+    dm = DanhMuc(cot=set(df.columns), ngay=set(cot_ngay or []), nguon="cột dữ liệu khoá + cột ngày đã dùng",
+                 nhom_lap=doc_nhom_lap(study_dir))
     kq = kiem_dac_ta(bien, dm)
     hong = [t for t in bao_dong(kq, ten) if kq.trang_thai.get(t) in ("LOI", "CHUA_CO_CONG_THUC", "NGOAI_TANG")]
     if hong:
@@ -2340,7 +2344,7 @@ def chay_spss_doi_chieu(kq: KetQuaKiem, ds: list[str], data: Path, study_dir: Pa
     if not td_p.exists():
         td_p = study_dir / TEP_BO_BIEN
     mt_p = study_dir / "_ma-thieu-theo-bien.csv"
-    td, mt = S.doc_tu_dien(td_p), S.doc_ma_thieu(mt_p if mt_p.exists() else None)
+    td, mt = S.them_cot_rong(S.doc_tu_dien(td_p), td_p), S.doc_ma_thieu(mt_p if mt_p.exists() else None)
     tieu_de, tk, _n = S.quet_csv(data)
     ke, _cb, _dx = S.ke_hoach_bien(tieu_de, tk, td, mt)
     data_tam = thu_muc / "du_lieu.csv"
@@ -2422,7 +2426,14 @@ def lenh_doi_chieu(args) -> int:
                 ma = 1
     print(json.dumps({"study": args.study, "du_lieu": data.name, "bien": ds, "ket_qua": bao}, ensure_ascii=False,
                      indent=1))  # fmt: skip
-    print(("✓ Python = R = SPSS từng ô" if ma == 0 else "✗ Có lệch / không đo được — xem trên") + f". {CAN_KIEM}")
+    # 28/12/2026: câu kết luận chỉ kể phần mềm đã chạy; bỏ cả hai thì chưa đối chiếu gì, không phải khớp
+    khop = [nhan for nhan, k in (("R", "r"), ("SPSS", "spss")) if bao[k]["trang_thai"] == "KHOP"]
+    bo = [nhan for nhan, k in (("R", "r"), ("SPSS", "spss")) if bao[k]["trang_thai"] == "BO_QUA"]
+    if ma == 0 and not khop:
+        print(f"⚪ Chưa đối chiếu với phần mềm nào (bỏ qua {' và '.join(bo)}). {CAN_KIEM}")
+        return ma
+    print((f"✓ {' = '.join(['Python', *khop])} từng ô" + (f"; {bo[0]} không chạy" if bo else "") if ma == 0 else
+           "✗ Có lệch / không đo được — xem trên") + f". {CAN_KIEM}")
     return ma
 
 

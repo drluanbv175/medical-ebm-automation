@@ -1,0 +1,133 @@
+{
+ "ghi_chu": "Diễn tập trọn kế hoạch phân tích của một đề tài cắt ngang có biểu mẫu lặp trên phiếu giả, ngày 28/12/2026: ba biểu đồ đề cương hứa không ra vì mỗi cột là một phân tích một tỷ lệ; cầu nối R, SPSS và khối tính lại biến phái sinh chưa hiểu bảng rộng sau xoay nên không có phần mềm thứ hai tính lại; chỉ mục G6 làm tròn hai lần.",
+ "dot_bien": [
+  {
+   "ma": "BG-KTC-CUM",
+   "chot": "[biểu đồ gộp] khoảng tin cậy trên hình cùng nguồn với bảng: có khoảng theo cụm thì dùng khoảng đó",
+   "tep": "tools/hinh_g6.py",
+   "cu": "ci = r.get(\"CI_95\") or r.get(\"CI_95_wilson_doc_lap\")  # cùng thứ tự",
+   "moi": "ci = r.get(\"CI_95_wilson_doc_lap\") or r.get(\"CI_95\")  # cùng thứ tự",
+   "test": "tests/test_bieu_do_ty_le_gop_20261228.py::test_so_tren_bieu_do_muc_tieu_chep_tu_bang_ket_qua"
+  },
+  {
+   "ma": "BG-DO-NHAY",
+   "chot": "[biểu đồ gộp] biểu đồ mục tiêu chỉ lấy phân tích chính và phụ",
+   "tep": "tools/hinh_g6.py",
+   "cu": "theo_ma[ma].get(\"vai\") in (\"chinh\", \"phu\")),",
+   "moi": "theo_ma[ma].get(\"vai\") in (\"do_nhay\", \"chinh\", \"phu\") and ma != \"CHINH\"),",
+   "test": "tests/test_bieu_do_ty_le_gop_20261228.py::test_ra_du_bieu_do_de_cuong_da_hua"
+  },
+  {
+   "ma": "BG-CHUA-CHAY",
+   "chot": "[biểu đồ gộp] phân tích chưa chạy xong không lên hình",
+   "tep": "tools/hinh_g6.py",
+   "cu": "if x.get(\"trang_thai\") == \"DA_CHAY\" and (r := _so_ty_le(d, x))}",
+   "moi": "if (r := _so_ty_le(d, x))}",
+   "test": "tests/test_bieu_do_ty_le_gop_20261228.py::test_phan_tich_chua_chay_khong_vao_bieu_do"
+  },
+  {
+   "ma": "BG-MOT-COT",
+   "chot": "[biểu đồ gộp] còn dưới hai tỷ lệ thì không vẽ, nêu lý do",
+   "tep": "tools/hinh_g6.py",
+   "cu": "        if len(co) < 2:\n",
+   "moi": "        if not co:\n",
+   "test": "tests/test_bieu_do_ty_le_gop_20261228.py::test_con_mot_ty_le_thi_noi_ly_do_khong_ve"
+  },
+  {
+   "ma": "BG-LAP-COT-DON",
+   "chot": "[biểu đồ gộp] phân tích chính đã có trong biểu đồ thì không vẽ lại hình một cột",
+   "tep": "tools/hinh_g6.py",
+   "cu": "if len(cot) == 1 and pt.get(\"trong_bieu_do_gop\"):",
+   "moi": "if len(cot) == 1 and False:",
+   "test": "tests/test_bieu_do_ty_le_gop_20261228.py::test_sinh_khong_lap_lai_cot_don_cua_phan_tich_chinh"
+  },
+  {
+   "ma": "BG-NHOM-IT",
+   "chot": "[nhóm nhỏ] nhóm dưới mức mẫu số vẫn có hàng, chỉ in số người",
+   "tep": "tools/hinh_g6.py",
+   "cu": "    if r.get(\"chi_dem\"):\n        return {**ra, \"chi_dem\": True}\n",
+   "moi": "    if r.get(\"chi_dem\"):\n        return None\n",
+   "test": "tests/test_bieu_do_ty_le_gop_20261228.py::test_bieu_do_nhom_nho_co_hang_chung_va_giu_nhom_it_nguoi"
+  },
+  {
+   "ma": "BG-HANG-CHUNG",
+   "chot": "[nhóm nhỏ] hàng «Chung» là phân tích chính cùng biến",
+   "tep": "tools/hinh_g6.py",
+   "cu": "chung={\"nhan\": \"Chung\" if ngon_ngu == \"vi\" else \"Overall\", **so[chinh]} if chinh else None,",
+   "moi": "chung=None,",
+   "test": "tests/test_bieu_do_ty_le_gop_20261228.py::test_bieu_do_nhom_nho_co_hang_chung_va_giu_nhom_it_nguoi"
+  },
+  {
+   "ma": "BG-SO-SAI",
+   "chot": "[nhóm nhỏ] từ chối tỷ lệ nằm ngoài khoảng tin cậy của nó",
+   "tep": "tools/bieu_do_mo_ta.py",
+   "cu": "elif h.get(\"duoi\") is None or h.get(\"tren\") is None or not 0 <= h[\"duoi\"] <= h[\"ty_le\"] <= h[\"tren\"] <= 1:",
+   "moi": "elif h.get(\"duoi\") is None or h.get(\"tren\") is None:",
+   "test": "tests/test_bieu_do_ty_le_gop_20261228.py::test_ve_ty_le_nhom_tu_choi_so_khong_hop_le"
+  },
+  {
+   "ma": "BG-LAM-TRON",
+   "chot": "[chỉ mục G6] không làm tròn tỷ lệ hai lần",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "mot[\"ci_95\"] = [round(100 * float(v), 4) for v in ci]",
+   "moi": "mot[\"ci_95\"] = [round(100 * float(v), 2) for v in ci]",
+   "test": "tests/test_bieu_do_ty_le_gop_20261228.py::test_bang_chi_muc_khong_lam_tron_hai_lan"
+  },
+  {
+   "ma": "BR-R-TU-CHOI",
+   "chot": "[cầu nối R] cột rộng của biểu mẫu lặp là có khai",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "    td = S.them_cot_rong(S.doc_tu_dien(td_p), td_p)\n    dinh_danh, ngoai = [], []\n",
+   "moi": "    td = S.doc_tu_dien(td_p)\n    dinh_danh, ngoai = [], []\n",
+   "test": "tests/test_cau_noi_bang_rong_20261228.py::test_cau_noi_r_nhan_bang_rong_va_van_chan_cot_la"
+  },
+  {
+   "ma": "BR-DINH-DANH",
+   "chot": "[cầu nối R, SPSS] cột rộng mang dấu định danh của trường gốc",
+   "tep": "tools/cau_noi_spss.py",
+   "cu": "ra[ten] = {**td[goc], \"ten\": ten, \"chu_thich\": \"\",",
+   "moi": "ra[ten] = {**td[goc], \"ten\": ten, \"chu_thich\": \"\", \"dinh_danh\": \"\",",
+   "test": "tests/test_cau_noi_bang_rong_20261228.py::test_cau_noi_r_nhan_bang_rong_va_van_chan_cot_la"
+  },
+  {
+   "ma": "BR-TEN-SPSS",
+   "chot": "[cầu nối SPSS] các ô của nhóm lặp không mang chung một tên SPSS",
+   "tep": "tools/cau_noi_spss.py",
+   "cu": "ra[ten] = {**td[goc], \"ten\": ten, \"chu_thich\": \"\",",
+   "moi": "ra[ten] = {**td[goc], \"ten\": ten,",
+   "test": "tests/test_cau_noi_bang_rong_20261228.py::test_tu_dien_kem_cot_rong_mang_thuoc_tinh_cua_truong_goc"
+  },
+  {
+   "ma": "BR-KHAI-SAI",
+   "chot": "[cầu nối R, SPSS] khai nhóm lặp sai thì từ chối",
+   "tep": "tools/cau_noi_spss.py",
+   "cu": "    if luat.get(\"blocker\"):\n        raise TuChoi(f\"{CRD.TEP_NHOM_LAP}: {luat['blocker']}\")\n",
+   "moi": "    if luat.get(\"blocker\"):\n        return td\n",
+   "test": "tests/test_cau_noi_bang_rong_20261228.py::test_khai_nhom_lap_sai_thi_tu_choi"
+  },
+  {
+   "ma": "BR-KHOI-CAU-NOI",
+   "chot": "[biến phái sinh] khối R, SPSS biết nhóm lặp như lượt Python",
+   "tep": "tools/bien_phai_sinh.py",
+   "cu": "dm = DanhMuc(cot=set(df.columns), ngay=set(info.get(\"cot_ngay\") or []), nguon=\"cột dữ liệu khoá + cột ngày đã dùng\",\n                 nhom_lap=doc_nhom_lap(study_dir))",
+   "moi": "dm = DanhMuc(cot=set(df.columns), ngay=set(info.get(\"cot_ngay\") or []), nguon=\"cột dữ liệu khoá + cột ngày đã dùng\")",
+   "test": "tests/test_cau_noi_bang_rong_20261228.py::test_khoi_tinh_lai_cho_cau_noi_biet_nhom_lap"
+  },
+  {
+   "ma": "BR-TINH-LAI-MI",
+   "chot": "[biến phái sinh] mã R tính lại khi gán đa trị biết nhóm lặp",
+   "tep": "tools/bien_phai_sinh.py",
+   "cu": "dm = DanhMuc(cot=set(df.columns), ngay=set(cot_ngay or []), nguon=\"cột dữ liệu khoá + cột ngày đã dùng\",\n                 nhom_lap=doc_nhom_lap(study_dir))",
+   "moi": "dm = DanhMuc(cot=set(df.columns), ngay=set(cot_ngay or []), nguon=\"cột dữ liệu khoá + cột ngày đã dùng\")",
+   "test": "tests/test_cau_noi_bang_rong_20261228.py::test_khoi_tinh_lai_cho_cau_noi_biet_nhom_lap"
+  },
+  {
+   "ma": "BR-CAU-SPSS",
+   "chot": "[biến phái sinh] câu kết luận chỉ kể phần mềm đã chạy",
+   "tep": "tools/bien_phai_sinh.py",
+   "cu": "print((f\"✓ {' = '.join(['Python', *khop])} từng ô\"",
+   "moi": "print((f\"✓ {' = '.join(['Python', 'R', 'SPSS'])} từng ô\"",
+   "test": "tests/test_cau_noi_bang_rong_20261228.py::test_cau_ket_luan_doi_chieu_chi_ke_phan_mem_da_chay"
+  }
+ ]
+}

@@ -1373,6 +1373,8 @@ def _khung_mo_ta_kq(nc: NguCanh, k: int, ten_mt: str, kq: List[Dict[str, str]]) 
     bd = Khung("bieu_do", ("Tỷ lệ các chỉ số chính" if co_ty_le else "Giá trị trung bình các chỉ số chính")
                + f" kèm khoảng tin cậy 95% (Mục tiêu {k})",
                dac_ta={"kieu": "cot_ktc", "nhan": nhan_bd, "truc_y": truc_y, "truc_x": "", "nguon": "bảng tương ứng",
+                       # 28/12/2026: bước vẽ kết quả G6 dựng đúng biểu đồ này bằng số thật, tìm số theo tên biến
+                       **({"bien": [r["bien"].strip() for r in ds_bd]} if co_ty_le else {}),
                        **({"y_max": thang_chung[1]} if thang_chung else {})},
                ghi_chu=["Cột là ước lượng điểm; thanh sai số là KTC 95%."])
     return [Khung("bang", ten, cot, dong, ghi), bd]
@@ -2444,6 +2446,8 @@ def _khung_nhom_nho_do_nhay(nc: NguCanh, co_cot_gan: bool = False) -> List[Khung
                   "Ước lượng theo nhóm nhỏ kèm KTC 95%")
         kh.append(Khung("bieu_do", ten_bd,
                         dac_ta={"kieu": "forest", "nhan": rieng_nn[:12] + ["Chung"],
+                                # 28/12/2026: mã và nhãn của MỌI nhóm nhỏ, để bước vẽ kết quả G6 điền số thật
+                                "ma": [str(p.get("id")) for p in nn], "nhan_du": rieng_nn,
                                 "ref": 0.0 if dong_thuan else None if ty_le else (ref if chinh else None),
                                 "truc_x": ("Độ chệch A − B (KTC 95%)" if dong_thuan else
                                            "Tỷ lệ (%) và KTC 95%" if ty_le else
