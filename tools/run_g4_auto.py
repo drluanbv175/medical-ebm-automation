@@ -1149,7 +1149,7 @@ def generate(study, topic, design_code, design_primary, reporting_std,
         "- **Độc lập với nhà tài trợ/nghiên cứu viên:** [CẦN — xác nhận độc lập + khai xung đột "
         "lợi ích]  ",
         "- **Điều lệ (charter):** [CẦN — trích dẫn/đính kèm, hoặc ghi rõ chưa lập và vì sao]  ",
-        "- Nếu KHÔNG cần DMC/DSMB: [CẦN — giải thích lý do được chấp nhận theo SPIRIT 2025, vd "
+        "- Nếu KHÔNG cần DMC/DSMB: [CẦN — giải thích vì sao không cần (SPIRIT 2025 mục 28a), vd "
         "can thiệp nguy cơ thấp/thời gian ngắn]  ",
         "",
         "### §15 TỔN HẠI; NGỪNG/ĐỔI CAN THIỆP VÀ TUÂN THỦ (SPIRIT 2025 mục 17, 15b, 15c)",

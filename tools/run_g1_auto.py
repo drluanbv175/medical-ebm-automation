@@ -346,7 +346,7 @@ _COSMIN_MUC = (  # (nhãn, mẫu tìm, ô khi đề cương chưa nói, có tìm
     ("Dịch thuật & thích nghi văn hóa (nếu công cụ gốc nước ngoài)", r"dịch xuôi|dịch ngược|thích nghi văn hóa|forward",
      "[CẦN — hoặc ghi «không áp dụng» kèm lý do (công cụ tự xây dựng)]", False),
     ("Độ giá trị cấu trúc (EFA/CFA)", r"nhân tố khám phá|nhân tố khẳng định|\bEFA\b|\bCFA\b",
-     "[CẦN cỡ mẫu đủ, thường ≥ 5–10 người/item]", True),
+     "[CẦN cỡ mẫu đủ — COSMIN: ≥ 5 lần số câu hỏi và ≥ 100 người, tốt nhất ≥ 7 lần]", True),
     ("Độ tin cậy nội tại (Cronbach's α/ω)", r"Cronbach|\bomega\b", "[CẦN — ngưỡng thường ≥ 0,70]", True),
     ("Độ tin cậy lặp lại (test–retest ICC)", r"tin cậy lặp lại|test[–-]retest", "[CẦN khoảng thời gian lặp lại]", True),
     ("Độ giá trị hội tụ/phân biệt", _HOI_TU_DO_LUONG, "[CẦN công cụ tham chiếu đã kiểm định]", True),
@@ -498,7 +498,7 @@ def _specialist_module_section(module: str, out_dir: Optional[Path] = None, stud
 
 - Thiết kế item + miền nội dung: [CẦN nhóm nghiên cứu xác định + item pool]
 - Độ giá trị nội dung (content validity): [CẦN hội đồng chuyên gia + hệ số CVI]
-- Độ giá trị cấu trúc: ☐ EFA  ☐ CFA — [CẦN cỡ mẫu đủ, thường ≥ 5–10 người/item]
+- Độ giá trị cấu trúc: ☐ EFA  ☐ CFA — [CẦN cỡ mẫu đủ — COSMIN: ≥ 5 lần số câu hỏi và ≥ 100 người, tốt nhất ≥ 7 lần]
 - Dịch thuật & thích nghi văn hóa (nếu công cụ gốc nước ngoài): forward–back translation + hội đồng chuyên gia [CẦN]
 - Độ tin cậy: Cronbach's α (nội tại, ngưỡng thường ≥ 0,70) [CẦN] · Test–retest ICC [CẦN khoảng thời gian lặp lại]
 - Độ giá trị hội tụ/phân biệt: [CẦN công cụ tham chiếu đã kiểm định]
@@ -512,7 +512,7 @@ def _specialist_module_section(module: str, out_dir: Optional[Path] = None, stud
 > Phát hiện tín hiệu: đề tài xây dựng/kiểm định mô hình tiên lượng-dự báo mới.
 
 - Ứng viên dự báo (candidate predictors): [CẦN lý luận lâm sàng/y văn — KHÔNG data-dredging]
-- EPV/EPP đủ: [CẦN tính theo số biến dự kiến — quy tắc thường dùng ≥ 10 sự kiện/biến]
+- EPV/EPP đủ: [CẦN tính theo Riley 2020 (PMID 32188600), gói pmsampsize — không dùng quy tắc chung 10 biến cố mỗi biến]
 - Xử lý dữ liệu thiếu: ☐ Multiple imputation [CẦN phương pháp cụ thể]
 - Hiệu chuẩn (calibration): calibration plot + calibration-in-the-large/slope [CẦN]
 - Phân biệt (discrimination): C-statistic/AUC (95%CI) [CẦN]
@@ -1286,7 +1286,7 @@ def infer_study_design(question_type: str, gaps: dict, topic: str, loai_cau_hoi_
         internal = "sr_ma"
         alt1 = "Scoping Review (nếu câu hỏi rộng, exploratory)"
         alt2 = "Rapid Review (nếu deadline cấp thiết)"
-        rationale = "Câu hỏi yêu cầu tổng hợp toàn bộ bằng chứng hiện có theo chuẩn PRISMA."
+        rationale = "Câu hỏi yêu cầu tổng hợp toàn bộ bằng chứng hiện có. Báo cáo theo PRISMA 2020."
 
     elif question_type == "diagnosis":
         primary = "Nghiên cứu Cắt ngang (Độ chính xác chẩn đoán)"
@@ -2315,7 +2315,7 @@ Không yêu cầu random seed trừ khi có bước lấy mẫu/ngẫu nhiên b�
             v = str(_est.get(k) or "").strip()
             return v if v else "[CẦN]"
         estimand_block = f"""
-## PHẦN 2b — ESTIMAND ICH E9(R1) (bắt buộc cho thiết kế can thiệp)
+## PHẦN 2b — ESTIMAND ICH E9(R1) (hệ đòi với mọi thiết kế can thiệp)
 
 ```
 Dân số: {_gt("population")}
@@ -2327,7 +2327,7 @@ Thước đo tổng hợp: {_gt("population_summary_measure")}
 """
     elif G1D.has_estimand_block(internal):
         estimand_block = """
-## PHẦN 2b — ESTIMAND ICH E9(R1) (bắt buộc cho thiết kế can thiệp)
+## PHẦN 2b — ESTIMAND ICH E9(R1) (hệ đòi với mọi thiết kế can thiệp)
 
 ```
 Dân số: [CẦN BÁC SĨ XÁC NHẬN — từ PICO P]

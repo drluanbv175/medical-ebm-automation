@@ -849,7 +849,7 @@ VALIDATION_RULES = [
     ("nihss_baseline",   "integer", "0–42",          "Điểm NIHSS lúc nhập viện",                  "Cảnh báo ≥ 21 (đột quỵ rất nặng)"),
     ("pain_nrs_baseline","integer", "0–10",          "Điểm đau NRS nền",                          "Cảnh báo =10 (đau tối đa, cần xử trí ngay)"),
     ("pain_duration_months","integer","3–600",       "Thời gian đau mạn (tháng)",                 "Kiểm giá trị < 3 (không đạt định nghĩa đau mạn)"),
-    ("opioid_mme_per_day","number","0–2000",         "Liều opioid quy đổi MME/ngày",             "Cờ ĐỎ nếu ≥ 90 MME/ngày (ngưỡng nguy cơ cao CDC)"),
+    ("opioid_mme_per_day","number","0–2000",         "Liều opioid quy đổi MME/ngày",             "Cảnh báo ≥ 50 MME/ngày: soát lại lợi ích và nguy cơ (CDC 2022, mốc tham khảo)"),
     ("pain_nrs_change",  "number",  "-10–10",        "Thay đổi điểm đau NRS so với nền",         "Kiểm nhất quán chiều thay đổi vs đáp ứng lâm sàng"),
     ("phq9_baseline",    "integer", "0–27",          "Điểm PHQ-9 nền",                            "Cờ ĐỎ nếu mục 9 (ý tưởng tự sát) > 0 — xử trí an toàn ngay"),
     ("gad7_baseline",    "integer", "0–21",          "Điểm GAD-7 nền",                            "Cảnh báo ≥ 15 (lo âu nặng)"),

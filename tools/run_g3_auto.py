@@ -2605,10 +2605,11 @@ def main():
         formula_used = (
             "[Nghiên cứu định tính KHÔNG dùng công thức cỡ mẫu power/effect size. "
             "Cỡ mẫu xác định bằng QUY TẮC BÃO HÒA DỮ LIỆU (data saturation) — dừng "
-            "phỏng vấn/nhóm tiêu điểm khi không còn chủ đề mới xuất hiện (thường "
-            "12-20 người tham gia cho phỏng vấn sâu, 4-6 nhóm cho focus group — "
-            "kinh nghiệm chung, KHÔNG phải ngưỡng cứng). Xem `nghien-cuu-dinh-tinh` "
-            "để lập kế hoạch lấy mẫu có chủ đích + tiêu chí dừng bão hòa cụ thể. "
+            "phỏng vấn/nhóm tiêu điểm khi không còn chủ đề mới xuất hiện (các nghiên cứu "
+            "đo được thường đạt ở 9–17 cuộc phỏng vấn hoặc 4–8 nhóm tiêu điểm khi quần thể "
+            "tương đối đồng nhất, mục tiêu hẹp — Hennink 2022, PMID 34785096; KHÔNG phải "
+            "ngưỡng cứng). Xem `nghien-cuu-dinh-tinh` để lập kế hoạch lấy mẫu có chủ đích + "
+            "tiêu chí dừng bão hòa cụ thể. "
             "KHÔNG áp công thức power cho thiết kế này.]"
         )
         print("  ℹ️  design=qualitative → cỡ mẫu theo BÃO HÒA DỮ LIỆU (không phải "

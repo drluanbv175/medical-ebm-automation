@@ -1124,7 +1124,7 @@ _METHOD_HINT_BY_DESIGN = {
     # phân LẪN thứ bậc (SAP khai proportional odds → 03_analysis.R là chuẩn).
     "cross_sectional": "hồi quy logistic đa biến (OR) — kết cục THỨ BẬC thì "
                        "proportional odds (cOR), xem 03_analysis.R",
-    "diagnostic": "ROC/AUC + decision curve analysis (STARD)",
+    "diagnostic": "ROC/AUC, độ nhạy và độ đặc hiệu kèm KTC 95% (báo cáo theo STARD 2015)",
     "prediction": "mô hình tiên lượng (TRIPOD+AI) — KHÔNG phải Cox đơn biến",
     "sr_ma": "tổng hợp bằng chứng (PRISMA) trên bảng STUDY-LEVEL, không phải participant-level",
     "qualitative": "mã hóa chủ đề (COREQ/SRQR) — KHÔNG có mô hình thống kê suy diễn",
@@ -4230,7 +4230,7 @@ _SCRIPT03_INFO = {
     "case_control":    ("Hồi quy logistic KHÔNG điều kiện (glm binomial) + MI (m=20)", "stats, mice"),
     "diagnostic":      ("ROC/AUC + Se-Sp (Youden) + CI bootstrap + Calibration", "pROC"),
     "sr_ma":           ("Random/fixed-effects meta-analysis (forest/funnel/Egger)", "meta"),
-    "prediction":      ("Mô hình đa biến + shrinkage + internal validation + DCA (TRIPOD+AI)",
+    "prediction":      ("Mô hình đa biến + shrinkage + internal validation + DCA (báo cáo theo TRIPOD+AI)",
                         "rms, glmnet, dcurves"),
     "qualitative":     ("Mã hóa chủ đề (thematic analysis) — KHÔNG mô hình thống kê suy diễn",
                         "N/A (QDA thủ công/NVivo/ATLAS.ti)"),
@@ -5031,7 +5031,7 @@ def generate_artifact(study, topic, design_code, reporting_std,
         # trước đây rơi vào .get() fallback "[CẦN XÁC ĐỊNH THEO SAP]".
         "prediction":      "Phát triển mô hình (hồi quy logistic/Cox hoặc ML) + "
                            "internal validation (bootstrap) + discrimination "
-                           "(C-statistic/AUC) + calibration (slope/intercept) + DCA (TRIPOD+AI)",
+                           "(C-statistic/AUC) + calibration (slope/intercept) + DCA (báo cáo theo TRIPOD+AI)",
         # THÊM 2026-07-23 (vòng lặp kiểm tra-hoàn thiện vòng 11): "qualitative"
         # trước đây rơi vào .get() fallback "[CẦN XÁC ĐỊNH THEO SAP]" dù
         # _SCRIPT03_INFO["qualitative"] (dòng ~2339) đã có nhãn đúng sẵn — dùng

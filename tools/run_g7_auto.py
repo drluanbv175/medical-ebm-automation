@@ -4521,9 +4521,9 @@ def _khoi_giai_thua_g6(kq: dict, nguon: str, vai: str) -> list[str]:
     (`phan_tich_thiet_ke_dac_thu.giai_thua` = `mo_hinh_giai_thua.phan_tich`) — 17/12/2026 (loại 13/23 của «Phạm vi mọi
     loại nghiên cứu»): G7 không đọc họ này nên §3 kết cục chính chỉ là ô chờ dù G6 đã tính đủ. Chép số nguyên văn (bộ
     tự kiểm `kiem_so_trich_g6`), không tự cộng/trừ. CONSORT giai thừa 2023 (Kahan 2023, PMID 38051324): mục 17a kết
-    quả cho TỪNG so sánh chính (yếu tố A, yếu tố B) kèm KTC 95%, mục 17a mở rộng — kết quả của TỪNG nhóm điều trị và
-    ước lượng tương tác A × B kèm KTC; phân tích nhiều nhánh là phân tích bổ sung. Không viết «α = …» (G7-AUTO-06 đối
-    chiếu mọi «α = số» với SAP §12)."""
+    quả cho TỪNG so sánh chính (yếu tố A, yếu tố B) và ước lượng tương tác A × B, đều kèm KTC 95%; mục 18b kết quả của
+    TỪNG nhóm điều trị; phân tích nhiều nhánh là phân tích bổ sung. Không viết «α = …» (G7-AUTO-06 đối chiếu mọi
+    «α = số» với SAP §12)."""
     N = NHAN_DOI_CHIEU_G6
     cot = kq.get("cot") if isinstance(kq.get("cot"), dict) else {}
     a_, b_ = cot.get("yeu_to_a"), cot.get("yeu_to_b")
@@ -4533,7 +4533,7 @@ def _khoi_giai_thua_g6(kq: dict, nguon: str, vai: str) -> list[str]:
     nhom = kq.get("nhom") if isinstance(kq.get("nhom"), dict) else {}
     if nhom:
         nhan = (("00", "Chứng kép (không A, không B)"), ("10", "Chỉ A"), ("01", "Chỉ B"), ("11", "A + B"))
-        ra += ["", "*Kết cục theo bốn nhóm điều trị (CONSORT giai thừa 2023 mục 17a):*  ", "",
+        ra += ["", "*Kết cục theo bốn nhóm điều trị (CONSORT giai thừa 2023 mục 18b):*  ", "",
                "| Nhóm điều trị | n | Trung bình | Độ lệch chuẩn |", "|---|---|---|---|"]
         for m, t in nhan:
             g = nhom.get(m) if isinstance(nhom.get(m), dict) else {}
@@ -9360,8 +9360,8 @@ def _khoi_rct_g7(out_dir: Path, sap: Optional[dict], hypothesis_type: str) -> li
         dong.append(f"*Theo dõi tuân thủ:* {o(sap.get('tuan_thu'))}.  ")
     if not dong:
         return []
-    return ["**§3b Thiết kế thử nghiệm, can thiệp, ngẫu nhiên hoá và làm mù (CONSORT 2025 mục 9, 13, 15–20):**  ",
-            *dong, ""]
+    return ["**§3b Thiết kế thử nghiệm, can thiệp, ngẫu nhiên hoá và làm mù "
+            "(CONSORT 2025 mục 9, 13, 15, 16b, 17–20):**  ", *dong, ""]
 
 
 #: biến định danh nghiên cứu của bảng trích xuất — không phải «data item» (PRISMA 10b)
@@ -12328,7 +12328,7 @@ def _khoi_mr_g7(out_dir: Path, meta: dict) -> dict:
 def _khoi_giai_thua_g7(meta: dict) -> dict:
     """Thử nghiệm ngẫu nhiên giai thừa 2 × 2 — 17/12/2026 (loại 13/23, trọn vòng `rct_giai_thua`): bản thảo thiếu phần
     mở rộng CONSORT giai thừa 2023 (Kahan 2023, PMID 38051324) — khuôn RCT hai nhánh không nói lý do chọn thiết kế
-    giai thừa (mục 3a), giả định về tương tác khi tính cỡ mẫu (7a), cách phân tích «at the margins» và xử lý tương tác
+    giai thừa (mục 2a), giả định về tương tác khi tính cỡ mẫu (7a), cách phân tích «at the margins» và xử lý tương tác
     (12a), cũng không bàn giới hạn diễn giải khi có tương tác (20).
 
     Phương pháp: chép NGUYÊN VĂN các mục G1 đã khoá (`gate_params.G1.bien_the_thiet_ke`: lý do giai thừa, giả định
@@ -12340,7 +12340,7 @@ def _khoi_giai_thua_g7(meta: dict) -> dict:
     if BTTK.ma_bien_the(meta) != "factorial_rct":
         return ra
     k = BTTK.khoi(meta)
-    for khoa, nhan in (("ly_do_giai_thua", "Lý do chọn thiết kế giai thừa (CONSORT giai thừa 2023 mục 3a)"),
+    for khoa, nhan in (("ly_do_giai_thua", "Lý do chọn thiết kế giai thừa (CONSORT giai thừa 2023 mục 2a)"),
                        ("yeu_to_muc", "Hai yếu tố và các mức"),
                        ("ngau_nhien_giai_thua", "Ngẫu nhiên hoá vào bốn nhóm điều trị (mục 8–10)"),
                        ("so_sanh_chinh", "Các so sánh chính"),

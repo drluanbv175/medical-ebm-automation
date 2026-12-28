@@ -407,7 +407,7 @@ def test_g7_khoi_ket_qua_bon_nhom_hai_so_sanh_tuong_tac_va_bo_sung():
     kq = M.phan_tich(_mau_tham_chieu(), "ha", "a", "b", HB)
     ra = "\n".join(G7._khoi_giai_thua_g6(kq, "sap.R", " — chính"))
     assert "240 người được phân tích, yếu tố A = `a`, yếu tố B = `b`, 6 tham số hồi quy" in ra
-    # CONSORT giai thừa 2023 mục 17a: kết quả TỪNG nhóm điều trị + mỗi so sánh chính kèm KTC 95%
+    # CONSORT giai thừa 2023: kết quả từng nhóm điều trị (mục 18b), mỗi so sánh chính kèm KTC 95% (mục 17a)
     assert "| A + B | 60 |" in ra and "| Chứng kép (không A, không B) | 60 |" in ra
     assert "hiệu ứng chính của yếu tố A" in ra and "hiệu ứng chính của yếu tố B" in ra
     assert "hiệu chỉnh yếu tố kia và `nen`, `tuoi`, `gioi`" in ra
