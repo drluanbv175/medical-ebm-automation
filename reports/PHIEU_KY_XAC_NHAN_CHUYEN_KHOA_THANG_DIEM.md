@@ -916,7 +916,7 @@ Chữ ký: ________________________  Ngày: ____________
 
 - **Diễn giải:** Giai đoạn G: G1 ≥90, G2 60–89, G3a 45–59, G3b 30–44, G4 15–29, G5 <15 (mL/phút/1.73m²). Albumin niệu A1 <30, A2 30–300, A3 >300 mg/g.
 
-- **Ngưỡng hành động:** Chuyển chuyên khoa thận khi có MỘT trong các điều sau: eGFR <30; ACR ≥300 mg/g kèm đái máu kéo dài; ACR >700 mg/g; eGFR giảm kéo dài >20% (>30% sau khi bắt đầu thuốc tác động huyết động thận); nguy cơ suy thận 5 năm >3–5%. G3b chưa đủ tiêu chí ấy: rà liều thuốc theo eGFR và tính nguy cơ 5 năm.
+- **Ngưỡng hành động:** Chuyển chuyên khoa thận khi có MỘT trong các điều sau: eGFR <30; ACR ≥300 mg/g kèm đái máu kéo dài; ACR >700 mg/g; eGFR giảm kéo dài >20% (>30% sau khi bắt đầu thuốc tác động huyết động thận); nguy cơ suy thận 5 năm >3–5% (phương trình chỉ dùng khi eGFR <60). G3b chưa đủ tiêu chí ấy: rà liều thuốc theo eGFR và tính nguy cơ 5 năm. ACR ≥300 mg/g không kèm đái máu mà eGFR ≥60: điều trị, đo lại eGFR và ACR ba lần mỗi năm.
 
 - **Xử trí lâm sàng:** Kết hợp eGFR + albumin niệu để định vị ô nguy cơ KDIGO (xem kdigo_grid).
 
@@ -924,7 +924,7 @@ Chữ ký: ________________________  Ngày: ____________
 
 - **Nguồn gốc:** Inker LA, et al. N Engl J Med 2021;385:1737-1749.
 
-- **Guideline tham chiếu:** KDIGO 2024 CKD (PMID 38490803): điểm thực hành 5.1.1 và Hình 48 cho ngưỡng chuyển chuyên khoa thận. Thẻ EVID-2026-5513.
+- **Guideline tham chiếu:** KDIGO 2024 CKD (PMID 38490803): điểm thực hành 5.1.1 và Hình 48 cho ngưỡng chuyển chuyên khoa thận; điểm thực hành 2.2.4 và Hình 13 cho người có eGFR ≥60. Thẻ EVID-2026-5513.
 
 - **PubMed:** https://pubmed.ncbi.nlm.nih.gov/34554658/
 

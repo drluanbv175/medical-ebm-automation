@@ -114,9 +114,24 @@ def test_kdigo_vung_can_them_du_kien_van_co_canh_bao():
     assert "20%" in ghi and "30%" in ghi and "3–5%" in ghi, "tiêu chí máy không tính được phải nhắc trong ghi chú"
 
 
+@pytest.mark.parametrize("egfr,tinh", [(59.9, True), (45, True), (30, True), (60, False), (95, False)])
+def test_kdigo_phuong_trinh_nguy_co_chi_cho_egfr_duoi_60(egfr, tinh):
+    """KDIGO 2024 điểm thực hành 2.2.4: phương trình dựng cho G3–G5 có thể không đúng ở G1–G2. Hình 13: ô G1–G2, A3 là
+    điều trị và đo lại ba lần mỗi năm."""
+    c = next(x for x in RS.kdigo_stage(egfr, 400)["alerts"] if x.startswith("ACR"))
+    assert "đái máu" in c
+    assert ("tính nguy cơ suy thận 5 năm" in c) is tinh and ("ba lần mỗi năm" in c) is not tinh, c
+
+
+def test_kdigo_egfr_duoi_30_chi_mot_cau_chuyen():
+    c = RS.kdigo_stage(25, 400)["alerts"]
+    assert len(c) == 1 and "CHUYỂN chuyên khoa thận" in c[0], "đã phải chuyển thì không kèm câu «chuyển khi…»"
+
+
 def test_so_kdigo_noi_cung_nguong_chuyen():
     chu = SO["ckd_epi"]["action_thresholds"]
-    for manh in ("eGFR <30", "≥300 mg/g kèm đái máu", ">700 mg/g", ">20%", ">3–5%"):
+    for manh in ("eGFR <30", "≥300 mg/g kèm đái máu", ">700 mg/g", ">20%", ">3–5%", "chỉ dùng khi eGFR <60",
+                 "ba lần mỗi năm"):
         assert manh in chu, f"sổ ckd_epi thiếu «{manh}»"
     assert "G3b–G5 hoặc A3" not in chu
 
