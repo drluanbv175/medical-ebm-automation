@@ -1,0 +1,24 @@
+{
+ "ma": "TD-20261228-v3-09",
+ "phien_ban": 3,
+ "luc": "2026-12-28T07:36:36Z",
+ "ly_do": "Canary không báo «lọt cổng» với câu máy dịch đã đo là đúng chủ đề (tổng quan SGLT2); ghim đúng từng chữ của câu đã đo. Bác sĩ duyệt 28/12/2026, nguyên văn «thêm tác vụ tuần» (TQ-09, mục BAO-TRI-VA-LOI-TUAN của sổ quyết định)",
+ "tep": [
+  "tools/gia_lap_dinh_ky.py",
+  "tools/gia_lap_kich_ban_them.py",
+  "tests/test_gia_lap_dinh_ky_20261115.py",
+  "config/dot_bien/g0-cau-tim-may-dich-20261228.json",
+  "config/dot_bien_thoi_gian.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "a6e869061e7f22a7b47b246d787b2362d20568a3"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
