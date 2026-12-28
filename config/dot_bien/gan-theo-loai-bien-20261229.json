@@ -1,0 +1,357 @@
+{
+ "ghi_chu": "Gán dữ liệu thiếu theo loại biến: hồi quy logistic cho biến hai mức, đa danh cho biến định danh từ ba mức (29/12/2026). Phép kiểm trỏ tới đều chạy được khi máy không có R; đột biến của phần mã R thử tay trên máy có R",
+ "dot_bien": [
+  {
+   "ma": "GTL-HAI-MUC",
+   "chot": "[Gán theo loại biến 29/12] biến hai mức khai là phân loại bị gán bằng so khớp trên mã số",
+   "tep": "tools/gan_theo_loai_bien.py",
+   "cu": "ra[c] = LOGISTIC if so_muc == 2 else",
+   "moi": "ra[c] = LOGISTIC if so_muc == 2 and c not in phan_loai else",
+   "test": "tests/test_gan_theo_loai_bien_20261229.py::test_chon_cach_gan_theo_loai_bien"
+  },
+  {
+   "ma": "GTL-DINH-DANH",
+   "chot": "[Gán theo loại biến 29/12] số đo, biến đếm nhiều giá trị bị gán bằng hồi quy đa danh",
+   "tep": "tools/gan_theo_loai_bien.py",
+   "cu": "DA_DANH if so_muc > 2 and c in phan_loai else",
+   "moi": "DA_DANH if so_muc > 2 else",
+   "test": "tests/test_gan_theo_loai_bien_20261229.py::test_chon_cach_gan_theo_loai_bien"
+  },
+  {
+   "ma": "GTL-PHAI-SINH",
+   "chot": "[Gán theo loại biến 29/12] biến phái sinh bị gán trực tiếp thay vì tính lại từ công thức",
+   "tep": "tools/gan_theo_loai_bien.py",
+   "cu": "if c in bo_qua or not khung[c].isna().any():",
+   "moi": "if not khung[c].isna().any():",
+   "test": "tests/test_gan_theo_loai_bien_20261229.py::test_chon_cach_gan_theo_loai_bien"
+  },
+  {
+   "ma": "GTL-COT-PHU-THUOC",
+   "chot": "[Gán theo loại biến 29/12] cột phụ thuộc tuyến tính ở lại mô hình gán, hệ số không xác định",
+   "tep": "tools/gan_theo_loai_bien.py",
+   "cu": "if dai > 1e-7 * float(np.linalg.norm(v)):",
+   "moi": "if True:",
+   "test": "tests/test_gan_theo_loai_bien_20261229.py::test_ma_tran_du_bao_bo_cot_hang_va_cot_phu_thuoc"
+  },
+  {
+   "ma": "GTL-TRONG-SO",
+   "chot": "[Gán theo loại biến 29/12] trọng số của dòng tăng cường không vào phương trình ước lượng",
+   "tep": "tools/gan_theo_loai_bien.py",
+   "cu": "G = X.T @ (w[:, None] * (Z - P))",
+   "moi": "G = X.T @ (Z - P)",
+   "test": "tests/test_gan_theo_loai_bien_20261229.py::test_trong_so_cua_nguoi_bang_hai_la_dem_nguoi_do_hai_lan"
+  },
+  {
+   "ma": "GTL-VO-NGHIEM",
+   "chot": "[Gán theo loại biến 29/12] mô hình không có nghiệm hữu hạn vẫn trả hệ số, xác suất 0 hoặc 1 giả",
+   "tep": "tools/gan_theo_loai_bien.py",
+   "cu": "            return B\n    return None\n",
+   "moi": "            return B\n    return B\n",
+   "test": "tests/test_gan_theo_loai_bien_20261229.py::test_khong_co_nghiem_thi_noi_khong_co_nghiem"
+  },
+  {
+   "ma": "GTL-TANG-TRONG-SO",
+   "chot": "[Gán theo loại biến 29/12] dòng tăng cường nặng như người thật, tổng trọng số không còn là số biến dự báo + 1",
+   "tep": "tools/gan_theo_loai_bien.py",
+   "cu": "return them, muc, (p + 1) / len(them)",
+   "moi": "return them, muc, 1.0",
+   "test": "tests/test_gan_theo_loai_bien_20261229.py::test_du_lieu_tang_cuong_theo_augment_cua_mice"
+  },
+  {
+   "ma": "GTL-TANG-NUA-SD",
+   "chot": "[Gán theo loại biến 29/12] dòng tăng cường không còn lệch nửa độ lệch chuẩn như augment của mice",
+   "tep": "tools/gan_theo_loai_bien.py",
+   "cu": "np.tile([0.5, -0.5], so_muc)",
+   "moi": "np.tile([1.0, -1.0], so_muc)",
+   "test": "tests/test_gan_theo_loai_bien_20261229.py::test_du_lieu_tang_cuong_theo_augment_cua_mice"
+  },
+  {
+   "ma": "GTL-TANG-KHI-CAN",
+   "chot": "[Gán theo loại biến 29/12] tăng cường mọi lần gán, kéo tỷ lệ của mức hiếm lên",
+   "tep": "tools/gan_theo_loai_bien.py",
+   "cu": "    them = B is None\n",
+   "moi": "    them = True\n",
+   "test": "tests/test_gan_theo_loai_bien_20261229.py::test_muc_vang_trong_mau_bootstrap_khong_lam_sap"
+  },
+  {
+   "ma": "GTL-MUC-TOAN-BO",
+   "chot": "[Gán theo loại biến 29/12] mức vắng trong mẫu bootstrap mất hẳn khỏi giá trị gán",
+   "tep": "tools/gan_theo_loai_bien.py",
+   "cu": "    muc = np.unique(y[quan_sat])\n    b = quan_sat[rng.integers(0, len(quan_sat), len(quan_sat))]\n",
+   "moi": "    b = quan_sat[rng.integers(0, len(quan_sat), len(quan_sat))]\n    muc = np.unique(y[b])\n",
+   "test": "tests/test_gan_theo_loai_bien_20261229.py::test_muc_vang_trong_mau_bootstrap_khong_lam_sap"
+  },
+  {
+   "ma": "GTL-BOOTSTRAP",
+   "chot": "[Gán theo loại biến 29/12] tham số giữ nguyên giữa các lần gán, khoảng tin cậy hẹp giả",
+   "tep": "tools/gan_theo_loai_bien.py",
+   "cu": "    b = quan_sat[rng.integers(0, len(quan_sat), len(quan_sat))]\n",
+   "moi": "    b = quan_sat\n",
+   "test": "tests/test_gan_theo_loai_bien_20261229.py::test_moi_lan_gan_uoc_luong_tham_so_tren_mot_mau_bootstrap"
+  },
+  {
+   "ma": "GTL-RUT-NGAU-NHIEN",
+   "chot": "[Gán theo loại biến 29/12] gán mức có xác suất cao nhất thay vì rút ngẫu nhiên",
+   "tep": "tools/gan_theo_loai_bien.py",
+   "cu": "u = rng.random(len(thieu))",
+   "moi": "u = np.full(len(thieu), 0.5)",
+   "test": "tests/test_gan_theo_loai_bien_20261229.py::test_moi_lan_gan_uoc_luong_tham_so_tren_mot_mau_bootstrap"
+  },
+  {
+   "ma": "GTL-BO-GAN",
+   "chot": "[Gán theo loại biến 29/12] khai theo loại biến mà bộ gán vẫn so khớp mọi cột",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "if self.cot[i] in self.cach:",
+   "moi": "if False:",
+   "test": "tests/test_gan_theo_loai_bien_20261229.py::test_bo_gan_dung_dung_cach_da_khai_cho_tung_cot"
+  },
+  {
+   "ma": "GTL-GIU-SO-KHOP",
+   "chot": "[Gán theo loại biến 29/12] biến liên tục bị đưa vào mô hình phân loại",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "self.cach = {c: v for c, v in (cach or {}).items() if v != GTL.SO_KHOP}",
+   "moi": "self.cach = dict(cach or {})",
+   "test": "tests/test_gan_theo_loai_bien_20261229.py::test_bo_gan_dung_dung_cach_da_khai_cho_tung_cot"
+  },
+  {
+   "ma": "GTL-SO-CU",
+   "chot": "[Gán theo loại biến 29/12] đặc tả không khai mà cách gán vẫn đổi, số cũ đổi theo",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "thu_dong or ()) if cach_gan == GTL.THEO_LOAI_BIEN else {}",
+   "moi": "thu_dong or ())",
+   "test": "tests/test_gan_theo_loai_bien_20261229.py::test_khong_khai_theo_loai_bien_thi_khong_doi_so_nao"
+  },
+  {
+   "ma": "GTL-LUI-PYTHON",
+   "chot": "[Gán theo loại biến 29/12] lượt chính lùi về Python khi SAP định mice",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "\"bang_r\": True, \"tep_script\"",
+   "moi": "\"bang_r\": False, \"tep_script\"",
+   "test": "tests/test_gan_theo_loai_bien_20261229.py::test_khong_co_r_thi_bao_loi_khong_lui_ve_python"
+  },
+  {
+   "ma": "GTL-O-LA",
+   "chot": "[Gán theo loại biến 29/12] nhận giá trị chưa từng quan sát được do lượt gán ngoài trả về",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "if not np.abs(gan_nhat - v).max() <= 1e-9 * max(1.0, float(np.abs(co).max())):",
+   "moi": "if False:",
+   "test": "tests/test_gan_theo_loai_bien_20261229.py::test_gia_tri_la_hoac_thieu_o_thi_bao_loi"
+  },
+  {
+   "ma": "GTL-O-THIEU",
+   "chot": "[Gán theo loại biến 29/12] lượt gán trả thiếu ô mà không báo",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "if v.shape != (int(t.sum()), m):",
+   "moi": "if False:",
+   "test": "tests/test_gan_theo_loai_bien_20261229.py::test_gia_tri_la_hoac_thieu_o_thi_bao_loi"
+  },
+  {
+   "ma": "GTL-KHAC-CACH",
+   "chot": "[Gán theo loại biến 29/12] R và Python chọn cách gán khác nhau mà vẫn báo kết quả",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "if kq[\"cach\"] != cach:",
+   "moi": "if False:",
+   "test": "tests/test_gan_theo_loai_bien_r_20261229.py::test_r_va_python_chon_cach_gan_khac_nhau_la_loi"
+  },
+  {
+   "ma": "GTL-GHEP-CAP",
+   "chot": "[Gán theo loại biến 29/12] bệnh–chứng ghép cặp bỏ rơi cách gán đã khai",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "kq_dk = chay_ghep_cap(**lay_r)",
+   "moi": "kq_dk = chay_ghep_cap()",
+   "test": "tests/test_gan_theo_loai_bien_r_20261229.py::test_benh_chung_ghep_cap_cung_gan_theo_loai_bien"
+  },
+  {
+   "ma": "GTL-PHAI-SINH-R",
+   "chot": "[Gán theo loại biến 29/12] R không nhận cột nguồn và công thức của biến phái sinh",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "if gan.get(\"bang_r\") and thu_dong:",
+   "moi": "if False:",
+   "test": "tests/test_gan_theo_loai_bien_r_20261229.py::test_r_nhan_du_cot_nguon_va_cong_thuc_cua_bien_phai_sinh_va_loi_cua_r_khong_bi_nuot"
+  },
+  {
+   "ma": "GTL-LENH",
+   "chot": "[Gán theo loại biến 29/12] tham số dòng lệnh không tới lượt gán",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "if args.cach_gan else {})  # 29/12/2026: chỉ truyền",
+   "moi": "if False else {})  # 29/12/2026: chỉ truyền",
+   "test": "tests/test_gan_theo_loai_bien_r_20261229.py::test_dong_lenh_dua_cach_gan_toi_luot_gan_o_ca_hai_nhanh[False]"
+  },
+  {
+   "ma": "GTL-LENH-COX",
+   "chot": "[Gán theo loại biến 29/12] nhánh Cox bỏ rơi cách gán đã khai",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "mat_theo_doi=mat_theo_doi, **cach_gan_mi,\n",
+   "moi": "mat_theo_doi=mat_theo_doi,\n",
+   "test": "tests/test_gan_theo_loai_bien_r_20261229.py::test_dong_lenh_dua_cach_gan_toi_luot_gan_o_ca_hai_nhanh[True]"
+  },
+  {
+   "ma": "GTL-SCRIPT-TAI-LAP",
+   "chot": "[Gán theo loại biến 29/12] script tái lặp gán mọi biến bằng pmm trong khi Bảng 5 gán theo loại biến",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "list(bien_gia_mh), mi)",
+   "moi": "list(bien_gia_mh))",
+   "test": "tests/test_gan_theo_loai_bien_r_20261229.py::test_dong_lenh_dua_cach_gan_toi_luot_gan_o_ca_hai_nhanh[False]"
+  },
+  {
+   "ma": "GTL-TU-SO",
+   "chot": "[Gán theo loại biến 29/12] phần gán bị so với chính nó nên không bao giờ lệch",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "lai = chay(cach_gan=GTL.THEO_LOAI_BIEN)",
+   "moi": "lai = mi",
+   "test": "tests/test_gan_theo_loai_bien_r_20261229.py::test_luot_gan_cua_r_sai_thi_kiem_cheo_bat_duoc"
+  },
+  {
+   "ma": "GTL-BANG-5-LECH",
+   "chot": "[Gán theo loại biến 29/12] Bảng 5 không nêu hệ số chưa khớp",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "if d[\"trang_thai\"] != \"khop\"]\n    lines.append(f\"    Python gán lại",
+   "moi": "if False]\n    lines.append(f\"    Python gán lại",
+   "test": "tests/test_gan_theo_loai_bien_r_20261229.py::test_luot_gan_cua_r_sai_thi_kiem_cheo_bat_duoc"
+  },
+  {
+   "ma": "GTL-DONG-DOI-CHIEU",
+   "chot": "[Gán theo loại biến 29/12] bảng đối chiếu mà cổng G6 đọc không có phần gán",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "if mi.get(\"cach_gan\") == GTL.THEO_LOAI_BIEN:\n        ra += ",
+   "moi": "if False:\n        ra += ",
+   "test": "tests/test_gan_theo_loai_bien_r_20261229.py::test_luot_gan_cua_r_sai_thi_kiem_cheo_bat_duoc"
+  },
+  {
+   "ma": "GTL-CHUA-SO-DUOC",
+   "chot": "[Gán theo loại biến 29/12] Python không gán lại được mà bảng đối chiếu im lặng",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "    if lai.get(\"error\"):\n        return {\"dong\": [_khong_so(f\"{ten} — toàn mô hình\", lai[\"error\"])]}\n",
+   "moi": "    if lai.get(\"error\"):\n        return {\"dong\": []}\n",
+   "test": "tests/test_gan_theo_loai_bien_r_20261229.py::test_khong_gan_lai_duoc_thi_ghi_chua_so_duoc"
+  },
+  {
+   "ma": "GTL-IT-BO",
+   "chot": "[Gán theo loại biến 29/12] số bộ gán quá ít vẫn đem so theo sai số Monte Carlo",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "    if m < MI_M_TOI_THIEU:\n        return {\"dong\": [_khong_so(f\"{ten} — toàn mô hình\", f\"m = {m}",
+   "moi": "    if False:\n        return {\"dong\": [_khong_so(f\"{ten} — toàn mô hình\", f\"m = {m}",
+   "test": "tests/test_gan_theo_loai_bien_r_20261229.py::test_khong_gan_lai_duoc_thi_ghi_chua_so_duoc"
+  },
+  {
+   "ma": "GTL-LOI-CUA-R",
+   "chot": "[Gán theo loại biến 29/12] R dừng giữa chừng mà lời lỗi của R bị nuốt",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "if ma != 0 or not ra.is_file():\n            raise KhongDoDuoc(f\"R (mice)",
+   "moi": "if False:\n            raise KhongDoDuoc(f\"R (mice)",
+   "test": "tests/test_gan_theo_loai_bien_r_20261229.py::test_r_nhan_du_cot_nguon_va_cong_thuc_cua_bien_phai_sinh_va_loi_cua_r_khong_bi_nuot"
+  },
+  {
+   "ma": "GTL-R-MAC-DINH",
+   "chot": "[Gán theo loại biến 29/12] không khai mà R vẫn gán theo loại biến",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "MI_CACH_GAN <- \\\"pmm\\\"\\n",
+   "moi": "MI_CACH_GAN <- \\\"theo_loai_bien\\\"\\n",
+   "test": "tests/test_gan_theo_loai_bien_r_20261229.py::test_r_chi_doi_cach_gan_khi_dac_ta_khai"
+  },
+  {
+   "ma": "GTL-R-CHI-KHI-KHAI",
+   "chot": "[Gán theo loại biến 29/12] R đổi hàm gán ở mọi lượt chạy",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "    if (identical(MI_CACH_GAN, \"theo_loai_bien\")) pp_gan[can_gan] <- .mi_cach(k[can_gan])\n",
+   "moi": "    pp_gan[can_gan] <- .mi_cach(k[can_gan])\n",
+   "test": "tests/test_gan_theo_loai_bien_r_20261229.py::test_r_chi_doi_cach_gan_khi_dac_ta_khai"
+  },
+  {
+   "ma": "GTL-DT-GIA-TRI",
+   "chot": "[Gán theo loại biến 29/12] đặc tả nhận tên cách gán bộ máy không có",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        if v not in GTL.CACH_GAN:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_cach_gan_dac_ta_va_bai_20261229.py::test_gia_tri_hop_le_va_thanh_co_cua_bo_may"
+  },
+  {
+   "ma": "GTL-DT-DI-KEM",
+   "chot": "[Gán theo loại biến 29/12] khai cách gán cho phân tích không gán",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "if ts.get(\"cach_gan\") and not ts.get(\"n_imputations\"):",
+   "moi": "if False:",
+   "test": "tests/test_cach_gan_dac_ta_va_bai_20261229.py::test_cach_gan_khong_kem_gan_da_tri_la_loi"
+  },
+  {
+   "ma": "GTL-SAP-GOI",
+   "chot": "[Gán theo loại biến 29/12] lệnh kiểm đặc tả không gọi phép đối chiếu cách gán với SAP",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        loi += kiem_cach_gan_sap(ds, hd_so)\n",
+   "moi": "        loi += []\n",
+   "test": "tests/test_cach_gan_dac_ta_va_bai_20261229.py::test_lenh_kiem_dac_ta_bat_lech_cach_gan"
+  },
+  {
+   "ma": "GTL-SAP-THIEU-KHAI",
+   "chot": "[Gán theo loại biến 29/12] SAP định gán theo loại biến, đặc tả không khai mà không báo",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        if can and not khai:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_cach_gan_dac_ta_va_bai_20261229.py::test_lech_hai_chieu_deu_la_loi"
+  },
+  {
+   "ma": "GTL-SAP-KHAI-THUA",
+   "chot": "[Gán theo loại biến 29/12] đặc tả tự chọn cách gán ngoài kế hoạch mà không báo",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        elif khai and not can:\n",
+   "moi": "        elif False:\n",
+   "test": "tests/test_cach_gan_dac_ta_va_bai_20261229.py::test_lech_hai_chieu_deu_la_loi"
+  },
+  {
+   "ma": "GTL-SAP-BO-SUNG",
+   "chot": "[Gán theo loại biến 29/12] phân tích bổ sung có gán mà không bị đối chiếu",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "((ts.get(\"cau_hinh\") or {}, \"mi\") if ts.get(\"loai_bo_sung\") else (ts, \"n_imputations\"))",
+   "moi": "(ts, \"n_imputations\")",
+   "test": "tests/test_cach_gan_dac_ta_va_bai_20261229.py::test_moi_phan_tich_co_gan_deu_phai_khai_ke_ca_phan_tich_bo_sung"
+  },
+  {
+   "ma": "GTL-SAP-PHU-DINH",
+   "chot": "[Gán theo loại biến 29/12] câu «không dùng hồi quy logistic» bị đọc thành có dùng",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "return any(not HD.bi_phu_dinh(cl, m.start()) for m in _GAN_THEO_LOAI_RE.finditer(cl))",
+   "moi": "return bool(_GAN_THEO_LOAI_RE.search(cl))",
+   "test": "tests/test_cach_gan_dac_ta_va_bai_20261229.py::test_doc_cau_sap_ve_cach_gan"
+  },
+  {
+   "ma": "GTL-TT-GIA-TRI",
+   "chot": "[Gán theo loại biến 29/12] cấu hình hồi quy thứ tự nhận tên cách gán không có",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "if \"cach_gan\" in ch and ch[\"cach_gan\"] not in GTL.CACH_GAN:",
+   "moi": "if False:",
+   "test": "tests/test_cach_gan_dac_ta_va_bai_20261229.py::test_cau_hinh_hoi_quy_thu_tu_kiem_cach_gan"
+  },
+  {
+   "ma": "GTL-TT-DI-KEM",
+   "chot": "[Gán theo loại biến 29/12] cấu hình hồi quy thứ tự khai cách gán mà không gán",
+   "tep": "tools/phan_tich_sap_bo_sung.py",
+   "cu": "if ch.get(\"cach_gan\") and not ch.get(\"mi\"):",
+   "moi": "if False:",
+   "test": "tests/test_cach_gan_dac_ta_va_bai_20261229.py::test_cau_hinh_hoi_quy_thu_tu_kiem_cach_gan"
+  },
+  {
+   "ma": "GTL-G7-BANG-5",
+   "chot": "[Gán theo loại biến 29/12] bản thảo không nói cách gán đã chạy",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "hàng có dữ liệu thiếu được gán {N}  \", \"\"] + _dong_cach_gan_g7(mi)",
+   "moi": "hàng có dữ liệu thiếu được gán {N}  \", \"\"]",
+   "test": "tests/test_cach_gan_dac_ta_va_bai_20261229.py::test_ban_thao_neu_cach_gan_tung_bien_va_phan_mem"
+  },
+  {
+   "ma": "GTL-G7-THU-TU",
+   "chot": "[Gán theo loại biến 29/12] phần hồi quy thứ tự của bản thảo không nói cách gán đã chạy",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "            ra += _dong_cach_gan_g7(mi)\n",
+   "moi": "            ra += []\n",
+   "test": "tests/test_cach_gan_dac_ta_va_bai_20261229.py::test_ban_thao_hoi_quy_thu_tu_neu_cach_gan"
+  },
+  {
+   "ma": "GTL-G7-TANG",
+   "chot": "[Gán theo loại biến 29/12] bản thảo nêu tăng cường cho biến không phải dùng",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "(mi.get(\"tang_cuong\") or {}).items() if n}:",
+   "moi": "(mi.get(\"tang_cuong\") or {}).items()}:",
+   "test": "tests/test_cach_gan_dac_ta_va_bai_20261229.py::test_ban_thao_neu_cach_gan_tung_bien_va_phan_mem"
+  }
+ ]
+}

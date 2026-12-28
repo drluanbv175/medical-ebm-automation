@@ -242,7 +242,7 @@ kèm cảnh báo quá khớp rõ ràng — chọn phương án TRƯỚC khi khó
 Giả định cơ chế thiếu: ☐ MCAR ☐ MAR ☐ MNAR
 Phương pháp xử lý:
   MCAR → Complete-case analysis (báo cáo tỷ lệ thiếu)
-  MAR  → Multiple Imputation (m=20, phương pháp: PMM/logistic; mô hình imputation gồm: ___)
+  MAR  → Multiple Imputation (m=20, phương pháp theo loại biến: liên tục PMM · hai mức logistic · định danh đa danh; mô hình imputation gồm: ___)
   MNAR → Sensitivity analysis (tilt parameter / pattern mixture model)
 Ngưỡng thiếu được chấp nhận: < ___% (trên ngưỡng → phân tích nhạy cảm bổ sung)
 ```
@@ -560,6 +560,10 @@ python tools/gen_research_docx.py --study "<TEN>" --artifact sap
   hoặc biến cố (loại và báo số). Đề tài sống còn có cụm (khoa, cơ sở) ⇒ SAP §4 nêu tên cột cụm và «sai số chuẩn sandwich
   theo cụm (Lin và Wei 1989)»; dự kiến dưới 40 cụm thì nêu trước cách xử lý ít cụm. G6 tính được từ 24/12/2026; riêng quy
   tắc «luôn theo cụm» chưa có cách tính cho Cox.
+- **Cách gán theo loại biến (29/12/2026):** mô hình có biến định danh từ ba mức bị thiếu thì SAP §6 định cách gán theo loại
+  biến, viết đủ câu «biến liên tục gán bằng so khớp trung bình dự đoán, biến hai mức gán bằng hồi quy logistic, biến định
+  danh gán bằng hồi quy đa danh» (White, Royston & Wood 2011, PMID 21225900). So khớp trên mã số của biến định danh coi thứ
+  tự mã là có nghĩa và kéo hệ số về 0. SAP đã khoá chỉ đổi qua sửa đổi SAP.
 - **Kết cục «trong N năm» (24/12/2026):** nhiều người theo dõi chưa đủ N năm thì chọn thời gian đến biến cố (Cox, nguy cơ
   cạnh tranh), không tính tỷ lệ có/không trên mọi người; giữ kết cục có/không thì chỉ nhận người có đủ thời gian theo dõi.
 - **Bảng bằng chứng của đề cương nộp chỉ gồm bài của chủ đề (24/12/2026):** tài liệu phương pháp và chuẩn báo cáo (cỡ mẫu, SAP, ROBINS, CONSORT…) do bộ sinh chuyển sang mục cỡ mẫu. Cột «Loại nghiên cứu» lấy từ PubMed hoặc tên bài: mở bài kiểm lại trước khi dựa vào (PubMed từng gắn một bài bệnh–chứng, PMID 1670734, là thử nghiệm ngẫu nhiên).
@@ -683,6 +687,7 @@ Phân công máy đọc ở `config/phan_cong_cong_cu.json` (repo y khoa), đo C
 - Công cụ `tools/hop_dong_sap.py` (chủ, 23/11/2026) — hợp đồng SAP máy đọc `G4_SAP_CONTRACT_<mã>.json`, bộ đọc SAP DUY NHẤT: `run_g4_auto` dựng SAP kèm hợp đồng và dòng băm trong chứng chỉ khoá (PHẦN 5); điền xong SAP thì chạy `python3 tools/hop_dong_sap.py ghi --study <mã>` TRƯỚC khi chấm/ký (văn bản đổi ⇒ hợp đồng cũ). G6 (`chay_sap_g6 kiem`, G6-AUTO-09) và G7 (G7-AUTO-05/06/08) đọc HỢP ĐỒNG — họ mô hình, KTC hiệu số nguy cơ, phân tích chính khi gán đa trị, danh sách độ nhạy, α/số phía — không dò chữ SAP; từ 24/11/2026 (hợp đồng v2) cả seed/α/kết cục/nhóm con/postStratify của cổng G6 (G6-AUTO-02–05, 11), phía SAP của `nhat_quan_xuyen_cong` (§12 số liệu đã ký, kết cục chính và thời điểm đo, mục tiêu, chọn mẫu, phiên bản), `quyet_dinh_da_chot` (G9/G10) và `gate_contract.sap_declares_ordinal/proportion` cũng đọc hợp đồng; hợp đồng lệch văn bản ⇒ chặn. SAP đã ký trước khi có hợp đồng: `ghi --suy-tu-ban-ky` — không sửa SAP, không bắt ký lại, CHỈ khi sổ cái có phê duyệt G4 trùng nội dung SAP hiện tại (01/12/2026: không chứng minh được ⇒ công cụ từ chối; SAP sửa sau khi ký — như C1a sửa đổi số 6 — thì `ghi` không cờ để băm hợp đồng vào chứng chỉ khoá rồi mới trình ký). Ở worktree (sổ cái nằm ngoài git) thêm `--goc-so-cai <gốc cây chính>` — chỉ đọc sổ cái; máy không có sổ cái thì công cụ từ chối sửa SAP. Chốt kiểm `tools/g4_quality_gate.py` (G4-AUTO-13); nguyên tắc: khách quan · tái lập · kiểm chứng khách quan.
 - Công cụ `tools/so_sanh_phan_nhom.py` (kiểm, 23/12/2026) — đầu ra của `phan-tich-thong-ke`: phép so sánh ước lượng giữa các phân nhóm và câu SAP §7; chốt kiểm `tools/g6_quality_gate.py`; nguyên tắc: khoa học · khách quan.
 - Công cụ `tools/nhom_nhieu_muc.py` (kiểm, 23/12/2026) — đầu ra của `phan-tich-thong-ke`: luật khai biến mã số nhiều mức ở đặc tả G6; chốt kiểm `tools/chay_sap_g6.py`; nguyên tắc: khoa học · khách quan.
+- Công cụ `tools/gan_theo_loai_bien.py` (kiểm, 29/12/2026) — đầu ra của `phan-tich-thong-ke`: SAP §6 định gán theo loại biến thì mọi phân tích có gán trong đặc tả G6 khai `cach_gan: "theo_loai_bien"`, và ngược lại; chốt kiểm `tools/chay_sap_g6.py`; nguyên tắc: khoa học · đạt chuẩn định trước.
 - Công cụ `tools/dau_vao_mo_hinh.py` (kiểm, 23/12/2026) — đầu ra của `phan-tich-thong-ke`: tên hiệp biến trong đặc tả G6 phải có trong từ điển biến; viết SAP §4 thì dùng đúng tên biến của từ điển, biến cố và kết cục nhị phân mã 0/1 (1 = có); chốt kiểm `tools/chay_sap_g6.py`; nguyên tắc: khoa học · trung thực.
 - Công cụ `tools/bang_bien_g3.py` (kiểm) — đầu ra của `bien-so-nghien-cuu`: bảng bộ biến G3 cho PI duyệt; chốt kiểm `tools/hoi_dong_cong.py`; nguyên tắc: hợp lệ–tin cậy · trung thực–minh bạch.
 - Công cụ `tools/g6_trong_so_survey.py` (kiểm) — đầu ra của `phan-tich-thong-ke`: script R trọng số hậu phân tầng + phân tích giới hạn theo SAP; chốt kiểm `tools/g6_quality_gate.py`; nguyên tắc: khách quan · tái lập.
