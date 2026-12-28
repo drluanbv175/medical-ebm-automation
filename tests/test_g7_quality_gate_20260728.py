@@ -286,6 +286,10 @@ def test_evaluate_study_doc_ban_thao_TU_DIA(tmp_path, monkeypatch):
         json.dumps(_meta_confirmed(), ensure_ascii=False), encoding="utf-8", newline="\n")
     (d / f"A12_CITATION_VERIFICATION_{study}.md").write_text(
         "Đã xác minh 10/10 PMID.", encoding="utf-8", newline="\n")
+    # 29/12/2026: G7-AUTO-06 so từng cụm số với kết quả G6 trên đĩa — đề tài có kết quả thì phải có tệp kết quả ấy
+    (d / "G6_analysis_summary.json").write_text(
+        json.dumps({"survival": {"adjusted": {"HR": 0.6412, "CI_95": [0.4523, 0.9088], "p": 0.0127}}}),
+        encoding="utf-8", newline="\n")
     md = d / f"G7_A8_MANUSCRIPT_{study}.md"
 
     # Lần 1 — bản khung, còn ô [CẦN KẾT QUẢ THẬT]

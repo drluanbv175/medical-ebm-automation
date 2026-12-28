@@ -1750,10 +1750,12 @@ def _muc_den_tieu_de_sau(text: str, ten: str) -> str:
 
 
 def cham_chong_spin(text: str, out_dir: Path, study: str, meta: Mapping[str, Any],
-                    design_code: Optional[str]) -> Dict[str, str]:
+                    design_code: Optional[str], gui: str = "") -> Dict[str, str]:
     """G7-AUTO-10 — {status, evidence}. Lỗi nói quá/nhân quả/kết cục chính không ý nghĩa mà kết luận không nói ⇒ BLOCK;
-    thiếu dữ kiện để đối chiếu ⇒ REVIEW («chưa đo được», không bao giờ PASS)."""
+    thiếu dữ kiện để đối chiếu ⇒ REVIEW («chưa đo được», không bao giờ PASS). `gui`: chữ bản gửi đi, để xét cả tóm tắt
+    tiếng Anh."""
     import dien_giai_ket_qua as DG  # noqa: PLC0415
+    import khop_so_ban_thao as KS  # noqa: PLC0415
 
     tom_tat = _section(text or "", "TÓM TẮT", "I. GIỚI THIỆU")
     ket_luan = _muc_den_tieu_de_sau(text or "", "V. KẾT LUẬN")
@@ -1768,6 +1770,10 @@ def cham_chong_spin(text: str, out_dir: Path, study: str, meta: Mapping[str, Any
         for bt, cum in DG._CUM_NHAN_QUA:
             if bt.search(hai_muc):
                 loi.append(f"nhân quả: {cum} — thiết kế {design_code} chỉ cho thấy liên quan")
+        # 29/12/2026 (bác sĩ: «Sửa cổng G7»): «làm tăng nguy cơ gãy xương» ở nghiên cứu thuần tập từng đạt vì danh sách
+        # cụm chỉ có «gây ra», «là nguyên nhân». Thử nghiệm ngẫu nhiên được viết như vậy nên không vào nhánh này.
+        loi += [f"nhân quả: {x} — thiết kế {design_code} chỉ cho thấy liên quan, viết «liên quan với nguy cơ cao hơn, "
+                "thấp hơn»" for x in KS.soat_nhan_qua(Path(out_dir), study, text or "", gui)]
     ul = DG.uoc_luong_gan_da_tri(study, Path(out_dir))
     ban_luan = _muc_den_tieu_de_sau(text or "", "Tóm tắt phát hiện chính").split("\n**", 1)[0]
     loi += [f"trình ước lượng ca đầy đủ như kết quả chính trong khi SAP chốt gán đa trị "
@@ -1840,6 +1846,7 @@ def evaluate_g7_quality(
     k18_nop: Optional[Mapping[str, Any]] = None,
     o_nho: Optional[Mapping[str, str]] = None,
     la_gia_lap: bool = False,
+    so_lieu: Optional[Any] = None,
 ) -> Dict[str, Any]:
     """Chấm G7 theo hai tầng: máy kiểm được vs người thật phải chốt.
 
@@ -1855,6 +1862,11 @@ def evaluate_g7_quality(
     `checkpoints` là dict {"G0": {...}, "G1": {...}, …, "G7": {...}}.
     `tien_de` (04/10/2026, G7-01): trạng thái SỐNG G0–G6 do evaluate_study tính (tien_de_song); vắng ⇒ «không đo được»
     — KHÔNG BAO GIỜ đạt. `ket_qua_g6` (G7-05): kết quả doi_chieu_ket_qua_g6; vắng ⇒ không đạt.
+
+    `so_lieu` (29/12/2026): kết quả `khop_so_ban_thao.soat` — cụm số của bản thảo cuối trái kết quả G6 ⇒ G7-AUTO-06
+    CHẶN; câu chọn kết quả theo p, p đứng riêng không có trong kết quả, chỗ máy chưa đo được ⇒ G7-AUTO-06 chuyển người
+    rà; None ⇒ người gọi không đo (kiểm đơn vị).
+
     `do_nhay_g6` (23/11/2026): kết quả doi_chieu_do_nhay_g6 — có ⇒ thêm G7-AUTO-08; None ⇒ đề tài không có đặc tả G6
     (tiêu chí không áp dụng). `o_cho_du_kien` (23/11/2026): ô chờ ở chỗ bộ sinh đã có dữ kiện để viết (o_cho_co_du_kien,
     gộp bản thảo hiện tại với bản bộ sinh vừa sinh — ghi ở G7_checkpoint) — có ⇒ G7-AUTO-05 CHẶN. `lech_alpha`
@@ -2023,12 +2035,21 @@ def evaluate_g7_quality(
               + [f"α/số phía trái SAP đã chốt: {x}" for x in (lech_alpha or [])]
               + [f"khai kiểm chéo chưa có tệp chứng: {x}" for x in (khai_kiem_cheo or [])]
               + [f"trỏ tới hình không đúng: {x}" for x in (nhac_hinh or [])])
+    # 29/12/2026 (CAPA-20261228-01): bản thảo sửa sau khi máy dựng, tỷ số 1,33 thành 0,33 hay 198/1490 thành 98/1490,
+    # vẫn đạt và đi tới bước khoá gói phát hành. Con số trái kết quả G6 là khẳng định trái bằng chứng của cổng trước.
+    lech_so = list(getattr(so_lieu, "lech", []) or [])
+    can_ra = list(getattr(so_lieu, "xem", []) or [])
+    claims += [f"số trái kết quả G6: {x}" for x in lech_so]
+    noi = [*claims, *(f"cần người rà: {x}" for x in can_ra)]
     automatic.append(_criterion(
-        "G7-AUTO-06", "Không khẳng định việc chưa có bằng chứng ở cổng trước",
-        "BLOCK" if claims else "PASS",
-        "; ".join(claims) if claims else "không thấy khẳng định trần",
-        "Xoá hoặc đổi thành [CẦN…] cho tới khi việc đó xảy ra thật. Đây là loại sai "
-        "phạm liêm chính bị tạp chí rút bài.",
+        "G7-AUTO-06", "Không khẳng định điều chưa có bằng chứng ở cổng trước; số của bản thảo khớp kết quả G6",
+        "BLOCK" if claims else "REVIEW" if can_ra else "PASS",
+        "; ".join(noi[:8]) + (f" (+{len(noi) - 8} chỗ nữa)" if len(noi) > 8 else "") if noi
+        else "không thấy khẳng định trần" + (f"; {so_lieu.so_cum} cụm số khớp kết quả G6" if so_lieu else ""),
+        "Việc chưa xảy ra: xoá hoặc đổi thành [CẦN…] cho tới khi có thật. Số trái kết quả G6: sửa bản thảo theo dòng "
+        "kết quả nêu trong bằng chứng, không sửa kết quả theo bản thảo; số tính ngoài hệ thì đưa phép tính vào G6 rồi "
+        "mới viết; số của nghiên cứu khác thì ghi số tài liệu tham khảo ngay trong câu. Xem đủ: python3 "
+        "tools/khop_so_ban_thao.py --study <mã>. Đây là loại sai phạm liêm chính bị tạp chí rút bài.",
     ))
 
     # ── Trích dẫn đã kiểm chứng (A12) — hàm CHUẨN của G10 (G7-07) ───────────
@@ -2340,7 +2361,13 @@ def evaluate_study(study: str, out_dir: Path, *, write: bool = True,
     except Exception:  # pragma: no cover - lưới an toàn
         _dc_live, design_drift_warning = None, None
 
+    import khop_so_ban_thao as KS  # noqa: PLC0415 — import lười, tránh vòng import
+
     gui = dung_ban_gui(out_dir, study, text)
+    try:
+        so_lieu = KS.soat(out_dir, study, text, gui[0]) if text.strip() else None
+    except Exception as exc:  # noqa: BLE001 — không so được ≠ số đã khớp: người phải rà
+        so_lieu = KS.KetQuaSo(xem=[f"chưa so được số với kết quả G6: {type(exc).__name__}"])
     report = evaluate_g7_quality(
         manuscript_text=text,
         checkpoints=checkpoints,
@@ -2361,7 +2388,8 @@ def evaluate_study(study: str, out_dir: Path, *, write: bool = True,
         nhac_hinh=nhac_hinh_khong_co(out_dir, text),
         dien_sai_kieu=_quet_dien_sai_kieu(text) + loi_chi_o_ban_gui(text, gui[0]),
         thieu_nguon=cau_thieu_nguon(gui[0]),
-        chong_spin=cham_chong_spin(text, out_dir, study, meta, _dc_live),
+        chong_spin=cham_chong_spin(text, out_dir, study, meta, _dc_live, gui[0]),
+        so_lieu=so_lieu,
         o_cho_du_kien=o_cho_co_du_kien(out_dir, study, text)
         + [str(x) for x in ((checkpoints.get("G7") or {}).get("o_cho_co_du_kien_khi_sinh") or [])],
         # 08/12/2026: K18 chế độ nộp trên thân bài, theo thiết kế SỐNG (cùng nguồn G7-AUTO-01b) + biến thể của đề tài.
