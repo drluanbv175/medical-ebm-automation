@@ -911,6 +911,10 @@
     "dct:phuong_phap": "thiết kế và kế hoạch phân tích nhất quán"
    }
   },
+  "doi_chieu_thang_diem_the.py": {
+   "pham_vi": "ngoai_pham_vi",
+   "ly_do": "thang điểm lâm sàng — so điểm cắt của bộ tính và sổ với thẻ đã duyệt"
+  },
   "doi_chung_cong_khai.py": {
    "pham_vi": "nghien_cuu",
    "chu": "phan-tich-thong-ke",

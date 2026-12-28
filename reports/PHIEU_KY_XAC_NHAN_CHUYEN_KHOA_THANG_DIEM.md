@@ -1,8 +1,8 @@
 # PHIẾU KÝ XÁC NHẬN CHUYÊN KHOA — 37 thang điểm/công cụ lâm sàng "verified"
 
-_Sinh tự động ngày 2026-11-08 từ `app/clinical_scores/verified.py::VERIFIED_SCORES` — MỘT NGUỒN DUY NHẤT, không gõ tay lại. Sửa nội dung phải sửa file nguồn đó rồi sinh lại phiếu này, KHÔNG sửa tay bản `.md`/`.docx` đã xuất._
+_Sinh tự động ngày 2026-12-28 từ `app/clinical_scores/verified.py::VERIFIED_SCORES` — MỘT NGUỒN DUY NHẤT, không gõ tay lại. Sửa nội dung phải sửa file nguồn đó rồi sinh lại phiếu này, KHÔNG sửa tay bản `.md`/`.docx` đã xuất._
 
-_Trạng thái rút bài đo lần gần nhất: **2026-11-08T13:18:42.254516+00:00** (`python tools/kiem_do_tuoi_thang_diem.py`). Quá 120 ngày thì chạy lại trước khi ký — chạy `--nhanh` để chỉ kiểm độ tươi, không tốn mạng._
+_Trạng thái rút bài đo lần gần nhất: **2026-12-28T22:35:02.558817+00:00** (`python tools/kiem_do_tuoi_thang_diem.py`). Quá 120 ngày thì chạy lại trước khi ký — chạy `--nhanh` để chỉ kiểm độ tươi, không tốn mạng._
 
 
 ## Hướng dẫn cho người ký
@@ -46,7 +46,7 @@ Ký = *"Tôi, BS. ___________________, chuyên khoa ___________________, đã r�
 | 25 | FINDRISC | Nội tiết - Chuyển hóa | 12610029 | ✅ Còn nguyên vẹn (đã kiểm rút bài) | ☐ |
 | 26 | HOMA-IR | Nội tiết - Chuyển hóa | 3899825 | ✅ Còn nguyên vẹn (đã kiểm rút bài) | ☐ |
 | 27 | TIMI Risk Score (UA/NSTEMI) | Tim mạch | 10938172 | ✅ Còn nguyên vẹn (đã kiểm rút bài) | ☐ |
-| 28 | ASCVD Risk (Pooled Cohort Equations) | Tim mạch | 24222018 | ✅ Còn nguyên vẹn (đã kiểm rút bài) | ☐ |
+| 28 | Nguy cơ ASCVD 10 năm (PREVENT, thay PCE) | Tim mạch | 37947085 | ✅ Còn nguyên vẹn (đã kiểm rút bài) | ☐ |
 | 29 | SCORE2 / SCORE2-OP | Tim mạch | 34120177 | ✅ Còn nguyên vẹn (đã kiểm rút bài) | ☐ |
 | 30 | AGS Beers Criteria® 2023 | Lão khoa - Đa bệnh lý | 37139824 | ✅ Còn nguyên vẹn (đã kiểm rút bài) | ☐ |
 | 31 | STOPP/START phiên bản 3 (2023) | Lão khoa - Đa bệnh lý | 37256475 | ✅ Còn nguyên vẹn (đã kiểm rút bài) | ☐ |
@@ -437,13 +437,13 @@ Chữ ký: ________________________  Ngày: ____________
   - Tuổi (năm)
   - AST (U/L)
   - ALT (U/L)
-  - Tiểu cầu (10^9/L)
+  - Tiểu cầu (10⁹/L)
 
 - **Cách tính:** FIB-4 = (Tuổi × AST) / (Tiểu cầu × √ALT).
 
 - **Diễn giải:** Phản ánh khả năng xơ hóa tiến triển (F3–F4). Ngưỡng KHÁC NHAU theo bối cảnh.
 
-- **Ngưỡng hành động:** MASLD/NAFLD (AASLD 2023, chăm sóc ban đầu): <1.3 nguy cơ THẤP (không cần thêm); ≥1.3 cần đánh giá bước 2 (đàn hồi gan/ELF); ở người >65 tuổi dùng ngưỡng >2.0; >2.67 nhiều khả năng xơ hóa tiến triển. Bản gốc viêm gan C (Sterling 2006): <1.45 và >3.25.
+- **Ngưỡng hành động:** MASLD/NAFLD (AASLD 2023, chăm sóc ban đầu): <1.3 nguy cơ THẤP (không cần thêm); ≥1.3 cần đánh giá bước 2 (đàn hồi gan/ELF); trên 65 tuổi: <2.0 nguy cơ THẤP, ≥2.0 bước 2; >2.67 nhiều khả năng xơ hóa tiến triển. Bản gốc viêm gan C (Sterling 2006): <1.45 và >3.25.
 
 - **Xử trí lâm sàng:** Ở MASLD dùng FIB-4 là bước sàng lọc đầu tiên ngoại trú; áp ngưỡng <1.3 (AASLD 2023).
 
@@ -451,7 +451,7 @@ Chữ ký: ________________________  Ngày: ____________
 
 - **Nguồn gốc:** Sterling RK, et al. Hepatology 2006;43:1317-1325; AASLD MASLD Practice Guidance 2023 (Rinella, Hepatology 2023).
 
-- **Guideline tham chiếu:** AASLD 2023 MASLD Practice Guidance (ngưỡng <1.3); EASL.
+- **Guideline tham chiếu:** AASLD 2023 MASLD Practice Guidance (ngưỡng <1.3); EASL–EASD–EASO 2024 (PMID 38851997: trên 65 tuổi dùng 2.0 thay 1.3). Thẻ EVID-2026-4045, EVID-2026-4763, EVID-2026-4764.
 
 - **PubMed:** https://pubmed.ncbi.nlm.nih.gov/16729309/
 
@@ -485,13 +485,13 @@ Chữ ký: ________________________  Ngày: ____________
 - **Thành phần/tiêu chí:**
   - AST (U/L)
   - Giới hạn trên AST (ULN)
-  - Tiểu cầu (10^9/L)
+  - Tiểu cầu (10⁹/L)
 
 - **Cách tính:** APRI = [(AST / ULN_AST) × 100] / Tiểu cầu.
 
 - **Diễn giải:** Điểm cao gợi ý xơ hóa đáng kể/xơ gan.
 
-- **Ngưỡng hành động:** WHO: >0.5 gợi ý xơ hóa đáng kể; >1.0 gợi ý xơ gan (cân nhắc theo bối cảnh).
+- **Ngưỡng hành động:** >0.5 gợi ý xơ hóa đáng kể; ≥1.0 gợi ý xơ gan (cân nhắc theo bối cảnh). Đúng 1.0: Bộ Y tế 2024 (viêm gan C) tính là xơ gan, WHO 2024 (viêm gan B) chỉ tính khi trên 1.0.
 
 - **Xử trí lâm sàng:** Dùng phối hợp FIB-4/đàn hồi gan khi có.
 
@@ -499,7 +499,7 @@ Chữ ký: ________________________  Ngày: ____________
 
 - **Nguồn gốc:** Wai CT, et al. Hepatology 2003;38:518-526.
 
-- **Guideline tham chiếu:** WHO hepatitis B/C guidelines.
+- **Guideline tham chiếu:** Quyết định 2855/QĐ-BYT ngày 25/09/2024 (viêm gan C); WHO 2024 viêm gan B (PMID 38614110). Thẻ EVID-2026-5317.
 
 - **PubMed:** https://pubmed.ncbi.nlm.nih.gov/12883497/
 
@@ -863,22 +863,22 @@ Chữ ký: ________________________  Ngày: ____________
 - **Đối tượng áp dụng:** Bệnh nhân COPD đã xác định bằng hô hấp ký
 
 - **Thành phần/tiêu chí:**
-  - Triệu chứng: mMRC và/hoặc CAT
-  - Tiền sử đợt cấp 12 tháng qua (số đợt; có nhập viện hay không)
+  - Triệu chứng: mMRC và/hoặc CAAT (tên mới của CAT)
+  - Số đợt cấp trung bình hoặc nặng trong 12 tháng qua, kể cả đợt điều trị ở nơi khác
 
-- **Cách tính:** Phân nhóm A/B/E (GOLD 2023 gộp C+D thành E):
+- **Cách tính:** Phân nhóm A/B/E. Đợt trung bình = phải dùng corticoid toàn thân hoặc kháng sinh; đợt nặng = phải cấp cứu hoặc nhập viện.
 
-- **Diễn giải:** A: ít triệu chứng (mMRC 0–1 / CAT<10) & ≤1 đợt cấp nhẹ. B: nhiều triệu chứng (mMRC≥2 / CAT≥10) & ≤1 đợt cấp nhẹ. E: ≥2 đợt cấp vừa hoặc ≥1 đợt nhập viện (bất kể triệu chứng).
+- **Diễn giải:** A: không có đợt cấp trung bình hoặc nặng & ít triệu chứng (mMRC 0–1 và CAAT <10). B: không có đợt cấp trung bình hoặc nặng & nhiều triệu chứng (mMRC ≥2 hoặc CAAT ≥10). E: ≥1 đợt cấp trung bình hoặc nặng (bất kể triệu chứng).
 
-- **Ngưỡng hành động:** A: 1 thuốc giãn phế quản. B: LABA+LAMA. E: LABA+LAMA; có thể bắt đầu BỘ BA LABA+LAMA+ICS ngay nếu eosinophil ≥300 (GOLD 2025). Theo dõi: leo thang ICS nếu eos ≥100; cân nhắc dupilumab nếu eos ≥300 + viêm phế quản mạn còn đợt cấp.
+- **Ngưỡng hành động:** Khởi đầu, người chưa dùng thuốc duy trì. A: một LAMA. B: LABA+LAMA. E: LABA+LAMA; cân nhắc BỘ BA LABA+LAMA+ICS ngay khi bạch cầu ái toan ≥300/µL. Không dùng LABA+ICS cho COPD đơn thuần; COPD kèm hen thì bắt buộc có ICS. Theo dõi, còn đợt cấp: đang LABA+LAMA mà bạch cầu ái toan ≥100/µL ⇒ lên bộ ba, dưới 100 ⇒ cân nhắc azithromycin (người không còn hút thuốc) hoặc roflumilast (đủ ba: FEV1 <50%, viêm phế quản mạn, từng có đợt cấp nặng); đã dùng bộ ba mà ≥300/µL ⇒ chuyển chuyên khoa hô hấp xét dupilumab (có viêm phế quản mạn) hoặc mepolizumab.
 
 - **Xử trí lâm sàng:** Phân biệt phân nhóm ban đầu với theo dõi điều trị (đường follow-up khác).
 
-- **Hạn chế:** Phân nhóm phục vụ điều trị KHỞI ĐẦU, không thay theo dõi cá thể hóa.
+- **Hạn chế:** Phân nhóm phục vụ điều trị KHỞI ĐẦU, không thay theo dõi cá thể hóa. Ngưỡng một đợt cấp dựa trên dữ liệu quan sát; GOLD không gắn mức chứng cứ riêng.
 
-- **Nguồn gốc:** GOLD Report 2025.
+- **Nguồn gốc:** GOLD Report 2027 v1.1 (20/11/2026), Hình 2.14, 3.8, 3.9 và trang 68–70: https://goldcopd.org/wp-content/uploads/2026/11/GOLD-Report-2027-FINAL-v1.1-20Nov2026_WMV.pdf
 
-- **Guideline tham chiếu:** GOLD 2025 (eosinophil ≥300 cho ICS; ABE).
+- **Guideline tham chiếu:** GOLD 2026 hạ ngưỡng nhóm E xuống ≥1 đợt cấp trung bình hoặc nặng; GOLD 2027 giữ ngưỡng ấy và đổi nhóm A sang một LAMA (thẻ EVID-2026-0080, EVID-2026-0081).
 
 - **Định danh tự kiểm chứng:** KHÔNG CÓ — nguồn là báo cáo thể chế/sách, bác sĩ tự đối chiếu bản gốc bằng tay.
 
@@ -916,7 +916,7 @@ Chữ ký: ________________________  Ngày: ____________
 
 - **Diễn giải:** Giai đoạn G: G1 ≥90, G2 60–89, G3a 45–59, G3b 30–44, G4 15–29, G5 <15 (mL/phút/1.73m²). Albumin niệu A1 <30, A2 30–300, A3 >300 mg/g.
 
-- **Ngưỡng hành động:** G3b–G5 hoặc A3: chuyển/nhắc chuyên khoa thận tùy bối cảnh; rà soát hiệu chỉnh liều thuốc theo eGFR.
+- **Ngưỡng hành động:** Chuyển chuyên khoa thận khi có MỘT trong các điều sau: eGFR <30; ACR ≥300 mg/g kèm đái máu kéo dài; ACR >700 mg/g; eGFR giảm kéo dài >20% (>30% sau khi bắt đầu thuốc tác động huyết động thận); nguy cơ suy thận 5 năm >3–5%. G3b chưa đủ tiêu chí ấy: rà liều thuốc theo eGFR và tính nguy cơ 5 năm.
 
 - **Xử trí lâm sàng:** Kết hợp eGFR + albumin niệu để định vị ô nguy cơ KDIGO (xem kdigo_grid).
 
@@ -924,7 +924,7 @@ Chữ ký: ________________________  Ngày: ____________
 
 - **Nguồn gốc:** Inker LA, et al. N Engl J Med 2021;385:1737-1749.
 
-- **Guideline tham chiếu:** KDIGO 2024 CKD.
+- **Guideline tham chiếu:** KDIGO 2024 CKD (PMID 38490803): điểm thực hành 5.1.1 và Hình 48 cho ngưỡng chuyển chuyên khoa thận. Thẻ EVID-2026-5513.
 
 - **PubMed:** https://pubmed.ncbi.nlm.nih.gov/34554658/
 
@@ -1390,42 +1390,43 @@ Chữ ký: ________________________  Ngày: ____________
 
 ---
 
-### 28. ASCVD Risk (Pooled Cohort Equations)  <sub>(`ascvd_pce`)</sub>
+### 28. Nguy cơ ASCVD 10 năm (PREVENT, thay PCE)  <sub>(`ascvd_pce`)</sub>
 
 - **Lĩnh vực:** Tim mạch
 
-- **Tình huống lâm sàng:** Dự phòng tim mạch nguyên phát (40–79 tuổi)
+- **Tình huống lâm sàng:** Dự phòng tim mạch nguyên phát (30–79 tuổi)
 
 - **Mục đích sử dụng:** Ước tính nguy cơ ASCVD 10 năm để quyết định statin
 
-- **Đối tượng áp dụng:** Người 40–79 tuổi chưa có ASCVD
+- **Đối tượng áp dụng:** Người 30–79 tuổi chưa có bệnh tim mạch. LDL-C từ 190 mg/dL hoặc tăng cholesterol gia đình thì điều trị luôn, không cần tính
 
 - **Thành phần/tiêu chí:**
   - Tuổi
   - Giới
-  - Chủng tộc
   - HA tâm thu (± điều trị)
   - Cholesterol TP & HDL
   - Hút thuốc
   - ĐTĐ
+  - eGFR
+  - Statin đang dùng
 
-- **Cách tính:** Dùng Pooled Cohort Equations (phương trình phức tạp) – BẮT BUỘC dùng công cụ chính thức ACC/AHA, KHÔNG tự nhập hệ số tay.
+- **Cách tính:** Dùng phương trình PREVENT bằng công cụ chính thức của AHA – KHÔNG tự nhập hệ số tay. Pooled Cohort Equations (PCE) là bản cũ: hướng dẫn ACC/AHA 2026 dùng PREVENT.
 
-- **Diễn giải:** Phân tầng nguy cơ 10 năm: <5% thấp, 5–<7.5% giới hạn, 7.5–<20% trung bình, ≥20% cao.
+- **Diễn giải:** Nguy cơ ASCVD 10 năm theo PREVENT: <3% thấp, 3–<5% ranh giới, 5–<10% trung bình, ≥10% cao. KHÔNG đem ngưỡng 7,5% của PCE áp vào con số PREVENT: PREVENT cho con số thấp hơn nên người cần thuốc sẽ bị bỏ qua.
 
-- **Ngưỡng hành động:** ≥7.5%: thảo luận statin (cân nhắc yếu tố tăng nặng risk-enhancers, CAC nếu chưa chắc). ≥20%: statin cường độ cao.
+- **Ngưỡng hành động:** 5–<10%: khuyên dùng ít nhất statin cường độ trung bình sau khi bàn lợi hại; còn phân vân thì xét yếu tố tăng nguy cơ hoặc điểm vôi hóa động mạch vành. ≥10%: statin cường độ cao. Dưới 5%: statin là lựa chọn bàn bạc, dựa vào LDL-C 160–189 mg/dL, nguy cơ 30 năm và yếu tố tăng nguy cơ.
 
 - **Xử trí lâm sàng:** Ra quyết định chung với người bệnh; cá thể hóa.
 
-- **Hạn chế:** PCE có thể ước tính LỆCH (thường cao) ở quần thể hiện đại; cần công cụ chính thức. CẬP NHẬT: AHA công bố phương trình PREVENT (2023) – bỏ chủng tộc, cho nguy cơ 10 & 30 năm, thường ước tính THẤP HƠN PCE; PREVENT chưa được mandate thay thế PCE trong guideline statin hiện hành nhưng đang được áp dụng tăng dần. Đối chiếu công cụ cơ sở đang dùng (PCE vs PREVENT).
+- **Hạn chế:** PREVENT xây từ dữ liệu người Mỹ, chưa hiệu chỉnh cho người Việt Nam: đọc «nguy cơ thấp» thận trọng. Bốn ngưỡng trên chỉ dùng cho nguy cơ ASCVD; ngưỡng 7,5% trong hướng dẫn 2026 là của nguy cơ tim mạch toàn bộ, dùng để quyết định thuốc huyết áp.
 
-- **Nguồn gốc:** Goff DC, et al. Circulation 2014;129(25 Suppl 2):S49-73; Khan SS, et al. AHA PREVENT, Circulation 2023.
+- **Nguồn gốc:** Khan SS, et al. (PREVENT) Circulation 2024;149:430-449; Blumenthal RS, et al. J Am Coll Cardiol 2026;87:2624-2757 (PMID 41824590). PCE cũ: Goff DC, et al. Circulation 2014;129(25 Suppl 2):S49-73.
 
-- **Guideline tham chiếu:** 2018 ACC/AHA Cholesterol; 2019 Primary Prevention; AHA PREVENT 2023 (mới).
+- **Guideline tham chiếu:** ACC/AHA 2026 rối loạn lipid máu (PMID 41824590, thay bản 2018); ACC/AHA 2026 dự phòng tiên phát (PMID 43170459, thay bản 2019). Thẻ EVID-2026-5076, EVID-2026-5083, EVID-2026-5556, EVID-0000-1804.
 
-- **PubMed:** https://pubmed.ncbi.nlm.nih.gov/24222018/
+- **PubMed:** https://pubmed.ncbi.nlm.nih.gov/37947085/
 
-- **DOI:** https://doi.org/10.1161/01.cir.0000437741.48606.98
+- **DOI:** https://doi.org/10.1161/CIRCULATIONAHA.123.067626
 
 - **Trạng thái rút bài (đo tự động):** ✅ Còn nguyên vẹn (đã kiểm rút bài)
 
