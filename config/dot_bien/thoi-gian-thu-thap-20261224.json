@@ -285,8 +285,8 @@
       "ma": "TGTT-LICH-COT-NGAY",
       "chot": "[bộ giả lập] cột ngày của dữ liệu nằm trong kỳ tuyển",
       "tep": "tools/gia_lap_tron_vong.py",
-      "cu": "                                ky=(self.lich[\"tu\"], self.lich[\"tuyen_den\"]))",
-      "moi": "                                )",
+      "cu": "                                ky=(self.lich[\"tu\"], self.lich[\"tuyen_den\"]),\n                                khai_phan_bo=",
+      "moi": "                                khai_phan_bo=",
       "test": "tests/test_thoi_gian_thu_thap_20261224.py::test_buoc_g5_dung_lich_moi_va_khai_ky_truoc_khi_nhap_lieu"
     },
     {

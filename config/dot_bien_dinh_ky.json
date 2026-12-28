@@ -3573,7 +3573,7 @@
    "ma": "G3M-H04-LECH",
    "chot": "[G3] HUMAN-04 kết cục tính lực khác kết cục chính G1",
    "tep": "tools/g3_quality_gate.py",
-   "cu": "    elif _present(primary_outcome) and str(powered_for).strip().casefold() != str(",
+   "cu": "    elif _co_chu(primary_outcome) and str(powered_for).strip().casefold() != str(",
    "moi": "    elif False and str(powered_for).strip().casefold() != str(",
    "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
   },

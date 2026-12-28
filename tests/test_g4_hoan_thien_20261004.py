@@ -340,7 +340,7 @@ def test_g4_05_auto14_can_giai_trinh_nguoi_that():
     assert _row(ok, "G4-AUTO-14")["status"] == "PASS"
     khong_neu = _filled_comparative_sap(n_adjusted=300)  # SAP không nói gì về N tối thiểu
     assert _row(_evaluate(artifact_text=khong_neu, g3_checkpoint=g3,
-                          meta=_meta(g3_overrides={"underpowered_acceptance_justification": "x"})),
+                          meta=_meta(g3_overrides={"underpowered_acceptance_justification": "Thí điểm"})),
                 "G4-AUTO-14")["status"] == "REVIEW"
 
 

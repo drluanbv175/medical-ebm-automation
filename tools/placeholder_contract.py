@@ -226,6 +226,73 @@ def _chi_toan_o_tick(s: str) -> bool:
     return s.count(_O_TICK_TRONG) >= 2 and not any(d in s for d in _O_TICK_DA_CHON)
 
 
+# ── Câu CHỈ khai là chưa có (29/12/2026) ────────────────────────────────────────────────────────────────────────────
+# Ô nguồn ghi «chưa có nguồn», «chưa có thông tin», «sẽ bổ sung sau» là ô TRỐNG viết bằng lời: người điền nói thật là
+# chưa có, máy chấm lại đếm là đã điền. Xét TỪNG MỆNH ĐỀ, không dò chữ: «lấy một nửa vì chưa có con số tại chỗ» và
+# «không áp dụng: khảo sát chỉ ước lượng một tỷ lệ» đều có chữ phủ định mà vẫn là câu trả lời.
+_TU_DEM = r"(?:hiện(?: nay| tại| giờ)?|tạm(?: thời)?|vẫn|đang|còn|chúng tôi|nhóm(?: nghiên cứu)?|chủ nhiệm)"
+_VAT_THIEU = (r"(?:nguồn|thông tin|(?:dữ|số) liệu(?! (?:thiếu|khuyết|mất))|dữ kiện|tài liệu|trích dẫn|bằng chứng|"
+              r"chứng cứ|y văn|căn cứ|cơ sở|tham khảo|lý do|giải trình|biện giải|biện minh|ước lượng|nghiên cứu nào|"
+              r"bài nào|pmid|doi)")
+#: Chưa quyết, chưa biết: phần đuôi là gì cũng vẫn là khai thiếu («chưa chốt cách hiệu chỉnh bội»).
+_VIEC_CHUA_BIET = r"(?:rõ|biết|xác định|xác minh|xác nhận|chốt|quyết(?: định)?|thống nhất|ấn định)"
+#: Việc tay chân: chỉ tính khi đuôi là chữ đệm hoặc là tên thứ còn thiếu («chưa làm đủ xét nghiệm» là một kết cục).
+_VIEC_CHUA_LAM = (r"(?:điền|khai|ghi|soạn|viết|làm|tra(?: cứu)?|tìm(?: hiểu)?|kiểm tra|bổ sung|cập nhật|thu thập|xong|"
+                  r"hoàn thành|hoàn thiện)")
+_DUOI_DEM = rf"(?:\s+(?:được|xong|ra|lại|gì|hết|kịp|tới|đến|nữa|{_VAT_THIEU}(?:\s.*)?))*"
+_VIEC_HEN = (r"(?:bổ sung|cập nhật|tra(?: cứu)?|tìm|xác minh|xác nhận|xác định|điền|khai|ghi|hỏi|xin ý kiến|kiểm tra|"
+             r"rà(?: soát)?|quyết định|chốt|làm|soạn|viết|hoàn thiện|thu thập|cung cấp)")
+_MENH_DE_THIEU = tuple(re.compile(rf"^(?:{_TU_DEM}\s+)*(?:{than})$", re.IGNORECASE) for than in (
+    rf"(?:chưa|không|chẳng)\s+(?:hề\s+)?(?:có|thấy|tìm (?:được|thấy|ra)|tra (?:được|thấy|ra)|xác định được|nêu|ghi|rõ|"
+    rf"biết|đủ)\s+(?:được\s+)?{_VAT_THIEU}(?:\s.*)?",
+    rf"thiếu\s+{_VAT_THIEU}(?:\s.*)?",
+    rf"chưa\s+(?:được\s+)?{_VIEC_CHUA_BIET}(?:\s.*)?", rf"chưa\s+(?:được\s+)?{_VIEC_CHUA_LAM}{_DUOI_DEM}",
+    r"(?:chưa|không) (?:có|rõ|biết|thấy)", r"(?:không|chưa) áp dụng", r"n/?a", r"không",
+    rf"(?:sẽ|cần|phải|chờ|đợi|xin|để)\s+(?:.*\s)?{_VIEC_HEN}(?:\s.*)?", rf"đang\s+(?:chờ\s+)?{_VIEC_HEN}{_DUOI_DEM}",
+    rf"{_VIEC_HEN}\s+sau(?:\s.*)?", r"để sau",
+    r"(?:no|without)\s+(?:source|reference|citation|information|data|evidence|rationale)s?\b.*",
+    r"not\s+(?:yet\s+)?(?:available|applicable|known|specified|determined|provided|stated|found)\b.*",
+    r"(?:unknown|missing|pending|tbd|tbc)", r"(?:source|reference)s?\s+(?:needed|missing|pending|to follow)",
+    r"to be (?:determined|confirmed|added|completed|provided)\b.*",
+))
+#: Chữ nối sang phần TRẢ LỜI ngay trong mệnh đề («chưa có nguồn nên lấy p = 0,5»): có nó thì không phải câu chỉ khai.
+_NOI_SANG_TRA_LOI = re.compile(r"\b(?:nên|vì vậy|vì thế|do đó|nhưng|song|mà|bằng cách|thay bằng|theo|dùng|lấy|chọn|"
+                               r"giả định|quy ước|so|therefore|because|using|based on)\b", re.IGNORECASE)
+_CO_NGUON_THAT = re.compile(r"\bPMID[:\s]*\d{4,9}\b|\b10\.\d{4,9}/\S+|https?://\S+|\bNCT\d{8}\b", re.IGNORECASE)
+# Lý do cũng là một mệnh đề: «chưa có nguồn vì chưa tra» vẫn là khai thiếu, «không áp dụng vì …» là câu trả lời.
+_TACH_MENH_DE = re.compile(r"[.;:,!?()\[\]«»\"“”\n]+|\s[-–—]\s|\s(?:vì|bởi)\s|(?<!lý)\sdo\s")
+
+
+def _bo_dau(van_ban: str) -> str:
+    """Bỏ dấu tiếng Việt, giữ nguyên mọi ký hiệu khác (dùng được cho cả chuỗi biểu thức)."""
+    tach = unicodedata.normalize("NFD", van_ban.replace("đ", "d").replace("Đ", "D"))
+    return "".join(c for c in tach if not unicodedata.combining(c))
+
+
+#: Bản không dấu, chỉ dùng khi cả giá trị không có dấu nào («chua co nguon» gõ qua dòng lệnh).
+_MENH_DE_THIEU_KD = tuple(re.compile(_bo_dau(bt.pattern), re.IGNORECASE) for bt in _MENH_DE_THIEU)
+_NOI_KD, _TACH_KD = (re.compile(_bo_dau(bt.pattern), re.IGNORECASE) for bt in (_NOI_SANG_TRA_LOI, _TACH_MENH_DE))
+
+
+def chi_khai_thieu(gia_tri: Any) -> bool:
+    """True khi giá trị trường CHỈ nói là chưa có hoặc hẹn làm sau («chưa có nguồn», «chưa có thông tin, sẽ bổ sung»).
+
+    Mọi mệnh đề đều phải là câu khai thiếu hoặc câu hẹn. Có một mệnh đề trả lời («không áp dụng vì …», «chưa có số liệu
+    tại chỗ nên lấy p = 0,5») hoặc có mã nguồn tra được (PMID, DOI, NCT, đường dẫn) thì trả False: người đọc có cái để
+    xét. Ô rỗng, ô còn nhãn [CẦN…] không thuộc hàm này (`co_noi_dung_that` lo).
+
+    KHÔNG gộp vào `co_noi_dung_that`: hàm ấy chấm cả biểu mẫu hội đồng, nơi câu hỏi là có hay không, nên «Không» và
+    «Không áp dụng» là câu trả lời đúng. Chỉ gọi ở ô đòi NGUỒN, lý do, giải trình."""
+    s = re.sub(r"\s+", " ", chu_sach(gia_tri).replace("\n", "; ")).strip()
+    if not s or _CO_NGUON_THAT.search(s):
+        return False
+    khuon, noi, tach = ((_MENH_DE_THIEU_KD, _NOI_KD, _TACH_KD) if s.isascii() else
+                        (_MENH_DE_THIEU, _NOI_SANG_TRA_LOI, _TACH_MENH_DE))
+    menh_de = [m.strip(" \t*_`'’‘-–—/") for m in tach.split(s)]
+    menh_de = [m for m in menh_de if re.search(r"\w", m)]
+    return bool(menh_de) and all(any(bt.match(m) for bt in khuon) and not noi.search(m) for m in menh_de)
+
+
 def co_noi_dung_that(gia_tri: Any, ho: Iterable[str] | None = None, them: Iterable[str] = (), toi_thieu: int = 1,
                      danh_sach_moi_phan_tu: bool = True) -> bool:
     """Vị từ GIÁ TRỊ TRƯỜNG: có nội dung thật không.

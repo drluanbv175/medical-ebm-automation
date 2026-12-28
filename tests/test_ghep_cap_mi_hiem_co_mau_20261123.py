@@ -42,6 +42,9 @@ import run_stats_analysis as RSA  # noqa: E402
 
 from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
 
+#: nguồn giả: ký hiệu «x» đứng một mình là ô trống theo hợp đồng chung, từ 29/12/2026 G3 chấm đúng như vậy
+NGUON = "PMID 12345678 (thử)"
+
 # ───────────────────────────── (c) Dupont 1988 ─────────────────────────────
 #: 24/11/2026 — ψ là OR CÓ ĐIỀU KIỆN p10/p01 (OR mà phân tích ghép cặp ước lượng). Ví dụ ĐÃ CÔNG BỐ, số nguyên đã làm
 #: tròn lên: Stata [PSS] power mcc (Example 1–4) và StatsDirect «Sample Size for Matched Case-control Studies».
@@ -136,14 +139,14 @@ def test_cong_g3_so_hoc_1_M_va_nguon_phi():
     ck = {"design_code": "case_control", "effect_type": "OR", "effect_val": 1.84, "alpha": 0.05, "power": 0.8,
           "n_per_group": 240, "n_total": 720, "n_adjusted": 0, "dropout": 0.0,
           "ghep_ca_the": {"so_chung_moi_ca": 2, "phi": 0.2}}
-    tc = _g3(ck, {"phi_source": "giả định có căn cứ", "p0_source": "x"})
+    tc = _g3(ck, {"phi_source": "giả định có căn cứ", "p0_source": NGUON})
     assert "≠" not in tc["G3-AUTO-09"]["evidence"], tc["G3-AUTO-09"]
-    sai = _g3({**ck, "n_total": 480}, {"phi_source": "x", "p0_source": "x"})
+    sai = _g3({**ck, "n_total": 480}, {"phi_source": NGUON, "p0_source": NGUON})
     assert "n_per_group×3=720 ≠ n_total=480" in sai["G3-AUTO-09"]["evidence"]
-    assert "φ" in _g3(ck, {"p0_source": "x"})["G3-AUTO-08"]["evidence"]
-    assert "φ" not in _g3(ck, {"phi_source": "x", "p0_source": "x"})["G3-AUTO-08"]["evidence"]
+    assert "φ" in _g3(ck, {"p0_source": NGUON})["G3-AUTO-08"]["evidence"]
+    assert "φ" not in _g3(ck, {"phi_source": NGUON, "p0_source": NGUON})["G3-AUTO-08"]["evidence"]
     khong = {k: v for k, v in ck.items() if k != "ghep_ca_the"}
-    assert "n_per_group×2=480 ≠ n_total=720" in _g3(khong, {"p0_source": "x"})["G3-AUTO-09"]["evidence"]
+    assert "n_per_group×2=480 ≠ n_total=720" in _g3(khong, {"p0_source": NGUON})["G3-AUTO-09"]["evidence"]
 
 
 # ───────────────────────────── (b) Firth có điều kiện ─────────────────────────────
