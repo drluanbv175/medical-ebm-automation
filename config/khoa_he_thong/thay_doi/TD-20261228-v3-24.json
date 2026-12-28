@@ -1,0 +1,35 @@
+{
+ "ma": "TD-20261228-v3-24",
+ "phien_ban": 3,
+ "luc": "2026-12-28T23:59:08Z",
+ "ly_do": "Bộ sinh hồ sơ in ra câu sai sự việc hoặc trái chuẩn: gợi ý người chưa đủ bốn tiêu chí ICMJE vẫn đứng tên, in số đạo đức vào ô mã khoá dữ liệu, nói bản thảo chỉ có chỗ trống khi đã có số, in hệ số ảnh hưởng tạp chí không nguồn, không ghi ô nào đã hiệu chỉnh cỡ mẫu, dùng khi bình phương khi tần số kỳ vọng dưới 5, khai dùng AI thiếu việc. Nay mỗi câu đọc từ đúng nguồn. Chỉ đổi chữ bộ sinh in ra, không đổi tiêu chí hay ngưỡng của cổng nào",
+ "tep": [
+  "tools/run_g1_auto.py",
+  "tools/run_g2_auto.py",
+  "tools/run_g3_auto.py",
+  "tools/run_g6_auto.py",
+  "tools/run_g7_auto.py",
+  "tools/run_g8_auto.py",
+  "tools/run_g9_auto.py",
+  "tools/run_g10_assemble.py",
+  "tools/run_stats_analysis.py",
+  "tools/gia_lap_van_ban_tac_tu.py",
+  "tests/test_bang_hinh_ban_nop_20261225.py",
+  "tests/test_may_soan_cau_quy_dinh_20261229.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "30a41e1ef43bc867fc7d38b1981cdd625314ea63"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "e1378cf785ec7b2c099361a697ff49979aee8f99"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

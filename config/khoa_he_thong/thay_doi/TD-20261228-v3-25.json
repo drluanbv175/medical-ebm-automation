@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261228-v3-25",
+ "phien_ban": 3,
+ "luc": "2026-12-28T23:59:09Z",
+ "ly_do": "Chín bảng kiểm chuẩn báo cáo in ở G7, G8 có 56 trên 316 mục nói khác điều chuẩn đòi và 134 mục nói tắt, hai cổng lại giữ hai bản khác nhau. Viết lại từng mục theo bảng gốc của CONSORT 2025, STROBE, STARD 2015, PRISMA 2020, TRIPOD+AI, SRQR, CHEERS 2022, để hai cổng đọc chung một tệp. Dấu đạt hay chưa đạt lấy từ bộ chấm bản thảo như trước, điểm cổng G8 không đổi",
+ "tep": [
+  "tools/bang_kiem_bao_cao.py",
+  "tools/run_g7_auto.py",
+  "tools/run_g8_auto.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "0543aee12e89fa050baee48f5f76f38194bf9a01"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
