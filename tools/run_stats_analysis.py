@@ -2529,7 +2529,8 @@ def _cac_bo_da_gan(khung: pd.DataFrame, du_bao: dict | None, phan_loai: list, m:
     if kq["cach"] != cach:
         raise LoiGanDaTri(f"R và Python chọn cách gán khác nhau: {kq['cach']} và {cach}")
     return imp.cac_bo_tu(kq["gan"], m), {
-        **them, "tang_cuong": {c: n for c, n in kq["tang_cuong"].items() if cach[c] != GTL.SO_KHOP},
+        **them, "tong_lan_gan": m * SO_VONG_GAN,
+        "tang_cuong": {c: n for c, n in kq["tang_cuong"].items() if cach[c] != GTL.SO_KHOP},
         "gan_bang": {"r": kq["r"], **kq["phien_ban"], **({"script": tep_script.name} if tep_script else {})}}
 
 
@@ -4749,8 +4750,7 @@ def _dong_cach_gan(mi: dict) -> list:
     for k, ten in GTL.TEN_CACH.items():
         if cot := [c for c, v in mi["cach_gan_tung_bien"].items() if v == k]:
             lines.append(f"    {ten}: {', '.join(cot)}")
-    so_lan = int(mi["n_imputations"]) * SO_VONG_GAN
-    tang = [f"{c} {n}/{so_lan} lần gán" for c, n in mi["tang_cuong"].items() if n]
+    tang = [f"{c} {n}/{mi['tong_lan_gan']} lần gán" for c, n in mi["tang_cuong"].items() if n]
     if tang:
         lines.append(f"    dùng dữ liệu tăng cường vì có mức hoặc ô quá ít người: {', '.join(tang)}")
     dong = mi["kiem_cheo_gan"]["dong"]

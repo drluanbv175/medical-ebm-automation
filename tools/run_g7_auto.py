@@ -6219,24 +6219,23 @@ def _khoi_mi_g6(tt: dict, tien_to_tieu_de: str = "", tien_to: str = "G6") -> lis
 
 
 def _dong_cach_gan_g7(mi: dict) -> list[str]:
-    """Cách gán ĐÃ CHẠY khi SAP định gán theo loại biến (29/12/2026): mỗi biến gán bằng mô hình nào, phần mềm nào, bao
-    nhiêu lần phải dùng dữ liệu tăng cường. Lượt gán mọi biến bằng so khớp (mặc định) không có khoá này ⇒ không thêm câu."""
+    """Cách gán ĐÃ CHẠY khi SAP định gán theo loại biến (29/12/2026): mỗi biến gán bằng mô hình nào, bao nhiêu lần phải
+    dùng dữ liệu tăng cường. Tên biến đứng trong ngoặc: bản nộp thay mã cột bằng nhãn, nhãn mở đầu bằng động từ («dùng
+    corticoid…») mà không có ngoặc thì dính vào câu. Phần mềm gán chỉ nói một lần, ở câu phần mềm của phần Phương pháp
+    (`_phan_mem_gan_g7`). Lượt gán mọi biến bằng so khớp (mặc định) không có khoá này ⇒ không thêm câu."""
     cach = mi.get("cach_gan_tung_bien")
     if not isinstance(cach, dict) or not cach:
         return []
     import gan_theo_loai_bien as GTL  # noqa: PLC0415
 
-    loai = {GTL.LOGISTIC: "biến hai mức ", GTL.DA_DANH: "biến định danh từ ba mức ", GTL.SO_KHOP: "biến còn lại "}
-    ve = [f"{loai[k]}{_ds_bien(cot)} bằng {ten}" for k, ten in GTL.TEN_CACH.items()
+    loai = {GTL.LOGISTIC: "biến hai mức", GTL.DA_DANH: "biến định danh từ ba mức", GTL.SO_KHOP: "biến còn lại"}
+    ve = [f"{loai[k]} ({_ds_bien(cot)}) bằng {ten}" for k, ten in GTL.TEN_CACH.items()
           if (cot := [c for c, v in cach.items() if v == k])]
-    pm = mi.get("gan_bang") or {}
-    dong = [f"Giá trị thiếu được gán theo loại biến: {'; '.join(ve)}. Hệ số của mỗi lần gán được ước lượng trên một mẫu "
-            "bootstrap của những người có số liệu"
-            + (f"; phép gán chạy bằng gói mice {_mot_dong(pm['mice'], 20)} của R {_mot_dong(pm.get('r'), 20)}"
-               if pm.get("mice") else "") + f" {NHAN_DOI_CHIEU_G6}  "]
+    dong = [f"Giá trị thiếu được gán theo loại biến: {'; '.join(ve)} {NHAN_DOI_CHIEU_G6}  "]
     if tang := {c: n for c, n in (mi.get("tang_cuong") or {}).items() if n}:
+        tong = f"/{_so_g6(mi['tong_lan_gan'])}" if mi.get("tong_lan_gan") else ""
         dong.append("Khi một mức hoặc một ô có quá ít người, mô hình gán được khớp trên dữ liệu tăng cường: "
-                    + "; ".join(f"`{_mot_dong(c, 80)}` {_so_g6(n)} lần" for c, n in tang.items())
+                    + "; ".join(f"`{_mot_dong(c, 80)}` {_so_g6(n)}{tong} lần gán" for c, n in tang.items())
                     + f" {NHAN_DOI_CHIEU_G6}  ")
     return [*dong, ""]
 
@@ -9586,12 +9585,30 @@ def bo_kiem_cheo_du_kien(cau: Any) -> str:
     return "; ".join(v for v in ve if v and not G7Q._KHAI_KIEM_CHEO.search(v))
 
 
+def _phan_mem_gan_g7(out_dir: Path, phan_tich: Any) -> str:
+    """Vế gán đa trị của câu phần mềm (29/12/2026): SAP định gán theo loại biến thì lượt gán chính chạy bằng gói mice
+    của R. Đọc tóm tắt của mọi phân tích đã chạy trong chỉ mục, vì phép gán có khi chỉ nằm ở phân tích phụ. Không có ⇒
+    chuỗi rỗng."""
+    for x in phan_tich if isinstance(phan_tich, list) else []:
+        gate = str(x.get("gate") or "") if isinstance(x, dict) and x.get("trang_thai") == "DA_CHAY" else ""
+        if not _GATE_PHAN_TICH_G6.fullmatch(gate):
+            continue
+        mi = _doc_json_g7(out_dir / f"{gate}_analysis_summary.json").get("multiple_imputation")
+        gan = (mi.get("gan_bang") if isinstance(mi, dict) else None) or {}
+        if gan.get("mice"):
+            mice, r = (_mot_dong(gan.get(k), 20) for k in ("mice", "r"))
+            return (f"; gán đa trị chạy bằng gói mice {mice} của R {r}, mỗi lần gán khớp lại mô hình trên một mẫu "
+                    "bootstrap mới")
+    return ""
+
+
 def phan_mem_da_chay_g7(out_dir: Path) -> str:
     """Phần mềm và phiên bản THỰC chạy ở G6: Python và gói thống kê từ chỉ mục SAP, R và SPSS từ lượt kiểm chéo KHỚP của
     phân tích chính (24/12/2026: bản thảo từng chép câu kế hoạch của SAP «R ≥ 4.3 … khi SAP có»). Chỉ mục chưa ghi phiên
     bản ⇒ chuỗi rỗng, giữ câu của SAP."""
     d = Path(out_dir)
-    pm = _doc_json_g7(d / TEP_SAP_KET_QUA_G6).get("phan_mem")
+    chi_muc = _doc_json_g7(d / TEP_SAP_KET_QUA_G6)
+    pm = chi_muc.get("phan_mem")
     if not (isinstance(pm, dict) and pm.get("python")):
         return ""
     tt = _doc_json_g7(d / "G6_analysis_summary.json")
@@ -9607,7 +9624,7 @@ def phan_mem_da_chay_g7(out_dir: Path) -> str:
         if (cheo.get(khoa) or {}).get("trang_thai") == "KHOP" and ban:
             ten.append(f"{'R' if khoa == 'r' else 'IBM SPSS Statistics'} {ban[0]}")
     return (f"Python {pm['python']}" + (f" ({goi})" if goi else "")
-            + (f"; {thiet_lap}" if thiet_lap else "")
+            + (f"; {thiet_lap}" if thiet_lap else "") + _phan_mem_gan_g7(d, chi_muc.get("phan_tich"))
             + (f"; ước lượng của phân tích chính được tính lại độc lập bằng {' và '.join(ten)} và cho kết quả khớp" if ten else ""))
 
 

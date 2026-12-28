@@ -3,6 +3,7 @@ chiều với câu của SAP §6, chuyển đúng cho bộ máy; bản thảo G7
 `test_gan_theo_loai_bien_20261229.py`. Dữ liệu và kế hoạch đều giả; không PII."""
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -117,7 +118,8 @@ def test_cau_hinh_hoi_quy_thu_tu_kiem_cach_gan():
 
 # ───────────────────────────── bản thảo nói đúng cách đã chạy ─────────────────────────────
 MI_LOAI = {"cach_gan": LOAI, "cach_gan_tung_bien": {"ppi": GTL.LOGISTIC, "phan_do": GTL.DA_DANH, "tuoi": GTL.SO_KHOP},
-           "gan_bang": {"r": "4.6.2", "mice": "3.19.0", "nnet": "7.3.21"}, "tang_cuong": {"ppi": 0, "phan_do": 7}}
+           "gan_bang": {"r": "4.6.2", "mice": "3.19.0", "nnet": "7.3.21"}, "tang_cuong": {"ppi": 0, "phan_do": 7},
+           "tong_lan_gan": 200}
 
 
 def _muc_3(**them) -> str:
@@ -128,14 +130,38 @@ def _muc_3(**them) -> str:
     return "\n".join(k["s3"])
 
 
-def test_ban_thao_neu_cach_gan_tung_bien_va_phan_mem():
+def test_ban_thao_neu_cach_gan_tung_bien():
+    """Mã cột đứng trong ngoặc: bản nộp thay mã bằng nhãn, không có ngoặc thì ra «biến hai mức dùng corticoid toàn thân
+    bằng hồi quy logistic» (chạy trọn một đề tài giả ngày 29/12/2026)."""
     s3 = _muc_3(**MI_LOAI)
-    assert ("Giá trị thiếu được gán theo loại biến: biến hai mức `ppi` bằng hồi quy logistic; biến định danh từ ba mức "
-            "`phan_do` bằng hồi quy logistic đa danh; biến còn lại `tuoi` bằng so khớp trung bình dự đoán.") in s3
-    assert "phép gán chạy bằng gói mice 3.19.0 của R 4.6.2" in s3
-    dong = next(x for x in s3.splitlines() if "dữ liệu tăng cường" in x)
-    assert "`phan_do` 7 lần" in dong and "`ppi`" not in dong  # chỉ nêu biến thật sự phải dùng
-    assert all(G7.NHAN_DOI_CHIEU_G6 in x for x in s3.splitlines() if "bootstrap" in x or "tăng cường" in x)
+    assert ("Giá trị thiếu được gán theo loại biến: biến hai mức (`ppi`) bằng hồi quy logistic; biến định danh từ ba "
+            "mức (`phan_do`) bằng hồi quy logistic đa danh; biến còn lại (`tuoi`) bằng so khớp trung bình dự đoán "
+            + G7.NHAN_DOI_CHIEU_G6) in s3
+    dong = next(x for x in s3.splitlines() if "dữ liệu tăng cường" in x)  # 20 bộ × 10 vòng = 200 lần gán
+    assert f"`phan_do` 7/200 lần gán {G7.NHAN_DOI_CHIEU_G6}" in dong and "`ppi`" not in dong  # chỉ nêu biến phải dùng
+
+
+def test_cau_phan_mem_neu_goi_gan_mot_lan_o_phan_phuong_phap(tmp_path):
+    """Phép gán có khi chỉ nằm ở phân tích phụ: tìm qua mọi phân tích đã chạy. Gán bằng Python như trước ⇒ câu cũ."""
+    def ghi(ten, nd):
+        (tmp_path / ten).write_text(json.dumps(nd), encoding="utf-8", newline="\n")
+
+    def chi_muc(trang_thai):
+        ghi(G7.TEP_SAP_KET_QUA_G6, {"phan_mem": {"python": "3.12.1", "goi": {"numpy": "2.4.6"}},
+                                    "phan_tich": [{"gate": "G6", "trang_thai": "DA_CHAY"},
+                                                  {"gate": "G6_MT2", "trang_thai": trang_thai}]})
+
+    cu = "Python 3.12.1 (numpy 2.4.6)"
+    chi_muc("DA_CHAY")
+    ghi("G6_analysis_summary.json", {"n_total": 10})
+    ghi("G6_MT2_analysis_summary.json", {"multiple_imputation": {"n_imputations": 20}})
+    assert G7.phan_mem_da_chay_g7(tmp_path) == cu
+    ghi("G6_MT2_analysis_summary.json", {"multiple_imputation": MI_LOAI})
+    assert G7.phan_mem_da_chay_g7(tmp_path) == cu + (
+        "; gán đa trị chạy bằng gói mice 3.19.0 của R 4.6.2, mỗi lần gán khớp lại mô hình trên một mẫu bootstrap mới")
+    chi_muc("LOI")  # tệp của lượt trước còn nằm đó nhưng lượt này hỏng ⇒ không nói là đã chạy
+    assert G7.phan_mem_da_chay_g7(tmp_path) == cu
+    assert "mice" not in _muc_3(**MI_LOAI)  # phần Kết quả không lặp lại ở từng bảng
 
 
 def test_ban_thao_khong_them_cau_khi_khong_khai_cach_gan():
@@ -152,5 +178,6 @@ def test_ban_thao_hoi_quy_thu_tu_neu_cach_gan():
     truoc = "\n".join(G7._khoi_bs_thu_tu(bs, tt, "G6"))
     assert "Gán đa trị 20 lần" in truoc and "theo loại biến" not in truoc
     bs["mi"]["cach_gan_tung_bien"] = {"g": GTL.LOGISTIC, "k": GTL.DA_DANH}
-    assert "biến hai mức `g` bằng hồi quy logistic; biến định danh từ ba mức `k`" in "\n".join(
-        G7._khoi_bs_thu_tu(bs, tt, "G6"))
+    bs["mi"]["tang_cuong"] = {"g": 0, "k": 3}  # lượt hồi quy thứ tự không ghi tổng số lần ⇒ chỉ nêu số lần
+    sau = "\n".join(G7._khoi_bs_thu_tu(bs, tt, "G6"))
+    assert "biến hai mức (`g`) bằng hồi quy logistic; biến định danh từ ba mức (`k`)" in sau and "`k` 3 lần gán" in sau

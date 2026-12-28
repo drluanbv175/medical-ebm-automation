@@ -335,7 +335,7 @@
    "tep": "tools/run_g7_auto.py",
    "cu": "hàng có dữ liệu thiếu được gán {N}  \", \"\"] + _dong_cach_gan_g7(mi)",
    "moi": "hàng có dữ liệu thiếu được gán {N}  \", \"\"]",
-   "test": "tests/test_cach_gan_dac_ta_va_bai_20261229.py::test_ban_thao_neu_cach_gan_tung_bien_va_phan_mem"
+   "test": "tests/test_cach_gan_dac_ta_va_bai_20261229.py::test_ban_thao_neu_cach_gan_tung_bien"
   },
   {
    "ma": "GTL-G7-THU-TU",
@@ -351,7 +351,47 @@
    "tep": "tools/run_g7_auto.py",
    "cu": "(mi.get(\"tang_cuong\") or {}).items() if n}:",
    "moi": "(mi.get(\"tang_cuong\") or {}).items()}:",
-   "test": "tests/test_cach_gan_dac_ta_va_bai_20261229.py::test_ban_thao_neu_cach_gan_tung_bien_va_phan_mem"
+   "test": "tests/test_cach_gan_dac_ta_va_bai_20261229.py::test_ban_thao_neu_cach_gan_tung_bien"
+  },
+  {
+   "ma": "GTL-G7-NGOAC",
+   "chot": "[Gán theo loại biến 29/12] tên biến không đứng trong ngoặc nên nhãn dính vào câu",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "{loai[k]} ({_ds_bien(cot)}) bằng {ten}",
+   "moi": "{loai[k]} {_ds_bien(cot)} bằng {ten}",
+   "test": "tests/test_cach_gan_dac_ta_va_bai_20261229.py::test_ban_thao_neu_cach_gan_tung_bien"
+  },
+  {
+   "ma": "GTL-G7-MAU-SO",
+   "chot": "[Gán theo loại biến 29/12] bản thảo nêu số lần dùng dữ liệu tăng cường mà không có mẫu số",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if mi.get(\"tong_lan_gan\") else \"\"",
+   "moi": "if False else \"\"",
+   "test": "tests/test_cach_gan_dac_ta_va_bai_20261229.py::test_ban_thao_neu_cach_gan_tung_bien"
+  },
+  {
+   "ma": "GTL-TONG-LAN",
+   "chot": "[Gán theo loại biến 29/12] tổng số lần gán ghi thiếu số vòng, mẫu số sai",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "\"tong_lan_gan\": m * SO_VONG_GAN,",
+   "moi": "\"tong_lan_gan\": m,",
+   "test": "tests/test_gan_theo_loai_bien_r_20261229.py::test_hai_luot_gan_khop_thi_bang_5_va_bang_doi_chieu_deu_noi_khop"
+  },
+  {
+   "ma": "GTL-G7-PHAN-MEM",
+   "chot": "[Gán theo loại biến 29/12] phần Phương pháp không nói gói đã dùng để gán",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "+ _phan_mem_gan_g7(d, chi_muc.get(\"phan_tich\"))",
+   "moi": "+ \"\"",
+   "test": "tests/test_cach_gan_dac_ta_va_bai_20261229.py::test_cau_phan_mem_neu_goi_gan_mot_lan_o_phan_phuong_phap"
+  },
+  {
+   "ma": "GTL-G7-PHAN-MEM-LOI",
+   "chot": "[Gán theo loại biến 29/12] phân tích lần này hỏng mà bản thảo vẫn khai phép gán đã chạy",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if isinstance(x, dict) and x.get(\"trang_thai\") == \"DA_CHAY\" else \"\"",
+   "moi": "if isinstance(x, dict) else \"\"",
+   "test": "tests/test_cach_gan_dac_ta_va_bai_20261229.py::test_cau_phan_mem_neu_goi_gan_mot_lan_o_phan_phuong_phap"
   }
  ]
 }
