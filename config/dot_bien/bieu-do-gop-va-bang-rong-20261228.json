@@ -1,5 +1,5 @@
 {
- "ghi_chu": "Diễn tập trọn kế hoạch phân tích của một đề tài cắt ngang có biểu mẫu lặp trên phiếu giả, ngày 28/12/2026: ba biểu đồ đề cương hứa không ra vì mỗi cột là một phân tích một tỷ lệ; cầu nối R, SPSS và khối tính lại biến phái sinh chưa hiểu bảng rộng sau xoay nên không có phần mềm thứ hai tính lại; chỉ mục G6 làm tròn hai lần.",
+ "ghi_chu": "Diễn tập trọn kế hoạch phân tích của một đề tài cắt ngang có biểu mẫu lặp trên phiếu giả, ngày 28/12/2026: ba biểu đồ đề cương hứa không ra vì mỗi cột là một phân tích một tỷ lệ; cầu nối R, SPSS và khối tính lại biến phái sinh chưa hiểu bảng rộng sau xoay nên không có phần mềm thứ hai tính lại; chỉ mục G6 làm tròn hai lần; SPSS cắt đuôi dòng lệnh quá dài nên từ chối mọi biến đọc cả nhóm lặp, và không so được nhóm chỉ báo số người.",
  "dot_bien": [
   {
    "ma": "BG-KTC-CUM",
@@ -128,6 +128,94 @@
    "cu": "print((f\"✓ {' = '.join(['Python', *khop])} từng ô\"",
    "moi": "print((f\"✓ {' = '.join(['Python', 'R', 'SPSS'])} từng ô\"",
    "test": "tests/test_cau_noi_bang_rong_20261228.py::test_cau_ket_luan_doi_chieu_chi_ke_phan_mem_da_chay"
+  },
+  {
+   "ma": "BR-NGAT-NGUONG",
+   "chot": "[cầu nối SPSS] dòng lệnh quá dài phải được ngắt",
+   "tep": "tools/cau_noi_spss.py",
+   "cu": "        if khoi or len(dong) <= DONG_SPSS_TOI_DA:\n",
+   "moi": "        if True:\n",
+   "test": "tests/test_cau_noi_bang_rong_20261228.py::test_dong_lenh_spss_qua_dai_duoc_ngat_va_giu_du_chu"
+  },
+  {
+   "ma": "BR-NGAT-THUT",
+   "chot": "[cầu nối SPSS] dòng nối phải thụt vào",
+   "tep": "tools/cau_noi_spss.py",
+   "cu": "                nay = f\"{thut}  {x}\"\n",
+   "moi": "                nay = f\"{thut}{x}\"\n",
+   "test": "tests/test_cau_noi_bang_rong_20261228.py::test_dong_lenh_spss_qua_dai_duoc_ngat_va_giu_du_chu"
+  },
+  {
+   "ma": "BR-NGAT-CHAM",
+   "chot": "[cầu nối SPSS] không ngắt ngay sau dấu chấm",
+   "tep": "tools/cau_noi_spss.py",
+   "cu": " and not nay.endswith(\".\") and not x.startswith(\"*\"):",
+   "moi": " and not x.startswith(\"*\"):",
+   "test": "tests/test_cau_noi_bang_rong_20261228.py::test_ngat_dong_khong_dung_nhay_dau_cham_dau_sao_va_khoi_du_lieu"
+  },
+  {
+   "ma": "BR-NGAT-SAO",
+   "chot": "[cầu nối SPSS] không ngắt trước dấu sao",
+   "tep": "tools/cau_noi_spss.py",
+   "cu": " and not nay.endswith(\".\") and not x.startswith(\"*\"):",
+   "moi": " and not nay.endswith(\".\"):",
+   "test": "tests/test_cau_noi_bang_rong_20261228.py::test_ngat_dong_khong_dung_nhay_dau_cham_dau_sao_va_khoi_du_lieu"
+  },
+  {
+   "ma": "BR-NGAT-KHOI",
+   "chot": "[cầu nối SPSS] khối dữ liệu giữ nguyên",
+   "tep": "tools/cau_noi_spss.py",
+   "cu": "            elif not khoi and (m := re.match(r\"BEGIN (DATA|PROGRAM)\\b\", dau)):",
+   "moi": "            elif False and (m := re.match(r\"BEGIN (DATA|PROGRAM)\\b\", dau)):",
+   "test": "tests/test_cau_noi_bang_rong_20261228.py::test_ngat_dong_khong_dung_nhay_dau_cham_dau_sao_va_khoi_du_lieu"
+  },
+  {
+   "ma": "BR-NGAT-MAT-CHU",
+   "chot": "[cầu nối SPSS] dòng không tách được trọn chữ thì giữ nguyên",
+   "tep": "tools/cau_noi_spss.py",
+   "cu": "        if re.sub(r\"\\s\", \"\", \"\".join(tu)) != re.sub(r\"\\s\", \"\", dong):\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_cau_noi_bang_rong_20261228.py::test_ngat_dong_khong_dung_nhay_dau_cham_dau_sao_va_khoi_du_lieu"
+  },
+  {
+   "ma": "BR-NOI-PHAN-TICH",
+   "chot": "[cầu nối SPSS] cú pháp phân tích qua bước ngắt dòng",
+   "tep": "tools/cau_noi_spss.py",
+   "cu": "    return ngat_dong_dai(\"\\n\".join(dong)), canh_bao, phu\n",
+   "moi": "    return \"\\n\".join(dong), canh_bao, phu\n",
+   "test": "tests/test_cau_noi_bang_rong_20261228.py::test_moi_noi_sinh_cu_phap_spss_deu_qua_buoc_ngat_dong"
+  },
+  {
+   "ma": "BR-NOI-BO-SUNG",
+   "chot": "[cầu nối SPSS] cú pháp bổ sung qua bước ngắt dòng",
+   "tep": "tools/cau_noi_spss.py",
+   "cu": "    return ngat_dong_dai(\"\\n\".join(dau + dong + [\"OMSEND TAG='ebm_spv_bs'.\", \"\"])), canh_bao, phu\n",
+   "moi": "    return \"\\n\".join(dau + dong + [\"OMSEND TAG='ebm_spv_bs'.\", \"\"]), canh_bao, phu\n",
+   "test": "tests/test_cau_noi_bang_rong_20261228.py::test_moi_noi_sinh_cu_phap_spss_deu_qua_buoc_ngat_dong"
+  },
+  {
+   "ma": "BR-NOI-NHAN-BIEN",
+   "chot": "[cầu nối SPSS] cú pháp nhãn biến qua bước ngắt dòng",
+   "tep": "tools/cau_noi_spss.py",
+   "cu": "    return ngat_dong_dai(\"\\n\".join(dong))\n",
+   "moi": "    return \"\\n\".join(dong)\n",
+   "test": "tests/test_cau_noi_bang_rong_20261228.py::test_moi_noi_sinh_cu_phap_spss_deu_qua_buoc_ngat_dong"
+  },
+  {
+   "ma": "BR-NOI-PHAI-SINH",
+   "chot": "[biến phái sinh] cú pháp đối chiếu bằng SPSS qua bước ngắt dòng",
+   "tep": "tools/bien_phai_sinh.py",
+   "cu": "        S.ngat_dong_dai(\n            nhan_bien\n",
+   "moi": "        str(\n            nhan_bien\n",
+   "test": "tests/test_cau_noi_bang_rong_20261228.py::test_moi_noi_sinh_cu_phap_spss_deu_qua_buoc_ngat_dong"
+  },
+  {
+   "ma": "BR-SPSS-SO-DEM",
+   "chot": "[cầu nối SPSS] nhóm chỉ báo số người thì so số đếm",
+   "tep": "tools/cau_noi_spss.py",
+   "cu": "        if x.get(\"chi_dem\"):  # 28/12/2026: mẫu số dưới mức SAP",
+   "moi": "        if False:  # 28/12/2026: mẫu số dưới mức SAP",
+   "test": "tests/test_cau_noi_bang_rong_20261228.py::test_nhom_chi_bao_so_dem_thi_spss_so_so_dem_nhu_r"
   }
  ]
 }

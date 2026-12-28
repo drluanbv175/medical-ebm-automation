@@ -134,3 +134,78 @@ def test_cau_ket_luan_doi_chieu_chi_ke_phan_mem_da_chay(de_tai, monkeypatch, cap
     assert BPS.main(["doi-chieu", "--study", MA, "--data", str(d / "khoa.csv"), "--chi", "hba_cao", *bo]) == 0
     dong = capsys.readouterr().out.strip().splitlines()
     assert cau in dong[-1] and khong_co not in dong[-1], json.dumps(dong[-3:], ensure_ascii=False)
+
+
+def test_dong_lenh_spss_qua_dai_duoc_ngat_va_giu_du_chu():
+    """SPSS cắt đuôi dòng quá dài: lệnh xoá 800 biến tạm phải thành nhiều dòng ngắn, đủ tên, đúng thứ tự, một lệnh."""
+    ten = [f"ebm_bps_{i}" for i in range(1, 801)]
+    dai = "DELETE VARIABLES " + " ".join(ten) + "."
+    ra = S.ngat_dong_dai(f"COMPUTE a = 1.\n{dai}\nEXECUTE.\n")
+    dong = ra.split("\n")
+    assert dong[0] == "COMPUTE a = 1." and dong[-2:] == ["EXECUTE.", ""]
+    giua = dong[1:-2]
+    assert len(giua) > 40 and max(map(len, giua)) <= S.DONG_SPSS_NGAT
+    assert " ".join(" ".join(giua).split()) == dai
+    assert all(x.startswith("  ") and not x.startswith("   ") for x in giua[1:])   # dòng nối phải thụt vào
+    assert not any(x.endswith(".") for x in giua[:-1])
+
+
+def test_ngat_dong_khong_dung_nhay_dau_cham_dau_sao_va_khoi_du_lieu():
+    """Không ngắt trong nháy, sau dấu chấm hay trước dấu sao; khối dữ liệu và dòng vừa thì giữ nguyên."""
+    nhan = "'" + "chữ có dấu cách " * 20 + "'"
+    dai = "VALUE LABELS a " + " ".join(f"{i} {nhan}" for i in range(4)) + "."
+    assert len(dai) > S.DONG_SPSS_TOI_DA
+    cat = S.ngat_dong_dai(dai).split("\n")
+    assert len(cat) > 1 and sum(x.count(nhan) for x in cat) == 4
+    for so_hang, phep in (("1.", "+"), ("a", "*")):     # mỗi luật một phép tính riêng, để luật này không che luật kia
+        cat = S.ngat_dong_dai("COMPUTE b = " + f" {phep} ".join([so_hang] * 600) + ".").split("\n")
+        assert len(cat) > 5 and not any(x.endswith(".") for x in cat[:-1])
+        assert not any(x.lstrip().startswith("*") for x in cat)
+    khoi = "BEGIN DATA\n" + "1 " * 900 + "\nEND DATA.\n" + "A " * 900 + "B."
+    cat = S.ngat_dong_dai(khoi).split("\n")
+    assert cat[1] == "1 " * 900 and max(map(len, cat[3:])) <= S.DONG_SPSS_NGAT
+    le = "* it's " + "x " * 900                       # nháy lẻ: không tách được trọn chữ thì để nguyên
+    assert S.ngat_dong_dai(le) == le
+    vua = "A " * (S.DONG_SPSS_TOI_DA // 2)
+    assert S.ngat_dong_dai(vua) == vua
+
+
+def test_moi_noi_sinh_cu_phap_spss_deu_qua_buoc_ngat_dong(de_tai, monkeypatch, tmp_path):
+    """Cú pháp nhãn biến, phân tích, phân tích bổ sung và đối chiếu biến phái sinh: chỗ nào cũng qua bước ngắt dòng."""
+    d, tu_dien = de_tai
+    tu_dien()
+    _dac_ta(d)
+    dau = "* DA QUA BUOC NGAT DONG.\n"
+    monkeypatch.setattr(S, "ngat_dong_dai", lambda s: dau + s)
+    bien = [{"cot": c, "ten": c, "so": True, "bo": False, "muc_do": "SCALE", "nhan": c, "muc": m, "nhan_gia_tri": {},
+             "ma_chu": {}, "ma_thieu_so": []} for c, m in (("kq", ["0", "1"]), ("nhom", ["0", "1"]), ("a", None),
+                                                           ("b", None))]
+    man = {"sav": str(tmp_path / "x.sav"), "bien": bien}
+    dt = {"outcome": "kq", "group": "nhom", "covariates": ["a"], "outcome_type": "binary", "time": None, "event": None,
+          "cot_cum": None, "thang_do": {"T": ["a", "b"]}, "vars_bang1": ["a"], "ty_le": ["kq"]}
+    assert S.cu_phap_phan_tich("X", man, dt, tmp_path)[0].startswith(dau)
+    assert S.cu_phap_bo_sung("X", man, dt, tmp_path)[0].startswith(dau)
+    ghi = {}
+
+    def gia(_py, doi_so, *, thu_muc, thoi_han=0):
+        ghi["vb"] = Path(doi_so[1]).read_text(encoding="utf-8")
+        return 1, "", "dừng ở đây"
+
+    monkeypatch.setattr(S, "tim_spss", lambda: Path("python-cua-spss"))
+    monkeypatch.setattr(S, "chay_spss", gia)
+    monkeypatch.setattr(BPS, "doc_danh_muc_tu_dien", lambda *_a, **_k: BPS.DanhMuc(
+        cot=set(BPS._doc_csv_chu(d / "khoa.csv").columns), ngay=set(), nguon="thử", nhom_lap=BPS.doc_nhom_lap(d)))
+    dm = BPS.doc_danh_muc_tu_dien()
+    kq = BPS.kiem_dac_ta(BPS.doc_dac_ta(d), dm)
+    with pytest.raises(RuntimeError, match="dừng ở đây"):
+        BPS.chay_spss_doi_chieu(kq, ["hba_cao"], d / "khoa.csv", d, MA, tmp_path)
+    assert ghi["vb"].startswith(dau) and ghi["vb"].count(dau) == 2      # nhãn biến một lần, trọn tệp một lần
+
+
+@pytest.mark.parametrize("k, n, mong", [(9, 22, "khop"), (8, 22, "lech"), (9, 21, "lech")])
+def test_nhom_chi_bao_so_dem_thi_spss_so_so_dem_nhu_r(k, n, mong):
+    """Mẫu số dưới mức SAP định trước: Python chỉ báo n/N, nên phần mềm thứ hai so số đếm, không ghi «không so được»."""
+    tom = {"ty_le": [{"cot": "dat", "n": 22, "so_su_kien": 9, "ty_le": None, "chi_dem": "dưới 30 người"}]}
+    dong = S.doi_chieu_ty_le(tom, {"ty_le": {"dat": {"n": n, "so_su_kien": k, "ty_le": k / n,
+                                                     "ci_doc_lap": [0.23, 0.61]}}})
+    assert [x["trang_thai"] for x in dong] == [mong] and dong[0]["muc"].startswith("Số đếm")

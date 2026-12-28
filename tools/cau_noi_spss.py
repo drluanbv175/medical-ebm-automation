@@ -130,6 +130,46 @@ def chuoi_spss(s: str, tran_dong: int = 100, *, gop_trang: bool = True) -> str:
     return " +\n    ".join("'" + d.replace("'", "''") + "'" for d in doan)
 
 
+#: dòng cú pháp dài hơn mức này thì ngắt. Đo SPSS 31 ngày 28/12/2026: một dòng 1.024 ký tự chạy đúng, 2.047 ký tự bị cắt
+#: đuôi và SPSS báo «syntax is incomplete»; cùng lệnh đó ngắt thành nhiều dòng ngắn thì chạy đúng
+DONG_SPSS_TOI_DA, DONG_SPSS_NGAT = 1000, 200
+_TU_CU_PHAP = re.compile(r"""(?:'[^']*'|"[^"]*"|[^\s'"])+""")
+
+
+def ngat_dong_dai(cu_phap: str) -> str:
+    """Ngắt mỗi dòng dài hơn `DONG_SPSS_TOI_DA` ở khoảng trắng nằm ngoài nháy, dòng nối thụt vào hai dấu cách.
+
+    28/12/2026: đề tài có biểu mẫu lặp xoay rộng sinh lệnh xoá gần 800 biến tạm trên MỘT dòng 9.485 ký tự, nên mọi phân
+    tích dùng biến đọc cả nhóm đều không kiểm chéo được bằng SPSS. Không ngắt ngay sau dấu chấm (SPSS coi dấu chấm cuối
+    dòng là hết lệnh) và không ngắt trước dấu sao (đầu dòng thành chú thích). Khối BEGIN DATA, BEGIN PROGRAM và dòng
+    không tách được trọn chữ thì giữ nguyên."""
+    ra: list[str] = []
+    khoi = ""
+    for dong in cu_phap.split("\n"):
+        dau = dong.strip().upper()
+        if khoi or len(dong) <= DONG_SPSS_TOI_DA:
+            ra.append(dong)
+            if khoi and dau.startswith(f"END {khoi}"):
+                khoi = ""
+            elif not khoi and (m := re.match(r"BEGIN (DATA|PROGRAM)\b", dau)):
+                khoi = m[1]
+            continue
+        tu = _TU_CU_PHAP.findall(dong)
+        if re.sub(r"\s", "", "".join(tu)) != re.sub(r"\s", "", dong):
+            ra.append(dong)
+            continue
+        thut = dong[: len(dong) - len(dong.lstrip())]
+        nay = thut + tu[0]
+        for x in tu[1:]:
+            if len(nay) + 1 + len(x) > DONG_SPSS_NGAT and not nay.endswith(".") and not x.startswith("*"):
+                ra.append(nay)
+                nay = f"{thut}  {x}"
+            else:
+                nay += f" {x}"
+        ra.append(nay)
+    return "\n".join(ra)
+
+
 #: Thẻ HTML thật của nhãn REDCap: «<» dính liền tên thẻ, thuộc tính nào cũng có dấu «=». 28/12/2026 — mẫu cũ «<[^>]+>»
 #: coi mọi chữ nằm giữa dấu nhỏ hơn và dấu lớn hơn kế sau là thẻ: ghi chú «dạng «< X»: ghi 0. Dạng «> X»: ghi X + 1»
 #: hiện trên trang nhập liệu và tệp Excel thành «dạng « X»: ghi X + 1»: mất luật đầu, luật sau đọc sai.
@@ -1120,7 +1160,7 @@ def cu_phap_nhan_bien(csv_p: Path, sav_p: Path, ke: list[dict], *, ghi_chu: list
     luu = f"SAVE OUTFILE={dd_spss(sav_p)} /COMPRESSED"
     luu += f"\n  /DROP={goi_ds(bo)}." if bo else "."
     dong += ["EXECUTE.", luu, ""]
-    return "\n".join(dong)
+    return ngat_dong_dai("\n".join(dong))
 
 
 # ───────────────────────────── khứ hồi từng ô (E3) + kiểm từ điển .sav (E2) ─────────────────────────────
@@ -2611,7 +2651,7 @@ def cu_phap_phan_tich(
     if dt.get("ty_le"):
         dong += _cu_phap_ty_le(dt, ten, so, cum, thu_muc_kq)
     dong += ["OMSEND TAG='ebm_spv'.", ""]
-    return "\n".join(dong), canh_bao, phu
+    return ngat_dong_dai("\n".join(dong)), canh_bao, phu
 
 
 #: Biến tạm của khối Bảng 1b (tiền tố ebm_ — .sav có biến trùng tên thì từ chối, như khối bổ sung).
@@ -3550,6 +3590,11 @@ def doi_chieu_ty_le(tom: dict, kq: dict) -> list[dict]:
         if not s:
             ra.append(_khong_so(f"Tỷ lệ — {cot}", "SPSS không có cột này", py={"uoc_luong": x.get("ty_le")}))
             continue
+        if x.get("chi_dem"):  # 28/12/2026: mẫu số dưới mức SAP ⇒ Python chỉ báo n/N ⇒ so số đếm, như cầu nối R
+            ra.append(_dong_tat_dinh(f"Số đếm (mẫu số dưới mức SAP, không báo tỷ lệ) — {cot}",
+                                     {"uoc_luong": x.get("so_su_kien")}, {"uoc_luong": s.get("so_su_kien")}, 0,
+                                     x.get("n"), s.get("n")))  # fmt: skip
+            continue
         ra.append(_dong_tat_dinh(f"Tỷ lệ + KTC Wilson độc lập — {cot}",
                                  {"uoc_luong": x.get("ty_le"), "ci": x.get("CI_95_wilson_doc_lap")},
                                  {"uoc_luong": s.get("ty_le"), "ci": s.get("ci_doc_lap")}, DUNG_SAI_TY_LE,
@@ -4262,7 +4307,7 @@ def cu_phap_bo_sung(
 
     if not dong or not any(x.startswith("OMSEND") for x in dong):
         return "", canh_bao, phu
-    return "\n".join(dau + dong + ["OMSEND TAG='ebm_spv_bs'.", ""]), canh_bao, phu
+    return ngat_dong_dai("\n".join(dau + dong + ["OMSEND TAG='ebm_spv_bs'.", ""])), canh_bao, phu
 
 
 def doc_ket_qua_bo_sung(thu_muc_kq: Path, dt: dict, man: dict) -> dict:

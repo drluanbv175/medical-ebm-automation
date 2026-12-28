@@ -2358,12 +2358,13 @@ def chay_spss_doi_chieu(kq: KetQuaKiem, ds: list[str], data: Path, study_dir: Pa
     ra = thu_muc / "spss_ra.csv"
     sps = thu_muc / "bps.sps"
     sps.write_text(
-        nhan_bien
-        + f"\nGET FILE={S.dd_spss(sav)}.\n"
-        + ma
-        + f"FORMATS {' '.join(ds)} (F40.16).\nSET DECIMAL=DOT.\n"
-        + f"SAVE TRANSLATE OUTFILE={S.dd_spss(ra)} /TYPE=CSV /ENCODING='UTF8' /FIELDNAMES /CELLS=VALUES /REPLACE "
-        f"/KEEP={' '.join(ds)}.\n",
+        S.ngat_dong_dai(
+            nhan_bien
+            + f"\nGET FILE={S.dd_spss(sav)}.\n"
+            + ma
+            + f"FORMATS {' '.join(ds)} (F40.16).\nSET DECIMAL=DOT.\n"
+            + f"SAVE TRANSLATE OUTFILE={S.dd_spss(ra)} /TYPE=CSV /ENCODING='UTF8' /FIELDNAMES /CELLS=VALUES /REPLACE "
+            f"/KEEP={' '.join(ds)}.\n"),
         encoding="utf-8",
         newline="\n",
     )
