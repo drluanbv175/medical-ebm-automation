@@ -519,7 +519,7 @@ def _specialist_module_section(module: str, out_dir: Optional[Path] = None, stud
 - Kiểm định: ☐ Nội (bootstrap/cross-validation)  ☐ Ngoại (quần thể độc lập) [CẦN]
 - Decision Curve Analysis (DCA): [CẦN nếu mục tiêu hỗ trợ quyết định lâm sàng]
 - Trình bày mô hình: điểm số/nomogram [CẦN]
-- Nếu THẨM ĐỊNH mô hình có sẵn (không xây mới): dùng PROBAST thay vì mục trên.
+- Nếu THẨM ĐỊNH mô hình có sẵn (không xây mới): dùng PROBAST+AI (2025) thay vì mục trên.
 - Chuẩn báo cáo: TRIPOD+AI 2024.
 - → Cân nhắc mời agent `mo-hinh-tien-luong` hỗ trợ chi tiết từng bước.
 """
