@@ -1,0 +1,660 @@
+{
+ "schema": "danh_muc_tap_chi_quoc_te/v1",
+ "mo_ta": "Tạp chí hạng Q1 và Q2 theo SCImago SJR 2025, tra tay cho lộ trình công bố. DỰ THẢO, bác sĩ chưa duyệt. Hạng đổi hằng năm: quá han_kiem_lai_ngay thì tra lại. Đọc bằng tools/lo_trinh_cong_bo.py.",
+ "trang_thai": "DỰ THẢO, chờ bác sĩ duyệt",
+ "he_xep_hang": "SCImago SJR 2025",
+ "ngay_tra": "2026-12-29",
+ "jcr": "chưa kiểm được",
+ "han_kiem_lai_ngay": 90,
+ "tap_chi": [
+  {
+   "hang": "Q1",
+   "linh_vuc": "Tim mạch",
+   "ten": "Global Heart",
+   "ten_khac": [
+    "Glob Heart"
+   ],
+   "sjr_2025": "1,325",
+   "nganh": "Tim mạch",
+   "hang_3_nam": "",
+   "phi_niem_yet": "1.265 GBP",
+   "nguon_phi": "DOAJ",
+   "hop_voi": "Nước nguồn lực hạn chế",
+   "ghi_chu": ""
+  },
+  {
+   "hang": "Q1",
+   "linh_vuc": "Tim mạch",
+   "ten": "Open Heart",
+   "ten_khac": [],
+   "sjr_2025": "1,099",
+   "nganh": "Tim mạch",
+   "hang_3_nam": "",
+   "phi_niem_yet": "2.460 GBP (đề cương 1.240)",
+   "nguon_phi": "Trang tạp chí, xem 29/12/2026",
+   "hop_voi": "Thuần tập, tổng quan",
+   "ghi_chu": ""
+  },
+  {
+   "hang": "Q1",
+   "linh_vuc": "Tim mạch",
+   "ten": "Journal of the American Heart Association",
+   "ten_khac": [
+    "J Am Heart Assoc",
+    "JAHA"
+   ],
+   "sjr_2025": "2,030",
+   "nganh": "Tim mạch",
+   "hang_3_nam": "Q1/Q1/Q1",
+   "phi_niem_yet": "3.700 USD, cần kiểm lại",
+   "nguon_phi": "DOAJ, hồ sơ cập nhật 08/08/2024",
+   "hop_voi": "Thuần tập lớn; rất khó",
+   "ghi_chu": ""
+  },
+  {
+   "hang": "Q1",
+   "linh_vuc": "Nội tiết chuyển hoá",
+   "ten": "BMJ Open Diabetes Research & Care",
+   "ten_khac": [
+    "BMJ Open Diabetes Res Care"
+   ],
+   "sjr_2025": "1,646",
+   "nganh": "Nội tiết, đái tháo đường",
+   "hang_3_nam": "Q1/Q1/Q1",
+   "phi_niem_yet": "2.885 USD",
+   "nguon_phi": "Trang tạp chí",
+   "hop_voi": "Thuần tập",
+   "ghi_chu": ""
+  },
+  {
+   "hang": "Q1",
+   "linh_vuc": "Nội tiết chuyển hoá",
+   "ten": "Diabetes Research and Clinical Practice",
+   "ten_khac": [
+    "Diabetes Res Clin Pract"
+   ],
+   "sjr_2025": "1,690",
+   "nganh": "Mọi ngành được xếp",
+   "hang_3_nam": "Q1/Q1/Q1",
+   "phi_niem_yet": "0 (thuê bao)",
+   "nguon_phi": "Chính sách Elsevier",
+   "hop_voi": "Thuần tập, tổng quan",
+   "ghi_chu": ""
+  },
+  {
+   "hang": "Q1",
+   "linh_vuc": "Nội tiết chuyển hoá",
+   "ten": "Diabetic Medicine",
+   "ten_khac": [
+    "Diabet Med"
+   ],
+   "sjr_2025": "1,297",
+   "nganh": "Đái tháo đường và chuyển hoá",
+   "hang_3_nam": "Q1/Q1/Q1",
+   "phi_niem_yet": "0 (thuê bao)",
+   "nguon_phi": "MPDL (hybrid)",
+   "hop_voi": "Chăm sóc, tự quản",
+   "ghi_chu": "Q2 ở ngành Nội tiết"
+  },
+  {
+   "hang": "Q1",
+   "linh_vuc": "Hô hấp",
+   "ten": "ERJ Open Research",
+   "ten_khac": [
+    "ERJ Open Res"
+   ],
+   "sjr_2025": "1,361",
+   "nganh": "Hô hấp",
+   "hang_3_nam": "Q1/Q1/Q1",
+   "phi_niem_yet": "1.295 EUR",
+   "nguon_phi": "DOAJ",
+   "hop_voi": "Thuần tập hen, COPD",
+   "ghi_chu": ""
+  },
+  {
+   "hang": "Q1",
+   "linh_vuc": "Hô hấp",
+   "ten": "BMJ Open Respiratory Research",
+   "ten_khac": [
+    "BMJ Open Respir Res"
+   ],
+   "sjr_2025": "1,235",
+   "nganh": "Hô hấp",
+   "hang_3_nam": "Q1/Q1/Q1",
+   "phi_niem_yet": "2.460 GBP (đề cương 1.240)",
+   "nguon_phi": "Trang tạp chí, xem 29/12/2026",
+   "hop_voi": "Thuần tập, tổng quan",
+   "ghi_chu": ""
+  },
+  {
+   "hang": "Q1",
+   "linh_vuc": "Hô hấp",
+   "ten": "npj Primary Care Respiratory Medicine",
+   "ten_khac": [
+    "npj Prim Care Respir Med"
+   ],
+   "sjr_2025": "1,194",
+   "nganh": "Hô hấp",
+   "hang_3_nam": "Q1/Q1/Q1",
+   "phi_niem_yet": "tối đa 3.490 USD, cần kiểm lại",
+   "nguon_phi": "DOAJ, bản lưu không ghi ngày",
+   "hop_voi": "Hen, COPD ngoại trú",
+   "ghi_chu": ""
+  },
+  {
+   "hang": "Q1",
+   "linh_vuc": "Thận",
+   "ten": "Kidney International Reports",
+   "ten_khac": [
+    "Kidney Int Reports"
+   ],
+   "sjr_2025": "1,789",
+   "nganh": "Thận",
+   "hang_3_nam": "Q1/Q1/Q1",
+   "phi_niem_yet": "2.100 USD",
+   "nguon_phi": "DOAJ",
+   "hop_voi": "Thuần tập, tổng quan",
+   "ghi_chu": ""
+  },
+  {
+   "hang": "Q1",
+   "linh_vuc": "Thận",
+   "ten": "Kidney Medicine",
+   "ten_khac": [
+    "Kidney Med"
+   ],
+   "sjr_2025": "1,305",
+   "nganh": "Thận",
+   "hang_3_nam": "Q1/Q1/Q1",
+   "phi_niem_yet": "2.710 USD",
+   "nguon_phi": "Trang tạp chí",
+   "hop_voi": "Thuần tập, chăm sóc",
+   "ghi_chu": ""
+  },
+  {
+   "hang": "Q1",
+   "linh_vuc": "Thận",
+   "ten": "Clinical Kidney Journal",
+   "ten_khac": [
+    "Clin Kidney J"
+   ],
+   "sjr_2025": "1,665",
+   "nganh": "Thận",
+   "hang_3_nam": "Q1/Q1/Q1",
+   "phi_niem_yet": "3.625 USD, tạm ghi",
+   "nguon_phi": "Trang OUP ghi số này dưới nhãn phí bài điểm sách, cần kiểm lại",
+   "hop_voi": "Thuần tập",
+   "ghi_chu": ""
+  },
+  {
+   "hang": "Q1",
+   "linh_vuc": "Nhiễm khuẩn, kháng sinh",
+   "ten": "Antimicrobial Resistance & Infection Control",
+   "ten_khac": [
+    "Antimicrob Resist Infect Control"
+   ],
+   "sjr_2025": "1,306",
+   "nganh": "Bệnh nhiễm",
+   "hang_3_nam": "Q1/Q1/Q1",
+   "phi_niem_yet": "2.390 GBP",
+   "nguon_phi": "Trang phí BMC, bản sao",
+   "hop_voi": "Kê đơn, can thiệp",
+   "ghi_chu": ""
+  },
+  {
+   "hang": "Q1",
+   "linh_vuc": "Nhiễm khuẩn, kháng sinh",
+   "ten": "JAC-Antimicrobial Resistance",
+   "ten_khac": [
+    "JAC Antimicrob Resist",
+    "JAC-AMR"
+   ],
+   "sjr_2025": "1,057",
+   "nganh": "Bệnh nhiễm, từ 2024",
+   "hang_3_nam": "",
+   "phi_niem_yet": "3.625 USD",
+   "nguon_phi": "Trang tạp chí",
+   "hop_voi": "Kê đơn; tối đa 3.500 từ",
+   "ghi_chu": ""
+  },
+  {
+   "hang": "Q1",
+   "linh_vuc": "Nhiễm khuẩn, kháng sinh",
+   "ten": "BMC Infectious Diseases",
+   "ten_khac": [
+    "BMC Infect Dis"
+   ],
+   "sjr_2025": "0,983",
+   "nganh": "Bệnh nhiễm",
+   "hang_3_nam": "",
+   "phi_niem_yet": "3.190 USD",
+   "nguon_phi": "DOAJ",
+   "hop_voi": "Hồi cứu bệnh viện",
+   "ghi_chu": ""
+  },
+  {
+   "hang": "Q1",
+   "linh_vuc": "Lão khoa, đa bệnh",
+   "ten": "BMC Geriatrics",
+   "ten_khac": [
+    "BMC Geriatr"
+   ],
+   "sjr_2025": "1,378",
+   "nganh": "Lão khoa",
+   "hang_3_nam": "Q1/Q1/Q1",
+   "phi_niem_yet": "3.090 USD",
+   "nguon_phi": "DOAJ",
+   "hop_voi": "Đa thuốc, suy yếu",
+   "ghi_chu": ""
+  },
+  {
+   "hang": "Q1",
+   "linh_vuc": "Lão khoa, đa bệnh",
+   "ten": "Age and Ageing",
+   "ten_khac": [
+    "Age Ageing"
+   ],
+   "sjr_2025": "2,152",
+   "nganh": "Lão khoa",
+   "hang_3_nam": "Q1/Q1/Q1",
+   "phi_niem_yet": "0 (thuê bao)",
+   "nguon_phi": "Trang tạp chí",
+   "hop_voi": "Rất khó",
+   "ghi_chu": ""
+  },
+  {
+   "hang": "Q1",
+   "linh_vuc": "Chất lượng khám, hài lòng",
+   "ten": "BMC Health Services Research",
+   "ten_khac": [
+    "BMC Health Serv Res"
+   ],
+   "sjr_2025": "1,215",
+   "nganh": "Chính sách y tế",
+   "hang_3_nam": "",
+   "phi_niem_yet": "3.190 USD",
+   "nguon_phi": "Trang tạp chí",
+   "hop_voi": "Dịch vụ y tế, cải tiến",
+   "ghi_chu": ""
+  },
+  {
+   "hang": "Q1",
+   "linh_vuc": "Chất lượng khám, hài lòng",
+   "ten": "Health Expectations",
+   "ten_khac": [
+    "Health Expect"
+   ],
+   "sjr_2025": "1,215",
+   "nganh": "Y tế công cộng",
+   "hang_3_nam": "",
+   "phi_niem_yet": "3.810 USD",
+   "nguon_phi": "DOAJ",
+   "hop_voi": "Trải nghiệm người bệnh",
+   "ghi_chu": ""
+  },
+  {
+   "hang": "Q1",
+   "linh_vuc": "Chất lượng khám, hài lòng",
+   "ten": "BMC Primary Care",
+   "ten_khac": [
+    "BMC Prim Care"
+   ],
+   "sjr_2025": "1,073",
+   "nganh": "Y học gia đình",
+   "hang_3_nam": "",
+   "phi_niem_yet": "2.690 USD",
+   "nguon_phi": "DOAJ",
+   "hop_voi": "Khám ngoại trú, bệnh mạn",
+   "ghi_chu": ""
+  },
+  {
+   "hang": "Q1",
+   "linh_vuc": "Mọi lĩnh vực",
+   "ten": "BMJ Open",
+   "ten_khac": [],
+   "sjr_2025": "0,930",
+   "nganh": "Y học (nhóm chung)",
+   "hang_3_nam": "",
+   "phi_niem_yet": "2.535 GBP",
+   "nguon_phi": "Trang tạp chí, xem 29/12/2026",
+   "hop_voi": "Quan sát, đề cương",
+   "ghi_chu": "Không xét độ mới"
+  },
+  {
+   "hang": "Q1",
+   "linh_vuc": "Mọi lĩnh vực",
+   "ten": "PLOS ONE",
+   "ten_khac": [],
+   "sjr_2025": "0,726",
+   "nganh": "Đa ngành",
+   "hang_3_nam": "",
+   "phi_niem_yet": "2.477 USD",
+   "nguon_phi": "plos.org/fees",
+   "hop_voi": "Quan sát, tổng quan",
+   "ghi_chu": "Không có hạng ở ngành y"
+  },
+  {
+   "hang": "Q1",
+   "linh_vuc": "Mọi lĩnh vực",
+   "ten": "Systematic Reviews",
+   "ten_khac": [
+    "Syst Rev"
+   ],
+   "sjr_2025": "1,481",
+   "nganh": "Y học (nhóm chung)",
+   "hang_3_nam": "Q1/Q1/Q1",
+   "phi_niem_yet": "3.190 USD",
+   "nguon_phi": "DOAJ",
+   "hop_voi": "Tổng quan và đề cương",
+   "ghi_chu": ""
+  },
+  {
+   "hang": "Q1",
+   "linh_vuc": "Mọi lĩnh vực",
+   "ten": "Implementation Science Communications",
+   "ten_khac": [
+    "Implementation Sci Commun"
+   ],
+   "sjr_2025": "1,343",
+   "nganh": "Tin học y tế; Chính sách y tế; Y tế công cộng",
+   "hang_3_nam": "Q2/Q1/Q1",
+   "phi_niem_yet": "[CẦN KIỂM CHỨNG]",
+   "nguon_phi": "chưa có",
+   "hop_voi": "Nghiên cứu triển khai",
+   "ghi_chu": ""
+  },
+  {
+   "hang": "Q2",
+   "linh_vuc": "Tim mạch",
+   "ten": "BMC Cardiovascular Disorders",
+   "ten_khac": [
+    "BMC Cardiovasc Disord"
+   ],
+   "sjr_2025": "0,802",
+   "nganh": "Tim mạch",
+   "hang_3_nam": "Q2/Q2/Q2",
+   "phi_niem_yet": "2.090 GBP",
+   "nguon_phi": "DOAJ https://doaj.org/toc/1471-2261, hồ sơ cập nhật 10/04/2024 (bản lưu, không rõ ngày lưu)",
+   "hop_voi": "Thuần tập hồi cứu, cắt ngang có so sánh về tim mạch",
+   "ghi_chu": "Trang SCImago đọc ngày 29/12/2026. Mức phí theo hồ sơ 2024 nên có thể đã tăng; trang nhà xuất bản không đọc được, phải xem lại trước khi nộp. DOAJ cũng ghi 2.890 USD, 2.390 EUR và có chính sách miễn giảm."
+  },
+  {
+   "hang": "Q2",
+   "linh_vuc": "Tim mạch",
+   "ten": "Journal of Clinical Hypertension",
+   "ten_khac": [],
+   "sjr_2025": "0,827",
+   "nganh": "Tim mạch; Nội tiết, đái tháo đường và chuyển hoá; Nội khoa",
+   "hang_3_nam": "Q2/Q2/Q2",
+   "phi_niem_yet": "[CẦN KIỂM CHỨNG]",
+   "nguon_phi": "Trang Wiley từ chối đọc tự động ngày 29/12/2026; DOAJ cũng từ chối",
+   "hop_voi": "Tăng huyết áp ngoại trú, tuân thủ điều trị",
+   "ghi_chu": "Trang SCImago đọc qua bản lưu 29/12/2026. DOAJ từ chối đọc tự động nên chưa xác minh phí và tình trạng DOAJ."
+  },
+  {
+   "hang": "Q2",
+   "linh_vuc": "Nội tiết chuyển hoá",
+   "ten": "BMC Endocrine Disorders",
+   "ten_khac": [],
+   "sjr_2025": "1,024",
+   "nganh": "Nội tiết, đái tháo đường và chuyển hoá",
+   "hang_3_nam": "Q2/Q2/Q2",
+   "phi_niem_yet": "[CẦN KIỂM CHỨNG]",
+   "nguon_phi": "Trang Springer/BMC không cho đọc tự động ngày 29/12/2026 (robots.txt không đọc được); DOAJ cũng từ chối",
+   "hop_voi": "Đái tháo đường, tuyến giáp; thuần tập hồi cứu, cắt ngang",
+   "ghi_chu": "Trang SCImago đọc qua bản lưu 20/12/2026. Q1 năm 2024 và 2025 ở ngành Y học (tổng hợp). DOAJ từ chối đọc tự động nên chưa xác minh phí và tình trạng DOAJ."
+  },
+  {
+   "hang": "Q2",
+   "linh_vuc": "Nội tiết chuyển hoá",
+   "ten": "Journal of Diabetes and its Complications",
+   "ten_khac": [],
+   "sjr_2025": "1,057",
+   "nganh": "Nội tiết; Nội tiết, đái tháo đường và chuyển hoá; Nội khoa",
+   "hang_3_nam": "Q2/Q2/Q2",
+   "phi_niem_yet": "[CẦN KIỂM CHỨNG]",
+   "nguon_phi": "Trang ScienceDirect từ chối đọc tự động ngày 29/12/2026",
+   "hop_voi": "Biến chứng đái tháo đường; thuần tập hồi cứu",
+   "ghi_chu": "Trang SCImago đọc qua bản lưu 23/12/2026. Ngành Nội khoa: Q1 năm 2023, Q2 năm 2024 và 2025. Chưa xác minh có lựa chọn đăng miễn phí theo thuê bao hay không."
+  },
+  {
+   "hang": "Q2",
+   "linh_vuc": "Hô hấp",
+   "ten": "BMC Pulmonary Medicine",
+   "ten_khac": [],
+   "sjr_2025": "0,895",
+   "nganh": "Hô hấp",
+   "hang_3_nam": "Q2/Q2/Q2",
+   "phi_niem_yet": "[CẦN KIỂM CHỨNG]",
+   "nguon_phi": "Trang Springer/BMC không cho đọc tự động ngày 29/12/2026 (robots.txt không đọc được); DOAJ cũng từ chối",
+   "hop_voi": "Hen, COPD, nhiễm khuẩn hô hấp; thuần tập hồi cứu, cắt ngang",
+   "ghi_chu": "Trang SCImago đọc qua bản lưu 21/12/2026. DOAJ từ chối đọc tự động nên chưa xác minh phí và tình trạng DOAJ."
+  },
+  {
+   "hang": "Q2",
+   "linh_vuc": "Hô hấp",
+   "ten": "Chronic Obstructive Pulmonary Diseases",
+   "ten_khac": [
+    "Chronic Obstr Pulm Dis",
+    "JCOPDF"
+   ],
+   "sjr_2025": "0,909",
+   "nganh": "Hô hấp",
+   "hang_3_nam": "Q2/Q2/Q2",
+   "phi_niem_yet": "800 USD",
+   "nguon_phi": "Hướng dẫn tác giả của tạp chí https://journal.copdfoundation.org/jcopdf/id/1030/Instructions-for-Authors, đọc 29/12/2026 (trang không ghi ngày)",
+   "hop_voi": "Chỉ nhận đề tài về COPD",
+   "ghi_chu": "Trang SCImago đọc ngày 29/12/2026. Tên đầy đủ: Chronic Obstructive Pulmonary Diseases: Journal of the COPD Foundation. Phí thu khi bài được nhận; trang không nêu miễn giảm. Tình trạng DOAJ chưa xác minh."
+  },
+  {
+   "hang": "Q2",
+   "linh_vuc": "Thận",
+   "ten": "Journal of Nephrology",
+   "ten_khac": [
+    "J Nephrol"
+   ],
+   "sjr_2025": "0,837",
+   "nganh": "Thận",
+   "hang_3_nam": "Q1/Q2/Q2",
+   "phi_niem_yet": "0 (thuê bao)",
+   "nguon_phi": "Hướng dẫn tác giả OUP https://academic.oup.com/JONEPH/pages/author-guidelines, bản lưu 24/12/2026",
+   "hop_voi": "Bệnh thận mạn, tổng quan hệ thống",
+   "ghi_chu": "Trang SCImago đọc qua bản lưu 11/12/2026. Giấy phép chuẩn không thu phí, không phí trang, không phí in màu. Chọn truy cập mở thì có phí, trang không nêu số tiền. Tạp chí nay ở Oxford University Press; hướng dẫn cũ trên Springer không còn dùng."
+  },
+  {
+   "hang": "Q2",
+   "linh_vuc": "Thận",
+   "ten": "Kidney and Blood Pressure Research",
+   "ten_khac": [],
+   "sjr_2025": "0,646",
+   "nganh": "Thận; Tim mạch",
+   "hang_3_nam": "Q2/Q2/Q2",
+   "phi_niem_yet": "[CẦN KIỂM CHỨNG]",
+   "nguon_phi": "Hướng dẫn OUP https://academic.oup.com/kbr/pages/author-guidelines (bản lưu 28/12/2026) có APC nhưng không nêu số tiền; DOAJ từ chối",
+   "hop_voi": "Bệnh thận kèm tăng huyết áp",
+   "ghi_chu": "Trang SCImago đọc qua bản lưu 20/12/2026. Karger đã chuyển hướng dẫn tác giả sang Oxford University Press; toàn bộ nội dung chuyển từ tháng 02/2027. Tình trạng DOAJ chưa xác minh."
+  },
+  {
+   "hang": "Q2",
+   "linh_vuc": "Thận",
+   "ten": "International Urology and Nephrology",
+   "ten_khac": [],
+   "sjr_2025": "0,635",
+   "nganh": "Thận; Tiết niệu",
+   "hang_3_nam": "Q2/Q2/Q2",
+   "phi_niem_yet": "[CẦN KIỂM CHỨNG]",
+   "nguon_phi": "Trang Springer/BMC không cho đọc tự động ngày 29/12/2026 (robots.txt không đọc được)",
+   "hop_voi": "Bệnh thận mạn, thận tiết niệu; thuần tập hồi cứu",
+   "ghi_chu": "Trang SCImago đọc qua bản lưu 19/12/2026. Chưa xác minh có lựa chọn đăng miễn phí theo thuê bao hay không."
+  },
+  {
+   "hang": "Q2",
+   "linh_vuc": "Nhiễm khuẩn, kháng sinh",
+   "ten": "Journal of Global Antimicrobial Resistance",
+   "ten_khac": [],
+   "sjr_2025": "1,002",
+   "nganh": "Vi sinh y học; Miễn dịch; Miễn dịch và dị ứng; Vi sinh",
+   "hang_3_nam": "Q2/Q2/Q2",
+   "phi_niem_yet": "1.510 GBP",
+   "nguon_phi": "DOAJ https://doaj.org/toc/2213-7173 (bản lưu, không rõ ngày)",
+   "hop_voi": "Đề kháng kháng sinh, dữ liệu vi sinh",
+   "ghi_chu": "Trang SCImago đọc qua bản lưu 21/12/2026. SCImago không xếp tạp chí này vào ngành Bệnh truyền nhiễm. Phí theo DOAJ có thể đã cũ; trang Elsevier không đọc được. Có chính sách miễn giảm."
+  },
+  {
+   "hang": "Q2",
+   "linh_vuc": "Nhiễm khuẩn, kháng sinh",
+   "ten": "Infection and Drug Resistance",
+   "ten_khac": [
+    "Infect Drug Resist"
+   ],
+   "sjr_2025": "0,791",
+   "nganh": "Bệnh truyền nhiễm; Dược lý; Dược lý y học",
+   "hang_3_nam": "Q2/Q2/Q2",
+   "phi_niem_yet": "4.385 USD",
+   "nguon_phi": "Trang phí Dove https://www.dovepress.com/journal_pricing_bands.php?journal_id=28, đọc 29/12/2026 (trang không ghi ngày hiệu lực)",
+   "hop_voi": "Kê đơn kháng sinh, đề kháng; thuần tập hồi cứu, cắt ngang",
+   "ghi_chu": "Trang SCImago đọc qua bản lưu 15/12/2026. Chưa gồm thuế. Việt Nam không có trong danh sách tự động miễn hoặc giảm phí của Dove (trang cập nhật 27/10/2026); có thể xin xét riêng trước khi nộp. DOAJ từ chối đọc tự động nên chưa xác minh tình trạng DOAJ."
+  },
+  {
+   "hang": "Q2",
+   "linh_vuc": "Nhiễm khuẩn, kháng sinh",
+   "ten": "IJID Regions",
+   "ten_khac": [],
+   "sjr_2025": "0,665",
+   "nganh": "Bệnh truyền nhiễm; Dịch tễ học; Y tế công cộng",
+   "hang_3_nam": "Q3/Q3/Q2",
+   "phi_niem_yet": "[CẦN KIỂM CHỨNG]",
+   "nguon_phi": "Trang ScienceDirect từ chối đọc tự động ngày 29/12/2026; DOAJ cũng từ chối",
+   "hop_voi": "Dịch tễ nhiễm khuẩn, bối cảnh nước đang phát triển",
+   "ghi_chu": "Trang SCImago đọc qua bản lưu 22/12/2026. Mới lên Q2 năm 2025 ở Bệnh truyền nhiễm và Dịch tễ học, thứ hạng chưa ổn định; Y tế công cộng Q2 cả ba năm. DOAJ từ chối đọc tự động nên chưa xác minh phí và tình trạng DOAJ."
+  },
+  {
+   "hang": "Q2",
+   "linh_vuc": "Lão khoa, đa bệnh",
+   "ten": "European Geriatric Medicine",
+   "ten_khac": [],
+   "sjr_2025": "0,949",
+   "nganh": "Lão khoa",
+   "hang_3_nam": "Q2/Q2/Q2",
+   "phi_niem_yet": "[CẦN KIỂM CHỨNG]",
+   "nguon_phi": "Trang Springer/BMC không cho đọc tự động ngày 29/12/2026 (robots.txt không đọc được)",
+   "hop_voi": "Đa bệnh, đa thuốc ở người cao tuổi",
+   "ghi_chu": "Trang SCImago đọc ngày 29/12/2026. Q1 cả ba năm ở ngành Lão học (Gerontology). Chưa xác minh có lựa chọn đăng miễn phí theo thuê bao hay không."
+  },
+  {
+   "hang": "Q2",
+   "linh_vuc": "Lão khoa, đa bệnh",
+   "ten": "Geriatrics and Gerontology International",
+   "ten_khac": [],
+   "sjr_2025": "0,734",
+   "nganh": "Lão khoa; Lão học; Sức khoẻ (khoa học xã hội); Y học (nhóm chung)",
+   "hang_3_nam": "Q2/Q2/Q2",
+   "phi_niem_yet": "[CẦN KIỂM CHỨNG]",
+   "nguon_phi": "Trang Wiley từ chối đọc tự động ngày 29/12/2026",
+   "hop_voi": "Người cao tuổi châu Á; cắt ngang, thuần tập",
+   "ghi_chu": "Trang SCImago đọc qua bản lưu 10/12/2026."
+  },
+  {
+   "hang": "Q2",
+   "linh_vuc": "Chất lượng khám, hài lòng",
+   "ten": "BMJ Open Quality",
+   "ten_khac": [
+    "BMJ Open Qual"
+   ],
+   "sjr_2025": "0,711",
+   "nganh": "Chính sách y tế; Lãnh đạo và quản lý; Y tế công cộng",
+   "hang_3_nam": "Q2/Q2/Q2",
+   "phi_niem_yet": "[CẦN KIỂM CHỨNG]",
+   "nguon_phi": "Trang tạp chí mở được nhưng không hiện số phí (bản lưu 28/12/2026); DOAJ từ chối",
+   "hop_voi": "Cải tiến chất lượng, thời gian chờ, hài lòng người bệnh",
+   "ghi_chu": "Trang SCImago đọc ngày 29/12/2026. DOAJ từ chối đọc tự động nên chưa xác minh phí và tình trạng DOAJ."
+  },
+  {
+   "hang": "Q2",
+   "linh_vuc": "Chất lượng khám, hài lòng",
+   "ten": "International Journal for Quality in Health Care",
+   "ten_khac": [
+    "IJQHC",
+    "Int J Qual Health Care",
+    "Int J Quality in Health Care"
+   ],
+   "sjr_2025": "0,683",
+   "nganh": "Chính sách y tế; Y học (nhóm chung); Y tế công cộng",
+   "hang_3_nam": "Q2/Q2/Q2",
+   "phi_niem_yet": "[CẦN KIỂM CHỨNG]",
+   "nguon_phi": "Hướng dẫn OUP https://academic.oup.com/intqhc/pages/instructions_to_authors (bản lưu 26/12/2026) không nêu số phí",
+   "hop_voi": "Chất lượng khám, hài lòng người bệnh, tổng quan hệ thống",
+   "ghi_chu": "Trang SCImago đọc ngày 29/12/2026. Có hai lựa chọn: giấy phép chuẩn hoặc truy cập mở có phí; trang không nói rõ giấy phép chuẩn miễn phí. SJR giảm từ 0,846 (2024) xuống 0,683 (2025)."
+  },
+  {
+   "hang": "Q2",
+   "linh_vuc": "Chất lượng khám, hài lòng",
+   "ten": "International Journal of Health Planning and Management",
+   "ten_khac": [
+    "Int J Health Plann Manage",
+    "Int J Health Planning and Management"
+   ],
+   "sjr_2025": "0,764",
+   "nganh": "Chính sách y tế; Y học (nhóm chung)",
+   "hang_3_nam": "Q2/Q2/Q2",
+   "phi_niem_yet": "[CẦN KIỂM CHỨNG]",
+   "nguon_phi": "Trang Wiley từ chối đọc tự động ngày 29/12/2026",
+   "hop_voi": "Tổ chức phòng khám, quản lý dịch vụ ngoại trú",
+   "ghi_chu": "Trang SCImago đọc qua bản lưu 25/12/2026."
+  },
+  {
+   "hang": "Q2",
+   "linh_vuc": "Chất lượng khám, hài lòng",
+   "ten": "Patient Preference and Adherence",
+   "ten_khac": [
+    "Patient Prefer Adherence"
+   ],
+   "sjr_2025": "0,690",
+   "nganh": "Chính sách y tế; Y học (nhóm chung)",
+   "hang_3_nam": "Q2/Q2/Q2",
+   "phi_niem_yet": "3.999 USD",
+   "nguon_phi": "Trang phí Dove https://www.dovepress.com/journal_pricing_bands.php?journal_id=20, đọc 29/12/2026 (trang không ghi ngày hiệu lực)",
+   "hop_voi": "Tuân thủ điều trị, hài lòng, lựa chọn của người bệnh",
+   "ghi_chu": "Trang SCImago đọc qua bản lưu 23/12/2026. Q1 cả ba năm ở hai ngành Dược (tổng hợp) và Khoa học xã hội (tổng hợp). Chưa gồm thuế. Việt Nam không có trong danh sách tự động miễn hoặc giảm phí của Dove (trang cập nhật 27/10/2026). DOAJ từ chối đọc tự động nên chưa xác minh tình trạng DOAJ."
+  },
+  {
+   "hang": "Q2",
+   "linh_vuc": "Mọi lĩnh vực",
+   "ten": "Postgraduate Medical Journal",
+   "ten_khac": [
+    "Postgrad Med J"
+   ],
+   "sjr_2025": "0,690",
+   "nganh": "Y học (nhóm chung)",
+   "hang_3_nam": "Q1/Q2/Q2",
+   "phi_niem_yet": "0 (thuê bao)",
+   "nguon_phi": "Hướng dẫn tác giả OUP https://academic.oup.com/pmj/pages/general-instructions, bản lưu 25/12/2026",
+   "hop_voi": "Nghiên cứu lâm sàng đa khoa",
+   "ghi_chu": "Trang SCImago đọc qua bản lưu 12/12/2026. Giấy phép chuẩn không thu phí; chọn truy cập mở thì có phí, trang không nêu số tiền. SJR giảm ba năm liền (0,876; 0,793; 0,690)."
+  },
+  {
+   "hang": "Q2",
+   "linh_vuc": "Mọi lĩnh vực",
+   "ten": "SAGE Open Medicine",
+   "ten_khac": [
+    "SAGE Open Med"
+   ],
+   "sjr_2025": "0,722",
+   "nganh": "Y học (nhóm chung)",
+   "hang_3_nam": "Q2/Q2/Q2",
+   "phi_niem_yet": "2.400 USD",
+   "nguon_phi": "Hướng dẫn tác giả SAGE https://journals.sagepub.com/author-instructions/smo, bản lưu 25/12/2026",
+   "hop_voi": "Mọi thiết kế, gồm tổng quan hệ thống",
+   "ghi_chu": "Trang SCImago đọc qua bản lưu 29/12/2026. DOAJ (bản lưu không rõ ngày) ghi 2.000 USD; lấy số của nhà xuất bản."
+  }
+ ],
+ "chua_ben": [
+  {
+   "ten": "BMC Nephrology",
+   "ten_khac": [
+    "BMC Nephrol"
+   ],
+   "ghi_chu": "Q1 năm 2025, Q2 năm 2023 và 2024"
+  }
+ ]
+}

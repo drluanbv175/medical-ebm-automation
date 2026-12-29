@@ -383,7 +383,7 @@ def dung_ho_so(nguon: Path, study: str, ten: str, repo: Path, den_cong: str) -> 
     meta = json.loads(mt.read_text(encoding="utf-8"))
     for k in ("study_kind", "_study_kind_note", "gia_lap_pi_dien"):
         meta.pop(k, None)
-    for k in [k for k in meta.get("gate_params") or {} if CONG.index(k) > toi]:
+    for k in [k for k in meta.get("gate_params") or {} if k in CONG and CONG.index(k) > toi]:
         del meta["gate_params"][k]
     if toi < 5:
         for k in [k for k in meta if k.startswith("real_data") or k in ("g5_quality_status", "data_lock_date")]:
