@@ -87,15 +87,20 @@ _CUA_MINH = re.compile(r"nghiên\s+cứu\s+(?:này|của\s+chúng\s+tôi)|đề\
                        r"(?:study|trial|cohort|analysis|results?|findings?)\b|\bwe\s+(?:found|observed)\b", re.I)
 #: câu nói chiều giảm bằng chữ thì được viết hiệu số không có dấu trừ («giảm 5,2 mmHg»)
 _CHIEU_GIAM = re.compile(r"giảm|thấp\s+hơn|ít\s+hơn|nhỏ\s+hơn|ngắn\s+hơn|kém\s+hơn|\bhạ\b|\blower|\bless\b|\bfewer|"
-                         r"\bshorter|\bsmaller|\bdecreas|\breduc|\bdeclin", re.I)
+                         r"\bshorter|\bsmaller|\bdecreas|\breduc|\bdeclin|\bfell\b|\bfall|\bdrop", re.I)
 #: chữ đứng ngay trước một số nguyên làm nó thành nhãn («tháng 6 (48,3%)»), không phải số người
 _NHAN_SO = re.compile(r"(?:tháng|tuần|ngày|năm|giờ|thứ|bậc|độ|mức|nhóm|giai\s+đoạn|vòng|lần|bảng|hình|mục|phần|type|"
                       r"týp|typ|month|week|day|year|hour|group|stage|grade|phase|round|table|figure|item|class|level|"
                       r"\bt)\s*$", re.I)
 _NHAN_DOAN = re.compile(r"^\s*(?:#{1,6}\s+)?([^\W\d][^:.\n]{2,40}?)\s*(?::|(?<=\w)\s*$)")
-_DOAN_KHONG_XET = re.compile(r"^\s*(?:Background|Introduction|Objectives?|Aims?|Registration|Trial\s+registration|"
-                             r"Keywords?|Đặt\s+vấn\s+đề|Bối\s+cảnh|Mở\s+đầu|Cơ\s+sở|Mục\s+tiêu|Đăng\s+ký|Từ\s+khoá|"
-                             r"Từ\s+khóa)\b", re.I)
+#: nhãn in đậm không có dấu hai chấm, lối JAMA: «**Importance** …», «**Results** …» (dấu ** đã thành khoảng trắng)
+_NHAN_DAM = re.compile(r"^\s*(Importance|Context|Rationale|Purpose|Question|Background|Introduction|Objectives?|Aims?|"
+                       r"(?:Trial\s+)?Registration|Keywords?|Design[^.\n]{0,30}?|Participants|Interventions?|Exposures?|"
+                       r"Main\s+Outcomes?[^.\n]{0,20}?|Methods|Results|Findings|Conclusions?[^.\n]{0,20}?|Meaning|"
+                       r"Interpretation)\s{2,}(?=\S)", re.I)
+_DOAN_KHONG_XET = re.compile(r"^\s*(?:Importance|Context|Rationale|Purpose|Question|Background|Introduction|"
+                             r"Objectives?|Aims?|Registration|Trial\s+registration|Keywords?|Đặt\s+vấn\s+đề|Bối\s+cảnh|Mở\s+đầu|"
+                             r"Cơ\s+sở|Mục\s+tiêu|Đăng\s+ký|Từ\s+khoá|Từ\s+khóa)\b", re.I)
 _MUC = {"tom_tat": ("Tóm tắt", r"TÓM\s+TẮT|(?:STRUCTURED\s+)?ABSTRACT|SUMMARY"),
         "ket_qua": ("Kết quả", r"KẾT\s+QUẢ|RESULTS|SUPPLEMENTARY\s+RESULTS"),
         "ban_luan": ("Bàn luận", r"BÀN\s+LUẬN|DISCUSSION"),
@@ -614,6 +619,11 @@ _THANG_NAM = re.compile(r"(?:0?[1-9]|1[0-2])/(?:19|20)\d{2}(?!\d)")
 _LA_PHAN_SO = re.compile(r"[<>≤≥]\s*$|(?:huyết\s+áp|\bHA|blood\s+pressure|\bBP|thị\s+lực|visual\s+acuity)"
                          r"(?:\s+[^\W\d_]+){0,3}\s*$", re.I)
 _LA_NGUOI = re.compile(_SAU_MAU, re.I)
+#: đứng ngay trước một số thì số ấy là độ lệch chuẩn hay sai số chuẩn, không phải ước lượng của khoảng đứng sau
+_NHAN_PHU = re.compile(rf"(?:±|\+/-|{_NHAN_SD}|\bSEM?|sai\s+số\s+chuẩn|standard\s+errors?)\s*[:=]?\s*$", re.I)
+#: «Mean (SD) systolic blood pressure was 150.6 (21.5)», «trung bình (ĐLC)», cột «Trung bình ± SD»
+_TB_SD = re.compile(rf"(?:trung\s+bình|\bmeans?|\bTB)\s*(?:[\[(]\s*(?:±\s*)?{_NHAN_SD}\s*[\])]|"
+                    rf"(?:±|\+/-|,|and|và)\s*{_NHAN_SD})", re.I)
 _O_CHO = re.compile(r"\[CẦN[^\[\]]*(?:\[[^\[\]]*\][^\[\]]*)*\]|`[^`\n]*`")
 _PHANG = str.maketrans({"*": " ", "_": " ", "\u00a0": " ", "\u202f": " ", "\u2009": " ", "\u2010": "-",
                         "\u2011": "-"})
@@ -636,7 +646,7 @@ def _mau(nn: str) -> Dict[str, "re.Pattern[str]"]:
         "nhan": rf"(?P<nhan>{_NHAN_KTC}|{_NHAN_TPV})\s*(?:của\s+\S+\s+)?[:=,;]?\s*(?:(?:trải\s+|nằm\s+)?từ\s+|"
                 rf"(?:ranging\s+)?from\s+|là\s+|of\s+)?[\[(]?\s*(?P<a>{s})\s*%?{_NOI}(?P<b>{s})(?!\d)\s*%?"
                 + _P_KEM.format(""),
-        "tron": rf"{_TRUOC}(?P<e>{s})(?P<pt>\s*%)?(?:\s+[^\W\d]+)?\s*[\[(]\s*(?P<a>{s})\s*%?{_NOI}(?P<b>{s})\s*%?"
+        "tron": rf"{_TRUOC}(?P<e>{s})(?P<pt>\s*%)?(?:{_TU}){{0,5}}?\s*[\[(]\s*(?P<a>{s})\s*%?{_NOI}(?P<b>{s})\s*%?"
                 + _P_KEM.format("") + r"\s*[\])]" + _P_KEM.format("2"),
         "n_N": rf"{_TRUOC}(?P<n>{d}){_TOI_MAU}(?P<N>{d})(?!{_DON_VI}){_SAU_MAU}?"
                rf"(?:\s*[(,;:]\s*{_DAN_PT}|\s+chiếm\s+(?:t[ỷỉ]\s+lệ\s+)?)(?P<x>{s})\s*%",
@@ -652,7 +662,9 @@ def _mau(nn: str) -> Dict[str, "re.Pattern[str]"]:
              rf"(?P<x>{s})\s*(?P<pt>%)?\s*[)\]]",
         "pt_n": rf"{_TRUOC}(?P<x>{s})\s*%(?!\s*-?\s*(?:KTC|CI|CrI)\b)(?:{_TU}){{0,7}}?\s*[(\[]\s*"
                 rf"(?:n\s*=\s*(?P<n>{d})|(?P<n2>{d})\s+{_NGUOI})",
-        "sd": rf"{_TRUOC}(?P<e>{s})(?:\s*%|\s+[^\W\d]+)?\s*(?:(?:±|\+/-)\s*|[(;,]\s*{_NHAN_SD}\s*[:=]?\s*)(?P<a>{s})",
+        "sd": rf"{_TRUOC}(?P<e>{s})(?:\s*%|(?:{_TU}){{0,3}}?)\s*(?:(?:±|\+/-)\s*|[(;,]\s*{_NHAN_SD}\s*[:=]?\s*)"
+              rf"(?P<a>{s})",
+        "cap": rf"{_TRUOC}(?P<e>{s})(?:{_TU}){{0,2}}?\s*[\[(]\s*(?P<a>{s})\s*[\])]",
         "p": r"(?<![\w.])p(?:\s*[-–]?\s*values?)?(?:\s+(?:for\s+)?(?:tương\s+tác|xu\s+hướng|hiệu\s+chỉnh|interaction|"
              r"trend))?\s*(?:=|là|bằng|is|was|of)\s*(?P<p>\d*[.,]\d+)",
         "o_so": rf"^\s*(?P<e>{s})\s*%?\s*$",
@@ -715,6 +727,7 @@ class _Nhat:
         self.t, self.muc, self.nn, self.m = t, muc, nn, _MAU[nn]
         self.ra: List[Cum] = []
         self.dung: List[Tuple[int, int]] = []
+        self.tb_sd = False  # câu trước trong cùng đoạn đã báo «mean (SD)»
 
     def _ban(self, a: int, b: int) -> bool:
         return any(a < y and x < b for x, y in self.dung)
@@ -726,11 +739,28 @@ class _Nhat:
                            " ".join(self.t[cau[0]:cau[1]].split())[:400], " ".join(self.t[a:b].split())[:110], self.nn,
                            tuple(thay)))
 
-    def cau(self, a: int, b: int, bang: bool = False) -> None:
+    def _trung_binh(self, a: int, b: int, nhan: Optional[str]) -> None:
+        """Trung bình đi với độ lệch chuẩn của nó: «23,4 ± 3,1», «137,2 (SD 20,3)», «mean (SD) … 150.6 (21.5)». `nhan`:
+        tên hàng và tên cột của ô bảng."""
         t, m = self.t, self.m
+        for x in m["sd"].finditer(t, a, b):
+            self.them("trung bình và độ lệch chuẩn", (x["e"], x["a"]), x.start(), x.end(), (a, b))
+        co = bool(_TB_SD.search(t, a, b) if nhan is None else _TB_SD.search(nhan))
+        for x in m["cap"].finditer(t, a, b) if co or (self.tb_sd and nhan is None) else ():
+            # câu sau câu «mean (SD)» thì chỉ nhận cặp số lẻ: «in 5 (12)» có thể là số trích dẫn
+            if not self._ban(x.start(), x.end()) and (co or all(re.search(r"[.,]\d+$", x[g]) for g in "ea")):
+                self.them("trung bình và độ lệch chuẩn", (x["e"], x["a"]), x.start(), x.end(), (a, b))
+        self.tb_sd = self.tb_sd or (co and nhan is None)
+
+    def cau(self, a: int, b: int, bang: bool = False, nhan: Optional[str] = None) -> None:
+        t, m = self.t, self.m
+        self._trung_binh(a, b, nhan)
+        phu = [y for x, y in self.dung if a <= x < b]  # độ lệch chuẩn đứng cuối cặp của nó
         truoc = a
         for x in m["nhan"].finditer(t, a, b):
-            uv = [y for y in m["so"].finditer(t, truoc, x.start()) if not self._la_nhan(y.start(), a)]
+            uv = [y for y in m["so"].finditer(t, truoc, x.start()) if not self._la_nhan(y.start(), a)
+                  and not _NHAN_PHU.search(t[max(a, y.start() - 30):y.start()])
+                  and not any(y.end() <= z <= y.end() + 2 for z in phu)]
             gan = uv[-1] if uv and x.start() - uv[-1].end() <= 60 else None
             ktc = re.fullmatch(_NHAN_KTC, x["nhan"], re.I)
             loai = "ước lượng và khoảng tin cậy" if ktc else "trung vị và tứ phân vị"
@@ -770,9 +800,6 @@ class _Nhat:
         for x in m["pt_n"].finditer(t, a, b):
             if not self._ban(x.start(), x.end()):
                 self.them(DEM[1], (x["n"] or x["n2"], x["x"]), x.start(), x.end(), (a, b))
-        for x in m["sd"].finditer(t, a, b):
-            if not self._ban(x.start(), x.end()):
-                self.them("trung bình và độ lệch chuẩn", (x["e"], x["a"]), x.start(), x.end(), (a, b))
         for x in m["p"].finditer(t, a, b):
             if not self._ban(x.start(), x.end()):
                 self.them("p", (), x.start(), x.end(), (a, b), "=", x["p"])
@@ -804,9 +831,13 @@ class _Nhat:
                 q = None
             self.them("ước lượng và khoảng tin cậy", (e["e"], kh["a"], kh["b"]), o[i][0], o[k + 1][1] if q else o[k][1],
                       (a, b), (q["dau"] or "=") if q else "", q["p"] if q else "")
-        for x, y in o:
+            for z in range(i + 1, k):  # «Trung bình | SD | 95% CI»: độ lệch chuẩn cũng phải đúng dòng
+                if re.match(rf"\W*{_NHAN_SD}", tieu_de[z], re.I) and (d := m["o_so"].match(t[o[z][0]:o[z][1]])):
+                    self.them("trung bình và độ lệch chuẩn", (e["e"], d["e"]), o[i][0], o[z][1], (a, b))
+        ten = next((t[x:y] for x, y in o if t[x:y].strip()), "")
+        for k, (x, y) in enumerate(o):
             if not self._ban(x, y):
-                self.cau(x, y, bang=True)
+                self.cau(x, y, bang=True, nhan=f"{ten} | {tieu_de[k] if k < len(tieu_de) else ''}")
 
 
 def _cac_khoi(t: str, ma: str, a: int, b: int) -> Iterable[Tuple[str, int, int, List[str]]]:
@@ -820,7 +851,7 @@ def _cac_khoi(t: str, ma: str, a: int, b: int) -> Iterable[Tuple[str, int, int, 
     for k, (x, y) in enumerate(dong):
         d = t[x:y]
         bang, trang = d.lstrip().startswith("|"), not d.strip()
-        nhan = _NHAN_DOAN.match(d) if ma == "tom_tat" else None
+        nhan = (_NHAN_DOAN.match(d) or _NHAN_DAM.match(d)) if ma == "tom_tat" else None
         if khoi is not None and (bang or trang or nhan or re.match(r"\s*(?:[-+•]|\d+[.)]|#{1,6}|>)\s", d)):
             yield "chữ", khoi, x, []
             khoi = None
@@ -853,6 +884,7 @@ def cac_cum(text: str, nn: str = "vi") -> Tuple[List[Cum], List[Cum], Set[str]]:
                 if not (ma == "ban_luan" and _TRICH.search(t, x, y)):
                     nhat.hang(x, y, tieu_de)
                 continue
+            nhat.tb_sd = trich.tb_sd = False
             for c, d in _cat_cau(t, x, y):
                 if ma != "ban_luan" or not _TRICH.search(t, c, d):
                     nhat.cau(c, d)

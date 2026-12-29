@@ -1231,35 +1231,65 @@ def _so_goc_g6(out_dir: Path) -> List[float]:
     return sorted(ra)
 
 
+#: các khoảng tin cậy trong tệp kết quả G6 của bài đang dựng: (các số có thể là ước lượng, cận dưới, cận trên)
+_BO_GOC: List[Tuple[Tuple[float, ...], float, float]] = []
+
+
+def _bo_goc_g6(out_dir: Path) -> List[Tuple[Tuple[float, ...], float, float]]:
+    """Không đọc được kết quả G6 ⇒ [], làm tròn như thường; cổng G7 báo riêng là chưa so được số."""
+    import khop_so_ban_thao as KS  # noqa: PLC0415 — import lười, tránh vòng import
+
+    try:
+        return [(b.uoc, x, y) for b in KS.ban_ghi_g6(Path(out_dir)) for x, y in b.khoang]
+    except Exception:  # noqa: BLE001 — dựng bản gửi không được hỏng vì một tệp kết quả hỏng
+        return []
+
+
 @contextmanager
 def _theo_so_goc(out_dir: Optional[Path]) -> Iterator[None]:
     """Trong khối này `_lam_tron` hỏi lại số gốc của tệp G6; `out_dir` None ⇒ không hỏi."""
-    cu = list(_SO_GOC)
-    _SO_GOC[:] = _so_goc_g6(out_dir) if out_dir is not None else []
+    cu, cu_bo = list(_SO_GOC), list(_BO_GOC)
+    moi, moi_bo = (_so_goc_g6(out_dir), _bo_goc_g6(out_dir)) if out_dir is not None else ([], [])
+    _SO_GOC[:], _BO_GOC[:] = moi, moi_bo
     try:
         yield
     finally:
-        _SO_GOC[:] = cu
+        _SO_GOC[:], _BO_GOC[:] = cu, cu_bo
 
 
-def _lam_tron(x: str, d: int) -> Decimal:
+def _goc_cua_bo_ba(x: str, bo: Sequence[str]) -> List[float]:
+    """Trị tuyệt đối của số gốc ứng với `x` trong bộ ba `bo` (ước lượng, cận dưới, cận trên) đã in: chỉ lấy ở dòng kết
+    quả mà cả ba số đều in ra đúng như `bo` (29/12/2026: «−0,155» của một dòng là −0,1546, của dòng khác là −0,1553)."""
+    so = [(float(_so(k)), 0.5 * 10 ** -_so_le(k) + 1e-9) for k in bo]
+    ra: List[float] = []
+    for he in (1, 100):
+        for uoc, a, b in _BO_GOC:
+            u = [y * he for y in uoc if abs(y * he - so[0][0]) <= so[0][1]]
+            if u and abs(a * he - so[1][0]) <= so[1][1] and abs(b * he - so[2][0]) <= so[2][1]:
+                ra += [abs(y) for k, ds in zip(bo, (u, [a * he], [b * he])) if k == x for y in ds]
+    return [y for y in ra if abs(y - abs(float(_so(x)))) > 1e-12]  # số gốc cũng đã làm tròn thì không cho biết gì
+
+
+def _lam_tron(x: str, d: int, bo: Sequence[str] = ()) -> Decimal:
     """Số `x` (kiểu Việt) làm tròn còn d chữ số lẻ. Bản .md đã làm tròn một lần từ tệp G6, nên số kết thúc bằng đúng 5
     ở chỗ cắt có thể làm tròn sai hướng: 0,54348 ⇒ «0,5435» ⇒ «0,544», đúng ra là 0,543 (24/12/2026, bài một nhánh in
     54,3% ở Bàn luận và 0,544 ở Kết quả). Gặp số như vậy thì nhìn số gốc: mọi số gốc in ra thành `x` đều nhỏ hơn `x` ⇒
-    làm tròn xuống; không tìm được hoặc không thống nhất ⇒ làm tròn lên như thường."""
+    làm tròn xuống; không tìm được hoặc không thống nhất ⇒ làm tròn lên như thường. `bo`: bộ ba chứa `x`, để tìm đúng
+    dòng kết quả thay vì mọi số gần `x` trong tệp."""
     v, le = _so(x), _so_le(x)
     huong = ROUND_HALF_UP
     if _SO_GOC and re.fullmatch(r"50*", x.partition(",")[2][d:]):
         a, nua = abs(float(v)), 0.5 * 10 ** -le
-        goc = _SO_GOC[bisect_left(_SO_GOC, a - nua):bisect_right(_SO_GOC, a + nua)]
+        goc = (_goc_cua_bo_ba(x, bo) if bo else []) \
+            or _SO_GOC[bisect_left(_SO_GOC, a - nua):bisect_right(_SO_GOC, a + nua)]
         huong = ROUND_DOWN if goc and all(y < a for y in goc) else huong
     return v.quantize(Decimal(1).scaleb(-d), rounding=huong)
 
 
-def _in_so(x: str, d: int) -> str:
+def _in_so(x: str, d: int, bo: Sequence[str] = ()) -> str:
     """Số `x` (kiểu Việt) làm tròn còn d chữ số lẻ, giữ dấu chấm ngăn nghìn và ký tự dấu trừ đang dùng. Từ 5 chữ số phần
     nguyên thì luôn có dấu ngăn nghìn (K11) — 25/12/2026: bảng chi phí từng in «649953 (542092–760654)»."""
-    v = _lam_tron(x, d)
+    v = _lam_tron(x, d, bo)
     t = f"{abs(v):,.{d}f}" if "." in x or abs(v) >= 10000 else f"{abs(v):.{d}f}"
     return (x[0] if v < 0 else "") + t.replace(",", "·").replace(".", ",").replace("·", ".")
 
@@ -1315,7 +1345,7 @@ def _tron_cau(d: str, le_tu: int = 3) -> str:
     def _ba(m: "re.Match[str]") -> str:
         k = _chu_so_bo_ba(m["u"], m["a"], m["b"], bool(_HIEU_TY_LE.search(d[:m.start()][-90:])), le_tu,
                           bool(_HIEU_SO_DO.search(d[:m.start()][-160:])))
-        u, a, b = (m[x] if k is None else _in_so(m[x], k) for x in "uab")
+        u, a, b = (m[x] if k is None else _in_so(m[x], k, m.group("u", "a", "b")) for x in "uab")
         return _cat(f"{u}{m['g']}{a}{m['n']}{b}")
 
     cap = [m for m in _TB_SD.finditer(d) if max(_so_le(m["m"]), _so_le(m["s"])) >= 3]
@@ -1407,7 +1437,8 @@ def _tron_bang(hang: List[str]) -> List[str]:
         for j, k in chuan_hoa.items():
             m = _ca_o(r[j])
             if m:
-                r[j] = f" {_in_so(m['u'], k)}{m['g']}{_in_so(m['a'], k)}{m['n']}{_in_so(m['b'], k)}) "
+                bo = m.group("u", "a", "b")
+                r[j] = f" {_in_so(m['u'], k, bo)}{m['g']}{_in_so(m['a'], k, bo)}{m['n']}{_in_so(m['b'], k, bo)}) "
             xong.add(j)
         for j in hieu_chuan:
             if la_so.match(r[j]):
@@ -1420,9 +1451,10 @@ def _tron_bang(hang: List[str]) -> List[str]:
                               hieu=bool(_COT_HIEU_SO_DO.search(dau[uoc] if do is None else r[do])))
             k = k if k_tb is None else k_tb
             if k is not None:
-                r[ktc] = f" {_in_so(m['a'], k)}{m['n']}{_in_so(m['b'], k)} "
+                bo = (r[uoc].strip(), m["a"], m["b"])
+                r[ktc] = f" {_in_so(m['a'], k, bo)}{m['n']}{_in_so(m['b'], k, bo)} "
                 for j in [uoc, *(j for j in sai if not tb and la_so.match(r[j]))]:
-                    r[j] = f" {_in_so(r[j].strip(), k)} "
+                    r[j] = f" {_in_so(r[j].strip(), k, bo if j == uoc else ())} "
                     xong.add(j)
             xong |= {ktc, uoc}
         if k_sd is not None:

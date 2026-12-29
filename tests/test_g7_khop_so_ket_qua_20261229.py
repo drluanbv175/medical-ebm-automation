@@ -438,6 +438,7 @@ HS = "| Hệ số | Ước lượng | Sai số chuẩn | Bậc tự do | 95% CI 
 @pytest.mark.parametrize("bang, can", [
     (TB + "150,95 | 20,86 | 147,92–153,97 |", "khớp"),
     (TB + "105,95 | 20,86 | 147,92–153,97 |", "lệch"),
+    (TB + "150,95 | 28,60 | 147,92–153,97 |", "lệch"),                      # độ lệch chuẩn sai
     (HS + "-1,22 | 0,35 | 1033,7 | -1,90–-0,53 | 0,0005 |", "khớp"),
     (HS + "-2,22 | 0,35 | 1033,7 | -1,90–-0,53 | 0,0005 |", "lệch"),
     (HS + "-1,22 | 0,35 | 1033,7 | -1,90–-0,53 | 0,05 |", "lệch"),
@@ -449,6 +450,35 @@ def test_cot_phu_khong_bi_ghep_voi_khoang_tin_cay(KS, bang, can):
     ra = []
     KS._tach_ban_ghi(DO_LAP, "G6.json", ra)
     assert _ket(KS, KS.KhoSo(ra), bang) == can
+
+
+@pytest.mark.parametrize("cau, can", [
+    # lối viết của tạp chí tiếng Anh, gặp khi viết tay hai bản thảo từ đề tài diễn tập (29/12/2026)
+    ("Mean (SD) pressure was 150.9 (20.9) mm Hg.", "khớp"), ("Mean (SD) pressure was 159.0 (20.9) mm Hg.", "lệch"),
+    ("Mean pressure was 150.9 mm Hg (SD 20.9; 95% CI 147.9 to 154.0).", "khớp"),
+    ("Mean pressure was 150.9 mm Hg (SD 29.0; 95% CI 147.9 to 154.0).", "lệch"),
+    ("Mean pressure was 150.9 mm Hg (SD 20.9; 95% CI 149.7 to 154.0).", "lệch"),
+    ("Mean (SD) pressure was 150.9 (20.9) mm Hg (95% CI 147.9 to 154.0).", "khớp"),
+    ("Mean (SD) pressure was high. At baseline it was 150.9 (20.9) mm Hg.", "khớp"),   # nhãn ở câu trước
+    ("Mean (SD) pressure was high. At baseline it was 159.0 (20.9) mm Hg.", "lệch"),
+    ("Mean (SD) pressure was high. We used the device of ref 5 (12) for all visits.", "không có cụm"),
+    ("| Systolic BP, mean (SD) | 150.9 (20.9) |", "khớp"), ("| Systolic BP, mean (SD) | 150.9 (29.0) |", "lệch"),
+    ("Pressure fell by 1.22 mm Hg per month (95% CI 0.53 to 1.90).", "khớp"),          # G6: −1,22 (−1,90 đến −0,53)
+    ("Pressure fell by 1.22 mm Hg per month (0.53 to 1.90).", "khớp"),
+    ("Pressure fell by 1.22 mm Hg per month (0.35 to 1.90).", "lệch"),
+])
+def test_loi_viet_trung_binh_va_muc_giam_cua_tap_chi_tieng_anh(KS, cau, can):
+    ra = []
+    KS._tach_ban_ghi(DO_LAP, "G6.json", ra)
+    assert _ket(KS, KS.KhoSo(ra), cau, "en") == can
+
+
+def test_tom_tat_nhan_dam_khong_dau_hai_cham(KS, kho):
+    """Tóm tắt lối JAMA: «**Importance** …» là phần dẫn nhập, không xét; «**Results** …» thì xét."""
+    dan = "## ABSTRACT\n\n**Importance** An earlier trial found RR 0.69 (95% CI 0.53-0.91).\n\n**Results** "
+    kq = [KS.so_ban_thao(dan + x + "\n\n## RESULTS\n\nNone.\n", kho, "en").lech
+          for x in ("The RR was 1.33 (95% CI 1.13-1.57).", "The RR was 1.33 (95% CI 1.13-1.75).")]
+    assert (len(kq[0]), len(kq[1])) == (0, 1)
 
 
 def test_so_ca_bang_hoac_lon_hon_mau_so(KS, kho):
@@ -561,6 +591,28 @@ def test_cau_nhan_qua_chi_xet_tom_tat_va_ket_luan(KS):
            "## V. KẾT LUẬN\n\nĐủ.\n")
     assert KS.cau_nhan_qua(bai) == []
     assert len(KS.cau_nhan_qua(bai.replace("**Kết quả:** Đủ.", f"**Kết quả:** {cau}"))) == 1
+
+
+#: hai dòng kết quả cùng in «-0,155»: số gốc −0,15464 (phải thành −0,15) và −0,15531 (phải thành −0,16)
+HAI_DONG_155 = {"nam": {"beta": 0.0481, "ci_95": [-0.15464, 0.2726]},
+                "nu": {"beta": 0.2088, "ci_95": [-0.15531, 0.4290]}}
+
+
+@pytest.mark.parametrize("van, ra", [
+    ("β = 0,048 (KTC 95% -0,155 đến 0,273)", "0,05 (KTC 95% -0,15 đến 0,27)"),
+    ("β = 0,209 (KTC 95% -0,155 đến 0,429)", "0,21 (KTC 95% -0,16 đến 0,43)"),
+    ("| Biến | β | KTC 95% |\n|---|---|---|\n| HB | 0,0481 | -0,155 đến 0,273 |", "| 0,05 | -0,15 đến 0,27 |"),
+    ("| Biến | β | KTC 95% |\n|---|---|---|\n| HB | 0,2088 | -0,155 đến 0,429 |", "| 0,21 | -0,16 đến 0,43 |"),
+])
+def test_ban_gui_di_lam_tron_mot_lan_tu_dung_dong_ket_qua(tmp_path, van, ra):
+    """Bản làm việc in ba chữ số lẻ, bản gửi đi in hai: làm tròn lại từ số đã làm tròn thì −0,1546 thành −0,16, và cổng
+    báo số trái kết quả (đề tài diễn tập PLS-SEM, 29/12/2026)."""
+    import ban_nop_g7 as BN  # noqa: PLC0415
+
+    _ghi(tmp_path / "G6_analysis_summary.json", HAI_DONG_155)
+    with BN._theo_so_goc(tmp_path):
+        assert ra in "\n".join(BN._tron_so(["## III. KẾT QUẢ", *van.split("\n")]))
+    assert BN._BO_GOC == []
 
 
 def test_lenh_rieng_tra_ma_theo_ket_qua(tmp_path):

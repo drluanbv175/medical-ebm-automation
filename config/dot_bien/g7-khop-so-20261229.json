@@ -440,6 +440,102 @@
    "cu": "if \"|\" in c.goc and not _dung_thu_tu(ba) and (cung := kho.tim(ba, giam)):",
    "moi": "if not bg and \"|\" in c.goc and (cung := kho.tim(ba, giam)):",
    "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-NHAN-DAM",
+   "chot": "[so số bản thảo với G6 29/12] đoạn «Importance» của tóm tắt lối JAMA bị xét như kết quả",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "(_NHAN_DOAN.match(d) or _NHAN_DAM.match(d))",
+   "moi": "_NHAN_DOAN.match(d)",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-SD-TRUOC-KTC",
+   "chot": "[so số bản thảo với G6 29/12] độ lệch chuẩn đứng trước khoảng tin cậy bị coi là ước lượng",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "and not _NHAN_PHU.search(t[max(a, y.start() - 30):y.start()])",
+   "moi": "and True",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-SD-NGOAC",
+   "chot": "[so số bản thảo với G6 29/12] độ lệch chuẩn trong ngoặc «150.9 (20.9)» bị coi là ước lượng của khoảng đứng sau",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "and not any(y.end() <= z <= y.end() + 2 for z in phu)]",
+   "moi": "and True]",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-TB-SD",
+   "chot": "[so số bản thảo với G6 29/12] «mean (SD) … 150.6 (21.5)» không được xét",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "co = bool(_TB_SD.search(t, a, b) if nhan is None else _TB_SD.search(nhan))",
+   "moi": "co = False",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-TB-SD-CAU-SAU",
+   "chot": "[so số bản thảo với G6 29/12] câu sau câu «mean (SD)» không được xét",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "self.tb_sd = self.tb_sd or (co and nhan is None)",
+   "moi": "self.tb_sd = False",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-TB-SD-SO-LE",
+   "chot": "[so số bản thảo với G6 29/12] số trích dẫn «5 (12)» bị coi là trung bình và độ lệch chuẩn",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "(co or all(re.search(r\"[.,]\\d+$\", x[g]) for g in \"ea\"))",
+   "moi": "True",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-COT-SD",
+   "chot": "[so số bản thảo với G6 29/12] cột độ lệch chuẩn của bảng không được xét",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "            for z in range(i + 1, k):  # «Trung bình",
+   "moi": "            for z in ():  # «Trung bình",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-GIAM-FELL",
+   "chot": "[so số bản thảo với G6 29/12] «fell by 1.22 (0.53 to 1.90)» bị báo oan vì G6 ghi số âm",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "|\\bfell\\b|\\bfall|\\bdrop",
+   "moi": "|zzz",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-TRON-DON-VI",
+   "chot": "[so số bản thảo với G6 29/12] «1.22 mm Hg per month (0.53 to 1.90)» không được xét vì có đơn vị xen giữa",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "\"tron\": rf\"{_TRUOC}(?P<e>{s})(?P<pt>\\s*%)?(?:{_TU}){{0,5}}?",
+   "moi": "\"tron\": rf\"{_TRUOC}(?P<e>{s})(?P<pt>\\s*%)?(?:{_TU}){{0,1}}?",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-GUI-BO-BA",
+   "chot": "[so số bản thảo với G6 29/12] bản gửi đi làm tròn lại từ số đã làm tròn khi hai dòng kết quả cùng in một số",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "        goc = (_goc_cua_bo_ba(x, bo) if bo else []) \\",
+   "moi": "        goc = [] \\",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py::test_ban_gui_di_lam_tron_mot_lan_tu_dung_dong_ket_qua"
+  },
+  {
+   "ma": "KSO-GUI-BANG",
+   "chot": "[so số bản thảo với G6 29/12] ô khoảng tin cậy trong bảng của bản gửi đi không tìm đúng dòng kết quả",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "_in_so(m['a'], k, bo)}{m['n']}{_in_so(m['b'], k, bo)} \"",
+   "moi": "_in_so(m['a'], k)}{m['n']}{_in_so(m['b'], k)} \"",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py::test_ban_gui_di_lam_tron_mot_lan_tu_dung_dong_ket_qua"
+  },
+  {
+   "ma": "KSO-GUI-UOC",
+   "chot": "[so số bản thảo với G6 29/12] dòng kết quả được chọn chỉ theo hai cận, không cần đúng ước lượng",
+   "tep": "tools/ban_nop_g7.py",
+   "cu": "            if u and abs(a * he - so[1][0])",
+   "moi": "            if abs(a * he - so[1][0])",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py::test_ban_gui_di_lam_tron_mot_lan_tu_dung_dong_ket_qua"
   }
  ]
 }
