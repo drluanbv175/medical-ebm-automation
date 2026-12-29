@@ -134,9 +134,11 @@ Mẫu câu máy đọc được (con số là ví dụ, người soạn SAP ch�
 
 Giới hạn: máy xét từng bảng và từng câu. Lấy số của một bảng trừ số của bảng khác, hoặc của hai phân tích trên hai tập người gần nhau, vẫn có thể ra một nhóm dưới k người. Trước khi công bố phải trừ thử bằng tay các bảng cùng nhóm người.
 
-Mẫu câu cho phần còn lại của nhóm (26/12/2026):
+Mẫu câu cho phần còn lại của nhóm, viết ngay sau câu có ngưỡng ở trên (26/12/2026):
 
-> Quy tắc áp cho cả tử số và phần còn lại của nhóm: khi một trong hai dưới 5 người thì che số đếm, tỷ lệ và khoảng tin cậy đi kèm.
+> Che cả số đếm khi phần còn lại của nhóm dưới 5 người.
+
+Tỷ lệ và khoảng tin cậy đi kèm số đếm ấy cũng được bỏ, như bảng trên.
 
 Cân nhắc trước khi chọn câu này: kết cục có tỷ lệ cao thì nhóm nhỏ thường bị ẩn. Với tỷ lệ 85%, nhóm 20 người có khoảng 79% khả năng còn lại 1 đến 4 người, nhóm 50 người còn khoảng 11%. Vì vậy nên định trước luôn cách gộp nhóm nhỏ.
 

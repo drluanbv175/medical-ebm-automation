@@ -1,0 +1,20 @@
+{
+ "ma": "TD-20261229-v3-31",
+ "phien_ban": 3,
+ "luc": "2026-12-29T10:58:15Z",
+ "ly_do": "Bài kiểm che phần còn lại của nhóm: đổi câu mẫu của kế hoạch phân tích sang câu tự đặt cùng cấu trúc, vì câu cũ nay trùng chữ với hồ sơ ở kho riêng; không đổi mã chấm, không bớt phép thử nào",
+ "tep": [
+  "tests/test_che_phan_con_lai_20261226.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "1a74c59266f2abc08726cfd70d4df4bca71e2804"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
