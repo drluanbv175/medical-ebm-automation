@@ -2742,10 +2742,10 @@ def dung_ban_khai(out: Path, d: dict, nguoi: dict) -> Path:
                " đổi.")
     ngay = dong("Ngày khai: ……/……/………")
     ngay.alignment = 2
-    ket.paragraph_format.keep_with_next = ngay.paragraph_format.keep_with_next = True
     nguoi_ky = dong("Người khai", bold=True)
     nguoi_ky.alignment = 2
-    nguoi_ky.paragraph_format.keep_with_next = True
+    for p in (ket, ngay, nguoi_ky):  # khối ký không bị tách sang trang sau
+        p.paragraph_format.keep_with_next = True
     ky = dong("(Ký và ghi rõ họ tên)", italic=True)
     ky.alignment = 2
     ky.paragraph_format.space_after = Pt(56)
