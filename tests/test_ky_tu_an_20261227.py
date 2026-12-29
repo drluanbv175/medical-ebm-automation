@@ -82,7 +82,7 @@ def test_o_cho_co_ky_tu_an_khong_duoc_tinh_la_da_dien(ham):
     assert not ham(RONG_0) and not ham(_chen(O_CHO)) and not ham(unicodedata.normalize("NFD", O_CHO))
     assert ham("Tỷ lệ" + RONG_0 + " đạt")
     if ham is G4Q._present:
-        khong_dau = "[can lam ro bien delta]"
+        khong_dau = "[can thong nhat] 10 %"
         assert not ham(khong_dau) and not ham(_chen(khong_dau, "[can"))
 
 
