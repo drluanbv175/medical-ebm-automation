@@ -117,8 +117,8 @@
    "ma": "KSO-KM-0",
    "chot": "[so số bản thảo với G6 29/12] «1490/1490 (0,0%)» khớp nhờ một số 0 bất kỳ cùng dòng",
    "tep": "tools/khop_so_ban_thao.py",
-   "cu": "        if abs(100 * n / mau - pt) > sai and n and pt <= sai:\n            return False\n",
-   "moi": "",
+   "cu": "        if abs(100 * n / mau - pt) > sai and n and pt <= sai:",
+   "moi": "        if False:",
    "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
   },
   {
@@ -149,24 +149,24 @@
    "ma": "KSO-2X2-MAU",
    "chot": "[so số bản thảo với G6 29/12] thiếu mẫu số của độ nhạy ⇒ «độ nhạy 3/4 (75,0%)» bị báo oan",
    "tep": "tools/khop_so_ban_thao.py",
-   "cu": "        _cong_bang_2x2(o, tep, ra)\n",
-   "moi": "",
+   "cu": "        _cong_bang_2x2(o, tep, ra)",
+   "moi": "        pass",
    "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
   },
   {
    "ma": "KSO-BANG-1",
    "chot": "[so số bản thảo với G6 29/12] thiếu số cộng trừ được từ Bảng 1 ⇒ báo oan",
    "tep": "tools/khop_so_ban_thao.py",
-   "cu": "        _cong_bang_1(o, tep, ra)\n",
-   "moi": "",
+   "cu": "        _cong_bang_1(o, tep, ra)",
+   "moi": "        pass",
    "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
   },
   {
    "ma": "KSO-CONG-NHOM",
    "chot": "[so số bản thảo với G6 29/12] thiếu tổng của các nhóm ⇒ «506/4757» bị báo oan",
    "tep": "tools/khop_so_ban_thao.py",
-   "cu": "        _cong_nhom(o.values(), tep, ra, duong)\n",
-   "moi": "",
+   "cu": "        _cong_nhom(o.values(), tep, ra, duong)",
+   "moi": "        pass",
    "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
   },
   {
