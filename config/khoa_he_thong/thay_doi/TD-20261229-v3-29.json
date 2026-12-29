@@ -1,0 +1,25 @@
+{
+ "ma": "TD-20261229-v3-29",
+ "phien_ban": 3,
+ "luc": "2026-12-29T02:24:34Z",
+ "ly_do": "Bổ sung quy tắc chuyển khám thận của Bộ Y tế (Quyết định 2388/QĐ-BYT, Bảng 9) vào bộ tính và sổ thang điểm, vì PR 812 chỉ theo KDIGO 2024 nên thôi nhắc chuyển ở các ô Bộ Y tế giao chuyên khoa thận. Thang điểm lâm sàng, không đổi tiêu chí cổng nào. PR để nháp, chỉ gộp khi bác sĩ duyệt",
+ "tep": [
+  "tools/risk_score_calc.py",
+  "app/clinical_scores/verified.py",
+  "evidence/reviews/tong-hop-chung-cu-thang-diem-2026.md",
+  "reports/PHIEU_KY_XAC_NHAN_CHUYEN_KHOA_THANG_DIEM.md",
+  "tests/test_risk_score_calc_verified_20261121.py",
+  "tests/test_thang_diem_khop_the_20261229.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "d43a1b83e83167076fb52894055da76a0c7bd1cc"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
