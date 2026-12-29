@@ -54,16 +54,18 @@ _CUOI = re.compile(r"^(?:references|bibliography|literature cited|declarations?|
                    r"supplement.*|additional files?|end-?matter)$")
 _TLTK = re.compile(r"^(?:references|bibliography|literature cited)$")
 _SO_BH = r"(\d+|[IVX]+)\b"
-_CHU_THICH = re.compile(r"(?i)^\s*(?:(?:\*{1,2}|_|!\[|#{1,6})\s*(?:table|figure|fig\.?)\s+(?:\d+|[IVX]+)\b|"
+#: `[^\S\n]` là khoảng trắng trong dòng, gồm cả khoảng trắng cứng của Word; `\s` nuốt cả xuống dòng nên chậm theo bình
+#: phương số dòng trống
+_CHU_THICH = re.compile(r"(?i)^[^\S\n]*(?:(?:\*{1,2}|_|!\[|#{1,6})[^\S\n]*(?:table|figure|fig\.?)\s+(?:\d+|[IVX]+)\b|"
                         r"(?:table|figure|fig\.?)\s+(?:\d+|[IVX]+)\s*[.:|])")
-_BANG_HINH = re.compile(r"(?im)^\s*(?:\*{1,2}|_|!\[|#{1,6})?\s*(table|figure|fig\.?)\s+" + _SO_BH)
+_BANG_HINH = re.compile(r"(?im)^[^\S\n]*(?:\*{1,2}|_|!\[|#{1,6})?[^\S\n]*(table|figure|fig\.?)\s+" + _SO_BH)
 #: một bảng: dòng kẻ «|---|», khung «+---+», dòng kẻ rời của Pandoc, hoặc thẻ HTML
-_KE_BANG = re.compile(r"(?mi)^\s*\|?\s*:?-{3,}:?\s*\|[-|:\s]*$|^\s*\+=[=+]*\+\s*$|"
-                      r"^\s*-{3,}(?:[ \t]+-{3,})+\s*$|<table\b")
+_KE_BANG = re.compile(r"(?mi)^[^\S\n]*\|?[^\S\n]*:?-{3,}:?[^\S\n]*\|(?:[-|:]|[^\S\n])*$|^[^\S\n]*\+=[=+]*\+[^\S\n]*$|"
+                      r"^[^\S\n]*-{3,}(?:[^\S\n]+-{3,})+[^\S\n]*$|<table\b")
 _ANH = re.compile(r"!\[|<img\b", re.I)
 _PHU = re.compile(r"^(?:supplement.*|appendi.*|additional files?)$")
 #: nhãn phần trong tóm tắt: in đậm, hoặc đứng đầu dòng kèm dấu hai chấm
-_NHAN_TT = re.compile(r"(?m)^\s*(?:\*\*([^*:]+):?\*\*|([A-Z][A-Za-z() ]{2,40}):)")
+_NHAN_TT = re.compile(r"(?m)^[^\S\n]*(?:\*\*([^*:]+):?\*\*|([A-Z][A-Za-z() ]{2,40}):)")
 #: một tài liệu đánh số: «1.», «[1]», «\\[1\\]», «**1.**», «[^1]:», «1 Smith»
 _MUC_TLTK = re.compile(r"(?m)^[ \t]*(?:[-*+][ \t]+)?\**\\?\[?\^?\d{1,3}\\?\]?[.):]?\**:?[ \t]+\S")
 _GACH = re.compile(r"(?m)^[ \t]*[-*+][ \t]+\S")

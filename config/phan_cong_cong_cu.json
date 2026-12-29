@@ -4040,7 +4040,7 @@
    "pham_vi": "nghien_cuu",
    "chu": "nop-bai-phan-hoi",
    "cong": ["*"],
-   "viec": "lộ trình công bố quốc tế (tư vấn, chỉ đọc): đề tài tự khai đích Q1 hoặc Q2 thì hỏi từ G0 điểm mới, tạp chí đích và hạng còn mới, yếu tố gây nhiễu, chia sẻ dữ liệu, văn bản đơn vị, đăng ký, người thống kê",
+   "viec": "lộ trình công bố quốc tế (tư vấn, chỉ đọc): đề tài tự khai đích Q1 hoặc Q2 thì hỏi từ G0 điểm mới, tạp chí đích và hạng còn mới, yếu tố gây nhiễu, chia sẻ dữ liệu, văn bản đơn vị, đăng ký, người thống kê; chuỗi G0–G10 tự in phần nhắc, đề tài khai \"KHONG\" thì thôi",
    "nguoi_dung_phu": [],
    "nguoi_kiem": [],
    "chot_kiem": ["tests/test_lo_trinh_cong_bo_20261229.py"],

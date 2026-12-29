@@ -7,8 +7,10 @@ mới được hỏi, khi thiết kế, cỡ mẫu và đăng ký đã xong; nh�
 nhiễu, câu cho chia sẻ dữ liệu, văn bản của đơn vị) chưa có chỗ ghi chung. Công cụ này hỏi chúng đúng cổng.
 
 Cách làm: CHỈ TƯ VẤN, CHỈ ĐỌC. Không đổi, không thay, không nới cổng G0–G10 nào; không ký, không khoá, không ghi tệp.
-Chỉ chạy khi đề tài khai `study_meta.json → gate_params.CONG_BO.muc_tieu` = "Q1" hoặc "Q2"; không khai thì không áp
-dụng, khai hỏng thì CHƯA ĐO. Mục chưa khai là CHƯA ĐẠT; thứ máy không đo được là CHƯA ĐO, không bao giờ tính là đạt.
+Chỉ chạy khi đề tài khai `study_meta.json → gate_params.CONG_BO.muc_tieu` = "Q1" hoặc "Q2"; không khai, hoặc khai
+"KHONG" (không nhắm tạp chí quốc tế), thì không áp dụng; khai hỏng thì CHƯA ĐO. `chay_xuyen_suot.py` tự in phần nhắc
+của công cụ này (`loi_nhac`) mỗi khi dừng chờ người hoặc agent, từ 30/12/2026. Mục chưa khai là CHƯA ĐẠT; thứ máy không
+đo được là CHƯA ĐO, không bao giờ tính là đạt.
 ĐẠT chỉ nghĩa là đã khai đủ, không nghĩa là lời khai đúng và không hứa bài được nhận. Phản biện 29/12/2026 (bản đầu):
 ô ghi «chưa có», giá trị sai kiểu, tên thiết kế viết khác, danh mục không đọc được và nghiên cứu phải đăng ký mà chỉ
 ghi lý do đều từng được tính là đạt. Tài liệu: docs/LO-TRINH-CONG-BO-QUOC-TE.md.
@@ -28,7 +30,7 @@ import re
 import sys
 import unicodedata
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 TOOLS = Path(__file__).resolve().parent
 BASE = TOOLS.parent
@@ -44,6 +46,9 @@ CONG = tuple(f"G{i}" for i in range(11))
 DAT, CHUA_DAT, CHUA_DO, KHONG_AP_DUNG = "DAT", "CHUA_DAT", "CHUA_DO", "KHONG_AP_DUNG"
 #: đích đề tài khai ⇒ các hạng tạp chí được nhận
 HANG_NHAN: Dict[str, Sequence[str]] = {"Q1": ("Q1",), "Q2": ("Q1", "Q2")}
+#: đề tài khai rõ là không nhắm tạp chí quốc tế ⇒ không áp dụng, không nhắc nữa
+KHONG_NHAM = ("KHONG", "KHÔNG")
+TRAN_NHAC = 8  # số việc nêu tên trong một lần nhắc; phần còn lại xem bằng lệnh
 HAN_NGAY, HAN_NOP_NGAY = 90, 30  # tra lại hạng: 90 ngày ở G1–G8, 30 ngày trước khi nộp (G9, G10)
 MUC_MOI_THAP = ("cap_nhat", "trung_lap")
 MUC_MOI = ("moi_hoan_toan", "mo_rong_boi_canh", "nhan_rong_co_kiem_chung") + MUC_MOI_THAP
@@ -58,7 +63,8 @@ KHONG_KIEM = ("Không kiểm ở đây: thiết kế, kết cục chính, quyế
               "(đã có cổng riêng).")
 DISCLAIMER = "Chỉ tư vấn, không thay cổng nào. Cần bác sĩ kiểm chứng."
 MAU: Dict[str, Any] = {"CONG_BO": {
-    "muc_tieu": "Q1", "dong_gop_moi": "[CẦN — một câu: bài này thêm gì so với 3 bài gần nhất]",
+    "muc_tieu": "[CẦN — Q1, Q2 hoặc KHONG, theo lời bác sĩ]",
+    "dong_gop_moi": "[CẦN — một câu: bài này thêm gì so với 3 bài gần nhất]",
     "nhat_ky_ai": "[CẦN — nơi lưu nhật ký dùng AI từ ngày đầu]",
     "tap_chi": [{"vai": v, "ten": "[CẦN]", "he_xep_hang": "SCImago", "nam": "2025", "hang": "[CẦN]", "nganh": "[CẦN]",
                  "ngay_tra": "[CẦN — YYYY-MM-DD]", "nguon": "[CẦN]"} for v in ("chinh", "du_phong", "du_phong")],
@@ -185,7 +191,8 @@ def _kiem_tap_chi(cb: Mapping[str, Any], dich: str, danh_muc: Mapping[str, Any],
     du = vai.count("chinh") == 1 and vai.count("du_phong") >= 2 and len(set(goc)) == len(goc) and not hong
     ra = [_muc("CB-04", "G1", "Một tạp chí đích chính, hai dự phòng", DAT if du else CHUA_DAT,
                f"chính {vai.count('chinh')}, dự phòng {vai.count('du_phong')}"
-               + ("" if len(set(goc)) == len(goc) else ", có tên trùng") + (f", {hong} dòng hỏng" if hong else ""))]
+               + ("" if len(set(goc)) == len(goc) else ", có tên trùng")
+               + (f", {hong} dòng chưa điền hoặc sai khuôn" if hong else ""))]
     viec5, viec6 = f"Hạng {dich} có hệ, năm, ngành, nguồn", "Hạng tra còn mới"
     if not ds:
         return ra + [_muc("CB-05", "G1", viec5, CHUA_DAT, "chưa khai tạp chí"),
@@ -308,10 +315,12 @@ def kiem(study: str, out_dir: Path, cong: str = "G4", hom_nay: Optional[dt.date]
     if "CONG_BO" not in (meta.get("gate_params") or {}):
         return {**ket, "ket_luan": KHONG_AP_DUNG, "muc": [], "ly_do": "đề tài không khai gate_params.CONG_BO"}
     cb = _khoi(meta, "CONG_BO")
-    dich = cb["muc_tieu"].strip().upper() if isinstance(cb.get("muc_tieu"), str) else ""
+    dich = unicodedata.normalize("NFC", cb["muc_tieu"]).strip().upper() if isinstance(cb.get("muc_tieu"), str) else ""
+    if dich in KHONG_NHAM:
+        return {**ket, "ket_luan": KHONG_AP_DUNG, "muc": [], "ly_do": "đề tài khai không nhắm tạp chí quốc tế"}
     if dich not in HANG_NHAN:
         return {**ket, "ket_luan": CHUA_DO, "muc": [],
-                "ly_do": "có khối CONG_BO nhưng muc_tieu không phải «Q1» hoặc «Q2»"}
+                "ly_do": "muc_tieu của khối CONG_BO phải ghi đúng một trong ba giá trị «Q1», «Q2», «KHONG»"}
     ghi = SS.ghim_thiet_ke(meta)[0]
     vb = cb.get("van_ban_don_vi") if isinstance(cb.get("van_ban_don_vi"), dict) else {}
     thieu_vb = [ten for k, ten in VAN_BAN.items() if not co_ma(vb.get(k))]
@@ -323,12 +332,86 @@ def kiem(study: str, out_dir: Path, cong: str = "G4", hom_nay: Optional[dt.date]
                 "thiếu văn bản cho: " + ", ".join(thieu_vb) if thieu_vb else "đã khai đủ ba việc"),
            _dang_ky(cb, _khoi(meta, "G2"), SS.ma_thiet_ke_chuoi(ghi) if ghi else None),
            _muc("CB-11", "G4", "Người làm thống kê độc lập với chủ nhiệm",
-                *((DAT, "đã khai") if cb.get("nguoi_thong_ke_doc_lap") is True else (CHUA_DAT, "chưa khai là có"))),
+                *((DAT, "đã khai") if cb.get("nguoi_thong_ke_doc_lap") is True else
+                  (CHUA_DAT, "chưa xác nhận người làm thống kê không phải là chủ nhiệm"))),
            *_dich_bai(cb, meta, cong, danh_muc, the_le, nay)]
     muc = [m for m in muc if CONG.index(m["cong"]) <= CONG.index(cong)]
     tt = {m["trang_thai"] for m in muc}
     return {**ket, "muc_tieu": dich, "muc": muc,
             "ket_luan": CHUA_DAT if CHUA_DAT in tt else CHUA_DO if CHUA_DO in tt else DAT}
+
+
+def _tap_chi_cua_bai(meta: Mapping[str, Any]) -> str:
+    return next((str(x) for g in reversed(CONG) for x in [_khoi(meta, g).get("target_journal")] if co(x)), "")
+
+
+def _nhac_ban_en(study: str, out_dir: Path, meta: Mapping[str, Any], nay: dt.date) -> List[str]:
+    """Từ G7: đo bản tiếng Anh theo thể lệ của tạp chí đích, khi đã có cả hai."""
+    import the_le_tap_chi as TL  # noqa: PLC0415
+    import the_le_tap_chi_quoc_te as TQ  # noqa: PLC0415
+
+    dich, bai = _tap_chi_cua_bai(meta), Path(out_dir) / f"G7_A8_MANUSCRIPT_EN_{study}.md"
+    if not dich or not bai.is_file():
+        return []
+    loai = str(TL.ban_nop(Path(out_dir)).get("loai_bai") or "") or TL.loai_bai(*TL._thiet_ke(Path(out_dir)))
+    dau = f"Bản tiếng Anh so với thể lệ «{dich}»"
+    if loai not in TQ.LOAI:
+        return [f"{dau}: chưa đo được, chưa có số đo cho loại bài {TL.TEN_LOAI.get(loai, loai)}"]
+    biet = tim_tap_chi(doc_json(DANH_MUC).get("tap_chi"), dich) or {"ten": dich}
+    kq = TQ.do_theo(tim_tap_chi(doc_json(THE_LE).get("tap_chi"), biet.get("ten")), bai.read_text(encoding="utf-8-sig"),
+                    loai, nay)
+    if kq["ket_luan"] == TQ.DAT_PHAN_DO:
+        return [f"{dau}: phần máy đo được đều đúng; bảng kiểm và bản khai vẫn do người kiểm"]
+    ly = "; ".join(kq["loi"][:4]) + (f"; và {len(kq['loi']) - 4} chỗ nữa" if len(kq["loi"]) > 4 else "")
+    return [f"{dau}: {ly or 'chưa đo được, ' + str(kq.get('ly_do') or '')}"]
+
+
+def _hoi_dich(cong: str, lenh: Callable[[Sequence[str]], str]) -> List[str]:
+    vi = {"G0": "nên chọn từ bây giờ, vì thiết kế, đăng ký và phiếu đồng ý khó sửa về sau",
+          "G1": "nên chọn từ bây giờ, vì thiết kế, đăng ký và phiếu đồng ý khó sửa về sau",
+          "G2": "nên chọn trước khi trình Hội đồng, vì đăng ký và phiếu đồng ý khó sửa về sau"}.get(
+        cong, "còn kịp trước khi khoá kế hoạch phân tích; thiết kế và phiếu đồng ý đã chốt thì chọn tạp chí hợp với nó")
+    return [f"Đích công bố chưa chọn — {vi}. Hỏi bác sĩ: nhắm Q1, Q2, hay không nhắm tạp chí quốc tế?",
+            "agent nop-bai-phan-hoi ghi hộ, không tự chọn thay bác sĩ: study_meta.json → gate_params.CONG_BO.muc_tieu, "
+            'đúng một trong ba giá trị "Q1", "Q2", "KHONG" (KHONG = không nhắm, thôi nhắc)',
+            "khuôn đủ các ô: " + lenh(["lo_trinh_cong_bo.py", "--mau"]),
+            "danh mục tạp chí: " + lenh(["lo_trinh_cong_bo.py", "--tap-chi"])]
+
+
+def loi_nhac(study: str, out_dir: Path, cong: str, hom_nay: Optional[dt.date] = None,
+             lenh: Callable[[Sequence[str]], str] = lambda x: "python3 tools/" + " ".join(x)) -> List[str]:
+    """Phần nhắc cho chuỗi G0–G10, in dưới việc kế tiếp (30/12/2026, bác sĩ: «Nối vào các cổng»). [] là không có gì để
+    nhắc. Chỉ là chữ: không đổi việc kế tiếp, không giữ cổng nào. Chưa chọn đích thì chỉ hỏi tới G4 (sau đó thiết kế,
+    đạo đức, kế hoạch phân tích đã chốt) và không hỏi đề tài đã chọn tạp chí cho bài."""
+    tep = Path(out_dir) / "study_meta.json"
+    if not tep.is_file():
+        return []
+    kq, meta = kiem(study, out_dir, cong, hom_nay), doc_json(tep)
+    if kq["ket_luan"] == KHONG_AP_DUNG and _khoi(meta, "CONG_BO"):  # đã khai "KHONG"
+        return []
+    if meta and isinstance(meta.get("gate_params", {}), dict) and not co(_khoi(meta, "CONG_BO").get("muc_tieu")):
+        som = CONG.index(cong) <= CONG.index("G4") and not _tap_chi_cua_bai(meta)
+        return _hoi_dich(cong, lenh) if som else []
+    if not kq["muc"]:
+        return [f"Lộ trình công bố chưa đo được: {kq.get('ly_do')}"]
+    chua_chon = "chưa khai tạp chí"  # CB-04 đã nêu; hạng của tạp chí chưa chọn thì không nhắc thêm
+    con = [m for m in kq["muc"] if m["trang_thai"] in (CHUA_DAT, CHUA_DO) and m["ly_do"] != chua_chon]
+    con.sort(key=lambda m: -CONG.index(m["cong"]))  # việc gần cổng đang mở nhất đứng đầu: cắt bớt thì nó vẫn còn
+    dau = f"Lộ trình công bố {kq['muc_tieu']}, tính tới {cong}"
+    if con:
+        ra = [f"{dau}: còn {len(con)} việc",
+              *[f"{m['ma']} ({m['cong']}) {m['viec']}: {'chưa đo được, ' if m['trang_thai'] == CHUA_DO else ''}"
+                f"{m['ly_do']}" for m in con[:TRAN_NHAC]],
+              (f"và {len(con) - TRAN_NHAC} việc nữa; " if len(con) > TRAN_NHAC else "")
+              + "xem đủ: " + lenh(["lo_trinh_cong_bo.py", "--study", study, "--gate", cong])]
+    else:
+        ra = [f"{dau}: đã khai đủ; máy không xét lời khai đúng hay sai"]
+    if CONG.index(cong) < 7:
+        return ra
+    try:
+        return ra + _nhac_ban_en(study, out_dir, meta, hom_nay or dt.date.today())
+    except (OSError, ValueError) as exc:
+        return [*ra, f"Bản tiếng Anh: chưa đo được, không đọc được tệp ({type(exc).__name__})"]
 
 
 def in_bao_cao(kq: Mapping[str, Any]) -> str:

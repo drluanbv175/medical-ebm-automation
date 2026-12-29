@@ -229,12 +229,13 @@ Việt Nam thành nước thu nhập trung bình cao từ 01/07/2026, nên mức
 
 ## Dùng trong hệ nghiên cứu
 
-1. Đề tài muốn nhắm Q1 hoặc Q2 thì điền khối `CONG_BO` trong `study_meta.json`; khuôn: `python3 tools/lo_trinh_cong_bo.py --mau`.
-2. Trước khi qua mỗi cổng chạy `python3 tools/lo_trinh_cong_bo.py --study <mã> --gate G1` (đổi tên cổng).
-3. Xem yêu cầu của một tạp chí: `python3 tools/the_le_tap_chi_quoc_te.py --tap-chi "PLOS ONE"`.
-4. Đo bài tiếng Anh: thêm `--ban-thao <tệp bài .md>`.
+1. Lệnh chạy chuỗi `chay_xuyen_suot.py` tự nhắc mỗi khi dừng chờ người hoặc agent, trong phần "NHẮC KÈM" dưới việc kế tiếp. Từ G0 đến G4, đề tài chưa chọn đích thì được hỏi: Q1, Q2 hay không nhắm tạp chí quốc tế.
+2. Bác sĩ trả lời, agent ghi hộ vào `gate_params.CONG_BO.muc_tieu`: `"Q1"`, `"Q2"`, hoặc `"KHONG"` để thôi nhắc. Khuôn đủ các ô: `python3 tools/lo_trinh_cong_bo.py --mau`.
+3. Đã khai đích thì mỗi cổng nêu việc còn thiếu, việc gần cổng đang mở nhất đứng đầu. Từ G7, có bản tiếng Anh thì máy đo luôn theo thể lệ tạp chí đích. Xem đủ: `python3 tools/lo_trinh_cong_bo.py --study <mã> --gate G1` (đổi tên cổng).
+4. Xem yêu cầu của một tạp chí: `python3 tools/the_le_tap_chi_quoc_te.py --tap-chi "PLOS ONE"`.
+5. Đo bài tiếng Anh bằng tay: thêm `--ban-thao <tệp bài .md>`.
 
-Cả hai chỉ tư vấn và chỉ đọc. Không cổng nào từ G0 đến G10 đổi theo.
+Tất cả chỉ tư vấn và chỉ đọc. Lời nhắc không giữ cổng, không đổi việc kế tiếp; không cổng nào từ G0 đến G10 đổi theo.
 
 ## Thẩm định bảy bước
 

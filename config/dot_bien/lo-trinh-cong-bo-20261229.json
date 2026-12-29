@@ -504,6 +504,222 @@
    "cu": "else max(so, gach, len(dong))",
    "moi": "else so",
    "test": "tests/test_the_le_tap_chi_quoc_te_20261229.py"
+  },
+  {
+   "ma": "NCB-HET-G4",
+   "chot": "[nhắc công bố] chưa chọn đích chỉ hỏi tới G4",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "som = CONG.index(cong) <= CONG.index(\"G4\") and not",
+   "moi": "som = not",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "NCB-DA-CHON",
+   "chot": "[nhắc công bố] đã chọn tạp chí cho bài thì không hỏi",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": " and not _tap_chi_cua_bai(meta)\n",
+   "moi": "\n",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "NCB-KHONG",
+   "chot": "[nhắc công bố] khai KHONG thì thôi nhắc",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "KHONG_NHAM = (\"KHONG\", \"KHÔNG\")",
+   "moi": "KHONG_NHAM = (\"KHONG\",)",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "NCB-CHUA-DO",
+   "chot": "[nhắc công bố] việc chưa đo được cũng phải nêu",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "if m[\"trang_thai\"] in (CHUA_DAT, CHUA_DO) and m[\"ly_do\"] != chua_chon",
+   "moi": "if m[\"trang_thai\"] in (CHUA_DAT,) and m[\"ly_do\"] != chua_chon",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "NCB-THU-TU",
+   "chot": "[nhắc công bố] việc của cổng đang mở đứng đầu",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "con.sort(key=lambda m: -CONG.index(m[\"cong\"]))",
+   "moi": "con.sort(key=lambda m: CONG.index(m[\"cong\"]))",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "NCB-CON-LAI",
+   "chot": "[nhắc công bố] cắt bớt thì nói còn bao nhiêu",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "f\"và {len(con) - TRAN_NHAC} việc nữa; \"",
+   "moi": "\"và việc nữa; \"",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "NCB-KHAI-HONG",
+   "chot": "[nhắc công bố] khai hỏng phải nói chưa đo được",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "        return [f\"Lộ trình công bố chưa đo được: {kq.get('ly_do')}\"]\n",
+   "moi": "        return []\n",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "NCB-BAN-EN",
+   "chot": "[nhắc công bố] từ G7 đo bản tiếng Anh",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "    if CONG.index(cong) < 7:\n        return ra\n",
+   "moi": "    if CONG.index(cong) < 11:\n        return ra\n",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "NCB-BAN-EN-SOM",
+   "chot": "[nhắc công bố] trước G7 chưa đo bản tiếng Anh",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "    if CONG.index(cong) < 7:\n        return ra\n",
+   "moi": "    if CONG.index(cong) < 0:\n        return ra\n",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "NCB-LOAI-BAI",
+   "chot": "[nhắc công bố] loại bài chưa có số đo thì nói chưa đo",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "    if loai not in TQ.LOAI:",
+   "moi": "    if False:",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "NCB-NOI",
+   "chot": "[nhắc công bố] chuỗi phải gọi phần nhắc",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    nhac_cong_bo(ctx, b)\n",
+   "moi": "    pass\n",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "NCB-IN",
+   "chot": "[nhắc công bố] phần nhắc phải in ra",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if b.nhac:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "NCB-HONG",
+   "chot": "[nhắc công bố] phần nhắc hỏng không làm chết chuỗi",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    except Exception as exc:  # phần nhắc hỏng",
+   "moi": "    except KeyError as exc:  # phần nhắc hỏng",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "NCB-MAY",
+   "chot": "[nhắc công bố] bước máy và lỗi không kèm nhắc",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if b.loai in (MAY, LOI, XONG) or not m:",
+   "moi": "    if not m:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "NCB-JSON",
+   "chot": "[nhắc công bố] bản JSON có phần nhắc",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "\"chi_tiet\": self.chi_tiet, \"nhac\": self.nhac}",
+   "moi": "\"chi_tiet\": self.chi_tiet, \"nhac\": []}",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "NCB-NGUOI",
+   "chot": "[nhắc công bố] chỗ dừng chờ người phải kèm nhắc",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if b.loai in (MAY, LOI, XONG) or not m:",
+   "moi": "    if b.loai in (MAY, LOI, XONG, NGUOI) or not m:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "NCB-CHI-PHI",
+   "chot": "[nhắc công bố] chỗ dừng xin duyệt chi phải kèm nhắc",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if b.loai in (MAY, LOI, XONG) or not m:",
+   "moi": "    if b.loai in (MAY, LOI, XONG, CHI_PHI) or not m:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "NCB-PHIEU-G1",
+   "chot": "[nhắc công bố] phiếu chốt cả G0 lẫn G1 phải nêu việc của G1",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "cong = \"G1\" if b.ma in (\"G0.de_xuat\", \"G0.chot\") else m[0]",
+   "moi": "cong = m[0]",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "NCB-CHU-LA",
+   "chot": "[nhắc công bố] chữ lạ trong hồ sơ không làm hỏng lệnh in",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "\" \".join(x.encode(\"utf-8\", \"replace\").decode(\"utf-8\").split())",
+   "moi": "x",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "NCB-DAU-GOI-KY",
+   "chot": "[nhắc công bố] trả lời lời nhắc không làm cũ gói ký",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if Path(p).name == \"study_meta.json\":\n            import gate_contract",
+   "moi": "        if False:\n            import gate_contract",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "NCB-DAU-PHIEU",
+   "chot": "[nhắc công bố] trả lời lời nhắc không làm cũ phiếu chốt",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "GC.bam_ho_so(p) if p.name == \"study_meta.json\" else p.read_bytes()",
+   "moi": "p.read_bytes()",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "NCB-DAU-KHAC",
+   "chot": "[nhắc công bố] đổi điều khác trong hồ sơ thì dấu phải đổi",
+   "tep": "tools/gate_contract.py",
+   "cu": "    del gp[\"CONG_BO\"]\n",
+   "moi": "    gp.clear()\n",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "NCB-KHUON",
+   "chot": "[nhắc công bố] khuôn không chọn đích thay bác sĩ",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "\"muc_tieu\": \"[CẦN — Q1, Q2 hoặc KHONG, theo lời bác sĩ]\"",
+   "moi": "\"muc_tieu\": \"Q1\"",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "NCB-BAN-EN-HONG",
+   "chot": "[nhắc công bố] bản tiếng Anh hỏng không làm mất phần nhắc khác",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "    except (OSError, ValueError) as exc:\n        return [*ra",
+   "moi": "    except KeyError as exc:\n        return [*ra",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "NCB-DONG-TRONG",
+   "chot": "[nhắc công bố] nhiều dòng trống không làm treo phép đo",
+   "tep": "tools/the_le_tap_chi_quoc_te.py",
+   "cu": "_KE_BANG = re.compile(r\"(?mi)^[^\\S\\n]*\\|?[^\\S\\n]*:?",
+   "moi": "_KE_BANG = re.compile(r\"(?mi)^\\s*\\|?\\s*:?",
+   "test": "tests/test_the_le_tap_chi_quoc_te_20261229.py"
+  },
+  {
+   "ma": "NCB-DAU-DON-VI",
+   "chot": "[nhắc công bố] trả lời lời nhắc không làm cũ hồ sơ đơn vị",
+   "tep": "tools/ho_so_nguon_chung.py",
+   "cu": "GC.bam_ho_so(p) if ten == \"study_meta.json\" else p.read_bytes()",
+   "moi": "p.read_bytes()",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "NCB-TRANG-CUNG",
+   "chot": "[nhắc công bố] khoảng trắng cứng của Word không làm mất bảng",
+   "tep": "tools/the_le_tap_chi_quoc_te.py",
+   "cu": "_KE_BANG = re.compile(r\"(?mi)^[^\\S\\n]*\\|?[^\\S\\n]*:?",
+   "moi": "_KE_BANG = re.compile(r\"(?mi)^[ \\t]*\\|?[ \\t]*:?",
+   "test": "tests/test_the_le_tap_chi_quoc_te_20261229.py"
   }
  ]
 }

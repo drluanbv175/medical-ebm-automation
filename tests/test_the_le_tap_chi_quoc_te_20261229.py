@@ -246,3 +246,23 @@ def test_ma_thoat(tmp_path, capsys):
     assert T.main(["--tap-chi", "JAC-AMR", "--ban-thao", str(bai), "--json"]) in (1, 2)
     assert T.main(["--tap-chi", "PLOS ONE", "--ban-thao", str(tmp_path / "x.md")]) == 3
     assert T.main([]) == 3 and T.main(["--loai", "x"]) == 3
+
+
+def test_bai_nhieu_dong_trong_khong_lam_treo_phep_do():
+    """Phản biện 30/12/2026: 2.000 dòng trống liền nhau từng làm phép đo chạy hàng phút, mà nay nó nằm trong chuỗi."""
+    import time
+
+    t = time.monotonic()
+    T.do_bai("# T\n\n## Abstract\n\nx" + "\n" * 1500 + "## Introduction\n\ny")
+    assert time.monotonic() - t < 5
+
+
+@pytest.mark.parametrize("dau", ["", "  ", "\t", "\u00a0", "\u2003", "\u3000"])
+@pytest.mark.parametrize("xd", ["\n", "\r\n"])
+@pytest.mark.parametrize("chu_thich,ke", [(True, True), (True, False), (False, True)])
+def test_bang_dau_dong_co_khoang_trang_cung_van_dem(dau, xd, chu_thich, ke):
+    """Bài chép từ Word hay có khoảng trắng cứng ở đầu dòng: không đếm được bảng là báo đạt giả."""
+    dong = [f"{dau}Table {{}}. Name", ""] * chu_thich + [f"{dau}| a | b |", f"{dau}|---|---|", f"{dau}| 1 | 2 |"] * ke
+    bang = xd.join([*dong, "", ""])
+    bai = xd.join(["# T", "", "## Results", "", ""]) + "".join(bang.format(i) for i in (1, 2, 3))
+    assert T.do_bai(bai)["bang"] == 3

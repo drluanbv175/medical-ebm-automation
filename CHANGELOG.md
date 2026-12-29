@@ -28,6 +28,16 @@ Theo khuôn [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/). Mục mớ
     `config/dot_bien/hop-ly-g1-g3-20261229.json`. Gỡ bỏ: hoàn tác commit này.
 
 ### Thêm
+- 30/12/2026 — **Bước chọn tạp chí đi cùng các cổng** (bác sĩ: «Nối vào các cổng»). `chay_xuyen_suot.py` in phần
+  «NHẮC KÈM» mỗi khi dừng chờ người hoặc agent: G0–G4 hỏi đích Q1, Q2 hay không nhắm tạp chí quốc tế; đã khai thì nêu
+  việc còn thiếu tính tới cổng đang mở; từ G7 đo bản tiếng Anh theo thể lệ tạp chí đích. Chỉ là chữ: việc kế tiếp, mã
+  thoát và mọi cổng giữ nguyên, phần nhắc hỏng thì chuỗi vẫn chạy. `gate_params.CONG_BO.muc_tieu` nhận thêm "KHONG" để
+  thôi nhắc. `--json` có thêm khoá `nhac`.
+  - Dấu của phiếu chốt G0–G1, gói ký, hồ sơ đơn vị và biên nhận bước máy bỏ qua khối `CONG_BO`: trả lời lời nhắc không làm cũ phiếu
+    bác sĩ vừa đọc. Hồ sơ không có khối này thì dấu giữ nguyên.
+  - Khuôn `--mau` không điền sẵn "Q1" nữa. Phép đo bản tiếng Anh không còn treo khi bài có nhiều dòng trống liền nhau.
+  - Hai lượt phản biện độc lập nêu 12 rồi 9 điểm, mỗi lượt hai điểm phải sửa (phiếu chốt bị hỏng dấu; phiếu chốt cả G0
+    lẫn G1 mà chưa nêu việc của G1; bảng có khoảng trắng cứng không được đếm; hồ sơ đơn vị bị hỏng dấu). Chưa thử với agent điều phối thật. Gỡ bỏ: hoàn tác commit này.
 - 29/12/2026 — **Lộ trình công bố quốc tế, đích Q1 và Q2** cho đề tài mới (`tools/lo_trinh_cong_bo.py`,
   `tools/the_le_tap_chi_quoc_te.py`, `config/danh_muc_tap_chi_quoc_te.json`, `config/the_le_tap_chi_quoc_te.json`,
   `docs/LO-TRINH-CONG-BO-QUOC-TE.md`). Chỉ tư vấn, chỉ đọc; chỉ chạy khi đề tài khai `gate_params.CONG_BO.muc_tieu`
