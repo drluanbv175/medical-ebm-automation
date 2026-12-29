@@ -733,6 +733,29 @@ def test_o_kinh_phi_chua_chot_van_noi_can_gi(tmp_path: Path) -> None:
     assert f"{hs.CAN_CHU_NHIEM}: dự toán và giải trình các khoản chi theo định mức hiện hành." in _chu(tm_p)
 
 
+@pytest.mark.parametrize(("de_cuong", "sau"), [
+    ("Tự túc, không đề nghị cấp kinh phí", "kinh phí tự túc."),
+    ("Tự túc (chủ nhiệm tự chi trả); không có tài trợ bên ngoài", "kinh phí tự túc (chủ nhiệm tự chi trả); không có tài"
+     " trợ bên ngoài."),
+    ("Đề tài tự túc", "đề tài tự túc."),
+])
+def test_muc_27_khong_noi_mot_y_hai_lan(tmp_path: Path, de_cuong: str, sau: str) -> None:
+    goc = _tao_de_tai(tmp_path / "exp")
+    dong = next(x for x in DE_CUONG.splitlines() if "Kinh phí" in x and "Tự túc" in x)
+    (goc / STUDY / f"DE_CUONG_NOP_HOI_DONG_{STUDY}.md").write_text(
+        DE_CUONG.replace(dong, re.sub(r"Tự túc[^|\n]*", de_cuong, dong)), encoding="utf-8", newline="\n")
+    assert _trich(goc) == 0
+    assert _json(goc)["thuyet_minh"]["m27_kinh_phi"] == f"Không đề nghị cấp kinh phí từ ngân sách nhà nước; {sau}"
+
+
+def test_thu_ky_chua_phan_cong_khong_co_dong_cham_thua_sau_o_gioi_tinh(tmp_path: Path) -> None:
+    _, tm_p = _dung_voi_o(tmp_path)
+    dong = [" ".join(p.text.split()) for p in docx.Document(str(tm_p)).paragraphs if "Giới tính" in p.text]
+    assert len(dong) == 2, "một dòng của chủ nhiệm, một dòng của thư ký khoa học"
+    assert dong[1].endswith("Nữ:"), dong[1]
+    assert dong[0].endswith(hs.HSC.DONG_CHAM), "chủ nhiệm đã có tên mà sổ thiếu giới tính: giữ chỗ tự khai"
+
+
 def test_muc_4_cau_chu_khong_giu_duoi_trieu_dong(tmp_path: Path) -> None:
     def muc_4(p: Path) -> str:
         return next(" ".join(x.text.split()) for x in docx.Document(str(p)).paragraphs if x.text.startswith("4. Tổng"))

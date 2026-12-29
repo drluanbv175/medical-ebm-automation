@@ -1346,7 +1346,10 @@ def ap_nguon_chung_dtcs(du_lieu: dict, n: HSC.NguonDeTai, nguon: dict[str, str],
         dat("m4_tong_kinh_phi", f"{kp}.", tag)
         dat("m5_khoan_chi", "Không áp dụng — đề tài tự túc kinh phí, không đề nghị cấp kinh phí nên không có"
             " phương thức khoán chi.", tag)
-        dat("m27_kinh_phi", f"Không đề nghị cấp kinh phí từ ngân sách nhà nước — {QD.ha_chu_dau(kp)}.", tag)
+        # đề cương thường đã viết «Tự túc, không đề nghị cấp kinh phí» ⇒ bỏ vế ấy để mục 27 không nói một ý hai lần
+        rieng = re.sub(r"[\s,;–—]*không đề nghị cấp (?:thêm )?kinh phí\b", "", kp, flags=re.I).strip(" ,;.") or "Tự túc"
+        dau = "kinh phí " if rieng.lower().startswith("tự túc") else ""
+        dat("m27_kinh_phi", f"Không đề nghị cấp kinh phí từ ngân sách nhà nước; {dau}{QD.ha_chu_dau(rieng)}.", tag)
         khoan = du_tru_kinh_phi(md)
         dat("phu_luc_tmdt", "Không lập dự toán kinh phí đề nghị cấp — đề tài tự túc kinh phí."
             + (f" Các khoản chi thực hiện (tự túc) theo dự trù của đề cương nộp: {'; '.join(khoan)}." if khoan
@@ -2116,8 +2119,7 @@ def _dien_nguoi(tai_lieu, nhan_muc: str, nhan_sau: str, hien: dict, nhat_ky: lis
         dat_hop(ps[k], 1, hien["gioi_tinh"] == "Nữ")
         if not hien["gioi_tinh"]:
             _noi_cuoi(ps[k], HSC.goi_ky("tự khai khi ký: giới tính"))
-        elif HSC.mo_ta_dau(hien["gioi_tinh"]):
-            _noi_cuoi(ps[k], hien["gioi_tinh"])
+        # người chưa được phân công: hai ô Nam, Nữ để trống là đủ; việc cần nhập đã có ở các dòng khác của khối
     k = _tim(ps, "Tên đơn vị đang công tác:", tu=i, den=j)
     if k is None:
         nhat_ky.append(f"{nhan_muc} › Tên đơn vị đang công tác")
