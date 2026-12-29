@@ -290,6 +290,8 @@ NHIEU_LOAI_SO = {
     "chan_doan": {"tp": 3, "fp": 1, "fn": 1, "tn": 6, "nguong": 2.67},
     "thieu": {"n_total": 1490, "n_complete_cases": 1490, "pct_complete": 100.0, "max_missing_pct": 0.0},
     "hinh": {"DA_VE": 8, "LOI": 0}, "nhom": {"n": 50, "so_ca": 0, "ty_le": 0.0},
+    "hai_nhom": {"0": {"n": 40, "so_ca": 7}, "1": {"n": 60, "so_ca": 5}},
+    "ba_dot": [{"n": 30, "so_ca": 3}, {"n": 50, "so_ca": 6}],
     "ghi_chu": "Loại người ALT > 200 U/L (5 lần ULN 40 U/L)",
     "phan_quyet": "đạt — 2 đạt · 0 vi phạm · 0 không áp dụng · 0 chưa đo",
     "table1": {"n_per_group": {"0": 6}, "rows": [{"variable": "gioi", "gia_tri": {"0": "1: 1(17%); 2: 5(83%)"}}]}}
@@ -312,6 +314,8 @@ NHIEU_LOAI_SO = {
     ("0 người (0,0%)", "khớp"), ("8 người (0,0%)", "lệch"),  # 8 hình đã vẽ, 0 hình lỗi
     ("1490/1490 người (100,0%)", "khớp"), ("1490/1490 người (0,0%)", "lệch"),
     ("0,00 [0,00–2,00]", "lệch"),                      # đếm số nguyên tắc đạt và vi phạm, không phải kết quả
+    ("12/100 người (12,0%)", "khớp"), ("13/100 người (13,0%)", "lệch"),  # cộng hai nhóm, G6 không ghi tổng
+    ("9/80 người (11,3%)", "khớp"), ("8/80 người (10,0%)", "lệch"),      # các nhóm ghi thành danh sách
 ])
 def test_so_dung_canh_nhau_ma_khac_loai_khong_duoc_ghep(KS, cau, can):
     """Đổi thử từng chữ số của 24 hồ sơ diễn tập (29/12/2026): phần lớn chỗ còn lọt là do ghép số khác loại."""

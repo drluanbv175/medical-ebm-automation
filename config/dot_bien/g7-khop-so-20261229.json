@@ -34,11 +34,11 @@
    "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
   },
   {
-   "ma": "KSO-CUNG-DONG",
-   "chot": "[so số bản thảo với G6 29/12] mọi số của cụm không cần cùng một bản ghi",
+   "ma": "KSO-DU-BA-SO",
+   "chot": "[so số bản thảo với G6 29/12] chỉ so hai số đầu của cụm ⇒ cận trên sai vẫn đạt",
    "tep": "tools/khop_so_ban_thao.py",
-   "cu": "            ra = set(t) if ra is None else ra & t\n",
-   "moi": "            ra = set(t) if ra is None else ra | t\n",
+   "cu": "            bg = kho.tim(ba, giam, \"lệch chuẩn\" not in c.loai) if _dung_thu_tu(ba) else set()",
+   "moi": "            bg = kho.tim(ba[:2], giam) if _dung_thu_tu(ba) else set()",
    "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
   },
   {
@@ -166,6 +166,14 @@
    "chot": "[so số bản thảo với G6 29/12] thiếu tổng của các nhóm ⇒ «506/4757» bị báo oan",
    "tep": "tools/khop_so_ban_thao.py",
    "cu": "        _cong_nhom(o.values(), tep, ra, duong)",
+   "moi": "        pass",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-CONG-DS",
+   "chot": "[so số bản thảo với G6 29/12] thiếu tổng của các nhóm ghi thành danh sách ⇒ báo oan",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "        _cong_nhom(o, tep, ra, duong)",
    "moi": "        pass",
    "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
   },
