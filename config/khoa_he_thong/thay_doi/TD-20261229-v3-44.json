@@ -1,0 +1,28 @@
+{
+ "ma": "TD-20261229-v3-44",
+ "phien_ban": 3,
+ "luc": "2026-12-29T14:07:55Z",
+ "ly_do": "Bộ nộp hai Hội đồng: lý lịch khoa học có hai ô vuông nổi đè lên chữ, phiếu đề xuất dư một trang, phiếu thu thập chia đều cột, đề mục và hàng tiêu đề bảng nằm lẻ cuối trang; phiếu quy trình đầy đủ khai «không có lợi ích tài chính» thay cả người chưa phân công, đơn miễn đồng thuận bỏ trống vế xử lý sự cố. Nay sửa ở bộ sinh, kèm phép thử và đột biến",
+ "tep": [
+  "tools/ho_so_dtcs_bvqy175.py",
+  "tools/ho_so_hdd_bvqy175.py",
+  "tools/md2docx_vn.py",
+  "tests/test_ban_khai_va_nhom_nghin_20261229.py",
+  "tests/test_cot_bang_de_cuong_20261222.py",
+  "tests/test_ho_so_sau_chap_thuan_pdx_20261122.py",
+  "config/dot_bien/ban-khai-nhom-nghin-20261229.json",
+  "config/dot_bien/cot-bang-de-cuong-20261222.json",
+  "config/dot_bien_thoi_gian.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "5878b90dfb17f991c501382305a27b252345e034"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
