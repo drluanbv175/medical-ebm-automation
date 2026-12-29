@@ -4,6 +4,29 @@ Theo khuôn [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/). Mục mớ
 
 ## [Chưa phát hành]
 
+### Sửa
+- 29/12/2026 — **Ba chỗ hở ở G1 và G3** (bác sĩ: «Sửa ba chỗ hở trước»). Hồ sơ lệch từng qua cổng nay CHỜ NGƯỜI RÀ
+  (REVIEW), không chặn cứng; không thêm mã tiêu chí mới.
+  - G3-HUMAN-04: loại kết cục chính phải hợp thước đo của cỡ mẫu (điểm số tính bằng RR, OR…; có/không tính bằng MD).
+    Loại máy chưa đọc được thì ghi CHƯA SO, không báo đạt. Giải trình: `gate_params.G3.giai_trinh_thuoc_do`.
+    Biến thể có bộ tính riêng (ngẫu nhiên Mendel, Delphi…) không so, vì thước đo của mã chuỗi không quyết định N.
+  - G3-AUTO-05: PMID, DOI ở các ô `…_source` phải có trong biên nhận `kiem_rut_bai_trich_dan.py`, có bản ghi và chưa
+    bị rút. Mã không đọc được, chưa kiểm, không có bản ghi ⇒ chờ; mạng hỏng ⇒ ghi CHƯA ĐO ĐƯỢC. Giải trình cho DOI cấp
+    ngoài Crossref hoặc bài có quan ngại: `gate_params.G3.giai_trinh_nguon`; bài đã rút không có đường giải trình.
+  - G1-HUMAN-02, G1-HUMAN-03: mục tiêu nhắm biến cố mà không kết cục nào nhắc tới; tiêu chí loại phủ hết tiêu chí nhận;
+    thời điểm đo dài hơn nghiên cứu tiến cứu. Giải trình theo từng mã lệch: `gate_params.G1.giai_trinh_lech`.
+  - Đề tài đã ký G2, G4 hoặc G10 trước 30/12/2026 không bị hạ cấp, nhưng điều lệch vẫn được nêu; chốt lại sau mốc thì
+    luật mới áp dụng.
+  - `chay_xuyen_suot.py`: máy tự kiểm nguồn tham số trước khi giao việc G3 cho người.
+  - `gia_lap_dinh_ky.py` làm đúng bước máy đó cho đề tài giả lập (kết quả lấy ở kho A12 ghi sẵn); canary đầu–cuối có thêm
+    lỗi gài «nguồn đã rút» (`G3-NGUON-DA-RUT`).
+  - `kiem_rut_bai_trich_dan.py`: dòng có nhiều mã nay kiểm mọi mã (trước đây một mã bị bỏ, chọn ngẫu nhiên); DOI của
+    bài đã gặp dưới PMID vẫn được kiểm riêng.
+  - Hai phản biện độc lập. Bản đầu giữ oan 34/78 mục tiêu hợp lệ; bản này giữ 3/107 câu mới (cả ba đều đáng hỏi lại) và
+    bắt 34/50 mục tiêu lệch. Phép kiểm chữ không thay người đọc: câu máy không hiểu thì không kết luận.
+  - Test: `tests/test_hop_ly_g1_g3_20261229.py`, ngữ liệu `tests/_ngu_lieu_hop_ly_g1.py`; sổ đột biến
+    `config/dot_bien/hop-ly-g1-g3-20261229.json`. Gỡ bỏ: hoàn tác commit này.
+
 ### Thêm
 - 29/12/2026 — **Lộ trình công bố quốc tế, đích Q1 và Q2** cho đề tài mới (`tools/lo_trinh_cong_bo.py`,
   `tools/the_le_tap_chi_quoc_te.py`, `config/danh_muc_tap_chi_quoc_te.json`, `config/the_le_tap_chi_quoc_te.json`,

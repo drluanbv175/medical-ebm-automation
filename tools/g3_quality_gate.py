@@ -770,6 +770,186 @@ def _tieu_chi_ma_tran(study: str, out_dir: Path, meta: Mapping[str, Any]) -> dic
     return _criterion("G3-AUTO-19", nhan, "REVIEW", loi or kq["trang_thai"], hanh_dong)
 
 
+#: Mốc luật của hai phép kiểm hợp lý dưới đây (bác sĩ 29/12/2026: «Sửa ba chỗ hở trước»). G2/G4/G10 đã KÝ trước mốc thì
+#: không bị hạ cấp, nhưng điều lệch vẫn được nêu ra.
+MOC_HOP_LY = "2026-12-30"
+CONG_DA_KY = ("G2", "G4", "G10")
+#: Thước đo tính trên TỶ LỆ hoặc nguy cơ — cần kết cục có/không (hoặc thời gian đến sự kiện, số đếm).
+_THUOC_DO_TY_LE = frozenset({"OR", "RR", "HR", "ARR%", "NI_PROPORTION", "PREVALENCE"})
+_LA_LIEN_TUC = re.compile(r"(?<!\w)(?:(?<!thời )(?<!đặc )(?<!quan )(?<!địa )điểm|thang đo|trung bình|"
+                          r"định lượng|score|scale|mean)(?!\w)", re.IGNORECASE)
+#: dấu hiệu điểm số đã được cắt thành có/không hoặc là loại khác ⇒ không tự coi là liên tục
+_DA_CAT_NGUONG = re.compile(r"[≥≤<>]|(?<!\w)(?:đạt|có\s*/\s*không|tỷ lệ|tỉ lệ|phân loại|phân nhóm|định tính|"
+                            r"nhị|cắt|ngưỡng|mức|proportion|responder|rate|shift|cut-?off|binary|dichotom\w*|"
+                            r"thứ (?:tự|bậc|hạng)|ordinal|likert|đếm|count|danh định|sống còn|"
+                            r"thời gian)(?!\w)", re.IGNORECASE)
+
+
+def loai_ket_cuc(meta: Mapping[str, Any]) -> tuple[Optional[str], str]:
+    """(mã loại kết cục chính, lời đã khai). Cùng bộ đọc với ma trận mục tiêu–biến; thêm cách ghi «điểm số»/«trung bình»
+    mà bộ đó chưa nhận là liên tục. Không suy được ⇒ None, không đoán."""
+    import khung_de_tai as KDT  # noqa: PLC0415
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    kc = KDT.ket_cuc_chinh(meta)
+    khai = unicodedata.normalize("NFC", str((kc.get("type") if isinstance(kc, Mapping) else "") or ""))
+    ma = MT.kieu_ket_cuc_g1({"gate_params": {"G1": {"primary_outcome": {"type": khai}}}})
+    # mệnh đề có hai loại trở lên thì ma trận trả None vì mơ hồ — chỉ thêm khi KHÔNG có dấu hiệu loại nào khác
+    if ma is None and _LA_LIEN_TUC.search(khai) and not _DA_CAT_NGUONG.search(khai):
+        ma = "lien_tuc"
+    elif ma is None and re.search(r"(?<!\w)định tính|có\s*/\s*không(?!\w)", khai, re.IGNORECASE) and not re.search(
+            r"(?<!\w)(?:định lượng|trung bình)(?!\w)", khai, re.IGNORECASE):
+        ma = "nhi_phan"
+    if ma == "lien_tuc" and re.search(r"(?<!\w)(?:đạt|cắt|nhị phân|phân loại)(?!\w)", khai, re.IGNORECASE):
+        ma = None  # «liên tục, cắt ngưỡng…» — hai cách dùng, để người đọc
+    return ma, khai
+
+
+def lech_ket_cuc_thuoc_do(meta: Mapping[str, Any], effect_type: str) -> tuple[Optional[str], str]:
+    """(mã cặp lệch hoặc None, câu mô tả). Chỉ kết luận ở hai cặp chắc chắn sai nếu không có giải trình:
+    kết cục LIÊN TỤC với thước đo tỷ lệ; kết cục NHỊ PHÂN hoặc thời gian đến sự kiện với hiệu trung bình (MD).
+
+    Không bắt: số đếm với tỷ số tỷ suất, thứ bậc với OR (mô hình tỷ số chênh tỷ lệ), nhị phân với HR, thời gian đến sự
+    kiện với RR/OR ở một mốc cố định — đều là cách làm có thật. AUC, PLS_PATH không thuộc phép so này."""
+    ma, khai = loai_ket_cuc(meta)
+    effect_type = effect_type if isinstance(effect_type, str) else ""
+    if effect_type not in _THUOC_DO_TY_LE and effect_type != "MD":
+        return None, ""
+    if ma is None:
+        return None, (f"loại kết cục «{khai[:60] or 'chưa khai'}» máy chưa đọc được nên CHƯA SO được với thước đo "
+                      f"{effect_type}")
+    # tỷ số trung bình nhân của biến log; số ngày nằm viện so bằng HR; thời gian trung bình hay RMST so bằng hiệu
+    co_cach = {("lien_tuc", "RR"): r"\blog|trung bình nhân|geometric", ("lien_tuc", "OR"): r"\blog|trung bình nhân",
+               ("lien_tuc", "HR"): r"số ngày|thời gian|\bdays?\b",
+               ("thoi_gian_den_su_kien", "MD"): r"trung bình|RMST|\((?:ngày|giờ|phút|tháng)\)"}.get((ma, effect_type))
+    if co_cach and re.search(co_cach, khai, re.IGNORECASE):
+        return None, f"kết cục «{khai[:60]}» với {effect_type}: có cách phân tích hợp lệ, thống kê viên đọc"
+    if ma == "lien_tuc" and effect_type in _THUOC_DO_TY_LE:
+        return f"{ma}/{effect_type}", (f"kết cục chính là biến liên tục («{khai[:60]}») nhưng cỡ mẫu tính bằng "
+                                       f"thước đo tỷ lệ {effect_type}")
+    if ma in ("nhi_phan", "thoi_gian_den_su_kien") and effect_type == "MD":
+        return f"{ma}/{effect_type}", f"kết cục chính là «{khai[:60]}» nhưng cỡ mẫu tính bằng hiệu hai trung bình (MD)"
+    if ma == "thu_tu":
+        return None, f"kết cục thứ bậc với {effect_type}: máy không kết luận, thống kê viên đọc"
+    return None, f"loại kết cục ({ma}) hợp với thước đo {effect_type}"
+
+
+def giai_trinh_thuoc_do(g3: Mapping[str, Any], cap: str) -> Optional[str]:
+    """Lời giải trình cho ĐÚNG cặp lệch đang có: gate_params.G3.giai_trinh_thuoc_do = {"cho": "<cặp>", "ly_do": "…"}.
+    Đổi kết cục hoặc thước đo ⇒ cặp đổi ⇒ lời cũ hết hiệu lực. None khi vắng, sai cặp, còn ô trống hoặc quá ngắn."""
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    gt = g3.get("giai_trinh_thuoc_do")
+    if not isinstance(gt, Mapping) or str(gt.get("cho") or "").strip() != cap:
+        return None
+    return MT.ly_do_co_noi_dung(gt.get("ly_do"))
+
+
+def dinh_danh_nguon(g3: Mapping[str, Any]) -> dict[str, list[str]]:
+    """{«pmid:…»/«doi:…»: [khoá nguồn]} của các ô «…_source» ở tầng đầu gate_params.G3, ghi bằng chữ. PMID nằm ở ô
+    khác (vd confirmed_n_method) không thuộc phép này; G10 kiểm mọi mã trong văn bản."""
+    import danh_muc_trich_dan as DMT  # noqa: PLC0415
+
+    ra: dict[str, list[str]] = {}
+    for khoa, v in g3.items():
+        if khoa.endswith("_source") and isinstance(v, str):
+            for ma in sorted(DMT.dinh_danh(v)):
+                ra.setdefault(ma, []).append(khoa)
+    return ra
+
+
+def nguon_khong_doc_duoc(g3: Mapping[str, Any]) -> list[str]:
+    """Ô nguồn có dạng PMID/DOI mà bộ kiểm rút bài KHÔNG nhận ra mã (PMID dưới 6 chữ số, nguồn ghi thành danh sách hay
+    bảng) ⇒ chưa ai kiểm được. Không nêu ra thì ô đó qua mà không có lời nào."""
+    import danh_muc_trich_dan as DMT  # noqa: PLC0415
+
+    ra = []
+    for khoa, v in g3.items():
+        if not khoa.endswith("_source") or v is None or isinstance(v, bool):
+            continue
+        chu = v if isinstance(v, str) else json.dumps(v, ensure_ascii=False, default=str)
+        so = {x.lstrip("0") for x in _PMID_RE.findall(chu)}
+        nhan = DMT.dinh_danh(v) if isinstance(v, str) else set()
+        co = {x.split(":", 1)[1].lstrip("0") for x in nhan if x.startswith("pmid:")}
+        la = re.search(r"\bPMC\s*\d|pubmed\.ncbi|\bPMID\b", chu, re.I) and not nhan
+        if la or so - co or (
+                not isinstance(v, str) and (so or _DOI_RE.search(chu) or re.search(r'"pmid"', chu, re.I))) or (
+                isinstance(v, str) and _DOI_RE.search(chu) and not any(x.startswith("doi:") for x in nhan)):
+            ra.append(f"{khoa}={chu[:60]}")
+    return ra
+
+
+def _nguon_da_giai_trinh(g3: Mapping[str, Any], ma: str, trang_thai: str) -> Optional[str]:
+    """gate_params.G3.giai_trinh_nguon = {"<mã>": {"trang_thai": "<trạng thái>", "ly_do": "…"}} — cho mã mà nguồn tra
+    không có bản ghi (DOI cấp ngoài Crossref) hoặc bài có quan ngại. Bài ĐÃ RÚT thì không có đường giải trình."""
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    gt = g3.get("giai_trinh_nguon")
+    # người gõ «10.5281/Zenodo.1» hay «DOI:10.5281/zenodo.1» đều là một mã
+    chuan = {(k if ":" in k.split("/", 1)[0] else f"doi:{k}"): v for k, v in (
+        (re.sub(r"\s+", "", str(k)).lower(), v) for k, v in (gt.items() if isinstance(gt, Mapping) else []))}
+    muc = chuan.get(ma)
+    if trang_thai == "retracted" or not isinstance(muc, Mapping) or muc.get("trang_thai") != trang_thai:
+        return None
+    return MT.ly_do_co_noi_dung(muc.get("ly_do"))
+
+
+def kiem_nguon_co_that(study: str, out_dir: Path, g3: Mapping[str, Any]) -> dict[str, list[str]]:
+    """Đọc biên nhận kiểm rút bài theo từng mã (kiem_rut_bai_trich_dan.py) cho các nguồn của G3 — không gọi mạng.
+
+    Trả {xau, khong_thay, chua_kiem, chua_do, giai_trinh, ma_chua_kiem}: đã rút hoặc có quan ngại; nguồn tra trả lời là
+    không có bản ghi; chưa có trong biên nhận; đã tra mà nguồn không trả lời được (mạng); đã có lời giải trình đúng mã
+    và đúng trạng thái; mã trần của nhóm chưa kiểm (cho chuỗi điều phối); «giu_cu»: lượt tra mới nhất không lấy được
+    bản ghi nên kết quả là của lượt trước. «chua_do» không phải «đạt»."""
+    import kiem_rut_bai_trich_dan as KRB  # noqa: PLC0415
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    so = KRB.doc_ket_qua(Path(out_dir), study).get("ket_qua")
+    so = so if isinstance(so, Mapping) else {}
+    can = dinh_danh_nguon(g3)
+    # bài có cả PMID và DOI trong tài liệu tham khảo thì biên nhận chỉ ghi theo PMID — DOI đi theo kết quả đó
+    cung_bai = {f"doi:{m['doi']}": f"pmid:{m['pmid']}" for m in (
+        KRB.thu_thap(Path(out_dir), study) if any(ma.startswith("doi:") and ma not in so for ma in can) else [])
+        if m.get("doi") and m.get("pmid")}
+    ra: dict[str, list[str]] = {"xau": [], "khong_thay": [], "chua_kiem": [], "chua_do": [], "giai_trinh": [],
+                                "ma_chua_kiem": [], "khoa_giai_trinh": [], "giu_cu": []}
+    for ma, khoa in can.items():
+        muc = so.get(ma) or so.get(cung_bai.get(ma, ""))
+        tt = str(muc.get("status") or "") if isinstance(muc, Mapping) else ""
+        nhan = f"{ma} ({', '.join(khoa)})"
+        ly_do = _nguon_da_giai_trinh(g3, ma, tt) if tt in (*KRB.DUONG_TINH, "unresolved") else None
+        if ly_do:
+            ra["giai_trinh"].append(f"{nhan}: {tt}; {ly_do[:120]}")
+        elif tt in (*KRB.DUONG_TINH, "unresolved"):
+            gt = g3.get("giai_trinh_nguon")
+            chua = f" ({MT.LY_DO_CHUA_NHAN})" if isinstance(gt, Mapping) and gt.get(ma) and tt != "retracted" else ""
+            if tt in KRB.DUONG_TINH:
+                ra["xau"].append(f"{nhan}: {tt}{chua}")
+            else:
+                ra["khong_thay"].append(nhan + chua)
+            if tt != "retracted":
+                ra["khoa_giai_trinh"].append(f'"{ma}": {{"trang_thai": "{tt}", "ly_do": "…"}}')
+        elif not tt:
+            ra["chua_kiem"].append(nhan)
+            ra["ma_chua_kiem"].append(ma)
+        elif tt not in KRB.CO_PHAN_QUYET:
+            ra["chua_do"].append(nhan)
+        elif muc.get("luot_sau"):
+            ra["giu_cu"].append(f"{nhan}, kiểm {str(muc.get('kiem_luc') or '')[:10]}")
+    return ra
+
+
+def _mien_tru_da_ky(study: str, out_dir: Path, g3: Mapping[str, Any]) -> tuple[bool, str]:
+    """Đã có G2/G4/G10 ký trước mốc ⇒ không hạ cấp. Tham số G3 được xác nhận lại SAU mốc thì chữ ký cũ không phủ nội
+    dung mới ⇒ không miễn trừ."""
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    if str(g3.get("reviewed_at") or "")[:10] >= MOC_HOP_LY:
+        return False, ""
+    return MT.da_ky_truoc_moc(Path(out_dir), study, repo_root=Path(out_dir).parent.parent, cong=CONG_DA_KY,
+                              moc_luat=MOC_HOP_LY)
+
+
 def n_khong_chia_het(checkpoint: Mapping[str, Any], n_total: Any, n_adjusted: Any) -> list[str]:
     """N không chia hết cho số nhóm hay số người trong một bộ ghép (24/12/2026) — [] khi đạt.
 
@@ -1143,6 +1323,37 @@ def evaluate_g3_quality(
             "KHÔNG có PMID/DOI/MCID/pilot cho effect size — "
             f"gate_params.G3.effect_source={effect_source!r}"
         )
+    # 29/12/2026: đúng DẠNG PMID/DOI chưa phải là có thật — «PMID: 999999999» và bài đã rút từng qua ô này.
+    nguon = kiem_nguon_co_that(study, artifact_path.parent, g3)
+    khong_doc = nguon_khong_doc_duoc(g3)
+    nguon_loi = [f"{ten}: {', '.join(ds)}" for ten, ds in (
+        ("ĐÃ RÚT hoặc có quan ngại", nguon["xau"]),
+        ("PubMed hoặc Crossref không có bản ghi mang mã này", nguon["khong_thay"]),
+        ("chưa kiểm có thật và rút bài", nguon["chua_kiem"]),
+        ("máy chưa đọc được mã nên CHƯA KIỂM", khong_doc)) if ds]
+    if nguon_loi:
+        mien, ly_do_mien = _mien_tru_da_ky(study, artifact_path.parent, g3)
+        source_evidence += "; " + (f"MIỄN TRỪ ({ly_do_mien}) nhưng VẪN LỆCH: " if mien else "") + "; ".join(nguon_loi)
+        if not mien and source_status == "PASS":
+            source_status = "REVIEW"
+    if nguon["giai_trinh"]:
+        source_evidence += f"; giải trình đã khai (máy không thẩm định): {'; '.join(nguon['giai_trinh'])}"
+    if nguon["chua_do"]:  # nêu ra, không tự hạ: G3-HUMAN-01 đã đòi người đọc bài gốc xác nhận nguồn
+        source_evidence += (f"; CHƯA ĐO ĐƯỢC rút bài (đã tra, nguồn không trả lời): {', '.join(nguon['chua_do'])} — "
+                            "G10 kiểm lại")
+    if nguon["giu_cu"]:
+        source_evidence += ("; lượt tra gần nhất không lấy được bản ghi, dùng kết quả lượt trước: "
+                            + "; ".join(nguon["giu_cu"]))
+    viec_nguon = [v for v, co in (
+        (f"Kiểm nguồn: python tools/kiem_rut_bai_trich_dan.py --study {study} --ghi.", nguon["chua_kiem"]),
+        ("Bài đã rút: thay nguồn và tính lại cỡ mẫu; bài chỉ nêu để nói vì sao loại thì chuyển khỏi ô nguồn.",
+         nguon["xau"]),
+        ("Mã không có bản ghi: sửa mã cho đúng. DOI thật cấp ngoài Crossref, hoặc bài có quan ngại mà vẫn dùng, thì "
+         f"thêm vào gate_params.G3.giai_trinh_nguon (giữ các khoá đã có): {', '.join(nguon['khoa_giai_trinh'])}.",
+         nguon["khoa_giai_trinh"]),
+        ("Ghi nguồn thành một dòng chữ có «PMID: » 6 tới 9 chữ số hoặc DOI (bài cũ có PMID "
+         "ngắn hơn thì ghi DOI và bỏ PMID khỏi ô).",
+         khong_doc)) if co]
     automatic.append(
         _criterion(
             "G3-AUTO-05",
@@ -1150,7 +1361,8 @@ def evaluate_g3_quality(
             source_status,
             source_evidence,
             "Ghi gate_params.G3.effect_source = PMID/DOI của y văn, hoặc tuyên bố\n"
-            "MCID do chủ nhiệm ấn định.",
+            "MCID do chủ nhiệm ấn định."
+            + "".join(f" {v}" for v in viec_nguon),
         )
     )
 
@@ -1884,6 +2096,28 @@ def evaluate_g3_quality(
     else:
         outcome_status = "PASS"
         outcome_evidence = f"N tính cho kết cục: {str(powered_for)[:80]}"
+    # 29/12/2026: đúng TÊN kết cục mà sai LOẠI thì N vẫn sai — kết cục là điểm số từng qua với cỡ mẫu tính bằng tỷ lệ.
+    # N lấy từ bộ tính của biến thể hoặc phương pháp thay thế thì thước đo không quyết định N ⇒ không so.
+    # Biến thể (ngẫu nhiên Mendel, Delphi…) để thước đo của mã chuỗi trong checkpoint chỉ để đối chiếu.
+    cap_lech, mo_ta_cap = lech_ket_cuc_thuoc_do(meta, effect_type)
+    if bien_the_ap or n_not_applicable:
+        cap_lech, mo_ta_cap = None, ("N theo bộ tính của biến thể thiết kế nên không so với thước đo của mã chuỗi"
+                                     if bien_the_ap else "")
+    if cap_lech:
+        ly_do_cap = giai_trinh_thuoc_do(g3, cap_lech)
+        mien, ly_do_mien = (False, "") if ly_do_cap else _mien_tru_da_ky(study, artifact_path.parent, g3)
+        if ly_do_cap:
+            mo_ta_cap += f"; giải trình đã khai (máy không thẩm định): {ly_do_cap[:120]}"
+        elif mien:
+            mo_ta_cap += f"; MIỄN TRỪ ({ly_do_mien}) nhưng VẪN LỆCH"
+        else:
+            outcome_status = "REVIEW"
+            gt_cu = g3.get("giai_trinh_thuoc_do")
+            if isinstance(gt_cu, Mapping) and gt_cu.get("cho") == cap_lech:
+                import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+                mo_ta_cap += f" ({MT.LY_DO_CHUA_NHAN})"
+    if mo_ta_cap:
+        outcome_evidence += f"; {mo_ta_cap}"
     human.append(
         _criterion(
             "G3-HUMAN-04",
@@ -1892,7 +2126,10 @@ def evaluate_g3_quality(
             outcome_evidence,
             "Ghi gate_params.G3.powered_for_outcome khớp\n"
             "gate_params.G1.primary_outcome; nếu tính cho kết cục khác thì phải nói\n"
-            "rõ và biện minh.",
+            "rõ và biện minh."
+            + (" Loại kết cục và thước đo phải hợp nhau: tính lại N theo đúng loại (liên tục: MD và SD), hoặc thống kê "
+               "viên ghi gate_params.G3.giai_trinh_thuoc_do = {\"cho\": \"" + cap_lech + "\", \"ly_do\": \"…\"}, vd "
+               "điểm số được cắt ngưỡng định trước theo tài liệu nào." if cap_lech else ""),
         )
     )
     human.append(

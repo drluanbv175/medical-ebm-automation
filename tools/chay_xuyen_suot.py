@@ -759,6 +759,10 @@ def buoc_giay(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
             return dx
         return Buoc(f"{g}.dau_vao", g, NGUOI, f"{g} thiếu dữ kiện đầu vào — bổ sung rồi chạy lại",
                     chi_tiet=[ctx.bi_chan(g) or "xem báo cáo của run_pipeline.py"])
+    if g == "G3":  # G3 chỉ nhận nguồn tham số đã kiểm có thật và chưa rút (G3-AUTO-05) — việc của máy, làm trước
+        rut = _kiem_nguon_g3(ctx)
+        if rut:
+            return rut
     b = viec_cua_cong(ctx, chuoi, g)
     cho = [f"{x} ({_hang(chuoi, x).get('muc')})" for x in mo[1:] if _hang(chuoi, x).get("muc") not in ("READY", "PASS")]
     if b.loai == NGUOI and cho:
@@ -1207,6 +1211,24 @@ def _viec_diem_chung(ctx: NguCanh, gate: str, thieu: Sequence[str]) -> Buoc:
     return Buoc(f"{gate}.diem_chung", gate, AGENT, "agent tong-quan-y-van soạn điểm đồng thuận và khác nhau của y văn "
                 "từ các bài đã sàng ở G0, rồi chạy lại", chi_tiet=[
                     f"ghi vào: {ctx.tep(GT.TEP_DIEM_CHUNG)}", f"khuôn: {GT.KHUON_DIEM_CHUNG}", *list(thieu)[:12]])
+
+
+def _kiem_nguon_g3(ctx: NguCanh) -> Optional[Buoc]:
+    """Nguồn tham số G3 chưa có biên nhận theo từng mã. Hỏi đúng phép đọc của G3-AUTO-05 (không dùng A12: cổng đọc biên
+    nhận theo mã), nên máy và cổng không thể nói khác nhau. Mã bộ thu thập không đọc ra thì không giao việc cho máy."""
+    import g3_quality_gate as G3Q  # noqa: PLC0415
+    import kiem_rut_bai_trich_dan as KRB  # noqa: PLC0415
+
+    g3 = (ctx.meta().get("gate_params") or {}).get("G3")
+    thieu = G3Q.kiem_nguon_co_that(ctx.study, ctx.out, g3)["ma_chua_kiem"] if isinstance(g3, dict) else []
+    co = {f"{loai}:{m[loai]}" for m in (KRB.thu_thap(ctx.out, ctx.study) if thieu else []) for loai in ("pmid", "doi")
+          if m[loai]}
+    thieu = [ma for ma in thieu if ma in co]
+    if not thieu:
+        return None
+    return Buoc("G3.rut_bai_theo_ma", "G3", MAY, f"kiểm {len(thieu)} nguồn tham số cỡ mẫu có thật và chưa bị rút",
+                ["kiem_rut_bai_trich_dan.py", "--study", ctx.study, "--ghi"], dau_vao=[ctx.out / "study_meta.json"],
+                dau_ra=[ctx.tep("KIEM_RUT_BAI_TRICH_DAN_{study}.json")])
 
 
 def _rut_bai_theo_ma(ctx: NguCanh, gate: str) -> Optional[Buoc]:

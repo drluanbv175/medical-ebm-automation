@@ -211,9 +211,17 @@ def _ghi_ma_tran_dat(tmp_path: Path) -> None:
                     "hồ sơ", "§4", ""])
 
 
+def _ghi_bien_nhan(tmp_path: Path, study: str = "TEST-G3") -> None:
+    """Nguồn của đồ gá đã được kiểm có thật và chưa rút (G3-AUTO-05, 29/12/2026) — không gọi mạng."""
+    import kiem_rut_bai_trich_dan as KRB
+    KRB.ghi(tmp_path, study, {f"pmid:{p}": {"status": "ok", "source": "đồ gá", "reason": "", "nguon": "G3"}
+                              for p in ("30560792", "38922613")})
+
+
 def _evaluate(tmp_path: Path, *, checkpoint=None, meta=None, artifact=None, g1=True, g0=True, chot=True):
     study = "TEST-G3"
     _ghi_ma_tran_dat(tmp_path)
+    _ghi_bien_nhan(tmp_path)
     artifact_path = tmp_path / f"G3_A4_SAMPLE_SIZE_{study}.md"
     artifact_path.write_text(
         _artifact() if artifact is None else artifact, encoding="utf-8", newline="\n"
@@ -1037,12 +1045,16 @@ def test_evaluate_study_chay_tron_ven_tren_thu_muc_that(tmp_path):
     meta = dung_g0_g1_da_chot(tmp_path, study, mau_hieu_qua=[])
     from _chuoi_da_chot import ghi_bo_bien_va_ma_tran
     ghi_bo_bien_va_ma_tran(tmp_path)  # 15/11/2026: G3-AUTO-19 — đề tài chốt thật có bộ biến + ma trận
-    g3 = _chot(_full_meta(powered_for_outcome=meta["gate_params"]["G1"]["primary_outcome"]["name"]),
+    # kết cục của G1 đồ gá là điểm số, bộ tham số này tính theo hiệu tỷ lệ ⇒ phải khai điểm được cắt ngưỡng thế nào
+    g3 = _chot(_full_meta(powered_for_outcome=meta["gate_params"]["G1"]["primary_outcome"]["name"],
+                          giai_trinh_thuoc_do={"cho": "lien_tuc/ARR%", "ly_do": "Đạt khi điểm số Y từ 50 trở lên, "
+                                               "ngưỡng định trước trong đề cương (tổng hợp)"}),
                _checkpoint())["gate_params"]["G3"]
     meta["gate_params"]["G3"] = g3
     (tmp_path / "study_meta.json").write_text(
         json.dumps(meta, ensure_ascii=False), encoding="utf-8", newline="\n"
     )
+    _ghi_bien_nhan(tmp_path, study)
     report = G3Q.evaluate_study(study, tmp_path, write=True)
     assert report["status"] == G3Q.STATUS_CONFIRMED
     assert (tmp_path / "G3_QUALITY_REPORT.md").exists()

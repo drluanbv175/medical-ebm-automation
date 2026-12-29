@@ -231,14 +231,22 @@ G3_DA_CHOT_RCT: Dict[str, Any] = {
 # độ chính xác/không dùng power truyền tham số TƯỜNG MINH qua CLI để run_g3_auto ghim (G3-AUTO-14).
 G3_THEO_THIET_KE: Dict[str, tuple] = {
     "rct": (G3_ARGV_RCT, {}),
+    # 29/12/2026: kết cục của đồ gá là điểm số Y (liên tục) mà cỡ mẫu tính bằng RR, OR hay tỷ lệ ⇒ G3-HUMAN-04 đòi khai
+    # điểm được cắt ngưỡng thế nào; tham số giữ nguyên
     "cohort": (["--effect-size", "0.7", "--effect-type", "RR", "--p0", "0.3", "--dropout", "0.1"],
                {"p0_source": "PMID: 30560792 — tỷ lệ biến cố nhóm không phơi nhiễm 30%",
+                "giai_trinh_thuoc_do": {"cho": "lien_tuc/RR", "ly_do": "Biến cố là điểm số Y dưới ngưỡng 50 định "
+                                        "trước trong đề cương (tổng hợp)"},
                 # 26/12/2026: thuần tập khai tỷ lệ phơi nhiễm dự kiến kèm nguồn (G3-AUTO-08)
                 "ty_le_nhom": 0.5, "ty_le_nhom_source": "PMID: 30560792 — khoảng một nửa số người có phơi nhiễm"}),
     "case_control": (["--effect-size", "2.0", "--effect-type", "OR", "--p0", "0.2", "--dropout", "0.1"],
-                     {"p0_source": "PMID: 30560792 — tỷ lệ phơi nhiễm ở nhóm chứng 20%"}),
+                     {"p0_source": "PMID: 30560792 — tỷ lệ phơi nhiễm ở nhóm chứng 20%",
+                      "giai_trinh_thuoc_do": {"cho": "lien_tuc/OR", "ly_do": "Ca là người có điểm số Y dưới ngưỡng 50 "
+                                              "định trước trong đề cương (tổng hợp)"}}),
     "cross_sectional": (["--prevalence", "0.5", "--precision", "0.05", "--dropout", "0.1"],
-                        {"prevalence_source": "PMID: 30560792 — tỷ lệ 50% (thận trọng nhất)"}),
+                        {"prevalence_source": "PMID: 30560792 — tỷ lệ 50% (thận trọng nhất)",
+                         "giai_trinh_thuoc_do": {"cho": "lien_tuc/PREVALENCE", "ly_do": "Ước lượng tỷ lệ người có điểm "
+                                                 "số Y từ 50 trở lên, ngưỡng định trước (tổng hợp)"}}),
     "diagnostic": (["--effect-size", "0.75", "--effect-type", "AUC", "--prevalence", "0.3", "--dropout", "0.1"],
                    {"prevalence_source": "PMID: 30560792 — tỷ lệ hiện mắc 30%"}),
     "qualitative": (["--confirmed-n", "20"],
@@ -247,6 +255,21 @@ G3_THEO_THIET_KE: Dict[str, tuple] = {
     "sr_ma": (["--confirmed-n", "15"], {"confirmed_n_method": "RIS/TSA cho kết cục chính (tổng hợp)"}),
     "prediction": (["--confirmed-n", "500"], {"confirmed_n_method": "pmsampsize cho 10 tham số dự báo (tổng hợp)"}),
 }
+
+
+def ghi_bien_nhan_nguon(out_dir: Path, study: str, trang_thai: str = "ok") -> None:
+    """Biên nhận kiểm rút bài theo từng mã cho các nguồn của G3 (G3-AUTO-05, 29/12/2026) — đề tài làm đúng thì đã chạy
+    kiem_rut_bai_trich_dan.py; đồ gá không gọi mạng. Mã đã có trong biên nhận thì giữ nguyên."""
+    import g3_quality_gate as G3Q
+    import kiem_rut_bai_trich_dan as KRB
+
+    meta = json.loads((Path(out_dir) / "study_meta.json").read_text(encoding="utf-8"))
+    cu = KRB.doc_ket_qua(out_dir, study).get("ket_qua") or {}
+    g3 = (meta.get("gate_params") or {}).get("G3") or {}
+    can = {ma: {"status": trang_thai, "source": "đồ gá", "reason": "", "nguon": "luận cứ G3"}
+           for ma in G3Q.dinh_danh_nguon(g3)}
+    if set(can) - set(cu):
+        KRB.ghi(out_dir, study, {**can, **cu})
 
 
 def chay_g3_that(out_dir: Path, study: str, argv: list) -> tuple:
@@ -258,6 +281,7 @@ def chay_g3_that(out_dir: Path, study: str, argv: list) -> tuple:
 
     out_dir = Path(out_dir)
     assert out_dir.parent.name == "exports", "out_dir phải có dạng <gốc>/exports/<đề tài>"
+    ghi_bien_nhan_nguon(out_dir, study)
     base_cu, argv_cu = R3.BASE, sys.argv[:]
     R3.BASE = out_dir.parent.parent
     sys.argv = ["run_g3_auto.py", "--study", study, *argv]
