@@ -5,8 +5,8 @@ Vì sao có mô-đun này: ngày 28/12/2026 bốn bản thảo diễn tập bị
 198/1490 ca thành 98/1490; thêm câu «chọn mô hình có p nhỏ nhất»; thêm câu nhân quả ở nghiên cứu thuần tập) vẫn đạt
 cổng G7 rồi đi tới bước khoá gói phát hành. Máy chỉ so từng số lúc DỰNG bản thảo; cổng chỉ hỏi N phân tích có mặt không.
 
-CỤM SỐ là các số phải đi cùng nhau: ước lượng + hai cận khoảng tin cậy [+ p] · n/N (%) · n (%) · trung vị + tứ phân
-vị · trung bình ± độ lệch chuẩn. Luật: mọi số của một cụm phải nằm trong CÙNG MỘT bản ghi của kết quả G6 (một ngoặc
+CỤM SỐ là các số phải đi cùng nhau: ước lượng + hai cận khoảng tin cậy [+ p] · n/N (%) · n (%) · n/N · trung vị + tứ
+phân vị · trung bình ± độ lệch chuẩn. Luật: mọi số của một cụm phải nằm trong CÙNG MỘT bản ghi của kết quả G6 (một ngoặc
 nhọn của tệp JSON, một dòng hoặc một cụm của bảng kết quả), so ở đúng số chữ số lẻ mà bản thảo in. So từng số rời thì số
 sai vẫn hay trùng một số khác trong tệp, còn số đúng đã làm tròn thì bị báo oan (435/658 số, đo 28/12/2026).
 
@@ -100,7 +100,9 @@ _MUC = {"tom_tat": ("Tóm tắt", r"TÓM\s+TẮT|(?:STRUCTURED\s+)?ABSTRACT|SUMM
         "ket_qua": ("Kết quả", r"KẾT\s+QUẢ|RESULTS|SUPPLEMENTARY\s+RESULTS"),
         "ban_luan": ("Bàn luận", r"BÀN\s+LUẬN|DISCUSSION"),
         "ket_luan": ("Kết luận", r"KẾT\s+LUẬN|CONCLUSIONS?")}
-DEM = ("n/N (%)", "n (%)")
+DEM = ("n/N (%)", "n (%)", "n/N")
+#: «13 trong 100 người», «2 trên 1000 ca»: tần suất tự nhiên, không phải số người của nghiên cứu
+_MAU_TRON = (100, 1000, 10_000, 100_000)
 
 
 @dataclass(frozen=True)
@@ -519,6 +521,9 @@ class KhoSo:
             return any(v >= x - 1e-12 for v in nguon)
         return any(abs(v - x) <= 0.5 * 10 ** -le + 1e-9 for v in nguon)
 
+    def co_so_dem(self, n: int) -> bool:
+        return n in self._nguyen
+
     def co_dem(self, n: int, mau: Optional[int], pt: float, le: int) -> bool:
         """«n/N (x%)» hoặc «n (x%)» có trong một bản ghi, và phần trăm đúng với n và N ấy."""
         sai = 0.5 * 10 ** -le + 1e-6
@@ -582,7 +587,8 @@ def _hai_cach_doc(nn: str) -> Tuple[str, str]:
 _TRUNG_VI = re.compile(r"trung\s+vị|\bmedian", re.I)
 _THANG_NAM = re.compile(r"(?:0?[1-9]|1[0-2])/(?:19|20)\d{2}(?!\d)")
 #: «huyết áp ≥ 140/90», «BP of 120/80»: dấu gạch chéo không phải số ca trên mẫu số
-_LA_PHAN_SO = re.compile(r"[<>≤≥]\s*$|(?:huyết\s+áp|\bHA|blood\s+pressure|\bBP)(?:\s+[^\W\d_]+){0,3}\s*$", re.I)
+_LA_PHAN_SO = re.compile(r"[<>≤≥]\s*$|(?:huyết\s+áp|\bHA|blood\s+pressure|\bBP|thị\s+lực|visual\s+acuity)"
+                         r"(?:\s+[^\W\d_]+){0,3}\s*$", re.I)
 _O_CHO = re.compile(r"\[CẦN[^\[\]]*(?:\[[^\[\]]*\][^\[\]]*)*\]|`[^`\n]*`")
 _PHANG = str.maketrans({"*": " ", "_": " ", "\u00a0": " ", "\u202f": " ", "\u2009": " ", "\u2010": "-",
                         "\u2011": "-"})
@@ -593,6 +599,10 @@ _DUOI_MUC = (r"(?=\s*(?:$|[(\[:—–/&-]|(?:nghiên\s+cứu|có\s+cấu\s+trúc
              r"(?:và|and|,)\s))")
 _DAU_MUC = re.compile(r"^(#{1,6})[ \t]+(?:(?:[IVXLC]+|\d+(?:\.\d+)*)[.)][ \t]+)?(.+?)[ \t]*$", re.M)
 _HANG_GACH = re.compile(r"^\s*\|?\s*:?-{2,}")
+#: cột đứng giữa ước lượng và khoảng tin cậy của nó: «Trung bình | SD | 95% CI», «Ước lượng | Sai số chuẩn | 95% CI»
+_COT_PHU = re.compile(rf"\W*(?:{_NHAN_SD}|SEM?|sai\s+số\s+chuẩn|standard\s+errors?|std\.?\s*(?:err\w*|dev\w*)|"
+                      r"df|bậc\s+tự\s+do|degrees?\s+of\s+freedom|[nptzFQ]|χ2|χ²|(?:số|no\.|number\s+of)\s*(?:người|"
+                      r"ca|biến\s+cố|quan\s+sát|events?|participants?|patients?)|events?)\W*(?:\([^)]*\)\s*)?", re.I)
 
 
 def _mau(nn: str) -> Dict[str, "re.Pattern[str]"]:
@@ -605,13 +615,17 @@ def _mau(nn: str) -> Dict[str, "re.Pattern[str]"]:
                 + _P_KEM.format("") + r"\s*[\])]" + _P_KEM.format("2"),
         "n_N": rf"{_TRUOC}(?P<n>{d}){_TOI_MAU}(?P<N>{d})(?!{_DON_VI}){_SAU_MAU}?"
                rf"(?:\s*[(,;:]\s*{_DAN_PT}|\s+chiếm\s+(?:t[ỷỉ]\s+lệ\s+)?)(?P<x>{s})\s*%",
-        "n_pt_N": rf"{_TRUOC}(?P<n>{d})(?:{_TU}){{0,7}}?\s*\(\s*(?P<x>{s})\s*%\s*\)\s+{_TREN}\s+(?P<N>{d})(?!{_DON_VI})"
-                  rf"(?={_SAU_MAU}|\s*[.,;)\]]|\s*$)",
+        "n_pt_N": rf"{_TRUOC}(?P<n>{d})(?:{_TU}){{0,7}}?\s*[(\[]\s*(?P<x>{s})\s*%\s*[)\]]\s+{_TREN}\s+(?P<N>{d})"
+                  rf"(?!{_DON_VI})(?={_SAU_MAU}|\s*[.,;)\]]|\s*$)",
+        # không kèm phần trăm: «169/3066», «122 of 1,657 users»; viết bằng chữ thì sau mẫu số phải là người
+        "n_N_tran": rf"{_TRUOC}(?P<n>{d})(?:\s*/\s*(?P<N>{d})(?!\s*/)(?!{_DON_VI})"
+                    rf"(?={_SAU_MAU}|\s*[(\[,;.:)\]|]|\s*$)|(?!{_DON_VI})(?:{_TU}){{0,7}}?\s+{_TREN}\s+(?P<N2>{d})"
+                    rf"(?!{_DON_VI}){_SAU_MAU})",
         "pt_n_N": rf"{_TRUOC}(?P<x>{s})\s*%(?!\s*-?\s*(?:KTC|CI|CrI)\b)(?:(?:{_TU}){{0,7}}?\s*[(\[]|\s*[;,])\s*"
                   rf"(?:n\s*=\s*)?(?P<n>{d}){_TOI_MAU}(?P<N>{d})(?!{_DON_VI})",
-        "n": rf"{_TRUOC}(?P<n>{d})(?P<ng>{_SAU_MAU}(?:\s+{_TREN}\s+\d+\s+{_THOI_GIAN})?)?\s*\(\s*{_DAN_PT}"
-             rf"(?P<x>{s})\s*(?P<pt>%)?\s*\)",
-        "pt_n": rf"{_TRUOC}(?P<x>{s})\s*%(?!\s*-?\s*(?:KTC|CI|CrI)\b)(?:{_TU}){{0,7}}?\s*\(\s*"
+        "n": rf"{_TRUOC}(?P<n>{d})(?P<ng>{_SAU_MAU}(?:\s+{_TREN}\s+\d+\s+{_THOI_GIAN})?)?\s*[(\[]\s*{_DAN_PT}"
+             rf"(?P<x>{s})\s*(?P<pt>%)?\s*[)\]]",
+        "pt_n": rf"{_TRUOC}(?P<x>{s})\s*%(?!\s*-?\s*(?:KTC|CI|CrI)\b)(?:{_TU}){{0,7}}?\s*[(\[]\s*"
                 rf"(?:n\s*=\s*(?P<n>{d})|(?P<n2>{d})\s+{_NGUOI})",
         "sd": rf"{_TRUOC}(?P<e>{s})(?:\s*%|\s+[^\W\d]+)?\s*(?:(?:±|\+/-)\s*|[(;,]\s*{_NHAN_SD}\s*[:=]?\s*)(?P<a>{s})",
         "p": r"(?<![\w.])p(?:\s*[-–]?\s*values?)?(?:\s+(?:for\s+)?(?:tương\s+tác|xu\s+hướng|hiệu\s+chỉnh|interaction|"
@@ -705,6 +719,14 @@ class _Nhat:
             if not self._ban(x.start(), x.end()) and not _LA_PHAN_SO.search(t[max(a, x.start("n") - 30):x.start("n")]) \
                     and not _THANG_NAM.match(t, x.start("n")):
                 self.them(DEM[0], (x["n"], x["N"], x["x"]), x.start(), x.end(), (a, b))
+        for x in m["n_N_tran"].finditer(t, a, b):
+            mau = x["N"] or x["N2"]
+            n, N = (int(doc_so(y, self.nn)[0]) for y in (x["n"], mau))
+            if self._ban(x.start(), x.end()) or self._la_nhan(x.start(), a) or _THANG_NAM.match(t, x.start("n")) \
+                    or _LA_PHAN_SO.search(t[max(a, x.start("n") - 30):x.start("n")]) \
+                    or n > N or N <= 10 or (n == 1 and x["N2"]) or 1900 <= n <= N <= 2100:
+                continue  # «140/90», «2/3 số người», «cứ 1 trong 30 người», «2025/2026»: không phải số ca trên mẫu số
+            self.them(DEM[2], (x["n"], mau, f"{100 * n / N:.1f}"), x.start(), x.end(), (a, b))
         for x in m["tron"].finditer(t, a, b):
             if self._ban(x.start(), x.end()) or self._la_nhan(x.start(), a):
                 continue
@@ -744,14 +766,18 @@ class _Nhat:
                 o.append((dau, i))
                 dau = i + 1
         t, m = self.t, self.m
-        for k, (x, y) in enumerate(o[:-1]):
-            e, kh = m["o_so"].match(t[x:y]), m["o_khoang"].match(t[o[k + 1][0]:o[k + 1][1]])
+        for k in range(1, len(o)):
+            kh, i = m["o_khoang"].match(t[o[k][0]:o[k][1]]), k - 1
+            while kh and 0 < i < len(tieu_de) and _COT_PHU.fullmatch(tieu_de[i]) \
+                    and m["o_so"].match(t[o[i][0]:o[i][1]]):
+                i -= 1  # qua các cột phụ để tới cột ước lượng
+            e = m["o_so"].match(t[o[i][0]:o[i][1]]) if kh else None
             if not (e and kh):
                 continue
-            q = m["o_p"].match(t[o[k + 2][0]:o[k + 2][1]]) if k + 2 < len(o) else None
-            if q and k + 2 < len(tieu_de) and not re.match(r"\W*p(?:\W|$)", tieu_de[k + 2], re.I):
+            q = m["o_p"].match(t[o[k + 1][0]:o[k + 1][1]]) if k + 1 < len(o) else None
+            if q and k + 1 < len(tieu_de) and not re.match(r"\W*p(?:\W|$)", tieu_de[k + 1], re.I):
                 q = None
-            self.them("ước lượng và khoảng tin cậy", (e["e"], kh["a"], kh["b"]), x, o[k + 2][1] if q else o[k + 1][1],
+            self.them("ước lượng và khoảng tin cậy", (e["e"], kh["a"], kh["b"]), o[i][0], o[k + 1][1] if q else o[k][1],
                       (a, b), (q["dau"] or "=") if q else "", q["p"] if q else "")
         for x, y in o:
             if not self._ban(x, y):
@@ -824,9 +850,10 @@ _CHON_THEO_P = re.compile(
     rf"(?:{_P_NHO_ANH}|most\s+(?:statistically\s+)?significant)[^.\n;]{{0,60}}?{_CHON_ANH}", re.I)
 _KHONG_CHON = re.compile(r"\b(?:không|chưa|tránh|cấm|thay\s+vì|not|never|without|rather\s+than|avoid\w*)\b", re.I)
 #: «làm tăng nguy cơ» là câu nhân quả; «nguy cơ tăng», «liên quan với nguy cơ cao hơn», «an increased risk» thì không
-_NGUY_CO_ANH = r"(?:[\w'’-]+\s+){0,3}?(?:risks?|odds|rates?|incidence|mortality)\b"
+_NGUY_CO_ANH = (r"(?:[\w'’-]+\s+){0,3}?(?:risks?|odds|hazards?|rates?|incidence|mortality)\b"
+                r"(?!\s+(?:ratios?|differences?|scores?|estimates?)\b)")
 _LAM_TANG = re.compile(
-    r"\blàm\s+(?:tăng|giảm)\s+(?:[^\s.;,]+\s+){0,2}(?:nguy\s+cơ|t[ỷỉ]\s+lệ|tử\s+vong)|"
+    r"\blàm\s+(?:tăng|giảm)\s+(?!(?:t[ỷỉ]|hiệu)\s+số\b)(?:[^\s.;,]+\s+){0,2}(?:nguy\s+cơ|t[ỷỉ]\s+lệ|tử\s+vong)|"
     rf"\b(?:increases|reduces|decreases|raises|lowers)\s+{_NGUY_CO_ANH}|"
     rf"\b(?:increased|reduced|decreased|raised|lowered)\s+(?:the|their)\s+{_NGUY_CO_ANH}|"
     r"\bcaus(?:es|ed)\s+(?!of\b|by\b)|\b(?:is|was|are|were)\s+(?:a|the)\s+cause\s+of\b", re.I)
@@ -881,7 +908,8 @@ def _khop(c: Cum, kho: KhoSo) -> Optional[Tuple[bool, str]]:
     for nn in _hai_cach_doc(c.nn):
         so = [doc_so(x, nn) for x in c.chu]
         if c.loai in DEM:
-            if kho.co_dem(int(so[0][0]), int(so[1][0]) if len(so) == 3 else None, *so[-1]):
+            if kho.co_dem(int(so[0][0]), int(so[1][0]) if len(so) == 3 else None, *so[-1]) \
+                    or (c.loai == DEM[2] and so[1][0] in _MAU_TRON and not kho.co_so_dem(int(so[1][0]))):
                 return None
             continue
         giam = bool(_CHIEU_GIAM.search(c.cau))
@@ -890,6 +918,8 @@ def _khop(c: Cum, kho: KhoSo) -> Optional[Tuple[bool, str]]:
             bg = kho.tim(ba, giam, "lệch chuẩn" not in c.loai) if _dung_thu_tu(ba) else set()
             if bg and (not c.p or kho.dung_p(bg, c.dau_p, c.p)):
                 return None
+            if not bg and "|" in c.goc and (cung := kho.tim(ba, giam)):  # cột phụ mà máy chưa biết tên
+                return False, f"số đứng trước khoảng không nằm trong khoảng, xem lại tên cột: {kho.bg[min(cung)].chu}"
             if bg:
                 co_p = [i for i in bg if kho.bg[i].p]
                 return bool(co_p), (f"p {c.dau_p} {c.p} không phải p của dòng kết quả này" if co_p else

@@ -312,6 +312,94 @@
    "cu": "f\"{truoc} người ở bước trước, {sau} người ở bước sau\", suy=True))",
    "moi": "f\"{truoc} người ở bước trước, {sau} người ở bước sau\", suy=False))",
    "test": "tests/test_g7_khop_so_ket_qua_20261229.py::test_so_nguoi_khong_con_o_buoc_sau_cua_so_tuyen_chon"
+  },
+  {
+   "ma": "KSO-NN-TRAN",
+   "chot": "[so số bản thảo với G6 29/12] «122 of 1,657 users» không kèm phần trăm thì không được xét",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "for x in m[\"n_N_tran\"].finditer(t, a, b):",
+   "moi": "for x in m[\"n_N_tran\"].finditer(t, a, a):",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-NN-TU-NHIEN",
+   "chot": "[so số bản thảo với G6 29/12] «13 trong 100 người» là cách nói phần trăm mà bị báo oan",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "or (c.loai == DEM[2] and so[1][0] in _MAU_TRON and not kho.co_so_dem(int(so[1][0]))):",
+   "moi": "or False:",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-NN-TRAM-NGUOI",
+   "chot": "[so số bản thảo với G6 29/12] nghiên cứu có đúng 100 người mà số ca trên 100 không được xét",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "or (c.loai == DEM[2] and so[1][0] in _MAU_TRON and not kho.co_so_dem(int(so[1][0]))):",
+   "moi": "or (c.loai == DEM[2] and so[1][0] in _MAU_TRON):",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-NN-DANH-TU",
+   "chot": "[so số bản thảo với G6 29/12] «12 trong 24 cụm» không phải số người mà bị xét",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "                    rf\"(?!{_DON_VI}){_SAU_MAU})\",",
+   "moi": "                    rf\"(?!{_DON_VI}))\",",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-NN-PHAN-SO",
+   "chot": "[so số bản thảo với G6 29/12] «2/3 số người bệnh» bị coi là số ca trên mẫu số",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "or n > N or N <= 10 or",
+   "moi": "or n > N or",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-NGOAC-VUONG",
+   "chot": "[so số bản thảo với G6 29/12] phần trăm trong ngoặc vuông «1,368 men [29.0%]» không được xét",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "{_THOI_GIAN})?)?\\s*[(\\[]\\s*{_DAN_PT}\"",
+   "moi": "{_THOI_GIAN})?)?\\s*[(]\\s*{_DAN_PT}\"",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-COT-PHU",
+   "chot": "[so số bản thảo với G6 29/12] cột độ lệch chuẩn, bậc tự do bị ghép với khoảng tin cậy",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "                i -= 1  # qua các cột phụ",
+   "moi": "                break  # qua các cột phụ",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-COT-LA",
+   "chot": "[so số bản thảo với G6 29/12] cột phụ máy chưa biết tên làm cổng dừng thay vì chuyển người rà",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "return False, f\"số đứng trước khoảng",
+   "moi": "return True, f\"số đứng trước khoảng",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-NQ-HAZARD",
+   "chot": "[so số bản thảo với G6 29/12] «increased the hazard» không bị coi là câu nhân quả",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "(?:risks?|odds|hazards?|rates?",
+   "moi": "(?:risks?|odds|rates?",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-NQ-TY-SO",
+   "chot": "[so số bản thảo với G6 29/12] «hiệu chỉnh làm giảm tỷ số nguy cơ» bị báo oan là câu nhân quả",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "(?!(?:t[ỷỉ]|hiệu)\\s+số\\b)",
+   "moi": "(?!zzz)",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-NQ-RATIO",
+   "chot": "[so số bản thảo với G6 29/12] «lowered the hazard ratio» bị báo oan là câu nhân quả",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "(?!\\s+(?:ratios?|differences?|scores?|estimates?)\\b)",
+   "moi": "(?!zzz)",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
   }
  ]
 }

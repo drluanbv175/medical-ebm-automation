@@ -260,6 +260,14 @@ def _ket(KS, kho, cau: str, nn: str = "vi", muc: str = "") -> str:
     ("vi", "| Tuổi | 72 [66–76] |", "| Tuổi | 78 [66–76] |"),
     ("en", "median age 72 years (IQR 66 to 76)", "median age 74 years (IQR 66 to 76)"),
     ("vi", "BMI 23,4 ± 3,1", "BMI 24,3 ± 3,1"),
+    # số ca trên mẫu số không kèm phần trăm; ngoặc vuông
+    ("vi", "gãy xương ở nhóm PPI: 198/1490 (nguy cơ tích luỹ)", "gãy xương ở nhóm PPI: 189/1490 (nguy cơ tích luỹ)"),
+    ("vi", "198 trong 1490 người dùng PPI bị gãy xương", "189 trong 1490 người dùng PPI bị gãy xương"),
+    ("vi", "| Gãy xương | 198/1490 |", "| Gãy xương | 198/1409 |"),
+    ("en", "fracture in 198 of the 1,490 long-term users", "fracture in 189 of the 1,490 long-term users"),
+    ("en", "(198 users [13.3%] had a fracture)", "(189 users [13.3%] had a fracture)"),
+    ("en", "198 [13.3%] of 1,490 users", "198 [13.3%] of 1,940 users"),
+    ("en", "13.3% [n = 198]", "13.3% [n = 189]"),
     # số người của sổ tuyển chọn
     ("vi", "1301/6058 (21,5%) hồ sơ bị loại", "1031/6058 (17,0%) hồ sơ bị loại"),
 ])
@@ -392,9 +400,44 @@ def test_nguy_co_tich_luy_chi_nhan_dung_nhom(KS, kho):
     "Thu thập từ 01/2020 đến 12/2025.", "Ngưỡng p < 0,05 được coi là có ý nghĩa.", "Xem Bảng 2 (12,5%).",
     "Gộp 15 (79.845) nghiên cứu (người).", "Ô chờ [CẦN 98/1490 (6,6%)] chưa điền.", "Huyết áp từ 140/90 (48,3%).",
     "Đạt 22/27 mục của bảng kiểm (81,5%).", "Đồng thuận 81,5% (22/27 mục).", "Khám từ 01/2020 (12,5%).",
+    "Khoảng 2/3 số người bệnh.", "Cứ 1 trong 35 người dùng thuốc.", "Thị lực 20/40.", "Năm học 2025/2026.",
+    "Huyết áp tâm thu/tâm trương lần lượt là 142/88.", "Từ ngày 01/05/2026 đến ngày 30/11/2026.",
+    "Tuần 12/24 của thử nghiệm.", "Có 12 trong 24 cụm được phân bổ.", "Đo 3 lần trong 12 tháng.",
 ])
 def test_so_khong_phai_ket_qua_khong_bi_bao_oan(KS, kho, cau):
     assert _ket(KS, kho, cau) == "không có cụm"
+
+
+def test_tan_suat_tu_nhien_khong_phai_so_nguoi_cua_nghien_cuu(KS, kho):
+    """«13 trong 100 người» là cách nói phần trăm; nghiên cứu có đúng 100 người thì vẫn xét."""
+    assert _ket(KS, kho, "Cứ 13 trong 100 người dùng PPI bị gãy xương.") == "khớp"
+    kho_100 = KS.KhoSo([KS.BanGhi((100.0, 12.0), (100, 12), (), (), "G6.json", "n 100, ca 12")])
+    assert _ket(KS, kho_100, "Có 13 trong 100 người dùng PPI bị gãy xương.") == "lệch"
+
+
+#: đo lặp lại và chuỗi thời gian: cột phụ đứng giữa ước lượng và khoảng tin cậy của nó
+DO_LAP = {"trung_binh": {"thoi_diem": 0.0, "n": 185, "tb": 150.9459, "sd": 20.8649, "ci_95": [147.9194, 153.9725]},
+          "do_doc": {"uoc": -1.2186, "se": 0.3486, "df": 1033.66, "ci_95": [-1.9026, -0.5346], "p": 0.0005}}
+
+
+TB = "| Nhóm | n | Trung bình | SD | 95% CI |\n|---|---|---|---|---|\n| Chứng | 185 | "
+HS = "| Hệ số | Ước lượng | Sai số chuẩn | Bậc tự do | 95% CI | p |\n|---|---|---|---|---|---|\n| Độ dốc | "
+
+
+@pytest.mark.parametrize("bang, can", [
+    (TB + "150,95 | 20,86 | 147,92–153,97 |", "khớp"),
+    (TB + "105,95 | 20,86 | 147,92–153,97 |", "lệch"),
+    (HS + "-1,22 | 0,35 | 1033,7 | -1,90–-0,53 | 0,0005 |", "khớp"),
+    (HS + "-2,22 | 0,35 | 1033,7 | -1,90–-0,53 | 0,0005 |", "lệch"),
+    (HS + "-1,22 | 0,35 | 1033,7 | -1,90–-0,53 | 0,05 |", "lệch"),
+    # tên cột máy chưa biết: ba số cùng một dòng kết quả mà số đứng trước nằm ngoài khoảng ⇒ người rà, cổng không dừng
+    ("| Hệ số | Ước lượng | Phương sai gộp | 95% CI |\n|---|---|---|---|\n| Độ dốc | -1,22 | 0,35 | -1,90–-0,53 |",
+     "rà"),
+])
+def test_cot_phu_khong_bi_ghep_voi_khoang_tin_cay(KS, bang, can):
+    ra = []
+    KS._tach_ban_ghi(DO_LAP, "G6.json", ra)
+    assert _ket(KS, KS.KhoSo(ra), bang) == can
 
 
 @pytest.mark.parametrize("cau, can", [
@@ -469,6 +512,9 @@ def test_cau_chon_ket_qua_theo_p(KS, cau, bi_bao):
     ("Dùng PPI không làm tăng nguy cơ gãy xương.", True),              # vẫn là lời khẳng định về tác động
     ("Tập luyện làm giảm đáng kể nguy cơ té ngã.", True),
     ("Long-term use increases the risk of fracture.", True),
+    ("Long-term use increased the hazard of fracture.", True),
+    ("Adjustment for age lowered the hazard ratio.", False),
+    ("Hiệu chỉnh theo tuổi làm giảm tỷ số nguy cơ còn 1,33.", False),  # ước lượng đổi, không phải tác động
     ("Nguy cơ gãy xương tăng ở người dùng PPI.", False),
     ("Dùng PPI liên quan với nguy cơ gãy xương cao hơn.", False),
     ("Chưa thể kết luận dùng PPI làm tăng nguy cơ gãy xương.", False),
