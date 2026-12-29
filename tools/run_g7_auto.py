@@ -6210,11 +6210,34 @@ def _khoi_mi_g6(tt: dict, tien_to_tieu_de: str = "", tien_to: str = "G6") -> lis
     if mi.get("error"):
         return [f"Gán đa trị (MI): [CẦN THỐNG KÊ VIÊN — G6 báo lỗi: {_trong_o(mi['error'])}]  "]
     return ([f"Gán đa trị (G6): m = {_so_g6(mi.get('n_imputations'))}; {_so_g6(mi.get('n_missing_rows'))}/"
-             f"{_so_g6(mi.get('n_total'))} hàng có dữ liệu thiếu được gán {N}  ", ""] + _dong_mi_cox_g7(tt, mi)
+             f"{_so_g6(mi.get('n_total'))} hàng có dữ liệu thiếu được gán {N}  ", ""] + _dong_cach_gan_g7(mi)
+            + _dong_mi_cox_g7(tt, mi)
             + _dong_dich_mnar_g7(mi.get("dich_mnar"))
             + _bang_mo_hinh_g6(f"{tien_to_tieu_de}Gán đa trị (G6, `{tien_to}_table5_multiple_imputation.txt`)", mi,
                                chua_hieu_chinh=_khong_hiep_bien_g6(tt))
             + _bang_pr_tho_mi_g7(mi) + _ghi_chu_hang_nhom_g6(tt, mi))
+
+
+def _dong_cach_gan_g7(mi: dict) -> list[str]:
+    """Cách gán ĐÃ CHẠY khi SAP định gán theo loại biến (29/12/2026): mỗi biến gán bằng mô hình nào, bao nhiêu lần phải
+    dùng dữ liệu tăng cường. Tên biến đứng trong ngoặc: bản nộp thay mã cột bằng nhãn, nhãn mở đầu bằng động từ («dùng
+    corticoid…») mà không có ngoặc thì dính vào câu. Phần mềm gán chỉ nói một lần, ở câu phần mềm của phần Phương pháp
+    (`_phan_mem_gan_g7`). Lượt gán mọi biến bằng so khớp (mặc định) không có khoá này ⇒ không thêm câu."""
+    cach = mi.get("cach_gan_tung_bien")
+    if not isinstance(cach, dict) or not cach:
+        return []
+    import gan_theo_loai_bien as GTL  # noqa: PLC0415
+
+    loai = {GTL.LOGISTIC: "biến hai mức", GTL.DA_DANH: "biến định danh từ ba mức", GTL.SO_KHOP: "biến còn lại"}
+    ve = [f"{loai[k]} ({_ds_bien(cot)}) bằng {ten}" for k, ten in GTL.TEN_CACH.items()
+          if (cot := [c for c, v in cach.items() if v == k])]
+    dong = [f"Giá trị thiếu được gán theo loại biến: {'; '.join(ve)} {NHAN_DOI_CHIEU_G6}  "]
+    if tang := {c: n for c, n in (mi.get("tang_cuong") or {}).items() if n}:
+        tong = f"/{_so_g6(mi['tong_lan_gan'])}" if mi.get("tong_lan_gan") else ""
+        dong.append("Khi một mức hoặc một ô có quá ít người, mô hình gán được khớp trên dữ liệu tăng cường: "
+                    + "; ".join(f"`{_mot_dong(c, 80)}` {_so_g6(n)}{tong} lần gán" for c, n in tang.items())
+                    + f" {NHAN_DOI_CHIEU_G6}  ")
+    return [*dong, ""]
 
 
 def _dong_mi_cox_g7(tt: dict, mi: dict) -> list[str]:
@@ -7275,6 +7298,7 @@ def _khoi_bs_thu_tu(b: dict, tt: dict, gate: str) -> list[str]:
         elif isinstance(mi, dict):
             ra += _td_bs(f"Gán đa trị {_so_g6(mi.get('so_lan_gan'))} lần — OR của {dv}; n = {_so_g6(mi.get('n'))}, trong đó "
                          f"{_so_g6(mi.get('so_dong_co_thieu'))} người có ô được gán") + _bang_md(cot, _hang_ul_bs(mi.get("x") or {}))
+            ra += _dong_cach_gan_g7(mi)
             if mi.get("loai_thieu_ma_cum"):
                 ra += [f"Mô hình gán đa trị loại {_so_g6(mi['loai_thieu_ma_cum'])} người thiếu mã cụm {N}  ", ""]
         br = b.get("brant")
@@ -9561,12 +9585,30 @@ def bo_kiem_cheo_du_kien(cau: Any) -> str:
     return "; ".join(v for v in ve if v and not G7Q._KHAI_KIEM_CHEO.search(v))
 
 
+def _phan_mem_gan_g7(out_dir: Path, phan_tich: Any) -> str:
+    """Vế gán đa trị của câu phần mềm (29/12/2026): SAP định gán theo loại biến thì lượt gán chính chạy bằng gói mice
+    của R. Đọc tóm tắt của mọi phân tích đã chạy trong chỉ mục, vì phép gán có khi chỉ nằm ở phân tích phụ. Không có ⇒
+    chuỗi rỗng."""
+    for x in phan_tich if isinstance(phan_tich, list) else []:
+        gate = str(x.get("gate") or "") if isinstance(x, dict) and x.get("trang_thai") == "DA_CHAY" else ""
+        if not _GATE_PHAN_TICH_G6.fullmatch(gate):
+            continue
+        mi = _doc_json_g7(out_dir / f"{gate}_analysis_summary.json").get("multiple_imputation")
+        gan = (mi.get("gan_bang") if isinstance(mi, dict) else None) or {}
+        if gan.get("mice"):
+            mice, r = (_mot_dong(gan.get(k), 20) for k in ("mice", "r"))
+            return (f"; gán đa trị chạy bằng gói mice {mice} của R {r}, mỗi lần gán khớp lại mô hình trên một mẫu "
+                    "bootstrap mới")
+    return ""
+
+
 def phan_mem_da_chay_g7(out_dir: Path) -> str:
     """Phần mềm và phiên bản THỰC chạy ở G6: Python và gói thống kê từ chỉ mục SAP, R và SPSS từ lượt kiểm chéo KHỚP của
     phân tích chính (24/12/2026: bản thảo từng chép câu kế hoạch của SAP «R ≥ 4.3 … khi SAP có»). Chỉ mục chưa ghi phiên
     bản ⇒ chuỗi rỗng, giữ câu của SAP."""
     d = Path(out_dir)
-    pm = _doc_json_g7(d / TEP_SAP_KET_QUA_G6).get("phan_mem")
+    chi_muc = _doc_json_g7(d / TEP_SAP_KET_QUA_G6)
+    pm = chi_muc.get("phan_mem")
     if not (isinstance(pm, dict) and pm.get("python")):
         return ""
     tt = _doc_json_g7(d / "G6_analysis_summary.json")
@@ -9582,7 +9624,7 @@ def phan_mem_da_chay_g7(out_dir: Path) -> str:
         if (cheo.get(khoa) or {}).get("trang_thai") == "KHOP" and ban:
             ten.append(f"{'R' if khoa == 'r' else 'IBM SPSS Statistics'} {ban[0]}")
     return (f"Python {pm['python']}" + (f" ({goi})" if goi else "")
-            + (f"; {thiet_lap}" if thiet_lap else "")
+            + (f"; {thiet_lap}" if thiet_lap else "") + _phan_mem_gan_g7(d, chi_muc.get("phan_tich"))
             + (f"; ước lượng của phân tích chính được tính lại độc lập bằng {' và '.join(ten)} và cho kết quả khớp" if ten else ""))
 
 

@@ -763,6 +763,21 @@
     "tong:kiem_chung": "phép thử từng họ mô hình trên dữ liệu giả có đáp án biết trước"
    }
   },
+  "gan_theo_loai_bien.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "gán dữ liệu thiếu theo loại biến khi SAP §6 định: hồi quy logistic cho biến hai mức, hồi quy logistic đa danh cho biến định danh từ ba mức, dữ liệu tăng cường khi một mức quá ít người; là lượt Python gán lại để so với lượt chính chạy bằng gói mice của R",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": ["thiet-ke-nghien-cuu"],
+   "chot_kiem": ["tools/chay_sap_g6.py", "tools/cau_noi_r.py", "tests/test_gan_theo_loai_bien_20261229.py", "tests/test_gan_theo_loai_bien_r_20261229.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "mô hình gán đúng loại biến và rút lại tham số ở mỗi lần gán; độ phủ của khoảng tin cậy kiểm bằng mô phỏng (White, Royston & Wood 2011, PMID 21225900)",
+    "nt:tai_lap": "hạt giống cố định, script R của lượt gán lưu cạnh kết quả và chạy lại ra đúng từng số",
+    "tong:kiem_chung": "hai cài đặt độc lập, so từng hệ số theo sai số Monte Carlo; đặc tả không khai thì mọi số giữ nguyên"
+   }
+  },
   "de_xuat_g0_g1.py": {
    "pham_vi": "nghien_cuu",
    "chu": "cau-hoi-nghien-cuu",

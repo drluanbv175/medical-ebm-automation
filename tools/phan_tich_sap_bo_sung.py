@@ -78,6 +78,7 @@ TOOLS = Path(__file__).resolve().parent
 BASE = TOOLS.parent
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
+import gan_theo_loai_bien as GTL  # noqa: E402 — cách gán dữ liệu thiếu theo loại biến
 import so_lieu_kem as SLK  # noqa: E402 — tệp số liệu đi kèm: một nơi khai khoá tệp, một luật «đúng bản đã khoá»
 
 KHOA_TEP = SLK.KHOA_TEP
@@ -123,7 +124,7 @@ LOAI: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {
                                                "don_vi", "nguong_hai_long", "gop_muc_thua", *_CHUNG_MO_HINH)),
     "thu_tu": (("outcome", "x", "covariates", "cum", "bien_the"),
                ("x_don_vi", "phan_loai", "x_phan_loai", "z", "z_don_vi", "ma_loai_z", "nguong_gop", "gop_muc_thua",
-                "bien_thua", "mi", "kiem_po", "hat_giong", *_CHUNG_MO_HINH)),
+                "bien_thua", "mi", "cach_gan", "kiem_po", "hat_giong", *_CHUNG_MO_HINH)),
     "ppo": (("outcome", "x", "covariates", "cum"), ("x_don_vi", "phan_loai", "nguong_brant", "so_lap", "hat_giong",
                                                    "bien_thua", *_CHUNG_MO_HINH)),
     "hon_hop": (("outcome", "x", "covariates", "cum"), ("x_don_vi", "phan_loai", "nguong_cum", "bien_thua",
@@ -254,6 +255,10 @@ def kiem_cau_hinh(loai: Any, ch: Any) -> List[str]:
         loi.append("cau_hinh.kiem_po: cần true/false")
     if "mi" in ch and (isinstance(ch["mi"], bool) or not isinstance(ch["mi"], int) or not 2 <= ch["mi"] <= 200):
         loi.append("cau_hinh.mi: cần số lần gán 2–200")
+    if "cach_gan" in ch and ch["cach_gan"] not in GTL.CACH_GAN:
+        loi.append(f"cau_hinh.cach_gan: phải thuộc {list(GTL.CACH_GAN)}")
+    if ch.get("cach_gan") and not ch.get("mi"):
+        loi.append("cau_hinh.cach_gan chỉ dùng kèm mi (cách gán của phép gán đa trị)")
     if loai == "dong_thuan" and ch.get("nhom_phu") is not None:
         g = ch["nhom_phu"]
         if not isinstance(g, dict) or set(g) != {"nhan", "dieu_kien_a", "bien"} or not (

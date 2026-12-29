@@ -68,6 +68,7 @@ TOOLS = Path(__file__).resolve().parent
 BASE = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
 import bien_phai_sinh as BPS  # noqa: E402
+import gan_theo_loai_bien as GTL  # noqa: E402 — gán dữ liệu thiếu theo loại biến
 import gia_dinh_mo_hinh as GD  # noqa: E402 — G6-AUTO-15: chẩn đoán giả định mô hình chính theo SAP §5
 import hop_dong_sap as HD  # noqa: E402 — hợp đồng SAP máy đọc: `kiem` đọc HỢP ĐỒNG, không dò chữ SAP
 import nhom_nhieu_muc as NM  # noqa: E402 — biến mã số nhiều mức phải khai là phân loại hay là số
@@ -153,6 +154,10 @@ THAM_SO = {
     "bien_phu_tro_phan_loai": ("--bien-phu-tro-phan-loai", "ds"),
     "n_imputations_theo_thieu": ("--n-imputations-theo-thieu", "bat_tat"),
     "dich_mnar": ("--dich-mnar", "dich_mnar"),
+    # 29/12/2026: cách gán SAP §6 định trước — theo_loai_bien (hai mức ⇒ logistic, định danh từ ba mức ⇒ đa danh, còn
+    # lại ⇒ so khớp trung bình dự đoán; lượt chính bằng mice của R, Python gán lại để so) | pmm (mọi biến so khớp, như
+    # khi không khai). `kiem` đối chiếu hai chiều với câu của SAP (kiem_cach_gan_sap)
+    "cach_gan": ("--cach-gan", "cach_gan"),
     "mau_so_toi_thieu": ("--mau-so-toi-thieu", "nguyen"),
     "mau_so_mo_ta": ("--mau-so-mo-ta", "nguyen"),
     # Bảng 1 chọn trung bình ± SD hay trung vị theo ĐỘ LỆCH khi SAP định vậy (mặc định của engine là kiểm định chuẩn)
@@ -550,6 +555,9 @@ def _kiem_gia_tri(ten: str, kieu: str, v) -> list[str]:
         if (not isinstance(v, list) or not v or len(set(v)) != len(v)
                 or any(not isinstance(x, str) or x not in GD.XU_LY_QUA_CO for x in v)):
             return [f"{ten}: cần danh sách mã không trùng thuộc {list(GD.XU_LY_QUA_CO)} (cách xử lý bộ máy chạy được)"]
+    elif kieu == "cach_gan":
+        if v not in GTL.CACH_GAN:
+            return [f"{ten}: phải thuộc {list(GTL.CACH_GAN)}"]
     elif kieu == "kieu_nhom":
         if v not in NM.KIEU_NHOM:
             return [f"{ten}: phải thuộc {list(NM.KIEU_NHOM)}"]
@@ -684,6 +692,8 @@ def _kiem_tham_so_di_cung(ts: dict) -> list[str]:
         loi.append(f"bien_phu_tro_phan_loai nêu biến không có trong bien_phu_tro_gan: {', '.join(map(str, ngoai))}")
     if ts.get("mat_theo_doi") and not ts.get("n_imputations"):
         loi.append("mat_theo_doi chỉ dùng kèm n_imputations > 0 (nói người mất theo dõi được GÁN)")
+    if ts.get("cach_gan") and not ts.get("n_imputations"):
+        loi.append("cach_gan chỉ dùng kèm n_imputations > 0 (cách gán của phép gán đa trị)")
     if ts.get("n_imputations_theo_thieu") and not ts.get("n_imputations"):
         loi.append("n_imputations_theo_thieu chỉ dùng kèm n_imputations > 0 (số bộ gán tối thiểu)")
     if isinstance(ts.get("dich_mnar"), dict):
@@ -965,6 +975,7 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None, xet_neo: bool
         loi += kiem_cach_tinh_sap(ds, hd_so)
         loi += kiem_bo_ghep_sap(ds, hd_so)
         loi += kiem_du_lieu_thieu_sap(ds, hd_so)
+        loi += kiem_cach_gan_sap(ds, hd_so)
         loi += kiem_nguong_sap(ds, hd_so)
         loi += kiem_cum_sap(ds, hd_so)
         loi += kiem_box_tidwell_sap(ds, hd_so)
@@ -2212,6 +2223,44 @@ def kiem_du_lieu_thieu_sap(ds: list, sap) -> list[str]:
                 "SAP §6 định m tăng theo tỷ lệ người thiếu dữ liệu nhưng đặc tả chưa khai n_imputations_theo_thieu"
                 if theo_thieu else "đặc tả khai n_imputations_theo_thieu mà SAP §6 không định m theo tỷ lệ thiếu")
                 + " — lệch SAP")
+    return loi
+
+
+#: SAP §6 định cách gán theo loại biến: hồi quy logistic cho biến hai mức (đủ để phân biệt với so khớp ở mọi biến)
+_GAN_THEO_LOAI_RE = re.compile(
+    r"(?:hai mức|nhị phân|hai giá trị)[^.;]{0,60}\b(?:gán|bằng|dùng)\b[^.;]{0,40}\b(?:logistic|logreg)"
+    r"|\b(?:logistic|logreg)\b[^.;]{0,30}\bcho\b[^.;]{0,30}(?:hai mức|nhị phân|hai giá trị)")
+
+
+def gan_theo_loai_sap(sap) -> bool:
+    """Câu chiến lược dữ liệu thiếu của SAP §6 có định gán theo loại biến không."""
+    import unicodedata  # noqa: PLC0415
+
+    cl = str((_noi_dung(sap).get("du_lieu_thieu") or {}).get("chien_luoc") or "")
+    cl = unicodedata.normalize("NFC", cl).casefold()
+    return any(not HD.bi_phu_dinh(cl, m.start()) for m in _GAN_THEO_LOAI_RE.finditer(cl))
+
+
+def kiem_cach_gan_sap(ds: list, sap) -> list[str]:
+    """Lỗi đặc tả ↔ cách gán dữ liệu thiếu của SAP §6 (29/12/2026), hai chiều, ở MỌI phân tích có gán đa trị: SAP định
+    gán theo loại biến mà đặc tả không khai thì bộ máy gán mọi biến bằng so khớp trung bình dự đoán, khác kế hoạch đã
+    khoá mà không dấu hiệu nào trên bảng; đặc tả khai mà SAP không định là tự chọn cách gán ngoài kế hoạch."""
+    can, loi = gan_theo_loai_sap(sap), []
+    for pt in ds:
+        ts = pt.get("tham_so") if isinstance(pt, dict) else None
+        if not isinstance(ts, dict):
+            continue
+        noi, khoa_m = ((ts.get("cau_hinh") or {}, "mi") if ts.get("loai_bo_sung") else (ts, "n_imputations"))
+        if not isinstance(noi, dict) or not _la_so_duong(noi.get(khoa_m)):
+            continue
+        khai = noi.get("cach_gan") == GTL.THEO_LOAI_BIEN
+        if can and not khai:
+            loi.append(f"{pt.get('id')}: SAP §6 định gán dữ liệu thiếu theo loại biến (logistic cho biến hai mức) "
+                       f"nhưng đặc tả chưa khai cach_gan = {GTL.THEO_LOAI_BIEN} — lượt chạy sẽ gán mọi biến bằng so "
+                       "khớp trung bình dự đoán, lệch SAP")
+        elif khai and not can:
+            loi.append(f"{pt.get('id')}: đặc tả khai cach_gan = {GTL.THEO_LOAI_BIEN} mà SAP §6 không định gán theo "
+                       "loại biến — lệch SAP")
     return loi
 
 
