@@ -158,3 +158,14 @@ def test_bang_cho_nguoi_doc_neu_cau_cu_va_cho_lech():
     x = next(c for c in so["cau"] if c["loai"] == "da_sua")
     chu = DC.bang(so)
     assert x["cau_cu"][:40].replace("|", "\\|") in chu and "đã lệch, đã sửa" in chu and "Cần bác sĩ kiểm chứng" in chu
+
+
+def test_dong_lenh_lam_dung_viec_va_lenh_la_thi_ma_2(tmp_path):
+    """Gõ sai lệnh con phải dừng ở mã 2, không lặng lẽ thành lượt kiểm xanh."""
+    khung, bang = tmp_path / "khung.json", tmp_path / "bang.md"
+    assert DC.main(["khung", str(khung)]) == 0 and DC.main(["bang", str(bang)]) == 0
+    assert json.loads(khung.read_text(encoding="utf-8")) == {"cau": [], "muc": []}
+    assert bang.read_text(encoding="utf-8").startswith("# Đối chiếu câu quy định")
+    with pytest.raises(SystemExit) as dung:
+        DC.main(["la"])
+    assert dung.value.code == 2
