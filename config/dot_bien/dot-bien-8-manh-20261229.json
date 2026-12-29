@@ -1,0 +1,13 @@
+{
+ "ghi_chu": "Mảnh của PR thêm mảnh CI thứ 8 (29/12/2026): sổ 9582 mã làm mảnh nặng nhất dự báo 36,1 phút > 60 % trần 60 phút với 7 mảnh; ma trận workflow dot-bien 1…8 liên tiếp, trần 60 phút giữ nguyên; lùi về 7 mảnh phải làm test ma trận đỏ.",
+ "dot_bien": [
+  {
+   "ma": "DB-8-MANH-MA-TRAN",
+   "chot": "[CI] workflow dot-bien chạy đủ 8 mảnh (sổ 9582 mã, 29/12)",
+   "tep": ".github/workflows/dot-bien-dinh-ky.yml",
+   "cu": "        manh: [1, 2, 3, 4, 5, 6, 7, 8]\n",
+   "moi": "        manh: [1, 2, 3, 4, 5, 6, 7]\n",
+   "test": "tests/test_chia_manh_dot_bien_20261207.py"
+  }
+ ]
+}
