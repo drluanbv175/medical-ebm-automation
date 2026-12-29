@@ -1,0 +1,20 @@
+{
+ "ma": "TD-20261229-v3-46",
+ "phien_ban": 3,
+ "luc": "2026-12-29T14:28:23Z",
+ "ly_do": "Mục đột biến WMD-KY-LE-TRANG khớp hai chỗ sau khi bộ sinh hồ sơ Hội đồng có thêm một đoạn cùng dòng; thêm dòng kế tiếp vào mẫu tìm để mục lại canh đúng khối ký",
+ "tep": [
+  "config/dot_bien/word-mo-duoc-20261222.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "2bf4b3c75817bcd83c5fcc735f55fdcfaa9fec5e"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
