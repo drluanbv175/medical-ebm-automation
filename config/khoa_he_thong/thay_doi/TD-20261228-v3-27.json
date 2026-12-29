@@ -1,0 +1,35 @@
+{
+ "ma": "TD-20261228-v3-27",
+ "phien_ban": 3,
+ "luc": "2026-12-28T23:59:10Z",
+ "ly_do": "Câu quy định trong mẫu từng đổi chữ mà không ai đối chiếu lại với chuẩn. Thêm sổ đối chiếu 463 câu và 350 mục bảng kiểm, mỗi dòng ghi chuẩn, vị trí, kết luận và mã băm gắn với đúng câu ấy; câu đổi chữ, câu mới chưa đối chiếu hoặc kết luận bị sửa tay thì phép kiểm đỏ. Kèm bài kiểm, đột biến và giờ của chúng",
+ "tep": [
+  "tools/doi_chieu_cau_quy_dinh.py",
+  "config/doi_chieu_cau_quy_dinh.json",
+  "config/phan_cong_cong_cu.json",
+  "tests/test_doi_chieu_cau_quy_dinh_20261229.py",
+  "config/dot_bien/may-soan-cau-quy-dinh-20261229.json",
+  "config/dot_bien/bai-dinh-tinh-gop-chan-doan-20261224.json",
+  "config/dot_bien/co-mau-hai-nhom-lech-20261226.json",
+  "config/dot_bien_thoi_gian.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "e1378cf785ec7b2c099361a697ff49979aee8f99"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "c44543bacac19094fd993c8461707cc954c739a2"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "6410cd776bf6cba8a611544f2a6dc85ac874c9ec"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

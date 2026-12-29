@@ -99,8 +99,10 @@ _DE_CUONG_THEO_THIET_KE = {
         "qda_software": "Mã tay theo codebook trên bảng tính"}},
 }
 # PMID mà đề cương G10 của thiết kế trích do HỆ chèn (chuẩn đề cương / công thức cỡ mẫu G3) — gói phát hành phải có A12
-# phủ, như PI chạy check_citations.py trên MỌI PMID của gói cuối.
-_PMID_HE_THONG = {"rct": PMID_SPIRIT_2025, "sr_ma": ("25554246",), "diagnostic": ("7063747",)}
+# phủ, như PI chạy check_citations.py trên MỌI PMID của gói cuối. Định tính (29/12/2026): G3 ghi số cuộc phỏng vấn đạt
+# bão hoà theo Hennink 2022.
+_PMID_HE_THONG = {"rct": PMID_SPIRIT_2025, "sr_ma": ("25554246",), "diagnostic": ("7063747",),
+                  "qualitative": ("34785096",)}
 # Khoá mà G1 của chuỗi đã chốt — đề cương phải lấy từ G1, PI KHÔNG khai lại ở cấp cao (CHUNG-F).
 _KHOA_G1_DA_CHOT = ("objectives", "population", "inclusion_criteria", "exclusion_criteria", "recruitment_plan",
                     "setting", "study_period")

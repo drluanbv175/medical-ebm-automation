@@ -170,7 +170,7 @@ def test_ngoac_chi_nhac_lai_ten_nguon_con_so(vao, ra):
 
 # ───────────────────────────── 4. Số mục của bảng kiểm ─────────────────────────────
 @pytest.mark.parametrize("vao, ra", [
-    ("*Lý do chọn thiết kế giai thừa (CONSORT giai thừa 2023 mục 3a):* Hai thuốc.",
+    ("*Lý do chọn thiết kế giai thừa (CONSORT giai thừa 2023 mục 2a):* Hai thuốc.",
      "*Lý do chọn thiết kế giai thừa:* Hai thuốc."),
     ("*Ngẫu nhiên hoá vào bốn nhóm (mục 8–10):* Một lần.", "*Ngẫu nhiên hoá vào bốn nhóm:* Một lần."),
     ("**Dữ liệu thường quy (RECORD 2015):**", "**Dữ liệu thường quy:**"),

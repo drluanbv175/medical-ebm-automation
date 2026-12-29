@@ -5,7 +5,7 @@ run_g2_auto.py — TỰ ĐỘNG HÓA CỔNG G2: Đạo đức & Đăng ký nghi�
   1. Đơn xin phê duyệt IRB
   2. Tóm tắt đề cương cho Hội đồng (lay summary 1 trang)
   3. Bảng rủi ro–lợi ích (phân loại nguy cơ tự động)
-  4. Phiếu Đồng thuận Tham gia (ICF tiếng Việt — 7 mục Helsinki đầy đủ)
+  4. Phiếu Đồng thuận Tham gia (ICF tiếng Việt — 7 mục của mẫu, nội dung theo Helsinki §26)
   5. ICF tiếng Anh (dịch trung thành)
   6. Kế hoạch Quản lý Dữ liệu (DMP — Luật 91/2025/QH15 + NĐ 356/2025)
   7. Checklist nộp Hội đồng Đạo đức (TT43/2024/TT-BYT)
@@ -175,7 +175,7 @@ RISK_PROFILES = {
     },
     "cohort": {
         "risk_level": "TỐI THIỂU",
-        "irb_route": "EXPEDITED REVIEW (Rút gọn — nếu chỉ quan sát + lấy mẫu tối thiểu)",
+        "irb_route": "EXPEDITED REVIEW (Rút gọn — chỉ khi nguy cơ tối thiểu, Thông tư 43/2024/TT-BYT Điều 16 khoản 6)",
         # SỬA 2026-07-17 (phát hiện khi chạy demo thật cho đề tài hài lòng bệnh
         # nhân C1a BVQY175 — cắt ngang TIẾN CỨU tuyển người tham gia mới): dòng
         # cũ "KHUYẾN KHÍCH... không bắt buộc với quan sát thuần túy" SAI với
@@ -236,7 +236,7 @@ RISK_PROFILES = {
     },
     "cross_sectional": {
         "risk_level": "TỐI THIỂU",
-        "irb_route": "EXPEDITED REVIEW (hoặc EXEMPT nếu không có PII và rủi ro tối thiểu)",
+        "irb_route": "EXPEDITED REVIEW (Rút gọn — chỉ khi nguy cơ tối thiểu, Thông tư 43/2024/TT-BYT Điều 16 khoản 6)",
         # SỬA 2026-07-17 — PHÁT HIỆN QUA CHẠY DEMO THẬT cho đề tài hài lòng
         # bệnh nhân C1a BVQY175 (cắt ngang TIẾN CỨU khảo sát bệnh nhân mới đến
         # khám, không phải hồi cứu hồ sơ có sẵn): dòng cũ "KHÔNG BẮT BUỘC" cho
@@ -286,14 +286,16 @@ RISK_PROFILES = {
     },
     "sr_ma": {
         "risk_level": "TỐI THIỂU (không tiếp xúc người tham gia)",
-        "irb_route": "EXEMPT hoặc WAIVER ICF (dữ liệu đã công bố, không có PII)",
+        "irb_route": ("Hội đồng quyết định có xét hay miễn (dữ liệu đã công bố, không có người tham gia; "
+                      "Thông tư 43/2024/TT-BYT không có hạng miễn xét duyệt)"),
         "registration": "BẮT BUỘC đăng ký PROSPERO trước tìm kiếm",
         "register_where": "PROSPERO (https://www.crd.york.ac.uk/prospero/)",
         "icf_required": False,
         "icf_waiver_eligible": True,
         "risks": [
             ("Sai lệch trong tổng hợp bằng chứng → kết luận sai", "Trung bình", "Tiềm tàng cao",
-             "Protocol PRISMA 2020 + tiền đăng ký PROSPERO; 2 screener độc lập; RoB tool phù hợp"),
+             "Đề cương theo PRISMA-P 2015, đăng ký trước ở PROSPERO; hai người sàng lọc độc lập; công cụ đánh giá "
+             "nguy cơ sai lệch phù hợp"),
         ],
         "benefits": "Tổng hợp bằng chứng cấp cao nhất; nền tảng cho guideline; tiết kiệm chi phí nghiên cứu mới",
     },
@@ -316,7 +318,7 @@ RISK_PROFILES = {
              "Khử định danh trước phân tích; bảng liên kết ID lưu riêng, khóa mật khẩu mạnh"),
             ("Mô hình dự báo sai lệch (miscalibration) nếu triển khai lâm sàng trước khi thẩm định đủ",
              "Thấp", "Tiềm tàng cao nếu áp dụng lâm sàng sớm",
-             "Internal + external validation (TRIPOD+AI) trước khi khuyến nghị dùng lâm sàng"),
+             "Kiểm định nội và kiểm định ngoại (quần thể độc lập) trước khi khuyến nghị dùng lâm sàng"),
         ],
         "benefits": "Cung cấp công cụ tiên lượng/dự báo hỗ trợ quyết định lâm sàng; không có can thiệp/thuốc thử nghiệm nên nguy cơ trực tiếp cho NTG rất thấp",
     },
@@ -2460,7 +2462,7 @@ tiêu đề — kết quả kiểm THẬT của lần chạy này nằm ở G2_Q
 
 ```
 • 8 tài liệu IRB đã soạn đầy đủ (Tài liệu 1–8)
-• ICF tiếng Việt đủ 7 mục Helsinki (MỤC 1–7)
+• ICF tiếng Việt đủ 7 mục của mẫu (nội dung theo Helsinki 2024 §26)
 • ICF tiếng Anh (dịch trung thành)
 • Bảng rủi ro–lợi ích có phân loại mức nguy cơ
 • DMP theo Luật 91/2025/QH15 (7 mục)
@@ -2577,7 +2579,7 @@ def guardrail_check_g2(artifact: str) -> dict:
     elif missing:
         errors.append(f"R6 🔴 ICF thiếu mục: {', '.join(missing)}")
     else:
-        warnings.append("R6 ✅ ICF đủ 7 mục Helsinki")
+        warnings.append("R6 ✅ ICF đủ 7 mục của mẫu (nội dung theo Helsinki §26)")
 
     # R6b — 4 mục con BẮT BUỘC (Helsinki §26, MỌI thiết kế — không giới hạn
     # RCT) mà check R6 gốc bỏ sót (SỬA 2026-07-24, vòng lặp kiểm tra-hoàn
@@ -2693,7 +2695,7 @@ def write_g2_checkpoint(study_name: str, out_dir: Path, design_code: str,
             "TL1 — Đơn xin phê duyệt IRB",
             "TL2 — Tóm tắt đề cương (lay summary)",
             "TL3 — Bảng rủi ro–lợi ích",
-            "TL4 — ICF tiếng Việt (7 mục Helsinki)",
+            "TL4 — ICF tiếng Việt (7 mục, nội dung theo Helsinki §26)",
             "TL5 — ICF tiếng Anh",
             "TL6 — DMP (Luật 91/2025/QH15)",
             "TL7 — Checklist nộp Hội đồng",
@@ -3153,7 +3155,7 @@ def main():
     print("  TL1 — Đơn xin phê duyệt IRB")
     print("  TL2 — Tóm tắt đề cương (lay summary)")
     print(f"  TL3 — Bảng rủi ro–lợi ích ({risk['risk_level']})")
-    print("  TL4 — ICF tiếng Việt (7 mục Helsinki)")
+    print("  TL4 — ICF tiếng Việt (7 mục, nội dung theo Helsinki §26)")
     print("  TL5 — ICF tiếng Anh")
     print("  TL6 — DMP (Luật 91/2025/QH15)")
     print(f"  TL7 — Checklist nộp Hội đồng ({risk['irb_route']})")

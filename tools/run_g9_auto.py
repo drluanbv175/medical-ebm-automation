@@ -122,11 +122,13 @@ def build_part1_icmje(n_authors: int, study: str) -> str:
         "",
         "> **Căn cứ:** ICMJE Recommendations for Conduct, Reporting, Editing, and Publication",
         "> of Scholarly Work in Medical Journals (updated January 2026).",
-        "> Tất cả 4 tiêu chí phải đạt ĐỦ mới là Tác giả.",
+        "> Đứng tên tác giả khi đạt đủ cả 4 tiêu chí; người đạt đủ cả 4 thì phải được đứng tên (mục II.A.2).",
         "> CRediT mô tả vai trò đóng góp nhưng không thay thế 4 tiêu chí ICMJE.",
-        "> Đóng góp chỉ đáp ứng 1-2 tiêu chí -> ghi trong Lời cảm ơn (Acknowledgment).",
-        "> ICMJE 01/2026: mọi tác giả phải có khả năng rà dữ liệu hỗ trợ kết quả;",
-        "> ít nhất một tác giả phải truy cập dữ liệu gốc và tham gia phân tích.",
+        "> Người đạt ít hơn cả 4 tiêu chí (kể cả đạt 3) không đứng tên tác giả mà được ghi ở Lời cảm ơn, nêu rõ việc",
+        "> đã làm và có văn bản đồng ý của người đó (mục II.A.3).",
+        "> Quyền xem dữ liệu (mục III.L.2): mọi tác giả nên rà được dữ liệu làm căn cứ cho kết quả; khi tác giả thuộc cơ",
+        "> sở học thuật hợp tác với người ngoài học thuật, ít nhất một tác giả thuộc cơ sở học thuật nên đã truy cập dữ",
+        "> liệu gốc và tham gia phân tích được. Hệ này đòi chặt hơn: bài nào cũng phải có ít nhất một tác giả như vậy.",
         "",
         "### Bảng Tiêu chuẩn Tác giả ICMJE",
         "",
@@ -140,12 +142,12 @@ def build_part1_icmje(n_authors: int, study: str) -> str:
          "Đóng góp đáng kể vào ÍT NHẤT MỘT trong: Xây dựng ý tưởng/thiết kế "
          "HOẶC Thu thập dữ liệu HOẶC Phân tích/giải thích dữ liệu"),
         ("TC2",
-         "Tham gia soạn thảo bản thảo HOẶC sửa chữa nội dung quan trọng về mặt trí tuệ"),
+         "Viết bản thảo HOẶC rà soát, góp ý phê bình về nội dung khoa học quan trọng"),
         ("TC3",
-         "Phê duyệt phiên bản cuối để nộp xuất bản"),
+         "Duyệt lần cuối bản sẽ được công bố"),
         ("TC4",
-         "Đồng ý chịu trách nhiệm về mọi khía cạnh của bài báo (đảm bảo điều tra "
-         "và giải quyết mọi câu hỏi về tính chính xác/trung thực của mọi phần)"),
+         "Đồng ý chịu trách nhiệm về mọi khía cạnh của công trình, bảo đảm mọi câu hỏi về tính "
+         "chính xác hoặc tính toàn vẹn của bất kỳ phần nào đều được điều tra và giải quyết"),
     ]
 
     for code, mo_ta in tieu_chi:
@@ -358,9 +360,10 @@ def build_part3_data_availability(cps: dict, study: str) -> str:
         "",
         "### Phụ lục bắt buộc nếu là thử nghiệm lâm sàng",
         "",
-        "Theo yêu cầu ICMJE, tuyên bố phải nêu: có chia sẻ hay không; dữ liệu cá thể nào",
-        "được chia sẻ và có khử định danh; tài liệu liên quan (protocol/SAP/code); thời điểm",
-        "bắt đầu; thời hạn; tiêu chí và cơ chế truy cập. Nội dung phải nhất quán với đăng ký.",
+        "Theo ICMJE mục III.L.3, tuyên bố phải nêu: có chia sẻ dữ liệu cá thể đã khử định danh (kèm từ điển",
+        "dữ liệu) hay không, «chưa quyết định» không được chấp nhận; chia sẻ dữ liệu nào; tài liệu liên quan",
+        "(đề cương, SAP…); từ khi nào, trong bao lâu; tiêu chí truy cập: cho ai, để phân tích gì, qua cơ chế nào.",
+        "Kế hoạch đổi sau khi đăng ký thì ghi vào tuyên bố này và cập nhật ở nơi đăng ký.",
         "",
         "- Dữ liệu sẽ chia sẻ: [CẦN]",
         "- Tài liệu liên quan: [CẦN]",
@@ -440,6 +443,22 @@ def build_part4_ai_disclosure(cps: dict, study: str) -> str:
 # 6. SINH PHẦN 5 — TUYÊN BỐ LIÊM CHÍNH NGHIÊN CỨU
 # ════════════════════════════════════════════════════════════════════════════
 
+#: ô in ra khi G5 chưa khoá dữ liệu
+O_CHUA_KHOA = "[CẦN — khoá dữ liệu ở G5]"
+
+
+def khoa_du_lieu(g5: dict) -> Dict[str, str]:
+    """{ngay, ma, ma_goc} của bộ dữ liệu đã khoá, đúng trường mà `lock_analysis_dataset` ghi vào G5_checkpoint; thiếu ⇒
+    chuỗi rỗng. 29/12/2026: dòng «Dữ liệu gốc: Khóa tại …» của tuyên bố liêm chính từng in SỐ PHÊ DUYỆT ĐẠO ĐỨC vào chỗ
+    mã khoá, còn ngày khoá đọc `db_lock_date`, tên không công cụ nào ghi, nên đã khoá mà tờ vẫn để ô trống."""
+    def lay(*ten: str) -> str:
+        gt = (str(g5.get(t) or "").strip() for t in ten)
+        return next((v for v in gt if v and not re.search(r"\[C[ẦA]N", v)), "")
+
+    return {"ngay": lay("data_lock_date", "db_lock_date"), "ma": lay("locked_dataset_sha256"),
+            "ma_goc": lay("raw_dataset_sha256")}
+
+
 def build_part5_integrity(cps: dict, study: str) -> str:
     """
     Sinh tuyên bố liêm chính: không đạo văn, không chia nhỏ bài,
@@ -453,12 +472,13 @@ def build_part5_integrity(cps: dict, study: str) -> str:
     irb_number    = g2.get("g2_irb_number") or "[CẦN SỐ IRB]"
     irb_date      = g2.get("g2_approval_date") or "[CẦN NGÀY PHÊ DUYỆT]"
     registration  = g2.get("g2_registration") or "[CẦN SỐ ĐĂNG KÝ ClinicalTrials.gov/PROSPERO]"
+    khoa          = khoa_du_lieu(cps.get("G5", {}))
 
     lines = [
         "## PHẦN 5 — TUYÊN BỐ LIÊM CHÍNH NGHIÊN CỨU",
         "",
         "> **Căn cứ:** Committee on Publication Ethics (COPE); Singapore Statement on",
-        "> Research Integrity (2010); Bộ Y tế VN — Quy tắc đạo đức nghiên cứu.",
+        "> Research Integrity (2010); ICMJE mục III.D về nộp trùng, công bố trùng và nhiều bài từ một bộ dữ liệu.",
         "",
         "```",
         "TUYÊN BỐ LIÊM CHÍNH NGHIÊN CỨU",
@@ -488,7 +508,9 @@ def build_part5_integrity(cps: dict, study: str) -> str:
         "4. KHÔNG GIẢ MẠO/BỊA ĐẶT (NO FABRICATION/FALSIFICATION)",
         "   Tuyên bố: Mọi dữ liệu và kết quả từ dữ liệu THẬT đã thu thập.",
         "   ☐ Mọi số liệu từ dữ liệu thật đã khóa DB",
-        f"   Dữ liệu gốc: Khóa tại {irb_number} (phê duyệt: {irb_date})",
+        f"   Bộ dữ liệu phân tích: khoá ngày {khoa['ngay'] or O_CHUA_KHOA}, mã SHA-256 {khoa['ma'] or O_CHUA_KHOA}",
+        *([f"   Dữ liệu gốc trước làm sạch: mã SHA-256 {khoa['ma_goc']}"] if khoa["ma_goc"] else []),
+        f"   Phê duyệt đạo đức: {irb_number} (ngày {irb_date})",
         "   Lưu trữ: [CẦN — nơi lưu dataset gốc]",
         "",
         "5. KHÔNG HARKING (NO HYPOTHESIZING AFTER RESULTS KNOWN)",
@@ -824,6 +846,33 @@ def _cong_song_dat(gate: str, study: str) -> bool:
     return str(st or "").startswith(f"PASS_{gate}")
 
 
+def tien_de_da_khoa(cps: dict, study: str) -> Dict[str, bool]:
+    """{G2, G4, G5: đã khoá THẬT chưa}: nguồn duy nhất cho Phần 8 của phiếu lẫn G9_checkpoint.json.
+
+    29/12/2026: hai nơi từng chép hai khối tính riêng; khối của checkpoint không có vế chấm SỐNG, nên cùng một lượt chạy
+    mà phiếu ghi «LOCKED (SAP đã ký thật)» còn checkpoint xếp «G4 (SAP) chưa LOCKED» lên đầu danh sách việc phải làm.
+
+    Mỗi cổng đạt theo MỘT trong hai đường: chấm sống của chính cổng đó (nguồn sự thật chung của cả hệ); hoặc nội dung
+    checkpoint đã điền (không còn nhãn [CẦN], không dựa vào `g2_status`/`g4_status` vì không công cụ nào ghi «LOCKED» vào
+    hai trường ấy) VÀ có phê duyệt thật khớp hash trong sổ cái (Audit 11/07/2026: đây là cổng cứng cuối trước khi nộp
+    bài). G5: hợp đồng khoá dữ liệu đạt cũng là đủ (23/07/2026: dữ liệu chưa khoá mà vẫn nhận gói đầy đủ)."""
+    g2, g4, g5 = (cps.get(g, {}) or {} for g in ("G2", "G4", "G5"))
+    od = _REPO_ROOT / "exports" / study
+
+    def da_dien(v: Any) -> bool:
+        return bool(v) and "[CẦN" not in str(v) and "[CAN" not in str(v)
+
+    dao_duc = (da_dien(g2.get("g2_irb_number"))
+               and _ledger_approved(study, "G2", od / f"G2_A3_ETHICS_PACKAGE_{study}.md")
+               and GC.g2_quality_contract_satisfied(g2, GC.load_study_meta(od), study=study, out_dir=od))
+    sap = (bool(g4.get("sap_signed_date") or g4.get("sap_locked")) and "[CẦN" not in str(g4.get("sap_signed_date", ""))
+           and _ledger_approved(study, "G4", od / f"G4_A5_SAP_FINAL_{study}.md"))
+    du_lieu = GC.g5_quality_contract_satisfied(study, repo_root=_REPO_ROOT) or (
+        da_dien(g5.get("db_lock_date")) and _ledger_approved(study, "G5", od / f"G5_A6_DATA_MGMT_{study}.md"))
+    return {"G2": bool(dao_duc or _cong_song_dat("G2", study)), "G4": bool(sap or _cong_song_dat("G4", study)),
+            "G5": bool(du_lieu or _cong_song_dat("G5", study))}
+
+
 def build_part8_gate_criteria(cps: dict, n_authors: int, study: str) -> str:
     """
     Sinh bảng tiêu chí cứng G9.
@@ -838,71 +887,9 @@ def build_part8_gate_criteria(cps: dict, n_authors: int, study: str) -> str:
 
     g2_status = g2.get("g2_status", "CHƯA RÕ")
     g4_status = g4.get("g4_status", "CHƯA RÕ")
-    # SỬA (bug nghiêm trọng nhất tìm thấy ở cặp G8/G9): g2_status/g4_status
-    # chỉ có DUY NHẤT MỘT nơi ghi giá trị trong toàn bộ codebase — hardcode
-    # cứng "PENDING" (run_g2_auto.py) / "PENDING — CHỜ BÁC SĨ KÝ SAP"
-    # (run_g4_auto.py). KHÔNG CÓ script nào từng ghi "LOCKED" vào 2 field
-    # này — nghĩa là dù bác sĩ đã điền IRB thật + ký SAP thật (khiến G8 báo
-    # "PASS — ĐỦ ĐIỀU KIỆN NỘP"), G9 vẫn mãi mãi hiện "⚠ CHỜ BÁC SĨ" vì đang
-    # dựa vào field không bao giờ đổi giá trị — 2 nguồn sự thật mâu thuẫn
-    # nhau giữa G8 và G9 cho cùng 1 câu hỏi. Sửa: dùng CÙNG tín hiệu đáng
-    # tin mà G8 đã dùng — kiểm nội dung THẬT (số IRB/ngày ký SAP đã điền,
-    # không còn placeholder [CẦN]), không dựa vào field trạng thái riêng.
-    ethics_locked_text = bool(
-        g2.get("g2_irb_number") and "[CẦN" not in str(g2.get("g2_irb_number", ""))
-        and "[CAN" not in str(g2.get("g2_irb_number", ""))
-    )
-    sap_locked_text = bool(
-        (g4.get("sap_signed_date") or g4.get("sap_locked"))
-        and "[CẦN" not in str(g4.get("sap_signed_date", ""))
-    )
-    # Audit 2026-07-11: checkpoint text một mình không còn đủ — cần thêm phê duyệt
-    # thật khớp hash trong approval_ledger.json (cùng chuẩn run_stats_analysis.py/
-    # run_g6_auto.py), vì đây là cổng cứng CUỐI CÙNG trước nộp bài ra ngoài.
-    ethics_locked = (
-        ethics_locked_text
-        and _ledger_approved(
-            study, "G2",
-            _REPO_ROOT / "exports" / study / f"G2_A3_ETHICS_PACKAGE_{study}.md",
-        )
-        and GC.g2_quality_contract_satisfied(
-            g2,
-            GC.load_study_meta(_REPO_ROOT / "exports" / study),
-            study=study,
-            out_dir=_REPO_ROOT / "exports" / study,
-        )
-    )
-    sap_locked = sap_locked_text and _ledger_approved(
-        study, "G4", _REPO_ROOT / "exports" / study / f"G4_A5_SAP_FINAL_{study}.md")
-
-    # THÊM 2026-07-23 (vòng lặp kiểm tra-hoàn thiện vòng 12, phát hiện HIGH):
-    # nop-bai-phan-hoi.md BƯỚC 0 điểm 2 yêu cầu xác nhận "G5_STATUS = LOCKED"
-    # là tiền đề G9 — nhưng trước đây file này chỉ tính boolean cho G2/G4,
-    # KHÔNG có biến nào cho G5 dù đã đọc G5_checkpoint.json vào cps từ trước.
-    # Một đề tài có CSDL CHƯA khóa (rủi ro thao túng dữ liệu sau khi đã biết
-    # kết quả — đúng loại rủi ro G9 tồn tại để chặn) vẫn nhận gói A10 đầy đủ mà
-    # không có cảnh báo tự động, khác hẳn cách G2/G4 được xử lý.
-    db_locked_text = bool(
-        g5.get("db_lock_date") and "[CẦN" not in str(g5.get("db_lock_date", ""))
-        and "[CAN" not in str(g5.get("db_lock_date", ""))
-    )
-    db_locked = GC.g5_quality_contract_satisfied(
-        study,
-        repo_root=_REPO_ROOT,
-    ) or (
-        db_locked_text
-        and _ledger_approved(
-            study,
-            "G5",
-            _REPO_ROOT / "exports" / study / f"G5_A6_DATA_MGMT_{study}.md",
-        )
-    )
-
-    # 19/11/2026 (kiểm toàn diện, 24 đề tài giả lập): G4 đã khoá bằng chữ ký thật mà tờ vẫn in «PENDING — CHỜ BÁC SĨ KÝ
-    # SAP» — checkpoint không mang `sap_signed_date`. Chấm SỐNG của cổng là nguồn sự thật chung của cả hệ.
-    ethics_locked = ethics_locked or _cong_song_dat("G2", study)
-    sap_locked = sap_locked or _cong_song_dat("G4", study)
-    db_locked = db_locked or _cong_song_dat("G5", study)
+    # 29/12/2026: phiếu này và G9_checkpoint.json hỏi CÙNG một hàm — xem `tien_de_da_khoa`.
+    da_khoa = tien_de_da_khoa(cps, study)
+    ethics_locked, sap_locked, db_locked = da_khoa["G2"], da_khoa["G4"], da_khoa["G5"]
     g2_icon = "✅" if ethics_locked else "⚠ CHỜ BÁC SĨ"
     g4_icon = "✅" if sap_locked    else "⚠ CHỜ BÁC SĨ"
     g5_icon = "✅" if db_locked     else "⚠ CHỜ BÁC SĨ"
@@ -976,9 +963,9 @@ def build_part8_gate_criteria(cps: dict, n_authors: int, study: str) -> str:
         "    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)",
         ni_gate_block,
         "",
-        "A7. Quyền truy cập dữ liệu theo ICMJE 01/2026 đã xác nhận",
-        "    ☐ Mọi tác giả có thể rà dữ liệu hỗ trợ kết quả",
-        "    ☐ Ít nhất một tác giả truy cập dữ liệu gốc và tham gia phân tích",
+        "A7. Quyền xem dữ liệu đã xác nhận (ICMJE mục III.L.2; ô thứ hai là đòi hỏi của hệ cho mọi bài)",
+        "    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả",
+        "    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích",
         "    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu/độc lập công bố (nếu áp dụng)",
         "",
         "NHÓM B — TIỀN ĐỀ CỔNG TRƯỚC (phải LOCKED trước G9)",
@@ -993,7 +980,7 @@ def build_part8_gate_criteria(cps: dict, n_authors: int, study: str) -> str:
         "",
         "B3. G5 (Khóa CSDL) = LOCKED",
         f"    Hiện tại: {'LOCKED (CSDL đã khóa thật)' if db_locked else 'CHƯA KHÓA'}  {g5_icon}",
-        f"    DB Lock Date: {g5.get('db_lock_date', '[CẦN]')}",
+        f"    DB Lock Date: {khoa_du_lieu(g5)['ngay'] or '[CẦN]'}",
         "",
         "NHÓM C — CHẤT LƯỢNG BẢN THẢO",
         "─────────────────────────────────────────────",
@@ -1214,10 +1201,6 @@ def write_g9_checkpoint(
 ) -> Path:
     """Ghi G9_checkpoint.json với trạng thái DRAFT — CHỜ KÝ TẤT CẢ TÁC GIẢ."""
 
-    g2_cp = cps.get("G2", {}) or {}
-    g4_cp = cps.get("G4", {}) or {}
-    g5_cp = cps.get("G5", {}) or {}
-
     # Danh sách việc còn lại của bác sĩ
     pending = [
         f"Tất cả {n_authors} tác giả ký xác nhận ICMJE 4 tiêu chí (Phần 1)",
@@ -1232,66 +1215,17 @@ def write_g9_checkpoint(
         "G8 phải có phản biện độc lập đã ký và A12 phải còn xác minh hợp lệ",
     ]
 
-    # Ưu tiên thêm blocking actions từ cổng trước nếu chưa locked
-    # SỬA (bug nghiêm trọng nhất G8/G9): g2_status/g4_status không bao giờ
-    # được bất kỳ script nào ghi thành "LOCKED" (chỉ hardcode "PENDING..."
-    # vĩnh viễn ở run_g2_auto.py/run_g4_auto.py) — dựa vào 2 field này khiến
-    # phần cảnh báo LUÔN hiện "chưa khóa" dù bác sĩ đã điền IRB/ký SAP thật,
-    # mâu thuẫn với G8 (vốn kiểm nội dung thật g2_irb_number/sap_signed_date
-    # chứ không dựa field trạng thái). Nay dùng CHUNG tín hiệu đáng tin với
-    # G8 để 2 cổng luôn đồng thuận cho cùng 1 câu hỏi.
-    ethics_locked_cp_text = bool(
-        g2_cp.get("g2_irb_number") and "[CẦN" not in str(g2_cp.get("g2_irb_number", ""))
-        and "[CAN" not in str(g2_cp.get("g2_irb_number", ""))
-    )
-    sap_locked_cp_text = bool(
-        (g4_cp.get("sap_signed_date") or g4_cp.get("sap_locked"))
-        and "[CẦN" not in str(g4_cp.get("sap_signed_date", ""))
-    )
-    # Audit 2026-07-11: cùng cổng ledger đã thêm ở build_part8_gate_criteria() —
-    # checkpoint viết ra phải phản ánh ĐÚNG trạng thái đã kiểm mật mã, không chỉ text.
-    ethics_locked_cp = (
-        ethics_locked_cp_text
-        and _ledger_approved(
-            study, "G2",
-            _REPO_ROOT / "exports" / study / f"G2_A3_ETHICS_PACKAGE_{study}.md",
-        )
-        and GC.g2_quality_contract_satisfied(
-            g2_cp,
-            GC.load_study_meta(_REPO_ROOT / "exports" / study),
-            study=study,
-            out_dir=_REPO_ROOT / "exports" / study,
-        )
-    )
-    sap_locked_cp = sap_locked_cp_text and _ledger_approved(
-        study, "G4", _REPO_ROOT / "exports" / study / f"G4_A5_SAP_FINAL_{study}.md")
-    # THÊM 2026-07-23 (vòng lặp kiểm tra-hoàn thiện vòng 12, phát hiện HIGH):
-    # cùng chuỗi lỗi với build_part8_gate_criteria() — G5 (khóa CSDL) chưa bao
-    # giờ được đối chiếu ở đây dù nop-bai-phan-hoi.md coi đây là tiền đề G9.
-    db_locked_cp_text = bool(
-        g5_cp.get("db_lock_date") and "[CẦN" not in str(g5_cp.get("db_lock_date", ""))
-        and "[CAN" not in str(g5_cp.get("db_lock_date", ""))
-    )
-    db_locked_cp = GC.g5_quality_contract_satisfied(
-        study,
-        repo_root=_REPO_ROOT,
-    ) or (
-        db_locked_cp_text
-        and _ledger_approved(
-            study,
-            "G5",
-            _REPO_ROOT / "exports" / study / f"G5_A6_DATA_MGMT_{study}.md",
-        )
-    )
-    if not ethics_locked_cp:
+    # Ưu tiên thêm blocking actions từ cổng trước nếu chưa locked — cùng phép đo với Phần 8 của phiếu (`tien_de_da_khoa`)
+    da_khoa = tien_de_da_khoa(cps, study)
+    if not da_khoa["G2"]:
         pending.insert(
             0, "G2 (Đạo đức) chưa LOCKED — cần số IRB thật từ Hội đồng Đạo đức"
         )
-    if not sap_locked_cp:
+    if not da_khoa["G4"]:
         pending.insert(
             0, "G4 (SAP) chưa LOCKED — cần ký SAP Lock Certificate"
         )
-    if not db_locked_cp:
+    if not da_khoa["G5"]:
         pending.insert(
             0, "G5 (Khóa CSDL) chưa LOCKED — cần ký Biên bản khóa dữ liệu (Data Lock Memo)"
         )

@@ -585,6 +585,14 @@
    "pham_vi": "ngoai_pham_vi",
    "ly_do": "hạ tầng kiểm mã dùng chung cho MỌI công cụ của repo (lâm sàng + nghiên cứu): đọc mọi câu lệnh hệ in ra cho người dùng rồi thử cú pháp với chính công cụ đó trong khung chỉ đọc, câu sai cú pháp là đỏ — không phải công cụ một nhiệm vụ G0–G10; chốt: tests/test_kiem_lenh_in_ra_20261226.py (CI chạy mỗi PR)"
   },
+  "doi_chieu_cau_quy_dinh.py": {
+   "pham_vi": "ngoai_pham_vi",
+   "ly_do": "hạ tầng kiểm chữ trong mã, dùng cho mọi bộ sinh G0–G9 và bảng kiểm báo cáo cùng lúc: câu viện dẫn chuẩn mà máy in ra phải khớp sổ đã đối chiếu với chuẩn gốc, đổi chữ là đỏ — không phải công cụ một nhiệm vụ G0–G10; chốt: tests/test_doi_chieu_cau_quy_dinh_20261229.py (CI chạy mỗi PR)"
+  },
+  "bang_kiem_bao_cao.py": {
+   "pham_vi": "ngoai_pham_vi",
+   "ly_do": "bảng dữ liệu dùng chung (mục của các bảng kiểm báo cáo CONSORT, STROBE, STARD, PRISMA, TRIPOD+AI, SRQR, CHEERS) do run_g7_auto.py và run_g8_auto.py nạp, không có lệnh riêng — không phải công cụ một nhiệm vụ G0–G10; chốt: tests/test_may_soan_cau_quy_dinh_20261229.py"
+  },
   "kiem_nhanh_truoc_day.py": {
    "pham_vi": "ngoai_pham_vi",
    "ly_do": "hạ tầng đẩy mã dùng chung cho MỌI thay đổi của repo (lâm sàng + nghiên cứu): kiểm nhanh lỗi cơ học (newline, sổ đột biến, ruff, manifest, kiểm soát thay đổi, test hệ thật) ở hook pre-push trước khi chờ CI (bác sĩ 16/12/2026) — không phải công cụ một nhiệm vụ G0–G10; chốt: tests/test_kiem_nhanh_truoc_day_20261216.py"
