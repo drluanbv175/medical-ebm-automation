@@ -1,0 +1,357 @@
+{
+ "ghi_chu": "30/12/2026 — vòng tạp chí khép kín: sổ sự kiện, bản chụp bài đã nộp, trả lời phản biện, khâu hiện tại, bài học sang đề tài sau. Mỗi đột biến phải làm đỏ đúng test của nó.",
+ "dot_bien": [
+  {
+   "ma": "VTC-01",
+   "chot": "[vòng tạp chí] if truoc not in duoc:",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "if truoc not in duoc:",
+   "moi": "if False:",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-02",
+   "chot": "[vòng tạp chí] elif n > nay:",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "elif n > nay:",
+   "moi": "elif False:",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-03",
+   "chot": "[vòng tạp chí] elif moc and n < moc and loai != \"sua_so\":",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "elif moc and n < moc and loai != \"sua_so\":",
+   "moi": "elif False:",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-04",
+   "chot": "[vòng tạp chí] return LT.co(t) and not _MAY.search(t)",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "return LT.co(t) and not _MAY.search(t)",
+   "moi": "return LT.co(t)",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-05",
+   "chot": "[vòng tạp chí] t.casefold() not in agent",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "t.casefold() not in agent",
+   "moi": "True",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-06",
+   "chot": "[vòng tạp chí] unicodedata.normalize(\"NFC\", _chu(ten)).strip()",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "unicodedata.normalize(\"NFC\", _chu(ten)).strip()",
+   "moi": "_chu(ten).strip()",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-07",
+   "chot": "[vòng tạp chí] return \"thu_hoi\" if truoc == \"dang\" else \"het\"",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "return \"thu_hoi\" if truoc == \"dang\" else \"het\"",
+   "moi": "return \"het\"",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-08",
+   "chot": "[vòng tạp chí] return \"het\" if kq in KET_THUC else",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "return \"het\" if kq in KET_THUC else",
+   "moi": "return \"cho\" if kq in KET_THUC else",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-09",
+   "chot": "[vòng tạp chí] elif kq in KET_THUC and _chu(x.get(\"ly_do\")) not in LY_DO:",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "elif kq in KET_THUC and _chu(x.get(\"ly_do\")) not in LY_DO:",
+   "moi": "elif False:",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-10",
+   "chot": "[vòng tạp chí] if \"noi_dang\" in bat_buoc and not _noi_dang",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "if \"noi_dang\" in bat_buoc and not _noi_dang",
+   "moi": "if False and not _noi_dang",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-11",
+   "chot": "[vòng tạp chí] loi += [f\"{k} có ký tự điều khiển\"",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "loi += [f\"{k} có ký tự điều khiển\"",
+   "moi": "[] and [f\"{k} có ký tự điều khiển\"",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-12",
+   "chot": "[vòng tạp chí] return ([], \"hong\", loi) if loi else (con, tt, [])",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "return ([], \"hong\", loi) if loi else (con, tt, [])",
+   "moi": "return con, tt, []",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-13",
+   "chot": "[vòng tạp chí] if hashlib.sha256(noi).hexdigest() != x.get(\"bam_bai\"):",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "if hashlib.sha256(noi).hexdigest() != x.get(\"bam_bai\"):",
+   "moi": "if False:",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-14",
+   "chot": "[vòng tạp chí] if _chu(x.get(\"ngay_tep\")) > _chu(x.get(\"ngay\")):",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "if _chu(x.get(\"ngay_tep\")) > _chu(x.get(\"ngay\")):",
+   "moi": "if False:",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-15",
+   "chot": "[vòng tạp chí] != (x.get(\"ngon_ngu\") == \"en\")",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "!= (x.get(\"ngon_ngu\") == \"en\")",
+   "moi": "!= (\"_EN_\" in bai_cho(out, \"x\", (_da_dung(su_kien) or [\"\"])[-1]).name)",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-16",
+   "chot": "[vòng tạp chí] if len(nx) != ket[\"can\"]:",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "if len(nx) != ket[\"can\"]:",
+   "moi": "if False:",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-17",
+   "chot": "[vòng tạp chí] if them and them not in moi:",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "if them and them not in moi:",
+   "moi": "if False:",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-18",
+   "chot": "[vòng tạp chí] elif them and cu is not None and them in cu:",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "elif them and cu is not None and them in cu:",
+   "moi": "elif False:",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-19",
+   "chot": "[vòng tạp chí] if bo and bo in moi:",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "if bo and bo in moi:",
+   "moi": "if False:",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-20",
+   "chot": "[vòng tạp chí] elif bo and cu is not None and bo not in cu:",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "elif bo and cu is not None and bo not in cu:",
+   "moi": "elif False:",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-21",
+   "chot": "[vòng tạp chí] if cong in CONG_BI_KHOA and not",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "if cong in CONG_BI_KHOA and not",
+   "moi": "if False and not",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-22",
+   "chot": "[vòng tạp chí] if any(c and len(c) < CAU_NGAN",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "if any(c and len(c) < CAU_NGAN",
+   "moi": "if any(c and len(c) < 0",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-23",
+   "chot": "[vòng tạp chí] if not LT.co_ma(x.get(\"can_cu\")):",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "if not LT.co_ma(x.get(\"can_cu\")):",
+   "moi": "if False:",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-24",
+   "chot": "[vòng tạp chí] and (out / tep_sua).resolve().is_relative_to(out.resolve())",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "and (out / tep_sua).resolve().is_relative_to(out.resolve())",
+   "moi": "and True",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-25",
+   "chot": "[vòng tạp chí] if tt == \"sua\" and sau != \"sua\":",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "if tt == \"sua\" and sau != \"sua\":",
+   "moi": "if False:",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-26",
+   "chot": "[vòng tạp chí] if _ten_goc(ten) in het:",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "if _ten_goc(ten) in het:",
+   "moi": "if False:",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-27",
+   "chot": "[vòng tạp chí] if not dich:  # mọi phép đo",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "    if not dich:  # mọi phép đo",
+   "moi": "    if False:  # mọi phép đo",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-28",
+   "chot": "[vòng tạp chí] x.get(\"bam_bai\") == bam and _ten_goc",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "x.get(\"bam_bai\") == bam and _ten_goc",
+   "moi": "True and _ten_goc",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-29",
+   "chot": "[vòng tạp chí] elif TL.gioi_han(ten) is None:",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "elif TL.gioi_han(ten) is None:",
+   "moi": "elif False:",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-30",
+   "chot": "[vòng tạp chí] if not xong:",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "    if not xong:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-31",
+   "chot": "[vòng tạp chí] or qd.get(\"ly_do\") == \"pham_vi\"",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "or qd.get(\"ly_do\") == \"pham_vi\"",
+   "moi": "or True",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-32",
+   "chot": "[vòng tạp chí] for x in sk[cuoi_i:]",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "for x in sk[cuoi_i:]",
+   "moi": "for x in sk",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-33",
+   "chot": "[vòng tạp chí] if m.get(\"study_kind\") != \"synthetic_test\"",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "if m.get(\"study_kind\") != \"synthetic_test\"",
+   "moi": "if True",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-34",
+   "chot": "[vòng tạp chí] if d.name == tru or loi:",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "if d.name == tru or loi:",
+   "moi": "if loi:",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-35",
+   "chot": "[vòng tạp chí] if x[\"cong\"] in cong]",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "if x[\"cong\"] in cong]",
+   "moi": "if True]",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-36",
+   "chot": "[vòng tạp chí] return [\"bài đã đổi sau ngày kiểm, kiểm lại bản hiện tại rồi báo\"]",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "return [\"bài đã đổi sau ngày kiểm, kiểm lại bản hiện tại rồi báo\"]",
+   "moi": "pass",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-37",
+   "chot": "[vòng tạp chí] bo.add(dong[i][\"so_thu_tu\"])",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "            bo.add(dong[i][\"so_thu_tu\"])",
+   "moi": "            pass",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-38",
+   "chot": "[vòng tạp chí] ({7} if \"dang\" in loai else set())",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "({7} if \"dang\" in loai else set())",
+   "moi": "{7}",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-39",
+   "chot": "[vòng tạp chí] if khai in LT.KHONG_NHAM and not (",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "if khai in LT.KHONG_NHAM and not (",
+   "moi": "if khai in LT.KHONG_NHAM or not (",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-40",
+   "chot": "[vòng tạp chí] if tep_da_nop and not (x.get(\"loai\") in (\"nop\", \"nop_lai\") or chup_lai",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "if tep_da_nop and not (x.get(\"loai\") in (\"nop\", \"nop_lai\") or chup_lai):",
+   "moi": "if False:",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-41",
+   "chot": "[vòng tạp chí] qua = so_ngay >= HAN_HOI_THAM",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "qua = so_ngay >= HAN_HOI_THAM",
+   "moi": "qua = False",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-42",
+   "chot": "[vòng tạp chí] con = b.loai == XONG or",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "con = b.loai == XONG or",
+   "moi": "con = False or",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-43",
+   "chot": "[vòng tạp chí] (\"G0\", \"G1\") if chung else (cong,)",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "(\"G0\", \"G1\") if chung else (cong,)",
+   "moi": "(cong,)",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-44",
+   "chot": "[vòng tạp chí] except Exception as exc:\n            ra.append(f\"{ten} chưa",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        except Exception as exc:\n            ra.append(f\"{ten} chưa",
+   "moi": "        except KeyError as exc:\n            ra.append(f\"{ten} chưa",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  }
+ ]
+}

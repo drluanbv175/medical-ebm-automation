@@ -1051,8 +1051,18 @@ def test_tra_loi_loi_nhac_khong_lam_cu_goi_ky_va_phieu_chot(ctx):
     assert CXS.goi_ky(ctx).loai == CXS.MAY and DX.dau_de_xuat(ctx.out, MA) != dau
 
 
-@pytest.mark.parametrize("loai", [CXS.MAY, CXS.LOI, CXS.XONG])
-def test_buoc_may_loi_va_da_xong_khong_kem_nhac(ctx, loai):
+@pytest.mark.parametrize("loai", [CXS.MAY, CXS.LOI])
+def test_buoc_may_va_loi_khong_kem_nhac(ctx, loai):
     ctx.ghi("study_meta.json", {"gate_params": {}})
     assert CXS.nhac_cong_bo(ctx, CXS.Buoc("x", "G1", loai, "x")).nhac == []
     assert CXS.nhac_cong_bo(ctx, CXS.Buoc("x", "?", CXS.NGUOI, "x")).nhac == []
+
+
+def test_khoa_het_cong_thi_chi_con_nhac_vong_tap_chi(ctx):
+    """Từ 30/12/2026: khoá hết cổng chưa phải là xong bài. Còn nhắc đúng khâu của vòng tạp chí, không hỏi lại lộ trình;
+    đề tài khai KHONG thì thôi nhắc."""
+    ctx.ghi("study_meta.json", {"gate_params": {}})
+    nhac = CXS.nhac_cong_bo(ctx, CXS.Buoc("x", "G10", CXS.XONG, "x")).nhac
+    assert nhac and nhac[0].startswith("Vòng tạp chí, khâu 1/8") and not any("Lộ trình công bố" in x for x in nhac)
+    ctx.ghi("study_meta.json", {"gate_params": {"CONG_BO": {"muc_tieu": "KHONG"}}})
+    assert CXS.nhac_cong_bo(ctx, CXS.Buoc("x", "G10", CXS.XONG, "x")).nhac == []

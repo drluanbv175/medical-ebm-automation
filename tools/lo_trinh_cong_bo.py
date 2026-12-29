@@ -345,25 +345,35 @@ def _tap_chi_cua_bai(meta: Mapping[str, Any]) -> str:
     return next((str(x) for g in reversed(CONG) for x in [_khoi(meta, g).get("target_journal")] if co(x)), "")
 
 
-def _nhac_ban_en(study: str, out_dir: Path, meta: Mapping[str, Any], nay: dt.date) -> List[str]:
-    """Từ G7: đo bản tiếng Anh theo thể lệ của tạp chí đích, khi đã có cả hai."""
+def do_ban_en(study: str, out_dir: Path, meta: Mapping[str, Any], nay: dt.date) -> Optional[Dict[str, Any]]:
+    """Đo bản tiếng Anh theo thể lệ của tạp chí đích: {dich, dat, loi, ly_do}; chưa có đích hoặc bài thì None."""
     import the_le_tap_chi as TL  # noqa: PLC0415
     import the_le_tap_chi_quoc_te as TQ  # noqa: PLC0415
 
     dich, bai = _tap_chi_cua_bai(meta), Path(out_dir) / f"G7_A8_MANUSCRIPT_EN_{study}.md"
     if not dich or not bai.is_file():
-        return []
+        return None
     loai = str(TL.ban_nop(Path(out_dir)).get("loai_bai") or "") or TL.loai_bai(*TL._thiet_ke(Path(out_dir)))
-    dau = f"Bản tiếng Anh so với thể lệ «{dich}»"
     if loai not in TQ.LOAI:
-        return [f"{dau}: chưa đo được, chưa có số đo cho loại bài {TL.TEN_LOAI.get(loai, loai)}"]
+        ly = f"chưa có số đo cho loại bài {TL.TEN_LOAI.get(loai, loai)}"
+        return {"dich": dich, "dat": False, "loi": [], "ly_do": ly}
     biet = tim_tap_chi(doc_json(DANH_MUC).get("tap_chi"), dich) or {"ten": dich}
     kq = TQ.do_theo(tim_tap_chi(doc_json(THE_LE).get("tap_chi"), biet.get("ten")), bai.read_text(encoding="utf-8-sig"),
                     loai, nay)
-    if kq["ket_luan"] == TQ.DAT_PHAN_DO:
+    return {"dich": dich, "dat": kq["ket_luan"] == TQ.DAT_PHAN_DO, "loi": list(kq["loi"]),
+            "ly_do": str(kq.get("ly_do") or "")}
+
+
+def _nhac_ban_en(study: str, out_dir: Path, meta: Mapping[str, Any], nay: dt.date) -> List[str]:
+    """Từ G7: đo bản tiếng Anh theo thể lệ của tạp chí đích, khi đã có cả hai."""
+    kq = do_ban_en(study, out_dir, meta, nay)
+    if kq is None:
+        return []
+    dau = f"Bản tiếng Anh so với thể lệ «{kq['dich']}»"
+    if kq["dat"]:
         return [f"{dau}: phần máy đo được đều đúng; bảng kiểm và bản khai vẫn do người kiểm"]
     ly = "; ".join(kq["loi"][:4]) + (f"; và {len(kq['loi']) - 4} chỗ nữa" if len(kq["loi"]) > 4 else "")
-    return [f"{dau}: {ly or 'chưa đo được, ' + str(kq.get('ly_do') or '')}"]
+    return [f"{dau}: {ly or 'chưa đo được, ' + kq['ly_do']}"]
 
 
 def _hoi_dich(cong: str, lenh: Callable[[Sequence[str]], str]) -> List[str]:

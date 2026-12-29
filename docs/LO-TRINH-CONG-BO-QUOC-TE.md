@@ -116,6 +116,16 @@ Chuẩn báo cáo cho hướng 1: STROBE và RECORD. Nghiên cứu về thuốc 
 - [ ] Tài liệu tham khảo có thật và chưa bị rút
 - [ ] Bác sĩ tự ký, tự nộp và tự trả phí
 
+## Sau khi nộp: vòng khép kín
+
+`python3 tools/vong_tap_chi.py --study <mã>` cho biết bài đang ở khâu nào trong tám khâu và đúng một việc kế tiếp: chọn đích, bài đúng thể lệ, gói nộp, nộp, chờ, trả lời phản biện, sau khi nhận, bài học.
+
+- Bác sĩ nộp và báo tin; agent tạp chí ghi vào sổ kèm ngày và bằng chứng. Máy không tự nộp, không tự khai việc chưa xảy ra.
+- Bị từ chối, rút bài hoặc tạp chí đóng hồ sơ thì về khâu chọn đích với tạp chí khác. Không nộp hai nơi cùng lúc.
+- Trả lời phản biện được soát: đủ số nhận xét, câu hứa sửa có thật trong bài mới, việc của cổng nào làm lại ở cổng đó.
+- Lý do từ chối và bài học tự hiện ở đúng cổng phải làm khác của đề tài sau. Chưa ghi bài học thì vòng chưa khép.
+- Máy chỉ so chữ. Câu trả lời có đúng và thuyết phục không là người đọc.
+
 ## Yêu cầu của từng tạp chí
 
 Hệ có hồ sơ thể lệ cho cả 44 tạp chí và một phép đo bài tiếng Anh theo đúng hồ sơ đó, như đã làm với Tạp chí Y Dược Thực hành 175. Mỗi con số kèm câu trích của trang chính thức.

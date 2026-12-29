@@ -79,7 +79,7 @@ Mọi agent (toàn đội) phải áp dụng **`_NGUYEN-TAC-TRUNG-THUC-BAO-MAT-P
 | `viet-ban-thao` | Viết IMRAD chuẩn báo cáo | Soạn bài báo/protocol/báo cáo |
 | `kiem-chung-trich-dan` | Cổng cứng A12: verify PMID/DOI, bắt trích dẫn ma, BibTeX | Trước nộp + khi soạn TLTK |
 | `binh-duyet` | Phản biện trước nộp (đối kháng đa lăng kính) | Rà bản thảo/đề cương |
-| `nop-bai-phan-hoi` | Chọn tạp chí, cover letter, rebuttal | Sau khi bản thảo sẵn sàng |
+| `nop-bai-phan-hoi` | **Agent Tạp chí** — trọn vòng tạp chí tám khâu: chọn đích, thể lệ, gói nộp, theo dõi, trả lời phản biện, chuyển nơi khác khi bị từ chối, bài học; và khai báo G9 | Bất kỳ lúc nào có việc về tạp chí, từ G0 |
 | `huong-dan-lam-sang` | Cầu nối thực hành: định vị guideline · GRADE EtD · đề xuất khuyến cáo → EBM_MASTER | "Phát hiện này đổi thực hành thế nào" / rà guideline |
 | `so-cai-ghi-nho` | Thư ký sổ cái & bộ nhớ: ghi quyết định/mốc cổng vào EBM_MASTER + MEMORY.md | Sau mỗi cổng G hoàn tất |
 | `thu-thu-tai-lieu` | Thủ thư y văn: PICO → chiến lược tìm (từ khóa·MeSH·PubMed/Cochrane/guideline) → loại tài liệu ưu tiên → danh mục gợi ý → trích dẫn Vancouver/AMA; + KIỂM danh mục TLTK (phân giải PMID/DOI, retracted, BibTeX) | "Tìm bài/ dựng danh mục tham khảo về X" / "soát danh mục này" — cửa trước, trước cổng cứng `kiem-chung-trich-dan` |
@@ -225,7 +225,7 @@ Mọi agent (toàn đội) phải áp dụng **`_NGUYEN-TAC-TRUNG-THUC-BAO-MAT-P
 | "Chủ đề X có gì mới không / cập nhật chứng cứ / guideline mới" | `cap-nhat-guideline` | dừng ở CANDIDATE; Cổng B nguyên vẹn |
 | "Kiểm tra dashboard / cổng liêm chính / bộ năm" | `cap-nhat-guideline` | owner của `clinical_evidence_update` |
 | "Bài này có bị rút không / retracted" | `kiem-chung-trich-dan` | chuỗi 3 tầng; không tra được ⇒ ghi «chưa kiểm rút bài» |
-| "Chọn tạp chí nào / nộp bài / cover letter" | `nop-bai-phan-hoi` | G9 — COI/khai AI là chữ ký của chủ nhiệm |
+| "Chọn tạp chí nào / nộp bài / cover letter / trả lời phản biện / bị từ chối" | `nop-bai-phan-hoi` (đo trước: `tools/vong_tap_chi.py`) | G9 — COI/khai AI là chữ ký của chủ nhiệm |
 | "Thuốc này với… có tương tác gì / dùng chung được không" | `ke-don-an-toan` | Cổng A |
 | "Sàng lọc ung thư… từ tuổi nào / khám định kỳ" | `du-phong-tam-soat` | cấp độ USPSTF A/B/C/D/I |
 | "Soạn tờ dặn dò / hướng dẫn cho bệnh nhân" | `loi-dan-tuan-thu` | có cue CA ⇒ đi nhạc trưởng lâm sàng trước (xem luật dưới) |

@@ -605,15 +605,15 @@
    "ma": "NCB-HONG",
    "chot": "[nhắc công bố] phần nhắc hỏng không làm chết chuỗi",
    "tep": "tools/chay_xuyen_suot.py",
-   "cu": "    except Exception as exc:  # phần nhắc hỏng",
-   "moi": "    except KeyError as exc:  # phần nhắc hỏng",
+   "cu": "            ra += phan()\n        except Exception as exc:",
+   "moi": "            ra += phan()\n        except KeyError as exc:",
    "test": "tests/test_chay_xuyen_suot_20261222.py"
   },
   {
    "ma": "NCB-MAY",
    "chot": "[nhắc công bố] bước máy và lỗi không kèm nhắc",
    "tep": "tools/chay_xuyen_suot.py",
-   "cu": "    if b.loai in (MAY, LOI, XONG) or not m:",
+   "cu": "    if b.loai in (MAY, LOI) or not m:",
    "moi": "    if not m:",
    "test": "tests/test_chay_xuyen_suot_20261222.py"
   },
@@ -629,31 +629,31 @@
    "ma": "NCB-NGUOI",
    "chot": "[nhắc công bố] chỗ dừng chờ người phải kèm nhắc",
    "tep": "tools/chay_xuyen_suot.py",
-   "cu": "    if b.loai in (MAY, LOI, XONG) or not m:",
-   "moi": "    if b.loai in (MAY, LOI, XONG, NGUOI) or not m:",
+   "cu": "    if b.loai in (MAY, LOI) or not m:",
+   "moi": "    if b.loai in (MAY, LOI, NGUOI) or not m:",
    "test": "tests/test_chay_xuyen_suot_20261222.py"
   },
   {
    "ma": "NCB-CHI-PHI",
    "chot": "[nhắc công bố] chỗ dừng xin duyệt chi phải kèm nhắc",
    "tep": "tools/chay_xuyen_suot.py",
-   "cu": "    if b.loai in (MAY, LOI, XONG) or not m:",
-   "moi": "    if b.loai in (MAY, LOI, XONG, CHI_PHI) or not m:",
+   "cu": "    if b.loai in (MAY, LOI) or not m:",
+   "moi": "    if b.loai in (MAY, LOI, CHI_PHI) or not m:",
    "test": "tests/test_chay_xuyen_suot_20261222.py"
   },
   {
    "ma": "NCB-PHIEU-G1",
    "chot": "[nhắc công bố] phiếu chốt cả G0 lẫn G1 phải nêu việc của G1",
    "tep": "tools/chay_xuyen_suot.py",
-   "cu": "cong = \"G1\" if b.ma in (\"G0.de_xuat\", \"G0.chot\") else m[0]",
-   "moi": "cong = m[0]",
+   "cu": "cong, ra = \"G1\" if chung else m[0], []",
+   "moi": "cong, ra = m[0], []",
    "test": "tests/test_chay_xuyen_suot_20261222.py"
   },
   {
    "ma": "NCB-CHU-LA",
    "chot": "[nhắc công bố] chữ lạ trong hồ sơ không làm hỏng lệnh in",
    "tep": "tools/chay_xuyen_suot.py",
-   "cu": "\" \".join(x.encode(\"utf-8\", \"replace\").decode(\"utf-8\").split())",
+   "cu": "\" \".join(re.sub(r\"[\\x00-\\x1f\\x7f-\\x9f]\", \" \", x.encode(\"utf-8\", \"replace\").decode(\"utf-8\")).split())",
    "moi": "x",
    "test": "tests/test_chay_xuyen_suot_20261222.py"
   },

@@ -1524,18 +1524,35 @@ def nhac_cong_bo(ctx: NguCanh, b: Buoc) -> Buoc:
     kiểm chỉ chạy khi có người nhớ gọi. Chỉ thêm chữ nhắc: loại việc, mã thoát và cổng giữ nguyên; không đo được thì
     nói là chưa đo, không làm dừng chuỗi."""
     m = re.match(r"G(?:10|\d)(?!\d)", b.cong)  # «G6.5» theo G6, «G2–G4» theo G2
-    if b.loai in (MAY, LOI, XONG) or not m:
+    if b.loai in (MAY, LOI) or not m:
         return b
     # Một phiếu chốt cả G0 lẫn G1 ⇒ việc của G1 (tạp chí, yếu tố gây nhiễu) phải nêu trước khi chốt phiếu đó
-    cong = "G1" if b.ma in ("G0.de_xuat", "G0.chot") else m[0]
-    try:
+    chung = b.ma in ("G0.de_xuat", "G0.chot")
+    cong, ra = "G1" if chung else m[0], []
+
+    def lo_trinh() -> List[str]:
         import lo_trinh_cong_bo as LT  # noqa: PLC0415
 
-        # một dòng một ý: chữ lấy từ hồ sơ không được giả thành dòng khác hay làm hỏng lệnh in
-        b.nhac = [" ".join(x.encode("utf-8", "replace").decode("utf-8").split())
-                  for x in LT.loi_nhac(ctx.study, ctx.out, cong, lenh=dong_lenh)]
-    except Exception as exc:  # phần nhắc hỏng không được làm mất việc kế tiếp
-        b.nhac = [f"Lộ trình công bố chưa đo được ({type(exc).__name__})"]
+        return LT.loi_nhac(ctx.study, ctx.out, cong, lenh=dong_lenh)
+
+    def vong() -> List[str]:
+        import vong_tap_chi as VT  # noqa: PLC0415
+
+        hoc = [] if b.loai == XONG else VT.nhac_bai_hoc(ctx.out.parent, ctx.study, ("G0", "G1") if chung else (cong,))
+        # Cổng khoá hết chưa phải là xong: bài còn phải nộp, trả lời phản biện, rồi trả bài học về đề tài sau
+        con = b.loai == XONG or VT.tep_so(ctx.out, ctx.study).is_file()
+        return hoc + (VT.nhac_vong(ctx.study, ctx.out, lenh=dong_lenh) if con else [])
+
+    for ten, phan in (("Vòng tạp chí", vong), ("Lộ trình công bố", lo_trinh)):
+        if phan is lo_trinh and b.loai == XONG:
+            continue
+        try:  # hai phần tách nhau: phần này hỏng không được làm mất phần kia, càng không làm mất việc kế tiếp
+            ra += phan()
+        except Exception as exc:
+            ra.append(f"{ten} chưa đo được ({type(exc).__name__})")
+    # một dòng một ý: chữ lấy từ hồ sơ không được giả thành dòng khác hay làm hỏng lệnh in
+    b.nhac = [" ".join(re.sub(r"[\x00-\x1f\x7f-\x9f]", " ", x.encode("utf-8", "replace").decode("utf-8")).split())
+              for x in ra]
     return b
 
 

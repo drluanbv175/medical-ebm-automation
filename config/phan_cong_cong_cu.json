@@ -4036,6 +4036,19 @@
     "nt:kiem_soat_cl": "lỗi 4xx dừng ngay, không thử lại; token không bao giờ in"
    }
   },
+  "vong_tap_chi.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "nop-bai-phan-hoi",
+   "cong": ["*"],
+   "viec": "vòng tạp chí khép kín tám khâu: tính khâu hiện tại từ sổ sự kiện do người báo, soát tệp trả lời phản biện (đủ nhận xét, câu hứa sửa có thật trong bài), từ chối thì về khâu chọn đích, bài học tự hiện ở đúng cổng của đề tài sau; số đo cho bàn tạp chí",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_vong_tap_chi_20261230.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "không ghi việc chưa xảy ra: máy và agent không được đứng tên người báo; sổ hỏng thì nói hỏng",
+    "nt:tai_lap": "mỗi lần nộp chụp đúng bài đã gửi kèm vân tay để so bản sửa"
+   }
+  },
   "lo_trinh_cong_bo.py": {
    "pham_vi": "nghien_cuu",
    "chu": "nop-bai-phan-hoi",
