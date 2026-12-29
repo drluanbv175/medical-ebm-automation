@@ -485,6 +485,16 @@ def test_so_ca_va_phan_tram_o_hai_cot_lien_nhau(KS, kho, cot, hang, can):
     assert _ket(KS, kho, f"{cot}\n|---|---|---|\n{hang}") == can
 
 
+@pytest.mark.parametrize("hang, can", [
+    ("| Tam phân vị | Khoảng phơi nhiễm |\n|---|---|\n| 2 | 15,2–26,6 |", "không có cụm"),
+    ("| RR | KTC 95% |\n|---|---|\n| 0,33 | 1,13–1,57 |", "lệch"),
+])
+def test_so_thu_tu_o_dau_hang_khong_phai_uoc_luong(KS, kho, hang, can):
+    """Đề tài diễn tập nghiên cứu sinh thái: số thứ tự nhóm phơi nhiễm đứng ngay trước khoảng giá trị của nhóm."""
+    ds = [x.loai for x in KS.cac_cum(f"## KẾT QUẢ\n\n{hang}\n")[0]]
+    assert ("không có cụm" if not ds else "lệch") == can
+
+
 def test_tom_tat_nhan_dam_khong_dau_hai_cham(KS, kho):
     """Tóm tắt lối JAMA: «**Importance** …» là phần dẫn nhập, không xét; «**Results** …» thì xét."""
     dan = "## ABSTRACT\n\n**Importance** An earlier trial found RR 0.69 (95% CI 0.53-0.91).\n\n**Results** "

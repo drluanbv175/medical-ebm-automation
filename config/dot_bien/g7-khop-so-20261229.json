@@ -552,6 +552,14 @@
    "cu": "and _COT_PHAN_TRAM.match(tieu_de[k + 1]) \\",
    "moi": "and True \\",
    "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-NHAN-HANG",
+   "chot": "[so số bản thảo với G6 29/12] số thứ tự nhóm ở đầu hàng bảng bị coi là ước lượng của khoảng đứng sau",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "            if not (e and kh) or (e[\"e\"].isdigit() and not t[a:o[i][0]].strip(\" |\")):\n",
+   "moi": "            if not (e and kh):\n",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
   }
  ]
 }

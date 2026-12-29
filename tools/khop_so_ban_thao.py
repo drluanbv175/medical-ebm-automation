@@ -829,8 +829,8 @@ class _Nhat:
                     and m["o_so"].match(t[o[i][0]:o[i][1]]):
                 i -= 1  # qua các cột phụ để tới cột ước lượng
             e = m["o_so"].match(t[o[i][0]:o[i][1]]) if kh else None
-            if not (e and kh):
-                continue
+            if not (e and kh) or (e["e"].isdigit() and not t[a:o[i][0]].strip(" |")):
+                continue  # số nguyên ở ô đầu hàng là nhãn: «2 | 15,2–26,6» là tam phân vị thứ 2 và khoảng của nó
             q = m["o_p"].match(t[o[k + 1][0]:o[k + 1][1]]) if k + 1 < len(o) else None
             if q and k + 1 < len(tieu_de) and not re.match(r"\W*p(?:\W|$)", tieu_de[k + 1], re.I):
                 q = None
