@@ -306,7 +306,8 @@ NHIEU_LOAI_SO = {
     ("HR 1,44 (KTC 95% 1,14–2,05)", "lệch"),
     ("độ nhạy 3/4 (75,0%)", "khớp"), ("độ nhạy 3/6 (50,0%)", "lệch"),  # mẫu số 4 = tp + fn, G6 chỉ ghi bốn ô
     ("3 người (75%)", "khớp"), ("3 người (3%)", "lệch"),  # 2,67 là ngưỡng của xét nghiệm, không phải 3%
-    ("1 người (16,7%)", "khớp"), ("5 người (20,0%)", "lệch"),  # 1 nam, 5 nữ: 1/5 không phải tỷ lệ của ai
+    ("1 người (16,7%)", "khớp"), ("1 người (20,0%)", "lệch"),  # 1 nam, 5 nữ: 1/5 không phải tỷ lệ của ai
+    ("5 người (83,3%)", "khớp"), ("5 người (20,0%)", "lệch"),
     ("5 người (3%)", "lệch"),                          # 5 lần giới hạn trên, 200 là ngưỡng ALT
     ("0 người (0,0%)", "khớp"), ("8 người (0,0%)", "lệch"),  # 8 hình đã vẽ, 0 hình lỗi
     ("1490/1490 người (100,0%)", "khớp"), ("1490/1490 người (0,0%)", "lệch"),

@@ -1,0 +1,277 @@
+{
+ "ghi_chu": "29/12/2026 — G7 so từng cụm số của bản thảo cuối với kết quả G6 và chặn câu nhân quả ở nghiên cứu không ngẫu nhiên hoá (CAPA-20261228-01; bác sĩ: «Sửa cổng G7»): mỗi luật ghép số, mỗi chỗ không được báo oan có một đột biến.",
+ "dot_bien": [
+  {
+   "ma": "KSO-CONG-LECH",
+   "chot": "[so số bản thảo với G6 29/12] số trái kết quả G6 không vào G7-AUTO-06 ⇒ bản sai số vẫn đạt",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    claims += [f\"số trái kết quả G6: {x}\" for x in lech_so]\n",
+   "moi": "    claims += []\n",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-CONG-RA",
+   "chot": "[so số bản thảo với G6 29/12] chỗ máy chưa kết luận được mà cổng vẫn ghi đạt",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "        \"BLOCK\" if claims else \"REVIEW\" if can_ra else \"PASS\",",
+   "moi": "        \"BLOCK\" if claims else \"PASS\",",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-CONG-DO",
+   "chot": "[so số bản thảo với G6 29/12] bộ so số đổ mà cổng coi như không đo",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "        so_lieu = KS.KetQuaSo(xem=[f\"chưa so được số với kết quả G6: {type(exc).__name__}\"])",
+   "moi": "        so_lieu = None",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-CONG-NHAN-QUA",
+   "chot": "[so số bản thảo với G6 29/12] «làm tăng nguy cơ» ở nghiên cứu quan sát không bị chặn",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "for x in KS.soat_nhan_qua(Path(out_dir), study, text or \"\", gui)]",
+   "moi": "for x in []]",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-CUNG-DONG",
+   "chot": "[so số bản thảo với G6 29/12] mọi số của cụm không cần cùng một bản ghi",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "            ra = set(t) if ra is None else ra & t\n",
+   "moi": "            ra = set(t) if ra is None else ra | t\n",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-MOI-SO-MOT-CHO",
+   "chot": "[so số bản thảo với G6 29/12] một số của kết quả được dùng cho hai chỗ trong bài",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "any(len(set(c)) == len(so) for c in",
+   "moi": "any(True for c in",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-CAP-CAN",
+   "chot": "[so số bản thảo với G6 29/12] cận của hai khoảng khác nhau ghép được với nhau",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "            if khoang and len(con) == 2:\n",
+   "moi": "            if False:\n",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-UOC-LUONG",
+   "chot": "[so số bản thảo với G6 29/12] cận hoặc thống kê Q được nhận làm ước lượng",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "        if len(so) > 2 and not any(_bang(kieu, v, dau[0] * so[0][0], so[0][1]) for v in b.uoc):",
+   "moi": "        if False:",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-THONG-KE-Q",
+   "chot": "[so số bản thảo với G6 29/12] thống kê kiểm định nằm trong danh sách ước lượng",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "                uoc += [] if _KHONG_UOC.fullmatch(str(k)) else [float(v)]",
+   "moi": "                uoc += [float(v)]",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-THU-TU",
+   "chot": "[so số bản thảo với G6 29/12] ước lượng nằm ngoài hai cận vẫn được nhận",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "    return (a <= b or b < 0) and (min(a, b) <= e <= max(a, b) or min(a, b) <= -e <= max(a, b))",
+   "moi": "    return True",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-CAN-LA-TY-LE",
+   "chot": "[so số bản thảo với G6 29/12] cận của khoảng tin cậy được nhận làm tỷ lệ của số ca",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "                ty_le += [] if khoang else con\n            elif isinstance(v, str)",
+   "moi": "                ty_le += con\n            elif isinstance(v, str)",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-TY-LE-KHOA",
+   "chot": "[so số bản thảo với G6 29/12] ngưỡng, tỷ số bất kỳ được nhận làm phần trăm",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "if _CO_THE_PT.search(str(k)) or 0 < v < 1 else []",
+   "moi": "if True else []",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-MAU-LON-HON",
+   "chot": "[so số bản thảo với G6 29/12] mẫu số nhỏ hơn số ca vẫn được nhận",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "            any(abs(100 * n / v - pt) <= sai for v in ((max(b.dem),) if b.suy else b.dem) if v > n)",
+   "moi": "            any(abs(100 * min(n, v) / max(n, v) - pt) <= sai for v in ((max(b.dem),) if b.suy else b.dem) if v != n)",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-MAU-SUY",
+   "chot": "[so số bản thảo với G6 29/12] phần còn lại của nhóm được dùng làm mẫu số",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "((max(b.dem),) if b.suy else b.dem)",
+   "moi": "b.dem",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-KM-0",
+   "chot": "[so số bản thảo với G6 29/12] «1490/1490 (0,0%)» khớp nhờ một số 0 bất kỳ cùng dòng",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "        if abs(100 * n / mau - pt) > sai and n and pt <= sai:\n            return False\n",
+   "moi": "",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-NGUONG-DEM",
+   "chot": "[so số bản thảo với G6 29/12] số sau dấu lớn hơn, nhỏ hơn được dùng làm mẫu số",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "_CHU_SO.findall(_NGUONG.sub(\" \", v.replace(\"%\", \" \")))",
+   "moi": "_CHU_SO.findall(v.replace(\"%\", \" \"))",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-PHAN-QUYET",
+   "chot": "[so số bản thảo với G6 29/12] số đếm nguyên tắc đạt, vi phạm được dùng như kết quả",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "§\\s*\\d+|\"\n                            r\"\\d+\\s+(?:đạt|vi\\s+phạm|không\\s+áp\\s+dụng|chưa\\s+đo)\\b\", re.I)",
+   "moi": "§\\s*\\d+\", re.I)",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-2X2-O",
+   "chot": "[so số bản thảo với G6 29/12] hai ô của bảng 2×2 ghép thành tử số và mẫu số",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "            dem = () if _la_2x2(o) else tuple(",
+   "moi": "            dem = tuple(",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-2X2-MAU",
+   "chot": "[so số bản thảo với G6 29/12] thiếu mẫu số của độ nhạy ⇒ «độ nhạy 3/4 (75,0%)» bị báo oan",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "        _cong_bang_2x2(o, tep, ra)\n",
+   "moi": "",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-BANG-1",
+   "chot": "[so số bản thảo với G6 29/12] thiếu số cộng trừ được từ Bảng 1 ⇒ báo oan",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "        _cong_bang_1(o, tep, ra)\n",
+   "moi": "",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-CONG-NHOM",
+   "chot": "[so số bản thảo với G6 29/12] thiếu tổng của các nhóm ⇒ «506/4757» bị báo oan",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "        _cong_nhom(o.values(), tep, ra, duong)\n",
+   "moi": "",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-TUYEN-CHON",
+   "chot": "[so số bản thảo với G6 29/12] thiếu số của sổ tuyển chọn ⇒ «1301/6058» bị báo oan",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "    return ra + _so_tuyen_chon(d)",
+   "moi": "    return ra",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-DAU-DU-LIEU",
+   "chot": "[so số bản thảo với G6 29/12] kết quả của dữ liệu khác bản khoá vẫn được dùng để so",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "            if khoa and dau and str(dau).lower() != khoa:",
+   "moi": "            if False:",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-CHUA-CO-G6",
+   "chot": "[so số bản thảo với G6 29/12] chưa có kết quả G6 mà coi như đã so",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "    if not kho.bg:\n        if kq.so_cum:",
+   "moi": "    if not kho.bg:\n        if False:",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-P-SAI-DONG",
+   "chot": "[so số bản thảo với G6 29/12] p không phải p của dòng kết quả vẫn được nhận",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "            if bg and (not c.p or kho.dung_p(bg, c.dau_p, c.p)):",
+   "moi": "            if bg:",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-HAI-BAN-KIA",
+   "chot": "[so số bản thảo với G6 29/12] bản gửi đi và bản tiếng Anh không được xét",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "    return [x for x in ((\"bản gửi đi\", gui, \"vi\"), (\"bản tiếng Anh\", chu, \"en\")) if x[1].strip()]",
+   "moi": "    return []",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-BAO-LAP",
+   "chot": "[so số bản thảo với G6 29/12] một số sai bị báo lại ở cả ba bản",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "        elif (sai := _khop(c, kho)) and not _da_bao(c, da_bao):",
+   "moi": "        elif sai := _khop(c, kho):",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-CAU-DAN",
+   "chot": "[so số bản thảo với G6 29/12] câu Bàn luận dẫn nghiên cứu khác bị xét như số của mình",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "                if ma != \"ban_luan\" or not _TRICH.search(t, c, d):",
+   "moi": "                if True:",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-CAU-MINH",
+   "chot": "[so số bản thảo với G6 29/12] câu có trích dẫn nói về kết quả của mình không ai rà",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "                elif _CUA_MINH.search(t, c, d):",
+   "moi": "                elif False:",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-NHAN-SO",
+   "chot": "[so số bản thảo với G6 29/12] «tháng 6 (48,3%)» bị đọc thành 6 người",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "        return bool(_NHAN_SO.search(truoc) or re.search(r\"[<>≤≥]\\s*$|\\d\\s*[–—-]\\s*$\", truoc))",
+   "moi": "        return False",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-KHONG-CHON",
+   "chot": "[so số bản thảo với G6 29/12] câu «không chọn theo p» bị bắt oan",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "        if not _KHONG_CHON.search(t, dau, m.end()):",
+   "moi": "        if True:",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-CHUA-KHANG-DINH",
+   "chot": "[so số bản thảo với G6 29/12] câu «chưa kết luận được» bị bắt như lời khẳng định",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "                if m and not _CHUA_KHANG_DINH.search(t, c, d):",
+   "moi": "                if m:",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-MUC-CON",
+   "chot": "[so số bản thảo với G6 29/12] mục con «Kết quả chính» của Bàn luận bị tách ra",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "        if dang and cap > chinh and ma != \"ket_luan\":\n            continue",
+   "moi": "        if False:\n            continue",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-KM-NHOM",
+   "chot": "[so số bản thảo với G6 29/12] nguy cơ tích luỹ của nhóm khác được nhận",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "                       for j in {i, *self._nhom.get((self.bg[i].tep, self.bg[i].nhom), ())}",
+   "moi": "                       for j in range(len(self.bg))",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  }
+ ]
+}
