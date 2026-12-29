@@ -1,0 +1,149 @@
+{
+ "ghi_chu": "29/12/2026 — so Bảng 5 (gán đa trị) giữa Python và R khi ít cụm: dung sai của sai số chuẩn lấy theo dao động đo được của phương sai trong từng bộ gán thay cho 1 % cố định; phương sai trong bộ so riêng; mỗi phía được kiểm lại luật Rubin. Lỗi thật: hai phần mềm cùng cách tính vẫn báo lệch ở 1 % số dòng khi có 12 cụm, trong khi gộp sai công thức thì không bị bắt.",
+ "dot_bien": [
+  {
+   "ma": "DSS-CHUA-CO-DINH-1",
+   "chot": "dung sai SE quay về chừa cố định 1 % ⇒ ít cụm thì hai phần mềm cùng cách tính vẫn báo lệch ⇒ đỏ",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "    return c * (d_b ** 2 + d_u ** 2) ** 0.5 + MI_SAN_SO_HOC + MI_LAM_TRON_SE * sum(1 / se for se, _s, _m in hai_phia)\n",
+   "moi": "    return c * d_b + 0.01\n",
+   "test": "tests/test_dung_sai_se_it_cum_20261229.py::test_cung_cach_tinh_khac_day_ngau_nhien_thi_khong_bao_lech"
+  },
+  {
+   "ma": "DSS-BO-PHAN-U",
+   "chot": "bỏ dao động của phương sai trong bộ khỏi dung sai SE ⇒ báo lệch oan ⇒ đỏ",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "    d_u = 2 ** 0.5 * 0.5 * max(s / (m ** 0.5 * se ** 2) for se, s, m in hai_phia)\n",
+   "moi": "    d_u = 0.0\n",
+   "test": "tests/test_dung_sai_se_it_cum_20261229.py::test_cung_cach_tinh_khac_day_ngau_nhien_thi_khong_bao_lech"
+  },
+  {
+   "ma": "DSS-U-KHONG-CHIA-M",
+   "chot": "độ lệch chuẩn của phương sai trong bộ không chia căn số bộ gán ⇒ dung sai SE rộng gấp bốn, lỗi thật lọt ⇒ đỏ",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "    d_u = 2 ** 0.5 * 0.5 * max(s / (m ** 0.5 * se ** 2) for se, s, m in hai_phia)\n",
+   "moi": "    d_u = 2 ** 0.5 * 0.5 * max(s / se ** 2 for se, s, m in hai_phia)\n",
+   "test": "tests/test_cau_noi_r_mi_20261122.py::test_dung_sai_mi_dung_cong_thuc"
+  },
+  {
+   "ma": "DSS-U-MOT-PHIA",
+   "chot": "chỉ lấy dao động của phía Python ⇒ dung sai không đúng công thức đã hiệu chỉnh ⇒ đỏ",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "    d_u = 2 ** 0.5 * 0.5 * max(s / (m ** 0.5 * se ** 2) for se, s, m in hai_phia)\n",
+   "moi": "    d_u = 2 ** 0.5 * 0.5 * min(s / (m ** 0.5 * se ** 2) for se, s, m in hai_phia)\n",
+   "test": "tests/test_cau_noi_r_mi_20261122.py::test_dung_sai_mi_dung_cong_thuc"
+  },
+  {
+   "ma": "DSS-SAN-SO-HOC",
+   "chot": "bỏ sàn số học ⇒ dòng không có dao động gán đỏ oan vì hai bộ tối ưu dừng ở hai chỗ ⇒ đỏ",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "MI_SAN_SO_HOC = 1e-4  #",
+   "moi": "MI_SAN_SO_HOC = 0.0  #",
+   "test": "tests/test_dung_sai_se_it_cum_20261229.py::test_so_khong_co_dao_dong_gan_thi_chi_chua_phan_so_hoc"
+  },
+  {
+   "ma": "DSS-HE-SO-GIU-NGUYEN",
+   "chot": "nới dung sai của hệ số ⇒ đỏ (việc này chỉ đổi dung sai của sai số chuẩn)",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "\"tol_b\": c * (b_lon / m_py + b_lon / m_r) ** 0.5 + 1e-6}",
+   "moi": "\"tol_b\": c * (b_lon / m_py + b_lon / m_r) ** 0.5 + 0.01}",
+   "test": "tests/test_dung_sai_se_it_cum_20261229.py::test_dung_sai_cua_he_so_giu_nguyen_va_khong_phu_thuoc_phuong_sai_trong_bo"
+  },
+  {
+   "ma": "DSS-SE-LUON-DAT",
+   "chot": "phép so sai số chuẩn luôn đạt ⇒ phía bỏ sai số theo cụm lọt ⇒ đỏ",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "\"se\": dse <= ds[\"tol_se_tuong_doi\"],",
+   "moi": "\"se\": True,",
+   "test": "tests/test_dung_sai_se_it_cum_20261229.py::test_mot_phia_bo_sai_so_theo_cum_thi_bi_bat_khong_kem_ban_truoc"
+  },
+  {
+   "ma": "DSS-U-LUON-DAT",
+   "chot": "phép so phương sai trong bộ luôn đạt ⇒ bắt được ít bảng bỏ cụm hơn bản trước ⇒ đỏ",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "\"ps_trong\": dps <= ds[\"tol_ps_trong_tuong_doi\"],",
+   "moi": "\"ps_trong\": True,",
+   "test": "tests/test_dung_sai_se_it_cum_20261229.py::test_mot_phia_bo_sai_so_theo_cum_thi_bi_bat_khong_kem_ban_truoc"
+  },
+  {
+   "ma": "DSS-DUNG-SAI-U-KHONG-CHIA-M",
+   "chot": "dung sai của phương sai trong bộ không chia căn số bộ gán ⇒ rộng gấp bốn ⇒ đỏ",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "    ty_so = max(float(x[\"sd_ps_trong\"]) / (m ** 0.5 * float(x[\"ps_trong\"])) for x, m in ((py, m_py), (r, m_r)))\n",
+   "moi": "    ty_so = max(float(x[\"sd_ps_trong\"]) / float(x[\"ps_trong\"]) for x, m in ((py, m_py), (r, m_r)))\n",
+   "test": "tests/test_cau_noi_r_mi_20261122.py::test_dung_sai_mi_dung_cong_thuc"
+  },
+  {
+   "ma": "DSS-GOP-LUON-DAT",
+   "chot": "không kiểm phép gộp ⇒ một phía quên phần chênh giữa các bộ mà bảng vẫn khớp ⇒ đỏ",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "\"gop\": all(dung for dung, _lai, _se in gop.values())}",
+   "moi": "\"gop\": True}",
+   "test": "tests/test_dung_sai_se_it_cum_20261229.py::test_mot_phia_gop_sai_cong_thuc_thi_moi_dong_deu_lech_va_noi_ro_phia_nao"
+  },
+  {
+   "ma": "DSS-GOP-CHI-PYTHON",
+   "chot": "chỉ kiểm phép gộp ở phía Python ⇒ R gộp sai không bị bắt ⇒ đỏ",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "for phia, y, m in ((\"Python\", x, m_py), (\"R\", hr, m_r))}",
+   "moi": "for phia, y, m in ((\"Python\", x, m_py),)}",
+   "test": "tests/test_dung_sai_se_it_cum_20261229.py::test_mot_phia_gop_sai_cong_thuc_thi_moi_dong_deu_lech_va_noi_ro_phia_nao"
+  },
+  {
+   "ma": "DSS-GOP-QUEN-1-M",
+   "chot": "tính lại SE thiếu hệ số 1/m ⇒ phía gộp đúng bị báo sai ⇒ đỏ",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "    dung = u + (m + 1) * mc ** 2\n",
+   "moi": "    dung = u + m * mc ** 2\n",
+   "test": "tests/test_dung_sai_se_it_cum_20261229.py::test_phep_gop_chi_chua_phan_lam_tron"
+  },
+  {
+   "ma": "DSS-GOP-BO-LAM-TRON",
+   "chot": "kiểm phép gộp không chừa phần làm tròn ⇒ báo sai oan ⇒ đỏ",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "<= 2 * h * (se + (m + 1) * mc) + (m + 2) * h ** 2 + 1e-7 * u",
+   "moi": "<= 1e-7 * u",
+   "test": "tests/test_dung_sai_se_it_cum_20261229.py::test_phep_gop_chi_chua_phan_lam_tron"
+  },
+  {
+   "ma": "DSS-THIEU-SO-DO-R",
+   "chot": "script R cũ thiếu số đo mà không báo «không so được» ⇒ đỏ",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "for y in (x, hr) for k in MI_KHOA):\n",
+   "moi": "for y in (x,) for k in MI_KHOA):\n",
+   "test": "tests/test_cau_noi_r_mi_20261122.py::test_mi_thieu_mot_so_do_la_khong_so_duoc"
+  },
+  {
+   "ma": "DSS-GAN-LAI-DU-SO-DO",
+   "chot": "phần Python gán lại không chép số đo mới của lượt chính ⇒ mọi dòng «không so được» ⇒ đỏ",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "\"p\": x.get(\"p\"), **{k: x.get(k) for k in MI_KHOA}}",
+   "moi": "\"p\": x.get(\"p\"), **{k: x.get(k) for k in MI_KHOA[:3]}}",
+   "test": "tests/test_gan_theo_loai_bien_r_20261229.py::test_hai_luot_gan_khop_thi_bang_5_va_bang_doi_chieu_deu_noi_khop"
+  },
+  {
+   "ma": "DSS-R-GHI-DU",
+   "chot": "script R không ghi độ lệch chuẩn của phương sai trong bộ ⇒ đỏ",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "ps_trong = g$ps_trong[[vk]], sd_ps_trong = g$sd_ps_trong[[vk]])",
+   "moi": "ps_trong = g$ps_trong[[vk]])",
+   "test": "tests/test_dung_sai_se_it_cum_20261229.py::test_script_r_ghi_du_so_do_ma_phep_so_can"
+  },
+  {
+   "ma": "DSS-SD-CHIA-M",
+   "chot": "độ lệch chuẩn của phương sai trong bộ chia m thay vì m − 1 ⇒ khác R ⇒ đỏ",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "    sd = u.std(axis=0, ddof=1) if len(u) > 1",
+   "moi": "    sd = u.std(axis=0, ddof=0) if len(u) > 1",
+   "test": "tests/test_dung_sai_se_it_cum_20261229.py::test_moi_loai_mo_hinh_ghi_du_so_do_va_gop_dung"
+  },
+  {
+   "ma": "DSS-DUOI-HAI-CUM",
+   "chot": "dưới hai cụm có mã mà vẫn ghi phương sai trong bộ ⇒ lộ số SAP không cho báo ⇒ đỏ",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "\"se\": None, \"ps_trong\": None, \"sd_ps_trong\": None,\n",
+   "moi": "\"se\": None,\n",
+   "test": "tests/test_dung_sai_se_it_cum_20261229.py::test_duoi_hai_cum_co_ma_thi_khong_ghi_so_nao_ve_phuong_sai"
+  }
+ ]
+}

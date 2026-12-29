@@ -23,10 +23,10 @@ def _dong(khoa: str, mo_hinh: str, uoc: float, ktc: list, r_uoc: float, r_ktc: l
     """Một dòng đối chiếu Bảng 5: Python ghi `uoc`, `ktc` đã làm tròn; b, se để nguyên như R (hai phía cùng số)."""
     log = math.log if mo_hinh != "linear_mi" else float
     b, se = log(r_uoc), (log(r_ktc[1]) - log(r_ktc[0])) / (2 * Z) if min(r_ktc) > 0 or log is float else 0.7
+    do = {"p": 0.5, "b": b, "se": se, "mcse": mcse, "ps_trong": se ** 2 - 21 * mcse ** 2, "sd_ps_trong": 0.0}
     mi = {"model": mo_hinh, "n_imputations": 20, "n_total": 3355,
-          "results": [{"variable": "tuoi", khoa: uoc, "CI_95": ktc, "p": 0.5, "b": b, "se": se, "mcse": mcse}]}
-    r = {"mi": {"m": 20, "n": 3355, "suy_luan": "z",
-                "he_so": {"tuoi": {"uoc_luong": r_uoc, "ci": r_ktc, "p": 0.5, "b": b, "se": se, "mcse": mcse}}}}
+          "results": [{"variable": "tuoi", khoa: uoc, "CI_95": ktc, **do}]}
+    r = {"mi": {"m": 20, "n": 3355, "suy_luan": "z", "he_so": {"tuoi": {"uoc_luong": r_uoc, "ci": r_ktc, **do}}}}
     ds = R._mi({"multiple_imputation": mi}, r, {})
     assert len(ds) == 1, ds
     return ds[0]

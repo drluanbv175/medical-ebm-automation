@@ -2313,6 +2313,7 @@ def _mi_ghep_cap(df: pd.DataFrame, outcome_col: str, predictors: list, bo_ghep: 
         he_so.append(np.asarray(r.params, dtype=float))
         hiep_ps.append(np.asarray(r.cov_params(), dtype=float))
     q_bar, se, lam = _gop_rubin(he_so, hiep_ps)
+    u_bo = _ps_trong_bo(hiep_ps)
     z = float(sp_stats.norm.ppf(0.975))
     ly_do = _ly_do_tu_canh_bao(canh_bao)
     nhom, kd = predictors[0], None  # cột đầu của `predictors` là biến nhóm (multiple_imputation_model)
@@ -2324,12 +2325,11 @@ def _mi_ghep_cap(df: pd.DataFrame, outcome_col: str, predictors: list, bo_ghep: 
     results = []
     for i, t in enumerate(ten):
         est, s_i = float(q_bar[i]), float(se[i])
-        b_giua = float(lam[i]) * s_i ** 2 / (1 + 1 / n_imputations) if np.isfinite(lam[i]) else 0.0
         e = {"variable": str(t), "OR_adj": round(float(np.exp(est)), 3),
              "CI_95": [round(float(np.exp(est - z * s_i)), 3), round(float(np.exp(est + z * s_i)), 3)],
              "p": round(float(2 * sp_stats.norm.sf(abs(est / s_i))), 4),
-             "b": round(est, 6), "se": round(s_i, 6), "mcse": round(float(np.sqrt(b_giua / n_imputations)), 6)}
-        results.append(_gan_co_khong_hoi_tu(e, ly_do, ("OR_adj", "CI_95", "p", "b", "se", "mcse")))
+             **thang_mo_hinh(est, s_i, lam[i], u_bo[i], n_imputations)}
+        results.append(_gan_co_khong_hoi_tu(e, ly_do, ("OR_adj", "CI_95", "p", *KHOA_THANG_MO_HINH)))
     out = {"bo_may": "ghep_cap", "bo_ghep": bo_ghep, "bien_ghep": list(bien_ghep),
            "bien_mo_hinh_gan": list(cot_gan), "so_bo_thong_tin": int(pd.Series(bo[thong_tin]).nunique()),
            "phuong_phap_gop": f"luật Rubin (Q̄, Ū + (1 + 1/m)·B) — {NGUON_MI_GHEP_CAP}",
@@ -2588,6 +2588,27 @@ def _gop_rubin(ds_he_so: list, ds_hiep_phuong_sai: list) -> tuple:
     return q.mean(axis=0), se, lam
 
 
+#: Các khoá trên thang mô hình (log với PR, OR, HR) của một hệ số gộp, ghi cho phép đối chiếu với R (`thang_mo_hinh`).
+KHOA_THANG_MO_HINH = ("b", "se", "mcse", "ps_trong", "sd_ps_trong")
+
+
+def _ps_trong_bo(ds_hiep_phuong_sai: list) -> list[tuple]:
+    """[(Ū, độ lệch chuẩn của U)] của từng hệ số, qua các bộ gán; U là phương sai TRONG một bộ. 29/12/2026: ít cụm thì
+    U chênh nhiều giữa các bộ, nên sai số chuẩn gộp của hai phần mềm chênh nhau dù cùng cách tính; cầu nối R lấy dung
+    sai từ số đo này và kiểm lại phép gộp SE² = Ū + (1 + 1/m)·B."""
+    u = np.array([np.diag(np.asarray(v, dtype=float)) for v in ds_hiep_phuong_sai])
+    sd = u.std(axis=0, ddof=1) if len(u) > 1 else np.full(u.shape[1], np.nan)
+    return list(zip(u.mean(axis=0), sd))
+
+
+def thang_mo_hinh(est: float, s_i: float, lam_i: float, u_i: tuple, m: int) -> dict:
+    """Thang mô hình (log với PR, OR, HR) của một hệ số gộp từ `m` bộ gán, cho đối chiếu R theo sai số Monte Carlo:
+    mcse = √(B/m); `u_i`: một phần tử của `_ps_trong_bo`."""
+    b_giua = float(lam_i) * float(s_i) ** 2 / (1 + 1 / m) if np.isfinite(lam_i) else 0.0
+    return {"b": round(float(est), 6), "se": round(float(s_i), 6), "mcse": round(float(np.sqrt(b_giua / m)), 6),
+            "ps_trong": float(f"{u_i[0]:.8g}"), "sd_ps_trong": float(f"{u_i[1]:.8g}")}
+
+
 def _nhanh_mat_theo_doi(data: pd.DataFrame, bieu_thuc: str, mat_theo_doi: list) -> bool:
     """Nhánh `bieu_thuc` chỉ hỏi «đã tới lần đo chưa» (mọi biến điều kiện còn thay đổi trong mẫu đều khai ở
     `mat_theo_doi`)? True ⇒ ngoài nhánh là THIẾU vì mất theo dõi, phải gán; False ⇒ «không áp dụng».
@@ -2787,8 +2808,8 @@ def _mi_tu_lap(df: pd.DataFrame, outcome_col: str, predictors: list, outcome_typ
         return rev.get(t, t)
 
     def khop_va_gop(ds_bien: list) -> tuple:
-        """Khớp mô hình với các biến `ds_bien` trên từng bộ, gộp Rubin ⇒ (tên tham số, Q̄, SE, λ, KTC, p, lý do, kiểm
-        định chung của biến nhóm phân loại nếu nó ở trong mô hình)."""
+        """Khớp mô hình với các biến `ds_bien` trên từng bộ, gộp Rubin ⇒ (tên tham số, Q̄, SE, λ, phương sai trong bộ,
+        KTC, p, lý do, kiểm định chung của biến nhóm phân loại nếu nó ở trong mô hình)."""
         cong_thuc = f"{cot_at[outcome_col]} ~ " + " + ".join(
             f"C({cot_at[c]})" if c in bien_gia else cot_at[c] for c in ds_bien)
         he_so, hiep_ps, canh_bao = [], [], []
@@ -2827,7 +2848,7 @@ def _mi_tu_lap(df: pd.DataFrame, outcome_col: str, predictors: list, outcome_typ
                   else _kiem_chung_mi(he_so, hiep_ps, j, so_cum - 1 if cluster_col and not cox else None))
             if cox and not ly_do:  # như mô hình chung ca đầy đủ: HR của MỌI cặp nhóm, không chỉ so với nhóm tham chiếu
                 cap_cox[tuple(ds_bien)] = cap_nhom_cox(he_so, hiep_ps, j)
-        return ten_tham_so, q_bar, se, lam, ci, pvals, ly_do, kd
+        return ten_tham_so, q_bar, se, lam, _ps_trong_bo(hiep_ps), ci, pvals, ly_do, kd
 
     cap_cox: dict = {}
 
@@ -2840,45 +2861,44 @@ def _mi_tu_lap(df: pd.DataFrame, outcome_col: str, predictors: list, outcome_typ
             for m, dau in ((cao, 1.0), (thap, -1.0)):
                 if m_nhom.index(m):
                     L[j[m_nhom.index(m) - 1]] = dau
-            q, s_e, la = _gop_rubin([[float(L @ b)] for b in he_so], [[[float(L @ v @ L)]] for v in hiep_ps])
-            ra.append({"nhom": CT.ma_chu(cao), "chuan": CT.ma_chu(thap), **dong_hr(q[0], s_e[0], la[0])})
+            ps = [[[float(L @ v @ L)]] for v in hiep_ps]
+            q, s_e, la = _gop_rubin([[float(L @ b)] for b in he_so], ps)
+            ra.append({"nhom": CT.ma_chu(cao), "chuan": CT.ma_chu(thap),
+                       **dong_hr(q[0], s_e[0], la[0], _ps_trong_bo(ps)[0])})
         return ra
 
-    def dong_hr(est: float, s_i: float, lam_i: float) -> dict:
+    def dong_hr(est: float, s_i: float, lam_i: float, u_i: tuple) -> dict:
         lo, hi = float(est) - _Z_975 * float(s_i), float(est) + _Z_975 * float(s_i)
         return {"HR": round(float(np.exp(est)), 3), "CI_95": [round(float(np.exp(lo)), 3), round(float(np.exp(hi)), 3)],
-                "p": round(float(2 * sp_stats.norm.sf(abs(est / s_i))), 4), **thang_mo_hinh(est, s_i, lam_i)}
+                "p": round(float(2 * sp_stats.norm.sf(abs(est / s_i))), 4),
+                **thang_mo_hinh(est, s_i, lam_i, u_i, len(cac_bo))}
 
-    m_bo = len(cac_bo)
-
-    def thang_mo_hinh(est: float, s_i: float, lam_i: float) -> dict:
-        """Thang mô hình (log với PR/OR) — cho đối chiếu R theo sai số Monte Carlo: mcse = √(B/m)."""
-        b_giua = float(lam_i) * float(s_i) ** 2 / (1 + 1 / m_bo) if np.isfinite(lam_i) else 0.0
-        return {"b": round(float(est), 6), "se": round(float(s_i), 6),
-                "mcse": round(float(np.sqrt(b_giua / m_bo)), 6)}
+    # SAP: dưới 2 cụm có mã ⇒ chỉ ước lượng điểm, không ghi đại lượng nào về phương sai theo cụm
+    bo_ktc = {"CI_95": [None, None], "p": None, "se": None, "ps_trong": None, "sd_ps_trong": None,
+              "khong_ktc": khong_ktc}
 
     nhom_gia = bien_gia.get(predictors[0])  # cột đầu của `predictors` là biến nhóm (multiple_imputation_model)
-    ten_tham_so, q_bar, se, lam, ci, pvals, ly_do, kd_nhom = khop_va_gop(predictors)
+    ten_tham_so, q_bar, se, lam, u_bo, ci, pvals, ly_do, kd_nhom = khop_va_gop(predictors)
     results = []
 
     for i, t in enumerate(ten_tham_so):
         if t == "Intercept":
             continue
         est, lo, hi, p = float(q_bar[i]), float(ci[i][0]), float(ci[i][1]), round(float(pvals[i]), 4)
-        mc = thang_mo_hinh(est, se[i], lam[i])
+        mc = thang_mo_hinh(est, se[i], lam[i], u_bo[i], len(cac_bo))
         if cox:
-            results.append(_gan_co_khong_hoi_tu({"variable": ten_goc(t), **dong_hr(est, se[i], lam[i])}, ly_do,
-                                                ("HR", "CI_95", "p", "b", "se", "mcse")))
+            results.append(_gan_co_khong_hoi_tu({"variable": ten_goc(t), **dong_hr(est, se[i], lam[i], u_bo[i])}, ly_do,
+                                                ("HR", "CI_95", "p", *KHOA_THANG_MO_HINH)))
         elif poisson:
             e = {"variable": ten_goc(t), "PR_adj": round(float(np.exp(est)), 4),
                  "CI_95": [round(float(np.exp(lo)), 4), round(float(np.exp(hi)), 4)], "p": p, **mc}
             if khong_ktc:
-                e |= {"CI_95": [None, None], "p": None, "se": None, "khong_ktc": khong_ktc}
-            results.append(_gan_co_khong_hoi_tu(e, ly_do, ("PR_adj", "CI_95", "p", "b", "se", "mcse")))
+                e |= bo_ktc
+            results.append(_gan_co_khong_hoi_tu(e, ly_do, ("PR_adj", "CI_95", "p", *KHOA_THANG_MO_HINH)))
         elif outcome_type == "binary":
             e = {"variable": ten_goc(t), "OR_adj": round(float(np.exp(est)), 3),
                  "CI_95": [round(float(np.exp(lo)), 3), round(float(np.exp(hi)), 3)], "p": p, **mc}
-            results.append(_gan_co_khong_hoi_tu(e, ly_do, ("OR_adj", "CI_95", "p", "b", "se", "mcse")))
+            results.append(_gan_co_khong_hoi_tu(e, ly_do, ("OR_adj", "CI_95", "p", *KHOA_THANG_MO_HINH)))
         else:
             results.append({"variable": ten_goc(t), "beta": round(est, 4), "CI_95": [round(lo, 4), round(hi, 4)],
                             "p": p, **mc})
@@ -2889,21 +2909,23 @@ def _mi_tu_lap(df: pd.DataFrame, outcome_col: str, predictors: list, outcome_typ
     tho, kd_nhom_tho = [], None
     if poisson or cox:  # 23/12/2026: PR thô trên CÙNG các bộ gán với PR hiệu chỉnh (cùng tập người, so được với nhau)
         for c in predictors:
-            ten_c, q_c, se_c, lam_c, ci_c, p_c, ly_do_c, kd_c = khop_va_gop([c])
+            ten_c, q_c, se_c, lam_c, u_c, ci_c, p_c, ly_do_c, kd_c = khop_va_gop([c])
             kd_nhom_tho = kd_nhom_tho or kd_c
             for i, t in enumerate(ten_c):
                 if t == "Intercept":
                     continue
                 if cox:
-                    tho.append(_gan_co_khong_hoi_tu({"variable": ten_goc(t), **dong_hr(q_c[i], se_c[i], lam_c[i])},
-                                                    ly_do_c, ("HR", "CI_95", "p", "b", "se", "mcse")))
+                    tho.append(_gan_co_khong_hoi_tu(
+                        {"variable": ten_goc(t), **dong_hr(q_c[i], se_c[i], lam_c[i], u_c[i])}, ly_do_c,
+                        ("HR", "CI_95", "p", *KHOA_THANG_MO_HINH)))
                     continue
                 e = {"variable": ten_goc(t), "PR": round(float(np.exp(q_c[i])), 4),
                      "CI_95": [round(float(np.exp(ci_c[i][0])), 4), round(float(np.exp(ci_c[i][1])), 4)],
-                     "p": round(float(p_c[i]), 4), **thang_mo_hinh(q_c[i], se_c[i], lam_c[i])}
+                     "p": round(float(p_c[i]), 4),
+                     **thang_mo_hinh(q_c[i], se_c[i], lam_c[i], u_c[i], len(cac_bo))}
                 if khong_ktc:
-                    e |= {"CI_95": [None, None], "p": None, "se": None, "khong_ktc": khong_ktc}
-                tho.append(_gan_co_khong_hoi_tu(e, ly_do_c, ("PR", "CI_95", "p", "b", "se", "mcse")))
+                    e |= bo_ktc
+                tho.append(_gan_co_khong_hoi_tu(e, ly_do_c, ("PR", "CI_95", "p", *KHOA_THANG_MO_HINH)))
     out = {"bo_may": "tu_lap", "phuong_phap_gop": f"luật Rubin (Q̄, Ū + (1 + 1/m)·B) — {NGUON_MI_TU_LAP}",
            "phuong_phap_gan": NGUON_PMM, "hat_giong": int(hat_giong),
            "ty_le_thong_tin_thieu": {ten_goc(t): round(float(lam[i]), 3) for i, t in enumerate(ten_tham_so)

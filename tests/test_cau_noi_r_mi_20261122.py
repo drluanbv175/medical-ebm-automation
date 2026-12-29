@@ -82,10 +82,16 @@ def test_mcse_python_bang_do_dao_dong_that_giua_cac_luot_gan(cum):
 
 
 # ───────────────────────────── đối chiếu theo sai số Monte Carlo ─────────────────────────────
+def _ps(se: float, mcse: float, m: int) -> dict:
+    """Phương sai trong từng bộ gán khớp luật Rubin với `se`, `mcse`; chênh 10 % giữa các bộ."""
+    u = se ** 2 - (m + 1) * mcse ** 2
+    return {"ps_trong": u, "sd_ps_trong": 0.1 * u}
+
+
 def _tom(b=0.30, se=0.07, mcse=0.006, cum=True, m=20, **them) -> dict:
     ci = [round(float(np.exp(b - 2.02 * se)), 4), round(float(np.exp(b + 2.02 * se)), 4)]
     kq = {"variable": "x1", "PR_adj": round(float(np.exp(b)), 4), "CI_95": ci, "p": 0.001, "b": b, "se": se,
-          "mcse": mcse, **them}
+          "mcse": mcse, **_ps(se, mcse, m), **them}
     mi = {"model": "poisson_cluster_mi" if cum else "poisson_hc0_mi", "n_imputations": m, "n_total": 1200,
           "results": [kq]}
     if cum:
@@ -97,7 +103,7 @@ def _r(b=0.31, se=0.071, mcse=0.007, suy="t(G-1)", m=20, n=1200) -> dict:
     ci = [float(np.exp(b - 2.02 * se)), float(np.exp(b + 2.02 * se))]
     return {"mi": {"mo_hinh": "poisson_cluster_mi", "m": m, "n": n, "suy_luan": suy,
                    "he_so": {"x1": {"uoc_luong": float(np.exp(b)), "ci": ci, "p": 0.001, "b": b, "se": se,
-                                    "mcse": mcse}}}}
+                                    "mcse": mcse, **_ps(se, mcse, m)}}}}
 
 
 def _dong(tom, kq) -> dict:
@@ -145,22 +151,30 @@ def test_mi_m_qua_it_la_khong_so_duoc():
     assert d["trang_thai"] == R.DONG_KHONG_SO_DUOC and "m = 5 < 10" in d["ghi_chu"], d
 
 
-def test_mi_tom_tat_cu_khong_co_mcse_la_khong_so_duoc():
-    tom = _tom()
-    del tom["multiple_imputation"]["results"][0]["mcse"]
-    d = _dong(tom, _r())
-    assert d["trang_thai"] == R.DONG_KHONG_SO_DUOC and "b/se/mcse" in d["ghi_chu"], d
+@pytest.mark.parametrize("khoa", ["mcse", "ps_trong", "sd_ps_trong"])
+def test_mi_thieu_mot_so_do_la_khong_so_duoc(khoa):
+    """Tóm tắt G6 cũ hoặc script R cũ thiếu số đo ⇒ nói rõ phía nào phải chạy lại, không so bằng dung sai khác."""
+    tom, kq = _tom(), _r()
+    del tom["multiple_imputation"]["results"][0][khoa]
+    d = _dong(tom, kq)
+    assert d["trang_thai"] == R.DONG_KHONG_SO_DUOC and "Python không ghi đủ b/se/mcse" in d["ghi_chu"], d
+    del kq["mi"]["he_so"]["x1"][khoa]
+    d = _dong(_tom(), kq)
+    assert d["trang_thai"] == R.DONG_KHONG_SO_DUOC and "script R cũ" in d["ghi_chu"], d
 
 
 def test_dung_sai_mi_dung_cong_thuc():
     from scipy import stats as st
 
-    ds = R.dung_sai_mi({"b": 0, "se": 0.1, "mcse": 0.01}, {"b": 0, "se": 0.1, "mcse": 0.02}, 20, 20)
+    ds = R.dung_sai_mi({"b": 0, "se": 0.1, "mcse": 0.01, "ps_trong": 0.008, "sd_ps_trong": 0.003},
+                       {"b": 0, "se": 0.1, "mcse": 0.02, "ps_trong": 0.002, "sd_ps_trong": 0.001}, 20, 20)
     c = st.t.ppf(1 - 1e-4 / 2, 19)
     b_lon = 20 * 0.02 ** 2  # B lớn hơn của hai phía
     assert ds["tol_b"] == pytest.approx(c * (2 * b_lon / 20) ** 0.5 + 1e-6)
-    lam = (1 + 1 / 20) * b_lon / 0.1 ** 2
-    assert ds["tol_se_tuong_doi"] == pytest.approx(c * 2 ** 0.5 * 0.5 * lam * (2 / 19) ** 0.5 + R.MI_SAN_SE)
+    d_b = 2 ** 0.5 * 0.5 * (1 + 1 / 20) * b_lon / 0.1 ** 2 * (2 / 19) ** 0.5
+    d_u = 2 ** 0.5 * 0.5 * 0.003 / (20 ** 0.5 * 0.1 ** 2)  # độ lệch chuẩn lớn hơn của hai phía
+    assert ds["tol_se_tuong_doi"] == pytest.approx(c * (d_b ** 2 + d_u ** 2) ** 0.5 + 1e-4 + 2 * 0.5e-6 / 0.1)
+    assert ds["tol_ps_trong_tuong_doi"] == pytest.approx(c * 2 ** 0.5 * 0.5 / 20 ** 0.5 + 1e-4)  # phía R: 0,001/0,002
 
 
 # ───────────────────────────── chạy THẬT: Python → cu-phap → chay R → doi-chieu ─────────────────────────────
@@ -256,6 +270,8 @@ def test_luat_rubin_cua_r_trung_python(tmp_path, df_t):
     assert np.allclose(ra["b"], q_bar) and np.allclose(ra["se"], se)
     b_giua = np.var(Q, axis=0, ddof=1)
     assert np.allclose(ra["mcse"], np.sqrt(b_giua / 12))
+    u_bar, u_sd = zip(*RSA._ps_trong_bo(U))  # 29/12/2026: phương sai trong từng bộ, cho dung sai của sai số chuẩn
+    assert np.allclose(ra["ps_trong"], u_bar, rtol=1e-12) and np.allclose(ra["sd_ps_trong"], u_sd, rtol=1e-10)
     q = st.t.ppf(0.975, df_t) if df_t else st.norm.ppf(0.975)
     assert np.allclose(ra["lo"], q_bar - q * se) and np.allclose(ra["hi"], q_bar + q * se)
     assert ra["suy_luan"] == ("t(G-1)" if df_t else "z")
