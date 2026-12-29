@@ -618,6 +618,11 @@ _THANG_NAM = re.compile(r"(?:0?[1-9]|1[0-2])/(?:19|20)\d{2}(?!\d)")
 #: «huyết áp ≥ 140/90», «BP of 120/80»: dấu gạch chéo không phải số ca trên mẫu số
 _LA_PHAN_SO = re.compile(r"[<>≤≥]\s*$|(?:huyết\s+áp|\bHA|blood\s+pressure|\bBP|thị\s+lực|visual\s+acuity)"
                          r"(?:\s+[^\W\d_]+){0,3}\s*$", re.I)
+#: số ca và phần trăm ở hai cột liền nhau: «Nhóm bệnh, n | Tỷ lệ (%)», lối trình bày hay gặp ở tạp chí trong nước
+_COT_SO_CA = re.compile(r"(?:.*[\s,;:(/–-])?(?:n|SL|số\s+lượng|tần\s+số|số\s+(?:ca|người|bệnh\s+nhân|trường\s+hợp)|"
+                        r"no\.?|number|count|frequency)\W*", re.I)
+_COT_PHAN_TRAM = re.compile(r"(?!.*(?:KTC|\bCI\b|khoảng|thiếu|missing|thay\s+đổi|change))"
+                            r"(?:.*%|.*phần\s+trăm|.*percent)", re.I)
 _LA_NGUOI = re.compile(_SAU_MAU, re.I)
 #: đứng ngay trước một số thì số ấy là độ lệch chuẩn hay sai số chuẩn, không phải ước lượng của khoảng đứng sau
 _NHAN_PHU = re.compile(rf"(?:±|\+/-|{_NHAN_SD}|\bSEM?|sai\s+số\s+chuẩn|standard\s+errors?)\s*[:=]?\s*$", re.I)
@@ -834,6 +839,11 @@ class _Nhat:
             for z in range(i + 1, k):  # «Trung bình | SD | 95% CI»: độ lệch chuẩn cũng phải đúng dòng
                 if re.match(rf"\W*{_NHAN_SD}", tieu_de[z], re.I) and (d := m["o_so"].match(t[o[z][0]:o[z][1]])):
                     self.them("trung bình và độ lệch chuẩn", (e["e"], d["e"]), o[i][0], o[z][1], (a, b))
+        for k in range(1, min(len(o), len(tieu_de)) - 1):
+            n, x = (m["o_so"].match(t[o[z][0]:o[z][1]]) for z in (k, k + 1))
+            if n and x and _COT_SO_CA.fullmatch(tieu_de[k]) and _COT_PHAN_TRAM.match(tieu_de[k + 1]) \
+                    and not doc_so(n["e"], self.nn)[1] and 0 <= doc_so(x["e"], self.nn)[0] <= 100:
+                self.them(DEM[1], (n["e"], x["e"]), o[k][0], o[k + 1][1], (a, b))
         ten = next((t[x:y] for x, y in o if t[x:y].strip()), "")
         for k, (x, y) in enumerate(o):
             if not self._ban(x, y):

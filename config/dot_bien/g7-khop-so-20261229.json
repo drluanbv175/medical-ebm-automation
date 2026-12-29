@@ -536,6 +536,22 @@
    "cu": "            if u and abs(a * he - so[1][0])",
    "moi": "            if abs(a * he - so[1][0])",
    "test": "tests/test_g7_khop_so_ket_qua_20261229.py::test_ban_gui_di_lam_tron_mot_lan_tu_dung_dong_ket_qua"
+  },
+  {
+   "ma": "KSO-HAI-COT",
+   "chot": "[so số bản thảo với G6 29/12] số ca và phần trăm ở hai cột liền nhau không được xét",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "            if n and x and _COT_SO_CA.fullmatch(tieu_de[k])",
+   "moi": "            if n and not x and _COT_SO_CA.fullmatch(tieu_de[k])",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-HAI-COT-TEN",
+   "chot": "[so số bản thảo với G6 29/12] cột «% thiếu», «tỷ lệ mới mắc trên 1000» bị coi là phần trăm của số ca",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "and _COT_PHAN_TRAM.match(tieu_de[k + 1]) \\",
+   "moi": "and True \\",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
   }
  ]
 }

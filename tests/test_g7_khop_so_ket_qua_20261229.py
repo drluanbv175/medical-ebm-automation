@@ -411,7 +411,8 @@ def test_nguy_co_tich_luy_chi_nhan_dung_nhom(KS, kho):
     "Thu thập từ 01/2020 đến 12/2025.", "Ngưỡng p < 0,05 được coi là có ý nghĩa.", "Xem Bảng 2 (12,5%).",
     "Gộp 15 (79.845) nghiên cứu (người).", "Ô chờ [CẦN 98/1490 (6,6%)] chưa điền.", "Huyết áp từ 140/90 (48,3%).",
     "Đạt 22/27 mục của bảng kiểm (81,5%).", "Đồng thuận 81,5% (22/27 mục).", "Khám từ 01/2020 (12,5%).",
-    "Khoảng 2/3 số người bệnh.", "Cứ 1 trong 35 người dùng thuốc.", "Thị lực 20/40.", "Năm học 2025/2026.",
+    "Khoảng 2/3 số người bệnh.", "Có 3/4 người bệnh tái khám.", "Cứ 1 trong 35 người dùng thuốc.",
+    "Thị lực 20/40.", "Năm học 2025/2026.",
     "Huyết áp tâm thu/tâm trương lần lượt là 142/88.", "Từ ngày 01/05/2026 đến ngày 30/11/2026.",
     "Tuần 12/24 của thử nghiệm.", "Có 12 trong 24 cụm được phân bổ.", "Đo 3 lần trong 12 tháng.",
 ])
@@ -471,6 +472,17 @@ def test_loi_viet_trung_binh_va_muc_giam_cua_tap_chi_tieng_anh(KS, cau, can):
     ra = []
     KS._tach_ban_ghi(DO_LAP, "G6.json", ra)
     assert _ket(KS, KS.KhoSo(ra), cau, "en") == can
+
+
+@pytest.mark.parametrize("cot, hang, can", [
+    ("| Đặc điểm | Nhóm dùng PPI, n | Tỷ lệ (%) |", "| Gãy xương | 198 | 13,3 |", "khớp"),
+    ("| Đặc điểm | Nhóm dùng PPI, n | Tỷ lệ (%) |", "| Gãy xương | 189 | 13,3 |", "lệch"),
+    ("| Đặc điểm | Số lượng | % |", "| Gãy xương | 198 | 31,3 |", "lệch"),
+    ("| Đặc điểm | Số ca | Tỷ lệ mới mắc trên 1000 người-năm |", "| Gãy xương | 198 | 44,3 |", "không có cụm"),
+    ("| Biến | n | % thiếu |", "| Tuổi | 198 | 2,1 |", "không có cụm"),
+])
+def test_so_ca_va_phan_tram_o_hai_cot_lien_nhau(KS, kho, cot, hang, can):
+    assert _ket(KS, kho, f"{cot}\n|---|---|---|\n{hang}") == can
 
 
 def test_tom_tat_nhan_dam_khong_dau_hai_cham(KS, kho):
