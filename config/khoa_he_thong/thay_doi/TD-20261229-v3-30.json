@@ -1,0 +1,26 @@
+{
+ "ma": "TD-20261229-v3-30",
+ "phien_ban": 3,
+ "luc": "2026-12-29T10:49:17Z",
+ "ly_do": "CI đột biến: thêm mảnh 8 vì sổ 9582 mã (PR 813, 814, 815 vào chung nền) làm mảnh nặng nhất dự báo 36,1 phút, vượt 60 % trần 60 phút; với 8 mảnh còn 32,2 phút. Trần, đệm, luật chia và mọi đột biến giữ nguyên; thêm một đột biến canh việc lùi về 7 mảnh",
+ "tep": [
+  ".github/workflows/dot-bien-dinh-ky.yml",
+  "config/dot_bien/can-manh-thoi-gian-20261210.json",
+  "config/dot_bien/dot-bien-6-manh-20261211.json",
+  "config/dot_bien/dot-bien-7-manh-20261221.json",
+  "config/dot_bien/dot-bien-8-manh-20261229.json",
+  "tests/test_chia_manh_dot_bien_20261207.py",
+  "tests/test_dot_bien_song_song_20261216.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "a4657b2971661a58a5e07feb63e24b5b513c0f4e"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
