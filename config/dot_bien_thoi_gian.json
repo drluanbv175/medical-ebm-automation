@@ -1238,6 +1238,8 @@
   "tests/test_g7_k18_nop_20261208.py::test_thieu_de_muc_imrad_van_chan_bang_chung_imrad": 1.5,
   "tests/test_g7_khai_bao_ban_thao_20261213.py": 0.9,
   "tests/test_g7_khoa_he_dot_bien_20261208.py": 1.9,
+  "tests/test_g7_khop_so_ket_qua_20261229.py": 6.8,
+  "tests/test_g7_khop_so_ket_qua_20261229.py::test_ban_gui_di_lam_tron_mot_lan_tu_dung_dong_ket_qua": 2.3,
   "tests/test_g7_khung_thiet_ke_20261123.py::test_chot_alpha_lech_so_phia_va_dau_cham": 1.5,
   "tests/test_g7_muc_bai_bao_k18_20261206.py": 2.9,
   "tests/test_g7_ordinal_hint_20260901.py": 1.6,

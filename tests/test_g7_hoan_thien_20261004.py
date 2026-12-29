@@ -181,6 +181,17 @@ _G7_DA_CHOT = {
 }
 
 
+#: 29/12/2026 (G7-AUTO-06 so từng cụm số với kết quả G6): các số mô tả mà bản thảo mẫu (_ban_thao_tac_gia_k18) in ra.
+#: G6 thật có đủ các số này trong tóm tắt; trước đó đồ gá để bài in số mà kết quả giả không có.
+_SO_MO_TA_BAI_MAU = {
+    "rct": {"nu": {"can_thiep": "1 (33.3%)", "chung": "2 (66.7%)"}, "y_tu_10": {"can_thiep": "2 (66.7%)"}},
+    "cohort": {"theo_doi_tuan": {"trung_vi": 12, "q1": 12, "q3": 12, "tong_nguoi_tuan": 72}},
+    "case_control": {"phoi_nhiem": {"ca": {"n": 3, "co": 2}, "chung": {"n": 3, "co": 1}}},
+    "prediction": {"tap_phat_trien": {"n": 6, "bien_co": 2}},
+    "sr_ma": {"egger": {"p": 0.42}},
+}
+
+
 def _ghi_tom_tat_g6(out: Path, study: str, thiet_ke: str, n: int, **de) -> Path:
     """Tóm tắt G6 đúng KHUÔN mà công cụ thật ghi: Python CLI (run_stats_analysis.py — data_lock.sha256) ở gốc đề tài;
     định tính/SR-MA (CLI từ chối hai thiết kế này) theo khối cuối 03_analysis.R ở 06_phan_tich_R/output."""
@@ -199,7 +210,7 @@ def _ghi_tom_tat_g6(out: Path, study: str, thiet_ke: str, n: int, **de) -> Path:
         noi_dung = _G6LT.co_nguon_goc({**cu, "study": study, "gate": "G6", "generated": bay_gio,
                                        "data_lock": {"sha256": sha}, "n_total": n,
                                        "disclaimer": "Cần bác sĩ kiểm chứng."}, out)
-    noi_dung.update(de)
+    noi_dung.update({"so_mo_ta_do_ga": _SO_MO_TA_BAI_MAU[thiet_ke]} if thiet_ke in _SO_MO_TA_BAI_MAU else {}, **de)
     ra = _ghi(p, json.dumps(noi_dung, ensure_ascii=False))
     if p.parent == out and (out / "G6_SAP_ket_qua.json").is_file():
         _G6LT.cap_nhat_gia_dinh(out)
@@ -237,7 +248,7 @@ def _ghi_dien_giai_g6(out: Path, study: str, thiet_ke: str) -> None:
     assert kc, "fixture: kết cục chính chưa chốt ở G1"
     td, uoc, duoi, tren, p = _KQ_CHINH[thiet_ke]
     _ghi(out / TEP_KQ_CHINH, f"Kết cục chính: {kc}\n{td} = {uoc.replace(',', '.')} (KTC 95% {duoi.replace(',', '.')} "
-                             f"đến {tren.replace(',', '.')})\n")
+                             f"đến {tren.replace(',', '.')}){'' if p == '—' else ', p = ' + p.replace(',', '.')}\n")
     han_che = ("Điểm mạnh: phân tích đúng kế hoạch đã khoá trước khi xem dữ liệu. Hạn chế: cỡ mẫu nhỏ nên KTC 95% "
                "rộng; sai lệch chọn và nhiễu chưa đo có thể làm ước lượng thấp hơn giá trị thật.")
     if thiet_ke == "sr_ma":

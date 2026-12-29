@@ -21,8 +21,8 @@
       "ma": "SBN-CHUNG-SO-LE",
       "chot": "[Đọc bản sạch như phản biện 24/12] cận khoảng tin cậy cùng số chữ số lẻ với ước lượng",
       "tep": "tools/ban_nop_g7.py",
-      "cu": "r[ktc] = f\" {_in_so(m['a'], k)}{m['n']}{_in_so(m['b'], k)} \"",
-      "moi": "r[ktc] = f\" {m['a']}{m['n']}{_in_so(m['b'], k)} \"",
+      "cu": "r[ktc] = f\" {_in_so(m['a'], k, bo)}{m['n']}{_in_so(m['b'], k, bo)} \"",
+      "moi": "r[ktc] = f\" {m['a']}{m['n']}{_in_so(m['b'], k, bo)} \"",
       "test": "tests/test_so_va_ten_nhom_ban_nop_20261224.py::test_bang_uoc_luong_va_khoang_tin_cay_cung_so_chu_so_le"
     },
     {
