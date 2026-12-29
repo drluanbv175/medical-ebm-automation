@@ -46,8 +46,8 @@ def test_moi_lenh_khai_bao_chay_duoc():
 
 # ── ràng buộc sổ ↔ mã ────────────────────────────────────────────────────────────────────────────
 @pytest.mark.parametrize("score_id,manh", [
-    ("fib4", ["√ALT", "<1.3", ">65", ">2.0", ">2.67", "<1.45", ">3.25"]),
-    ("apri", ["× 100", ">0.5", ">1.0"]),
+    ("fib4", ["√ALT", "<1.3", "trên 65 tuổi: <2.0", "≥2.0", ">2.67", "<1.45", ">3.25"]),
+    ("apri", ["× 100", ">0.5", "≥1.0"]),
     ("anion_gap", ["Na+ − (Cl− + HCO3−)", "+2.5", "10 g/L", "40"]),
     ("homa_ir", ["22.5", "405"]),
     ("maddrey_df", ["4.6", "≥32"]),
@@ -56,7 +56,7 @@ def test_moi_lenh_khai_bao_chay_duoc():
     ("audit_c", ["0–4", "≥4 (nam)", "≥3 (nữ)"]),
     ("frail_scale", ["1–2", "3–5"]),
     ("timi", ["0–7", "≥3"]),
-    ("gold_abe", ["mMRC 0–1", "CAT<10", "mMRC≥2", "CAT≥10", "≥2 đợt cấp vừa", "≥1 đợt nhập viện"]),
+    ("gold_abe", ["mMRC 0–1", "CAAT <10", "mMRC ≥2", "CAAT ≥10", "≥1 đợt cấp trung bình hoặc nặng"]),
     ("ckd_epi", ["G1 ≥90", "G2 60–89", "G3a 45–59", "G3b 30–44", "G4 15–29", "G5 <15",
                  "A1 <30", "A2 30–300", "A3 >300"]),
 ])
@@ -71,7 +71,7 @@ def test_fib4_cong_thuc_va_nguong_masld():
     assert RS.fib4(70, 40, 30, 150)["score"] == 3.41
     assert "THẤP" in RS.fib4(50, 20, 25, 160)["category"]          # 1,25 < 1,3
     assert "bước 2" in RS.fib4(50, 20, 25, 150)["category"]        # 1,33 ≥ 1,3
-    assert "THẤP" in RS.fib4(66, 20, 25, 150)["category"]          # 1,76 ≤ 2,0 ở người >65
+    assert "THẤP" in RS.fib4(66, 20, 25, 150)["category"]          # 1,76 < 2,0 ở người >65
     assert "bước 2" in RS.fib4(65, 20, 25, 150)["category"]        # 65 tuổi KHÔNG phải >65 ⇒ ngưỡng 1,3
     assert "tiến triển" in RS.fib4(70, 40, 30, 150)["category"]    # >2,67
 
@@ -91,7 +91,8 @@ def test_fib4_hcv_va_tu_choi():
 # ── APRI ──────────────────────────────────────────────────────────────────────────────────────────
 def test_apri_nguong_who():
     assert RS.apri(40, 40, 200)["score"] == 0.5 and "≤0,5" in RS.apri(40, 40, 200)["category"]
-    assert RS.apri(80, 40, 200)["score"] == 1.0 and "xơ hoá đáng kể" in RS.apri(80, 40, 200)["category"]
+    assert RS.apri(79, 40, 200)["score"] == 0.99 and "xơ hoá đáng kể" in RS.apri(79, 40, 200)["category"]
+    assert RS.apri(80, 40, 200)["score"] == 1.0 and "xơ gan" in RS.apri(80, 40, 200)["category"]
     assert "xơ gan" in RS.apri(82, 40, 200)["category"]
     with pytest.raises(RS.RiskScoreError):
         RS.apri(40, 0, 200)
@@ -186,13 +187,14 @@ def test_frail_va_timi_bien():
 
 # ── GOLD ABE ──────────────────────────────────────────────────────────────────────────────────────
 def test_gold_abe_phan_nhom():
-    assert RS.gold_abe(0, 1, mmrc=0)["group"] == "E", "≥1 đợt nhập viện ⇒ E bất kể triệu chứng"
-    assert RS.gold_abe(2, 0, cat=3)["group"] == "E"
-    assert RS.gold_abe(1, 0, mmrc=1, cat=5)["group"] == "A"
-    assert RS.gold_abe(1, 0, cat=10)["group"] == "B"
+    # GOLD 2027 (thẻ EVID-2026-0080): MỘT đợt trung bình hoặc nặng đã là E; đủ ca biên ở test_thang_diem_khop_the
+    assert RS.gold_abe(0, 1, mmrc=0)["group"] == "E", "một đợt nặng ⇒ E bất kể triệu chứng"
+    assert RS.gold_abe(1, 0, mmrc=1, cat=5)["group"] == "E", "một đợt trung bình ⇒ E bất kể triệu chứng"
+    assert RS.gold_abe(0, 0, mmrc=1, cat=5)["group"] == "A"
+    assert RS.gold_abe(0, 0, cat=10)["group"] == "B"
     assert RS.gold_abe(0, 0, mmrc=2)["group"] == "B"
     lech = RS.gold_abe(0, 0, mmrc=1, cat=15)
-    assert lech["group"] is None and "không tự chọn" in lech["notes"][0]
+    assert lech["group"] == "B" and "lệch nhau" in lech["notes"][0]
     with pytest.raises(RS.RiskScoreError):
         RS.gold_abe(0, 0)
     with pytest.raises(RS.RiskScoreError):
@@ -208,8 +210,10 @@ def test_kdigo_g(e, g):
 
 def test_kdigo_a_va_canh_bao():
     assert [RS.kdigo_stage(70, a)["a_stage"] for a in (29.9, 30, 300, 300.1)] == ["A1", "A2", "A2", "A3"]
+    # Ngưỡng chuyển theo KDIGO 2024 (thẻ EVID-2026-5513); đủ ca biên ở test_thang_diem_khop_the
     assert not RS.kdigo_stage(50, 100)["alerts"], "G3a A2 không vào ngưỡng chuyên khoa của sổ"
-    assert RS.kdigo_stage(40, 10)["alerts"] and RS.kdigo_stage(70, 400)["alerts"]
+    assert "5 năm" in RS.kdigo_stage(40, 10)["alerts"][0], "G3b chưa chuyển ngay: tính nguy cơ 5 năm"
+    assert "đái máu" in RS.kdigo_stage(70, 400)["alerts"][0], "A3 chuyển khi kèm đái máu"
 
 
 def test_cli_json_mot_lenh():

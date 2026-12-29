@@ -1,0 +1,23 @@
+{
+ "ma": "TD-20261228-v3-19",
+ "phien_ban": 3,
+ "luc": "2026-12-28T22:44:16Z",
+ "ly_do": "Bốn agent lâm sàng chép đúng byte từ kho gốc: hai agent giữ nguyên con số chuyển chăm sóc giảm nhẹ ở COPD và bỏ chữ nhóm E vì GOLD 2026, 2027 đã hạ ngưỡng nhóm ấy; hai agent được dạy chạy phép so điểm cắt với thẻ. Không chạm agent hay sổ tay cổng nghiên cứu",
+ "tep": [
+  ".claude/agents/theo-doi-benh-man.md",
+  ".claude/agents/cham-soc-giam-nhe.md",
+  ".claude/agents/thang-diem-nguy-co.md",
+  ".claude/agents/cap-nhat-guideline.md"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "c7c33d62522a9a61d8fe2b4b87a7d97939bab618"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

@@ -845,7 +845,7 @@ VALIDATION_RULES = [
     ("fev1_pct",         "number",  "10–150",        "FEV1 % dự đoán",                            "Cảnh báo < 30 (COPD rất nặng — GOLD 4)"),
     ("fev1_fvc_ratio",   "number",  "20–100",        "Tỷ số FEV1/FVC (%)",                       "Cảnh báo < 70 gợi ý tắc nghẽn"),
     ("cat_score",        "integer", "0–40",          "Điểm CAT (COPD Assessment Test)",          "Cảnh báo ≥ 20 (ảnh hưởng nặng)"),
-    ("exacerbation_freq_prior","integer","0–50",     "Số đợt cấp COPD/hen trong 12 tháng trước", "Cảnh báo ≥ 2 (nguy cơ cao — nhóm E theo GOLD)"),
+    ("exacerbation_freq_prior","integer","0–50",     "Số đợt cấp COPD/hen trong 12 tháng trước", "COPD: từ 1 đợt trung bình hoặc nặng là nhóm E (GOLD 2026, 2027)"),
     ("nihss_baseline",   "integer", "0–42",          "Điểm NIHSS lúc nhập viện",                  "Cảnh báo ≥ 21 (đột quỵ rất nặng)"),
     ("pain_nrs_baseline","integer", "0–10",          "Điểm đau NRS nền",                          "Cảnh báo =10 (đau tối đa, cần xử trí ngay)"),
     ("pain_duration_months","integer","3–600",       "Thời gian đau mạn (tháng)",                 "Kiểm giá trị < 3 (không đạt định nghĩa đau mạn)"),
