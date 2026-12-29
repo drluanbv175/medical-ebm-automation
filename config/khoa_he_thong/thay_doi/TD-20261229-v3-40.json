@@ -1,0 +1,21 @@
+{
+ "ma": "TD-20261229-v3-40",
+ "phien_ban": 3,
+ "luc": "2026-12-29T13:15:51Z",
+ "ly_do": "Sổ đột biến: thêm chín mục canh các luật mới của bộ sinh hồ sơ nộp Hội đồng (bản khai quan hệ, nhóm nghìn, tên đơn vị, khổ A4, bìa một trang) và sửa mục DLH-PAGE cho khớp mã mới",
+ "tep": [
+  "config/dot_bien/ban-khai-nhom-nghin-20261229.json",
+  "config/dot_bien/dung-lai-ho-so-20261222.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "1f25482d87d520bb393cdfc1c6ff2623e1739ec0"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
