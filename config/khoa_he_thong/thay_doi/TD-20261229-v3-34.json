@@ -1,0 +1,26 @@
+{
+ "ma": "TD-20261229-v3-34",
+ "phien_ban": 3,
+ "luc": "2026-12-29T11:44:54Z",
+ "ly_do": "Bộ sinh thuyết minh đề tài cơ sở (mẫu DKCT.02) in lời của công cụ vào văn bản nộp ở mục 27 và phụ lục dự toán, để đuôi «triệu đồng, trong đó:» sau câu chữ ở mục 4, ô kiểm mục 6 và 14 trống dù chữ đã chốt, và giữ hai ngắt trang của mẫu trống. Nay in đúng câu đã chốt, đánh dấu ô theo chữ đã chốt, bỏ ngắt trang rỗng, mục 27 không nói một ý hai lần, dòng của người chưa phân công không thừa dòng chấm. Lệnh kiểm hồ sơ báo lỗi khi văn bản còn lời của công cụ",
+ "tep": [
+  "tools/ho_so_dtcs_bvqy175.py",
+  "tools/ho_so_hdd_bvqy175.py",
+  "tests/test_ho_so_dtcs_bvqy175_20261121.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "5838570dee609e7af4d41aa1e6a0f192ef71bb79"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "337e77d831a591f15b2f8895866a5d1e89659134"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
