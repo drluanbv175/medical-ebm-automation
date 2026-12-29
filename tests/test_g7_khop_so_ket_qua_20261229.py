@@ -281,6 +281,39 @@ def test_khong_ghep_so_cua_hai_dong_ket_qua(KS, kho, cau):
     assert _ket(KS, kho, f"| Hàng | {cau} |") == "lệch"
 
 
+#: sổ tuyển chọn của thử nghiệm hai nhánh: G6 không ghi hiệu của hai bước, bài thì phải viết (CONSORT 2025 mục 22)
+SO_LUONG_HAI_NHANH = """buoc,n,loai,nhanh,ly_do
+Đánh giá đủ tiêu chuẩn,1652,chinh,,
+Loại trừ,350,loai,,Không đủ tiêu chuẩn: 180; Từ chối tham gia: 55; Lý do khác: 115
+Được tuyển vào nghiên cứu,1302,chinh,,
+Được phân bổ,649,chinh,Can thiệp,
+Không nhận can thiệp,23,loai,Can thiệp,
+Nhận can thiệp,626,chinh,Can thiệp,
+Mất theo dõi,26,loai,Can thiệp,
+Đưa vào phân tích,600,chinh,Can thiệp,
+Được phân bổ,653,chinh,Chứng,
+Không nhận can thiệp,18,loai,Chứng,
+Nhận can thiệp,635,chinh,Chứng,
+Mất theo dõi,35,loai,Chứng,
+Đưa vào phân tích,600,chinh,Chứng,
+"""
+
+
+@pytest.mark.parametrize("dung, sai", [
+    ("102 trong 1302 người đã phân bổ (7,8%) không có trong tập phân tích",      # cộng hai nhánh
+     "120 trong 1302 người đã phân bổ (9,2%) không có trong tập phân tích"),
+    ("1200/1302 người (92,2%) được phân tích", "1220/1302 người (93,7%) được phân tích"),
+    ("1200/1652 người (72,6%) được phân tích", "1230/1652 người (74,5%) được phân tích"),   # nối phần chung
+    ("49 trong 649 người nhóm can thiệp (7,6%)", "49 trong 653 người nhóm chứng (7,5%)"),   # từng nhánh
+])
+def test_so_nguoi_khong_con_o_buoc_sau_cua_so_tuyen_chon(KS, tmp_path, dung, sai):
+    d = tmp_path / MA
+    d.mkdir()
+    _ghi(d / f"SO_DO_LUONG_{MA}.csv", SO_LUONG_HAI_NHANH)
+    kho = KS.KhoSo(KS.ban_ghi_g6(d))
+    assert (_ket(KS, kho, dung), _ket(KS, kho, sai)) == ("khớp", "lệch")
+
+
 #: một ngoặc nhọn giữ nhiều loại số cạnh nhau, đúng như G6 ghi: số nào cũng có mặt trong bản ghi mà ghép vẫn sai
 NHIEU_LOAI_SO = {
     "gop": {"rr": 0.6932, "ci_95": [0.6404, 0.7505], "khoang_du_bao_95": [0.6103, 0.7881], "k": 15, "i2": 0.0},

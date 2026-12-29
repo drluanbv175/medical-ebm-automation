@@ -400,7 +400,8 @@ def _so_tuyen_chon(out_dir: Path) -> List[BanGhi]:
     không tính. Sổ còn thiếu số hoặc lệch số học thì không dùng."""
     import run_g7_auto as G7  # noqa: PLC0415 — import lười, tránh vòng import
 
-    nhanh = list(((G7._so_do_luong_goc_g7(out_dir, out_dir.name) or {}).get("nhanh") or {}).values())
+    goc = (G7._so_do_luong_goc_g7(out_dir, out_dir.name) or {}).get("nhanh") or {}
+    nhanh = list(goc.values())
     tep, ra, loai = f"SO_DO_LUONG_{out_dir.name}.csv", [], {}  # type: str, List[BanGhi], Dict[str, int]
     for hop in nhanh:
         so = tuple(x["n"] for b in hop for x in (b, *(b.get("ly_do") or [])) if type(x.get("n")) is int)
@@ -412,6 +413,17 @@ def _so_tuyen_chon(out_dir: Path) -> List[BanGhi]:
     cuoi = sum(next((b["n"] for b in reversed(hop) if b["loai"] == "chinh"), 0) for hop in nhanh)
     for ten, n in loai.items():
         ra.append(BanGhi((n, n + cuoi), (n, n + cuoi), (), (), tep, f"{ten}: {n}; còn lại để phân tích: {cuoi}"[:170]))
+    # «102 trong 1302 người đã phân bổ không có trong tập phân tích»: số người không còn ở một bước sau, trong từng
+    # nhánh và cộng các nhánh (phần chung đứng trước)
+    buoc = {t: [b["n"] for b in hop if b["loai"] == "chinh"] for t, hop in goc.items()}
+    rieng = [x for t, x in buoc.items() if t and x]
+    khop = len({len(x) for x in rieng}) == 1
+    cong = [sum(x) for x in zip(*(rieng if khop else [(x[0], x[-1]) for x in rieng]))]
+    for chuoi in (*rieng, [*buoc.get("", []), *cong]):
+        for truoc, sau in itertools.combinations(chuoi, 2):
+            if sau < truoc:
+                ra.append(BanGhi((sau, truoc, truoc - sau), (sau, truoc, truoc - sau), (), (), tep,
+                                 f"{truoc} người ở bước trước, {sau} người ở bước sau", suy=True))
     return ra
 
 
