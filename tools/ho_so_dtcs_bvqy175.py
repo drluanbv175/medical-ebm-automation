@@ -987,7 +987,10 @@ def hien_thi_ca_nhan(rec: dict | None, nguoi: dict) -> dict:
     ten_tc = _co(_lay(rec, "noi_lam_viec", "ten_to_chuc"))
     if ten_tc and ten_tc.lower() not in don_vi.lower():
         don_vi = f"{don_vi}, {ten_tc}" if don_vi else ten_tc
-    don_vi = don_vi or _co(nguoi.get("to_chuc"))
+    # Đơn vị đã ghim ở hồ sơ đề tài thắng lời trong lý lịch: mọi tệp của một bộ hồ sơ ghi cùng một tên đơn vị
+    # (29/12/2026: thuyết minh in «Khoa Khám Bệnh» trong khi đề cương, hai đơn ghi «Khoa Khám bệnh C1a»).
+    if nguoi.get("to_chuc_da_ghim") or not don_vi:
+        don_vi = _co(nguoi.get("to_chuc")) or don_vi
     gt = _co(rec.get("gioi_tinh")).lower()
     # 22/11/2026: ô thiếu không in «[CẦN]» rải rác — người CHƯA được phân công (họ tên là dữ kiện cần nhập) ⇒ một
     # mục «dữ kiện cần nhập» cho cả khối; người đã có tên mà sổ lý lịch thiếu ⇒ tự khai khi ký (gói ký).
@@ -1336,6 +1339,7 @@ def ap_nguon_chung_dtcs(du_lieu: dict, n: HSC.NguonDeTai, nguon: dict[str, str],
             ns[0]["hoc_vi_tien_to"] = n.chuc_danh_ngan
         if n.don_vi_cong_tac:
             ns[0]["to_chuc"] = don_vi_ngan(n.don_vi_cong_tac)
+            ns[0]["to_chuc_da_ghim"] = True
         nguon["nhan_su.0.ho_ten"] = "study_meta.json#administrative.principal_investigator"
     for k, vai in ((1, "thư ký khoa học"), (2, "thành viên chính (nếu có)")):
         if k < len(ns) and not _co(ns[k].get("ho_ten")):

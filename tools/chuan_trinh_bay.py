@@ -186,7 +186,10 @@ _VS_CUA_RA = re.compile(r"(?<![\wÀ-ỹ])vs\.?(?![\wÀ-ỹ])")
 _DON_VI_SI_CUA_RA = (r"mmHg|mg/dL|g/dL|g/L|mmol/L|µmol/L|μmol/L|mEq/L|mL|mg|kg|mmol|µmol|μmol|mcg|µg|μg|IU|cm|mm|°C|"
                      r"kPa|"
                      r"lần/phút|nhịp/phút")
-_SO_CHAM_CO_DON_VI_RE = re.compile(rf"(?<![\w.,/-])(\d+)\.(\d+)(?=\s?(?:%|(?:{_DON_VI_SI_CUA_RA})(?!\w)))")
+#: Phần nguyên khác 0 và đúng ba chữ số sau dấu chấm («5.000 mg/g», «1.500 mL») là NHÓM NGHÌN viết đúng: để nguyên. Đổi
+#: thành «5,000 mg/g» là in sai nghìn lần (29/12/2026, đọc bản Word đề cương sắp nộp). «0.125 mg», «12.5%» vẫn đổi.
+_SO_CHAM_CO_DON_VI_RE = re.compile(rf"(?<![\w.,/-])(?![1-9]\d{{0,2}}\.\d{{3}}(?!\d))(\d+)\.(\d+)"
+                                   rf"(?=\s?(?:%|(?:{_DON_VI_SI_CUA_RA})(?!\w)))")
 _SO_DINH_DON_VI_CUA_RA = re.compile(rf"(?<![\w.,/-])(\d+(?:[.,]\d+)?)({_DON_VI_SI_CUA_RA})(?!\w)")
 _DON_VI_SAI_CUA_RA = re.compile(r"(?<![\w])(?:mm ?hg|mm Hg|MMHG|mg/dl|mmol/l|g/dl|ml(?:/ph[uú]t)?|kg/m2)(?![\w²])")
 _DON_VI_DUNG_CUA_RA = {"mmhg": "mmHg", "mm hg": "mmHg", "mg/dl": "mg/dL", "mmol/l": "mmol/L", "g/dl": "g/dL",
