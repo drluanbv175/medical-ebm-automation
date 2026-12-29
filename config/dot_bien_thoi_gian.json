@@ -2075,6 +2075,7 @@
   "tests/test_or_tung_nguong_20261226.py::test_khong_du_dieu_kien_thi_loi": 4.1,
   "tests/test_or_tung_nguong_20261226.py::test_ktc_theo_cum_rong_hon_va_lap_lai_duoc": 3.3,
   "tests/test_or_tung_nguong_20261226.py::test_lan_lap_hong_qua_5_phan_tram_thi_khong_bao": 3.5,
+  "tests/test_or_tung_nguong_20261226.py::test_phia_r_cung_luat_qua_5_phan_tram_chi_bo_ktc": 6.4,
   "tests/test_pham_vi_loai_nghien_cuu_20261215.py": 1.0,
   "tests/test_phan_bien_de_cuong_api_20261216.py": 0.9,
   "tests/test_phan_bien_doc_lap_api_20261213.py": 2.8,

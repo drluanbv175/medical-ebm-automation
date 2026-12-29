@@ -1,0 +1,21 @@
+{
+  "ghi_chu": "Mảnh của PR sửa tỷ số chênh theo từng ngưỡng khi quá 5% lần lặp bootstrap hỏng (29/12/2026, rà thống kê C1a): SAP chỉ bỏ khoảng tin cậy, ước lượng điểm và Wald so sánh các ngưỡng vẫn báo; bản R áp cùng luật.",
+  "dot_bien": [
+    {
+      "ma": "PPO-LAP-HONG-GIU-UOC-LUONG",
+      "chot": "[PPO] quá 5% lần lặp hỏng chỉ bỏ KTC, giữ OR và Wald",
+      "tep": "tools/mo_hinh_po_tung_phan.py",
+      "cu": "            can = None\n",
+      "moi": "            return {\"error\": \"dot bien\", \"ktc\": ktc}\n",
+      "test": "tests/test_or_tung_nguong_20261226.py::test_lan_lap_hong_qua_5_phan_tram_thi_khong_bao"
+    },
+    {
+      "ma": "PPO-R-LAP-HONG-BO-KTC",
+      "chot": "[PPO] bản R quá 5% lần lặp hỏng thì ci_95 rỗng",
+      "tep": "tools/cau_noi_r.py",
+      "cu": "  qua_hong <- hong > 0.05 * CH$so_lap\n",
+      "moi": "  qua_hong <- FALSE\n",
+      "test": "tests/test_or_tung_nguong_20261226.py::test_phia_r_cung_luat_qua_5_phan_tram_chi_bo_ktc"
+    }
+  ]
+}

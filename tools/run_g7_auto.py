@@ -2246,7 +2246,10 @@ def _khoi_or_tung_nguong_g7(k: Any, N: str) -> list[str]:
             "| Biến | Ngưỡng | OR | 95% CI |", "|---|---|---|---|"]
     for r in k["results"]:
         dong += [f"| `{_mot_dong(r.get('variable', '?'))}` | {_mot_dong(t.get('nguong'))} | {_so_g6(t.get('OR'))} | "
-                 f"{_ci_g6(t.get('CI_95'))} |" for t in r.get("theo_nguong") or []]
+                 f"{_ci_g6(t.get('CI_95')) if t.get('CI_95') or not kt.get('khong_bao_ktc') else 'không báo'} |"
+                 for t in r.get("theo_nguong") or []]
+    if kt.get("khong_bao_ktc"):
+        dong += ["", f"Khoảng tin cậy theo ngưỡng không báo: {_mot_dong(kt['khong_bao_ktc'])} {N}  "]
     p = "; ".join(_p_g6((r.get("wald_bang_nhau") or {}).get("p")) for r in k["results"])
     cau = ("Các tỷ số chênh theo ngưỡng khác nhau rõ (kiểm định mọi ngưỡng bằng nhau: p = {p}), nên kết quả được đọc theo "
            "từng ngưỡng; tỷ số chênh chung ở bảng trên chỉ là giá trị trung bình qua các ngưỡng"

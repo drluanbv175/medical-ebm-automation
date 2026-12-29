@@ -84,7 +84,15 @@ def test_lan_lap_hong_qua_5_phan_tram_thi_khong_bao():
     c.loc[:, "y"] = c["y"].clip(upper=3)
     c.loc[[3, 7], "y"] = 4  # mức cao nhất chỉ có hai người ở một cụm: nhiều mẫu lặp vắng mức này
     k = M.tung_nguong(c["y"], c[["x"]], ["x"], cum=list(c["cum"]), so_lap=200, hat_giong=1)
-    assert "lần lặp bootstrap không khớp được" in k["error"] and "results" not in k
+    # 29/12/2026 (rà thống kê C1a): SAP chỉ bỏ KHOẢNG TIN CẬY — ước lượng điểm và Wald (quyết cách diễn giải) vẫn báo
+    assert "error" not in k and "lần lặp bootstrap không khớp được" in k["ktc"]["khong_bao_ktc"]
+    (r,) = k["results"]
+    assert all(t["CI_95"] is None and t["OR"] > 0 for t in r["theo_nguong"]) and r["wald_bang_nhau"]["p"] >= 0
+    du = M.tung_nguong(c["y"], c[["x"]], ["x"], cum=list(c["cum"]))  # cùng ước lượng điểm khi không lặp
+    assert [t["OR"] for t in r["theo_nguong"]] == [t["OR"] for t in du["results"][0]["theo_nguong"]]
+    assert "KTC không báo" in "\n".join(M.dong_tung_nguong(k))
+    assert "không báo" in "\n".join(G7._khoi_or_tung_nguong_g7(k, ""))
+    assert M.khac_nhau_theo_nguong(k) == (r["wald_bang_nhau"]["p"] < .05)
 
 
 @pytest.mark.parametrize("sua, mau", [
@@ -186,3 +194,13 @@ def test_ban_thao_in_bang_theo_nguong_va_noi_ro_kiem_dinh_chinh(d):
     loi = "\n".join(G7._khoi_or_tung_nguong_g7({"error": "không hội tụ"}, "[N]"))
     assert "[CẦN THỐNG KÊ VIÊN — G6 báo lỗi: không hội tụ" in loi
     assert G7._khoi_or_tung_nguong_g7(None, "[N]") == []
+
+
+def test_phia_r_cung_luat_qua_5_phan_tram_chi_bo_ktc():
+    """29/12/2026: bản R (`cau_noi_r.R_PPO`) phải áp cùng luật — quá 5% lần lặp hỏng thì ci_95 rỗng, OR vẫn báo; trước
+    đó R tính KTC trên các lần còn lại (chọn lọc). Khớp DÒNG THI HÀNH, không khớp chú thích."""
+    import cau_noi_r as CNR  # noqa: PLC0415
+
+    dong = [x.strip() for x in CNR.R_PPO.splitlines() if x.strip() and not x.strip().startswith("#")]
+    assert "qua_hong <- hong > 0.05 * CH$so_lap" in dong
+    assert any(x.startswith("if (qua_hong) return(list(or = exp(goc_uoc[[t]]), ci_95 = NULL") for x in dong)

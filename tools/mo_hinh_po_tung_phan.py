@@ -302,7 +302,8 @@ def tung_nguong(y_num: pd.Series, X: pd.DataFrame, bien: Sequence[str], cum: Opt
     """Tỷ số chênh của phơi nhiễm `bien` (các cột của X) ở từng ngưỡng Y > k, mọi biến khác giữ hệ số chung.
 
     `so_lap` ⇒ KTC 95% bootstrap bách phân vị (có `cum`: lấy lại cả cụm), hạt giống `hat_giong`; quá 5% lần lặp không
-    khớp được ⇒ {"error"}. Không khai ⇒ sai số vững theo cụm hoặc nghịch đảo thông tin. Kèm Wald «mọi ngưỡng bằng nhau»
+    khớp được ⇒ CI_95 = None kèm `ktc.khong_bao_ktc` (ước lượng điểm và Wald vẫn báo — 29/12/2026). Không khai ⇒
+    sai số vững theo cụm hoặc nghịch đảo thông tin. Kèm Wald «mọi ngưỡng bằng nhau»
     để người đọc biết các tỷ số khác nhau tới đâu — KHÔNG dùng để chọn mô hình. Hỏng ⇒ {"error"}, không báo số."""
     from scipy import stats  # noqa: PLC0415
 
@@ -362,9 +363,13 @@ def tung_nguong(y_num: pd.Series, X: pd.DataFrame, bien: Sequence[str], cum: Opt
         ktc = {"cach": "bootstrap_cum" if G else "bootstrap", "so_lap": int(so_lap), "dung": len(mau), "hong": hong,
                "hat_giong": hat_giong}
         if hong > TY_LE_LAP_HONG * so_lap:
-            return {"error": f"{hong}/{so_lap} lần lặp bootstrap không khớp được (quá {TY_LE_LAP_HONG:.0%}) — khoảng "
-                             "tin cậy trên các lần còn lại bị chọn lọc nên không báo [CẦN THỐNG KÊ VIÊN]", "ktc": ktc}
-        can = np.quantile(np.array(mau), [0.025, 0.975], axis=0)
+            # 29/12/2026 (rà thống kê C1a): SAP chỉ bỏ KHOẢNG TIN CẬY khi quá 5% lần lặp hỏng — ước lượng điểm và Wald
+            # «mọi ngưỡng bằng nhau» (sai số vững theo cụm, không dùng mẫu lặp) vẫn báo, vì Wald quyết cách diễn giải
+            ktc["khong_bao_ktc"] = (f"{hong}/{so_lap} lần lặp bootstrap không khớp được (quá {TY_LE_LAP_HONG:.0%}) — "
+                                    "khoảng tin cậy trên các lần còn lại bị chọn lọc nên không báo")
+            can = None
+        else:
+            can = np.quantile(np.array(mau), [0.025, 0.975], axis=0)
     else:
         se = np.sqrt(np.diag(V))[chi_so] / dl_n
         pv = float(stats.t.ppf(0.975, G - 1)) if G else float(stats.norm.ppf(0.975))
@@ -372,13 +377,14 @@ def tung_nguong(y_num: pd.Series, X: pd.DataFrame, bien: Sequence[str], cum: Opt
         ktc = {"cach": "cluster" if G else "nonrobust"}
     if G:
         ktc["so_cum"] = G
-    if not (np.isfinite(b).all() and np.isfinite(can).all()):
+    if not (np.isfinite(b).all() and (can is None or np.isfinite(can).all())):
         return {"error": "ước lượng hoặc khoảng tin cậy theo ngưỡng không hữu hạn — không báo [CẦN THỐNG KÊ VIÊN]",
                 "ktc": ktc}
     with np.errstate(over="ignore"):
         dong = [{"variable": v, "wald_bang_nhau": _wald_bang_nhau(t, V, chi_so[:, c], stats), "theo_nguong": [
             {"nguong": f"Y > {muc[j]:g}", "OR": round(float(np.exp(b[j, c])), 3),
-             "CI_95": [round(float(np.exp(can[0, j, c])), 3), round(float(np.exp(can[1, j, c])), 3)]}
+             "CI_95": None if can is None else [round(float(np.exp(can[0, j, c])), 3),
+                                                 round(float(np.exp(can[1, j, c])), 3)]}
             for j in range(J - 1)]} for c, v in enumerate(bien)]
     am = int(np.sum(np.any(_xac_suat(t, Xc, Xn, J) <= 0, axis=1)))
     ra: Dict[str, Any] = {"model": "ordinal_logit_ppo", "can_cu": CAN_CU_TUNG_NGUONG, "n": int(len(y)), "so_muc": J,
@@ -420,8 +426,11 @@ def dong_tung_nguong(khoi: Any) -> List[str]:
     k = khoi["ktc"]
     dong = ["", f"  {tieu_de}", f"    KTC 95%: {k['ten']}"
             + (f"; {k['dung']}/{k['so_lap']} lần lặp dùng được" if k.get("so_lap") else "")]
+    if k.get("khong_bao_ktc"):
+        dong.append(f"    ⚠ {k['khong_bao_ktc']}; ước lượng điểm và Wald vẫn báo")
     for r in khoi["results"]:
-        dong += [f"    {r['variable'][:28]:<28} {t['nguong']:<8} OR = {t['OR']} ({t['CI_95'][0]}–{t['CI_95'][1]})"
+        dong += [f"    {r['variable'][:28]:<28} {t['nguong']:<8} OR = {t['OR']} "
+                 + (f"({t['CI_95'][0]}–{t['CI_95'][1]})" if t.get("CI_95") else "(KTC không báo)")
                  for t in r["theo_nguong"]]
         w = r["wald_bang_nhau"]
         dong.append(f"    {r['variable'][:28]:<28} mọi ngưỡng bằng nhau: χ² = {w['chi2']}, df = {w['df']}, "

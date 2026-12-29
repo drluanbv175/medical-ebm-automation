@@ -4057,9 +4057,13 @@ if (length(vi_pham) == 0) {
     mau[r, ] <- u[names(goc_uoc)]
   }
   mau <- mau[stats::complete.cases(mau), , drop = FALSE]
+  # 29/12/2026: quá 5% lần lặp hỏng ⇒ KHÔNG báo KTC (các lần còn lại bị chọn lọc); ước lượng điểm vẫn báo — như Python
+  qua_hong <- hong > 0.05 * CH$so_lap
   kq$theo_nguong <- lapply(stats::setNames(names(goc_uoc), names(goc_uoc)), function(t) {
     if (!is.finite(goc_uoc[[t]])) return(list(or = NULL, ci_95 = NULL, b = NULL, khong_uoc_luong = paste(
       "ô trống: không có ca ở mức này (hoặc mức tham chiếu) nằm một phía của ngưỡng — hệ số vô hạn, không báo số")))
+    if (qua_hong) return(list(or = exp(goc_uoc[[t]]), ci_95 = NULL, b = goc_uoc[[t]], khong_bao_ktc = paste0(
+      hong, "/", CH$so_lap, " lần lặp bootstrap không khớp được (quá 5%) — khoảng tin cậy không báo")))
     vo <- sum(is.infinite(mau[, t]))  # mẫu lặp có ô trống: xếp hạng ở đầu mút, không bỏ (bỏ làm KTC hẹp giả)
     ci <- stats::quantile(mau[, t], c(0.025, 0.975), names = FALSE, type = if (vo > 0) 1 else 7)
     c(list(or = exp(goc_uoc[[t]]), ci_95 = I(ifelse(is.finite(ci), exp(ci), NA)), b = goc_uoc[[t]]),
