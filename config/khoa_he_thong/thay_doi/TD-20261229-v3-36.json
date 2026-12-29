@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261229-v3-36",
+ "phien_ban": 3,
+ "luc": "2026-12-29T12:16:55Z",
+ "ly_do": "Bản thảo kể số người thiếu dữ liệu theo mã biến giả, một biến nhiều lần: phép đếm trên cả tệp nay chạy trên các cột của bộ dữ liệu, không gồm biến giả do máy thêm; tóm tắt G6 ghi khối của mô hình mỗi khi danh sách biến thiếu khác, để bài không kể cột ngoài mô hình là được gán. Số người đủ dữ liệu và mọi ước lượng không đổi",
+ "tep": [
+  "tools/run_stats_analysis.py",
+  "tests/test_thieu_theo_bien_goc_20261229.py",
+  "config/dot_bien/thieu-theo-bien-goc-20261229.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "f200987cf5927832a080c39a069bc899da60f212"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
