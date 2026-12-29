@@ -1028,10 +1028,31 @@ def vai_tro_bien(out_dir: Path, study: str) -> Optional[Dict[str, Any]]:
 
 
 # ───────────────────────────── miễn trừ cổng đã ký trước mốc ─────────────────────────────
+#: nêu khi đã có lời giải trình mà chưa nhận — im lặng thì người khai không biết vì sao cổng vẫn giữ
+LY_DO_CHUA_NHAN = ("đã có lời giải trình nhưng CHƯA NHẬN: cần một câu từ 20 ký tự, ít nhất 5 chữ khác nhau, nói rõ vì "
+                   "sao và dựa vào đâu")
+
+
+def ly_do_co_noi_dung(x: Any) -> Optional[str]:
+    """Lời giải trình đủ để người khác đọc và xét: một câu từ 20 ký tự, ít nhất 5 chữ khác nhau, không còn ô [CẦN…] và
+    không phải câu tự nhận là chưa có. None khi không đủ. Máy chỉ xét CÓ LỜI, không xét lời đó đúng hay sai."""
+    import placeholder_contract as PC  # noqa: PLC0415
+
+    if not isinstance(x, str):
+        return None
+    s = re.sub(r"\s+", " ", unicodedata.normalize("NFC", x)).strip()
+    if len(s) < 20 or len(set(re.findall(r"[^\W\d_]+", s.casefold()))) < 5 or not PC.co_noi_dung_that(s):
+        return None
+    if PC.chi_khai_thieu(s) or (re.match(r"(?:hiện )?(?:chưa|không) có\b", s, re.I)
+                                and not re.search(r"\b(?:vì|nên|do|bởi|tuy|nhưng|đã)\b|[;,]", s, re.I)):
+        return None
+    return s
+
+
 def da_ky_truoc_moc(out_dir: Path, study: str, *, repo_root: Optional[Path] = None,
-                    cong: Sequence[str] = ("G4", "G10")) -> Tuple[bool, str]:
+                    cong: Sequence[str] = ("G4", "G10"), moc_luat: str = MOC_LUAT) -> Tuple[bool, str]:
     """(True, bằng chứng) khi bản ghi CÓ THẨM QUYỀN đang hiệu lực của một cổng trong `cong` là APPROVED (không
-    synthetic) và ký TRƯỚC MOC_LUAT.
+    synthetic) và ký TRƯỚC `moc_luat` (mặc định MOC_LUAT của ma trận; luật ra sau truyền mốc của chính nó).
 
     Sửa theo thẩm định #268: bản cũ miễn trừ G10 chỉ vì có một dòng APPROVED (không xác minh chữ ký, bỏ qua REJECTED
     thu hồi về sau, timestamp rỗng coi là «trước mốc»), và lấy lần ký SỚM NHẤT của G4. Nay dùng chung
@@ -1049,7 +1070,7 @@ def da_ky_truoc_moc(out_dir: Path, study: str, *, repo_root: Optional[Path] = No
         import gate_contract as GC  # noqa: PLC0415
     except Exception as e:  # noqa: BLE001 — không nạp được ⇒ không miễn trừ (fail-closed)
         return False, f"không nạp được gate_contract: {type(e).__name__}"
-    moc = datetime.fromisoformat(MOC_LUAT + "T00:00:00+07:00")
+    moc = datetime.fromisoformat(moc_luat + "T00:00:00+07:00")
     for g in cong:
         try:
             rec = GC._latest_authoritative_record(so, g, study, root)
@@ -1067,8 +1088,8 @@ def da_ky_truoc_moc(out_dir: Path, study: str, *, repo_root: Optional[Path] = No
         if luc.tzinfo is None:
             continue
         if luc < moc:
-            return True, f"{g} đã ký {luc.date().isoformat()} (bản ghi đang hiệu lực, trước mốc luật {MOC_LUAT})"
-    return False, f"không có G4/G10 đang hiệu lực ký trước mốc {MOC_LUAT}"
+            return True, f"{g} đã ký {luc.date().isoformat()} (bản ghi đang hiệu lực, trước mốc luật {moc_luat})"
+    return False, f"không có {'/'.join(cong)} đang hiệu lực ký trước mốc {moc_luat}"
 
 
 # ───────────────────────────── kiểm nội dung trước khi xuất SPSS/R ─────────────────────────────

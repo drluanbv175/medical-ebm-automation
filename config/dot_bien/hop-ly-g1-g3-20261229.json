@@ -1,0 +1,325 @@
+{
+ "ghi_chu": "29/12/2026 — ba chỗ hở ở G1 và G3 (bác sĩ: «Sửa ba chỗ hở trước»). Mỗi đột biến phải làm đỏ đúng test của nó.",
+ "dot_bien": [
+  {
+   "ma": "HLY-G1-THIET-KE",
+   "chot": "[hợp lý G1/G3] chỉ xét thiết kế theo dõi biến cố",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "if thiet_ke not in _THIET_KE_CO_DICH or not ds or not ket_cuc:",
+   "moi": "if not ds or not ket_cuc:",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G1-DOI-TUONG",
+   "chot": "[hợp lý G1/G3] phần tả đối tượng không phải đích",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    chu = _DOI_TUONG.sub(\"\", chu)\n",
+   "moi": "    chu = str(chu)\n",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G1-LOI-ICH-XA",
+   "chot": "[hợp lý G1/G3] «qua đó giảm…» không phải đích",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "chu = _LOI_ICH_XA.sub(\"\", ds[0])",
+   "moi": "chu = ds[0]",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G1-DANH-TU",
+   "chot": "[hợp lý G1/G3] thuốc dự phòng đột quỵ là tên thuốc",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "if not _DANH_TU_TRUOC.search(chu[:m.start()]):",
+   "moi": "if True:",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G1-KHA-THI",
+   "chot": "[hợp lý G1/G3] nghiên cứu thí điểm không xét",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "if re.search(r\"thí điểm|khả thi|feasib|pilot\", chu, re.I):",
+   "moi": "if False:",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G1-GOP",
+   "chot": "[hợp lý G1/G3] biến cố gộp phủ các biến cố tim mạch",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "and not (gop and ten != \"gãy xương\")",
+   "moi": "and not (gop and False)",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G1-GOP-XUONG",
+   "chot": "[hợp lý G1/G3] biến cố gộp không phủ gãy xương",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "and not (gop and ten != \"gãy xương\")",
+   "moi": "and not gop",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G1-BOI-CANH",
+   "chot": "[hợp lý G1/G3] thời điểm đo không phải kết cục",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "if k not in (\"timepoint\", \"population\", \"thoi_diem\")}",
+   "moi": "if k not in (\"thoi_diem\",)}",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G1-TONG-QUAT",
+   "chot": "[hợp lý G1/G3] bỏ qua mục tiêu tổng quát",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "if not re.match(r\"mục tiêu (?:chung|tổng quát)\\b\", x, re.I)]",
+   "moi": "if x]",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G1-NFC",
+   "chot": "[hợp lý G1/G3] chữ gõ dạng tách dấu vẫn được đọc",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "unicodedata.normalize(\"NFC\", str(x if x is not None else \"\"))",
+   "moi": "str(x if x is not None else \"\")",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G1-MUC-TIEU-GIU",
+   "chot": "[hợp lý G1/G3] lệch mục tiêu thì chờ người rà",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "                objective_ok = False\n                objective_evidence += f\"; {cau_lech}\" + _chua",
+   "moi": "                objective_evidence += f\"; {cau_lech}\" + _chua",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G1-KHUNG-GIU",
+   "chot": "[hợp lý G1/G3] lệch khung thì chờ người rà",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        if con:\n            frame_ok = False\n",
+   "moi": "        if con:\n",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G1-LY-DO-DUNG-MA",
+   "chot": "[hợp lý G1/G3] lý do phải đúng mã lệch",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "MT.ly_do_co_noi_dung(gt.get(ma)) if isinstance(gt, Mapping) else None",
+   "moi": "MT.ly_do_co_noi_dung(next(iter(gt.values()), None)) if isinstance(gt, Mapping) else None",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G1-MIEN-SAU-MOC",
+   "chot": "[hợp lý G1/G3] chốt lại sau mốc thì không miễn trừ",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "if not artifact_paths or str(g.get(\"reviewed_at\") or \"\")[:10] >= MOC_HOP_LY:",
+   "moi": "if not artifact_paths:",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G1-IT-HON",
+   "chot": "[hợp lý G1/G3] «thấp hơn» không phải «hơn»",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "(?<!nhỏ )(?<!thấp )(?<!ít )hơn",
+   "moi": "hơn",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G1-NGHIN",
+   "chot": "[hợp lý G1/G3] «5.000» không đoán",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "if re.search(r\"(?<!\\d)[1-9]\\d{0,2}\\.\\d{3}(?!\\d)\", s):",
+   "moi": "if False:",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G1-PHU-TREN",
+   "chot": "[hợp lý G1/G3] phủ hết phải xét cả cận trên",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    return duoi and tren\n",
+   "moi": "    return duoi\n",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G1-HOAC",
+   "chot": "[hợp lý G1/G3] điều kiện nhận có «hoặc» thì bỏ qua",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "if re.search(r\"\\bhoặc\\b\", x, re.I):",
+   "moi": "if False:",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G1-HOI-CUU",
+   "chot": "[hợp lý G1/G3] hồi cứu không xét thời gian theo dõi",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "if re.search(r\"hồi cứu|retrospective|thứ cấp|secondary|dữ liệu (?:sẵn có|có sẵn)\", chu):",
+   "moi": "if False:",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G1-TUYEN",
+   "chot": "[hợp lý G1/G3] ô thời gian tách tuyển bệnh thì không kết luận",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "if re.search(r\"tuyển|thu nhận|theo dõi|kết thúc|phân tích|giai đoạn|đợt|recruit|enrol|follow|phase\", tg):",
+   "moi": "if False:",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G1-TUOI-TRE",
+   "chot": "[hợp lý G1/G3] tuổi trẻ, tuổi thai không phải thời gian theo dõi",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "if re.search(r\"thai|sinh|trẻ|tuổi|ascvd|frax|score\", td):",
+   "moi": "if False:",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G3-LIEN-TUC",
+   "chot": "[hợp lý G1/G3] liên tục với thước đo tỷ lệ là lệch",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if ma == \"lien_tuc\" and effect_type in _THUOC_DO_TY_LE:",
+   "moi": "if False:",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G3-NHI-PHAN",
+   "chot": "[hợp lý G1/G3] nhị phân với MD là lệch",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if ma in (\"nhi_phan\", \"thoi_gian_den_su_kien\") and effect_type == \"MD\":",
+   "moi": "if False:",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G3-THOI-DIEM",
+   "chot": "[hợp lý G1/G3] «thời điểm» không phải điểm số",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "(?<!thời )(?<!đặc )",
+   "moi": "(?<!đặc )",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G3-CO-CACH",
+   "chot": "[hợp lý G1/G3] cặp có cách phân tích hợp lệ thì không giữ",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if co_cach and re.search(co_cach, khai, re.IGNORECASE):",
+   "moi": "if False:",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G3-GIAI-TRINH-CAP",
+   "chot": "[hợp lý G1/G3] giải trình phải đúng cặp",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if not isinstance(gt, Mapping) or str(gt.get(\"cho\") or \"\").strip() != cap:",
+   "moi": "if not isinstance(gt, Mapping):",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G3-THUOC-DO-GIU",
+   "chot": "[hợp lý G1/G3] lệch thước đo thì chờ người rà",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "            outcome_status = \"REVIEW\"\n            gt_cu =",
+   "moi": "            gt_cu =",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G3-RUT-KHONG-GIAI-TRINH",
+   "chot": "[hợp lý G1/G3] bài đã rút không có đường giải trình",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if trang_thai == \"retracted\" or not isinstance(muc, Mapping)",
+   "moi": "if not isinstance(muc, Mapping)",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G3-GIAI-TRINH-TRANG-THAI",
+   "chot": "[hợp lý G1/G3] giải trình nguồn phải đúng trạng thái",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": " or muc.get(\"trang_thai\") != trang_thai:",
+   "moi": ":",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G3-NGUON-GIU",
+   "chot": "[hợp lý G1/G3] nguồn có lỗi thì chờ",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "        if not mien and source_status == \"PASS\":\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G3-KHONG-DOC",
+   "chot": "[hợp lý G1/G3] mã không đọc được phải nêu là chưa kiểm",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "    khong_doc = nguon_khong_doc_duoc(g3)\n",
+   "moi": "    khong_doc = []\n",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G3-MIEN-SAU-MOC",
+   "chot": "[hợp lý G1/G3] xác nhận lại sau mốc thì không miễn trừ",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "    if str(g3.get(\"reviewed_at\") or \"\")[:10] >= MOC_HOP_LY:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-KRB-DOI-RIENG",
+   "chot": "[hợp lý G1/G3] DOI chưa kiểm không được biến mất",
+   "tep": "tools/kiem_rut_bai_trich_dan.py",
+   "cu": "                if doi and f\"doi:{doi[0]}\" not in da:",
+   "moi": "                if False:",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-KRB-NHIEU-MA",
+   "chot": "[hợp lý G1/G3] dòng nhiều mã thì kiểm mọi mã",
+   "tep": "tools/kiem_rut_bai_trich_dan.py",
+   "cu": "if len(pmid) <= 1 and len(doi) <= 1:",
+   "moi": "if True:",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-MT-CHU-LAP",
+   "chot": "[hợp lý G1/G3] lời giải trình phải có nội dung",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "if len(s) < 20 or len(set(re.findall(r\"[^\\W\\d_]+\", s.casefold()))) < 5 or not PC.co_noi_dung_that(s):",
+   "moi": "if len(s) < 20:",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-MT-CHUA-CO",
+   "chot": "[hợp lý G1/G3] «chưa có tài liệu» không phải lý do",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "    if PC.chi_khai_thieu(s) or (re.match(",
+   "moi": "    if (False and re.match(",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-MT-MOC-RIENG",
+   "chot": "[hợp lý G1/G3] mốc luật riêng của từng phép kiểm",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "datetime.fromisoformat(moc_luat + \"T00:00:00+07:00\")",
+   "moi": "datetime.fromisoformat(MOC_LUAT + \"T00:00:00+07:00\")",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-CXS-KIEM-NGUON",
+   "chot": "[hợp lý G1/G3] chuỗi kiểm nguồn trước khi giao việc G3",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        rut = _kiem_nguon_g3(ctx)\n",
+   "moi": "        rut = None\n",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-CXS-MA-DOC-DUOC",
+   "chot": "[hợp lý G1/G3] không giao máy mã mà bộ thu thập không đọc ra",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    thieu = [ma for ma in thieu if ma in co]\n",
+   "moi": "    thieu = list(thieu)\n",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  },
+  {
+   "ma": "HLY-G3-BIEN-THE",
+   "chot": "[hợp lý G1/G3] N theo bộ tính biến thể thì không so thước đo mã chuỗi",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "    if bien_the_ap or n_not_applicable:\n        cap_lech",
+   "moi": "    if n_not_applicable:\n        cap_lech",
+   "test": "tests/test_hop_ly_g1_g3_20261229.py"
+  }
+ ]
+}

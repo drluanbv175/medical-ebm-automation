@@ -1589,6 +1589,7 @@
   "tests/test_hop_dong_sap_20261123.py::test_quyet_dinh_da_chot_rut_doc_hop_dong": 2.2,
   "tests/test_hop_dong_sap_20261123.py::test_ten_bang_khung_khong_con_dau_dam": 2.1,
   "tests/test_hop_dong_sap_20261123.py::test_v1_van_doc_duoc_va_nang_cap_tu_chinh_van_ban": 2.2,
+  "tests/test_hop_ly_g1_g3_20261229.py": 9.1,
   "tests/test_its_co_mau_g3_20261223.py": 7.9,
   "tests/test_its_co_mau_g3_20261223.py::test_khai_du_nguon_chua_xac_nhan_khong_bi_guardrail_chan": 12.7,
   "tests/test_its_g6_20261204.py": 3.1,

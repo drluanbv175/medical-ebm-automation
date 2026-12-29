@@ -70,6 +70,7 @@ import g3_quality_gate as G3Q  # noqa: E402
 import g4_quality_gate as G4Q  # noqa: E402
 import g8_quality_gate as G8Q  # noqa: E402
 import hop_dong_sap as HD  # noqa: E402 — hợp đồng SAP máy đọc (G4-AUTO-13)
+import kiem_rut_bai_trich_dan as KRB  # noqa: E402
 import run_g4_auto as G4  # noqa: E402
 
 STUDY = "CANARY-NC-6.1"
@@ -184,8 +185,11 @@ def _ghi_bo_bien_ma_tran_g3(tmp_path: Path) -> None:
         encoding="utf-8", newline="\n")
 
 
-def _evaluate_g3(tmp_path: Path, *, checkpoint=None, meta=None, artifact=None) -> Dict[str, Any]:
+def _evaluate_g3(tmp_path: Path, *, checkpoint=None, meta=None, artifact=None, nguon: str = "ok") -> Dict[str, Any]:
     _ghi_bo_bien_ma_tran_g3(tmp_path)
+    # 29/12/2026 (G3-AUTO-05): gói TỐT đã kiểm nguồn tham số có thật và chưa rút; `nguon` đổi kết quả để gài lỗi
+    KRB.ghi(tmp_path, STUDY, {"pmid:30560792": {"status": nguon, "source": "đồ gá canary", "reason": "",
+                                                        "nguon": "G3"}})
     artifact_path = tmp_path / f"G3_A4_SAMPLE_SIZE_{STUDY}.md"
     artifact_path.write_text(
         _g3_artifact() if artifact is None else artifact, encoding="utf-8", newline="\n"
@@ -728,6 +732,19 @@ def build_injected_errors(tmp_path: Optional[Path] = None) -> List[InjectedError
         ),
         criterion_id="G3-AUTO-11",
         expect_criterion_status=frozenset({"BLOCK"}),
+        bad_overall_statuses=frozenset({"PASS_G3_CONFIRMED"}),
+    ))
+
+    errors.append(InjectedError(
+        code="G3-NGUON-DA-RUT",
+        gate="G3 (cỡ mẫu)",
+        history=(
+            "Nguồn của cỡ mẫu chỉ được soi DẠNG PMID/DOI: bài đã rút và PMID không tồn tại đều qua G3. "
+            "Criterion G3-AUTO-05, vá 2026-12-29."
+        ),
+        build_report=lambda: _evaluate_g3(tmp_path, nguon="retracted"),
+        criterion_id="G3-AUTO-05",
+        expect_criterion_status=frozenset({"REVIEW", "BLOCK"}),
         bad_overall_statuses=frozenset({"PASS_G3_CONFIRMED"}),
     ))
 
