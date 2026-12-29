@@ -1549,13 +1549,6 @@
   },
   {
    "tep": "run_g5_auto.py",
-   "cau": "Cảnh báo ≥ 2 (nguy cơ cao — nhóm E theo GOLD)",
-   "loai": "quy_uoc",
-   "ghi_chu": "ngưỡng của các bản GOLD tới 2025; câu mới theo GOLD 2026 nằm ở PR y khoa 812, đang chờ bác sĩ",
-   "bam": "b966459cd865b"
-  },
-  {
-   "tep": "run_g5_auto.py",
    "cau": "Cảnh báo ≥ 50 MME/ngày: soát lại lợi ích và nguy cơ (CDC 2022, mốc tham khảo)",
    "loai": "da_sua",
    "chuan": "CDC 2022 (PMID 36327391)",
