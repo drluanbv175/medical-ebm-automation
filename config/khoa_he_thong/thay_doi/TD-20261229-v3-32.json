@@ -1,0 +1,33 @@
+{
+ "ma": "TD-20261229-v3-32",
+ "phien_ban": 3,
+ "luc": "2026-12-29T13:44:45Z",
+ "ly_do": "Thêm lộ trình công bố quốc tế Q1 và Q2 cho đề tài mới: hai công cụ tư vấn chỉ đọc, danh mục và thể lệ tạp chí, tài liệu; sửa một lỗi duyệt khoá ở thi_nang_luc_agent. Bác sĩ 29/12/2026: «Và hoàn thiện về hệ thống trên Cloud trước giúp tôi», «Q1 xong sau đó Q2 giúp tôi». Không đổi cổng G0–G10, không đổi hồ sơ đề tài đã khoá; đề tài không khai khối CONG_BO thì không áp dụng",
+ "tep": [
+  ".claude/agents/nop-bai-phan-hoi.md",
+  "CHANGELOG.md",
+  "config/danh_muc_tap_chi_quoc_te.json",
+  "config/dot_bien/lo-trinh-cong-bo-20261229.json",
+  "config/dot_bien_thoi_gian.json",
+  "config/phan_cong_cong_cu.json",
+  "config/the_le_tap_chi_quoc_te.json",
+  "docs/LO-TRINH-CONG-BO-QUOC-TE.md",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_lo_trinh_cong_bo_20261229.py",
+  "tests/test_the_le_tap_chi_quoc_te_20261229.py",
+  "tools/lo_trinh_cong_bo.py",
+  "tools/the_le_tap_chi_quoc_te.py",
+  "tools/thi_nang_luc_agent.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "1b296a89b7f1efe7bcbcc317be238b3dffabe2f5"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
