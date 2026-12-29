@@ -1,0 +1,35 @@
+{
+ "ma": "TD-20261229-v3-35",
+ "phien_ban": 3,
+ "luc": "2026-12-29T12:16:53Z",
+ "ly_do": "Đối chiếu Bảng 5 (gán đa trị) giữa Python và R: dung sai của sai số chuẩn lấy theo dao động đo được của phương sai trong từng bộ gán, thay cho phần chừa cố định 1 % làm báo lệch oan khi ít cụm; so riêng phương sai trong bộ và kiểm lại phép gộp của từng phía để lỗi thật vẫn bị bắt. Dung sai của hệ số giữ nguyên, không đổi số nào của kết quả phân tích. Đổi tiêu chí của phép kiểm chéo nên chờ bác sĩ duyệt gộp",
+ "tep": [
+  "tools/cau_noi_r.py",
+  "tools/run_stats_analysis.py",
+  "docs/CAU-NOI-R.md",
+  "tests/test_dung_sai_se_it_cum_20261229.py",
+  "tests/test_cau_noi_r_mi_20261122.py",
+  "tests/test_mi_lam_tron_ktc_20261226.py",
+  "config/dot_bien/dung-sai-se-it-cum-20261229.json",
+  "config/dot_bien_thoi_gian.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "a8b54b102ede284feef15445f8c3437d5eb9d01c"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "73c1b60fc7dbb0d1f030bfc35e72da024b146302"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "463f806c5d5ac0223acd1283af133e23d2db02c6"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "ghi_chu": "29/12/2026 — số người thiếu dữ liệu kể theo tên biến gốc, mỗi biến một lần. Lỗi thật: bản thảo kể «nghe (24), nghe_2 (24), nghe_3 (24) và nghe_4 (24)» vì phép đếm trên cả tệp chạy sau khi máy đã thêm biến giả.",
+ "dot_bien": [
+  {
+   "ma": "TBG-DEM-CA-BIEN-GIA",
+   "chot": "phép đếm trên cả tệp gồm cả biến giả do máy thêm ⇒ bài kể một biến nhiều lần dưới mã ⇒ đỏ",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "miss = analyze_missingness(df.drop(columns=sorted(ten_bien_gia)))",
+   "moi": "miss = analyze_missingness(df)",
+   "test": "tests/test_thieu_theo_bien_goc_20261229.py::test_bien_phan_loai_thieu_chi_ke_mot_lan_bang_ten_goc"
+  },
+  {
+   "ma": "TBG-CHI-SO-SO-NGUOI",
+   "chot": "chỉ ghi khối của mô hình khi số người đủ dữ liệu khác nhau ⇒ bài kể cột ngoài mô hình là «được gán đa trị» ⇒ đỏ",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "any(bpt[k] != miss[k] for k in (\"n_complete_cases\", \"variables_with_missing\")):\n",
+   "moi": "bpt[\"n_complete_cases\"] != miss[\"n_complete_cases\"]:\n",
+   "test": "tests/test_thieu_theo_bien_goc_20261229.py::test_cot_ngoai_mo_hinh_trong_cung_nguoi_khong_vao_cau_cua_bai"
+  },
+  {
+   "ma": "TBG-LUON-GHI",
+   "chot": "luôn ghi khối của mô hình ⇒ tóm tắt lặp hai khối giống nhau ⇒ đỏ",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "any(bpt[k] != miss[k] for k in (\"n_complete_cases\", \"variables_with_missing\")):\n",
+   "moi": "True:\n",
+   "test": "tests/test_thieu_theo_bien_goc_20261229.py::test_khong_ghi_lap_khi_hai_khoi_giong_nhau"
+  }
+ ]
+}
