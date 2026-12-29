@@ -1,0 +1,23 @@
+{
+ "ma": "TD-20261229-v3-45",
+ "phien_ban": 3,
+ "luc": "2026-12-29T14:23:49Z",
+ "ly_do": "Mục 8 của phiếu quy trình đầy đủ suy từ «tự túc kinh phí» ra câu khai chủ nhiệm không có quan hệ tài chính, trong khi chủ nhiệm chưa khai câu đó. Nay mục 8 nêu dữ kiện về kinh phí và chỉ sang bản khai của từng người; kèm phép thử và hai mục đột biến",
+ "tep": [
+  "tools/ho_so_hdd_bvqy175.py",
+  "tests/test_ban_khai_va_nhom_nghin_20261229.py",
+  "config/dot_bien/ban-khai-nhom-nghin-20261229.json",
+  "config/dot_bien_thoi_gian.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "a181bdb91baed84cc60e82a449d0e49aa964dfc3"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
