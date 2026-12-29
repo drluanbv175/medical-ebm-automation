@@ -305,11 +305,17 @@ Mất theo dõi,35,loai,Chứng,
     ("1200/1302 người (92,2%) được phân tích", "1220/1302 người (93,7%) được phân tích"),
     ("1200/1652 người (72,6%) được phân tích", "1230/1652 người (74,5%) được phân tích"),   # nối phần chung
     ("49 trong 649 người nhóm can thiệp (7,6%)", "49 trong 653 người nhóm chứng (7,5%)"),   # từng nhánh
+    ("102 người (7,8%) không có trong tập phân tích", "102 người (8,5%) không có trong tập phân tích"),  # 102/1200
 ])
-def test_so_nguoi_khong_con_o_buoc_sau_cua_so_tuyen_chon(KS, tmp_path, dung, sai):
+@pytest.mark.parametrize("bo", ["", "Nhận can thiệp,635,chinh,Chứng,\n"])   # sổ hai nhánh không cùng số bước
+def test_so_nguoi_khong_con_o_buoc_sau_cua_so_tuyen_chon(KS, tmp_path, dung, sai, bo):
     d = tmp_path / MA
     d.mkdir()
-    _ghi(d / f"SO_DO_LUONG_{MA}.csv", SO_LUONG_HAI_NHANH)
+    so = SO_LUONG_HAI_NHANH
+    if bo:
+        for cu, moi in ((bo, ""), ("Không nhận can thiệp,18,loai,Chứng,\n", ""), ("dõi,35,", "dõi,53,")):
+            so = so.replace(cu, moi)
+    _ghi(d / f"SO_DO_LUONG_{MA}.csv", so)
     kho = KS.KhoSo(KS.ban_ghi_g6(d))
     assert (_ket(KS, kho, dung), _ket(KS, kho, sai)) == ("khớp", "lệch")
 

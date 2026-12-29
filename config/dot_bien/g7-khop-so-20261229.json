@@ -280,6 +280,38 @@
    "cu": "                       for j in {i, *self._nhom.get((self.bg[i].tep, self.bg[i].nhom), ())}",
    "moi": "                       for j in range(len(self.bg))",
    "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-BUOC-SAU",
+   "chot": "[so số bản thảo với G6 29/12] hiệu của hai bước trong sổ tuyển chọn không được tính, câu «102 trong 1302 người đã phân bổ» bị báo oan",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "            if sau < truoc:",
+   "moi": "            if False:",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py::test_so_nguoi_khong_con_o_buoc_sau_cua_so_tuyen_chon"
+  },
+  {
+   "ma": "KSO-BUOC-CONG-NHANH",
+   "chot": "[so số bản thảo với G6 29/12] số người từng bước không được cộng cả các nhánh",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "for chuoi in (*rieng, [*buoc.get(\"\", []), *cong]):",
+   "moi": "for chuoi in (*rieng, buoc.get(\"\", [])):",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py::test_so_nguoi_khong_con_o_buoc_sau_cua_so_tuyen_chon"
+  },
+  {
+   "ma": "KSO-BUOC-KHAC-SO",
+   "chot": "[so số bản thảo với G6 29/12] hai nhánh không cùng số bước thì cộng lệch bước",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "zip(*(rieng if khop else [(x[0], x[-1]) for x in rieng]))",
+   "moi": "zip(*rieng)",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py::test_so_nguoi_khong_con_o_buoc_sau_cua_so_tuyen_chon"
+  },
+  {
+   "ma": "KSO-BUOC-MAU-SO",
+   "chot": "[so số bản thảo với G6 29/12] phần trăm của số người không còn được tính trên bước sau",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "f\"{truoc} người ở bước trước, {sau} người ở bước sau\", suy=True))",
+   "moi": "f\"{truoc} người ở bước trước, {sau} người ở bước sau\", suy=False))",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py::test_so_nguoi_khong_con_o_buoc_sau_cua_so_tuyen_chon"
   }
  ]
 }
