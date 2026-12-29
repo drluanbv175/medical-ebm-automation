@@ -144,6 +144,18 @@ kiểu đó cần sửa.
   - hệ số có ở phía này mà không có ở phía kia;
   - KTC hoặc p chỉ có ở một phía (ví dụ cận vô hạn).
   Tên hệ số được ghép với biến giả: nhóm chữ A/B thì Python gọi `nhom`, R gọi `nhom_B`.
+- **Bảng 5, gán đa trị (sửa 29/12/2026).** Mỗi phần mềm gán bằng một dãy số ngẫu nhiên riêng nên hai bên không ra đúng
+  cùng một số. Dung sai lấy theo dao động ngẫu nhiên đo được trên chính các bộ gán, ngưỡng 1/10.000:
+  - hệ số: theo sai số Monte Carlo √(B/m), với B là phương sai giữa các bộ gán;
+  - sai số chuẩn: cộng hai nguồn dao động, của B và của phương sai trong từng bộ (Ū). Ít cụm thì nguồn thứ hai lớn;
+    bản trước chừa cố định 1 % nên báo lệch oan;
+  - khoảng tin cậy: dung sai của hệ số cộng phần của sai số chuẩn;
+  - Ū được so riêng, để bắt phía quên tính sai số theo cụm;
+  - sai số chuẩn của mỗi phía được tính lại từ Ū và B của chính phía đó; không khớp thì dòng ghi «PHÉP GỘP SAI ở …».
+
+  Dưới 10 bộ gán, hoặc kết quả G6 hay script R sinh trước 29/12/2026 (chưa ghi Ū), thì dòng là «không so được». Chạy lại
+  `run_stats_analysis.py`, rồi `cu-phap`, `chay`, `doi-chieu`. Đo với R thật ở 12 và 30 cụm: 288 bảng, 7.488 dòng, không
+  dòng nào báo lệch.
 - **✓ khớp** (mọi dòng, mã 0): có thể ghi ở phần phương pháp «kết quả được tái lập độc lập bằng R <phiên bản>».
 - **✗ LỆCH** (mã 1): tìm nguyên nhân (mã hoá biến, tập ca phân tích, nhóm tham chiếu) trước khi dùng số. Không sửa Python
   cho khớp R hay ngược lại.
@@ -216,7 +228,8 @@ của nó.
 
 ## Giới hạn
 
-- Multiple imputation không đối chiếu: MICE là ngẫu nhiên, mỗi phần mềm cho một bộ dữ liệu điền khác nhau.
+- Bảng 5 (gán đa trị) chỉ khớp trong dao động ngẫu nhiên, không khớp từng chữ số. Sai khác nhỏ hơn dao động đó thì phép
+  so không thấy; tăng số bộ gán thì dung sai hẹp lại.
 - Chỉ nhận bộ dữ liệu khoá dạng CSV. Python đọc được cả Excel; với Excel, `cu-phap` từ chối.
 - Mô hình Python không hội tụ ⇒ Python gỡ số, dòng đó «không so được» (mã 2). R vẫn ghi số, kèm cảnh báo hội tụ nếu có.
 - Nhận dạng kiểu cột theo pandas mới bám các trường hợp thường gặp (số, bool không thiếu, chữ). Các trường hợp hiếm như

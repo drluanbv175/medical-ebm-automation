@@ -2603,10 +2603,11 @@ def _ps_trong_bo(ds_hiep_phuong_sai: list) -> list[tuple]:
 
 def thang_mo_hinh(est: float, s_i: float, lam_i: float, u_i: tuple, m: int) -> dict:
     """Thang mô hình (log với PR, OR, HR) của một hệ số gộp từ `m` bộ gán, cho đối chiếu R theo sai số Monte Carlo:
-    mcse = √(B/m); `u_i`: một phần tử của `_ps_trong_bo`."""
+    mcse = √(B/m); `u_i`: một phần tử của `_ps_trong_bo`. Một bộ gán thì không có độ lệch chuẩn ⇒ ghi trống."""
     b_giua = float(lam_i) * float(s_i) ** 2 / (1 + 1 / m) if np.isfinite(lam_i) else 0.0
     return {"b": round(float(est), 6), "se": round(float(s_i), 6), "mcse": round(float(np.sqrt(b_giua / m)), 6),
-            "ps_trong": float(f"{u_i[0]:.8g}"), "sd_ps_trong": float(f"{u_i[1]:.8g}")}
+            "ps_trong": float(f"{u_i[0]:.8g}"),
+            "sd_ps_trong": float(f"{u_i[1]:.8g}") if np.isfinite(u_i[1]) else None}
 
 
 def _nhanh_mat_theo_doi(data: pd.DataFrame, bieu_thuc: str, mat_theo_doi: list) -> bool:

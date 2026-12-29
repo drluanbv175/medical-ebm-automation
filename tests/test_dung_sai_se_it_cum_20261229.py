@@ -248,6 +248,12 @@ def test_moi_loai_mo_hinh_ghi_du_so_do_va_gop_dung(ten, monkeypatch):
     assert all(x["sd_ps_trong"] > 0 for x in mi["results"])
 
 
+def test_mot_bo_gan_thi_do_lech_chuan_de_trong():
+    """Một bộ gán thì không có độ lệch chuẩn giữa các bộ: ghi trống, không ghi NaN (NaN không phải JSON hợp lệ)."""
+    x = RSA.thang_mo_hinh(0.1, 0.2, 0.0, RSA._ps_trong_bo([np.eye(2) * 0.04])[0], 1)
+    assert x == {"b": 0.1, "se": 0.2, "mcse": 0.0, "ps_trong": 0.04, "sd_ps_trong": None}
+
+
 def test_duoi_hai_cum_co_ma_thi_khong_ghi_so_nao_ve_phuong_sai():
     """SAP: dưới hai cụm có mã thì chỉ báo ước lượng điểm. Hai số đo mới cũng là phương sai theo cụm nên để trống."""
     import phan_tich_sap_bo_sung as P

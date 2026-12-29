@@ -3326,7 +3326,8 @@ def _kaplan_meier(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
 # và không cụm; m = 20, 50; hai cách gán; Poisson, logistic): 111.904 phép so, 0 dòng vượt dung sai SE (lớn nhất 94 %),
 # 4 dòng vượt dung sai Ū. Bản trước chừa cố định 1 % báo lệch oan 585 dòng, đều ở mô hình theo cụm (4,3 % số dòng khi
 # có 6 cụm, 1 % khi có 12 cụm). Một phía bỏ sai số theo cụm: bắt được 49–70 % số dòng, bản trước 42–62 %. Một phía gộp
-# sai công thức: bắt được ở mọi bảng, bản trước không thấy.
+# sai công thức: bắt được ở mọi bảng, bản trước không thấy. So với R thật (mice; 12 và 30 cụm, m = 20, hai cách gán):
+# 288 bảng, 7.488 dòng, 0 dòng lệch; bản trước báo lệch 38 dòng ở 35 bảng.
 # m < MI_M_TOI_THIEU ⇒ B không chặn được ⇒ «không so được».
 MI_M_TOI_THIEU = 10
 MI_ALPHA = 1e-4
