@@ -75,6 +75,7 @@ phần thuộc cổng khác thì tra theo tiêu đề; (2) làm bằng công c�
   - `tools/chuan_trinh_bay.py` — chuẩn trình bày tài liệu nghiên cứu dùng chung mọi cổng — cửa ra Word (phông + chuẩn chữ tiếng Việt K11) và trình chiếu
   - `tools/gen_research_docx.py` — tạo Word chuẩn cho bộ artifact G0→G9
   - `tools/go_khung_ban_thao_g7.py` — gỡ khung bản nháp khỏi bản thảo G7 để thành bản nộp
+  - `tools/khop_so_ban_thao.py` — so từng cụm số (ước lượng, khoảng tin cậy, p; số ca, mẫu số, phần trăm; trung vị, tứ phân vị) của bản thảo cuối, bản…
   - `tools/kiem_chuan_de_cuong_theo_muc.py` — K17 — đề cương (và bản thảo) theo từng mục mọi chuẩn
   - `tools/kiem_trinh_bay_nghien_cuu.py` — kiểm tuân thủ chuẩn trình bày: dò AST mọi điểm lưu Word/trình chiếu/hình phải qua cửa ra chung + đo tài liệu đề tài…
   - `tools/md2docx_vn.py` — chuyển Markdown sang Word theo chuẩn luận văn/đề cương Việt Nam

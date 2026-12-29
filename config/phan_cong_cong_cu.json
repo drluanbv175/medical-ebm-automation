@@ -1443,6 +1443,21 @@
     "nt:trung_thuc": "không đổi số liệu hay nội dung khoa học; liệt kê số nào bị rơi"
    }
   },
+  "khop_so_ban_thao.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "viet-ban-thao",
+   "cong": ["G7"],
+   "nhiem_vu": ["G7-T1"],
+   "viec": "so từng cụm số (ước lượng, khoảng tin cậy, p; số ca, mẫu số, phần trăm; trung vị, tứ phân vị) của bản thảo cuối, bản gửi đi và bản tiếng Anh với kết quả G6; nêu câu chọn kết quả theo p và câu nhân quả ở nghiên cứu không ngẫu nhiên hoá; chạy sau mỗi lần sửa bản thảo, trước khi gọi cổng",
+   "nguoi_dung_phu": ["hieu-dinh-song-ngu"],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/g7_quality_gate.py", "tests/test_g7_khop_so_ket_qua_20261229.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "mọi số của một cụm phải nằm trong cùng một dòng kết quả phân tích; lệch là cổng dừng và nêu dòng gần nhất",
+    "nt:khach_quan": "không nhận câu chọn mô hình hay kết quả vì p nhỏ nhất",
+    "tong:kiem_chung": "đổi thử từng chữ số trên hồ sơ diễn tập; chỗ máy không so được thì nói chưa đo được, không ghi đạt"
+   }
+  },
   "bang_hinh_ban_nop.py": {
    "pham_vi": "nghien_cuu",
    "chu": "viet-ban-thao",
