@@ -6052,13 +6052,16 @@ def main():
     # bọc try/except CỤ THỂ cho lỗi ĐÃ BIẾT (ZeroDivisionError/ValueError) — không
     # nuốt lỗi LẠ (bare except) để không che mất bug thật khác.
     try:
-        miss = analyze_missingness(df)
+        # 29/12/2026: biến giả do máy thêm ở bước 1c trống ở đúng những người biến gốc trống ⇒ không đếm, nếu không bản
+        # thảo kể một biến định danh nhiều lần dưới mã «<biến>_2», «<biến>_3»
+        miss = analyze_missingness(df.drop(columns=sorted(ten_bien_gia)))
     except (ZeroDivisionError, ValueError) as exc:
         miss = {"error": f"Lỗi tính dữ liệu thiếu: {exc}"}
     bpt = thieu_bien_phan_tich(df, [args.outcome, args.group, args.time, args.event, (args.cot_cum or "").strip(),
                                     *covariates, *(args.ty_le or [])])
-    if bpt and not miss.get("error") and bpt["n_complete_cases"] != miss["n_complete_cases"]:
-        # chỉ ghi khi KHÁC số đếm trên cả tệp (hai số bằng nhau thì khối cũ đã nói đủ)
+    if bpt and not miss.get("error") and any(bpt[k] != miss[k] for k in ("n_complete_cases", "variables_with_missing")):
+        # chỉ ghi khi KHÁC khối đếm trên cả tệp: khác số người đủ dữ liệu, hoặc (29/12/2026) tệp còn cột ngoài mô hình
+        # có người thiếu — bản thảo chỉ kể biến của phân tích
         miss["bien_phan_tich"] = bpt
     summary["missing_data"] = miss
     if miss.get("error"):
