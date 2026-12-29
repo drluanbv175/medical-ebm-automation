@@ -3036,6 +3036,8 @@ DAU_VET_MAY = (
     (re.compile(r"\bTÀI LIỆU \d+\b"), "số tài liệu nội bộ gói G2"),
     (re.compile(r"\b(?:gate_params|study_meta|icf_waiver_requested|recruitment_mode|mien_icf|phu_luc_1[01])\b"),
      "khoá dữ liệu máy"),
+    # Lời công cụ nói về chính nó («công cụ không điền số tiền…») — «dùng công cụ không làm thay đổi…» là câu hợp lệ
+    (re.compile(r"\b(?:công cụ|máy|bộ sinh) không (?:tự )?(?:điền|sinh|soạn|bịa)\b", re.I), "lời của công cụ"),
 )
 
 

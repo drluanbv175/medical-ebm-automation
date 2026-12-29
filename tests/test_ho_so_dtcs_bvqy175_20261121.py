@@ -94,13 +94,16 @@ def _mau_thuyet_minh(p: Path) -> None:
     d = docx.Document()
     for x in ("Mẫu DTCS-DKCT.02-TM", "I. THÔNG TIN CHUNG VỀ ĐỀ TÀI", "1. Tên đề tài", CHAM, CHAM,
               "- Mã số (được cấp khi Hồ sơ thông qua):", "2. Thời gian thực hiện: ……….tháng",
-              "(Từ tháng         /20… đến tháng        /20…)", "3. Cấp quản lý: Cấp cơ sở",
-              "4. Tổng kinh phí thực hiện: ........................... triệu đồng, trong đó:"):
+              "(Từ tháng         /20… đến tháng        /20…)", "3. Cấp quản lý: Cấp cơ sở"):
         _doan(d, x)
+    _doan(d, "4.", " ", "Tổng kinh phí thực hiện: ", "...........................", " triệu đồng, trong đó:")
     _bang(d, [["Nguồn", "Kinh phí (triệu đồng)"], ["- Từ ngân sách nhà nước", ""]])
     _doan(d, "5. Đề nghị phương thức khoán chi:")
     _doan(d, "6. Loại đề tài:")
+    _doan(d, None, " Thuộc chương trình (Ghi rõ tên chương trình, nếu có), Mã số:")
     _doan(d, None, " Độc lập")
+    _doan(d, None, " Khác")
+    d.add_page_break()
     _doan(d, "7. Lĩnh vực:")
     _doan(d, "\t", None, "  Tự nhiên;    \t", None, "  Nông nghiệp; ")
     _doan(d, "\t", None, " Kỹ thuật và công nghệ;  \t", None, "  Y, dược.")
@@ -114,8 +117,10 @@ def _mau_thuyet_minh(p: Path) -> None:
                   "Tên đơn vị đang công tác: Khoa …/Bệnh viện Quân y 175"):
             _doan(d, x)
     for x in ("10. Đơn vị chủ trì đề tài (Khoa, Phòng, Ban, Trung tâm, Viện)", "Tên đơn vị chủ trì thực hiện đề tài: ",
-              "Họ và tên thủ trưởng đơn vị: ", "Tên đơn vị chủ quản đề tài: Bệnh viện Quân y 175",
-              "11. Các đơn vị phối hợp chính thực hiện đề tài (nếu có)", "1. Tên đơn vị 1: " + CHAM,
+              "Họ và tên thủ trưởng đơn vị: ", "Tên đơn vị chủ quản đề tài: Bệnh viện Quân y 175"):
+        _doan(d, x)
+    d.add_page_break()
+    for x in ("11. Các đơn vị phối hợp chính thực hiện đề tài (nếu có)", "1. Tên đơn vị 1: " + CHAM,
               "12. Thành viên thực hiện đề tài"):
         _doan(d, x)
     _bang(d, [["TT", "Họ và tên, học hàm, học vị", "Chức danh thực hiện đề tài", "Tổ chức công tác"],
@@ -126,6 +131,7 @@ def _mau_thuyet_minh(p: Path) -> None:
               "14. Tình trạng của đề tài"):
         _doan(d, x)
     _doan(d, None, " Mới")
+    _doan(d, None, " Kế tiếp nghiên cứu của người khác")
     for x in ("15. Tổng quan tình hình nghiên cứu", "15.1. Đánh giá tổng quan tình hình nghiên cứu",
               "Ngoài nước (Phân tích, đánh giá được những công trình nghiên cứu có liên quan)", CHAM, CHAM,
               "Trong nước (Phân tích, đánh giá tình hình nghiên cứu trong nước)", CHAM, CHAM,
@@ -687,6 +693,91 @@ def test_dung_lai_sao_luu_tep_nguoi_da_sua_tay(tmp_path: Path) -> None:
 def test_kiem_khong_do_duoc_khi_chua_trich(tmp_path: Path) -> None:
     goc = _tao_de_tai(tmp_path / "exp")
     assert hs.main(["kiem", "--study", STUDY, "--exports-root", str(goc)]) == 2
+
+
+def _hop_kiem(p: Path, nhan: str) -> list[bool]:
+    """Ô kiểm của dòng có nhãn BẮT ĐẦU bằng `nhan` (chỉ xét dòng có ô kiểm)."""
+    hop = {d.text.strip(): [c.find(qn("w:checked")) is not None for c in d._p.iter(qn("w:checkBox"))]
+           for d in docx.Document(str(p)).paragraphs}
+    return next(v for k, v in hop.items() if v and k.startswith(nhan))
+
+
+def _dung_voi_o(tmp_path: Path, ma: int = 0, de_cuong: str = DE_CUONG, **o: str) -> tuple[Path, Path]:
+    """Dựng thuyết minh của đề tài giả sau khi chủ nhiệm đã chốt vài ô (`o` = khoá thuyết minh → chữ đã chốt)."""
+    goc = _tao_de_tai(tmp_path / "exp")
+    (goc / STUDY / f"DE_CUONG_NOP_HOI_DONG_{STUDY}.md").write_text(de_cuong, encoding="utf-8", newline="\n")
+    assert _trich(goc) == 0
+    p = goc / STUDY / hs.THU_MUC_RA / hs.TEN_JSON
+    d = _json(goc)
+    d["thuyet_minh"].update(o)
+    p.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8", newline="\n")
+    assert _dung(goc) == ma
+    return goc, goc / STUDY / hs.THU_MUC_RA / hs.ten_ra("thuyet_minh", STUDY)
+
+
+def test_o_kinh_phi_da_chot_in_dung_cau_da_chot(tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
+    """Mục 27 và phụ lục dự toán: đã chốt thì in ĐÚNG câu đã chốt — từng dính lời của công cụ vào văn bản nộp."""
+    goc, tm_p = _dung_voi_o(tmp_path)
+    tm = _json(goc)["thuyet_minh"]
+    doan = [" ".join(p.text.split()) for p in docx.Document(str(tm_p)).paragraphs]
+    for khoa in ("m27_kinh_phi", "phu_luc_tmdt"):
+        assert "[CẦN" not in tm[khoa] and doan.count(" ".join(tm[khoa].split())) == 1, khoa
+    assert not re.search(r"công cụ không|giải trình các khoản chi theo định mức", "\n".join(doan))
+    capsys.readouterr()
+    hs.main(["kiem", "--study", STUDY, "--exports-root", str(goc)])
+    assert "DẤU VẾT MÁY" not in capsys.readouterr().out
+
+
+def test_o_kinh_phi_chua_chot_van_noi_can_gi(tmp_path: Path) -> None:
+    _, tm_p = _dung_voi_o(tmp_path, de_cuong=re.sub(r"(?m)^.*Tự túc.*\n", "", DE_CUONG))
+    assert f"{hs.CAN_CHU_NHIEM}: dự toán và giải trình các khoản chi theo định mức hiện hành." in _chu(tm_p)
+
+
+def test_muc_4_cau_chu_khong_giu_duoi_trieu_dong(tmp_path: Path) -> None:
+    def muc_4(p: Path) -> str:
+        return next(" ".join(x.text.split()) for x in docx.Document(str(p)).paragraphs if x.text.startswith("4. Tổng"))
+
+    _, chu = _dung_voi_o(tmp_path / "a")
+    assert muc_4(chu) == "4. Tổng kinh phí thực hiện: Tự túc."
+    _, so = _dung_voi_o(tmp_path / "b", m4_tong_kinh_phi="120")
+    assert muc_4(so) == "4. Tổng kinh phí thực hiện: 120 triệu đồng, trong đó:", "có số tiền thì giữ đuôi của mẫu"
+
+
+def test_o_kiem_theo_dung_chu_da_chot(tmp_path: Path) -> None:
+    """Chủ nhiệm chốt «Độc lập.», «Mới.» ⇒ đúng hai ô ấy được đánh dấu, các ô bên cạnh để trống."""
+    _, tm_p = _dung_voi_o(tmp_path, m6_loai_de_tai="Độc lập.", m14_tinh_trang="Mới.")
+    assert _hop_kiem(tm_p, "Độc lập") == [True] and _hop_kiem(tm_p, "Mới") == [True]
+    for nhan in ("Thuộc chương trình", "Khác", "Kế tiếp nghiên cứu của người khác"):
+        assert _hop_kiem(tm_p, nhan) == [False], nhan
+
+
+def test_o_kiem_khong_khop_thi_bao_khong_doan(tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
+    _, tm_p = _dung_voi_o(tmp_path, ma=1, m6_loai_de_tai="Theo đặt hàng của Bệnh viện.")
+    for nhan in ("Thuộc chương trình", "Độc lập", "Khác"):
+        assert _hop_kiem(tm_p, nhan) == [False], nhan
+    assert "ô kiểm mang chữ «Theo đặt hàng của Bệnh viện.»" in capsys.readouterr().out
+
+
+def test_bo_ngat_trang_cua_mau_trong(tmp_path: Path) -> None:
+    """Đoạn chỉ có ngắt trang của mẫu trống để lại trang gần trống sau khi điền — bỏ; ngắt phần thì giữ."""
+    _, tm_p = _dung_voi_o(tmp_path)
+    ngat = [b for b in docx.Document(str(tm_p)).element.body.iter(qn("w:br")) if b.get(qn("w:type")) == "page"]
+    assert ngat == []
+    d = docx.Document()
+    d.add_page_break()
+    d.add_section()
+    d.add_paragraph("Phần sau")
+    ngat_phan = next(p for p in d.paragraphs if p._p.find(f"{qn('w:pPr')}/{qn('w:sectPr')}") is not None)
+    ngat_phan.add_run().add_break(docx.enum.text.WD_BREAK.PAGE)
+    assert hs._bo_ngat_trang_rong(d) == 1 and len(d.sections) == 2, "đoạn vừa ngắt trang vừa ngắt phần phải giữ"
+
+
+def test_kiem_bat_loi_cua_cong_cu(tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
+    goc, _ = _dung_voi_o(tmp_path, m18_phoi_hop_trong_nuoc="Không có — công cụ không điền số tiền.")
+    capsys.readouterr()
+    assert hs.main(["kiem", "--study", STUDY, "--exports-root", str(goc)]) == 1
+    assert "lời của công cụ «công cụ không điền»" in capsys.readouterr().out
+    assert hs.tim_dau_vet_may("Việc dùng công cụ không làm thay đổi phân quyền truy cập.") == []
 
 
 def test_kiem_bat_dau_vet_may_va_trich_dan_vuot(tmp_path: Path, capsys: pytest.CaptureFixture) -> None:

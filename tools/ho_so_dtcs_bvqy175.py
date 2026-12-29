@@ -1847,6 +1847,56 @@ def dat_hop(p, chi_so: int, gia_tri: bool | None) -> bool:
     return True
 
 
+def _danh_dau_theo_chu(ps, nhan_dau: str, nhan_sau: str, gia_tri: Any, nhat_ky: list[str]) -> None:
+    """Chủ nhiệm đã chốt bằng chữ («Độc lập.», «Mới.») ⇒ đánh dấu ĐÚNG ô mang chữ đó; chưa chốt ⇒ để trống.
+
+    Chỉ đánh dấu khi có đúng một ô khớp; không ô nào hoặc nhiều ô cùng khớp thì báo vấn đề, không đoán."""
+    chu = _co(gia_tri).lower()
+    i = _tim(ps, nhan_dau) if chu else None
+    j = _tim(ps, nhan_sau, tu=i + 1) if i is not None else None
+    if i is None or j is None:
+        return
+    khop = []
+    for p in ps[i + 1:j]:
+        nhan = re.split(r"[(,:;]", " ".join(_nfc(p.text).split()))[0].strip().lower()
+        if nhan and p._p.find(".//" + qn("w:checkBox")) is not None \
+                and re.match(rf"(?:đề tài\s+)?{re.escape(nhan)}(?!\w)", chu):
+            khop.append(p)
+    if len(khop) != 1:
+        nhat_ky.append(f"{nhan_dau} › ô kiểm mang chữ «{_co(gia_tri)}»")
+        return
+    dat_hop(khop[0], 0, True)
+
+
+def _thay_doan_chu(p, mau: re.Pattern[str], thay: str) -> bool:
+    """Thay một đoạn chữ khớp `mau` dù Word cắt nó qua nhiều run — run không dính thì giữ nguyên định dạng."""
+    m = mau.search("".join(r.text for r in p.runs))
+    if m is None:
+        return False
+    vi_tri = 0
+    for r in p.runs:
+        t = r.text
+        dau, vi_tri = vi_tri, vi_tri + len(t)
+        if not t or vi_tri <= m.start() or dau >= m.end():
+            continue
+        r.text = t[:max(0, m.start() - dau)] + thay + t[max(0, m.end() - dau):]
+        thay = ""
+    return True
+
+
+def _bo_ngat_trang_rong(tai_lieu) -> int:
+    """Bỏ các đoạn CHỈ có ngắt trang của mẫu. Mẫu đặt chúng theo bản trống; điền xong chữ dài ra thì chúng để lại
+    trang gần trống. Đoạn mang ngắt phần (`w:sectPr`) giữ nguyên vì nó đổi khổ giấy."""
+    so = 0
+    for p in list(tai_lieu.paragraphs):
+        if p.text.strip() or p._p.find(f"{qn('w:pPr')}/{qn('w:sectPr')}") is not None:
+            continue
+        if any(b.get(qn("w:type")) == "page" for b in p._p.iter(qn("w:br"))):
+            HDD.xoa(p)
+            so += 1
+    return so
+
+
 def _ghi_o(o, text: str, bold: bool | None = None, size: int = CO_CHU_BANG) -> None:
     ps = o.paragraphs
     for p in ps[1:]:
@@ -2156,10 +2206,13 @@ def dung_thuyet_minh(mau: Path, out: Path, d: dict, hien_ds: list[dict], nhat_ky
         BoChen.goc_anh = None
 
 
+_DUOI_TRIEU_DONG = re.compile(r"\s*\.?\s*triệu đồng\s*,\s*trong đó\s*:?\s*$")
+
+
 def _dung_thuyet_minh(mau: Path, out: Path, d: dict, hien_ds: list[dict], nhat_ky: list[str]) -> Path:
     tai_lieu = docx.Document(str(mau))
     tm = d["thuyet_minh"]
-    ps = tai_lieu.paragraphs
+    _bo_ngat_trang_rong(tai_lieu)
     # Mục 1–2
     _dien_vung(tai_lieu, "1. Tên đề tài", "- Mã số", lambda bc: bc.doan(tm["m1_ten_de_tai"], bold=True), nhat_ky)
     ps = tai_lieu.paragraphs
@@ -2180,6 +2233,8 @@ def _dung_thuyet_minh(mau: Path, out: Path, d: dict, hien_ds: list[dict], nhat_k
             nhat_ky.append(nhan)
         elif not _thay_cham(ps[i], [gia_tri]):
             _noi_cuoi(ps[i], gia_tri)
+        elif _co(gia_tri) and not re.search(r"\d", gia_tri):  # «Tự túc…» ⇒ bỏ đuôi «triệu đồng, trong đó:» của mẫu
+            _thay_doan_chu(ps[i], _DUOI_TRIEU_DONG, ".")
     for nhan, gia_tri in (("5. Đề nghị phương thức khoán chi", tm["m5_khoan_chi"]),
                           ("6. Loại đề tài", tm["m6_loai_de_tai"]),
                           ("11. Các đơn vị phối hợp", tm["m11_don_vi_phoi_hop"]),
@@ -2194,6 +2249,8 @@ def _dung_thuyet_minh(mau: Path, out: Path, d: dict, hien_ds: list[dict], nhat_k
             nhat_ky.append(nhan)
         else:
             _noi_cuoi(ps[i], gia_tri)
+    _danh_dau_theo_chu(ps, "6. Loại đề tài", "7. Lĩnh vực", tm["m6_loai_de_tai"], nhat_ky)
+    _danh_dau_theo_chu(ps, "14. Tình trạng của đề tài", "15. Tổng quan", tm["m14_tinh_trang"], nhat_ky)
     lv = tm["m7_linh_vuc"]
     for nhan, khoa in (("Tự nhiên", ("tu_nhien", "nong_nghiep")),
                        ("Kỹ thuật và công nghệ", ("ky_thuat_cong_nghe", "y_duoc"))):
@@ -2285,9 +2342,9 @@ def _dung_thuyet_minh(mau: Path, out: Path, d: dict, hien_ds: list[dict], nhat_k
         if k is None:
             nhat_ky.append(nhan_dau)
             continue
+        # Đã chốt ⇒ in đúng câu đã chốt; còn trống ⇒ nói ô này cần gì. Không nối lời của công cụ vào văn bản nộp.
         BoChen(tai_lieu, ps[k]._p).doan(
-            f"{gia_tri}: dự toán và giải trình các khoản chi theo định mức hiện hành — công cụ không điền số tiền, "
-            "định mức hay phương thức khoán chi.")
+            gia_tri if _co(gia_tri) else f"{gia_tri}: dự toán và giải trình các khoản chi theo định mức hiện hành.")
         ps = tai_lieu.paragraphs
     CTB.lam_sach_tai_lieu(tai_lieu, giu_hoa=True)  # cửa ra Word chung — mẫu chính thức: giữ chữ hoa của mẫu
     tai_lieu.save(str(out))
