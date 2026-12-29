@@ -1,0 +1,229 @@
+{
+ "ghi_chu": "29/12/2026 — đối chiếu đề cương với bộ nộp Hội đồng: bản khai quan hệ của từng thành viên, nhóm nghìn, tên đơn vị, khổ A4, bìa một trang; phiếu thu thập chia cột như đề cương, đề mục và hàng tiêu đề bảng không nằm lẻ cuối trang.",
+ "dot_bien": [
+  {
+   "ma": "BKN-NHOM-NGHIN",
+   "chot": "[bộ nộp 29/12] nhóm nghìn viết dấu chấm bị đổi thành số thập phân",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "(?![1-9]\\d{{0,2}}\\.\\d{{3}}(?!\\d))",
+   "moi": "(?!~)",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_nhom_nghin_truoc_don_vi_giu_nguyen"
+  },
+  {
+   "ma": "BKN-GHIM-TRICH",
+   "chot": "[bộ nộp 29/12] lượt trích không ghim tên đơn vị của đề tài",
+   "tep": "tools/ho_so_dtcs_bvqy175.py",
+   "cu": "            ns[0][\"to_chuc_da_ghim\"] = True\n",
+   "moi": "            ns[0][\"to_chuc_da_ghim\"] = False\n",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_luot_trich_ghim_ten_don_vi_cua_de_tai"
+  },
+  {
+   "ma": "BKN-GHIM-THANG",
+   "chot": "[bộ nộp 29/12] tên trong lý lịch thắng tên đã ghim",
+   "tep": "tools/ho_so_dtcs_bvqy175.py",
+   "cu": "if nguoi.get(\"to_chuc_da_ghim\") or not don_vi:",
+   "moi": "if not don_vi:",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_don_vi_da_ghim_thang_ly_lich_ca_nhan"
+  },
+  {
+   "ma": "BKN-HUA-MA-THIEU",
+   "chot": "[bộ nộp 29/12] đề cương hứa bản khai mà bộ nộp không có tờ nào",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    if hua_ban_khai(n.de_cuong):\n        dat(",
+   "moi": "    if False:\n        dat(",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_de_cuong_hua_ban_khai_thi_ho_so_co_du_to_va_ke_ten"
+  },
+  {
+   "ma": "BKN-CAM-KET-DU-LIEU",
+   "chot": "[bộ nộp 29/12] in cam kết về dữ liệu người bệnh cho đề tài không cam kết",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "if ai.get(\"khong_dua_du_lieu\"):",
+   "moi": "if True:",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_cam_ket_khong_dua_du_lieu_chi_in_khi_de_cuong_co_cau_do"
+  },
+  {
+   "ma": "BKN-A4",
+   "chot": "[bộ nộp 29/12] tờ nộp còn khổ Letter",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    dat_kho_a4(doc)\n",
+   "moi": "    pass\n",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_moi_to_nop_deu_kho_a4"
+  },
+  {
+   "ma": "BKN-A4-LE",
+   "chot": "[bộ nộp 29/12] đổi khổ giấy mà không bù lề nên dòng ngắt khác đi",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "        s.left_margin, s.right_margin = s.left_margin - bot, s.right_margin - bot\n",
+   "moi": "        pass\n",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_kho_letter_thanh_a4_giu_be_ngang_vung_chu"
+  },
+  {
+   "ma": "BKN-BIA-GIUA",
+   "chot": "[bộ nộp 29/12] bìa hết dòng trống ở cuối thì tràn sang trang hai",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    while cuoi is not None and bo < thua:\n        khoang",
+   "moi": "    while False:\n        khoang",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_bia_bot_dong_trong_o_giua_khi_cuoi_bia_da_het"
+  },
+  {
+   "ma": "BKN-BIA-CACH",
+   "chot": "[bộ nộp 29/12] bìa hết dòng trống mà không thu khoảng trắng",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "            if cach and cach > Pt(48):",
+   "moi": "            if False:",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_bia_het_dong_trong_thi_thu_khoang_trang_truoc_tieu_de"
+  },
+  {
+   "ma": "BKN-DONG-CUOI",
+   "chot": "[bộ nộp 29/12] dòng trống cuối tệp đẻ ra trang trắng",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "            tran = int(bang)  # Word cần một đoạn sau bảng cuối tệp",
+   "moi": "            tran = len(khoi)",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_dong_trong_cuoi_tep_khong_de_ra_trang_trang"
+  },
+  {
+   "ma": "BKN-DONG-KY",
+   "chot": "[bộ nộp 29/12] mất chỗ viết tay của Hội đồng",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "        ky = ky or bool(_KHOI_KY_RE.match(c))\n",
+   "moi": "        ky = False\n",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_bieu_mau_bot_dong_trong_phan_khai_nhung_giu_cho_ky"
+  },
+  {
+   "ma": "BKN-NGAT-TAY",
+   "chot": "[bộ nộp 29/12] đoạn căn đều có ngắt dòng tay bị kéo giãn từng chữ",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "    khong_gian_dong_ngat_tay(doc)\n    return doc\n",
+   "moi": "    return doc\n",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_dong_ngat_tay_khong_bi_keo_gian"
+  },
+  {
+   "ma": "BKN-PHIEU-COT",
+   "chot": "[bộ nộp 29/12] phiếu thu thập ở Quyển 2 chia đều các cột",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "md2docx_vn.markdown_to_docx(md, out, journal_profile=md2docx_vn.HO_SO_PHU_LUC_DE_CUONG)",
+   "moi": "md2docx_vn.markdown_to_docx(md, out)",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_phieu_thu_thap_chia_cot_nhu_de_cuong"
+  },
+  {
+   "ma": "BKN-HANG-TIEU-DE",
+   "chot": "[bộ nộp 29/12] hàng tiêu đề bảng nằm lẻ cuối trang",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "theo_chu and (r == 0 or len(rows) <= 6) and r < len(rows) - 1) or None",
+   "moi": "theo_chu and len(rows) <= 6 and r < len(rows) - 1) or None",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_hang_tieu_de_bang_di_cung_hang_du_lieu_dau"
+  },
+  {
+   "ma": "BKN-DE-MUC-LE",
+   "chot": "[bộ nộp 29/12] đề mục của đề cương nằm lẻ cuối trang",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "    paragraph.paragraph_format.keep_with_next = True\n    ppr = paragraph._element.get_or_add_pPr()\n",
+   "moi": "    ppr = paragraph._element.get_or_add_pPr()\n",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_de_muc_khong_nam_le_cuoi_trang"
+  },
+  {
+   "ma": "BKN-BIEU-MAU-DE-MUC",
+   "chot": "[bộ nộp 29/12] đề mục của biểu mẫu nằm lẻ cuối trang",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    if bieu_mau:\n        giu_de_muc(doc)\n",
+   "moi": "    pass\n",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_de_muc_cua_bieu_mau_di_cung_noi_dung"
+  },
+  {
+   "ma": "BKN-BIEU-MAU-CHI-DAN",
+   "chot": "[bộ nộp 29/12] câu chỉ dẫn trong ngoặc cắt đề mục khỏi nội dung",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "        elif not (con >= 0 and re.fullmatch(r\"\\(.*\\)\", c)):\n",
+   "moi": "        else:\n",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_de_muc_cua_bieu_mau_di_cung_noi_dung"
+  },
+  {
+   "ma": "BKN-O-DANG-KY",
+   "chot": "[bộ nộp 29/12] dòng chọn «đăng ký chủ nhiệm, tham gia» mất định dạng của mẫu",
+   "tep": "tools/ho_so_dtcs_bvqy175.py",
+   "cu": "            p._p.remove(r._r)\n",
+   "moi": "            continue\n",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_o_dang_ky_bo_hinh_noi_va_dung_ngay_sau_chu"
+  },
+  {
+   "ma": "BKN-O-DANG-KY-LE",
+   "chot": "[bộ nộp 29/12] hai dòng chọn ở lý lịch không sát lề phải",
+   "tep": "tools/ho_so_dtcs_bvqy175.py",
+   "cu": "    p.alignment = 2\n",
+   "moi": "    pass\n",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_o_dang_ky_bo_hinh_noi_va_dung_ngay_sau_chu"
+  },
+  {
+   "ma": "BKN-DON-CAN-TRAI",
+   "chot": "[bộ nộp 29/12] dòng có chỗ chấm ở đơn đăng ký bị kéo giãn",
+   "tep": "tools/ho_so_dtcs_bvqy175.py",
+   "cu": "            ps[i].alignment = 0  # có chỗ chấm để viết tay: căn đều thì cả dòng bị kéo giãn\n",
+   "moi": "            pass\n",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_don_dang_ky_dong_co_cho_cham_can_trai"
+  },
+  {
+   "ma": "BKN-PDX-GHI-CHU",
+   "chot": "[bộ nộp 29/12] câu ghi chú của phiếu đề xuất rơi sang trang mới",
+   "tep": "tools/ho_so_dtcs_bvqy175.py",
+   "cu": "    HDD.thu_dong_trong(tai_lieu, bieu_mau=True)  # câu ghi chú cuối phiếu không rơi một mình sang trang mới\n",
+   "moi": "    pass\n",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_phieu_de_xuat_ghi_chu_khong_roi_sang_trang_moi"
+  },
+  {
+   "ma": "BKN-GHI-CHU-NHU-LUU-Y",
+   "chot": "[bộ nộp 29/12] «Ghi chú» cuối mẫu không được chừa năm dòng",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "c.startswith((\"Lưu ý\", \"Ghi chú\"))",
+   "moi": "c.startswith(\"Lưu ý\")",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_phieu_de_xuat_ghi_chu_khong_roi_sang_trang_moi"
+  },
+  {
+   "ma": "BKN-MUC-21",
+   "chot": "[bộ nộp 29/12] phiếu đề xuất trỏ «mục 21» mà không nói của tài liệu nào",
+   "tep": "tools/ho_so_dtcs_bvqy175.py",
+   "cu": "\"theo tiến độ ở mục 21 của thuyết minh:\"))",
+   "moi": "\"theo tiến độ ở mục 21:\"))",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_ly_lich_va_phieu_de_xuat_khong_mang_chu_cua_may"
+  },
+  {
+   "ma": "BKN-KHAI-THAY",
+   "chot": "[bộ nộp 29/12] phiếu khai lợi ích tài chính thay cả nhóm",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    khai_rieng = hua_ban_khai(n.de_cuong)\n",
+   "moi": "    khai_rieng = False\n",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_phieu_khong_khai_loi_ich_thay_ai"
+  },
+  {
+   "ma": "BKN-KHAI-THAY-CHU-NHIEM",
+   "chot": "[bộ nộp 29/12] phiếu khai lợi ích tài chính thay chủ nhiệm khi chỉ biết đề tài tự túc",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "(\"Đề tài không nhận tài trợ. \" if khai_rieng",
+   "moi": "(\"Đề tài không nhận tài trợ; chủ nhiệm không có lợi ích tài chính. \" if khai_rieng",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_phieu_khong_khai_loi_ich_thay_ai"
+  },
+  {
+   "ma": "BKN-KHAI-THAY-QUAN-HE",
+   "chot": "[bộ nộp 29/12] phiếu khai quan hệ tài chính thay chủ nhiệm khi chỉ biết đề tài tự túc",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "\"Đề tài tự túc kinh phí, không có nhà tài trợ hay tổ chức thương mại.\"",
+   "moi": "\"Không — đề tài tự túc, không có nhà tài trợ, chủ nhiệm không có quan hệ tài chính với ai.\"",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_phieu_khong_khai_loi_ich_thay_ai"
+  },
+  {
+   "ma": "BKN-TRO-TO-KHAI-VANG",
+   "chot": "[bộ nộp 29/12] phiếu trỏ sang tờ khai không có trong hồ sơ",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    khai_rieng = hua_ban_khai(n.de_cuong)\n",
+   "moi": "    khai_rieng = True\n",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_phieu_khong_khai_loi_ich_thay_ai"
+  },
+  {
+   "ma": "BKN-MIEN-SU-CO",
+   "chot": "[bộ nộp 29/12] đơn miễn đồng thuận bỏ trống vế xử lý sự cố",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "(\"ke_hoach_huy\", huy)):",
+   "moi": "(\"ke_hoach_huy\", han_luu)):",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_don_mien_dong_thuan_co_cach_xu_ly_su_co"
+  }
+ ]
+}

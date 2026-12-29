@@ -74,7 +74,8 @@ def test_dung_phieu_de_xuat_dien_dung_o_mau(de_tai_pdx) -> None:
     assert _chay_dtcs(goc, "dung", "--ghi") == 0
     p = goc / STUDY / "ho_so_dtcs" / DTCS.ten_ra("de_xuat", STUDY)
     van = "\n".join(HDD._van_ban_docx(p))
-    assert f"Tên nhiệm vụ KHCN: {TEN}" in van and "KhoaGiả(K-P-B-TT-V)" in van.replace(" ", "")
+    assert f"Tên nhiệm vụ KHCN: {TEN}" in van and "KhoaGiả" in van.replace(" ", "")
+    assert "K-P-B-TT-V" not in van, "tên đơn vị đã điền thì bỏ chữ gợi ý của mẫu"
     assert "Dạng I: 01 bài báo giả." in van and "đơn vị ứng dụng các kết quả: Khoa Giả, Bệnh viện Quân y 175" in van
     assert "Tỷ lệ A còn cao." in van and "[1" not in van
     assert "Thời gian cần thực hiện: 11 tháng" in van and "Nhu cầu kinh phí cần thực hiện: Tự túc" in van
