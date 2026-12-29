@@ -1,24 +1,28 @@
 recommendations:
   - claim_id: copd_diagnosis_spirometry
-    guideline: "GOLD 2025 Report (Global Initiative for Chronic Obstructive Lung Disease)"
+    guideline: "GOLD Report 2027 v1.1 (Global Initiative for Chronic Obstructive Lung Disease)"
     recommendation_text_draft: |
       Chẩn đoán COPD bắt buộc qua đo hô hấp ký (spirometry):
       - FEV1/FVC post-bronchodilator < 0.70 = tắc nghẽn không hồi phục hoàn toàn
       - GOLD phân loại mức độ tắc nghẽn: GOLD 1 (FEV1 ≥ 80%) đến GOLD 4 (FEV1 < 30%)
-      - Nhóm ABC (GOLD 2025): dựa trên triệu chứng (CAT hoặc mMRC) và tiền sử đợt cấp
-        • Nhóm A: ít triệu chứng, không đợt cấp
-        • Nhóm B: nhiều triệu chứng, không đợt cấp
-        • Nhóm E (thay C+D): ≥ 2 đợt cấp/năm hoặc ≥ 1 nhập viện
+      - Nhóm ABE (GOLD 2027): dựa trên triệu chứng (CAAT, tên cũ CAT, hoặc mMRC) và đợt cấp 12 tháng qua
+        • Nhóm A: ít triệu chứng (mMRC 0-1 và CAAT < 10), không có đợt cấp trung bình hoặc nặng
+        • Nhóm B: nhiều triệu chứng (mMRC ≥ 2 hoặc CAAT ≥ 10), không có đợt cấp trung bình hoặc nặng
+        • Nhóm E: ≥ 1 đợt cấp trung bình hoặc nặng, dù ít hay nhiều triệu chứng (dựa trên dữ liệu quan sát;
+          GOLD không gắn mức chứng cứ riêng cho ngưỡng này)
+        • Đợt trung bình: phải dùng corticoid toàn thân hoặc kháng sinh; đợt nặng: phải cấp cứu hoặc nhập viện
     evidence_grade: "Level of evidence A"
     approval_status: pending
 
   - claim_id: copd_bronchodilator_therapy
-    guideline: "GOLD 2025"
+    guideline: "GOLD Report 2027 v1.1"
     recommendation_text_draft: |
-      Thuốc giãn phế quản: nền tảng điều trị ổn định:
-      - Nhóm A: 1 thuốc giãn phế quản tác dụng dài (LAMA hoặc LABA)
-      - Nhóm B: ưu tiên LAMA (tiotropium > ipratropium) — giảm đợt cấp tốt hơn LABA
-      - Nhóm E: LAMA + LABA (dual bronchodilator) — xem xét thêm ICS nếu eosinophil > 300/µL hoặc tiền sử hen
+      Thuốc giãn phế quản: nền tảng điều trị ổn định; khởi đầu ở người chưa dùng thuốc duy trì:
+      - Nhóm A: một LAMA (không có thì thuốc giãn phế quản tác dụng ngắn)
+      - Nhóm B: LABA + LAMA
+      - Nhóm E: LABA + LAMA; cân nhắc bộ ba LABA + LAMA + ICS ngay khi bạch cầu ái toan ≥ 300/µL
+      - Không dùng LABA + ICS cho COPD đơn thuần; COPD kèm hen thì bắt buộc có ICS
+      - GOLD 2027 ghi rõ: chưa có thử nghiệm chất lượng cao cho cách khởi trị theo nhóm
       LAMA ưu tiên hơn LABA đơn trong giảm đợt cấp (UPLIFT, POET-COPD).
     evidence_grade: "I A"
     approval_status: pending
