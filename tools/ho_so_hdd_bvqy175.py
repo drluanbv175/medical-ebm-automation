@@ -1668,7 +1668,7 @@ def bo_vet_so_trang(doc) -> int:
     return so
 
 
-def _cua_ra(doc) -> None:
+def _cua_ra(doc, bieu_mau: bool = False) -> None:
     """Cửa ra của mọi biểu mẫu: bỏ vết số trang rồi qua cửa ra Word chung (mẫu chính thức ⇒ giữ chữ hoa của mẫu)."""
     bo_vet_so_trang(doc)
     dat_kho_a4(doc)
@@ -1679,6 +1679,50 @@ def _cua_ra(doc) -> None:
     for nen in list(doc.element.body.iter(qn("w:highlight"))):  # nền vàng «điền vào đây» của mẫu không theo vào bản nộp
         nen.getparent().remove(nen)
     CTB.lam_sach_tai_lieu(doc, giu_hoa=True)
+    thu_dong_trong(doc, bieu_mau)
+
+
+_KHOI_KY_RE = re.compile(r"PHẦN KHAI CỦA NGHIÊN CỨU VIÊN CHÍNH|Chúng tôi, những người ký tên|(?:\d+\.\s*)?Ý KIẾN CỦA")
+
+
+def thu_dong_trong(doc, bieu_mau: bool = False) -> int:
+    """Bớt dòng trống mẫu chừa để viết tay: ô đã điền bằng máy thì chỗ đó thành trang trắng (29/12/2026: lý lịch khoa
+    học có một trang không chữ, bảng kiểm có trang chỉ còn hai nhãn). Dòng trống cuối tệp luôn bỏ. `bieu_mau`: phần chủ
+    nhiệm khai chừa nhiều nhất hai dòng, sáu dòng ở chỗ ghi tên nghiên cứu viên khác; từ khối ký trở đi giữ chỗ viết tay
+    tới 16 dòng, trước câu «Lưu ý» cuối mẫu chừa năm dòng."""
+    def chu(x) -> str:
+        return _chuan("".join(t.text or "" for t in x.iter(qn("w:t"))))
+
+    giu = ("w:sectPr", "w:br", "w:drawing", "w:pict", "w:object", "w:pageBreakBefore")
+    than = [x for x in doc.element.body if x.tag != qn("w:sectPr")]
+    gan: list[str] = []
+    khoi: list = []
+    ky, bo, bang = False, 0, False
+    for x in [*than, None]:
+        if x is not None and x.tag == qn("w:p") and not chu(x) and all(x.find(".//" + qn(k)) is None for k in giu):
+            khoi.append(x)
+            continue
+        c = "" if x is None else chu(x)
+        ky = ky or bool(_KHOI_KY_RE.match(c))
+        if x is None:
+            tran = int(bang)  # Word cần một đoạn sau bảng cuối tệp
+            if khoi and bang:
+                f = Paragraph(khoi[0], doc).paragraph_format
+                f.space_before = f.space_after = Pt(0)
+                f.line_spacing = Pt(1)
+        elif not bieu_mau:
+            tran = len(khoi)
+        elif c.startswith("Lưu ý"):
+            tran = 5
+        else:
+            tran = 16 if ky else 6 if any("nghiên cứu viên khác" in g.lower() for g in gan[-2:]) else 2
+        for thua in khoi[tran:]:
+            thua.getparent().remove(thua)
+            bo += 1
+        khoi = []
+        bang = x is not None and x.tag == qn("w:tbl")
+        gan.append(c)
+    return bo
 
 
 def dat_kho_a4(doc) -> int:
@@ -2282,7 +2326,7 @@ def dung_phu_luc_10(mau: Path, out: Path, d: dict, nhat_ky: _NhatKyMau) -> Path:
             _thay_o(ps[j], [dau(gui[khoa] is True), dau(gui[khoa] is False)])
     don_hop_con_lai(doc)
     giu_de_muc_cung_trang(doc)
-    _cua_ra(doc)
+    _cua_ra(doc, bieu_mau=True)
     doc.save(str(out))
     return out
 
@@ -2497,7 +2541,7 @@ def dung_phu_luc_11(mau: Path, out: Path, d: dict, nhat_ky: _NhatKyMau) -> Path:
         _run(ps[j], " " + str(pl.get("ten_ncysh", "")))
     don_hop_con_lai(doc)
     giu_de_muc_cung_trang(doc)
-    _cua_ra(doc)
+    _cua_ra(doc, bieu_mau=True)
     doc.save(str(out))
     return out
 

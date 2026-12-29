@@ -934,6 +934,35 @@ def va_goi_word(doc: Any) -> int:
     return so
 
 
+#: Thứ tự của chuẩn OOXML: thẻ đứng sau `w:compat` trong `w:settings`; cờ đứng trước cờ ngắt dòng tay trong `w:compat`.
+_SAU_COMPAT = ("docVars", "rsids", "mathPr", "attachedSchema", "themeFontLang", "clrSchemeMapping",
+               "doNotIncludeSubdocsInStats", "doNotAutoCompressPictures", "forceUpgrade", "captions",
+               "readModeInkLockDown", "smartTagType", "schemaLibrary", "shapeDefaults", "doNotEmbedSmartTags",
+               "decimalSymbol", "listSeparator", "docId")
+_TRUOC_CO_NGAT_TAY = ("useSingleBorderforContiguousCells", "wpJustification", "noTabHangInd", "noLeading",
+                      "spaceForUL", "noColumnBalance", "balanceSingleByteDoubleByteWidth", "noExtraLineSpacing",
+                      "doNotLeaveBackslashAlone", "ulTrailSpace")
+
+
+def khong_gian_dong_ngat_tay(doc: Any) -> bool:
+    """Bật cờ của Word «không giãn dòng kết thúc bằng ngắt dòng tay»; trả True khi vừa bật. Thiếu cờ, đoạn căn đều có
+    ngắt dòng tay bị kéo giãn hết bề ngang (29/12/2026: phiếu của Hội đồng in họ tên chủ nhiệm rời từng chữ)."""
+    def ten(e: Any) -> str:
+        return e.tag.rpartition("}")[2] if isinstance(e.tag, str) else ""
+
+    cai_dat = doc.settings.element
+    compat = cai_dat.find(f"{_NS_W}compat")
+    if compat is None:
+        compat = cai_dat.makeelement(f"{_NS_W}compat")
+        vi_tri = next((i for i, e in enumerate(cai_dat) if ten(e) in _SAU_COMPAT), len(cai_dat))
+        cai_dat.insert(vi_tri, compat)
+    if compat.find(f"{_NS_W}doNotExpandShiftReturn") is not None:
+        return False
+    vi_tri = next((i for i, e in enumerate(compat) if ten(e) not in _TRUOC_CO_NGAT_TAY), len(compat))
+    compat.insert(vi_tri, compat.makeelement(f"{_NS_W}doNotExpandShiftReturn"))
+    return True
+
+
 def loi_goi_word(duong: Any) -> list[str]:
     """Lỗi vỏ gói khiến Word không mở được hoặc bỏ định dạng — đọc thẳng tệp .docx đã ghi, không sửa gì."""
     import zipfile  # noqa: PLC0415
@@ -983,6 +1012,7 @@ def lam_sach_tai_lieu(doc: Any, giu_hoa: bool = False) -> Any:
                         _lam_sach_run(r, giu_o_kiem=True)
     ap_chuan_chu_vn_tai_lieu(doc, giu_hoa=giu_hoa)  # chuẩn chữ tiếng Việt K11 (06/12/2026) — sau làm sạch
     va_goi_word(doc)  # vỏ gói đúng chuẩn OOXML — tệp thiếu chuẩn thì Word không mở (22/12/2026)
+    khong_gian_dong_ngat_tay(doc)
     return doc
 
 

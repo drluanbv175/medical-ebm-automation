@@ -72,6 +72,30 @@
    "cu": "            if cach and cach > Pt(48):",
    "moi": "            if False:",
    "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_bia_het_dong_trong_thi_thu_khoang_trang_truoc_tieu_de"
+  },
+  {
+   "ma": "BKN-DONG-CUOI",
+   "chot": "[bộ nộp 29/12] dòng trống cuối tệp đẻ ra trang trắng",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "            tran = int(bang)  # Word cần một đoạn sau bảng cuối tệp",
+   "moi": "            tran = len(khoi)",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_dong_trong_cuoi_tep_khong_de_ra_trang_trang"
+  },
+  {
+   "ma": "BKN-DONG-KY",
+   "chot": "[bộ nộp 29/12] mất chỗ viết tay của Hội đồng",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "        ky = ky or bool(_KHOI_KY_RE.match(c))\n",
+   "moi": "        ky = False\n",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_bieu_mau_bot_dong_trong_phan_khai_nhung_giu_cho_ky"
+  },
+  {
+   "ma": "BKN-NGAT-TAY",
+   "chot": "[bộ nộp 29/12] đoạn căn đều có ngắt dòng tay bị kéo giãn từng chữ",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "    khong_gian_dong_ngat_tay(doc)\n    return doc\n",
+   "moi": "    return doc\n",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_dong_ngat_tay_khong_bi_keo_gian"
   }
  ]
 }

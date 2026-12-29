@@ -12,6 +12,7 @@ from pathlib import Path
 
 import docx
 import pytest
+from docx.oxml.ns import qn
 from docx.shared import Cm, Pt
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -222,3 +223,70 @@ def test_bia_het_dong_trong_thi_thu_khoang_trang_truoc_tieu_de() -> None:
     d = _bia(trong_giua=2, trong_cuoi=1, cach=108)
     hs.giu_bia_mot_trang(d, hs._tong_so_dong(d) - 9)
     assert d.paragraphs[1].paragraph_format.space_before == Pt(24), "không thu quá mức tối thiểu"
+
+
+# --- 5. Dòng trống mẫu chừa để viết tay ----------------------------------------------------------------------------
+
+def _khoi(d) -> list[str]:
+    return [c.text if hasattr(c, "text") else "<bảng>" for c in d.iter_inner_content()]
+
+
+def test_dong_trong_cuoi_tep_khong_de_ra_trang_trang() -> None:
+    d = docx.Document()
+    d.add_paragraph("Nội dung")
+    d.add_table(rows=1, cols=1).cell(0, 0).text = "Chữ ký"
+    for _ in range(9):
+        d.add_paragraph("")
+    assert hs.thu_dong_trong(d) == 8
+    assert _khoi(d) == ["Nội dung", "<bảng>", ""], "Word cần một đoạn sau bảng cuối tệp"
+    assert d.paragraphs[-1].paragraph_format.line_spacing == Pt(1), "đoạn cuối không được cao thêm một dòng"
+    d.add_paragraph("Câu cuối")
+    d.add_paragraph("")
+    assert hs.thu_dong_trong(d) == 1 and _khoi(d)[-1] == "Câu cuối"
+
+
+def test_bieu_mau_bot_dong_trong_phan_khai_nhung_giu_cho_ky() -> None:
+    d = docx.Document()
+
+    def them(chu: str, trong: int) -> None:
+        d.add_paragraph(chu)
+        for _ in range(trong):
+            d.add_paragraph("")
+    them("PHẦN HAI", 11)
+    them("Họ tên và thông tin về các nghiên cứu viên khác", 0)
+    them("Ghi khi có phân công", 19)
+    them("PHẦN BA", 1)
+    them("Ý KIẾN CỦA CHỦ TỊCH HỘI ĐỒNG", 0)
+    them("Ý kiến nhận xét", 20)
+    them("(Ký và ghi rõ họ tên)", 19)
+    d.add_paragraph("Lưu ý: câu cuối của mẫu")
+    ngat = d.paragraphs[3]
+    ngat.paragraph_format.page_break_before = True
+    hs.thu_dong_trong(d, bieu_mau=True)
+    chu = _khoi(d)
+    khoang = {c: next((i for i, x in enumerate(chu[chu.index(c) + 1:]) if x), 0) for c in chu if c}
+    assert khoang["PHẦN HAI"] <= 5, "hai dòng ở mỗi bên của đoạn ngắt trang"
+    assert khoang["Ghi khi có phân công"] == 6, "còn chỗ viết tên người được phân công"
+    assert khoang["Ý kiến nhận xét"] == 16, "Hội đồng vẫn đủ chỗ viết tay"
+    assert khoang["(Ký và ghi rõ họ tên)"] == 5
+    assert any(p.paragraph_format.page_break_before for p in d.paragraphs), "đoạn ngắt trang không bị bỏ"
+
+
+# --- 6. Ngắt dòng tay trong đoạn căn đều ---------------------------------------------------------------------------
+
+def test_dong_ngat_tay_khong_bi_keo_gian() -> None:
+    """Mọi tệp Word qua cửa ra chung mang cờ «không giãn dòng kết thúc bằng ngắt dòng tay», đúng thứ tự OOXML."""
+    d = docx.Document()
+    CTB.lam_sach_tai_lieu(d)
+    ten = [e.tag.rpartition("}")[2] for e in d.settings.element]
+    compat = d.settings.element.find(qn("w:compat"))
+    co = [e.tag.rpartition("}")[2] for e in compat]
+    assert co.count("doNotExpandShiftReturn") == 1
+    sau = [i for i, c in enumerate(co) if c in ("useFELayout", "compatSetting")]
+    assert co.index("doNotExpandShiftReturn") < min(sau or [len(co)])
+    assert ten.index("compat") < min(i for i, c in enumerate(ten) if c in ("rsids", "mathPr", "themeFontLang"))
+    assert CTB.khong_gian_dong_ngat_tay(d) is False, "chạy lại không ghi thêm cờ"
+    d.settings.element.remove(compat)
+    assert CTB.khong_gian_dong_ngat_tay(d) is True
+    ten = [e.tag.rpartition("}")[2] for e in d.settings.element]
+    assert ten.index("compat") < min(i for i, c in enumerate(ten) if c in ("rsids", "mathPr", "themeFontLang"))
