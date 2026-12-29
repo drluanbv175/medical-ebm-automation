@@ -6,10 +6,11 @@
 4. Mẫu 4 đến Mẫu 7 và đơn miễn đồng thuận ra khổ Letter; bìa hồ sơ đăng ký tràn sang trang hai.
 5. Phiếu thu thập ở Quyển 2 chia đều các cột: cột số câu rộng bằng cột nội dung, khác bản trong đề cương.
 6. Lý lịch khoa học có hai ô vuông nổi đè lên chữ; đơn đăng ký có dòng bị kéo giãn; phiếu đề xuất dư một trang.
-7. Mục 8 của phiếu quy trình đầy đủ khai «không có lợi ích tài chính» thay cả người chưa được phân công."""
+7. Mục 8 của phiếu quy trình đầy đủ khai «không có lợi ích tài chính» thay chủ nhiệm và cả người chưa phân công."""
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -425,21 +426,26 @@ def _phieu_11(goc: Path) -> dict:
 
 
 @pytest.mark.parametrize("coi", [{"structural": "Chủ nhiệm là bác sĩ của khoa được đánh giá."}, {"financial": "Không"}])
-def test_phieu_khong_khai_loi_ich_thay_thanh_vien_khac(tmp_path: Path, coi: dict) -> None:
-    """Đề cương hứa mỗi người một tờ khai thì mục 8 chỉ nói phần chủ nhiệm và chỉ sang tờ khai của người khác."""
+def test_phieu_khong_khai_loi_ich_thay_ai(tmp_path: Path, coi: dict) -> None:
+    """Đề cương hứa mỗi người một tờ khai thì mục 8 nêu dữ kiện về đề tài rồi chỉ sang tờ khai, không khai thay chủ
+    nhiệm: «tự túc kinh phí» không nói được chủ nhiệm có quan hệ tài chính với hãng thuốc hay không."""
     goc = _de_tai(tmp_path, CAN_BO + HUA)
     meta = goc / STUDY / "study_meta.json"
     d = json.loads(meta.read_text(encoding="utf-8"))
     d["gate_params"]["G2"].update({"coi": coi, "external_funding": False})
     meta.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8", newline="\n")
     muc = _phieu_11(goc)
-    sang = "Thành viên khác khai ở bản khai quan hệ tài chính và phi tài chính của từng người."
-    assert "chủ nhiệm không có quan hệ tài chính" in muc["8b"] and muc["8b"].endswith(sang)
-    assert "chủ nhiệm không có lợi ích tài chính" in muc["8c"].lower() and muc["8c"].endswith(sang)
+    sang = ("Quan hệ tài chính của chủ nhiệm và từng thành viên khai ở bản khai quan hệ tài chính và phi tài chính kèm"
+            " hồ sơ.")
+    for k in ("8b", "8c"):
+        truoc = muc[k].removesuffix(sang)
+        assert truoc != muc[k], f"mục {k} phải chỉ sang tờ khai: {muc[k]}"
+        assert not re.search(r"không có (?:quan hệ|lợi ích) tài chính", truoc, re.I), f"mục {k} khai thay: {truoc}"
+        assert re.search(r"không (?:có nhà|nhận) tài trợ", truoc), f"mục {k} mất dữ kiện về kinh phí: {truoc}"
     dc = goc / STUDY / f"DE_CUONG_NOP_HOI_DONG_{STUDY}.md"
     dc.write_text(dc.read_text(encoding="utf-8").replace("bản khai quan hệ", "giấy tờ"), encoding="utf-8", newline="\n")
     muc = _phieu_11(goc)
-    con_tro = [k for k in ("8b", "8c") if sang in muc[k] or "hủ nhiệm không có" in muc[k]]
+    con_tro = [k for k in ("8b", "8c") if "bản khai" in muc[k]]
     assert not con_tro, "đề cương không hứa tờ khai thì phiếu không trỏ sang"
 
 

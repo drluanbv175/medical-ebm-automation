@@ -181,7 +181,7 @@
   "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_nhom_nghin_truoc_don_vi_giu_nguyen": 3.5,
   "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_o_dang_ky_bo_hinh_noi_va_dung_ngay_sau_chu": 1.7,
   "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_phieu_de_xuat_ghi_chu_khong_roi_sang_trang_moi": 1.8,
-  "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_phieu_khong_khai_loi_ich_thay_thanh_vien_khac": 1.4,
+  "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_phieu_khong_khai_loi_ich_thay_ai": 1.4,
   "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_phieu_thu_thap_chia_cot_nhu_de_cuong": 1.6,
   "tests/test_ban_luan_doi_chieu_han_che_20261223.py::test_khong_nhan_cau_chi_ke_so": 1.7,
   "tests/test_ban_luan_doi_chieu_han_che_20261223.py::test_moi_kich_ban_gia_lap_co_ban_luan_du_noi_dung": 1.9,

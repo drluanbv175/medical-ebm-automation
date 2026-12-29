@@ -191,7 +191,23 @@
    "tep": "tools/ho_so_hdd_bvqy175.py",
    "cu": "    khai_rieng = hua_ban_khai(n.de_cuong)\n",
    "moi": "    khai_rieng = False\n",
-   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_phieu_khong_khai_loi_ich_thay_thanh_vien_khac"
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_phieu_khong_khai_loi_ich_thay_ai"
+  },
+  {
+   "ma": "BKN-KHAI-THAY-CHU-NHIEM",
+   "chot": "[bộ nộp 29/12] phiếu khai lợi ích tài chính thay chủ nhiệm khi chỉ biết đề tài tự túc",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "(\"Đề tài không nhận tài trợ. \" if khai_rieng",
+   "moi": "(\"Đề tài không nhận tài trợ; chủ nhiệm không có lợi ích tài chính. \" if khai_rieng",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_phieu_khong_khai_loi_ich_thay_ai"
+  },
+  {
+   "ma": "BKN-KHAI-THAY-QUAN-HE",
+   "chot": "[bộ nộp 29/12] phiếu khai quan hệ tài chính thay chủ nhiệm khi chỉ biết đề tài tự túc",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "\"Đề tài tự túc kinh phí, không có nhà tài trợ hay tổ chức thương mại.\"",
+   "moi": "\"Không — đề tài tự túc, không có nhà tài trợ, chủ nhiệm không có quan hệ tài chính với ai.\"",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_phieu_khong_khai_loi_ich_thay_ai"
   },
   {
    "ma": "BKN-TRO-TO-KHAI-VANG",
@@ -199,7 +215,7 @@
    "tep": "tools/ho_so_hdd_bvqy175.py",
    "cu": "    khai_rieng = hua_ban_khai(n.de_cuong)\n",
    "moi": "    khai_rieng = True\n",
-   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_phieu_khong_khai_loi_ich_thay_thanh_vien_khac"
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_phieu_khong_khai_loi_ich_thay_ai"
   },
   {
    "ma": "BKN-MIEN-SU-CO",

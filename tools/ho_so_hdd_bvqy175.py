@@ -1214,10 +1214,11 @@ def ap_nguon_chung(du_lieu: dict, n: HSC.NguonDeTai, nguon: dict[str, str], ghi_
 
     # Kinh phí + xung đột lợi ích (cùng nguồn với gói G2)
     tu_tuc = n.tu_tuc
-    # Mỗi thành viên có tờ khai riêng thì phiếu chỉ nói phần của chủ nhiệm: người chưa phân công chưa khai gì cả
+    # Mỗi người có tờ khai riêng thì phiếu không khai thay ai, kể cả chủ nhiệm: «tự túc kinh phí» là dữ kiện về đề tài,
+    # không nói được người đó có quan hệ tài chính với hãng thuốc hay không
     khai_rieng = hua_ban_khai(n.de_cuong)
-    nguoi_khac = (" Thành viên khác khai ở bản khai quan hệ tài chính và phi tài chính của từng người."
-                  if khai_rieng else "")
+    xem_ban_khai = (" Quan hệ tài chính của chủ nhiệm và từng thành viên khai ở bản khai quan hệ tài chính và phi"
+                    " tài chính kèm hồ sơ." if khai_rieng else "")
     if n.nha_tai_tro:
         dat("phu_luc_11.nguon_tai_tro", n.nha_tai_tro.rstrip(".") + ".", f"{sm}.sponsor")
     if tu_tuc is not None:
@@ -1226,19 +1227,19 @@ def ap_nguon_chung(du_lieu: dict, n: HSC.NguonDeTai, nguon: dict[str, str], ghi_
     if tu_tuc:
         dat("phu_luc_11.muc.8a", f"Không — {n.kinh_phi.rstrip('.')}; không có nhà tài trợ hay tổ chức thương mại.",
             "đề cương nộp — Thông tin chung (Kinh phí)")
-        dat("phu_luc_11.muc.8b", f"Không — đề tài tự túc kinh phí, {'chủ nhiệm ' if khai_rieng else ''}không có quan hệ"
-            " tài chính với tổ chức hay cá nhân nào có lợi ích liên quan đến kết quả." + nguoi_khac,
-            "study_meta.json#gate_params.G2.external_funding")
+        dat("phu_luc_11.muc.8b", "Đề tài tự túc kinh phí, không có nhà tài trợ hay tổ chức thương mại." + xem_ban_khai
+            if khai_rieng else "Không — đề tài tự túc kinh phí, không có quan hệ tài chính với tổ chức hay cá nhân"
+            " nào có lợi ích liên quan đến kết quả.", "study_meta.json#gate_params.G2.external_funding")
     if coi.get("co_cau"):
-        cau = "" if not tu_tuc else ("Đề tài không nhận tài trợ; chủ nhiệm không có lợi ích tài chính. " if khai_rieng
+        cau = "" if not tu_tuc else ("Đề tài không nhận tài trợ. " if khai_rieng
                                      else "Không có lợi ích tài chính và không nhận tài trợ. ")
         cau += f"Có xung đột lợi ích không tài chính: {coi['co_cau'].rstrip('.')}."
         if coi.get("quan_ly"):
             cau += f" Biện pháp quản lý: {coi['quan_ly'].rstrip('.')}."
-        dat("phu_luc_11.muc.8c", cau + nguoi_khac, "study_meta.json#gate_params.G2.coi (cùng nguồn với gói G2)")
+        dat("phu_luc_11.muc.8c", cau + xem_ban_khai, "study_meta.json#gate_params.G2.coi (cùng nguồn với gói G2)")
     elif tu_tuc and coi:
-        dat("phu_luc_11.muc.8c", ("Chủ nhiệm không" if khai_rieng else "Không") + " có lợi ích tài chính trực tiếp hay"
-            " gián tiếp; không nhận tài trợ." + nguoi_khac, "study_meta.json#gate_params.G2.coi")
+        dat("phu_luc_11.muc.8c", "Đề tài không nhận tài trợ." + xem_ban_khai if khai_rieng else "Không có lợi ích tài"
+            " chính trực tiếp hay gián tiếp; không nhận tài trợ.", "study_meta.json#gate_params.G2.coi")
 
     # Quản trị dữ liệu (cùng nguồn với gói G2 và kế hoạch quản lý dữ liệu của đề cương)
     if n.so_nam_luu:
