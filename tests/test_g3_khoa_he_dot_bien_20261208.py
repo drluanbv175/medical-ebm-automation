@@ -676,6 +676,14 @@ def test_g3m_present_nhan_can_khong_phai_noi_dung(tmp_path):
     assert _trang(_cham(tmp_path, meta=_full_meta(software="[CẦN KHAI PHẦN MỀM]")), "G3-AUTO-15") == "REVIEW"
 
 
+def test_g3m_ban_ghim_con_nhan_can_thi_chua_co_gi_de_so(tmp_path):
+    """29/12/2026: bản ghim còn «[CẦN…]» là chưa chốt, không phải một giá trị lệch với bản tính. `_present` nay còn hỏi
+    hợp đồng ô trống chung nên ca trên không giữ được luật nhãn của riêng G3; chỗ so bản ghim chỉ có luật ấy."""
+    for gia_thuyet, trang_thai in (("[CẦN CHỦ NHIỆM CHỐT]", "PASS"), ("equivalence", "BLOCK")):
+        meta = _full_meta(hypothesis_type=gia_thuyet, sd="[CẦN NGUỒN]")
+        assert _trang(_cham(tmp_path, meta=meta), "G3-AUTO-18") == trang_thai, gia_thuyet
+
+
 def test_g3m_nguon_cau_phu_dinh_khong_phai_nguon():
     assert G3Q.source_kind("chưa có pilot") is None
     assert G3Q.source_kind("Pilot nội bộ 2025, n=30") == "PILOT"
