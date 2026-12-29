@@ -22,6 +22,7 @@ Chạy riêng: python3 tools/khop_so_ban_thao.py --study <mã>
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import math
 import re
@@ -69,6 +70,11 @@ _DAN_PT = (r"(?:(?:chiếm|tương\s+(?:đương|ứng)|t[ỷỉ]\s+lệ|tức(?
 _P_KEM = r"(?:\s*[\])]?\s*[;,]?\s*p\s*(?P<dau{0}>[=<>≤≥])\s*(?P<p{0}>\d*[.,]\d+))?"
 _KIEU_P = re.compile(r"(?:^|_)p(?:_|$)|p_?val", re.I)
 _KIEU_PT = re.compile(r"pct|percent|phan_tram|ty_le|%", re.I)
+#: khoá có thể mang một tỷ lệ lớn hơn 1 (ghi sẵn theo phần trăm); khoá khác (ngưỡng 2,67, OR 1,39) thì không
+_CO_THE_PT = re.compile(r"pct|percent|phan_tram|ty_le|%|prop|preval|hien_mac|nguy_co|risk|rate|uoc_luong|estimate|sens|"
+                        r"spec|ppv|npv|do_nhay|do_dac_hieu|dong_thuan|gia_tri|value", re.I)
+#: số đi cạnh một khoảng tin cậy nhưng không phải ước lượng của khoảng ấy: thống kê kiểm định, sai số chuẩn, cỡ mẫu
+_KHONG_UOC = re.compile(r"(?:q|k|n|df|bac_tu_do|se|mcse|var|chi2|tau2?)(?:_\w*)?", re.I)
 _KIEU_KHOANG = re.compile(r"(?:^|_)(?:ci|cri|ktc|khoang|iqr|tpv)(?:_|\d|$)", re.I)
 
 #: câu dẫn nghiên cứu khác: số tham khảo [12], số mũ sau dấu câu, PMID, DOI, «và cộng sự», «et al.», «Smith (2019)»
@@ -116,7 +122,8 @@ class Cum:
 class BanGhi:
     """Một bản ghi của kết quả G6: mọi số, các số đếm, các số có thể là phần trăm, các giá trị p, tệp, chữ gốc, và nhóm
     (khoá đầu và khoá cuối trong tệp JSON) để ghép «n, N» với tỷ lệ của cùng một nhóm nằm ở ngoặc nhọn khác. `suy`: số
-    cộng trừ được từ kết quả, tệp không ghi sẵn."""
+    cộng trừ được từ kết quả, tệp không ghi sẵn; số lớn nhất là mẫu số. `khoang`: các cặp cận đi liền nhau; `uoc`: các
+    số có thể là ước lượng của những khoảng ấy."""
     so: Tuple[float, ...]
     dem: Tuple[int, ...]
     pt: Tuple[float, ...]
@@ -125,6 +132,8 @@ class BanGhi:
     chu: str
     nhom: str = ""
     suy: bool = False
+    khoang: Tuple[Tuple[float, float], ...] = ()
+    uoc: Tuple[float, ...] = ()
 
 
 @dataclass
@@ -154,7 +163,8 @@ def doc_so(chu: str, nn: str = "vi") -> Tuple[float, int]:
 _MUC_TIN_CAY = re.compile(_NHAN_KTC, re.I)
 #: ngày giờ, đường dẫn, mã bài, số mục của SAP: có chữ số nhưng không phải kết quả
 _KHONG_PHAI_KQ = re.compile(r"\d{4}-\d{2}(?:-\d{2})?(?:[T ][\d:.+Z-]+)?|\d{1,2}/\d{1,2}/\d{4}|(?:/[\w.~-]+){2,}|"
-                            r"\bPMID:?\s*\d+|\bdoi:?\s*\S+|\b10\.\d{4,}/\S+|§\s*\d+", re.I)
+                            r"\bPMID:?\s*\d+|\bdoi:?\s*\S+|\b10\.\d{4,}/\S+|§\s*\d+|"
+                            r"\d+\s+(?:đạt|vi\s+phạm|không\s+áp\s+dụng|chưa\s+đo)\b", re.I)
 _S_KQ = r"-?\d+(?:[.,]\d+)?"
 _DAU_KQ = r"(?<![\w.,/])"
 #: các cách một dòng chữ ghi số đi cùng nhau: n/N (x%) · n (x%) · ước lượng (cận–cận) · trung bình ± độ lệch chuẩn
@@ -163,6 +173,8 @@ _CUM_DONG = (re.compile(rf"{_DAU_KQ}(\d+)\s*/\s*(\d+)\s*\(\s*({_S_KQ})\s*%?\s*\)
              re.compile(rf"{_DAU_KQ}({_S_KQ})\s*±\s*({_S_KQ})"),
              re.compile(rf"{_DAU_KQ}(\d+)\s*\(\s*({_S_KQ})\s*%?\s*\)"))
 _P_DONG = re.compile(r"(?<![\w.])p\s*[=<>≤≥]?\s*[=<>≤≥]?\s*(\d*[.,]\d+)", re.I)
+#: «ALT > 200 U/L»: số sau dấu so sánh là ngưỡng, không phải số người
+_NGUONG = re.compile(rf"[<>≤≥]=?\s*{_S_KQ}")
 _CHU_SO = re.compile(r"(?<![\w.,])-?\d+(?:[.,]\d+)?(?!\w)")
 #: danh sách dài (điểm của đường cong, trị số từng người, từng lần lấy mẫu lại) thì số nào cũng có, không dùng để so
 _DAI_NHAT = 8
@@ -208,7 +220,8 @@ def _tu_chu(chu: str, tep: str, ra: List[BanGhi], p_ngoai: Sequence[float] = ())
     chu_so = _CHU_SO.findall(v.replace("%", " "))
     so = tuple(_f(x) for x in chu_so)
     if len(so) >= 2:
-        ra.append(BanGhi(so, tuple(int(x) for x in chu_so if x.isdigit()), so, p, tep, _gon(chu)))
+        dem = tuple(int(x) for x in _CHU_SO.findall(_NGUONG.sub(" ", v.replace("%", " "))) if x.isdigit())
+        ra.append(BanGhi(so, dem, so, p, tep, _gon(chu)))
     con_chu = re.sub(r"\b(?:đến|to|tới|p|n|KTC|CI)\b", "", v)
     return list(so) if len(re.findall(r"[^\W\d_]", con_chu)) <= 3 else []
 
@@ -220,25 +233,42 @@ def _tach_ban_ghi(o: Any, tep: str, ra: List[BanGhi], duong: Tuple[str, ...] = (
         sau: List[float] = []
         pt: List[float] = []
         p: List[float] = []
+        ty_le: List[float] = []
+        uoc: List[float] = []
+        cap: List[Tuple[float, float]] = []
         for k, v in o.items():  # p trước: «MD=… (95%CI …)» và p thường nằm ở hai khoá của cùng một ngoặc nhọn
             if _KIEU_P.search(str(k)):
                 p += [float(v)] if _la_so(v) else [_f(x) for x in _CHU_SO.findall(v)] if isinstance(v, str) else []
         for k, v in o.items():
+            khoang, con = bool(_KIEU_KHOANG.search(str(k))), []  # type: bool, List[float]
             if _la_so(v):
                 (pt if _KIEU_PT.search(str(k)) else tang).append(float(v))
+                ty_le += [float(v)] if _CO_THE_PT.search(str(k)) or 0 < v < 1 else []
+                uoc += [] if _KHONG_UOC.fullmatch(str(k)) else [float(v)]
             elif isinstance(v, (list, tuple)) and v and len(v) <= _DAI_NHAT and all(_la_so(x) for x in v):
                 # cận của một khoảng không phải tỷ lệ của n: «4 (30,0%)» không khớp nhờ cận dưới 0,29999
-                (sau if _KIEU_KHOANG.search(str(k)) else pt if _KIEU_PT.search(str(k)) else tang).extend(map(float, v))
+                con = list(map(float, v))
+                (sau if khoang else pt if _KIEU_PT.search(str(k)) else tang).extend(con)
+                ty_le += [] if khoang else con
             elif isinstance(v, str) and len(v) < 200:
-                tang += _tu_chu(v, tep, ra, p)
+                con = _tu_chu(v, tep, ra, p)
+                (sau if khoang else tang).extend(con)
+                ty_le += [] if khoang else con
+                uoc += [] if khoang else con
             elif isinstance(v, Mapping):
                 con = [float(x) for x in v.values() if _la_so(x)]
                 sau += con if len(con) <= 2 else []  # {"ci": {"thap": …, "cao": …}}; ba số trở lên là bản ghi riêng
+            if khoang and len(con) == 2:
+                cap.append((con[0], con[1]))
         if p or len(tang) + len(pt) + len(sau) >= 2:
-            ra.append(BanGhi((*tang, *pt, *sau), tuple(int(round(x)) for x in tang if _so_dem(x)), (*tang, *pt),
-                             tuple(p), tep, _gon(o), f"{duong[0]}|{duong[-1]}" if duong else ""))
+            # bốn ô của bảng 2×2 không phải tử số và mẫu số của nhau; `_cong_bang_2x2` ghi các cặp đúng
+            dem = () if _la_2x2(o) else tuple(int(round(x)) for x in tang if _so_dem(x))
+            ra.append(BanGhi((*tang, *pt, *sau), dem, tuple(ty_le),
+                             tuple(p), tep, _gon(o), f"{duong[0]}|{duong[-1]}" if duong else "", khoang=tuple(cap),
+                             uoc=tuple(uoc)))
         _cong_nhom(o.values(), tep, ra, duong)
         _cong_bang_1(o, tep, ra)
+        _cong_bang_2x2(o, tep, ra)
         for k, v in o.items():
             if isinstance(v, (Mapping, list, tuple)):
                 _tach_ban_ghi(v, tep, ra, (*duong, str(k)))
@@ -306,6 +336,21 @@ def _cong_bang_1(o: Mapping[str, Any], tep: str, ra: List[BanGhi]) -> None:
                     if (n := sum(ds[i:j])) < mau:
                         ra.append(BanGhi((n, mau, mau - n), (n, mau, mau - n), (), (), tep,
                                          f"Bảng 1, {h.get('variable')}, {g}: {n}/{mau}", suy=True))
+
+
+def _la_2x2(o: Mapping[str, Any]) -> bool:
+    return all(type(o.get(k)) is int for k in ("tp", "fp", "fn", "tn"))
+
+
+def _cong_bang_2x2(o: Mapping[str, Any], tep: str, ra: List[BanGhi]) -> None:
+    """Tử số và mẫu số của các chỉ số chẩn đoán («độ nhạy 17/48 (35,4%)», chuẩn STARD đòi ghi) khi G6 chỉ ghi bốn ô."""
+    if not _la_2x2(o):
+        return
+    tp, fp, fn, tn = (o[k] for k in ("tp", "fp", "fn", "tn"))
+    tong = tp + fp + fn + tn
+    for n, mau in ((tp, tp + fn), (tn, tn + fp), (tp, tp + fp), (tn, tn + fn), (tp + fn, tong), (tp + fp, tong),
+                   (tp + tn, tong)):
+        ra.append(BanGhi((n, mau, mau - n), (n, mau, mau - n), (), (), tep, f"bảng 2×2: {n}/{mau}", suy=True))
 
 
 def tep_ket_qua(out_dir: Path) -> List[Path]:
@@ -378,6 +423,12 @@ _QUY_DOI = {"tho": lambda v: v,
             "doi_pt": lambda v: (v - 1) * 100 if 0 < v <= 10 else None}
 
 
+def _bang(kieu: str, v: float, x: float, le: int) -> bool:
+    """Số `v` của kết quả, quy đổi theo `kieu`, làm tròn tới `le` chữ số lẻ thì ra `x`."""
+    y = _QUY_DOI[kieu](v)
+    return y is not None and abs(y - x) <= 0.5 * 10 ** -le + 1e-6
+
+
 class KhoSo:
     """Chỉ mục các bản ghi theo (kiểu quy đổi, số chữ số lẻ), để so hàng trăm cụm trong vài giây."""
 
@@ -415,21 +466,34 @@ class KhoSo:
             ra = set(t) if ra is None else ra & t
             if not ra:
                 return set()
-        if len(ds := list(so)) > len(set(ds)):  # «0,989 (0,999–0,999)»: số in hai lần thì bản ghi phải có hai số ấy
-            f = _QUY_DOI[kieu]
-            ra = {i for i in ra or () if all(sum(v is not None and abs(v - dau * x) <= 0.5 * 10 ** -le + 1e-6
-                                                 for v in map(f, self.bg[i].so)) >= ds.count((x, le)) for x, le in ds)}
-        return ra or set()
+        # mỗi số in ra ứng với một số KHÁC nhau của bản ghi: «0,989 (0,999–0,999)», «0,05 (0,0095–0,0505)» thì không
+        return {i for i in ra or () if len(so) < 2 or any(len(set(c)) == len(so) for c in itertools.product(
+            *([j for j, v in enumerate(self.bg[i].so) if _bang(kieu, v, dau * x, le)][:len(so)] for x, le in so)))}
 
-    def tim(self, so: Sequence[Tuple[float, int]], giam: bool = False) -> Set[int]:
+    def _dung_khoang(self, i: int, kieu: str, dau: Tuple[int, int], so: Sequence[Tuple[float, int]]) -> bool:
+        """Hai số cuối có phải hai cận của CÙNG một khoảng trong bản ghi `i` không, và số đầu có phải ước lượng không:
+        một ngoặc nhọn thường giữ cả khoảng tin cậy, khoảng dự báo lẫn thống kê Q. Bản ghi không khai khoảng nào, hoặc
+        cả hai cận đều nằm ngoài các khoảng đã khai, thì máy không biết cặp nào đi với nhau nên cho qua."""
+        b, (c, d) = self.bg[i], [(dau[1] * x, le) for x, le in so[-2:]]
+        if not b.khoang:
+            return True
+        if len(so) > 2 and not any(_bang(kieu, v, dau[0] * so[0][0], so[0][1]) for v in b.uoc):
+            return False
+        return any((_bang(kieu, x, *c) and _bang(kieu, y, *d)) or (_bang(kieu, x, *d) and _bang(kieu, y, *c))
+                   for x, y in b.khoang) or not any(_bang(kieu, v, *z) for k in b.khoang for v in k for z in (c, d))
+
+    def tim(self, so: Sequence[Tuple[float, int]], giam: bool = False, co_khoang: bool = False) -> Set[int]:
         """Các bản ghi chứa mọi số theo CÙNG một kiểu quy đổi. Câu nói «giảm», «thấp hơn» thì được bỏ dấu trừ, ở cả cụm
-        («giảm 5,2 (3,3–7,1)») hoặc chỉ ở ước lượng («giảm 5,2 (−7,1 đến −3,3)»)."""
+        («giảm 5,2 (3,3–7,1)») hoặc chỉ ở ước lượng («giảm 5,2 (−7,1 đến −3,3)»). `co_khoang`: hai số cuối là hai
+        cận."""
         ra: Set[int] = set()
         for kieu in _QUY_DOI:
-            ra |= self.chua(kieu, 1, so)
+            ung = [((1, 1), self.chua(kieu, 1, so))]
             if giam:
-                ra |= self.chua(kieu, -1, so)
-                ra |= self.chua(kieu, -1, so[:1]) & self.chua(kieu, 1, so[1:]) if len(so) > 2 else set()
+                ung.append(((-1, -1), self.chua(kieu, -1, so)))
+                ung += [((-1, 1), self.chua(kieu, -1, so[:1]) & self.chua(kieu, 1, so[1:]))] if len(so) > 2 else []
+            for dau, t in ung:
+                ra |= {i for i in t if self._dung_khoang(i, kieu, dau, so)} if co_khoang else t
         return ra
 
     def dung_p(self, bg: Optional[Iterable[int]], dau: str, chu: str) -> bool:
@@ -454,6 +518,8 @@ class KhoSo:
         co_mau = self._nguyen.get(mau, set())
         if not mau or n > mau or pt > 100:
             return False
+        if abs(100 * n / mau - pt) > sai and n and pt <= sai:
+            return False
         if abs(100 * n / mau - pt) > sai:
             # nguy cơ tích luỹ Kaplan–Meier, tỷ lệ có trọng số: không bằng n/N, nhưng phải là tỷ lệ G6 ghi cho CÙNG nhóm
             return any(abs(v - pt) <= sai or (0 < v < 1 and abs(100 * v - pt) <= sai) for i in co_n & co_mau
@@ -465,12 +531,13 @@ class KhoSo:
         return any(self.bg[i].tep in tep and self._co_pt(i, n, pt, sai) for i in co_n)
 
     def _co_pt(self, i: int, n: int, pt: float, sai: float) -> bool:
-        """Bản ghi `i` có phần trăm `pt` (hoặc tỷ lệ tương ứng), hoặc có mẫu số cho đúng phần trăm ấy."""
+        """Bản ghi `i` có phần trăm `pt` (hoặc tỷ lệ tương ứng), hoặc có mẫu số cho đúng phần trăm ấy. Mẫu số phải lớn
+        hơn n: 1 nam và 5 nữ thì «5 (20,0%)» là sai, dù 1/5 = 20%."""
         b = self.bg[i]
         # `pt` của ngoặc nhọn gồm cả chính n; «27 (27,0%)» thì phần trăm bằng n thật
         khac = [v for v in b.pt if v != n or len(b.pt) == 1 or b.pt.count(v) > 1]
         return any(abs(v - pt) <= sai or (0 < v <= 1 and abs(100 * v - pt) <= sai) for v in khac) or \
-            any(abs(100 * min(n, v) / max(n, v) - pt) <= sai for v in b.dem if v != n and v and n)
+            any(abs(100 * n / v - pt) <= sai for v in ((max(b.dem),) if b.suy else b.dem) if v > n)
 
     def gan_nhat(self, cum: Cum) -> str:
         """Bản ghi giống cụm nhất, để người viết thấy số đúng; "" khi không có bản ghi nào gần."""
@@ -807,7 +874,8 @@ def _khop(c: Cum, kho: KhoSo) -> Optional[Tuple[bool, str]]:
             continue
         giam = bool(_CHIEU_GIAM.search(c.cau))
         for uv in (c.chu[0], *c.thay):
-            bg = kho.tim([doc_so(uv, nn), *so[1:]], giam) if _dung_thu_tu([doc_so(uv, nn), *so[1:]]) else set()
+            ba = [doc_so(uv, nn), *so[1:]]
+            bg = kho.tim(ba, giam, "lệch chuẩn" not in c.loai) if _dung_thu_tu(ba) else set()
             if bg and (not c.p or kho.dung_p(bg, c.dau_p, c.p)):
                 return None
             if bg:

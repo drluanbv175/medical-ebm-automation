@@ -281,6 +281,44 @@ def test_khong_ghep_so_cua_hai_dong_ket_qua(KS, kho, cau):
     assert _ket(KS, kho, f"| Hàng | {cau} |") == "lệch"
 
 
+#: một ngoặc nhọn giữ nhiều loại số cạnh nhau, đúng như G6 ghi: số nào cũng có mặt trong bản ghi mà ghép vẫn sai
+NHIEU_LOAI_SO = {
+    "gop": {"rr": 0.6932, "ci_95": [0.6404, 0.7505], "khoang_du_bao_95": [0.6103, 0.7881], "k": 15, "i2": 0.0},
+    "phan_nhom": {"rr": 0.7136, "ci_95": [0.6269, 0.8124], "q": 0.7896, "df": 4},
+    "hieu_nguy_co": {"risk_diff": 0.03, "risk_diff_ci_95": [0.0095, 0.0505]},
+    "khoang_khong_ten": {"hr": 1.44, "ci_95": [1.14, 1.81], "du_bao_thap": 1.01, "du_bao_cao": 2.05},
+    "chan_doan": {"tp": 3, "fp": 1, "fn": 1, "tn": 6, "nguong": 2.67},
+    "thieu": {"n_total": 1490, "n_complete_cases": 1490, "pct_complete": 100.0, "max_missing_pct": 0.0},
+    "hinh": {"DA_VE": 8, "LOI": 0}, "nhom": {"n": 50, "so_ca": 0, "ty_le": 0.0},
+    "ghi_chu": "Loại người ALT > 200 U/L (5 lần ULN 40 U/L)",
+    "phan_quyet": "đạt — 2 đạt · 0 vi phạm · 0 không áp dụng · 0 chưa đo",
+    "table1": {"n_per_group": {"0": 6}, "rows": [{"variable": "gioi", "gia_tri": {"0": "1: 1(17%); 2: 5(83%)"}}]}}
+
+
+@pytest.mark.parametrize("cau, can", [
+    ("RR 0,69 (KTC 95% 0,64–0,75)", "khớp"), ("RR 0,69 (khoảng dự báo 95% 0,61–0,79)", "khớp"),
+    ("RR 0,69 (KTC 95% 0,64–0,79)", "lệch"),          # cận dưới của khoảng tin cậy, cận trên của khoảng dự báo
+    ("RR 0,64 (KTC 95% 0,64–0,75)", "lệch"),          # cận dưới chép vào chỗ ước lượng
+    ("RR 0,71 (KTC 95% 0,63–0,81)", "khớp"), ("RR 0,79 (KTC 95% 0,63–0,81)", "lệch"),  # 0,79 là thống kê Q
+    ("chênh lệch 0,03 (KTC 95% 0,0095–0,0505)", "khớp"),
+    ("chênh lệch 0,05 (KTC 95% 0,0095–0,0505)", "lệch"),  # 0,05 chỉ khớp nhờ cận trên 0,0505 làm tròn
+    ("HR 1,44 (khoảng dự báo 95% 1,01–2,05)", "khớp"),    # khoá không nói đó là một khoảng: máy cho qua
+    ("HR 1,44 (KTC 95% 1,14–2,05)", "lệch"),
+    ("độ nhạy 3/4 (75,0%)", "khớp"), ("độ nhạy 3/6 (50,0%)", "lệch"),  # mẫu số 4 = tp + fn, G6 chỉ ghi bốn ô
+    ("3 người (75%)", "khớp"), ("3 người (3%)", "lệch"),  # 2,67 là ngưỡng của xét nghiệm, không phải 3%
+    ("1 người (16,7%)", "khớp"), ("5 người (20,0%)", "lệch"),  # 1 nam, 5 nữ: 1/5 không phải tỷ lệ của ai
+    ("5 người (3%)", "lệch"),                          # 5 lần giới hạn trên, 200 là ngưỡng ALT
+    ("0 người (0,0%)", "khớp"), ("8 người (0,0%)", "lệch"),  # 8 hình đã vẽ, 0 hình lỗi
+    ("1490/1490 người (100,0%)", "khớp"), ("1490/1490 người (0,0%)", "lệch"),
+    ("0,00 [0,00–2,00]", "lệch"),                      # đếm số nguyên tắc đạt và vi phạm, không phải kết quả
+])
+def test_so_dung_canh_nhau_ma_khac_loai_khong_duoc_ghep(KS, cau, can):
+    """Đổi thử từng chữ số của 24 hồ sơ diễn tập (29/12/2026): phần lớn chỗ còn lọt là do ghép số khác loại."""
+    ra: list = []
+    KS._tach_ban_ghi(NHIEU_LOAI_SO, "G6_thu.json", ra)
+    assert _ket(KS, KS.KhoSo(ra), f"| Hàng | {cau} |") == can
+
+
 @pytest.mark.parametrize("chu, nn, can", [
     ("1.234,5", "vi", (1234.5, 1)), ("1,234.5", "en", (1234.5, 1)), ("1.234,5", "en", (1234.5, 1)),
     ("1.490", "vi", (1490.0, 0)), ("1.490", "en", (1.49, 3)),
