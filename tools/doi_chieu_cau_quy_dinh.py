@@ -30,6 +30,7 @@ DÙNG
 """
 from __future__ import annotations
 
+import argparse
 import ast
 import difflib
 import hashlib
@@ -217,27 +218,35 @@ def bang(so: Dict[str, Any]) -> str:
     return "\n".join(ra) + "\n"
 
 
+def _bo_doc() -> argparse.ArgumentParser:
+    bo = argparse.ArgumentParser(description="Canh câu quy định trong mẫu G0–G9 đã đối chiếu với chuẩn gốc.")
+    con = bo.add_subparsers(dest="lenh")
+    con.add_parser("kiem", help="so mã với sổ (việc mặc định)")
+    con.add_parser("khung", help="ghi khung các câu chưa đối chiếu để điền").add_argument("tep", metavar="TỆP")
+    con.add_parser("ghi", help="nhập khung đã điền vào sổ").add_argument("tep", metavar="TỆP")
+    con.add_parser("bang", help="bảng câu, chuẩn, kết luận").add_argument("tep", metavar="TỆP", nargs="?")
+    return bo
+
+
 def main(tham_so: List[str]) -> int:
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
-    lenh = tham_so[0] if tham_so else "kiem"
-    if lenh == "khung" and len(tham_so) == 2:
+    for luong in (sys.stdout, sys.stderr):
+        if hasattr(luong, "reconfigure"):
+            luong.reconfigure(encoding="utf-8")
+    a = _bo_doc().parse_args(tham_so)
+    if a.lenh == "khung":
         k = khung()
-        Path(tham_so[1]).write_text(json.dumps(k, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
-        print(f"Đã ghi khung {len(k['cau'])} câu, {len(k['muc'])} mục vào {tham_so[1]}.")
+        Path(a.tep).write_text(json.dumps(k, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+        print(f"Đã ghi khung {len(k['cau'])} câu, {len(k['muc'])} mục vào {a.tep}.")
         return 0
-    if lenh == "ghi" and len(tham_so) == 2:
-        return ghi(json.loads(Path(tham_so[1]).read_text(encoding="utf-8")))
-    if lenh == "bang":
+    if a.lenh == "ghi":
+        return ghi(json.loads(Path(a.tep).read_text(encoding="utf-8")))
+    if a.lenh == "bang":
         chu = bang(doc_so())
-        if len(tham_so) == 2:
-            Path(tham_so[1]).write_text(chu, encoding="utf-8", newline="\n")
+        if a.tep:
+            Path(a.tep).write_text(chu, encoding="utf-8", newline="\n")
         else:
             print(chu)
         return 0
-    if lenh != "kiem":
-        print(__doc__)
-        return 2
     kq = kiem()
     for khoa, nhan in (("doi_chu", "Câu đã đối chiếu mà đổi chữ"), ("cau_moi", "Câu chưa đối chiếu"),
                        ("cau_mat", "Câu trong sổ không còn trong mã"), ("loi_so", "Sổ sai")):
