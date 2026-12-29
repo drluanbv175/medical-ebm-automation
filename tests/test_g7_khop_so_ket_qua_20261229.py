@@ -457,6 +457,7 @@ def test_cot_phu_khong_bi_ghep_voi_khoang_tin_cay(KS, bang, can):
     # lối viết của tạp chí tiếng Anh, gặp khi viết tay hai bản thảo từ đề tài diễn tập (29/12/2026)
     ("Mean (SD) pressure was 150.9 (20.9) mm Hg.", "khớp"), ("Mean (SD) pressure was 159.0 (20.9) mm Hg.", "lệch"),
     ("Mean pressure was 150.9 mm Hg (SD 20.9; 95% CI 147.9 to 154.0).", "khớp"),
+    ("Mean pressure was 150.9 mm Hg (SE 1.5; 95% CI 147.9 to 154.0).", "khớp"),
     ("Mean pressure was 150.9 mm Hg (SD 29.0; 95% CI 147.9 to 154.0).", "lệch"),
     ("Mean pressure was 150.9 mm Hg (SD 20.9; 95% CI 149.7 to 154.0).", "lệch"),
     ("Mean (SD) pressure was 150.9 (20.9) mm Hg (95% CI 147.9 to 154.0).", "khớp"),
@@ -615,14 +616,17 @@ def test_cau_nhan_qua_chi_xet_tom_tat_va_ket_luan(KS):
     assert len(KS.cau_nhan_qua(bai.replace("**Kết quả:** Đủ.", f"**Kết quả:** {cau}"))) == 1
 
 
-#: hai dòng kết quả cùng in «-0,155»: số gốc −0,15464 (phải thành −0,15) và −0,15531 (phải thành −0,16)
-HAI_DONG_155 = {"nam": {"beta": 0.0481, "ci_95": [-0.15464, 0.2726]},
-                "nu": {"beta": 0.2088, "ci_95": [-0.15531, 0.4290]}}
+#: ba dòng kết quả cùng in «-0,155»: số gốc −0,15464 (phải thành −0,15) và −0,15531 (phải thành −0,16); dòng đầu và dòng
+#: cuối in ra cùng một khoảng, chỉ khác ước lượng
+BA_DONG_155 = {"nam": {"beta": 0.0481, "ci_95": [-0.15464, 0.2726]},
+               "nu": {"beta": 0.2088, "ci_95": [-0.15531, 0.4290]},
+               "chung": {"beta": 0.1002, "ci_95": [-0.15531, 0.2726]}}
 
 
 @pytest.mark.parametrize("van, ra", [
     ("β = 0,048 (KTC 95% -0,155 đến 0,273)", "0,05 (KTC 95% -0,15 đến 0,27)"),
     ("β = 0,209 (KTC 95% -0,155 đến 0,429)", "0,21 (KTC 95% -0,16 đến 0,43)"),
+    ("β = 0,100 (KTC 95% -0,155 đến 0,273)", "0,10 (KTC 95% -0,16 đến 0,27)"),
     ("| Biến | β | KTC 95% |\n|---|---|---|\n| HB | 0,0481 | -0,155 đến 0,273 |", "| 0,05 | -0,15 đến 0,27 |"),
     ("| Biến | β | KTC 95% |\n|---|---|---|\n| HB | 0,2088 | -0,155 đến 0,429 |", "| 0,21 | -0,16 đến 0,43 |"),
 ])
@@ -631,7 +635,7 @@ def test_ban_gui_di_lam_tron_mot_lan_tu_dung_dong_ket_qua(tmp_path, van, ra):
     báo số trái kết quả (đề tài diễn tập PLS-SEM, 29/12/2026)."""
     import ban_nop_g7 as BN  # noqa: PLC0415
 
-    _ghi(tmp_path / "G6_analysis_summary.json", HAI_DONG_155)
+    _ghi(tmp_path / "G6_analysis_summary.json", BA_DONG_155)
     with BN._theo_so_goc(tmp_path):
         assert ra in "\n".join(BN._tron_so(["## III. KẾT QUẢ", *van.split("\n")]))
     assert BN._BO_GOC == []
