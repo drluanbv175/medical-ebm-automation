@@ -1471,7 +1471,8 @@ def phieu_de_xuat(du_lieu: dict, n: HSC.NguonDeTai, md: str, nguon: dict[str, st
                  if isinstance(tg.get("so_thang"), int) else CAN_BO_SUNG)
     noi_dung = [f"{x['tieu_de']}: {x['mo_ta']}" for x in tm.get("m17_noi_dung") or [] if isinstance(x, dict)]
     if _co(tm.get("m17_cong_viec")):
-        noi_dung.append(tm["m17_cong_viec"])
+        # đứng riêng ở phiếu thì «mục 21» phải nói rõ là mục của thuyết minh
+        noi_dung.append(tm["m17_cong_viec"].replace("theo tiến độ ở mục 21:", "theo tiến độ ở mục 21 của thuyết minh:"))
     ket_qua = [x for x in (tm.get("m22_san_pham"), tm.get("m22_2_trinh_do_khoa_hoc")) if _co(x)]
     pd = {
         "don_vi": don_vi_ngan(n.don_vi_chu_tri) if n.don_vi_chu_tri else CAN_BO_SUNG,
@@ -1524,6 +1525,7 @@ def dung_de_xuat(mau: Path, out: Path, d: dict, nhat_ky: list[str]) -> Path:
             for r in p.runs:
                 if "…" in r.text or "..." in r.text:
                     r.text = re.sub(r"…|\.\.\.", pd.get("don_vi", CAN_BO_SUNG), r.text, count=1)
+                    _thay_doan_chu(p, re.compile(r"\s*\(K-P-B-TT-V\)"), "")  # gợi ý của mẫu, tên đã điền thì bỏ
                     break
             break
     else:
@@ -1542,6 +1544,7 @@ def dung_de_xuat(mau: Path, out: Path, d: dict, nhat_ky: list[str]) -> Path:
         q = ps[i]
         for t in dong:
             q = HDD.chen_sau(q, t, size=CO_CHU_BANG + 1)
+    HDD.thu_dong_trong(tai_lieu, bieu_mau=True)  # câu ghi chú cuối phiếu không rơi một mình sang trang mới
     CTB.lam_sach_tai_lieu(tai_lieu, giu_hoa=True)  # cửa ra Word chung — mẫu chính thức: giữ chữ hoa của mẫu
     tai_lieu.save(str(out))
     return out
@@ -2090,6 +2093,7 @@ def dung_dang_ky(mau: Path, out: Path, d: dict, hien_cn: dict, nhat_ky: list[str
             nhat_ky.append(nhan_huong_dan)
         else:
             HDD.dat_text(ps[i], gia_tri, giu_dinh_dang=True)
+            ps[i].alignment = 0  # có chỗ chấm để viết tay: căn đều thì cả dòng bị kéo giãn
     _dien_vung(tai_lieu, "Đăng ký chủ trì thực hiện nhiệm vụ", "Hồ sơ gồm có",
                lambda bc: bc.doan(d["dang_ky"]["ten_de_tai"], bold=True), nhat_ky)
     CTB.lam_sach_tai_lieu(tai_lieu, giu_hoa=True)  # cửa ra Word chung — mẫu chính thức: giữ chữ hoa của mẫu
@@ -2383,22 +2387,26 @@ def _ghi_danh_sach(bang, i_dau: int, i_cuoi: int, muc: list[dict], cot: tuple[st
                 _ghi_o(o[k], str(so_tt) if ten_cot == "tt" else _co(m.get(ten_cot)), size=12)
 
 
+def _ghi_o_dang_ky(p, la_chu_nhiem: bool) -> None:
+    """Hai lựa chọn «đăng ký chủ nhiệm / tham gia»: mẫu vẽ hai ô vuông nổi theo toạ độ nên điền chữ xong ô đè lên chữ
+    (29/12/2026). Bỏ hình nổi; mỗi lựa chọn một dòng sát lề phải, ô đánh dấu đứng ngay sau chữ."""
+    giu = next((r._r for r in p.runs if "NHIỆM VỤ" in r.text), p.runs[0]._r)
+    for r in list(p.runs):
+        if r._r is not giu:
+            p._p.remove(r._r)
+    HDD.dat_text(p, f"ĐĂNG KÝ CHỦ NHIỆM NHIỆM VỤ: {HDD.dau(la_chu_nhiem)}\n"
+                    f"ĐĂNG KÝ THAM GIA THỰC HIỆN NHIỆM VỤ: {HDD.dau(not la_chu_nhiem)}", giu_dinh_dang=True)
+    p.alignment = 2
+    p.paragraph_format.left_indent = p.paragraph_format.first_line_indent = 0
+
+
 def dung_ly_lich(mau: Path, out: Path, nguoi: dict, rec: dict, hien: dict, nhat_ky: list[str]) -> Path:
     """Mẫu DTCS-DKCT.03-LLKH — một người."""
     tai_lieu = docx.Document(str(mau))
     rec = rec or {}
     for p in tai_lieu.paragraphs:
         if "CHỦ NHIỆM NHIỆM VỤ:" in p.text:
-            la_cn = nguoi.get("dang_ky") == "chu_nhiem"
-            gop, da = "", set()
-            for r in p.runs:
-                gop += r.text
-                for nhan, dau in (("CHỦ NHIỆM NHIỆM VỤ:", "☒" if la_cn else "☐"),
-                                  ("THỰC HIỆN NHIỆM VỤ:", "☐" if la_cn else "☒")):
-                    if nhan not in da and gop.rstrip().endswith(nhan):
-                        r.text += f" {dau}"
-                        gop += f" {dau}"
-                        da.add(nhan)
+            _ghi_o_dang_ky(p, nguoi.get("dang_ky") == "chu_nhiem")
             break
     bang = next((t for t in tai_lieu.tables if t.rows and "Họ và tên" in t.rows[0].cells[0].text), None)
     if bang is None:

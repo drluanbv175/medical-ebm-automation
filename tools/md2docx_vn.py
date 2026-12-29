@@ -182,6 +182,13 @@ _JOURNAL_FORMAT_FIELDS = (
     "left_margin_cm", "right_margin_cm", "top_margin_cm", "bottom_margin_cm",
 )
 
+# 29/12/2026 — phụ lục của đề cương in riêng ở Quyển 2: khuôn mặc định, cột chia theo lượng chữ như trong đề cương
+# (trước đó cột số câu rộng bằng cột nội dung). Không phải hồ sơ tạp chí nên không có trường nào phải xác minh.
+HO_SO_PHU_LUC_DE_CUONG: Dict = {
+    **_DEFAULT_PROFILE, "key": "phu_luc_de_cuong", "label": "Phụ lục của đề cương in riêng",
+    "cot_theo_noi_dung": True, "verified_fields": frozenset(_JOURNAL_FORMAT_FIELDS),
+}
+
 
 def _needs_verification_warning(profile: Optional[Dict]) -> bool:
     """True nếu hồ sơ tạp chí đang áp có ÍT NHẤT 1 trường định dạng chưa được
@@ -726,10 +733,12 @@ def _dat_cap_de_muc(paragraph, cap: int) -> None:
 
     06/12/2026 — nguyên nhân gốc: đề mục chỉ mang định dạng trực tiếp (đậm, cỡ 16/14) nên trường Mục lục
     `TOC \\o "1-3" \\h \\z \\u` của khuôn BVQY175 KHÔNG thấy mục nào (cập nhật ra «không có mục nhập»), ngăn Điều
-    hướng của Word trống. Đo 06/12: DE_CUONG_NOP_HOI_DONG_* của hai đề tài thật có trường TOC nhưng 0 đoạn mang cấp."""
+    hướng của Word trống. Đo 06/12: DE_CUONG_NOP_HOI_DONG_* của hai đề tài thật có trường TOC nhưng 0 đoạn mang cấp.
+    29/12/2026: đề mục luôn đi cùng đoạn, bảng hoặc hình ngay sau nó (trước đó có đề mục nằm lẻ ở cuối trang)."""
     from docx.oxml import OxmlElement
     from docx.oxml.ns import qn
 
+    paragraph.paragraph_format.keep_with_next = True
     ppr = paragraph._element.get_or_add_pPr()
     el = ppr.find(qn("w:outlineLvl"))
     if el is None:
@@ -1068,8 +1077,9 @@ def _add_table(doc, rows):
             else:
                 _spacing(p, before=2, after=2, line=1.15,
                          align=A.CENTER if r == 0 else A.LEFT if theo_chu and rong_cot[c] < COT_HEP else A.JUSTIFY)
-                # Bảng ngắn (khối ký phiếu đồng ý) đi trọn trên một trang.
-                p.paragraph_format.keep_with_next = (theo_chu and len(rows) <= 6 and r < len(rows) - 1) or None
+                # Bảng ngắn (khối ký phiếu đồng ý) đi trọn trên một trang; hàng tiêu đề luôn đi cùng hàng dữ liệu đầu.
+                p.paragraph_format.keep_with_next = (
+                    theo_chu and (r == 0 or len(rows) <= 6) and r < len(rows) - 1) or None
             _add_inline_runs(p, row[c] if c < len(row) else "",
                              size=TABLE_PT, bold=(r == 0))
     return table

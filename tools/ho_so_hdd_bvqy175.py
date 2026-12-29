@@ -1194,8 +1194,7 @@ def ap_nguon_chung(du_lieu: dict, n: HSC.NguonDeTai, nguon: dict[str, str], ghi_
                     if isinstance(m, dict) and HSC.co(m.get("ten")):
                         kn.append({"ten_de_tai": HSC.co(m.get("ten")), "nhiem_vu": nhiem_vu,
                                    "co_quan_chu_tri": HSC.co(m.get("chuong_trinh")), "nam": HSC.co(m.get("thoi_gian"))})
-            nguoi["kinh_nghiem_nghien_cuu"] = kn or ["Chưa có đề tài, dự án trong 5 năm gần đây (theo lý lịch khoa"
-                                                     " học đã khai)"]
+            nguoi["kinh_nghiem_nghien_cuu"] = kn or ["Chưa có đề tài, dự án trong 5 năm gần đây"]
         ll[0] = nguoi
         nguon["ly_lich_khoa_hoc"] = "study_meta.json#administrative + sổ lý lịch cá nhân"
         da_suy.add("ly_lich_khoa_hoc")
@@ -1215,6 +1214,10 @@ def ap_nguon_chung(du_lieu: dict, n: HSC.NguonDeTai, nguon: dict[str, str], ghi_
 
     # Kinh phí + xung đột lợi ích (cùng nguồn với gói G2)
     tu_tuc = n.tu_tuc
+    # Mỗi thành viên có tờ khai riêng thì phiếu chỉ nói phần của chủ nhiệm: người chưa phân công chưa khai gì cả
+    khai_rieng = hua_ban_khai(n.de_cuong)
+    nguoi_khac = (" Thành viên khác khai ở bản khai quan hệ tài chính và phi tài chính của từng người."
+                  if khai_rieng else "")
     if n.nha_tai_tro:
         dat("phu_luc_11.nguon_tai_tro", n.nha_tai_tro.rstrip(".") + ".", f"{sm}.sponsor")
     if tu_tuc is not None:
@@ -1223,17 +1226,19 @@ def ap_nguon_chung(du_lieu: dict, n: HSC.NguonDeTai, nguon: dict[str, str], ghi_
     if tu_tuc:
         dat("phu_luc_11.muc.8a", f"Không — {n.kinh_phi.rstrip('.')}; không có nhà tài trợ hay tổ chức thương mại.",
             "đề cương nộp — Thông tin chung (Kinh phí)")
-        dat("phu_luc_11.muc.8b", "Không — đề tài tự túc kinh phí, không có quan hệ tài chính với tổ chức hay cá nhân"
-            " nào có lợi ích liên quan đến kết quả.", "study_meta.json#gate_params.G2.external_funding")
+        dat("phu_luc_11.muc.8b", f"Không — đề tài tự túc kinh phí, {'chủ nhiệm ' if khai_rieng else ''}không có quan hệ"
+            " tài chính với tổ chức hay cá nhân nào có lợi ích liên quan đến kết quả." + nguoi_khac,
+            "study_meta.json#gate_params.G2.external_funding")
     if coi.get("co_cau"):
-        cau = ("Không có lợi ích tài chính và không nhận tài trợ. " if tu_tuc else "")
+        cau = "" if not tu_tuc else ("Đề tài không nhận tài trợ; chủ nhiệm không có lợi ích tài chính. " if khai_rieng
+                                     else "Không có lợi ích tài chính và không nhận tài trợ. ")
         cau += f"Có xung đột lợi ích không tài chính: {coi['co_cau'].rstrip('.')}."
         if coi.get("quan_ly"):
             cau += f" Biện pháp quản lý: {coi['quan_ly'].rstrip('.')}."
-        dat("phu_luc_11.muc.8c", cau, "study_meta.json#gate_params.G2.coi (cùng nguồn với gói G2)")
+        dat("phu_luc_11.muc.8c", cau + nguoi_khac, "study_meta.json#gate_params.G2.coi (cùng nguồn với gói G2)")
     elif tu_tuc and coi:
-        dat("phu_luc_11.muc.8c", "Không có lợi ích tài chính trực tiếp hay gián tiếp; không nhận tài trợ.",
-            "study_meta.json#gate_params.G2.coi")
+        dat("phu_luc_11.muc.8c", ("Chủ nhiệm không" if khai_rieng else "Không") + " có lợi ích tài chính trực tiếp hay"
+            " gián tiếp; không nhận tài trợ." + nguoi_khac, "study_meta.json#gate_params.G2.coi")
 
     # Quản trị dữ liệu (cùng nguồn với gói G2 và kế hoạch quản lý dữ liệu của đề cương)
     if n.so_nam_luu:
@@ -1271,8 +1276,10 @@ def ap_nguon_chung(du_lieu: dict, n: HSC.NguonDeTai, nguon: dict[str, str], ghi_
             dat(f"mien_icf.{khoa_tt}", ll[khoa_tt], f"study_meta.json#gate_params.G2.mien_icf_lap_luan.{khoa_tt}")
         bm = {}
         loai = HSC.co(_lay(n.gp("G2"), "da_soan", "tl6_loai_du_lieu")) or HSC.tim_nhan(n.dao_duc, "Bảo mật")
+        su_co = HSC.tim_nhan(khdl, "Xử lý sự cố", "Sự cố")  # ô của đơn hỏi cả huỷ lẫn sự cố
+        huy = " ".join(x for x in (han_luu, f"Xử lý sự cố: {su_co}" if su_co else "") if x)
         for k, v in (("loai_du_lieu", loai), ("ma_hoa", HSC.tim_nhan(khdl, "Khử định danh", "Định danh")),
-                     ("quyen_truy_cap", HSC.tim_nhan(khdl, "Phân quyền")), ("ke_hoach_huy", han_luu)):
+                     ("quyen_truy_cap", HSC.tim_nhan(khdl, "Phân quyền")), ("ke_hoach_huy", huy)):
             if HSC.co(v):
                 bm[k] = re.sub(r"^\s*Cụ thể:\s*", "", HSC.nfc(v)).strip()
         for k, v in bm.items():
@@ -1689,7 +1696,7 @@ def thu_dong_trong(doc, bieu_mau: bool = False) -> int:
     """Bớt dòng trống mẫu chừa để viết tay: ô đã điền bằng máy thì chỗ đó thành trang trắng (29/12/2026: lý lịch khoa
     học có một trang không chữ, bảng kiểm có trang chỉ còn hai nhãn). Dòng trống cuối tệp luôn bỏ. `bieu_mau`: phần chủ
     nhiệm khai chừa nhiều nhất hai dòng, sáu dòng ở chỗ ghi tên nghiên cứu viên khác; từ khối ký trở đi giữ chỗ viết tay
-    tới 16 dòng, trước câu «Lưu ý» cuối mẫu chừa năm dòng."""
+    tới 16 dòng, trước câu «Lưu ý», «Ghi chú» cuối mẫu chừa năm dòng."""
     def chu(x) -> str:
         return _chuan("".join(t.text or "" for t in x.iter(qn("w:t"))))
 
@@ -1712,7 +1719,7 @@ def thu_dong_trong(doc, bieu_mau: bool = False) -> int:
                 f.line_spacing = Pt(1)
         elif not bieu_mau:
             tran = len(khoi)
-        elif c.startswith("Lưu ý"):
+        elif c.startswith(("Lưu ý", "Ghi chú")):
             tran = 5
         else:
             tran = 16 if ky else 6 if any("nghiên cứu viên khác" in g.lower() for g in gan[-2:]) else 2
@@ -1722,7 +1729,30 @@ def thu_dong_trong(doc, bieu_mau: bool = False) -> int:
         khoi = []
         bang = x is not None and x.tag == qn("w:tbl")
         gan.append(c)
+    if bieu_mau:
+        giu_de_muc(doc)
     return bo
+
+
+def giu_de_muc(doc) -> int:
+    """Đề mục in đậm của biểu mẫu đi cùng nội dung ngay sau nó, kể cả khi giữa hai bên là câu chỉ dẫn trong ngoặc hay
+    tới hai dòng trống (29/12/2026: hai đề mục của phiếu quy trình đầy đủ nằm lẻ ở cuối trang). Dòng ký không tính."""
+    so, con = 0, -1  # `con`: số dòng trống còn được nối; âm = không có đề mục đang chờ nội dung
+    for x in doc.element.body:
+        p = Paragraph(x, doc) if x.tag == qn("w:p") else None
+        c = "" if p is None else _chuan(p.text)
+        if p is None or (not c and con < 1):
+            con = -1
+        elif not c:
+            con -= 1
+        elif "___" not in c and all(r.bold for r in p.runs if r.text.strip()):
+            con = 2
+        elif not (con >= 0 and re.fullmatch(r"\(.*\)", c)):
+            con = -1
+        if con >= 0:
+            p.paragraph_format.keep_with_next = True
+            so += 1
+    return so
 
 
 def dat_kho_a4(doc) -> int:
@@ -2847,7 +2877,7 @@ def dung_phieu_thu_thap(exports_root: Path, out: Path, d: dict) -> tuple[Path | 
         return None, khong_thay
     import md2docx_vn  # noqa: PLC0415 - chỉ cần khi có phụ lục để dựng
 
-    md2docx_vn.markdown_to_docx(md, out)
+    md2docx_vn.markdown_to_docx(md, out, journal_profile=md2docx_vn.HO_SO_PHU_LUC_DE_CUONG)
     return out, khong_thay
 
 

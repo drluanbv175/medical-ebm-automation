@@ -1,9 +1,12 @@
-"""29/12/2026 — đối chiếu đề cương với bộ nộp Hội đồng thấy bốn chỗ bộ sinh làm sai hoặc bỏ sót.
+"""29/12/2026 — đối chiếu đề cương với bộ nộp Hội đồng, rồi xem từng trang in, thấy bộ sinh làm sai hoặc bỏ sót.
 
 1. Đề cương hứa nộp bản khai quan hệ của từng thành viên, bộ nộp không có tờ nào.
 2. Bản Word in «200 đến 5,000 mg/g» trong khi nguồn viết «5.000»: nhóm nghìn bị đọc thành số thập phân.
 3. Thuyết minh ghi tên đơn vị công tác theo lý lịch cá nhân, khác tên đã ghim mà đề cương và hai đơn đang dùng.
-4. Mẫu 4 đến Mẫu 7 và đơn miễn đồng thuận ra khổ Letter; bìa hồ sơ đăng ký tràn sang trang hai."""
+4. Mẫu 4 đến Mẫu 7 và đơn miễn đồng thuận ra khổ Letter; bìa hồ sơ đăng ký tràn sang trang hai.
+5. Phiếu thu thập ở Quyển 2 chia đều các cột: cột số câu rộng bằng cột nội dung, khác bản trong đề cương.
+6. Lý lịch khoa học có hai ô vuông nổi đè lên chữ; đơn đăng ký có dòng bị kéo giãn; phiếu đề xuất dư một trang.
+7. Mục 8 của phiếu quy trình đầy đủ khai «không có lợi ích tài chính» thay cả người chưa được phân công."""
 from __future__ import annotations
 
 import json
@@ -290,3 +293,176 @@ def test_dong_ngat_tay_khong_bi_keo_gian() -> None:
     assert CTB.khong_gian_dong_ngat_tay(d) is True
     ten = [e.tag.rpartition("}")[2] for e in d.settings.element]
     assert ten.index("compat") < min(i for i, c in enumerate(ten) if c in ("rsids", "mathPr", "themeFontLang"))
+
+
+# --- 7. Phiếu thu thập in riêng ở Quyển 2 -------------------------------------------------------------------------
+
+def test_phieu_thu_thap_chia_cot_nhu_de_cuong(tmp_path: Path, thu_muc_mau_gia: Path) -> None:
+    """Cùng một bảng thì hai quyển chia cột như nhau; phiếu không mang lời cảnh báo dành cho hồ sơ tạp chí."""
+    import md2docx_vn as MD  # noqa: PLC0415
+
+    goc = _de_tai(tmp_path, "")
+    d = {"meta": {"study": STUDY, "title": "Đề tài giả"}, "phieu_thu_thap": {}}
+    phieu, thieu = hs.dung_phieu_thu_thap(goc, tmp_path / "phieu.docx", d)
+    assert phieu is not None and not thieu
+    dc = MD.markdown_to_docx((goc / STUDY / f"DE_CUONG_NOP_HOI_DONG_{STUDY}.md").read_text(encoding="utf-8"),
+                             tmp_path / "de_cuong.docx", khuon_bvqy175=True)
+
+    def cot(p: Path) -> list[int]:
+        bang = next(t for t in docx.Document(str(p)).tables if t.cell(0, 0).text.strip() == "STT")
+        return [int(c.width) for c in bang.rows[0].cells]
+
+    assert cot(phieu) == cot(dc)
+    assert cot(phieu)[0] < cot(phieu)[1], "cột số thứ tự chỉ rộng vừa chữ"
+    assert "CẦN XÁC MINH" not in "\n".join(p.text for p in docx.Document(str(phieu)).paragraphs)
+
+
+def test_hang_tieu_de_bang_di_cung_hang_du_lieu_dau(tmp_path: Path) -> None:
+    """Bảng dài trong đề cương: hàng tiêu đề không đứng một mình ở cuối trang, các hàng sau vẫn ngắt trang tự do."""
+    import md2docx_vn as MD  # noqa: PLC0415
+
+    md = "| Mã | Nội dung |\n|---|---|\n" + "".join(f"| b{i} | Dòng thứ {i} |\n" for i in range(9))
+    ra = MD.markdown_to_docx(md, tmp_path / "bang.docx", khuon_bvqy175=True)
+    bang = docx.Document(str(ra)).tables[0]
+    giu = [[o.paragraphs[0].paragraph_format.keep_with_next for o in h.cells] for h in bang.rows]
+    assert giu[0] == [True, True]
+    assert not any(x for hang in giu[1:] for x in hang)
+
+
+def test_de_muc_khong_nam_le_cuoi_trang(tmp_path: Path) -> None:
+    """Đề mục mọi cấp đi cùng nội dung ngay sau nó; đoạn văn thường thì không bị ràng buộc."""
+    import md2docx_vn as MD  # noqa: PLC0415
+
+    md = "# Chương giả\n\nCâu mở.\n\n## 3.1. Mục giả\n\nCâu giữa.\n\n### 3.1.1. Mục con\n\nCâu cuối.\n"
+    ra = MD.markdown_to_docx(md, tmp_path / "muc.docx", khuon_bvqy175=True)
+    giu = {p.text: bool(p.paragraph_format.keep_with_next) for p in docx.Document(str(ra)).paragraphs if p.text}
+    de_muc = {k for k in giu if k.casefold() == "chương giả" or k.startswith("3.1.")}
+    assert len(de_muc) == 3 and all(giu[k] for k in de_muc)
+    assert not any(giu[k] for k in ("Câu mở.", "Câu giữa.", "Câu cuối."))
+
+
+def test_de_muc_cua_bieu_mau_di_cung_noi_dung() -> None:
+    """Đề mục in đậm giữ liền tới nội dung, qua câu chỉ dẫn trong ngoặc và hai dòng trống; chỗ viết tay không bị nối."""
+    d = docx.Document()
+
+    def them(chu: str, dam: bool = False) -> None:
+        d.add_paragraph("").add_run(chu).bold = dam
+    for chu, dam in (("1. MÔ TẢ", True), ("(Bằng lời dễ hiểu)", False), ("", False), ("1a. Dự án", True),
+                     ("Câu tả.", False), ("(Câu trong ngoặc đứng riêng)", False), ("Bộ môn ____ Ngày ___", True),
+                     ("NHẬN XÉT", True), ("", False), ("", False), ("", False), ("Dòng ký", False)):
+        them(chu, dam)
+    d.add_table(rows=1, cols=1)
+    assert hs.giu_de_muc(d) == 7
+    giu = [bool(p.paragraph_format.keep_with_next) for p in d.paragraphs]
+    assert giu == [True, True, True, True, False, False, False, True, True, True, False, False]
+    e = docx.Document()
+    e.add_paragraph("").add_run("ĐỀ MỤC").bold = True
+    e.add_paragraph("Nội dung")
+    hs.thu_dong_trong(e, bieu_mau=True)
+    assert e.paragraphs[0].paragraph_format.keep_with_next, "bước thu dòng trống của biểu mẫu gọi luôn bước giữ đề mục"
+
+
+# --- 8. Mẫu của Đề tài cơ sở: ô đánh dấu, dòng có chỗ chấm --------------------------------------------------------
+
+def test_o_dang_ky_bo_hinh_noi_va_dung_ngay_sau_chu() -> None:
+    """Mẫu lý lịch vẽ hai ô vuông nổi: điền chữ xong ô đè lên chữ. Bộ sinh bỏ hình, mỗi lựa chọn một dòng riêng."""
+    for la_cn, dau in ((True, ("☒", "☐")), (False, ("☐", "☒"))):
+        d = docx.Document()
+        p = d.add_paragraph("")
+        for chu in ("     ĐĂNG KÝ ", "CHỦ NHIỆM NHIỆM VỤ:", "\t", "ĐĂNG KÝ ", "THAM GIA THỰC HIỆN ", "NHIỆM VỤ", ":"):
+            p.add_run(chu)
+        p.runs[1].bold = True  # chữ của mẫu in đậm, đoạn cách đầu dòng thì không
+        hinh = p.runs[2]._r
+        hinh.append(hinh.makeelement(qn("w:pict"), {}))
+        DTCS._ghi_o_dang_ky(p, la_cn)
+        assert p.text == (f"ĐĂNG KÝ CHỦ NHIỆM NHIỆM VỤ: {dau[0]}\nĐĂNG KÝ THAM GIA THỰC HIỆN NHIỆM VỤ: {dau[1]}")
+        assert p._p.find(".//" + qn("w:pict")) is None, "không còn hình nổi đè lên chữ"
+        assert p.runs[0].bold, "giữ định dạng của chữ trong mẫu"
+        assert p.alignment == 2 and p.paragraph_format.first_line_indent == 0
+
+
+def test_don_dang_ky_dong_co_cho_cham_can_trai(tmp_path: Path) -> None:
+    """Dòng «họ tên, học vị, cấp bậc ……» căn trái: căn đều thì Word kéo giãn cả dòng vì chuỗi chấm không ngắt được."""
+    import test_ho_so_dtcs_bvqy175_20261121 as T21  # noqa: PLC0415
+
+    mau = tmp_path / "mau.docx"
+    T21._mau_dang_ky(mau)
+    goc = docx.Document(str(mau))
+    for p in goc.paragraphs:
+        p.alignment = 3
+    goc.save(str(mau))
+    hien = {"ho_ten": "Người Giả", "hoc_ham_hoc_vi": "Bác sĩ", "cap_bac": "……", "chuc_vu": "……"}
+    d = {"dang_ky": {"don_vi_chu_tri": "Khoa Giả, Bệnh viện Giả", "ten_de_tai": "Đề tài giả"}}
+    ra = DTCS.dung_dang_ky(mau, tmp_path / "don.docx", d, hien, [])
+    ps = docx.Document(str(ra)).paragraphs
+    can = {p.text: p.alignment for p in ps}
+    assert can["Người Giả, Bác sĩ, cấp bậc ……, chức vụ ……"] == 0 and can["Khoa Giả, Bệnh viện Giả"] == 0
+    assert can["a) Đơn vị đăng ký chủ trì thực hiện nhiệm vụ"] == 3, "dòng khác của mẫu giữ nguyên"
+
+
+def test_phieu_de_xuat_ghi_chu_khong_roi_sang_trang_moi(tmp_path: Path) -> None:
+    """Mẫu phiếu đề xuất chừa mười hai dòng trống trước câu «Ghi chú»; điền xong còn năm dòng, đủ chỗ ký."""
+    import test_ho_so_dtcs_bvqy175_20261121 as T21  # noqa: PLC0415
+
+    mau = tmp_path / "mau.docx"
+    T21._mau_pdx(mau)
+    goc = docx.Document(str(mau))
+    for _ in range(12):
+        goc.add_paragraph("")
+    goc.add_paragraph("Ghi chú: phiếu dài không quá 4 trang.")
+    goc.save(str(mau))
+    ra = DTCS.dung_de_xuat(mau, tmp_path / "phieu.docx", {"phieu_de_xuat": {"don_vi": "Khoa Giả"}}, [])
+    chu = [p.text for p in docx.Document(str(ra)).paragraphs]
+    i = next(k for k, c in enumerate(chu) if c.startswith("Ghi chú"))
+    assert chu[i - 5:i] == [""] * 5 and chu[i - 6], "đúng năm dòng trống ngay trước câu ghi chú"
+
+
+# --- 9. Câu do bộ sinh viết ----------------------------------------------------------------------------------------
+
+def _phieu_11(goc: Path) -> dict:
+    d, _ = hs.trich_du_kien(goc, STUDY)
+    return d["phu_luc_11"]["muc"]
+
+
+@pytest.mark.parametrize("coi", [{"structural": "Chủ nhiệm là bác sĩ của khoa được đánh giá."}, {"financial": "Không"}])
+def test_phieu_khong_khai_loi_ich_thay_thanh_vien_khac(tmp_path: Path, coi: dict) -> None:
+    """Đề cương hứa mỗi người một tờ khai thì mục 8 chỉ nói phần chủ nhiệm và chỉ sang tờ khai của người khác."""
+    goc = _de_tai(tmp_path, CAN_BO + HUA)
+    meta = goc / STUDY / "study_meta.json"
+    d = json.loads(meta.read_text(encoding="utf-8"))
+    d["gate_params"]["G2"].update({"coi": coi, "external_funding": False})
+    meta.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8", newline="\n")
+    muc = _phieu_11(goc)
+    sang = "Thành viên khác khai ở bản khai quan hệ tài chính và phi tài chính của từng người."
+    assert "chủ nhiệm không có quan hệ tài chính" in muc["8b"] and muc["8b"].endswith(sang)
+    assert "chủ nhiệm không có lợi ích tài chính" in muc["8c"].lower() and muc["8c"].endswith(sang)
+    dc = goc / STUDY / f"DE_CUONG_NOP_HOI_DONG_{STUDY}.md"
+    dc.write_text(dc.read_text(encoding="utf-8").replace("bản khai quan hệ", "giấy tờ"), encoding="utf-8", newline="\n")
+    muc = _phieu_11(goc)
+    con_tro = [k for k in ("8b", "8c") if sang in muc[k] or "hủ nhiệm không có" in muc[k]]
+    assert not con_tro, "đề cương không hứa tờ khai thì phiếu không trỏ sang"
+
+
+def test_don_mien_dong_thuan_co_cach_xu_ly_su_co(de_tai_du_nguon) -> None:
+    """Ô «Kế hoạch huỷ và xử lý sự cố» trả lời cả hai vế khi đề cương có cách xử lý sự cố."""
+    goc = de_tai_du_nguon(icf_waiver=True)
+    khong = hs.trich_du_kien(goc, TNC.STUDY)[0]["mien_icf"]["dam_bao_bao_mat"]["ke_hoach_huy"]
+    assert "sự cố" not in khong
+    dc = goc / TNC.STUDY / f"DE_CUONG_NOP_HOI_DONG_{TNC.STUDY}.md"
+    nhan = "- **Thời hạn lưu trữ và hủy:**"
+    s = dc.read_text(encoding="utf-8")
+    assert s.count(nhan) == 1
+    dc.write_text(s.replace(nhan, "- **Xử lý sự cố dữ liệu:** người phát hiện báo ngay chủ nhiệm.\n" + nhan),
+                  encoding="utf-8", newline="\n")
+    co = hs.trich_du_kien(goc, TNC.STUDY)[0]["mien_icf"]["dam_bao_bao_mat"]["ke_hoach_huy"]
+    assert co == khong + " Xử lý sự cố: người phát hiện báo ngay chủ nhiệm."
+
+
+def test_ly_lich_va_phieu_de_xuat_khong_mang_chu_cua_may(de_tai_du_nguon) -> None:
+    """Mẫu 5 không kèm lời giải thích nguồn; phiếu đề xuất nói rõ «mục 21» là mục của thuyết minh."""
+    goc = de_tai_du_nguon()
+    kn = hs.trich_du_kien(goc, TNC.STUDY)[0]["ly_lich_khoa_hoc"][0]["kinh_nghiem_nghien_cuu"]
+    assert kn == ["Chưa có đề tài, dự án trong 5 năm gần đây"]
+    d, _ = DTCS.trich_du_kien(goc, TNC.STUDY, so_ca_nhan=Path(DTCS.tim_so_ca_nhan()))
+    assert "theo tiến độ ở mục 21:" in d["thuyet_minh"]["m17_cong_viec"]
+    assert "theo tiến độ ở mục 21 của thuyết minh:" in d["phieu_de_xuat"]["noi_dung"][-1]

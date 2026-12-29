@@ -1,5 +1,5 @@
 {
- "ghi_chu": "29/12/2026 — đối chiếu đề cương với bộ nộp Hội đồng: bản khai quan hệ của từng thành viên, nhóm nghìn, tên đơn vị, khổ A4, bìa một trang.",
+ "ghi_chu": "29/12/2026 — đối chiếu đề cương với bộ nộp Hội đồng: bản khai quan hệ của từng thành viên, nhóm nghìn, tên đơn vị, khổ A4, bìa một trang; phiếu thu thập chia cột như đề cương, đề mục và hàng tiêu đề bảng không nằm lẻ cuối trang.",
  "dot_bien": [
   {
    "ma": "BKN-NHOM-NGHIN",
@@ -96,6 +96,118 @@
    "cu": "    khong_gian_dong_ngat_tay(doc)\n    return doc\n",
    "moi": "    return doc\n",
    "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_dong_ngat_tay_khong_bi_keo_gian"
+  },
+  {
+   "ma": "BKN-PHIEU-COT",
+   "chot": "[bộ nộp 29/12] phiếu thu thập ở Quyển 2 chia đều các cột",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "md2docx_vn.markdown_to_docx(md, out, journal_profile=md2docx_vn.HO_SO_PHU_LUC_DE_CUONG)",
+   "moi": "md2docx_vn.markdown_to_docx(md, out)",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_phieu_thu_thap_chia_cot_nhu_de_cuong"
+  },
+  {
+   "ma": "BKN-HANG-TIEU-DE",
+   "chot": "[bộ nộp 29/12] hàng tiêu đề bảng nằm lẻ cuối trang",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "theo_chu and (r == 0 or len(rows) <= 6) and r < len(rows) - 1) or None",
+   "moi": "theo_chu and len(rows) <= 6 and r < len(rows) - 1) or None",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_hang_tieu_de_bang_di_cung_hang_du_lieu_dau"
+  },
+  {
+   "ma": "BKN-DE-MUC-LE",
+   "chot": "[bộ nộp 29/12] đề mục của đề cương nằm lẻ cuối trang",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "    paragraph.paragraph_format.keep_with_next = True\n    ppr = paragraph._element.get_or_add_pPr()\n",
+   "moi": "    ppr = paragraph._element.get_or_add_pPr()\n",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_de_muc_khong_nam_le_cuoi_trang"
+  },
+  {
+   "ma": "BKN-BIEU-MAU-DE-MUC",
+   "chot": "[bộ nộp 29/12] đề mục của biểu mẫu nằm lẻ cuối trang",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    if bieu_mau:\n        giu_de_muc(doc)\n",
+   "moi": "    pass\n",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_de_muc_cua_bieu_mau_di_cung_noi_dung"
+  },
+  {
+   "ma": "BKN-BIEU-MAU-CHI-DAN",
+   "chot": "[bộ nộp 29/12] câu chỉ dẫn trong ngoặc cắt đề mục khỏi nội dung",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "        elif not (con >= 0 and re.fullmatch(r\"\\(.*\\)\", c)):\n",
+   "moi": "        else:\n",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_de_muc_cua_bieu_mau_di_cung_noi_dung"
+  },
+  {
+   "ma": "BKN-O-DANG-KY",
+   "chot": "[bộ nộp 29/12] dòng chọn «đăng ký chủ nhiệm, tham gia» mất định dạng của mẫu",
+   "tep": "tools/ho_so_dtcs_bvqy175.py",
+   "cu": "            p._p.remove(r._r)\n",
+   "moi": "            continue\n",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_o_dang_ky_bo_hinh_noi_va_dung_ngay_sau_chu"
+  },
+  {
+   "ma": "BKN-O-DANG-KY-LE",
+   "chot": "[bộ nộp 29/12] hai dòng chọn ở lý lịch không sát lề phải",
+   "tep": "tools/ho_so_dtcs_bvqy175.py",
+   "cu": "    p.alignment = 2\n",
+   "moi": "    pass\n",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_o_dang_ky_bo_hinh_noi_va_dung_ngay_sau_chu"
+  },
+  {
+   "ma": "BKN-DON-CAN-TRAI",
+   "chot": "[bộ nộp 29/12] dòng có chỗ chấm ở đơn đăng ký bị kéo giãn",
+   "tep": "tools/ho_so_dtcs_bvqy175.py",
+   "cu": "            ps[i].alignment = 0  # có chỗ chấm để viết tay: căn đều thì cả dòng bị kéo giãn\n",
+   "moi": "            pass\n",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_don_dang_ky_dong_co_cho_cham_can_trai"
+  },
+  {
+   "ma": "BKN-PDX-GHI-CHU",
+   "chot": "[bộ nộp 29/12] câu ghi chú của phiếu đề xuất rơi sang trang mới",
+   "tep": "tools/ho_so_dtcs_bvqy175.py",
+   "cu": "    HDD.thu_dong_trong(tai_lieu, bieu_mau=True)  # câu ghi chú cuối phiếu không rơi một mình sang trang mới\n",
+   "moi": "    pass\n",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_phieu_de_xuat_ghi_chu_khong_roi_sang_trang_moi"
+  },
+  {
+   "ma": "BKN-GHI-CHU-NHU-LUU-Y",
+   "chot": "[bộ nộp 29/12] «Ghi chú» cuối mẫu không được chừa năm dòng",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "c.startswith((\"Lưu ý\", \"Ghi chú\"))",
+   "moi": "c.startswith(\"Lưu ý\")",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_phieu_de_xuat_ghi_chu_khong_roi_sang_trang_moi"
+  },
+  {
+   "ma": "BKN-MUC-21",
+   "chot": "[bộ nộp 29/12] phiếu đề xuất trỏ «mục 21» mà không nói của tài liệu nào",
+   "tep": "tools/ho_so_dtcs_bvqy175.py",
+   "cu": "\"theo tiến độ ở mục 21 của thuyết minh:\"))",
+   "moi": "\"theo tiến độ ở mục 21:\"))",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_ly_lich_va_phieu_de_xuat_khong_mang_chu_cua_may"
+  },
+  {
+   "ma": "BKN-KHAI-THAY",
+   "chot": "[bộ nộp 29/12] phiếu khai lợi ích tài chính thay cả nhóm",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    khai_rieng = hua_ban_khai(n.de_cuong)\n",
+   "moi": "    khai_rieng = False\n",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_phieu_khong_khai_loi_ich_thay_thanh_vien_khac"
+  },
+  {
+   "ma": "BKN-TRO-TO-KHAI-VANG",
+   "chot": "[bộ nộp 29/12] phiếu trỏ sang tờ khai không có trong hồ sơ",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    khai_rieng = hua_ban_khai(n.de_cuong)\n",
+   "moi": "    khai_rieng = True\n",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_phieu_khong_khai_loi_ich_thay_thanh_vien_khac"
+  },
+  {
+   "ma": "BKN-MIEN-SU-CO",
+   "chot": "[bộ nộp 29/12] đơn miễn đồng thuận bỏ trống vế xử lý sự cố",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "(\"ke_hoach_huy\", huy)):",
+   "moi": "(\"ke_hoach_huy\", han_luu)):",
+   "test": "tests/test_ban_khai_va_nhom_nghin_20261229.py::test_don_mien_dong_thuan_co_cach_xu_ly_su_co"
   }
  ]
 }
