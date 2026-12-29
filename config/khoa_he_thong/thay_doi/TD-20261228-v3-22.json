@@ -1,0 +1,28 @@
+{
+ "ma": "TD-20261228-v3-22",
+ "phien_ban": 3,
+ "luc": "2026-12-28T23:50:16Z",
+ "ly_do": "Hồ sơ khai khối hoán vị mà số người hai nhóm chênh nhau tới mức khối ấy không thể sinh ra thì không trục nào báo. Thêm một trục nhất quán đọc cỡ khối, tỷ lệ, số tầng đã khai rồi tính độ chênh lớn nhất có thể; thiếu cỡ khối thì báo chưa đủ để tính. Hai bộ sinh số liệu giả phân bổ đúng khối đã khai thay vì tung đồng xu từng người. Máy chấm chặt hơn, không bớt tiêu chí; chờ lời bác sĩ mới gộp",
+ "tep": [
+  "tools/khung_de_tai.py",
+  "tools/nhat_quan_xuyen_cong.py",
+  "tools/gia_lap_tron_vong.py",
+  "tools/gia_lap_chan_thuc.py",
+  "tools/sinh_du_lieu_redcap.py",
+  "tests/test_phan_bo_theo_khoi_20261229.py",
+  "tests/test_g3_hai_nhom_khong_deu_20261226.py",
+  "tests/test_ghep_cap_mi_hiem_co_mau_20261123.py",
+  "config/dot_bien/thoi-gian-thu-thap-20261224.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "c584874a973adfa16be0742765b45e05ac8e5be1"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

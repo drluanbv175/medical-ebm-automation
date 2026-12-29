@@ -71,12 +71,19 @@ def test_giu_chu_nguoi_doc_thay_va_ghep_dau_tach_roi():
     assert PC.chu_sach(tach) == "Tỷ lệ" == PC.chu_sach(tach[:2] + RONG_0 + tach[2:])
 
 
-@pytest.mark.parametrize("ham", [G0Q._present, G1Q._present, G2Q._real_text, G3Q._present, G4Q._present, G7Q._present,
-                                 G8Q._present, G9Q._real_text, G10Q._real_text, KHOA._is_filled, NQ._co_that,
-                                 HD.co_noi_dung, QD.co_noi_dung], ids=lambda f: f"{f.__module__}.{f.__name__}")
+@pytest.mark.parametrize("ham", [G0Q._present, G1Q._present, G2Q._real_text, G3Q._present, G3Q._co_chu, G4Q._present,
+                                 G7Q._present, G8Q._present, G9Q._real_text, G10Q._real_text, KHOA._is_filled,
+                                 NQ._co_that, HD.co_noi_dung, QD.co_noi_dung],
+                         ids=lambda f: f"{f.__module__}.{f.__name__}")
 def test_o_cho_co_ky_tu_an_khong_duoc_tinh_la_da_dien(ham):
+    """29/12/2026: `_present` của G3, G4 gọi thêm hợp đồng ô trống chung, hàm ấy tự làm sạch chữ, nên bỏ lớp làm sạch
+    của riêng cổng thì các ca cũ vẫn xanh. Hai ca chỉ lớp của cổng giữ: `G3Q._co_chu` (chỗ so bản ghim với bản tính) và
+    ô chờ gõ không dấu mà hợp đồng chung chưa nhận (G4)."""
     assert not ham(RONG_0) and not ham(_chen(O_CHO)) and not ham(unicodedata.normalize("NFD", O_CHO))
     assert ham("Tỷ lệ" + RONG_0 + " đạt")
+    if ham is G4Q._present:
+        khong_dau = "[can thong nhat] 10 %"
+        assert not ham(khong_dau) and not ham(_chen(khong_dau, "[can"))
 
 
 def test_ly_do_chi_co_ky_tu_an_khong_phai_la_ly_do():

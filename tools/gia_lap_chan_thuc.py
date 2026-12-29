@@ -188,7 +188,7 @@ HINH_MAU_RCT: Dict[str, Any] = {
     "tc_tuoi18": {"p": 0.99}, "tc_tha_dung_thuoc": {"p": 0.95}, "tc_dien_thoai": {"p": 0.9},
     "lt_khong_doc_tin": {"p": 0.04}, "lt_mang_thai": {"p": 0.005}, "lt_chuyen_noi": {"p": 0.03}, "dong_y": {"p": 0.9},
     "ngay_ngau_nhien": {"ngay_sau": ["ngay_sang_loc", 0, 7]},
-    "nhom": {"phan_bo": {"1": 0.5, "0": 0.5}},
+    "nhom": {"khoi": [4, 6], "phan_bo": {"1": 1, "0": 1}},  # đúng lời khai G1: khối hoán vị cỡ 4–6, tỷ lệ 1:1
     "tuoi": {"chuan": (60, 11)}, "gioi": {"phan_bo": {"1": 0.45, "2": 0.55}},
     "thoi_gian_tha": {"lognorm": (7, 1.8)},
     "ha_tt_nen": {"chuan": (150, 14)},

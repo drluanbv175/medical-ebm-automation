@@ -484,8 +484,8 @@ def _read_json(path: Path) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
-def _present(value: Any) -> bool:
-    """Giá trị có nội dung THẬT không (chuỗi chỉ chứa nhãn [CẦN…] là KHÔNG)."""
+def _co_chu(value: Any) -> bool:
+    """Ô có CHỮ và không còn nhãn [CẦN…]. Dùng khi một giá trị đã ghi phải đem SO với chỗ khác: chữ gì cũng phải so."""
     if value is None:
         return False
     if isinstance(value, bool):
@@ -499,10 +499,25 @@ def _present(value: Any) -> bool:
         upper = text.upper()
         return not any(marker in upper for marker in _PLACEHOLDER_MARKERS)
     if isinstance(value, Mapping):
+        return any(_co_chu(v) for v in value.values())
+    if isinstance(value, (list, tuple, set)):
+        return any(_co_chu(v) for v in value)
+    return True
+
+
+def _present(value: Any) -> bool:
+    """Ô đã ĐIỀN nội dung thật.
+
+    VÁ 29/12/2026: ô nguồn ghi «chưa có nguồn», «chưa có thông tin» từng được tính là có nguồn, nên G3-AUTO-08 báo mọi
+    tham số đều có nguồn. Nay câu chỉ khai là chưa có, và mọi dấu hiệu ô trống của hợp đồng chung («TBD», «___», «-»),
+    đều là chưa điền. Chỗ nào SO bản ghim với bản tính thì dùng `_co_chu`: ở đó coi là trống nghĩa là bỏ qua phép so."""
+    if isinstance(value, Mapping):
         return any(_present(v) for v in value.values())
     if isinstance(value, (list, tuple, set)):
         return any(_present(v) for v in value)
-    return True
+    if isinstance(value, str):
+        return _co_chu(value) and PC.co_noi_dung_that(value) and not PC.chi_khai_thieu(value)
+    return _co_chu(value)
 
 
 def _g3_meta(meta: Mapping[str, Any]) -> Mapping[str, Any]:
@@ -1652,7 +1667,7 @@ def evaluate_g3_quality(
     lech: list[str] = []
     lech_gia_thuyet = False
     ghim_gt = g3.get("hypothesis_type")
-    if _present(ghim_gt):
+    if _co_chu(ghim_gt):
         ghim_chuan = S.chuan_hoa_hypothesis_type(ghim_gt) or str(ghim_gt)
         if ghim_chuan != hypothesis_type:
             lech_gia_thuyet = True
@@ -1662,7 +1677,7 @@ def evaluate_g3_quality(
                                ("cluster_size", "cluster_size"), ("population_n", "population_n"),
                                ("prevalence", "prevalence"), ("precision", "precision")):
         ghim = g3.get(khoa_ghim)
-        if not _present(ghim) or khoa_cp not in checkpoint:
+        if not _co_chu(ghim) or khoa_cp not in checkpoint:
             continue
         gia_tri_cp = checkpoint.get(khoa_cp)
         if khoa_ghim == "effect_type" and str(ghim).strip().upper() == "PREVALENCE":
@@ -1858,7 +1873,7 @@ def evaluate_g3_quality(
     if not _present(powered_for):
         outcome_status = "REVIEW"
         outcome_evidence = "chưa ghi N này được tính cho KẾT CỤC nào"
-    elif _present(primary_outcome) and str(powered_for).strip().casefold() != str(
+    elif _co_chu(primary_outcome) and str(powered_for).strip().casefold() != str(
         primary_outcome
     ).strip().casefold():
         outcome_status = "REVIEW"

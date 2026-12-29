@@ -35,6 +35,8 @@ import run_pipeline as RP  # noqa: E402
 import sinh_de_cuong_nop_hoi_dong as SDC  # noqa: E402
 from _chuoi_da_chot import dung_g0_g1_da_chot  # noqa: E402
 
+#: nguồn giả: ký hiệu «x» đứng một mình là ô trống theo hợp đồng chung, từ 29/12/2026 G3 chấm đúng như vậy
+NGUON = "PMID 12345678 (thử)"
 DEU = {"kieu": "deu", "so_nhom": 2}
 CA_2 = {"kieu": "ca_chung", "so_chung": 2}
 CA_3 = {"kieu": "ca_chung", "so_chung": 3}
@@ -326,11 +328,11 @@ def _cp(ma, chia, **k):
 @pytest.mark.parametrize("ma,chia,g3,co", [
     ("cohort", DEU, {}, "chưa khai nên N lấy một nửa"), ("cohort", L35, {}, "tỷ lệ người thuộc nhóm phơi nhiễm"),
     ("rct", PB21, {}, "lý do phân bổ hai nhóm không bằng nhau"),
-    ("cohort", DEU, {"ty_le_nhom_source": "x"}, None), ("cohort", L35, {"ty_le_nhom_source": "x"}, None),
-    ("rct", PB21, {"ty_le_nhom_source": "x"}, None), ("rct", DEU, {}, None), ("case_control", CA_2, {}, None),
+    ("cohort", DEU, {"ty_le_nhom_source": NGUON}, None), ("cohort", L35, {"ty_le_nhom_source": NGUON}, None),
+    ("rct", PB21, {"ty_le_nhom_source": NGUON}, None), ("rct", DEU, {}, None), ("case_control", CA_2, {}, None),
 ])
 def test_cong_doi_nguon_cua_ty_le_hai_nhom(ma, chia, g3, co):
-    tc = _cham(_cp(ma, chia), {"p0_source": "x", **g3})["G3-AUTO-08"]
+    tc = _cham(_cp(ma, chia), {"p0_source": NGUON, **g3})["G3-AUTO-08"]
     if co:
         assert tc["status"] == "REVIEW" and co in tc["evidence"]
     else:
@@ -373,7 +375,7 @@ def test_ca_thuan_tap_khong_chia_nhom_thi_cong_khong_nhan_doi():
     ("rct", {"kieu": "deu", "so_nhom": 4}, {"randomisation": "tỷ lệ 2:1"}, None),
 ])
 def test_cong_bat_ty_le_khac_loi_de_cuong(ma, chia, g1, co):
-    tc = _cham(_cp(ma, chia), {"p0_source": "x", "ty_le_nhom_source": "x"}, g1)["G3-AUTO-09"]
+    tc = _cham(_cp(ma, chia), {"p0_source": NGUON, "ty_le_nhom_source": NGUON}, g1)["G3-AUTO-09"]
     assert (co in tc["evidence"] and tc["status"] == "REVIEW") if co else "nhưng N tính" not in tc["evidence"]
     assert "\n" not in tc["action"]
 
@@ -452,7 +454,7 @@ def _dc(ma, g3):
     ("rct", PB21, {"ty_le_nhom_source": "Cần thêm số liệu an toàn của thuốc mới"},
      ["Lý do phân bổ can thiệp:chứng theo tỷ lệ 2:1: cần thêm số liệu an toàn của thuốc mới."]),
     ("rct", PB21, {}, [f"Lý do phân bổ can thiệp:chứng theo tỷ lệ 2:1: {SDC.CHAM}."]),
-    ("rct", DEU, {}, []), ("cohort", DEU, {"ty_le_nhom_source": "x"}, []),
+    ("rct", DEU, {}, []), ("cohort", DEU, {"ty_le_nhom_source": NGUON}, []),
 ])
 def test_de_cuong_noi_ty_le_hai_nhom_va_ly_do(ma, chia, g3, cau):
     assert SDC._cau_ty_le_nhom(_dc(ma, g3), {"chia_nhom": chia, "n_total": 600}) == cau
