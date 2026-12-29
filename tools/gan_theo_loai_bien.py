@@ -14,11 +14,17 @@ cường mọi lần như mice vì cách đó kéo tỷ lệ của mức hiếm 
 
 Phần Python này là lượt GÁN LẠI để kiểm chéo; lượt chính gán bằng gói mice của R với cùng cách gán, cài đặt độc lập
 (khối hàm R dùng chung của `cau_noi_r`: glm.fit và nnet::multinom). Không PII. Cần bác sĩ kiểm chứng.
+
+Numpy nhập trong từng hàm tính, không nhập ở đầu tệp: `cau_noi_r` và các cổng chỉ cần tên cách gán, và phải nạp được
+trên máy không có numpy (kho gốc chạy canary chuỗi cổng bằng Python hệ thống).
 """
 
 from __future__ import annotations
 
-import numpy as np
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import numpy as np
 
 PMM, THEO_LOAI_BIEN = "pmm", "theo_loai_bien"
 #: giá trị của `cach_gan` trong đặc tả G6; vắng ⇒ như `pmm`: mọi biến gán bằng so khớp trung bình dự đoán
@@ -58,6 +64,8 @@ def mo_ta(cach: dict[str, str]) -> str:
 def thiet_ke(x: np.ndarray) -> np.ndarray:
     """Hệ số chặn + các cột dự báo đã chuẩn hoá theo toàn bộ hàng, bỏ cột hằng và cột phụ thuộc tuyến tính vào các cột
     đứng trước (không đổi mô hình, chỉ bỏ hệ số không xác định)."""
+    import numpy as np  # noqa: PLC0415
+
     x = np.asarray(x, dtype=float)
     cot, goc = [np.ones(len(x))], [np.full(len(x), len(x) ** -0.5)]
     for j in range(x.shape[1]):
@@ -80,6 +88,8 @@ def tang_cuong(X: np.ndarray, so_muc: int) -> tuple:
     """Các dòng thêm vào của `mice:::augment` trên ma trận `thiet_ke` (cột đã chuẩn hoá: trung bình 0, độ lệch chuẩn
     1): mỗi biến dự báo × mỗi mức có một dòng cao hơn và một dòng thấp hơn trung bình nửa độ lệch chuẩn (không vượt
     khoảng quan sát), các biến khác ở trung bình. Trả (X thêm, mức thêm, trọng số mỗi dòng)."""
+    import numpy as np  # noqa: PLC0415
+
     p = X.shape[1] - 1
     if not p:
         return np.ones((so_muc, 1)), np.arange(so_muc), 1.0 / so_muc
@@ -94,6 +104,8 @@ def tang_cuong(X: np.ndarray, so_muc: int) -> tuple:
 
 def xac_suat(X: np.ndarray, B: np.ndarray) -> np.ndarray:
     """Xác suất từng mức (mức đầu là tham chiếu) của mô hình logistic đa danh; hai mức ⇒ hồi quy logistic."""
+    import numpy as np  # noqa: PLC0415
+
     eta = np.column_stack([np.zeros(len(X)), X @ B])
     e = np.exp(eta - eta.max(axis=1, keepdims=True))
     return e / e.sum(axis=1, keepdims=True)
@@ -102,6 +114,8 @@ def xac_suat(X: np.ndarray, B: np.ndarray) -> np.ndarray:
 def khop(X: np.ndarray, z: np.ndarray, so_muc: int, w: np.ndarray | None = None) -> np.ndarray | None:
     """Hợp lý cực đại (có trọng số) của hồi quy logistic đa danh bằng Newton; `z` là chỉ số mức 0…so_muc − 1. Trả ma
     trận hệ số (số cột X × (so_muc − 1)), hoặc None khi không có nghiệm hữu hạn."""
+    import numpy as np  # noqa: PLC0415
+
     n, p = X.shape
     q = so_muc - 1
     w = np.ones(n) if w is None else np.asarray(w, dtype=float)
@@ -149,6 +163,8 @@ def gan(x: np.ndarray, y: np.ndarray, quan_sat: np.ndarray, thieu: np.ndarray, r
     chặn, biến phân loại đã mở thành biến giả). Trả (giá trị gán, có phải dùng dữ liệu tăng cường không).
 
     Các mức lấy từ TOÀN BỘ người có số liệu, không từ mẫu bootstrap: mức hiếm vắng trong mẫu vẫn có xác suất."""
+    import numpy as np  # noqa: PLC0415
+
     muc = np.unique(y[quan_sat])
     b = quan_sat[rng.integers(0, len(quan_sat), len(quan_sat))]
     u = rng.random(len(thieu))

@@ -1,0 +1,21 @@
+{
+ "ghi_chu": "Canary chuỗi cổng và tên các cách gán dùng được trên máy không có numpy (29/12/2026)",
+ "dot_bien": [
+  {
+   "ma": "NKN-CACH-GAN",
+   "chot": "[Không numpy 29/12] mô-đun gán theo loại biến lại nhập numpy ở đầu tệp",
+   "tep": "tools/gan_theo_loai_bien.py",
+   "cu": "if TYPE_CHECKING:",
+   "moi": "if True:",
+   "test": "tests/test_nap_khong_numpy_20261229.py::test_doc_duoc_ten_cac_cach_gan"
+  },
+  {
+   "ma": "NKN-CHUOI-CONG",
+   "chot": "[Không numpy 29/12] một mô-đun khác trên đường nạp của canary nhập numpy ở đầu tệp",
+   "tep": "tools/cau_noi_r.py",
+   "cu": "import gan_theo_loai_bien as GTL  # noqa: E402 — tên các cách gán theo loại biến",
+   "moi": "import gan_theo_loai_bien as GTL  # noqa: E402 — tên các cách gán theo loại biến\nimport numpy  # noqa: E402",
+   "test": "tests/test_nap_khong_numpy_20261229.py::test_canary_chuoi_cong_chay_tron"
+  }
+ ]
+}

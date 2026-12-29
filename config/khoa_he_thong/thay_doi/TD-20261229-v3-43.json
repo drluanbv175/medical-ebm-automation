@@ -1,0 +1,23 @@
+{
+ "ma": "TD-20261229-v3-43",
+ "phien_ban": 3,
+ "luc": "2026-12-29T13:51:36Z",
+ "ly_do": "Mô-đun gán dữ liệu thiếu theo loại biến nhập numpy trong từng hàm tính thay vì ở đầu tệp, để canary chuỗi cổng và các cổng nạp được trên máy không có numpy. Trước đây canary chết trước khi thử cổng nào khi kho gốc chạy nó bằng Python hệ thống. Không đổi phép tính, ngưỡng hay tiêu chí nào",
+ "tep": [
+  "tools/gan_theo_loai_bien.py",
+  "tests/test_nap_khong_numpy_20261229.py",
+  "config/dot_bien/nap-khong-numpy-20261229.json",
+  "config/dot_bien_thoi_gian.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "6003248ac1f7ce09085c24e9c170357badd231ad"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
