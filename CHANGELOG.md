@@ -5,6 +5,17 @@ Theo khuôn [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/). Mục mớ
 ## [Chưa phát hành]
 
 ### Thêm
+- 29/12/2026 — **Lộ trình công bố quốc tế, đích Q1 và Q2** cho đề tài mới (`tools/lo_trinh_cong_bo.py`,
+  `tools/the_le_tap_chi_quoc_te.py`, `config/danh_muc_tap_chi_quoc_te.json`, `config/the_le_tap_chi_quoc_te.json`,
+  `docs/LO-TRINH-CONG-BO-QUOC-TE.md`). Chỉ tư vấn, chỉ đọc; chỉ chạy khi đề tài khai `gate_params.CONG_BO.muc_tieu`
+  = "Q1" hoặc "Q2". Không đổi cổng G0–G10, không đổi hồ sơ BTM và C1a.
+  - Thể lệ: 13 tạp chí đọc đủ, 7 đọc một phần, 24 chưa đọc được ở trang chính thức nên bộ đo báo CHƯA ĐO.
+  - `tools/thi_nang_luc_agent.py`: bỏ qua khoá `gate_params` không phải tên cổng (trước đây lỗi ValueError).
+  - Gỡ bỏ: xoá năm tệp trên cùng hai test, sổ đột biến và hai mục phân công, bỏ hai dòng ở `nop-bai-phan-hoi.md`, rồi
+    chạy lại `scripts/regenerate_agent_manifest.py --write`.
+  - Chưa nhắc hai công cụ trong tệp của các điều phối cổng: đổi một chữ ở đó là vai ấy phải thi năng lực lại.
+  - Test: `tests/test_lo_trinh_cong_bo_20261229.py`, `tests/test_the_le_tap_chi_quoc_te_20261229.py`; sổ đột biến
+    `config/dot_bien/lo-trinh-cong-bo-20261229.json`.
 - 12/12/2026 — Đầu vào **bảng lọc bản tin** cho hàng chờ cập nhật knowledge pack
   (`app/services/ban_tin_loc.py`; `tools/build_knowledge_pack_update_queue.py --ban-tin-loc <tệp>`).
   - Công tắc tính năng `EBM_KP_QUEUE_BAN_TIN_LOC=1` — **mặc định TẮT**; tắt thì không đọc tệp, hàng chờ giữ khuôn cũ.

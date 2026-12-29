@@ -4051,6 +4051,32 @@
     "nt:kiem_soat_cl": "lỗi 4xx dừng ngay, không thử lại; token không bao giờ in"
    }
   },
+  "lo_trinh_cong_bo.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "nop-bai-phan-hoi",
+   "cong": ["*"],
+   "viec": "lộ trình công bố quốc tế (tư vấn, chỉ đọc): đề tài tự khai đích Q1 hoặc Q2 thì hỏi từ G0 điểm mới, tạp chí đích và hạng còn mới, yếu tố gây nhiễu, chia sẻ dữ liệu, văn bản đơn vị, đăng ký, người thống kê",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_lo_trinh_cong_bo_20261229.py"],
+   "nguyen_tac": {
+    "tong:dat_chuan": "mục chưa đo không tính đạt; hạng tạp chí quá hạn thì chưa đạt",
+    "nt:trung_thuc": "chỉ đọc, không ký, không khoá; nói rõ đạt chỉ là đã khai đủ, không hứa bài được nhận"
+   }
+  },
+  "the_le_tap_chi_quoc_te.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "nop-bai-phan-hoi",
+   "cong": ["*"],
+   "viec": "yêu cầu của từng tạp chí quốc tế có câu trích của trang chính thức, và phép đo bản thảo tiếng Anh theo yêu cầu đó (chỉ đọc)",
+   "nguoi_dung_phu": ["hieu-dinh-song-ngu"],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_the_le_tap_chi_quoc_te_20261229.py"],
+   "nguyen_tac": {
+    "tong:dat_chuan": "tạp chí chưa đọc được thể lệ là chưa đo, không bao giờ đạt",
+    "nt:trung_thuc": "mỗi số kèm câu trích ở trang chính thức; mục trang không nêu thì ghi là không nêu"
+   }
+  },
   "diem_san_sang_cong_bo.py": {
    "pham_vi": "nghien_cuu",
    "chu": "nop-bai-phan-hoi",
