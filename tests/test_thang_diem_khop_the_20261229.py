@@ -94,22 +94,59 @@ def test_so_nguy_co_tim_mach_theo_prevent_2026():
     assert "41824590" in s["source"] + s["guideline_reference"]
 
 
-# ── Chuyển chuyên khoa thận (KDIGO 2024 điểm thực hành 5.1.1, Hình 48; thẻ EVID-2026-5513) ─────────
+# ── Chuyển chuyên khoa thận: KDIGO 2024 (điểm thực hành 5.1.1, Hình 48; thẻ EVID-2026-5513) và Bộ Y tế ─
+# Bảng 9 của Quyết định 2388/QĐ-BYT, chép theo chữ ở trang 27–28: cam = G1–2 A3, G3a A2, G3b A1; đỏ = G3a–b A3,
+# G3b–4 A2, G4 A1; đỏ sẫm = G4–5 A3, G5 A1–2. Đỏ và đỏ sẫm do chuyên khoa thận theo dõi; trang 28 thêm «giai đoạn 4 trở
+# lên và/hoặc A3 đều cần chuyên khoa thận theo dõi».
+_BANG_9 = [  # ô, eGFR và ACR đại diện, chuyên khoa thận theo dõi?
+    ("G1 A1", 95, 10, False), ("G1 A2", 95, 100, False), ("G1 A3", 95, 400, True),
+    ("G2 A1", 70, 10, False), ("G2 A2", 70, 100, False), ("G2 A3", 70, 400, True),
+    ("G3a A1", 50, 10, False), ("G3a A2", 50, 100, False), ("G3a A3", 50, 400, True),
+    ("G3b A1", 40, 10, False), ("G3b A2", 40, 100, True), ("G3b A3", 40, 400, True),
+    ("G4 A1", 20, 10, True), ("G4 A2", 20, 100, True), ("G4 A3", 20, 400, True),
+    ("G5 A1", 10, 10, True), ("G5 A2", 10, 100, True), ("G5 A3", 10, 400, True),
+]
+
+
+def _nhac_chuyen(egfr, acr):
+    return any("CHUYỂN chuyên khoa thận" in x for x in RS.kdigo_stage(egfr, acr)["alerts"])
+
+
+@pytest.mark.parametrize("o,egfr,acr,chuyen", _BANG_9)
+def test_kdigo_nhac_chuyen_dung_18_o_cua_bo_y_te(o, egfr, acr, chuyen):
+    assert RS.kdigo_stage(egfr, acr)["category"] == o
+    assert _nhac_chuyen(egfr, acr) is chuyen
+
+
 @pytest.mark.parametrize("egfr,acr,chuyen", [
-    (29.9, None, True), (29.9, 10, True), (10, 10, True), (30, None, False), (44.9, 10, False), (40, 10, False),
-    (70, 700, False), (70, 700.1, True), (70, 300, False), (50, 100, False), (95, 5, False),
+    (29.9, None, True), (29.9, 0, True), (30, None, False), (30, 30, True), (44.9, 30, True), (44.9, 29.9, False),
+    (45, 30, False), (45, 299.9, False), (45, 300, True), (95, 299.9, False), (95, 300, True), (70, 700, True),
+    (70, 700.1, True),
 ])
-def test_kdigo_chi_nhac_chuyen_khi_du_tieu_chi(egfr, acr, chuyen):
+def test_kdigo_mep_nguong_nhac_chuyen(egfr, acr, chuyen):
+    assert _nhac_chuyen(egfr, acr) is chuyen
+
+
+@pytest.mark.parametrize("egfr,acr", [(95, 400), (70, 700), (50, 300), (40, 400), (40, 100), (30, 30)])
+def test_kdigo_cho_hai_nguon_lech_nhau_thi_noi_ca_hai(egfr, acr):
+    """Chỉ Bộ Y tế đòi chuyển ⇒ câu nhắc phải nêu văn bản và nói KDIGO ghi gì, đừng để người đọc tưởng hai nguồn như
+    nhau."""
+    c = next(x for x in RS.kdigo_stage(egfr, acr)["alerts"] if "CHUYỂN" in x)
+    assert "theo Bộ Y tế (Quyết định 2388/QĐ-BYT" in c and "KDIGO 2024 hẹp hơn" in c, c
+    assert ("đái máu" in c) is (acr >= 300), c
+
+
+@pytest.mark.parametrize("egfr,acr", [(25, 10), (70, 701), (25, 400)])
+def test_kdigo_cho_hai_nguon_giong_nhau_thi_khong_noi_lech(egfr, acr):
     c = RS.kdigo_stage(egfr, acr)["alerts"]
-    assert any("CHUYỂN chuyên khoa thận" in x for x in c) is chuyen
+    assert any("CHUYỂN" in x for x in c) and not any("hẹp hơn" in x for x in c), c
 
 
-def test_kdigo_vung_can_them_du_kien_van_co_canh_bao():
-    g3b = " ".join(RS.kdigo_stage(40, 10)["alerts"])
-    assert "liều thuốc" in g3b and "5 năm" in g3b, "G3b: rà liều thuốc, tính nguy cơ suy thận 5 năm"
-    for acr in (300, 400, 700):
-        assert "đái máu" in " ".join(RS.kdigo_stage(70, acr)["alerts"]), f"ACR {acr}: chuyển khi kèm đái máu"
-    assert not RS.kdigo_stage(70, 299.9)["alerts"] and not RS.kdigo_stage(50, 100)["alerts"]
+def test_kdigo_g3b_van_nhac_lieu_thuoc_va_nguy_co_5_nam():
+    for acr in (None, 10, 100, 400):
+        g3b = " ".join(RS.kdigo_stage(40, acr)["alerts"])
+        assert "liều thuốc" in g3b and "5 năm" in g3b, f"ACR {acr}: rà liều thuốc, tính nguy cơ suy thận 5 năm"
+    assert not RS.kdigo_stage(50, 100)["alerts"] and not RS.kdigo_stage(70, 299.9)["alerts"]
     ghi = " ".join(RS.kdigo_stage(95, 5)["notes"])
     assert "20%" in ghi and "30%" in ghi and "3–5%" in ghi, "tiêu chí máy không tính được phải nhắc trong ghi chú"
 
@@ -128,12 +165,29 @@ def test_kdigo_egfr_duoi_30_chi_mot_cau_chuyen():
     assert len(c) == 1 and "CHUYỂN chuyên khoa thận" in c[0], "đã phải chuyển thì không kèm câu «chuyển khi…»"
 
 
+def test_kdigo_chua_co_acr_thi_khong_ket_luan_chua_can_chuyen():
+    for e in (95, 70, 50, 40):
+        assert any("Chưa có ACR" in n for n in RS.kdigo_stage(e)["notes"]), f"eGFR {e}: thiếu ACR phải nói"
+        assert not any("Chưa có ACR" in n for n in RS.kdigo_stage(e, 10)["notes"])
+    assert not any("Chưa có ACR" in n for n in RS.kdigo_stage(25)["notes"]), "đã phải chuyển thì không cần chờ ACR"
+
+
+def test_kdigo_o_nguy_co_cao_co_lich_theo_doi_cua_bo_y_te():
+    for e, a in ((50, 100), (40, 10)):
+        assert any("ít nhất 2 lần mỗi năm" in n and "2388/QĐ-BYT" in n for n in RS.kdigo_stage(e, a)["notes"]), (e, a)
+    g2a3 = " ".join(RS.kdigo_stage(70, 400)["notes"])
+    assert "trang 28" in g2a3 and "trang 27" in g2a3, "ô G1–G2 A3: văn bản ghi hai chỗ khác nhau, phải nói ra"
+    for e, a in ((95, 10), (50, 10), (40, 100), (25, 400), (70, 800)):
+        assert not any("ít nhất 2 lần mỗi năm" in n for n in RS.kdigo_stage(e, a)["notes"]), (e, a)
+
+
 def test_so_kdigo_noi_cung_nguong_chuyen():
     chu = SO["ckd_epi"]["action_thresholds"]
     for manh in ("eGFR <30", "≥300 mg/g kèm đái máu", ">700 mg/g", ">20%", ">3–5%", "chỉ dùng khi eGFR <60",
-                 "ba lần mỗi năm"):
+                 "ba lần mỗi năm", "ACR ≥300 mg/g ở mọi eGFR", "eGFR 30–44 kèm ACR ≥30 mg/g"):
         assert manh in chu, f"sổ ckd_epi thiếu «{manh}»"
     assert "G3b–G5 hoặc A3" not in chu
+    assert "2388/QĐ-BYT" in SO["ckd_epi"]["guideline_reference"] and "2388/QĐ-BYT" in RS.kdigo_stage(40, 100)["source"]
 
 
 # ── FIB-4 đúng ngưỡng 2,0 ở người trên 65 tuổi (thẻ EVID-2026-4045, 4763, 4764) ───────────────────

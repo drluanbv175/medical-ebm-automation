@@ -408,14 +408,18 @@ VERIFIED_SCORES: List[Dict] = [
                           "(mL/phút/1.73m²). Albumin niệu A1 <30, A2 30–300, A3 >300 mg/g.",
         "action_thresholds": "Chuyển chuyên khoa thận khi có MỘT trong các điều sau: eGFR <30; ACR ≥300 mg/g kèm đái máu kéo "
                              "dài; ACR >700 mg/g; eGFR giảm kéo dài >20% (>30% sau khi bắt đầu thuốc tác động huyết động "
-                             "thận); nguy cơ suy thận 5 năm >3–5% (phương trình chỉ dùng khi eGFR <60). G3b chưa đủ "
-                             "tiêu chí ấy: rà liều thuốc theo eGFR và tính nguy cơ 5 năm. ACR ≥300 mg/g không kèm đái máu "
-                             "mà eGFR ≥60: điều trị, đo lại eGFR và ACR ba lần mỗi năm.",
+                             "thận); nguy cơ suy thận 5 năm >3–5% (phương trình chỉ dùng khi eGFR <60). Ở Việt Nam chuyển "
+                             "thêm hai nhóm mà Bộ Y tế giao chuyên khoa thận theo dõi: ACR ≥300 mg/g ở mọi eGFR; eGFR "
+                             "30–44 kèm ACR ≥30 mg/g. eGFR 30–44 mà ACR <30 mg/g: rà liều thuốc theo eGFR và tính nguy "
+                             "cơ 5 năm. ACR ≥300 mg/g không kèm đái máu mà eGFR ≥60: KDIGO chưa đòi chuyển, ghi điều "
+                             "trị và đo lại eGFR, ACR ba lần mỗi năm.",
         "clinical_action": "Kết hợp eGFR + albumin niệu để định vị ô nguy cơ KDIGO (xem kdigo_grid).",
         "limitations": "eGFR ước tính kém chính xác ở khối cơ bất thường/cấp tính.",
         "source": "Inker LA, et al. N Engl J Med 2021;385:1737-1749.",
         "guideline_reference": "KDIGO 2024 CKD (PMID 38490803): điểm thực hành 5.1.1 và Hình 48 cho ngưỡng chuyển chuyên "
-                               "khoa thận; điểm thực hành 2.2.4 và Hình 13 cho người có eGFR ≥60. Thẻ EVID-2026-5513.",
+                               "khoa thận; điểm thực hành 2.2.4 và Hình 13 cho người có eGFR ≥60. Thẻ EVID-2026-5513. "
+                               "Bộ Y tế, Quyết định 2388/QĐ-BYT ngày 12/08/2024: danh sách chuyển ở trang 32 giống KDIGO; "
+                               "Bảng 9 và trang 27–28 giao chuyên khoa thận theo dõi mọi mức A3 và ô G3b A2.",
     },
     {
         "score_id": "kdigo_grid",
