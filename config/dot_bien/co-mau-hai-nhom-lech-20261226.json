@@ -197,8 +197,8 @@
    "ma": "HNL-NHAY",
    "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] bảng độ nhạy tính theo hai nhóm bằng nhau",
    "tep": "tools/run_g3_auto.py",
-   "cu": "ghep_ca_the=ghep_ca_the,\n            chia=chia_khai)",
-   "moi": "ghep_ca_the=ghep_ca_the)",
+   "cu": "            chia=chia_khai, o_hieu_chinh=o_hieu_chinh)",
+   "moi": "            o_hieu_chinh=o_hieu_chinh)",
    "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_benh_chung_doc_2_chung_moi_ca_tu_de_cuong"
   },
   {

@@ -289,15 +289,18 @@ def _gate_params(meta: Mapping[str, Any], gate: str) -> Mapping[str, Any]:
 
 
 def _present(value: Any) -> bool:
+    """Ô đã ĐIỀN nội dung thật.
+
+    VÁ 29/12/2026: cùng luật với `g3_quality_gate._present`. Biện minh biên Δ ghi «chưa có thông tin», giải trình thiếu
+    lực ghi «sẽ bổ sung sau» từng được tính là đã có."""
     if value is None:
         return False
     if isinstance(value, bool):
         return value
     if isinstance(value, str):
         text = PC.chu_sach(value).strip()
-        if not text:
-            return False
-        return "[CẦN" not in text.upper() and "[CAN" not in text.upper()
+        return ("[CẦN" not in text.upper() and "[CAN" not in text.upper() and PC.co_noi_dung_that(text)
+                and not PC.chi_khai_thieu(text))
     return bool(value)
 
 

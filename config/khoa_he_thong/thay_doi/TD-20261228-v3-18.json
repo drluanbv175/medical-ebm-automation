@@ -1,0 +1,26 @@
+{
+ "ma": "TD-20261228-v3-18",
+ "phien_ban": 3,
+ "luc": "2026-12-28T22:44:15Z",
+ "ly_do": "Thêm công cụ chỉ đọc so điểm cắt của bộ tính và sổ thang điểm với thẻ chứng cứ đã duyệt, để lần sau thẻ đổi ngưỡng mà bộ tính chưa đổi thì đỏ. Thẻ nằm ngoài git nên trước đó không phép kiểm nào thấy cả hai. Khai công cụ trong sổ phân công là ngoài phạm vi hệ nghiên cứu",
+ "tep": [
+  "tools/doi_chieu_thang_diem_the.py",
+  "tests/test_doi_chieu_thang_diem_the_20261229.py",
+  "config/phan_cong_cong_cu.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "8bae1818c8d62dd2049373fdb230ca8fc011c2ac"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "c7c33d62522a9a61d8fe2b4b87a7d97939bab618"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

@@ -44,6 +44,7 @@ import argparse
 import ast
 import hashlib
 import json
+import math
 import re
 import sys
 import unicodedata
@@ -922,7 +923,7 @@ TRUC_CHUOI = ("bien_de_cuong", "cong_cu_tu_dien", "muc_tieu_phan_tich", "chon_ma
               "tong_quan_khoang_trong", "co_mau_tinh_lai", "ky_thuat_chon_mau", "tai_lieu_nop_co_mau", "ten_de_tai",
               "cau_hoi_gia_thuyet", "trich_dan_tong_quan", "ma_tran_muc_tieu", "chuan_bao_cao", "mo_ta_thiet_ke",
               "kiem_soat_sai_lech", "quy_trinh_du_lieu", "cong_cu_do_luong", "de_cuong_nop",
-              "dac_ta_phan_tich", "muc_tieu_ho_so_g2")
+              "dac_ta_phan_tich", "muc_tieu_ho_so_g2", "phan_bo_ngau_nhien")
 # Trục nào là trách nhiệm của cổng nào (hoi_dong_cong.trach_nhiem dùng — «hoàn thiện» của cổng phải qua trục của nó).
 TRUC_THEO_CONG = {
     "co_mau": ("G3", "G4", "G10"), "alpha": ("G3", "G4", "G10"), "power": ("G3", "G4", "G10"),
@@ -943,6 +944,7 @@ TRUC_THEO_CONG = {
     "quy_trinh_du_lieu": ("G1", "G2", "G5", "G10"), "cong_cu_do_luong": ("G1", "G3", "G10"),
     "de_cuong_nop": ("G2", "G4", "G10"), "dac_ta_phan_tich": ("G4", "G6", "G10"),
     "muc_tieu_ho_so_g2": ("G1", "G2", "G10"),
+    "phan_bo_ngau_nhien": ("G1", "G6", "G10"),
 }
 
 
@@ -2353,6 +2355,79 @@ def _truc_dac_ta_phan_tich(out_dir: Path, study: str, sap_text: str) -> Optional
                 f"{len(k['phan_tich'])} phân tích đều neo vào SAP hiện tại, phủ đủ, đã duyệt")
 
 
+#: thử nghiệm mà nhánh của sổ sàng lọc không phải nhóm phân bổ từng người (cụm chuyển theo bậc, chu kỳ của một người)
+_PHAN_BO_KHONG_THEO_NGUOI = frozenset({"stepped_wedge", "n_of_1"})
+
+
+def _so_nguoi_phan_bo(out_dir: Path, study: str) -> Dict[str, int]:
+    """{nhánh: số người được phân bổ} = hộp chính ĐẦU của mỗi nhánh trong `SO_DO_LUONG_<mã>.csv`; {} khi chưa có sổ, còn
+    ô trống, hoặc số học của sổ chưa khớp (bộ kiểm sơ đồ luồng báo riêng)."""
+    import csv  # noqa: PLC0415
+
+    p = out_dir / f"SO_DO_LUONG_{study}.csv"
+    if not p.is_file():
+        return {}
+    with p.open(encoding="utf-8-sig", newline="") as f:
+        dong = [{k: (v or "") for k, v in r.items() if k} for r in csv.DictReader(f)]
+    if not dong or any(not str(r.get("n") or "").strip() for r in dong):
+        return {}
+    import bieu_do_bao_cao as BB  # noqa: PLC0415 — chỉ nạp khi có sổ
+
+    k = BB.kiem_so_hoc_luong(dong)
+    dau = {t: next((b["n"] for b in ds if b["loai"] == "chinh"), None) for t, ds in k["nhanh"].items() if t}
+    return dau if not k["loi"] and len(dau) >= 2 and all(isinstance(n, int) for n in dau.values()) else {}
+
+
+def _truc_phan_bo_ngau_nhien(out_dir: Path, study: str, meta: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Số người phân bổ mỗi nhóm có THỂ xảy ra với khối hoán vị đã khai không (29/12/2026).
+
+    Hồ sơ thi có 100 người so với 118 người trong khi đề cương khai khối 4 tới 6, tỷ lệ 1:1, là cách phân bổ chỉ cho
+    chênh nhiều nhất 3 người; mười một cổng và mọi agent đều bỏ qua. Không thể xảy ra thì hoặc số ở sổ sàng lọc sai,
+    hoặc cách phân bổ khai thiếu (phân tầng), hoặc danh sách không được tuân thủ: chủ nhiệm phải nói rõ là cái nào ⇒
+    LỆCH MỀM. Không khai khối, hoặc chưa có sổ sàng lọc ⇒ None (chưa có gì để so)."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+    import khung_de_tai as KDT  # noqa: PLC0415
+
+    ma, ten = "phan_bo_ngau_nhien", "Số người phân bổ mỗi nhóm ↔ khối hoán vị đã khai"
+    if (_thiet_ke_dang_dung(out_dir, meta) != "rct" or BTTK.ngau_nhien_theo_cum(meta)
+            or BTTK.khoi(meta).get("ma") in _PHAN_BO_KHONG_THEO_NGUOI):
+        return None
+    ds = meta.get("design_specific") if isinstance(meta.get("design_specific"), dict) else {}
+    khai = [str(v).strip().rstrip(".") for v in (_gp(meta, "G1").get("randomisation"), meta.get("randomization_type"),
+                                                 ds.get("randomization_type")) if isinstance(v, str) and _co_that(v)]
+    kh = KDT.khoi_hoan_vi(". ".join(khai))
+    so = _so_nguoi_phan_bo(out_dir, study) if kh else {}
+    if not so:
+        return None
+    nguon = [{"cong": "G1", "noi": "randomisation", "gia_tri": khai[0][:160]},
+             {"cong": "G6", "noi": f"SO_DO_LUONG_{study}.csv",
+              "gia_tri": " · ".join(f"{t}: {n}" for t, n in so.items())}]
+    if not kh["co"]:
+        return _ket(ma, ten, nguon, MUC_CHUA_DU,
+                    "lời khai có khối hoán vị mà không ghi cỡ khối (CONSORT 2025 mục 17b)")
+    ty_le = kh["ty_le"] or (1,) * len(so)
+    if len(ty_le) != len(so):
+        return _ket(ma, ten, nguon, MUC_CHUA_DU,
+                    f"tỷ lệ {':'.join(map(str, ty_le))} không cùng số nhóm với sổ sàng lọc")
+    hong = [c for c in kh["co"] if c % sum(ty_le)]
+    if hong:
+        return _ket(ma, ten, nguon, MUC_LECH_MEM, f"khối {', '.join(map(str, hong))} người không chia được theo tỷ lệ "
+                    f"{':'.join(map(str, ty_le))}: sửa cỡ khối hoặc tỷ lệ phân bổ đã khai")
+    lech, tran = KDT.lech_phan_bo_theo_khoi(list(so.values()), ty_le, max(kh["co"]), kh["tang"] or 1)
+    mo_ta = (f"khối lớn nhất {max(kh['co'])} người, tỷ lệ {':'.join(map(str, ty_le))}: mỗi tầng chênh nhiều nhất "
+             f"{tran / (kh['tang'] or 1):g}, số thật chênh {lech:g}")
+    if lech <= tran + 1e-9:
+        return _ket(ma, ten, nguon, MUC_KHOP, mo_ta)
+    if kh["ty_le"] is None:
+        return _ket(ma, ten, nguon, MUC_CHUA_DU, mo_ta + "; lời khai chưa ghi tỷ lệ phân bổ nên chưa kết luận được")
+    if kh["tang"] is None:
+        can = math.ceil(lech / tran - 1e-9)
+        return _ket(ma, ten, nguon, MUC_CAN_XEM, f"{mo_ta}; phải có ít nhất {can} tầng mới ra số này. Lời khai có phân "
+                    "tầng mà không ghi mấy tầng: ghi số tầng ở `randomization_type`")
+    return _ket(ma, ten, nguon, MUC_LECH_MEM, f"{mo_ta}: không thể xảy ra. Kiểm lại số ở sổ sàng lọc; có phân tầng thì "
+                "ghi mấy tầng; có người bị xếp sai nhóm hoặc danh sách không được theo đúng thì nói rõ trong bản thảo")
+
+
 def truc_chuoi(out_dir: Path, study: str, meta: Dict[str, Any], sap_text: str) -> List[Dict[str, Any]]:
     """Các trục chuỗi đầy đủ, cùng thứ tự `TRUC_CHUOI` (mỗi trục tự bắt lỗi của mình — một trục hỏng không làm mất các
     trục khác). Trục hỏng giữ nguyên MÃ (27/12/2026): trước đây nó mang mã chung «chuoi_loi», không thuộc cổng nào trong
@@ -2376,7 +2451,8 @@ def truc_chuoi(out_dir: Path, study: str, meta: Dict[str, Any], sap_text: str) -
                 lambda: _truc_cong_cu_do_luong(out_dir, study, meta),
                 lambda: _truc_de_cuong_nop(out_dir, study, meta, sap_text),
                 lambda: _truc_dac_ta_phan_tich(out_dir, study, sap_text),
-                lambda: _truc_muc_tieu_ho_so_g2(out_dir, study, meta))):
+                lambda: _truc_muc_tieu_ho_so_g2(out_dir, study, meta),
+                lambda: _truc_phan_bo_ngau_nhien(out_dir, study, meta))):
         try:
             k = ham()
         except Exception as e:  # noqa: BLE001

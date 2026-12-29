@@ -16,8 +16,9 @@ Không ghi tệp nào. Cần bác sĩ kiểm chứng.
 """
 from __future__ import annotations
 
+import itertools
 import re
-from typing import Any, Dict, List, Mapping, Optional, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 _KHONG_CO = ("", None)
 
@@ -285,6 +286,50 @@ def ty_le_phan_bo_g1(g1: Mapping[str, Any]) -> Optional[Tuple[int, int]]:
     tl = {tuple(int(x) for x in m.split(":")) for m in _RE_TY_LE_PHAN_BO.findall(chu)}
     a = tl.pop() if len(tl) == 1 else ()
     return a if len(a) == 2 and 1 <= min(a) and max(a) <= 10 else None
+
+
+_RE_KHOI = re.compile(r"\b(?:khối|blocks?)\b", re.I)
+_RE_KHOI_HOAN_VI = re.compile(r"khối\s+(?:hoán\s+vị|ngẫu\s+nhiên)|ngẫu\s+nhiên[^.;\n]{0,30}\bkhối\b|"
+                              r"permut\w*\s+blocks?|blocks?\s+randomi[sz]|randomi[sz]\w*[^.;\n]{0,30}\bblocks?\b",
+                              re.I)
+_RE_PHAN_TANG = re.compile(r"(?P<khong>\bkhông\s+|\bun|\bnot\s+|\bno\s+)?(?:phân\s+tầng|stratif\w*)", re.I)
+_RE_SO_TANG = re.compile(r"\b(\d{1,3})\s+(?:tầng|strata)\b", re.I)
+
+
+def khoi_hoan_vi(van_ban: Any) -> Optional[Dict[str, Any]]:
+    """Cách ngẫu nhiên hoá theo khối đọc từ lời đã khai (G1 `randomisation`, G10 `randomization_type`); None khi lời
+    khai không nói khối. Trả {co: các cỡ khối, ty_le: tỷ lệ phân bổ hoặc None, tang: số tầng — 1 khi không phân tầng,
+    None khi có phân tầng mà không ghi mấy tầng}. Không có cỡ khối ⇒ `co` rỗng: chưa đủ để tính."""
+    import placeholder_contract as PC  # noqa: PLC0415
+
+    s = re.sub(r"\s+", " ", PC.chu_sach(van_ban)).strip()
+    if not _RE_KHOI_HOAN_VI.search(s):
+        return None
+    co: set = set()
+    for m in _RE_KHOI.finditer(s):
+        # chỉ đọc số ngay sau chữ «khối», dừng ở hết câu, ở tỷ lệ phân bổ và ở phần phân tầng
+        doan = re.split(r"[.;\n]|tỷ lệ|tỉ lệ|ratio|phân tầng|stratif|sinh bằng|phân bổ", s[m.end(): m.end() + 60],
+                        maxsplit=1, flags=re.I)[0]
+        co |= {int(x) for x in re.findall(r"(?<![\d:.])\d{1,3}(?![\d:.%])", doan) if 2 <= int(x) <= 100}
+    tl = {tuple(int(x) for x in re.split(r"\s*:\s*", m)) for m in _RE_TY_LE_PHAN_BO.findall(s)}
+    ty_le = tl.pop() if len(tl) == 1 else None
+    phan_tang = [m for m in _RE_PHAN_TANG.finditer(s) if not m["khong"]]
+    so_tang = [int(x) for x in _RE_SO_TANG.findall(s)]
+    return {"co": sorted(co), "ty_le": ty_le if ty_le and min(ty_le) >= 1 else None,
+            "tang": (so_tang[0] if len(so_tang) == 1 and so_tang[0] >= 1 else None) if phan_tang or so_tang else 1}
+
+
+def lech_phan_bo_theo_khoi(so_nguoi: Sequence[int], ty_le: Sequence[int], co_khoi: int, so_tang: int = 1
+                           ) -> Tuple[float, float]:
+    """(độ lệch thật, độ lệch lớn nhất có thể) của số người phân bổ khi ngẫu nhiên hoá theo khối hoán vị.
+
+    Mỗi khối đủ chia đúng tỷ lệ, nên chỉ khối cuối còn dở của mỗi tầng làm hai nhóm chênh nhau. Đổi số người mỗi nhóm
+    về «một phần» của tỷ lệ (chia cho tỷ lệ của nhóm đó) thì khối cuối góp nhiều nhất cỡ khối ÷ tổng tỷ lệ cho mỗi tầng.
+    Khối 4 tới 6, tỷ lệ 1:1, một tầng: nhiều nhất 3 người; 100 so với 118 là không thể có. Thứ tự nhóm trong lời khai có
+    thể khác thứ tự nhánh của sổ, nên lấy cách ghép cho độ lệch NHỎ nhất."""
+    lech = min(max(n / r for n, r in zip(so_nguoi, hv)) - min(n / r for n, r in zip(so_nguoi, hv))
+               for hv in set(itertools.permutations(ty_le)))
+    return lech, so_tang * co_khoi / sum(ty_le)
 
 
 def kieu_ghep_benh_chung(g1: Mapping[str, Any]) -> Tuple[Optional[str], str]:

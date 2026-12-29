@@ -1268,9 +1268,12 @@ def sec_phobien(cps, meta) -> str:
     js_txt = ""
     if js:
         js_txt = "\n\n**Gợi ý tạp chí đích (tự động từ G8, cần bác sĩ chọn):**\n\n"
-        js_txt += "| Tạp chí | IF | Ghi chú |\n|---|---|---|\n"
+        # 29/12/2026: không in hệ số ảnh hưởng, kể cả khi checkpoint G8 cũ còn mang số «ước tính» không nguồn.
+        js_txt += "| Tạp chí | Ghi chú |\n|---|---|\n"
         for j in js:
-            js_txt += f"| {j.get('journal','?')} | {j.get('if','?')} | {j.get('note','')} |\n"
+            js_txt += f"| {j.get('journal','?')} | {j.get('note','')} |\n"
+        js_txt += ("\nHệ số ảnh hưởng đổi mỗi năm nên bảng này không ghi. Khi chọn tạp chí, tra ở Journal Citation "
+                   "Reports (Clarivate), bản hiện hành.\n")
     registration = (
         meta.get("registration")
         if isinstance(meta.get("registration"), dict)

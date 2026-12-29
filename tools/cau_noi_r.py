@@ -67,6 +67,7 @@ for _s in (sys.stdout, sys.stderr):  # Windows cp1252 (BH55/R4)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cau_noi_spss as S  # noqa: E402 — dùng lại khoá dữ liệu, đặc tả, từ điển, ngưỡng đối chiếu
+import gan_theo_loai_bien as GTL  # noqa: E402 — tên các cách gán theo loại biến
 from dien_giai_ket_qua import ten_ty_so  # noqa: E402 — tỷ số của Poisson vững tên RR hay PR do bộ máy ghi
 
 BASE = S.BASE
@@ -575,6 +576,172 @@ mice.impute.pmmboot <- function(y, ry, x, wy = NULL, donors = 10L, ...) {
     else vcho[bang[sample.int(length(bang), 1L)]]
   }, numeric(1))
 }
+# 29/12/2026 — gán THEO LOẠI BIẾN (đặc tả `cach_gan` = theo_loai_bien): "logitboot" = hồi quy logistic cho biến hai
+# mức, "dadanhboot" = hồi quy logistic đa danh cho biến định danh từ ba mức (White, Royston & Wood 2011, PMID
+# 21225900, mục 2.2 và 2.3). Mỗi lần gán khớp lại mô hình trên một mẫu bootstrap mới lấy từ những người đã có giá trị
+# ở cột đó, giống "pmmboot" (mice.impute.logreg.boot có bootstrap mà không xử lý mức vắng; mice.impute.polyreg không
+# rút lại tham số). CHỈ khi hợp lý cực đại không có nghiệm hữu hạn mới khớp lại trên dữ liệu tăng cường như
+# mice:::augment (White, Daniel & Royston 2010, PMID 24748700). Cùng quy tắc với tools/gan_theo_loai_bien.py, cài đặt
+# độc lập: glm.fit và nnet::multinom.
+.MI_TANG_CUONG <- new.env()  # tên cột trong mice ⇒ số lần gán phải dùng dữ liệu tăng cường
+.mi_thiet_ke <- function(x) {
+  x <- as.matrix(x)
+  for (cc in intersect(colnames(x), names(.MI_MUC))) {
+    gia <- vapply(.MI_MUC[[cc]][-1], function(m) as.numeric(x[, cc] == m), numeric(nrow(x)))
+    x <- cbind(x[, colnames(x) != cc, drop = FALSE], gia)
+  }
+  s <- apply(x, 2, stats::sd)
+  x <- x[, s > 1e-12 * pmax(1, apply(abs(x), 2, max)), drop = FALSE]
+  x <- cbind(1, scale(x))
+  q <- qr(x)
+  unname(x[, sort(q$pivot[seq_len(q$rank)]), drop = FALSE])  # bỏ cột phụ thuộc tuyến tính, không đổi mô hình
+}
+.mi_xac_suat <- function(x, B) {
+  e <- cbind(0, x %*% B)
+  e <- exp(e - do.call(pmax, as.data.frame(e)))
+  e / rowSums(e)
+}
+.mi_tang_cuong <- function(x, so_muc) {
+  p <- ncol(x) - 1L
+  if (p == 0L) return(list(x = matrix(1, so_muc, 1L), z = seq_len(so_muc), w = 1 / so_muc))
+  n <- 2L * p * so_muc
+  them <- cbind(1, matrix(0, n, p))
+  for (j in seq_len(p)) {
+    hang <- (j - 1L) * 2L * so_muc + seq_len(2L * so_muc)
+    them[hang, j + 1L] <- pmin(pmax(rep(c(0.5, -0.5), so_muc), min(x[, j + 1L])), max(x[, j + 1L]))
+  }
+  list(x = them, z = rep(rep(seq_len(so_muc), each = 2L), p), w = (p + 1) / n)
+}
+# Hệ số hợp lý cực đại (cột x × mức 2…so_muc). NULL khi không có nghiệm hữu hạn: một mức không có ai, một cột mất hết
+# biến thiên, hoặc tại điểm bộ tối ưu dừng, một bước Newton nữa vẫn đổi trung bình dự đoán tuyến tính của ai đó quá
+# 0,1 (nhóm bị tách: mỗi bước đẩy thêm khoảng 1; có nghiệm: bước gần 0).
+.mi_khop_muc <- function(x, z, w, so_muc) {
+  if (length(unique(z)) < so_muc || qr(x)$rank < ncol(x)) return(NULL)
+  B <- if (so_muc == 2L) {
+    matrix(suppressWarnings(stats::glm.fit(x, as.numeric(z == 2L), weights = w, family = stats::quasibinomial(),
+                                           control = stats::glm.control(1e-10, 50)))$coefficients, ncol = 1L)
+  } else {
+    t(stats::coef(nnet::multinom(factor(z, levels = seq_len(so_muc)) ~ x - 1, weights = w, maxit = 1000,
+                                 reltol = 1e-12, trace = FALSE, MaxNWts = 1e6)))
+  }
+  P <- .mi_xac_suat(x, B)[, -1L, drop = FALSE]
+  p <- ncol(x)
+  q <- so_muc - 1L
+  H <- matrix(0, p * q, p * q)
+  for (a in seq_len(q)) for (b in seq_len(q)) {
+    H[(a - 1L) * p + seq_len(p), (b - 1L) * p + seq_len(p)] <- crossprod(x, x * (w * P[, a] * ((a == b) - P[, b])))
+  }
+  g <- crossprod(x, w * (outer(z, seq_len(so_muc)[-1L], `==`) - P))
+  buoc <- tryCatch(matrix(solve(H, as.vector(g)), nrow = p), error = function(e) NULL)
+  if (is.null(buoc) || !all(is.finite(buoc)) || max(abs(x %*% buoc)) > 0.1) return(NULL)
+  B + buoc
+}
+.mi_gan_muc <- function(y, ry, x, wy) {
+  if (is.null(wy)) wy <- !ry
+  muc <- sort(unique(y[ry]))  # mọi mức của người có số liệu, kể cả mức vắng trong mẫu bootstrap
+  obs <- which(ry)
+  b <- obs[sample.int(length(obs), length(obs), replace = TRUE)]
+  u <- stats::runif(sum(wy))
+  if (length(muc) < 2L) return(rep(muc, sum(wy)))
+  x <- .mi_thiet_ke(x)
+  z <- match(y[b], muc)
+  B <- .mi_khop_muc(x[b, , drop = FALSE], z, rep(1, length(b)), length(muc))
+  if (is.null(B)) {
+    them <- .mi_tang_cuong(x, length(muc))
+    B <- .mi_khop_muc(rbind(x[b, , drop = FALSE], them$x), c(z, them$z),
+                      c(rep(1, length(b)), rep(them$w, length(them$z))), length(muc))
+    if (is.null(B)) stop("mô hình gán không ước lượng được kể cả với dữ liệu tăng cường")
+    ten <- dynGet("yname", "?")[1L]
+    assign(ten, get0(ten, envir = .MI_TANG_CUONG, inherits = FALSE, ifnotfound = 0) + 1, envir = .MI_TANG_CUONG)
+  }
+  cong_don <- t(apply(.mi_xac_suat(x[wy, , drop = FALSE], B), 1L, cumsum))
+  muc[1L + rowSums(u > cong_don[, -length(muc), drop = FALSE])]
+}
+# Cách gán của từng cột còn thiếu: đúng hai giá trị ⇒ logistic; phân loại từ ba mức ⇒ đa danh; còn lại ⇒ so khớp.
+.mi_cach <- function(d) vapply(names(d), function(cc) {
+  so_muc <- length(unique(stats::na.omit(d[[cc]])))
+  if (so_muc == 2L) "logitboot" else if (so_muc > 2L && cc %in% names(.MI_MUC)) "dadanhboot" else "pmmboot"
+}, "")
+mice.impute.logitboot <- function(y, ry, x, wy = NULL, ...) .mi_gan_muc(y, ry, x, wy)
+mice.impute.dadanhboot <- function(y, ry, x, wy = NULL, ...) .mi_gan_muc(y, ry, x, wy)
+"""
+
+#: Thân khối gán đa trị (dựng khung, ma trận dự báo, gán thụ động trong từng vòng, gọi mice): đọc `d0` và các tham số
+#: MI_*, để lại `imp`, `k`, `an`, `khung_cot`. MAU_R (Bảng 5, lượt kiểm chéo) và `gan_bang_mice` (lượt gán CHÍNH khi SAP
+#: khai gán theo loại biến) cùng nhúng nguyên đoạn này.
+R_GAN_DA_TRI = r"""    pt <- MI_BIEN_PT[MI_BIEN_PT %in% names(d0)]
+    khung_cot <- c(setdiff(pt, MI_THU_DONG), MI_THU_DONG)
+    # biến dùng để ghép (23/11/2026, Seaman & Keogh 2015) và biến phụ trợ SAP §6 (22/12/2026) vào mô hình GÁN, không vào
+    # mô hình phân tích
+    khung_cot <- c(khung_cot, setdiff(MI_BIEN_GHEP[MI_BIEN_GHEP %in% names(d0)], khung_cot))
+    if (MI_LOAI == "cox") khung_cot <- c(khung_cot, ".mi_nguy_co_tich_luy")
+    for (v in MI_THU_DONG) khung_cot <- c(khung_cot, setdiff(MI_NGUON[[v]], khung_cot))
+    nhanh <- names(MI_NHANH)[names(MI_NHANH) %in% khung_cot]
+    for (s in nhanh) for (x in MI_DIEU_KIEN[[s]]) {
+      if (!x %in% khung_cot && x %in% names(d0) && anyNA(so_hoa(d0[[x]]))) khung_cot <- c(khung_cot, x)
+    }
+    k <- as.data.frame(lapply(d0[khung_cot], so_hoa), check.names = FALSE)
+    an <- stats::setNames(paste0("v", seq_along(khung_cot)), khung_cot)  # tên an toàn cho mice
+    names(k) <- unname(an)
+    kiem_nhanh <- list()
+    for (s in nhanh) {
+      th <- MI_NHANH[[s]](d0)
+      ngoai <- !is.na(th) & !th
+      k[[an[[s]]]][ngoai] <- NA
+      kiem_nhanh[[s]] <- list(so_hang_ngoai_nhanh = sum(ngoai),
+                              con_gia_tri_ngoai_nhanh = sum(!is.na(k[[an[[s]]]][ngoai])))
+    }
+    .MI_MUC <- lapply(stats::setNames(MI_GAN_PHAN_LOAI[MI_GAN_PHAN_LOAI %in% khung_cot],
+                                      an[MI_GAN_PHAN_LOAI[MI_GAN_PHAN_LOAI %in% khung_cot]]),
+                      function(c) sort(unique(stats::na.omit(so_hoa(d0[[c]])))))
+    pred <- mice::make.predictorMatrix(k)
+    for (s in nhanh) pred[rownames(pred) != an[[s]], an[[s]]] <- 0
+    for (v in MI_THU_DONG) for (s in MI_NGUON[[v]]) pred[an[[s]], an[[v]]] <- 0
+    for (s in nhanh) kiem_nhanh[[s]]$so_cot_dung_lam_du_bao <- sum(pred[, an[[s]]])
+    # gán thụ động: hàng thiếu của biến phái sinh v được tính lại từ giá trị hiện hành của mọi cột gán
+    .mi_hang <- lapply(stats::setNames(MI_THU_DONG, MI_THU_DONG), function(v) which(is.na(k[[an[[v]]]])))
+    .mi_td <- function(v, ...) {
+      hien <- list(...)
+      di <- d0[.mi_hang[[v]], , drop = FALSE]
+      for (i in seq_along(khung_cot)) di[[khung_cot[i]]] <- hien[[i]]
+      for (s in nhanh) {
+        th <- MI_NHANH[[s]](di)
+        di[[s]][is.na(th) | !th] <- NA
+      }
+      kq_v <- so_hoa(.mi_tinh_lai(di)[[v]])
+      if (anyNA(kq_v)) stop("còn ", sum(is.na(kq_v)), " hàng thiếu «", v, "» sau khi tính lại trong vòng gán")
+      kq_v
+    }
+    pp_gan <- stats::setNames(rep("pmmboot", ncol(k)), names(k))
+    for (v in MI_THU_DONG) pp_gan[[an[[v]]]] <- paste0("~I(.mi_td(", encodeString(v, quote = "\""), ", ",
+                                                       paste(names(k), collapse = ", "), "))")
+    can_gan <- setdiff(names(k)[vapply(k, anyNA, TRUE)], an[MI_THU_DONG])
+    if (identical(MI_CACH_GAN, "theo_loai_bien")) pp_gan[can_gan] <- .mi_cach(k[can_gan])
+    thu_tu_gan <- c(unname(an[MI_THU_DONG]), unlist(lapply(can_gan, function(c) {
+      theo <- MI_THU_DONG[vapply(MI_THU_DONG, function(v) c %in% an[MI_NGUON[[v]]], TRUE)]
+      c(c, unname(an[theo]))
+    })))
+    thu_tu_gan <- match(thu_tu_gan, names(k))  # chỉ số: một tên đơn lẻ bị mice hiểu là từ khoá thứ tự («roman»…)
+    # 24/11/2026: "pmmboot" (PMM kiểu 1 tham số bootstrap, k = 10 người cho chọn riêng từng ca — hàm ở khối dùng chung)
+    # thay "pmm" + use.matcher: phân xử bằng độ phủ KTC 95 % qua mô phỏng 500 lần lặp (dự báo rời rạc/liên tục, có/không
+    # cụm) — xem tests/test_mi_pmm_do_phu_20261124.py.
+    imp <- if (identical(MI_CACH_GAN, "theo_loai_bien")) {
+      # mọi biến dự báo SAP khai đều ở lại mô hình gán: mice mặc định bỏ biến gần trùng (r > 0,99) hoặc phương sai nhỏ,
+      # còn ba hàm gán ở đây tự xử lý cột phụ thuộc tuyến tính
+      mice::mice(k, m = MI_M, method = pp_gan, predictorMatrix = pred, visitSequence = thu_tu_gan, maxit = 10,
+                 seed = MI_HAT, printFlag = FALSE, eps = 0, remove.collinear = FALSE, remove.constant = FALSE)
+    } else {
+      mice::mice(k, m = MI_M, method = pp_gan, predictorMatrix = pred, visitSequence = thu_tu_gan, maxit = 10,
+                 seed = MI_HAT, printFlag = FALSE)
+    }
+    # mice tự bỏ biến dự báo hằng/gần trùng nhau (r > 0,99) — mô hình gán khi đó khác SAP và khác Python ⇒ phải nói ra
+    le <- imp$loggedEvents
+    if (!is.null(le) && nrow(le) > 0) {
+      bo_ten <- unique(unlist(strsplit(as.character(le$out), ", ", fixed = TRUE)))
+      bo_ten <- ifelse(bo_ten %in% an, names(an)[match(bo_ten, an)], bo_ten)
+      CANH_BAO <<- c(CANH_BAO, paste0("gán đa trị: mice bỏ biến khỏi mô hình gán (", paste(bo_ten, collapse = ", "),
+                                      ") — hằng hoặc gần trùng biến khác; so với Python có thể lệch"))
+    }
 """
 
 MAU_R = r"""# ══════════════════════════════════════════════════════════════════════════════════════════════════
@@ -1088,72 +1255,7 @@ if (MI_CO && (co(KET_CUC) || MI_LOAI == "cox") && co(NHOM)) {
       mi_sf <- survival::survfit(survival::Surv(mi_tg, as.numeric(so_hoa(d0[[MI_BIEN_PT[1]]]) != 0)) ~ 1)
       d0[[".mi_nguy_co_tich_luy"]] <- mi_sf$cumhaz[findInterval(mi_tg * (1 + 1e-9), mi_sf$time)]
     }
-    pt <- MI_BIEN_PT[MI_BIEN_PT %in% names(d0)]
-    khung_cot <- c(setdiff(pt, MI_THU_DONG), MI_THU_DONG)
-    # biến dùng để ghép (23/11/2026, Seaman & Keogh 2015) và biến phụ trợ SAP §6 (22/12/2026) vào mô hình GÁN, không vào
-    # mô hình phân tích
-    khung_cot <- c(khung_cot, setdiff(MI_BIEN_GHEP[MI_BIEN_GHEP %in% names(d0)], khung_cot))
-    if (MI_LOAI == "cox") khung_cot <- c(khung_cot, ".mi_nguy_co_tich_luy")
-    for (v in MI_THU_DONG) khung_cot <- c(khung_cot, setdiff(MI_NGUON[[v]], khung_cot))
-    nhanh <- names(MI_NHANH)[names(MI_NHANH) %in% khung_cot]
-    for (s in nhanh) for (x in MI_DIEU_KIEN[[s]]) {
-      if (!x %in% khung_cot && x %in% names(d0) && anyNA(so_hoa(d0[[x]]))) khung_cot <- c(khung_cot, x)
-    }
-    k <- as.data.frame(lapply(d0[khung_cot], so_hoa), check.names = FALSE)
-    an <- stats::setNames(paste0("v", seq_along(khung_cot)), khung_cot)  # tên an toàn cho mice
-    names(k) <- unname(an)
-    kiem_nhanh <- list()
-    for (s in nhanh) {
-      th <- MI_NHANH[[s]](d0)
-      ngoai <- !is.na(th) & !th
-      k[[an[[s]]]][ngoai] <- NA
-      kiem_nhanh[[s]] <- list(so_hang_ngoai_nhanh = sum(ngoai),
-                              con_gia_tri_ngoai_nhanh = sum(!is.na(k[[an[[s]]]][ngoai])))
-    }
-    .MI_MUC <- lapply(stats::setNames(MI_GAN_PHAN_LOAI[MI_GAN_PHAN_LOAI %in% khung_cot],
-                                      an[MI_GAN_PHAN_LOAI[MI_GAN_PHAN_LOAI %in% khung_cot]]),
-                      function(c) sort(unique(stats::na.omit(so_hoa(d0[[c]])))))
-    pred <- mice::make.predictorMatrix(k)
-    for (s in nhanh) pred[rownames(pred) != an[[s]], an[[s]]] <- 0
-    for (v in MI_THU_DONG) for (s in MI_NGUON[[v]]) pred[an[[s]], an[[v]]] <- 0
-    for (s in nhanh) kiem_nhanh[[s]]$so_cot_dung_lam_du_bao <- sum(pred[, an[[s]]])
-    # gán thụ động: hàng thiếu của biến phái sinh v được tính lại từ giá trị hiện hành của mọi cột gán
-    .mi_hang <- lapply(stats::setNames(MI_THU_DONG, MI_THU_DONG), function(v) which(is.na(k[[an[[v]]]])))
-    .mi_td <- function(v, ...) {
-      hien <- list(...)
-      di <- d0[.mi_hang[[v]], , drop = FALSE]
-      for (i in seq_along(khung_cot)) di[[khung_cot[i]]] <- hien[[i]]
-      for (s in nhanh) {
-        th <- MI_NHANH[[s]](di)
-        di[[s]][is.na(th) | !th] <- NA
-      }
-      kq_v <- so_hoa(.mi_tinh_lai(di)[[v]])
-      if (anyNA(kq_v)) stop("còn ", sum(is.na(kq_v)), " hàng thiếu «", v, "» sau khi tính lại trong vòng gán")
-      kq_v
-    }
-    pp_gan <- stats::setNames(rep("pmmboot", ncol(k)), names(k))
-    for (v in MI_THU_DONG) pp_gan[[an[[v]]]] <- paste0("~I(.mi_td(", encodeString(v, quote = "\""), ", ",
-                                                       paste(names(k), collapse = ", "), "))")
-    can_gan <- setdiff(names(k)[vapply(k, anyNA, TRUE)], an[MI_THU_DONG])
-    thu_tu_gan <- c(unname(an[MI_THU_DONG]), unlist(lapply(can_gan, function(c) {
-      theo <- MI_THU_DONG[vapply(MI_THU_DONG, function(v) c %in% an[MI_NGUON[[v]]], TRUE)]
-      c(c, unname(an[theo]))
-    })))
-    thu_tu_gan <- match(thu_tu_gan, names(k))  # chỉ số: một tên đơn lẻ bị mice hiểu là từ khoá thứ tự («roman»…)
-    # 24/11/2026: "pmmboot" (PMM kiểu 1 tham số bootstrap, k = 10 người cho chọn riêng từng ca — hàm ở khối dùng chung)
-    # thay "pmm" + use.matcher: phân xử bằng độ phủ KTC 95 % qua mô phỏng 500 lần lặp (dự báo rời rạc/liên tục, có/không
-    # cụm) — xem tests/test_mi_pmm_do_phu_20261124.py.
-    imp <- mice::mice(k, m = MI_M, method = pp_gan, predictorMatrix = pred, visitSequence = thu_tu_gan, maxit = 10,
-                      seed = MI_HAT, printFlag = FALSE)
-    # mice tự bỏ biến dự báo hằng/gần trùng nhau (r > 0,99) — mô hình gán khi đó khác SAP và khác Python ⇒ phải nói ra
-    le <- imp$loggedEvents
-    if (!is.null(le) && nrow(le) > 0) {
-      bo_ten <- unique(unlist(strsplit(as.character(le$out), ", ", fixed = TRUE)))
-      bo_ten <- ifelse(bo_ten %in% an, names(an)[match(bo_ten, an)], bo_ten)
-      CANH_BAO <<- c(CANH_BAO, paste0("gán đa trị: mice bỏ biến khỏi mô hình gán (", paste(bo_ten, collapse = ", "),
-                                      ") — hằng hoặc gần trùng biến khác; so với Python có thể lệch"))
-    }
-    bo <- lapply(seq_len(MI_M), function(i) {
+""" + R_GAN_DA_TRI + r"""    bo <- lapply(seq_len(MI_M), function(i) {
       di <- d0
       ci <- mice::complete(imp, i)
       for (c in khung_cot) di[[c]] <- ci[[an[[c]]]]
@@ -1460,6 +1562,29 @@ def nhanh_sang_r(bt: str) -> str:
     return "function(d) (" + " ".join(ra) + ")"
 
 
+def _tham_so_gan_r(*, m: int, hat_giong: int, bien: list, bien_them: list, phan_loai: list, thu_dong: list, nguon: dict,
+                   nhanh: dict, tinh_lai: str, cach_gan: str | None) -> list[str]:
+    """Các dòng tham số mà thân khối gán `R_GAN_DA_TRI` đọc. `bien_them`: biến chỉ vào mô hình GÁN (biến dùng để ghép —
+    23/11/2026; biến phụ trợ SAP §6 — 22/12/2026). `phan_loai`: cột phân loại của mô hình gán ⇒ biến giả (23/12/2026).
+    `cach_gan` (29/12/2026): cách gán đặc tả G6 khai; không khai ⇒ mọi biến gán bằng so khớp trung bình dự đoán."""
+    import bien_phai_sinh as BPS  # noqa: PLC0415
+
+    return [
+        f"MI_M <- {int(m)}L",
+        f"MI_HAT <- {int(hat_giong)}L",
+        f"MI_BIEN_PT <- {vec_r(bien)}",
+        f"MI_BIEN_GHEP <- {vec_r(bien_them)}",
+        f"MI_GAN_PHAN_LOAI <- {vec_r(phan_loai)}",
+        f"MI_CACH_GAN <- {chuoi_r(cach_gan or 'pmm')}",
+        f"MI_THU_DONG <- {vec_r(thu_dong)}",
+        "MI_NGUON <- list(" + ", ".join(f"{chuoi_r(v)} = {vec_r(ds)}" for v, ds in nguon.items()) + ")",
+        "MI_NHANH <- list(" + ", ".join(f"{chuoi_r(c)} = {nhanh_sang_r(bt)}" for c, bt in nhanh.items()) + ")",
+        "MI_DIEU_KIEN <- list(" + ", ".join(f"{chuoi_r(c)} = {vec_r(BPS.cot_cua_nhanh(bt))}"
+                                            for c, bt in nhanh.items()) + ")",
+        f".mi_tinh_lai <- {tinh_lai}",
+    ]
+
+
 def khoi_mi_r(tom: dict, d: Path, csv_p: Path) -> str:
     """Tham số khối gán đa trị R (mục 0 của script) từ lượt Python: Bảng 5 có kết quả ⇒ MI_CO TRUE, cùng biến phân tích,
     cùng m, cùng mô hình; gán theo nhánh ⇒ nhánh dịch sang R + hàm tính lại biến phái sinh (tools/bien_phai_sinh.py).
@@ -1470,7 +1595,7 @@ def khoi_mi_r(tom: dict, d: Path, csv_p: Path) -> str:
            "MI_BIEN_GHEP <- character(0)\nMI_BO_GHEP <- NA_character_\n"
            "MI_THOI_GIAN <- NA_character_\nMI_TIES <- \"efron\"\n"
            "MI_PHAN_LOAI <- character(0)\nMI_THU_DONG <- character(0)\nMI_NGUON <- list()\nMI_NHANH <- list()\n"
-           "MI_GAN_PHAN_LOAI <- character(0)\nMI_DICH <- NULL\n"
+           "MI_GAN_PHAN_LOAI <- character(0)\nMI_DICH <- NULL\nMI_CACH_GAN <- \"pmm\"\n"
            "MI_DIEU_KIEN <- list()\n.mi_tinh_lai <- function(di) di\nMI_KHONG_DUNG_DUOC <- NA_character_\n")
     if not mi.get("results") or mi.get("skipped") or mi.get("error") or mi.get("model") not in _MO_HINH_MI:
         return tat
@@ -1491,33 +1616,81 @@ def khoi_mi_r(tom: dict, d: Path, csv_p: Path) -> str:
     return "\n".join([
         "# Bảng 5 — gán đa trị (sinh từ multiple_imputation của lượt Python)",
         "MI_CO <- TRUE",
-        f"MI_M <- {int(mi.get('n_imputations') or 0)}L",
-        f"MI_HAT <- {HAT_GIONG_MI_R}L",
+        *_tham_so_gan_r(
+            m=mi.get("n_imputations") or 0, hat_giong=HAT_GIONG_MI_R, bien=[b for b in bien if b],
+            bien_them=[*(mi.get("bien_ghep") or []), *(mi.get("bien_phu_tro") or [])],
+            phan_loai=[*phan_loai, *(dt.get("bien_phu_tro_phan_loai") or [])], thu_dong=thu_dong, nguon=nguon,
+            nhanh=nhanh, tinh_lai=tinh_lai, cach_gan=mi.get("cach_gan")),
         f"MI_LOAI <- {chuoi_r(_MO_HINH_MI[mi['model']])}",
         f"MI_MO_HINH <- {chuoi_r(mi['model'])}",
-        f"MI_BIEN_PT <- {vec_r([b for b in bien if b])}",
-        # 23/11/2026: gán đa trị ghép cặp — biến ghép (mô hình gán) + mã bộ ghép (mô hình có điều kiện)
-        # 22/12/2026: biến phụ trợ SAP §6 — cũng chỉ vào mô hình GÁN, không vào mô hình phân tích
-        f"MI_BIEN_GHEP <- {vec_r([*(mi.get('bien_ghep') or []), *(mi.get('bien_phu_tro') or [])])}",
+        # 23/11/2026: gán đa trị ghép cặp — mã bộ ghép của mô hình có điều kiện (biến ghép ở MI_BIEN_GHEP)
         f"MI_BO_GHEP <- {gia_tri_r(mi.get('bo_ghep'))}",
         # 24/12/2026: mô hình Cox — cột thời gian theo dõi và cách xử lý trùng thời điểm của lượt Python
         f"MI_THOI_GIAN <- {gia_tri_r(dt.get('time') if cox else None)}",
         f"MI_TIES <- {chuoi_r(mi.get('trung_thoi_diem') or 'efron')}",
         f"MI_PHAN_LOAI <- {vec_r(phan_loai)}",
-        # 23/12/2026: cột phân loại của mô hình GÁN (hiệp biến phân loại + biến phụ trợ phân loại) ⇒ biến giả
-        f"MI_GAN_PHAN_LOAI <- {vec_r([*phan_loai, *(dt.get('bien_phu_tro_phan_loai') or [])])}",
         "MI_DICH <- " + (f"list(cot = {chuoi_r(dich['cot'])}, luong = {float(dich['luong'])!r}, toi_thieu = "
                          f"{'-Inf' if dich.get('toi_thieu') is None else repr(float(dich['toi_thieu']))})"
                          if dich else "NULL"),
-        f"MI_THU_DONG <- {vec_r(thu_dong)}",
-        "MI_NGUON <- list(" + ", ".join(f"{chuoi_r(v)} = {vec_r(ds)}" for v, ds in nguon.items()) + ")",
-        "MI_NHANH <- list(" + ", ".join(f"{chuoi_r(c)} = {nhanh_sang_r(bt)}" for c, bt in nhanh.items()) + ")",
-        "MI_DIEU_KIEN <- list(" + ", ".join(f"{chuoi_r(c)} = {vec_r(BPS.cot_cua_nhanh(bt))}"
-                                            for c, bt in nhanh.items()) + ")",
-        f".mi_tinh_lai <- {tinh_lai}",
         "MI_KHONG_DUNG_DUOC <- NA_character_",
         "",
     ])
+
+
+_MAU_GAN = r"""# Gán đa trị theo LOẠI BIẾN bằng gói mice — lượt gán CHÍNH của run_stats_analysis.py khi đặc tả G6 khai
+# cach_gan = theo_loai_bien (sinh bởi tools/cau_noi_r.py gan_bang_mice; không sửa tay). Đọc khung biến của mô hình gán
+# (tệp tạm, xoá ngay sau lượt chạy), trả giá trị các ô thiếu của từng bộ; mô hình phân tích và luật Rubin do Python
+# tính.
+# Chạy: Rscript --vanilla <tệp này> <khung biến CSV> <tệp JSON ra>. Cần bác sĩ kiểm chứng.
+.doi_so <- commandArgs(trailingOnly = TRUE)
+for (.g in c("mice", "nnet", "jsonlite")) if (!requireNamespace(.g, quietly = TRUE)) stop("thiếu gói R «", .g, "»")
+CANH_BAO <- character(0)
+@@THAM_SO@@
+MI_LOAI <- ""
+""" + R_HAM_MO_HINH + r"""
+so_hoa <- function(x) suppressWarnings(as.numeric(x))
+d0 <- utils::read.csv(.doi_so[1], colClasses = "numeric", check.names = FALSE)
+""" + R_GAN_DA_TRI + r"""
+if (length(CANH_BAO)) stop(paste(CANH_BAO, collapse = " · "))
+gan <- khung_cot[an[khung_cot] %in% can_gan]
+jsonlite::write_json(list(
+  gan = lapply(stats::setNames(gan, gan), function(c) unname(as.matrix(imp$imp[[an[[c]]]]))),
+  cach = lapply(stats::setNames(gan, gan), function(c) sub("^mice.impute.", "", imp$method[[an[[c]]]])),
+  tang_cuong = lapply(stats::setNames(gan, gan), function(c)
+    get0(an[[c]], envir = .MI_TANG_CUONG, inherits = FALSE, ifnotfound = 0)),
+  phien_ban = lapply(stats::setNames(c("mice", "nnet"), c("mice", "nnet")),
+                     function(g) as.character(utils::packageVersion(g))),
+  r = as.character(getRversion())), .doi_so[2], auto_unbox = TRUE, digits = I(17), null = "null")
+"""
+#: tên hàm gán của mice ⇒ tên cách gán dùng chung (gan_theo_loai_bien)
+_CACH_R = {"pmmboot": GTL.SO_KHOP, "logitboot": GTL.LOGISTIC, "dadanhboot": GTL.DA_DANH}
+
+
+def gan_bang_mice(khung, *, luu: Path | None = None, thoi_han: int = 3600, **tham_so) -> dict:
+    """Chạy lượt gán đa trị CHÍNH bằng gói mice của R trên `khung` (mọi cột số: biến của mô hình gán, cột nguồn và cột
+    điều kiện của biến phái sinh). `tham_so`: xem `_tham_so_gan_r`. Trả {"gan": {cột: ô thiếu × bộ}, "cach",
+    "tang_cuong", "phien_ban", "r"}. Máy không có R, thiếu gói hoặc R báo lỗi ⇒ `KhongDoDuoc` kèm lý do — KHÔNG lùi về
+    gán bằng Python, vì SAP định trước lượt chính là mice. `luu`: ghi script đã chạy (không kèm dữ liệu)."""
+    import nhap_lieu_excel as NLE  # noqa: PLC0415
+
+    try:
+        dong = _tham_so_gan_r(**tham_so)
+    except NLE.LogicKhongHo as e:
+        raise KhongDoDuoc(f"không dịch được nhánh của biến phái sinh sang R: {e}") from e
+    kich = ascii_hoa_chuoi_r(_MAU_GAN.replace("@@THAM_SO@@", "\n".join(dong)))
+    rs = tim_r()
+    with tempfile.TemporaryDirectory(prefix="ebm-gan-da-tri-") as tam:
+        script, csv_p, ra = Path(tam) / "gan.R", Path(tam) / "khung.csv", Path(tam) / "ra.json"
+        script.write_text(kich, encoding="utf-8", newline="\n")
+        khung.to_csv(csv_p, index=False, na_rep="NA", float_format="%.17g", encoding="utf-8")
+        ma, out, err = chay_r(rs, [str(script), csv_p.as_posix(), ra.as_posix()], thu_muc=Path(tam), thoi_han=thoi_han)
+        if ma != 0 or not ra.is_file():
+            raise KhongDoDuoc(f"R (mice) không gán được: {(err or out).strip()[-400:] or f'mã {ma}'}")
+        kq = json.loads(ra.read_text(encoding="utf-8"))
+    kq["cach"] = {c: _CACH_R[v] for c, v in kq["cach"].items()}
+    if luu:
+        luu.write_text(kich, encoding="utf-8", newline="\n")
+    return kq
 
 
 def sinh_script_r(
@@ -3207,14 +3380,43 @@ def _mi(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
         else:
             ra.append(_khong_so(f"{ten_mh}, {do} — toàn bộ", f"R không có {do} trên các bộ gán (script R cũ — sinh "
                                                              "lại)"))
+    if mi.get("cach_gan") == GTL.THEO_LOAI_BIEN:
+        ra += (mi.get("kiem_cheo_gan") or {}).get("dong") or [
+            _khong_so(f"Phần gán ({mi.get('model')}) — toàn mô hình", "lượt G6 không có phần Python gán lại")]
     return ra
+
+
+def so_gan_lai(mi: dict, lai: dict) -> dict:
+    """Kiểm chéo PHẦN GÁN (29/12/2026): `mi` là lượt chính (gán bằng mice), `lai` là lượt Python gán lại cùng cách gán
+    với cùng mô hình phân tích ⇒ mỗi hệ số một dòng, dung sai theo sai số Monte Carlo như khi so Bảng 5 với R."""
+    m = int(mi["n_imputations"])
+    ten = f"Phần gán ({mi['model']}, m = {m}): Python gán lại"
+    if lai.get("error"):
+        return {"dong": [_khong_so(f"{ten} — toàn mô hình", lai["error"])]}
+    if m < MI_M_TOI_THIEU:
+        return {"dong": [_khong_so(f"{ten} — toàn mô hình", f"m = {m} < {MI_M_TOI_THIEU}: sai số Monte Carlo không "
+                                                            "chặn được")]}
+    rr = {"n": mi.get("n_total"), "suy_luan": _suy_luan_mi(mi)}
+    dong = []
+    for khoa, them in (("results", ""), ("tho", ", mô hình thô")):
+        if mi.get(khoa) or lai.get(khoa):
+            chinh = {x["variable"]: {"uoc_luong": next((x[k] for k in MI_LAM_TRON if k in x), None),
+                                     "ci": x.get("CI_95"), "p": x.get("p"), "b": x["b"], "se": x.get("se"),
+                                     "mcse": x["mcse"]}
+                     for x in mi.get(khoa) or [] if x.get("b") is not None}
+            dong += _mi_he_so(ten + them, mi, lai.get(khoa) or [], rr, chinh, m, m)
+    return {"dong": dong}
+
+
+def _suy_luan_mi(mi: dict) -> str:
+    return "t(G-1)" if mi.get("cluster") and mi.get("model") != "cox_mi" else "z"  # Cox: z như coxph(cluster = )
 
 
 def _mi_he_so(ten_mh: str, mi: dict, ds_py: list, rr: dict, he_so_r: dict | None, m_py: int, m_r: int) -> list[dict]:
     """Các dòng đối chiếu của MỘT bộ hệ số gộp (mô hình hiệu chỉnh hoặc PR thô từng biến) theo sai số Monte Carlo."""
     import math  # noqa: PLC0415
 
-    suy_py = "t(G-1)" if mi.get("cluster") and mi.get("model") != "cox_mi" else "z"  # Cox: z như coxph(cluster = )
+    suy_py = _suy_luan_mi(mi)
     ra, da_dung = [], set()
     mu = mi.get("model") != "linear_mi"
     for x in ds_py:
@@ -3659,8 +3861,16 @@ if (bt %in% c("thuong", "yeu_to", "gop_muc")) {
     pm <- mice::make.predictorMatrix(dd[, cot_gan, drop = FALSE])
     phuong_phap <- stats::setNames(ifelse(colSums(is.na(dd[, cot_gan, drop = FALSE])) > 0, "pmmboot", ""), cot_gan)
     phuong_phap[CH$outcome] <- ""
-    gan <- mice::mice(dd[, cot_gan, drop = FALSE], m = CH$mi, method = phuong_phap, predictorMatrix = pm,
-                      seed = CH$hat_giong, printFlag = FALSE)
+    if (identical(CH$cach_gan, "theo_loai_bien")) {  # 29/12/2026: SAP §6 định cách gán theo loại biến, như Bảng 5
+      thieu <- names(phuong_phap)[phuong_phap != ""]
+      phuong_phap[thieu] <- .mi_cach(dd[thieu])
+      gan <- mice::mice(dd[, cot_gan, drop = FALSE], m = CH$mi, method = phuong_phap, predictorMatrix = pm, maxit = 10,
+                        seed = CH$hat_giong, printFlag = FALSE, eps = 0, remove.collinear = FALSE,
+                        remove.constant = FALSE)
+    } else {
+      gan <- mice::mice(dd[, cot_gan, drop = FALSE], m = CH$mi, method = phuong_phap, predictorMatrix = pm,
+                        seed = CH$hat_giong, printFlag = FALSE)
+    }
     q <- list(); u <- list()
     for (i in seq_len(CH$mi)) {
       di <- mice::complete(gan, i)
@@ -3682,6 +3892,14 @@ if (bt %in% c("thuong", "yeu_to", "gop_muc")) {
                   cach = paste("mice pmmboot (PMM tham số bootstrap, 10 người cho) cho biến nền/phơi nhiễm có thiếu,",
                                "kết cục làm biến dự báo không gán; biến phân loại vào mô hình gán bằng biến giả;",
                                "mỗi bộ: clm + sandwich theo cụm; gộp Rubin, bậc tự do min(Rubin, G−1)"))
+    if (identical(CH$cach_gan, "theo_loai_bien")) {
+      ten_cach <- c(pmmboot = "so_khop", logitboot = "logistic", dadanhboot = "da_danh")  # như gan_theo_loai_bien.py
+      kq$mi$cach_gan_tung_bien <- as.list(stats::setNames(unname(ten_cach[phuong_phap[thieu]]), thieu))
+      kq$mi$tang_cuong <- as.list(.MI_TANG_CUONG)
+      kq$mi$cach <- sub("mice pmmboot (PMM tham số bootstrap, 10 người cho)", paste0(
+        "mice theo loại biến, tham số bootstrap (biến hai mức: hồi quy logistic; biến định danh từ ba mức: hồi quy ",
+        "logistic đa danh; còn lại: so khớp trung bình dự đoán, 10 người cho)"), kq$mi$cach, fixed = TRUE)
+    }
   }
 } else if (bt == "anh_huong") {
   m0 <- clm_cum(dm, CH$outcome, bien, pl, CH$cum)

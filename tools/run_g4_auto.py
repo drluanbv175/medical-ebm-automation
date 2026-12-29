@@ -494,7 +494,7 @@ def _dong_muc_2(design_code, ket_cuc_chinh_da_chot=None):
 
 # 16/11/2026 (giả lập biến thể khó «kinh tế y tế»): đề tài có cấu phần đánh giá kinh tế (gate_params.G1.
 # economic_evaluation) mà SAP KHÔNG có mục nào cho nó ⇒ ICER/bootstrap/CEAC chạy ở G6 không truy nguyên được về kế hoạch
-# đã khoá (CHEERS 2022 mục 6 «health economic analysis plan»). Mục §16 nối SAU §12/§15, chỉ sinh khi G1 khai; ô vắng là
+# đã khoá (CHEERS 2022 mục 4 «health economic analysis plan»). Mục §16 nối SAU §12/§15, chỉ sinh khi G1 khai; ô vắng là
 # [CẦN …] của người — approve_gate chặn ký khi §16 còn ô trống.
 KINH_TE_O = (
     ("loai_phan_tich", "Loại phân tích", "CEA/CUA/CBA — tác động ngân sách (BIA) theo ISPOR BIA GPP II, không theo CHEERS"),
@@ -1149,7 +1149,7 @@ def generate(study, topic, design_code, design_primary, reporting_std,
         "- **Độc lập với nhà tài trợ/nghiên cứu viên:** [CẦN — xác nhận độc lập + khai xung đột "
         "lợi ích]  ",
         "- **Điều lệ (charter):** [CẦN — trích dẫn/đính kèm, hoặc ghi rõ chưa lập và vì sao]  ",
-        "- Nếu KHÔNG cần DMC/DSMB: [CẦN — giải thích lý do được chấp nhận theo SPIRIT 2025, vd "
+        "- Nếu KHÔNG cần DMC/DSMB: [CẦN — giải thích vì sao không cần (SPIRIT 2025 mục 28a), vd "
         "can thiệp nguy cơ thấp/thời gian ngắn]  ",
         "",
         "### §15 TỔN HẠI; NGỪNG/ĐỔI CAN THIỆP VÀ TUÂN THỦ (SPIRIT 2025 mục 17, 15b, 15c)",

@@ -1,0 +1,221 @@
+{
+ "ghi_chu": "29/12/2026 — ba chỗ máy chấm sai: ô đòi nguồn ghi «chưa có nguồn» tính là đã điền (G3, G4); số người phân bổ không thể xảy ra với khối hoán vị đã khai; câu phủ định đúng quyết định bị báo trái.",
+ "dot_bien": [
+  {
+   "ma": "OKT-G3-KHAI-THIEU",
+   "chot": "[ô chỉ khai thiếu] G3 nhận «chưa có nguồn» là đã điền",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "        return _co_chu(value) and PC.co_noi_dung_that(value) and not PC.chi_khai_thieu(value)\n",
+   "moi": "        return _co_chu(value) and PC.co_noi_dung_that(value)\n",
+   "test": "tests/test_o_nguon_chi_khai_thieu_20261229.py"
+  },
+  {
+   "ma": "OKT-G4-KHAI-THIEU",
+   "chot": "[ô chỉ khai thiếu] G4 nhận «chưa có thông tin» là biện minh",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "PC.co_noi_dung_that(text)\n                and not PC.chi_khai_thieu(text))",
+   "moi": "PC.co_noi_dung_that(text))",
+   "test": "tests/test_o_nguon_chi_khai_thieu_20261229.py"
+  },
+  {
+   "ma": "OKT-MOI-MENH-DE",
+   "chot": "[ô chỉ khai thiếu] MỘT mệnh đề khai thiếu là đủ (bắt oan câu trả lời có chữ «chưa»)",
+   "tep": "tools/placeholder_contract.py",
+   "cu": "return bool(menh_de) and all(any(bt.match(m)",
+   "moi": "return bool(menh_de) and any(any(bt.match(m)",
+   "test": "tests/test_o_nguon_chi_khai_thieu_20261229.py"
+  },
+  {
+   "ma": "OKT-NOI-TRA-LOI",
+   "chot": "[ô chỉ khai thiếu] bỏ xét chữ nối sang câu trả lời",
+   "tep": "tools/placeholder_contract.py",
+   "cu": " and not noi.search(m) for m in menh_de)",
+   "moi": " for m in menh_de)",
+   "test": "tests/test_o_nguon_chi_khai_thieu_20261229.py"
+  },
+  {
+   "ma": "OKT-MA-NGUON",
+   "chot": "[ô chỉ khai thiếu] có PMID, DOI vẫn coi là khai thiếu",
+   "tep": "tools/placeholder_contract.py",
+   "cu": "    if not s or _CO_NGUON_THAT.search(s):\n        return False\n    khuon, noi",
+   "moi": "    if not s:\n        return False\n    khuon, noi",
+   "test": "tests/test_o_nguon_chi_khai_thieu_20261229.py"
+  },
+  {
+   "ma": "OKT-KHONG-DAU",
+   "chot": "[ô chỉ khai thiếu] bỏ bản gõ không dấu",
+   "tep": "tools/placeholder_contract.py",
+   "cu": "((_MENH_DE_THIEU_KD, _NOI_KD, _TACH_KD) if s.isascii() else\n                        (_MENH_DE_THIEU, _NOI_SANG_TRA_LOI, _TACH_MENH_DE))",
+   "moi": "(_MENH_DE_THIEU, _NOI_SANG_TRA_LOI, _TACH_MENH_DE)",
+   "test": "tests/test_o_nguon_chi_khai_thieu_20261229.py"
+  },
+  {
+   "ma": "OKT-SO-GIA-THUYET",
+   "chot": "[ô chỉ khai thiếu] bản ghim giả thuyết «chưa chốt» bị bỏ qua phép so",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "    if _co_chu(ghim_gt):\n",
+   "moi": "    if _present(ghim_gt):\n",
+   "test": "tests/test_o_nguon_chi_khai_thieu_20261229.py"
+  },
+  {
+   "ma": "OKT-SO-THAM-SO",
+   "chot": "[ô chỉ khai thiếu] bản ghim tham số «chưa rõ» bị bỏ qua phép so",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "        if not _co_chu(ghim) or khoa_cp not in checkpoint:\n",
+   "moi": "        if not _present(ghim) or khoa_cp not in checkpoint:\n",
+   "test": "tests/test_o_nguon_chi_khai_thieu_20261229.py"
+  },
+  {
+   "ma": "OKT-SO-KET-CUC",
+   "chot": "[ô chỉ khai thiếu] kết cục chính G1 «chưa chốt» bị bỏ qua phép so",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "    elif _co_chu(primary_outcome) and str(powered_for)",
+   "moi": "    elif _present(primary_outcome) and str(powered_for)",
+   "test": "tests/test_o_nguon_chi_khai_thieu_20261229.py"
+  },
+  {
+   "ma": "PBK-CHI-RCT",
+   "chot": "[phân bổ theo khối] áp trục cho nghiên cứu không ngẫu nhiên hoá",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "    if (_thiet_ke_dang_dung(out_dir, meta) != \"rct\" or BTTK.ngau_nhien_theo_cum(meta)\n",
+   "moi": "    if (BTTK.ngau_nhien_theo_cum(meta)\n",
+   "test": "tests/test_phan_bo_theo_khoi_20261229.py"
+  },
+  {
+   "ma": "PBK-CUM",
+   "chot": "[phân bổ theo khối] áp trục cho thử nghiệm ngẫu nhiên theo cụm",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "    if (_thiet_ke_dang_dung(out_dir, meta) != \"rct\" or BTTK.ngau_nhien_theo_cum(meta)\n",
+   "moi": "    if (_thiet_ke_dang_dung(out_dir, meta) != \"rct\"\n",
+   "test": "tests/test_phan_bo_theo_khoi_20261229.py"
+  },
+  {
+   "ma": "PBK-LECH",
+   "chot": "[phân bổ theo khối] số không thể xảy ra vẫn báo khớp",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "    if lech <= tran + 1e-9:\n",
+   "moi": "    if True:\n",
+   "test": "tests/test_phan_bo_theo_khoi_20261229.py"
+  },
+  {
+   "ma": "PBK-CHUA-RO-TANG",
+   "chot": "[phân bổ theo khối] không rõ số tầng mà kết luận lệch",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "    if kh[\"tang\"] is None:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_phan_bo_theo_khoi_20261229.py"
+  },
+  {
+   "ma": "PBK-CHUA-RO-TY-LE",
+   "chot": "[phân bổ theo khối] không ghi tỷ lệ mà kết luận lệch",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "    if kh[\"ty_le\"] is None:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_phan_bo_theo_khoi_20261229.py"
+  },
+  {
+   "ma": "PBK-KHOI-KHONG-CHIA",
+   "chot": "[phân bổ theo khối] cỡ khối không chia được theo tỷ lệ",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "    if hong:\n        return _ket(ma, ten, nguon, MUC_LECH_MEM, f\"khối",
+   "moi": "    if False:\n        return _ket(ma, ten, nguon, MUC_LECH_MEM, f\"khối",
+   "test": "tests/test_phan_bo_theo_khoi_20261229.py"
+  },
+  {
+   "ma": "PBK-TANG",
+   "chot": "[phân bổ theo khối] bỏ số tầng khỏi độ lệch lớn nhất",
+   "tep": "tools/khung_de_tai.py",
+   "cu": "    return lech, so_tang * co_khoi / sum(ty_le)\n",
+   "moi": "    return lech, co_khoi / sum(ty_le)\n",
+   "test": "tests/test_phan_bo_theo_khoi_20261229.py"
+  },
+  {
+   "ma": "PBK-TY-LE",
+   "chot": "[phân bổ theo khối] không quy về một phần của tỷ lệ",
+   "tep": "tools/khung_de_tai.py",
+   "cu": "    return lech, so_tang * co_khoi / sum(ty_le)\n",
+   "moi": "    return lech, so_tang * co_khoi / 2\n",
+   "test": "tests/test_phan_bo_theo_khoi_20261229.py"
+  },
+  {
+   "ma": "PBK-THU-TU-NHOM",
+   "chot": "[phân bổ theo khối] thứ tự nhóm trong lời khai khác thứ tự nhánh của sổ",
+   "tep": "tools/khung_de_tai.py",
+   "cu": "               for hv in set(itertools.permutations(ty_le)))\n",
+   "moi": "               for hv in [tuple(ty_le)])\n",
+   "test": "tests/test_phan_bo_theo_khoi_20261229.py"
+  },
+  {
+   "ma": "PBK-KHONG-PHAN-TANG",
+   "chot": "[phân bổ theo khối] «không phân tầng» bị đọc thành có phân tầng",
+   "tep": "tools/khung_de_tai.py",
+   "cu": "    phan_tang = [m for m in _RE_PHAN_TANG.finditer(s) if not m[\"khong\"]]\n",
+   "moi": "    phan_tang = list(_RE_PHAN_TANG.finditer(s))\n",
+   "test": "tests/test_phan_bo_theo_khoi_20261229.py"
+  },
+  {
+   "ma": "PBK-BO-SINH",
+   "chot": "[phân bổ theo khối] bộ sinh số liệu giả lại tung đồng xu dù khai khối",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "            if ds_khoi:\n                r[pn] = ds_khoi[i]\n",
+   "moi": "            if False:\n                r[pn] = ds_khoi[i]\n",
+   "test": "tests/test_phan_bo_theo_khoi_20261229.py"
+  },
+  {
+   "ma": "PBK-NOI-GOI",
+   "chot": "[phân bổ theo khối] lượt trọn vòng không truyền lời khai G1 cho bộ sinh",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "                                khai_phan_bo=_gp(self._meta(), \"G1\").get(\"randomisation\"))\n",
+   "moi": "                                khai_phan_bo=None)\n",
+   "test": "tests/test_phan_bo_theo_khoi_20261229.py"
+  },
+  {
+   "ma": "PBK-BO-SINH-REDCAP",
+   "chot": "[phân bổ theo khối] bộ sinh theo từ điển quên phần khối còn dở",
+   "tep": "tools/sinh_du_lieu_redcap.py",
+   "cu": "        ds = cum.setdefault((\"khoi\", ten), [])",
+   "moi": "        ds = []",
+   "test": "tests/test_phan_bo_theo_khoi_20261229.py"
+  },
+  {
+   "ma": "PBK-HINH-MAU",
+   "chot": "[phân bổ theo khối] hình mẫu số liệu chân thực trôi khỏi lời khai G1",
+   "tep": "tools/gia_lap_chan_thuc.py",
+   "cu": "    \"nhom\": {\"khoi\": [4, 6], ",
+   "moi": "    \"nhom\": {\"khoi\": [4, 6, 20], ",
+   "test": "tests/test_phan_bo_theo_khoi_20261229.py"
+  },
+  {
+   "ma": "CPD-TRUOC",
+   "chot": "[câu phủ định] «không có nhà thống kê độc lập với chủ nhiệm» lại bị báo trái",
+   "tep": "tools/lan_quyet_dinh.py",
+   "cu": "    return bool(PHU_DINH_TRUOC.search(truoc)) and not VAN_DOI_SAU.search(sau)\n",
+   "moi": "    return False\n",
+   "test": "tests/test_cau_phu_dinh_quyet_dinh_20261229.py"
+  },
+  {
+   "ma": "CPD-SAU",
+   "chot": "[câu phủ định] câu phủ định mà vế sau vẫn đòi có thì được tha",
+   "tep": "tools/lan_quyet_dinh.py",
+   "cu": "    return bool(PHU_DINH_TRUOC.search(truoc)) and not VAN_DOI_SAU.search(sau)\n",
+   "moi": "    return bool(PHU_DINH_TRUOC.search(truoc))\n",
+   "test": "tests/test_cau_phu_dinh_quyet_dinh_20261229.py"
+  },
+  {
+   "ma": "CPD-CUNG-CAU",
+   "chot": "[câu phủ định] phủ định của câu trước tha cả câu trái đứng sau",
+   "tep": "tools/lan_quyet_dinh.py",
+   "cu": "    truoc = re.split(r\"[.;|\\n]\", sach[max(0, dau - 80): dau])[-1]\n",
+   "moi": "    truoc = sach[max(0, dau - 80): dau]\n",
+   "test": "tests/test_cau_phu_dinh_quyet_dinh_20261229.py"
+  },
+  {
+   "ma": "CPD-LONG-NHAU",
+   "chot": "[câu phủ định] cụm trong nằm lồng cụm ngoài đã bị phủ định vẫn báo",
+   "tep": "tools/lan_quyet_dinh.py",
+   "cu": "                if any(a <= m.start() < b for a, b in vung + phu_dinh):\n",
+   "moi": "                if any(a <= m.start() < b for a, b in vung):\n",
+   "test": "tests/test_cau_phu_dinh_quyet_dinh_20261229.py"
+  }
+ ]
+}

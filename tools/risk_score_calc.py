@@ -640,8 +640,8 @@ def _muc_0_n(name: str, v: int, n: int) -> int:
 
 def fib4(age: float, ast: float, alt: float, platelets: float, context: str = "masld") -> Dict:
     """FIB-4 = (Tuổi × AST) / (Tiểu cầu × √ALT). AST/ALT U/L; tiểu cầu 10^9/L.
-    context="masld" (AASLD 2023, chăm sóc ban đầu): <1,3 nguy cơ thấp; ≥1,3 đánh giá bước 2 (đàn hồi gan/ELF);
-    người >65 tuổi dùng ngưỡng >2,0; >2,67 nhiều khả năng xơ hoá tiến triển.
+    context="masld" (AASLD 2023, EASL 2024, chăm sóc ban đầu): <1,3 nguy cơ thấp; ≥1,3 đánh giá bước 2 (đàn hồi
+    gan/ELF); người >65 tuổi: <2,0 thấp, ≥2,0 bước 2; >2,67 nhiều khả năng xơ hoá tiến triển.
     context="hcv" (Sterling 2006): <1,45 / >3,25.
     Nguồn: Sterling RK, Hepatology 2006 (PMID 16729309); AASLD MASLD 2023."""
     a = _so_trong_mien("age", age, 0, 130)
@@ -652,12 +652,12 @@ def fib4(age: float, ast: float, alt: float, platelets: float, context: str = "m
     ghi_chu = []
     if context == "masld":
         nguong_thap = 2.0 if a > 65 else 1.3
-        thap = (val <= 2.0) if a > 65 else (val < 1.3)
+        thap = val < nguong_thap
         if val > 2.67:
             category = "nhiều khả năng xơ hoá tiến triển (>2,67) — đánh giá bước 2/chuyên khoa"
         elif thap:
             them = " cho người >65 tuổi" if a > 65 else ""
-            category = f"nguy cơ THẤP xơ hoá tiến triển (ngưỡng {nguong_thap:g}{them})"
+            category = f"nguy cơ THẤP xơ hoá tiến triển (dưới {nguong_thap:g}{them})"
         else:
             category = "cần đánh giá bước 2 (đàn hồi gan/ELF)"
     elif context == "hcv":
@@ -673,26 +673,33 @@ def fib4(age: float, ast: float, alt: float, platelets: float, context: str = "m
         ghi_chu.append("Kém chính xác ở <35 và >65 tuổi (giới hạn ghi trong sổ).")
     return {"score": val, "category": category, "context": context,
             "components": {"age": a, "ast": ast_, "alt": alt_, "platelets": plt}, "notes": ghi_chu,
-            "source": "Sterling RK et al. Hepatology. 2006;43:1317-1325 (PMID 16729309); AASLD MASLD 2023."}
+            "source": "Sterling RK et al. Hepatology. 2006;43:1317-1325 (PMID 16729309); AASLD MASLD 2023; "
+                      "EASL–EASD–EASO 2024 (PMID 38851997)."}
 
 
 def apri(ast: float, ast_uln: float, platelets: float) -> Dict:
-    """APRI = [(AST / ULN_AST) × 100] / Tiểu cầu (10^9/L). WHO: >0,5 gợi ý xơ hoá đáng kể; >1,0 gợi ý xơ gan.
+    """APRI = [(AST / ULN_AST) × 100] / Tiểu cầu (10^9/L). >0,5 gợi ý xơ hoá đáng kể; ≥1,0 gợi ý xơ gan (Quyết định
+    2855/QĐ-BYT 2024, viêm gan C, thẻ EVID-2026-5317; WHO 2024 cho viêm gan B viết «trên 1,0», chỉ khác ở đúng 1,0).
     ULN là của CHÍNH phòng xét nghiệm — không có giá trị mặc định. Nguồn: Wai CT, Hepatology 2003 (PMID 12883497)."""
     ast_ = _so_trong_mien("ast", ast, 0, 20000, lo_mo=True)
     uln = _so_trong_mien("ast_uln", ast_uln, 0, 500, lo_mo=True)
     plt = _so_trong_mien("platelets", platelets, 0, 3000, lo_mo=True)
     val = round((ast_ / uln) * 100 / plt, 2)
-    if val > 1.0:
-        category = "gợi ý xơ gan (>1,0 — WHO; cân nhắc theo bối cảnh)"
+    ghi_chu = ["Độ chính xác trung bình; phối hợp FIB-4/đàn hồi gan khi có."]
+    if val >= 1.0:
+        category = "gợi ý xơ gan (≥1,0 — cân nhắc theo bối cảnh)"
+        if val == 1.0:
+            ghi_chu.append("Đúng 1,0: Bộ Y tế 2024 (viêm gan C) tính là xơ gan, WHO 2024 (viêm gan B) chỉ tính khi "
+                           "trên 1,0. Xác nhận bằng đàn hồi gan.")
     elif val > 0.5:
         category = "gợi ý xơ hoá đáng kể (>0,5 — WHO)"
     else:
         category = "không vượt ngưỡng WHO (≤0,5)"
     return {"score": val, "category": category,
             "components": {"ast": ast_, "ast_uln": uln, "platelets": plt},
-            "notes": ["Độ chính xác trung bình; phối hợp FIB-4/đàn hồi gan khi có."],
-            "source": "Wai CT et al. Hepatology. 2003;38:518-526 (PMID 12883497)."}
+            "notes": ghi_chu,
+            "source": "Wai CT et al. Hepatology. 2003;38:518-526 (PMID 12883497); Quyết định 2855/QĐ-BYT ngày "
+                      "25/09/2024; WHO 2024 (PMID 38614110)."}
 
 
 def anion_gap(na: float, cl: float, hco3: float, albumin_g_l: float | None = None) -> Dict:
@@ -837,57 +844,82 @@ def timi_ua_nstemi(age_ge_65: int, ge_3_cad_risk_factors: int, known_cad_ge_50: 
 
 def gold_abe(moderate_exacerbations_12m: int, hospitalized_exacerbations_12m: int,
              mmrc: int | None = None, cat: int | None = None) -> Dict:
-    """GOLD ABE (2023+, sổ ghi GOLD 2025): E = ≥2 đợt cấp vừa HOẶC ≥1 đợt nhập viện (bất kể triệu chứng);
-    còn lại A (mMRC 0–1 / CAT <10) hoặc B (mMRC ≥2 / CAT ≥10). Cần ít nhất một trong mMRC/CAT. Hai thước đo cho
-    hai nhóm KHÁC NHAU ⇒ KHÔNG tự chọn (trả nhóm None, ghi lệch) — bác sĩ quyết. Chỉ cho bệnh nhân COPD đã xác định
-    bằng hô hấp ký; phục vụ điều trị KHỞI ĐẦU. Nguồn: GOLD Report 2025."""
+    """Nhóm A, B, E theo GOLD Report 2027 v1.1 (Hình 2.14, 3.8) và thẻ đã duyệt EVID-2026-0080, EVID-2026-0081.
+    E = từ MỘT đợt cấp trung bình hoặc nặng trong 12 tháng, bất kể triệu chứng (GOLD 2026 hạ ngưỡng, bản 2027 giữ).
+    Không có đợt nào: A khi mMRC 0–1 và CAAT <10; B khi mMRC ≥2 hoặc CAAT ≥10. Cần ít nhất một trong hai thang.
+    Đợt trung bình = phải dùng corticoid toàn thân hoặc kháng sinh; đợt nặng = phải cấp cứu hoặc nhập viện
+    (`hospitalized_exacerbations_12m` đếm MỌI đợt nặng). `cat` là điểm CAT, GOLD 2027 gọi là CAAT. Hai thang lệch
+    nhau ⇒ xếp B vì thẻ ghi «hoặc», kèm ghi chú để bác sĩ xem lại. Chỉ cho COPD đã xác định bằng hô hấp ký, chọn thuốc
+    KHỞI ĐẦU ở người chưa dùng thuốc duy trì."""
     mod = _muc_0_n("moderate_exacerbations_12m", moderate_exacerbations_12m, 50)
-    hosp = _muc_0_n("hospitalized_exacerbations_12m", hospitalized_exacerbations_12m, 50)
+    nang = _muc_0_n("hospitalized_exacerbations_12m", hospitalized_exacerbations_12m, 50)
     if mmrc is None and cat is None:
-        raise RiskScoreError("Cần mMRC hoặc CAT để phân nhóm A/B.")
-    trieu_chung = {}
+        raise RiskScoreError("Cần mMRC hoặc CAAT (tên cũ: CAT) để phân nhóm A/B.")
+    nhieu_trieu_chung = []
     if mmrc is not None:
-        trieu_chung["mmrc_nhieu"] = _muc_0_n("mmrc", mmrc, 4) >= 2
+        nhieu_trieu_chung.append(_muc_0_n("mmrc", mmrc, 4) >= 2)
     if cat is not None:
-        trieu_chung["cat_nhieu"] = _muc_0_n("cat", cat, 40) >= 10
+        nhieu_trieu_chung.append(_muc_0_n("cat", cat, 40) >= 10)
     ghi_chu = []
-    if mod >= 2 or hosp >= 1:
+    if mod >= 1 or nang >= 1:
         nhom = "E"
-    elif len(set(trieu_chung.values())) > 1:
-        nhom = None
-        ghi_chu.append("mMRC và CAT cho hai nhóm khác nhau (A vs B) — công cụ không tự chọn; bác sĩ quyết.")
     else:
-        nhom = "B" if next(iter(trieu_chung.values())) else "A"
-    dieu_tri = {"A": "1 thuốc giãn phế quản", "B": "LABA+LAMA",
-                "E": "LABA+LAMA; có thể bắt đầu bộ ba LABA+LAMA+ICS ngay nếu eosinophil ≥300 (GOLD 2025)"}
-    return {"group": nhom, "category": (f"nhóm {nhom} — khởi đầu: {dieu_tri[nhom]}" if nhom else "chưa phân được A/B"),
-            "components": {"moderate_exacerbations_12m": mod, "hospitalized_exacerbations_12m": hosp,
+        nhom = "B" if any(nhieu_trieu_chung) else "A"
+        if any(nhieu_trieu_chung) and not all(nhieu_trieu_chung):
+            ghi_chu.append("mMRC và CAAT: hai thang lệch nhau. Xếp B vì một thang đạt ngưỡng là đủ "
+                           "(thẻ EVID-2026-0080); bác sĩ hỏi lại triệu chứng.")
+    dieu_tri = {"A": "một LAMA (không có thì thuốc giãn phế quản tác dụng ngắn)", "B": "LABA+LAMA",
+                "E": "LABA+LAMA; cân nhắc bộ ba LABA+LAMA+ICS ngay khi bạch cầu ái toan ≥300/µL"}
+    ghi_chu += [
+        "Đợt trung bình: phải dùng corticoid toàn thân hoặc kháng sinh. Đợt nặng: phải cấp cứu hoặc nhập viện. "
+        "Đếm cả đợt đã điều trị ở nơi khác.",
+        "Chỉ cho COPD đã xác định bằng hô hấp ký và chưa dùng thuốc duy trì; "
+        "người đang điều trị thì theo lưu đồ theo dõi.",
+        "Không dùng LABA+ICS cho COPD đơn thuần; COPD kèm hen thì bắt buộc có corticoid hít.",
+    ]
+    return {"group": nhom, "category": f"nhóm {nhom} — khởi đầu: {dieu_tri[nhom]}",
+            "components": {"moderate_exacerbations_12m": mod, "hospitalized_exacerbations_12m": nang,
                            "mmrc": mmrc, "cat": cat},
-            "notes": ghi_chu + ["Chỉ cho COPD đã xác định bằng hô hấp ký; phân nhóm khởi đầu, không thay theo dõi."],
-            "source": "GOLD Report 2025 (ABE)."}
+            "notes": ghi_chu,
+            "source": "GOLD Report 2027 v1.1 (20/11/2026), Hình 2.14 và 3.8; thẻ EVID-2026-0080, EVID-2026-0081."}
 
 
 def kdigo_stage(egfr: float, acr_mg_g: float | None = None) -> Dict:
     """Phân giai đoạn KDIGO từ eGFR ĐÃ CÓ (mL/phút/1,73m²) và albumin niệu ACR (mg/g) — KHÔNG tính eGFR (sổ dặn dùng
     công cụ đã thẩm định cho phương trình CKD-EPI 2021). G1 ≥90 · G2 60–89 · G3a 45–59 · G3b 30–44 · G4 15–29 · G5 <15;
-    A1 <30 · A2 30–300 · A3 >300. G3b–G5 hoặc A3 ⇒ cân nhắc chuyên khoa thận + rà liều thuốc theo eGFR.
-    Ô màu nguy cơ (heat map) KHÔNG trả — sổ chưa ghi bảng ô. Nguồn: Inker LA, NEJM 2021 (PMID 34554658); KDIGO 2024."""
+    A1 <30 · A2 30–300 · A3 >300. Nhắc CHUYỂN chuyên khoa thận khi eGFR <30 hoặc ACR >700; ACR ≥300 thì chuyển khi
+    kèm đái máu; G3b thì rà liều thuốc và tính nguy cơ suy thận 5 năm (KDIGO 2024 điểm thực hành 5.1.1, Hình 48; thẻ
+    EVID-2026-5513). Phương trình nguy cơ chỉ nhắc khi eGFR <60: dựng cho G3–G5, có thể không đúng ở G1–G2 (điểm thực
+    hành 2.2.4); eGFR ≥60 mà ACR ≥300 thì điều trị, đo lại ba lần mỗi năm (Hình 13). Ô màu nguy cơ (heat map) KHÔNG
+    trả — sổ chưa ghi bảng ô. Nguồn: Inker LA, NEJM 2021 (PMID 34554658); KDIGO 2024 (PMID 38490803)."""
     e = _so_trong_mien("egfr", egfr, 0, 250)
     g = ("G1" if e >= 90 else "G2" if e >= 60 else "G3a" if e >= 45 else "G3b" if e >= 30
          else "G4" if e >= 15 else "G5")
-    a = None
+    a, canh_bao = None, []
+    if e < 30:
+        canh_bao.append("eGFR dưới 30: CHUYỂN chuyên khoa thận; rà hiệu chỉnh liều thuốc theo eGFR.")
+    elif g == "G3b":
+        canh_bao.append("G3b: rà hiệu chỉnh liều thuốc theo eGFR; tính nguy cơ suy thận 5 năm, trên 3–5% thì chuyển.")
     if acr_mg_g is not None:
         acr = _so_trong_mien("acr_mg_g", acr_mg_g, 0, 50000)
         a = "A1" if acr < 30 else "A2" if acr <= 300 else "A3"
-    canh_bao = []
-    if g in ("G3b", "G4", "G5") or a == "A3":
-        canh_bao.append("G3b–G5 hoặc A3: chuyển/nhắc chuyên khoa thận tùy bối cảnh; "
-                        "rà hiệu chỉnh liều thuốc theo eGFR.")
+        if acr > 700:
+            canh_bao.append("ACR trên 700 mg/g: CHUYỂN chuyên khoa thận.")
+        elif acr >= 300 and e >= 30:   # dưới 30 đã chuyển rồi, không nói thêm điều kiện
+            canh_bao.append("ACR từ 300 mg/g: chuyển khi kèm đái máu kéo dài; không kèm thì "
+                            + ("tính nguy cơ suy thận 5 năm, trên 3–5% thì chuyển." if e < 60 else
+                               "điều trị và đo lại eGFR, ACR ba lần mỗi năm. Phương trình nguy cơ suy thận chỉ dùng "
+                               "khi eGFR dưới 60."))
     return {"g_stage": g, "a_stage": a, "category": f"{g}{' ' + a if a else ''}", "alerts": canh_bao,
             "components": {"egfr": e, "acr_mg_g": acr_mg_g},
             "notes": ["eGFR phải lấy từ công cụ/phòng xét nghiệm đã thẩm định (CKD-EPI 2021); "
-                      "ô màu nguy cơ tra bảng KDIGO 2024."],
-            "source": "Inker LA et al. N Engl J Med. 2021;385:1737-1749 (PMID 34554658); KDIGO 2024 CKD."}
+                      "ô màu nguy cơ tra bảng KDIGO 2024.",
+                      "Máy không tính được, bác sĩ tự xét thêm tiêu chí chuyển: eGFR giảm kéo dài trên 20% (trên 30% "
+                      "sau khi bắt đầu thuốc tác động huyết động thận), nguy cơ suy thận 5 năm trên 3–5% (phương trình "
+                      "chỉ dùng khi eGFR dưới 60), đái máu kéo dài, albumin niệu tăng gấp đôi, kali bất thường kéo "
+                      "dài, huyết áp không hạ dù từ 4 thuốc, nghi bệnh di truyền hoặc không rõ nguyên nhân."],
+            "source": "Inker LA et al. N Engl J Med. 2021;385:1737-1749 (PMID 34554658); KDIGO 2024 CKD "
+                      "(PMID 38490803), điểm thực hành 5.1.1, 2.2.4 và Hình 13, 48; thẻ EVID-2026-5513."}
 
 
 # ── Sổ bao phủ: MỌI thang verified phải nằm ở ĐÚNG MỘT trong hai bảng dưới (test chốt) ─────────────
@@ -906,7 +938,7 @@ KHONG_CO_BO_TINH: Dict[str, str] = {
                 "phân giai đoạn G/A từ eGFR có sẵn: kdigo-stage"),
     "kdigo_grid": "sổ chưa ghi bảng ô màu G×A; phân giai đoạn G/A: kdigo-stage",
     "meld_na": "sổ dặn dùng công cụ chính thức (MELD-Na/MELD 3.0), không nhập hệ số tay",
-    "ascvd_pce": "hệ số hồi quy đa biến — dùng máy tính chính thức",
+    "ascvd_pce": "hệ số hồi quy đa biến — dùng máy tính PREVENT chính thức của AHA (PCE là bản cũ)",
     "score2": "hệ số hồi quy đa biến tái chuẩn hoá theo vùng — dùng máy tính chính thức",
     "score2_diabetes": "hệ số hồi quy đa biến — dùng máy tính chính thức",
     "news2": "sổ chưa ghi bảng điểm từng thông số (RCP 2017) — dùng biểu đồ NEWS2 chính thức",
@@ -1110,10 +1142,13 @@ def main() -> int:
     ti.add_argument("--json", action="store_true")
 
     ga = sub.add_parser("gold-abe")
-    ga.add_argument("--moderate-exacerbations-12m", type=int, required=True, dest="moderate_exacerbations_12m")
-    ga.add_argument("--hospitalized-exacerbations-12m", type=int, required=True, dest="hospitalized_exacerbations_12m")
-    ga.add_argument("--mmrc", type=int, default=None)
-    ga.add_argument("--cat", type=int, default=None)
+    ga.add_argument("--moderate-exacerbations-12m", type=int, required=True, dest="moderate_exacerbations_12m",
+                    help="số đợt TRUNG BÌNH 12 tháng qua: phải dùng corticoid toàn thân hoặc kháng sinh")
+    ga.add_argument("--hospitalized-exacerbations-12m", "--severe-exacerbations-12m", type=int, required=True,
+                    dest="hospitalized_exacerbations_12m",
+                    help="số đợt NẶNG 12 tháng qua: phải cấp cứu hoặc nhập viện")
+    ga.add_argument("--mmrc", type=int, default=None, help="mMRC 0–4")
+    ga.add_argument("--cat", "--caat", type=int, default=None, help="CAAT (tên cũ: CAT) 0–40")
     ga.add_argument("--json", action="store_true")
 
     ks = sub.add_parser("kdigo-stage")

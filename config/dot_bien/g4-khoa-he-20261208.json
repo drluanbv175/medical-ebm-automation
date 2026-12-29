@@ -1109,7 +1109,7 @@
    "ma": "G4M-PRESENT-CAN",
    "chot": "[khoá hệ G4] _present: ô «[CẦN…]» không tính là đã điền",
    "tep": "tools/g4_quality_gate.py",
-   "cu": "        return \"[CẦN\" not in text.upper() and \"[CAN\" not in text.upper()",
+   "cu": "        return (\"[CẦN\" not in text.upper() and \"[CAN\" not in text.upper() and PC.co_noi_dung_that(text)\n                and not PC.chi_khai_thieu(text))",
    "moi": "        return True",
    "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
   },

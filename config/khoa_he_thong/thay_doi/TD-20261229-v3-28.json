@@ -1,0 +1,29 @@
+{
+ "ma": "TD-20261229-v3-28",
+ "phien_ban": 3,
+ "luc": "2026-12-29T01:51:50Z",
+ "ly_do": "Ba đột biến cũ của cổng G3, G4 (KTA-G3-GIA-TRI, KTA-G4-GIA-TRI, G3M-PRESENT-NHAN) mất tác dụng sau khi hai cổng hỏi thêm hợp đồng ô trống chung. Thêm bài kiểm cho đúng phần luật riêng của từng cổng còn giữ; chỉ đổi bài kiểm, không đổi mã chấm, không bớt đột biến nào",
+ "tep": [
+  "tests/test_ky_tu_an_20261227.py",
+  "tests/test_g3_khoa_he_dot_bien_20261208.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "87351de946325b5da406b0651ee3772750de7ad3"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "0418874da3fb26a68dc53be45f4032883a34b429"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "9fc4eea7c2772debcfebc81588b74243acbe1957"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

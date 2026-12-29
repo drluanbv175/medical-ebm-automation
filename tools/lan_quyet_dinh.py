@@ -52,6 +52,16 @@ SCHEMA = "quyet_dinh_moi_de_tai/v1"
 TEP_SO = REPO / "config" / "quyet_dinh_moi_de_tai.json"
 CUA_SO = 120  # ký tự mỗi phía quanh câu khớp để xét mẫu miễn
 TRICH = re.compile(r"«[^«»]{0,600}»|“[^“”]{0,600}”")
+#: Phủ định đứng NGAY TRƯỚC cụm khớp («không có nhà thống kê độc lập với chủ nhiệm»): câu nói đúng điều đã quyết. Không
+#: nới cửa sổ miễn vì ±120 ký tự với tới câu bên cạnh. «Chưa có …» vẫn báo: còn chờ một người thì chưa theo quyết định.
+PHU_DINH_TRUOC = re.compile(
+    r"\b(?:không|chẳng)\s+(?:còn\s+|hề\s+)?"
+    r"(?:(?:có|cần(?:\s+(?:có|tới|đến))?|(?:bắt\s+buộc\s+)?phải\s+có|đòi(?:\s+hỏi)?|yêu\s+cầu|thuê|mời|nhờ|bố\s+trí|"
+    r"dùng|sử\s+dụng|nhập\s+vào|lưu\s+(?:vào|trên)|đưa\s+vào)\s+)?"
+    r"(?:(?:một|thêm|riêng|người|ai|vị|làm)\s+){0,3}$", re.I)
+#: Phủ định mà vế sau vẫn đòi («không có … thì chưa khoá được», «không có … nên phải mời thêm») là câu TRÁI quyết định.
+VAN_DOI_SAU = re.compile(r"\bthì\b|\b(?:phải|cần|sẽ|nên)\s+(?:\w+\s+){0,2}(?:mời|thuê|nhờ|tìm|bổ\s+sung|bố\s+trí|có)\b",
+                         re.I)
 NGAY_TEN = re.compile(r"(?<!\d)(20\d{2})(\d{2})(\d{2})(?!\d)")
 DAT, KHONG_DAT, CHUA_DO = "DAT", "KHONG_DAT", "CHUA_DO"
 MA_THOAT = {DAT: 0, KHONG_DAT: 1, CHUA_DO: 2}
@@ -97,15 +107,25 @@ def bo_trich(van: str) -> str:
     return TRICH.sub(lambda m: " " * len(m.group(0)), van or "")
 
 
+def la_cau_phu_dinh(sach: str, dau: int, cuoi: int) -> bool:
+    """True khi cụm [dau, cuoi) bị phủ định ngay trước nó và phần còn lại của câu không quay sang đòi có."""
+    truoc = re.split(r"[.;|\n]", sach[max(0, dau - 80): dau])[-1]
+    sau = re.split(r"[.;|\n]", sach[cuoi: cuoi + CUA_SO])[0]
+    return bool(PHU_DINH_TRUOC.search(truoc)) and not VAN_DOI_SAU.search(sau)
+
+
 def quet_van(van: str, so: Sequence[Dict[str, Any]]) -> List[Tuple[str, str]]:
     """[(mã quyết định, đoạn câu trái)] — mỗi đoạn trái một lần dù nhiều mẫu cùng khớp."""
     sach = bo_trich(van)
     ra: List[Tuple[str, str]] = []
     for qd in so:
         vung: List[Tuple[int, int]] = []
+        # «không nhập liệu vào REDCap» khớp hai mẫu lồng nhau: cụm ngoài bị phủ định thì cụm trong cũng vậy
+        phu_dinh = [(m.start(), m.end()) for mau in qd["trai"] for m in mau.finditer(sach)
+                    if la_cau_phu_dinh(sach, m.start(), m.end())]
         for mau in qd["trai"]:
             for m in mau.finditer(sach):
-                if any(a <= m.start() < b for a, b in vung):
+                if any(a <= m.start() < b for a, b in vung + phu_dinh):
                     continue
                 cua = sach[max(0, m.start() - CUA_SO): m.end() + CUA_SO]
                 if any(x.search(cua) for x in qd["mien"]):

@@ -2445,11 +2445,12 @@ def han_che_suy_rong(n: "Nguon") -> List[str]:
         # 11/12/2026 (YC-06): mức áp dụng theo đúng khung chấm của biến thể — gộp mạng lưới chấm bằng CINeMA
         # (PRISMA-NMA; Nikolakopoulou 2020, PMID 32243458), tổng quan phạm vi không chấm mức chắc chắn (PRISMA-ScR bỏ
         # mục đó)
-        ap = {"network_meta_analysis": "độ tin cậy của chứng cứ theo CINeMA cho từng so sánh quyết định mức độ áp dụng "
-                                       "vào thực hành",
+        ap = {"network_meta_analysis": "độ tin cậy của chứng cứ theo CINeMA cho từng so sánh là một căn cứ khi cân "
+                                       "nhắc áp dụng vào thực hành, cùng với cân bằng lợi ích và tác hại",
               "scoping_review": "tổng quan phạm vi mô tả chứng cứ đang có và khoảng trống, không đánh giá hiệu quả nên "
                                 "không dùng làm căn cứ áp dụng một can thiệp"}.get(
-            ma_bien_the(n), "mức chắc chắn của bằng chứng theo GRADE quyết định mức độ áp dụng vào thực hành")
+            ma_bien_the(n), "mức chắc chắn của bằng chứng theo GRADE là một căn cứ khi cân nhắc áp dụng vào thực "
+                             "hành, cùng với cân bằng lợi ích và tác hại")
         ra.append(f"- Phạm vi suy rộng: kết luận áp dụng cho quần thể của các nghiên cứu được gộp ({pop or CHAM}); "
                   f"{ap}.")
     elif n.thiet_ke == "qualitative":
@@ -3364,13 +3365,14 @@ def _muc_nguy_co(x: Any) -> str:
 
 def _lo_trinh(x: Any) -> str:
     s = str(x or "").upper()
-    if "RÚT GỌN" in s and "FULL" in s:
+    # 29/12/2026: rút gọn chỉ cho nguy cơ tối thiểu (Thông tư 43 Điều 16 khoản 6) ⇒ «EXPEDITED hoặc FULL» in cả hai ngả
+    if ("RÚT GỌN" in s or "EXPEDITED" in s) and "FULL" in s:
         return ("Đề nghị xét duyệt theo quy trình rút gọn; nếu Hội đồng không chấp nhận, đề cương được xét tại phiên "
                 "họp toàn Hội đồng.")
     if "RÚT GỌN" in s or "EXPEDITED" in s:  # 17/11/2026: «EXPEDITED REVIEW» từng in nguyên tiếng Anh
         return "Đề nghị xét duyệt theo quy trình rút gọn."
     if "MIỄN" in s or "EXEMPT" in s:
-        return "Đề nghị Hội đồng xem xét miễn xét duyệt."
+        return "Đề nghị Hội đồng quyết định đề tài có phải xét duyệt hay không."
     if "FULL" in s or "TOÀN HỘI ĐỒNG" in s:
         return "Xét duyệt tại phiên họp toàn Hội đồng."
     return _cau(x)

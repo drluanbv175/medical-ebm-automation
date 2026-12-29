@@ -141,7 +141,7 @@ def _song_con(md: Mapping[str, Any], hang: Dict[str, Any], rng: random.Random,
 
 
 def _gia_tri(r: Mapping[str, str], spec: Mapping[str, Any], rng: random.Random, i: int, hang: Dict[str, Any],
-             cum: Optional[Dict[Tuple[str, str], float]] = None) -> Any:
+             cum: Optional[Dict[Tuple[str, str], Any]] = None) -> Any:
     ten, kieu, kiem = r[COT_TEN], r[COT_KIEU], str(r.get(COT_KIEM) or "")
     lo_s, hi_s = str(r.get(COT_MIN) or "").strip(), str(r.get(COT_MAX) or "").strip()
     cum = {} if cum is None else cum
@@ -197,6 +197,14 @@ def _gia_tri(r: Mapping[str, str], spec: Mapping[str, Any], rng: random.Random, 
         raise KhongSinhDuoc(f"{ten}: không nhánh nào của theo_dieu_kien đúng — thêm nhánh cuối với điều kiện rỗng")
     if "co_dinh" in spec:
         return spec["co_dinh"].format(i=i + 1) if isinstance(spec["co_dinh"], str) else spec["co_dinh"]
+    if "khoi" in spec:  # 29/12/2026: ngẫu nhiên hoá theo KHỐI HOÁN VỊ — danh sách chỉ cấp cho người được mở câu này
+        ds = cum.setdefault(("khoi", ten), [])  # danh sách còn dở đi qua các hàng, hết khối mới sinh khối kế
+        if not ds:
+            ty_le = {ma: int(k) for ma, k in spec["phan_bo"].items()}
+            lan = rng.choice(list(spec["khoi"])) // sum(ty_le.values())
+            ds += [int(ma) for ma, k in ty_le.items() for _ in range(k * lan)]
+            rng.shuffle(ds)
+        return ds.pop()
     if "phan_bo" in spec:  # phân bố rời rạc khai sẵn — cho cả câu chọn lẫn số đếm (vd số lần xét nghiệm)
         cac, w = zip(*spec["phan_bo"].items())
         return int(rng.choices(cac, weights=w)[0])
@@ -243,7 +251,7 @@ def sinh(tu_dien: Sequence[Mapping[str, str]], n: int, hinh_mau: Optional[Mappin
     rng = random.Random(seed)
     ra: List[Dict[str, Any]] = []
     dat = 0
-    cum: Dict[Tuple[str, str], float] = {}
+    cum: Dict[Tuple[str, str], Any] = {}
     for i in range(int(n)):
         if dung_khi and dat >= int(dung_khi[1]):
             break

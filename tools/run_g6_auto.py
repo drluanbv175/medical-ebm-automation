@@ -1124,7 +1124,7 @@ _METHOD_HINT_BY_DESIGN = {
     # phân LẪN thứ bậc (SAP khai proportional odds → 03_analysis.R là chuẩn).
     "cross_sectional": "hồi quy logistic đa biến (OR) — kết cục THỨ BẬC thì "
                        "proportional odds (cOR), xem 03_analysis.R",
-    "diagnostic": "ROC/AUC + decision curve analysis (STARD)",
+    "diagnostic": "ROC/AUC, độ nhạy và độ đặc hiệu kèm KTC 95% (báo cáo theo STARD 2015)",
     "prediction": "mô hình tiên lượng (TRIPOD+AI) — KHÔNG phải Cox đơn biến",
     "sr_ma": "tổng hợp bằng chứng (PRISMA) trên bảng STUDY-LEVEL, không phải participant-level",
     "qualitative": "mã hóa chủ đề (COREQ/SRQR) — KHÔNG có mô hình thống kê suy diễn",
@@ -2303,8 +2303,33 @@ def _safe_cell(value):
     return value
 
 
+def p_bang_phan_loai(bang):
+    """(p, tên phép kiểm) của bảng chéo hai biến phân loại. Quy tắc khai trước, không nhìn kết quả: bảng 2×2 có ô mà tần
+    số KỲ VỌNG dưới 5 thì dùng phép chính xác Fisher; còn lại dùng χ² (bảng 2×2 có hiệu chỉnh liên tục Yates). Cùng quy
+    tắc với run_stats_analysis."""
+    _, p, _, ky_vong = stats.chi2_contingency(bang)
+    if bang.shape == (2, 2) and (ky_vong < 5).any():
+        return stats.fisher_exact(bang)[1], "Fisher"
+    return p, "χ² Yates" if bang.shape == (2, 2) else "χ²"
+
+
+def sap_dinh_kiem_nen():
+    """Kế hoạch phân tích đã khoá có định kiểm định đặc điểm nền không (khung Bảng 1 ở mục 11 có cột p). Không định thì
+    Bảng 1 chỉ mô tả, cùng luật với run_stats_analysis."""
+    import sys as _sys
+    _goc = str(Path(__file__).resolve().parents[3] / "tools")
+    if _goc not in _sys.path:
+        _sys.path.insert(0, _goc)
+    import run_stats_analysis as _RSA
+    return _RSA.sap_dinh_kiem_nen("__STUDY__")
+
+
+KHONG_KIEM = "không kiểm định (SAP không định)"
+
+
 def make_table1(df, exposure, covariates):
     print("\n📊 Tạo Table 1...")
+    kiem_nen = sap_dinh_kiem_nen()
     grp0 = df[df[exposure] == 0]
     grp1 = df[df[exposure] == 1]
     n0, n1 = len(grp0), len(grp1)
@@ -2326,16 +2351,15 @@ def make_table1(df, exposure, covariates):
             s0 = f"{int(g0c.sum())} ({100*g0c.sum()/n0c if n0c else 0:.1f}%)"
             s1 = f"{int(g1c.sum())} ({100*g1c.sum()/n1c if n1c else 0:.1f}%)"
             try:
-                _, p, _, _ = stats.chi2_contingency(pd.crosstab(df[col], df[exposure]))
-                pstr = fmt_pval(p)
+                p, ten = p_bang_phan_loai(pd.crosstab(df[col], df[exposure])) if kiem_nen else (None, "")
+                pstr = f"{fmt_pval(p)} ({ten})" if kiem_nen else KHONG_KIEM
             except Exception:
                 pstr = "n/a"
         else:
             s0 = f"{g0c.mean():.1f} ± {g0c.std():.1f}"
             s1 = f"{g1c.mean():.1f} ± {g1c.std():.1f}"
             try:
-                _, p = stats.ttest_ind(g0c, g1c, equal_var=False)
-                pstr = fmt_pval(p)
+                pstr = f"{fmt_pval(stats.ttest_ind(g0c, g1c, equal_var=False)[1])} (t Welch)" if kiem_nen else KHONG_KIEM
             except Exception:
                 pstr = "n/a"
         rows.append({"Biến": _safe_cell(col),
@@ -2822,8 +2846,33 @@ def _safe_cell(value):
     return value
 
 
+def p_bang_phan_loai(bang):
+    """(p, tên phép kiểm) của bảng chéo hai biến phân loại. Quy tắc khai trước, không nhìn kết quả: bảng 2×2 có ô mà tần
+    số KỲ VỌNG dưới 5 thì dùng phép chính xác Fisher; còn lại dùng χ² (bảng 2×2 có hiệu chỉnh liên tục Yates). Cùng quy
+    tắc với run_stats_analysis."""
+    _, p, _, ky_vong = stats.chi2_contingency(bang)
+    if bang.shape == (2, 2) and (ky_vong < 5).any():
+        return stats.fisher_exact(bang)[1], "Fisher"
+    return p, "χ² Yates" if bang.shape == (2, 2) else "χ²"
+
+
+def sap_dinh_kiem_nen():
+    """Kế hoạch phân tích đã khoá có định kiểm định đặc điểm nền không (khung Bảng 1 ở mục 11 có cột p). Không định thì
+    Bảng 1 chỉ mô tả, cùng luật với run_stats_analysis."""
+    import sys as _sys
+    _goc = str(Path(__file__).resolve().parents[3] / "tools")
+    if _goc not in _sys.path:
+        _sys.path.insert(0, _goc)
+    import run_stats_analysis as _RSA
+    return _RSA.sap_dinh_kiem_nen("__STUDY__")
+
+
+KHONG_KIEM = "không kiểm định (SAP không định)"
+
+
 def make_table1(df, outcome, covariates):
     print("\n📊 Tạo Bảng 1 (nhóm ca so với nhóm chứng)...")
+    kiem_nen = sap_dinh_kiem_nen()
     grp0 = df[df[outcome] == 0]
     grp1 = df[df[outcome] == 1]
     n0, n1 = len(grp0), len(grp1)
@@ -2845,16 +2894,15 @@ def make_table1(df, outcome, covariates):
             s0 = f"{int(g0c.sum())} ({100*g0c.sum()/n0c if n0c else 0:.1f}%)"
             s1 = f"{int(g1c.sum())} ({100*g1c.sum()/n1c if n1c else 0:.1f}%)"
             try:
-                _, p, _, _ = stats.chi2_contingency(pd.crosstab(df[col], df[outcome]))
-                pstr = fmt_pval(p)
+                p, ten = p_bang_phan_loai(pd.crosstab(df[col], df[outcome])) if kiem_nen else (None, "")
+                pstr = f"{fmt_pval(p)} ({ten})" if kiem_nen else KHONG_KIEM
             except Exception:
                 pstr = "n/a"
         else:
             s0 = f"{g0c.mean():.1f} ± {g0c.std():.1f}"
             s1 = f"{g1c.mean():.1f} ± {g1c.std():.1f}"
             try:
-                _, p = stats.ttest_ind(g0c, g1c, equal_var=False)
-                pstr = fmt_pval(p)
+                pstr = f"{fmt_pval(stats.ttest_ind(g0c, g1c, equal_var=False)[1])} (t Welch)" if kiem_nen else KHONG_KIEM
             except Exception:
                 pstr = "n/a"
         rows.append({"Biến": _safe_cell(col),
@@ -4182,7 +4230,7 @@ _SCRIPT03_INFO = {
     "case_control":    ("Hồi quy logistic KHÔNG điều kiện (glm binomial) + MI (m=20)", "stats, mice"),
     "diagnostic":      ("ROC/AUC + Se-Sp (Youden) + CI bootstrap + Calibration", "pROC"),
     "sr_ma":           ("Random/fixed-effects meta-analysis (forest/funnel/Egger)", "meta"),
-    "prediction":      ("Mô hình đa biến + shrinkage + internal validation + DCA (TRIPOD+AI)",
+    "prediction":      ("Mô hình đa biến + shrinkage + internal validation + DCA (báo cáo theo TRIPOD+AI)",
                         "rms, glmnet, dcurves"),
     "qualitative":     ("Mã hóa chủ đề (thematic analysis) — KHÔNG mô hình thống kê suy diễn",
                         "N/A (QDA thủ công/NVivo/ATLAS.ti)"),
@@ -4983,7 +5031,7 @@ def generate_artifact(study, topic, design_code, reporting_std,
         # trước đây rơi vào .get() fallback "[CẦN XÁC ĐỊNH THEO SAP]".
         "prediction":      "Phát triển mô hình (hồi quy logistic/Cox hoặc ML) + "
                            "internal validation (bootstrap) + discrimination "
-                           "(C-statistic/AUC) + calibration (slope/intercept) + DCA (TRIPOD+AI)",
+                           "(C-statistic/AUC) + calibration (slope/intercept) + DCA (báo cáo theo TRIPOD+AI)",
         # THÊM 2026-07-23 (vòng lặp kiểm tra-hoàn thiện vòng 11): "qualitative"
         # trước đây rơi vào .get() fallback "[CẦN XÁC ĐỊNH THEO SAP]" dù
         # _SCRIPT03_INFO["qualitative"] (dòng ~2339) đã có nhãn đúng sẵn — dùng
@@ -7871,7 +7919,9 @@ source(here::here("scripts", "00_setup.R"))
 # ng <- c(...)  # đúng dải «Dải ngưỡng quyết định (DCA)» của SAP §4 — không chọn dải theo phân bố nguy cơ
 # dcurves::dca({outcome} ~ pred, data = df, thresholds = ng) |> plot()
 
-# 6) KIỂM ĐỊNH NGOẠI (external validation) — BẮT BUỘC theo TRIPOD+AI M7,
+# 6) KIỂM ĐỊNH NGOẠI (external validation): sổ tay mô hình tiên lượng của hệ
+#    (mục M7) đòi bước này. TRIPOD+AI chỉ quy định cách BÁO CÁO, không quy định
+#    cách phát triển hay đánh giá mô hình (PMID 38626948).
 #    KHÔNG được thay thế bằng bootstrap internal validation ở mục 3. Cần một
 #    quần thể ĐỘC LẬP (khác thời gian/địa điểm thu thập) — [CẦN BÁC SĨ/THỐNG
 #    KÊ VIÊN CUNG CẤP df_external; pipeline này KHÔNG tự có quần thể thứ hai]:

@@ -1,0 +1,46 @@
+{
+ "ma": "TD-20261228-v3-17",
+ "phien_ban": 3,
+ "luc": "2026-12-28T22:44:14Z",
+ "ly_do": "Thẻ chứng cứ bác sĩ đã duyệt ghi điểm cắt mới mà bộ tính thang điểm và sổ thang điểm còn giữ điểm cắt cũ: COPD nhóm E, PREVENT, chuyển khám thận, FIB-4, APRI. Sửa bộ tính và sổ cho khớp thẻ; run_g5_auto.py chỉ đổi lời gợi ý của biến nhóm COPD. Đây là thang điểm lâm sàng, không đổi tiêu chí cổng nào. PR để nháp, chỉ gộp khi bác sĩ duyệt nội dung",
+ "tep": [
+  "tools/risk_score_calc.py",
+  "app/clinical_scores/verified.py",
+  "app/clinical_scores/catalog.py",
+  "tools/run_g5_auto.py",
+  "tests/test_risk_score_calc_verified_20261121.py",
+  "tests/test_clinical_scores_updates.py",
+  "tests/test_thang_diem_khop_the_20261229.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "7e3ff357b8889da70623247f80a0d165776a3d3b"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "1e27dda4dddca9a6c270fb4839c0ed2ef84ca2fc"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "0154ee536f7841fe0d7a1332ac1c548495a8fa09"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "aa44336f57b9097a7721dfaed488a23d3eba385c"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "887da042a25d1cf7b9e638815176f9f540408bf2"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "965bca4ec9ff52f9ff808d008e5fa5e9e5c10457"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

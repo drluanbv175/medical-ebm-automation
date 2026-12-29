@@ -1423,12 +1423,36 @@ def _sinh_gop_mang_luoi(spec: Mapping[str, Any]) -> List[Dict[str, Any]]:
     return rows
 
 
+def _danh_sach_khoi(n: int, khai: Any, seed: int) -> List[int]:
+    """Danh sách phân bổ hai nhóm (1 can thiệp, 0 chứng) đúng cách ngẫu nhiên hoá mà G1 đã khai: khối hoán vị, cỡ khối
+    rút trong các cỡ đã ghi, chia đúng tỷ lệ. [] khi lời khai không nói khối, thiếu cỡ khối, hoặc không phải hai nhóm.
+    Bộ số ngẫu nhiên RIÊNG (seed + 47): không xê dịch số của các biến khác."""
+    import khung_de_tai as KDT  # noqa: PLC0415
+
+    kh = KDT.khoi_hoan_vi(khai)
+    ty_le = (kh or {}).get("ty_le") or (1, 1)
+    co = [c for c in (kh or {}).get("co") or [] if c % sum(ty_le) == 0]
+    if not co or len(ty_le) != 2:
+        return []
+    rng, ds = random.Random(seed + 47), []  # type: Tuple[random.Random, List[int]]
+    while len(ds) < n:
+        lan = rng.choice(co) // sum(ty_le)
+        khoi = [1] * (ty_le[0] * lan) + [0] * (ty_le[1] * lan)
+        rng.shuffle(khoi)
+        ds += khoi
+    return ds[:n]
+
+
 def sinh_du_lieu(thiet_ke: str, bien_so: Mapping[str, Any], g3: Mapping[str, Any], n: int,
                  seed: int = 20261115, bien_the: Optional[Mapping[str, Any]] = None,
-                 ky: Tuple[date, date] = (date(2027, 3, 1), date(2027, 12, 26))) -> List[Dict[str, Any]]:
+                 ky: Tuple[date, date] = (date(2027, 3, 1), date(2027, 12, 26)),
+                 khai_phan_bo: Any = None) -> List[Dict[str, Any]]:
     """Dữ liệu MÔ PHỎNG theo bộ biến + giả định G3 (đúng hướng hiệu ứng đã khai). Không dùng lâm sàng. `ky`: (ngày bắt
-    đầu, ngày muộn nhất) của cột ngày — đổi kỳ không đổi số ngẫu nhiên đã rút, tức không đổi số liệu nào khác."""
+    đầu, ngày muộn nhất) của cột ngày — đổi kỳ không đổi số ngẫu nhiên đã rút, tức không đổi số liệu nào khác.
+    `khai_phan_bo`: lời khai ngẫu nhiên hoá ở G1. 29/12/2026: đề cương giả khai khối 4 tới 6 mà bộ sinh tung đồng xu
+    từng người, nên hồ sơ có 100 so với 118 người, điều không thể xảy ra với khối đã khai."""
     rng = random.Random(seed)
+    ds_khoi = _danh_sach_khoi(int(n), khai_phan_bo, seed) if thiet_ke == "rct" else []
     ma_tran = bien_so["ma_tran"]
     vai = {d[3]: d[2] for d in ma_tran}
     kc = next((d[3] for d in ma_tran if d[2] == "ket_cuc_chinh"), None)
@@ -1523,6 +1547,8 @@ def sinh_du_lieu(thiet_ke: str, bien_so: Mapping[str, Any], g3: Mapping[str, Any
         # kết cục theo đúng giả định G3
         if thiet_ke in ("rct", "cohort") and kc and pn:
             r[pn] = _bern(rng, 0.5 if thiet_ke == "rct" else 0.35)
+            if ds_khoi:
+                r[pn] = ds_khoi[i]
             r[kc] = _bern(rng, p0 * (eff if r[pn] else 1.0))
         elif thiet_ke == "case_control" and kc and pn:
             r[kc] = 1 if i % 3 == 0 else 0
@@ -2465,7 +2491,8 @@ class TronVong:
         else:
             hang = sinh_du_lieu(self.thiet_ke, self.kb["bien_so"], _gp(self._meta(), "G3"), n,
                                 bien_the=self.kb.get("bien_the"),
-                                ky=(self.lich["tu"], self.lich["tuyen_den"]))
+                                ky=(self.lich["tu"], self.lich["tuyen_den"]),
+                                khai_phan_bo=_gp(self._meta(), "G1").get("randomisation"))
         self._khai_thoi_gian_thu_thap(hang)
         nl = self.repo.parent / "nhap_lieu"
         nl.mkdir(parents=True, exist_ok=True)

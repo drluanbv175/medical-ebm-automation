@@ -1,0 +1,41 @@
+{
+ "ma": "TD-20261228-v3-26",
+ "phien_ban": 3,
+ "luc": "2026-12-28T23:59:09Z",
+ "ly_do": "Đối chiếu mọi câu quy định trong mẫu G0 tới G9 với văn bản gốc: 37 câu lệch đã sửa, gồm hạng miễn xét duyệt không có trong Thông tư 43/2024/TT-BYT, PRISMA 2020 gán cho đề cương, số cuộc phỏng vấn đạt bão hoà không nguồn, 90 MME của CDC đã bỏ từ 2022, số mục CONSORT giai thừa và CHEERS ghi sai, thẩm định mô hình bằng PROBAST cũ. Đề cương nộp Hội đồng để Hội đồng quyết việc có phải xét duyệt hay không. Không đổi tiêu chí cổng",
+ "tep": [
+  "tools/run_g4_auto.py",
+  "tools/run_g5_auto.py",
+  "tools/run_g1_auto.py",
+  "tools/run_g2_auto.py",
+  "tools/run_g3_auto.py",
+  "tools/run_g6_auto.py",
+  "tools/run_g7_auto.py",
+  "tools/run_g8_auto.py",
+  "tools/run_g9_auto.py",
+  "tools/sinh_de_cuong_nop_hoi_dong.py",
+  "tests/test_bien_the_giai_thua_20261217.py",
+  "tests/test_trich_dan_ban_nop_20261226.py",
+  "tests/test_g10_hoan_thien_20261005.py",
+  "tests/fixtures/gia_lap_a12/a12_theo_pmid.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "183745e71f5c8b0014be4e6000f051c5d315d2c7"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "2aa429cdd91c4f2b2eba03c5545dbe38b8ccbc25"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "6410cd776bf6cba8a611544f2a6dc85ac874c9ec"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

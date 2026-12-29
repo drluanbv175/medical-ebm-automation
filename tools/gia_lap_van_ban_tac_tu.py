@@ -21,7 +21,9 @@ theo thang 18/11/2026) thì bỏ; tiêu đề chạm MỌI khối khái niệm �
 interventions», «non-invasive tests») nên không xếp lạc đề chỉ vì tiêu đề, tối thiểu «gián tiếp». Thông báo biên tập
 (đính chính, rút bài, quan ngại — «Erratum for…», «Correction to…») không phải nghiên cứu ⇒ luôn «không liên quan»
 kèm lý do, dù tiêu đề chạm đủ khối (24/11/2026: đề tài đối chứng công khai từng dẫn một «Erratum for Chee et al.» như
-bằng chứng ở bảng tổng quan). Đó là cách
+bằng chứng ở bảng tổng quan). Nghiên cứu trên động vật cũng vậy; và chữ viết tắt đứng liền trước dãy số của một mã thuốc
+(«SMS 201-995», tên cũ của octreotide) không phải khái niệm trùng chữ (29/12/2026: bài octreotide trên chuột từng được
+xếp «trực tiếp» cho câu hỏi về tin nhắn SMS nhắc uống thuốc). Đó là cách
 giả lập tạo dữ kiện có cấu trúc để đo dây chuyền — KHÔNG phải sàng lọc có giá trị khoa học; đề tài thật vẫn do agent
 `tong-quan-y-van` đọc từng bài.
 
@@ -268,8 +270,27 @@ def khoi_khai_niem(truy_van: str) -> List[List[str]]:
     return ra
 
 
+#: dãy số của mã thuốc thử nghiệm đứng liền sau chữ viết tắt: «sms 201-995», «bms-986-165»
+_DUOI_MA_THUOC = r"(?![\s-]?\d{3,4}-\d{2,4}\b)"
+
+
 def _cham(tieu_de: str, tn: str) -> bool:
-    return re.search(r"(?<![a-z0-9])" + re.escape(tn), tieu_de) is not None
+    return re.search(r"(?<![a-z0-9])" + re.escape(tn) + _DUOI_MA_THUOC, tieu_de) is not None
+
+
+_LOAI_VAT = (r"(?:rats?|mice|mouse|rodents?|rabbits?|guinea pigs?|pigs?|piglets?|swine|dogs?|cats?|hamsters?|gerbils?|"
+             r"sheep|goats?|cattle|calves|horses?|chickens?|zebrafish|monkeys?|macaques?|baboons?)")
+_TREN_DONG_VAT = re.compile(rf"\bin\b[^.;?]{{0,90}}\b{_LOAI_VAT}\b|\b{_LOAI_VAT} models?\b|"
+                            r"\banimal (?:model|stud|experiment)", re.I)
+_CO_NGUOI = re.compile(r"\b(?:patients?|humans?|man|men|women|adults?|children|adolescents?|infants?|elderly|subjects|"
+                       r"volunteers|people|persons?|participants?|owners?|outpatients?)\b", re.I)
+LY_DO_DONG_VAT = "Nghiên cứu trên động vật, không phải trên người — không dùng làm bằng chứng cho câu hỏi lâm sàng."
+
+
+def tren_dong_vat(tieu_de: str) -> bool:
+    """True khi tiêu đề nói nghiên cứu làm trên động vật và không nhắc tới người nào."""
+    td = str(tieu_de or "")
+    return bool(_TREN_DONG_VAT.search(td)) and not _CO_NGUOI.search(td)
 
 
 #: thông báo biên tập ở đầu tiêu đề — không phải bằng chứng (PubMed: Published Erratum, Retraction of Publication,
@@ -281,9 +302,10 @@ LY_DO_THONG_BAO = ("Thông báo biên tập (đính chính/rút bài/quan ngại
 
 
 def xep_lien_quan(tieu_de: str, khoi: Sequence[Sequence[str]]) -> Tuple[str, List[int]]:
-    """(mức liên quan, chỉ số các khối KHÔNG chạm). Luật ở docstring mô-đun; thông báo biên tập ⇒ «khong»."""
+    """(mức liên quan, chỉ số các khối KHÔNG chạm). Luật ở docstring mô-đun; thông báo biên tập, nghiên cứu trên động
+    vật ⇒ «khong»."""
     td = str(tieu_de or "").lower()
-    if THONG_BAO_BIEN_TAP.match(td):
+    if THONG_BAO_BIEN_TAP.match(td) or tren_dong_vat(td):
         return "khong", []
     thieu = [i for i, k in enumerate(khoi) if not any(_cham(td, t) for t in k)]
     if khoi and not thieu:
@@ -329,12 +351,16 @@ def _tom_tat(bai: Mapping[str, Any], muc: str, khoi: Sequence[Sequence[str]], th
                       "xếp gián tiếp, chờ đọc tóm tắt để xếp lại.")
     if THONG_BAO_BIEN_TAP.match(str(bai.get("title") or "")):
         return cau + LY_DO_THONG_BAO
+    if tren_dong_vat(bai.get("title")):
+        return cau + LY_DO_DONG_VAT
     return cau + "Tiêu đề không cùng khái niệm chính của câu hỏi."
 
 
 def _ly_do_khong(khoi: Sequence[Sequence[str]], thieu: Sequence[int], tieu_de: str = "") -> str:
     if THONG_BAO_BIEN_TAP.match(str(tieu_de or "")):
         return LY_DO_THONG_BAO
+    if tren_dong_vat(tieu_de):
+        return LY_DO_DONG_VAT
     return "Tiêu đề không nêu " + ", ".join(_nhan_khoi(khoi[i]) for i in thieu) + " — khác khái niệm chính."
 
 
