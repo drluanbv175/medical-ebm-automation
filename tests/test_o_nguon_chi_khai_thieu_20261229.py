@@ -48,6 +48,9 @@ TRA_LOI = (
     "Chưa làm đủ xét nghiệm trong 12 tháng", "Chưa đạt HbA1c mục tiêu", "không biết chữ",
     "không có dữ liệu thiếu ở kết cục chính vì đọc từ hồ sơ", "không áp dụng vì thiết kế không dùng công thức lực mẫu",
     "Làm sau khi có kết quả pilot n = 50: tính lại N", "No recurrence at 12 months", "treatment policy",
+    # một mệnh đề duy nhất, không dấu câu: chỉ chữ nối sang câu trả lời, hoặc mã nguồn, cho biết đây là câu trả lời
+    "chưa có nguồn trong nước nên lấy theo kinh nghiệm của nhóm", "chua co nguon nen lay ty le mot nua",
+    "chưa có nguồn nào khác ngoài PMID 12345678", "không có bằng chứng nào mới hơn 10.1000/abc123",
 )
 
 
