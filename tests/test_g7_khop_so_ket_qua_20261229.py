@@ -314,6 +314,8 @@ Mất theo dõi,35,loai,Chứng,
     ("1200/1652 người (72,6%) được phân tích", "1230/1652 người (74,5%) được phân tích"),   # nối phần chung
     ("49 trong 649 người nhóm can thiệp (7,6%)", "49 trong 653 người nhóm chứng (7,5%)"),   # từng nhánh
     ("102 người (7,8%) không có trong tập phân tích", "102 người (8,5%) không có trong tập phân tích"),  # 102/1200
+    ("180/350 người (51,4%) không đủ tiêu chuẩn", "180/1302 người (13,8%) không đủ tiêu chuẩn"),   # lý do của bước loại
+    ("26/649 người nhóm can thiệp mất theo dõi", "26/600 người nhóm can thiệp mất theo dõi"),   # loại rồi mới còn 600
 ])
 @pytest.mark.parametrize("bo", ["", "Nhận can thiệp,635,chinh,Chứng,\n"])   # sổ hai nhánh không cùng số bước
 def test_so_nguoi_khong_con_o_buoc_sau_cua_so_tuyen_chon(KS, tmp_path, dung, sai, bo):
@@ -326,6 +328,15 @@ def test_so_nguoi_khong_con_o_buoc_sau_cua_so_tuyen_chon(KS, tmp_path, dung, sai
     _ghi(d / f"SO_DO_LUONG_{MA}.csv", so)
     kho = KS.KhoSo(KS.ban_ghi_g6(d))
     assert (_ket(KS, kho, dung), _ket(KS, kho, sai)) == ("khớp", "lệch")
+
+
+def test_so_nguoi_bi_loai_cong_ca_hai_nhanh(KS, tmp_path):
+    d = tmp_path / MA
+    d.mkdir()
+    _ghi(d / f"SO_DO_LUONG_{MA}.csv", SO_LUONG_HAI_NHANH)
+    kho = KS.KhoSo(KS.ban_ghi_g6(d))
+    assert _ket(KS, kho, "Có 61 trong 1302 người đã phân bổ mất theo dõi (4,7%).") == "khớp"
+    assert _ket(KS, kho, "Có 71 trong 1302 người đã phân bổ mất theo dõi (5,5%).") == "lệch"
 
 
 #: một ngoặc nhọn giữ nhiều loại số cạnh nhau, đúng như G6 ghi: số nào cũng có mặt trong bản ghi mà ghép vẫn sai
@@ -438,6 +449,23 @@ def test_cot_phu_khong_bi_ghep_voi_khoang_tin_cay(KS, bang, can):
     ra = []
     KS._tach_ban_ghi(DO_LAP, "G6.json", ra)
     assert _ket(KS, KS.KhoSo(ra), bang) == can
+
+
+def test_so_ca_bang_hoac_lon_hon_mau_so(KS, kho):
+    ra = []
+    KS._tach_ban_ghi(NHIEU_LOAI_SO, "G6.json", ra)
+    assert _ket(KS, KS.KhoSo(ra), "Có 1490/1490 người đủ dữ liệu.") == "khớp"      # G6 ghi cả hai số
+    assert _ket(KS, kho, "Có 1490/1490 người dùng PPI bị gãy xương.") == "lệch"     # chỉ có mẫu số
+    assert _ket(KS, kho, "Có 1980/1490 người dùng PPI bị gãy xương.") == "lệch"
+
+
+def test_hang_cua_bang_ket_qua_giu_cap_can(KS):
+    """«Empagliflozin 5 0,682 0,598–0,778 0,0»: số cuối của hàng (I²) không phải cận dưới của khoảng."""
+    ra = []
+    KS._tu_chu("| Empagliflozin | 5 | 0,682 | 0,598–0,778 | 0,0 |".replace("|", " "), "G6.md", ra)
+    dau = "| Thuốc | Số nghiên cứu | RR | 95% CI |\n|---|---|---|---|\n| Empagliflozin | 5 | "
+    assert _ket(KS, KS.KhoSo(ra), dau + "0,68 | 0,60–0,78 |") == "khớp"
+    assert _ket(KS, KS.KhoSo(ra), dau + "0,68 | 0,00–0,78 |") == "lệch"
 
 
 @pytest.mark.parametrize("cau, can", [

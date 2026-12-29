@@ -282,38 +282,6 @@
    "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
   },
   {
-   "ma": "KSO-BUOC-SAU",
-   "chot": "[so số bản thảo với G6 29/12] hiệu của hai bước trong sổ tuyển chọn không được tính, câu «102 trong 1302 người đã phân bổ» bị báo oan",
-   "tep": "tools/khop_so_ban_thao.py",
-   "cu": "            if sau < truoc:",
-   "moi": "            if False:",
-   "test": "tests/test_g7_khop_so_ket_qua_20261229.py::test_so_nguoi_khong_con_o_buoc_sau_cua_so_tuyen_chon"
-  },
-  {
-   "ma": "KSO-BUOC-CONG-NHANH",
-   "chot": "[so số bản thảo với G6 29/12] số người từng bước không được cộng cả các nhánh",
-   "tep": "tools/khop_so_ban_thao.py",
-   "cu": "for chuoi in (*rieng, [*buoc.get(\"\", []), *cong]):",
-   "moi": "for chuoi in (*rieng, buoc.get(\"\", [])):",
-   "test": "tests/test_g7_khop_so_ket_qua_20261229.py::test_so_nguoi_khong_con_o_buoc_sau_cua_so_tuyen_chon"
-  },
-  {
-   "ma": "KSO-BUOC-KHAC-SO",
-   "chot": "[so số bản thảo với G6 29/12] hai nhánh không cùng số bước thì cộng lệch bước",
-   "tep": "tools/khop_so_ban_thao.py",
-   "cu": "zip(*(rieng if khop else [(x[0], x[-1]) for x in rieng]))",
-   "moi": "zip(*rieng)",
-   "test": "tests/test_g7_khop_so_ket_qua_20261229.py::test_so_nguoi_khong_con_o_buoc_sau_cua_so_tuyen_chon"
-  },
-  {
-   "ma": "KSO-BUOC-MAU-SO",
-   "chot": "[so số bản thảo với G6 29/12] phần trăm của số người không còn được tính trên bước sau",
-   "tep": "tools/khop_so_ban_thao.py",
-   "cu": "f\"{truoc} người ở bước trước, {sau} người ở bước sau\", suy=True))",
-   "moi": "f\"{truoc} người ở bước trước, {sau} người ở bước sau\", suy=False))",
-   "test": "tests/test_g7_khop_so_ket_qua_20261229.py::test_so_nguoi_khong_con_o_buoc_sau_cua_so_tuyen_chon"
-  },
-  {
    "ma": "KSO-NN-TRAN",
    "chot": "[so số bản thảo với G6 29/12] «122 of 1,657 users» không kèm phần trăm thì không được xét",
    "tep": "tools/khop_so_ban_thao.py",
@@ -349,8 +317,8 @@
    "ma": "KSO-NN-PHAN-SO",
    "chot": "[so số bản thảo với G6 29/12] «2/3 số người bệnh» bị coi là số ca trên mẫu số",
    "tep": "tools/khop_so_ban_thao.py",
-   "cu": "or n > N or N <= 10 or",
-   "moi": "or n > N or",
+   "cu": "or N <= 10 or (n == 1 and x[\"N2\"]) or",
+   "moi": "or (n == 1 and x[\"N2\"]) or",
    "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
   },
   {
@@ -399,6 +367,78 @@
    "tep": "tools/khop_so_ban_thao.py",
    "cu": "(?!\\s+(?:ratios?|differences?|scores?|estimates?)\\b)",
    "moi": "(?!zzz)",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-BUOC-SAU",
+   "chot": "[so số bản thảo với G6 29/12] người bị loại được ghép với số còn lại sau họ («26/600» thay cho «26/649»)",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "for c in chuoi[k + 1:] if b[\"loai\"] != \"loai\" else ():",
+   "moi": "for c in chuoi:",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-BUOC-CONG-NHANH",
+   "chot": "[so số bản thảo với G6 29/12] số người từng bước không được cộng cả các nhánh",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "([*chung, *_cong_nhanh(rieng)], *([*chung, *h] for h in rieng)):",
+   "moi": "([*chung], *([*chung, *h] for h in rieng)):",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-BUOC-KHAC-SO",
+   "chot": "[so số bản thảo với G6 29/12] hai nhánh không cùng số bước thì cộng lệch bước",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "if len({tuple(b[\"loai\"] for b in hop) for hop in nhanh}) > 1:",
+   "moi": "if False:",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-BUOC-MAU-SO",
+   "chot": "[so số bản thảo với G6 29/12] phần trăm của số người không còn được tính trên bước sau",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "(n, mau, mau - n), (), (), tep, chu[:170], suy=True)",
+   "moi": "(n, mau, mau - n), (), (), tep, chu[:170], suy=False)",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-NN-LON-HON",
+   "chot": "[so số bản thảo với G6 29/12] «1980/1490 người» bị bỏ qua thay vì bị bắt",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "or (n > N and not nguoi) or",
+   "moi": "or n > N or",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-HANG-KHOANG",
+   "chot": "[so số bản thảo với G6 29/12] I² cuối hàng của bảng kết quả được nhận là cận dưới của khoảng tin cậy",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "_gon(chu), khoang=khoang,",
+   "moi": "_gon(chu), khoang=(),",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-NN-BANG",
+   "chot": "[so số bản thảo với G6 29/12] «1490/1490 người» được nhận khi kết quả chỉ có mẫu số 1490",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "if any(n != mau or b.dem.count(n) > 1 or 0 in b.dem for b in cung):",
+   "moi": "if cung:",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-NN-MAU-SUY",
+   "chot": "[so số bản thảo với G6 29/12] «26/600» được nhận vì 26 và 600 cùng cộng thành 626",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "                if not b.suy or mau == max(b.dem)]",
+   "moi": "                if True]",
+   "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
+  },
+  {
+   "ma": "KSO-COT-LA-HEP",
+   "chot": "[so số bản thảo với G6 29/12] khoảng ghép với I² trong bảng chỉ chuyển người rà thay vì dừng",
+   "tep": "tools/khop_so_ban_thao.py",
+   "cu": "if \"|\" in c.goc and not _dung_thu_tu(ba) and (cung := kho.tim(ba, giam)):",
+   "moi": "if not bg and \"|\" in c.goc and (cung := kho.tim(ba, giam)):",
    "test": "tests/test_g7_khop_so_ket_qua_20261229.py"
   }
  ]

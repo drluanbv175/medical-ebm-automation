@@ -174,6 +174,8 @@ _CUM_DONG = (re.compile(rf"{_DAU_KQ}(\d+)\s*/\s*(\d+)\s*\(\s*({_S_KQ})\s*%?\s*\)
              re.compile(rf"{_DAU_KQ}({_S_KQ})\s*%?\s*[\[(]\s*:?\s*({_S_KQ})\s*%?{_NOI}({_S_KQ})\s*%?\s*[\])]", re.I),
              re.compile(rf"{_DAU_KQ}({_S_KQ})\s*±\s*({_S_KQ})"),
              re.compile(rf"{_DAU_KQ}(\d+)\s*\(\s*({_S_KQ})\s*%?\s*\)"))
+#: «0,598–0,778» trong một hàng của bảng kết quả
+_KHOANG_DONG = re.compile(rf"{_DAU_KQ}({_S_KQ})\s*%?\s*(?:–|—|đến|tới)\s*({_S_KQ})(?![\w,.]*\d)")
 _P_DONG = re.compile(r"(?<![\w.])p\s*[=<>≤≥]?\s*[=<>≤≥]?\s*(\d*[.,]\d+)", re.I)
 #: «ALT > 200 U/L»: số sau dấu so sánh là ngưỡng, không phải số người
 _NGUONG = re.compile(rf"[<>≤≥]=?\s*{_S_KQ}")
@@ -223,7 +225,9 @@ def _tu_chu(chu: str, tep: str, ra: List[BanGhi], p_ngoai: Sequence[float] = ())
     so = tuple(_f(x) for x in chu_so)
     if len(so) >= 2:
         dem = tuple(int(x) for x in _CHU_SO.findall(_NGUONG.sub(" ", v.replace("%", " "))) if x.isdigit())
-        ra.append(BanGhi(so, dem, so, p, tep, _gon(chu)))
+        khoang = tuple((_f(a), _f(b)) for a, b in _KHOANG_DONG.findall(v))
+        ra.append(BanGhi(so, dem, so, p, tep, _gon(chu), khoang=khoang,
+                         uoc=tuple(_f(x) for x in _CHU_SO.findall(_KHOANG_DONG.sub(" ", v).replace("%", " ")))))
     con_chu = re.sub(r"\b(?:đến|to|tới|p|n|KTC|CI)\b", "", v)
     return list(so) if len(re.findall(r"[^\W\d_]", con_chu)) <= 3 else []
 
@@ -397,35 +401,52 @@ def ban_ghi_g6(out_dir: Path) -> List[BanGhi]:
     return ra + _so_tuyen_chon(d)
 
 
+def _cong_nhanh(nhanh: Sequence[List[Dict[str, Any]]]) -> List[Dict[str, Any]]:
+    """Các hộp của sổ tuyển chọn cộng cả các nhánh, theo vị trí; các nhánh khác số hộp thì chỉ cộng hộp đầu và cuối."""
+    if len(nhanh) < 2:
+        return []
+    if len({tuple(b["loai"] for b in hop) for hop in nhanh}) > 1:
+        chinh = [[b for b in hop if b["loai"] == "chinh"] for hop in nhanh]
+        nhanh = [[x[0], x[-1]] for x in chinh if x]
+    ra = []
+    for cung in zip(*nhanh):
+        ly: Dict[str, int] = {}
+        for b in cung:
+            for d in b.get("ly_do") or []:
+                ly[d["ly_do"]] = ly.get(d["ly_do"], 0) + (d["n"] or 0)
+        ra.append({"buoc": cung[0]["buoc"], "loai": cung[0]["loai"], "n": sum(b["n"] for b in cung),
+                   "ly_do": [{"ly_do": k, "n": n} for k, n in ly.items()]})
+    return ra
+
+
 def _so_tuyen_chon(out_dir: Path) -> List[BanGhi]:
-    """Số người ở từng bước của sổ tuyển chọn: chương Kết quả in các số này («428/515 (83,1%) đồng ý tham gia») mà G6
-    không tính. Sổ còn thiếu số hoặc lệch số học thì không dùng."""
+    """Số người ở từng bước của sổ tuyển chọn: chương Kết quả in các số này («428/515 (83,1%) đồng ý tham gia», «102
+    trong 1302 người đã phân bổ không có trong tập phân tích») mà G6 không tính. Chỉ ghép một bước với các bước SAU nó
+    và với lý do của chính nó: người đã bị loại không nằm trong số còn lại. Sổ còn thiếu số hoặc lệch số học thì không
+    dùng."""
     import run_g7_auto as G7  # noqa: PLC0415 — import lười, tránh vòng import
 
     goc = (G7._so_do_luong_goc_g7(out_dir, out_dir.name) or {}).get("nhanh") or {}
-    nhanh = list(goc.values())
-    tep, ra, loai = f"SO_DO_LUONG_{out_dir.name}.csv", [], {}  # type: str, List[BanGhi], Dict[str, int]
-    for hop in nhanh:
-        so = tuple(x["n"] for b in hop for x in (b, *(b.get("ly_do") or [])) if type(x.get("n")) is int)
-        ra.append(BanGhi(so, so, (), (), tep, f"số người từng bước: {so}"[:170]))
-        for b in (x for x in hop if x["loai"] == "loai"):
-            for ten, n in ((b["buoc"], b["n"]), *((d["ly_do"], d["n"]) for d in b.get("ly_do") or [])):
-                loai[ten] = loai.get(ten, 0) + (n or 0)
+    tep, chung, rieng = f"SO_DO_LUONG_{out_dir.name}.csv", goc.get("", []), [h for t, h in goc.items() if t and h]
+    cap: Dict[Tuple[int, int], str] = {}
+    loai: Dict[str, int] = {}
+    for chuoi in ([*chung, *_cong_nhanh(rieng)], *([*chung, *h] for h in rieng)):
+        for k, b in enumerate(chuoi):
+            sau = [(d["ly_do"], d["n"]) for d in b.get("ly_do") or []]
+            for c in chuoi[k + 1:] if b["loai"] != "loai" else ():
+                sau += [(c["buoc"], c["n"]), *((d["ly_do"], d["n"]) for d in c.get("ly_do") or [])]
+            for ten, n in sau:
+                if type(n) is int and n <= b["n"]:
+                    cap.setdefault((n, b["n"]), f"{b['buoc']}: {b['n']}; {ten}: {n}")
+    ra = [BanGhi((n, mau, mau - n), (n, mau, mau - n), (), (), tep, chu[:170], suy=True)
+          for (n, mau), chu in cap.items()]
     # «66 trong 966 người đã qua các bước chọn khác»: người bị loại vì một lý do so với họ cộng người được phân tích
-    cuoi = sum(next((b["n"] for b in reversed(hop) if b["loai"] == "chinh"), 0) for hop in nhanh)
+    for b in (b for hop in goc.values() for b in hop if b["loai"] == "loai"):
+        for ten, n in ((b["buoc"], b["n"]), *((d["ly_do"], d["n"]) for d in b.get("ly_do") or [])):
+            loai[ten] = loai.get(ten, 0) + (n or 0)
+    cuoi = sum(next((b["n"] for b in reversed(hop) if b["loai"] == "chinh"), 0) for hop in rieng or [chung])
     for ten, n in loai.items():
         ra.append(BanGhi((n, n + cuoi), (n, n + cuoi), (), (), tep, f"{ten}: {n}; còn lại để phân tích: {cuoi}"[:170]))
-    # «102 trong 1302 người đã phân bổ không có trong tập phân tích»: số người không còn ở một bước sau, trong từng
-    # nhánh và cộng các nhánh (phần chung đứng trước)
-    buoc = {t: [b["n"] for b in hop if b["loai"] == "chinh"] for t, hop in goc.items()}
-    rieng = [x for t, x in buoc.items() if t and x]
-    khop = len({len(x) for x in rieng}) == 1
-    cong = [sum(x) for x in zip(*(rieng if khop else [(x[0], x[-1]) for x in rieng]))]
-    for chuoi in (*rieng, [*buoc.get("", []), *cong]):
-        for truoc, sau in itertools.combinations(chuoi, 2):
-            if sau < truoc:
-                ra.append(BanGhi((sau, truoc, truoc - sau), (sau, truoc, truoc - sau), (), (), tep,
-                                 f"{truoc} người ở bước trước, {sau} người ở bước sau", suy=True))
     return ra
 
 
@@ -542,7 +563,10 @@ class KhoSo:
             return any(abs(v - pt) <= sai or (0 < v < 1 and abs(100 * v - pt) <= sai) for i in co_n & co_mau
                        for j in {i, *self._nhom.get((self.bg[i].tep, self.bg[i].nhom), ())}
                        for v in self.bg[j].pt if v not in (n, mau))
-        if (co_n | self._nguyen.get(mau - n, set())) & co_mau:
+        # số cộng trừ được (`suy`): mẫu số là số lớn nhất, «26/600» không đúng dù 26 và 600 cùng cộng thành 626
+        cung = [b for b in map(self.bg.__getitem__, (co_n | self._nguyen.get(mau - n, set())) & co_mau)
+                if not b.suy or mau == max(b.dem)]
+        if any(n != mau or b.dem.count(n) > 1 or 0 in b.dem for b in cung):
             return True
         tep = {self.bg[i].tep for i in co_mau}
         return any(self.bg[i].tep in tep and self._co_pt(i, n, pt, sai) for i in co_n)
@@ -589,6 +613,7 @@ _THANG_NAM = re.compile(r"(?:0?[1-9]|1[0-2])/(?:19|20)\d{2}(?!\d)")
 #: «huyết áp ≥ 140/90», «BP of 120/80»: dấu gạch chéo không phải số ca trên mẫu số
 _LA_PHAN_SO = re.compile(r"[<>≤≥]\s*$|(?:huyết\s+áp|\bHA|blood\s+pressure|\bBP|thị\s+lực|visual\s+acuity)"
                          r"(?:\s+[^\W\d_]+){0,3}\s*$", re.I)
+_LA_NGUOI = re.compile(_SAU_MAU, re.I)
 _O_CHO = re.compile(r"\[CẦN[^\[\]]*(?:\[[^\[\]]*\][^\[\]]*)*\]|`[^`\n]*`")
 _PHANG = str.maketrans({"*": " ", "_": " ", "\u00a0": " ", "\u202f": " ", "\u2009": " ", "\u2010": "-",
                         "\u2011": "-"})
@@ -720,11 +745,11 @@ class _Nhat:
                     and not _THANG_NAM.match(t, x.start("n")):
                 self.them(DEM[0], (x["n"], x["N"], x["x"]), x.start(), x.end(), (a, b))
         for x in m["n_N_tran"].finditer(t, a, b):
-            mau = x["N"] or x["N2"]
+            mau, nguoi = x["N"] or x["N2"], bool(x["N2"] or _LA_NGUOI.match(t, x.end()))
             n, N = (int(doc_so(y, self.nn)[0]) for y in (x["n"], mau))
             if self._ban(x.start(), x.end()) or self._la_nhan(x.start(), a) or _THANG_NAM.match(t, x.start("n")) \
                     or _LA_PHAN_SO.search(t[max(a, x.start("n") - 30):x.start("n")]) \
-                    or n > N or N <= 10 or (n == 1 and x["N2"]) or 1900 <= n <= N <= 2100:
+                    or (n > N and not nguoi) or N <= 10 or (n == 1 and x["N2"]) or 1900 <= n <= N <= 2100:
                 continue  # «140/90», «2/3 số người», «cứ 1 trong 30 người», «2025/2026»: không phải số ca trên mẫu số
             self.them(DEM[2], (x["n"], mau, f"{100 * n / N:.1f}"), x.start(), x.end(), (a, b))
         for x in m["tron"].finditer(t, a, b):
@@ -918,7 +943,7 @@ def _khop(c: Cum, kho: KhoSo) -> Optional[Tuple[bool, str]]:
             bg = kho.tim(ba, giam, "lệch chuẩn" not in c.loai) if _dung_thu_tu(ba) else set()
             if bg and (not c.p or kho.dung_p(bg, c.dau_p, c.p)):
                 return None
-            if not bg and "|" in c.goc and (cung := kho.tim(ba, giam)):  # cột phụ mà máy chưa biết tên
+            if "|" in c.goc and not _dung_thu_tu(ba) and (cung := kho.tim(ba, giam)):  # cột phụ máy chưa biết tên
                 return False, f"số đứng trước khoảng không nằm trong khoảng, xem lại tên cột: {kho.bg[min(cung)].chu}"
             if bg:
                 co_p = [i for i in bg if kho.bg[i].p]
