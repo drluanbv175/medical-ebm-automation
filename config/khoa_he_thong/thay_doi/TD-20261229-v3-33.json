@@ -1,0 +1,34 @@
+{
+ "ma": "TD-20261229-v3-33",
+ "phien_ban": 3,
+ "luc": "2026-12-29T16:11:46Z",
+ "ly_do": "Sửa ba chỗ hở ở G1 và G3 mà bản rà theo cổng nêu: G3-HUMAN-04 so loại kết cục với thước đo của cỡ mẫu; G3-AUTO-05 đòi nguồn tham số có thật và chưa rút; G1-HUMAN-02 và G1-HUMAN-03 nêu mục tiêu lệch kết cục, tiêu chí chọi nhau, thời gian theo dõi dài hơn nghiên cứu. Lệch thì chờ người rà, không chặn cứng, có ô giải trình; đề tài đã ký trước 30/12/2026 không bị hạ cấp. Bác sĩ 29/12/2026: «Sửa ba chỗ hở trước»",
+ "tep": [
+  "CHANGELOG.md",
+  "config/dot_bien/hop-ly-g1-g3-20261229.json",
+  "config/dot_bien_thoi_gian.json",
+  "tests/_chuoi_da_chot.py",
+  "tests/_ngu_lieu_hop_ly_g1.py",
+  "tests/test_g3_khoa_he_dot_bien_20261208.py",
+  "tests/test_g3_quality_gate.py",
+  "tests/test_hop_ly_g1_g3_20261229.py",
+  "tools/chay_xuyen_suot.py",
+  "tools/g1_quality_gate.py",
+  "tools/g3_quality_gate.py",
+  "tools/gia_lap_dinh_ky.py",
+  "tools/kiem_rut_bai_trich_dan.py",
+  "tools/ma_tran_muc_tieu_bien.py",
+  "tools/thu_dau_cuoi_cong_nghien_cuu.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "1c53501a41ace468efe3e597f82c0f2ad2f815fa"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
