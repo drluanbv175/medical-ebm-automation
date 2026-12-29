@@ -1972,6 +1972,8 @@
   "tests/test_mo_hinh_po_tung_phan_20261207.py": 4.1,
   "tests/test_moi_truong_venv_20261118.py": 10.7,
   "tests/test_mot_nhanh_tron_vong_20261208.py": 2.1,
+  "tests/test_nap_khong_numpy_20261229.py::test_canary_chuoi_cong_chay_tron": 2.3,
+  "tests/test_nap_khong_numpy_20261229.py::test_doc_duoc_ten_cac_cach_gan": 1.7,
   "tests/test_neo_bam_20261221.py": 0.8,
   "tests/test_neo_xuyen_cong_20261222.py": 2.7,
   "tests/test_neo_xuyen_cong_20261222.py::test_bien_bi_loc_thanh_hang_khong_doi_khai": 1.2,
