@@ -1576,6 +1576,7 @@
   "tests/test_ho_so_word_mo_duoc_20261222.py": 1.3,
   "tests/test_hoan_thien_cong_20261120.py": 3.5,
   "tests/test_hoan_thien_cong_ban_do_20261213.py": 2.1,
+  "tests/test_hoan_thien_g0_g2_20261230.py": 2.0,
   "tests/test_hoan_thien_nghien_cuu_20261028.py::test_tieu_chi_g3_khong_in_viec_cua_may_thanh_o_viec_nguoi": 2.9,
   "tests/test_hoi_dong_bo_dem_doc_tep_20261212.py": 0.9,
   "tests/test_hoi_dong_cong_20261006.py": 0.9,

@@ -1230,6 +1230,47 @@ def _icf_en(meta: Optional[dict], design_code: str, n_display: str) -> Dict[str,
     return ra
 
 
+def icf_chia_se_du_lieu(meta: Optional[dict]) -> tuple:
+    """(câu tiếng Việt, câu tiếng Anh) hỏi riêng việc dùng lại dữ liệu đã khử nhận dạng; rỗng khi chủ nhiệm chưa chọn in.
+
+    30/12/2026: nhiều tạp chí đòi tuyên bố chia sẻ dữ liệu, mà phiếu không hỏi trước thì về sau không chia sẻ được. Chỉ
+    in khi `gate_params.CONG_BO.hoi_chia_se_trong_phieu` = true: phiếu đã duyệt không tự đổi. Câu chữ do Hội đồng duyệt."""
+    cb = ((meta or {}).get("gate_params") or {}).get("CONG_BO") if isinstance(meta, dict) else None
+    if not isinstance(cb, dict) or cb.get("hoi_chia_se_trong_phieu") is not True:
+        return "", ""
+    # ba ô này là lời hứa với người tham gia: chủ nhiệm chưa khai thì để ô chờ điền, máy không hứa thay
+    vi = {k: str(cb.get(k) or "").strip() or f"[CẦN BỔ SUNG — {mau}]" for k, mau in (
+        ("chia_se_cho_ai", "ai được dùng, theo điều kiện nào; ví dụ: nghiên cứu đã được Hội đồng Đạo đức chấp thuận"),
+        ("chia_se_luu_o_dau", "kho lưu và người quản lý"), ("chia_se_bao_lau", "thời gian lưu"))}
+    en = {k: str(cb.get(k + "_en") or "").strip() or f"[TO BE COMPLETED — {mau}]" for k, mau in (
+        ("chia_se_cho_ai", "who may use the data and under what conditions"),
+        ("chia_se_luu_o_dau", "repository and data custodian"), ("chia_se_bao_lau", "retention period"))}
+    return (f"""
+
+   DÙNG LẠI DỮ LIỆU ĐÃ BỎ THÔNG TIN NHẬN DẠNG
+   Đây là câu hỏi riêng: anh/chị không đồng ý thì vẫn tham gia nghiên cứu này
+   như thường. Sau nghiên cứu, dữ liệu đã bỏ thông tin nhận dạng có thể được
+   chia sẻ cho nghiên cứu khác.
+   - Ai được dùng: {vi['chia_se_cho_ai']}.
+   - Lưu ở đâu: {vi['chia_se_luu_o_dau']}.
+   - Lưu bao lâu: {vi['chia_se_bao_lau']}.
+   - Dù đã bỏ thông tin nhận dạng, vẫn còn một khả năng nhỏ nhận ra anh/chị.
+   - Anh/chị đổi ý được cho tới khi dữ liệu được bỏ thông tin nhận dạng hoặc
+     đã chia sẻ; sau đó không lấy lại được nữa, kể cả khi anh/chị rút lui.
+   ☐ Tôi đồng ý      ☐ Tôi không đồng ý""", f"""
+
+   REUSE OF DE-IDENTIFIED DATA
+   This is a separate question: if you do not agree, you can still take part in this study.
+   After the study, de-identified data may be shared for other research.
+   - Who may use the data: {en['chia_se_cho_ai']}.
+   - Where the data are kept: {en['chia_se_luu_o_dau']}.
+   - How long the data are kept: {en['chia_se_bao_lau']}.
+   - Although identifying information is removed, a small chance of re-identification remains.
+   - You may change your mind until the data are de-identified or shared; after that the data
+     cannot be taken back, even if you withdraw from the study.
+   ☐ I agree      ☐ I do not agree""")
+
+
 def _icf_en_cho_khoi(meta: Optional[dict], design_code: str) -> Dict[str, str]:
     """Khoá dùng cho các khối en_* (1b/2b/4b/4c/5b/6b–6h): _icf_en + câu ghép sẵn (chủ nhiệm + đơn vị, nhóm, làm mù)."""
     e = _icf_en(meta, design_code, "")
@@ -1330,6 +1371,7 @@ def generate_g2_full_package(
     _icf = _icf_tu_g1(meta, design_code)
     _ien = _icf_en(meta, design_code, str(n_adjusted) if n_adjusted and n_adjusted > 0 else "")
     _gp2 = (((meta or {}).get("gate_params") or {}).get("G2") or {}) if isinstance(meta, dict) else {}
+    icf_chia_se, en_chia_se = icf_chia_se_du_lieu(meta)
     # 16/11/2026: sơ đồ tiến trình đã chốt ở G1 (study_schema_timeline) là «quy trình» của bản tóm tắt cho Hội đồng.
     _quy_trinh_g1 = _meta_or_blank(meta, "gate_params", "G1", "study_schema_timeline", blank="")
     _quy_trinh_g1 = "" if "[CẦN" in _quy_trinh_g1.upper() else _quy_trinh_g1
@@ -2081,7 +2123,7 @@ PHẦN THÔNG TIN CHO NGƯỜI THAM GIA
 
    Với dữ liệu còn liên kết được với anh/chị, anh/chị có quyền yêu cầu xem,
    sửa hoặc xóa (trước khi chúng tôi tiến hành phân tích); với phiếu không
-   ghi tên, sau khi đã nộp thì không thể tìm lại phiếu của từng người.
+   ghi tên, sau khi đã nộp thì không thể tìm lại phiếu của từng người.{icf_chia_se}
 {icf_5b}
 
 6. QUYỀN TỰ NGUYỆN VÀ RÚT LUI
@@ -2167,7 +2209,7 @@ Principal Investigator: {_ien.get('pi') or '[TO BE COMPLETED]'}
 
 5. CONFIDENTIALITY
    Data encrypted per Vietnamese Personal Data Protection Law
-   No. 91/2025/QH15. Results published in aggregate form only.
+   No. 91/2025/QH15. Results published in aggregate form only.{en_chia_se}
 {en_5b}
 
 6. VOLUNTARY PARTICIPATION AND WITHDRAWAL

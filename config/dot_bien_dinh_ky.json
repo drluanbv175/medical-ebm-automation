@@ -13653,7 +13653,7 @@
    "ma": "G0M-FINER-AM-CHU",
    "chot": "[khoá hệ G0] FINER chữ phủ định ⇒ không đạt",
    "tep": "tools/g0_quality_gate.py",
-   "cu": "    if _FINER_AM.search(unicodedata.normalize(\"NFC\", str(value))):\n        return \"khong_dat\"",
+   "cu": "    if _FINER_AM.search(chu) or khoa == \"finer_novel\" and khong_moi(chu):\n        return \"khong_dat\"",
    "moi": "    if False:\n        return \"khong_dat\"",
    "test": "tests/test_g0_hoan_thien_20261004.py"
   },
@@ -14365,8 +14365,8 @@
    "ma": "G2M-A11",
    "chot": "[khoá hệ G2] AUTO-11 PI khai không đăng ký trái nghĩa vụ ⇒ BLOCK",
    "tep": "tools/g2_quality_gate.py",
-   "cu": "\"BLOCK\" if mau_thuan_dk else \"PASS\",",
-   "moi": "\"PASS\",",
+   "cu": "\"BLOCK\" if mau_thuan_dk else \"REVIEW\" if loi_tn",
+   "moi": "\"REVIEW\" if loi_tn",
    "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
   },
   {
@@ -16965,7 +16965,7 @@
    "ma": "G0M-MIEN-NGAY",
    "chot": "[chuẩn G0-2026.2] G0 khoá từ ngày hiệu lực trở đi thì áp đủ",
    "tep": "tools/g0_quality_gate.py",
-   "cu": "        if len(luc) < 10 or luc[:10] >= NGAY_HIEU_LUC_CHUAN_2026_2:\n",
+   "cu": "        if len(luc) < 10 or luc[:10] >= moc:\n",
    "moi": "        if len(luc) < 10:\n",
    "test": "tests/test_g0_chuan_2026_2_20261208.py"
   },

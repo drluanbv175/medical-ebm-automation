@@ -1,0 +1,218 @@
+# -*- coding: utf-8 -*-
+"""Bốn chỗ còn hở của G0 và G2 (30/12/2026, bác sĩ: hoàn thiện cả hệ nghiên cứu).
+
+G0: ô FINER chỉ ghi «ok», ô tính mới tự nói «không còn khoảng trống» vẫn qua. G2: đăng ký tự nguyện thì mã và ngày không
+ai kiểm; phiếu đồng ý không có chỗ hỏi việc dùng lại dữ liệu. Ngoại tuyến, dữ liệu giả.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+for _p in (ROOT / "tools", ROOT / "tests"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+import g0_quality_gate as G0Q  # noqa: E402
+import g2_quality_gate as G2Q  # noqa: E402
+import lo_trinh_cong_bo as LT  # noqa: E402
+import run_g2_auto as R2  # noqa: E402
+import test_g0_chuan_2026_2_20261208 as TK  # noqa: E402
+import test_g0_hoan_thien_20261004 as T0  # noqa: E402
+import test_g2_khoa_he_dot_bien_20261208 as T2  # noqa: E402
+
+NAY = dt.date(2026, 12, 30)
+
+
+def _g0(**doi: object) -> dict:
+    g0 = {**T0._confirmed_g0_meta(), **doi}
+    return T0._chot_lai(g0)
+
+
+# ── G0: lời kết luận chưa phải là lý do ──
+@pytest.mark.parametrize("cau, ket", [
+    ("ok", "can_ly_do"), ("Đạt", "can_ly_do"), ("ĐẠT — khả thi", "can_ly_do"), ("Rất cần thiết.", "can_ly_do"),
+    ("Có tính mới, tốt", "can_ly_do"), ("Đạt x", "can_ly_do"), ("đạt vì đông", "dat"),
+    ("Ưu tiên của khoa", "dat"), ("Đủ 320 BN/năm", "dat"), ("Nguy cơ tối thiểu", "dat"), ("Có thể đổi phác đồ", "dat"),
+    ("Đạt nhanh", "can_ly_do"), ("dat, kha thi", "can_ly_do"), ("Hoàn toàn khả thi", "can_ly_do"),
+    ("Đảm bảo y đức", "can_ly_do"), ("Không có vấn đề đạo đức", "can_ly_do"), ("Có ý nghĩa thực tiễn", "can_ly_do"),
+    ("Có, 300 BN/năm", "dat"), ("Ẩn danh", "dat"), ("Giúp BN", "dat"),
+    ("Yes, 300 patients per year", "dat"), ("Đa\u0323t", "can_ly_do")])
+def test_loi_ket_luan_tron_thi_doi_ly_do(cau: str, ket: str) -> None:
+    assert G0Q._finer_ket_luan(cau, "finer_relevant") == ket
+
+
+@pytest.mark.parametrize("cau, khong", [
+    ("Không còn khoảng trống nào về chủ đề này", True), ("Đề tài không có tính mới", True), ("không mới", True),
+    ("Đã được nghiên cứu đầy đủ ở nhiều nước", True), ("There is no evidence gap here", True),
+    ("Không mới, nhưng cần lặp lại ở người Việt Nam ngoại trú", False), ("Không mới nhưng vẫn làm", True),
+    ("Không còn khoảng trống ở châu Âu, riêng Việt Nam chưa có dữ liệu ngoại trú", False),
+    ("Khong moi", True), ("Khong con khoang trong", True), ("K có gì mới", True), ("Không có điểm gì mới", True),
+    ("Không hề mới", True), ("Không có khoảng trống", True), ("Đề tài cũ, đã làm nhiều", True),
+    ("Chưa có gì mới", True),
+    ("Lacks novelty", True), ("Không mới, nhưng thôi cứ làm cho đủ đề tài", True),
+    ("Không còn khoảng trống nào chưa được giải quyết", True), ("Đã được trả lời triệt để", True),
+    ("Không mới trên thế giới, chưa có tại Việt Nam", False), ("Không mới nhưng cần ở VN", False),
+    ("Không mới ở nước ngoài nhưng VN chưa có", False), ("Thuốc không mới, chưa ai làm ở BN ngoại trú VN", False),
+    ("Đã được nghiên cứu đầy đủ ở người trẻ, chưa ở người ≥ 80 tuổi", False),
+    ("Không phải là không mới, vì thiếu số liệu", False), ("Khong moi nhung can lap lai o VN", False),
+    ("Đã làm nhiều ở trẻ em, chưa được làm ở người lớn", False), ("Khong phai moi benh nhan deu co", False),
+    ("Đã nghiên cứu nhiều ở người trẻ; người cao tuổi còn ít", False),
+    ("no evidence gap has been closed yet in Vietnam", False),
+    ("Chưa có dữ liệu Việt Nam", False), ("Không tìm thấy nghiên cứu mới nào sau 2020 tại Việt Nam", False),
+    ("Đã có nhiều nghiên cứu ở nước ngoài, chưa có ở Việt Nam", False)])
+def test_o_tinh_moi_tu_noi_khong_moi(cau: str, khong: bool) -> None:
+    assert G0Q.khong_moi(cau) is khong
+    assert (G0Q._finer_ket_luan(cau, "finer_novel") == "khong_dat") is khong
+    assert G0Q._finer_ket_luan(cau, "finer_relevant") != "khong_dat"  # chỉ ô tính mới
+
+
+def test_g0_cham_that_giu_lai_cho_nguoi_va_noi_ro_o_nao() -> None:
+    r = T0._cham(_g0(finer_relevant="ok", finer_novel="không còn khoảng trống"))
+    h5 = T0._row(r, "G0-HUMAN-05")
+    assert h5["status"] == "REVIEW" and "chưa có lý do: relevant" in h5["evidence"] and "novel" in h5["evidence"]
+    r = T0._cham(_g0(novelty_justification="Chủ đề này không còn khoảng trống"))
+    assert T0._row(r, "G0-HUMAN-06")["status"] == "REVIEW" and "không mới" in T0._row(r, "G0-HUMAN-06")["evidence"]
+    assert T0._cham(_g0())["status"] == G0Q.STATUS_CONFIRMED
+
+
+def test_g0_da_khoa_truoc_moc_thi_khong_ha_cap_nhung_van_neu(tmp_path: Path) -> None:
+    d = TK._thu_muc_de_tai(tmp_path)
+
+    def cham(khoa_luc: str = "", **lech: object) -> dict:
+        meta = json.loads((d / "study_meta.json").read_text(encoding="utf-8"))
+        g0 = {**meta["gate_params"]["G0"], **lech, "reviewed_at": "2026-12-01T08:00:00"}
+        meta["gate_params"]["G0"] = TK._chot(g0, TK._checkpoint(study=TK.STUDY))
+        (d / "study_meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8", newline="\n")
+        if khoa_luc:
+            TK._so_khoa(d, khoa_luc)
+        r = G0Q.evaluate_study(TK.STUDY, d, write=False)
+        return {c["id"]: c for c in r["human_criteria"]}
+    lech = {"finer_relevant": "ok", "novelty_justification": "không còn khoảng trống"}
+    # ngày chốt tự khai lùi lại không miễn trừ được: chỉ sổ khoá mới có tiếng nói
+    r = cham(**lech)
+    assert r["G0-HUMAN-05"]["status"] == r["G0-HUMAN-06"]["status"] == "REVIEW"
+    r = cham("2026-12-30T23:59:59Z", **lech)
+    assert r["G0-HUMAN-05"]["status"] == r["G0-HUMAN-06"]["status"] == "PASS"
+    assert "MIỄN TRỪ" in r["G0-HUMAN-05"]["evidence"] and "relevant" in r["G0-HUMAN-05"]["evidence"]
+    assert cham("2026-12-31T00:00:00Z", **lech)["G0-HUMAN-05"]["status"] == "REVIEW"
+    # luật cũ (phủ định mạnh, cờ trơn) thì không miễn trừ
+    for cu in ("Không khả thi", True):
+        assert cham("2026-12-30T08:00:00Z", finer_feasible=cu)["G0-HUMAN-05"]["status"] == "REVIEW"
+
+
+# ── G2: đăng ký tự nguyện ──
+def _tn(ma: object = "osf.io/ab3de", ngay: object = "2026-12-01", noi: str = "OSF Registries") -> dict:
+    return {"recruitment_mode": "RETROSPECTIVE_SECONDARY_DATA", "registration_required": False, "registration_id": ma,
+            "registration_date": ngay, "dang_ky_tu_nguyen": {"noi_dang_ky": noi, "thoi_diem": "trước khi trích số"}}
+
+
+@pytest.mark.parametrize("g2, co", [
+    (_tn(), ""), (_tn("https://osf.io/AB3DE/"), ""), (_tn("10.17605/OSF.IO/AB3DE"), ""),
+    (_tn("OSF-1234"), "không đúng dạng mã của OSF"), (_tn("NCT01234567"), "không đúng dạng mã của OSF"),
+    (_tn("NCT0123456", noi="ClinicalTrials.gov"), "ClinicalTrials.gov"),
+    (_tn("NCT01234567", noi="ClinicalTrials.gov"), ""),
+    (_tn("CRD420261234567", noi="PROSPERO"), ""), (_tn("ISRCTN1234", noi="ISRCTN registry"), "ISRCTN"),
+    (_tn("https://www.osf.io/ab3de/overview"), ""), (_tn("ab3de"), ""), (_tn("osf.io/registries"), "OSF"),
+    (_tn("osf.io/myprojects"), "OSF"), (_tn("PROSPERO CRD42020123456", noi="PROSPERO"), ""),
+    (_tn("CRD12345678", noi="PROSPERO"), "PROSPERO"), (_tn("10.1186/ISRCTN12345678", noi="ISRCTN"), ""),
+    (_tn("https://clinicaltrials.gov/study/NCT01234567", noi="ClinicalTrials.gov"), ""),
+    (_tn("TCTR20240101001", noi="Thai Clinical Trials Registry (TCTR)"), ""),
+    (_tn("ACTRN12624000000000", noi="Australian New Zealand Clinical Trials Registry"), ""),
+    (_tn("CRD420261234567", noi="OSF và PROSPERO"), ""), (_tn("X-1", noi="OSF và PROSPERO"), "OSF hay PROSPERO"),
+    (_tn(ngay="2026-12-30"), ""),
+    (_tn(ngay=None), "chưa ghi dạng YYYY-MM-DD"), (_tn(ngay="01/12/2026"), "chưa ghi dạng"),
+    (_tn(ngay="2027-01-05"), "ở tương lai"), (_tn(None, None), ""), (_tn("[CẦN — mã]", None), "")])
+def test_ma_va_ngay_dang_ky_tu_nguyen(g2: dict, co: str) -> None:
+    loi, _ = G2Q.loi_dang_ky_tu_nguyen(g2, NAY)
+    assert (co in "; ".join(loi)) if co else loi == []
+
+
+def test_noi_dang_ky_la_thi_noi_may_khong_biet() -> None:
+    loi, biet = G2Q.loi_dang_ky_tu_nguyen(_tn("RR-7", noi="Sổ đăng ký của trường"), NAY)
+    assert loi == [] and "người mở trang đăng ký" in biet
+    assert "chưa có mã" in G2Q.loi_dang_ky_tu_nguyen(_tn(None, None), NAY)[1]
+    assert G2Q.loi_dang_ky_tu_nguyen({}, NAY) == ([], "")
+
+
+def test_g2_cham_that_ma_sai_thi_cho_nguoi(tmp_path: Path) -> None:
+    def dong(g2: dict, **k: object) -> dict:
+        bc = T2._cham(tmp_path, meta=T2._meta_dang_ky(**g2), design_code="cohort", **k)
+        return T2._row(bc, "G2-AUTO-11")
+    truoc = "2026-07-01"  # bộ chấm của tệp kia đặt hôm nay là 27/07/2026
+    d = dong(_tn("OSF-1234", truoc))
+    assert d["status"] == "REVIEW" and "OSF-1234" in d["evidence"] and "chép đúng" in d["action"]
+    assert dong(_tn(ngay=truoc))["status"] == "PASS" and dong(_tn())["status"] == "REVIEW"
+    # diện bắt buộc thì vẫn theo luật cũ, không chồng thêm lời của đăng ký tự nguyện
+    d = dong({**_tn("OSF-1234"), "recruitment_mode": "PROSPECTIVE_NEW_PARTICIPANTS"})
+    assert d["status"] == "BLOCK" and "OSF-1234" not in d["evidence"]
+    d = dong({**_tn("OSF-1234"), "recruitment_mode": "PROSPECTIVE_NEW_PARTICIPANTS", "registration_required": None})
+    assert d["status"] == "PASS" and "OSF-1234" not in d["evidence"]
+
+
+def test_g2_da_duyet_truoc_moc_thi_chi_neu_khong_ha_cap(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from test_g2_quality_gate import _attestation, _package
+
+    STUDY = T2.STUDY
+
+    def dong(**doi: object) -> dict:
+        att = {**_attestation(STUDY, _package()), **doi}
+        bc = T2._cham(tmp_path, package=G2Q.append_attestation(_package(), att),
+                      meta=T2._meta_dang_ky(**_tn("OSF-1234", "2026-07-01")), design_code="cohort")
+        return T2._row(bc, "G2-AUTO-11")
+    assert dong()["status"] == "PASS" and "không hạ cấp" in dong()["evidence"] and "OSF-1234" in dong()["evidence"]
+    # chưa được duyệt, hoặc ngày không đọc được, thì không có gì để miễn trừ
+    for doi in ({"ethics_decision": "REJECTED"}, {"ethics_decision": "PENDING"}, {"approval_date": "01/07/2026"}):
+        assert dong(**doi)["status"] == "REVIEW", doi
+    monkeypatch.setattr(G2Q, "MOC_DANG_KY_TU_NGUYEN", "2020-01-01")
+    assert dong()["status"] == "REVIEW"
+
+
+# ── G2: phiếu đồng ý hỏi việc dùng lại dữ liệu ──
+def _goi(cb: object, thiet_ke: str = "cohort") -> str:
+    return R2.generate_g2_full_package(
+        topic="Đề tài thử", study_name="TEST-ICF", design_code=thiet_ke, design_primary="Thuần tập",
+        reporting_std="STROBE", n_sr=0, n_rct=0, evidence_level="", registry=None,
+        risk=R2.get_risk_profile(thiet_ke, "Thuần tập"), run_date="2026-12-30T10:00:00", n_adjusted=100,
+        meta={"gate_params": {"CONG_BO": cb}})
+
+
+def test_phieu_dong_y_chi_hoi_khi_chu_nhiem_chon() -> None:
+    nen, co = _goi({}), _goi({"hoi_chia_se_trong_phieu": True})
+    assert "DÙNG LẠI DỮ LIỆU" not in nen and "REUSE OF DE-IDENTIFIED" not in nen
+    assert _goi({"hoi_chia_se_trong_phieu": "có"}) == nen == _goi(None)
+    vi, en = co[co.index("TÀI LIỆU 4"):co.index("TÀI LIỆU 5")], co[co.index("TÀI LIỆU 5"):co.index("TÀI LIỆU 6")]
+    assert vi.count("☐ Tôi đồng ý      ☐ Tôi không đồng ý") == 1 and en.count("☐ I agree      ☐ I do not agree") == 1
+    assert vi.index("DÙNG LẠI DỮ LIỆU") < vi.index("6. QUYỀN TỰ NGUYỆN")
+    # câu chữ người bệnh dựa vào: tự nguyện, tách riêng, giới hạn của việc đổi ý, nguy cơ còn lại
+    phang_vi, phang_en = " ".join(vi.split()), " ".join(en.split())
+    for cau in ("anh/chị không đồng ý thì vẫn tham gia nghiên cứu này như thường", "sau đó không lấy lại được nữa",
+                "vẫn còn một khả năng nhỏ nhận ra anh/chị", "Ai được dùng: [CẦN BỔ SUNG", "Lưu ở đâu: [CẦN BỔ SUNG",
+                "Lưu bao lâu: [CẦN BỔ SUNG"):
+        assert cau in phang_vi, cau
+    for cau in ("if you do not agree, you can still take part in this study", "the data cannot be taken back",
+                "a small chance of re-identification remains", "Who may use the data: [TO BE COMPLETED"):
+        assert cau in phang_en, cau
+    dien = _goi({"hoi_chia_se_trong_phieu": True, "chia_se_bao_lau": "10 năm", "chia_se_bao_lau_en": "10 years"})
+    assert "Lưu bao lâu: 10 năm." in dien and "How long the data are kept: 10 years." in dien
+    assert G2Q.kiem_icf(co, "cohort") == G2Q.kiem_icf(nen, "cohort")  # không làm lệch bộ mục Việt và Anh
+
+
+def test_lo_trinh_chi_nhan_khi_phieu_da_co_cau_hoi(tmp_path: Path) -> None:
+    p = tmp_path / "G2_A3_ETHICS_PACKAGE_X.md"
+    cb = {"hoi_chia_se_trong_phieu": True, "cau_chia_se_du_lieu": "câu trong phiếu mục 5"}
+    assert LT._chia_se(cb, p)["trang_thai"] == LT.CHUA_DAT
+    p.write_text(_goi({}), encoding="utf-8", newline="\n")
+    assert LT._chia_se(cb, p)["trang_thai"] == LT.CHUA_DAT
+    p.write_text(_goi(cb), encoding="utf-8", newline="\n")
+    assert LT._chia_se(cb, p)["trang_thai"] == LT.DAT
+    assert LT._chia_se({"cau_chia_se_du_lieu": cb["cau_chia_se_du_lieu"]}, tmp_path / "khong")["trang_thai"] == LT.DAT
+    # xin miễn phiếu đồng ý thì hồ sơ không có phiếu để in câu hỏi: căn cứ là quyết định miễn
+    p.write_text(_goi({}), encoding="utf-8", newline="\n")
+    assert LT._chia_se(cb, p, True)["trang_thai"] == LT.DAT
+    assert LT._chia_se({"hoi_chia_se_trong_phieu": True}, p, True)["trang_thai"] == LT.CHUA_DAT

@@ -508,6 +508,43 @@ def _sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+#: Nơi đăng ký nhận ra được → (cách gọi, dạng mã). Nơi khác thì máy không biết dạng mã, chỉ nói vậy.
+_URL = r"(?:https?://)?(?:www\.)?"
+_DANG_MA_DANG_KY = (
+    ("OSF", r"\bosf\b|open science",
+     rf"(?:{_URL}osf\.io/(?:registries/)?|(?:{_URL}doi\.org/|doi:\s*)?10\.17605/osf\.io/)?[a-z0-9]{{5}}(?:/overview)?/?"),
+    ("ClinicalTrials.gov", r"clinicaltrials\.?\s?gov|\bNCT\b",
+     rf"(?:{_URL}clinicaltrials\.gov/(?:ct2/show|study)/)?NCT\s?\d{{8}}/?"),
+    ("PROSPERO", r"prospero", r"(?:PROSPERO\s*:?\s*)?CRD\s?42\d{9,10}"),
+    ("ISRCTN", r"isrctn", rf"(?:{_URL}(?:isrctn\.com/|doi\.org/10\.1186/)|10\.1186/)?ISRCTN\s?\d{{8}}"),
+)
+#: G2 đã được Hội đồng duyệt trước mốc này thì mã đăng ký tự nguyện lệch chỉ được nêu ra, không hạ cấp.
+MOC_DANG_KY_TU_NGUYEN = "2026-12-31"
+
+
+def loi_dang_ky_tu_nguyen(g2: Mapping[str, Any], today: date) -> tuple[list[str], str]:
+    """(điều phải sửa, điều cần biết) về mã và ngày của một đăng ký KHÔNG bắt buộc. 30/12/2026: nhãn «không bắt buộc»
+    làm mã bịa hay ngày ở tương lai không ai xem, mà chúng vẫn in vào đơn trình và bài báo."""
+    ma, ngay = str(g2.get("registration_id") or "").strip(), str(g2.get("registration_date") or "").strip()
+    tn = g2.get("dang_ky_tu_nguyen") if isinstance(g2.get("dang_ky_tu_nguyen"), Mapping) else {}
+    noi = str(tn.get("noi_dang_ky") or g2.get("registration_registry") or "").strip()
+    if not ma or "[" in ma:
+        return [], ("đã chốt đăng ký tự nguyện, chưa có mã: điền registration_id và registration_date khi có" if noi
+                    and "[" not in noi else "")
+    loi, biet = [], ""
+    dang = [x for x in _DANG_MA_DANG_KY if re.search(x[1], noi, re.IGNORECASE)]  # có thể ghi hai nơi
+    if dang and not any(re.fullmatch(x[2], ma, re.IGNORECASE) for x in dang):
+        loi.append(f"mã «{ma}» không đúng dạng mã của {' hay '.join(x[0] for x in dang)}")
+    elif not dang:
+        biet = f"máy không biết dạng mã của nơi đăng ký «{noi or 'chưa ghi'}», người mở trang đăng ký xem mã có thật"
+    n = _parse_iso_date(ngay)
+    if n is None:
+        loi.append("có mã đăng ký mà registration_date chưa ghi dạng YYYY-MM-DD")
+    elif n > today:
+        loi.append(f"registration_date {ngay} ở tương lai")
+    return loi, biet
+
+
 def _parse_iso_date(value: Any) -> Optional[date]:
     text = str(value or "").strip()
     if not text:
@@ -1779,13 +1816,23 @@ def evaluate_g2_quality(
     mau_thuan_dk = phai_dang_ky and g2m.get("registration_required") is False
     ly_do_dk = ("recruitment_mode=PROSPECTIVE_NEW_PARTICIPANTS" if che_do_tuyen == "PROSPECTIVE_NEW_PARTICIPANTS"
                 else "thiết kế SR/MA")
+    loi_tn, biet_tn = ([], "") if phai_dang_ky else loi_dang_ky_tu_nguyen(g2m, today or date.today())
+    ngay_duyet = _parse_iso_date((attestation or {}).get("approval_date"))
+    duyet_cu = bool(ngay_duyet and ngay_duyet.isoformat() < MOC_DANG_KY_TU_NGUYEN
+                    and (attestation or {}).get("ethics_decision") in {"APPROVED", "EXEMPT", "WAIVER"})
+    noi_tn = (("; VẪN CẦN SỬA (đã duyệt trước mốc luật, không hạ cấp): " if duyet_cu else "; ") + "; ".join(loi_tn)
+              if loi_tn else "") + (f"; {biet_tn}" if biet_tn else "")
     automatic.append(_criterion(
         "G2-AUTO-11",
         "Quyết định đăng ký của PI khớp nghĩa vụ đăng ký (tiến cứu/SR-MA ⇒ đăng ký trước người tham gia đầu tiên)",
-        "BLOCK" if mau_thuan_dk else "PASS",
+        "BLOCK" if mau_thuan_dk else "REVIEW" if loi_tn and not duyet_cu else "PASS",
         (f"gate_params.G2.registration_required=false nhưng {ly_do_dk} ⇒ approve_gate sẽ từ chối ký G2"
          if mau_thuan_dk else
-         ("đăng ký bắt buộc và PI không khai ngược lại" if phai_dang_ky else "không thuộc diện bắt buộc đăng ký")),
+         ("đăng ký bắt buộc và PI không khai ngược lại" if phai_dang_ky else "không thuộc diện bắt buộc đăng ký")
+         + noi_tn),
+        "Mở trang đăng ký, chép đúng registration_id và registration_date vào gate_params.G2 (chưa đăng ký thì để "
+        "trống)."
+        if loi_tn else
         "PI sửa gate_params.G2: registration_required=true + registration_registry (ClinicalTrials.gov/WHO ICTRP; "
         "PROSPERO với SR/MA), đăng ký rồi mới tuyển — hoặc sửa recruitment_mode nếu thật ra là hồi cứu dữ liệu thứ "
         "cấp.",
