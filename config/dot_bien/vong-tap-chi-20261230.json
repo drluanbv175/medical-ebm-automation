@@ -1248,6 +1248,30 @@
    "cu": "or not 0 <= ((nay or dt.date.today()) - luc).days <= HAN_THE_LE",
    "moi": "or ((nay or dt.date.today()) - luc).days > HAN_THE_LE",
    "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-171",
+   "chot": "[vòng tạp chí] bằng chứng nói ngược lời khai rút thì không nhận",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "    if _rut_chua_xong(_chu(bc_rut)):\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-172",
+   "chot": "[vòng tạp chí] thư trả lời chưa có không phải là thư rút chưa gửi",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "(?:gửi|soạn|viết)\\b\", bc)",
+   "moi": "(?:gửi|soạn|viết|có)\\b\", bc)",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-173",
+   "chot": "[vòng tạp chí] thư ký không phải là thư",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "\\bthư(?! ký)|mail",
+   "moi": "\\bthư|mail",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
   }
  ]
 }

@@ -138,8 +138,9 @@ HAN_HOI_THAM = 90  # mốc nhắc của hệ, không phải quy định của t�
 GIO_VN = dt.timezone(dt.timedelta(hours=7))  # ngày trong sổ là ngày ở Việt Nam, máy đặt múi giờ nào cũng tính một kiểu
 CAU_NGAN = 15  # câu chép ngắn hơn thế thì trùng ngẫu nhiên, không chứng tỏ điều gì
 # tên máy so theo từng từ, nên «opus5.6», «agent_tap_chi», «GPT-5» đều nhận ra; danh sách không bao giờ đủ
-_MAY = frozenset("""agent agents subagent claude claudecode máy bot chatbot robot chatgpt gpt codex cursor windsurf
-    ai opus sonnet haiku fable gemini bard copilot openai anthropic grok llama llm deepseek mistral perplexity qwen
+_MAY = frozenset("""agent agents subagent claude claudecode máy bot bots chatbot chatbots robot
+    chatgpt gpt codex cursor windsurf
+    ai opus sonnet haiku fable gemini bard copilot openai anthropic grok llama llm llms deepseek mistral perplexity qwen
     kimi devin manus siri alexa assistant hệ automation system model software o1 o3 o4""".split())
 _MAY_CUM = re.compile(r"\b(?:hệ thống|he thong|hệ nghiên cứu|trợ lý|tro ly|trí tuệ nhân tạo|máy tính|máy chủ|người máy"
                       r"|phần mềm|tác nhân|điều phối|dieu phoi|sub agent)\b")
@@ -264,7 +265,7 @@ def _ten_agent(goc: Path) -> frozenset:
 def la_nguoi(ten: Any) -> bool:
     """Chặn tên máy, tên agent. Người thật trùng tên máy («BS. Claude Martin») thì học vị đứng trước là đủ để nhận.
     Không chặn được agent gõ tên một người thật: chỗ đó giữ bằng sổ tay và lời bác sĩ."""
-    t = re.sub(r"(?<!\w)(\w) (?=\w(?!\w))", r"\1", unicodedata.normalize("NFKC", _chu(ten)).strip())  # «C l a u d e»
+    t = re.sub(r"(?<!\w)(\w)[ .](?=\w(?!\w))", r"\1", unicodedata.normalize("NFKC", _chu(ten)).strip())  # «C l a u d e»
     chu = re.findall(r"o\d+|[^\W\d_]+", t.casefold())
     if not LT.co(t) or not chu or "-".join(chu) in _ten_agent(LT.BASE):
         return False
@@ -924,6 +925,11 @@ def _ghi(study: str, out: Path, x: Mapping[str, Any], nay: dt.date, tep_da_nop: 
         return ["rút bài phải có văn bản: ghi thêm cach_rut, một trong: " + "; ".join(
             f"{k} ({v})" for k, v in CACH_RUT.items()) + ". Mới nói miệng, gọi điện hay định gửi thì chưa phải là đã "
             "rút: gửi thư rút trước, rồi ghi"]
+    bc_rut = x.get("bang_chung") if loai == "rut" else x.get("gia_tri") if x.get("o") == "bang_chung" and next(
+        (y for y in cu if y["_so"] == x.get("so_thu_tu")), {}).get("loai") == "rut" else ""
+    if _rut_chua_xong(_chu(bc_rut)):
+        return ["bằng chứng nói thư rút chưa gửi, hoặc chỉ nêu lời nói: đã gửi thật thì ghi bang_chung là thư nào, gửi "
+                "ngày nào; chưa gửi thì bài vẫn ở tạp chí cũ, gửi thư rồi mới ghi"]
     con = _dau_con_lai(d)
     if loai in ("nop", "nop_lai", "xet_dau") and x.get("dau") and x["dau"] not in con:
         return ["không có dấu nào tên này đang chờ ghi lại; tên dấu nằm trong lời nhắc «sổ này được lập lại»"]
@@ -1005,6 +1011,14 @@ def _ghi(study: str, out: Path, x: Mapping[str, Any], nay: dt.date, tep_da_nop: 
     return []
 
 
+def _rut_chua_xong(bc: str) -> bool:
+    """Bằng chứng tự nói ngược lời khai «đã rút bằng văn bản». Chỉ bắt câu nói thẳng; câu vòng vo vẫn lọt."""
+    if re.search(r"(?i)\b(?:chưa|sẽ|định|chuẩn bị|đang)\s+(?:gửi|soạn|viết)\b", bc):
+        return True
+    return bool(re.search(r"(?i)miệng|điện thoại|gọi điện|\bzalo\b", bc)) \
+        and not re.search(r"(?i)\bthư(?! ký)|mail|công văn|hệ thống|trang nộp", bc)
+
+
 def _bam_dang_o(sk: Sequence[Mapping[str, Any]]) -> set:
     """Mã băm các bản bài đã gửi cho tạp chí đang giữ bài: lần nộp gần nhất và mọi bản nộp lại sau nó."""
     dau = max((i for i, y in enumerate(sk) if y["loai"] == "nop"), default=0)
@@ -1041,9 +1055,6 @@ def _nhac_khi_ghi(x: Mapping[str, Any], tt_cu: str, tt_moi: str, cu: Sequence[Ma
         ra.append("báo ngay cho toà soạn đang giữ bài, gửi thư yêu cầu nơi cũ gỡ")
     if loai == "phat_hien_loi":
         ra.append("báo tạp chí ngay, đừng đợi mọi tác giả đồng ý; nêu ai chưa đồng ý")
-    if loai == "rut" and re.search(r"(?i)miệng|điện thoại|chưa gửi|sẽ gửi", _chu(x.get("bang_chung"))):
-        ra.append("bằng chứng ghi như chưa có văn bản: chỉ khi thư rút đã gửi thật thì bài mới được nộp nơi khác; chưa "
-                  "gửi thì huỷ dòng này (sua_so, o = huy)")
     if loai == "khieu_nai":
         qd = next((y for y in reversed(cu) if y["loai"] == "quyet_dinh"), None)
         nop = max((i for i, y in enumerate(cu) if y["loai"] == "nop"), default=0)

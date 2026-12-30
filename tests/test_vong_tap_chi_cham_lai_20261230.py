@@ -336,7 +336,7 @@ def test_thieu_ho_so_thi_noi_la_thieu(out: Path) -> None:
     ("opus5.6", False), ("Gemini2.5", False), ("agent_tap_chi", False), ("nop_bai_phan_hoi", False), ("ai", False),
     ("o3", False), ("hệ", False), ("TS. Claude Martin", True), ("ThS.BS. Lê Kimi", True), ("Lê Kimi", False),
     ("BS. Claude AI", False), ("BS. AI tạp chí", False), ("CN. Trợ lý Mai", True), ("Claudia Bao", True),
-    ("Trợ lý nghiên cứu", False), ("Bao3 Nguyễn", True)])
+    ("Trợ lý nghiên cứu", False), ("G.P.T", False), ("N.V.B", True), ("LLMs", False), ("Bao3 Nguyễn", True)])
 def test_ten_may_khong_dung_ten_nguoi_bao(ten: str, duoc: bool) -> None:
     assert VT.la_nguoi(ten) is duoc
 
@@ -352,9 +352,19 @@ def test_rut_khong_co_van_ban_thi_chua_phai_la_da_rut(out: Path, tu: list, noi: 
     assert VT.ghi(MA, out, {**NOP, "tap_chi": noi, "ngay": "2027-05-26"}, NAY)
     assert VT.doc_so(out, MA, NAY)[1] == truoc
     chay(out, {**RUT, "ngay": "2027-05-25", "bang_chung": "thư rút gửi 25/05, chưa có thư trả lời của toà soạn"})
-    assert "chưa có văn bản" not in VT._doc_ca(out, MA)["su_kien"][-1].get("ghi_chu_may", "")
 
 
-def test_khai_da_gui_thu_ma_bang_chung_noi_dien_thoai_thi_nhac(out: Path) -> None:
-    chay(out, NOP, {**RUT, "bang_chung": "gọi điện thoại cho thư ký"})
-    assert "chưa có văn bản" in VT._doc_ca(out, MA)["su_kien"][-1]["ghi_chu_may"]
+def test_bang_chung_noi_nguoc_loi_khai_da_rut_thi_khong_nhan(out: Path) -> None:
+    chay(out, NOP)
+    nguoc = ("gọi điện thoại cho thư ký toà soạn", "sẽ gửi thư rút tuần sau", "thư rút chưa gửi", "báo miệng 01/02",
+             "thư rút đang soạn")
+    for bc in nguoc:
+        assert "thư rút chưa gửi, hoặc chỉ nêu lời nói" in " ".join(VT.ghi(MA, out, {**RUT, "bang_chung": bc}, NAY)), bc
+    for bc in ("thư rút gửi 01/02, sau đó gọi điện thoại xác nhận", "email rút 01/02, toà soạn không trả lời email",
+               "bấm rút trên hệ thống nộp bài 01/02, gọi điện thoại báo thêm", "thư rút 01/02, chưa có thư trả lời"):
+        assert not VT._rut_chua_xong(bc), bc
+    chay(out, RUT)
+    x = {"loai": "sua_so", "so_thu_tu": 2, "o": "bang_chung", "ly_do_chu": "ghi lại", "ngay": "2027-02-02",
+         "nguoi": "BS B"}
+    assert "thư rút chưa gửi" in " ".join(VT.ghi(MA, out, {**x, "gia_tri": "gọi điện thoại, chưa gửi thư"}, NAY))
+    chay(out, {**x, "gia_tri": "thư rút gửi 01/02, mã 7"}, {**x, "so_thu_tu": 1, "gia_tri": "biên nhận, chưa gửi phí"})
