@@ -804,17 +804,13 @@ def _doi_so(out: Path, lam: object) -> None:
 @pytest.mark.parametrize("lam, dong", [
     (lambda d: d["su_kien"][0].update(ngay="2027-01-05"), "#1"),
     (lambda d: d["su_kien"][1].update(bang_chung="thư khác"), "#2"),
-    (lambda d: d["su_kien"].pop(), "#1"),
 ])
 def test_sua_tay_so_thi_neu_dung_dong_va_khong_tu_mat(out: Path, lam: object, dong: str) -> None:
     chay(out, NOP, SUA)
     assert not any("ngoài công cụ" in x for x in khau(out)["chi_tiet"])
     _doi_so(out, lam)
     assert dong in khau(out)["chi_tiet"][0] and "ngoài công cụ" in khau(out)["chi_tiet"][0]
-    if dong == "#1" and len(VT._doc_ca(out, MA)["su_kien"]) == 1:
-        chay(out, {**SUA, "ngay": "2027-03-02"})
-    else:
-        chay(out, {**SUA, "ngay": "2027-04-02", "bang_chung": "thư sau"})
+    chay(out, {**SUA, "ngay": "2027-04-02", "bang_chung": "thư sau"})
     assert "ngoài công cụ" in khau(out)["chi_tiet"][0]  # ghi tiếp không được rửa mất dấu
     so = int(dong[1:])
     chay(out, {"loai": "sua_so", "so_thu_tu": so, "o": "xac_nhan", "ly_do_chu": "đã đối chiếu thư gốc",
@@ -1691,7 +1687,7 @@ def test_lap_lai_so_khi_mat_hoac_hong(out: Path, noi: str | None) -> None:
     chay(out, NOP, TU_CHOI, {**NOP, "tap_chi": "BMJ Open", "ngay": "2027-04-01"})
     p = VT.tep_so(out, MA)
     p.unlink() if noi is None else p.write_text(noi, encoding="utf-8", newline="\n")
-    assert VT.ghi(MA, out, NOP, NAY, lap_lai=True) == []
+    assert ghi_lai(out, NOP) == []
     chay(out, TU_CHOI)
     assert VT.doc_so(out, MA, NAY)[1] == "het"
     assert bool(list(out.glob("*.hong-*"))) is (noi is not None)  # bản hỏng cất lại, không xoá
@@ -1841,6 +1837,9 @@ def test_rut_bang_mieng_thi_dan_gui_thu(out: Path) -> None:
     ("Kết cục chính đã đổi vì kết cục cũ không đo được.", True, True),
     ("We swapped the primary and secondary outcomes.", True, True),
     ("We promoted the secondary outcome to primary outcome.", True, True),
+    ("We updated the primary outcome to 90-day mortality.", True, True),
+    ("The primary outcome measure was changed to MACE.", True, True),
+    ("We now report readmission as the primary outcome.", True, True),
     ("We revised the primary outcome paragraph.", True, False),
     ("The primary outcome was modified Rankin Scale at 90 days.", True, False),
     ("The primary outcome is now described in more detail.", True, False),
@@ -1992,6 +1991,14 @@ def test_chu_trong_word_giai_ky_tu_dac_biet() -> None:
 
 
 # ── lượt kiểm cuối 30/12/2026 ──
+def ghi_lai(out: Path, x: dict) -> list:
+    """Người làm đúng lời nhắc: còn dấu của nhiều nơi thì nói rõ đây là ghi lại lần nộp nào."""
+    loi = VT.ghi(MA, out, x, NAY, lap_lai=True)
+    assert "thì thêm --dau" in loi[0] and "nơi khác" in loi[0]
+    dau = loi[0].split("--dau ")[1].split(";")[0]
+    return VT.ghi(MA, out, {**x, "dau": dau}, NAY, lap_lai=True)
+
+
 def _de_tai_moi(exports: Path, ma: str, *sk: dict) -> Path:
     d = exports / ma
     d.mkdir()
@@ -2007,11 +2014,11 @@ def test_lap_lai_khi_tung_huy_mot_lan_nop_thi_xet_dau_la_di_tiep_duoc(out: Path)
     chay(out, b, {"loai": "sua_so", "so_thu_tu": 1, "o": "huy", "ly_do_chu": "ghi nhầm", "ngay": "2027-01-10",
                   "nguoi": "BS B"}, NOP)
     VT.tep_so(out, MA).unlink()
-    assert VT.ghi(MA, out, NOP, NAY, lap_lai=True) == []
+    assert ghi_lai(out, NOP) == []
     chay(out, TU_CHOI)
     c = {**NOP, "tap_chi": "PLOS ONE", "ngay": "2027-04-01"}
     loi = VT.ghi(MA, out, c, NAY)[0]
-    dau = VT._dau_con_lai(VT._doc_ca(out, MA), VT.doc_so(out, MA, NAY)[0])
+    dau = VT._dau_con_lai(VT._doc_ca(out, MA))
     assert len(dau) == 1 and dau[0] in loi and "xet_dau" in loi and "bmj-open" in dau[0]
     xet = {"loai": "xet_dau", "dau": dau[0], "ly_do_chu": "lần ghi nhầm, đã huỷ, bài chưa gửi tới đó",
            "ngay": "2027-01-05", "nguoi": "BS B"}  # ngày cũ cũng được: đây là việc của sổ
@@ -2023,7 +2030,100 @@ def test_lap_lai_khi_tung_huy_mot_lan_nop_thi_xet_dau_la_di_tiep_duoc(out: Path)
     so = next(x["so"] for x in khau(out)["lich_su"] if "xét dấu" in x["chu"])
     chay(out, {"loai": "sua_so", "so_thu_tu": so, "o": "huy", "ly_do_chu": "xét nhầm", "ngay": "2027-04-02",
                "nguoi": "BS B"})
-    assert VT._dau_con_lai(VT._doc_ca(out, MA), VT.doc_so(out, MA, NAY)[0]) == dau
+    assert VT._dau_con_lai(VT._doc_ca(out, MA)) == dau
+
+
+@pytest.mark.parametrize("cuoi", [{"loai": "khieu_nai", "ly_do_chu": "thư phản biện sai số liệu", "ngay": "2027-03-10",
+                                  **BC}, {**SUA, "ngay": "2027-03-10"}])
+def test_mat_mot_dong_thu_cung_bi_phat_hien(out: Path, cuoi: dict) -> None:
+    """Thư của tạp chí không để lại bản chụp: trả sổ về bản trước đó một dòng vẫn phải lộ, không cho nộp nơi khác."""
+    chay(out, NOP, TU_CHOI)
+    cu = VT.tep_so(out, MA).read_bytes()
+    chay(out, cuoi)
+    VT.tep_so(out, MA).write_bytes(cu)
+    assert "bản cũ: sổ có 2 dòng" in khau(out)["chi_tiet"][0] and khau(out)["lenh"] is None
+    b = {**NOP, "tap_chi": "BMJ Open", "ngay": "2027-04-01"}
+    assert "bản cũ" in VT.ghi(MA, out, b, NAY)[0]
+    loi = VT.ghi(MA, out, b, NAY, lap_lai=True)[0]
+    assert "thieu-1-dong-sau-2" in loi and "vẫn kèm --lap-lai-so" in loi
+    assert VT.ghi(MA, out, cuoi, NAY, lap_lai=True) == []
+    assert VT._dau_con_lai(VT._doc_ca(out, MA)) == [] and VT.doc_so(out, MA, NAY)[1] in ("khieu_nai", "sua")
+
+
+def test_so_doi_cu_ghi_tiep_thi_khong_bao_oan_sua_tay(out: Path) -> None:
+    chay(out, NOP, SUA, {**TU_CHOI, "ngay": "2027-04-02"})
+
+    def bo_bam(d: dict) -> None:
+        d.pop("bam_cuoi")
+        for x in d["su_kien"]:
+            x.pop("bam_truoc", None)
+
+    _doi_so(out, bo_bam)
+    assert "không mang dấu băm" in khau(out)["chi_tiet"][0]
+    chay(out, {**NOP, "tap_chi": "BMJ Open", "ngay": "2027-05-01"})
+    assert not any("ngoài công cụ" in x for x in khau(out)["chi_tiet"])
+
+
+def test_xoa_tay_dong_cuoi_thi_chan_va_ghi_lai_duoc(out: Path) -> None:
+    chay(out, NOP, {**TU_CHOI, "ket_qua": "tu_choi_moi_nop_lai"}, {"loai": "khieu_nai", "ly_do_chu": "phản biện sai "
+         "số liệu", "ngay": "2027-03-10", **BC})
+    _doi_so(out, lambda d: d["su_kien"].pop())
+    assert "bản cũ" in VT.ghi(MA, out, {**NOP, "tap_chi": "BMJ Open", "ngay": "2027-04-01"}, NAY)[0]
+    xet = {"loai": "xet_dau", "dau": "thieu-1-dong-sau-2", "ly_do_chu": "không gửi khiếu nại, ghi nhầm",
+           "ngay": "2027-04-01", "nguoi": "BS B"}
+    assert VT.ghi(MA, out, xet, NAY, lap_lai=True) == []
+    assert "ngoài công cụ" in khau(out)["chi_tiet"][0]
+    chay(out, {**NOP, "tap_chi": "BMJ Open", "ngay": "2027-04-01"})
+
+
+def test_mat_so_doi_cu_khong_co_dau_van_lo_va_van_lap_lai_duoc(out: Path) -> None:
+    chay(out, NOP, TU_CHOI)
+    for p in (out / "BAI_DA_NOP").iterdir():
+        p.unlink()
+    VT.tep_so(out, MA).unlink()
+    assert VT.doc_so(out, MA, NAY)[1] == "hong"
+    dau = "thieu-2-dong-sau-0"
+    assert dau in VT.ghi(MA, out, NOP, NAY, lap_lai=True)[0]
+    assert VT.ghi(MA, out, {**NOP, "dau": dau}, NAY, lap_lai=True) == []
+    assert VT._dau_con_lai(VT._doc_ca(out, MA)) == [dau]
+    chay(out, TU_CHOI, {**NOP, "tap_chi": "BMJ Open", "ngay": "2027-04-01"})
+
+
+def test_dau_doi_cu_khong_co_ten_noi_thi_chi_ro_bang_dau(out: Path) -> None:
+    chay(out, NOP)
+    (p,) = (out / "BAI_DA_NOP").iterdir()
+    p.rename(p.with_name("01_abcdefabcdef.md"))
+    VT.tep_so(out, MA).unlink()
+    VT._tep_dong(out, MA).unlink()
+    assert "--dau <tên dấu>" in VT.ghi(MA, out, NOP, NAY, lap_lai=True)[0]
+    assert VT.ghi(MA, out, {**NOP, "dau": "01_abcdefabcdef.md"}, NAY, lap_lai=True) == []
+    assert VT._dau_con_lai(VT._doc_ca(out, MA)) == []
+
+
+def test_lan_nop_con_trong_so_cu_khong_bu_cho_dau_moi(out: Path) -> None:
+    chay(out, NOP, {**TU_CHOI, "ket_qua": "tu_choi_moi_nop_lai"})
+    cu = VT.tep_so(out, MA).read_bytes()
+    chay(out, {**NOP, "ngay": "2027-04-01"})
+    VT.tep_so(out, MA).write_bytes(cu)
+    assert VT.ghi(MA, out, {**NOP, "tap_chi": "BMJ Open", "ngay": "2027-04-02"}, NAY, lap_lai=True) != []
+    assert VT.doc_so(out, MA, NAY)[1] == "hong"
+
+
+def test_chua_ghi_lai_du_thi_khong_bao_ai_nop(out: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _san_sang(out, monkeypatch)
+    chay(out, NOP, TU_CHOI, {**NOP, "tap_chi": "BMJ Open", "ngay": "2027-04-01"})
+    VT.tep_so(out, MA).unlink()
+    assert ghi_lai(out, NOP) == []
+    chay(out, TU_CHOI)
+    k = khau(out, **MO)
+    assert k["khau"] == 0 and "chưa nộp nơi nào" in k["viec"] and k["lenh"] is None and "ghi lại" in k["ten_khau"]
+
+
+def test_doc_giua_luc_ghi_khong_bao_oan(out: Path) -> None:
+    chay(out, NOP)
+    cu = VT._doc_ca(out, MA)
+    chay(out, SUA)
+    assert VT._mat_so(out, MA, cu) == ""  # bản đọc cũ hơn số dòng chỉ vì lệnh khác vừa ghi xong
 
 
 def test_moi_lan_nop_ghi_lai_chi_bu_mot_dau(out: Path) -> None:
@@ -2032,7 +2132,7 @@ def test_moi_lan_nop_ghi_lai_chi_bu_mot_dau(out: Path) -> None:
     VT.tep_so(out, MA).unlink()
     assert VT.ghi(MA, out, NOP, NAY, lap_lai=True) == []
     chay(out, moi)
-    assert "còn dấu 1 lần" in VT.ghi(MA, out, {**NOP, "tap_chi": "BMJ Open", "ngay": "2027-04-02"}, NAY)[0]
+    assert "còn 2 điều" in VT.ghi(MA, out, {**NOP, "tap_chi": "BMJ Open", "ngay": "2027-04-02"}, NAY)[0]
     chay(out, {**NOP, "ngay": "2027-04-01"}, {**TU_CHOI, "ngay": "2027-04-02"},
          {**NOP, "tap_chi": "BMJ Open", "ngay": "2027-04-03"})
 
@@ -2103,8 +2203,8 @@ def test_lap_lai_so_khong_xoa_duoc_dau_lan_nop(out: Path) -> None:
     assert "Global Heart".casefold().replace(" ", "-") in VT.ghi(MA, out, khac, NAY, lap_lai=True)[0]
     assert not VT.tep_so(out, MA).exists()
     assert VT.dat_dich(MA, out, "BMJ Open", "BS B", NAY, lap_lai=True) == []  # việc khác thì được, dấu vẫn nêu
-    assert "còn dấu 1 lần nộp cũ" in khau(out)["chi_tiet"][0]
-    assert "còn dấu 1 lần nộp cũ" in VT.ghi(MA, out, {**khac, "ngay": "2027-06-01"}, NAY)[0]
+    assert "còn 1 điều chưa ghi lại" in khau(out)["chi_tiet"][0]
+    assert "còn 1 điều chưa ghi lại" in VT.ghi(MA, out, {**khac, "ngay": "2027-06-01"}, NAY)[0]
 
 
 def test_sau_khi_lap_lai_thi_mat_lan_nop_moi_van_bi_phat_hien(out: Path) -> None:
@@ -2121,6 +2221,7 @@ def test_sau_khi_lap_lai_thi_mat_lan_nop_moi_van_bi_phat_hien(out: Path) -> None
         VT.tep_so(out, MA).with_name("x").unlink(missing_ok=True)
         for t in VT._dau_nop(out)[2:]:
             (out / "BAI_DA_NOP" / t).unlink()
+        VT._tep_dong(out, MA).unlink()
 
 
 def test_noi_cu_con_dang_thi_loi_nao_cung_phai_co_dong_y(out: Path) -> None:
