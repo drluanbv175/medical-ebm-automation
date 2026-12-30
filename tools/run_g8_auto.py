@@ -966,9 +966,9 @@ def check_statistical_integrity(gates: dict) -> dict:
             power_pct = 80
         # 30/12/2026: cỡ mẫu tính theo độ chính xác không có lực thống kê; power trong checkpoint là giá trị mặc định của máy
         theo_ktc = str(g3.get("hypothesis_type") or "") == "descriptive_precision"
-        luc = (f"tinh theo do chinh xac, sai so cho phep d={g3['precision']}" if theo_ktc and g3.get("precision") else
+        luc = (f"tinh theo do chinh xac, sai so cho phep d={QDSK.viet_so(g3['precision'])}" if theo_ktc and g3.get("precision") else
                "tinh theo do chinh xac" if theo_ktc else f"power={power_pct}%")
-        checks.append(f"☑ Co mau da tinh: N={n_adj} (alpha={alpha}, {luc}, {effect_type}={effect_val})")
+        checks.append(f"☑ Co mau da tinh: N={n_adj} (alpha={QDSK.viet_so(alpha)}, {luc}, {effect_type}={QDSK.viet_so(effect_val)})")
         passed_count += 1
     else:
         checks.append("☐ Co mau chua tinh (G3 chua chay)")

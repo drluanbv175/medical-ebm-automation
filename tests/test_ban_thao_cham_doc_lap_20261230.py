@@ -314,7 +314,7 @@ def test_g8_phan_tich_ngoai_ke_hoach_do_tren_chi_muc(tmp_path):
 
 
 @pytest.mark.parametrize("g3,co,khong", [
-    ({"hypothesis_type": "descriptive_precision", "precision": 0.05}, "d=0.05", "power="),
+    ({"hypothesis_type": "descriptive_precision", "precision": 0.05}, "d=0,05", "power="),
     ({"hypothesis_type": "superiority"}, "power=80%", "do chinh xac")])
 def test_g8_co_mau_theo_do_chinh_xac_khong_ke_luc(g3, co, khong):
     g3 = {"_file_exists": True, "n_adjusted": 428, "n_target": 428, "alpha": 0.05, "power": 0.8,
