@@ -5,6 +5,7 @@ bài mới; mọi ngả (nhận, từ chối, rút, dừng) đều trở về đ
 """
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
 import json
 import sys
@@ -1625,11 +1626,11 @@ def test_moi_loi_cua_thu_quyet_dinh_chay_duoc_nguyen_van(tmp_path: Path) -> None
         meta(d)
         assert VT.ghi(f"T{i}", d, {**NOP, "ngay": nay.isoformat()}, nay) == []
         kq = VT.tinh(f"T{i}", d)
-        lenh = dict((a, b) for a, b in kq["lenh_theo"])[ten]
+        lenh = next(b for a, b in kq["lenh_theo"] if a.startswith(ten))
         assert lenh[lenh.index("--tap-chi") + 1] == "Global Heart"  # chốt chống lẫn thư chỉ chạy khi có tên
         assert _chay_dong(d, lenh, thay) == 0
         assert VT.doc_so(d, f"T{i}")[1] == sau
-        assert f"nếu {ten}: " in VT.in_vong(kq, VT._dong)
+        assert f"nếu {ten}" in VT.in_vong(kq, VT._dong)
 
 
 def test_lenh_sua_so_co_gia_tri_va_quen_gia_tri_thi_khong_ghi(out: Path) -> None:
@@ -1816,10 +1817,26 @@ def test_rut_bang_mieng_thi_dan_gui_thu(out: Path) -> None:
 @pytest.mark.parametrize("tra, dong_y, nhac", [
     ("We changed the primary outcome as requested.", True, True), ("We kept the primary outcome.", True, False),
     ("Chúng tôi đã đổi kết cục chính theo yêu cầu.", True, True),
-    ("We have not changed the primary outcome.", False, False)])
+    ("We have not changed the primary outcome.", False, False), ("We amended the primary outcome.", True, True),
+    ("We swapped our primary end point for mortality.", True, True),
+    ("Mortality is now the primary endpoint.", True, True),
+    ("The primary outcome has been replaced by mortality.", True, True),
+    ("The primary outcome was revised to 30-day mortality.", True, True),
+    ("Kết cục chính đã được đổi thành tử vong.", True, True),
+    ("Chúng tôi chuyển kết cục chính sang tử vong.", True, True),
+    ("Chúng tôi đã sửa kết cục chính.", True, True), ("Tử vong nay là kết cục chính.", True, True),
+    ("We did not change the primary outcome.", True, False), ("Chúng tôi không đổi kết cục chính.", True, False),
+    ("The primary endpoint was the change in LDL-C.", True, False),
+    ("The primary outcome is unchanged; we updated Table 2.", True, False),
+    ("We revised the text and clarified how the primary outcome was measured.", True, False),
+    ("Kết cục chính là mức thay đổi huyết áp.", True, False),
+    ("We changed the title. The primary outcome is described in Methods.", True, False)])
 def test_dong_y_doi_ket_cuc_chinh_thi_canh_bao(out: Path, tra: str, dong_y: bool, nhac: bool) -> None:
-    _, n = _mot_nx(out, tra_loi=tra, dong_y=dong_y, can_cu="Kết cục chính đã định trước trong đề cương")
-    assert ("đổi kết cục chính" in n) is nhac
+    import unicodedata
+
+    for dang in ("NFC", "NFD"):
+        x = {"tra_loi": unicodedata.normalize(dang, tra), "dong_y": dong_y, "can_cu": "Kết cục chính đã định trước"}
+        assert ("đổi kết cục chính" in _mot_nx(out, **x)[1]) is nhac, dang
 
 
 def test_tu_choi_y_phan_bien_bang_can_cu_loi_van(out: Path) -> None:
@@ -1957,3 +1974,138 @@ def test_chu_trong_word_giai_ky_tu_dac_biet() -> None:
     with zipfile.ZipFile(b, "w") as z:
         z.writestr("word/document.xml", "<w:p><w:r><w:t>p &lt; 0,05 &amp; OR</w:t></w:r></w:p>")
     assert VT._chu_docx(b.getvalue()).strip() == "p < 0,05 & OR" and VT._chu_docx(b"khong phai zip") == ""
+
+
+# ── lượt kiểm cuối 30/12/2026 ──
+def test_lap_lai_so_khong_xoa_duoc_dau_lan_nop(out: Path) -> None:
+    chay(out, NOP)
+    VT.tep_so(out, MA).unlink()
+    khac = {**NOP, "tap_chi": "Tạp chí dự phòng Một"}
+    assert "Global Heart".casefold().replace(" ", "-") in VT.ghi(MA, out, khac, NAY, lap_lai=True)[0]
+    assert not VT.tep_so(out, MA).exists()
+    assert VT.dat_dich(MA, out, "BMJ Open", "BS B", NAY, lap_lai=True) == []  # việc khác thì được, dấu vẫn nêu
+    assert "còn dấu 1 lần nộp cũ" in khau(out)["chi_tiet"][0]
+    assert "còn dấu 1 lần nộp cũ" in VT.ghi(MA, out, {**khac, "ngay": "2027-06-01"}, NAY)[0]
+
+
+def test_sau_khi_lap_lai_thi_mat_lan_nop_moi_van_bi_phat_hien(out: Path) -> None:
+    chay(out, NOP, TU_CHOI)
+    VT.tep_so(out, MA).unlink()
+    assert VT.ghi(MA, out, NOP, NAY, lap_lai=True) == []
+    assert not any("còn dấu" in x for x in khau(out)["chi_tiet"])
+    chay(out, TU_CHOI)
+    cu = VT.tep_so(out, MA).read_bytes()
+    chay(out, {**NOP, "tap_chi": "BMJ Open", "ngay": "2027-04-01"})
+    VT.tep_so(out, MA).write_bytes(cu)
+    assert "bản cũ" in VT.doc_so(out, MA, NAY)[2][0] and khau(out)["lenh"] is None
+
+
+def test_noi_cu_con_dang_thi_loi_nao_cung_phai_co_dong_y(out: Path) -> None:
+    moi = {**NOP, "tap_chi": "BMJ Open", "ngay": "2027-05-30"}
+    chay(out, NOP, RUT, DANG, {"loai": "dung", "ngay": "2027-05-21", "ly_do_chu": "tạm dừng", "nguoi": "BS B"})
+    assert VT.dat_dich(MA, out, "BMJ Open", "BS B", dt.date(2027, 5, 22)) == []
+    assert "toà soạn mới đã biết" in VT.ghi(MA, out, moi, NAY)[0]
+    chay(out, {**moi, "ly_do_chu": "BMJ Open đã đồng ý, thư 29/05"}, {**TU_CHOI, "ngay": "2027-05-31"})
+    assert "toà soạn mới đã biết" in VT.ghi(MA, out, {**NOP, "tap_chi": "PLOS ONE", "ngay": "2027-06-01"}, NAY)[0]
+
+
+def test_noi_cu_dang_muon_roi_nop_noi_khac_cung_phai_co_dong_y(out: Path) -> None:
+    chay(out, NOP, RUT, {"loai": "noi_cu_dang", "tap_chi": "Global Heart", "noi_dang": "10.5334/gh.9",
+                         "ngay": "2027-02-02", **BC})
+    assert "toà soạn mới đã biết" in VT.ghi(MA, out, {**NOP, "tap_chi": "BMJ Open", "ngay": "2027-02-10"}, NAY)[0]
+
+
+def test_doi_ten_khong_thanh_lo_tron_thu(out: Path) -> None:
+    chay(out, {**NOP, "tap_chi": "Annals of Heart Xyz"})
+    d = {"loai": "doi_ten", "ngay": "2027-02-01", **BC}
+    assert "đã chọn để nộp" in VT.ghi(MA, out, {**d, "tap_chi": "Tạp chí dự phòng Một"}, NAY)[0]
+    chay(out, {**d, "tap_chi": "Journal of Vessels Qrs"}, TU_CHOI)
+    sk = VT.doc_so(out, MA, NAY)[0]
+    assert VT._da_dong(sk) == ["Annals of Heart Xyz", "Journal of Vessels Qrs"]  # tên mới của nơi đã từ chối cũng đóng
+
+
+def test_chon_dich_giu_dung_ngay_nguoi_bao(out: Path) -> None:
+    ex = ["--exports", str(out.parent), "--study", MA, "--nguoi", "BS B", "--ngay", "2026-11-01"]
+    assert VT.main([*ex, "--ghi", "chon_dich", "--tap-chi", "BMJ Open"]) == 0
+    assert VT._doc_ca(out, MA)["su_kien"][0]["ngay"] == "2026-11-01"
+
+
+def test_dat_dich_khong_de_mat_dieu_nguoi_khac_vua_ghi_vao_ho_so(out: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    goc = VT._khoa
+
+    @contextlib.contextmanager
+    def cham(o: Path):  # noqa: ANN202
+        with goc(o):
+            m = json.loads((out / "study_meta.json").read_text(encoding="utf-8"))
+            m["gate_params"]["G3"] = {"n": 300}
+            (out / "study_meta.json").write_text(json.dumps(m), encoding="utf-8", newline="\n")
+            yield
+
+    monkeypatch.setattr(VT, "_khoa", cham)
+    assert VT.dat_dich(MA, out, "Tạp chí dự phòng Hai", "BS B", NAY) == []
+    g = json.loads((out / "study_meta.json").read_text(encoding="utf-8"))["gate_params"]
+    assert g["G3"] == {"n": 300} and g["G7"]["target_journal"] == "Tạp chí dự phòng Hai"
+
+
+def test_ngat_giua_hai_lan_doi_ten_thi_ban_chup_duoc_cuu(out: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    that = VT.os.replace
+
+    def ngat(a: object, b: object) -> None:
+        if "BAI_DA_NOP" in str(b):
+            raise KeyboardInterrupt
+        that(a, b)
+
+    unlink = Path.unlink
+    monkeypatch.setattr(VT.os, "replace", ngat)
+    monkeypatch.setattr(Path, "unlink", lambda self, missing_ok=False: None)  # bị giết thì không ai dọn
+    with pytest.raises(KeyboardInterrupt):
+        VT.ghi(MA, out, NOP, NAY)
+    monkeypatch.setattr(VT.os, "replace", that)
+    monkeypatch.setattr(Path, "unlink", unlink)
+    assert VT.doc_so(out, MA, NAY)[1] == "cho" and VT._dau_nop(out) == []
+    chay(out, SUA)
+    assert len(VT._dau_nop(out)) == 1 and VT._ban_da_nop(out, VT.doc_so(out, MA, NAY)[0])[0]
+
+
+def test_tap_chi_da_loai_hoac_ngoai_danh_muc_thi_noi(out: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _san_sang(out, monkeypatch)
+    monkeypatch.setattr(VT.LT, "do_ban_en", lambda *_: {"dat": True, "loi": [], "ly_do": ""})
+    m = json.loads((out / "study_meta.json").read_text(encoding="utf-8"))
+    m["gate_params"]["G7"]["target_journal"] = "The Primary Care Diabetes"
+    m["gate_params"]["CONG_BO"] = {"muc_tieu": "KHONG"}
+    (out / "study_meta.json").write_text(json.dumps(m), encoding="utf-8", newline="\n")
+    kq = khau(out, **MO)
+    assert kq["khau"] == 4 and "đã bị loại khi lập danh mục" in kq["chi_tiet"][0]
+    meta(out)
+    m = json.loads((out / "study_meta.json").read_text(encoding="utf-8"))
+    m["gate_params"]["G7"]["target_journal"] = m["gate_params"]["CONG_BO"]["tap_chi"][0]["ten"] = "Journal of Unknown Q"
+    m["gate_params"]["CONG_BO"]["tap_chi"][0]["he_xep_hang"] = "JCR"
+    (out / "study_meta.json").write_text(json.dumps(m), encoding="utf-8", newline="\n")
+    kq = khau(out, **MO)
+    assert kq["khau"] == 4 and "ngoài danh mục đã tra" in " ".join(kq["chi_tiet"])
+
+
+def test_tap_chi_trong_nuoc_chua_khai_dich_thi_co_nhac(out: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _san_sang(out, monkeypatch)
+    ten = "Tạp chí Y Dược Thực hành 175"
+    (out / "study_meta.json").write_text(json.dumps({"title_vi": "x", "gate_params": {"G7": {"target_journal": ten}}}),
+                                        encoding="utf-8", newline="\n")
+    (out / f"G7_A8_MANUSCRIPT_{MA}.md").write_text("Bài", encoding="utf-8", newline="\n")
+    kq = khau(out, **MO)
+    assert kq["khau"] == 4 and "chưa khai Q1, Q2 hay KHONG" in " ".join(kq["chi_tiet"])
+
+
+def test_dang_lai_ban_sua_o_noi_cu_thi_noi_dung_ly_do(out: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _san_sang(out, monkeypatch)
+    monkeypatch.setattr(VT.LT, "do_ban_en", lambda *_: {"dat": True, "loi": [], "ly_do": ""})
+    chay(out, NOP, NHAN, DANG, {**RUT, "ngay": "2027-05-22"})
+    assert VT.dat_dich(MA, out, "Global Heart", "BS B", dt.date(2027, 5, 23)) == []
+    ct = " ".join(khau(out, **MO)["chi_tiet"])
+    assert "từng đăng rồi rút bài này" in ct and "mời nộp lại" not in ct
+    chay(out, {**NOP, "ngay": "2027-05-30"})
+    assert "đã bị rút sau khi đăng" in VT._doc_ca(out, MA)["su_kien"][-1]["ghi_chu_may"]
+
+
+@pytest.mark.parametrize("bc", ["[GH-2027-15]", "<CA+abc@mail.example.com>", "[EXTERNAL] Decision [GH-12]"])
+def test_bang_chung_that_co_ngoac_khong_bi_coi_la_o_mau(bc: str) -> None:
+    assert _loi({"loai": "nop", "tap_chi": "A Journal", "bang_chung": bc}, "chua") == ""

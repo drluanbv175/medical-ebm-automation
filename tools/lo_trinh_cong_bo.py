@@ -107,10 +107,13 @@ def ds_dict(x: Any) -> List[Dict[str, Any]]:
 
 def tim_tap_chi(ds: Any, ten: Any) -> Optional[Dict[str, Any]]:
     """Tạp chí trong danh sách có tên hoặc tên viết tắt trùng `ten`."""
-    can = ten_gon(ten)
+    def gon(t: Any) -> str:
+        return ten_gon(t).removeprefix("the ")
+
+    can = gon(ten)
     for x in ds_dict(ds):
         khac = x.get("ten_khac") if isinstance(x.get("ten_khac"), list) else []
-        if can and can in {ten_gon(t) for t in (x.get("ten"), *khac)}:
+        if can and can in {gon(t) for t in (x.get("ten"), *khac)}:
             return x
     return None
 
