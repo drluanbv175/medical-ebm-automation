@@ -126,6 +126,8 @@ _CO = re.compile(rf"{_KHO}|{_THEO_YEU_CAU}|(?:sẵn sàng|sẽ được|sẽ|đ�
 #: thứ khác dữ liệu của người tham gia
 _THU_KHAC = re.compile(r"đề cương|mã phân tích|từ điển dữ liệu|bảng tổng hợp|dữ liệu định danh|analysis code|protocol|"
                        r"data dictionary", re.I)
+_KEM_THEO = re.compile(r"(?<=dữ liệu) (?:cá nhân|cá thể|[^,;]{0,40}?khử định danh)?\s*(?:kèm|cùng)(?: theo| với)? "
+                       r"[^,;]*?(?=(?: được| sẽ| có thể|,|;|$))", re.I)
 _LUA_CHON = {"C": "NOT_SHARED_WITH_JUSTIFICATION", "A": "CONTROLLED_ACCESS", "B": "OPEN"}
 _TEN_QD = {"NOT_SHARED_WITH_JUSTIFICATION": "không chia sẻ", "CONTROLLED_ACCESS": "chia sẻ có kiểm soát",
            "OPEN": "chia sẻ mở"}
@@ -136,6 +138,7 @@ def y_chia_se(chu: Any) -> str:
     về đề cương, mã phân tích, từ điển dữ liệu không tính là chia sẻ dữ liệu."""
     y = set()
     for ve in re.split(r"[.;]\s|[.;]$|,? nhưng |,? but ", PC.chu_sach(str(chu or ""))):
+        ve = _KEM_THEO.sub(" ", ve)  # «dữ liệu cá nhân kèm từ điển dữ liệu và mã phân tích»: vật chính vẫn là dữ liệu
         if _KHONG.search(ve):
             y.add("" if _THU_KHAC.search(ve) else "khong")
         elif _THU_KHAC.search(ve) or _KHONG_MO.search(ve):

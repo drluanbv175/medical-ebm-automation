@@ -82,6 +82,7 @@ phần thuộc cổng khác thì tra theo tiêu đề; (2) làm bằng công c�
   - `tools/interim_analysis_calc.py` — máy tính phân tích giữa kỳ (hàm chi tiêu alpha)
 - **Dùng chung cho cả cổng G4:**
   - `tools/dau_may_sinh.py` — dấu bản máy sinh cho hồ sơ G2/G4 để phân biệt bản người đã biên tập, sổ tay `dieu-phoi-nghien-cuu`
+  - `tools/doi_chieu_ho_so_g2.py` — đối chiếu điều đã trình hội đồng ở G2 (định nghĩa tổn hại, số phê duyệt, ngày bắt đầu, mốc theo dõi) với SAP, phiếu…, sổ tay `dieu-phoi-g2`
   - `tools/g4_quality_gate.py` — bộ chấm cổng G4: tiêu chí AUTO/HUMAN của cổng, sổ tay `dieu-phoi-g4`
   - `tools/lan_quyet_dinh.py` — chốt LAN QUYẾT ĐỊNH (LH-03, 20/12/2026): quét nội dung khoá mọi khâu (tệp GN_* + gate_params.GN) tìm câu trái quyết…, sổ tay `dieu-phoi-nghien-cuu`
   - `tools/normal_dist.py` — CDF chuẩn và nghịch đảo dùng chung cho mọi máy tính thống kê, sổ tay `phan-tich-thong-ke`

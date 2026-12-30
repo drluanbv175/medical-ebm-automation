@@ -473,3 +473,13 @@ def test_kho_cau(tmp_path, loai, oan_cho_phep, sot, bao):
     oan = [x for x in KHO[loai] if not x[-1] and bao(*x[:-1])]
     assert len(oan) <= oan_cho_phep, oan
     assert sum(1 for x in KHO[loai] if x[-1] and not bao(*x[:-1])) <= sot
+
+
+@pytest.mark.parametrize("cau, y", [
+    ("Dữ liệu cá nhân đã khử định danh kèm từ điển dữ liệu và mã phân tích thống kê được cung cấp theo yêu cầu hợp lý "
+     "gửi tác giả liên lạc.", "yeu_cau"),
+    ("Dữ liệu cá thể kèm từ điển dữ liệu sẽ không được chia sẻ.", "khong"),
+    ("Từ điển dữ liệu và mã phân tích được cung cấp theo yêu cầu.", ""),
+])
+def test_du_lieu_kem_tu_dien_van_la_chia_se_du_lieu(cau, y):
+    assert K.y_chia_se(cau) == y
