@@ -1205,12 +1205,37 @@ def semantic_issues(spec: dict, checkpoints: Dict[str, dict],
     return issues
 
 
+def _do_tong_quan(spec: dict, meta: Optional[dict], thu_muc: Any, issues: List[dict]) -> dict:
+    """Đo phần Đặt vấn đề và Tổng quan trên bản đề cương nộp (`do_tong_quan_de_cuong`), thêm các điểm thiếu vào `issues`
+    ở mức WARNING. Không có thư mục đề tài ⇒ không đo được."""
+    study = str(spec.get("study_id") or (Path(thu_muc).name if thu_muc else ""))
+    if thu_muc is None:
+        return {"dat": None, "thieu": [], "ly_do": "không có thư mục đề tài", "trang_thai": "CHƯA ĐO"}
+    import do_tong_quan_de_cuong as DTQ  # noqa: PLC0415
+
+    kq = DTQ.do_de_tai(Path(thu_muc), study)
+    for x in kq["thieu"]:
+        issues.append({"severity": "WARNING", "code": f"LITERATURE_REVIEW_{x['ma'].replace('-', '_')}",
+                       "path": "đề cương nộp, Đặt vấn đề và Tổng quan",
+                       "message": f"{x['thieu'][:1].upper()}{x['thieu'][1:]}. Cần {DTQ.NGUOI_SOAN}."})
+    khai = (meta or {}).get("vietnamese_references_not_applicable") or (meta or {}).get(
+        "tai_lieu_tieng_viet_khong_ap_dung")
+    lech = DTQ.lech_khai_trong_nuoc(Path(thu_muc), study, khai)
+    if lech:
+        issues.append({"severity": "WARNING", "code": "DOMESTIC_LITERATURE_CONFLICT",
+                       "path": "vietnamese_references_not_applicable", "message": f"{lech[:1].upper()}{lech[1:]}."})
+        kq = {**kq, "dat": False if kq["dat"] else kq["dat"]}
+    return {"dat": kq["dat"], "thieu": [x["ma"] for x in kq["thieu"]], "ly_do": kq["ly_do"],
+            "trang_thai": DTQ.dong_trang_thai(kq)}
+
+
 def evaluate_study_spec(spec: dict, checkpoints: Dict[str, dict],
                         meta: Optional[dict] = None, *, thu_muc: Any = None) -> dict:
     """Tổng hợp độ đầy đủ, lỗi ngữ nghĩa và mức sẵn sàng của StudySpec (thu_muc: xem `semantic_issues`)."""
     coverage = protocol_coverage(spec)
     missing = missing_requirements(spec)
     issues = semantic_issues(spec, checkpoints, meta, thu_muc=thu_muc)
+    tong_quan = _do_tong_quan(spec, meta, thu_muc, issues)
     errors = [issue for issue in issues if issue["severity"] == "ERROR"]
     complete_items = sum(row["status"] == "ĐỦ DỮ LIỆU DỰ THẢO" for row in coverage)
     scientific_complete = not missing and not errors
@@ -1224,10 +1249,13 @@ def evaluate_study_spec(spec: dict, checkpoints: Dict[str, dict],
         "semantic_issues": issues,
         "scientific_content_complete": scientific_complete,
         "protocol_content_complete": protocol_complete,
+        # 30/12/2026: đủ ô dữ liệu không phải là đủ nội dung. Phép đo tổng quan chỉ đổi NHÃN và thêm câu nhắc, không đổi
+        # `scientific_content_complete` (cổng G10 đọc trường đó; phép đọc câu chữ không được giữ cổng)
+        "literature_review": tong_quan,
         "readiness_level": (
-            "SCIENTIFIC_CONTENT_COMPLETE_DRAFT"
-            if scientific_complete and protocol_complete
-            else "STRUCTURE_COMPLETE_WITH_OPEN_DECISIONS"
+            "STRUCTURE_COMPLETE_WITH_OPEN_DECISIONS" if not (scientific_complete and protocol_complete)
+            else "SCIENTIFIC_CONTENT_COMPLETE_DRAFT" if thu_muc is None or tong_quan["dat"]
+            else "DATA_FIELDS_COMPLETE_LITERATURE_REVIEW_OPEN"
         ),
     }
 
@@ -1328,7 +1356,9 @@ def decision_package_markdown(study: str, spec: dict, evaluation: dict) -> str:
         "",
         f"**Mức hiện tại:** {evaluation['readiness_level']}.  ",
         f"**Bao phủ protocol:** {evaluation['protocol_complete_items']}/"
-        f"{evaluation['protocol_total_items']} thành phần đủ dữ liệu dự thảo.",
+        f"{evaluation['protocol_total_items']} thành phần đủ dữ liệu dự thảo.  ",
+        "**Nội dung đặt vấn đề và tổng quan:** "
+        f"{(evaluation.get('literature_review') or {}).get('trang_thai') or 'CHƯA ĐO'}.",
         "",
         "## Quyết định khoa học/hành chính còn thiếu",
         "",

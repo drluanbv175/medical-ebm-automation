@@ -438,7 +438,8 @@ def test_bo_sinh_neu_nguon_so_lieu_thu_cong_cu_va_so_thieu(tmp_path):
         van = (d / f"DE_CUONG_NOP_HOI_DONG_{TS.MA}.md").read_text(encoding="utf-8")
         assert "| Nguồn số liệu | Đo huyết áp; danh sách ngẫu nhiên |" in van  # thông tin chung (tóm tắt)
         assert "Nguồn số liệu của các biến được đo: đo huyết áp" in van  # thiết kế
-        assert "Thông tin thu thập về người tham gia (đúng như mô tả trong bản thông tin" in van  # đạo đức
+        assert "- Thông tin thu thập về người tham gia: " in van  # đạo đức
+        assert "đúng như mô tả trong bản thông tin" not in van  # chưa so với ICF thì không tự nhận (30/12/2026)
         assert "- Trước thu thập chính thức (thử nghiệm công cụ): Thử quy trình đo huyết áp" in van  # tiến độ
         dong_nen = next(x for x in van.split("\n") if x.startswith("| Đặc điểm |"))
         assert dong_nen.rstrip().endswith("| Số thiếu, n (%) |"), dong_nen  # CONSORT 15 / STARD 20

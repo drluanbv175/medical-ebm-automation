@@ -225,7 +225,10 @@ def test_khung_an_toan_nhan_bien_ton_hai_theo_vai():
     hang = [d[0] for d in kh[0].dong]
     assert hang[:2] == ["Chóng mặt", "Biến cố bất lợi nghiêm trọng"]
     assert hang.count("Biến cố bất lợi nghiêm trọng") == 1                  # hàng mặc định trùng tên không lặp lại
-    assert "Ngừng can thiệp do biến cố bất lợi" in hang
+    # 30/12/2026: phiếu không có trường ghi lý do ngừng can thiệp thì bảng không hứa hàng đó
+    assert "Ngừng can thiệp do biến cố bất lợi" not in hang
+    bien["ngung"] = KBB.Bien("ngung", "Ngừng thuốc vì biến cố", "nhi_phan", [("1", "Có"), ("0", "Không")])
+    assert "Ngừng can thiệp do biến cố bất lợi" in [d[0] for d in KBB._khung_an_toan(nc)[0].dong]
 
 
 def test_de_cuong_nop_xep_bien_ton_hai_vao_phan_ket_cuc():
