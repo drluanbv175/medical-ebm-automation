@@ -95,7 +95,7 @@ def ten_gon(x: Any) -> str:
 
 def doc_json(p: Path) -> Dict[str, Any]:
     try:
-        d = json.loads(Path(p).read_text(encoding="utf-8"))
+        d = json.loads(Path(p).read_text(encoding="utf-8-sig"))  # Notepad hay thêm BOM: không phải tệp hỏng
     except (OSError, ValueError, RecursionError):
         return {}
     return d if isinstance(d, dict) else {}
@@ -169,6 +169,9 @@ def _loi_hang(x: Mapping[str, Any], dich: str, danh_muc: Mapping[str, Any], nay:
         (isinstance(nam, str) and re.fullmatch(r"\d{4}", nam.strip())) else 0
     if not nay.year - 2 <= so <= nay.year:
         return CHUA_DAT, f"năm xếp hạng «{nam}» không còn dùng được"
+    loai = tim_tap_chi(danh_muc.get("da_loai"), x.get("ten"))
+    if loai:
+        return CHUA_DAT, f"đã loại khi lập danh mục: {loai.get('ghi_chu')}"
     biet = tim_tap_chi(danh_muc.get("tap_chi"), x.get("ten"))
     if not biet:
         return DAT, ""

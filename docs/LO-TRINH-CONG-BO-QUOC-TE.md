@@ -125,8 +125,11 @@ Chuẩn báo cáo cho hướng 1: STROBE và RECORD. Nghiên cứu về thuốc 
 - Trả lời phản biện được soát: đủ số nhận xét, câu hứa sửa có thật trong bài mới, việc của cổng nào làm lại ở cổng đó.
 - Lý do từ chối và bài học tự hiện ở đúng cổng phải làm khác của đề tài sau. Chưa ghi bài học thì vòng chưa khép.
 - Bản sửa theo phản biện cũng phải khoá lại các cổng đã mở trước khi nộp lại.
+- Đích phải là một trong các tạp chí đã chọn và có khai Q1, Q2 hoặc không nhắm; ngoài danh sách, hoặc đã bị loại khi lập danh mục, thì máy dừng ở khâu chọn đích.
 - Đang khiếu nại thì chưa nộp nơi khác. Thư từ chối mời nộp lại thì tạp chí đó vẫn dùng được, tính là lần nộp mới.
-- Mỗi đề tài chỉ ghi sổ ở một máy. Sổ bị sửa ngoài công cụ hoặc bị mất thì máy nói ra, không tự coi là chưa nộp.
+- Mỗi đề tài chỉ ghi sổ ở một máy. Sổ bị sửa ngoài công cụ, bị mất hoặc bị thay bằng bản cũ thiếu một lần nộp thì máy nói ra, không tự coi là chưa nộp.
+- Bài đã đăng mà phát hiện lỗi thì báo tạp chí ngay; đính chính hay rút là do tạp chí quyết.
+- Bản dịch theo lối xuất bản lần hai theo dõi bằng một mã đề tài riêng; hai sổ không tự nối nhau, ghi mã của nhau ở phần bằng chứng.
 - Giới hạn còn lại: hai máy cùng ghi qua OneDrive thì khoá của máy này không chặn được máy kia.
 - Máy chỉ so chữ. Câu trả lời có đúng và thuyết phục không là người đọc.
 
@@ -167,7 +170,7 @@ Cả bốn đòi hộp thông điệp chính 3 phần sau tóm tắt và tuyên 
 
 ## Bảng tra tạp chí Q1
 
-SCImago, SJR 2025, xem ngày 29/12/2026. Phí là giá truy cập mở niêm yết, chưa giảm. "Thuê bao" nghĩa là đăng không mất phí nhưng bài không mở cho mọi người.
+SCImago, SJR 2025, tra ngày 29/12/2026; một số trang chỉ mở được bản do công cụ lưu từ 11 đến 23/12/2026, nên khi sát hạn 90 ngày thì tính từ ngày bản lưu và tra lại. Phí là giá truy cập mở niêm yết, chưa giảm. "Thuê bao" nghĩa là đăng không mất phí nhưng bài không mở cho mọi người.
 
 | Lĩnh vực | Tạp chí | SJR | Hạng ở ngành | Phí niêm yết | Hợp với | Thể lệ |
 |---|---|---|---|---|---|---|
@@ -261,7 +264,7 @@ Tất cả chỉ tư vấn và chỉ đọc. Lời nhắc không giữ cổng, k
 | Phản biện | Bốn lượt phản biện độc lập: nguồn và lựa chọn (13 điểm), mã (13 điểm), phương pháp (13 điểm), bản đã sửa (14 điểm) | Chưa có người ngoài đọc |
 | Phương án thay thế | Bảy hướng, có cả hoãn | |
 | Rủi ro | Không được trích dữ liệu; thiếu yếu tố gây nhiễu; trùng đề tài; hạng và phí đổi | |
-| Nhất quán | Mọi hạng cùng hệ, cùng năm, cùng ngày tra | |
+| Nhất quán | Mọi hạng cùng hệ, cùng năm; tra cùng một ngày | Ngày của bản trang lưu lệch nhau tới 18 ngày |
 
 **Phản biện đã đổi gì:** lựa chọn đầu từ khẳng định thành có điều kiện; thêm việc BMJ Open coi thiết kế này là chưa tối ưu; sửa cách dùng tiền lệ; thêm số bài cắt ngang vốn bất lợi cho lựa chọn; bỏ điều kiện chọn người theo việc tái khám; thêm luật dữ liệu và yếu tố gây nhiễu. Lượt ba thêm mốc bắt đầu chung, trình đạo đức kèm cỡ mẫu và kế hoạch phân tích, bỏ định danh trước khi giao dữ liệu, và sửa cách hiểu con số 400.
 

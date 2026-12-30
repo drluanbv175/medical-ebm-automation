@@ -648,6 +648,11 @@
    "ghi_chu": "Trang SCImago đọc qua bản lưu 29/12/2026. DOAJ (bản lưu không rõ ngày) ghi 2.000 USD; lấy số của nhà xuất bản."
   }
  ],
+ "da_loai": [
+  {"ten": "International Journal of General Medicine", "ten_khac": ["Int J Gen Med"], "ghi_chu": "Scopus ngừng lập chỉ mục"},
+  {"ten": "Primary Care Diabetes", "ten_khac": ["Prim Care Diabetes"], "ghi_chu": "hạng Q3 theo SCImago SJR 2025"},
+  {"ten": "Journal of International Medical Research", "ten_khac": ["J Int Med Res"], "ghi_chu": "hạng Q3 theo SCImago SJR 2025"}
+ ],
  "chua_ben": [
   {
    "ten": "BMC Nephrology",

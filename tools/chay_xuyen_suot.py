@@ -1540,7 +1540,7 @@ def nhac_cong_bo(ctx: NguCanh, b: Buoc) -> Buoc:
 
         hoc = [] if b.loai == XONG else VT.nhac_bai_hoc(ctx.out.parent, ctx.study, ("G0", "G1") if chung else (cong,))
         # Cổng khoá hết chưa phải là xong: bài còn phải nộp, trả lời phản biện, rồi trả bài học về đề tài sau
-        con = b.loai == XONG or VT.tep_so(ctx.out, ctx.study).is_file()
+        con = b.loai == XONG or VT.doc_so(ctx.out, ctx.study)[1] != "chua"  # kể cả sổ mất, sổ hỏng
         return hoc + (VT.nhac_vong(ctx.study, ctx.out, lenh=dong_lenh) if con else [])
 
     for ten, phan in (("Vòng tạp chí", vong), ("Lộ trình công bố", lo_trinh)):
