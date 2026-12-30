@@ -7588,6 +7588,21 @@ def _cau_chua_toi_moc(td: dict) -> str:
             f"trước mốc {_moc_chu_g7(td)}")
 
 
+def chen_nnt_g7(s3: Any, tt: Any, design_code: str) -> Any:
+    """Số người để chênh một kết cục, kèm khoảng tin cậy, đứng sau hiệu số nguy cơ. 30/12/2026: Bàn luận nêu «NNT 6» mà cả bài
+    không có khoảng tin cậy của nó (Altman 1998, PMID 9804726), dù G6 đã tính. Chỉ cho thử nghiệm và thuần tập, khi G6 báo."""
+    po = tt.get("primary_outcome") if isinstance(tt, dict) and isinstance(tt.get("primary_outcome"), dict) else {}
+    ci = po.get("nnt_ci_95")
+    i = next((i for i, d in enumerate(s3 or []) if str(d).startswith("Hiệu số nguy cơ thô")), None)
+    if i is None or design_code not in ("rct", "cohort") or type(po.get("nnt")) is not int or po.get("nnt_tu") != "tho" \
+            or not isinstance(ci, (list, tuple)) or len(ci) != 2:
+        return s3
+    ten = "can thiệp (NNT)" if design_code == "rct" else "phơi nhiễm"
+    i += 2 if i + 1 < len(s3) and str(s3[i + 1]).startswith("p ") else 1
+    return [*s3[:i], hien_so_g6(f"Số người cần {ten} để chênh một người có kết cục, tính từ hiệu số nguy cơ thô: {po['nnt']} "
+                                f"(95% CI {_ci_g6(ci)})") + f" {NHAN_DOI_CHIEU_G6}  ", *s3[i:]]
+
+
 def _dong_ty_suat_g7(tt: dict) -> list[str]:
     """Sau kết cục chính: tỷ lệ in ra là gì, và tỷ suất theo thời gian–người (STROBE 2007 mục 14c, 15) khi G6 đã tính."""
     td = theo_doi_chua_toi_moc_g7(tt)
@@ -10430,29 +10445,32 @@ def _can_thiep_da_che_g7(out_dir: Path, study: str, nhanh: dict) -> list:
 _THEO_DE_CUONG = re.compile(r"theo đề cương|per[- ]protocol", re.IGNORECASE)
 
 
-def _tuan_thu_theo_nhom_g7(out_dir: Path, study: str) -> list:
-    """Số người đạt mức tuân thủ đã định ở từng nhóm, từ phân tích theo đề cương của G6 so với phân tích chính. 30/12/2026
-    (người chấm độc lập): bài ghi «106/109 người nhận đúng can thiệp» trong khi chỉ 81/109 người nhóm can thiệp đạt mức
-    tuân thủ, so với 94/109 nhóm chứng. Không có phân tích ấy, hoặc có ô dưới ngưỡng công bố ⇒ []."""
+def so_tuan_thu_theo_nhom_g7(out_dir: Path) -> list:
+    """[(mã nhóm, số người đạt mức tuân thủ đã định, số người của nhóm)] từ phân tích theo đề cương của G6 đặt cạnh phân
+    tích chính; không có phân tích ấy hoặc hai bên khác nhóm ⇒ []. Bộ so số (`khop_so_ban_thao`) đọc cùng hàm này."""
     cm = _doc_json_g7(Path(out_dir) / TEP_SAP_KET_QUA_G6)
     x = next((x for x in cm.get("phan_tich") or [] if isinstance(x, dict) and x.get("vai") == "do_nhay"
               and x.get("trang_thai") == "DA_CHAY" and _THEO_DE_CUONG.search(str(x.get("mo_ta") or ""))), None)
-    g6 = doc_tom_tat_g6_hop_le(Path(out_dir))
-    if not x or not g6.get("hop_le"):
-        return []
-    pc, dc = ((t.get("primary_outcome") if isinstance(t, dict) else None) or {}
-              for t in (g6["tom_tat"], _tom_tat_phan_tich_g7(out_dir, cm, x.get("id"))))
+    pc, dc = ((t.get("primary_outcome") if isinstance(t, dict) else None) or {} for t in (
+        _doc_json_g7(Path(out_dir) / "G6_analysis_summary.json"), _tom_tat_phan_tich_g7(out_dir, cm, (x or {}).get("id"))))
     g = [str(k) for k in pc.get("groups") or []]
-    if len(g) != 2 or [str(k) for k in dc.get("groups") or []] != g:
+    if not x or len(g) != 2 or [str(k) for k in dc.get("groups") or []] != g:
+        return []
+    ra = [(m, *((po.get(f"group_{i}") or {}).get("n") for po in (dc, pc))) for i, m in enumerate(g)]
+    return ra if all(type(tu) is int and type(mau) is int and 0 <= tu <= mau for _, tu, mau in ra) else []
+
+
+def _tuan_thu_theo_nhom_g7(out_dir: Path, study: str) -> list:
+    """Dòng tuân thủ đề cương của từng nhóm. 30/12/2026 (người chấm độc lập): bài ghi «106/109 người nhận đúng can thiệp»
+    trong khi chỉ 81/109 người nhóm can thiệp đạt mức tuân thủ, so với 94/109 nhóm chứng. Có ô dưới ngưỡng công bố ⇒ []."""
+    so, g6 = so_tuan_thu_theo_nhom_g7(out_dir), doc_tom_tat_g6_hop_le(Path(out_dir))
+    if not so or not g6.get("hop_le"):
         return []
     k = mat_na_g7(out_dir, study)["quy_tac"].get("nguong") or 0
+    if any(0 < min(tu, mau - tu) < k for _, tu, mau in so):
+        return []
     ma = (nhan_bien_g7(out_dir, study).get(str((g6["tom_tat"].get("dac_ta_phan_tich") or {}).get("group"))) or {}).get("ma") or {}
-    phan = []
-    for i, m in enumerate(g):
-        tu, mau = ((po.get(f"group_{i}") or {}).get("n") for po in (dc, pc))
-        if type(tu) is not int or type(mau) is not int or not 0 <= tu <= mau or 0 < min(tu, mau - tu) < k:
-            return []
-        phan.append(f"{tu}/{mau} người ở nhóm {_ha_chu_dau(str(ma.get(m) or m))}")
+    phan = [f"{tu}/{mau} người ở nhóm {_ha_chu_dau(str(ma.get(m) or m))}" for m, tu, mau in so]
     return [f"*Tuân thủ đề cương:* {_noi_va(phan)} đạt mức tuân thủ định trước (điều kiện của phân tích theo đề cương).  "]
 
 
@@ -15051,6 +15069,8 @@ def main() -> None:
         if ket_qua_g6.get("s3"):
             ket_qua_g6["s3"] = _ghi_tien_te_g7(neu_ten_ket_cuc_g7(ket_qua_g6["s3"], ket_qua_g6.get("tom_tat_g6"),
                                                                   nhan_bien_g7(out_dir, study)), out_dir, study)
+        ket_qua_g6["s3"] = chen_nnt_g7(ket_qua_g6.get("s3"), ket_qua_g6.get("tom_tat_g6"),
+                                       GC.resolve_design_code(out_dir)[0])
         ket_qua_g6["da_so_sanh"] = khoi_da_so_sanh_g7(out_dir)   # 08/12/2026: p hiệu chỉnh SAP §8 (G6 phương án b)
         ket_qua_g6["ton_hai"] = gan_ten_nhom(dung_ket_cuc_phu_g6(out_dir, ton_hai=True),
                                              ket_qua_g6.get("nhan_nhom")) or None
