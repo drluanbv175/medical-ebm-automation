@@ -1510,7 +1510,7 @@ def _tron_so(dong: List[str], bang_he_so: bool = False) -> List[str]:
             # 25/12/2026: Tóm tắt nêu lại số của phần Kết quả nên làm tròn như phần Kết quả («0,200 (0,079–0,329)» ở tóm
             # tắt, «0,20 (0,08–0,33)» ở bảng); Bàn luận còn trích số của bài khác nên giữ
             d = d if bang_he_so and "hằng số = " in d else _tron_cau(d, 3 if kq or muc.startswith("## TÓM TẮT") else 4)
-            if kq and d.startswith("Mô tả "):
+            if kq and (d.startswith("Mô tả ") or _TV_TRONG_CAU.search(d)):
                 d = _tron_cau_mo_ta(d)
         ra.append(d)
         i += 1
