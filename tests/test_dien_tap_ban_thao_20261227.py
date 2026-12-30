@@ -840,15 +840,12 @@ def test_moi_nguon_sai_lech_la_mot_cau():
                                             "nhớ lại — ước lượng thấp hơn thực tế")
 
 
-@pytest.mark.parametrize("khoang_trong, so_nguon, ra", [
-    ("Khoảng trống ở trẻ dưới 5 tuổi (chưa có bài nào) và về liều", 3,
-     "Mặc dù đã có nghiên cứu trên thế giới[2], vẫn còn khoảng trống ở trẻ dưới 5 tuổi (chưa có bài nào) và về liều"),
-    ("Khoảng trống ở trẻ dưới 5 tuổi (chưa có bài nào) và về liều", 0,
+@pytest.mark.parametrize("khoang_trong, ra", [
+    ("Khoảng trống ở trẻ dưới 5 tuổi (chưa có bài nào) và về liều",
      "Vẫn còn khoảng trống ở trẻ dưới 5 tuổi (chưa có bài nào) và về liều"),
-    ("Khoảng trống ở Việt Nam là thiếu số liệu", 3,
-     "Mặc dù đã có nghiên cứu trên thế giới[2], khoảng trống ở Việt Nam là thiếu số liệu")])
-def test_khoang_trong_khai_bang_cum_danh_tu_thi_viet_thanh_cau(khoang_trong, so_nguon, ra):
-    assert G7.cau_khoang_trong_g7(khoang_trong, so_nguon, "[2]") == ra
+    ("Khoảng trống ở Việt Nam là thiếu số liệu", "Khoảng trống ở Việt Nam là thiếu số liệu")])
+def test_khoang_trong_khai_bang_cum_danh_tu_thi_viet_thanh_cau(khoang_trong, ra):
+    assert G7.cau_khoang_trong_g7(khoang_trong) == ra
 
 
 # ───────────────────────── Tóm tắt và câu chữ của bản nộp ─────────────────────────
