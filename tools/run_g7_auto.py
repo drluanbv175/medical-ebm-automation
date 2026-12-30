@@ -7612,7 +7612,7 @@ def nhac_loi_ban_theo_doi_g7(tt: Any, loi: Any) -> list:
     thay = dict.fromkeys(" ".join(m[0].split()) for m in re.finditer(
         rf"\bNN[TH]\b|số người cần (?:dùng|điều trị|can thiệp)|nguy cơ[^.;\n]{{0,60}}(?:trong )?{re.escape(_moc_chu_g7(td))}",
         str(loi or ""), re.IGNORECASE))
-    return [f"> Lời bàn cần đọc lại (không in vào bài): {_cau_chua_toi_moc(td)}, mà lời bàn còn viết «{'», «'.join(thay)}»; "
+    return [f"> Lời bàn cần đọc lại (không in vào bài): {hien_so_g6(_cau_chua_toi_moc(td))}, mà lời bàn còn viết «{'», «'.join(thay)}»; "
             "bỏ số người cần dùng và gọi là tỷ lệ trong thời gian theo dõi.  "] if thay else []
 
 
