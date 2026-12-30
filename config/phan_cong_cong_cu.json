@@ -892,6 +892,19 @@
     "dct:kiem_chung": "mỗi biến đề cương có trong từ điển nhập liệu"
    }
   },
+  "do_tong_quan_de_cuong.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "tong-quan-y-van",
+   "cong": ["G1"],
+   "viec": "đo phần đặt vấn đề và tổng quan của đề cương còn thiếu gì (K23), chỉ nhắc, không viết thay",
+   "nguoi_dung_phu": ["dieu-phoi-nghien-cuu"],
+   "nguoi_kiem": ["binh-duyet"],
+   "chot_kiem": ["tests/test_de_cuong_cham_doc_lap_20261230.py", "tools/kiem_de_cuong_nop_hoi_dong.py"],
+   "nguyen_tac": {
+    "tong:bang_chung": "nêu bài trong nước và bằng chứng trái chiều đã có ở G0 mà tổng quan chưa nhắc",
+    "nt:trung_thuc": "phần chưa đủ được ghi là chưa đủ, không ghi như đã xong"
+   }
+  },
   "doi_chieu_nguon_g0.py": {
    "pham_vi": "nghien_cuu",
    "chu": "dieu-phoi-g0",

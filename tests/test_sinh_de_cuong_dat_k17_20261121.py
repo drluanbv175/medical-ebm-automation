@@ -188,8 +188,8 @@ def test_lam_sach_dem_tu_tu_dien_du_lieu(tmp_path):
     # mã băm nhật ký ghi trong báo cáo làm sạch và hồ sơ khoá dữ liệu)
     assert dong == ("- Làm sạch số liệu: trước khi khoá dữ liệu, kiểm tra miền giá trị hợp lệ của 1 biến theo từ điển "
                     "dữ liệu (Phụ lục D); giá trị ngoài phạm vi hoặc để trống được tạo truy vấn; mọi truy vấn được ghi "
-                    "vào nhật ký truy vấn kèm trạng thái xử lý; dữ liệu chỉ được khoá khi mọi truy vấn đã đóng và "
-                    "mã băm của nhật ký được ghi trong báo cáo làm sạch và hồ sơ khoá dữ liệu.")
+                    "vào nhật ký truy vấn kèm trạng thái xử lý; dữ liệu chỉ được khoá khi mọi truy vấn đã đóng, "
+                    "nhật ký được lưu cùng hồ sơ khoá dữ liệu và có mã kiểm tra để phát hiện mọi sửa đổi về sau.")
 
 
 # ───────────────────────────────────────── RECORD 6.1/6.2/19.1 — chỉ khi dữ liệu thường quy
@@ -289,6 +289,9 @@ def test_khung_thuan_tap_bang_bien_co_thoi_gian_theo_doi_va_cot_so_thieu():
     khong_tg = KBB._bang_bien_co(ctx)
     assert khong_tg is not None and not any("Tổng thời gian theo dõi" in c for c in khong_tg.cot)
     ctx.bien["tg"] = KBB.Bien("tg", "Thời gian theo dõi (tháng)", "lien_tuc", [], "tháng")
+    # 30/12/2026: chỉ có độ dài theo dõi, không biết biến cố xảy ra lúc nào ⇒ không hứa tỷ suất người–thời gian
+    assert not any("Tỷ suất mới mắc" in c for c in KBB._bang_bien_co(ctx).cot)
+    ctx.bien["ngay_kc"] = KBB.Bien("ngay_kc", "Ngày xảy ra kết cục", "ngay", [], "")
     bang = KBB._bang_bien_co(ctx)
     assert bang.ten.startswith("Số biến cố và nguy cơ tích luỹ của kiểm soát huyết áp")
     assert bang.cot[-1] == "Tỷ suất mới mắc /1.000 người–tháng (KTC 95%)"  # theo đơn vị của chính biến

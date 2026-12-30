@@ -283,11 +283,12 @@ def tom_tat_chinh_thu(d: Path, study: str, tham_so: dict) -> dict:
 
 def phan_tich_chuoi_that(outcome: str = "primary_outcome", group: str = "exposure_var",
                          bien_co_hiem: Optional[str] = "mo_ta_chinh_xac", so_bo_gan: int = 20,
-                         bien_phu_tro: tuple = ()) -> list:
+                         bien_phu_tro: tuple = ("sex",)) -> list:
     """Đặc tả phủ ĐỦ SAP khuôn run_g4_auto của chuỗi thử G0→G5 định lượng (rct/cohort/case_control): chính §4, nhóm con
     tiền định §7 (tuổi dưới 65 và từ 65), ba phân tích độ nhạy §9 (định nghĩa thay thế · complete case vs MI với đúng
     m của §6 · theo đề cương). `bien_co_hiem` = phương pháp SAP §5 (None khi SAP không khai); `bien_phu_tro` =
-    biến SAP §6 đưa vào mô hình gán mà mô hình phân tích chưa có. SAP §6 chốt gán đa trị nên mọi phân tích kế thừa
+    biến SAP §6 đưa vào mô hình gán mà mô hình phân tích chưa có (30/12/2026: khuôn SAP đưa biến giới vào mô hình gán
+    vì §7 phân tích theo giới). SAP §6 chốt gán đa trị nên mọi phân tích kế thừa
     khai m của §6 và ca đầy đủ là phân tích độ nhạy (n_imputations = 0). kiem_dac_ta báo nếu SAP đổi khuôn."""
     b = {"outcome": outcome, "group": group, "n_imputations": so_bo_gan,
          **({"bien_co_hiem": bien_co_hiem} if bien_co_hiem else {}),

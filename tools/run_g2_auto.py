@@ -259,7 +259,7 @@ RISK_PROFILES = {
             # vừa hỏi qua điện thoại, thư điện tử) chép thẳng vào ICF thành lời hứa
             # sai bối cảnh với người tham gia. Nay chỉ nêu biện pháp đúng cho mọi khảo sát cắt ngang.
             ("Rò rỉ thông tin từ bộ câu hỏi", "Rất thấp", "Nhẹ",
-             "Phiếu không ghi thông tin định danh; mọi liên kết dữ liệu chỉ qua mã nghiên cứu"),
+             "Phiếu không ghi thông tin định danh; liên kết dữ liệu (nếu có) chỉ qua mã nghiên cứu"),
             ("Gánh nặng thời gian", "Thấp", "Không đáng kể",
              "Bộ câu hỏi ngắn, trả lời một lần; dừng được bất cứ lúc nào"),
         ],
