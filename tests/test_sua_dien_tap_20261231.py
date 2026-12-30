@@ -152,12 +152,14 @@ def _tq(*doan: str):
     return DTQ._nghien_cuu_neu_thieu("\n\n".join(doan))
 
 
-def test_k23_cau_dinh_nghia_khong_bi_doi_co_mau():
+@pytest.mark.parametrize("cau_sau", [
+    "Ở bốn tỉnh miền Trung, 12,5% người bệnh có thiếu máu [15].",
+    # câu bắt đầu bằng chữ Đ cũng phải tách khỏi câu định nghĩa đứng trước
+    "Đo tại ba bệnh viện, 12,5% người bệnh có thiếu máu [15]."])
+def test_k23_cau_dinh_nghia_khong_bi_doi_co_mau(cau_sau):
     dn = "Bệnh von Willebrand típ 2 là thể bệnh do yếu tố đông máu bất thường về chất, được phân biệt với típ 1 [14]."
-    nc = "Ở bốn tỉnh miền Trung, nghiên cứu cắt ngang trên 620 người bệnh ghi nhận 12,5% có thiếu máu [15]."
-    assert _tq(f"{dn} {nc}") == (2, [])
-    # câu bắt đầu bằng chữ Đ vẫn được tách khỏi câu định nghĩa đứng trước
-    assert _tq(f"{dn} Đo trên 620 người bệnh, nghiên cứu cắt ngang ghi nhận 12,5% có thiếu máu [15].") == (2, [])
+    # cùng một đoạn: nguồn của câu định nghĩa được bỏ qua, nguồn của câu kể số liệu vẫn bị nhắc
+    assert _tq(f"{dn} {cau_sau}") == (2, [("15", ["thiết kế", "cỡ mẫu"])])
 
 
 @pytest.mark.parametrize("cau,thieu", [
