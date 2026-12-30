@@ -125,7 +125,7 @@
    "ma": "SOAN-G3-CHU-THICH",
    "chot": "[bảng độ nhạy 29/12] phiếu cỡ mẫu không in chú thích hiệu chỉnh",
    "tep": "tools/run_g3_auto.py",
-   "cu": "ghi_chu_do_nhay=cau_o_hieu_chinh(o_hieu_chinh),",
+   "cu": "ghi_chu_do_nhay=cau_o_hieu_chinh(o_hieu_chinh, o_cung_cach),",
    "moi": "ghi_chu_do_nhay=None,",
    "test": "tests/test_may_soan_cau_quy_dinh_20261229.py::test_phieu_co_mau_in_chu_thich_va_bo_cham_van_doc_dung_bang"
   },

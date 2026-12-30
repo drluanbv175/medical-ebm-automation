@@ -3236,7 +3236,7 @@ def phan_tich(n: Nguon) -> List[str]:
         return [f"- Phương pháp phân tích chính: {_cau(pp) or CHAM}"]
     pb = lam_sach(n.s("analysis", "sap_version"))
     dong.append(f"Kế hoạch phân tích thống kê{f' (phiên bản {pb})' if re.fullmatch(r'[0-9.]+', pb) else ''} được khoá "
-                "trước khi thu thập số liệu; tóm tắt các phân tích trình bày ở Phụ lục A.")
+                "trước khi mở dữ liệu để phân tích; tóm tắt các phân tích trình bày ở Phụ lục A.")
     dong.append("")
     ten_sap = tieu_de_sap(n.sap_text)
     for so, ten in _TEN_MUC_SAP.items():

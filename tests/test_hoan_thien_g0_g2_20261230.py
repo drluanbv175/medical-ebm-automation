@@ -265,3 +265,22 @@ def test_lo_trinh_chi_nhan_khi_phieu_da_co_cau_hoi(tmp_path: Path) -> None:
     # xin miễn phiếu đồng ý thì hồ sơ không có phiếu để in câu hỏi: căn cứ là quyết định miễn
     assert do(DU, {}, cau, icf_waiver_requested=True) == LT.DAT
     assert do(DU, {}, icf_waiver_requested=True) == LT.CHUA_DAT
+
+
+# ── Khuôn tự viết sai, các agent dự thi tìm ra 30/12/2026 ──
+
+def test_khuon_khong_hua_khoa_ke_hoach_truoc_khi_thu_thap() -> None:
+    """Kế hoạch phân tích khoá ở G4, thường sau khi đã thu thập: khuôn chỉ được nói khoá trước khi mở dữ liệu."""
+    for tep in ("sinh_de_cuong_nop_hoi_dong.py", "run_pipeline_integrated.py"):
+        chu = (ROOT / "tools" / tep).read_text(encoding="utf-8")
+        assert "trước khi thu thập số liệu" not in chu and "trước khi mở dữ liệu để phân tích" in chu
+
+
+def test_quan_the_chinh_cua_rct_la_moi_nguoi_da_phan_nhom() -> None:
+    chu = (ROOT / "tools" / "run_g4_auto.py").read_text(encoding="utf-8")
+    assert '"rct": ("Mọi người tham gia đã được phân nhóm' in chu
+
+
+def test_ban_dang_ky_nhac_cap_nhat_tinh_trang_sau_khi_duyet() -> None:
+    chu = (ROOT / "tools" / "run_g2_auto.py").read_text(encoding="utf-8")
+    assert "Trường 16, 18 và 21 ghi tình trạng LÚC SOẠN" in chu

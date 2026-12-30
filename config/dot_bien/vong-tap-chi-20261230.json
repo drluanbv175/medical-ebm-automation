@@ -1005,8 +1005,8 @@
    "ma": "VTC-140",
    "chot": "[vòng tạp chí] một bài theo hai mã đề tài không nộp hai nơi",
    "tep": "tools/vong_tap_chi.py",
-   "cu": "            if trung_bai:\n                return [trung_bai]\n            x.update",
-   "moi": "            if False:\n                return [trung_bai]\n            x.update",
+   "cu": "            if trung_bai:\n                return [trung_bai]\n            if chup[0]",
+   "moi": "            if False:\n                return [trung_bai]\n            if chup[0]",
    "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
   },
   {
@@ -1461,16 +1461,16 @@
    "ma": "VTC-197",
    "chot": "[vòng tạp chí] thư rút sẽ gửi chưa phải là đã gửi",
    "tep": "tools/vong_tap_chi.py",
-   "cu": "(?:(?!{_SE_GUI})[^,;.])",
-   "moi": "(?:[^,;.])",
+   "cu": "(?:(?!{_SE_GUI}|ký|soạn|viết|nháp)[^,;.])",
+   "moi": "(?:(?!ký|soạn|viết|nháp)[^,;.])",
    "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
   },
   {
    "ma": "VTC-198",
    "chot": "[vòng tạp chí] nói thẳng chưa gửi thì chưa rút, dù có ngày",
    "tep": "tools/vong_tap_chi.py",
-   "cu": "           r\"|(?:cho )?nơi khác))\"):\n        return True",
-   "moi": "           r\"|(?:cho )?nơi khác))\"):\n        pass",
+   "cu": "|(?:cho )?nơi khác))\") or noi(r\"(?:còn|để|bản|đang) nháp\\b\"):\n        return True",
+   "moi": "|(?:cho )?nơi khác))\") or noi(r\"(?:còn|để|bản|đang) nháp\\b\"):\n        pass",
    "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
   },
   {
@@ -1631,6 +1631,134 @@
    "tep": "tools/vong_tap_chi.py",
    "cu": "    ma = _chu(so.get(\"study\"))\n    if not ma or",
    "moi": "    ma = _gon(_chu(so.get(\"study\")))\n    if not ma or",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-219",
+   "chot": "[vòng tạp chí] ngưỡng giống không thấp quá",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "GIONG = 0.4 ",
+   "moi": "GIONG = 0.3 ",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-220",
+   "chot": "[vòng tạp chí] ngưỡng giống không cao quá",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "GIONG = 0.4 ",
+   "moi": "GIONG = 0.5 ",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-221",
+   "chot": "[vòng tạp chí] đuôi tệp viết hoa vẫn đọc",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "if ten.casefold().endswith(\".docx\")",
+   "moi": "if ten.endswith(\".docx\")",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-222",
+   "chot": "[vòng tạp chí] tệp UTF-16 vẫn đọc",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "ma = \"utf-16\" if noi[:2] in",
+   "moi": "ma = \"utf-8\" if noi[:2] in",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-223",
+   "chot": "[vòng tạp chí] không đọc được chữ thì nói là chưa so",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "            if chup[0] and not _chu_cua(bai.name, chup[2]).strip():\n",
+   "moi": "            if False:\n",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-224",
+   "chot": "[vòng tạp chí] phần trăm tính theo bản đang ở tạp chí",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "(g for t, g in giong.items() if t.split(\"_\")[1] in _bam_dang_o(sk))",
+   "moi": "(g for t, g in giong.items())",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-225",
+   "chot": "[vòng tạp chí] sửa sổ không vào ngõ cụt",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "nay, da_xin=True, bam=",
+   "moi": "nay, bam=",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-226",
+   "chot": "[vòng tạp chí] sửa sổ vẫn nhắc bài giống nhiều",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "        trung_bai = trung_bai or _bai_o_de_tai_khac(out, bai_do, nay, bam=_bam_dang_o(con_moi))\n",
+   "moi": "        pass\n",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-227",
+   "chot": "[vòng tạp chí] chỉ đường tới sổ ở thư mục lồng",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "for t in (\"*/\", \"*/*/\") for p in out.parent",
+   "moi": "for t in (\"*/\",) for p in out.parent",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-228",
+   "chot": "[vòng tạp chí] không chỉ sang sổ của đề tài khác",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "_so_bat_ky(d).get(\"study\") == study:",
+   "moi": "_so_bat_ky(d).get(\"study\"):",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-229",
+   "chot": "[vòng tạp chí] chỉ khuyên dời khi không có sổ nào",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "ra ngoài exports\" if not so else \"\"",
+   "moi": "ra ngoài exports\"",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-230",
+   "chot": "[vòng tạp chí] chưa gửi nơi khác không phải là chưa rút",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "|(?:cho )?nơi khác))\") or",
+   "moi": "|xyz))\") or",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-231",
+   "chot": "[vòng tạp chí] ngưỡng bài ngắn không cao quá",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "if len(cum) >= 30",
+   "moi": "if len(cum) >= 150",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-232",
+   "chot": "[vòng tạp chí] chia theo số cụm có thật",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": " / len(chung) if a and b",
+   "moi": " / 256 if a and b",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-233",
+   "chot": "[vòng tạp chí] còn để nháp là chưa gửi",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": " or noi(r\"(?:còn|để|bản|đang) nháp\\b\"):",
+   "moi": ":",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-234",
+   "chot": "[vòng tạp chí] thư ký rồi mai gửi là chưa gửi",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "(?!{_SE_GUI}|ký|soạn|viết|nháp)",
+   "moi": "(?!{_SE_GUI})",
    "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
   }
  ]

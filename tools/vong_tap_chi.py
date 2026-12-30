@@ -134,7 +134,7 @@ _DOI_KET_CUC = re.compile("|".join((
     rf"|specified|mentioned|consistent|clear)\w+", rf"{_KC}\s+(?:nay|giờ) là\b")), re.I)
 _PHU_DINH = re.compile(r"(?:\b(?:not|never|no|without|neither|không|chưa|chẳng)|n't)\b(?:\s+\S+){0,3}\s*$", re.I)
 _DAU_NOP = re.compile(r"\d+_(?:[0-9a-f]{12}|khong_co_tep_bai)")
-GIONG = 0.5  # hai bài khác nhau của cùng một nhóm, chung phần phương pháp, thử ra dưới mức này nhiều
+GIONG = 0.4  # đo 30/12/2026: sửa 10% số từ còn khoảng 0,57; hai bài khác nhau chung nửa bài khoảng 0,33
 HAN_HOI_THAM = 90  # mốc nhắc của hệ, không phải quy định của tạp chí nào
 GIO_VN = dt.timezone(dt.timedelta(hours=7))  # ngày trong sổ là ngày ở Việt Nam, máy đặt múi giờ nào cũng tính một kiểu
 CAU_NGAN = 15  # câu chép ngắn hơn thế thì trùng ngẫu nhiên, không chứng tỏ điều gì
@@ -976,9 +976,11 @@ def _ghi(study: str, out: Path, x: Mapping[str, Any], nay: dt.date, tep_da_nop: 
         # huỷ dòng rút là bài lại ở nơi cũ
         cu_nop = out / (_chu(_lan_nop_cuoi(con_moi).get("ban_chup")) or "khong_co")
         bai_do = Path(tep_da_nop) if tep_da_nop else cu_nop if cu_nop.is_file() else None
-        trung_bai = _bai_o_de_tai_khac(out, bai_do, nay, bam=_bam_dang_o(con_moi))
+        # sua_so luôn kèm ly_do_chu: chỉ bài y hệt mới chặn, bài giống nhiều hay nơi cũ còn đăng thì nhắc
+        trung_bai = _bai_o_de_tai_khac(out, bai_do, nay, da_xin=True, bam=_bam_dang_o(con_moi))
         if trung_bai and loai == "sua_so":
             return [trung_bai]
+        trung_bai = trung_bai or _bai_o_de_tai_khac(out, bai_do, nay, bam=_bam_dang_o(con_moi))
         if trung_bai:  # thư đã tới thì phải ghi được, nhưng người cần biết ngay
             nhac.append(trung_bai)
     # chọn lại tạp chí, kiểm lại thể lệ trong cùng một ngày là việc thật, không phải ghi trùng
@@ -1047,6 +1049,9 @@ def _ghi(study: str, out: Path, x: Mapping[str, Any], nay: dt.date, tep_da_nop: 
                                            loai == "nop_lai" or co_loi(x.get("ly_do_chu")))
             if trung_bai:
                 return [trung_bai]
+            if chup[0] and not _chu_cua(bai.name, chup[2]).strip():
+                nhac.append(f"máy không đọc được chữ trong tệp {bai.suffix or 'này'}, nên chưa so được bài có trùng "
+                            "với bài của đề tài khác không: người tự kiểm")
             x.update(chup[0], dau_nop=chup[1])
     nhac += _nhac_khi_ghi(x, tt_cu, tt_moi, cu)
     if nhac:
@@ -1083,12 +1088,12 @@ def _ghi(study: str, out: Path, x: Mapping[str, Any], nay: dt.date, tep_da_nop: 
 
 
 _THU = r"(?:thư|email|mail|đơn|công văn)"
-_SE_GUI = r"(?:sẽ|định|dự kiến|chuẩn bị|đang)"
+_SE_GUI = r"(?:sẽ|định|dự kiến|chuẩn bị|đang|mai|tuần sau|tuần tới)"
 _KHONG_PHAI_NGUOI_RUT = re.compile(  # «toà soạn chưa gửi xác nhận», «phí chưa gửi»: không nói về thư rút
     r"(?i)(?:toà soạn|tòa soạn|tạp chí|biên tập|thư ký|\bhọ|\bphí|tiền|biên lai)(?:\s+\S+){0,2}\s*$")
 _DA_GUI_THU = re.compile(  # nói thẳng thư rút đã đi: «đã gửi thư rút…», «thư rút gửi 05/12», «email rút 05/12»
     rf"(?i)(?<!chưa )\bđã gửi (?:lại )?{_THU}(?! (?:nộp|ngỏ|trả lời|phản biện|hỏi|giục|nhắc|cảm ơn))"
-    rf"|\b{_THU}(?: xin| đề nghị)? rút\b(?:(?!{_SE_GUI})[^,;.]){{0,30}}?(?:\d|đã gửi)")
+    rf"|\b{_THU}(?: xin| đề nghị)? rút\b(?:(?!{_SE_GUI}|ký|soạn|viết|nháp)[^,;.]){{0,30}}?(?:\d|đã gửi)")
 
 
 def _rut_chua_xong(bc: str) -> bool:
@@ -1099,11 +1104,11 @@ def _rut_chua_xong(bc: str) -> bool:
     def noi(mau: str) -> bool:
         return any(not _KHONG_PHAI_NGUOI_RUT.search(bc[:m.start()]) for m in re.finditer(r"(?i)\b" + mau, bc))
     if noi(r"chưa\s+(?:kịp\s+)?(?:gửi|ký|soạn|viết|bấm)\b(?!\s+(?:phí|tiền|thêm|bản|giấy|bài|lại|cho tạp chí khác"
-           r"|(?:cho )?nơi khác))"):
+           r"|(?:cho )?nơi khác))") or noi(r"(?:còn|để|bản|đang) nháp\b"):
         return True
     if _DA_GUI_THU.search(bc):
         return False
-    return noi(rf"{_SE_GUI}\s+(?:gửi|soạn|viết)\b(?!\s+(?:phí|tiền))") or bool(
+    return noi(rf"{_SE_GUI}\s+(?:gửi|soạn|viết)\b(?!\s+(?:phí|tiền|(?:cho |sang )?nơi))") or bool(
         re.search(r"(?i)miệng|điện thoại|gọi điện|\bzalo\b", bc)
         and not re.search(r"(?i)\bthư(?! ký)|mail|công văn|hệ thống|trang nộp", bc))
 
@@ -1173,10 +1178,11 @@ def _bai_o_de_tai_khac(out: Path, bai: Optional[Path], nay: Optional[dt.date], d
             return (f"đề tài {ten} lập lại sổ mà chưa ghi lại lần nộp đúng bài này, chưa biết bài còn ở tạp chí nào "
                     "không: ghi nốt ở đề tài đó trước")
         y_het = bam & _bam_dang_o(sk)
+        giong_nhat = max((g for t, g in giong.items() if t.split("_")[1] in _bam_dang_o(sk)), default=0.0)
         if tt in (*TRONG_TAY_TAP_CHI, "dang", "co_loi") and (y_het or not da_xin and cua_bai & _bam_dang_o(sk)):
             return (f"đúng bài này đang ở «{_gon(sk[-1]['_tc'])}» theo đề tài {ten}: không nộp hai nơi; đề tài kia ghi "
                     "nhầm thì sửa sổ đề tài đó trước" if y_het else
-                    f"bài này giống {max(giong.values()):.0%} bài đang ở «{_gon(sk[-1]['_tc'])}» theo đề tài {ten}: là "
+                    f"bài này giống {giong_nhat:.0%} bài đang ở «{_gon(sk[-1]['_tc'])}» theo đề tài {ten}: là "
                     "một bài thì không nộp hai nơi; thật là hai bài khác nhau thì nêu rõ khác ở đâu trong ly_do_chu")
         if sk and sk[-1]["_con_dang"] and not da_xin:
             return (f"«{_gon(sk[-1]['_con_dang'][0])}» còn đăng bài này dù đã rút (theo đề tài {ten}): chỉ nộp nơi mới "
@@ -1265,20 +1271,21 @@ def _lan_nop_cuoi(su_kien: Sequence[Mapping[str, Any]]) -> Mapping[str, Any]:
 
 def _chu_cua(ten: str, noi: bytes) -> str:
     """Chữ của tệp bài .md hoặc .docx; loại khác thì rỗng."""
-    return _chu_docx(noi) if ten.endswith(".docx") else noi.decode("utf-8-sig", errors="replace") \
-        if ten.endswith(".md") else ""
+    ma = "utf-16" if noi[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig"
+    return _chu_docx(noi) if ten.casefold().endswith(".docx") else noi.decode(ma, errors="replace") \
+        if ten.casefold().endswith(".md") else ""
 
 
 @functools.lru_cache(maxsize=512)
 def _net_chu(p: Path, _co: int, _luc: int) -> frozenset:
-    """Nét của phần chữ: 256 mã nhỏ nhất trong mọi cụm năm từ. Hai bài so nét với nhau thì biết giống bao nhiêu phần,
+    """Nét của phần chữ: 256 mã nhỏ nhất trong mọi cụm ba từ. Hai bài so nét với nhau thì biết giống bao nhiêu phần,
     bất kể lưu .md hay .docx, có hình, số mũ, hay đã sửa vài chỗ. Bài dưới 30 cụm từ thì rỗng: không đủ để so."""
     import zlib  # noqa: PLC0415
 
-    chu = _chu_cua(p.name.casefold(), p.read_bytes())
+    chu = _chu_cua(p.name, p.read_bytes())
     chu = re.sub(r"!\[[^\]]*\]\([^)]*\)|<!--.*?-->", " ", chu, flags=re.DOTALL)
     tu = re.findall(r"[^\W\d_]+", unicodedata.normalize("NFKC", chu).casefold())
-    cum = {zlib.crc32(" ".join(tu[k:k + 5]).encode()) for k in range(len(tu) - 4)}
+    cum = {zlib.crc32(" ".join(tu[k:k + 3]).encode()) for k in range(len(tu) - 2)}
     return frozenset(sorted(cum)[:256]) if len(cum) >= 30 else frozenset()
 
 

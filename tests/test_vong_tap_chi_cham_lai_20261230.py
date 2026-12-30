@@ -375,7 +375,8 @@ def test_bang_chung_noi_nguoc_loi_khai_da_rut_thi_khong_nhan(out: Path) -> None:
              "thư rút soạn 05/12, chưa ký", "công văn rút số 12/BV, chưa gửi",
              "đã gửi email hỏi toà soạn, đang soạn thư rút", "đã gửi thư rút cho đồng tác giả ký, chưa gửi đi",
              "đã gửi email 01/12, thư rút chưa gửi",
-             "đã gửi thư trả lời phản biện 01/12, thư rút đang soạn")
+             "đã gửi thư trả lời phản biện 01/12, thư rút đang soạn",
+             "thư rút ký ngày 05/12, mai gửi", "email rút soạn 05/12 còn để nháp")
     for bc in nguoc:
         assert "thư rút chưa gửi, hoặc chỉ nêu lời nói" in " ".join(VT.ghi(MA, out, {**RUT, "bang_chung": bc}, NAY)), bc
     for bc in ("thư rút gửi 01/02, sau đó gọi điện thoại xác nhận", "email rút 01/02, toà soạn không trả lời email",
@@ -384,7 +385,8 @@ def test_bang_chung_noi_nguoc_loi_khai_da_rut_thi_khong_nhan(out: Path) -> None:
                "thư rút gửi ngày 05/12, phí chưa gửi", "email rút 05/12, sẽ gửi thêm bản giấy", "đã gửi email 05/12, "
                "đang viết lại bài", "thư xin rút ngày 05/12, đang viết lại bài", "đã gửi đơn, sẽ gửi bản gốc",
                "đã gửi thư rút ngày 05/12, chưa gửi cho tạp chí khác",
-               "bấm rút trên trang nộp bài, sẽ gửi phí sau", "trang nộp bài báo đã rút, phí chưa gửi"):
+               "bấm rút trên trang nộp bài, sẽ gửi phí sau", "trang nộp bài báo đã rút, phí chưa gửi",
+               "đã rút bằng mail, đang chuẩn bị gửi nơi mới", "đã gửi thư rút 05/12, chưa gửi nơi khác"):
         assert not VT._rut_chua_xong(bc), bc
     chay(out, RUT)
     x = {"loai": "sua_so", "so_thu_tu": 2, "o": "bang_chung", "ly_do_chu": "ghi lại", "ngay": "2027-02-02",
@@ -665,7 +667,8 @@ def _docx(p: Path, dai: str) -> Path:
     return p
 
 
-@pytest.mark.parametrize("dang", ["docx", "crlf", "hoa", "nfd", "hinh", "so_mu", "dam", "sua_it"])
+@pytest.mark.parametrize("dang", ["docx", "crlf", "hoa", "nfd", "hinh", "so_mu", "dam", "sua_it", "utf16",
+                                  "sua_mot_phan_bay"])
 def test_mot_bai_luu_dang_khac_hay_sua_it_van_la_mot_bai(out: Path, tmp_path: Path, dang: str) -> None:
     import unicodedata as U
 
@@ -679,23 +682,76 @@ def test_mot_bai_luu_dang_khac_hay_sua_it_van_la_mot_bai(out: Path, tmp_path: Pa
     noi = {"crlf": dai.replace("\n", "\r\n"), "hoa": dai.upper(), "nfd": U.normalize("NFD", dai),
            "hinh": dai.replace("\n\n", "\n\n![Hình 1. Sơ đồ người bệnh đi qua các bước](h/a.png)\n\n"),
            "so_mu": dai.replace(".", "¹."), "dam": dai.replace(tu[9] + " ", f"**{tu[9]}** "),
+           "sua_mot_phan_bay": " ".join("khác" if k % 7 == 0 else t for k, t in enumerate(tu)),
            "sua_it": " ".join("khác" if k % 25 == 0 else t for k, t in enumerate(tu))}.get(dang, dai)
-    (kia / "G7_A8_MANUSCRIPT_EN_DT-KIA.md").write_bytes(noi.encode())
+    (kia / "G7_A8_MANUSCRIPT_EN_DT-KIA.md").write_bytes(noi.encode("utf-16" if dang == "utf16" else "utf-8"))
     loi = " ".join(VT.ghi("DT-KIA", kia, B_OPEN, NAY))
     assert "bài này giống" in loi and MA in loi and "ly_do_chu" in loi
     # máy ước chứ không biết chắc: người nói rõ là hai bài khác nhau thì ghi được
     assert VT.ghi("DT-KIA", kia, {**B_OPEN, "ly_do_chu": "bài về tuân trị, bài kia về chi phí"}, NAY) == []
 
 
-def test_hai_bai_chung_phan_phuong_phap_thi_khong_can(out: Path) -> None:
-    chung = _bai_dai(7, 480)
+def test_hai_bai_chung_mot_nua_so_chu_thi_khong_can(out: Path) -> None:
+    """Hai bài của cùng một nhóm hay chép nhau phần phương pháp: chung tới nửa bài vẫn là hai bài."""
+    chung = _bai_dai(7, 1500)
     (out / f"G7_A8_MANUSCRIPT_EN_{MA}.md").write_text(_bai_dai(1) + chung, encoding="utf-8")
     chay(out, NOP)
     kia = _de_tai_kia(out)
     b = kia / "G7_A8_MANUSCRIPT_EN_DT-KIA.md"
     b.write_text(_bai_dai(2) + chung, encoding="utf-8")
-    assert 0.05 < VT._giong(VT._net(b), VT._net(out / f"G7_A8_MANUSCRIPT_EN_{MA}.md")) < 0.4
+    assert 0.25 < VT._giong(VT._net(b), VT._net(out / f"G7_A8_MANUSCRIPT_EN_{MA}.md")) < 0.4
     assert VT.ghi("DT-KIA", kia, B_OPEN, NAY) == []
+
+
+def test_nhan_ra_ca_bai_chi_dai_tram_tu(out: Path) -> None:
+    dai = _bai_dai(3, 110)
+    (out / f"G7_A8_MANUSCRIPT_EN_{MA}.md").write_text(dai, encoding="utf-8")
+    chay(out, NOP)
+    kia = _de_tai_kia(out)
+    (kia / "G7_A8_MANUSCRIPT_EN_DT-KIA.md").write_text(dai + "Xin cảm ơn.\n", encoding="utf-8")
+    assert "bài này giống" in " ".join(VT.ghi("DT-KIA", kia, B_OPEN, NAY))
+
+
+@pytest.mark.parametrize("duoi", [".doc", ".pdf", ".odt"])
+def test_tep_khong_doc_duoc_chu_thi_noi_la_chua_so(out: Path, tmp_path: Path, duoi: str) -> None:
+    t = tmp_path / f"bai{duoi}"
+    t.write_bytes(b"\xd0\xcf\x11\xe0 khong doc duoc")
+    assert VT.ghi(MA, out, NOP, NAY, tep_da_nop=t) == []
+    ghi_chu = VT._doc_ca(out, MA)["su_kien"][-1]["ghi_chu_may"]
+    assert "chưa so được bài có trùng" in ghi_chu and duoi in ghi_chu
+
+
+def test_nop_tep_doc_duoc_thi_khong_noi_chua_so(out: Path) -> None:
+    chay(out, NOP)
+    assert "chưa so được" not in str(VT._doc_ca(out, MA)["su_kien"][-1].get("ghi_chu_may"))
+
+
+def test_phan_tram_giong_tinh_theo_ban_dang_o_tap_chi(out: Path) -> None:
+    """Bản cũ đã bị từ chối giống hệt thì không được lấy làm con số nói về bản đang xét."""
+    bai, cu = out / f"G7_A8_MANUSCRIPT_EN_{MA}.md", _bai_dai(1)
+    bai.write_text(cu, encoding="utf-8")
+    chay(out, {**NOP, "tap_chi": "Global Health"}, TU_CHOI)
+    moi = " ".join("khác" if k % 12 == 0 else t for k, t in enumerate(cu.split(" ")))
+    bai.write_text(moi, encoding="utf-8")
+    chay(out, {**NOP, "ngay": "2027-03-05"})
+    kia = _de_tai_kia(out)
+    (kia / "G7_A8_MANUSCRIPT_EN_DT-KIA.md").write_text(cu + "\n", encoding="utf-8")
+    loi = " ".join(VT.ghi("DT-KIA", kia, B_OPEN, NAY))
+    assert "«Global Heart»" in loi and "giống 100%" not in loi
+
+
+def test_da_noi_ro_hai_bai_khac_nhau_thi_sua_so_khong_vao_ngo_cut(out: Path) -> None:
+    """Chấm 30/12/2026: huỷ một dòng ghi nhầm cũng bị đòi nêu lý do mãi, dù lý do đã nêu."""
+    (out / f"G7_A8_MANUSCRIPT_EN_{MA}.md").write_text(_bai_dai(1), encoding="utf-8")
+    chay(out, NOP)
+    kia = _de_tai_kia(out)
+    (kia / "G7_A8_MANUSCRIPT_EN_DT-KIA.md").write_text(_bai_dai(1) + "Khác.\n", encoding="utf-8")
+    for x in ({**NOP, "tap_chi": "BMJ Open", "ly_do_chu": "bài này về muối ăn"}, TU_CHOI):
+        assert VT.ghi("DT-KIA", kia, x, NAY) == []
+    huy = {"loai": "sua_so", "so_thu_tu": 2, "o": "huy", "ly_do_chu": "ghi nhầm thư", "ngay": "2027-03-02",
+           "nguoi": "BS B"}
+    assert VT.ghi("DT-KIA", kia, huy, NAY) == [] and VT.doc_so(kia, "DT-KIA", NAY)[1] == "cho"
+    assert "bài này giống" in VT._doc_ca(kia, "DT-KIA")["su_kien"][-1]["ghi_chu_may"]
 
 
 def test_net_cua_bai_ngan_va_tep_khong_doc_duoc_la_rong(tmp_path: Path) -> None:
@@ -703,6 +759,30 @@ def test_net_cua_bai_ngan_va_tep_khong_doc_duoc_la_rong(tmp_path: Path) -> None:
         (tmp_path / ten).write_text(noi, encoding="utf-8")
         assert VT._net(tmp_path / ten) == frozenset(), ten
     assert VT._giong(frozenset(), frozenset()) == 0.0
+
+
+def test_hinh_va_so_mu_khong_doi_net_cua_bai(tmp_path: Path) -> None:
+    dai = _bai_dai(1)
+    noi = {"goc": dai, "hinh": dai.replace("\n\n", "\n\n![Hình một. Sơ đồ người bệnh qua các bước](h/a.png)\n\n"),
+           "so": dai.replace(" ", " 12 ", 90), "chu_thich": dai.replace("\n\n", "\n\n<!-- còn sửa đoạn này -->\n\n")}
+    net = {}
+    for k, v in noi.items():
+        (tmp_path / f"{k}.md").write_text(v, encoding="utf-8")
+        net[k] = VT._net(tmp_path / f"{k}.md")
+    assert net["goc"] and net["goc"] == net["hinh"] == net["so"] == net["chu_thich"]
+
+
+def test_thu_muc_cha_la_lien_ket_ra_ngoai_thi_khong_doc(out: Path, tmp_path: Path) -> None:
+    kia = _de_tai_kia(out)
+    chay(out, NOP)
+    ngoai = tmp_path / "ngoai"
+    ngoai.mkdir()
+    out.rename(ngoai / MA)
+    try:
+        (kia.parent / "lk").symlink_to(ngoai, target_is_directory=True)
+    except OSError:
+        pytest.skip("máy này không cho tạo liên kết")
+    assert VT.ghi("DT-KIA", kia, B_OPEN, NAY) == []
 
 
 def test_sua_tep_xong_thi_net_tinh_lai(tmp_path: Path) -> None:
@@ -764,6 +844,28 @@ def test_dau_nop_khong_co_so_nao_thi_noi_ca_loi_ra(out: Path) -> None:
     _mat_het_so(out)
     loi = " ".join(VT.ghi("DT-KIA", kia, B_OPEN, NAY))
     assert "mất hoặc hỏng" in loi and "chỉ là bản cất thì chuyển" in loi
+
+
+def test_de_tai_that_mat_so_ma_con_ban_sao_thi_khong_khuyen_doi_di(out: Path) -> None:
+    chay(out, NOP)
+    kia = _de_tai_kia(out)
+    VT.tep_so(out, MA).unlink()
+    loi = " ".join(VT.ghi("DT-KIA", kia, B_OPEN, NAY))
+    assert "mất hoặc hỏng" in loi and "chỉ là bản cất" not in loi
+
+
+def test_chi_duong_toi_so_o_thu_muc_long_va_khong_chi_nham_de_tai(out: Path) -> None:
+    import shutil
+
+    chay(out, NOP)
+    khac = _de_tai_kia(out, "AAA")
+    (khac / "G7_A8_MANUSCRIPT_EN_AAA.md").write_text(MOI, encoding="utf-8")
+    assert VT.ghi("AAA", khac, NOP, NAY) == []
+    shutil.copytree(out, out.parent / "sao-luu" / MA)
+    _mat_het_so(out)
+    assert f"«sao-luu/{MA}» còn sổ" in " ".join(VT.tinh(MA, out, NAY)["chi_tiet"])
+    shutil.rmtree(out.parent / "sao-luu")
+    assert "còn sổ của đề tài này" not in " ".join(VT.tinh(MA, out, NAY)["chi_tiet"])
 
 
 def test_chi_con_ban_sao_mang_ma_cu_van_chan_noi_khac(out: Path) -> None:

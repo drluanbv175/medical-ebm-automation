@@ -256,6 +256,62 @@
    "cu": "(?<!không )(?<!chưa )\\bvi",
    "moi": "\\bvi",
    "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTK-01",
+   "chot": "[khuôn] G5: còn ô lệch thì chưa đạt",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "tom.get(\"trang_thai\") == \"CO_LECH\" and bool(so_lech)",
+   "moi": "False",
+   "test": "tests/test_g5_sai_so_nhap_lieu_20261130.py"
+  },
+  {
+   "ma": "HTK-02",
+   "chot": "[khuôn] G3: số cùng một cách tính",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "                kq_ep, n_ep = _mot_o(True)",
+   "moi": "                kq_ep, n_ep = _mot_o(False)",
+   "test": "tests/test_may_soan_cau_quy_dinh_20261229.py"
+  },
+  {
+   "ma": "HTK-03",
+   "chot": "[khuôn] G3: phiếu in số cùng cách",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "cau_o_hieu_chinh(o_hieu_chinh, o_cung_cach),",
+   "moi": "cau_o_hieu_chinh(o_hieu_chinh),",
+   "test": "tests/test_may_soan_cau_quy_dinh_20261229.py"
+  },
+  {
+   "ma": "HTK-04",
+   "chot": "[khuôn] G3: ép hiệu chỉnh ở hai tỷ lệ",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "small_n or ep:",
+   "moi": "small_n:",
+   "test": "tests/test_may_soan_cau_quy_dinh_20261229.py"
+  },
+  {
+   "ma": "HTK-05",
+   "chot": "[khuôn] G4: quần thể chính của RCT",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "\"rct\": (\"Mọi người tham gia đã được phân nhóm",
+   "moi": "\"rct\": (\"Nhóm can thiệp vs nhóm chứng",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTK-06",
+   "chot": "[khuôn] G2: nhắc cập nhật tình trạng đăng ký",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "Trường 16, 18 và 21 ghi tình trạng LÚC SOẠN",
+   "moi": "Trường 16",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTK-07",
+   "chot": "[khuôn] đề cương: khoá trước khi mở dữ liệu",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "trước khi mở dữ liệu để phân tích; tóm tắt",
+   "moi": "trước khi thu thập số liệu; tóm tắt",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
   }
  ]
 }

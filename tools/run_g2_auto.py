@@ -2471,6 +2471,8 @@ Trường 24 — IPD sharing statement:
 GHI CHÚ CHUYỂN ĐỔI:
   Bản mẫu cũ 18 trường đã ngừng dùng. WHO TRDS 1.3.1 có 24 mục;
   tiêu chí nhận/loại cùng nằm trong mục 14 và kết cục chính/phụ là mục 19/20.
+  Trường 16, 18 và 21 ghi tình trạng LÚC SOẠN, trước khi Hội đồng duyệt. Duyệt rồi
+  thì lấy theo phụ lục phê duyệt và cập nhật ngay trên trang đăng ký trước khi tuyển.
 ═══════════════════════════════════════════════════════════════
 "DRAFT — Điền trường còn [CẦN] trước khi gửi đăng ký."
 ```

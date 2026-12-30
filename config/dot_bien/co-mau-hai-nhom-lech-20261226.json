@@ -117,7 +117,7 @@
    "ma": "HNL-BIEN",
    "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] tỷ lệ gần biên không hiệu chỉnh",
    "tep": "tools/run_g3_auto.py",
-   "cu": "    if not (min(p1, p2, 1 - p1, 1 - p2) < 0.10 or min(ty_le",
+   "cu": "    if not (ep or min(p1, p2, 1 - p1, 1 - p2) < 0.10 or min(ty_le",
    "moi": "    if not (False or min(ty_le",
    "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_ty_le_mot_nua_ra_dung_cong_thuc_hai_nhom_bang_nhau"
   },
@@ -149,8 +149,8 @@
    "ma": "HNL-ARR",
    "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] hiệu nguy cơ đặt nhóm can thiệp vào chỗ nhóm chứng",
    "tep": "tools/run_g3_auto.py",
-   "cu": "n_hai_ty_le_lech(p1, p2, 1 - lech, alpha, power))",
-   "moi": "n_hai_ty_le_lech(p1, p2, lech, alpha, power))",
+   "cu": "n_hai_ty_le_lech(p1, p2, 1 - lech, alpha, power, ep_hieu_chinh))",
+   "moi": "n_hai_ty_le_lech(p1, p2, lech, alpha, power, ep_hieu_chinh))",
    "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_arr_dat_nhom_can_thiep_dung_cho"
   },
   {
@@ -197,8 +197,8 @@
    "ma": "HNL-NHAY",
    "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] bảng độ nhạy tính theo hai nhóm bằng nhau",
    "tep": "tools/run_g3_auto.py",
-   "cu": "            chia=chia_khai, o_hieu_chinh=o_hieu_chinh)",
-   "moi": "            o_hieu_chinh=o_hieu_chinh)",
+   "cu": "            chia=chia_khai, o_hieu_chinh=o_hieu_chinh, o_cung_cach=o_cung_cach)",
+   "moi": "            o_hieu_chinh=o_hieu_chinh, o_cung_cach=o_cung_cach)",
    "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_benh_chung_doc_2_chung_moi_ca_tu_de_cuong"
   },
   {
@@ -573,7 +573,7 @@
    "ma": "HNL-TRON-NHAY",
    "chot": "[Cỡ mẫu theo tỷ lệ hai nhóm 26/12] có hệ số cụm thì bảng độ nhạy làm tròn theo hai nhóm bằng nhau",
    "tep": "tools/run_g3_auto.py",
-   "cu": "icc, cluster_size, cluster_cv,\n                               so_nhom=CMBT.boi_so(chia) if chia else so_nhom_ghep(ghep_ca_the))[0]\n",
+   "cu": "icc, cluster_size, cluster_cv,\n                    so_nhom=CMBT.boi_so(chia) if chia else so_nhom_ghep(ghep_ca_the))[0]\n",
    "moi": "icc, cluster_size, cluster_cv)[0]\n",
    "test": "tests/test_g3_hai_nhom_khong_deu_20261226.py::test_theo_cum_va_phan_bo_2_1_thi_bang_do_nhay_van_neo_dung_n"
   },

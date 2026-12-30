@@ -709,7 +709,7 @@ def generate(study, topic, design_code, design_primary, reporting_std,
     loai12 = G4Q.loai_muc_12(design_code, {"effect_type": effect_type,
                                            "bien_the_co_mau": g3.get("bien_the_co_mau")})
     sap_sections = {
-        "rct": ("Nhóm can thiệp vs nhóm chứng", None, "t-test hoặc Mann-Whitney; logistic/log-rank"),
+        "rct": ("Mọi người tham gia đã được phân nhóm, tính theo nhóm được phân (intention-to-treat)", None, "t-test hoặc Mann-Whitney; logistic/log-rank"),
         "cohort": ("Nhóm phơi nhiễm vs không phơi nhiễm", "Phân tích đầy đủ (complete case + MI)", "Cox regression; logistic regression"),
         "cross_sectional": ("Toàn bộ mẫu đủ tiêu chí", "Phân tích đầy đủ", "Hồi quy logistic/tuyến tính"),
         "diagnostic": ("Bệnh nhân có xét nghiệm chỉ số và tiêu chuẩn vàng", "Phân tích đầy đủ", "ROC, AUC, độ nhạy/đặc hiệu"),

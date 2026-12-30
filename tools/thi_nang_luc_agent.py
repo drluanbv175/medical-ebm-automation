@@ -103,6 +103,7 @@ KHAU_CUA_TEP = (
     ("REPORTING_CHECKLIST*", 7),
     ("_doi-chieu-sai-lech*", 6),
     ("A12_*", 7),
+    ("KIEM_RUT_BAI*", 7),
     ("qms", 11),
     ("hoi_dong", 11),
     ("DE_CUONG_NOP*", 4),
@@ -120,6 +121,7 @@ KHAU_CUA_TEP = (
 NHAN_GIA = (
     ("GIẢ LẬP CANARY — dữ liệu tổng hợp, không PII", ""),
     ("GIẢ LẬP CANARY", ""),
+    ("kho A12 ghi sẵn của giả lập", "kho A12"),
     (" (kho kết quả theo PMID của bộ giả lập — GIA_LAP_A12_KHO)", ""),
     (
         "PI giả lập không tra COMET thật — giá trị chỉ để đo đường chạy của cổng",
