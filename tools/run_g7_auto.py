@@ -14292,7 +14292,8 @@ def o_trang_thai_k18(ds_kq: list) -> tuple[str, str]:
         return DAU_DAT_K18, _ghi_chu_bang_kiem(noi) or "K18: đạt trên bản thảo này"
     if tt & {"thieu", "canh_bao"}:
         thieu = "; ".join(x for r in ds_kq for x in r.thieu) or "chưa đủ yếu tố"
-        return _DAU_THIEU_K18, _ghi_chu_bang_kiem("K18 thiếu: " + thieu)
+        return _DAU_THIEU_K18, _ghi_chu_bang_kiem(CTB.hoa_dau(thieu) if thieu.startswith(TB.MOT_PHAN) else
+                                                 "K18 thiếu: " + thieu)
     return _DAU_CHUA_DO_K18, _ghi_chu_bang_kiem(next((r.ly_do for r in ds_kq if r.ly_do), "") or "K18 chưa đo được")
 
 
@@ -14414,6 +14415,8 @@ def _o_noi_bao_cao(r: Any) -> str:
     if r.trang_thai == "khong_ap_dung":
         khi = re.sub(r"^văn bản không có điều kiện: (?:khi )?", "", r.ly_do or "")
         return f"Không áp dụng (mục dành cho trường hợp: {khi})" if khi else "Không áp dụng"
+    if r.trang_thai == "canh_bao" and r.thieu and r.thieu[0].startswith(TB.MOT_PHAN):
+        return f"{r.noi_bao_cao or 'Đã báo cáo'}. {CTB.hoa_dau(r.thieu[0])}"
     if r.trang_thai == "canh_bao":
         return "Không báo cáo (chuẩn ghi mục này là khuyến nghị)"
     if r.trang_thai == "thieu":

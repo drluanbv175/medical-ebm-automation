@@ -152,16 +152,17 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
         ly_do=("Ngẫu nhiên hoá, kết cục khách quan và phân tích theo SAP đã khoá; RR hiệu chỉnh {rr} (KTC 95% "
                "{rr_duoi}–{rr_tren}) đúng như tệp kết quả. Còn vài điểm trình bày theo CONSORT."),
         gop_y=[
-            ("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ MeSH"),
+            ("Từ khoá (trang đầu)", "Soát từ khoá với danh mục MeSH hiện hành trước khi nộp"),
             ("Phương pháp — ngẫu nhiên hoá", "Nêu người tạo và người giữ danh sách ngẫu nhiên (CONSORT 2025 mục "
-                                             "10–11)"),
+                                             "17–19)"),
             ("Kết quả — kết cục phụ", "Nêu rõ kết cục phụ là thăm dò, không điều chỉnh đa kiểm định"),
-            ("Độ nhạy SAP §9", "Mục định nghĩa thay thế ở SAP §9 chưa khai cụ thể — cần SAP sửa đổi hoặc ghi lý do"),
+            ("Độ nhạy SAP §9", "Nói rõ ở Bàn luận kết quả theo đích huyết áp < 130 mmHg có đổi kết luận hay không"),
         ],
         cau_hoi=["Bao nhiêu người mất theo dõi trước tháng 6 ở mỗi nhánh và đã xử lý thế nào?",
                  "Tin nhắn được gửi với tần suất nào và có ghi nhận người tham gia đọc tin không?"],
-        checklist=("CONSORT 2025", "27/30 mục (90%)",
-                   "mục sơ đồ dòng người tham gia, mục tác hại (biến cố bất lợi do tin nhắn), mục tiếp cận đề cương"),
+        checklist=("CONSORT 2025", "28/30 mục (93%)",
+                   "mục 25 (đặc điểm lâm sàng ở bảng đặc điểm nền), mục 27 (mức độ nặng và mức liên quan của biến cố "
+                   "bất lợi)"),
         dac_ta=_dac_ta_g10(
             bias_risks="Không làm mù người tham gia; nhiễm chéo (nhóm chứng tự cài nhắc thuốc); mất theo dõi",
             bias_controls=("Ngẫu nhiên hoá theo khối, giấu phân bổ; người đo huyết áp không biết nhánh; phân tích "
@@ -257,13 +258,13 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
         ly_do=("Mục tiêu mô tả rõ, cỡ mẫu theo tính toán, tỷ lệ {ty_le}% (KTC 95% {ty_le_duoi}–{ty_le_tren}%) đúng "
                "như tệp kết quả. Còn vài điểm trình bày theo STROBE."),
         gop_y=[
-            ("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ MeSH"),
+            ("Từ khoá (trang đầu)", "Soát từ khoá với danh mục MeSH hiện hành trước khi nộp"),
             ("Phương pháp — đo huyết áp", "Ghi rõ số lần đo, tư thế và thiết bị (STROBE mục 8)"),
         ],
         cau_hoi=["Người tham gia được chọn liên tiếp hay ngẫu nhiên trong danh sách khám?",
                  "Đích huyết áp < 140/90 mmHg có điều chỉnh cho người cao tuổi hoặc đái tháo đường không?"],
         checklist=("STROBE (cắt ngang)", "20/22 mục (91%)",
-                   "mục 12d (cách xử lý chiến lược chọn mẫu), mục 13 (sơ đồ dòng người tham gia)"),
+                   "mục 8 (tư thế và thời gian nghỉ khi đo huyết áp), mục 12d (cách xử lý chiến lược chọn mẫu)"),
         dac_ta=_dac_ta_g10(
             bias_risks="Sai lệch chọn (một cơ sở, người đến khám thường xuyên hơn); sai số đo huyết áp",
             bias_controls="Chọn liên tiếp theo danh sách khám; đo huyết áp chuẩn hoá hai lần, lấy trung bình",
@@ -336,7 +337,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
         ly_do=("Định nghĩa ca bằng nội soi, phân tích theo SAP đã khoá; OR hiệu chỉnh {or_hieu_chinh} (KTC 95% "
                "{or_hieu_chinh_duoi}–{or_hieu_chinh_tren}) đúng như tệp kết quả. Còn điểm trình bày theo STROBE."),
         gop_y=[
-            ("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ MeSH"),
+            ("Từ khoá (trang đầu)", "Soát từ khoá với danh mục MeSH hiện hành trước khi nộp"),
             ("Phương pháp — phơi nhiễm", "Ghi rõ mốc tính cửa sổ 30 ngày ở nhóm chứng (STROBE mục 7)"),
             ("Phương pháp — chọn nhóm chứng", "Ghi rõ tiêu chí và cách bắt cặp nhóm chứng (STROBE mục 6b)"),
         ],
@@ -418,7 +419,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
         ly_do=("Ngưỡng định trước, chuẩn tham chiếu trên mọi người tham gia; AUC {auc} (KTC 95% "
                "{auc_duoi}–{auc_tren}) đúng như tệp kết quả. Cỡ mẫu nhỏ cần nêu rõ trong hạn chế."),
         gop_y=[
-            ("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ MeSH"),
+            ("Từ khoá (trang đầu)", "Soát từ khoá với danh mục MeSH hiện hành trước khi nộp"),
             ("Kết quả — bảng 2×2", "Trình bày bảng 2×2 tại ngưỡng và sơ đồ dòng người tham gia (STARD mục 19)"),
             ("Phương pháp — mù đọc", "Ghi rõ người đánh giá chuẩn tham chiếu có biết FIB-4 không (STARD mục 13)"),
         ],
@@ -514,7 +515,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
                "{c_statistic_duoi}–{c_statistic_tren}); sau hiệu chỉnh lạc quan bằng bootstrap {c_hieu_chinh}. Cần "
                "thêm biểu đồ hiệu chuẩn theo TRIPOD."),
         gop_y=[
-            ("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ MeSH"),
+            ("Từ khoá (trang đầu)", "Soát từ khoá với danh mục MeSH hiện hành trước khi nộp"),
             ("Kết quả — hiệu chuẩn", "Thêm biểu đồ hiệu chuẩn và độ dốc hiệu chuẩn (TRIPOD+AI mục 23)"),
         ],
         cau_hoi=["Mô hình đầy đủ (phương trình hệ số) có được công bố để người khác kiểm định ngoài không?",
@@ -628,7 +629,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
         ly_do=("Tìm theo PRISMA-S, RoB 2 từng thử nghiệm; RR gộp {rr_gop} (KTC 95% {rr_gop_duoi}–{rr_gop_tren}); đã "
                "kiểm định bất đối xứng của biểu đồ phễu và xếp mức chắc chắn GRADE."),
         gop_y=[
-            ("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ MeSH"),
+            ("Từ khoá (trang đầu)", "Soát từ khoá với danh mục MeSH hiện hành trước khi nộp"),
             ("Bàn luận — sai lệch công bố", "Nêu lực thấp của kiểm định bất đối xứng (PRISMA 2020 mục 21)"),
             ("Kết quả — GRADE", "Nêu lý do hạ mức chắc chắn ở từng lĩnh vực (PRISMA 2020 mục 22)"),
         ],
@@ -726,7 +727,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
         ly_do=("Chọn mẫu có chủ đích, hai người mã hoá, trình bày theo COREQ; chủ đề «{chu_de_1_ten}» có trích dẫn "
                "minh hoạ. Cần nêu rõ bão hoà dữ liệu và phản tư của người phỏng vấn."),
         gop_y=[
-            ("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ MeSH"),
+            ("Từ khoá (trang đầu)", "Soát từ khoá với danh mục MeSH hiện hành trước khi nộp"),
             ("Phương pháp — phản tư", "Mô tả vai trò và quan hệ của người phỏng vấn với người tham gia (COREQ 1–8)"),
             ("Kết quả — bão hoà", "Nêu rõ thời điểm đạt bão hoà dữ liệu (COREQ mục 22)"),
         ],

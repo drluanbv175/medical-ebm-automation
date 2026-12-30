@@ -566,8 +566,9 @@ _DO_LON_CHU = re.compile(r"\b(?P<chieu>giảm|tăng|thấp\s+hơn|cao\s+hơn)\b(
 _KHONG_TUONG_DOI = re.compile(r"tuyệt\s+đối|điểm\s+phần\s+trăm|so\s+với|\bở\b|\bliều\b", re.I)
 _THUOC_DO_TY_SO = re.compile(r"\b[as]?(?:RR|OR|HR|PR|IRR)\b|tỷ\s+số\s+(?:nguy\s+cơ|chênh|tỷ\s+lệ|tỷ\s+suất)|"
                              r"nguy\s+cơ\s+tương\s+đối", re.I)
-#: hai phân số quen dùng cạnh nhau (một phần tư · một phần ba) cách nhau 0,083 ⇒ lệch quá 0,05 là gọi sai tên phân số
-SAI_SO_DO_LON_CHU = 0.05
+#: hai phân số quen dùng cạnh nhau (một phần tư · một phần ba) cách nhau 0,083 ⇒ lệch quá nửa khoảng ấy là gọi sai tên
+#: phân số. 30/12/2026: mức 0,05 để lọt «một phần ba» cho RR 1,287 (tăng 29%, gần một phần tư hơn).
+SAI_SO_DO_LON_CHU = 0.04
 
 
 def do_lon_viet_sai(van: str, ty_so: Sequence[float]) -> List[str]:

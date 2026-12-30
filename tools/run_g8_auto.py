@@ -1315,16 +1315,17 @@ def build_presubmission_checklist(pipeline: dict, reporting: dict,
     # bản này). Chưa PASS thì vẫn là [CAN] như cũ.
     # 30/12/2026: PASS của G7 cho biết tiêu đề, tác giả, tóm tắt ĐÃ CHỐT, không cho biết độ dài hay mã ORCID ⇒ đo trên bài
     do = do_trinh_bay(out_dir, study)
+    cho = "" if g7_pass else "; G7 chua dat nen chua tich"
     _add("TRINH BAY", "Tieu de bai <= 120 ky tu, chua thiet ke nghien cuu",
          g7_pass and 0 < do.get("tieu_de", 0) <= 120 and do["co_thiet_ke"],
-         note=f"Do duoc: {do['tieu_de']} ky tu, {'co' if do['co_thiet_ke'] else 'khong thay'} ten thiet ke"
+         note=f"Do duoc: {do['tieu_de']} ky tu, {'co' if do['co_thiet_ke'] else 'khong thay'} ten thiet ke{cho}"
               if do.get("tieu_de") else "[CAN] chua do")
     _add("TRINH BAY", "Tom tat co cau truc <= 250 tu",
          g7_pass and 0 < do.get("tom_tat", 0) <= 250,
-         note=f"Do duoc: {do['tom_tat']} tu (khong tinh tu khoa, dang ky)" if do.get("tom_tat") else "[CAN] chua do")
+         note=f"Do duoc: {do['tom_tat']} tu, khong tinh tu khoa va so dang ky{cho}" if do.get("tom_tat") else "[CAN] chua do")
     _add("TRINH BAY", "Danh sach tac gia + affiliations + ORCID day du",
          g7_pass and 0 < do.get("tac_gia", 0) <= do.get("orcid", 0),
-         note=f"Do duoc: {do['tac_gia']} tac gia, {do['orcid']} ma ORCID" if do.get("tac_gia") else "[CAN] chua do")
+         note=f"Do duoc: {do['tac_gia']} tac gia, {do['orcid']} ma ORCID{cho}" if do.get("tac_gia") else "[CAN] chua do")
     _add("TRINH BAY", "Tai lieu tham khao theo dinh dang tap chi dich (Vancouver/APA/...)",
          citation_ok,
          note="Cong A12 (kiem-chung-trich-dan)" if citation_ok
