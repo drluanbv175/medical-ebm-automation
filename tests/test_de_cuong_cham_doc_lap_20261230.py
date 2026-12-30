@@ -243,6 +243,15 @@ def test_9_mo_hinh_gan_co_hiep_bien_va_bien_phan_nhom():
     assert G4A._bien_gan(vt, [], {"tuoi": "lien_tuc", "ghi_chu": "van_ban"}) == ["kq", "tuoi"]
 
 
+def test_9_gioi_co_trong_bo_bien_thi_vao_mo_hinh_gan(tmp_path):
+    assert G4A._bien_gioi(tmp_path) == ""
+    (tmp_path / "_bo-bien-rieng.csv").write_text(
+        "Variable / Field Name,Field Label\nso_gioi_thieu,Giới thiệu từ khoa khác\ngioi,Giới\n", encoding="utf-8")
+    assert G4A._bien_gioi(tmp_path) == "gioi"
+    assert G4A._bien_gan({"ket_cuc": "kq"}, ["nhom"], {}, "gioi") == ["kq", "nhom", "gioi"]
+    assert G4A._bien_gan({"ket_cuc": "kq"}, ["gioi"], {}, "gioi") == ["kq", "gioi"]
+
+
 def test_9_sap_nhac_them_bien_phan_nhom_o_muc_7():
     van = _sap("cohort", {"bien_imputation": ["kq", "tuoi"]})
     assert "`kq`, `tuoi`" in van and "biến của phân tích nhóm nhỏ ở mục 7" in van
@@ -431,6 +440,7 @@ def test_k23_goi_quyet_dinh_khong_ghi_nhu_da_du(tmp_path, monkeypatch):
     assert "LITERATURE_REVIEW_TQ_1" in ma and "DOMESTIC_LITERATURE_CONFLICT" in ma
     assert {i["severity"] for i in dg["semantic_issues"]} == {"WARNING"}
     bang = G10A.build_protocol_coverage(dg) + G10A.build_semantic_audit(dg)
+    assert "40751466" not in bang and "Vietnamese older adults" in bang  # R4: số chưa qua A12 không vào đề cương
     assert "CHƯA ĐỦ: còn" in bang and "Chưa phát hiện mâu thuẫn" not in bang
 
 

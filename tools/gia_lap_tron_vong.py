@@ -3052,6 +3052,9 @@ class TronVong:
         bien_co = n * min(p, 1 - p)
         cau = (f"- **EPV/VIF (thống kê viên):** EPV ước tính ≈ {bien_co:.0f} biến cố / {max(so_bien, 1)} tham số ≈ "
                f"{bien_co / max(so_bien, 1):.0f}; kiểm đa cộng tuyến VIF < 5 trước khi chốt mô hình.\n")
+        if not so_bien:  # 30/12/2026: đề tài chỉ ước lượng một tỷ lệ từng in «EPV ≈ 214 biến cố / 1 tham số»
+            cau = ("- **EPV/VIF (thống kê viên):** không áp dụng, phân tích chính là một ước lượng, không có mô hình "
+                   "đa biến.\n")
         s = s[:than5.end(1)] + cau + s[than5.end(1):]
         sap.write_text(s, encoding="utf-8", newline="\n")
         self.o.append({"cong": "G4", "tep": sap.name, "dong": 0, "nhan": "EPV/VIF §5 (thống kê viên bổ sung)",
@@ -6194,6 +6197,10 @@ CHIA_SE_HOI_CUU = ("theo cam kết bảo mật với người tham gia",
 
 # Câu trả lời CHUNG của các vai (thông tin hành chính, không PII thật): mẫu nhãn đã bỏ dấu → giá trị.
 TRA_LOI_CHUNG: Tuple[Tuple[str, str], ...] = (
+    # 30/12/2026: SAP §1 của đề tài quan sát khai biến cố cạnh tranh mà mô hình chính không xử lý ⇒ thống kê viên trả
+    # lời đúng dữ liệu đề tài có, không hứa phân tích cần ngày biến cố
+    (r"bien co canh tranh vao phan tich", "bộ dữ liệu không ghi ngày xảy ra biến cố nên không làm phân tích nguy cơ "
+                                          "cạnh tranh; nêu ở hạn chế và diễn giải ước lượng có tính tới điều này"),
     # 23/11/2026: thống kê viên khai TRƯỚC phương pháp biến cố hiếm ở SAP §5 (rào EPV của G6 chặn hồi quy logistic khi
     # số biến cố < 10 × số tham số — vd tổn hại nghiêm trọng của RCT) — khoá G4 đòi dòng này (G4-AUTO-04)
     (r"bien co hiem", "mô tả số biến cố từng nhóm + KTC chính xác Clopper–Pearson + p chính xác Fisher, không chạy hồi "

@@ -1771,7 +1771,8 @@ def _khung_sap(out, meta):
         "bien_phan_tich": [f"`{b}` ({khai.get(b) or b})" for b in phan_tich],
         # 24/12/2026: kết cục thời gian đến biến cố ⇒ mô hình gán nhận CHỈ BÁO BIẾN CỐ (kèm nguy cơ tích luỹ ở dòng
         # `DONG_MI_SONG_CON`), không nhận thời gian thô
-        "bien_imputation": _bien_gan(vt, phan_tich, {r.get("bien"): r.get("kieu") for r in dong_mt}),
+        "bien_imputation": _bien_gan(vt, phan_tich, {r.get("bien"): r.get("kieu") for r in dong_mt},
+                                     _bien_gioi(Path(out))),
         "bien_lien_tuc_mo_hinh": [r.get("bien") for r in dong_mt if r.get("vai_tro") in ("hiep_bien", "yeu_to")
                                   and str(r.get("kieu") or "").strip() == "lien_tuc"],
         "khai_niem": khai,
@@ -1793,7 +1794,23 @@ def _khung_sap(out, meta):
     }
 
 
-def _bien_gan(vt, phan_tich, kieu) -> list:
+def _bien_gioi(out: Path) -> str:
+    """Tên biến giới tính của bộ biến; không có ⇒ "". Phân tích theo giới là phân nhóm thường gặp nhất (SAGER 2016) mà ma
+    trận nhiều khi không giao vai, nên mô hình gán thiếu biến đó."""
+    import csv  # noqa: PLC0415
+
+    for ten in (f"G5_REDCap_dictionary_{out.name}.csv", "_bo-bien-rieng.csv"):
+        try:
+            with (out / ten).open(encoding="utf-8-sig", newline="") as fh:
+                for r in csv.DictReader(fh):
+                    if re.match(r"giới(?: tính)?\s*(?:$|[(:,;])", str(r.get("Field Label") or "").strip(), re.I):
+                        return str(r.get("Variable / Field Name") or "").strip()
+        except (OSError, UnicodeDecodeError, csv.Error):
+            continue
+    return ""
+
+
+def _bien_gan(vt, phan_tich, kieu, gioi: str = "") -> list:
     """Biến của mô hình gán đa trị: kết cục, mọi biến của mô hình phân tích và biến phân nhóm (thiếu biến phân nhóm thì
     ước lượng theo nhóm nhỏ bị kéo về nhau). 30/12/2026: đề tài mô tả không có hiệp biến nên danh sách chỉ còn chính kết
     cục, không có gì để dự đoán giá trị thiếu ⇒ thêm biến mô tả của mẫu làm biến phụ trợ."""
@@ -1802,6 +1819,8 @@ def _bien_gan(vt, phan_tich, kieu) -> list:
     ra = [kc, *phan_tich, *(vt.get("phan_tang") or [])]
     if len([b for b in ra if b]) <= 1:
         ra += [b for b in vt.get("mo_ta") or [] if str(kieu.get(b) or "").strip() not in ("van_ban", "ngay")]
+    if kc and vt.get("ket_cuc_kieu") != "thoi_gian_den_su_kien" and not vt.get("bo_ghep"):
+        ra.append(gioi)  # ghép cặp và sống còn: mô hình gán có cấu trúc riêng, để người thêm
     return list(dict.fromkeys(b for b in ra if b))
 
 

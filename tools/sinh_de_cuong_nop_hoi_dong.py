@@ -1902,8 +1902,9 @@ def doan_co_mau(n: Nguon) -> List[str]:
         dong.append(f"Dự trù {_pt(bo)} khu vực thiếu số liệu, cỡ mẫu tối thiểu là {_n(n_dc)} khu vực.")
     elif bo and n_dc and not diem:
         # 30/12/2026: khảo sát một lần không có «mất theo dõi»; hồi cứu hồ sơ không có «phiếu»
+        tuyen = (getattr(n, "g2", None) or {}).get("recruitment_mode")
         mat = ("phiếu không dùng được" if n.thiet_ke == "cross_sectional" else
-               "hồ sơ thiếu dữ liệu" if n.g2.get("recruitment_mode") == "RETROSPECTIVE_SECONDARY_DATA" else
+               "hồ sơ thiếu dữ liệu" if tuyen == "RETROSPECTIVE_SECONDARY_DATA" else
                "mất theo dõi hoặc phiếu không dùng được")
         dong.append(f"Dự trù {_pt(bo)} {mat}, cỡ mẫu tối thiểu là {_n(n_dc)} người.")
     if diem and chot and n_dc and int(chot) != int(n_dc):
@@ -3918,11 +3919,12 @@ def _cau_phuong_phap_hoc(n: Nguon) -> List[str]:
         ten = lam_sach(str((n.td.md.get(p) or {}).get("title") or "")).rstrip(".")
         # tài liệu tự nói dành cho loại nghiên cứu khác (SAP của thử nghiệm, sai lệch của nghiên cứu quan sát) thì bỏ
         ghi = ""
-        if n.thiet_ke != "rct" and re.search(r"statistical analysis plan", ten, re.I) and re.search(
+        tk = getattr(n, "thiet_ke", "")
+        if tk and tk != "rct" and re.search(r"statistical analysis plan", ten, re.I) and re.search(
                 r"clinical trial", ten, re.I):
             ghi = " (viết cho thử nghiệm; đề tài áp dụng các mục không riêng cho thử nghiệm)"
-        elif (re.search(r"observational|non-?randomi", ten, re.I) if n.thiet_ke == "rct" else
-                n.thiet_ke in ("cohort", "case_control", "cross_sectional", "diagnostic", "prediction", "qualitative")
+        elif (re.search(r"observational|non-?randomi", ten, re.I) if tk == "rct" else
+                tk in ("cohort", "case_control", "cross_sectional", "diagnostic", "prediction", "qualitative")
                 and not ma_bien_the(n) and re.search(r"clinical trial|randomi[sz]ed", ten, re.I)):
             continue
         k = n.td.so(p)
