@@ -655,6 +655,8 @@ def test_cau_mo_ta_so_do_cung_so_chu_so_le_voi_bang_1():
     dong = "Mô tả tuổi: trung vị 47,00 (khoảng tứ phân vị 37,00–57,00; n = 30)"
     assert BN._tron_so(["## III. KẾT QUẢ", dong, "## IV. BÀN LUẬN", dong])[1::2] == [
         "Mô tả tuổi: trung vị 47 (khoảng tứ phân vị 37–57; n = 30)", dong]  # Bàn luận có thể trích số của bài khác
+    dong = "Mô tả huyết áp: 134,90 ± 12,30 (n = 30)"  # câu «Mô tả …» không có trung vị cũng đi theo Bảng 1
+    assert BN._tron_so(["## III. KẾT QUẢ", dong])[1] == "Mô tả huyết áp: 134,9 ± 12,3 (n = 30)"
     tb = G7._dong_mo_ta_bien_g6(_tt_mo_ta("134.90 ± 12.30"))[0]
     assert "134.90 ± 12.30 (trung bình ± độ lệch chuẩn; n = 30" in tb
 
