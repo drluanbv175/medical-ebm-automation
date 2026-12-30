@@ -2488,9 +2488,10 @@ def test_sau_khi_lap_lai_thi_mat_lan_nop_moi_van_bi_phat_hien(out: Path) -> None
         VT.tep_so(out, MA).write_bytes(cu)
         assert "bản cũ" in VT.doc_so(out, MA, NAY)[2][0] and "--khoi-phuc-so" in khau(out)["lenh"]
         VT.tep_so(out, MA).with_name("x").unlink(missing_ok=True)
+        VT._tep_sao(out, MA).unlink()  # mất luôn bản sao thì dấu lần nộp vẫn còn nói
+        assert "có dấu lần nộp" in VT.doc_so(out, MA, NAY)[2][0]
         for t in VT._dau_nop(out)[2:]:
             (out / "BAI_DA_NOP" / t).unlink()
-        VT._tep_sao(out, MA).unlink()
 
 
 def test_noi_cu_con_dang_thi_loi_nao_cung_phai_co_dong_y(out: Path) -> None:
