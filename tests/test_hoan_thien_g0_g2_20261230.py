@@ -305,6 +305,7 @@ def test_da_chon_khong_chia_se_thi_phu_luc_thu_nghiem_cung_noi_khong(tmp_path) -
         "decision": "NOT_SHARED_WITH_JUSTIFICATION", "clinical_trial": True}}), encoding="utf-8")
     a10, da = G9A.lap_o_da_chot_g9(G9A.build_part3_data_availability({}, "S"), tmp_path, "S")
     assert "- Dữ liệu sẽ chia sẻ: Không chia sẻ" in a10 and "- Bắt đầu/thời hạn: Không áp dụng" in a10
+    assert "repository: Không áp dụng" in a10
     assert "- Tài liệu liên quan: [CẦN]" in a10 and "phu_luc_thu_nghiem" in da  # đề cương vẫn là việc người khai
 
 

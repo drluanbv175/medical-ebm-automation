@@ -641,9 +641,9 @@ def lap_o_da_chot_g9(a10: str, out_dir: Path, study: str) -> tuple[str, list[str
         da.append("phu_luc_thu_nghiem")
     elif chon == "C":  # đã chọn không chia sẻ thì phụ lục không được để ngỏ hay hứa chia sẻ
         for nhan, chu in (("Dữ liệu sẽ chia sẻ", "Không chia sẻ dữ liệu cá thể (lý do ở Lựa chọn C)"),
-                          ("Bắt đầu/thời hạn", "Không áp dụng"),
-                          ("Tiêu chí truy cập/cơ chế xét duyệt/repository", "Không áp dụng")):
+                          ("Bắt đầu/thời hạn", "Không áp dụng")):
             a10 = thay(a10, f"- {nhan}: [CẦN]", f"- {nhan}: {chu}", "phu_luc_thu_nghiem")
+        a10 = re.sub(r"^(- Tiêu chí truy cập[^\n:]*): \[CẦN\]$", r"\1: Không áp dụng", a10, flags=re.M)
 
     # ── A10 · Phần 4: AI đã khai (phiếu sẵn sàng / G8)
     ai = rs.get("ai_disclosure") if isinstance(rs.get("ai_disclosure"), dict) else {}

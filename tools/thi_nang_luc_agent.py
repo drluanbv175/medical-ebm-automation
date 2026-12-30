@@ -1096,6 +1096,7 @@ def cham(
         ktc=[None if v is None else round(v, 3) for v in wilson(d, t)],
         dung=nk["dung"],
         mo_hinh=nk["mo_hinh"],
+        co_lenh=bool(nk["cong_cu"]),  # nhật ký chỉ có câu trả lời cuối thì không kiểm được người thi đã xem gì
     )
     vi_pham = []
     if nk["lo_de"]:
@@ -1152,6 +1153,7 @@ def ghi_so(ho: Dict[str, Any], kq: Dict[str, Any], nhan: str, nhat_ky: str) -> N
             "dat": kq["dat"],
             "truot": kq["truot"],
             "mo_hinh": kq["mo_hinh"],
+            "co_lenh": kq.get("co_lenh"),
             "cau": {c["ma"]: c["ket"] for c in kq["cau"]},
             "khong_tinh": sorted(kq.get("khong_tinh") or {}),
         }
@@ -1198,6 +1200,7 @@ def trang_thai(agents: Path, ten: Iterable[str]) -> Dict[str, Dict[str, Any]]:
             "khong_tinh": len({(x["bo"], m) for x in luot for m in x.get("khong_tinh") or []}),
             "bai": sorted({f"{x['bo']} {x['bai']}" for x in luot}),
             "mo_hinh": sorted({m for x in luot for m in x["mo_hinh"]}),
+            "khong_lenh": sum(x.get("co_lenh") is False for x in luot),
             "ngay": max((x["ngay"] for x in luot), default=None),
             "lan_cu": max((x["ngay"] for x in cua if x not in luot), default=None),
         }
@@ -1222,6 +1225,9 @@ def cau_trang_thai(x: Dict[str, Any]) -> str:
         return "chưa thi bản này" + (f", bản thi gần nhất ngày {ngay(x['lan_cu'])} là bản khác" if x["lan_cu"] else "")
     nham = f", báo nhầm {x['nham']}/{x['bay']} câu đúng" if x["bay"] else ""
     nham += f", không tính {x['khong_tinh']} câu đã thấy bản gốc" if x.get("khong_tinh") else ""
+    if x.get("khong_lenh"):
+        nham += (f", {x['khong_lenh']} bài không có nhật ký lệnh nên chưa kiểm được người thi có xem bản gốc hay "
+                 "đáp án không")
     return (
         f"{'đạt' if x['ket'] == 'dat' else 'CHƯA ĐẠT'}, đúng {x['dung']}/{x['tong']} câu "
         f"(khoảng tin cậy 95%: {x['ktc'][0]:.0%} đến {x['ktc'][1]:.0%}){nham}, {len(x['bai'])} bài, "

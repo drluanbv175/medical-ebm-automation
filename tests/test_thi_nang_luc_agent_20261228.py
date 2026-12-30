@@ -452,7 +452,7 @@ def test_diem_chi_noi_ve_dung_ban_agent_dang_dung(tmp_path, monkeypatch):
     tt = T.trang_thai(ag, [ten, "phan-bien-tranh-bien", "agent-khong-co-tep"])
     assert (tt[ten]["ket"], tt[ten]["dung"], tt[ten]["tong"], tt[ten]["bai"]) == ("dat", 3, 3, ["T phan-xu"])
     assert tt["phan-bien-tranh-bien"]["ket"] == tt["agent-khong-co-tep"]["ket"] == "chua_thi"
-    cau = T.cau_trang_thai(tt[ten])
+    cau = T.cau_trang_thai({**tt[ten], "khong_lenh": 0})
     assert cau == "đạt, đúng 3/3 câu (khoảng tin cậy 95%: 44% đến 100%), 1 bài, mô hình m, ngày 28/12/2026"
     assert T.cau_trang_thai(tt["agent-khong-co-tep"]) == "chưa thi bản này"
     (ag / f"{ten}.md").write_text("bản một.", encoding="utf-8", newline="\n")
@@ -1126,3 +1126,21 @@ def test_so_diem_ghi_cau_khong_tinh_ma_khong_ghi_lenh(tmp_path, monkeypatch):
     x = T.trang_thai(ag, [ho["agent"]])[ho["agent"]]
     assert (x["ket"], x["dung"], x["tong"], x["khong_tinh"]) == ("dat", 1, 1, 1)
     assert ", không tính 1 câu đã thấy bản gốc, 1 bài" in T.cau_trang_thai(x)
+
+
+def test_nhat_ky_khong_co_lenh_thi_trang_thai_noi_ra():
+    """30/12/2026: bài thi chỉ lưu câu trả lời cuối thì không ai biết người thi có xem đáp án; đạt cũng phải nói vậy."""
+    x = {"ket": "dat", "dung": 5, "tong": 5, "ktc": [0.57, 1.0], "nham": 0, "bay": 2, "khong_tinh": 0, "bai": ["b"],
+         "mo_hinh": ["m"], "ngay": "2026-12-30", "lan_cu": None}
+    assert "nhật ký lệnh" not in T.cau_trang_thai({**x, "khong_lenh": 0})
+    assert "1 bài không có nhật ký lệnh" in T.cau_trang_thai({**x, "khong_lenh": 1})
+    ho = _ho(_bo_nho(), next(iter(_bo_nho()["bai"])))
+    assert T.cham(ho, _nk({}))["co_lenh"] is False
+    assert T.cham(ho, {**_nk({}), "cong_cu": [("Read", "x")]})["co_lenh"] is True
+
+
+def test_so_diem_giu_viec_thieu_nhat_ky_lenh(tmp_path, monkeypatch):
+    bai = next(iter(_bo_nho()["bai"]))
+    ag = _so_thi(tmp_path, monkeypatch, (bai, {}, "ban 1", "2026-12-30"))
+    ten = _bo_nho()["bai"][bai]["agent"]
+    assert T.trang_thai(ag, [ten])[ten]["khong_lenh"] == 1
