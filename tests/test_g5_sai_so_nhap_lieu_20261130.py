@@ -57,18 +57,19 @@ def test_chua_co_so_do_la_review_khong_bao_gio_pass(tmp_path):
 
 
 def test_nhap_kep_trong_nguong_la_pass(tmp_path):
-    _tom_tat(tmp_path, "NHAP_KEP_tom_tat_20260301-090000.json", 1000, 5, "DA_GIAI_QUYET_HET")
+    _tom_tat(tmp_path, "NHAP_KEP_tom_tat_20260301-090000.json", 1000, 5)
     c = _tc(tmp_path)
     assert c["status"] == "PASS" and "5/1000 ô = 0.5000%" in c["evidence"] and "ngưỡng 1.0000%" in c["evidence"]
 
 
-def test_duoi_nguong_ma_con_o_lech_thi_chua_dat(tmp_path):
-    """30/12/2026: bốn ô lệch của lần so mới nhất vẫn qua cổng vì tỷ lệ dưới ngưỡng, dù lệnh so sánh bảo phải sửa."""
+def test_duoi_nguong_ma_con_o_lech_thi_noi_ro(tmp_path):
+    """30/12/2026: còn ô lệch thì cổng phải nói; so lại hai bản đã sửa ra 0 thì không được che mất sai số thật."""
     _tom_tat(tmp_path, "NHAP_KEP_tom_tat_20260301-090000.json", 1000, 4)
     c = _tc(tmp_path)
-    assert c["status"] == "REVIEW" and "còn 4 ô lệch" in c["evidence"] and "phiếu gốc" in c["evidence"]
+    assert c["status"] == "PASS" and "4 ô lệch phải sửa theo phiếu gốc" in c["evidence"]
     _tom_tat(tmp_path, "NHAP_KEP_tom_tat_20260302-090000.json", 1000, 0, "TRUNG_KHOP")
-    assert _tc(tmp_path)["status"] == "PASS"
+    c = _tc(tmp_path)
+    assert c["status"] == "PASS" and "lần so trước đó lệch 0.4000%" in c["evidence"] and "phải sửa" not in c["evidence"]
 
 
 def test_nhap_kep_vuot_nguong_la_block_va_doi_nhap_lai(tmp_path):

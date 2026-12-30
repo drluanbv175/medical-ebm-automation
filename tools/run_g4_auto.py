@@ -709,7 +709,7 @@ def generate(study, topic, design_code, design_primary, reporting_std,
     loai12 = G4Q.loai_muc_12(design_code, {"effect_type": effect_type,
                                            "bien_the_co_mau": g3.get("bien_the_co_mau")})
     sap_sections = {
-        "rct": ("Mọi người tham gia đã được phân nhóm, tính theo nhóm được phân (intention-to-treat)", None, "t-test hoặc Mann-Whitney; logistic/log-rank"),
+        "rct": ("như quần thể phân tích chính ở §4", None, "t-test hoặc Mann-Whitney; logistic/log-rank"),
         "cohort": ("Nhóm phơi nhiễm vs không phơi nhiễm", "Phân tích đầy đủ (complete case + MI)", "Cox regression; logistic regression"),
         "cross_sectional": ("Toàn bộ mẫu đủ tiêu chí", "Phân tích đầy đủ", "Hồi quy logistic/tuyến tính"),
         "diagnostic": ("Bệnh nhân có xét nghiệm chỉ số và tiêu chuẩn vàng", "Phân tích đầy đủ", "ROC, AUC, độ nhạy/đặc hiệu"),
@@ -735,6 +735,8 @@ def generate(study, topic, design_code, design_primary, reporting_std,
                         HH.phuong_phap_dinh_tinh((khung or {}).get("tiep_can"))),
     }
     pop, analysis_pop, main_method = sap_sections.get(design_code, ("Toàn bộ mẫu", "Phân tích đầy đủ", "[CẦN]"))
+    if design_code == "rct" and (khung or {}).get("itt_tu_estimand"):  # estimand chưa chốt thì §1 không chốt thay người
+        pop = f"ITT — {(khung or {}).get('cau_itt') or BT.CAU_ITT}"
     # VÁ 04/10/2026 (điều phối G4↔G6, lộ khi soát G6-04): RCT/cohort từng in phương pháp CHUNG CHUNG theo thiết kế
     # («t-test hoặc Mann-Whitney; logistic/log-rank» cho mọi RCT) — không nói phân tích chính dùng thước đo nào trong khi
     # G3 đã chốt effect_type, nên G6 không có căn cứ đối chiếu họ mô hình của script với SAP. Nay chọn theo effect_type.

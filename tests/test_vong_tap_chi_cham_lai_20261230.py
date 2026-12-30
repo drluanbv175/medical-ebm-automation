@@ -712,6 +712,71 @@ def test_nhan_ra_ca_bai_chi_dai_tram_tu(out: Path) -> None:
     assert "bài này giống" in " ".join(VT.ghi("DT-KIA", kia, B_OPEN, NAY))
 
 
+def test_bai_ngan_chia_theo_so_cum_co_that(tmp_path: Path) -> None:
+    a, b = tmp_path / "a.md", tmp_path / "b.md"
+    a.write_text(_bai_dai(3, 60), encoding="utf-8")
+    b.write_text(_bai_dai(3, 60) + "Xin cảm ơn.\n", encoding="utf-8")
+    assert VT._giong(VT._net(a), VT._net(b)) > 0.9
+
+
+def test_duoi_docx_viet_hoa_o_de_tai_dang_ghi(out: Path, tmp_path: Path) -> None:
+    import zipfile
+
+    dai = _bai_dai(5)
+    (out / f"G7_A8_MANUSCRIPT_EN_{MA}.md").write_text(dai, encoding="utf-8")
+    chay(out, NOP)
+    t = tmp_path / "BAI GUI.DOCX"
+    with zipfile.ZipFile(t, "w") as z:
+        z.writestr("word/document.xml", "".join(f"<w:p><w:r><w:t>{d}</w:t></w:r></w:p>" for d in dai.split("\n") if d))
+    assert "bài này giống" in " ".join(VT.ghi("DT-KIA", _de_tai_kia(out), B_OPEN, NAY, tep_da_nop=t))
+
+
+def test_de_tai_kia_nop_tep_khong_doc_duoc_thi_noi_chua_so(out: Path, tmp_path: Path) -> None:
+    t = tmp_path / "bai.pdf"
+    t.write_bytes(b"%PDF-1.7 khong doc duoc")
+    assert VT.ghi(MA, out, NOP, NAY, tep_da_nop=t) == []
+    kia = _de_tai_kia(out)
+    assert VT.ghi("DT-KIA", kia, B_OPEN, NAY) == []
+    ghi_chu = VT._doc_ca(kia, "DT-KIA")["su_kien"][-1]["ghi_chu_may"]
+    assert f"chưa so được với bài đang ở tạp chí của đề tài {MA}" in ghi_chu
+    ba = _de_tai_kia(out, "DT-BA")  # bài kia đã bị từ chối thì không còn gì phải so
+    assert VT.ghi(MA, out, TU_CHOI, NAY) == [] and VT.ghi("DT-KIA", kia, {**TU_CHOI, "ngay": "2027-05-27"}, NAY) == []
+    assert VT.ghi("DT-BA", ba, {**B_OPEN, "ngay": "2027-05-28"}, NAY) == []
+    assert "chưa so được" not in str(VT._doc_ca(ba, "DT-BA")["su_kien"][-1].get("ghi_chu_may"))
+
+
+def test_neu_ly_do_san_thi_van_ghi_lai_loi_nhac_giong(out: Path) -> None:
+    (out / f"G7_A8_MANUSCRIPT_EN_{MA}.md").write_text(_bai_dai(1), encoding="utf-8")
+    chay(out, NOP)
+    kia = _de_tai_kia(out)
+    (kia / "G7_A8_MANUSCRIPT_EN_DT-KIA.md").write_text(_bai_dai(1) + "Khác.\n", encoding="utf-8")
+    assert VT.ghi("DT-KIA", kia, {**B_OPEN, "ly_do_chu": "nộp lần đầu"}, NAY) == []
+    assert "máy vẫn thấy bài này giống" in VT._doc_ca(kia, "DT-KIA")["su_kien"][-1]["ghi_chu_may"]
+
+
+SUA_SO = {"loai": "sua_so", "ly_do_chu": "ghi nhầm", "ngay": "2027-05-25", "nguoi": "BS B"}
+
+
+def test_sua_nhan_thanh_sua_nho_thi_loi_may_dan_duoc_toi_noi(out: Path) -> None:
+    chay(out, NOP, NHAN)
+    sai = " ".join(VT.ghi(MA, out, {**SUA_SO, "so_thu_tu": 2, "o": "ket_qua", "gia_tri": "sua_nho"}, NAY))
+    assert "sửa so_nhan_xet trước, ket_qua sau" in sai
+    chay(out, {**SUA_SO, "so_thu_tu": 2, "o": "so_nhan_xet", "gia_tri": 3},
+         {**SUA_SO, "so_thu_tu": 2, "o": "ket_qua", "gia_tri": "sua_nho"})
+    assert VT.doc_so(out, MA, NAY)[1] == "sua"
+
+
+def test_sua_dong_co_dong_sau_dua_vao_thi_chi_thu_tu(out: Path) -> None:
+    """Ghi nhầm tên tạp chí từ lúc nộp: huỷ dòng thư, sửa tên, ghi lại thư."""
+    chay(out, {**NOP, "tap_chi": "BMJ Open"}, {**TU_CHOI, "tap_chi": "BMJ Open"})
+    ten = {**SUA_SO, "o": "tap_chi", "gia_tri": "Global Heart"}
+    loi = " ".join(VT.ghi(MA, out, {**ten, "so_thu_tu": 1}, NAY))
+    assert "huỷ #2 trước (sua_so --o huy), sửa #1, rồi ghi lại" in loi
+    assert "huỷ #2, sửa tên ở dòng nộp, rồi ghi lại #2" in " ".join(VT.ghi(MA, out, {**ten, "so_thu_tu": 2}, NAY))
+    chay(out, {**SUA_SO, "so_thu_tu": 2, "o": "huy"}, {**ten, "so_thu_tu": 1}, {**TU_CHOI, "tap_chi": "Global Heart"})
+    assert VT.doc_so(out, MA, NAY)[1] == "het"
+
+
 @pytest.mark.parametrize("duoi", [".doc", ".pdf", ".odt"])
 def test_tep_khong_doc_duoc_chu_thi_noi_la_chua_so(out: Path, tmp_path: Path, duoi: str) -> None:
     t = tmp_path / f"bai{duoi}"

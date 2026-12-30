@@ -369,7 +369,8 @@ def kiem_su_kien(x: Any, truoc: str, moc: Optional[dt.date], nay: dt.date, dang:
             loi.append("ly_do khac thì phải ghi ly_do_chu: đề tài sau cần biết lý do gì")
         so = x.get("so_nhan_xet")
         if kq.startswith("sua") and not (isinstance(so, int) and not isinstance(so, bool) and so > 0):
-            loi.append("yêu cầu sửa phải ghi so_nhan_xet (đếm trong thư của tạp chí)")
+            loi.append("yêu cầu sửa phải ghi so_nhan_xet (đếm trong thư của tạp chí); sửa sổ thì sửa so_nhan_xet "
+                       "trước, ket_qua sau")
     han = LT.ngay(x.get("han_sua")) if re.fullmatch(r"\d{4}-\d\d-\d\d", _chu(x.get("han_sua"))) else None
     if x.get("han_sua") and (han is None or (n and han < n)):
         loi.append("han_sua không hợp lệ: chép hạn trong thư, dạng YYYY-MM-DD, không trước ngày của thư")
@@ -925,6 +926,20 @@ def _so_hien_co(out: Path, study: str, lap_lai: bool) -> Tuple[Optional[Dict[str
     return {**d, "dau_cu": [*moi, *(d.get("dau_cu") or [])]}, []
 
 
+def _dong_con_dua(x: Mapping[str, Any], loi: Sequence[str]) -> List[str]:
+    """Lối đi khi sửa một dòng mà dòng khác vì thế thành sai: huỷ dòng sau, sửa, rồi ghi lại."""
+    dich = x.get("so_thu_tu")
+    if x.get("loai") != "sua_so" or not isinstance(dich, int):
+        return []
+    sau = sorted({int(m[1]) for m in (re.match(r"sự kiện (\d+): ", y) for y in loi) if m and int(m[1]) > dich})
+    if sau:
+        cac = ", ".join(f"#{i}" for i in reversed(sau))
+        return [f"dòng sau còn dựa vào #{dich}: huỷ {cac} trước (sua_so --o huy), sửa #{dich}, rồi ghi lại dòng đã huỷ"]
+    if x.get("o") == "tap_chi" and any("không ghi lẫn" in y for y in loi):
+        return [f"tên sai từ lúc ghi nộp thì huỷ #{dich}, sửa tên ở dòng nộp, rồi ghi lại #{dich}"]
+    return []
+
+
 def _ghi(study: str, out: Path, x: Mapping[str, Any], nay: dt.date, tep_da_nop: Optional[Path],
          xac_nhan_ten: bool, lap_lai: bool, kem: Optional[Callable[[], None]]) -> List[str]:
     _don_tep_tam(out, study)
@@ -968,7 +983,7 @@ def _ghi(study: str, out: Path, x: Mapping[str, Any], nay: dt.date, tep_da_nop: 
     so = f"sự kiện {len(tho) + 1}: "
     # sổ có nhiều chỗ sai thì sửa từng chỗ: nhận dòng sửa nào làm bớt lỗi mà bản thân nó không sai
     if loi and not (loai == "sua_so" and len(loi) < len(loi_cu) and not any(y.startswith(so) for y in loi)):
-        return [y[len(so):] if y.startswith(so) else y for y in loi]
+        return [y[len(so):] if y.startswith(so) else y for y in loi] + _dong_con_dua(x, loi)
     nhac: List[str] = []
     ve_noi_cu = tt_moi in TRONG_TAY_TAP_CHI and tt_cu not in TRONG_TAY_TAP_CHI and loai in (
         "sua_so", "khieu_nai", "quyet_dinh")
@@ -1045,10 +1060,18 @@ def _ghi(study: str, out: Path, x: Mapping[str, Any], nay: dt.date, tep_da_nop: 
                 if con:
                     nhac.append(f"đã nộp lại khi tệp trả lời còn {len(con)} chỗ chưa đạt: " + "; ".join(con[:5]))
             chup = _chup(bai if bai.is_file() else None, so_dau, bool(tep_da_nop), _slug(tap_chi))
-            trung_bai = _bai_o_de_tai_khac(out, bai if chup[0] else None, nay,
-                                           loai == "nop_lai" or co_loi(x.get("ly_do_chu")))
+            da_xin = loai == "nop_lai" or co_loi(x.get("ly_do_chu"))
+            trung_bai = _bai_o_de_tai_khac(out, bai if chup[0] else None, nay, da_xin)
             if trung_bai:
                 return [trung_bai]
+            if loai == "nop":
+                van = _bai_o_de_tai_khac(out, bai if chup[0] else None, nay) if da_xin else ""
+                nhac += [f"đã ghi theo lý do người báo nêu, máy vẫn thấy {van}"] if van else []
+                chua = _chua_so_duoc(out, nay)
+                if chua:
+                    nhac.append("chưa so được với bài đang ở tạp chí của đề tài " + ", ".join(chua[:3])
+                                + (f" và {len(chua) - 3} đề tài nữa" if chua[3:] else "")
+                                + ": đề tài đó không giữ bản bài máy đọc được chữ")
             if chup[0] and not _chu_cua(bai.name, chup[2]).strip():
                 nhac.append(f"máy không đọc được chữ trong tệp {bai.suffix or 'này'}, nên chưa so được bài có trùng "
                             "với bài của đề tài khác không: người tự kiểm")
@@ -1135,6 +1158,20 @@ def _la_ban_chep(goc: Path, d: Path, so: Mapping[str, Any]) -> bool:
         return False
     kia = _so_bat_ky(goc / ma)
     return kia.get("study") == ma and {_bam(x) for x in so["su_kien"]} <= {_bam(x) for x in kia["su_kien"]}
+
+
+def _chua_so_duoc(out: Path, nay: Optional[dt.date]) -> List[str]:
+    """Đề tài khác đang có bài ở tạp chí mà bản đã nộp không có hoặc máy không đọc được chữ, nên không so trùng được."""
+    ra = []
+    for d in sorted({p.parent for p in out.parent.glob("*/VONG_TAP_CHI_*.json")} - {out}):
+        if d.is_symlink() or _chac_la_thu(d):
+            continue
+        sk, tt, _ = doc_so(d, d.name, nay)
+        if tt in TRONG_TAY_TAP_CHI and sk:
+            nop = d / (_chu(_lan_nop_cuoi(sk).get("ban_chup")) or "khong_co")
+            if not nop.is_file() or not _chu_cua(nop.name, nop.read_bytes()).strip():
+                ra.append(_gon(d.name))
+    return ra
 
 
 def _bai_o_de_tai_khac(out: Path, bai: Optional[Path], nay: Optional[dt.date], da_xin: bool = False,

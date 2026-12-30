@@ -1005,8 +1005,8 @@
    "ma": "VTC-140",
    "chot": "[vòng tạp chí] một bài theo hai mã đề tài không nộp hai nơi",
    "tep": "tools/vong_tap_chi.py",
-   "cu": "            if trung_bai:\n                return [trung_bai]\n            if chup[0]",
-   "moi": "            if False:\n                return [trung_bai]\n            if chup[0]",
+   "cu": "nay, da_xin)\n            if trung_bai:\n",
+   "moi": "nay, da_xin)\n            if False:\n",
    "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
   },
   {
@@ -1406,7 +1406,7 @@
    "chot": "[vòng tạp chí] sổ của chính đề tài hỏng thì không đổ cho mã khác",
    "tep": "tools/vong_tap_chi.py",
    "cu": " or not LT.doc_json(p).get(\"study\")):",
-   "moi": ")):",
+   "moi": "):",
    "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
   },
   {
@@ -1759,6 +1759,54 @@
    "tep": "tools/vong_tap_chi.py",
    "cu": "(?!{_SE_GUI}|ký|soạn|viết|nháp)",
    "moi": "(?!{_SE_GUI})",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-235",
+   "chot": "[vòng tạp chí] chỉ thứ tự khi dòng sau còn dựa vào",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "    if sau:\n        cac",
+   "moi": "    if False:\n        cac",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-236",
+   "chot": "[vòng tạp chí] chỉ lối khi tên sai từ lúc nộp",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "if x.get(\"o\") == \"tap_chi\" and any(\"không ghi lẫn\" in y for y in loi):",
+   "moi": "if False:",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-237",
+   "chot": "[vòng tạp chí] dặn sửa so_nhan_xet trước",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "sửa sổ thì sửa so_nhan_xet \"\n",
+   "moi": "\"\n",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-238",
+   "chot": "[vòng tạp chí] nói chưa so với đề tài kia",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "                if chua:\n",
+   "moi": "                if False:\n",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-239",
+   "chot": "[vòng tạp chí] chỉ kể đề tài đang có bài ở tạp chí",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "        if tt in TRONG_TAY_TAP_CHI and sk:\n            nop = d",
+   "moi": "        if sk:\n            nop = d",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-240",
+   "chot": "[vòng tạp chí] có lý do vẫn ghi lời nhắc giống",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "nay) if da_xin else \"\"",
+   "moi": "nay) if False else \"\"",
    "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
   }
  ]

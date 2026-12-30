@@ -1942,6 +1942,7 @@
   "tests/test_ma_tran_gia_lap_du_kich_ban_20261228.py::test_moi_dong_ma_tran_goi_dung_kich_ban_cua_no": 2.8,
   "tests/test_ma_tran_gia_lap_du_kich_ban_20261228.py::test_moi_kich_ban_trong_kho_deu_chay_tren_github": 2.9,
   "tests/test_manh_so_dot_bien_20261208.py": 0.6,
+  "tests/test_may_soan_cau_quy_dinh_20261229.py": 4.6,
   "tests/test_may_soan_cau_quy_dinh_20261229.py::test_ban_thao_chi_co_o_cho_thi_noi_con_may_o": 7.4,
   "tests/test_may_soan_cau_quy_dinh_20261229.py::test_ban_thao_co_ket_qua_khop_g6_thi_noi_dung_la_da_co": 7.4,
   "tests/test_may_soan_cau_quy_dinh_20261229.py::test_ban_thao_co_so_ma_khong_co_dau_ra_g6_thi_khong_duoc_ghi_chi_co_cho_trong": 7.4,

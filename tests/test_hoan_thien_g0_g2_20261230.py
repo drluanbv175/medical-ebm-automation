@@ -276,11 +276,40 @@ def test_khuon_khong_hua_khoa_ke_hoach_truoc_khi_thu_thap() -> None:
         assert "trước khi thu thập số liệu" not in chu and "trước khi mở dữ liệu để phân tích" in chu
 
 
-def test_quan_the_chinh_cua_rct_la_moi_nguoi_da_phan_nhom() -> None:
-    chu = (ROOT / "tools" / "run_g4_auto.py").read_text(encoding="utf-8")
-    assert '"rct": ("Mọi người tham gia đã được phân nhóm' in chu
+@pytest.mark.parametrize("bien_the,co", [
+    (None, "phân tích theo nhóm được phân bổ"), ("crossover", "theo trình tự được phân bổ")])
+def test_quan_the_chinh_cua_rct_khop_muc_4(bien_the, co) -> None:
+    """§1 lấy đúng câu của §4 theo thiết kế; estimand chưa chốt thì §1 không chốt thay người."""
+    import bien_the_thiet_ke as BT
+    import run_g4_auto as G4A
+
+    meta = {"gate_params": {"G1": {"bien_the_thiet_ke": {"ma": bien_the}} if bien_the else {}}}
+    assert co in BT.cau_itt(meta)
+    for khung, muon in (({"itt_tu_estimand": True, "cau_itt": BT.cau_itt(meta)}, co), ({}, "ở §4")):
+        chu = G4A.generate("S", "t", "rct", "RCT", "CONSORT", 200, 0.05, 0.8, 0.7, "RR", "2026-12-30", khung=khung,
+                           hon_hop=meta)
+        chu = chu if isinstance(chu, str) else "\n".join(map(str, chu))
+        dong = next(x for x in chu.splitlines() if "**Quần thể chính:**" in x)
+        assert muon in dong and "Nhóm can thiệp vs" not in dong
 
 
 def test_ban_dang_ky_nhac_cap_nhat_tinh_trang_sau_khi_duyet() -> None:
     chu = (ROOT / "tools" / "run_g2_auto.py").read_text(encoding="utf-8")
     assert "Trường 16, 18 và 21 ghi tình trạng LÚC SOẠN" in chu
+
+
+def test_da_chon_khong_chia_se_thi_phu_luc_thu_nghiem_cung_noi_khong(tmp_path) -> None:
+    import run_g9_auto as G9A
+
+    (tmp_path / "G9_PUBLICATION_READINESS.json").write_text(json.dumps({"data_availability": {
+        "decision": "NOT_SHARED_WITH_JUSTIFICATION", "clinical_trial": True}}), encoding="utf-8")
+    a10, da = G9A.lap_o_da_chot_g9(G9A.build_part3_data_availability({}, "S"), tmp_path, "S")
+    assert "- Dữ liệu sẽ chia sẻ: Không chia sẻ" in a10 and "- Bắt đầu/thời hạn: Không áp dụng" in a10
+    assert "- Tài liệu liên quan: [CẦN]" in a10 and "phu_luc_thu_nghiem" in da  # đề cương vẫn là việc người khai
+
+
+def test_ma_khac_co_loi_khong_moi_thi_khong_bi_giu() -> None:
+    """Chỉ ô tính mới mới xét lời «không mới»: làm được bằng kỹ thuật không mới là lý do tốt cho tính khả thi."""
+    chu = "Kỹ thuật đo không có gì mới, ba điều dưỡng làm được trong sáu tháng"
+    assert G0Q._finer_ket_luan(chu, "finer_feasible") == "dat"
+    assert G0Q._finer_ket_luan(chu, "finer_novel") == "can_ly_do"

@@ -293,8 +293,8 @@
    "ma": "HTK-05",
    "chot": "[khuôn] G4: quần thể chính của RCT",
    "tep": "tools/run_g4_auto.py",
-   "cu": "\"rct\": (\"Mọi người tham gia đã được phân nhóm",
-   "moi": "\"rct\": (\"Nhóm can thiệp vs nhóm chứng",
+   "cu": "if design_code == \"rct\" and (khung or {}).get(\"itt_tu_estimand\"):",
+   "moi": "if design_code == \"rct\":",
    "test": "tests/test_hoan_thien_g0_g2_20261230.py"
   },
   {
@@ -311,6 +311,30 @@
    "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
    "cu": "trước khi mở dữ liệu để phân tích; tóm tắt",
    "moi": "trước khi thu thập số liệu; tóm tắt",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTK-08",
+   "chot": "[khuôn] G5: không che sai số thật bằng lần so lại",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "_ty_le_truoc(ds) if so_lech == 0 else None",
+   "moi": "None",
+   "test": "tests/test_g5_sai_so_nhap_lieu_20261130.py"
+  },
+  {
+   "ma": "HTK-09",
+   "chot": "[khuôn] G4: §1 theo đơn vị phân bổ như §4",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "(khung or {}).get('cau_itt') or BT.CAU_ITT}\"\n",
+   "moi": "BT.CAU_ITT}\"\n",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTK-10",
+   "chot": "[khuôn] G9: không chia sẻ thì phụ lục nói không",
+   "tep": "tools/run_g9_auto.py",
+   "cu": "    elif chon == \"C\":",
+   "moi": "    elif False:",
    "test": "tests/test_hoan_thien_g0_g2_20261230.py"
   }
  ]
