@@ -1196,7 +1196,9 @@ def test_khoa_bi_giu_thi_noi_dang_ban_va_khong_ghi(out: Path, monkeypatch: pytes
 def test_so_la_thi_hong_chu_khong_phai_chua_nop(out: Path, noi: str) -> None:
     VT.tep_so(out, MA).write_text(noi, encoding="utf-8", newline="\n")
     assert VT.doc_so(out, MA, NAY)[1] == "hong"
-    assert "không ghi đè" in VT.ghi(MA, out, NOP, NAY)[0] and VT.tep_so(out, MA).read_text(encoding="utf-8") == noi
+    loi = VT.ghi(MA, out, NOP, NAY)[0]
+    assert ("mang mã DT-KHAC" if "DT-KHAC" in noi else "không ghi đè") in loi
+    assert VT.tep_so(out, MA).read_text(encoding="utf-8") == noi
 
 
 def test_so_la_lien_ket_dut_thi_la_mat_so(out: Path) -> None:

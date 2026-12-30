@@ -65,7 +65,7 @@ Nếu sau 8 tuần chưa có văn bản cho trích dữ liệu, tôi đề xuấ
 | Thiết kế | G1 | Mốc bắt đầu chung; phơi nhiễm đo trước kết cục; nhóm so sánh rõ |
 | Kết cục chính | G1 | Một kết cục, có định nghĩa và thời điểm đo |
 | Đạo đức | G2 | Có quyết định trước khi trích dữ liệu, kể cả hồi cứu |
-| Chia sẻ dữ liệu | G2 | Phiếu đồng ý hoặc quyết định miễn có câu cho chia sẻ dữ liệu đã khử nhận dạng |
+| Chia sẻ dữ liệu | G2 | Phiếu đồng ý hoặc quyết định miễn có câu cho chia sẻ dữ liệu đã khử nhận dạng. Đặt `CONG_BO.hoi_chia_se_trong_phieu` là true thì máy in câu hỏi riêng vào phiếu, tiếng Việt và tiếng Anh; ai được dùng, lưu ở đâu, bao lâu do chủ nhiệm điền (`chia_se_cho_ai`, `chia_se_luu_o_dau`, `chia_se_bao_lau`, bản tiếng Anh thêm `_en`), Hội đồng duyệt |
 | Đăng ký | G2 | Thử nghiệm, và cải tiến chất lượng có phân nhóm tiến cứu: trước người đầu tiên. Tổng quan: trước khi sàng lọc. Quan sát: ICMJE khuyến khích, không bắt buộc [4] |
 | Cỡ mẫu và kế hoạch phân tích | G3, G4 | Theo số biến cố và độ rộng khoảng tin cậy; kế hoạch khoá trước khi mở dữ liệu |
 
@@ -128,7 +128,7 @@ Chuẩn báo cáo cho hướng 1: STROBE và RECORD. Nghiên cứu về thuốc 
 - Đích phải là một trong các tạp chí đã chọn và có khai Q1, Q2 hoặc không nhắm; ngoài danh sách, hoặc đã bị loại khi lập danh mục, thì máy dừng ở khâu chọn đích.
 - Đang khiếu nại thì chưa nộp nơi khác. Thư từ chối mời nộp lại thì tạp chí đó vẫn dùng được, tính là lần nộp mới.
 - Mỗi đề tài chỉ ghi sổ ở một máy. Sổ bị mất, hỏng, hay bị thay bằng bản cũ dù chỉ thiếu một thư thì máy nói ra, chặn nộp nơi khác, và lấy lại đúng từng dòng từ bản sao cạnh sổ (`--khoi-phuc-so`). Mất cả hai thì mới phải ghi lại theo thư của tạp chí. Bản sao nằm cùng thư mục: mất cả thư mục thì chỉ còn lịch sử phiên bản của OneDrive; cả thư mục bị trả về bản cũ thì máy KHÔNG biết được, nên khôi phục cả thư mục xong phải đối chiếu dòng cuối của sổ với thư mới nhất.
-- Rút bài chỉ tính khi đã có văn bản: khi ghi phải khai rút bằng thư, trên trang nộp bài, hay toà soạn báo rút. Máy tin lời khai, không kiểm được thư đã gửi thật chưa. Đúng tệp bài đang ở một tạp chí theo mã đề tài khác thì máy không cho ghi nộp; bài đã sửa vài chữ thì máy không nhận ra. Khâu nộp cũng báo điều này trước khi bác sĩ bấm nộp. Thư mục đề tài chép lại hay đổi tên thì sổ còn mang mã cũ, máy nói ra và chỉ cách xếp lại.
+- Rút bài chỉ tính khi đã có văn bản: khi ghi phải khai rút bằng thư, trên trang nộp bài, hay toà soạn báo rút. Máy tin lời khai, không kiểm được thư đã gửi thật chưa. Bài đang ở một tạp chí theo mã đề tài khác thì máy không cho ghi nộp, kể cả khi thư mục đề tài đó đã chép lại, đổi tên, chuyển vào thư mục con một tầng, hay bài lưu sang Word. Bài đã sửa dù một chữ, bài lưu PDF, hay thư mục cất ngoài `exports/` thì máy không nhận ra. Khâu nộp cũng báo điều này trước khi bác sĩ bấm nộp. Thư mục đề tài chép lại hay đổi tên thì sổ còn mang mã cũ, máy nói ra và chỉ cách xếp lại.
 - Bài đã đăng mà phát hiện lỗi thì báo tạp chí ngay; đính chính hay rút là do tạp chí quyết.
 - Bản dịch theo lối xuất bản lần hai theo dõi bằng một mã đề tài riêng; hai sổ không tự nối nhau, ghi mã của nhau ở phần bằng chứng.
 - Giới hạn còn lại: hai máy cùng ghi qua OneDrive thì khoá của máy này không chặn được máy kia.

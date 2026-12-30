@@ -271,7 +271,11 @@ def la_nguoi(ten: Any) -> bool:
     chu = re.findall(r"o\d+|[^\W\d_]+", t.casefold())
     if not LT.co(t) or not chu or "-".join(chu) in _ten_agent(LT.BASE) or _HOC_VI.fullmatch(t + " "):
         return False
-    if not _MAY.intersection(chu) and not _MAY_CUM.search(" ".join(chu)):
+    may = _MAY.intersection(chu)
+    if not may and not _MAY_CUM.search(" ".join(chu)):
+        return True
+    # «Tran Thi Ai», «Nguyễn Thị Ái» gõ thiếu dấu: tên người Việt có chữ đệm «thị»
+    if may == {"ai"} and chu[-1] == "ai" and re.search(r" th[iị] (?:\w+ )?ai$", " ".join(chu)):
         return True
     m = _HOC_VI.match(t)
     con = _MAY_CUM.sub(" ", " ".join(re.findall(r"o\d+|[^\W\d_]+", t[m.end():].casefold()))) if m else ""
@@ -535,12 +539,31 @@ def _doc_so_tai(p: Path, study: str) -> Optional[Dict[str, Any]]:
     return d if all(isinstance(x, dict) for x in ds) else None
 
 
-def _ma_cua_so(d: Path) -> str:
-    """Mã đề tài của sổ nằm trong thư mục. Thư mục chép lại hay đổi tên thì sổ còn mang mã cũ."""
-    if os.path.lexists(tep_so(d, d.name)) or os.path.lexists(_tep_sao(d, d.name)):
-        return d.name
-    khac = [p.stem[len("VONG_TAP_CHI_"):] for p in sorted(d.glob("VONG_TAP_CHI_*.json"))]
-    return next((ma for ma in khac if _doc_so_tai(tep_so(d, ma), ma)), d.name)
+def _tep_so_trong(d: Path) -> List[Path]:
+    """Mọi tệp sổ và bản sao trong thư mục, sổ mang đúng tên thư mục đứng trước."""
+    ds = [*sorted(d.glob("VONG_TAP_CHI_*.json")), *sorted(d.glob(".VONG_TAP_CHI_*.ban-sao"))]
+    return [p for p in dict.fromkeys([tep_so(d, d.name), _tep_sao(d, d.name), *ds])
+            if p.is_file() and not p.is_symlink()]
+
+
+def _so_bat_ky(d: Path) -> Dict[str, Any]:
+    """Sổ đọc được đầu tiên trong thư mục, mang mã đề tài nào cũng nhận; {} là không có."""
+    ds = (_doc_so_tai(p, _chu(LT.doc_json(p).get("study"))) for p in _tep_so_trong(d))
+    return next((x for x in ds if x), {})
+
+
+def _ma_la(out: Path, study: str) -> str:
+    """Mã đề tài khác mà sổ trong thư mục đang mang: thư mục chép lại, đổi tên, hay đổi cả tên tệp. "" là không phải."""
+    for p in (tep_so(out, study), _tep_sao(out, study)):
+        if os.path.lexists(p) and (_doc_so_tai(p, study) or not LT.doc_json(p).get("study")):
+            return ""  # có sổ của chính đề tài, hoặc sổ của nó hỏng
+    return _gon(_chu(_so_bat_ky(out).get("study")))
+
+
+def _loi_ma_la(ma: str) -> str:
+    return (f"mất sổ: sổ trong thư mục này mang mã {ma}. Thư mục bị đổi tên thì đổi lại thành {ma}, tên các tệp cũng "
+            f"vậy; là đề tài mới chép từ {ma} thì chuyển BAI_DA_NOP và mọi tệp VONG_TAP_CHI, cả tệp ẩn, của bản chép "
+            "sang chỗ khác")
 
 
 def _mat_so(out: Path, study: str, d: Optional[Mapping[str, Any]] = None) -> str:
@@ -548,13 +571,13 @@ def _mat_so(out: Path, study: str, d: Optional[Mapping[str, Any]] = None) -> str
     p, dau, sao = tep_so(out, study), _dau_nop(out), _tep_sao(out, study)
     if not p.is_file():
         con = dau or os.path.lexists(sao) or os.path.lexists(p)
-        if con and _ma_cua_so(out) != study:
-            ma = _gon(_ma_cua_so(out))
-            return (f"mất sổ: sổ trong thư mục này mang mã {ma}. Thư mục bị đổi tên thì đổi lại thành {ma}; là đề tài "
-                    f"mới chép từ {ma} thì chuyển BAI_DA_NOP và mọi tệp VONG_TAP_CHI_{ma} của bản chép sang chỗ khác")
+        if con and _ma_la(out, study):
+            return _loi_ma_la(_ma_la(out, study))
         # sổ luôn được ghi trước dấu và bản sao: thấy dấu mà giờ đã có sổ là lệnh khác vừa ghi xong lần đầu
         return "mất sổ: thư mục đề tài còn dấu bài đã nộp hoặc bản sao của sổ, mà không có tệp sổ" \
             if con and not p.is_file() else ""
+    if d is None and _ma_la(out, study):
+        return _loi_ma_la(_ma_la(out, study))
     so_dong = len(_doc_sao(out, study))
 
     def thieu(y: Mapping[str, Any]) -> str:
@@ -603,7 +626,7 @@ def _sao_chua_du(out: Path, study: str, d: Mapping[str, Any]) -> List[str]:
 
 
 def _loi_khoi_phuc(out: Path, study: str) -> str:
-    if not tep_so(out, study).exists() and _ma_cua_so(out) != study:
+    if _ma_la(out, study):
         return "xong thì chạy lại đúng lệnh này"
     ds = _con_ban_sao(out, study)
     return KHOI_PHUC if not ds else (
@@ -632,7 +655,7 @@ def khoi_phuc(study: str, out: Path) -> Tuple[List[str], List[str]]:
             ds, p, sao = _con_ban_sao(out, study), tep_so(out, study), _tep_sao(out, study)
             d = _doc_ca(out, study)
             if not ds:
-                if not p.exists() and _ma_cua_so(out) != study:
+                if _ma_la(out, study):
                     return [_mat_so(out, study, d) or "không có gì để khôi phục: đề tài chưa ghi sổ"], []
                 if d is None or _mat_so(out, study, d):
                     return ["máy không còn bản sao dùng được: " + KHOI_PHUC], []
@@ -714,7 +737,7 @@ def doc_so(out: Path, study: str, nay: Optional[dt.date] = None) -> Tuple[List[D
             return [], "chua", []  # có tệp nghĩa là lệnh khác vừa ghi xong lần đầu: đọc như thường
     d = _doc_ca(out, study)
     if d is None:
-        return [], "hong", ["không đọc được sổ, hoặc sổ không phải của đề tài này", _loi_khoi_phuc(out, study)]
+        return [], "hong", [_mat_so(out, study) or "không đọc được sổ", _loi_khoi_phuc(out, study)]
     if _mat_so(out, study, d):
         return [], "hong", [_mat_so(out, study, d), _loi_khoi_phuc(out, study)]
     # đọc thì cho lệch một ngày: sổ ghi đúng không được thành sổ hỏng chỉ vì đồng hồ máy khác
@@ -757,10 +780,10 @@ def _chup(tep: Optional[Path], so: int, nguoi_dua: bool, noi_nop: str) -> Tuple[
     if tep is None:
         return {}, f"{so:02d}_khong_co_tep_bai__{noi_nop}.txt", "lần nộp này không có tệp bài để chụp\n".encode("utf-8")
     noi = tep.read_bytes()
-    bam = hashlib.sha256(noi).hexdigest()
+    bam, bam_chu = hashlib.sha256(noi).hexdigest(), _bam_chu(tep.name, noi)
     duoi = tep.suffix.lower() if re.fullmatch(r"\.\w{1,8}", tep.suffix) else ".tep"
     ten = f"{so:02d}_{bam[:12]}__{noi_nop}{duoi}"
-    return {"bam_bai": bam, "ban_chup": f"BAI_DA_NOP/{ten}", "nguoi_dua_tep": nguoi_dua,
+    return {"bam_bai": bam, "bam_chu": bam_chu, "ban_chup": f"BAI_DA_NOP/{ten}", "nguoi_dua_tep": nguoi_dua,
             "ngay_tep": _ngay_tep(tep).isoformat(), "ngon_ngu": "en" if "_EN_" in tep.name else "vi"}, ten, noi
 
 
@@ -998,7 +1021,7 @@ def _ghi(study: str, out: Path, x: Mapping[str, Any], nay: dt.date, tep_da_nop: 
                 if con:
                     nhac.append(f"đã nộp lại khi tệp trả lời còn {len(con)} chỗ chưa đạt: " + "; ".join(con[:5]))
             chup = _chup(bai if bai.is_file() else None, so_dau, bool(tep_da_nop), _slug(tap_chi))
-            trung_bai = _bai_o_de_tai_khac(out, {chup[0].get("bam_bai")} - {None}, nay,
+            trung_bai = _bai_o_de_tai_khac(out, _dau_cua_bai(bai.name, chup[2]) if chup[0] else set(), nay,
                                                loai == "nop_lai" or co_loi(x.get("ly_do_chu")))
             if trung_bai:
                 return [trung_bai]
@@ -1037,12 +1060,20 @@ def _ghi(study: str, out: Path, x: Mapping[str, Any], nay: dt.date, tep_da_nop: 
     return []
 
 
+_CHUA_GUI = r"(?:chưa|sẽ|định|dự kiến|chuẩn bị|đang)"
+_DA_GUI_THU = re.compile(  # nói thẳng thư rút đã đi: «đã gửi thư rút…», «thư rút gửi 05/12», «email rút 05/12»
+    r"(?i)(?<!chưa )\bđã gửi (?:lại )?(?:thư|email|mail|đơn|công văn)(?! (?:nộp|ngỏ|trả lời|phản biện))"
+    r"|\b(?:thư|email|mail|đơn|công văn)(?: xin| đề nghị)? rút\b(?:(?!" + _CHUA_GUI + r")[^,;.]){0,30}?(?:\d|đã gửi)")
+
+
 def _rut_chua_xong(bc: str) -> bool:
     """Bằng chứng tự nói ngược lời khai «đã rút bằng văn bản». Chỉ bắt câu nói thẳng; câu vòng vo vẫn lọt."""
     bc = unicodedata.normalize("NFC", bc)
-    if re.search(r"(?i)(?<!chưa )\bđã gửi\b|(?<!chưa )(?<!sẽ )(?<!định )\bgửi (?:(?:ngày|lúc|hôm|từ) )?\d", bc):
+    if re.search(r"(?i)\bchưa gửi (?:(?:tới|cho|đến) )?(?:tạp chí|toà soạn|tòa soạn|ban biên tập)", bc):
+        return True
+    if _DA_GUI_THU.search(bc):
         return False
-    for m in re.finditer(r"(?i)\b(?:chưa|sẽ|định|chuẩn bị|đang)\s+(?:kịp\s+)?(?:gửi|soạn|viết)\b", bc):
+    for m in re.finditer(rf"(?i)\b{_CHUA_GUI}\s+(?:kịp\s+)?(?:gửi|soạn|viết)\b(?!\s+(?:phí|tiền))", bc):
         if not re.search(r"(?i)(?:toà soạn|tòa soạn|tạp chí|biên tập|thư ký|\bhọ)(?:\s+\S+){0,2}\s*$", bc[:m.start()]):
             return True
     return bool(re.search(r"(?i)miệng|điện thoại|gọi điện|\bzalo\b", bc)) \
@@ -1050,29 +1081,56 @@ def _rut_chua_xong(bc: str) -> bool:
 
 
 def _bam_dang_o(sk: Sequence[Mapping[str, Any]]) -> set:
-    """Mã băm các bản bài đã gửi cho tạp chí đang giữ bài: lần nộp gần nhất và mọi bản nộp lại sau nó."""
+    """Mã các bản bài đã gửi cho tạp chí đang giữ bài: lần nộp gần nhất và mọi bản nộp lại sau nó. Lần nộp ghi lại sau
+    khi mất sổ thì mã của bài thật đã gửi nằm trong tên dấu, tệp bài hiện tại có thể đã sửa."""
     dau = max((i for i, y in enumerate(sk) if y["loai"] == "nop"), default=0)
-    return {y.get("bam_bai") for y in sk[dau:] if y["loai"] in ("nop", "nop_lai")} - {None}
+    return {b[:12] for y in sk[dau:] if y["loai"] in ("nop", "nop_lai")
+            for b in (_chu(y.get("bam_bai")), _chu(y.get("bam_chu")), _chu(y.get("dau")).partition("_")[2]) if b}
+
+
+def _chac_la_thu(d: Path) -> bool:
+    """Đề tài thử của máy. Tên bắt đầu bằng «test-» chưa đủ: «test-hiv-cong-dong» là đề tài thật."""
+    return bool(re.match(r"(?i)(zzcanary|pytest-)", d.name)) \
+        or LT.doc_json(d / "study_meta.json").get("study_kind") == "synthetic_test"
+
+
+def _la_ban_chep(goc: Path, d: Path, so: Mapping[str, Any]) -> bool:
+    """Bản chép để dành: sổ thật nằm ở thư mục mang đúng mã và có đủ mọi dòng của bản này. Thư mục đúng mã mà không có
+    sổ đó (đổi tên rồi dựng lại thư mục cũ) thì bản này mới là sổ thật."""
+    that = goc / _gon(_chu(so.get("study")))
+    if not so or that == d or that.is_symlink():
+        return False
+    kia = _so_bat_ky(that)
+    return kia.get("study") == so["study"] and {_bam(x) for x in so["su_kien"]} <= {_bam(x) for x in kia["su_kien"]}
 
 
 def _bai_o_de_tai_khac(out: Path, bam: set, nay: Optional[dt.date], da_xin: bool = False) -> str:
-    """Đúng tệp bài này đang ở một tạp chí theo mã đề tài khác. Chỉ bắt được bài trùng từng chữ.
+    """Bài này đang ở một tạp chí theo mã đề tài khác. Chỉ bắt được bài trùng từng chữ.
     `da_xin`: người ghi đã nêu toà soạn mới biết và đồng ý (nơi cũ còn đăng bài đã rút)."""
     goc = out.parent
-    kia = {p.parent for p in goc.glob("*/VONG_TAP_CHI_*.json")} | {p.parent for p in goc.glob("*/BAI_DA_NOP")}
-    for d in sorted(kia - {out}) if bam else []:
-        ma = _ma_cua_so(d)
-        # bản chép để dành: sổ thật nằm ở thư mục mang đúng mã. Thư mục đổi tên thì không còn thư mục đó, vẫn phải xét
-        if d.is_symlink() or _de_tai_thu(d) or ma != d.name and (ma == out.name or (goc / ma).is_dir()):
+    kia = {p.parent for t in ("*/", "*/*/") for ten in ("VONG_TAP_CHI_*.json", ".VONG_TAP_CHI_*.ban-sao", "BAI_DA_NOP")
+           for p in goc.glob(t + ten)} if bam else set()
+    for d in sorted(kia - {out}):
+        if d.is_symlink() or d.parent != goc and d.parent.is_symlink() or _chac_la_thu(d):
             continue
-        chu = tep_so(d, ma).read_text(encoding="utf-8", errors="replace") if tep_so(d, ma).is_file() else ""
-        if not any(b in chu or any(t.split("_")[1] == b[:12] for t in _dau_nop(d)) for b in bam):
+        dau = _dau_nop(d)
+        chu = " ".join([*dau, *(p.read_text(encoding="utf-8", errors="replace") for p in _tep_so_trong(d))])
+        if not any(b in chu for b in bam):
             continue  # đọc lướt trước: nhiều đề tài thì không tính lại sổ nào không dính tới bài này
-        sk, tt, _ = doc_so(d, ma, nay)
-        ten = _gon(d.name)
+        so, ten = _so_bat_ky(d), _gon(d.relative_to(goc).as_posix())
+        if _la_ban_chep(goc, d, so):
+            continue
+        if so.get("study") == d.name:
+            sk, tt, _ = doc_so(d, d.name, nay)
+        else:
+            sk, tt, loi = _tinh_chuoi(so["su_kien"], (nay or hom_nay()) + dt.timedelta(days=1)) if so else ([], "", [])
+            tt = "hong" if not so or loi or _dau_la(dau, _dau_trong_so(so)) else tt
         if tt == "hong":
             return (f"đề tài {ten} từng nộp đúng bài này mà sổ đang mất hoặc hỏng: mở đề tài đó, làm theo lời máy để "
                     "lấy lại sổ trước (thường là --khoi-phuc-so)")
+        if any(b in t for t in _dau_con_lai(so) for b in bam):
+            return (f"đề tài {ten} lập lại sổ mà chưa ghi lại lần nộp đúng bài này, chưa biết bài còn ở tạp chí nào "
+                    "không: ghi nốt ở đề tài đó trước")
         if tt in (*TRONG_TAY_TAP_CHI, "dang", "co_loi") and bam & _bam_dang_o(sk):
             return (f"đúng bài này đang ở «{_gon(sk[-1]['_tc'])}» theo đề tài {ten}: không nộp hai nơi; đề tài kia ghi "
                     "nhầm thì sửa sổ đề tài đó trước")
@@ -1165,6 +1223,17 @@ def _chu_cua(ten: str, noi: bytes) -> str:
     """Chữ của tệp bài .md hoặc .docx; loại khác thì rỗng."""
     return _chu_docx(noi) if ten.endswith(".docx") else noi.decode("utf-8-sig", errors="replace") \
         if ten.endswith(".md") else ""
+
+
+def _bam_chu(ten: str, noi: bytes) -> str:
+    """Băm của riêng phần chữ: cùng một bài lưu .md hay .docx, xuống dòng kiểu nào cũng ra một mã; quá ngắn thì rỗng."""
+    tu = re.findall(r"[^\W_]+", unicodedata.normalize("NFC", _chu_cua(ten.casefold(), noi)).casefold())
+    return hashlib.sha256(" ".join(tu).encode()).hexdigest() if len(tu) >= 10 else ""
+
+
+def _dau_cua_bai(ten: str, noi: bytes) -> set:
+    """Các mã nhận ra một bài: của tệp và của phần chữ, rút 12 ký tự như trong tên dấu."""
+    return {b[:12] for b in (hashlib.sha256(noi).hexdigest(), _bam_chu(ten, noi)) if b}
 
 
 def _ban_chup_hong(out: Path, sk: Sequence[Mapping[str, Any]]) -> bool:
@@ -1500,9 +1569,13 @@ def _truoc_khi_nop(study: str, out: Path, su_kien: Sequence[Mapping[str, Any]], 
     moi = _ten_goc(ten) in {_ten_goc(t) for t in da_dung}
     da_go = moi and any(x["loai"] == "rut" and x["_truoc"] in ("dang", "co_loi") and _ten_goc(x["_tc"]) == _ten_goc(ten)
                         for x in su_kien)
-    trung = _bai_o_de_tai_khac(out, {hashlib.sha256(bai.read_bytes()).hexdigest()}, nay)
+    cua_bai = _dau_cua_bai(bai.name, bai.read_bytes())
+    trung = _bai_o_de_tai_khac(out, cua_bai, nay)
     if trung:  # nói trước khi bác sĩ bấm nộp, không đợi tới lúc ghi
-        return {"khau": 4, "ai": NGUOI, "tap_chi": ten, "viec": f"chưa nộp được «{ten}»: {trung}", "lenh": None}
+        xin = not _bai_o_de_tai_khac(out, cua_bai, nay, True)  # chỉ còn vướng nơi cũ đang đăng: xin được thì nộp được
+        return {"khau": 4, "ai": NGUOI, "tap_chi": ten, "viec": f"chưa nộp được «{ten}»: {trung}",
+                "lenh": lenh_ghi(study, "nop", tap_chi=ten, ly_do_chu="<toà soạn mới đã đồng ý theo thư ngày nào>")
+                if xin else None}
     return {"khau": 4, "ai": NGUOI, "tap_chi": ten, "viec": f"bác sĩ nộp bài tới «{ten}», rồi báo ngày nộp và mã bài"
             + (f"; lưu ý bài chưa đổi chữ nào từ lần bị từ chối vì {nguyen}" if nguyen else ""),
             "chi_tiet": [*([f"«{ten}» từng đăng rồi rút bài này: nói rõ đây là bản đã sửa lỗi, nêu mã "
