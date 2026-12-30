@@ -1810,14 +1810,6 @@
    "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
   },
   {
-   "ma": "VTC-241",
-   "chot": "[vòng tạp chí] lỗi của dòng đang ghi không phải là dòng sau",
-   "tep": "tools/vong_tap_chi.py",
-   "cu": "for y in loi) if m} & con",
-   "moi": "for y in loi) if m}",
-   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
-  },
-  {
    "ma": "VTC-242",
    "chot": "[vòng tạp chí] huỷ từ dòng cuối lên",
    "tep": "tools/vong_tap_chi.py",
@@ -1839,6 +1831,38 @@
    "tep": "tools/vong_tap_chi.py",
    "cu": "*chua_kiem, *_cau_chua_so(out, nay),",
    "moi": "*chua_kiem,",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-245",
+   "chot": "[vòng tạp chí] ghi lại lần nộp đã huỷ thì giữ bản đã gửi",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "        if ban_cu:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-246",
+   "chot": "[vòng tạp chí] khác ngày là lần nộp khác",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "for k in (\"loai\", \"ngay\")):\n            p = out",
+   "moi": "for k in (\"loai\",)):\n            p = out",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-247",
+   "chot": "[vòng tạp chí] ghi bù việc sót có lối",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "bù việc bị sót thì huỷ các dòng sau ngày đó từ dưới lên",
+   "moi": "lại",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-248",
+   "chot": "[vòng tạp chí] bản cũ giữ ngôn ngữ của lần nộp",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "chup[0].update(ban_cu[2] if ban_cu else {})",
+   "moi": "pass",
    "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
   }
  ]

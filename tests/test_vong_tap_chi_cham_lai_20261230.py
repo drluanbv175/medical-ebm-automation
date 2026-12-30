@@ -787,6 +787,34 @@ def test_sua_so_go_thieu_mot_o_thi_khong_bao_huy_dong_nao(out: Path, sai: dict) 
     assert loi and "huỷ #" not in " ".join(loi)
 
 
+def test_ghi_bu_thu_bi_sot_thi_may_chi_loi(out: Path) -> None:
+    chay(out, NOP, NHAN)
+    assert "huỷ các dòng sau ngày đó từ dưới lên" in " ".join(VT.ghi(MA, out, SUA, NAY))
+    chay(out, {**SUA_SO, "so_thu_tu": 2, "o": "huy"}, SUA, {"loai": "nop_lai", "ngay": "2027-04-01", **GOC.BC}, NHAN)
+    assert VT.doc_so(out, MA, NAY)[1] == "nhan"
+
+
+def test_ghi_lai_lan_nop_da_huy_thi_giu_dung_ban_da_gui(out: Path, tmp_path: Path) -> None:
+    """Chấm 30/12/2026: sửa tên tạp chí theo lời máy xong, bài đang sửa dở bị chụp thành bản đã nộp hôm trước."""
+    bai = out / f"G7_A8_MANUSCRIPT_EN_{MA}.md"
+    bai.write_text(CU, encoding="utf-8")
+    chay(out, NOP, SUA)
+    bai.write_text(MOI, encoding="utf-8")
+    chay(out, *({**SUA_SO, "so_thu_tu": i, "o": "huy"} for i in (2, 1)), {**NOP, "tap_chi": "BMJ Open"})
+    x = VT._doc_ca(out, MA)["su_kien"][-1]
+    assert (out / x["ban_chup"]).read_text(encoding="utf-8") == CU and "bản bài đã chụp ở #1" in x["ghi_chu_may"]
+    assert (x["ngon_ngu"], x["nguoi_dua_tep"]) == ("en", False)
+    # đưa thẳng tệp thì theo tệp đó; khác ngày là lần nộp khác, lấy bài đang có
+    khac = tmp_path / "gui.md"
+    khac.write_text("bản tôi đã gửi thật\n", encoding="utf-8")
+    chay(out, {**SUA_SO, "so_thu_tu": 5, "o": "huy"})
+    assert VT.ghi(MA, out, NOP, NAY, tep_da_nop=khac) == []
+    y = VT._doc_ca(out, MA)["su_kien"][-1]
+    assert (out / y["ban_chup"]).read_text(encoding="utf-8") == "bản tôi đã gửi thật\n"
+    chay(out, {**SUA_SO, "so_thu_tu": 7, "o": "huy"}, {**NOP, "ngay": "2027-01-20"})
+    assert (out / VT._doc_ca(out, MA)["su_kien"][-1]["ban_chup"]).read_text(encoding="utf-8") == MOI
+
+
 def test_huy_du_moi_dong_sau_thi_ghi_lai_duoc(out: Path) -> None:
     """Hai dòng sau: chỉ huỷ dòng hỏng đầu tiên thì không ghi lại được vì ngày trước sự kiện liền trước."""
     lai, nhan = {"loai": "nop_lai", "ngay": "2027-04-01", **GOC.BC}, NHAN

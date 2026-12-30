@@ -336,7 +336,9 @@ def kiem_su_kien(x: Any, truoc: str, moc: Optional[dt.date], nay: dt.date, dang:
     elif n > nay:
         loi.append("ngày ở tương lai: ghi ngày việc đã xảy ra, việc chưa làm thì chưa ghi")
     elif moc and n < moc and loai not in VIEC_CUA_SO:
-        loi.append(f"ngày trước sự kiện liền trước ({moc}); ngày cũ ghi nhầm thì dùng sua_so")
+        loi.append(f"ngày trước sự kiện liền trước ({moc}); ngày cũ ghi nhầm thì dùng sua_so; ghi "
+                    "bù việc bị sót thì huỷ các dòng sau ngày đó từ dưới lên (sua_so --o huy), ghi "
+                    "việc sót, rồi ghi lại các dòng đã huỷ")
     if truoc not in duoc:
         loi.append(f"không ghi được «{loai}» lúc này: {TEN_TT.get(truoc, truoc)}"
                    + (" (không nộp hai nơi cùng lúc)" if loai == "nop" and truoc in TRONG_TAY_TAP_CHI else "")
@@ -926,13 +928,24 @@ def _so_hien_co(out: Path, study: str, lap_lai: bool) -> Tuple[Optional[Dict[str
     return {**d, "dau_cu": [*moi, *(d.get("dau_cu") or [])]}, []
 
 
+def _ban_cua_dong_da_huy(out: Path, tho: Sequence[Any],
+                         x: Mapping[str, Any]) -> Optional[Tuple[int, Path, Dict[str, Any]]]:
+    """Ghi lại một lần nộp đã huỷ thì bài là bản chụp hôm đó, không phải bài đang sửa dở trong thư mục."""
+    for i, y in reversed(_ap_sua(tho)[0]):
+        if isinstance(y, dict) and y.get("_da_huy") and all(_chu(y.get(k)) == _chu(x.get(k)) for k in ("loai", "ngay")):
+            p = out / (_chu(y.get("ban_chup")) or "khong_co")
+            if p.is_file():
+                return i, p, {k: y[k] for k in ("ngon_ngu", "ngay_tep", "nguoi_dua_tep") if k in y}
+    return None
+
+
 def _dong_con_dua(x: Mapping[str, Any], loi: Sequence[str], cu: Sequence[Mapping[str, Any]]) -> List[str]:
     """Lối đi khi sửa một dòng mà dòng khác vì thế thành sai: huỷ mọi dòng từ dòng hỏng trở đi, sửa, rồi ghi lại theo
     thứ tự (sổ không nhận sự kiện có ngày trước sự kiện liền trước). Lỗi của chính dòng sửa đang ghi thì im."""
     dich, con = x.get("so_thu_tu"), {y["_so"] for y in cu}
     if x.get("loai") != "sua_so" or not isinstance(dich, int):
         return []
-    hong = {int(m[1]) for m in (re.match(r"sự kiện (\d+): ", y) for y in loi) if m} & con
+    hong = {int(m[1]) for m in (re.match(r"sự kiện (\d+): ", y) for y in loi) if m}
     dau = min((h for h in hong if h > dich), default=float("inf"))
     sau = sorted((i for i in con if i >= dau), reverse=True)
     if sau:
@@ -1046,6 +1059,11 @@ def _ghi(study: str, out: Path, x: Mapping[str, Any], nay: dt.date, tep_da_nop: 
             return [f"có phải «{gan}» không? Đúng thì gõ y tên đó; là tạp chí khác thì thêm --xac-nhan-ten"]
     if loai in ("nop", "nop_lai", "kiem_the_le"):
         tap_chi = _chu(x.get("tap_chi")) if loai != "nop_lai" else (_da_dung(cu) or [""])[-1]
+        ban_cu = None if tep_da_nop or loai == "kiem_the_le" else _ban_cua_dong_da_huy(out, tho, x)
+        if ban_cu:
+            tep_da_nop = ban_cu[1]
+            nhac.append(f"dùng lại đúng bản bài đã chụp ở #{ban_cu[0]}, dòng cùng ngày đã huỷ; hôm đó gửi bản khác thì "
+                        "ghi sua_so --o ban_chup --tep-da-nop <tệp>")
         bai = Path(tep_da_nop) if tep_da_nop else bai_cho(out, study, tap_chi)
         if not tep_da_nop and bai.is_symlink():
             return [f"{bai.name} là liên kết trỏ đi nơi khác: chép bài thật vào thư mục đề tài, hoặc đưa --tep-da-nop"]
@@ -1064,6 +1082,7 @@ def _ghi(study: str, out: Path, x: Mapping[str, Any], nay: dt.date, tep_da_nop: 
                 if con:
                     nhac.append(f"đã nộp lại khi tệp trả lời còn {len(con)} chỗ chưa đạt: " + "; ".join(con[:5]))
             chup = _chup(bai if bai.is_file() else None, so_dau, bool(tep_da_nop), _slug(tap_chi))
+            chup[0].update(ban_cu[2] if ban_cu else {})
             da_xin = loai == "nop_lai" or co_loi(x.get("ly_do_chu"))
             trung_bai = _bai_o_de_tai_khac(out, bai if chup[0] else None, nay, da_xin)
             if trung_bai:
