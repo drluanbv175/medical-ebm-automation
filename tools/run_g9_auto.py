@@ -805,6 +805,31 @@ def _trang_thai_kiem_g9(study: str) -> Dict[str, str]:
     return ra
 
 
+def dien_ngay_ho_so(van_ban: str, readiness: Optional[dict]) -> str:
+    """Điền vào tờ của G9 điều hồ sơ công bố đã khai: ngày xác nhận tác giả muộn nhất, mã phiếu rà trùng lặp, tiêu chí và
+    tỷ lệ trùng lặp (`publication_integrity.similarity_percent`, khi có). Không khai thì giữ nguyên ô [CẦN …].
+    30/12/2026 (người chấm độc lập): tờ từng tích «Đã ký đầy đủ», «Đã rà từng nguồn» cạnh ô ngày và ô tỷ lệ còn trống."""
+    rd = readiness if isinstance(readiness, dict) else {}
+    tac_gia = [a for a in rd.get("authors") or [] if isinstance(a, dict)]
+    ngay = [str(a.get("attested_at") or "")[:10] for a in tac_gia]
+    if ngay and all(re.fullmatch(r"\d{4}-\d{2}-\d{2}", x) for x in ngay):
+        n = max(ngay).split("-")
+        van_ban = re.sub(r"\[CẦN ngày ký: [^\]]*\]", f"ngày {n[2]}/{n[1]}/{n[0]}", van_ban)
+    lc = rd.get("publication_integrity") or {}
+    if lc.get("plagiarism_review_completed") is not True:
+        return van_ban
+    ty_le = lc.get("similarity_percent")
+    if isinstance(ty_le, (int, float)) and not isinstance(ty_le, bool) and 0 <= ty_le <= 100:
+        so = f"{ty_le:g}".replace(".", ",") + "%"
+        van_ban = re.sub(r"(Tỷ lệ similarity: )\[CẦN[^\]]*\]", lambda m: m[1] + so, van_ban)
+        van_ban = re.sub(r"(Tỷ lệ thực tế: )\[CẦN[^\]]*\]%", lambda m: m[1] + so, van_ban)
+    chuan, phieu = (str(lc.get(k) or "").strip() for k in ("journal_or_institution_criterion", "plagiarism_report_ref"))
+    if chuan and phieu:
+        van_ban = re.sub(r"(rà soát con người: )\[CẦN\]",
+                         lambda m: m[1] + f"{chuan}; phiếu rà {phieu}", van_ban)
+    return van_ban
+
+
 def tich_phan_8(van_ban: str, trang_thai: Dict[str, str], readiness: Optional[dict] = None) -> str:
     """Tích ô «đã xong» của các mục Phần 8 mà phép kiểm điện tử đã PASS; nhóm D theo `institutional_confirmation`."""
     if not trang_thai:
@@ -831,6 +856,9 @@ def tich_phan_8(van_ban: str, trang_thai: Dict[str, str], readiness: Optional[di
             continue
         ids = PHAN8_ANH_XA.get(muc)
         if not ids or not all(trang_thai.get(x) == "PASS" for x in ids):
+            continue
+        # ô ngày trên chính dòng ấy còn trống, hoặc (C3) dòng tỷ lệ ngay trên còn trống ⇒ chưa đủ căn cứ để tích
+        if "[CẦN" in d or (muc == "C3" and "[CẦN" in dong[i - 1]):
             continue
         if d.count("☐") >= 2:  # «☐ Chưa …  ☐ Đã …» ⇒ tích ô thứ hai
             k = d.find("☐", d.find("☐") + 1)
@@ -1534,6 +1562,7 @@ def main():
         _rd = json.loads((_REPO_ROOT / "exports" / study / "G9_PUBLICATION_READINESS.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         _rd = None
+    part5, part8 = dien_ngay_ho_so(part5, _rd), dien_ngay_ho_so(part8, _rd)
     part8 = tich_phan_8(part8, _trang_thai_kiem_g9(study), _rd)
 
     # Footer: các bước tới khi ký G9
@@ -1551,7 +1580,7 @@ def main():
         "| 5 | Duyệt và bổ sung AI Use Disclosure | Phần 4 | ✅ Có |",
         "| 6 | PI ký Tuyên bố Liêm chính 5 điểm | Phần 5 | ✅ Có |",
         "| 7 | Đọc thư gửi tạp chí và bảng kiểm chuẩn báo cáo (dựng từ bản gửi đi), điền ô còn chờ | Phần 6 | ✅ Có |",
-        "| 8 | Chạy similarity check và rà từng nguồn theo chính sách đích | Phần 5 | ✅ Có |",
+        "| 8 | Rà trùng lặp theo chính sách của tạp chí, ghi tỷ lệ vào hồ sơ công bố (`similarity_percent`) | Phần 5 | ✅ Có |",
         f"| 9 | Điền Response-to-Reviewers khi nhận peer review (`G9_RESPONSE_TEMPLATE_{study}.md`) | Phần 7 "
         "| Khi cần |",
         "| 10 | Ký checklist G9 (Phần 8) khi tất cả xong | Phần 8 | ✅ Có |",
@@ -1559,7 +1588,7 @@ def main():
         "---",
         "",
         f"*[BẢN NHÁP TỰ ĐỘNG — DRAFT] · Cần bác sĩ kiểm chứng. · {run_date}*",
-    ])
+    ]).replace("| ✅ Có |", "| Có |")  # cột «Bắt buộc»: dấu ✅ từng bị đọc thành việc đã làm (30/12/2026)
 
     # Ghép toàn bộ artifact — Phần 6 chỉ TRỎ tới tệp cover letter (một nguồn, 16/11/2026)
     artifact = "\n".join([

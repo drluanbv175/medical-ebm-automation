@@ -964,10 +964,11 @@ def check_statistical_integrity(gates: dict) -> dict:
             power_pct = int(float(power) * 100)
         except (TypeError, ValueError):
             power_pct = 80
-        checks.append(
-            f"☑ Co mau da tinh: N={n_adj} "
-            f"(alpha={alpha}, power={power_pct}%, {effect_type}={effect_val})"
-        )
+        # 30/12/2026: cỡ mẫu tính theo độ chính xác không có lực thống kê; power trong checkpoint là giá trị mặc định của máy
+        theo_ktc = str(g3.get("hypothesis_type") or "") == "descriptive_precision"
+        luc = (f"tinh theo do chinh xac, sai so cho phep d={QDSK.viet_so(g3['precision'])}" if theo_ktc and g3.get("precision") else
+               "tinh theo do chinh xac" if theo_ktc else f"power={power_pct}%")
+        checks.append(f"☑ Co mau da tinh: N={n_adj} (alpha={QDSK.viet_so(alpha)}, {luc}, {effect_type}={QDSK.viet_so(effect_val)})")
         passed_count += 1
     else:
         checks.append("☐ Co mau chua tinh (G3 chua chay)")
@@ -1092,6 +1093,84 @@ def suggest_journals(design_code: str, topic: str, target_journal: str,
 # 7. DIEM TU KIEM TRUOC NOP (30 DIEM)
 # ============================================================================
 
+_ORCID = re.compile(r"\b\d{4}-\d{4}-\d{4}-\d{3}[\dX]\b")
+_TEN_THIET_KE = re.compile(r"thử nghiệm|thuần tập|đoàn hệ|cắt ngang|bệnh[\s–-]*chứng|chuỗi thời gian|tổng quan|phân tích gộp|"
+                           r"chẩn đoán|mô hình (?:dự báo|tiên lượng)|định tính|hỗn hợp|báo cáo (?:một )?(?:ca|trường hợp)|"
+                           r"trước[\s–-]*sau|chuỗi ca|ngẫu nhiên|\btrial\b|cohort|cross[\s-]*sectional|review|qualitative",
+                           re.IGNORECASE)
+
+
+def do_trinh_bay(out_dir, study: str) -> dict:
+    """Số đo của bài gửi đi cho nhóm TRÌNH BÀY: {"tieu_de": số ký tự, "co_thiet_ke": bool, "tom_tat": số từ, "orcid": số mã,
+    "tac_gia": số người}; không đọc được bài ⇒ {}. 30/12/2026 (người chấm độc lập): ba ô này từng tích theo việc G7 đã đạt,
+    trong khi tiêu đề dài 178 ký tự, tóm tắt hơn 300 từ và bài không có mã ORCID nào."""
+    import the_le_tap_chi as TL  # noqa: PLC0415
+
+    if not study or out_dir is None:
+        return {}
+    try:
+        van = (Path(out_dir) / f"G7_A8_MANUSCRIPT_{study}.md").read_text(encoding="utf-8")
+    except OSError:
+        return {}
+    muc = {m[1].split("  *(")[0].strip().upper(): m[2] for m in re.finditer(r"(?ms)^## (.+?)$\n(.*?)(?=^## |\Z)", van)}
+    tieu_de = next((d.strip() for d in muc.get("TIÊU ĐỀ", "").splitlines()
+                    if d.strip() and not d.lstrip().startswith((">", "---", "[CẦN"))), "")
+    tac_gia = next((v for k, v in muc.items() if k.startswith("TÁC GIẢ")), "")
+    ten = next((d for d in tac_gia.splitlines() if d.strip() and not d.lstrip().startswith((">", "[CẦN"))), "")
+    tom = next((v for k, v in muc.items() if k.startswith("TÓM TẮT")), "")
+    if "[CẦN" in tom:
+        tom = ""
+    # từ khoá và số đăng ký không tính vào giới hạn từ của tóm tắt
+    tom = "\n".join(d for d in tom.splitlines()
+                    if not re.match(r"\s*(?:>|\*\*(?:Keywords|Registration|Từ khoá|Đăng ký)\b)", d))
+    return {"tieu_de": len(tieu_de), "co_thiet_ke": bool(_TEN_THIET_KE.search(tieu_de)), "tom_tat": TL.dem_tu(tom),
+            "orcid": len(set(_ORCID.findall(tac_gia))), "tac_gia": len([x for x in re.split(r"\s*[·;]\s*", ten) if x.strip()])}
+
+
+def do_gia_dinh(out_dir) -> tuple:
+    """(đạt hay không, lời ghi) của việc kiểm giả định, đọc khối `gia_dinh` trong chỉ mục G6 và các điều kế hoạch hứa mà
+    chưa làm. Không đọc được, còn phép chưa đo ⇒ không đạt."""
+    try:
+        cm = json.loads((Path(out_dir) / "G6_SAP_ket_qua.json").read_text(encoding="utf-8"))
+        kiem = [x for x in cm["gia_dinh"]["kiem"] if isinstance(x, dict)]
+    except (OSError, ValueError, KeyError, TypeError):
+        return False, "[CAN] chua do: chi muc G6 khong co khoi kiem gia dinh"
+    import run_g7_auto as G7  # noqa: PLC0415
+
+    chua = [str(x.get("ten") or x.get("kiem")) for x in kiem if x.get("ket_qua") in ("chua_do", "vi_pham")]
+    try:
+        chua += [x for x in G7.cac_lech_ke_hoach_g7(Path(out_dir), Path(out_dir).name) if "tuyến tính" in x]
+    except Exception as e:  # noqa: BLE001 — không so được với kế hoạch thì chưa kết luận
+        chua.append(f"chưa so được với kế hoạch phân tích ({type(e).__name__})")
+    if chua or not kiem:
+        return False, "[CAN] " + ("; ".join(chua) or "chua do")
+    if all(x.get("ket_qua") == "khong_ap_dung" for x in kiem):
+        return True, "Phan tich chinh khong dung mo hinh hoi quy, khong co gia dinh mo hinh phai kiem"
+    return True, "Da do: " + "; ".join(str(x.get("ten")) for x in kiem if x.get("ket_qua") != "khong_ap_dung")
+
+
+def do_ngoai_ke_hoach(out_dir, study: str) -> tuple:
+    """(đạt hay không, lời ghi): mọi phân tích trong chỉ mục G6 có mục SAP; phân tích thêm của máy thì bài phải ghi là
+    ngoài kế hoạch. 30/12/2026: ô này từng tích chỉ vì tệp kế hoạch có mặt."""
+    try:
+        cm = json.loads((Path(out_dir) / "G6_SAP_ket_qua.json").read_text(encoding="utf-8"))
+        pt = [x for x in cm["phan_tich"] if isinstance(x, dict)]
+    except (OSError, ValueError, KeyError, TypeError):
+        return False, "[CAN] chua do: chua co chi muc phan tich G6"
+    ngoai = [str(x.get("id")) for x in pt if not str(x.get("sap_muc") or "").strip()]
+    if ngoai or not pt:
+        return False, f"[CAN] khong co muc SAP: {', '.join(ngoai)}" if ngoai else "[CAN] chua do"
+    if ((cm.get("theo_doi_toi_moc") or {}).get("do_vung") or {}).get("nhan"):
+        try:
+            bai = (Path(out_dir) / f"G7_A8_MANUSCRIPT_{study}.md").read_text(encoding="utf-8")
+        except OSError:
+            bai = ""
+        if "ngoài kế hoạch" not in bai:
+            return False, "[CAN] co phan tich them, bai chua ghi la ngoai ke hoach"
+        return True, f"Da do: {len(pt)} phan tich deu co muc SAP; 1 phan tich them, bai ghi ro la ngoai ke hoach"
+    return True, f"Da do: {len(pt)} phan tich deu co muc SAP"
+
+
 def build_presubmission_checklist(pipeline: dict, reporting: dict,
                                    stat_check: dict, gates: dict,
                                    journal_suggestions: list,
@@ -1191,12 +1270,10 @@ def build_presubmission_checklist(pipeline: dict, reporting: dict,
          note="Tu kiem tra thong ke G8")
     _add("KHOA HOC", "Missing data da co chien luoc xu ly (SAP Section 6)",
          g4.get("_file_exists", False))
-    _add("KHOA HOC", "Khong co phan tich post-hoc ngoai SAP",
-         g4.get("_file_exists", False),
-         note="Can bac si xac nhan sau khi co ket qua")
-    _add("KHOA HOC", "Assumptions thong ke da kiem (PH, normality...)",
-         gates["G6"].get("_file_exists", False),
-         note="Tu scripts G6")
+    hk_dat, hk_ghi = do_ngoai_ke_hoach(out_dir, study) if out_dir is not None else (False, "[CAN] chua do")
+    _add("KHOA HOC", "Phan tich ngoai SAP: khong co, hoac bai ghi ro la ngoai ke hoach", hk_dat, note=hk_ghi)
+    gd_dat, gd_ghi = do_gia_dinh(out_dir) if out_dir is not None else (False, "[CAN] chua do")
+    _add("KHOA HOC", "Gia dinh cua mo hinh chinh da kiem theo ke hoach", gd_dat, note=gd_ghi)
 
     # --- NHOM C: LIEM CHINH (7 diem) ---
     # SỬA 2026-07-31 (audit tautology vòng 2): mục này KHÔNG BAO GIỜ False qua
@@ -1257,15 +1334,19 @@ def build_presubmission_checklist(pipeline: dict, reporting: dict,
     # 05/10/2026 (G8-06): G7 chấm SỐNG PASS_G7_CONFIRMED là ground-truth máy đọc được cho ba mục dưới — G7-HUMAN-01
     # (tiêu đề + tác giả là chuỗi thật), G7-AUTO-05 (tóm tắt không còn ô trống), G7-HUMAN-04 (tác giả đã đọc lại ĐÚNG
     # bản này). Chưa PASS thì vẫn là [CAN] như cũ.
+    # 30/12/2026: PASS của G7 cho biết tiêu đề, tác giả, tóm tắt ĐÃ CHỐT, không cho biết độ dài hay mã ORCID ⇒ đo trên bài
+    do = do_trinh_bay(out_dir, study)
+    cho = "" if g7_pass else "; G7 chua dat nen chua tich"
     _add("TRINH BAY", "Tieu de bai <= 120 ky tu, chua thiet ke nghien cuu",
-         g7_pass,
-         note="G7 PASS song: tieu de da chot (G7-HUMAN-01)" if g7_pass else "[CAN xac nhan tieu de cuoi tu G7]")
+         g7_pass and 0 < do.get("tieu_de", 0) <= 120 and do["co_thiet_ke"],
+         note=f"Do duoc: {do['tieu_de']} ky tu, {'co' if do['co_thiet_ke'] else 'khong thay'} ten thiet ke{cho}"
+              if do.get("tieu_de") else "[CAN] chua do")
     _add("TRINH BAY", "Tom tat co cau truc <= 250 tu",
-         g7_pass,
-         note="G7 PASS song: tom tat da soan (G7-AUTO-05)" if g7_pass else "[CAN sau khi co ket qua that]")
+         g7_pass and 0 < do.get("tom_tat", 0) <= 250,
+         note=f"Do duoc: {do['tom_tat']} tu, khong tinh tu khoa va so dang ky{cho}" if do.get("tom_tat") else "[CAN] chua do")
     _add("TRINH BAY", "Danh sach tac gia + affiliations + ORCID day du",
-         g7_pass,
-         note="G7 PASS song: tac gia da chot (G7-HUMAN-01)" if g7_pass else "[CAN xac nhan CRediT roles o Phan 5]")
+         g7_pass and 0 < do.get("tac_gia", 0) <= do.get("orcid", 0),
+         note=f"Do duoc: {do['tac_gia']} tac gia, {do['orcid']} ma ORCID{cho}" if do.get("tac_gia") else "[CAN] chua do")
     _add("TRINH BAY", "Tai lieu tham khao theo dinh dang tap chi dich (Vancouver/APA/...)",
          citation_ok,
          note="Cong A12 (kiem-chung-trich-dan)" if citation_ok

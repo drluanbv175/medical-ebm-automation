@@ -403,7 +403,17 @@ def ban_ghi_g6(out_dir: Path) -> List[BanGhi]:
         else:
             for dong in chu.splitlines():
                 _tu_chu(dong.replace("|", " "), ten, ra)
-    return ra + _so_tuyen_chon(d)
+    return ra + _so_tuyen_chon(d) + _so_tuan_thu(d)
+
+
+def _so_tuan_thu(out_dir: Path) -> List[BanGhi]:
+    """Số người của phân tích theo đề cương trên số người của phân tích chính, từng nhóm («81/109 người đạt mức tuân thủ
+    định trước», CONSORT 2025 mục 24a): cả hai số có trong kết quả G6 nhưng nằm ở hai tệp."""
+    import run_g7_auto as G7  # noqa: PLC0415 — import lười, tránh vòng import
+
+    return [BanGhi((tu, mau, mau - tu), (tu, mau, mau - tu), (), (), "G6_SAP_ket_qua.json",
+                   f"nhóm {ma}: {mau} người, đạt mức tuân thủ của phân tích theo đề cương: {tu}"[:170], suy=True)
+            for ma, tu, mau in G7.so_tuan_thu_theo_nhom_g7(out_dir)]
 
 
 def _cong_nhanh(nhanh: Sequence[List[Dict[str, Any]]]) -> List[Dict[str, Any]]:

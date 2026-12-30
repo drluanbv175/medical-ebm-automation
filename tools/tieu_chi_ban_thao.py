@@ -633,7 +633,7 @@ _GHI_DE: Dict[tuple, dict] = {
                                _y("phần kết luận", NHAN_KL, nhan=True),
                                _y("số liệu kết quả chính", SO_KQ, so_lieu=True))),
     ("STROBE 2007", "2"): _g(("gioi_thieu",), "Nêu cơ sở khoa học có trích dẫn và lý do thực hiện (khoảng trống).",
-                             (_y("trích dẫn nguồn", TC.TRICH_DAN),
+                             (_y("trích dẫn nguồn", TRICH_DAN),
                               _y("lý do/khoảng trống", r"khoảng trống|chưa (có|thấy|được|tìm thấy|rõ|biết)|"
                                                        r"còn (ít|hạn chế|thiếu)|ít (nghiên cứu|dữ liệu|số liệu)|"
                                                        + _THIEU_KT + r"|cần (thiết|có)|gap"))),
@@ -1211,6 +1211,8 @@ _GHI_DE: Dict[tuple, dict] = {
                               cung_doan=True),
 }
 
+# 30/12/2026: bản làm việc dẫn nguồn bằng PMID hoặc DOI, tới bản gửi mới đánh số ⇒ cả ba cách đều là có dẫn nguồn
+_MAU_THAY[TC.TRICH_DAN] = TRICH_DAN
 _MAU_THAY.update({TC.TIEU_CHUAN_CHON: TIEU_CHUAN_CHON_BT, TC.TIEU_CHUAN_LOAI: TIEU_CHUAN_LOAI_BT,
                    TC.KINH_PHI: NGUON_KINH_PHI_BT, TC.VAI_TRO_TAI_TRO: VAI_TRO_TAI_TRO_BT})
 
@@ -1656,7 +1658,7 @@ _CONSORT: Dict[str, tuple] = {
     "5b": (("cuoi",), "Khai xung đột lợi ích tài chính và khác của các tác giả.",
            (_y("xung đột lợi ích", TC.XUNG_DOT + r"|competing interests?|conflicts? of interest"),)),
     "6": (("gioi_thieu",), "Nêu cơ sở khoa học và lý do thực hiện thử nghiệm.",
-          (_y("trích dẫn nguồn", TC.TRICH_DAN),
+          (_y("trích dẫn nguồn", TRICH_DAN),
            _y("lý do/khoảng trống", r"khoảng trống|chưa (có|thấy|được|tìm thấy|rõ|biết)|còn (ít|hạn chế|thiếu)|"
                                     + _THIEU_KT + r"|cần (thiết|có)|uncertain"))),
     "7": (("gioi_thieu", "tom_tat"), "Nêu mục tiêu cụ thể về cả lợi ích và tác hại.",
@@ -2175,7 +2177,7 @@ _PRISMA_2020: Dict[str, tuple] = {
            _y("cơ quan và số đăng ký (A12)", r"(PROSPERO|INPLASY|\bOSF\b)[^.\n]{0,60}(CRD\d{6,}|INPLASY\d+|osf\.io)|"
                                              r"(CRD\d{6,}|INPLASY\d+)[^.\n]{0,40}(PROSPERO|INPLASY)"))),
     "3": (("gioi_thieu",), "Nêu lý do thực hiện tổng quan trong bối cảnh hiểu biết hiện có.",
-          (_y("trích dẫn nguồn", TC.TRICH_DAN),
+          (_y("trích dẫn nguồn", TRICH_DAN),
            _y("lý do/khoảng trống", r"khoảng trống|chưa (có|thấy|được|tìm thấy|rõ|biết)|còn (ít|hạn chế|thiếu)|"
                                     + _THIEU_KT + r"|cần (thiết|có)|cập nhật|uncertain|gap"))),
     "4": (("gioi_thieu", "tom_tat"), "Nêu rõ mục tiêu hoặc câu hỏi của tổng quan (quần thể, can thiệp/phơi nhiễm, kết "
@@ -2832,6 +2834,70 @@ def than_bai(md: str) -> str:
     return MOC_PHU_LUC_BANG_KIEM.split("\n" + (md or ""), maxsplit=1)[0][1:]
 
 
+# ─────────── mục có chữ nhưng nội dung mới đủ một phần (30/12/2026, người chấm độc lập) ───────────
+#: đầu lời ghi của mục báo cáo một phần: chỉ nhắc, không giữ cổng, vì đây là phép đọc câu chữ
+MOT_PHAN = "mới báo cáo một phần: "
+_BIEN_NHAN_KHAU = re.compile(r"[\s*_]*(?:(?:nhóm )?tuổi|giới|nam\b|nữ\b|học vấn|trình độ|nghề|dân tộc|tôn giáo|"
+                             r"hôn nhân|nơi (?:ở|cư trú)|thu nhập|bảo hiểm|(?:tên )?biến\W*$|đặc điểm\W*$|số người|"
+                             r"toàn bộ|\d|[<>≤≥]|age\b|sex\b|gender\b)", re.I)
+_CO_DO = re.compile(r"\bđo (?:được )?(?:huyết áp|cân nặng|chiều cao|mật độ xương|chức năng hô hấp|vòng (?:eo|bụng))|"
+                    r"\bhuyết áp (?:được )?đo", re.I)
+_MAY_DO = re.compile(r"\bmáy\b|huyết áp kế|thiết bị|hiệu chuẩn|\bDXA\b|hấp thụ tia X|"
+                     r"\bcân (?:điện tử|bàn)|thước đo", re.I)
+_TU_THE = re.compile(r"tư thế|\bngồi\b|\bnằm\b|\bnghỉ\b", re.I)
+
+
+def _chu_chuong(bt: BanThao, chuong: str) -> str:
+    return "\n".join(p.van for p in bt.khoi((chuong,)))
+
+
+def _mot_phan_bang_nen(bt: BanThao) -> Optional[str]:
+    """CONSORT 25 đòi đặc điểm nhân khẩu VÀ lâm sàng. Bảng 1 mà hàng nào cũng là tuổi, giới… thì mới có một nửa."""
+    m = re.search(r"^[*_\s]*Bảng 1\b[^|]*?((?:^[ \t]*\|.*\n?)+)", _chu_chuong(bt, "ket_qua"), re.M)
+    hang = [d.split("|")[1].strip() for d in (m[1] if m else "").splitlines()
+            if re.match(r"\s*\|(?!\s*:?-{2,})", d)]
+    if len(hang) < 2 or not all(_BIEN_NHAN_KHAU.match(h) for h in hang if h):
+        return None
+    return "bảng đặc điểm nền mới có biến nhân khẩu, chưa có đặc điểm lâm sàng nào"
+
+
+def _mot_phan_tac_hai(bt: BanThao) -> Optional[str]:
+    """CONSORT 27: Phương pháp nói sẽ phân độ, đánh giá liên quan của biến cố mà Kết quả không báo."""
+    pp, kq = _chu_chuong(bt, "phuong_phap"), _chu_chuong(bt, "ket_qua")
+    thieu = [ten for ten, hua, bao in (
+        ("mức độ nặng của biến cố", r"phân độ[^.\n]{0,60}(?:nhẹ|nặng|độ 1|CTCAE|mức ảnh hưởng)",
+         r"(?:\d[^.\n]{0,60}(?:mức độ |độ )?(?:nhẹ|vừa|nặng)\b|(?:nhẹ|vừa|nặng)\b[^.\n]{0,40}\d|độ [1-5]\b)"),
+        ("mức liên quan với can thiệp", r"đánh giá (?:mức (?:độ )?)?liên quan",
+         r"liên quan (?:với|đến|tới) (?:can thiệp|thuốc|tin nhắn|điều trị)|không liên quan"),
+    ) if re.search(hua, pp, re.I) and not re.search(bao, "\n".join(
+        d for d in kq.splitlines() if re.search(r"biến cố|tác hại|tác dụng", d, re.I)), re.I)]
+    return f"phần Phương pháp có nêu nhưng Kết quả chưa báo {' và '.join(thieu)}" if thieu else None
+
+
+def _mot_phan_uoc_luong_tho(bt: BanThao) -> Optional[str]:
+    """STROBE 16a: ước lượng thô phải cùng thước đo với ước lượng hiệu chỉnh; hiệu số thô không thay cho RR thô."""
+    con = re.sub(r"hiệu số (?:nguy cơ|tỷ lệ|trung bình) thô", "", _chu_chuong(bt, "ket_qua"), flags=re.I)
+    if re.search(UOC_LUONG_THO, con, re.I):
+        return None
+    return "chỉ có hiệu số thô, chưa có ước lượng thô của tỷ số đã hiệu chỉnh"
+
+
+def _mot_phan_do_luong(bt: BanThao) -> Optional[str]:
+    """STROBE 8: đo trên người bệnh thì nêu dụng cụ đo; đo huyết áp còn cần tư thế hoặc thời gian nghỉ trước khi đo."""
+    pp = _chu_chuong(bt, "phuong_phap")
+    m = _CO_DO.search(pp)
+    if not m:
+        return None
+    thieu = [ten for ten, co in (("dụng cụ đo", _MAY_DO.search(pp)),
+                                 ("tư thế và thời gian nghỉ trước khi đo huyết áp",
+                                  "huyết áp" not in m[0].lower() or _TU_THE.search(pp))) if not co]
+    return f"chưa nêu {' và '.join(thieu)}" if thieu else None
+
+
+_XET_MOT_PHAN = {("CONSORT 2025", "25"): _mot_phan_bang_nen, ("CONSORT 2025", "27"): _mot_phan_tac_hai,
+                 ("STROBE 2007", "16a"): _mot_phan_uoc_luong_tho, ("STROBE 2007", "8"): _mot_phan_do_luong}
+
+
 def doi_chieu_ban_thao(md: str, thiet_ke: str, co_so_lieu: Optional[bool] = None,
                        bien_the: Optional[str] = None) -> Dict[str, object]:
     """Đối chiếu bản thảo: {'che_do', 'co_so_lieu', 'chuan', 'ket_qua': [KetQua], 'chua_do': [(chuẩn, lý do)],
@@ -2855,6 +2921,10 @@ def doi_chieu_ban_thao(md: str, thiet_ke: str, co_so_lieu: Optional[bool] = None
                             chua_do_ly_do=ly_do_kq if (chi_kq and not co_so_lieu) else None)
             if kq.trang_thai == "dat":
                 kq.noi_bao_cao = noi_bao_cao(bt, m, co_so_lieu)
+                xet = _XET_MOT_PHAN.get((chuan, m.ma))
+                loi = xet(bt) if xet else None
+                if loi:  # không đánh ô, nhưng cũng không giữ cổng
+                    kq.trang_thai, kq.thieu = "canh_bao", [MOT_PHAN + loi]
             ket_qua.append(kq)
     return {"che_do": "ban_thao", "co_so_lieu": co_so_lieu, "chuan": ap_dung, "ket_qua": ket_qua,
             "chua_do": chua_do, "cau_truc": thieu_cau_truc(bt, thiet_ke, co_so_lieu), "cap_chuong": bt.cap_chuong}

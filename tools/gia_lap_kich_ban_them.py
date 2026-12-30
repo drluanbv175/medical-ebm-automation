@@ -1327,10 +1327,10 @@ _DIEN_GIAI_THUAN_TAP: Dict[str, Any] = {
     "bang": [
         {"ket_cuc": "Gãy xương mọi vị trí trong 3 năm", "thuoc_do": "RR hiệu chỉnh (Poisson, sai số robust)",
          "lay": "pr_hieu_chinh", "gate": "G6",
-         "y_nghia": "Tăng nguy cơ tương đối khoảng một phần ba; hiệu số tuyệt đối nhỏ (dòng 2)"},
+         "y_nghia": "Nguy cơ tương đối tăng ở mức vừa; hiệu số tuyệt đối nhỏ (dòng 2)"},
         {"ket_cuc": "Gãy xương mọi vị trí trong 3 năm", "thuoc_do": "Hiệu số nguy cơ thô",
          "lay": "hieu_so_nguy_co", "gate": "G6",
-         "y_nghia": "Khoảng 3 ca gãy xương thêm trên 100 người dùng PPI kéo dài trong 3 năm"},
+         "y_nghia": "Chênh lệch thô trong thời gian theo dõi, chưa tính thời gian theo dõi khác nhau giữa người"},
         {"ket_cuc": "Nhóm nhỏ: nữ", "thuoc_do": "RR hiệu chỉnh", "lay": "pr_hieu_chinh", "gate": "G6_NC_nu",
          "y_nghia": "Cùng chiều phân tích chính; thăm dò"},
         {"ket_cuc": "Nhóm nhỏ: nam", "thuoc_do": "RR hiệu chỉnh", "lay": "pr_hieu_chinh", "gate": "G6_NC_nam",
@@ -1339,10 +1339,10 @@ _DIEN_GIAI_THUAN_TAP: Dict[str, Any] = {
          "gate": "G6_DN_theo_doi_12t", "y_nghia": "Kết quả không đổi chiều khi loại người theo dõi ngắn"},
     ],
     "muc_2": ("Phơi nhiễm PPI kéo dài đi kèm nguy cơ gãy xương cao hơn có ý nghĩa thống kê (RR hiệu chỉnh "
-              "{rr}; KTC 95% {rr_duoi}–{rr_tren}). Về ý nghĩa lâm sàng, hiệu số nguy cơ tuyệt đối khoảng "
-              "{rd_phan_tram} điểm phần trăm trong 3 năm ({pct1}% so với {pct0}%), tức số người cần dùng PPI kéo "
-              "dài để thêm một ca gãy xương vào khoảng {nnh} (NNH {nnh}). Hai trục được báo tách riêng: ý nghĩa "
-              "thống kê không đồng nghĩa với độ lớn lâm sàng."),
+              "{rr}; KTC 95% {rr_duoi}–{rr_tren}). Về ý nghĩa lâm sàng, hiệu số nguy cơ thô khoảng {rd_phan_tram} "
+              "điểm phần trăm trong thời gian theo dõi ({pct1}% so với {pct0}%). Nhiều người theo dõi chưa đủ 3 năm "
+              "nên hai tỷ lệ này không phải nguy cơ 3 năm và không quy ra số người cần dùng PPI để thêm một ca gãy "
+              "xương. Hai trục được báo tách riêng: ý nghĩa thống kê không đồng nghĩa với độ lớn lâm sàng."),
     "muc_3": ("Ước lượng tương đồng với phân tích gộp các nghiên cứu quan sát của Zhou và cộng sự (2016): gãy xương "
               "mọi vị trí RR 1,33 (KTC 95% 1,15–1,54) ở người dùng PPI (PMID 26462494). Phân tích gộp đó có "
               "không đồng nhất đáng kể giữa các nghiên cứu, nên mức tương đồng chỉ là đối chiếu chiều và độ lớn."),
@@ -1391,10 +1391,10 @@ _TAC_GIA_G7: Dict[str, Any] = {
 _TRA_LOI_G7_THUAN_TAP: List[Tuple[str, str]] = [
     (r"khong dien truoc khi phan tich", "Trong {n} người ({bien_co} biến cố), dùng PPI kéo dài đi kèm nguy cơ gãy "
      "xương "
-     "3 năm cao hơn: RR hiệu chỉnh {rr} (KTC 95% {rr_duoi}–{rr_tren}); hiệu số nguy cơ {rd_phan_tram} điểm phần trăm "
-     "({pct1}% so với {pct0}%)."),
+     "cao hơn: RR hiệu chỉnh {rr} (KTC 95% {rr_duoi}–{rr_tren}); hiệu số nguy cơ thô {rd_phan_tram} điểm phần "
+     "trăm ({pct1}% so với {pct0}%) trong thời gian theo dõi."),
     (r"^conclusions?$|2.3 cau tom tat", "Ở người từ 60 tuổi khám ngoại trú, dùng PPI kéo dài liên quan với nguy cơ gãy "
-     "xương cao hơn khoảng một phần ba; hiệu số tuyệt đối nhỏ. Cần rà chỉ định khi kê PPI kéo dài."),
+     "xương cao hơn; hiệu số tuyệt đối nhỏ. Cần rà chỉ định khi kê PPI kéo dài."),
     (r"khong chua ket cuc phu", "{kc_phu_khong_phan_tich}"),
     (r"khong chay gan da tri", "Không có dữ liệu thiếu ở 5 biến phân tích nên không gán đa trị; phân tích ca đầy đủ "
      "là phân tích chính (khớp SAP §6)"),
@@ -1421,16 +1421,16 @@ _PHAN_BIEN_THUAN_TAP: Dict[str, Any] = {
     "ly_do": ("Thiết kế, cỡ mẫu và phân tích theo SAP đã khoá; RR hiệu chỉnh {rr} (KTC 95% {rr_duoi}–{rr_tren}) đúng "
               "như tệp kết quả. Còn vài điểm trình bày và hai phân tích độ nhạy chờ làm tay."),
     "gop_y_nho": [
-        ("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ MeSH"),
+        ("Từ khoá (trang đầu)", "Soát từ khoá với danh mục MeSH hiện hành trước khi nộp"),
         ("Phương pháp — phơi nhiễm", "Mô tả cách xác định dùng PPI liên tục ≥ 12 tháng từ đơn cấp phát (STROBE "
                                      "mục 7)"),
         ("Kết quả — kết cục phụ", "Đưa lý do không phân tích kết cục phụ vào mục Hạn chế"),
-        ("Độ nhạy SAP §9", "Mục định nghĩa thay thế ở SAP §9 chưa khai cụ thể — cần SAP sửa đổi hoặc ghi lý do"),
+        ("Độ nhạy SAP §9", "Nói rõ ở Bàn luận kết quả theo thời lượng dùng PPI (thang liên tục) có đổi kết luận không"),
     ],
     "cau_hoi": ["Tỷ lệ mất theo dõi trước 3 năm là bao nhiêu và có khác giữa hai nhóm không?",
                 "Phơi nhiễm PPI được xác định thế nào khi người bệnh dùng ngắt quãng?"],
     "checklist": "STROBE (cohort)", "checklist_dat": "20/22 mục (91%)",
-    "checklist_thieu": "mục 13 (sơ đồ dòng người tham gia), mục 16c (nguy cơ tuyệt đối theo thời gian)",
+    "checklist_thieu": "mục 7 (cách xác định dùng PPI liên tục từ đơn cấp phát), mục 12d (cách xử lý mất theo dõi)",
 }
 
 
