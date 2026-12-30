@@ -392,7 +392,8 @@ def _ap_sua(ds: Sequence[Any]) -> Tuple[List[Tuple[int, Any]], List[str]]:
         so = x.get("so_thu_tu")
         dich = ra.get(so) if isinstance(so, int) else None
         if not isinstance(dich, dict) or so >= i or (so in dong and x.get("o") not in ("huy", "xac_nhan")):
-            loi.append(f"sự kiện {i}: không có sự kiện số {so} để sửa; lấy số sau dấu # ở Lịch sử")
+            if so is not None:  # thiếu hẳn số thì đã có lỗi riêng
+                loi.append(f"sự kiện {i}: không có sự kiện số {so} để sửa; lấy số sau dấu # ở Lịch sử")
         elif so in dong and x.get("o") == "huy" and dong[so].get("o") == "xac_nhan":
             loi.append(f"sự kiện {i}: lời nhận ở #{so} không huỷ được; dòng đã nhận mà sai thì sửa, huỷ dòng đó")
         elif i in bo or so in dong:
@@ -1700,7 +1701,7 @@ def bai_hoc(exports: Path, tru: str = "", nay: Optional[dt.date] = None) -> Dict
         except Exception:  # noqa: BLE001 — sổ hỏng của một đề tài không được làm mất bài học của các đề tài khác
             sk, tt, loi = [], "hong", ["?"]
         if loi:
-            khong_doc.append(d.name)
+            khong_doc.append(_gon(d.name))
             continue
         goc, luc = "", None
         for x in sk:
@@ -1716,14 +1717,14 @@ def bai_hoc(exports: Path, tru: str = "", nay: Optional[dt.date] = None) -> Dict
                     luc = None  # chỉ tính tới quyết định đầu tiên
                 if x["ket_qua"] in KET_THUC:
                     chu, cong = LY_DO[x["ly_do"]]
-                    tu_choi.setdefault((cong, chu), []).append({"nguon": d.name, "ngay": x["ngay"], "chu": _gon(
+                    tu_choi.setdefault((cong, chu), []).append({"nguon": _gon(d.name), "ngay": x["ngay"], "chu": _gon(
                         f"«{tc[goc]['ten']}» {QUYET_DINH[x['ket_qua']]}"
                         + (f", {x['ly_do_chu']}" if co_loi(x.get("ly_do_chu")) else ""))})
             elif x["loai"] == "rut" and luc:
                 tc[goc]["im"].append((LT.ngay(x["ngay"]) - luc).days)  # type: ignore[operator]
                 luc = None
             elif x["loai"] == "bai_hoc":
-                y = {"cong": x["cong"], "nguon": d.name, "ngay": x["ngay"], "chu": _gon(x["noi_dung"])}
+                y = {"cong": x["cong"], "nguon": _gon(d.name), "ngay": x["ngay"], "chu": _gon(x["noi_dung"])}
                 if not any((z["cong"], _phang(z["chu"])) == (y["cong"], _phang(y["chu"])) for z in viet):
                     viet.append(y)
         if luc and tt in ("cho", "ky_thuat"):

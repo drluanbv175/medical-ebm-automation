@@ -320,6 +320,10 @@ def test_ten_thu_muc_co_xuong_dong_khong_gia_duoc_dong_khac(out: Path, capsys: p
         pytest.skip("máy này không đặt được tên đó")
     assert VT.main(["--exports", str(out.parent), "--study", la]) == 3
     assert VT.main(["--exports", str(out.parent), "--ban"]) == 0 and "\n✅ xong" not in capsys.readouterr().out
+    d = out.parent / la
+    for x in (NOP, TU_CHOI):
+        assert VT.ghi(la, d, x, NAY) == []
+    assert "\n" not in " ".join(VT.nhac_bai_hoc(out.parent, "DT-SAU", ["G4"], nay=NAY))
 
 
 def test_thieu_ho_so_thi_noi_la_thieu(out: Path) -> None:
