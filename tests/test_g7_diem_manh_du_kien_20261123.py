@@ -47,7 +47,8 @@ def _ghi(p: Path, s: str) -> Path:
 
 def test_diem_manh_tu_du_kien_da_chot_khong_o_cho():
     dm = G7.diem_manh_tu_du_kien_g7(**KHUNG, bias_controls=SAI_LECH, tom_tat_g6=TT_THIEU,
-                                    sap_tom_tat={"du_lieu_thieu": "Multiple Imputation (MI, m=20, method=pmm)"})
+                                    sap_tom_tat={"du_lieu_thieu": "Multiple Imputation (MI, m=20, method=pmm)"},
+                                    thu_tu_ngay={"co_mau_truoc": True})
     assert dm[0] == ("*(2)* Cỡ mẫu được tính trước khi thu thập dữ liệu (N = 4396, cách tính ở mục Cỡ mẫu) — "
                      "không phải cỡ mẫu tiện lợi.  ")
     assert dm[1] == ("*(3)* Mỗi nguồn sai lệch tiềm ẩn xác định ở thiết kế có biện pháp kiểm soát định trước (G1, "
@@ -60,11 +61,17 @@ def test_diem_manh_tu_du_kien_da_chot_khong_o_cho():
     assert G7Q.find_unsupported_claims("\n".join(dm), {}) == []
     assert not any("[CẦN" in x.replace(G7.NHAN_DOI_CHIEU_G6, "") for x in dm)
     assert "chuyển nơi khám" not in "\n".join(dm)
+    # 30/12/2026: hồ sơ không cho biết cỡ mẫu có trước ngày thu thập ⇒ không viết là «trước»
+    for tt in (None, {}, {"co_mau_truoc": False}):
+        cau = G7.diem_manh_tu_du_kien_g7(**KHUNG, bias_controls=SAI_LECH, tom_tat_g6=TT_THIEU, sap_tom_tat={},
+                                         thu_tu_ngay=tt)[0]
+        assert "trước khi thu thập" not in cau and "4396" in cau
 
 
 def test_thiet_ke_khong_tinh_theo_luc_dung_n_chot_o_g3():
     dm = G7.diem_manh_tu_du_kien_g7(**{**KHUNG, "n_adjusted": 0, "g3_n_chot": 900, "design_code": "prediction"},
-                                    bias_controls=[], tom_tat_g6=None, sap_tom_tat={})
+                                    bias_controls=[], tom_tat_g6=None, sap_tom_tat={},
+                                    thu_tu_ngay={"co_mau_truoc": True})
     assert dm[0] == ("*(2)* Cỡ mẫu chốt trước khi thu thập dữ liệu (G3): N = 900 người — cỡ mẫu phát triển mô hình "
                      "theo Riley 2020 (BMJ, PMID 32188600; pmsampsize).  ")
     # chưa chốt sổ sai lệch ⇒ ô chờ cho tác giả; chưa có số G6 ⇒ không in câu độ đầy đủ

@@ -189,8 +189,8 @@
    "ma": "GTL-SCRIPT-TAI-LAP",
    "chot": "[Gán theo loại biến 29/12] script tái lặp gán mọi biến bằng pmm trong khi Bảng 5 gán theo loại biến",
    "tep": "tools/run_stats_analysis.py",
-   "cu": "list(bien_gia_mh), mi)",
-   "moi": "list(bien_gia_mh))",
+   "cu": "list(bien_gia_mh), mi,",
+   "moi": "list(bien_gia_mh), None,",
    "test": "tests/test_gan_theo_loai_bien_r_20261229.py::test_dong_lenh_dua_cach_gan_toi_luot_gan_o_ca_hai_nhanh[False]"
   },
   {

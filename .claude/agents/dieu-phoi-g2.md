@@ -77,6 +77,7 @@ phần thuộc cổng khác thì tra theo tiêu đề; (2) làm bằng công c�
   - `tools/hien_chuong_dmc.py` — DAMOCLES 2005: mục 4 kế hoạch an toàn nói rõ có/không lập DSMB, hiến chương G2 7 mục, sổ khuyến nghị G5 3 mục
 - **Dùng chung cho cả cổng G2:**
   - `tools/dau_may_sinh.py` — dấu bản máy sinh cho hồ sơ G2/G4 để phân biệt bản người đã biên tập, sổ tay `dieu-phoi-nghien-cuu`
+  - `tools/doi_chieu_ho_so_g2.py` — đối chiếu điều đã trình hội đồng ở G2 (định nghĩa tổn hại, số phê duyệt, ngày bắt đầu, mốc theo dõi) với SAP, phiếu…, sổ tay `dieu-phoi-g2`
   - `tools/g2_quality_gate.py` — bộ chấm cổng G2: tiêu chí AUTO/HUMAN của cổng, sổ tay `dieu-phoi-g2`
   - `tools/giai_trinh_so_cai.py` — giải trình bản ghi sổ cái phê duyệt hết hiệu lực hoặc ký trước khâu đứng trước; tự chèn vào gói quyết định G10 và phụ…, sổ tay `dieu-phoi-g10`
   - `tools/lan_quyet_dinh.py` — chốt LAN QUYẾT ĐỊNH (LH-03, 20/12/2026): quét nội dung khoá mọi khâu (tệp GN_* + gate_params.GN) tìm câu trái quyết…, sổ tay `dieu-phoi-nghien-cuu`

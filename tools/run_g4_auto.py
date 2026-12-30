@@ -28,6 +28,7 @@ sys.path.insert(0, str(TOOLS))
 import bien_the_thiet_ke as BT  # noqa: E402  (biến thể thiết kế ngoài 8 mã — §18, 01/12/2026)
 import cong_song as CS  # noqa: E402  (chấm sống G3 trước khi sinh SAP — G4-04)
 import dau_may_sinh as DMS  # noqa: E402  (dấu SHA-256 bản máy sinh — K6, 14/11/2026)
+import doi_chieu_ho_so_g2 as DHS  # noqa: E402  (định nghĩa tổn hại đã trình Hội đồng — 30/12/2026)
 import g4_khung_gamble as G19  # noqa: E402  (§19 mục Gamble 2017/Hiemstra 2019 chưa có chỗ — 08/12/2026)
 import g4_quality_gate as G4Q  # noqa: E402  (khung §12 dùng chung với bộ chấm — G4-06)
 import gate_contract as GC  # noqa: E402  (hợp đồng DỪNG dùng chung)
@@ -679,6 +680,41 @@ DONG_MI_SONG_CON = ("- **Gán đa trị cho phân tích sống còn:** mô hình
                     "hồi quy Cox; gộp log(HR) theo luật Rubin  ")
 
 
+def _dong_xen_ngang(estimand, phuong_phap_chinh) -> list:
+    """Biến cố xen ngang mà PI đã khai ở G1 của đề tài KHÔNG phải RCT (30/12/2026). RCT in ở §4 cùng estimand; thiết kế
+    khác trước đây im lặng, nên «tử vong trước gãy xương: biến cố cạnh tranh» khai ở G1 mà SAP không nói gì. Đặt ở §1:
+    bộ đọc họ mô hình đọc §4, chữ «cạnh tranh» ở đó sẽ bị hiểu là phân tích chính Fine–Gray.
+
+    Phân tích chính không xử lý được biến cố cạnh tranh ⇒ ô trống để thống kê viên chọn, máy không tự chọn."""
+    xen = str((estimand if isinstance(estimand, dict) else {}).get("intercurrent_events_strategy") or "").strip()
+    if not xen or "[" in xen or re.match(r"(?:không áp dụng|n/?a)\b", xen, re.I):
+        return []
+    dong = [f"- **Biến cố xen ngang và cách xử lý (đã khai ở G1):** {xen.rstrip('.')}  "]
+    canh_tranh = r"cạnh\s+tranh|competing|fine\s*[-–—]?\s*gray"
+    if re.search(canh_tranh, xen, re.I) and not re.search(canh_tranh, str(phuong_phap_chinh or ""), re.I):
+        dong.append("- **Cách đưa biến cố cạnh tranh vào phân tích:** [CẦN THỐNG KÊ VIÊN — phương pháp chính ở mục 4 chưa "
+                    "tính tới biến cố này; chọn: thêm phân tích nguy cơ cạnh tranh (cần ghi ngày xảy ra biến cố), hoặc "
+                    "báo số người gặp biến cố theo từng nhóm và nêu ở hạn chế]  ")
+    return dong
+
+
+def _hiep_bien_lien_tuc(khung) -> list:
+    """Hiệp biến và yếu tố LIÊN TỤC của ma trận mục tiêu–biến: chỉ chúng mới có giả định tuyến tính để vi phạm."""
+    return [b for b in (khung or {}).get("bien_lien_tuc_mo_hinh") or [] if b]
+
+
+def _dong_phi_tuyen(khung, design_code) -> list:
+    """SAP §5: làm gì khi giả định tuyến tính không đạt (30/12/2026; Gamble 2017 mục 27d). Trước đó SAP chỉ nói «kiểm
+    dạng tuyến tính của tuổi» mà không nói kiểm xong không đạt thì làm gì."""
+    lt = _hiep_bien_lien_tuc(khung)
+    if not lt or design_code not in ("rct", "cohort", "case_control", "cross_sectional"):
+        return []
+    return ["- **Khi giả định tuyến tính không đạt:** kết quả chính vẫn lấy từ mô hình định trước; thêm một phân tích độ nhạy "
+            f"đưa {', '.join(f'`{b}`' for b in lt)} vào mô hình bằng đường cong bậc ba hạn chế (restricted cubic "
+            "spline) thay cho dạng đường thẳng, trình bày cạnh kết quả chính; không đổi mô hình chính theo dữ liệu "
+            "*(thống kê viên xác nhận)*  "]
+
+
 def generate(study, topic, design_code, design_primary, reporting_std,
              n_adjusted, alpha, power, effect_val, effect_type, run_date, sd=None,
              hypothesis_type="superiority", margin=None, n_statistical_min=None, *,
@@ -709,7 +745,7 @@ def generate(study, topic, design_code, design_primary, reporting_std,
     loai12 = G4Q.loai_muc_12(design_code, {"effect_type": effect_type,
                                            "bien_the_co_mau": g3.get("bien_the_co_mau")})
     sap_sections = {
-        "rct": ("Nhóm can thiệp vs nhóm chứng", None, "t-test hoặc Mann-Whitney; logistic/log-rank"),
+        "rct": ("như quần thể phân tích chính ở §4", None, "t-test hoặc Mann-Whitney; logistic/log-rank"),
         "cohort": ("Nhóm phơi nhiễm vs không phơi nhiễm", "Phân tích đầy đủ (complete case + MI)", "Cox regression; logistic regression"),
         "cross_sectional": ("Toàn bộ mẫu đủ tiêu chí", "Phân tích đầy đủ", "Hồi quy logistic/tuyến tính"),
         "diagnostic": ("Bệnh nhân có xét nghiệm chỉ số và tiêu chuẩn vàng", "Phân tích đầy đủ", "ROC, AUC, độ nhạy/đặc hiệu"),
@@ -735,6 +771,8 @@ def generate(study, topic, design_code, design_primary, reporting_std,
                         HH.phuong_phap_dinh_tinh((khung or {}).get("tiep_can"))),
     }
     pop, analysis_pop, main_method = sap_sections.get(design_code, ("Toàn bộ mẫu", "Phân tích đầy đủ", "[CẦN]"))
+    if design_code == "rct" and (khung or {}).get("itt_tu_estimand"):  # estimand chưa chốt thì §1 không chốt thay người
+        pop = f"ITT — {(khung or {}).get('cau_itt') or BT.CAU_ITT}"
     # VÁ 04/10/2026 (điều phối G4↔G6, lộ khi soát G6-04): RCT/cohort từng in phương pháp CHUNG CHUNG theo thiết kế
     # («t-test hoặc Mann-Whitney; logistic/log-rank» cho mọi RCT) — không nói phân tích chính dùng thước đo nào trong khi
     # G3 đã chốt effect_type, nên G6 không có căn cứ đối chiếu họ mô hình của script với SAP. Nay chọn theo effect_type.
@@ -1033,6 +1071,7 @@ def generate(study, topic, design_code, design_primary, reporting_std,
               ["- **Biến độc lập đưa vào:** [CẦN BÁC SĨ LIỆT KÊ — kèm lý do lâm sàng / DAG]  "]),
             *([] if da_bien_bt else ["- **Phương pháp chọn biến:** Đưa vào toàn bộ (không stepwise)  "]),
             *([] if pls_sem else [G4Q.dong_khuon_gia_dinh(design_code, main_method, hon_hop)]),
+            *([] if pls_sem or da_bien_bt else _dong_phi_tuyen(khung, design_code)),
             # 23/11/2026 (G7 phát hiện ở rct_cum: tổn hại 2 biến cố ⇒ rào EPV chặn logistic, bảng đa biến bản thảo để
             # trống): khai TRƯỚC phương pháp khi số biến cố không đủ cho hồi quy — G6 chạy đúng phương pháp này.
             # 23/11/2026: ghép cặp cá thể ⇒ khuôn chỉ có phương pháp có điều kiện (firth_dk)
@@ -1336,6 +1375,7 @@ def generate(study, topic, design_code, design_primary, reporting_std,
         *dong_n_toi_thieu,
         "- **Tiêu chí nhận:** [CẦN BÁC SĨ ĐIỀN — từ đề cương]  ",
         "- **Tiêu chí loại:** [CẦN BÁC SĨ ĐIỀN]  ",
+        *([] if design_code == "rct" else _dong_xen_ngang(estimand, main_method)),
         "",
         "### §2 KẾT CỤC",
         "",
@@ -1565,6 +1605,9 @@ def _dien_khung(sap: str, khung, design_code, hypothesis_type: str = "superiorit
         thay["- **Tiêu chí ngừng/đổi can thiệp cho MỘT người tham gia:** [CẦN — vd đổi liều khi có tác "
              "dụng phụ, tiêu chí rút khỏi nghiên cứu — khác quy tắc dừng CẢ nghiên cứu ở §13]  "] = (
             f"- **Tiêu chí ngừng/đổi can thiệp cho MỘT người tham gia:** {khung['ngung_mot_nguoi']}{nhan}  ")
+    if khung.get("dinh_nghia_ton_hai_g2"):
+        thay["- **Định nghĩa tổn hại (harms):** [CẦN — thang phân độ biến cố bất lợi dùng, vd CTCAE]  "] = (
+            f"- **Định nghĩa tổn hại (harms):** {khung['dinh_nghia_ton_hai_g2']} *(theo mục 1 kế hoạch an toàn G2)*  ")
     # quần thể phân tích CHÍNH suy từ chiến lược biến cố xen ngang của estimand G1 (treatment-policy ⇒ ITT); 15/12/2026
     # (giả lập thí điểm): biến thể đã khai câu quần thể riêng thì điền cả khi estimand dùng chiến lược khác — trước đó ô
     # [CẦN] hỏi lại điều G1 đã chốt
@@ -1585,7 +1628,8 @@ def _dien_khung(sap: str, khung, design_code, hypothesis_type: str = "superiorit
     if khung.get("bien_imputation"):
         thay["- **Biến đưa vào mô hình imputation:** [CẦN BÁC SĨ ĐIỀN]  "] = (
             f"- **Biến đưa vào mô hình imputation:** {', '.join(f'`{b}`' for b in khung['bien_imputation'])} *(mọi "
-            "biến phân tích của ma trận — thống kê viên xác nhận)*  ")
+            "biến phân tích của ma trận — thống kê viên xác nhận; biến của phân tích nhóm nhỏ ở mục 7 mà chưa có tên ở "
+            "đây thì thêm vào)*  ")
     if design_code == "qualitative":
         for nhan_o, khoa, mau in (
                 ("Tiếp cận", "tiep_can", "- **Tiếp cận:** [CẦN BÁC SĨ — quy nạp (inductive)/diễn dịch (deductive)/hỗn hợp]  "),
@@ -1717,6 +1761,8 @@ def _khung_sap(out, meta):
         # 23/11/2026: danh sách G1 ĐÃ CHỐT nguyên dạng (định tính quyết câu hỏi/chủ đề phụ theo G1, không lùi về G0)
         "ket_cuc_phu_g1": g1.get("secondary_outcomes") if isinstance(g1.get("secondary_outcomes"), list) else None,
         "ngung_mot_nguoi": g1.get("stopping_rescue_rules"),
+        # 30/12/2026: định nghĩa tổn hại Hội đồng đã nhận ở kế hoạch an toàn G2 ⇒ SAP chép nguyên, không hỏi lại
+        "dinh_nghia_ton_hai_g2": DHS.dinh_nghia_an_toan_g2(Path(out), Path(out).name),
         "quan_the_phan_tich_bien_the": _quan_the_phan_tich_bien_the(meta),
         "cau_itt": BT.cau_itt(meta),
         "itt_tu_estimand": bool(re.search(r"treatment[\s-]*policy", str(
@@ -1725,8 +1771,10 @@ def _khung_sap(out, meta):
         "bien_phan_tich": [f"`{b}` ({khai.get(b) or b})" for b in phan_tich],
         # 24/12/2026: kết cục thời gian đến biến cố ⇒ mô hình gán nhận CHỈ BÁO BIẾN CỐ (kèm nguy cơ tích luỹ ở dòng
         # `DONG_MI_SONG_CON`), không nhận thời gian thô
-        "bien_imputation": [b for b in ([vt.get("ket_cuc") if vt.get("ket_cuc_kieu") != "thoi_gian_den_su_kien"
-                                         else vt.get("su_kien") or vt.get("ket_cuc")] + phan_tich) if b],
+        "bien_imputation": _bien_gan(vt, phan_tich, {r.get("bien"): r.get("kieu") for r in dong_mt},
+                                     _bien_gioi(Path(out))),
+        "bien_lien_tuc_mo_hinh": [r.get("bien") for r in dong_mt if r.get("vai_tro") in ("hiep_bien", "yeu_to")
+                                  and str(r.get("kieu") or "").strip() == "lien_tuc"],
         "khai_niem": khai,
         "bien_cau_truc": {k: vt.get(k) for k, _ in _NHAN_VAI_TRO_CAU_TRUC},
         "bien_mo_ta": list(vt.get("mo_ta") or []),
@@ -1744,6 +1792,36 @@ def _khung_sap(out, meta):
         # 23/11/2026: kiểu ghép nhóm chứng của đề tài bệnh–chứng ⇒ họ mô hình §4 (logistic có/không điều kiện)
         "kieu_ghep": KD.kieu_ghep_benh_chung(g1)[0],
     }
+
+
+def _bien_gioi(out: Path) -> str:
+    """Tên biến giới tính của bộ biến; không có ⇒ "". Phân tích theo giới là phân nhóm thường gặp nhất (SAGER 2016) mà ma
+    trận nhiều khi không giao vai, nên mô hình gán thiếu biến đó."""
+    import csv  # noqa: PLC0415
+
+    for ten in (f"G5_REDCap_dictionary_{out.name}.csv", "_bo-bien-rieng.csv"):
+        try:
+            with (out / ten).open(encoding="utf-8-sig", newline="") as fh:
+                for r in csv.DictReader(fh):
+                    if re.match(r"giới(?: tính)?\s*(?:$|[(:,;])", str(r.get("Field Label") or "").strip(), re.I):
+                        return str(r.get("Variable / Field Name") or "").strip()
+        except (OSError, UnicodeDecodeError, csv.Error):
+            continue
+    return ""
+
+
+def _bien_gan(vt, phan_tich, kieu, gioi: str = "") -> list:
+    """Biến của mô hình gán đa trị: kết cục, mọi biến của mô hình phân tích và biến phân nhóm (thiếu biến phân nhóm thì
+    ước lượng theo nhóm nhỏ bị kéo về nhau). 30/12/2026: đề tài mô tả không có hiệp biến nên danh sách chỉ còn chính kết
+    cục, không có gì để dự đoán giá trị thiếu ⇒ thêm biến mô tả của mẫu làm biến phụ trợ."""
+    kc = (vt.get("ket_cuc") if vt.get("ket_cuc_kieu") != "thoi_gian_den_su_kien"
+          else vt.get("su_kien") or vt.get("ket_cuc"))
+    ra = [kc, *phan_tich, *(vt.get("phan_tang") or [])]
+    if len([b for b in ra if b]) <= 1:
+        ra += [b for b in vt.get("mo_ta") or [] if str(kieu.get(b) or "").strip() not in ("van_ban", "ngay")]
+    if kc and vt.get("ket_cuc_kieu") != "thoi_gian_den_su_kien" and not vt.get("bo_ghep"):
+        ra.append(gioi)  # ghép cặp và sống còn: mô hình gán có cấu trúc riêng, để người thêm
+    return list(dict.fromkeys(b for b in ra if b))
 
 
 def _DTT_tu_ma_tran(dong_mt):  # noqa: N802 — tên gắn với mô-đun dinh_nghia_thay_the

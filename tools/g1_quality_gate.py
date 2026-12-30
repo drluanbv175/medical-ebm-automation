@@ -21,6 +21,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import unicodedata
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
@@ -693,6 +694,11 @@ def build_protocol_core(
         )
     else:
         estimand_dong = "- Estimand (ICH E9(R1)) bắt buộc: N/A — không phải RCT."
+        # 30/12/2026: đề tài quan sát đã khai cách xử lý biến cố xen ngang (vd tử vong trước kết cục) mà đề cương
+        # chỉ in «N/A» ⇒ lời khai mất ngay ở G1
+        xen = str(estimand.get("intercurrent_events_strategy") or "").strip()
+        if xen and not re.match(r"(?:không áp dụng|n/?a)\b", xen, re.I):
+            estimand_dong += f"\n- Biến cố xen ngang và cách xử lý đã khai: {_text(xen)}"
 
     return f"""
 ## PHẦN 0 — ĐỀ CƯƠNG LÕI
@@ -1595,6 +1601,311 @@ def tieu_chi_sau_moc(thiet_ke: str, nhan: Any, loai: Any) -> List[str]:
     return ra
 
 
+#: Mốc luật của ba phép kiểm hợp lý dưới đây (bác sĩ 29/12/2026: «Sửa ba chỗ hở trước»). G2/G4/G10 đã KÝ trước mốc
+#: thì không bị hạ cấp, nhưng điều lệch vẫn được nêu ra.
+MOC_HOP_LY = "2026-12-30"
+CONG_DA_KY = ("G2", "G4", "G10")
+
+#: Biến cố nhận ra chắc bằng chữ: (tên đọc được, cách gọi trong mục tiêu, cách gọi trong kết cục — rộng hơn hẳn).
+_KET_CUC_CUNG = (
+    ("tử vong hoặc sống còn", r"tử vong|tử suất|chết|sống còn|sống thêm|thời gian sống|mortality|deaths?\b|survival",
+     r"tử vong|tử suất|sống còn|sống thêm|thời gian sống|còn sống|sống sót|sống\s*/|\bchết|qua đời|mortality|\bdeath|"
+     r"\bdead\b|\bdied\b|surviv|\b(?:OS|PFS|DFS|EFS|RFS|GOS|mRS)\b|rankin|kết cục (?:xấu|xuất viện)"),
+    ("nhập viện", r"(?:tái )?nhập viện|vào viện|(?:re)?hospitali[sz]ations?|readmissions?",
+     r"nhập viện|vào viện|nằm viện|nhập khoa|\bHHF\b|hospitali[sz]|admission|admitted|inpatient"),
+    ("đột quỵ", r"đột quỵ|tai biến mạch|nhồi máu não|strokes?\b",
+     r"đột quỵ|tai biến mạch|mạch máu não|nhồi máu não|xuất huyết não|thiếu máu não|tắc mạch|\bTIA\b|\bTBMMN\b|"
+     r"stroke|cerebrovascular|embolism"),
+    ("nhồi máu cơ tim", r"nhồi máu cơ tim|\bNMCT\b|myocardial infarctions?",
+     r"nhồi máu cơ tim|\bNMCT\b|biến cố mạch vành|myocardial infarction|\b(?:MI|AMI|STEMI|NSTEMI)\b|coronary event"),
+    ("gãy xương", r"gãy xương|fractures?\b", r"\bgãy|lún|xẹp|fracture"),
+    ("biến cố tim mạch", r"\bMACE\b|biến cố tim mạch|(?:major adverse )?cardiovascular events?",
+     r"biến cố|\bMACC?E\b|tử vong|đột quỵ|nhồi máu|\bNMCT\b|nhập viện|cardiovascular|death|stroke|infarction"),
+)
+_BIEN_CO_GOP = re.compile(r"\bMACC?E\b|biến cố (?:tim mạch|gộp|chính|bất lợi)|kết cục gộp|composite", re.I)
+#: Thiết kế theo dõi biến cố; mô tả cắt ngang, bệnh chứng, chẩn đoán… nhắc biến cố như chủ đề hoặc đối tượng.
+_THIET_KE_CO_DICH = frozenset({"rct", "cohort", "prediction"})
+_DEM = (r"(?:(?:tỷ lệ|tỉ lệ|tỷ suất|tỉ suất|nguy cơ|số lần|số ca|số|biến cố|các|mọi|tái phát|"
+        r"tần suất|khả năng|hip|vertebral|recurrent|new|"
+        r"(?:the )?(?:risk|rate|incidence|number) of|the|all-cause|cardiovascular|in-hospital|"
+        r"\d+-(?:day|year|month))\s+)")
+#: «so sánh thuốc dự phòng đột quỵ», «kiến thức về phòng đột quỵ»: động từ chỉ tả thuốc hay chủ đề, không phải đích
+_DANH_TU_TRUOC = re.compile(
+    r"(?:thuốc|phác đồ|liệu pháp|điều trị|biện pháp|chương trình|chiến lược|kiến thức|thái độ|thực hành|tư vấn|"
+    r"tuân thủ|hướng dẫn|dịch vụ|đơn vị|về)\s+(?:(?!giúp|nhằm|để|làm|có|trong)\S+\s+){0,3}$", re.I)
+#: lợi ích xa («qua đó giảm đột quỵ», «góp phần giảm tử vong») là lý do làm nghiên cứu, không phải điều nghiên cứu đo
+_LOI_ICH_XA = re.compile(r"\b(?:qua đó|từ đó|nhờ đó|góp phần|hướng tới|thereby)\b[^;.]*", re.I)
+#: «sống còn của vạt da», «hospitalization costs», «nhập viện trong ngày»: cùng chữ nhưng không phải biến cố
+_KHONG_PHAI_BIEN_CO = (r"(?!\s+(?:của (?:vạt|mảnh ghép|răng|implant|cầu nối|stent|mô|tế bào)|costs?\b|trong ngày|"
+                        r"sai tuyến|chậm liền|hở\b|muộn))")
+#: phần tả đối tượng, kéo tới dấu câu hoặc tới chữ nối sang mục đích
+_DOI_TUONG = re.compile(
+    r"\b(?:ở|trên|trong số|của|cho|đối với|in|among)\s+(?:những |các |nhóm |the )?"
+    r"(?:người|bệnh nhân|phụ nữ|trẻ|patients|people|adults)\b[^,;.]*?"
+    r"(?=\s(?:nhằm|để|giúp|trong việc|làm|lên|trên|tới|đến|đối với)\s|[,;.]|$)", re.I)
+
+
+def _chu(x: Any) -> str:
+    """Chữ đã chuẩn hoá NFC và gộp khoảng trắng — bản gõ từ máy Mac thường ở dạng tách dấu (NFD)."""
+    return re.sub(r"[^\S\n]+", " ", unicodedata.normalize("NFC", str(x if x is not None else "")))
+
+
+def _ds_chu(x: Any) -> List[str]:
+    """Danh sách câu, dù ô được ghi là chuỗi, danh sách, số hay bảng; bỏ dấu đầu dòng và số thứ tự."""
+    if isinstance(x, Mapping):
+        x = list(x.values())
+    muc = list(x) if isinstance(x, (list, tuple)) else [] if x is None or isinstance(x, bool) else [x]
+    dong = [d for m in muc for d in _chu(m).split("\n")]
+    dong = [re.sub(r"^\s*(?:[-•*+–]|\(?\d{1,2}[.)]|[a-z][.)])\s+", "", d).strip() for d in dong]
+    return [d for d in dong if d]
+
+
+def _mien_tru_da_ky(artifact_paths: Mapping[str, Path], g: Mapping[str, Any]) -> Tuple[bool, str]:
+    """Đề tài đã có chữ ký G2/G4/G10 còn hiệu lực trước mốc luật ⇒ không hạ cấp quyết định đã ký. Phần G1 được chốt
+    lại SAU mốc thì chữ ký cũ không phủ nội dung mới ⇒ không miễn trừ."""
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    if not artifact_paths or str(g.get("reviewed_at") or "")[:10] >= MOC_HOP_LY:
+        return False, ""
+    out = Path(next(iter(artifact_paths.values()))).parent
+    return MT.da_ky_truoc_moc(out, out.name, repo_root=out.parent.parent, cong=CONG_DA_KY, moc_luat=MOC_HOP_LY)
+
+
+def giai_trinh_lech(g1: Mapping[str, Any], ma: str) -> Optional[str]:
+    """Lý do đã khai cho ĐÚNG điều lệch `ma`: gate_params.G1.giai_trinh_lech = {"<mã>": "<lý do>"}. Đổi mục tiêu, tiêu
+    chí hay thời gian thì mã đổi theo và lý do cũ hết hiệu lực."""
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    gt = g1.get("giai_trinh_lech")
+    return MT.ly_do_co_noi_dung(gt.get(ma)) if isinstance(gt, Mapping) else None
+
+
+def _chua_nhan_ly_do(g1: Mapping[str, Any], ma: str) -> str:
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    gt = g1.get("giai_trinh_lech")
+    return f" ({MT.LY_DO_CHUA_NHAN})" if isinstance(gt, Mapping) and gt.get(ma) else ""
+
+
+def _la_dich(chu: str, mau: str, ten: str) -> bool:
+    """Mục tiêu ĐẶT biến cố này làm đích, chứ không chỉ nhắc nó như chủ đề, đối tượng hay cách gọi thuốc."""
+    mau = f"(?:{mau}){_KHONG_PHAI_BIEN_CO}"
+    chet = ten.startswith("tử vong")
+    # tên bệnh: «tác dụng trên đột quỵ» là tác dụng ở người bệnh
+    benh = ten in ("đột quỵ", "nhồi máu cơ tim", "gãy xương")
+    dong_tu = r"(?:giảm|hạ thấp|hạ|hạn chế|phòng ngừa|dự phòng|phòng|ngăn ngừa|ngăn|ngừa|reduc\w+|prevent\w*|lower\w*"
+    dong_tu += r"|dự báo|dự đoán|tiên đoán|predict\w*)" if not benh else r"|dự báo|predict\w*)"
+    for m in re.finditer(rf"\b{dong_tu}\s+{_DEM}{{0,3}}(?:{mau})", chu, re.I):
+        if not _DANH_TU_TRUOC.search(chu[:m.start()]):
+            return True
+    can = "{1,3}" if benh else "{0,3}"
+    for m in re.finditer(rf"\b(?:lên|trên|đến|tới|đối với|on)\s+{_DEM}{can}(?:{mau})", chu, re.I):
+        truoc = chu[:m.start()]
+        if re.search(r"hiệu quả|hiệu lực|tác dụng|tác động|ảnh hưởng|effect|impact", truoc, re.I) and not re.search(
+                r"(?:\btính|liên quan|dẫn|cho|thời gian[^,;.]{0,60}|từ (?:lúc|khi)[^,;.]{0,60})\s*$", truoc, re.I):
+            return True
+    if not benh and re.search(
+            rf"\byếu tố\s+(?:nguy cơ|tiên lượng|dự báo|liên quan(?: đến| tới| với)?)\s+(?:{mau})", chu, re.I):
+        return True
+    if not benh and re.search(rf"\bliên quan giữa\s[^,;.]{{1,100}}?\s(?:và|với)\s+{_DEM}{{0,3}}(?:{mau})", chu,
+                              re.I):
+        return True
+    if not benh and re.search(rf"^(?:đánh giá|xác định|khảo sát|ước tính|mô tả|determine|estimate)\s+{_DEM}{{1,2}}"
+                              rf"(?:{mau})", chu, re.I):
+        return True
+    if re.search(rf"\b(?:so sánh|compare)\s+{_DEM}{can}(?:{mau})\b[^,;.]{{0,60}}?\b(?:giữa|between)\b", chu, re.I):
+        return True
+    return chet and bool(
+        re.search(rf"\b(?:kéo dài|cải thiện|tăng|improv\w+|prolong\w*)\s+{_DEM}{{0,2}}(?:{mau})", chu, re.I)
+        or re.search(r"^(?:đánh giá|xác định|khảo sát|ước tính|so sánh)\s+(?:tỷ lệ |thời gian |khả năng )?"
+                     rf"(?:sống còn|sống thêm|sống sót){_KHONG_PHAI_BIEN_CO}", chu, re.I))
+
+
+def _bo_boi_canh(x: Any) -> Any:
+    """Bỏ thời điểm và đối tượng khỏi lời khai kết cục: «điểm SF-36, 3 tháng sau nhập viện» không đo nhập viện."""
+    if isinstance(x, Mapping):
+        return {k: _bo_boi_canh(v) for k, v in x.items() if k not in ("timepoint", "population", "thoi_diem")}
+    return [_bo_boi_canh(v) for v in x] if isinstance(x, (list, tuple)) else x
+
+
+def muc_tieu_lech_ket_cuc(thiet_ke: str, muc_tieu: Any, ket_cuc: Any, ket_cuc_phu: Any = None) -> List[str]:
+    """Biến cố mà MỤC TIÊU CHÍNH (mục đầu) đặt làm đích nhưng máy không thấy kết cục nào đã khai nhắc tới; khớp ⇒ [].
+
+    29/12/2026: đề tài có mục tiêu «giảm tử vong» trong khi kết cục chính là điểm số từng qua G1. Phản biện độc lập cùng
+    ngày: bản đầu giữ oan 34/78 mục tiêu hợp lệ, vì bắt cả câu nhắc biến cố như chủ đề, đối tượng hay thang nguy cơ. Nay
+    chỉ xét thiết kế theo dõi biến cố và chỉ khi câu đặt biến cố làm đích; phía kết cục nhận cách gọi rộng. Câu máy
+    không hiểu thì KHÔNG kết luận: người vẫn đọc mục tiêu."""
+    # mục tiêu tổng quát nêu ích lợi chung; mục tiêu đo được là mục chính hoặc mục cụ thể đầu tiên
+    ds = [re.sub(r"^(?:MT|mục tiêu)[^:.]{0,20}[:.]\s*", "", x, flags=re.I) for x in _ds_chu(muc_tieu)
+          if not re.match(r"mục tiêu (?:chung|tổng quát)\b", x, re.I)]
+    ds = [re.sub(r"^\(?\d{1,2}[.)]\s+", "", x) for x in ds if x.strip()]
+    if thiet_ke not in _THIET_KE_CO_DICH or not ds or not ket_cuc:
+        return []
+    chu = _LOI_ICH_XA.sub("", ds[0])
+    if re.search(r"thí điểm|khả thi|feasib|pilot", chu, re.I):
+        return []
+    chu = _DOI_TUONG.sub("", chu)
+    da_khai = _chu(json.dumps([_bo_boi_canh(ket_cuc), _bo_boi_canh(ket_cuc_phu)], ensure_ascii=False, default=str))
+    gop = bool(_BIEN_CO_GOP.search(da_khai))
+    return [ten for ten, mau, ket in _KET_CUC_CUNG
+            if not re.search(ket, da_khai, re.I) and not (gop and ten != "gãy xương") and _la_dich(chu, mau, ten)]
+
+
+_SO = r"(\d+(?:[.,]\d+)?)"
+_DAU_SO = (
+    (">=", r"≥|>=|từ|ít nhất|tối thiểu|đủ|at least"),
+    (">", r">|trên|lớn hơn|cao hơn|(?<!nhỏ )(?<!thấp )(?<!ít )hơn|over|older than"),
+    ("<=", r"≤|<=|không quá|tối đa|at most"), ("<", r"<|dưới|nhỏ hơn|thấp hơn|ít hơn|under|younger than"),
+)
+_KHOANG = Tuple[float, bool, float, bool]  # cận dưới, lấy cận dưới, cận trên, lấy cận trên
+
+
+def _khoang_cua(dieu_kien: Any) -> Optional[Tuple[str, _KHOANG]]:
+    """(tên đại lượng, khoảng) khi CẢ câu chỉ là một điều kiện số («Tuổi ≥ 60», «trên 50 tuổi», «HbA1c < 7%»); còn chữ
+    khác («trên 50 tuổi kèm suy thận») ⇒ None, vì câu đó không phủ hết người thoả điều kiện số."""
+    s = re.sub(r"\s+", " ", _chu(dieu_kien)).strip(" .;").lower()
+    # «người cao tuổi (≥ 60 tuổi)» ⇒ chỉ đọc phần trong ngoặc
+    ngoac = re.fullmatch(r"(?:người (?:cao tuổi|lớn|trưởng thành)|trẻ em|trẻ)\s*\(([^()]+)\)", s)
+    s = ngoac[1].strip() if ngoac else s
+    s = re.sub(r"\byears? ?old\b|\byears?\b", "tuổi", re.sub(r"^(?:aged?)\s+", "tuổi ", s))
+    s = re.sub(r"\s+(?:or|and) (?:older|above|over)$", " trở lên", s)
+    s = re.sub(r"^(?:người bệnh|bệnh nhân|người tham gia|người|trẻ em|trẻ|bn)\s+", "", s)
+    s = re.sub(r"^(?:có\s+)", "", s)
+    if re.search(r"(?<!\d)[1-9]\d{0,2}\.\d{3}(?!\d)", s):  # «5.000» là năm nghìn hay 5,000? Không đoán
+        return None
+    so = lambda x: float(x.replace(",", "."))  # noqa: E731
+    m = re.fullmatch(
+        rf"(?:(.{{0,40}}?)\s*)(?:từ\s*)?{_SO}\s*(?:đến|tới|-|–|—)\s*{_SO}\s*([^\d,;()]{{0,20}})", s)
+    if m:
+        ten, don_vi, khoang = m[1], m[4], (so(m[2]), True, so(m[3]), True)
+    else:
+        m = re.fullmatch(rf"(.{{0,40}}?)\s*{_SO}\s*(tuổi|%|[^\d\s,;()]{{1,12}})?\s*(trở lên|trở xuống)?", s)
+        if not m:
+            return None
+        dau, ten = "", m[1]
+        for d, mau in _DAU_SO:
+            k = re.search(rf"(?:^|\s|(?<=\w)(?=[<>≥≤]))(?:là\s+)?(?:{mau})$", ten)
+            if k:
+                dau, ten = d, re.sub(r"(?:^|\s)từ$", "", ten[:k.start()])
+                break
+        dau = {"trở lên": ">=", "trở xuống": "<="}.get(m[4] or "", dau)
+        if not dau:
+            return None
+        v, don_vi, vo = so(m[2]), m[3] or "", float("inf")
+        khoang = {">=": (v, True, vo, False), ">": (v, False, vo, False),
+                  "<=": (-vo, False, v, True), "<": (-vo, False, v, False)}[dau]
+    ten, don_vi = ten.strip(" :="), don_vi.strip()
+    if don_vi == "tuổi" and ten in ("", "tuổi", "độ tuổi"):
+        ten, don_vi = "tuổi", ""
+    elif ten == "độ tuổi":
+        ten = "tuổi"
+    return (f"{ten}|{don_vi}", khoang) if ten else None
+
+
+def _phu_het(ngoai: _KHOANG, trong: _KHOANG) -> bool:
+    duoi = ngoai[0] < trong[0] or (ngoai[0] == trong[0] and (ngoai[1] or not trong[1]))
+    tren = ngoai[2] > trong[2] or (ngoai[2] == trong[2] and (ngoai[3] or not trong[3]))
+    return duoi and tren
+
+
+def tieu_chi_choi_nhau(nhan: Any, loai: Any) -> List[str]:
+    """Tiêu chí loại bỏ hết người đủ tiêu chí nhận — [] khi còn ai đó vào được nghiên cứu.
+
+    Chỉ kết luận ở hai dạng chắc: một câu nằm nguyên ở cả hai danh sách; hoặc hai điều kiện số cùng đại lượng mà khoảng
+    loại phủ hết khoảng nhận (nhận ≥ 60, loại > 50). Loại một phần của khoảng nhận (nhận ≥ 18, loại > 80) là bình
+    thường. Tiêu chí nhận là «và» nên giao các khoảng; tiêu chí loại có thêm điều kiện khác thì bỏ qua."""
+    def gon(x: str) -> str:
+        return re.sub(r"\s+", " ", x).strip(" .;").casefold()
+
+    nhan_ds = _ds_chu(nhan)
+    # «trên 50 tuổi; có thai» là hai tiêu chí loại
+    loai_ds = [y for x in _ds_chu(loai) for y in re.split(r"\s*;\s*", x) if y]
+    ra = [f"«{x}» nằm ở cả tiêu chí nhận và tiêu chí loại" for x in loai_ds
+          if len(gon(x)) >= 6 and gon(x) in {gon(y) for y in nhan_ds}]
+    giao: Dict[str, Tuple[_KHOANG, List[str]]] = {}
+    for x in nhan_ds:
+        if re.search(r"\bhoặc\b", x, re.I):
+            continue
+        for ve in re.split(r"[;,](?!\d)|\s+và\s+", x):
+            k = _khoang_cua(ve)
+            if not k:
+                continue
+            cu, goc = giao.get(k[0], ((float("-inf"), False, float("inf"), False), []))
+            a, b = cu, k[1]
+            duoi = max((a[0], not a[1]), (b[0], not b[1]))
+            tren = min((a[2], a[3]), (b[2], b[3]))
+            giao[k[0]] = ((duoi[0], not duoi[1], tren[0], tren[1]), goc + [ve.strip()])
+    for x in loai_ds:
+        for ve in re.split(r"\s+hoặc\s+", x):
+            k = _khoang_cua(ve)
+            if k and k[0] in giao and _phu_het(k[1], giao[k[0]][0]) and not any(ve.strip() in y for y in ra):
+                ra.append(f"loại «{ve.strip()}» phủ hết người thoả tiêu chí nhận «{'; '.join(giao[k[0]][1])}»")
+    return ra
+
+
+_NGAY_MOI_DON_VI = {"ngày": 1, "tuần": 7, "tháng": 30.4, "năm": 365.25, "day": 1, "week": 7, "month": 30.4,
+                    "year": 365.25}
+_DON_VI = r"(ngày|tuần|tháng|năm|day|week|month|year)s?\b"
+
+
+def _do_dai(s: str) -> List[float]:
+    """Mọi độ dài thời gian nêu trong câu, tính bằng ngày («12 tháng», «12-month»)."""
+    return [float(m[1].replace(",", ".")) * _NGAY_MOI_DON_VI[m[2]]
+            for m in re.finditer(rf"(?<![\d/]){_SO}[\s-]*{_DON_VI}(?!\s*\d)", s)]
+
+
+def _so_ngay_thu(thoi_gian: Any) -> Optional[int]:
+    """Số ngày từ mốc sớm nhất tới mốc muộn nhất nêu trong «thời gian nghiên cứu»; ít hơn hai mốc ⇒ None."""
+    s = _chu(thoi_gian)
+    # «tháng 1 đến tháng 3 năm 2027», «01-03/2027» ⇒ chép năm sang mốc đầu
+    s = re.sub(r"tháng (\d{1,2})\s*(?:đến|tới|-|–|—)\s*tháng (\d{1,2})\s*(?:/|năm )\s*(\d{4})",
+               r"\1/\3 – \2/\3", s, flags=re.I)
+    s = re.sub(r"(?<![\d/.-])(\d{1,2})\s*[-–—]\s*(\d{1,2})/(\d{4})", r"\1/\3 – \2/\3", s)
+    moc: List[Tuple[int, int, Optional[int]]] = []
+    for m in re.finditer(r"(?<!\d)(\d{4})-(\d{1,2})(?:-(\d{1,2}))?(?!\d)", s):
+        moc.append((int(m[1]), int(m[2]), int(m[3]) if m[3] else None))
+    for m in re.finditer(r"(?<![\d/])(?:(\d{1,2})/)?(\d{1,2})/(\d{4})(?!\d)", s):
+        moc.append((int(m[3]), int(m[2]), int(m[1]) if m[1] else None))
+    moc = [x for x in moc if 1 <= x[1] <= 12 and 1900 < x[0] < 2200]
+    if len(moc) < 2:
+        return None
+    dau = min(moc, key=lambda x: (x[0], x[1], x[2] or 1))
+    cuoi = max(moc, key=lambda x: (x[0], x[1], x[2] or 31))  # chỉ ghi tháng ⇒ tính tới cuối tháng, có lợi cho đề tài
+    return round((cuoi[0] - dau[0]) * 365.25 + (cuoi[1] - dau[1]) * 30.44 + (cuoi[2] or 31) - (dau[2] or 1))
+
+
+def theo_doi_dai_hon_thoi_gian_thu(thiet_ke: str, mo_ta_thiet_ke: Any, thoi_gian: Any, thoi_diem: Any) -> Optional[str]:
+    """Thời điểm đo kết cục chính dài hơn cả thời gian nghiên cứu — chỉ với thiết kế TIẾN CỨU (thử nghiệm, hoặc thuần
+    tập tự ghi là tiến cứu). Hồi cứu trích hồ sơ 2 tháng cho 12 tháng theo dõi là hợp lệ nên không xét."""
+    chu, tg, td = _chu(mo_ta_thiet_ke).lower(), _chu(thoi_gian).lower()[:500], _chu(thoi_diem).lower()[:500]
+    tien_cuu = "tiến cứu" in chu or "prospective" in chu
+    if thiet_ke != "rct" and not (thiet_ke == "cohort" and tien_cuu):
+        return None
+    if re.search(r"hồi cứu|retrospective|thứ cấp|secondary|dữ liệu (?:sẵn có|có sẵn)", chu):
+        return None
+    # ô thời gian tách riêng tuyển bệnh với theo dõi ⇒ hai mốc lịch không phải cả nghiên cứu
+    if re.search(r"tuyển|thu nhận|theo dõi|kết thúc|phân tích|giai đoạn|đợt|recruit|enrol|follow|phase", tg):
+        return None
+    # thời điểm tính theo thai kỳ, tuổi của trẻ hay thang nguy cơ nhiều năm ⇒ không phải độ dài theo dõi
+    if re.search(r"thai|sinh|trẻ|tuổi|ascvd|frax|score", td):
+        return None
+    lich, dai = _so_ngay_thu(tg), _do_dai(tg)
+    thu = round(max([*dai, *([lich] if lich is not None else [])])) if dai or lich is not None else None
+    # «12 tháng tuổi» là tuổi; «nguy cơ tim mạch 10 năm», «điểm FRAX 10 năm» là tên thang; «6 tháng trước» là quá khứ
+    td = re.sub(rf"{_SO}\s*(?:tuần|tháng|năm|ngày)\s*(?:tuổi|trước|gần nhất|qua)", " ", td)
+    td = re.sub(rf"(?:nguy cơ|điểm|trung bình)[^,;.()]{{0,40}}?{_SO}\s*(?:tháng|năm)", " ", td)
+    if thu is None:
+        return None
+    can = _do_dai(td)
+    can += [float(m[2].replace(",", ".")) * _NGAY_MOI_DON_VI[m[1]]
+            for m in re.finditer(rf"\b(ngày|tuần|tháng|năm)\s+(?:thứ\s+)?{_SO}(?![\d/])", td)
+            if float(m[2].replace(",", ".")) < 130]  # «năm 2027» là lịch, không phải thời gian theo dõi
+    if not can or max(can) <= thu + 7:
+        return None
+    return (f"kết cục chính đo tới «{str(thoi_diem)[:50]}» (khoảng {max(can):.0f} ngày) nhưng thời gian nghiên cứu "
+            f"«{str(thoi_gian)[:60]}» chỉ khoảng {thu} ngày")
+
+
 def evaluate_g1_quality(
     *,
     design: Mapping[str, Any],
@@ -2173,6 +2484,26 @@ def evaluate_g1_quality(
             + (" Thử nghiệm: khai thêm primary_outcome.analysis_metric (chỉ số phân tích) và "
                "primary_outcome.aggregation (cách tổng hợp) — CONSORT-Outcomes 2022." if consort_kc else "")
         )
+        lech_mt = muc_tieu_lech_ket_cuc(internal, objectives, [_primary_outcome(meta), outcome],
+                                        KD.gia_tri(meta, "secondary_outcomes")[0])
+        if lech_mt:
+            ma_lech = "muc_tieu:" + "+".join(lech_mt)
+            cau_lech = (f"mục tiêu chính nhắm tới {', '.join(lech_mt)} nhưng máy không thấy kết cục nào đã khai nhắc "
+                        "tới điều đó")
+            mien, ly_do_mien = _mien_tru_da_ky(artifact_paths, g1)
+            gt = giai_trinh_lech(g1, ma_lech)
+            if gt:
+                objective_evidence += f"; {cau_lech}; giải trình đã khai (máy không thẩm định): {gt[:120]}"
+            elif mien:
+                objective_evidence += f"; MIỄN TRỪ ({ly_do_mien}) nhưng VẪN LỆCH: {cau_lech}"
+            else:
+                objective_ok = False
+                objective_evidence += f"; {cau_lech}" + _chua_nhan_ly_do(g1, ma_lech)
+                objective_action = (
+                    "Sửa mục tiêu chính cho đúng điều nghiên cứu đo được, hoặc đổi kết cục chính; nếu kết cục là chỉ "
+                    "dấu thay thế đã được thừa nhận, hoặc máy đọc nhầm, thì thêm vào gate_params.G1.giai_trinh_lech "
+                    f'(giữ các khoá đã có) khoá "{ma_lech}" với lý do và tài liệu, rồi xác nhận lại G1. '
+                    + objective_action)
     human.append(_criterion(
         "G1-HUMAN-02",
         (
@@ -2242,6 +2573,29 @@ def evaluate_g1_quality(
                 f"«{x}»" for x in sau_moc)
             frame_action = HANH_DONG_SAU_MOC + (
                 "" if _list_complete(inclusion) and _list_complete(exclusion) else " " + frame_action)
+    # 29/12/2026: nhận từ 60 tuổi mà loại người trên 50 tuổi từng qua — không ai vào được nghiên cứu.
+    khung_lech = [("tieu_chi:" + hashlib.sha256(x.encode("utf-8")).hexdigest()[:8], x,
+                   "Sửa tiêu chí nhận hoặc tiêu chí loại để còn người đủ điều kiện")
+                  for x in tieu_chi_choi_nhau(inclusion, exclusion)]
+    dai = theo_doi_dai_hon_thoi_gian_thu(
+        internal, " ".join(str(x or "") for x in (design.get("primary"), g1.get("design"), g1.get("design_rationale"))),
+        period, outcome["timepoint"])
+    if dai:
+        khung_lech.append(("theo_doi:" + hashlib.sha256(dai.encode("utf-8")).hexdigest()[:8], dai,
+                           "Kéo dài study_period cho đủ thời gian theo dõi, hoặc sửa thời điểm đo kết cục chính"))
+    if khung_lech:
+        mien, ly_do_mien = _mien_tru_da_ky(artifact_paths, g1)
+        con = []
+        for ma_lech, x, sua in khung_lech:
+            gt = giai_trinh_lech(g1, ma_lech)
+            frame_evidence += "; " + (f"MIỄN TRỪ ({ly_do_mien}) nhưng VẪN LỆCH: " if mien and not gt else "") + x + (
+                f"; giải trình đã khai (máy không thẩm định): {gt[:120]}" if gt else _chua_nhan_ly_do(g1, ma_lech))
+            if not gt and not mien:
+                con.append(f"{sua}; máy đọc nhầm thì thêm vào gate_params.G1.giai_trinh_lech (giữ các khoá đã có) khoá "
+                           f'"{ma_lech}" với lý do, rồi xác nhận lại G1.')
+        if con:
+            frame_ok = False
+            frame_action = " ".join(con) + " " + frame_action
     human.append(_criterion(
         "G1-HUMAN-03",
         (

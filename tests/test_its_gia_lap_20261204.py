@@ -810,4 +810,4 @@ def test_co_mau_g7_khong_noi_dau_cham_voi_dau_phay():
                                      tom_tat_g6=None, sap_tom_tat=None)
     van = " ".join(hai)
     # 23/12/2026: Bàn luận không chép lại công thức cỡ mẫu đã nêu ở Phương pháp, chỉ dẫn về mục đó
-    assert "(N = 40, cách tính ở mục Cỡ mẫu)" in van and "này.:" not in van, van
+    assert "(N = 40, mục Cỡ mẫu)" in van and "này.:" not in van, van

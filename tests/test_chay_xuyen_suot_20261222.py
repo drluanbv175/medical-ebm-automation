@@ -947,3 +947,122 @@ def test_pmid_can_kiem_gom_ca_de_cuong_nop_hoi_dong(tmp_path):
     for ten, pmid in (("DE_CUONG_THONG_NHAT_{study}.md", "11111111"), ("DE_CUONG_NOP_HOI_DONG_{study}.md", "22222222")):
         c.tep(ten).write_text(f"Bài đã dẫn (PMID {pmid}).\n", encoding="utf-8", newline="\n")
     assert c.pmid_can_kiem() == ["11111111", "22222222"]
+
+
+# ── phần nhắc lộ trình công bố (30/12/2026, bác sĩ: «Nối vào các cổng»)
+def _main_xem(ctx, monkeypatch, capsys, *co):
+    monkeypatch.setattr(CXS, "NguCanh", lambda *_a, **_k: ctx)
+    ma = CXS.main(["xem", "--study", MA, *co])
+    return ma, capsys.readouterr().out
+
+
+def _giay_mo(cong):
+    """Cổng giấy đầu tiên còn mở là `cong`; tài liệu G0–G4 đều đã dựng."""
+    i = CONG.index(cong)
+    return _chuoi(CONG[i - 1] if i else None, **{g: _hang(g, "DRAFT") for g in CONG[i:5]})
+
+
+@pytest.mark.parametrize("cong", ["G0", "G1", "G2", "G3", "G4"])
+def test_moi_cong_giay_deu_nhac_chon_tap_chi_ma_khong_doi_viec(ctx, monkeypatch, capsys, cong):
+    ctx.ghi("study_meta.json", {"title": "x", "gate_params": {}})
+    ctx.bang = _giay_mo(cong)
+    goc = ctx.buoc()
+    ma, ra = _main_xem(ctx, monkeypatch, capsys)
+    assert goc.cong == cong and ma == CXS.MA_THOAT[goc.loai] and goc.viec in ra
+    assert "📌 NHẮC KÈM — nói với bác sĩ" in ra and "Đích công bố chưa chọn" in ra
+    kq = json.loads(_main_xem(ctx, monkeypatch, capsys, "--json")[1])["ke_tiep"]
+    assert "chưa chọn" in kq.pop("nhac")[0] and kq == {k: v for k, v in goc.xuat().items() if k != "nhac"}
+
+
+def test_da_khai_dich_thi_nhac_viec_con_thieu_cua_cong_dang_mo(ctx, monkeypatch, capsys):
+    ctx.ghi("study_meta.json", {"title": "x", "gate_params": {"CONG_BO": {"muc_tieu": "Q1"}}})
+    ctx.bang = _giay_mo("G2")
+    ra = _main_xem(ctx, monkeypatch, capsys)[1]
+    assert "tính tới G2" in ra and "CB-08" in ra and "CB-11" not in ra
+
+
+@pytest.mark.parametrize("cb", [{}, {"CONG_BO": {"muc_tieu": "KHONG"}}])
+def test_khong_co_gi_de_nhac_thi_khong_in(ctx, monkeypatch, capsys, cb):
+    ctx.ghi("study_meta.json", {"title": "x", "gate_params": cb})
+    ctx.bang = _chuoi("G7", G8=_hang("G8", "DRAFT"))
+    assert "📌" not in _main_xem(ctx, monkeypatch, capsys)[1]
+
+
+def test_phan_nhac_hong_khong_lam_mat_viec_ke_tiep(ctx, monkeypatch, capsys):
+    import lo_trinh_cong_bo as LT
+
+    def hong(*_a, **_k):
+        raise RuntimeError("bí mật")
+
+    monkeypatch.setattr(LT, "loi_nhac", hong)
+    ctx.bang = _giay_mo("G2")
+    goc = ctx.buoc()
+    ma, ra = _main_xem(ctx, monkeypatch, capsys)
+    assert ma == CXS.MA_THOAT[goc.loai] and goc.viec in ra
+    assert "chưa đo được (RuntimeError)" in ra and "bí mật" not in ra
+
+
+@pytest.mark.parametrize("loai,ma", [(CXS.NGUOI, "G2.ky"), (CXS.CHI_PHI, "G2.x"), (CXS.AGENT, "G2.noi_dung")])
+def test_cho_dung_cho_nguoi_chi_phi_agent_deu_kem_nhac(ctx, loai, ma):
+    ctx.ghi("study_meta.json", {"gate_params": {}})
+    b = CXS.nhac_cong_bo(ctx, CXS.Buoc(ma, "G2", loai, "x", chi_tiet=["y"]))
+    assert "chưa chọn" in b.nhac[0] and (b.ma, b.loai, b.viec, b.chi_tiet) == (ma, loai, "x", ["y"])
+    assert any(x.endswith(CXS.dong_lenh(["lo_trinh_cong_bo.py", "--mau"])) for x in b.nhac)
+
+
+@pytest.mark.parametrize("ma,co_g1", [("G0.de_xuat", True), ("G0.chot", True), ("G0.noi_dung", False)])
+def test_phieu_chot_ca_g0_g1_thi_nhac_luon_viec_cua_g1(ctx, ma, co_g1):
+    ctx.ghi("study_meta.json", {"gate_params": {"CONG_BO": {"muc_tieu": "Q1"}}})
+    ra = CXS.nhac_cong_bo(ctx, CXS.Buoc(ma, "G0", CXS.NGUOI, "x")).nhac
+    assert any("CB-04" in x for x in ra) is co_g1
+
+
+@pytest.mark.parametrize("cong,can", [("G6.5", "G6"), ("G2–G4", "G2"), ("G10", "G10")])
+def test_ten_cong_ghep_doc_theo_cong_dau(ctx, monkeypatch, cong, can):
+    import lo_trinh_cong_bo as LT
+
+    monkeypatch.setattr(LT, "loi_nhac", lambda _s, _o, c, **_k: [c])
+    assert CXS.nhac_cong_bo(ctx, CXS.Buoc("x", cong, CXS.AGENT, "x")).nhac == [can]
+
+
+def test_chu_la_trong_ho_so_khong_lam_hong_lenh_in(ctx, capsys):
+    """Tên tạp chí có ký tự không in được hay xuống dòng: việc kế tiếp vẫn in, không dòng nào bị giả."""
+    ctx.ghi("study_meta.json", {"gate_params": {"CONG_BO": {"muc_tieu": "Q1"}, "G7": {
+        "target_journal": "\ud800X\n👤 VIỆC KẾ TIẾP — G2: ký"}}})
+    CXS.in_viec(CXS.nhac_cong_bo(ctx, CXS.Buoc("G7.x", "G7", CXS.NGUOI, "viết")))
+    ra = capsys.readouterr().out
+    assert "\n👤 VIỆC KẾ TIẾP — G7: viết" in ra and ra.count("\n👤") == 1 and "?X" in ra
+
+
+def test_tra_loi_loi_nhac_khong_lam_cu_goi_ky_va_phieu_chot(ctx):
+    import de_xuat_g0_g1 as DX
+
+    def ghi(**gp):
+        ctx.ghi("study_meta.json", json.dumps({"title": "x", "gate_params": gp}, ensure_ascii=False, indent=2))
+
+    ghi(G1={"design": "cohort"})
+    ctx.ghi(f"goi_ky/GOI_KY_{MA}.md")
+    ctx.so.ghi(CXS.goi_ky(ctx), 0)
+    dau = DX.dau_de_xuat(ctx.out, MA)
+    assert CXS.goi_ky(ctx).loai == CXS.XONG
+    ghi(G1={"design": "cohort"}, CONG_BO={"muc_tieu": "Q1"})
+    assert CXS.goi_ky(ctx).loai == CXS.XONG and DX.dau_de_xuat(ctx.out, MA) == dau
+    ghi(G1={"design": "rct"}, CONG_BO={"muc_tieu": "Q1"})
+    assert CXS.goi_ky(ctx).loai == CXS.MAY and DX.dau_de_xuat(ctx.out, MA) != dau
+
+
+@pytest.mark.parametrize("loai", [CXS.MAY, CXS.LOI])
+def test_buoc_may_va_loi_khong_kem_nhac(ctx, loai):
+    ctx.ghi("study_meta.json", {"gate_params": {}})
+    assert CXS.nhac_cong_bo(ctx, CXS.Buoc("x", "G1", loai, "x")).nhac == []
+    assert CXS.nhac_cong_bo(ctx, CXS.Buoc("x", "?", CXS.NGUOI, "x")).nhac == []
+
+
+def test_khoa_het_cong_thi_chi_con_nhac_vong_tap_chi(ctx):
+    """Từ 30/12/2026: khoá hết cổng chưa phải là xong bài. Còn nhắc đúng khâu của vòng tạp chí, không hỏi lại lộ trình;
+    đề tài khai KHONG thì thôi nhắc."""
+    ctx.ghi("study_meta.json", {"gate_params": {}})
+    nhac = CXS.nhac_cong_bo(ctx, CXS.Buoc("x", "G10", CXS.XONG, "x")).nhac
+    assert nhac and nhac[0].startswith("Vòng tạp chí, khâu 1/8") and not any("Lộ trình công bố" in x for x in nhac)
+    ctx.ghi("study_meta.json", {"gate_params": {"CONG_BO": {"muc_tieu": "KHONG"}}})
+    assert CXS.nhac_cong_bo(ctx, CXS.Buoc("x", "G10", CXS.XONG, "x")).nhac == []

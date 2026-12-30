@@ -85,7 +85,7 @@
    "ma": "LKD-BO-PHU-NOI",
    "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] lời khai «không có thay đổi» nối sau điểm đã bỏ",
    "tep": "tools/run_g7_auto.py",
-   "cu": "_ha_chu_dau(khai_td) if bo_phu and khong_doi else khai_td\n",
+   "cu": "_ha_chu_dau(khai_td) if (bo_phu or lech) and khong_doi else khai_td\n",
    "moi": "_ha_chu_dau(khai_td) if False else khai_td\n",
    "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_cau_khai_thay_doi_neu_ket_cuc_phu_da_bo_va_qua_cong"
   },
@@ -93,7 +93,7 @@
    "ma": "LKD-BO-PHU-GIU",
    "chot": "[Lời khai, trích dẫn, phân nhóm 25/12] không bỏ kết cục nào thì giữ nguyên lời khai",
    "tep": "tools/run_g7_auto.py",
-   "cu": "_ha_chu_dau(khai_td) if bo_phu and khong_doi else khai_td\n",
+   "cu": "_ha_chu_dau(khai_td) if (bo_phu or lech) and khong_doi else khai_td\n",
    "moi": "_ha_chu_dau(khai_td) if khong_doi else khai_td\n",
    "test": "tests/test_loi_khai_trich_dan_phan_nhom_20261225.py::test_khong_bo_ket_cuc_nao_thi_loi_khai_giu_nguyen"
   },

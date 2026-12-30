@@ -341,7 +341,7 @@
    "ma": "DT-MD-WELCH",
    "chot": "[Đọc bản sạch như phản biện 24/12] hiệu số trung bình thô kèm KTC Welch khi kiểm định Mann–Whitney",
    "tep": "tools/run_stats_analysis.py",
-   "cu": "            result[\"md_crude_ci_95\"] = kc_md\n",
+   "cu": "            result[\"md_crude_ci_95\"] = (round(kc_md[0], 3), round(kc_md[1], 3))\n",
    "moi": "            pass\n",
    "test": "tests/test_doc_bai_dac_thu_20261224.py::test_hieu_so_trung_binh_tho_co_ktc_welch_khi_kiem_dinh_mann_whitney"
   },

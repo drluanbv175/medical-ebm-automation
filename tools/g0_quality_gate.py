@@ -155,10 +155,52 @@ _TEST_TYPES = {
 # Kết luận FINER PHỦ ĐỊNH (G0-03): chỉ cụm phủ định MẠNH, nói thẳng tiêu chí không đạt. KHÔNG bắt «chưa/không» đứng đầu
 # câu nói chung — «Chưa có dữ liệu Việt Nam» chính là lý do tính MỚI (đã thử: bắt nhầm). Chiều mơ hồ để bác sĩ đọc.
 _FINER_AM = re.compile(
-    r"\bkhông\s+(?:khả\s+thi|đạt|phù\s+hợp|đảm\s+bảo\s+đạo\s+đức)\b|\bvi\s+phạm\s+đạo\s+đức\b"
+    r"\bkhông\s+(?:khả\s+thi|đạt|phù\s+hợp|đảm\s+bảo\s+đạo\s+đức)\b|(?<!không )(?<!chưa )\bvi\s+phạm\s+đạo\s+đức\b"
     r"|\bnot\s+(?:feasible|ethical|novel|relevant|interesting)\b|\binfeasible\b|\bunethical\b",
     re.IGNORECASE,
 )
+# 30/12/2026 (bác sĩ: hoàn thiện cả hệ): «ok», «Đạt, khả thi» là kết luận trống, chưa có lý do; ô tính mới tự ghi
+# «không còn khoảng trống» mà vẫn qua. Câu có vế giải thích («nhưng cần lặp lại ở Việt Nam») là quyết định của người.
+_CHU_KET_LUAN = frozenset("""ok oke okay đạt có co yes y được tốt rất khá đủ điều kiện khả thi hoàn toàn đảm bảo bảo
+    tính mới thiết thực thực tiễn ý nghĩa đạo đức y đức thú vị hấp dẫn quan trọng cao hợp lý phù đúng yêu cầu vấn đề rồi
+    hay cần dễ làm chắc chắn đáp ứng tiêu chí giá trị rõ ràng khó khăn không gì x
+    true good fine new novel feasible relevant ethical interesting pass và""".split())
+_KHONG_MOI = re.compile(
+    r"\b(?:không|chẳng|k|ko|hết)\s+(?:còn\s+|có\s+|thấy\s+)?(?:\S+\s+){0,2}khoảng\s+trống"
+    r"|\b(?:không|chưa|chẳng|k|ko)\s+(?:có\s+|hề\s+|phải\s+|còn\s+)?(?:gì\s+|tính\s+|điểm\s+|là\s+){0,2}mới\b"
+    r"(?!\s+(?:bệnh|người))"
+    r"|\bđã\s+(?:được\s+)?(?:trả\s+lời|nghiên\s+cứu|làm)\s+(?:đầy\s+đủ|triệt\s+để|nhiều|rồi)|\bđề\s+tài\s+(?:này\s+)?cũ\b"
+    r"|\bngười\s+làm\s+rồi\b|\bai\s+cũng\s+biết\b|\btính\s+mới\s*(?::\s*không|(?:là\s+)?không\s+(?:cao|nhiều|có))\b"
+    r"|\bkhông\s+có\s+gì\s+(?:đặc\s+biệt|khác)|^\s*lặp\s+lại\s+nghiên\s+cứu\s+(?:trước|cũ)\W*$"
+    r"|\bno\s+(?:\S+\s+)?(?:gap|novelty)\b(?!\s+has)|\blacks?\s+(?:of\s+)?novelty\b|\bnot\s+(?:new|novel)\b",
+    re.IGNORECASE)
+#: Vế nói vì sao vẫn làm: phần còn chưa ai làm, hoặc sau chữ nối có ít nhất hai chữ ngoài lời đưa đẩy.
+_CON_CHUA = re.compile(
+    r"\bchưa\s+(?:ai|ở|từng|đủ|rõ|thống|có(?!\s+(?:gì|điểm|tính)\b))"
+    r"|\bcòn\s+(?:ít|hiếm|thiếu|mâu|tranh|hạn|trống)"
+    r"|\b(?:đang|rất|lại)\s+thiếu\b|\bđầu\s+tiên\b|\b(?:điểm|cái)\s+mới\s+(?:là|ở|nằm)|\bkhoảng\s+trống\s+(?:là|ở|nằm)"
+    r"|\b(?:chỉ|mới)\s+có\s+(?:\d|một|vài|ít)|\bhầu\s+như\s+không\b|\bthì\s+mới\b|\blặp\s+lại\s.*chủ\s+(?:đích|định)"
+    r"|[,;.]\s*(?:\S+\s+){0,6}chưa\s+được|\b(?:phải|hẳn)\s+(?:là\s+)?không\s+mới"
+    r"|\bnot\s+(?:yet|been)\b", re.IGNORECASE)
+_NOI_VI_SAO = re.compile(
+    r"\b(?:nhưng|tuy\s+nhiên|song|riêng|ngoại\s+trừ|chỉ\s+ở|but|however|except)\b(.*)", re.IGNORECASE | re.DOTALL)
+_LOI_DUA_DAY = frozenset(
+    "vẫn cứ thôi làm được thì phải cho đủ xong đề tài là mà nên cũng will do it anyway still".split())
+#: G0 đã KHOÁ trước mốc này thì không bị hạ cấp, điều lệch vẫn được nêu ra.
+MOC_LY_DO_FINER = "2026-12-31"
+
+
+def _bo_dau(t: str) -> str:
+    t = "".join(c for c in unicodedata.normalize("NFD", t) if not unicodedata.combining(c))
+    return t.replace("đ", "d").replace("Đ", "D")
+
+
+def _nhu_nguoi_go(chu: str, *mau: Any) -> List[Any]:
+    """Mẫu dùng cho câu này: câu gõ không dấu thì so bằng mẫu bỏ dấu, câu có dấu thì không («mọi» khác «mới»)."""
+    if chu != _bo_dau(chu):
+        return list(mau)
+    return [frozenset(map(_bo_dau, m)) if isinstance(m, frozenset) else re.compile(_bo_dau(m.pattern), m.flags)
+            for m in mau]
 # Khoá của gate_params.G0 KHÔNG đưa vào dấu vân tay chốt (là chính phần xác nhận, không phải nội dung được xác nhận).
 _KHOA_XAC_NHAN_G0 = frozenset({"pico_confirmed", "evidence_reviewed_confirmed", "reviewed_by_role", "reviewed_at",
                                "dau_van_tay_chot"})
@@ -368,7 +410,17 @@ def _valid_iso_time(value: Any) -> bool:
     return CS.iso_khong_tuong_lai(value)
 
 
-def _finer_ket_luan(value: Any) -> str:
+def khong_moi(value: Any) -> bool:
+    """Ô tính mới tự nói là không mới mà không nêu vì sao vẫn làm."""
+    chu = unicodedata.normalize("NFC", str(value or ""))
+    khong, con, noi, dua = _nhu_nguoi_go(chu, _KHONG_MOI, _CON_CHUA, _NOI_VI_SAO, _LOI_DUA_DAY)
+    if not khong.search(chu) or con.search(chu):
+        return False
+    ve = noi.search(chu)
+    return not ve or sum(c not in dua for c in re.findall(r"\w+", ve[1].casefold())) < 2
+
+
+def _finer_ket_luan(value: Any, khoa: str = "") -> str:
     """Kết luận của MỘT tiêu chí FINER: «dat» · «khong_dat» · «can_ly_do» · «thieu» (VÁ 04/10/2026, G0-03).
 
     Bản cũ chỉ hỏi «có chữ không»: «KHÔNG KHẢ THI», số 0 hay False đều được tính là «có kết luận» ⇒ PASS. Bool True
@@ -379,9 +431,14 @@ def _finer_ket_luan(value: Any) -> str:
         return "khong_dat" if value == 0 else "can_ly_do"
     if not _present(value):
         return "thieu"
-    if _FINER_AM.search(unicodedata.normalize("NFC", str(value))):
+    chu = unicodedata.normalize("NFC", str(value))
+    if _FINER_AM.search(chu):
         return "khong_dat"
-    return "dat"
+    if khoa == "finer_novel" and khong_moi(chu):
+        return "can_ly_do"  # người đọc quyết: câu này có thể đã nêu lý do bằng lối máy không nhận ra
+    # còn dưới hai chữ ngoài lời kết luận thì chưa phải là lý do
+    trong = _nhu_nguoi_go(chu, _CHU_KET_LUAN)[0]
+    return "dat" if sum(c not in trong for c in re.findall(r"\w+", chu.casefold())) >= 2 else "can_ly_do"
 
 
 def dau_van_tay_g0(checkpoint: Mapping[str, Any], meta: Mapping[str, Any]) -> str:
@@ -828,12 +885,14 @@ def _tieu_chi_cot_loi(g0: Mapping[str, Any], khung: str) -> Dict[str, str]:
     return _criterion("G0-HUMAN-09", nhan, "PASS", f"tra COMET {cos.get('ngay_tra')}: {KET_QUA_COT_LOI[kq]}{ten}", hanh)
 
 
-def _mien_chuan_moi(artifact_paths: Mapping[str, Path], meta: Mapping[str, Any]) -> Optional[str]:
-    """Lý do áp HIỆU LỰC TIẾN CỨU cho chuẩn 2026.2 (None ⇒ áp đầy đủ).
+def _mien_chuan_moi(artifact_paths: Mapping[str, Path], meta: Mapping[str, Any],
+                    moc: str = "", chuan: str = "") -> Optional[str]:
+    """Lý do áp HIỆU LỰC TIẾN CỨU cho chuẩn 2026.2 (None ⇒ áp đầy đủ). `moc`, `chuan`: luật khác, cùng ba điều kiện.
 
     Chỉ miễn khi ĐỦ ba điều (fail-closed — lỗi đọc nào cũng ⇒ áp đầy đủ): (1) sổ khoá `qms/SO_KHOA.json` có G0 KHÔNG
     mở bởi CAPA; (2) phiên bản hiện hành khoá TRƯỚC ngày hiệu lực; (3) nội dung hiện tại còn khớp dấu khoá (khoá bị
     phá thì không được che bằng miễn trừ)."""
+    moc = moc or NGAY_HIEU_LUC_CHUAN_2026_2
     a1 = (artifact_paths or {}).get("A1")
     if a1 is None:
         return None
@@ -846,7 +905,7 @@ def _mien_chuan_moi(artifact_paths: Mapping[str, Path], meta: Mapping[str, Any])
         pb = next((r for r in e.get("phien_ban") or []
                    if isinstance(r, dict) and r.get("so") == e.get("phien_ban_hien_hanh")), None)
         luc = str((pb or {}).get("khoa_luc") or e.get("khoa_luc") or "")
-        if len(luc) < 10 or luc[:10] >= NGAY_HIEU_LUC_CHUAN_2026_2:
+        if len(luc) < 10 or luc[:10] >= moc:
             return None
         import so_khoa as SK  # noqa: PLC0415 — nạp muộn
 
@@ -855,8 +914,8 @@ def _mien_chuan_moi(artifact_paths: Mapping[str, Path], meta: Mapping[str, Any])
             return None
     except Exception:  # noqa: BLE001
         return None
-    return (f"G0 v{e.get('phien_ban_hien_hanh')} khoá {luc} — trước ngày hiệu lực {NGAY_HIEU_LUC_CHUAN_2026_2} của "
-            f"chuẩn {QUALITY_CONTRACT_VERSION} — và không mở bởi CAPA")
+    return (f"G0 v{e.get('phien_ban_hien_hanh')} khoá {luc} — trước ngày hiệu lực {moc} của "
+            f"chuẩn {chuan or QUALITY_CONTRACT_VERSION} — và không mở bởi CAPA")
 
 
 def _goi_y_loai_cau_hoi(topic: Any) -> str:
@@ -1176,7 +1235,17 @@ def evaluate_g0_quality(
 
     finer_keys = ("finer_feasible", "finer_interesting", "finer_novel",
                   "finer_ethical", "finer_relevant")
-    finer_kl = {k: _finer_ket_luan(g0.get(k)) for k in finer_keys}
+    finer_kl = {k: _finer_ket_luan(g0.get(k), k) for k in finer_keys}
+    # mốc lấy ở sổ khoá, không lấy reviewed_at: ngày tự khai thì đặt lùi được
+    chot_cu = bool(_mien_chuan_moi(artifact_paths, meta, MOC_LY_DO_FINER, "lý do FINER"))
+    # điều chỉ luật mới mới bắt: câu có chữ, không phủ định mạnh
+    chi_luat_moi = [k for k, kl in finer_kl.items() if kl in ("khong_dat", "can_ly_do") and isinstance(g0.get(k), str)
+                    and not _FINER_AM.search(unicodedata.normalize("NFC", g0[k]))]
+    ghi_chu_cu = ""
+    if chot_cu and chi_luat_moi:
+        finer_kl.update(dict.fromkeys(chi_luat_moi, "dat"))
+        ghi_chu_cu = ("; MIỄN TRỪ vì đã khoá trước " + MOC_LY_DO_FINER + ", vẫn nên bổ sung lý do ở: "
+                      + ", ".join(k.replace("finer_", "") for k in chi_luat_moi))
     finer_missing = [k for k, kl in finer_kl.items() if kl == "thieu"]
     finer_residue = [k for k in finer_missing if _con_o_trong(g0.get(k))]
     finer_am = [k for k, kl in finer_kl.items() if kl == "khong_dat"]
@@ -1192,25 +1261,31 @@ def evaluate_g0_quality(
         phan_finer.append(f"thiếu: {_ten(finer_missing)}"
                           + (f" (còn ô trống/nhãn nháp: {_ten(finer_residue)})" if finer_residue else ""))
     if finer_tron:
-        phan_finer.append(f"chỉ có cờ đúng/số, chưa có lý do: {_ten(finer_tron)}")
+        phan_finer.append(f"chỉ có cờ đúng/số hoặc lời kết luận, chưa có lý do: {_ten(finer_tron)}"
+                          + ("; ô tính mới tự nói là không mới: nêu phần chưa ai làm, hoặc «nhưng…» vì sao vẫn làm"
+                             if khong_moi(g0.get("finer_novel")) else ""))
     human.append(_criterion(
         "G0-HUMAN-05", "FINER đánh giá đủ từng tiêu chí (5/5), kết luận ĐẠT và có lý do",
         "PASS" if not phan_finer else "REVIEW",
-        "; ".join(phan_finer) if phan_finer else "5/5 tiêu chí có kết luận đạt kèm lý do",
+        "; ".join(phan_finer) if phan_finer else "5/5 tiêu chí có kết luận đạt kèm lý do" + ghi_chu_cu,
         "Viết cho mỗi khoá finer_* một câu kết luận + lý do (F và E máy KHÔNG thể tự đánh giá). Tiêu chí KHÔNG ĐẠT ⇒ "
         "đổi câu hỏi nghiên cứu, hoặc ghi rõ vì sao vẫn chấp nhận." + (_HANH_DONG_GO_O_TRONG if finer_residue else ""),
     ))
 
     evidence_reviewed = g0.get("evidence_reviewed_confirmed") is True
     novelty = g0.get("novelty_justification")
-    novelty_ok = _present(novelty)
+    tu_noi_khong_moi = khong_moi(novelty)
+    novelty_ok = _present(novelty) and (chot_cu or _finer_ket_luan(novelty, "finer_novel") == "dat")
     human.append(_criterion(
         "G0-HUMAN-06", "Đã đọc lại bằng chứng G0 và biện minh tính mới",
         "PASS" if (evidence_reviewed and novelty_ok) else "REVIEW",
         f"evidence_reviewed_confirmed={evidence_reviewed}; "
-        f"novelty_justification={_mo_ta(novelty)}",
+        f"novelty_justification={_mo_ta(novelty)}"
+        + (", nhưng câu này tự nói là không mới" if tu_noi_khong_moi else
+           "" if novelty_ok or not _present(novelty) else ", mới là lời kết luận, chưa nêu mới ở điểm nào"),
         "Đọc danh sách PMID ở §3 của A1, rồi đặt evidence_reviewed_confirmed=true "
-        "và viết novelty_justification." + (_HANH_DONG_GO_O_TRONG if _con_o_trong(novelty) else ""),
+        "và viết novelty_justification. Không mới mà vẫn làm (lặp lại, kiểm ở Việt Nam…) thì nêu rõ vì sao."
+        + (_HANH_DONG_GO_O_TRONG if _con_o_trong(novelty) else ""),
     ))
 
     role = str(g0.get("reviewed_by_role") or "").strip().casefold()

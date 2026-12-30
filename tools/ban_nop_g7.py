@@ -506,7 +506,7 @@ _THUAT_NGU = (
 #: chốt, đứng cạnh RR làm người đọc nhầm (RR thô đã có ở bảng riêng)
 _OR_THO = re.compile(r"^Ước lượng thô(?:[^:(]*)\([^)]*\): OR = ")
 #: hàng đầu của bảng RR hoặc PR: phân tích này lấy tỷ số nguy cơ (tỷ số tỷ lệ hiện mắc) làm thước đo
-_BANG_RR = re.compile(r"^\|[^|]*\| (?:RR|PR) hiệu chỉnh \|")
+_BANG_RR = re.compile(r"^\|[^|]*\|(?: (?:RR|PR) thô [^|]*\|)? (?:RR|PR) hiệu chỉnh \|")
 _MD_THO = re.compile(r"^(Hiệu số trung bình thô([^:]*): MD = -?[\d.]+(?:,\d+)?(?: \((?:95% CI|KTC 95%) [^()]*\))?)\s*$")
 _PHEP_KIEM = re.compile(r"^Ước lượng của phép kiểm \([^:]*ngược chiều MD thô ở trên\): (.*?)\s*$", re.I)
 _MD_KTC = re.compile(r"^MD\s*=\s*(-?[\d.]+(?:,\d+)?) \((?:95% ?CI|KTC 95%) (-?[\d.]+(?:,\d+)?)\s*(?:–|đến)\s*"
@@ -1282,6 +1282,8 @@ def _lam_tron(x: str, d: int, bo: Sequence[str] = ()) -> Decimal:
         a, nua = abs(float(v)), 0.5 * 10 ** -le
         goc = (_goc_cua_bo_ba(x, bo) if bo else []) \
             or _SO_GOC[bisect_left(_SO_GOC, a - nua):bisect_right(_SO_GOC, a + nua)]
+        # 30/12/2026: tệp G6 mới có cả số đã làm tròn (0,1835) lẫn số đầy đủ (0,18349); số bằng đúng `x` thì bỏ
+        goc = [y for y in goc if abs(y - a) > 1e-12] or goc
         huong = ROUND_DOWN if goc and all(y < a for y in goc) else huong
     return v.quantize(Decimal(1).scaleb(-d), rounding=huong)
 
@@ -1508,7 +1510,7 @@ def _tron_so(dong: List[str], bang_he_so: bool = False) -> List[str]:
             # 25/12/2026: Tóm tắt nêu lại số của phần Kết quả nên làm tròn như phần Kết quả («0,200 (0,079–0,329)» ở tóm
             # tắt, «0,20 (0,08–0,33)» ở bảng); Bàn luận còn trích số của bài khác nên giữ
             d = d if bang_he_so and "hằng số = " in d else _tron_cau(d, 3 if kq or muc.startswith("## TÓM TẮT") else 4)
-            if kq and d.startswith("Mô tả "):
+            if kq and (d.startswith("Mô tả ") or _TV_TRONG_CAU.search(d)):
                 d = _tron_cau_mo_ta(d)
         ra.append(d)
         i += 1
@@ -1821,6 +1823,41 @@ def _co_dong_bang(ma: str, co_dong: set, moi_ma: set) -> bool:
     return any(t.startswith(f"{ma}_") and not any(t.startswith(f"{x}_") for x in dai_hon) for t in co_dong)
 
 
+#: câu thay cho khối độ nhạy tính lại đúng một phân nhóm đã in
+_TRUNG_NHOM = "Cùng số người và cùng kết quả với phân nhóm tương ứng ở trên"
+
+
+def _cac_phan_tich(khoi: List[List[str]]) -> List[Tuple[List[str], int, int, str, str, str]]:
+    """(khối, dòng đầu, dòng sau cuối, mã, tiêu đề, chữ của phần kết quả) của từng phân tích phân nhóm hoặc độ nhạy."""
+    ra = []
+    for k in khoi:
+        if not (k and MUC_PHU.match(k[0])):
+            continue
+        dau = [i for i, d in enumerate(k) if d.startswith("**`")]
+        for i, j in zip(dau, dau[1:] + [len(k)]):
+            m, t = _MA_KHOI.match(k[i]), _TIEU_DE_PT.match(k[i])
+            if m and t:
+                ra.append((k, i, j, m[1], t[2], "\n".join(d.strip() for d in k[i + 1:j] if d.strip())))
+    return ra
+
+
+def _cung_so(a: str, b: str) -> bool:
+    """Hai phần kết quả giống hệt nhau, kể cả khi phần đứng cuối mục còn mang thêm đoạn chữ của cả mục («Theo giới tính,
+    tỷ lệ…»). 30/12/2026: bài cắt ngang ghi phân nhóm nữ «không nằm trong Bảng 2» dù bảng có dòng nữ."""
+    return bool(a and b) and (a == b or a.startswith(b + "\n") or b.startswith(a + "\n"))
+
+
+def _gop_khoi_trung(khoi: List[List[str]]) -> List[List[str]]:
+    """Kế hoạch khai cùng một phép tính ở hai chỗ (phân nhóm nam, độ nhạy theo giới — nam) thì phần bổ sung in số một
+    lần; chỗ thứ hai giữ tên phân tích và nói là trùng."""
+    pt = _cac_phan_tich(khoi)
+    nhom = [so for _k, _i, _j, ma, _t, so in pt if ma.startswith("NC_") and re.search(r"\d", so)]
+    for k, i, j, ma, _t, so in reversed(pt):  # từ cuối lên để chỉ số dòng phía trước không đổi
+        if ma.startswith("DN_") and any(so == x or x.startswith(so + "\n") for x in nhom):
+            k[i + 1:j] = ["", f"{_TRUNG_NHOM}.  ", ""]
+    return khoi
+
+
 def _cau_ngoai_bang(khoi: List[List[str]], co_dong: Optional[set], bo_qua: Tuple[str, ...] = ()) -> List[str]:
     """Câu kể các phân tích định trước không có dòng trong bảng tổng hợp. 24/12/2026: 35 trên 60 bài có định nghĩa thay
     thế, phân tích theo đề cương hoặc một phân nhóm chỉ nằm ở phần bổ sung mà phần chính không nhắc; người đọc tưởng
@@ -1833,19 +1870,11 @@ def _cau_ngoai_bang(khoi: List[List[str]], co_dong: Optional[set], bo_qua: Tuple
         return []
     ten: List[str] = []
     moi_ma = {m[1] for k in khoi for d in k for m in [_MA_KHOI.match(d)] if m}
-    phan_tich = []
-    for k in khoi:
-        if not (k and MUC_PHU.match(k[0])):
-            continue
-        dau = [i for i, d in enumerate(k) if d.startswith("**`")]
-        for i, j in zip(dau, dau[1:] + [len(k)]):
-            m, t = _MA_KHOI.match(k[i]), _TIEU_DE_PT.match(k[i])
-            if m and t:
-                phan_tich.append((m[1], t[2], k[i], "\n".join(d.strip() for d in k[i + 1:j] if d.strip())))
-    da_co = {so for ma, _t, _d, so in phan_tich if so and _co_dong_bang(ma, co_dong, moi_ma)}
+    phan_tich = [(ma, tieu_de, k[i], so) for k, i, _j, ma, tieu_de, so in _cac_phan_tich(khoi)]
+    co_so = [so for ma, _t, _d, so in phan_tich if so and _co_dong_bang(ma, co_dong, moi_ma)]
     for ma, tieu_de, dau_khoi, so in phan_tich:
-        if _co_dong_bang(ma, co_dong, moi_ma) or so in da_co or ma in bo_qua \
-                or _TRUNG_CHINH.search(f"{dau_khoi} {so}"):
+        if _co_dong_bang(ma, co_dong, moi_ma) or any(_cung_so(so, x) for x in co_so) \
+                or ma in bo_qua or _TRUNG_NHOM in so or _TRUNG_CHINH.search(f"{dau_khoi} {so}"):
             continue
         chu = _LY_DO_SAU_TEN.sub(r"\1", re.sub(r" — _[^_]+_$", "", tieu_de)).rstrip(" .;")
         chu = re.sub(r"^Nhóm nhỏ tiền định: ", "nhóm nhỏ ", chu)
@@ -1891,6 +1920,7 @@ def _rut_ket_qua(dong: List[str], bang: List[str], dinh_tinh: bool = False,
             if not (khoi[-1] and MUC_PHU.match(khoi[-1][0]) and not d.rstrip().endswith(":**")):
                 khoi.append([])
         khoi[-1].append(d)
+    khoi = _gop_khoi_trung(khoi)
     da_bang = False
     import run_g7_auto as G7  # noqa: PLC0415 — mô-đun lớn, chỉ nạp khi cần
 
@@ -2723,6 +2753,19 @@ def word_khop(out_dir: Path, study: str) -> Optional[bool]:
     return all(x.is_file() and dau_trong_word(x) == d and not da_sua_tay(x) for x, d in cap)
 
 
+def _dau_tep_bo_sung(chinh: str, bo_sung: str) -> str:
+    """Tệp phần bổ sung đứng riêng: tên bài viết đúng như bài chính, và nói số trong ngoặc vuông là của danh mục nào.
+    30/12/2026: tệp này in «TỶ LỆ KIỂM SOÁT HUYẾT ÁP Ở người tăng huyết áp…» và dẫn [7] mà không có danh mục."""
+    ten = re.search(r"^# (.+)$", chinh, re.M)
+    if ten:
+        bo_sung = re.sub(r"^\*\*Bài:\*\* .*$", lambda _m: f"**Bài:** {ten[1].strip()}", bo_sung, count=1, flags=re.M)
+    dau = re.search(r"^\*\*Bài:\*\* .*$", bo_sung, re.M)
+    if not dau or not re.search(r"\[\d+(?:[,–-]\s*\d+)*\]", bo_sung) or re.search(r"TÀI LIỆU THAM KHẢO", bo_sung):
+        return bo_sung
+    return (bo_sung[:dau.end()] + "\n\nSố trong ngoặc vuông là số thứ tự ở danh mục tài liệu tham khảo của bài chính."
+            + bo_sung[dau.end():])
+
+
 def _dung_word(out_dir: Path, study: str, dich: Path, tap_chi: str = "") -> Tuple[str, str, List[str]]:
     """Dựng tệp Word của bài; thể lệ đòi phần bổ sung ở tệp riêng thì dựng thêm tệp đó cạnh `dich`."""
     import md2docx_vn as M2D  # noqa: PLC0415
@@ -2732,10 +2775,26 @@ def _dung_word(out_dir: Path, study: str, dich: Path, tap_chi: str = "") -> Tupl
     sach, thua = ban_sach(van, out_dir, study)
     ho_so = M2D.resolve_journal_profile(tap_chi) if tap_chi else None
     chinh, bo_sung = TL.tach_tep(sach, Path(out_dir))
-    M2D.markdown_to_docx(chinh, dich, journal_profile=ho_so)
+    M2D.markdown_to_docx(chinh, dich, journal_profile=ho_so, ban_gui=True)
     if bo_sung:
-        M2D.markdown_to_docx(bo_sung, dich.with_name(tep_word_bo_sung(out_dir, study).name), journal_profile=ho_so)
+        M2D.markdown_to_docx(_dau_tep_bo_sung(chinh, bo_sung),
+                             dich.with_name(tep_word_bo_sung(out_dir, study).name), journal_profile=ho_so,
+                             ban_gui=True)
     return van, sach, thua
+
+
+def _ghi_luu_y_dinh_dang(out_dir: Path, study: str, tap_chi: str) -> str:
+    """Lời nhắc hồ sơ định dạng chưa xác minh, ghi ở tệp riêng cho người nộp. 30/12/2026 (người chấm độc lập): lời
+    nhắc này từng là dòng đầu tiên của chính tệp Word gửi tạp chí. Không có gì để nhắc ⇒ xoá tệp cũ."""
+    import md2docx_vn as M2D  # noqa: PLC0415
+
+    loi = M2D.loi_can_xac_minh(M2D.resolve_journal_profile(tap_chi)) if tap_chi else ""
+    p = Path(out_dir) / f"G7_LUU_Y_DINH_DANG_{study}.md"
+    if loi:
+        p.write_text(f"# Lưu ý định dạng, không gửi tạp chí\n\n{loi}\n", encoding="utf-8", newline="\n")
+    else:
+        p.unlink(missing_ok=True)
+    return loi
 
 
 def ghi_word(out_dir: Path, study: str, tap_chi: str = "") -> Dict[str, Any]:
@@ -2753,9 +2812,11 @@ def ghi_word(out_dir: Path, study: str, tap_chi: str = "") -> Dict[str, Any]:
 
         word, chu = anh.with_suffix(".docx"), anh.read_text(encoding="utf-8")
         luu_anh = giu_ban_sua_tay(word)
-        M2D.markdown_to_docx(chu, word, journal_profile=M2D.resolve_journal_profile(tap_chi) if tap_chi else None)
+        M2D.markdown_to_docx(chu, word, journal_profile=M2D.resolve_journal_profile(tap_chi) if tap_chi else None,
+                             ban_gui=True)
         dong_dau(word, dau_ban_md(chu))
-    return {"tep": p, "tep_bo_sung": phu if phu.is_file() else None, "tltk_khong_dan": thua,
+    return {"tep": p, "luu_y_dinh_dang": _ghi_luu_y_dinh_dang(out_dir, study, tap_chi),
+            "tep_bo_sung": phu if phu.is_file() else None, "tltk_khong_dan": thua,
             "tep_tieng_anh": anh.with_suffix(".docx") if anh.is_file() else None,
             "so_mat": so_mat(van, sach, out_dir), "ban_luu": luu or luu_phu or luu_anh,
             "chu_cua_he": chu_cua_he_con_lai(sach), "nguon_chua_doc": nguon_chua_doc(sach)}
@@ -2802,6 +2863,8 @@ def bao_ket_qua(kq: Mapping[str, Any]) -> int:
     print(f"✓ Đã dựng {kq['tep'].name} từ bản thảo hiện tại"
           + (f", phần bổ sung ở {kq['tep_bo_sung'].name}" if kq.get("tep_bo_sung") else "")
           + (f", bản tiếng Anh ở {kq['tep_tieng_anh'].name}." if kq.get("tep_tieng_anh") else "."))
+    if kq.get("luu_y_dinh_dang"):
+        print(f"⚠ {kq['luu_y_dinh_dang']}")
     if kq.get("ban_luu"):
         print(f"  Tệp Word trước đó có chữ khác lúc máy dựng, hoặc không rõ — giữ lại ở {kq['ban_luu'].name}.")
     if kq["tltk_khong_dan"]:

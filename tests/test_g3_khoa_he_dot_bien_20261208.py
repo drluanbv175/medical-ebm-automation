@@ -35,6 +35,7 @@ from test_g3_quality_gate import (  # noqa: E402
     _checkpoint_cum,
     _chot,
     _full_meta,
+    _ghi_bien_nhan,
     _ghi_ma_tran_dat,
     _row,
 )
@@ -47,6 +48,7 @@ def _cham(tmp_path: Path, *, checkpoint=None, meta=None, artifact=None, g1_song=
     """Chấm G3 như `_evaluate` của test gốc, thêm được kết quả chấm sống G1 (g1_song) và G1_checkpoint tuỳ ý."""
     if ma_tran:
         _ghi_ma_tran_dat(tmp_path)
+    _ghi_bien_nhan(tmp_path, STUDY)
     duong = tmp_path / f"G3_A4_SAMPLE_SIZE_{STUDY}.md"
     duong.write_text(_artifact() if artifact is None else artifact, encoding="utf-8", newline="\n")
     checkpoint = _checkpoint() if checkpoint is None else checkpoint

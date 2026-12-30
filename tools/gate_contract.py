@@ -56,6 +56,28 @@ def ensure_utf8_stdout() -> None:
         except (ValueError, OSError, AttributeError):
             pass
 
+
+def bam_ho_so(p: Path) -> bytes:
+    """Nội dung study_meta.json để đóng dấu phiếu chốt, gói ký, hồ sơ đơn vị và biên nhận: bỏ khối CONG_BO. Đích công bố
+    không nằm trong các tài liệu đó và không cổng nào đọc nó, nên trả lời lời nhắc chọn tạp chí không được làm cũ phiếu
+    bác sĩ vừa đọc (phản biện 30/12/2026: ghi một chữ "KHONG" ở bước chốt G0–G1 là lệnh chốt bị từ chối). Hồ sơ không có
+    khối này thì giữ nguyên từng byte. Hồ sơ trình bày khác khuôn của hệ (thụt 2 dấu cách) thì dấu đổi một lần khi ghi
+    khối này: chuỗi dựng lại, không bao giờ coi cái đã đổi là chưa đổi."""
+    tho = Path(p).read_bytes()
+    try:
+        d = json.loads(tho.decode("utf-8"))
+    except (ValueError, RecursionError):
+        return tho
+    gp = d.get("gate_params") if isinstance(d, dict) else None
+    if not isinstance(gp, dict) or "CONG_BO" not in gp:
+        return tho
+    del gp["CONG_BO"]
+    if not gp:
+        del d["gate_params"]
+    chu = json.dumps(d, ensure_ascii=False, indent=2) + ("\n" if tho.endswith(b"\n") else "")
+    return chu.encode("utf-8", "surrogatepass")
+
+
 # ── Bốn mã thoát rời nghĩa ───────────────────────────────────────────────────
 EXIT_OK = 0
 EXIT_BLOCKED = 2

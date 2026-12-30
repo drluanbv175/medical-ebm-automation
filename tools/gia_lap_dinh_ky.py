@@ -110,6 +110,8 @@ PHIEN_BAN = 1
 STATE_PATH = REPO_ROOT / "state" / "gia-lap-dinh-ky-gan-nhat.json"
 # 17/11/2026 (đưa 16 kịch bản vào CI): CI không tra PubMed được ⇒ nền G0 đã lưu được commit ở tests/fixtures/
 # gia_lap_nen_g0/ và trỏ tới bằng GIA_LAP_NEN_G0_DIR. Vắng biến ⇒ thư mục state như cũ.
+#: Kết quả rút bài theo từng PMID đã ghi sẵn — dùng chung với bước A12 của giả lập trọn vòng, không gọi mạng
+KHO_A12 = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "gia_lap_a12" / "a12_theo_pmid.json"
 NEN_G0_DIR = (Path(os.environ["GIA_LAP_NEN_G0_DIR"]) if os.environ.get("GIA_LAP_NEN_G0_DIR")
               else REPO_ROOT / "state" / "gia-lap-dinh-ky" / "nen-g0")
 # Thư mục chép sang bản sao tạm — đủ cho chuỗi G0→G5 của run_pipeline (đo 14/11/2026).
@@ -777,6 +779,7 @@ class GiaLap:
         self.g0_do_duoc = False
         self.ghi_chu: List[str] = []
         self._da_tu_chay: set = set()
+        self._da_kiem_nguon: set = set()
         self._da_soan_g0: set = set()
 
     # ── tiện ích tệp đề tài tạm
@@ -972,6 +975,8 @@ class GiaLap:
                     return "G3"
                 if self._duyet_bang_bien_g3():
                     return "G3"
+            if gate == "G3":
+                self._kiem_nguon_g3()
             bao = self.cham(gate, self.study, self.out, self.repo)
             muc = _muc(bao.get("status"))
             if gate == "G1" and self.thiet_ke_may_suy is None and self._cp("G1"):
@@ -1060,6 +1065,31 @@ class GiaLap:
         self._ghi_can_thiep("G0", "soan_van_ban_g0", "G0-T3/T4: agent tong-quan-y-van + khoang-trong-nghien-cuu soạn "
                             "tổng hợp bằng chứng và khoảng trống (gia_lap_van_ban_tac_tu) rồi dựng lại A1")
         return True
+
+    def _kiem_nguon_g3(self) -> None:
+        """Bước máy của chuỗi thật (`chay_xuyen_suot._kiem_nguon_g3`): nguồn tham số G3 phải có biên nhận rút bài theo
+        từng mã trước khi chấm G3-AUTO-05 (29/12/2026). Ngoại tuyến thì lấy kết quả ở kho A12 ghi sẵn; mã chưa có trong
+        kho hoặc lượt trực tuyến thì chạy đúng công cụ thật — kho thiếu không được thành «đạt»."""
+        import g3_quality_gate as G3Q  # noqa: PLC0415
+        import kiem_rut_bai_trich_dan as KRB  # noqa: PLC0415
+
+        g3 = (self._meta().get("gate_params") or {}).get("G3") or {}
+        can = G3Q.kiem_nguon_co_that(self.study, self.out, g3)["ma_chua_kiem"]
+        if not can or tuple(can) in self._da_kiem_nguon:
+            return
+        self._da_kiem_nguon.add(tuple(can))
+        kho_tep = Path(os.environ.get("GIA_LAP_A12_KHO", "").strip() or KHO_A12)
+        try:
+            kho = json.loads(kho_tep.read_text(encoding="utf-8")).get("retraction") or {}
+        except (OSError, ValueError, AttributeError):
+            kho = {}
+        if self.truc_tuyen or any(ma.split(":", 1)[1] not in kho for ma in can):
+            self._chay("kiem_nguon_g3", self._lenh("kiem_rut_bai_trich_dan.py", "--study", self.study, "--ghi"))
+            return
+        cu = KRB.doc_ket_qua(self.out, self.study).get("ket_qua") or {}
+        KRB.ghi(self.out, self.study, {**cu, **{ma: {
+            "status": str(kho[ma.split(":", 1)[1]].get("status")), "source": "kho A12 ghi sẵn của giả lập",
+            "reason": "", "nguon": "luận cứ G3"} for ma in can}})
 
     def _duyet_bang_bien_g3(self) -> bool:
         """PI GIẢ LẬP (đề tài tạm ZZCANARY-) đọc bảng G3 rồi ghi xác nhận gắn dấu nội dung — True khi vừa ghi."""

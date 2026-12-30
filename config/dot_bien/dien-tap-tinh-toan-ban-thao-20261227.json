@@ -565,8 +565,8 @@
    "ma": "DT27-DUONG-CONG-CUM",
    "chot": "[Diễn tập phân tích và bản thảo 27/12] đường cong tính sai số theo cụm như bảng",
    "tep": "tools/hinh_g6.py",
-   "cu": "thuoc_do=do, cum=ma_cum)",
-   "moi": "thuoc_do=do)",
+   "cu": "thuoc_do=do, cum=ma_cum,",
+   "moi": "thuoc_do=do,",
    "test": "tests/test_dien_tap_hinh_20261227.py::test_hinh_duong_cong_cung_thuoc_do_va_cung_sai_so_voi_bang"
   },
   {
@@ -685,8 +685,8 @@
    "ma": "DT27-HINH-WILSON",
    "chot": "[Diễn tập phân tích và bản thảo 27/12] hình cột của tỷ lệ dùng khoảng Wilson như bảng",
    "tep": "tools/hinh_g6.py",
-   "cu": "ktc=\"wilson\", ngon_ngu=ngon_ngu,",
-   "moi": "ngon_ngu=ngon_ngu,",
+   "cu": "ktc=\"wilson\", ngon_ngu=ngon_ngu,\n                          nhan_bien=(\"Tỷ lệ\"",
+   "moi": "ngon_ngu=ngon_ngu,\n                          nhan_bien=(\"Tỷ lệ\"",
    "test": "tests/test_dien_tap_bai_day_du_20261227.py::test_hinh_cot_ty_le_dung_khoang_wilson_nhu_bang"
   },
   {
@@ -1589,7 +1589,7 @@
    "ma": "DT27-TOM-TAT-TY-LE",
    "chot": "[Diễn tập phân tích và bản thảo 27/12] đề tài có mục tiêu mô tả thì tỷ lệ của kết cục chính đứng trước",
    "tep": "tools/run_g7_auto.py",
-   "cu": "return f\"{dau.replace(NHAN_DOI_CHIEU_G6, '').strip()}. {cau}\" if dau else cau",
+   "cu": "return f\"{dau.replace(NHAN_DOI_CHIEU_G6, '').strip()}{ngan}. {cau}\" if dau else cau",
    "moi": "return cau",
    "test": "tests/test_dien_tap_ban_thao_20261227.py::test_tom_tat_nhieu_muc_moi_muc_mot_ve_va_ty_le_cua_ket_cuc_dung_truoc"
   },
@@ -1709,8 +1709,8 @@
    "ma": "DT27-CAU-MO-TA-SO-LE",
    "chot": "[Diễn tập phân tích và bản thảo 27/12] câu mô tả cùng số chữ số lẻ với Bảng 1",
    "tep": "tools/ban_nop_g7.py",
-   "cu": "if kq and d.startswith(\"Mô tả \"):",
-   "moi": "if False:",
+   "cu": "if kq and (d.startswith(\"Mô tả \") or",
+   "moi": "if kq and (",
    "test": "tests/test_dien_tap_ban_thao_20261227.py::test_cau_mo_ta_so_do_cung_so_chu_so_le_voi_bang_1"
   },
   {

@@ -86,6 +86,7 @@ phần thuộc cổng khác thì tra theo tiêu đề; (2) làm bằng công c�
   - `tools/run_g1_auto.py` — tự động hoá G1: thiết kế + đề cương lõi + SAP khung
   - `tools/skill_standards.py` — canon chuẩn của skill nghiên cứu (thiết kế, khoá phần đề cương)
 - **G1-T2** Sổ bằng chứng và cơ sở lý luận. Sổ tay: `.claude/agents/tong-quan-y-van.md`. Tiêu chí: G1-AUTO-06, G1-HUMAN-07. Tự soát bằng nghề: `tham-dinh-phe-binh`. Công cụ:
+  - `tools/do_tong_quan_de_cuong.py` — đo phần đặt vấn đề và tổng quan của đề cương còn thiếu gì (K23), chỉ nhắc, không viết thay
   - `tools/prisma_tu_dong.py` — PRISMA tự động: nhập tệp xuất nhiều CSDL (RIS/MEDLINE/CSV) hoặc tra sống PubMed/Europe PMC (từ chối nguồn giả lập) →…
 - **G1-T3** Kế hoạch triển khai, sổ rủi ro, kinh phí. Sổ tay: `.claude/agents/ke-hoach-trien-khai.md`. Tiêu chí: G1-AUTO-08, G1-HUMAN-06. Tự soát bằng nghề: `quan-ly-du-lieu`, `co-van-tac-gia`. Công cụ:
   - `tools/ho_so_dtcs_bvqy175.py` — hồ sơ đăng ký chủ trì đề tài cấp bệnh viện và phiếu đề xuất nhiệm vụ (Mẫu DTCS-XDNV.01-PDX)

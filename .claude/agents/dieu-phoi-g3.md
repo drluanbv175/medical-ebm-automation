@@ -79,6 +79,7 @@ phần thuộc cổng khác thì tra theo tiêu đề; (2) làm bằng công c�
   - `tools/quy_trinh_du_lieu.py` — quy trình thu thập · nhập liệu · lưu trữ ↔ đề cương ↔ G2 ↔ DMP
   - `tools/sinh_du_lieu_redcap.py` — sinh dữ liệu mô phỏng theo từ điển REDCap để thử luật kiểm
 - **Dùng chung cho cả cổng G3:**
+  - `tools/doi_chieu_ho_so_g2.py` — đối chiếu điều đã trình hội đồng ở G2 (định nghĩa tổn hại, số phê duyệt, ngày bắt đầu, mốc theo dõi) với SAP, phiếu…, sổ tay `dieu-phoi-g2`
   - `tools/g3_quality_gate.py` — bộ chấm cổng G3: tiêu chí AUTO/HUMAN của cổng, sổ tay `dieu-phoi-g3`
   - `tools/lan_quyet_dinh.py` — chốt LAN QUYẾT ĐỊNH (LH-03, 20/12/2026): quét nội dung khoá mọi khâu (tệp GN_* + gate_params.GN) tìm câu trái quyết…, sổ tay `dieu-phoi-nghien-cuu`
   - `tools/xac_nhan_lai_cong.py` — gói ký xác nhận lại tiêu chí gắn dấu vân tay (G0-HUMAN-07 · G1-HUMAN-08 · G3-HUMAN-06 · G4-HUMAN-08) sau khi nội dung…, sổ tay `dieu-phoi-nghien-cuu`

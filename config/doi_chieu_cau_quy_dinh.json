@@ -771,11 +771,12 @@
   },
   {
    "tep": "run_g2_auto.py",
-   "cau": "(cơ quan chuyên trách được báo chậm nhất 72 giờ theo Luật 91/2025/QH15 —",
+   "cau": "(cơ quan chuyên trách được báo chậm nhất 72 giờ theo Luật 91/2025/QH15)",
    "loai": "khop",
    "chuan": "Luật 91/2025/QH15",
    "vi_tri": "Điều 23 khoản 1",
-   "bam": "b96f102571f8e"
+   "ghi_chu": "30/12/2026: chỉ bỏ ghi chú nội bộ ở cuối câu, nội dung quy định không đổi so với câu đã đối chiếu",
+   "bam": "b68a7383a3e94"
   },
   {
    "tep": "run_g2_auto.py",
@@ -3202,9 +3203,9 @@
   },
   {
    "tep": "sinh_de_cuong_nop_hoi_dong.py",
-   "cau": "Dự trù {…} mất theo dõi hoặc phiếu không dùng được, cỡ mẫu tối thiểu là {…} người.",
+   "cau": "Dự trù {…} {…}, cỡ mẫu tối thiểu là {…} người.",
    "loai": "khong_quy_dinh",
-   "bam": "b869e7a0766c7"
+   "bam": "b47327da76a1a"
   },
   {
    "tep": "sinh_de_cuong_nop_hoi_dong.py",
@@ -3233,6 +3234,15 @@
    "cau_cu": "mức chắc chắn của bằng chứng theo GRADE quyết định mức độ áp dụng vào thực hành",
    "lech": "mức chắc chắn chỉ là một trong các yếu tố, cùng cân bằng lợi ích và tác hại, giá trị của người bệnh, nguồn lực",
    "bam": "bac0139663087"
+  },
+  {
+   "tep": "sinh_de_cuong_nop_hoi_dong.py",
+   "cau": "cùng phần mở rộng RECORD cho dữ liệu thu thập thường quy{…}",
+   "loai": "khop",
+   "chuan": "RECORD 2015 (PMID 26440803)",
+   "vi_tri": "tên và phạm vi",
+   "ghi_chu": "30/12/2026: tóm tắt PubMed: phần mở rộng của STROBE cho nghiên cứu dùng dữ liệu sức khoẻ thu thập thường quy",
+   "bam": "b38d03be4fafb"
   },
   {
    "tep": "sinh_de_cuong_nop_hoi_dong.py",

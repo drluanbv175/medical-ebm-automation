@@ -1,0 +1,341 @@
+{
+ "ghi_chu": "G0: lời kết luận trơn và ô tính mới tự nói không mới; G2: mã và ngày của đăng ký tự nguyện, câu hỏi dùng lại dữ liệu trong phiếu đồng ý (30/12/2026).",
+ "dot_bien": [
+  {
+   "ma": "HTG02-01",
+   "chot": "[G0/G2] lời kết luận trơn chưa phải lý do",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": " >= 2 else \"can_ly_do\"",
+   "moi": " >= 0 else \"can_ly_do\"",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-02",
+   "chot": "[G0/G2] một chữ thừa chưa phải lý do",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": " >= 2 else \"can_ly_do\"",
+   "moi": " >= 1 else \"can_ly_do\"",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-03",
+   "chot": "[G0/G2] ô tính mới tự nói không mới thì chờ lý do",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "    if khoa == \"finer_novel\" and khong_moi(chu):\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-04",
+   "chot": "[G0/G2] chỉ ô tính mới mới xét câu không mới",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "    if khoa == \"finer_novel\" and khong_moi(chu):\n",
+   "moi": "    if khong_moi(chu):\n",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-05",
+   "chot": "[G0/G2] nêu phần chưa ai làm thì không phải là tự nói không mới",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "    if not khong.search(chu) or con.search(chu):\n",
+   "moi": "    if not khong.search(chu):\n",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-06",
+   "chot": "[G0/G2] novelty_justification không mới hay chỉ là lời kết luận thì chờ người",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "(chot_cu or _finer_ket_luan(novelty, \"finer_novel\") == \"dat\")",
+   "moi": "(chot_cu or True)",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-07",
+   "chot": "[G0/G2] miễn trừ G0 chỉ theo sổ khoá, không theo ngày tự khai",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "    chot_cu = bool(_mien_chuan_moi(artifact_paths, meta, MOC_LY_DO_FINER, \"lý do FINER\"))\n",
+   "moi": "    chot_cu = str(g0.get(\"reviewed_at\"))[:10] < MOC_LY_DO_FINER\n",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-08",
+   "chot": "[G0/G2] khoá từ mốc trở đi thì áp đủ",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "    chot_cu = bool(_mien_chuan_moi(artifact_paths, meta, MOC_LY_DO_FINER, \"lý do FINER\"))\n",
+   "moi": "    chot_cu = bool(_mien_chuan_moi(artifact_paths, meta, \"2027-01-01\", \"lý do FINER\"))\n",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-09",
+   "chot": "[G0/G2] miễn trừ không che luật cũ",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "                    and not _FINER_AM.search(unicodedata.normalize(\"NFC\", g0[k]))]\n",
+   "moi": "                    ]\n",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-10",
+   "chot": "[G0/G2] mã đăng ký tự nguyện sai dạng thì nêu ra",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "    if dang and not any(re.fullmatch(x[2], ma, re.IGNORECASE) for x in dang):\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-11",
+   "chot": "[G0/G2] ngày đăng ký tự nguyện ở tương lai thì nêu ra",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "    elif n > today:\n        loi.append(f\"registration_date",
+   "moi": "    elif False:\n        loi.append(f\"registration_date",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-12",
+   "chot": "[G0/G2] diện bắt buộc không chồng luật tự nguyện",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "([], \"\") if phai_dang_ky else loi_dang",
+   "moi": "([], \"\") if False else loi_dang",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-13",
+   "chot": "[G0/G2] mã tự nguyện sai thì chờ người",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "\"REVIEW\" if loi_tn and not duyet_cu else \"PASS\"",
+   "moi": "\"PASS\"",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-14",
+   "chot": "[G0/G2] đã duyệt trước mốc thì không hạ cấp",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "\"REVIEW\" if loi_tn and not duyet_cu else \"PASS\"",
+   "moi": "\"REVIEW\" if loi_tn else \"PASS\"",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-15",
+   "chot": "[G0/G2] phiếu chỉ hỏi khi chủ nhiệm chọn",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "    if not isinstance(cs, dict) or cs.get(\"hoi_trong_phieu\") is not True:\n",
+   "moi": "    if not isinstance(cs, dict):\n",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-16",
+   "chot": "[G0/G2] đã chọn in mà phiếu chưa có câu thì chưa đạt",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "    if not cau:\n        return _muc(\"CB-08\"",
+   "moi": "    if False:\n        return _muc(\"CB-08\"",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-17",
+   "chot": "[G0/G2] câu gõ không dấu cũng nhận ra",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "    if chu != _bo_dau(chu):\n        return list(mau)",
+   "moi": "    if True:\n        return list(mau)",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-18",
+   "chot": "[G0/G2] lời đưa đẩy không phải là lý do",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "sum(c not in dua for c in",
+   "moi": "sum(True for c in",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-19",
+   "chot": "[G0/G2] nơi đăng ký khác không bị đòi mã ClinicalTrials.gov",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "r\"\\bclinicaltrials\\b|\\bNCT\\b\"",
+   "moi": "r\"clinical\\s?trials\"",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-20",
+   "chot": "[G0/G2] mã OSF đúng năm ký tự",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "[a-z0-9]{{5}}(?:/overview)",
+   "moi": "[a-z0-9]{{1,40}}(?:/overview)",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-21",
+   "chot": "[G0/G2] mã PROSPERO đúng độ dài",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "CRD\\s?42\\d{9,10}",
+   "moi": "CRD\\d+",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-22",
+   "chot": "[G0/G2] ngày hôm nay là hợp lệ",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "    elif n > today:\n        loi.append(f\"registration_date",
+   "moi": "    elif n >= today:\n        loi.append(f\"registration_date",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-23",
+   "chot": "[G0/G2] chưa duyệt thì không miễn trừ",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "                    and (attestation or {}).get(\"ethics_decision\") in {\"APPROVED\", \"EXEMPT\", \"WAIVER\"})\n",
+   "moi": "                    )\n",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-24",
+   "chot": "[G0/G2] phiếu tiếng Việt nói rõ không đồng ý vẫn tham gia",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "anh/chị không đồng ý thì vẫn tham gia nghiên cứu này\n",
+   "moi": "anh/chị không đồng ý thì không tham gia nghiên cứu này\n",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-25",
+   "chot": "[G0/G2] phiếu tiếng Anh nói rõ không đồng ý vẫn tham gia",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "if you do not agree, you can still take part",
+   "moi": "if you do not agree, you cannot take part",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-26",
+   "chot": "[G0/G2] phiếu nói rõ đã chia sẻ thì không lấy lại được",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "Phần đã chia sẻ thì không lấy lại được, kể cả",
+   "moi": "Phần đã chia sẻ vẫn lấy lại được, kể cả",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-27",
+   "chot": "[G0/G2] ô chưa khai để chờ điền, máy không hứa thay",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "or f\"[{nhan} — {mau}]\")",
+   "moi": "or mau)",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-28",
+   "chot": "[G0/G2] xin miễn phiếu thì không đòi in vào phiếu",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": " or g2.get(\"icf_waiver_requested\") is True:\n        return _khai(",
+   "moi": ":\n        return _khai(",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-29",
+   "chot": "[G0/G2] câu hỏi còn ô chờ điền thì chưa đạt",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "if \"[CẦN\" in cau[1]",
+   "moi": "if False",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-30",
+   "chot": "[G0/G2] Tài liệu 6 chọn không chia sẻ thì phiếu nói lệch",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "dg.get(\"sharing_choice\") == \"khong\"",
+   "moi": "False",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-31",
+   "chot": "[G0/G2] đổi ý được chừng nào chưa chia sẻ",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "đổi ý được chừng nào dữ liệu chưa chia sẻ và chúng tôi còn",
+   "moi": "đổi ý được bất cứ lúc nào, kể cả khi chúng tôi không còn",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTG02-32",
+   "chot": "[G0/G2] không vi phạm đạo đức là câu khẳng định",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "(?<!không )(?<!chưa )\\bvi",
+   "moi": "\\bvi",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTK-01",
+   "chot": "[khuôn] G5: còn ô lệch thì chưa đạt",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "tom.get(\"trang_thai\") == \"CO_LECH\" and bool(so_lech)",
+   "moi": "False",
+   "test": "tests/test_g5_sai_so_nhap_lieu_20261130.py"
+  },
+  {
+   "ma": "HTK-02",
+   "chot": "[khuôn] G3: số cùng một cách tính",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "                kq_ep, n_ep = _mot_o(True)",
+   "moi": "                kq_ep, n_ep = _mot_o(False)",
+   "test": "tests/test_may_soan_cau_quy_dinh_20261229.py"
+  },
+  {
+   "ma": "HTK-03",
+   "chot": "[khuôn] G3: phiếu in số cùng cách",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "cau_o_hieu_chinh(o_hieu_chinh, o_cung_cach),",
+   "moi": "cau_o_hieu_chinh(o_hieu_chinh),",
+   "test": "tests/test_may_soan_cau_quy_dinh_20261229.py"
+  },
+  {
+   "ma": "HTK-04",
+   "chot": "[khuôn] G3: ép hiệu chỉnh ở hai tỷ lệ",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "small_n or ep:",
+   "moi": "small_n:",
+   "test": "tests/test_may_soan_cau_quy_dinh_20261229.py"
+  },
+  {
+   "ma": "HTK-05",
+   "chot": "[khuôn] G4: quần thể chính của RCT",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "if design_code == \"rct\" and (khung or {}).get(\"itt_tu_estimand\"):",
+   "moi": "if design_code == \"rct\":",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTK-06",
+   "chot": "[khuôn] G2: nhắc cập nhật tình trạng đăng ký",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "Trường 16, 18 và 21 ghi tình trạng LÚC SOẠN",
+   "moi": "Trường 16",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTK-07",
+   "chot": "[khuôn] đề cương: khoá trước khi mở dữ liệu",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "trước khi mở dữ liệu để phân tích; tóm tắt",
+   "moi": "trước khi thu thập số liệu; tóm tắt",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTK-08",
+   "chot": "[khuôn] G5: không che sai số thật bằng lần so lại",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "_ty_le_truoc(ds) if so_lech == 0 else None",
+   "moi": "None",
+   "test": "tests/test_g5_sai_so_nhap_lieu_20261130.py"
+  },
+  {
+   "ma": "HTK-09",
+   "chot": "[khuôn] G4: §1 theo đơn vị phân bổ như §4",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "(khung or {}).get('cau_itt') or BT.CAU_ITT}\"\n",
+   "moi": "BT.CAU_ITT}\"\n",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  },
+  {
+   "ma": "HTK-10",
+   "chot": "[khuôn] G9: không chia sẻ thì phụ lục nói không",
+   "tep": "tools/run_g9_auto.py",
+   "cu": "    elif chon == \"C\":",
+   "moi": "    elif False:",
+   "test": "tests/test_hoan_thien_g0_g2_20261230.py"
+  }
+ ]
+}

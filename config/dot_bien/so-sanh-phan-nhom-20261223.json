@@ -85,7 +85,7 @@
    "ma": "SPN-CONG-LECH",
    "chot": "[So sánh phân nhóm 23/12] khối so sánh bị sửa mà cổng G6 vẫn đạt",
    "tep": "tools/so_sanh_phan_nhom.py",
-   "cu": "    if not _bang(json.loads(json.dumps(can)), ghi):",
+   "cu": "    if not _bang(can_so, ghi):",
    "moi": "    if False:",
    "test": "tests/test_so_sanh_phan_nhom_20261223.py::test_cong_g6_tinh_lai_va_bat_khoi_thieu_hoac_lech"
   },

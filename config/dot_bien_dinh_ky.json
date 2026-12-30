@@ -2733,7 +2733,7 @@
    "ma": "KC-ITS-TD-NHIEU-PMID",
    "chot": "[đề cương nộp·TrichDan] PMID sau «;» trong cùng ngoặc được đánh số, không bỏ",
    "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
-   "cu": "                them = [x for x in (self.so(p) for p in re.findall(r\"PMID:?\\s*(\\d{5,9})\", duoi)) if x]",
+   "cu": "                them = [x for x in (self.so(p) for p in re.findall(\n                    r\"(?<!\\d)(\\d{7,8}|(?<=PMID )\\d{5,6}|(?<=PMID: )\\d{5,6})(?!\\d)\", duoi)) if x]",
    "moi": "                them = []",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
@@ -5565,8 +5565,8 @@
    "ma": "TH-KHUNG-TRUNG",
    "chot": "[tách biến tổn hại khỏi Bảng 1] bảng tác hại lặp hàng mặc định trùng tên biến",
    "tep": "tools/khung_bieu_bang.py",
-   "cu": "             if t.casefold() not in da_co]",
-   "moi": "             if True]",
+   "cu": "    dong += [[t, f\"{X} ({X})\", f\"{X} ({X})\"] for t in _hang_ton_hai_mac_dinh(nc) if t.casefold() not in da_co]",
+   "moi": "    dong += [[t, f\"{X} ({X})\", f\"{X} ({X})\"] for t in _hang_ton_hai_mac_dinh(nc)]",
    "test": "tests/test_tach_bien_ton_hai_20261205.py"
   },
   {
@@ -13653,7 +13653,7 @@
    "ma": "G0M-FINER-AM-CHU",
    "chot": "[khoá hệ G0] FINER chữ phủ định ⇒ không đạt",
    "tep": "tools/g0_quality_gate.py",
-   "cu": "    if _FINER_AM.search(unicodedata.normalize(\"NFC\", str(value))):\n        return \"khong_dat\"",
+   "cu": "    if _FINER_AM.search(chu):\n        return \"khong_dat\"",
    "moi": "    if False:\n        return \"khong_dat\"",
    "test": "tests/test_g0_hoan_thien_20261004.py"
   },
@@ -14365,8 +14365,8 @@
    "ma": "G2M-A11",
    "chot": "[khoá hệ G2] AUTO-11 PI khai không đăng ký trái nghĩa vụ ⇒ BLOCK",
    "tep": "tools/g2_quality_gate.py",
-   "cu": "\"BLOCK\" if mau_thuan_dk else \"PASS\",",
-   "moi": "\"PASS\",",
+   "cu": "\"BLOCK\" if mau_thuan_dk else \"REVIEW\" if loi_tn",
+   "moi": "\"REVIEW\" if loi_tn",
    "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
   },
   {
@@ -16965,7 +16965,7 @@
    "ma": "G0M-MIEN-NGAY",
    "chot": "[chuẩn G0-2026.2] G0 khoá từ ngày hiệu lực trở đi thì áp đủ",
    "tep": "tools/g0_quality_gate.py",
-   "cu": "        if len(luc) < 10 or luc[:10] >= NGAY_HIEU_LUC_CHUAN_2026_2:\n",
+   "cu": "        if len(luc) < 10 or luc[:10] >= moc:\n",
    "moi": "        if len(luc) < 10:\n",
    "test": "tests/test_g0_chuan_2026_2_20261208.py"
   },

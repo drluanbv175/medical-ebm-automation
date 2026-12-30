@@ -1359,6 +1359,12 @@ def _hat_giong_con_dung(pmids: List[str], meta: dict) -> List[str]:
     return [p for p in con if p in chot or p in khai]
 
 
+def _chi_ten_bai(s: str) -> str:
+    """Câu nhắc nêu bài CHƯA được đề tài dùng: trong đề cương chỉ ghi tên bài. Số PMID của bài chưa qua xác minh A12 mà
+    đứng trong đề cương thì R4 (check_de_cuong) chặn đúng luật, nên số để ở Gói quyết định (30/12/2026)."""
+    return re.sub(r"PMID \d{5,9} \(", "bài (", str(s))
+
+
 def sec_tltk(cps, meta) -> str:
     # Gộp PMID từ G0 (seed) + G7 (seed dùng trong bản thảo) + PMID chủ nhiệm khai (study_meta.pmids), khử trùng.
     pmids: List[str] = []
@@ -1410,6 +1416,12 @@ def sec_tltk(cps, meta) -> str:
         lines.append("")
     elif RS.is_present(tv_khong):
         lines.append(f"> Tài liệu tham khảo tiếng Việt: không áp dụng — {_text(tv_khong)}\n")
+        if out_dir_g10:
+            import do_tong_quan_de_cuong as DTQ  # noqa: PLC0415
+
+            lech = DTQ.lech_khai_trong_nuoc(Path(out_dir_g10), Path(out_dir_g10).name, tv_khong)
+            if lech:
+                lines.append(f"> Cần xem lại lời khai trên: {_chi_ten_bai(lech)} (số PMID ở Gói quyết định).\n")
     else:
         lines.append(
             f"> {TAG_BS}: Tài liệu tham khảo TIẾNG VIỆT (luận văn/tạp chí trong nước) "
@@ -1611,7 +1623,10 @@ def build_protocol_coverage(evaluation: dict) -> str:
     lines.append(
         f"\n**Tổng hợp:** {evaluation['protocol_complete_items']}/"
         f"{evaluation['protocol_total_items']} thành phần đủ dữ liệu dự thảo; "
-        f"trạng thái `{evaluation['readiness_level']}`.\n"
+        f"trạng thái `{evaluation['readiness_level']}`.\n\n"
+        "**Nội dung đặt vấn đề và tổng quan:** "
+        f"{(evaluation.get('literature_review') or {}).get('trang_thai') or 'CHƯA ĐO'}. Số thành phần ở trên chỉ "
+        "đếm ô có dữ liệu, không nói phần tổng quan đã viết đủ.\n"
     )
     return "\n".join(lines)
 
@@ -1628,7 +1643,7 @@ def build_semantic_audit(evaluation: dict) -> str:
         for issue in issues:
             lines.append(
                 f"| {issue['severity']} | {issue['code']} | `{issue['path']}` | "
-                f"{issue['message']} |"
+                f"{_chi_ten_bai(issue['message'])} |"
             )
     else:
         lines.append("| — | — | — | Chưa phát hiện mâu thuẫn có cấu trúc. |")
@@ -1639,6 +1654,8 @@ def build_semantic_audit(evaluation: dict) -> str:
             if evaluation["scientific_content_complete"]
             else "CHƯA ĐỦ — xem Gói quyết định và Danh sách thông tin còn thiếu."
         )
+        + "\n\n**Nội dung đặt vấn đề và tổng quan:** "
+        + ((evaluation.get("literature_review") or {}).get("trang_thai") or "CHƯA ĐO") + "."
         + "\n"
     )
     return "\n".join(lines)
@@ -2190,7 +2207,7 @@ def build_missing_information(cps, meta=None, evaluation=None) -> str:
             continue
         added = True
         lines.append(
-            f"| Mâu thuẫn `{issue['code']}` | {issue['message']} | Có thể làm sai "
+            f"| Mâu thuẫn `{issue['code']}` | {_chi_ten_bai(issue['message'])} | Có thể làm sai "
             "thiết kế, cỡ mẫu, CRF hoặc SAP. | Sửa nguồn chuẩn rồi chạy lại toàn "
             f"bộ downstream bị ảnh hưởng. | Chủ nhiệm + phương pháp/thống kê |"
         )
@@ -2523,7 +2540,7 @@ def assemble(study: str, out_dir: Path) -> Dict[str, object]:
     khoi_gt = _khoi_giai_trinh_so_cai(study, out_dir)
     if khoi_gt:
         decision_md = decision_md.rstrip("\n") + "\n\n" + khoi_gt.rstrip("\n") + "\n"
-    parts.append(decision_md)
+    parts.append("\n".join(_chi_ten_bai(d) if "LITERATURE" in d else d for d in decision_md.split("\n")))
     parts.append(build_legal_refs())
     parts.append(
         "\n---\n\n> **Disclaimer:** Tài liệu do hệ thống hỗ trợ lắp ráp; dữ liệu "

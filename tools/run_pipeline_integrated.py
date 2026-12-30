@@ -352,9 +352,9 @@ def assemble_16_section_proposal(study_id: str, study_dir: Path) -> str:
     # SAP note
     sap_note = ""
     if g4.get("sap_locked"):
-        sap_note = "*(SAP đã được khóa tại G4 trước khi thu thập số liệu — đảm bảo liêm chính phân tích)*"
+        sap_note = "*(SAP đã được khóa tại G4 trước khi mở dữ liệu để phân tích — đảm bảo liêm chính phân tích)*"
     else:
-        sap_note = "*[CẦN: SAP phải được khóa (G4) TRƯỚC khi thu thập dữ liệu — R5 guardrail]*"
+        sap_note = "*[CẦN: SAP phải được khóa (G4) TRƯỚC khi mở dữ liệu để phân tích — R5 guardrail]*"
 
     # Biên soạn toàn bộ đề cương
     doc = f"""# ĐỀ CƯƠNG NGHIÊN CỨU — 16 MỤC CHUẨN

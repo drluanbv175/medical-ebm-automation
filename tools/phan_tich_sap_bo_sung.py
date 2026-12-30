@@ -2035,7 +2035,8 @@ def ap_quy_tac_cum(df: Any, cum: str, q: Optional[Dict[str, Any]]) -> Tuple[Any,
         raise TuChoi(f"cột cụm «{cum}» có mã thật bắt đầu bằng «{TIEN_TO_THIEU_MA}» — trùng mã dành cho người thiếu mã")
     dem_ma = ma[~thieu].astype(str).value_counts()
     if q.get("thieu_ma") in (CUM_RIENG, CUM_MOT_NGUOI) and thieu.any():
-        moi = ma.astype(object).where(~thieu, None).map(lambda x: None if x is None else str(x)).to_numpy(dtype=object)
+        moi = ma.astype(object).where(~thieu, None).map(lambda x: None if x is None else str(x)).to_numpy(
+            dtype=object, copy=True)  # pandas 3 trả mảng chỉ đọc
         moi[thieu] = [f"{TIEN_TO_THIEU_MA}{i + 1}" for i in range(int(thieu.sum()))]
         df = df.copy()
         df[cum] = moi

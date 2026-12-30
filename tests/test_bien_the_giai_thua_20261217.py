@@ -582,6 +582,8 @@ def test_khung_tac_hai_bon_nhom_dat_k17_muc_19_va_18b():
     import tieu_chi_chuan_de_cuong as TCC  # noqa: PLC0415
 
     KBB, ngu = _ngu_giai_thua()
+    # 30/12/2026: hàng «ngừng can thiệp» chỉ in khi phiếu có trường ghi lý do ngừng
+    ngu.bien["ngung"] = KBB.Bien("ngung", "Ngừng can thiệp do biến cố bất lợi", "nhi_phan")
     at = KBB._khung_an_toan(ngu)
     assert len(at) == 1 and at[0].ten == "Biến cố bất lợi theo bốn nhóm điều trị"
     assert at[0].cot == ["Biến cố", "Chứng kép: n (%)", "Chỉ A: n (%)", "Chỉ B: n (%)", "A + B: n (%)"]

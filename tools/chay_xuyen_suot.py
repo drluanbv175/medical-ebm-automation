@@ -106,10 +106,11 @@ class Buoc:
     dau_ra: List[Path] = field(default_factory=list)
     khai: Dict[str, str] = field(default_factory=dict)  # dấu phần khai trong study_meta.json mà bước này dùng
     uoc_usd: Optional[float] = None  # bước tính phí: ước chi của lượt gọi
+    nhac: List[str] = field(default_factory=list)  # điều nên biết, không phải việc phải làm để đi tiếp
 
     def xuat(self) -> Dict[str, Any]:
         return {"ma": self.ma, "cong": self.cong, "loai": self.loai, "viec": self.viec,
-                "lenh": dong_lenh(self.lenh) if self.lenh else None, "chi_tiet": self.chi_tiet}
+                "lenh": dong_lenh(self.lenh) if self.lenh else None, "chi_tiet": self.chi_tiet, "nhac": self.nhac}
 
 
 # ───────────────────────────────────────────────────────────────────────────── tiện ích
@@ -122,9 +123,14 @@ def _doc_json(p: Path) -> Dict[str, Any]:
 
 
 def bam(p: Path) -> Optional[str]:
-    """SHA-256 của tệp; không đọc được ⇒ None (không bao giờ coi là «không đổi»)."""
+    """SHA-256 của tệp; không đọc được ⇒ None (không bao giờ coi là «không đổi»). study_meta.json: bỏ khối đích công
+    bố, không bước nào của chuỗi dùng nó."""
     h = hashlib.sha256()
     try:
+        if Path(p).name == "study_meta.json":
+            import gate_contract as GC  # noqa: PLC0415
+
+            return hashlib.sha256(GC.bam_ho_so(p)).hexdigest()
         with Path(p).open("rb") as fh:
             for khoi in iter(lambda: fh.read(1 << 20), b""):
                 h.update(khoi)
@@ -759,6 +765,10 @@ def buoc_giay(ctx: NguCanh, chuoi: Dict[str, Any]) -> Optional[Buoc]:
             return dx
         return Buoc(f"{g}.dau_vao", g, NGUOI, f"{g} thiếu dữ kiện đầu vào — bổ sung rồi chạy lại",
                     chi_tiet=[ctx.bi_chan(g) or "xem báo cáo của run_pipeline.py"])
+    if g == "G3":  # G3 chỉ nhận nguồn tham số đã kiểm có thật và chưa rút (G3-AUTO-05) — việc của máy, làm trước
+        rut = _kiem_nguon_g3(ctx)
+        if rut:
+            return rut
     b = viec_cua_cong(ctx, chuoi, g)
     cho = [f"{x} ({_hang(chuoi, x).get('muc')})" for x in mo[1:] if _hang(chuoi, x).get("muc") not in ("READY", "PASS")]
     if b.loai == NGUOI and cho:
@@ -1209,6 +1219,24 @@ def _viec_diem_chung(ctx: NguCanh, gate: str, thieu: Sequence[str]) -> Buoc:
                     f"ghi vào: {ctx.tep(GT.TEP_DIEM_CHUNG)}", f"khuôn: {GT.KHUON_DIEM_CHUNG}", *list(thieu)[:12]])
 
 
+def _kiem_nguon_g3(ctx: NguCanh) -> Optional[Buoc]:
+    """Nguồn tham số G3 chưa có biên nhận theo từng mã. Hỏi đúng phép đọc của G3-AUTO-05 (không dùng A12: cổng đọc biên
+    nhận theo mã), nên máy và cổng không thể nói khác nhau. Mã bộ thu thập không đọc ra thì không giao việc cho máy."""
+    import g3_quality_gate as G3Q  # noqa: PLC0415
+    import kiem_rut_bai_trich_dan as KRB  # noqa: PLC0415
+
+    g3 = (ctx.meta().get("gate_params") or {}).get("G3")
+    thieu = G3Q.kiem_nguon_co_that(ctx.study, ctx.out, g3)["ma_chua_kiem"] if isinstance(g3, dict) else []
+    co = {f"{loai}:{m[loai]}" for m in (KRB.thu_thap(ctx.out, ctx.study) if thieu else []) for loai in ("pmid", "doi")
+          if m[loai]}
+    thieu = [ma for ma in thieu if ma in co]
+    if not thieu:
+        return None
+    return Buoc("G3.rut_bai_theo_ma", "G3", MAY, f"kiểm {len(thieu)} nguồn tham số cỡ mẫu có thật và chưa bị rút",
+                ["kiem_rut_bai_trich_dan.py", "--study", ctx.study, "--ghi"], dau_vao=[ctx.out / "study_meta.json"],
+                dau_ra=[ctx.tep("KIEM_RUT_BAI_TRICH_DAN_{study}.json")])
+
+
 def _rut_bai_theo_ma(ctx: NguCanh, gate: str) -> Optional[Buoc]:
     """Kiểm rút bài cho định danh chưa có kết luận nào (nhất là nguồn chỉ có DOI). Đã tra mà nguồn không trả lời được
     thì KHÔNG lặp lại, cũng không coi là sạch: nêu ra ở chỗ người ký."""
@@ -1491,12 +1519,53 @@ def ghi_kem(ctx: NguCanh, b: Buoc) -> None:
         ctx.so.ghi(Buoc("G6.luong", "G6", MAY, "", dau_vao=[ctx.tep("SO_DO_LUONG_{study}.csv")]), 0)
 
 
+def nhac_cong_bo(ctx: NguCanh, b: Buoc) -> Buoc:
+    """Bước chọn tạp chí và lộ trình công bố đi cùng mọi cổng (30/12/2026, bác sĩ: «Nối vào các cổng»). Trước đó bộ
+    kiểm chỉ chạy khi có người nhớ gọi. Chỉ thêm chữ nhắc: loại việc, mã thoát và cổng giữ nguyên; không đo được thì
+    nói là chưa đo, không làm dừng chuỗi."""
+    m = re.match(r"G(?:10|\d)(?!\d)", b.cong)  # «G6.5» theo G6, «G2–G4» theo G2
+    if b.loai in (MAY, LOI) or not m:
+        return b
+    # Một phiếu chốt cả G0 lẫn G1 ⇒ việc của G1 (tạp chí, yếu tố gây nhiễu) phải nêu trước khi chốt phiếu đó
+    chung = b.ma in ("G0.de_xuat", "G0.chot")
+    cong, ra = "G1" if chung else m[0], []
+
+    def lo_trinh() -> List[str]:
+        import lo_trinh_cong_bo as LT  # noqa: PLC0415
+
+        return LT.loi_nhac(ctx.study, ctx.out, cong, lenh=dong_lenh)
+
+    def vong() -> List[str]:
+        import vong_tap_chi as VT  # noqa: PLC0415
+
+        hoc = [] if b.loai == XONG else VT.nhac_bai_hoc(ctx.out.parent, ctx.study, ("G0", "G1") if chung else (cong,))
+        # Cổng khoá hết chưa phải là xong: bài còn phải nộp, trả lời phản biện, rồi trả bài học về đề tài sau
+        con = b.loai == XONG or VT.doc_so(ctx.out, ctx.study)[1] != "chua"  # kể cả sổ mất, sổ hỏng
+        return hoc + (VT.nhac_vong(ctx.study, ctx.out, lenh=dong_lenh) if con else [])
+
+    for ten, phan in (("Vòng tạp chí", vong), ("Lộ trình công bố", lo_trinh)):
+        if phan is lo_trinh and b.loai == XONG:
+            continue
+        try:  # hai phần tách nhau: phần này hỏng không được làm mất phần kia, càng không làm mất việc kế tiếp
+            ra += phan()
+        except Exception as exc:
+            ra.append(f"{ten} chưa đo được ({type(exc).__name__})")
+    # một dòng một ý: chữ lấy từ hồ sơ không được giả thành dòng khác hay làm hỏng lệnh in
+    b.nhac = [" ".join(re.sub(r"[\x00-\x1f\x7f-\x9f]", " ", x.encode("utf-8", "replace").decode("utf-8")).split())
+              for x in ra]
+    return b
+
+
 def in_viec(b: Buoc) -> None:
     print(f"\n{BIEU_TUONG[b.loai]} VIỆC KẾ TIẾP — {b.cong}: {b.viec}")
     if b.lenh:
         print(f"   lệnh: {dong_lenh(b.lenh)}")
     for x in b.chi_tiet:
         if x:
+            print(f"   - {x}")
+    if b.nhac:
+        print("\n📌 NHẮC KÈM — nói với bác sĩ cùng việc trên; không giữ cổng nào")
+        for x in b.nhac:
             print(f"   - {x}")
 
 
@@ -1560,6 +1629,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         b = ke_tiep(ctx, ctx.chuoi())
     else:
         b, da_lam = chay_chuoi(ctx, bao=(lambda _x: None) if a.json else (lambda x: print(x, flush=True)))
+    nhac_cong_bo(ctx, b)
     if a.json:
         print(json.dumps({"study": a.study, "da_lam": da_lam, "ke_tiep": b.xuat(), "disclaimer": CAN_KIEM},
                          ensure_ascii=False, indent=1))

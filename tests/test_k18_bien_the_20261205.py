@@ -475,7 +475,8 @@ _KQ_SW = (
     "*Điều kiện can thiệp:* Không nhận điều kiện theo lịch đã phân bổ: 23 người, vì cụm chuyển lệch lịch. Nhận điều "
     "kiện theo lịch đã phân bổ: 626 người.\n\n"
     "1200 người được đưa vào phân tích (600 người ở điều kiện can thiệp, 600 người ở điều kiện chứng).\n\n"
-    "*Bảng 1. Đặc điểm nền người tham gia*\n\n| Đặc điểm | Can thiệp | Chứng |\n|---|---|---|\n| Tuổi | 61 | 62 |\n")
+    "*Bảng 1. Đặc điểm nền người tham gia*\n\n| Đặc điểm | Can thiệp | Chứng |\n|---|---|---|\n| Tuổi | 61 | 62 |\n"
+    "| Huyết áp tâm thu | 150 | 151 |\n")  # 30/12/2026: chuẩn đòi cả đặc điểm lâm sàng
 _DAU_BC = MD_BC.split("## KẾT QUẢ")[0]
 _KQ_BC = (
     "## KẾT QUẢ\n\n"
@@ -483,7 +484,7 @@ _KQ_BC = (
     "Theo từng trình tự và giai đoạn: trình tự sáng trước — 58 người nhận can thiệp ở giai đoạn 1, 55 người ở giai "
     "đoạn 2; 109 người được phân tích.\n\n"
     "*Bảng 1. Đặc điểm nền theo từng trình tự*\n\n| Đặc điểm | Sáng trước | Tối trước |\n|---|---|---|\n"
-    "| Tuổi | 58 | 59 |\n")
+    "| Tuổi | 58 | 59 |\n| Huyết áp tâm thu | 150 | 151 |\n")
 
 
 def _consort(md: str, bien_the) -> dict:

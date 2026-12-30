@@ -2904,7 +2904,8 @@ def _ket_cuc_chinh(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
         return [
             _dong(
                 ten,
-                {"uoc_luong": pc.get("or_crude"), "ci": list(pc.get("ci_95") or []) or None, "p": pc.get("p_value")},
+                {"uoc_luong": pc.get("or_crude"), "ci": list(pc.get("ci_95") or []) or None,
+                 "p": pc.get("p_chi2_yates", pc.get("p_value"))},
                 {"uoc_luong": rc.get("or"), "ci": rc.get("ci"), "p": rc.get("p_yates")},
                 n_py=n_py,
                 n_r=n_r,

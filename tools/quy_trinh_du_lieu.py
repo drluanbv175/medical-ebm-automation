@@ -106,6 +106,35 @@ def _van_ban(p: Path) -> Optional[str]:
         return None
 
 
+_SO_CHU = {"một": 1, "hai": 2, "ba": 3, "bốn": 4, "năm": 5, "mười": 10, "mười lăm": 15, "hai mươi": 20}
+_CHU_SO = r"(?:một|hai|ba|bốn|tư|năm|lăm|sáu|bảy|tám|chín|mười|mươi)"
+
+
+def _so_nam_luu(cau: str) -> Optional[str]:
+    """Số năm lưu của MỘT câu quy tắc, chỉ khi câu có đúng một khoảng thời gian và khoảng ấy là số năm tròn: nhận chữ
+    số, số chữ thông dụng, tháng chẵn năm. Có khoảng thứ hai, số lẻ, khoảng «5–10», ngày tháng, tuổi hay chu kỳ thì
+    None, vì so sai ở đây là báo mâu thuẫn và giữ cổng G5."""
+    s = re.sub(r"(?:rà|kiểm tra|xem) lại[^.;,]*", " ", cau.casefold())
+    s = re.sub(rf"\b({_CHU_SO}(?:\s+{_CHU_SO})*)(?=\s+(?:năm|tháng)\b)", lambda m: str(_SO_CHU.get(m[1], "?")), s)
+    if re.search(r"\?\s*(?:năm|tháng)|rưỡi|\d[.,–-]\s*\d+\s*(?:năm|tháng)|(?:mỗi|hằng|hàng|ngày)\s+(?:\d+\s*)?tháng|"
+                 r"(?:mỗi|cứ)\s+\d+|(?:năm|tháng) tuổi|\bđến\s+\d+\s*(?:năm|tháng)|\b(?:year|month)s?\b", s):
+        return None
+    kq = {int(n) * (12 if d == "năm" else 1)
+          for n, d in re.findall(r"(?<!tháng )\b0*(\d{1,3})\s*(năm|tháng)\b(?!\s*20\d\d)", s) if int(n)}
+    return str(kq.pop() // 12) if len(kq) == 1 and not next(iter(kq)) % 12 else None
+
+
+def _quy_tac_luu_g5(out_dir: Path) -> Optional[str]:
+    """Câu quy tắc lưu ở `G5_OPERATIONAL_READINESS.json`; None khi chưa có tệp, tệp hỏng hoặc ô còn [CẦN]."""
+    try:
+        d = json.loads((out_dir / "G5_OPERATIONAL_READINESS.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    k = d.get("retention_plan") if isinstance(d, dict) else None
+    v = _nfc(k.get("retention_rule")) if isinstance(k, dict) else ""
+    return v if v and not _CAN.search(v) else None
+
+
 def theo_muc(dong: Sequence[Mapping[str, str]]) -> Dict[str, List[Mapping[str, str]]]:
     ra: Dict[str, List[Mapping[str, str]]] = {}
     for r in dong:
@@ -216,6 +245,13 @@ def kiem(out_dir: Path, study: str, *, meta: Optional[Mapping[str, Any]] = None)
         if g5 is not None and gt.casefold() not in g5.casefold():
             loi.append(_vd("QT-06", "loi", f"«{muc}»: kế hoạch quản lý dữ liệu G5 chưa mang quyết định «{gt[:80]}»"))
     # QT-07 — số năm lưu trữ, số ngày hủy bảng nối mâu thuẫn giữa các tài liệu
+    # 30/12/2026: quy tắc lưu ở hồ sơ vận hành G5 là nơi người giữ dữ liệu làm theo, mà phép so này từng không đọc
+    nam_g5 = _so_nam_luu(_quy_tac_luu_g5(out_dir) or "")
+    nam_chot = {x for r in m.get("luu_tru", []) if (x := _so_nam_luu(r.get("gia_tri", "")))}
+    if nam_g5 and len(nam_chot) == 1 and nam_g5 not in nam_chot:
+        mt.append(_vd("QT-07", "mau_thuan", f"quy tắc lưu ở hồ sơ vận hành G5 ghi {nam_g5} năm, quy trình đã chốt "
+                                             f"{next(iter(nam_chot))} năm: sửa retention_plan.retention_rule ở "
+                                             "G5_OPERATIONAL_READINESS.json, hoặc trình lại thời hạn nếu muốn đổi"))
     for muc, rx, don_vi in (("luu_tru", _NAM, "năm"), ("huy_bang_noi", _NGAY_HUY, "ngày")):
         so_chot = {s for r in m.get(muc, []) for s in rx.findall(r.get("gia_tri", ""))}
         if len(so_chot) != 1:

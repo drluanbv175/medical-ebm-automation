@@ -136,10 +136,14 @@ _THAY = [(re.compile(a, re.IGNORECASE), b) for a, b in (
     # «+» giữa hai từ ⇒ «và»; không đổi trong biểu thức toán («ψ² + 2σ²/k», «τ_i + ε_ij») — 11/12/2026 (YC-06):
     # công thức phương sai của cỡ mẫu loạt N-of-1 từng in «ψ² và 2σ²/k = 58,67» ở đề cương nộp
     (r"(?<![\d¹²³⁰-⁹)\u0370-\u03ff])(?<!_[a-z])(?<!_[a-z]{2})\s\+\s(?![\d\u0370-\u03ff])", " và "),
-    (r"\bmanifest SHA-256\b", "mã băm SHA-256"),
-    (r"\bkiểm checksum\b", "kiểm tra mã băm"),
+    # 30/12/2026: Hội đồng đọc «mã băm», «trường bắt buộc» không hiểu ⇒ nói việc nó làm
+    (r"\bcó manifest SHA-256\b", "kèm mã kiểm tra để phát hiện mọi thay đổi về sau (SHA-256)"),
+    (r"\bmanifest SHA-256\b", "mã kiểm tra tệp SHA-256"),
+    (r"\bkiểm checksum\b", "kiểm tra bản phục hồi giống bản gốc"),
     (r"\s*(?:trong|bằng|của|theo)\s+(?:công cụ|tệp|lệnh|kịch bản)\s+[\w./-]+\.(?:py|R|sps|json|md|csv)\b", ""),
     (r"\s*\b[\w-]+\.(?:py|sps|json)\b", ""),
+    # một nghĩa một chữ viết tắt (bảng khung dùng ĐLC, KTPV)
+    (r"(?<![\w(])SD(?![\w)])", "ĐLC"), (r"(?<![\w(])IQR(?![\w)])", "KTPV"),
     (r"\bhigher_better\b", "(giá trị cao hơn là tốt hơn)"),
     (r"\blower_better\b", "(giá trị thấp hơn là tốt hơn)"),
     (r"\bvnd\b", "đồng"),
@@ -323,8 +327,10 @@ class TrichDan:
             # 05/12/2026: «(Bernal 2017, PMID a; Turner 2021, PMID b)» — PMID sau dấu «;»/«,» nằm ở phần đuôi và từng
             # bị BỎ cùng phần đuôi (câu phương pháp ITS của đề cương nộp mất Turner 2021) ⇒ đánh số đủ, gộp một ngoặc
             them: List[int] = []
-            if re.match(r"^\s*[;,]", duoi) and re.search(r"PMID:?\s*\d{5,9}", duoi):
-                them = [x for x in (self.so(p) for p in re.findall(r"PMID:?\s*(\d{5,9})", duoi)) if x]
+            # 30/12/2026: «(PMID a, b)» — số thứ hai không có chữ PMID từng bị bỏ
+            if re.match(r"^\s*[;,]", duoi) and re.search(r"PMID:?\s*\d{5,9}|^\s*[;,]\s*\d{7,8}\b", duoi):
+                them = [x for x in (self.so(p) for p in re.findall(
+                    r"(?<!\d)(\d{7,8}|(?<=PMID )\d{5,6}|(?<=PMID: )\d{5,6})(?!\d)", duoi)) if x]
                 duoi = ""
             ghi = re.sub(r"^\s*[:—–]\s*", "", duoi).strip(" ,;") if re.match(r"^\s*[:—–]", duoi) else ""
             so = list(dict.fromkeys(x for x in (k, *them) if x))
@@ -409,7 +415,7 @@ def _doc_csv(p: Path) -> List[Dict[str, str]]:
         return []
 
 
-_TIEU_DE_CHUAN = {"GRAMMS": "QUALITY OF MIXED METHODS STUDIES"}
+_TIEU_DE_CHUAN = {"GRAMMS": "QUALITY OF MIXED METHODS STUDIES", "RECORD": "(RECORD)"}
 
 
 def nap_nhan_bien_phai_sinh(out_dir: Path) -> None:
@@ -977,6 +983,7 @@ _VIET_TAT = {
     "HR": "Tỷ số rủi ro (hazard ratio)", "ITT": "Phân tích theo ý định điều trị (intention-to-treat)",
     "ICC": "Hệ số tương quan nội cụm (intraclass correlation coefficient)", "DE": "Hiệu ứng thiết kế (design effect)",
     "MI": "Gán đa trị (multiple imputation)", "MAR": "Thiếu ngẫu nhiên (missing at random)",
+    "TB": "Trung bình", "ĐLC": "Độ lệch chuẩn", "KTPV": "Khoảng tứ phân vị",
     "SMS": "Tin nhắn văn bản (short message service)", "PPI": "Thuốc ức chế bơm proton (proton pump inhibitor)",
     "NSAID": "Thuốc chống viêm không steroid", "AUC": "Diện tích dưới đường cong ROC",
     "ROC": "Đường cong đặc tính hoạt động của bộ thu nhận", "ICER": "Tỷ số chi phí – hiệu quả gia tăng",
@@ -1221,6 +1228,10 @@ def la_tai_lieu_phuong_phap(n: Any, pmid: Any) -> bool:
         _TIEU_DE_PHUONG_PHAP.search(str((n.td.md.get(p) or {}).get("title") or "")))
 
 
+_TU_TONG_HOP = re.compile(r"review|meta-?\s?(?:analy|regress)|metaanaly|pooled|synthes|overview|umbrella|tổng quan|"
+                          r"phân tích gộp|evidence|update", re.I)
+
+
 def _loai_bai(n: Nguon, pmid: str) -> str:
     """Loại tài liệu: dấu hiệu hướng dẫn MẠNH ở tiêu đề trước, rồi nhánh tìm của G0 (lọc publication type của PubMed);
     ngoài các nhánh ⇒ suy từ tiêu đề."""
@@ -1242,6 +1253,10 @@ def _loai_bai(n: Nguon, pmid: str) -> str:
         return _LOAI_BAI[3][1]
     for k, nhan in _LOAI_BAI:
         if any(isinstance(x, dict) and str(x.get("pmid")) == pmid for x in n.g0raw.get(k) or []):
+            # 30/12/2026: PubMed gắn «Meta-Analysis» cho phân tích gộp hậu nghiệm vài thử nghiệm của một thuốc ⇒ tên bài
+            # không nói tổng hợp bằng chứng thì không xếp vào bảng tổng quan hệ thống
+            if nhan == _LOAI_BAI[0][1] and tieu_de and not _TU_TONG_HOP.search(tieu_de):
+                return "Nghiên cứu khác"
             return nhan
     t = str((n.td.md.get(pmid) or {}).get("title") or "").lower()
     if re.search(r"systematic review|meta-analys|umbrella review", t):
@@ -1341,7 +1356,11 @@ def hang_tim_kiem(n: Nguon) -> List[str]:
         ra.append(f"| {nguon} | {cau} | {_ngay_vn(ngay.group(0)) if ngay else CHAM} | {_n(so)} bài được giữ lại |")
     rc = (n.cps.get("G0") or {}).get("registry_check") or {}
     if rc.get("checked") and isinstance(rc.get("n_trials"), int):
-        cau = f"`{_o_bang(rc['query'])}`" if _co(rc.get("query")) else "cùng chiến lược tìm của PubMed"
+        import trial_registry as TR  # noqa: PLC0415 — sổ đăng ký nhận câu đã bỏ thẻ trường của PubMed (PRISMA-S 8)
+
+        gui = rc.get("query_gui_ctgov") or TR.truy_van_ctgov(str(rc.get("query") or ""))
+        gui = re.sub(r"\s+\)", ")", str(gui))
+        cau = f"`{_o_bang(gui)}`" if _co(gui) else "cùng chiến lược tìm của PubMed"
         ra.append(f"| {_o_bang(rc.get('registry') or 'ClinicalTrials.gov')} | {cau} | "
                   f"{_ngay_vn(rc.get('checked_at')) or CHAM} | {_n(rc['n_trials'])} hồ sơ đăng ký, "
                   f"{_n(rc.get('n_active') or 0)} đang hoặc sắp tuyển |")
@@ -1374,14 +1393,19 @@ def cau_bang_chung_g0(n: Nguon) -> List[str]:
                 muc.setdefault(str(x["pmid"]).strip(), x["lien_quan"])
     tt, gt = (sum(1 for v in muc.values() if v == k) for k in ("truc_tiep", "gian_tiep"))
     if tt or gt:
-        ra += [f"Trong {_n(len(muc))} bài được sàng lọc theo tiêu đề và tóm tắt ở bước xác định câu hỏi nghiên cứu, "
+        cach = str(th.get("cach_doc") or "").lower()  # in đúng cách đã đọc, không khai đã đọc tóm tắt khi chưa
+        theo = (" theo tiêu đề và tóm tắt" if "tiêu đề và tóm tắt" in cach or "toàn văn" in cach else
+                " theo tiêu đề, chưa đọc tóm tắt," if "tiêu đề" in cach else "")
+        ra += [f"Trong {_n(len(muc))} bài được sàng lọc{theo} ở bước xác định câu hỏi nghiên cứu, "
                f"{_n(tt)} bài liên quan trực tiếp và {_n(gt)} bài chỉ liên quan gián tiếp (khác quần thể, bối cảnh "
                "hoặc kết cục) với câu hỏi của đề tài; bằng chứng gián tiếp chỉ dùng để đối chiếu, không thay cho số "
                "liệu tại chỗ.", ""]
     giu = []
     for menh_de in re.split(r"(?<=\.)\s+(?=[A-ZĐÀ-Ỹ])", str(th.get("tong_hop") or "")):
         pm = re.findall(r"PMID:?\s*(\d{5,9})", menh_de)
-        if pm and all(p in n.td.cho_phep for p in pm):
+        # câu chỉ kể mã số («Bài tiêu biểu: [20]; [16]; [3].») không nói bài thấy gì ⇒ không phải bằng chứng
+        chu = re.findall(r"[^\W\d_]{2,}", re.sub(r"PMID:?\s*\d+", " ", menh_de))
+        if pm and len(chu) >= 8 and all(p in n.td.cho_phep for p in pm):
             giu.append(n.td.thay(menh_de).strip())
     if giu:
         ra += [_cau(" ".join(giu)), ""]
@@ -1706,6 +1730,17 @@ def doan_co_mau(n: Nguon) -> List[str]:
     def _p0() -> str:
         return _ng("p0_source")[0]
 
+    def _p0_gia_dinh() -> str:
+        """Nguồn của tỷ lệ nền không phải bài báo: in đúng bản chất ấy. 30/12/2026: câu cũ im lặng, nên «8% … dựa trên
+        Zhou 2016» gán cho bài báo một con số do nhóm nghiên cứu giả định."""
+        if _p0() or not _co(g3.get("p0_source")):
+            return ""
+        mo_ta = lam_sach(str(g3.get("p0_source"))).rstrip(".")
+        if not mo_ta.lower().startswith("giả định"):
+            return f" ({_thuong(mo_ta)})"
+        duoi = re.split(r"\s[—–]\s", mo_ta, maxsplit=1)
+        return " (giả định của nhóm nghiên cứu" + (f", {_thuong(duoi[1])}" if len(duoi) > 1 else "") + ")"
+
     ket_cuc = _thuong((n.g1.get("primary_outcome") or {}).get("name") if isinstance(n.g1.get("primary_outcome"), dict)
                       else n.s("outcomes", "primary", "name"))
     dong: List[str] = []
@@ -1784,12 +1819,14 @@ def doan_co_mau(n: Nguon) -> List[str]:
                   (ket_cuc if ket_cuc.startswith("tỷ lệ") else f"tỷ lệ {ket_cuc}") if ket_cuc else "tỷ lệ kết cục")
         cung_nguon = re.findall(r"\d{5,9}", str(g3.get("p0_source"))) == re.findall(r"\d{5,9}", str(
             g3.get("effect_source")))
+        nguon_nen = "" if cung_nguon else (f" theo {_p0()}" if _p0() else _p0_gia_dinh())
+        # nguồn của tỷ lệ nền và của độ lớn hiệu quả đứng cạnh đúng con số của nó; chung một bài thì nói một lần
         dong.append(
-            f"Cỡ mẫu được tính theo công thức so sánh hai tỷ lệ, với mức ý nghĩa α = {an} (hai phía) và lực mẫu "
-            f"{luc}. Giả định {chi_so} ở {nhom0} là {_pt(p0)}"
-            + (f" theo {_p0()}" if not cung_nguon and _p0() else "")
-            + f" và {ten_hq} kỳ vọng là {_so(hq)} (tương ứng {_pt(p1)} ở {nhom})"
-            + (f", dựa trên {_hq()}" if _hq() else "") + ". "
+            f"Cỡ mẫu được tính theo công thức so sánh hai tỷ lệ{_cong_thuc_hai_ty_le(n, c)}, với mức ý nghĩa α = {an} "
+            f"(hai phía) và lực mẫu {luc}. Giả định {chi_so} ở {nhom0} là {_pt(p0)}{nguon_nen}"
+            + f" và {ten_hq} kỳ vọng là {_so(hq)}, tương ứng {_pt(p1)} ở {nhom}"
+            + (f", {'cả hai số' if cung_nguon else 'tỷ số này'} dựa trên {_hq()}" if _hq() else "")
+            + (f" ({_boi_canh_nguon(_hq_mo_ta())})" if _hq() and _boi_canh_nguon(_hq_mo_ta()) else "") + ". "
             + _co_mau_tinh_duoc(n, c))
     elif loai == "NI_PROPORTION":
         # 17/11/2026 (phản biện máy): «tỷ lệ tỷ lệ …» khi tên kết cục đã mở đầu bằng «tỷ lệ»
@@ -1864,7 +1901,12 @@ def doan_co_mau(n: Nguon) -> List[str]:
     if bo and n_dc and khu:
         dong.append(f"Dự trù {_pt(bo)} khu vực thiếu số liệu, cỡ mẫu tối thiểu là {_n(n_dc)} khu vực.")
     elif bo and n_dc and not diem:
-        dong.append(f"Dự trù {_pt(bo)} mất theo dõi hoặc phiếu không dùng được, cỡ mẫu tối thiểu là {_n(n_dc)} người.")
+        # 30/12/2026: khảo sát một lần không có «mất theo dõi»; hồi cứu hồ sơ không có «phiếu»
+        tuyen = (getattr(n, "g2", None) or {}).get("recruitment_mode")
+        mat = ("phiếu không dùng được" if n.thiet_ke == "cross_sectional" else
+               "hồ sơ thiếu dữ liệu" if tuyen == "RETROSPECTIVE_SECONDARY_DATA" else
+               "mất theo dõi hoặc phiếu không dùng được")
+        dong.append(f"Dự trù {_pt(bo)} {mat}, cỡ mẫu tối thiểu là {_n(n_dc)} người.")
     if diem and chot and n_dc and int(chot) != int(n_dc):
         dong.append(f"Nhóm nghiên cứu chốt chuỗi {_n(chot)} điểm thời gian, không thấp hơn số điểm tối thiểu.")
     elif khu and chot and n_dc and int(chot) != int(n_dc):
@@ -1877,6 +1919,25 @@ def doan_co_mau(n: Nguon) -> List[str]:
     elif chot and not n_dc and n.thiet_ke != "prediction":
         dong.append(f"Cỡ mẫu được chốt là {_n(chot)} người.")
     return [" ".join(dong)]
+
+
+def _boi_canh_nguon(mo_ta: str) -> str:
+    """Bối cảnh của con số lấy từ bài báo («70% so với 48% sau 3 tháng»), bỏ phần suy ra và lời ghi của người tra."""
+    s = re.split(r"\s*(?:⇒|→|≈|để ước lượng|\((?:số liệu|đã đối chiếu))", str(mo_ta or ""), maxsplit=1)[0].strip(" .;,")
+    return _thuong(s) if re.search(r"\d", s) else ""
+
+
+def _cong_thuc_hai_ty_le(n: "Nguon", c: Dict[str, Any]) -> str:
+    """Công thức mà G3 đã dùng, để Hội đồng tính lại ra đúng số (30/12/2026: câu cũ không nói đã hiệu chỉnh liên tục,
+    tính lại ra 78 người mỗi nhóm thay vì 87). Nhóm không bằng nhau: nêu tên phương pháp thay công thức hai nhóm đều."""
+    hc = "hiệu chỉnh liên tục" in str(c.get("formula_used") or "")
+    if _hai_nhom_lech(n, c):
+        return (" có hiệu chỉnh liên tục" if hc else "") + " cho hai nhóm không bằng nhau (Fleiss, Tytun và Ury 1980)"
+    if not isinstance(c.get("n_per_group"), int):
+        return " có hiệu chỉnh liên tục" if hc else ""
+    ct = (": n = [Z(1−α/2) × √(2p̄(1 − p̄)) + Z(1−β) × √(p₁(1 − p₁) + p₂(1 − p₂))]² / (p₁ − p₂)² cho mỗi nhóm, "
+          "trong đó p̄ = (p₁ + p₂)/2")
+    return ct + ("; sau đó hiệu chỉnh liên tục theo Fleiss: n′ = n/4 × [1 + √(1 + 4/(n × |p₁ − p₂|))]²" if hc else "")
 
 
 def _hai_nhom_lech(n: "Nguon", c: Dict[str, Any]) -> Optional[Dict[str, Any]]:
@@ -2204,7 +2265,8 @@ def _kiem_tra_tu_dien(n: "Nguon") -> Tuple[List[str], str]:
     except Exception:  # noqa: BLE001 — chưa chốt quy trình dữ liệu: vẫn dựng được phần từ điển
         kiem = ""
     phan = ([f"miền giá trị hợp lệ của {gioi_han} biến"] if gioi_han else []) + (
-        [f"{bat_buoc} trường bắt buộc"] if bat_buoc else []) + ([f"logic nhánh của {nhanh} trường"] if nhanh else [])
+        [f"{bat_buoc} mục bắt buộc phải điền"] if bat_buoc else []) + (
+        [f"logic nhánh của {nhanh} trường"] if nhanh else [])
     return phan, kiem
 
 
@@ -2220,7 +2282,7 @@ def lam_sach_so_lieu(n: "Nguon") -> str:
     # 01/12/2026 (TN-TT-03): cam kết vết thay đổi = đúng điều kiện cổng G5 đang chặn (g5_quality_gate: thiếu nhật ký
     # truy vấn, truy vấn chưa đóng hoặc mã băm nhật ký không khớp ⇒ không khoá được dữ liệu) — không hứa thêm điều gì
     vet = ("mọi truy vấn được ghi vào nhật ký truy vấn kèm trạng thái xử lý; dữ liệu chỉ được khoá khi mọi truy vấn đã "
-           "đóng và mã băm của nhật ký được ghi trong báo cáo làm sạch và hồ sơ khoá dữ liệu")
+           "đóng, nhật ký được lưu cùng hồ sơ khoá dữ liệu và có mã kiểm tra để phát hiện mọi sửa đổi về sau")
     return "- Làm sạch số liệu: " + "; ".join(x for x in (cau, _thuong(kiem), vet) if x) + "."
 
 
@@ -2942,10 +3004,13 @@ def chuong_phuong_phap(n: Nguon) -> List[str]:
     tu_ld = re.findall(r"\w+", ly_do.lower())
     if ly_do and sum(t in tu_tk for t in tu_ld) < 0.6 * len(tu_ld):
         cau += f" {_cau(ly_do)}"
+    record = ""
+    if bao_cao.startswith("STROBE") and n.g2.get("recruitment_mode") == "RETROSPECTIVE_SECONDARY_DATA":
+        record = f" cùng phần mở rộng RECORD cho dữ liệu thu thập thường quy{n.chuan('RECORD')}"
     if de_cuong:
         cau += (f" Đề cương được xây dựng theo hướng dẫn {de_cuong}{n.chuan(de_cuong)}; kết quả sẽ được báo cáo theo "
-                f"{bao_cao}{n.chuan(bao_cao)}." if de_cuong != bao_cao else
-                f" Đề cương và báo cáo kết quả tuân theo hướng dẫn {bao_cao}{n.chuan(bao_cao)}.")
+                f"{bao_cao}{n.chuan(bao_cao)}{record}." if de_cuong != bao_cao else
+                f" Đề cương và báo cáo kết quả tuân theo hướng dẫn {bao_cao}{n.chuan(bao_cao)}{record}.")
     HH = _hh()
     hon_hop = bool(HH.khoi(n.meta))
     if hon_hop:
@@ -3114,11 +3179,26 @@ def chuong_phuong_phap(n: Nguon) -> List[str]:
     tg = tg if re.match(r"(?:tại|trong|sau|vào|lúc|khi|ở)\b", tg) else f"tại {tg}"  # không «tại trong 3 tháng»
     dong.append(f"- {nhan_kc}: {ten_kc}" + (f", xác định bằng {_thuong(do_kc)}" if do_kc else "")
                 + (f", đánh giá {tg}" if tg_kc else "") + ".")
-    phu = _danh_sach(n.g1.get("secondary_outcomes")) or [lam_sach((x or {}).get("name")) for x in
-                                                          (n.s("outcomes", "secondary") or []) if isinstance(x, dict)]
-    phu = [lam_sach(n.td.thay(str(x))) for x in phu]
-    if phu:
-        dong.append("- Kết cục phụ: " + "; ".join(_thuong(x) for x in phu if x) + ".")
+    # 30/12/2026: kết cục PI khai không phân tích từng in chung với kết cục phụ, thành lời hứa với Hội đồng. Tra lý do
+    # theo tên THÔ, vì làm sạch bỏ PMID và tên biến khỏi tên
+    import khung_de_tai as KD  # noqa: PLC0415
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    tho = n.g1.get("secondary_outcomes")
+    tho = [v for v in tho if _co(v)] if isinstance(tho, (list, tuple)) else KD.danh_sach(tho)
+    tho = tho or [(x or {}).get("name") for x in (n.s("outcomes", "secondary") or []) if isinstance(x, dict)]
+    bo = MT.khong_phan_tich(n.meta)
+    ten = {str(x): lam_sach(n.td.thay(lam_sach(x))) for x in tho if x}
+    lam = [v for x, v in ten.items() if v and MT.bo_dau(x).strip() not in bo]
+    thoi = [(v or x, bo[MT.bo_dau(x).strip()]) for x, v in ten.items() if MT.bo_dau(x).strip() in bo]
+    if lam:
+        dong.append("- Kết cục phụ: " + "; ".join(_thuong(x) for x in lam) + ".")
+    if thoi:
+        # 30/12/2026: đề cương là kế hoạch, phiếu chưa thu ⇒ nói «không đưa vào kế hoạch», không kể như việc đã rồi
+        dong.append(("- Kết cục phụ nêu lúc thiết kế nhưng không đưa vào kế hoạch phân tích, kèm lý do: " if lam else
+                     "- Kết cục phụ: đề tài chỉ lập kế hoạch phân tích kết cục chính. Kết cục phụ nêu lúc thiết kế và "
+                     "lý do không đưa vào kế hoạch phân tích: ")
+                    + "; ".join(f"{_thuong(x)} ({_thuong(lam_sach(ly_do))})" for x, ly_do in thoi) + ".")
     # 21/11/2026 (STROBE 7): cắt ngang có mục tiêu phân tích ⇒ nêu biến độc lập (phơi nhiễm/yếu tố khảo sát) của ma trận
     # mục tiêu – biến; thiết kế có nhóm so sánh đã có mục phơi nhiễm riêng.
     if tk == "cross_sectional":
@@ -3236,7 +3316,7 @@ def phan_tich(n: Nguon) -> List[str]:
         return [f"- Phương pháp phân tích chính: {_cau(pp) or CHAM}"]
     pb = lam_sach(n.s("analysis", "sap_version"))
     dong.append(f"Kế hoạch phân tích thống kê{f' (phiên bản {pb})' if re.fullmatch(r'[0-9.]+', pb) else ''} được khoá "
-                "trước khi thu thập số liệu; tóm tắt các phân tích trình bày ở Phụ lục A.")
+                "trước khi mở dữ liệu để phân tích; tóm tắt các phân tích trình bày ở Phụ lục A.")
     dong.append("")
     ten_sap = tieu_de_sap(n.sap_text)
     for so, ten in _TEN_MUC_SAP.items():
@@ -3411,6 +3491,20 @@ def _muc_an_toan(muc: Dict[int, List[Tuple[str, str]]]) -> List[str]:
     return ra
 
 
+def _bao_cao_an_toan(n: Nguon) -> List[str]:
+    """Mốc báo cáo biến cố nghiêm trọng và biểu mẫu ghi nhận, chép từ kế hoạch an toàn G2 (30/12/2026). SPIRIT 2025 mục
+    tổn hại đòi cách thu thập và báo cáo; hồ sơ có kế hoạch riêng mà đề cương không nói thì Hội đồng không thấy. Chưa có
+    kế hoạch hoặc mục còn ô trống ⇒ không in (không bịa)."""
+    import doi_chieu_ho_so_g2 as DHS  # noqa: PLC0415
+
+    ra = []
+    for so, nhan in ((2, "Báo cáo an toàn"), (5, "Biểu mẫu ghi nhận biến cố bất lợi")):
+        v = DHS.muc_an_toan_g2(n.out, n.study, so)
+        if v:
+            ra.append(f"- {nhan}: {_cau(lam_sach(n.td.thay(v)))}")
+    return ra
+
+
 def dao_duc(n: Nguon) -> List[str]:
     td = n.td
     dong = ["Nghiên cứu tuân thủ Tuyên bố Helsinki và các quy định hiện hành của Việt Nam về đạo đức trong nghiên "
@@ -3437,14 +3531,14 @@ def dao_duc(n: Nguon) -> List[str]:
                                                   "người tham gia được giải thích đầy đủ và ký phiếu đồng ý trước khi "
                                                   "tham gia (Phụ lục B)."))
         if nguon_do_chinh(n):
-            dong.append(f"- Thông tin thu thập về người tham gia (đúng như mô tả trong bản thông tin cho người tham "
-                        f"gia): {nguon_do_chinh(n)}.")
+            dong.append(f"- Thông tin thu thập về người tham gia: {nguon_do_chinh(n)}.")
     for nhan, x in (("Bảo mật thông tin", n.s("ethics", "privacy")),
                     ("An toàn người tham gia", n.s("ethics", "safety") or n.meta.get("safety_plan")),
                     ("Đăng ký nghiên cứu", n.s("registration_dissemination", "plan"))):
         if _co(x):
             dong.append(f"- {nhan}: {_thuong(td.thay(str(x)))}.")
-    dong += _muc_an_toan(muc_sap(n.sap_text)) + _dong_gioi(n, "dao_duc", "Vấn đề riêng theo giới tính")
+    dong += _muc_an_toan(muc_sap(n.sap_text)) + _bao_cao_an_toan(n) + _dong_gioi(
+        n, "dao_duc", "Vấn đề riêng theo giới tính")
     # 22/11/2026 (hội đồng đề tài, F35): câu cũ in cứng «nhóm nghiên cứu cam kết không có xung đột lợi ích» cho MỌI
     # đề tài — tức khai thay người ký, trái hồ sơ khi chủ nhiệm là bác sĩ của đơn vị được đánh giá. Nay đọc xung đột
     # theo hồ sơ + biện pháp quản lý từ study_meta (tools/xung_dot_loi_ich.py, cùng nguồn với hồ sơ G2).
@@ -3547,7 +3641,8 @@ def _tien_do(chuoi: str) -> List[str]:
     s = lam_sach(chuoi)
     phan = re.findall(r"([^;:]+?)\s+(\d+)\s*tháng", s.split(":", 1)[-1])
     if len(phan) < 2:
-        return [f"- Tiến độ: {_cau(s) or CHAM}"]
+        # sơ đồ các bước («Sàng lọc → ngẫu nhiên hoá → …») không phải tiến độ ⇒ để trống cho chủ nhiệm lập lịch
+        return [f"- Tiến độ: {_cau(s) if re.search(r'[0-9]', s) and '→' not in chuoi else CHAM}"]
     dong = ["| Giai đoạn | Thời gian | Tháng thực hiện |", "|---|---|---|"]
     bat_dau = 1
     for ten, so in phan:
@@ -3622,6 +3717,9 @@ CAM_KET_CONG_BO = ("Công bố kết quả: mọi kết cục đã định trư�
                    " đủ, bất kể kết quả có ủng hộ giả thuyết hay không, kể cả kết quả âm tính hoặc không có"
                    " ý nghĩa thống kê; mọi khác biệt so với kế hoạch đã khoá được nêu rõ và giải thích"
                    " (Tuyên bố Helsinki 2024, đoạn 36).")
+_VE_GIA_THUYET = ("bất kể kết quả có ủng hộ giả thuyết hay không, kể cả kết quả âm tính hoặc không có"
+                  " ý nghĩa thống kê")
+_VE_MO_TA = "bất kể kết quả cao hay thấp hơn dự kiến, kể cả kết quả không thuận lợi hoặc chưa kết luận được"
 CAM_KET_CONG_BO_DINH_TINH = ("Công bố kết quả: mọi phát hiện được báo cáo đầy đủ, bất kể kết quả có phù hợp"
                              " với giả định ban đầu hay không, kể cả các chủ đề trái chiều; mọi thay đổi so"
                              " với đề cương được nêu rõ và giải thích (Tuyên bố Helsinki 2024, đoạn 36).")
@@ -3652,7 +3750,11 @@ def cam_ket_cong_bo_moi_ket_qua(n: Nguon, da_co: Sequence[str]) -> List[str]:
 
     if _CONG_BO_MOI_KET_QUA_RE.search("\n".join(da_co)):
         return []
-    return [f"- {CAM_KET_CONG_BO_DINH_TINH if n.thiet_ke == 'qualitative' else CAM_KET_CONG_BO}"]
+    if n.thiet_ke == "qualitative":
+        return [f"- {CAM_KET_CONG_BO_DINH_TINH}"]
+    # đề tài chỉ mô tả không có giả thuyết hay kiểm định để nói «ủng hộ giả thuyết», «không có ý nghĩa thống kê»
+    mo_ta = n.thiet_ke == "cross_sectional" and str(n.g3.get("hypothesis_type") or "").startswith("descriptive")
+    return [f"- {CAM_KET_CONG_BO.replace(_VE_GIA_THUYET, _VE_MO_TA) if mo_ta else CAM_KET_CONG_BO}"]
 
 
 #: Vai trò biến (`ma_tran_muc_tieu_bien.VAI_TRO`) ⇒ (tên vai, cách phân tích) ở Phụ lục A. 24/12/2026: chỉ nửa số vai có
@@ -3814,10 +3916,20 @@ def _cau_phuong_phap_hoc(n: Nguon) -> List[str]:
     # liệu nào đỡ việc gì, và không có khối trích dẫn độn.
     muc = []
     for p in getattr(n, "pp_con_lai", ()) or ():
-        k = n.td.so(p)
         ten = lam_sach(str((n.td.md.get(p) or {}).get("title") or "")).rstrip(".")
+        # tài liệu tự nói dành cho loại nghiên cứu khác (SAP của thử nghiệm, sai lệch của nghiên cứu quan sát) thì bỏ
+        ghi = ""
+        tk = getattr(n, "thiet_ke", "")
+        if tk and tk != "rct" and re.search(r"statistical analysis plan", ten, re.I) and re.search(
+                r"clinical trial", ten, re.I):
+            ghi = " (viết cho thử nghiệm; đề tài áp dụng các mục không riêng cho thử nghiệm)"
+        elif (re.search(r"observational|non-?randomi", ten, re.I) if tk == "rct" else
+                tk in ("cohort", "case_control", "cross_sectional", "diagnostic", "prediction", "qualitative")
+                and not ma_bien_the(n) and re.search(r"clinical trial|randomi[sz]ed", ten, re.I)):
+            continue
+        k = n.td.so(p)
         if k:
-            muc.append(f"“{ten}” [{k}]" if ten else f"tài liệu [{k}]")
+            muc.append(f"“{ten}” [{k}]{ghi}" if ten else f"tài liệu [{k}]")
     if not muc:
         return []
     # 17/11/2026 (phản biện máy vòng 3, 3/16 đề tài): danh sách gồm cả CHUẨN BÁO CÁO (SPIRIT 2025, CONSORT) — câu cũ
@@ -4073,6 +4185,8 @@ def sinh(out_dir: Path, study: str, ghi: bool = False, khuon: Optional[bool] = N
     import kiem_de_cuong_nop_hoi_dong as KDN  # noqa: PLC0415
 
     kq["loi"] = KDN.kiem(out_dir, study)
+    # 30/12/2026: K23 chỉ nhắc (không vào `loi`): nói phần tổng quan còn thiếu gì và ai soạn
+    kq["canh_bao"] = KDN.canh_bao_k23(out_dir, study)
     kq["ma"] = 0 if not kq["loi"] else 1
     return kq
 
@@ -4099,6 +4213,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             print(f"  • khuôn hướng dẫn chung BVQY175: {d}")
         for d in kq.get("loi") or []:
             print(f"  ✗ {d}")
+        for d in kq.get("canh_bao") or []:
+            print(f"  ⚠ {d}")
         if kq.get("ghi") and not kq.get("loi"):
             print("  ✓ K1–K7 đạt")
     return int(kq.get("ma", 1))

@@ -383,7 +383,9 @@ def _consort_n1(md, bien_the):
 def test_consort_22a_25_theo_don_vi_cent_chi_khi_khai_n_of_1():
     """CENT 2015 thay «for each group» bằng «for series» (13a.2) và mục 15 không có nhóm ⇒ 22a/25 chấm theo cả loạt; RCT
     song song (không khai biến thể) vẫn đòi «theo từng nhóm»; câu chung «mọi người tham gia» không làm 25 đạt giả."""
-    assert _consort_n1(_MD_N1, "n_of_1") == {"22a": ("dat", []), "25": ("dat", [])}
+    assert _consort_n1(_MD_N1, "n_of_1") == {  # bảng nền của đồ gá chỉ có nhân khẩu ⇒ mục 25 mới đạt một phần
+        "22a": ("dat", []), "25": ("canh_bao", ["mới báo cáo một phần: bảng đặc điểm nền mới có biến nhân khẩu, "
+                                                "chưa có đặc điểm lâm sàng nào"])}
     assert _consort_n1(_MD_N1, None) == {"22a": ("thieu", ["theo từng nhóm"]), "25": ("thieu", ["theo nhóm"])}
     md = _MD_N1.replace("được ghi danh vào loạt thử nghiệm N-of-1 và ", "").replace(
         "người tham gia loạt thử nghiệm N-of-1*", "mọi người tham gia*")

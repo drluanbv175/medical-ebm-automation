@@ -892,6 +892,44 @@
     "dct:kiem_chung": "mỗi biến đề cương có trong từ điển nhập liệu"
    }
   },
+  "do_tong_quan_de_cuong.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "tong-quan-y-van",
+   "cong": ["G1"],
+   "viec": "đo phần đặt vấn đề và tổng quan của đề cương còn thiếu gì (K23), chỉ nhắc, không viết thay",
+   "nguoi_dung_phu": ["dieu-phoi-nghien-cuu"],
+   "nguoi_kiem": ["binh-duyet"],
+   "chot_kiem": ["tests/test_de_cuong_cham_doc_lap_20261230.py", "tools/kiem_de_cuong_nop_hoi_dong.py"],
+   "nguyen_tac": {
+    "tong:bang_chung": "nêu bài trong nước và bằng chứng trái chiều đã có ở G0 mà tổng quan chưa nhắc",
+    "nt:trung_thuc": "phần chưa đủ được ghi là chưa đủ, không ghi như đã xong"
+   }
+  },
+  "doi_chieu_ho_so_g2.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-g2",
+   "cong": ["G2", "G3", "G4"],
+   "viec": "đối chiếu điều đã trình hội đồng ở G2 (định nghĩa tổn hại, số phê duyệt, ngày bắt đầu, mốc theo dõi) với SAP, phiếu, bản thảo; câu chữ lệch chỉ nhắc xem lại, ô nào không đọc được thì nói chưa so được",
+   "nguoi_dung_phu": ["dao-duc-dang-ky"],
+   "nguoi_kiem": ["binh-duyet"],
+   "chot_kiem": ["tests/test_doi_chieu_ho_so_g2_g9_20261230.py", "tools/nhat_quan_xuyen_cong.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "không đọc được thì ghi chưa so được, không ghi là khớp",
+    "nt:dao_duc": "việc đã làm phải đúng điều hội đồng đạo đức đã duyệt"
+   }
+  },
+  "khop_khai_bao_g9.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-g9",
+   "cong": ["G9"],
+   "viec": "so lời khai dùng AI, chia sẻ dữ liệu và ô tích Phần 8 giữa phiếu G9, phụ lục liêm chính, G7, G8, bản thảo; ô so với ô thì giữ cổng, câu chữ thì chỉ nhắc đọc lại trước khi ký",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": ["binh-duyet"],
+   "chot_kiem": ["tests/test_doi_chieu_ho_so_g2_g9_20261230.py", "tools/g9_quality_gate.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "nêu chỗ hai lời khai trái nhau kèm nguyên câu; người ký tự quyết câu nào đúng"
+   }
+  },
   "doi_chieu_nguon_g0.py": {
    "pham_vi": "nghien_cuu",
    "chu": "dieu-phoi-g0",
@@ -1283,6 +1321,21 @@
   "generate_cerebrovascular_dashboard_20260723.py": {
    "pham_vi": "ngoai_pham_vi",
    "ly_do": "dashboard chứng cứ lâm sàng (mạch não) một lần"
+  },
+  "kiem_them_g6.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "đếm người theo dõi chưa tới mốc của kết cục kèm tỷ suất theo người–năm, và kiểm dạng tuyến tính của biến liên tục trong mô hình log hoặc logit",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_phan_tich_cham_doc_lap_20261230.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "người chưa theo dõi tới mốc là chưa biết kết cục, không tính số người cần điều trị từ hiệu số nguy cơ khi số này đáng kể",
+    "nt:khach_quan": "mô hình thêm luôn mang nhãn ngoài kế hoạch, mô hình chính của SAP giữ nguyên",
+    "nt:trung_thuc": "biến không kiểm được thì ghi lý do, không coi là đạt"
+   }
   },
   "gia_dinh_mo_hinh.py": {
    "pham_vi": "nghien_cuu",
@@ -4049,6 +4102,45 @@
     "nt:ton_trong": "KHÔNG PII: chỉ xin trường không gắn cờ định danh; còn trường định danh ⇒ dừng, không ghi tệp",
     "nt:trung_thuc": "chưa chạy với máy chủ thật — ghi rõ ở giới hạn",
     "nt:kiem_soat_cl": "lỗi 4xx dừng ngay, không thử lại; token không bao giờ in"
+   }
+  },
+  "vong_tap_chi.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "nop-bai-phan-hoi",
+   "cong": ["*"],
+   "viec": "vòng tạp chí khép kín tám khâu: tính khâu hiện tại từ sổ sự kiện do người báo, soát tệp trả lời phản biện (đủ nhận xét, câu hứa sửa có thật trong bài), từ chối thì về khâu chọn đích, bài học tự hiện ở đúng cổng của đề tài sau; số đo cho bàn tạp chí",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_vong_tap_chi_20261230.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "không ghi việc chưa xảy ra: máy và agent không được đứng tên người báo; sổ hỏng thì nói hỏng",
+    "nt:tai_lap": "mỗi lần nộp chụp đúng bài đã gửi kèm vân tay để so bản sửa"
+   }
+  },
+  "lo_trinh_cong_bo.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "nop-bai-phan-hoi",
+   "cong": ["*"],
+   "viec": "lộ trình công bố quốc tế (tư vấn, chỉ đọc): đề tài tự khai đích Q1 hoặc Q2 thì hỏi từ G0 điểm mới, tạp chí đích và hạng còn mới, yếu tố gây nhiễu, chia sẻ dữ liệu, văn bản đơn vị, đăng ký, người thống kê; chuỗi G0–G10 tự in phần nhắc, đề tài khai \"KHONG\" thì thôi",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_lo_trinh_cong_bo_20261229.py"],
+   "nguyen_tac": {
+    "tong:dat_chuan": "mục chưa đo không tính đạt; hạng tạp chí quá hạn thì chưa đạt",
+    "nt:trung_thuc": "chỉ đọc, không ký, không khoá; nói rõ đạt chỉ là đã khai đủ, không hứa bài được nhận"
+   }
+  },
+  "the_le_tap_chi_quoc_te.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "nop-bai-phan-hoi",
+   "cong": ["*"],
+   "viec": "yêu cầu của từng tạp chí quốc tế có câu trích của trang chính thức, và phép đo bản thảo tiếng Anh theo yêu cầu đó (chỉ đọc)",
+   "nguoi_dung_phu": ["hieu-dinh-song-ngu"],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_the_le_tap_chi_quoc_te_20261229.py"],
+   "nguyen_tac": {
+    "tong:dat_chuan": "tạp chí chưa đọc được thể lệ là chưa đo, không bao giờ đạt",
+    "nt:trung_thuc": "mỗi số kèm câu trích ở trang chính thức; mục trang không nêu thì ghi là không nêu"
    }
   },
   "diem_san_sang_cong_bo.py": {

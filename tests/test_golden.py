@@ -96,6 +96,21 @@ def _dataframe_from_seeded_spec(spec: dict[str, Any]):
     raise ValueError(f"Unsupported golden data kind: {kind}")
 
 
+def _tach_day_du(x):
+    """30/12/2026: G6 ghi thêm `day_du` (số chưa làm tròn) cạnh mỗi số đã làm tròn. Hợp đồng golden là các khoá cũ nên
+    tách khối này ra, sau khi kiểm từng số trong đó làm tròn lại đúng bằng khoá cùng tên."""
+    if isinstance(x, list):
+        return [_tach_day_du(v) for v in x]
+    if not isinstance(x, dict):
+        return x
+    for k, v in (x.get("day_du") or {}).items():
+        cap = zip(v, x[k], strict=True) if isinstance(v, list) else [(v, x[k])]
+        for dau, tron in cap:
+            le = len(str(tron).partition(".")[2])
+            assert abs(dau - tron) <= 0.5 * 10 ** -max(le, 3) + 1e-9, (k, dau, tron)
+    return {k: _tach_day_du(v) for k, v in x.items() if k != "day_du"}
+
+
 @pytest.mark.parametrize("fixture_path", FIXTURE_FILES, ids=_fixture_id)
 def test_golden_case_output_matches_expected(fixture_path):
     """Regression: output THẬT của code hôm nay có khớp expected_output đã ghi trong fixture không.
@@ -141,6 +156,7 @@ def test_golden_case_output_matches_expected(fixture_path):
             fixture["input"]["covariates"],
             outcome_type=fixture["input"]["outcome_type"],
         )
+        actual = _tach_day_du(actual)
         assert actual == expected, (
             f"{fixture['golden_id']}: multivariate_model() lệch golden output.\n"
             f"Actual: {actual}\nExpected: {expected}"
@@ -156,6 +172,7 @@ def test_golden_case_output_matches_expected(fixture_path):
             fixture["input"]["group_col"],
             fixture["input"]["covariates"],
         )
+        actual = _tach_day_du(actual)
         assert actual == expected, (
             f"{fixture['golden_id']}: survival_model() lệch golden output.\n"
             f"Actual: {actual}\nExpected: {expected}"
