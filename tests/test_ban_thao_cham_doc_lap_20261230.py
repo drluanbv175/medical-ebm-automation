@@ -331,6 +331,6 @@ def test_ket_cuc_phu_bang_1_co_trung_vi(tmp_path):
     _ghi(tmp_path / G7.TEP_SAP_KET_QUA_G6, {"ket_cuc_phu_bang1": [
         {"bien": "so_thuoc", "trung_vi": {"Toàn bộ": "3.00 [2.00–3.00]"}}, {"bien": "loai_thuoc"}]})
     ra = G7.ket_cuc_phu_bang1_g7(tmp_path)
-    assert len(ra) == 2 and "trung vị [khoảng tứ phân vị] 3,00 [2,00–3,00]" in ra[0] and "Bảng 1" in ra[1]
+    assert len(ra) == 2 and "trung vị 3,00 (khoảng tứ phân vị 2,00–3,00)" in ra[0] and "Bảng 1" in ra[1]
     _ghi(tmp_path / G7.TEP_SAP_KET_QUA_G6, {"phan_tich": []})
     assert G7.ket_cuc_phu_bang1_g7(tmp_path) == []

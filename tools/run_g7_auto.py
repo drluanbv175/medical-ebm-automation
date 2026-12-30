@@ -10888,11 +10888,11 @@ def ket_cuc_phu_bang1_g7(out_dir: Path) -> list:
     for x in _doc_json_g7(Path(out_dir) / TEP_SAP_KET_QUA_G6).get("ket_cuc_phu_bang1") or []:
         if not isinstance(x, dict) or not x.get("bien"):
             continue
-        tv = {str(k): str(v) for k, v in (x.get("trung_vi") or {}).items() if re.fullmatch(
-            r"-?[\d.]+ \[-?[\d.]+–-?[\d.]+\]", str(v))} if isinstance(x.get("trung_vi"), dict) else {}
-        so = "; ".join(v if k == "Toàn bộ" else f"nhóm `{k}`: {v}" for k, v in tv.items())
-        ra.append(f"`{_mot_dong(x['bien'])}`: " + (f"trung vị [khoảng tứ phân vị] {so}; phân bố ở Bảng 1 {NHAN_DOI_CHIEU_G6}  "
-                                                   if so else "kết quả ở Bảng 1  "))
+        tv = x["trung_vi"] if isinstance(x.get("trung_vi"), dict) else {}
+        so = "; ".join(("" if k == "Toàn bộ" else f"nhóm `{k}`: ") + f"trung vị {m[1]} (khoảng tứ phân vị {m[2]})"
+                       for k, v in tv.items() if (m := re.fullmatch(r"(-?[\d.]+) \[(-?[\d.]+–-?[\d.]+)\]", str(v))))
+        ra.append(f"`{_mot_dong(x['bien'])}`: " + (f"{so}; phân bố ở Bảng 1 {NHAN_DOI_CHIEU_G6}  " if so else
+                                                   "kết quả ở Bảng 1  "))
     return hien_so_g6(ra)
 
 
