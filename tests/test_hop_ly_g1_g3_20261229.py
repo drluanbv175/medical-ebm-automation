@@ -452,7 +452,7 @@ def test_chot_lai_sau_moc_thi_khong_con_mien_tru(tmp_path, monkeypatch):
 def test_moc_luat_rieng_quyet_mien_tru(tmp_path, monkeypatch):
     import gate_contract as GC
 
-    (tmp_path / "approval_ledger.json").write_text("[]", encoding="utf-8")
+    (tmp_path / "approval_ledger.json").write_text("[]", encoding="utf-8", newline="\n")
     monkeypatch.setattr(GC, "_latest_authoritative_record",
                         lambda so, g, s, r: {"decision": "APPROVED", "timestamp_utc": "2026-12-20T00:00:00Z"}
                         if g == "G2" else None)
