@@ -19,9 +19,9 @@
   },
   {
    "ma": "VTC-03",
-   "chot": "[vòng tạp chí] elif moc and n < moc and loai != \"sua_so\":",
+   "chot": "[vòng tạp chí] sự kiện phải theo thứ tự ngày",
    "tep": "tools/vong_tap_chi.py",
-   "cu": "elif moc and n < moc and loai != \"sua_so\":",
+   "cu": "elif moc and n < moc and loai not in VIEC_CUA_SO:",
    "moi": "elif False:",
    "test": "tests/test_vong_tap_chi_20261230.py"
   },
@@ -461,8 +461,8 @@
    "ma": "VTC-58",
    "chot": "[vòng tạp chí] thư mời nộp lại thì tạp chí đó còn dùng được",
    "tep": "tools/vong_tap_chi.py",
-   "cu": "for t, kq in cuoi.items() if kq not in (\"tu_choi_moi_nop_lai\", \"thu_hoi\") for y",
-   "moi": "for t, kq in cuoi.items() for y",
+   "cu": "for g, kq in cuoi.items() if kq not in (\"tu_choi_moi_nop_lai\", \"thu_hoi\") for t",
+   "moi": "for g, kq in cuoi.items() for t",
    "test": "tests/test_vong_tap_chi_20261230.py"
   },
   {
@@ -597,16 +597,16 @@
    "ma": "VTC-75",
    "chot": "[vòng tạp chí] tên mới không được là một tạp chí khác",
    "tep": "tools/vong_tap_chi.py",
-   "cu": "and _ten_goc(_chu(x.get(\"tap_chi\"))) != _ten_goc(dang):\n        loi.append(f\"«",
-   "moi": "and False:\n        loi.append(f\"«",
+   "cu": "    if LT.tim_tap_chi(LT.doc_json(LT.DANH_MUC).get(\"tap_chi\"), ten) or g in",
+   "moi": "    if g in",
    "test": "tests/test_vong_tap_chi_20261230.py"
   },
   {
    "ma": "VTC-76",
    "chot": "[vòng tạp chí] lập lại sổ thì dấu lần nộp cũ vẫn chặn nơi khác",
    "tep": "tools/vong_tap_chi.py",
-   "cu": "        if con and all(map(_noi_cua_dau, d[\"dau_cu\"])) and",
-   "moi": "        if False and",
+   "cu": "        if con and _slug(_chu(x.get(\"tap_chi\"))) not in {_noi_cua_dau(t) for t in con}:",
+   "moi": "        if False:",
    "test": "tests/test_vong_tap_chi_20261230.py"
   },
   {
@@ -629,16 +629,112 @@
    "ma": "VTC-79",
    "chot": "[vòng tạp chí] câu phủ định không bị báo oan",
    "tep": "tools/vong_tap_chi.py",
-   "cu": "        if m and not _PHU_DINH.search(cau):",
-   "moi": "        if m:",
+   "cu": "            if not _PHU_DINH.search(cau[:m.start()]) and",
+   "moi": "            if",
    "test": "tests/test_vong_tap_chi_20261230.py"
   },
   {
    "ma": "VTC-80",
    "chot": "[vòng tạp chí] nơi đã chọn không thể là tên mới",
    "tep": "tools/vong_tap_chi.py",
-   "cu": "(*_da_dung(cu), *_noi_da_chon(out))",
-   "moi": "_da_dung(cu)",
+   "cu": " or g in {_ten_goc(t) for t in _noi_da_chon(out)}:",
+   "moi": ":",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-81",
+   "chot": "[vòng tạp chí] mỗi lần nộp ghi lại chỉ bù một dấu",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "            bu[_noi_cua_dau(t)] -= 1\n",
+   "moi": "            pass\n",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-82",
+   "chot": "[vòng tạp chí] dấu đã xét riêng thì hết chặn",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "for t in (str(y) for y in d.get(\"dau_cu\") or [] if y not in xet):",
+   "moi": "for t in (str(y) for y in d.get(\"dau_cu\") or []):",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-83",
+   "chot": "[vòng tạp chí] huỷ dòng xét thì dấu lại chờ xét",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": " and x.get(\"loai\") == \"xet_dau\" and not x.get(\"_da_huy\")}",
+   "moi": " and x.get(\"loai\") == \"xet_dau\"}",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-84",
+   "chot": "[vòng tạp chí] không xét được dấu không có thật",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "    if loai == \"xet_dau\" and x.get(\"dau\") not in _dau_con_lai(d, cu):",
+   "moi": "    if False:",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-85",
+   "chot": "[vòng tạp chí] dấu mới không đè lên dấu cũ",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "    so_dau = max([len(tho), *(int(t.split(\"_\")[0]) for t in _dau_nop(out))]) + 1",
+   "moi": "    so_dau = len(tho) + 1",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-86",
+   "chot": "[vòng tạp chí] sửa tên mới cũng qua chốt đổi tên",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "    if loai == \"doi_ten\" or dich_sua.get(\"loai\") == \"doi_ten\" and x.get(\"o\") == \"tap_chi\":",
+   "moi": "    if loai == \"doi_ten\":",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-87",
+   "chot": "[vòng tạp chí] tên mới gần giống nơi khác thì hỏi lại",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "    gan = _ten_gan_giong(out, ten)\n    return",
+   "moi": "    gan = \"\"\n    return",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-88",
+   "chot": "[vòng tạp chí] tạp chí đổi tên vẫn là một nơi",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "                bi_danh[_ten_goc(ten_moi[-1])] = goc(dang)\n",
+   "moi": "                pass\n",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-89",
+   "chot": "[vòng tạp chí] tên tạp chí chữ lạ vẫn có dấu",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "    return t if 0 < len(t) <= 60 and not la else f\"",
+   "moi": "    return t if True else f\"",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-90",
+   "chot": "[vòng tạp chí] đuôi tệp lạ vẫn đọc được dấu",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "    duoi = tep.suffix.lower() if re.fullmatch(r\"\\.\\w{1,8}\", tep.suffix) else \".tep\"",
+   "moi": "    duoi = tep.suffix",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-91",
+   "chot": "[vòng tạp chí] bản chụp chưa đổi tên được thì không báo sổ giữ nguyên",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "            with contextlib.suppress(OSError):\n                os.replace(giu,",
+   "moi": "            if True:\n                os.replace(giu,",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-92",
+   "chot": "[vòng tạp chí] từ phủ định đứng xa không che câu đổi kết cục",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "{0,3}\\s*$\"",
+   "moi": "{0,99}\\s*$\"",
    "test": "tests/test_vong_tap_chi_20261230.py"
   }
  ]
