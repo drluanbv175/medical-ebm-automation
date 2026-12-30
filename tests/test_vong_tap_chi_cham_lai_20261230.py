@@ -789,7 +789,7 @@ def test_sua_so_go_thieu_mot_o_thi_khong_bao_huy_dong_nao(out: Path, sai: dict) 
 
 def test_ghi_bu_thu_bi_sot_thi_may_chi_loi(out: Path) -> None:
     chay(out, NOP, NHAN)
-    assert "huỷ các dòng sau ngày đó từ dưới lên" in " ".join(VT.ghi(MA, out, SUA, NAY))
+    assert "huỷ các dòng từ ngày đó trở đi, từ dưới lên" in " ".join(VT.ghi(MA, out, SUA, NAY))
     chay(out, {**SUA_SO, "so_thu_tu": 2, "o": "huy"}, SUA, {"loai": "nop_lai", "ngay": "2027-04-01", **GOC.BC}, NHAN)
     assert VT.doc_so(out, MA, NAY)[1] == "nhan"
 
@@ -811,7 +811,9 @@ def test_ghi_lai_lan_nop_da_huy_thi_giu_dung_ban_da_gui(out: Path, tmp_path: Pat
     assert VT.ghi(MA, out, NOP, NAY, tep_da_nop=khac) == []
     y = VT._doc_ca(out, MA)["su_kien"][-1]
     assert (out / y["ban_chup"]).read_text(encoding="utf-8") == "bản tôi đã gửi thật\n"
-    chay(out, {**SUA_SO, "so_thu_tu": 7, "o": "huy"}, {**NOP, "ngay": "2027-01-20"})
+    chay(out, {**SUA_SO, "so_thu_tu": 7, "o": "huy"})
+    assert "có thể là bài còn ở tạp chí khác" in VT.ghi(MA, out, {**NOP, "ngay": "2027-01-20"}, NAY)[0]
+    chay(out, *({**SUA_SO, "so_thu_tu": i, "o": "xac_nhan"} for i in (2, 5, 7)), {**NOP, "ngay": "2027-01-20"})
     assert (out / VT._doc_ca(out, MA)["su_kien"][-1]["ban_chup"]).read_text(encoding="utf-8") == MOI
 
 

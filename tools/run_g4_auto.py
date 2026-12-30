@@ -28,6 +28,7 @@ sys.path.insert(0, str(TOOLS))
 import bien_the_thiet_ke as BT  # noqa: E402  (biến thể thiết kế ngoài 8 mã — §18, 01/12/2026)
 import cong_song as CS  # noqa: E402  (chấm sống G3 trước khi sinh SAP — G4-04)
 import dau_may_sinh as DMS  # noqa: E402  (dấu SHA-256 bản máy sinh — K6, 14/11/2026)
+import doi_chieu_ho_so_g2 as DHS  # noqa: E402  (định nghĩa tổn hại đã trình Hội đồng — 30/12/2026)
 import g4_khung_gamble as G19  # noqa: E402  (§19 mục Gamble 2017/Hiemstra 2019 chưa có chỗ — 08/12/2026)
 import g4_quality_gate as G4Q  # noqa: E402  (khung §12 dùng chung với bộ chấm — G4-06)
 import gate_contract as GC  # noqa: E402  (hợp đồng DỪNG dùng chung)
@@ -1567,6 +1568,9 @@ def _dien_khung(sap: str, khung, design_code, hypothesis_type: str = "superiorit
         thay["- **Tiêu chí ngừng/đổi can thiệp cho MỘT người tham gia:** [CẦN — vd đổi liều khi có tác "
              "dụng phụ, tiêu chí rút khỏi nghiên cứu — khác quy tắc dừng CẢ nghiên cứu ở §13]  "] = (
             f"- **Tiêu chí ngừng/đổi can thiệp cho MỘT người tham gia:** {khung['ngung_mot_nguoi']}{nhan}  ")
+    if khung.get("dinh_nghia_ton_hai_g2"):
+        thay["- **Định nghĩa tổn hại (harms):** [CẦN — thang phân độ biến cố bất lợi dùng, vd CTCAE]  "] = (
+            f"- **Định nghĩa tổn hại (harms):** {khung['dinh_nghia_ton_hai_g2']} *(theo mục 1 kế hoạch an toàn G2)*  ")
     # quần thể phân tích CHÍNH suy từ chiến lược biến cố xen ngang của estimand G1 (treatment-policy ⇒ ITT); 15/12/2026
     # (giả lập thí điểm): biến thể đã khai câu quần thể riêng thì điền cả khi estimand dùng chiến lược khác — trước đó ô
     # [CẦN] hỏi lại điều G1 đã chốt
@@ -1719,6 +1723,8 @@ def _khung_sap(out, meta):
         # 23/11/2026: danh sách G1 ĐÃ CHỐT nguyên dạng (định tính quyết câu hỏi/chủ đề phụ theo G1, không lùi về G0)
         "ket_cuc_phu_g1": g1.get("secondary_outcomes") if isinstance(g1.get("secondary_outcomes"), list) else None,
         "ngung_mot_nguoi": g1.get("stopping_rescue_rules"),
+        # 30/12/2026: định nghĩa tổn hại Hội đồng đã nhận ở kế hoạch an toàn G2 ⇒ SAP chép nguyên, không hỏi lại
+        "dinh_nghia_ton_hai_g2": DHS.dinh_nghia_an_toan_g2(Path(out), Path(out).name),
         "quan_the_phan_tich_bien_the": _quan_the_phan_tich_bien_the(meta),
         "cau_itt": BT.cau_itt(meta),
         "itt_tu_estimand": bool(re.search(r"treatment[\s-]*policy", str(

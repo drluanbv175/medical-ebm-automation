@@ -31,6 +31,7 @@ import bien_the_thiet_ke as BTTK
 import cong_song as CS
 import gate_contract as GC
 import hien_chuong_dmc as DMC
+import ma_tran_muc_tieu_bien as MT
 import pii_van_ban as PII
 import pipeline_freshness as PF
 import placeholder_contract as PC
@@ -892,7 +893,7 @@ def who_trds_values(
         17: n_target,
         18: "Not yet recruiting",
         19: primary_outcome_value,
-        20: secondary_outcomes or None,
+        20: MT.ket_cuc_phu_dang_ky(secondary_outcomes, meta) or None,
         21: {"status": "Not approved", "approval_date": None, "committee_ref": None},
         22: None,
         23: {

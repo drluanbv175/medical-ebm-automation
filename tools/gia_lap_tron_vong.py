@@ -2999,7 +2999,7 @@ class TronVong:
                                               "evidence_ref": "GIA-LAP-ACCESS"},
                     "backup_restore_test": {"completed": True, "tested_at": nay, "restore_verified": True,
                                             "checksum_verified": True, "evidence_ref": "GIA-LAP-BACKUP"},
-                    "retention_plan": {"confirmed": True, "retention_rule": "2 năm sau khi kết thúc nghiên cứu"},
+                    "retention_plan": {"confirmed": True, "retention_rule": "5 năm sau khi kết thúc nghiên cứu"},
                     "protocol_deviations": {"reconciled": True, "open_count": 0, "log_ref": "GIA-LAP-DEV"},
                     "audit_trail_review": {"completed": True, "reviewed_at": nay, "evidence_ref": "GIA-LAP-AUDIT"},
                     "source_data_verification": {"method": "Nhập kép độc lập 100% phiếu (Excel + SPSS) + đối chiếu "
@@ -5608,7 +5608,8 @@ Kết luận tổng thể: {ket_luan}
                                                        "phân tích hay quyết định công bố"),
                             "sponsor_no_publication_restriction_confirmed": True}
         d["ai_disclosure"] = {"ai_used": True, "tools": ["Bộ giả lập trọn vòng của hệ EBM"],
-                              "purposes": ["soạn nháp và kiểm dây chuyền; tác giả đọc lại, đối chiếu số liệu"],
+                              "purposes": ["tìm kiếm y văn; viết và chạy mã phân tích số liệu; soạn nháp và "
+                                           "kiểm dây chuyền; tác giả đọc lại, đối chiếu số liệu"],
                               "human_verification_confirmed": True, "sensitive_or_confidential_data_uploaded": False,
                               "ai_not_author_confirmed": True, "manuscript_statement_final": True,
                               "cover_letter_statement_final": True, "confirmed_at": nay}

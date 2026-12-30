@@ -3114,11 +3114,25 @@ def chuong_phuong_phap(n: Nguon) -> List[str]:
     tg = tg if re.match(r"(?:tại|trong|sau|vào|lúc|khi|ở)\b", tg) else f"tại {tg}"  # không «tại trong 3 tháng»
     dong.append(f"- {nhan_kc}: {ten_kc}" + (f", xác định bằng {_thuong(do_kc)}" if do_kc else "")
                 + (f", đánh giá {tg}" if tg_kc else "") + ".")
-    phu = _danh_sach(n.g1.get("secondary_outcomes")) or [lam_sach((x or {}).get("name")) for x in
-                                                          (n.s("outcomes", "secondary") or []) if isinstance(x, dict)]
-    phu = [lam_sach(n.td.thay(str(x))) for x in phu]
-    if phu:
-        dong.append("- Kết cục phụ: " + "; ".join(_thuong(x) for x in phu if x) + ".")
+    # 30/12/2026: kết cục PI khai không phân tích từng in chung với kết cục phụ, thành lời hứa với Hội đồng. Tra lý do
+    # theo tên THÔ, vì làm sạch bỏ PMID và tên biến khỏi tên
+    import khung_de_tai as KD  # noqa: PLC0415
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    tho = n.g1.get("secondary_outcomes")
+    tho = [v for v in tho if _co(v)] if isinstance(tho, (list, tuple)) else KD.danh_sach(tho)
+    tho = tho or [(x or {}).get("name") for x in (n.s("outcomes", "secondary") or []) if isinstance(x, dict)]
+    bo = MT.khong_phan_tich(n.meta)
+    ten = {str(x): lam_sach(n.td.thay(lam_sach(x))) for x in tho if x}
+    lam = [v for x, v in ten.items() if v and MT.bo_dau(x).strip() not in bo]
+    thoi = [(v or x, bo[MT.bo_dau(x).strip()]) for x, v in ten.items() if MT.bo_dau(x).strip() in bo]
+    if lam:
+        dong.append("- Kết cục phụ: " + "; ".join(_thuong(x) for x in lam) + ".")
+    if thoi:
+        dong.append(("- Kết cục phụ bỏ khỏi phân tích của đề tài này, kèm lý do: " if lam else
+                     "- Kết cục phụ: đề tài chỉ phân tích kết cục chính. Kết cục phụ nêu lúc thiết kế và lý do bỏ khỏi "
+                     "phân tích: ")
+                    + "; ".join(f"{_thuong(x)} ({_thuong(lam_sach(ly_do))})" for x, ly_do in thoi) + ".")
     # 21/11/2026 (STROBE 7): cắt ngang có mục tiêu phân tích ⇒ nêu biến độc lập (phơi nhiễm/yếu tố khảo sát) của ma trận
     # mục tiêu – biến; thiết kế có nhóm so sánh đã có mục phơi nhiễm riêng.
     if tk == "cross_sectional":

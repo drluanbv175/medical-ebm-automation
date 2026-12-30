@@ -131,7 +131,9 @@ def _de_tai_g9_that(tmp_path: Path, monkeypatch, thiet_ke: str = "cohort",
     readiness = _complete_readiness(study, 2)
     readiness["venue_due_diligence"]["target_journal"] = TAP_CHI
     readiness["ai_disclosure"].update({"ai_used": True, "tools": ["Claude (Anthropic)"],
-                                       "purposes": ["hỗ trợ soạn khung bản thảo"]})  # khớp gate_params.G8 (G8-08)
+                                       "purposes": ["tìm kiếm y văn", "phân tích số liệu",
+                                                    "hỗ trợ soạn khung bản thảo"]})  # khớp gate_params.G8 (G8-08)
+    readiness["data_availability"]["decision"] = "CONTROLLED_ACCESS"  # khớp tuyên bố ở G7: chia sẻ theo yêu cầu hợp lý
     if thiet_ke == "rct":
         readiness["data_availability"].update({
             "clinical_trial": True, "what_data": "Dữ liệu cá nhân đã khử định danh của kết cục chính.",

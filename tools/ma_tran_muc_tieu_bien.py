@@ -338,6 +338,46 @@ def doi_chieu_ket_cuc_phu(dong: Sequence[Mapping[str, str]], meta: Mapping[str, 
     return ra
 
 
+def khong_phan_tich(meta: Mapping[str, Any]) -> Dict[str, str]:
+    """{tên kết cục phụ đã bỏ dấu: lý do} mà PI khai ở G3 là đề tài này không phân tích (30/12/2026). MỘT chỗ cho đề
+    cương nộp, gói đạo đức G2 và bản đăng ký: trước đây cả ba vẫn hứa kết cục ấy như mọi kết cục phụ khác."""
+    return {bo_dau(x.get("ket_cuc")).strip(): str(x["ly_do_khong_phan_tich"]).strip().rstrip(".")
+            for x in _gp(meta, "G3").get(KHOA_KHAI_KET_CUC_PHU) or []
+            if isinstance(x, Mapping) and not _trong(x.get("ly_do_khong_phan_tich"))}
+
+
+KHONG_CO_KET_CUC_PHU = "Không có: đề tài không phân tích kết cục phụ nào"
+
+
+def ket_cuc_phu_bo(meta: Mapping[str, Any]) -> List[Tuple[str, str]]:
+    """[(tên như G1 ghi, lý do)] của kết cục phụ PI khai không phân tích."""
+    import khung_de_tai as KD  # noqa: PLC0415 — import lười, tránh vòng import
+
+    bo = khong_phan_tich(meta)
+    return [(t, bo[bo_dau(t).strip()]) for t in KD.danh_sach(_gp(meta, "G1").get("secondary_outcomes"))
+            if bo_dau(t).strip() in bo]
+
+
+def ket_cuc_phu_dang_ky(ten_phu: Any, meta: Mapping[str, Any]) -> List[Any]:
+    """Kết cục phụ cho BẢN ĐĂNG KÝ. Chưa đăng ký thì bỏ mục PI khai không phân tích (mục 20 của WHO TRDS ghi điều sẽ
+    đo), bỏ hết thì nói rõ là không có chứ không để trống. Đã có mã đăng ký thì giữ tên kèm lý do: bản đã công khai chỉ
+    được sửa bằng lần cập nhật có ghi vết."""
+    import khung_de_tai as KD  # noqa: PLC0415 — import lười, tránh vòng import
+
+    ds = list(ten_phu) if isinstance(ten_phu, (list, tuple)) else KD.danh_sach(ten_phu)
+    bo = khong_phan_tich(meta)
+    if not any(bo_dau(t).strip() in bo for t in ds):
+        return ds
+    if not _trong(_gp(meta, "G2").get("registration_id")):
+        return [f"{t} (bỏ khỏi phân tích, lý do: {bo[k]})" if (k := bo_dau(t).strip()) in bo else t for t in ds]
+    return [t for t in ds if bo_dau(t).strip() not in bo] or [KHONG_CO_KET_CUC_PHU]
+
+
+#: lý do dựa trên kết quả: bỏ kết cục đã định vì «không có ý nghĩa» là báo cáo chọn lọc
+_LY_DO_THEO_KET_QUA = re.compile(r"\bp\s*[=<>≤≥]\s*[01]?[.,]\d|ý nghĩa thống kê|không (?:thấy|có) (?:sự )?khác biệt|"
+                                 r"kết quả (?:âm tính|không như|trái)", re.I)
+
+
 def _mt15(dong: Sequence[Mapping[str, str]], meta: Mapping[str, Any], thiet_ke: str) -> List[Dict[str, str]]:
     """MT-15 (23/12/2026): kết cục phụ G1 không có biến ở bộ biến số ⇒ dữ liệu không được thu, tới G6 không còn gì để
     phân tích (đo 60 kịch bản giả lập: 48 kịch bản hứa kết cục phụ mà không cổng nào hỏi biến). LỖI khi đếm thấy thiếu
@@ -345,6 +385,11 @@ def _mt15(dong: Sequence[Mapping[str, str]], meta: Mapping[str, Any], thiet_ke: 
     if thiet_ke == "qualitative":
         return []
     dc = doi_chieu_ket_cuc_phu(dong, meta)
+    chon_loc = [f"«{x['ten'][:60]}»" for x in dc if x["ly_do"] and _LY_DO_THEO_KET_QUA.search(x["ly_do"])]
+    if chon_loc:
+        return [_van_de("MT-15", "loi", f"bỏ kết cục phụ {', '.join(chon_loc)} với lý do dựa trên kết quả: kết cục đã "
+                                        "định trước thì phải phân tích và báo cáo dù kết quả ra sao; lý do hợp lệ là "
+                                        "không thu được, không đo được, hoặc đã trình sửa đổi trước khi xem số liệu")]
     la = [f"«{x['ten'][:60]}» khai biến {', '.join(x['la'])}" for x in dc if x["la"]]
     if la:
         return [_van_de("MT-15", "loi", f"gate_params.G3.{KHOA_KHAI_KET_CUC_PHU}: ma trận không có biến đã khai — "
@@ -685,6 +730,7 @@ def kiem(out_dir: Path, study: str, *, meta: Optional[Mapping[str, Any]] = None,
                                               f"{TEP_PHAI_SINH}"))
 
     vd += _mt15(dong, meta, thiet_ke)  # MT-15 — kết cục phụ G1 nào cũng có biến hoặc lý do không phân tích
+    vd += _mt17(bo_bien, phai_sinh, meta)  # MT-17 — mốc đo hứa ở lịch theo dõi G1 đều có biến
 
     # MT-09 — biến dùng ở SAP được SAP nhắc (cảnh báo: SAP có thể gọi bằng nhãn)
     sap = _van_ban_sap(out_dir, study)
@@ -891,6 +937,21 @@ def _mt16(dong: Sequence[Mapping[str, str]]) -> List[Dict[str, str]]:
     du = [r for r in dong if r.get("vai_tro") != DTT.VAI_TRO
           or not (_trong(r.get("khai_niem")) or _trong(r.get("bien")))]
     return [_van_de("MT-16", "loi", x) for x in DTT.loi_lac(du)]
+
+
+def _mt17(bo_bien: Optional[Mapping[str, Mapping[str, str]]], phai_sinh: Mapping[str, Mapping[str, str]],
+          meta: Mapping[str, Any]) -> List[Dict[str, str]]:
+    """MT-17 (30/12/2026): lịch theo dõi G1 hứa một mốc đo mà bộ biến không có biến nào mang mốc đó. MT-14 chỉ hỏi kết
+    cục chính của biến thể đo lặp; đề tài khác hứa bốn mốc, phiếu có ba mà không cổng nào báo. Chỉ CẢNH BÁO vì so bằng
+    tên và nhãn biến."""
+    import doi_chieu_ho_so_g2 as DHS  # noqa: PLC0415
+
+    ds = [(ten, str(r.get("Field Label") or "")) for ten, r in (bo_bien or {}).items()]
+    ds += [(ten, str(r.get("nhan") or "")) for ten, r in phai_sinh.items()]
+    thieu = DHS.moc_thieu_bien(_gp(meta, "G1").get("follow_up_schedule"), ds)
+    return [_van_de("MT-17", "canh_bao", f"lịch theo dõi G1 hứa đo ở {', '.join(thieu)} mà bộ biến không có biến nào "
+                                         "mang mốc đó trong tên hoặc nhãn: thêm biến, sửa lịch, hoặc ghi mốc vào "
+                                         "nhãn biến nếu phiếu đã có")] if thieu else []
 
 
 def _ket(trang_thai: str, vd: List[Dict[str, str]], dong: Sequence[Mapping[str, str]],

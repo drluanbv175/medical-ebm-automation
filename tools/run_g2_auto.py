@@ -973,6 +973,9 @@ def _khoi_prospero(meta: Optional[dict]) -> str:
     # 17/11/2026: tiêu đề tiếng Anh khai MỘT lần ở G2 (title_en, hoặc icf_en.title) — không hỏi lại ở từng tài liệu
     g2 = gp.get("G2") if isinstance(gp.get("G2"), dict) else {}
     ten_en = next((str(x).strip() for x in (g2.get("title_en"), (g2.get("icf_en") or {}).get("title")) if co(x)), "")
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415 — kết cục phụ PI khai không phân tích thì không đăng ký
+
+    phu = MT.ket_cuc_phu_dang_ky(g1.get("secondary_outcomes"), meta or {})
     return f"""
 ---
 
@@ -994,7 +997,7 @@ Population: {ds(g1.get("population") or g0.get("population"), "[CẦN — PICO P
 Intervention/Exposure: {ds(g1.get("intervention_or_exposure") or g0.get("intervention"), "[CẦN — PICO I/E]")}
 Comparator: {ds(g1.get("comparator") or g0.get("comparison"), "[CẦN — PICO C]")}
 Outcomes: Primary — {ds(po.get("name") or g0.get("primary_outcome"), "[CẦN — PICO O]")} | Secondary — \
-{ds(g1.get("secondary_outcomes"), "[CẦN]")}
+{ds(phu, "[CẦN]")}
 Risk of bias: {rob}
 Reporting standard: PRISMA 2020
 Start date: {bat_dau.strip() if co(bat_dau) else "[CẦN]"}
@@ -1853,6 +1856,12 @@ Chữ ký chủ nhiệm: [CẦN KÝ]   |   Ngày: ___/___/{year}
     # design type/primary purpose riêng của tệp này (lệch bảng của bản JSON: cohort «Observational» ≠ «Epidemiology»;
     # «Blinded» in cứng cho mọi RCT) đã bị bỏ — các mục khoa học 9/12/13/14/15/19/20 của khối .md dựng từ CHÍNH giá trị
     # của bản JSON (g2_quality_gate.who_trds_values + render_who_trds_khoa_hoc). Lịch sử bảng cũ: git log tệp này.
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    _bo = MT.ket_cuc_phu_bo(meta or {})
+    _phu_bo = ("  Kết cục phụ PI khai không phân tích: " + "; ".join(f"«{t}» (lý do: {ld})" for t, ld in _bo)
+               + ".\n  Đã được Hội đồng Đạo đức duyệt thì trình sửa đổi; đã đăng ký công khai thì nêu ở lần cập nhật, "
+                 "đều kèm ngày và lý do.\n" if _bo else "")
     _trds = G2Q.render_who_trds_khoa_hoc(G2Q.who_trds_values(
         topic=topic, design_code=design_code, design_primary=design_primary,
         n_target=n_adjusted or None, meta=meta))
@@ -2473,7 +2482,7 @@ GHI CHÚ CHUYỂN ĐỔI:
   tiêu chí nhận/loại cùng nằm trong mục 14 và kết cục chính/phụ là mục 19/20.
   Trường 16, 18 và 21 ghi tình trạng LÚC SOẠN, trước khi Hội đồng duyệt. Duyệt rồi
   thì lấy theo phụ lục phê duyệt và cập nhật ngay trên trang đăng ký trước khi tuyển.
-═══════════════════════════════════════════════════════════════
+{_phu_bo}═══════════════════════════════════════════════════════════════
 "DRAFT — Điền trường còn [CẦN] trước khi gửi đăng ký."
 ```
 {prospero_section}

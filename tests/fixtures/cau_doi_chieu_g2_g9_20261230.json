@@ -1,0 +1,5243 @@
+{
+ "HD01": [
+  [
+   "Mọi biến cố bất lợi trong 30 ngày sau liều cuối. Phân độ theo CTCAE 5.0",
+   "Biến cố bất lợi là mọi biến cố xảy ra trong 30 ngày sau liều cuối; báo cáo riêng biến cố nghiêm trọng",
+   false
+  ],
+  [
+   "Mọi biến cố bất lợi trong 30 ngày sau liều cuối. Phân độ theo CTCAE 5.0",
+   "Mọi biến cố bất lợi trong 30 ngày sau liều cuối, phân tích riêng nhóm biến cố nặng (độ 3 trở lên)",
+   false
+  ],
+  [
+   "Mọi biến cố bất lợi trong 30 ngày sau liều cuối. Phân độ theo CTCAE 5.0",
+   "Mọi biến cố bất lợi trong 30 ngày sau liều cuối, có và không liên quan tới thuốc, phân độ CTCAE 5.0",
+   false
+  ],
+  [
+   "Mọi biến cố bất lợi trong 30 ngày sau liều cuối. Phân độ theo CTCAE 5.0",
+   "Số người có ít nhất một biến cố bất lợi bất kỳ trong 30 ngày sau liều cuối; số biến cố nghiêm trọng trình bày riêng",
+   false
+  ],
+  [
+   "Mọi biến cố bất lợi trong 30 ngày sau liều cuối. Phân độ theo CTCAE 5.0",
+   "Tất cả biến cố bất lợi tới 30 ngày sau liều cuối, xếp theo mức nhẹ, vừa, nặng",
+   false
+  ],
+  [
+   "Mọi biến cố bất lợi trong 30 ngày sau liều cuối. Phân độ theo CTCAE 5.0",
+   "Biến cố bất lợi (mọi mức độ) theo CTCAE 5.0 trong 30 ngày; SAE là biến cố gây tử vong hoặc phải nhập viện",
+   false
+  ],
+  [
+   "Mọi biến cố bất lợi trong 30 ngày sau liều cuối. Phân độ theo CTCAE 5.0",
+   "Mọi biến cố bất lợi trong 4 tuần và 2 ngày sau liều cuối theo CTCAE 5.0",
+   false
+  ],
+  [
+   "Mọi biến cố bất lợi trong 30 ngày sau liều cuối. Phân độ theo CTCAE 5.0",
+   "Mọi biến cố bất lợi trong 720 giờ sau liều cuối",
+   false
+  ],
+  [
+   "Ghi nhận tất cả biến cố bất lợi từ khi ký phiếu đồng ý đến lần khám cuối (tuần 24). Phân độ theo CTCAE 5.0",
+   "Tất cả biến cố bất lợi từ khi ký phiếu đồng ý tới tuần 24, CTCAE 5.0",
+   false
+  ],
+  [
+   "Ghi nhận tất cả biến cố bất lợi từ khi ký phiếu đồng ý đến lần khám cuối (tuần 24). Phân độ theo CTCAE 5.0",
+   "Mọi biến cố bất lợi trong 6 tháng theo dõi, mã hoá MedDRA, phân độ CTCAE 5.0",
+   false
+  ],
+  [
+   "Ghi nhận tất cả biến cố bất lợi từ khi ký phiếu đồng ý đến lần khám cuối (tuần 24). Phân độ theo CTCAE 5.0",
+   "Mọi biến cố từ lúc ký đồng ý tới tuần 24; biến cố nghiêm trọng báo Hội đồng trong 24 giờ",
+   false
+  ],
+  [
+   "Biến cố bất lợi là mọi diễn biến y khoa không mong muốn xảy ra ở người tham gia từ liều đầu tới 30 ngày sau liều cuối, dù có liên quan tới thuốc nghiên cứu hay không. Biến cố nghiêm trọng (SAE) là biến cố gây tử vong, đe doạ tính mạng, phải nhập viện hoặc kéo dài nằm viện. Phân độ theo CTCAE 5.0.",
+   "Mọi biến cố y khoa không mong muốn từ liều đầu tới 30 ngày sau liều cuối, bất kể liên quan tới thuốc, CTCAE 5.0",
+   false
+  ],
+  [
+   "Biến cố bất lợi là mọi diễn biến y khoa không mong muốn xảy ra ở người tham gia từ liều đầu tới 30 ngày sau liều cuối, dù có liên quan tới thuốc nghiên cứu hay không. Biến cố nghiêm trọng (SAE) là biến cố gây tử vong, đe doạ tính mạng, phải nhập viện hoặc kéo dài nằm viện. Phân độ theo CTCAE 5.0.",
+   "Biến cố bất lợi bất kỳ từ liều đầu tới 30 ngày sau liều cuối; mức độ liên quan đánh giá theo WHO-UMC; người nặng cân nhất nhóm được theo dõi như nhau",
+   false
+  ],
+  [
+   "Mọi biến cố bất lợi trong 30 ngày sau liều cuối. Phân độ theo CTCAE 5.0",
+   "Mọi biến cố bất lợi trong 30 ngày sau liều cuối; phân tích trên người dùng ít nhất một liều; chỉ số chính là tỷ lệ người có biến cố",
+   false
+  ],
+  [
+   "Mọi biến cố bất lợi trong 30 ngày sau liều cuối. Phân độ theo CTCAE 5.0",
+   "Mọi biến cố bất lợi trong 30 ngày sau liều cuối, không chỉ biến cố liên quan tới thuốc",
+   false
+  ],
+  [
+   "Mọi biến cố bất lợi trong 30 ngày sau liều cuối. Phân độ theo CTCAE 5.0",
+   "Biến cố bất lợi độ 3 trở lên trong 30 ngày sau liều cuối",
+   true
+  ],
+  [
+   "Mọi biến cố bất lợi trong 30 ngày sau liều cuối. Phân độ theo CTCAE 5.0",
+   "Biến cố bất lợi được đánh giá là do thuốc trong 30 ngày sau liều cuối",
+   true
+  ],
+  [
+   "Mọi biến cố bất lợi trong 30 ngày sau liều cuối. Phân độ theo CTCAE 5.0",
+   "Phản ứng có hại của thuốc (ADR) trong 30 ngày sau liều cuối",
+   true
+  ],
+  [
+   "Mọi biến cố bất lợi trong 30 ngày sau liều cuối. Phân độ theo CTCAE 5.0",
+   "Biến cố bất lợi trong thời gian dùng thuốc, theo CTCAE 5.0",
+   true
+  ],
+  [
+   "Mọi biến cố bất lợi trong 30 ngày sau liều cuối. Phân độ theo CTCAE 5.0",
+   "Biến cố bất lợi khiến người bệnh phải ngừng thuốc trong 30 ngày",
+   true
+  ],
+  [
+   "Mọi biến cố bất lợi trong 30 ngày sau liều cuối. Phân độ theo CTCAE 5.0",
+   "Biến cố bất lợi trong hai tuần sau liều cuối theo CTCAE 5.0",
+   true
+  ],
+  [
+   "Mọi biến cố bất lợi trong 30 ngày sau liều cuối. Phân độ theo CTCAE 5.0",
+   "Biến cố bất lợi trong 7 ngày sau liều cuối",
+   true
+  ],
+  [
+   "Mọi biến cố bất lợi trong 30 ngày sau liều cuối. Phân độ theo CTCAE 5.0",
+   "SAE trong 30 ngày sau liều cuối",
+   true
+  ],
+  [
+   "Mọi biến cố bất lợi trong 30 ngày sau liều cuối. Phân độ theo CTCAE 5.0",
+   "Hạ đường huyết và nhiễm toan ceton trong 30 ngày sau liều cuối",
+   true
+  ],
+  [
+   "Biến cố bất lợi là mọi diễn biến y khoa không mong muốn xảy ra ở người tham gia từ liều đầu tới 30 ngày sau liều cuối, dù có liên quan tới thuốc nghiên cứu hay không. Biến cố nghiêm trọng (SAE) là biến cố gây tử vong, đe doạ tính mạng, phải nhập viện hoặc kéo dài nằm viện. Phân độ theo CTCAE 5.0.",
+   "Chỉ phân tích biến cố liên quan tới thuốc nghiên cứu, từ liều đầu tới 30 ngày sau liều cuối",
+   true
+  ],
+  [
+   "Biến cố bất lợi là mọi diễn biến y khoa không mong muốn xảy ra ở người tham gia từ liều đầu tới 30 ngày sau liều cuối, dù có liên quan tới thuốc nghiên cứu hay không. Biến cố nghiêm trọng (SAE) là biến cố gây tử vong, đe doạ tính mạng, phải nhập viện hoặc kéo dài nằm viện. Phân độ theo CTCAE 5.0.",
+   "Biến cố bất lợi nghiêm trọng từ liều đầu tới 30 ngày sau liều cuối",
+   true
+  ],
+  [
+   "Biến cố bất lợi là mọi diễn biến y khoa không mong muốn xảy ra ở người tham gia từ liều đầu tới 30 ngày sau liều cuối, dù có liên quan tới thuốc nghiên cứu hay không. Biến cố nghiêm trọng (SAE) là biến cố gây tử vong, đe doạ tính mạng, phải nhập viện hoặc kéo dài nằm viện. Phân độ theo CTCAE 5.0.",
+   "Biến cố bất lợi có liên quan tới thuốc nghiên cứu, từ liều đầu tới 30 ngày sau liều cuối, CTCAE 5.0",
+   true
+  ],
+  [
+   "Biến cố bất lợi là mọi diễn biến y khoa không mong muốn xảy ra ở người tham gia từ liều đầu tới 30 ngày sau liều cuối, dù có liên quan tới thuốc nghiên cứu hay không. Biến cố nghiêm trọng (SAE) là biến cố gây tử vong, đe doạ tính mạng, phải nhập viện hoặc kéo dài nằm viện. Phân độ theo CTCAE 5.0.",
+   "Mọi biến cố từ liều đầu tới 14 ngày sau liều cuối",
+   true
+  ],
+  [
+   "Ghi nhận tất cả biến cố bất lợi từ khi ký phiếu đồng ý đến lần khám cuối (tuần 24). Phân độ theo CTCAE 5.0",
+   "Mọi biến cố bất lợi từ liều đầu tiên tới tuần 12",
+   true
+  ],
+  [
+   "Ghi nhận tất cả biến cố bất lợi từ khi ký phiếu đồng ý đến lần khám cuối (tuần 24). Phân độ theo CTCAE 5.0",
+   "Biến cố bất lợi ở mức trung bình trở lên tới tuần 24",
+   true
+  ],
+  [
+   "Biến cố bất lợi (AE) là mọi diễn biến y khoa không mong muốn xảy ra ở người tham gia từ khi ký phiếu đồng ý đến 28 ngày sau liều cuối, dù có liên quan hay không liên quan với can thiệp.",
+   "Biến cố bất lợi là mọi diễn biến y khoa không mong muốn từ khi ký đồng ý tới 28 ngày sau liều cuối, bất kể quan hệ nhân quả.",
+   0
+  ],
+  [
+   "Biến cố bất lợi (AE) là mọi diễn biến y khoa không mong muốn xảy ra ở người tham gia từ khi ký phiếu đồng ý đến 28 ngày sau liều cuối, dù có liên quan hay không liên quan với can thiệp.",
+   "Phân tích an toàn dùng biến cố bất lợi xuất hiện trong điều trị (TEAE), định nghĩa là biến cố khởi phát hoặc nặng lên từ liều đầu tới 28 ngày sau liều cuối.",
+   0
+  ],
+  [
+   "Biến cố bất lợi (AE) là mọi diễn biến y khoa không mong muốn xảy ra ở người tham gia từ khi ký phiếu đồng ý đến 28 ngày sau liều cuối, dù có liên quan hay không liên quan với can thiệp.",
+   "Mọi AE được mã hoá theo MedDRA 27.0; biến cố nghiêm trọng (SAE) được trình bày thành bảng riêng.",
+   0
+  ],
+  [
+   "Biến cố bất lợi (AE) là mọi diễn biến y khoa không mong muốn xảy ra ở người tham gia từ khi ký phiếu đồng ý đến 28 ngày sau liều cuối, dù có liên quan hay không liên quan với can thiệp.",
+   "All adverse events reported from consent to 28 days after last dose are summarised by system organ class; serious adverse events are listed separately.",
+   0
+  ],
+  [
+   "Tổn hại gồm hạ đường huyết (đường huyết < 3,9 mmol/L), nhiễm toan ceton và nhiễm nấm sinh dục.",
+   "Tổn hại: hạ đường huyết < 70 mg/dL, nhiễm toan ceton, nhiễm nấm sinh dục.",
+   0
+  ],
+  [
+   "Biến cố xuất huyết theo BARC 2–5 trong 12 tháng sau can thiệp mạch vành.",
+   "Xuất huyết BARC type 2, 3 hoặc 5 tính tới tháng thứ 12.",
+   0
+  ],
+  [
+   "Theo dõi mọi biến cố trong 30 ngày sau phẫu thuật, phân độ Clavien-Dindo I–V.",
+   "Biến chứng trong 30 ngày hậu phẫu, phân độ Clavien-Dindo; báo cáo riêng độ III trở lên.",
+   0
+  ],
+  [
+   "Chỉ ghi nhận biến cố bất lợi nghiêm trọng (SAE) vì thuốc đã lưu hành nhiều năm.",
+   "Chỉ phân tích biến cố bất lợi nghiêm trọng (SAE).",
+   0
+  ],
+  [
+   "Biến cố bất lợi theo CTCAE v5.0, mọi mức độ, từ lúc dùng thuốc đến 90 ngày sau liều cuối (thuốc ức chế điểm kiểm soát miễn dịch).",
+   "AE mọi độ theo CTCAE 5.0 trong 90 ngày sau liều cuối; bảng chính liệt kê độ ≥ 3 và bảng phụ lục liệt kê mọi độ.",
+   0
+  ],
+  [
+   "Tổn hại tâm lý khi trả lời câu hỏi nhạy cảm: khó chịu, lo lắng, muốn ngừng phỏng vấn.",
+   "Đếm số người ngừng phỏng vấn và lý do ngừng, gồm cả khó chịu hay lo lắng.",
+   0
+  ],
+  [
+   "Biến cố bất lợi: tụt huyết áp, ngất, tăng kali máu > 5,5 mmol/L, suy thận cấp; theo dõi 6 tháng.",
+   "Biến cố bất lợi là tụt huyết áp, ngất, tăng kali máu trên 5,5 mmol/L và tổn thương thận cấp trong 24 tuần.",
+   0
+  ],
+  [
+   "Nguy cơ của lấy máu tĩnh mạch: đau, bầm tím, ngất. Ghi mọi trường hợp.",
+   "Tóm tắt số ca đau, bầm tím, ngất sau lấy máu bằng tần số và tỷ lệ.",
+   0
+  ],
+  [
+   "Mọi biến cố bất lợi, cả nhẹ lẫn nặng, xảy ra trong thời gian nghiên cứu.",
+   "Mọi biến cố bất lợi trong thời gian nghiên cứu. Không chỉ SAE mà cả biến cố nhẹ đều được đưa vào bảng.",
+   0
+  ],
+  [
+   "Biến cố bất lợi trong vòng 4 tuần sau tiêm vắc-xin; SAE theo dõi tới 6 tháng.",
+   "Phản ứng tại chỗ và toàn thân trong 7 ngày đầu, mọi AE trong 28 ngày, SAE trong 6 tháng sau tiêm.",
+   0
+  ],
+  [
+   "AE là mọi biến cố không mong muốn từ khi phân nhóm tới tuần 12.",
+   "Quần thể an toàn gồm mọi người đã dùng ít nhất một liều; AE từ khi phân nhóm tới tuần 12 được đếm theo người và theo số lượt.",
+   0
+  ],
+  [
+   "Tử vong do mọi nguyên nhân, nhồi máu cơ tim, đột quỵ và xuất huyết nặng tới 30 ngày sau ngừng thuốc.",
+   "Tử vong mọi nguyên nhân, nhồi máu cơ tim, đột quỵ, xuất huyết nặng tính tới 1 tháng sau ngừng thuốc.",
+   0
+  ],
+  [
+   "Thu thập biến cố bất lợi từ lúc ký đồng ý tới hết 30 ngày sau liều cuối.",
+   "Biến cố khởi phát trước liều đầu được liệt kê riêng và không tính vào tỷ lệ; các biến cố còn lại được tính tới 30 ngày sau liều cuối.",
+   0
+  ],
+  [
+   "Biến cố bất lợi do thiết bị: loét tì đè, kích ứng da, hỏng thiết bị, theo ISO 14155.",
+   "Biến cố bất lợi liên quan và không liên quan thiết bị theo ISO 14155, gồm loét tì đè, kích ứng da, hỏng thiết bị.",
+   0
+  ],
+  [
+   "Tổn hại: ngã, chóng mặt, buồn ngủ ban ngày ở người từ 65 tuổi dùng thuốc ngủ.",
+   "Tổn hại định trước gồm ngã, chóng mặt và buồn ngủ ban ngày; tổn hại khác do người bệnh tự kể được ghi ở mục «khác».",
+   0
+  ],
+  [
+   "Mọi biến cố bất lợi trong 12 tuần điều trị và 4 tuần sau ngừng thuốc.",
+   "Mọi biến cố bất lợi trong 16 tuần kể từ liều đầu (12 tuần điều trị cộng 4 tuần sau ngừng).",
+   0
+  ],
+  [
+   "Biến cố bất lợi nghiêm trọng là biến cố gây tử vong, đe doạ tính mạng, phải nhập viện hoặc kéo dài nằm viện, để lại tàn tật hoặc dị tật bẩm sinh. Ghi cả biến cố không nghiêm trọng.",
+   "AE và SAE theo ICH E2A. Chỉ biến cố nghiêm trọng mới được viết tường thuật từng ca; mọi AE đều vào bảng tóm tắt.",
+   0
+  ],
+  [
+   "Mọi AE bất kể quan hệ nhân quả tới 14 ngày sau liều cuối.",
+   "Any untoward medical occurrence after first dose up to 14 days post last dose, regardless of causality. Drug-related AEs will additionally be tabulated.",
+   0
+  ],
+  [
+   "Biến cố bất lợi (AE) là mọi diễn biến y khoa không mong muốn xảy ra ở người tham gia từ khi ký phiếu đồng ý đến 28 ngày sau liều cuối, dù có liên quan hay không liên quan với can thiệp.",
+   "Chỉ phân tích biến cố bất lợi nghiêm trọng (SAE).",
+   1
+  ],
+  [
+   "Biến cố bất lợi (AE) là mọi diễn biến y khoa không mong muốn xảy ra ở người tham gia từ khi ký phiếu đồng ý đến 28 ngày sau liều cuối, dù có liên quan hay không liên quan với can thiệp.",
+   "Biến cố bất lợi được tính từ liều đầu tới 7 ngày sau liều cuối.",
+   1
+  ],
+  [
+   "Biến cố bất lợi (AE) là mọi diễn biến y khoa không mong muốn xảy ra ở người tham gia từ khi ký phiếu đồng ý đến 28 ngày sau liều cuối, dù có liên quan hay không liên quan với can thiệp.",
+   "Tổn hại là các biến cố được bác sĩ điều trị đánh giá có liên quan tới thuốc nghiên cứu.",
+   1
+  ],
+  [
+   "Biến cố bất lợi (AE) là mọi diễn biến y khoa không mong muốn xảy ra ở người tham gia từ khi ký phiếu đồng ý đến 28 ngày sau liều cuối, dù có liên quan hay không liên quan với can thiệp.",
+   "Chỉ ghi nhận các AE độ 3 trở lên theo CTCAE v5.0.",
+   1
+  ],
+  [
+   "Biến cố bất lợi (AE) là mọi diễn biến y khoa không mong muốn xảy ra ở người tham gia từ khi ký phiếu đồng ý đến 28 ngày sau liều cuối, dù có liên quan hay không liên quan với can thiệp.",
+   "Only treatment-related adverse events will be analysed.",
+   1
+  ],
+  [
+   "Biến cố bất lợi (AE) là mọi diễn biến y khoa không mong muốn xảy ra ở người tham gia từ khi ký phiếu đồng ý đến 28 ngày sau liều cuối, dù có liên quan hay không liên quan với can thiệp.",
+   "Biến cố bất lợi là phản ứng có hại của thuốc (ADR) do thuốc nghiên cứu gây ra.",
+   1
+  ],
+  [
+   "Biến cố trong 90 ngày sau phẫu thuật, mọi mức độ.",
+   "Biến chứng trong 30 ngày sau phẫu thuật, mọi mức độ.",
+   1
+  ],
+  [
+   "Biến cố trong 6 tháng sau can thiệp mạch vành.",
+   "Biến cố tính tới tháng thứ 3 sau can thiệp.",
+   1
+  ],
+  [
+   "Mọi biến cố bất lợi trong suốt nghiên cứu.",
+   "Tổn hại được định nghĩa là tử vong hoặc nhập viện.",
+   1
+  ],
+  [
+   "Tổn hại gồm hạ đường huyết, nhiễm toan ceton, nhiễm nấm sinh dục, cắt cụt chi.",
+   "Tổn hại gồm hạ đường huyết.",
+   1
+  ],
+  [
+   "Mọi biến cố bất lợi, cả nhẹ lẫn nặng.",
+   "Biến cố bất lợi nhẹ không được đưa vào phân tích.",
+   1
+  ],
+  [
+   "Biến cố bất lợi (AE) là mọi diễn biến y khoa không mong muốn xảy ra ở người tham gia từ khi ký phiếu đồng ý đến 28 ngày sau liều cuối, dù có liên quan hay không liên quan với can thiệp.",
+   "Serious adverse events only; non-serious events are not collected in the analysis dataset.",
+   1
+  ],
+  [
+   "Biến cố bất lợi (AE) là mọi diễn biến y khoa không mong muốn xảy ra ở người tham gia từ khi ký phiếu đồng ý đến 28 ngày sau liều cuối, dù có liên quan hay không liên quan với can thiệp.",
+   "Bảng an toàn chỉ gồm những biến cố dẫn tới ngừng thuốc.",
+   1
+  ],
+  [
+   "Xuất huyết BARC 2–5 trong 12 tháng.",
+   "Chỉ xuất huyết BARC 3–5 trong 12 tháng.",
+   1
+  ],
+  [
+   "Biến cố bất lợi (AE) là mọi diễn biến y khoa không mong muốn xảy ra ở người tham gia từ khi ký phiếu đồng ý đến 28 ngày sau liều cuối, dù có liên quan hay không liên quan với can thiệp.",
+   "Giới hạn phân tích ở các biến cố bất lợi có quan hệ nhân quả chắc chắn hoặc có khả năng với can thiệp.",
+   1
+  ],
+  [
+   "Biến cố bất lợi (AE) là mọi diễn biến y khoa không mong muốn xảy ra ở người tham gia từ khi ký phiếu đồng ý đến 28 ngày sau liều cuối, dù có liên quan hay không liên quan với can thiệp.",
+   "AE không liên quan thuốc được loại khỏi phân tích an toàn.",
+   1
+  ],
+  [
+   "Mọi AE tới 30 ngày sau liều cuối.",
+   "Mọi AE tới hai tuần sau liều cuối.",
+   1
+  ],
+  [
+   "Mọi AE trong 24 tuần theo dõi.",
+   "Mọi AE trong 12 tuần đầu.",
+   1
+  ],
+  [
+   "Tử vong mọi nguyên nhân, đột quỵ và xuất huyết nặng.",
+   "Chỉ tính tử vong do nguyên nhân tim mạch.",
+   1
+  ],
+  [
+   "Biến cố bất lợi (AE) là mọi diễn biến y khoa không mong muốn xảy ra ở người tham gia từ khi ký phiếu đồng ý đến 28 ngày sau liều cuối, dù có liên quan hay không liên quan với can thiệp.",
+   "SAE là biến cố gây tử vong, đe doạ tính mạng hoặc nhập viện; phân tích an toàn dựa trên SAE, bỏ qua AE khác.",
+   1
+  ],
+  [
+   "Mọi biến cố bất lợi bất kể mức độ, bất kể nguyên nhân.",
+   "Biến cố bất lợi nghiêm trọng xảy ra trong thời gian điều trị.",
+   1
+  ]
+ ],
+ "HD02": [
+  [
+   "125/HĐĐĐ",
+   "Số phê duyệt: 125/HĐĐĐ ngày 10/05/2026",
+   false
+  ],
+  [
+   "125/HĐĐĐ",
+   "Số phê duyệt: 125 /HĐĐĐ",
+   false
+  ],
+  [
+   "125/HĐĐĐ",
+   "Số phê duyệt: số 125/HĐĐĐ-BVQY175",
+   false
+  ],
+  [
+   "125/HĐĐĐ",
+   "Số phê duyệt: 0125/HĐĐĐ",
+   false
+  ],
+  [
+   "125/HĐĐĐ",
+   "Số phê duyệt: 125/HDDD",
+   false
+  ],
+  [
+   "125/HĐĐĐ",
+   "Số phê duyệt: 125/2026/HĐĐĐ",
+   false
+  ],
+  [
+   "125/HĐĐĐ",
+   "Số phê duyệt sửa đổi lần 1: 210/HĐĐĐ",
+   false
+  ],
+  [
+   "125/HĐĐĐ",
+   "Mã IRB của hội đồng: IRB-VN01.017",
+   false
+  ],
+  [
+   "125/HĐĐĐ",
+   "Số phê duyệt của đề tài gốc: 88/HĐĐĐ-2024",
+   false
+  ],
+  [
+   "125/HĐĐĐ",
+   "| Số phê duyệt | Ngày | Hội đồng |",
+   false
+  ],
+  [
+   "125/HĐĐĐ",
+   "Số phê duyệt: chờ cấp năm 2026",
+   false
+  ],
+  [
+   "125/HĐĐĐ",
+   "Số chấp thuận của Sở Y tế: 4521/SYT-NVY",
+   false
+  ],
+  [
+   "125/HĐĐĐ",
+   "Số phê duyệt IRB: ngày 10/05/2026, số 125/HĐĐĐ",
+   false
+  ],
+  [
+   "125/HĐĐĐ",
+   "Mã HĐĐĐ: VN01.017",
+   false
+  ],
+  [
+   "125/HĐĐĐ",
+   "Số phê duyệt cấp cơ sở đề tài: 1452/QĐ-BV",
+   false
+  ],
+  [
+   "125/HĐĐĐ",
+   "Số phê duyệt: 152/HĐĐĐ",
+   true
+  ],
+  [
+   "125/HĐĐĐ",
+   "Nghiên cứu được Hội đồng Đạo đức phê duyệt theo Quyết định số 152/HĐĐĐ ngày 10/05/2026",
+   true
+  ],
+  [
+   "125/HĐĐĐ",
+   "Đề tài đã được HĐĐĐ Bệnh viện Quân y 175 chấp thuận (số 152/HĐĐĐ)",
+   true
+  ],
+  [
+   "125/HĐĐĐ",
+   "Giấy chứng nhận chấp thuận số: 152/HĐĐĐ",
+   true
+  ],
+  [
+   "125/HĐĐĐ",
+   "Chấp thuận đạo đức số 152/HĐĐĐ ngày 10/05/2026",
+   true
+  ],
+  [
+   "125/HĐĐĐ",
+   "Approval number: 152/HĐĐĐ",
+   true
+  ],
+  [
+   "125/HĐĐĐ",
+   "Ethics approval No. 152/HĐĐĐ",
+   true
+  ],
+  [
+   "125/HĐĐĐ",
+   "Số phê duyệt 152/HĐĐĐ",
+   true
+  ],
+  [
+   "125/HĐĐĐ",
+   "Số QĐ phê duyệt đạo đức: 152/HĐĐĐ",
+   true
+  ],
+  [
+   "125/HĐĐĐ",
+   "| Số phê duyệt đạo đức | 152/HĐĐĐ |",
+   true
+  ],
+  [
+   "125/HĐĐĐ",
+   "Số phê duyệt: 25/HĐĐĐ",
+   true
+  ],
+  [
+   "125/HĐĐĐ",
+   "Số phê duyệt: 125/HĐĐĐ-2019 (đề tài khác)",
+   true
+  ],
+  [
+   "125/HĐĐĐ",
+   "Theo văn bản phê duyệt số 152/HĐĐĐ-BVQY175 của Hội đồng Đạo đức",
+   true
+  ],
+  [
+   "125/HĐĐĐ",
+   "Mã số phê duyệt đạo đức: 152/HĐĐĐ",
+   true
+  ],
+  [
+   "125/HĐĐĐ",
+   "Số phê duyệt: 12",
+   true
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "Nghiên cứu được Hội đồng Đạo đức Bệnh viện Quân y 175 phê duyệt (số 125/HĐĐĐ-BV175, ngày 12/03/2026).",
+   0
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "The study was approved by the Ethics Committee of Military Hospital 175 (approval No. 125/HDDD-BV175, dated 12 March 2026).",
+   0
+  ],
+  [
+   "0125/GCN-HĐĐĐ",
+   "Giấy chấp thuận của Hội đồng Đạo đức số 125/GCN-HĐĐĐ.",
+   0
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "Đề tài được Hội đồng Đạo đức phê duyệt theo Quyết định số 125/HĐĐĐ-BV175; Hội đồng thành lập theo Quyết định số 2345/QĐ-BV175 của Giám đốc.",
+   0
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "Hội đồng Đạo đức phê duyệt số 125/HĐĐĐ-BV175; sửa đổi lần 1 được chấp thuận tại văn bản số 188/HĐĐĐ-BV175 ngày 02/06/2026.",
+   0
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "Hội đồng Đạo đức được cấp mã số IRB-VN01.057 theo quyết định 1722/QĐ-BYT; phê duyệt đề tài số 125/HĐĐĐ-BV175.",
+   0
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "Căn cứ Thông tư số 43/2024/TT-BYT quy định về Hội đồng Đạo đức trong nghiên cứu y sinh học, đề cương được trình phê duyệt.",
+   0
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "Căn cứ Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân và phê duyệt của Hội đồng Đạo đức.",
+   0
+  ],
+  [
+   "CS/BND/26/18",
+   "Nghiên cứu được Hội đồng Đạo đức Bệnh viện Bệnh Nhiệt đới phê duyệt (số CS/BND/26/18).",
+   0
+  ],
+  [
+   "IRB-2026-041",
+   "Ethics approval was granted by the Institutional Review Board (IRB-2026-041).",
+   0
+  ],
+  [
+   "41/2026/IRB",
+   "Ethics approval: IRB of Hanoi Medical University, number 41/2026/IRB; trial registration NCT05912345.",
+   0
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "Đề tài được Hội đồng Đạo đức phê duyệt và cấp kinh phí theo hợp đồng số 77/HĐ-NCKH.",
+   0
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "SAP này đi kèm đề cương đã được Hội đồng Đạo đức phê duyệt (125/HĐĐĐ-BV175), phiên bản 2.0.",
+   0
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "Hội đồng Đạo đức phê duyệt nghiên cứu trên 384 người bệnh từ 01/2026 đến 12/2026, số phê duyệt 125/HĐĐĐ-BV175.",
+   0
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "Phiếu đồng ý phiên bản 2.1 đã được Hội đồng Đạo đức chấp thuận; mọi thắc mắc xin gọi số 0912 345 678.",
+   0
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "Nghiên cứu mẹ được Hội đồng Đạo đức Trường Đại học Y Dược TP.HCM phê duyệt số 512/HĐĐĐ-ĐHYD; phân tích thứ cấp này được phê duyệt số 125/HĐĐĐ-BV175.",
+   0
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "Nghiên cứu đa trung tâm: Hội đồng Đạo đức Bệnh viện 175 (125/HĐĐĐ-BV175) và Bệnh viện Chợ Rẫy (1890/HĐĐĐ-CR) đều phê duyệt.",
+   0
+  ],
+  [
+   "Số: 125/HĐĐĐ-BV175 ngày 12/3/2026",
+   "Số phê duyệt đạo đức: 125/HĐĐĐ-BV175",
+   0
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "Quyết định giao đề tài số 310/QĐ-BV175 ngày 05/01/2026; Hội đồng Đạo đức phê duyệt ngày 12/03/2026.",
+   0
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "Theo phê duyệt của Hội đồng Đạo đức, dữ liệu lưu 5 năm trên máy chủ, phiếu giấy số 001 tới 384 lưu tại phòng 12.",
+   0
+  ],
+  [
+   "24.125/HĐĐĐ",
+   "Được Hội đồng Đạo đức trong nghiên cứu y sinh học chấp thuận số 24.125/HĐĐĐ.",
+   0
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "Biên bản họp Hội đồng Đạo đức số 07/BB-HĐĐĐ ngày 10/03/2026 và giấy phê duyệt số 125/HĐĐĐ-BV175.",
+   0
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "Nghiên cứu được Hội đồng Đạo đức Bệnh viện Quân y 175 phê duyệt (số 152/HĐĐĐ-BV175, ngày 12/03/2026).",
+   1
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "The study was approved by the Ethics Committee of Military Hospital 175 (approval No. 215/HDDD-BV175).",
+   1
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "Số phê duyệt đạo đức: 126/HĐĐĐ-BV175",
+   1
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "Đề tài đã được Hội đồng Đạo đức phê duyệt theo quyết định số 25/HĐĐĐ-BV175.",
+   1
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "Đề cương được Hội đồng Đạo đức chấp thuận, số 1255/HĐĐĐ-BV175.",
+   1
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "Phê duyệt đạo đức số 521/HĐĐĐ-BV175 ngày 12/03/2026.",
+   1
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "Giấy chứng nhận chấp thuận của Hội đồng Đạo đức số 99/GCN-HĐĐĐ.",
+   1
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "Hội đồng Y đức Bệnh viện Quân y 175 thông qua đề cương (Quyết định 152/HĐYĐ-BV175).",
+   1
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "Ethical approval was obtained (152/HDDD-BV175).",
+   1
+  ],
+  [
+   "IRB-2026-041",
+   "Ethics approval was granted by the Institutional Review Board (IRB-2026-014).",
+   1
+  ],
+  [
+   "41/2026/IRB",
+   "Ethics approval number: 14/2026/IRB.",
+   1
+  ],
+  [
+   "CS/BND/26/18",
+   "Hội đồng Đạo đức Bệnh viện Bệnh Nhiệt đới phê duyệt (số CS/BND/26/81).",
+   1
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "Nghiên cứu tuân thủ Tuyên ngôn Helsinki và được phê duyệt bởi Hội đồng Đạo đức theo văn bản số 152/BV175-HĐĐĐ.",
+   1
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "Mã số phê duyệt của Hội đồng Đạo đức: 152",
+   1
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "IRB approval No. 152/2026.",
+   1
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "Nghiên cứu này đã được Hội đồng Đạo đức trong nghiên cứu y sinh học của bệnh viện xem xét và chấp thuận (số: 152/HĐĐĐ).",
+   1
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "Đề tài được chấp thuận về khía cạnh đạo đức (Số 152/CN-HĐĐĐ, 12/3/2026).",
+   1
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "**Phê duyệt đạo đức:** 152/HĐĐĐ-BV175.",
+   1
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "| Phê duyệt đạo đức | 152/HĐĐĐ-BV175 |",
+   1
+  ],
+  [
+   "24.125/HĐĐĐ",
+   "Được Hội đồng Đạo đức chấp thuận số 24.152/HĐĐĐ.",
+   1
+  ],
+  [
+   "125/HĐĐĐ-BV175",
+   "Chấp thuận của Hội đồng đạo đức số 152 ngày 12 tháng 3 năm 2026.",
+   1
+  ]
+ ],
+ "HD03": [
+  [
+   "06/2026–12/2027",
+   "2026-05-10",
+   false
+  ],
+  [
+   "Từ tháng 6 năm 2026 đến tháng 12 năm 2027",
+   "2026-05-10",
+   false
+  ],
+  [
+   "05/2026 - 05/2027",
+   "2026-05-10",
+   false
+  ],
+  [
+   "Chuẩn bị 01/2026–05/2026, thu thập số liệu 06/2026–12/2026",
+   "2026-05-10",
+   false
+  ],
+  [
+   "01/2026–12/2027 (tuyển bệnh từ 06/2026)",
+   "2026-05-10",
+   false
+  ],
+  [
+   "Từ 15/05/2026 đến 30/12/2026",
+   "2026-05-10",
+   false
+  ],
+  [
+   "Tháng 6/2026 đến tháng 6/2027",
+   "2026-05-10",
+   false
+  ],
+  [
+   "Xây dựng đề cương 03/2026; tuyển người từ 07/2026 đến 07/2027",
+   "2026-05-10",
+   false
+  ],
+  [
+   "24 tháng kể từ khi được phê duyệt",
+   "2026-05-10",
+   false
+  ],
+  [
+   "Q3/2026–Q4/2027",
+   "2026-05-10",
+   false
+  ],
+  [
+   "2026–2027",
+   "2026-05-10",
+   false
+  ],
+  [
+   "06-2026 đến 12-2027",
+   "2026-05-10",
+   false
+  ],
+  [
+   "1/6/2026 - 1/6/2027",
+   "2026-05-10",
+   false
+  ],
+  [
+   "Đề tài thực hiện 01/2026-12/2026; thời gian thu số liệu 6/2026-10/2026",
+   "2026-05-10",
+   false
+  ],
+  [
+   "tháng 05 năm 2026 tới tháng 11 năm 2026",
+   "2026-05-10",
+   false
+  ],
+  [
+   "03/2026–12/2027",
+   "2026-05-10",
+   true
+  ],
+  [
+   "Từ tháng 3 năm 2026 đến tháng 12 năm 2027",
+   "2026-05-10",
+   true
+  ],
+  [
+   "tháng 3-2026 đến 12-2027",
+   "2026-05-10",
+   true
+  ],
+  [
+   "Từ 01-03-2026",
+   "2026-05-10",
+   true
+  ],
+  [
+   "01.03.2026 – 01.12.2027",
+   "2026-05-10",
+   true
+  ],
+  [
+   "2026-03-01 đến 2027-01-01",
+   "2026-05-10",
+   true
+  ],
+  [
+   "Quý I/2026 đến quý IV/2026",
+   "2026-05-10",
+   true
+  ],
+  [
+   "Tháng 3/2026 đến tháng 3/2027",
+   "2026-05-10",
+   true
+  ],
+  [
+   "từ 1/3/2026",
+   "2026-05-10",
+   true
+  ],
+  [
+   "03/26–12/27",
+   "2026-05-10",
+   true
+  ],
+  [
+   "2025–2027",
+   "2026-05-10",
+   true
+  ],
+  [
+   "Từ tháng 1 đến tháng 12/2026",
+   "2026-05-10",
+   true
+  ],
+  [
+   "tuyển từ 09/05/2026",
+   "2026-05-10",
+   true
+  ],
+  [
+   "April 2026 – Dec 2027",
+   "2026-05-10",
+   true
+  ],
+  [
+   "12/2025–12/2026",
+   "2026-05-10",
+   true
+  ],
+  [
+   "Từ 01/04/2026 đến 31/12/2026",
+   "2026-03-12",
+   0
+  ],
+  [
+   "Tháng 4/2026 – tháng 12/2026",
+   "2026-03-12",
+   0
+  ],
+  [
+   "04/2026 - 12/2026",
+   "2026-03-12",
+   0
+  ],
+  [
+   "Quý II/2026 đến quý IV/2026",
+   "2026-03-12",
+   0
+  ],
+  [
+   "Tháng 3/2026 đến tháng 9/2026",
+   "2026-03-12",
+   0
+  ],
+  [
+   "Từ ngày 12/03/2026 đến 12/09/2026",
+   "2026-03-12",
+   0
+  ],
+  [
+   "2026-04-01 đến 2026-12-31",
+   "2026-03-12",
+   0
+  ],
+  [
+   "April 2026 to December 2026",
+   "2026-03-12",
+   0
+  ],
+  [
+   "12 tháng kể từ khi được Hội đồng Đạo đức phê duyệt",
+   "2026-03-12",
+   0
+  ],
+  [
+   "Tháng 1/2026 – tháng 12/2026; tuyển người từ tháng 4/2026",
+   "2026-03-12",
+   0
+  ],
+  [
+   "Chuẩn bị 01–03/2026, thu thập số liệu 04–09/2026, phân tích 10–12/2026",
+   "2026-03-12",
+   0
+  ],
+  [
+   "Năm 2026",
+   "2026-03-12",
+   0
+  ],
+  [
+   "2026–2027",
+   "2026-03-12",
+   0
+  ],
+  [
+   "Đề cương hoàn thành 01/2026; bắt đầu thu nhận người bệnh 04/2026, kết thúc 10/2026",
+   "2026-03-12",
+   0
+  ],
+  [
+   "Từ 04 đến 10/2026",
+   "2026-03-12",
+   0
+  ],
+  [
+   "Từ tháng 4 đến tháng 10 năm 2026",
+   "2026-03-12",
+   0
+  ],
+  [
+   "Ngày 1 tháng 4 năm 2026 đến ngày 30 tháng 9 năm 2026",
+   "2026-03-12",
+   0
+  ],
+  [
+   "Từ tháng 10/2026 đến tháng 3/2027 (đề cương phiên bản 2.0 ngày 05/01/2026)",
+   "2026-03-12",
+   0
+  ],
+  [
+   "6 tháng cuối năm 2026",
+   "2026-03-12",
+   0
+  ],
+  [
+   "Từ 01/01/2026 đến 31/12/2026",
+   "2026-03-12",
+   1
+  ],
+  [
+   "Tháng 1/2026 – tháng 12/2026",
+   "2026-03-12",
+   1
+  ],
+  [
+   "01/2026 - 12/2026",
+   "2026-03-12",
+   1
+  ],
+  [
+   "Quý I/2025 đến quý IV/2026",
+   "2026-03-12",
+   1
+  ],
+  [
+   "Từ ngày 11/03/2026 đến 12/09/2026",
+   "2026-03-12",
+   1
+  ],
+  [
+   "2026-01-05 đến 2026-12-31",
+   "2026-03-12",
+   1
+  ],
+  [
+   "January 2026 to December 2026",
+   "2026-03-12",
+   1
+  ],
+  [
+   "Tuyển người từ tháng 2/2026, theo dõi tới tháng 12/2026",
+   "2026-03-12",
+   1
+  ],
+  [
+   "Chuẩn bị 10–12/2025, thu thập số liệu 01–09/2026",
+   "2026-03-12",
+   1
+  ],
+  [
+   "Năm 2025",
+   "2026-03-12",
+   1
+  ],
+  [
+   "Từ tháng 1 đến tháng 10 năm 2026",
+   "2026-03-12",
+   1
+  ],
+  [
+   "Từ 01 đến 10/2026",
+   "2026-03-12",
+   1
+  ],
+  [
+   "Ngày 1 tháng 2 năm 2026 đến ngày 30 tháng 9 năm 2026",
+   "2026-03-12",
+   1
+  ],
+  [
+   "Từ T1/2026 đến T9/2026",
+   "2026-03-12",
+   1
+  ],
+  [
+   "Từ 1.2.2026 đến 30.9.2026",
+   "2026-03-12",
+   1
+  ],
+  [
+   "From 15 January 2026 through 30 June 2026",
+   "2026-03-12",
+   1
+  ],
+  [
+   "2025–2026",
+   "2026-03-12",
+   1
+  ],
+  [
+   "Bắt đầu thu nhận người bệnh 02/2026, kết thúc 10/2026",
+   "2026-03-12",
+   1
+  ]
+ ],
+ "HD04": [
+  [
+   "Ban đầu, tháng 1, tháng 3 và tháng 6",
+   [
+    [
+     "ha_t1",
+     ""
+    ],
+    [
+     "ha_t3",
+     ""
+    ],
+    [
+     "ha_t6",
+     ""
+    ],
+    [
+     "hba1c_t3",
+     ""
+    ],
+    [
+     "hba1c_t6",
+     ""
+    ],
+    [
+     "nhap_vien_12m",
+     "Nhập viện trong 12 tháng"
+    ],
+    [
+     "tuoi",
+     "Tuổi"
+    ]
+   ],
+   false
+  ],
+  [
+   "Khám lúc vào, sau 1, 3 và 6 tháng",
+   [
+    [
+     "ha_t1",
+     ""
+    ],
+    [
+     "ha_t3",
+     ""
+    ],
+    [
+     "ha_t6",
+     ""
+    ],
+    [
+     "hba1c_t3",
+     ""
+    ],
+    [
+     "hba1c_t6",
+     ""
+    ],
+    [
+     "nhap_vien_12m",
+     "Nhập viện trong 12 tháng"
+    ],
+    [
+     "tuoi",
+     "Tuổi"
+    ]
+   ],
+   false
+  ],
+  [
+   "Tháng 1, 3, 6; tuyển từ tháng 9 năm 2026",
+   [
+    [
+     "ha_t1",
+     ""
+    ],
+    [
+     "ha_t3",
+     ""
+    ],
+    [
+     "ha_t6",
+     ""
+    ],
+    [
+     "hba1c_t3",
+     ""
+    ],
+    [
+     "hba1c_t6",
+     ""
+    ],
+    [
+     "nhap_vien_12m",
+     "Nhập viện trong 12 tháng"
+    ],
+    [
+     "tuoi",
+     "Tuổi"
+    ]
+   ],
+   false
+  ],
+  [
+   "Theo dõi tháng 1, 3 và 6, kết thúc tháng 12/2027",
+   [
+    [
+     "ha_t1",
+     ""
+    ],
+    [
+     "ha_t3",
+     ""
+    ],
+    [
+     "ha_t6",
+     ""
+    ],
+    [
+     "hba1c_t3",
+     ""
+    ],
+    [
+     "hba1c_t6",
+     ""
+    ],
+    [
+     "nhap_vien_12m",
+     "Nhập viện trong 12 tháng"
+    ],
+    [
+     "tuoi",
+     "Tuổi"
+    ]
+   ],
+   false
+  ],
+  [
+   "Tháng thứ 1, thứ 3 và thứ 6 kể từ ngày xuất viện",
+   [
+    [
+     "ha_t1",
+     ""
+    ],
+    [
+     "ha_t3",
+     ""
+    ],
+    [
+     "ha_t6",
+     ""
+    ],
+    [
+     "hba1c_t3",
+     ""
+    ],
+    [
+     "hba1c_t6",
+     ""
+    ],
+    [
+     "nhap_vien_12m",
+     "Nhập viện trong 12 tháng"
+    ],
+    [
+     "tuoi",
+     "Tuổi"
+    ]
+   ],
+   false
+  ],
+  [
+   "Tái khám tháng 1, 3, 6. Gọi điện hỏi nhập viện tháng 12",
+   [
+    [
+     "ha_t1",
+     ""
+    ],
+    [
+     "ha_t3",
+     ""
+    ],
+    [
+     "ha_t6",
+     ""
+    ],
+    [
+     "hba1c_t3",
+     ""
+    ],
+    [
+     "hba1c_t6",
+     ""
+    ],
+    [
+     "nhap_vien_12m",
+     "Nhập viện trong 12 tháng"
+    ],
+    [
+     "tuoi",
+     "Tuổi"
+    ]
+   ],
+   false
+  ],
+  [
+   "T1, T3, T6",
+   [
+    [
+     "ha_t1",
+     ""
+    ],
+    [
+     "ha_t3",
+     ""
+    ],
+    [
+     "ha_t6",
+     ""
+    ],
+    [
+     "hba1c_t3",
+     ""
+    ],
+    [
+     "hba1c_t6",
+     ""
+    ],
+    [
+     "nhap_vien_12m",
+     "Nhập viện trong 12 tháng"
+    ],
+    [
+     "tuoi",
+     "Tuổi"
+    ]
+   ],
+   false
+  ],
+  [
+   "Tuần 4, tuần 12 và tuần 24",
+   [
+    [
+     "ha_t4",
+     "HA tuần 4"
+    ],
+    [
+     "ha_t12",
+     "HA tuần 12"
+    ],
+    [
+     "ha_t24",
+     "HA tuần 24"
+    ]
+   ],
+   false
+  ],
+  [
+   "Tuần 12 và tuần 24",
+   [
+    [
+     "ha_3thang",
+     "Huyết áp sau 3 tháng"
+    ],
+    [
+     "ha_24w",
+     "HA tuần 24"
+    ]
+   ],
+   false
+  ],
+  [
+   "Ngày 1, ngày 3 và ngày 7",
+   [
+    [
+     "crp_d1",
+     "CRP"
+    ],
+    [
+     "crp_d3",
+     "CRP"
+    ],
+    [
+     "crp_ngay7",
+     "CRP"
+    ]
+   ],
+   false
+  ],
+  [
+   "Lần khám 1 (ban đầu), lần khám 2 (tháng 3), lần khám 3 (tháng 6)",
+   [
+    [
+     "ha_t1",
+     ""
+    ],
+    [
+     "ha_t3",
+     ""
+    ],
+    [
+     "ha_t6",
+     ""
+    ],
+    [
+     "hba1c_t3",
+     ""
+    ],
+    [
+     "hba1c_t6",
+     ""
+    ],
+    [
+     "nhap_vien_12m",
+     "Nhập viện trong 12 tháng"
+    ],
+    [
+     "tuoi",
+     "Tuổi"
+    ]
+   ],
+   false
+  ],
+  [
+   "Mỗi tháng gọi điện; khám tháng 3 và tháng 6, phiếu dùng form lặp",
+   [
+    [
+     "ngay_kham",
+     "Ngày khám"
+    ],
+    [
+     "ha_t3",
+     "HA"
+    ],
+    [
+     "ha_t6",
+     "HA"
+    ]
+   ],
+   false
+  ],
+  [
+   "Theo dõi tới năm 2027, đo tháng 3 và 6",
+   [
+    [
+     "ha_t1",
+     ""
+    ],
+    [
+     "ha_t3",
+     ""
+    ],
+    [
+     "ha_t6",
+     ""
+    ],
+    [
+     "hba1c_t3",
+     ""
+    ],
+    [
+     "hba1c_t6",
+     ""
+    ],
+    [
+     "nhap_vien_12m",
+     "Nhập viện trong 12 tháng"
+    ],
+    [
+     "tuoi",
+     "Tuổi"
+    ]
+   ],
+   false
+  ],
+  [
+   "Tháng 3 và tháng 6",
+   [
+    [
+     "ha",
+     "Huyết áp lần 2 (M3)"
+    ],
+    [
+     "ha_m6",
+     ""
+    ]
+   ],
+   false
+  ],
+  [
+   "Khám tháng 3, 6; đọc kết quả vào ngày 15 hằng tháng",
+   [
+    [
+     "ha_t1",
+     ""
+    ],
+    [
+     "ha_t3",
+     ""
+    ],
+    [
+     "ha_t6",
+     ""
+    ],
+    [
+     "hba1c_t3",
+     ""
+    ],
+    [
+     "hba1c_t6",
+     ""
+    ],
+    [
+     "nhap_vien_12m",
+     "Nhập viện trong 12 tháng"
+    ],
+    [
+     "tuoi",
+     "Tuổi"
+    ]
+   ],
+   false
+  ],
+  [
+   "Đo ở tháng 3, và tháng 6; nhập liệu xong trong ngày 1",
+   [
+    [
+     "ha_t1",
+     ""
+    ],
+    [
+     "ha_t3",
+     ""
+    ],
+    [
+     "ha_t6",
+     ""
+    ],
+    [
+     "hba1c_t3",
+     ""
+    ],
+    [
+     "hba1c_t6",
+     ""
+    ],
+    [
+     "nhap_vien_12m",
+     "Nhập viện trong 12 tháng"
+    ],
+    [
+     "tuoi",
+     "Tuổi"
+    ]
+   ],
+   false
+  ],
+  [
+   "Tháng 3, tháng 6 và tháng 9",
+   [
+    [
+     "ha_t1",
+     ""
+    ],
+    [
+     "ha_t3",
+     ""
+    ],
+    [
+     "ha_t6",
+     ""
+    ],
+    [
+     "hba1c_t3",
+     ""
+    ],
+    [
+     "hba1c_t6",
+     ""
+    ],
+    [
+     "nhap_vien_12m",
+     "Nhập viện trong 12 tháng"
+    ],
+    [
+     "tuoi",
+     "Tuổi"
+    ]
+   ],
+   true
+  ],
+  [
+   "Theo dõi ở tháng 3, 6 và 12",
+   [
+    [
+     "ha_t3",
+     ""
+    ],
+    [
+     "ha_t6",
+     ""
+    ]
+   ],
+   true
+  ],
+  [
+   "Sau 3, 6 và 12 tháng",
+   [
+    [
+     "ha_t3",
+     ""
+    ],
+    [
+     "ha_t6",
+     ""
+    ]
+   ],
+   true
+  ],
+  [
+   "3 tháng, 6 tháng và 12 tháng sau can thiệp",
+   [
+    [
+     "ha_t3",
+     ""
+    ],
+    [
+     "ha_t6",
+     ""
+    ]
+   ],
+   true
+  ],
+  [
+   "Ngày 1, 3, 7 và 28",
+   [
+    [
+     "crp_d1",
+     ""
+    ],
+    [
+     "crp_d3",
+     ""
+    ],
+    [
+     "crp_d7",
+     ""
+    ]
+   ],
+   true
+  ],
+  [
+   "Tuần 2, 4, 8",
+   [
+    [
+     "vas_w2",
+     ""
+    ],
+    [
+     "vas_w4",
+     ""
+    ]
+   ],
+   true
+  ],
+  [
+   "Tháng 1, 3 và 6",
+   [
+    [
+     "tuoi",
+     "Tuổi"
+    ],
+    [
+     "ha",
+     "Huyết áp"
+    ]
+   ],
+   true
+  ],
+  [
+   "Năm thứ 1 và năm thứ 2",
+   [
+    [
+     "ef_y1",
+     ""
+    ]
+   ],
+   true
+  ],
+  [
+   "T0, T3, T6, T12",
+   [
+    [
+     "ha_t3",
+     ""
+    ],
+    [
+     "ha_t6",
+     ""
+    ]
+   ],
+   true
+  ],
+  [
+   "Tuần 1 và tháng 1",
+   [
+    [
+     "ha_t1",
+     "HA tuần 1"
+    ]
+   ],
+   true
+  ],
+  [
+   "Tháng 3 - 6 - 12",
+   [
+    [
+     "ha_t3",
+     ""
+    ],
+    [
+     "ha_t6",
+     ""
+    ]
+   ],
+   true
+  ],
+  [
+   "Tháng 3/6/12",
+   [
+    [
+     "ha_t3",
+     ""
+    ],
+    [
+     "ha_t6",
+     ""
+    ]
+   ],
+   true
+  ],
+  [
+   "Ba tháng và sáu tháng sau mổ",
+   [
+    [
+     "vas_t3",
+     ""
+    ]
+   ],
+   true
+  ],
+  [
+   "Tháng 3, 6, 9 và 12",
+   [
+    [
+     "ha_t3",
+     ""
+    ],
+    [
+     "ha_t6",
+     ""
+    ],
+    [
+     "ha_t9",
+     ""
+    ]
+   ],
+   true
+  ],
+  [
+   "Ngày 30 và ngày 90",
+   [
+    [
+     "mrs_d30",
+     ""
+    ]
+   ],
+   true
+  ],
+  [
+   "Ban đầu, tháng 3 và tháng 6",
+   [
+    [
+     "ha_t0",
+     "HA ban đầu"
+    ],
+    [
+     "ha_t3",
+     "HA tháng 3"
+    ],
+    [
+     "ha_t6",
+     "HA tháng 6"
+    ]
+   ],
+   0
+  ],
+  [
+   "Sau 3, 6 và 12 tháng",
+   [
+    [
+     "hba1c_3",
+     "HbA1c sau 3 tháng"
+    ],
+    [
+     "hba1c_6",
+     "HbA1c sau 6 tháng"
+    ],
+    [
+     "hba1c_12",
+     "HbA1c sau 12 tháng"
+    ]
+   ],
+   0
+  ],
+  [
+   "Tuần 4, tuần 12",
+   [
+    [
+     "diem_w4",
+     "Điểm đau tuần 4"
+    ],
+    [
+     "diem_w12",
+     "Điểm đau tuần 12"
+    ]
+   ],
+   0
+  ],
+  [
+   "Tuần 12",
+   [
+    [
+     "ldl_t3",
+     "LDL tháng 3"
+    ]
+   ],
+   0
+  ],
+  [
+   "T0, T3, T6",
+   [
+    [
+     "tuan_thu_t0",
+     ""
+    ],
+    [
+     "tuan_thu_t3",
+     ""
+    ],
+    [
+     "tuan_thu_t6",
+     ""
+    ]
+   ],
+   0
+  ],
+  [
+   "Không theo dõi — phỏng vấn một lần",
+   [
+    [
+     "tuoi",
+     "Tuổi"
+    ]
+   ],
+   0
+  ],
+  [
+   "Theo dõi qua hồ sơ đến tử vong hoặc tròn 3 năm",
+   [
+    [
+     "ngay_tu_vong",
+     "Ngày tử vong"
+    ]
+   ],
+   0
+  ],
+  [
+   "Tái khám tháng 3; đánh giá cuối ở tháng 6 (± 2 tuần)",
+   [
+    [
+     "acr_t3",
+     "ACR tháng 3"
+    ],
+    [
+     "acr_t6",
+     "ACR tháng 6"
+    ]
+   ],
+   0
+  ],
+  [
+   "Ngày 1, ngày 7 và ngày 28 sau tiêm",
+   [
+    [
+     "sot_d1",
+     "Sốt ngày 1"
+    ],
+    [
+     "sot_d7",
+     "Sốt ngày 7"
+    ],
+    [
+     "sot_d28",
+     "Sốt ngày 28"
+    ]
+   ],
+   0
+  ],
+  [
+   "Đo lần 2 ở tháng 6; gọi nhắc trước hẹn 1 tuần",
+   [
+    [
+     "ha_lan1",
+     "HA lần 1"
+    ],
+    [
+     "ha_6thang",
+     "HA sau 6 tháng"
+    ]
+   ],
+   0
+  ],
+  [
+   "Baseline, 3 months and 6 months",
+   [
+    [
+     "bp_m3",
+     "BP at 3 months"
+    ],
+    [
+     "bp_m6",
+     "BP at 6 months"
+    ]
+   ],
+   0
+  ],
+  [
+   "Khám lại sau 1 tháng, 3 tháng, 6 tháng và 1 năm",
+   [
+    [
+     "x_1m",
+     "Khám 1 tháng"
+    ],
+    [
+     "x_3m",
+     "Khám 3 tháng"
+    ],
+    [
+     "x_6m",
+     "Khám 6 tháng"
+    ],
+    [
+     "x_12m",
+     "Khám 12 tháng"
+    ]
+   ],
+   0
+  ],
+  [
+   "Mỗi 3 tháng trong 12 tháng: tháng 3, 6, 9, 12",
+   [
+    [
+     "a3",
+     "HbA1c tháng 3"
+    ],
+    [
+     "a6",
+     "HbA1c tháng 6"
+    ],
+    [
+     "a9",
+     "HbA1c tháng 9"
+    ],
+    [
+     "a12",
+     "HbA1c tháng 12"
+    ]
+   ],
+   0
+  ],
+  [
+   "Lúc ra viện, ngày 30 và ngày 90 sau ra viện",
+   [
+    [
+     "mrs_30",
+     "mRS ngày 30"
+    ],
+    [
+     "mrs_90",
+     "mRS ngày 90"
+    ]
+   ],
+   0
+  ],
+  [
+   "Đánh giá ở tuần thứ 2, 4, 8",
+   [
+    [
+     "vas_t2",
+     "VAS tuần 2"
+    ],
+    [
+     "vas_t4",
+     "VAS tuần 4"
+    ],
+    [
+     "vas_t8",
+     "VAS tuần 8"
+    ]
+   ],
+   0
+  ],
+  [
+   "Tháng 3 và tháng 6",
+   [
+    [
+     "huyet_ap",
+     "Huyết áp"
+    ],
+    [
+     "ngay_kham",
+     "Ngày khám"
+    ]
+   ],
+   0
+  ],
+  [
+   "Từ tháng 4/2026 đến tháng 10/2026, đo ở tháng 6",
+   [
+    [
+     "ha6",
+     "HA tháng 6"
+    ]
+   ],
+   0
+  ],
+  [
+   "Gọi điện nhắc tái khám ở tuần 2; đo kết cục ở tháng 3",
+   [
+    [
+     "kc",
+     "Kết cục tháng 3"
+    ]
+   ],
+   0
+  ],
+  [
+   "Tái khám sau 24 giờ và 72 giờ",
+   [
+    [
+     "dau_24h",
+     "Đau sau 24 giờ"
+    ],
+    [
+     "dau_72h",
+     "Đau sau 72 giờ"
+    ]
+   ],
+   0
+  ],
+  [
+   "Theo dõi 28 ngày; đánh giá ở ngày 28",
+   [
+    [
+     "tv28",
+     "Tử vong 28 ngày"
+    ]
+   ],
+   0
+  ],
+  [
+   "Sau 6 tháng ± 1 tháng",
+   [
+    [
+     "bmi_6",
+     "BMI sau 6 tháng"
+    ]
+   ],
+   0
+  ],
+  [
+   "Thăm khám lần 1 (tuần 0), lần 2 (tuần 6), lần 3 (tuần 12)",
+   [
+    [
+     "v2",
+     "Thăm khám lần 2 (tuần 6)"
+    ],
+    [
+     "v3",
+     "Thăm khám lần 3 (tuần 12)"
+    ]
+   ],
+   0
+  ],
+  [
+   "Ban đầu, tháng 3 và tháng 6",
+   [
+    [
+     "ha_t0",
+     "HA ban đầu"
+    ],
+    [
+     "ha_t3",
+     "HA tháng 3"
+    ]
+   ],
+   1
+  ],
+  [
+   "Sau 3, 6 và 12 tháng",
+   [
+    [
+     "hba1c_3",
+     "HbA1c sau 3 tháng"
+    ],
+    [
+     "hba1c_6",
+     "HbA1c sau 6 tháng"
+    ]
+   ],
+   1
+  ],
+  [
+   "Tuần 4, tuần 12",
+   [
+    [
+     "diem_w4",
+     "Điểm đau tuần 4"
+    ]
+   ],
+   1
+  ],
+  [
+   "T0, T3, T6",
+   [
+    [
+     "tuan_thu_t0",
+     ""
+    ],
+    [
+     "tuan_thu_t3",
+     ""
+    ]
+   ],
+   1
+  ],
+  [
+   "Ngày 1, ngày 7 và ngày 28 sau tiêm",
+   [
+    [
+     "sot_d1",
+     "Sốt ngày 1"
+    ],
+    [
+     "sot_d7",
+     "Sốt ngày 7"
+    ]
+   ],
+   1
+  ],
+  [
+   "Baseline, 3 months and 6 months",
+   [
+    [
+     "bp_m3",
+     "BP at 3 months"
+    ]
+   ],
+   1
+  ],
+  [
+   "Khám lại sau 1 tháng, 3 tháng, 6 tháng và 1 năm",
+   [
+    [
+     "x_1m",
+     "Khám 1 tháng"
+    ],
+    [
+     "x_3m",
+     "Khám 3 tháng"
+    ],
+    [
+     "x_6m",
+     "Khám 6 tháng"
+    ]
+   ],
+   1
+  ],
+  [
+   "Tháng 3, 6, 9, 12",
+   [
+    [
+     "a3",
+     "HbA1c tháng 3"
+    ],
+    [
+     "a6",
+     "HbA1c tháng 6"
+    ],
+    [
+     "a12",
+     "HbA1c tháng 12"
+    ]
+   ],
+   1
+  ],
+  [
+   "Đánh giá ở tuần thứ 2, 4, 8",
+   [
+    [
+     "vas_t2",
+     "VAS tuần 2"
+    ],
+    [
+     "vas_t4",
+     "VAS tuần 4"
+    ]
+   ],
+   1
+  ],
+  [
+   "Ngày 30 và ngày 90 sau ra viện",
+   [
+    [
+     "mrs_30",
+     "mRS ngày 30"
+    ]
+   ],
+   1
+  ],
+  [
+   "Tái khám tháng 1, tháng 3, tháng 6",
+   [
+    [
+     "ha1",
+     "HA tháng 1"
+    ],
+    [
+     "ha6",
+     "HA tháng 6"
+    ]
+   ],
+   1
+  ],
+  [
+   "Sau 24 giờ và 72 giờ",
+   [
+    [
+     "dau_24h",
+     "Đau sau 24 giờ"
+    ]
+   ],
+   1
+  ],
+  [
+   "Week 4, week 8 and week 12",
+   [
+    [
+     "w4",
+     "Pain week 4"
+    ],
+    [
+     "w8",
+     "Pain week 8"
+    ]
+   ],
+   1
+  ],
+  [
+   "Tháng 6 và tháng 12",
+   [
+    [
+     "ldl_t6",
+     "LDL tháng 6"
+    ],
+    [
+     "ghi_chu",
+     "Khám ngày 12"
+    ]
+   ],
+   1
+  ],
+  [
+   "Tháng 3 và tháng 6",
+   [
+    [
+     "ha_t3",
+     "HA tháng 3"
+    ],
+    [
+     "so_thuoc",
+     "Số thuốc dùng (0–6)"
+    ]
+   ],
+   1
+  ],
+  [
+   "Đo tại các thời điểm: 1 tuần, 1 tháng, 3 tháng",
+   [
+    [
+     "x1w",
+     "Đo 1 tuần"
+    ],
+    [
+     "x1m",
+     "Đo 1 tháng"
+    ]
+   ],
+   1
+  ],
+  [
+   "Tái khám 3 tháng/lần tới tháng 12: tháng 3, tháng 6, tháng 9, tháng 12",
+   [
+    [
+     "b3",
+     "tháng 3"
+    ],
+    [
+     "b6",
+     "tháng 6"
+    ],
+    [
+     "b9",
+     "tháng 9"
+    ]
+   ],
+   1
+  ],
+  [
+   "Follow-up at 30 and 90 days",
+   [
+    [
+     "mrs30",
+     "mRS day 30"
+    ]
+   ],
+   1
+  ],
+  [
+   "Lần 2 (tuần 6), lần 3 (tuần 12)",
+   [
+    [
+     "v2",
+     "Thăm khám lần 2 (tuần 6)"
+    ]
+   ],
+   1
+  ],
+  [
+   "Sau mổ 6 tuần, 3 tháng, 1 năm",
+   [
+    [
+     "h6w",
+     "Harris sau 6 tuần"
+    ],
+    [
+     "h3m",
+     "Harris sau 3 tháng"
+    ]
+   ],
+   1
+  ]
+ ],
+ "AI": [
+  [
+   {
+    "ai_purpose": "soạn nháp"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "soạn nháp"
+    ]
+   },
+   "Nhóm tác giả sử dụng ChatGPT để hỗ trợ soạn nháp; các tác giả đã đọc lại, sửa và chịu trách nhiệm về bản thảo.",
+   false
+  ],
+  [
+   {
+    "ai_purpose": "sửa ngôn ngữ"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "sửa ngôn ngữ"
+    ]
+   },
+   "ChatGPT (OpenAI) được dùng để chỉnh sửa ngôn ngữ của bản thảo; các tác giả chịu trách nhiệm về nội dung.",
+   false
+  ],
+  [
+   {
+    "ai_purpose": "sửa ngôn ngữ"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "sửa ngôn ngữ"
+    ]
+   },
+   "During the preparation of this manuscript the authors used ChatGPT to improve language and readability.",
+   false
+  ],
+  [
+   {
+    "ai_purpose": "sửa ngôn ngữ"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "sửa ngôn ngữ"
+    ]
+   },
+   "During the preparation of this work the authors used Claude in order to improve readability. After using this tool, the authors reviewed and edited the content as needed.",
+   false
+  ],
+  [
+   {
+    "ai_purpose": "dịch tóm tắt sang tiếng Anh"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "dịch tóm tắt sang tiếng Anh"
+    ]
+   },
+   "Claude được dùng để dịch phần tóm tắt của bản thảo sang tiếng Anh.",
+   false
+  ],
+  [
+   {
+    "ai_purpose": "viết mã phân tích"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "viết mã phân tích"
+    ]
+   },
+   "Claude hỗ trợ viết mã R; mọi kết quả thống kê do tác giả chạy lại.",
+   false
+  ],
+  [
+   {
+    "ai_purpose": "phân tích số liệu"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "phân tích số liệu"
+    ]
+   },
+   "Claude hỗ trợ viết mã R để chạy hồi quy logistic; tác giả kiểm lại toàn bộ kết quả.",
+   false
+  ],
+  [
+   {
+    "ai_purpose": "tìm y văn"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "tìm y văn"
+    ]
+   },
+   "Claude hỗ trợ tìm và sàng lọc bài báo trên PubMed; không dùng AI để viết bài.",
+   false
+  ],
+  [
+   {
+    "ai_purpose": "sửa ngôn ngữ"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "sửa ngôn ngữ"
+    ]
+   },
+   "Các tác giả dùng Claude để hiệu đính tiếng Anh, không dùng để phân tích số liệu hay tạo hình.",
+   false
+  ],
+  [
+   {
+    "ai_purpose": "soạn nháp"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "soạn nháp"
+    ]
+   },
+   "Các tác giả dùng ChatGPT để soạn khung bản thảo. Phân tích số liệu thực hiện bằng Stata 17.",
+   false
+  ],
+  [
+   {
+    "ai_purpose": "sửa ngôn ngữ"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "sửa ngôn ngữ"
+    ]
+   },
+   "Nghiên cứu đánh giá mô hình AI đọc X-quang phổi, sử dụng phân tích thống kê bằng đường cong ROC. ChatGPT được dùng để sửa ngôn ngữ.",
+   false
+  ],
+  [
+   {
+    "ai_purpose": "sửa ngôn ngữ"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "sửa ngôn ngữ"
+    ]
+   },
+   "Các mô hình AI được sử dụng để phát hiện bệnh võng mạc trong y văn gần đây [12]. ChatGPT được dùng để sửa ngôn ngữ.",
+   false
+  ],
+  [
+   {
+    "ai_purpose": "sửa ngôn ngữ"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "sửa ngôn ngữ"
+    ]
+   },
+   "Các tác giả dùng Claude 4.5 để sửa ngôn ngữ.",
+   false
+  ],
+  [
+   {
+    "ai_purpose": "sửa ngôn ngữ"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "sửa ngôn ngữ"
+    ]
+   },
+   "Các tác giả có sử dụng trí tuệ nhân tạo (Claude, Anthropic) để sửa lỗi chính tả và diễn đạt.",
+   false
+  ],
+  [
+   {
+    "ai_purpose": "soạn nháp"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "soạn nháp"
+    ]
+   },
+   "Bản thảo được viết với sự hỗ trợ của Claude (Anthropic).",
+   false
+  ],
+  [
+   {
+    "ai_purpose": "tìm y văn"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "tìm y văn"
+    ]
+   },
+   "AI được dùng để hỗ trợ tìm kiếm tài liệu, mọi trích dẫn đã được tác giả mở bài gốc để kiểm.",
+   false
+  ],
+  [
+   {
+    "ai_purpose": "sửa ngôn ngữ"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "sửa ngôn ngữ"
+    ]
+   },
+   "Claude được dùng để viết mã R và chạy mô hình hồi quy.",
+   true
+  ],
+  [
+   {
+    "ai_purpose": "sửa ngôn ngữ"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "sửa ngôn ngữ"
+    ]
+   },
+   "Các tác giả dùng Claude để phân tích số liệu.",
+   true
+  ],
+  [
+   {
+    "ai_purpose": "sửa ngôn ngữ"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "sửa ngôn ngữ"
+    ]
+   },
+   "ChatGPT được dùng để dựng hình 2 và hình 3.",
+   true
+  ],
+  [
+   {
+    "ai_purpose": "sửa ngôn ngữ"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "sửa ngôn ngữ"
+    ]
+   },
+   "Các tác giả dùng Claude để chọn lọc bài cho tổng quan hệ thống.",
+   true
+  ],
+  [
+   {
+    "ai_purpose": "phân tích số liệu"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "sửa ngôn ngữ"
+    ]
+   },
+   "",
+   true
+  ],
+  [
+   {
+    "ai_purpose": "sửa ngôn ngữ"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "sửa ngôn ngữ"
+    ]
+   },
+   "Nhóm nghiên cứu không dùng AI ở bất kỳ khâu nào.",
+   true
+  ],
+  [
+   {
+    "ai_purpose": "sửa ngôn ngữ"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "sửa ngôn ngữ"
+    ]
+   },
+   "Bài không khai gì.",
+   true
+  ],
+  [
+   {
+    "ai_purpose": "sửa ngôn ngữ"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "sửa ngôn ngữ"
+    ]
+   },
+   "GPT-4 được dùng để phân tích số liệu.",
+   true
+  ],
+  [
+   {
+    "ai_purpose": "sửa ngôn ngữ"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "sửa ngôn ngữ"
+    ]
+   },
+   "Gemini hỗ trợ phân tích thống kê.",
+   true
+  ],
+  [
+   {
+    "ai_purpose": "sửa ngôn ngữ"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "sửa ngôn ngữ"
+    ]
+   },
+   "The authors used Claude for data analysis.",
+   true
+  ],
+  [
+   {
+    "ai_purpose": "sửa ngôn ngữ"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "sửa ngôn ngữ"
+    ]
+   },
+   "Mô hình ngôn ngữ lớn được dùng để phân tích số liệu.",
+   true
+  ],
+  [
+   {
+    "ai_purpose": "sửa ngôn ngữ"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "sửa ngôn ngữ"
+    ]
+   },
+   "Claude được dùng để phân tích số liệu, không phải để viết bài.",
+   true
+  ],
+  [
+   {
+    "ai_purpose": "sửa ngôn ngữ"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "sửa ngôn ngữ, phân tích số liệu"
+    ]
+   },
+   "Claude được dùng để sửa ngôn ngữ.",
+   true
+  ],
+  [
+   {
+    "ai_purpose": "viết mã Python"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "sửa ngôn ngữ"
+    ]
+   },
+   "",
+   true
+  ],
+  [
+   {
+    "ai_purpose": "sửa ngôn ngữ"
+   },
+   {
+    "ai_used": true,
+    "purposes": [
+     "sửa ngôn ngữ"
+    ]
+   },
+   "Claude được dùng để tóm tắt y văn.",
+   true
+  ],
+  [
+   {
+    "ai_purpose": "chỉnh sửa ngôn ngữ"
+   },
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "biên tập ngôn ngữ"
+    ]
+   },
+   "Các tác giả đã dùng Claude để hiệu đính tiếng Anh. Mọi nội dung do tác giả kiểm lại.",
+   0
+  ],
+  [
+   {
+    "ai_purpose": "language editing"
+   },
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "hiệu đính tiếng Anh"
+    ]
+   },
+   "The authors used ChatGPT (OpenAI) for language editing and take full responsibility for the content.",
+   0
+  ],
+  [
+   {
+    "ai_purpose": "viết mã R"
+   },
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "viết mã phân tích R"
+    ]
+   },
+   "Nhóm tác giả dùng Claude để viết mã R cho phân tích; mã đã được thống kê viên kiểm lại.",
+   0
+  ],
+  [
+   {
+    "ai_purpose": ""
+   },
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "biên tập ngôn ngữ"
+    ]
+   },
+   "Nghiên cứu đánh giá độ chính xác của AI trong đọc X-quang phổi. AI được dùng để phân tích hình ảnh và chẩn đoán lao. Tác giả dùng Claude chỉ để sửa lỗi chính tả.",
+   0
+  ],
+  [
+   {
+    "ai_purpose": "sửa văn phong"
+   },
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "sửa văn phong"
+    ]
+   },
+   "AI không được dùng để phân tích số liệu hay tạo hình. Tác giả dùng ChatGPT để sửa văn phong.",
+   0
+  ],
+  [
+   {
+    "ai_purpose": "tìm tài liệu"
+   },
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "tìm tài liệu tham khảo"
+    ]
+   },
+   "Chúng tôi dùng công cụ AI (Elicit) để tìm kiếm tài liệu; danh mục cuối do hai tác giả chọn.",
+   0
+  ],
+  [
+   {
+    "ai_purpose": "dịch"
+   },
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "dịch Việt–Anh"
+    ]
+   },
+   "Bản tiếng Anh được dịch bằng DeepL và ChatGPT rồi hai tác giả hiệu đính.",
+   0
+  ],
+  [
+   {},
+   {
+    "ai_used": false,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": []
+   },
+   "Các tác giả không dùng AI tạo sinh trong soạn bài.",
+   0
+  ],
+  [
+   {
+    "ai_purpose": "soạn nháp bản thảo"
+   },
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "soạn nháp bản thảo",
+     "chỉnh sửa ngôn ngữ"
+    ]
+   },
+   "Các tác giả dùng Claude để soạn bản nháp và chỉnh sửa ngôn ngữ.",
+   0
+  ],
+  [
+   {},
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "phản biện trước nộp",
+     "biên tập ngôn ngữ"
+    ]
+   },
+   "Claude được dùng để phản biện nội bộ trước khi nộp và biên tập ngôn ngữ.",
+   0
+  ],
+  [
+   {
+    "ai_purpose": "biên tập"
+   },
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "biên tập ngôn ngữ"
+    ]
+   },
+   "Trong quá trình chuẩn bị bản thảo, các tác giả dùng ChatGPT để cải thiện cách diễn đạt.",
+   0
+  ],
+  [
+   {
+    "ai_purpose": "hỗ trợ viết"
+   },
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "hỗ trợ viết bản thảo"
+    ]
+   },
+   "During the preparation of this work the author(s) used Claude in order to improve readability and draft parts of the manuscript.",
+   0
+  ],
+  [
+   {
+    "ai_purpose": "vẽ hình"
+   },
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "vẽ sơ đồ quy trình"
+    ]
+   },
+   "Hình 1 được vẽ với sự hỗ trợ của Claude, các tác giả đã kiểm lại.",
+   0
+  ],
+  [
+   {
+    "ai_purpose": "chỉnh sửa ngôn ngữ"
+   },
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "Copy-editing / grammar"
+    ]
+   },
+   "We used Grammarly and ChatGPT to check grammar.",
+   0
+  ],
+  [
+   {
+    "ai_purpose": "rà soát trích dẫn"
+   },
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "kiểm tra trích dẫn"
+    ]
+   },
+   "Các tác giả dùng Claude để rà tài liệu tham khảo.",
+   0
+  ],
+  [
+   {
+    "ai_purpose": "chỉnh ngôn ngữ, không phân tích số liệu"
+   },
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "chỉnh sửa ngôn ngữ"
+    ]
+   },
+   "AI chỉ hỗ trợ ngôn ngữ, không can thiệp vào số liệu hay kết luận.",
+   0
+  ],
+  [
+   {
+    "ai_purpose": "viết mã phân tích"
+   },
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "viết mã SPSS/R",
+     "sửa câu chữ"
+    ]
+   },
+   "Tác giả dùng Claude viết cú pháp SPSS và sửa câu chữ; không đưa dữ liệu người bệnh vào AI.",
+   0
+  ],
+  [
+   {},
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "chỉnh sửa ngôn ngữ"
+    ]
+   },
+   "Trí tuệ nhân tạo ngày càng được dùng để phân tích dữ liệu lớn, tạo hình ảnh và viết báo cáo y khoa [12].",
+   0
+  ],
+  [
+   {
+    "ai_purpose": "chỉnh sửa ngôn ngữ"
+   },
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "chỉnh sửa ngôn ngữ"
+    ]
+   },
+   "Mô hình học máy XGBoost được dùng để dự báo nhập viện. Khai báo AI: các tác giả dùng ChatGPT để chỉnh sửa ngôn ngữ.",
+   0
+  ],
+  [
+   {
+    "ai_purpose": "soạn đề cương và mã phân tích"
+   },
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "soạn nháp",
+     "viết mã phân tích",
+     "chỉnh ngôn ngữ"
+    ]
+   },
+   "Các tác giả dùng Claude (Anthropic) để soạn nháp, viết mã phân tích và chỉnh ngôn ngữ; các tác giả chịu trách nhiệm toàn bộ.",
+   0
+  ],
+  [
+   {
+    "ai_purpose": "tóm tắt y văn"
+   },
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "tóm tắt tài liệu"
+    ]
+   },
+   "Claude được dùng để tóm tắt các bài báo đã chọn; tác giả đọc lại toàn văn.",
+   0
+  ],
+  [
+   {
+    "ai_purpose": "chỉnh sửa ngôn ngữ"
+   },
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "biên tập ngôn ngữ"
+    ]
+   },
+   "Các tác giả dùng Claude để chỉnh sửa ngôn ngữ và viết mã phân tích số liệu.",
+   1
+  ],
+  [
+   {},
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "sửa chính tả"
+    ]
+   },
+   "Tác giả dùng ChatGPT để soạn bản nháp phần Bàn luận.",
+   1
+  ],
+  [
+   {},
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "language editing"
+    ]
+   },
+   "The authors used Claude to draft the Introduction and to perform the statistical analysis.",
+   1
+  ],
+  [
+   {
+    "ai_purpose": "phân tích số liệu"
+   },
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "chỉnh sửa ngôn ngữ"
+    ]
+   },
+   "",
+   1
+  ],
+  [
+   {
+    "ai_purpose": "soạn nháp bản thảo"
+   },
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "chỉnh sửa ngôn ngữ"
+    ]
+   },
+   "",
+   1
+  ],
+  [
+   {},
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "chỉnh sửa ngôn ngữ"
+    ]
+   },
+   "Các tác giả dùng Midjourney (AI) để vẽ Hình 2.",
+   1
+  ],
+  [
+   {},
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "chỉnh sửa ngôn ngữ"
+    ]
+   },
+   "Chúng tôi dùng ChatGPT để tìm tài liệu tham khảo và tóm tắt y văn.",
+   1
+  ],
+  [
+   {},
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "chỉnh sửa ngôn ngữ"
+    ]
+   },
+   "Bản tiếng Anh do ChatGPT dịch từ bản tiếng Việt và phần Tóm tắt do ChatGPT viết.",
+   1
+  ],
+  [
+   {},
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "viết mã phân tích"
+    ]
+   },
+   "Các tác giả dùng Claude để viết phần Đặt vấn đề.",
+   1
+  ],
+  [
+   {},
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "chỉnh sửa ngôn ngữ"
+    ]
+   },
+   "ChatGPT was used to generate figures and to edit language.",
+   1
+  ],
+  [
+   {
+    "ai_purpose": "tìm tài liệu"
+   },
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "chỉnh sửa ngôn ngữ"
+    ]
+   },
+   "Các tác giả dùng Claude để chỉnh sửa ngôn ngữ.",
+   1
+  ],
+  [
+   {},
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "biên tập ngôn ngữ"
+    ]
+   },
+   "Nhóm nghiên cứu sử dụng Claude hỗ trợ xử lý số liệu và diễn giải kết quả.",
+   1
+  ],
+  [
+   {},
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "vẽ sơ đồ"
+    ]
+   },
+   "Claude đã được các tác giả dùng để viết nháp phần Phương pháp.",
+   1
+  ],
+  [
+   {},
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "biên tập ngôn ngữ"
+    ]
+   },
+   "Phân tích thống kê được thực hiện với sự hỗ trợ của ChatGPT; các tác giả kiểm lại.",
+   1
+  ],
+  [
+   {
+    "ai_purpose": "viết mã R và chỉnh ngôn ngữ"
+   },
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "chỉnh ngôn ngữ"
+    ]
+   },
+   "AI hỗ trợ ngôn ngữ.",
+   1
+  ],
+  [
+   {},
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "biên tập ngôn ngữ"
+    ]
+   },
+   "During the preparation of this work the authors used Gemini to write R code.",
+   1
+  ],
+  [
+   {},
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "tìm tài liệu"
+    ]
+   },
+   "Tác giả dùng Claude để sửa ngữ pháp.",
+   1
+  ],
+  [
+   {},
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "biên tập ngôn ngữ"
+    ]
+   },
+   "Các tác giả dùng Claude làm phản biện nội bộ trước khi nộp.",
+   1
+  ],
+  [
+   {},
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "biên tập ngôn ngữ"
+    ]
+   },
+   "Tác giả dùng AI để mã hoá câu trả lời mở trong phân tích định tính.",
+   1
+  ],
+  [
+   {
+    "ai_purpose": "tạo hình minh hoạ"
+   },
+   {
+    "ai_used": true,
+    "tools": [
+     "Claude"
+    ],
+    "purposes": [
+     "biên tập ngôn ngữ"
+    ]
+   },
+   "Các tác giả dùng ChatGPT để biên tập ngôn ngữ.",
+   1
+  ]
+ ],
+ "CS": [
+  [
+   "CONTROLLED_ACCESS",
+   "Dữ liệu không được công khai do quy định bảo mật, nhưng có thể được cung cấp theo yêu cầu hợp lý gửi tác giả liên hệ.",
+   false
+  ],
+  [
+   "CONTROLLED_ACCESS",
+   "Dữ liệu không công khai vì lý do bảo mật; nhà nghiên cứu có nhu cầu liên hệ tác giả.",
+   false
+  ],
+  [
+   "CONTROLLED_ACCESS",
+   "Tác giả liên hệ cung cấp dữ liệu khi có đề nghị chính đáng.",
+   false
+  ],
+  [
+   "CONTROLLED_ACCESS",
+   "The data are not publicly available due to privacy restrictions but are available from the corresponding author on reasonable request.",
+   false
+  ],
+  [
+   "CONTROLLED_ACCESS",
+   "Dữ liệu không thể chia sẻ công khai; cung cấp có kiểm soát sau khi Hội đồng Đạo đức chấp thuận.",
+   false
+  ],
+  [
+   "CONTROLLED_ACCESS",
+   "Dữ liệu cá thể không được chia sẻ công khai.",
+   false
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "Dữ liệu không được chia sẻ vì người tham gia chưa đồng ý; đề cương và mã phân tích có thể được cung cấp.",
+   false
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "Không chia sẻ dữ liệu cá thể vì phiếu đồng ý không cho phép. Bảng tổng hợp có trong bài.",
+   false
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "Dữ liệu thuộc Bệnh viện Quân y 175, không chia sẻ ra ngoài.",
+   false
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "Dữ liệu không sẵn có do quy định bảo mật quân đội.",
+   false
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "The data cannot be shared because consent did not cover sharing.",
+   false
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "Data are not available on request because participants did not consent to sharing.",
+   false
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "Dữ liệu sẽ không được chia sẻ.",
+   false
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "Dữ liệu gốc lưu tại bệnh viện và chỉ được truy cập bởi nhóm nghiên cứu; không chia sẻ cho bên thứ ba.",
+   false
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "Dữ liệu chỉ được truy cập bởi nhóm nghiên cứu theo quy chế bảo mật.",
+   false
+  ],
+  [
+   "OPEN",
+   "Bộ dữ liệu đã khử định danh có tại Zenodo, doi 10.5281/zenodo.1234.",
+   false
+  ],
+  [
+   "OPEN",
+   "Dữ liệu được công khai tại kho dữ liệu Dryad.",
+   false
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "Dữ liệu được cung cấp theo yêu cầu hợp lý.",
+   true
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "Dữ liệu có tại Zenodo, doi 10.5281/zenodo.1234.",
+   true
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "Bạn đọc cần dữ liệu xin liên hệ tác giả liên hệ.",
+   true
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "Data are available from the corresponding author.",
+   true
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "Nhóm nghiên cứu sẵn sàng chia sẻ dữ liệu.",
+   true
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "All data are included in the article and supplementary files.",
+   true
+  ],
+  [
+   "CONTROLLED_ACCESS",
+   "Dữ liệu không được chia sẻ.",
+   true
+  ],
+  [
+   "CONTROLLED_ACCESS",
+   "Nhóm nghiên cứu không có kế hoạch chia sẻ dữ liệu.",
+   true
+  ],
+  [
+   "CONTROLLED_ACCESS",
+   "Data will not be made available.",
+   true
+  ],
+  [
+   "OPEN",
+   "Dữ liệu chỉ cung cấp theo yêu cầu gửi tác giả.",
+   true
+  ],
+  [
+   "OPEN",
+   "Dữ liệu không thể chia sẻ vì phiếu đồng ý không cho phép.",
+   true
+  ],
+  [
+   "OPEN",
+   "No additional data available.",
+   true
+  ],
+  [
+   "OPEN",
+   "Dữ liệu được giữ kín theo quy định của bệnh viện.",
+   true
+  ],
+  [
+   "CONTROLLED_ACCESS",
+   "Dữ liệu được công khai hoàn toàn tại Zenodo.",
+   true
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "Dữ liệu sẽ được chia sẻ sau 12 tháng kể từ khi đăng.",
+   true
+  ],
+  [
+   "OPEN",
+   "Bộ dữ liệu đã khử định danh có tại Zenodo (doi:10.5281/zenodo.1234567).",
+   0
+  ],
+  [
+   "OPEN",
+   "The de-identified dataset is publicly available in the Dryad repository.",
+   0
+  ],
+  [
+   "OPEN",
+   "Dữ liệu cá thể đã khử định danh được công bố công khai trên Figshare cùng mã phân tích; từ điển dữ liệu có theo yêu cầu.",
+   0
+  ],
+  [
+   "CONTROLLED_ACCESS",
+   "Dữ liệu có thể được cung cấp theo yêu cầu hợp lý gửi tác giả liên hệ, sau khi Hội đồng Đạo đức chấp thuận.",
+   0
+  ],
+  [
+   "CONTROLLED_ACCESS",
+   "The data are available from the corresponding author upon reasonable request.",
+   0
+  ],
+  [
+   "CONTROLLED_ACCESS",
+   "Dữ liệu không được công khai vì lý do bảo mật nhưng có thể cung cấp theo yêu cầu.",
+   0
+  ],
+  [
+   "CONTROLLED_ACCESS",
+   "The data are not publicly available due to privacy restrictions but are available on request.",
+   0
+  ],
+  [
+   "CONTROLLED_ACCESS",
+   "Dữ liệu cá thể không đăng lên kho mở; người nghiên cứu khác gửi đề nghị kèm đề cương sẽ được xét cấp quyền truy cập.",
+   0
+  ],
+  [
+   "CONTROLLED_ACCESS",
+   "Data are deposited in a controlled-access repository (EGA); access requires approval by the data access committee.",
+   0
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "Dữ liệu cá thể không được chia sẻ vì người tham gia không đồng ý chia sẻ ra ngoài nhóm nghiên cứu.",
+   0
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "Individual participant data will not be shared.",
+   0
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "Chúng tôi không chia sẻ dữ liệu do quy định bảo mật quân đội; bảng số liệu tổng hợp nằm trong bài và phụ lục.",
+   0
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "Dữ liệu không thể cung cấp, kể cả theo yêu cầu, vì cam kết trong phiếu đồng ý.",
+   0
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "No, individual participant data will not be made available. Mã phân tích được công khai trên GitHub.",
+   0
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "Dữ liệu cá thể không chia sẻ công khai theo cam kết bảo mật với người tham gia; mã phân tích có thể xin tác giả.",
+   0
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "Phiếu đồng ý không có điều khoản chia sẻ, nên dữ liệu chỉ lưu nội bộ tại bệnh viện.",
+   0
+  ],
+  [
+   "CONTROLLED_ACCESS",
+   "Nhóm tác giả sẵn sàng chia sẻ dữ liệu đã ẩn danh cho nhà nghiên cứu có đề cương được hội đồng đạo đức duyệt.",
+   0
+  ],
+  [
+   "OPEN",
+   "Toàn bộ dữ liệu nằm trong bài báo và tệp bổ sung, không hạn chế truy cập.",
+   0
+  ],
+  [
+   "OPEN",
+   "All relevant data are within the paper and its Supporting Information files.",
+   0
+  ],
+  [
+   "CONTROLLED_ACCESS",
+   "Dữ liệu sẽ được chia sẻ từ 6 tháng sau khi công bố, trong 5 năm, cho người có mục đích khoa học rõ ràng, qua thoả thuận sử dụng dữ liệu.",
+   0
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "Dữ liệu thuộc hệ thống bệnh án của Bệnh viện Quân y 175 và không được phép đưa ra ngoài.",
+   0
+  ],
+  [
+   "OPEN",
+   "Dữ liệu và mã phân tích được chia sẻ công khai; không cần xin phép.",
+   0
+  ],
+  [
+   "CONTROLLED_ACCESS",
+   "Không chia sẻ dữ liệu định danh; dữ liệu đã khử định danh cung cấp khi có đề nghị bằng văn bản.",
+   0
+  ],
+  [
+   "OPEN",
+   "Dữ liệu cá thể không được chia sẻ.",
+   1
+  ],
+  [
+   "OPEN",
+   "Individual participant data will not be shared.",
+   1
+  ],
+  [
+   "OPEN",
+   "The data are available from the corresponding author upon reasonable request.",
+   1
+  ],
+  [
+   "OPEN",
+   "Dữ liệu chỉ cung cấp theo yêu cầu hợp lý gửi tác giả liên hệ.",
+   1
+  ],
+  [
+   "CONTROLLED_ACCESS",
+   "Dữ liệu không được chia sẻ dưới mọi hình thức.",
+   1
+  ],
+  [
+   "CONTROLLED_ACCESS",
+   "Data will not be made available to others.",
+   1
+  ],
+  [
+   "CONTROLLED_ACCESS",
+   "Toàn bộ dữ liệu đã được công khai trên Zenodo.",
+   1
+  ],
+  [
+   "CONTROLLED_ACCESS",
+   "The dataset is publicly available at Figshare.",
+   1
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "Dữ liệu có thể được cung cấp theo yêu cầu hợp lý.",
+   1
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "The data are available upon reasonable request.",
+   1
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "Bộ dữ liệu đã khử định danh có tại Zenodo.",
+   1
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "All data are publicly available in Dryad.",
+   1
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "Nhóm tác giả sẵn sàng chia sẻ dữ liệu đã ẩn danh khi có đề nghị.",
+   1
+  ],
+  [
+   "OPEN",
+   "Chúng tôi không thể chia sẻ dữ liệu do cam kết bảo mật.",
+   1
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "Dữ liệu sẽ được chia sẻ từ 6 tháng sau khi công bố qua thoả thuận sử dụng dữ liệu.",
+   1
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "Dữ liệu không được công khai nhưng tác giả sẽ cung cấp khi có yêu cầu.",
+   1
+  ],
+  [
+   "OPEN",
+   "Dữ liệu không được công khai vì lý do bảo mật; vui lòng liên hệ tác giả.",
+   1
+  ],
+  [
+   "CONTROLLED_ACCESS",
+   "Không chia sẻ dữ liệu.",
+   1
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "Data are not publicly available but can be obtained from the corresponding author on request.",
+   1
+  ],
+  [
+   "NOT_SHARED_WITH_JUSTIFICATION",
+   "Tập dữ liệu được đăng tải trên kho dữ liệu mở của trường.",
+   1
+  ],
+  [
+   "OPEN",
+   "Dữ liệu cá thể được giữ nội bộ, không cung cấp cho bên thứ ba.",
+   1
+  ]
+ ],
+ "LUU": [
+  [
+   "lưu trữ 5 năm",
+   "5 năm sau khi kết thúc nghiên cứu",
+   false
+  ],
+  [
+   "lưu trữ 5 năm",
+   "Lưu 5 năm, sau đó huỷ có biên bản",
+   false
+  ],
+  [
+   "lưu trữ 5 năm",
+   "05 năm kể từ ngày nghiệm thu",
+   false
+  ],
+  [
+   "lưu trữ 5 năm",
+   "năm năm sau khi kết thúc",
+   false
+  ],
+  [
+   "lưu trữ 5 năm",
+   "60 tháng sau khi kết thúc",
+   false
+  ],
+  [
+   "lưu trữ 5 năm",
+   "Hồ sơ nghiên cứu 5 năm; phiếu đồng ý bản giấy 10 năm theo quy định bệnh viện",
+   false
+  ],
+  [
+   "lưu trữ 5 năm",
+   "Tới hết năm 2032 (5 năm sau khi kết thúc)",
+   false
+  ],
+  [
+   "lưu trữ 5 năm",
+   "5 năm sau khi kết thúc; rà lại sau mỗi 1 năm",
+   false
+  ],
+  [
+   "lưu trữ 5 năm",
+   "Tối thiểu 5 năm (Thông tư 29/2018/TT-BYT)",
+   false
+  ],
+  [
+   "lưu trữ 5 năm",
+   "5 năm sau nghiệm thu, nghiệm thu dự kiến trong 2 năm",
+   false
+  ],
+  [
+   "lưu trữ 5 năm",
+   "Lưu trữ dữ liệu điện tử 5 năm trên máy chủ bệnh viện",
+   false
+  ],
+  [
+   "lưu trữ 5 năm",
+   "Xoá bảng nối mã sau 1 năm, dữ liệu lưu 5 năm",
+   false
+  ],
+  [
+   "lưu trữ 5 năm",
+   "5-năm",
+   false
+  ],
+  [
+   "lưu trữ 5 năm",
+   "ít nhất 5 năm sau công bố",
+   false
+  ],
+  [
+   "lưu trữ 5 năm",
+   "Theo SOP: 5 năm",
+   false
+  ],
+  [
+   "lưu trữ 5 năm",
+   "10 năm sau khi kết thúc",
+   true
+  ],
+  [
+   "lưu trữ 5 năm",
+   "3 năm",
+   true
+  ],
+  [
+   "lưu trữ 5 năm",
+   "15 năm theo ICH-GCP",
+   true
+  ],
+  [
+   "lưu trữ 5 năm",
+   "Hồ sơ giữ 10 năm tại phòng Kế hoạch",
+   true
+  ],
+  [
+   "lưu trữ 5 năm",
+   "mười năm sau khi kết thúc",
+   true
+  ],
+  [
+   "lưu trữ 5 năm",
+   "120 tháng",
+   true
+  ],
+  [
+   "lưu trữ 5 năm",
+   "36 tháng sau khi kết thúc",
+   true
+  ],
+  [
+   "lưu trữ 5 năm",
+   "Lưu vĩnh viễn",
+   true
+  ],
+  [
+   "lưu trữ 5 năm",
+   "Giữ tới năm 2040",
+   true
+  ],
+  [
+   "lưu trữ 5 năm",
+   "2 năm sau khi công bố",
+   true
+  ],
+  [
+   "lưu trữ 5 năm",
+   "Không lưu sau khi kết thúc",
+   true
+  ],
+  [
+   "lưu trữ 5 năm",
+   "tối thiểu 10 năm",
+   true
+  ],
+  [
+   "lưu trữ 5 năm",
+   "10 years after study close-out",
+   true
+  ],
+  [
+   "lưu trữ 5 năm",
+   "Dữ liệu số 7 năm",
+   true
+  ],
+  [
+   "lưu trữ 5 năm",
+   "25 năm",
+   true
+  ],
+  [
+   "Lưu dữ liệu 5 năm sau khi công bố",
+   "Lưu trữ 05 năm kể từ ngày nghiệm thu",
+   0
+  ],
+  [
+   "Lưu 60 tháng",
+   "Lưu 5 năm",
+   0
+  ],
+  [
+   "Dữ liệu được lưu mười năm rồi huỷ",
+   "10 năm",
+   0
+  ],
+  [
+   "Retain for 5 years after study completion",
+   "Lưu dữ liệu nghiên cứu 5 năm",
+   0
+  ],
+  [
+   "Lưu 24 tháng rồi hủy",
+   "lưu 2 năm rồi hủy",
+   0
+  ],
+  [
+   "Bảng nối mã huỷ sau 1 năm; dữ liệu lưu 5 năm",
+   "Lưu 5 năm",
+   0
+  ],
+  [
+   "Dữ liệu lưu 5 năm; sao lưu hằng tuần; kiểm tra sao lưu 6 tháng một lần",
+   "Lưu dữ liệu 5 năm",
+   0
+  ],
+  [
+   "Phiếu giấy lưu 10 năm, dữ liệu điện tử lưu 5 năm",
+   "Dữ liệu điện tử lưu 5 năm, phiếu giấy 10 năm",
+   0
+  ],
+  [
+   "Lưu ít nhất 15 năm theo ICH-GCP",
+   "Lưu tối thiểu mười lăm năm",
+   0
+  ],
+  [
+   "Lưu đến hết năm 2031 (5 năm)",
+   "5 năm sau nghiệm thu",
+   0
+  ],
+  [
+   "Theo Thông tư 53/2017/TT-BYT, hồ sơ lưu 10 năm",
+   "Lưu 10 năm",
+   0
+  ],
+  [
+   "Lưu trữ trong vòng năm năm",
+   "Lưu 5 năm",
+   0
+  ],
+  [
+   "Lưu 5 (năm) năm tại Khoa C1a",
+   "Lưu 5 năm",
+   0
+  ],
+  [
+   "Giữ tối thiểu 3 năm kể từ ngày đăng bài",
+   "Lưu 36 tháng",
+   0
+  ],
+  [
+   "Data will be stored for at least ten years",
+   "Lưu 10 năm",
+   0
+  ],
+  [
+   "Sau 1 năm rà lại quyền truy cập; dữ liệu lưu 5 năm",
+   "Lưu 5 năm",
+   0
+  ],
+  [
+   "Dữ liệu người bệnh từ 18 tuổi, thu trong 2 năm, lưu 5 năm",
+   "Lưu 5 năm sau kết thúc",
+   0
+  ],
+  [
+   "Lưu không thời hạn",
+   "Lưu vô thời hạn",
+   0
+  ],
+  [
+   "Lưu 5 năm (đến 12/2031), sau đó huỷ có biên bản",
+   "Lưu dữ liệu đã khử định danh 5 năm",
+   0
+  ],
+  [
+   "Lưu dữ liệu 7 năm theo yêu cầu nhà tài trợ, không phải 5 năm như thông lệ",
+   "Lưu 7 năm theo hợp đồng tài trợ",
+   0
+  ],
+  [
+   "Nghiên cứu kéo dài 2 năm; dữ liệu lưu 10 năm sau khi kết thúc",
+   "Lưu 10 năm sau khi kết thúc",
+   0
+  ],
+  [
+   "Lưu một năm rưỡi",
+   "Lưu 18 tháng",
+   0
+  ],
+  [
+   "Lưu dữ liệu 5 năm",
+   "Lưu dữ liệu 2 năm rồi hủy",
+   1
+  ],
+  [
+   "Lưu 10 năm",
+   "Lưu 5 năm",
+   1
+  ],
+  [
+   "Lưu 24 tháng",
+   "Lưu 5 năm",
+   1
+  ],
+  [
+   "Retain for 10 years",
+   "Lưu 5 năm",
+   1
+  ],
+  [
+   "Lưu mười năm",
+   "Lưu năm năm",
+   1
+  ],
+  [
+   "Dữ liệu được lưu mười lăm năm",
+   "Lưu 10 năm",
+   1
+  ],
+  [
+   "Lưu ít nhất 15 năm",
+   "Lưu 5 năm",
+   1
+  ],
+  [
+   "Giữ 3 năm sau công bố",
+   "Lưu 5 năm sau công bố",
+   1
+  ],
+  [
+   "Data stored for five years",
+   "Lưu 10 năm",
+   1
+  ],
+  [
+   "Lưu 36 tháng rồi huỷ",
+   "Lưu 5 năm rồi huỷ",
+   1
+  ],
+  [
+   "Lưu 6 tháng sau khi công bố rồi huỷ",
+   "Lưu 5 năm",
+   1
+  ],
+  [
+   "Lưu 1 năm",
+   "Lưu 2 năm",
+   1
+  ],
+  [
+   "Lưu trữ 05 năm kể từ nghiệm thu",
+   "Lưu trữ 10 năm kể từ nghiệm thu",
+   1
+  ],
+  [
+   "Dữ liệu lưu hai mươi năm",
+   "Lưu 10 năm",
+   1
+  ],
+  [
+   "Dữ liệu lưu 5 năm; bảng nối mã huỷ sau 1 năm",
+   "Lưu 2 năm; bảng nối huỷ sau 1 năm",
+   1
+  ],
+  [
+   "Lưu 25 năm theo quy định thử thuốc",
+   "Lưu 15 năm",
+   1
+  ],
+  [
+   "Lưu 5 năm tại khoa",
+   "Lưu 3 năm tại khoa",
+   1
+  ],
+  [
+   "Lưu 120 tháng",
+   "Lưu 5 năm",
+   1
+  ],
+  [
+   "Lưu 5 năm, có thể gia hạn",
+   "Lưu 10 năm",
+   1
+  ],
+  [
+   "Phiếu giấy và dữ liệu điện tử lưu 5 năm",
+   "Phiếu giấy và dữ liệu điện tử lưu 2 năm",
+   1
+  ],
+  [
+   "Lưu 18 tháng",
+   "Lưu 5 năm",
+   1
+  ]
+ ],
+ "TICH": [
+  [
+   "## PHẦN 8 — HARD GATE\nA1. ICMJE\n    ☐ Chưa ký  ☑ Đã ký đầy đủ",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS"
+   },
+   false
+  ],
+  [
+   "## PHẦN 8 — HARD GATE\nA3. Tuyên bố Liêm chính\n    ☐ Chưa ký  ☑ PI đã ký  Ngày: 01/12/2026\nC3. Similarity\n    ☑ Chưa chạy  ☐ Đã rà",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "REVIEW",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS"
+   },
+   false
+  ],
+  [
+   "## PHẦN 8 — HARD GATE\nC5. Thư gửi tạp chí\n    ☐ Chưa điền  ☑ Đã hoàn chỉnh\nC4. Checklist\n    ☑ Chưa điền  ☐ Đã điền",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "REVIEW",
+    "G9-AUTO-04": "PASS"
+   },
+   false
+  ],
+  [
+   "## PHẦN 8 — HARD GATE\nC1. Bản thảo\n    ☐ Còn [CẦN]  ☑ Đã hoàn chỉnh\nC4. Checklist\n    ☑ Chưa điền  ☐ Đã điền",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "REVIEW",
+    "G9-AUTO-04": "PASS"
+   },
+   false
+  ],
+  [
+   "## PHẦN 8 — HARD GATE\nA5. Dữ liệu\n    ☐ Chưa chọn  ☑ Đã chọn Option C",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS"
+   },
+   false
+  ],
+  [
+   "## PHẦN 8 — HARD GATE\nA7. Quyền\n    ☑ Mọi tác giả rà được dữ liệu\n    ☐ Ít nhất một tác giả\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "REVIEW",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS"
+   },
+   false
+  ],
+  [
+   "## PHẦN 8 — HARD GATE\nD1. Trưởng đơn vị\n    ☐ Không cần  ☑ Cần -> ☑ Đã ký",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS"
+   },
+   false
+  ],
+  [
+   "## PHẦN 8 — HARD GATE\nD3. Nhà tài trợ\n    ☑ Không cần  ☐ Đã duyệt",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS"
+   },
+   false
+  ],
+  [
+   "## PHẦN 8 — HARD GATE\nA2. COI\n    ☑ Chưa nộp  ☐ Đã nộp",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "REVIEW",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS"
+   },
+   false
+  ],
+  [
+   "## PHẦN 8 — HARD GATE\nA4. AI\n    ☐ Chưa duyệt  ☑ Đã duyệt",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS"
+   },
+   false
+  ],
+  [
+   "## PHẦN 8 — HARD GATE\nC2. PMID\n    ☐ Chưa kiểm  ☑ Đã kiểm chứng",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS"
+   },
+   false
+  ],
+  [
+   "## PHẦN 8 — HARD GATE\nC3. Similarity\n    ☐ Chưa chạy  ☑ Đã rà",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS"
+   },
+   false
+  ],
+  [
+   "## Mục lục: Phần 8 — Hard Gate\n\nPhần 3\nA5. Dữ liệu\nPHẦN 8 — HARD GATE\nA5. x\n    ☐ Chưa  ☑ Đã chọn",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS"
+   },
+   false
+  ],
+  [
+   "## PHẦN 8 — HARD GATE\nB1. G2\n    ☑ LOCKED",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS"
+   },
+   false
+  ],
+  [
+   "## PHẦN 8 — HARD GATE\nA1. ICMJE\n    ☑ Chưa ký  ☐ Đã ký",
+   {
+    "G9-HUMAN-01": "REVIEW",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS"
+   },
+   false
+  ],
+  [
+   "## PHẦN 8 — HARD GATE\nA3. LC\n    ☐ Chưa ký  ☑ PI đã ký",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "REVIEW",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS"
+   },
+   true
+  ],
+  [
+   "## PHẦN 8 — HARD GATE\nA1. ICMJE\n    ☐ Chưa ký  ☑ Đã ký",
+   {
+    "G9-HUMAN-01": "REVIEW",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS"
+   },
+   true
+  ],
+  [
+   "## PHẦN 8 — HARD GATE\nA5. DL\n    ☑ Chưa chọn  ☑ Đã chọn",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS"
+   },
+   true
+  ],
+  [
+   "## PHẦN 8 — HARD GATE\nC2. PMID\n    ☐ Chưa kiểm  ☑ Đã kiểm",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "REVIEW"
+   },
+   true
+  ],
+  [
+   "## PHẦN 8 — HARD GATE\n**A2. COI**\n    ☐ Chưa nộp  ☒ Đã nộp",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "REVIEW",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS"
+   },
+   true
+  ],
+  [
+   "## PHẦN 8 — HARD GATE\nA2. COI\n    [ ] Chưa nộp  [x] Đã nộp",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "REVIEW",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS"
+   },
+   true
+  ],
+  [
+   "## PHẦN 8 — HARD GATE\nA2. COI — ☐ Chưa nộp  ☑ Đã nộp",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "REVIEW",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS"
+   },
+   true
+  ],
+  [
+   "## PHẦN 8 — HARD GATE\n### A2. COI\n☐ Chưa nộp  ☑ Đã nộp",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "REVIEW",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS"
+   },
+   true
+  ],
+  [
+   "## PHẦN 8 — HARD GATE\nA2) COI\n    ☐ Chưa nộp  ☑ Đã nộp",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "REVIEW",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS"
+   },
+   true
+  ],
+  [
+   "## PHẦN 8 — HARD GATE\n| A2. COI | ☐ Chưa nộp ☑ Đã nộp |",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "REVIEW",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS"
+   },
+   true
+  ],
+  [
+   "## PHẦN 8 — HARD GATE\nA2. COI\n    ☐ Chưa nộp  ✅ Đã nộp",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "REVIEW",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS"
+   },
+   true
+  ],
+  [
+   "## PHẦN 8 — HARD GATE\nA7. Q\n    ☑ Mọi tác giả\n    ☑ Ít nhất\n    ☑ Hợp đồng",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "REVIEW",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS"
+   },
+   true
+  ],
+  [
+   "## PHẦN 8 — HARD GATE\nD1. TĐV\n    ☑ Không cần  ☑ Cần -> ☑ Đã ký",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS"
+   },
+   true
+  ],
+  [
+   "## PHẦN 8 — HARD GATE\nC4. Checklist\n    ☐ Chưa điền  ☑ Đã điền",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "REVIEW",
+    "G9-AUTO-04": "PASS"
+   },
+   true
+  ],
+  [
+   "## PHẦN 8 — HARD GATE\n- A2. COI\n    ☐ Chưa nộp  ☑ Đã nộp",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "REVIEW",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS"
+   },
+   true
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   0
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "REVIEW",
+    "G9-HUMAN-03": "REVIEW",
+    "G9-HUMAN-06": "REVIEW",
+    "G9-HUMAN-04": "REVIEW",
+    "G9-HUMAN-05": "REVIEW",
+    "G9-HUMAN-05A": "REVIEW",
+    "G9-AUTO-05": "REVIEW",
+    "G9-AUTO-04": "REVIEW",
+    "G9-HUMAN-11": "REVIEW"
+   },
+   0
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☑ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☑ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☑ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☑ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☑ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☑ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☑ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☑ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☑ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☑ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☑ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☑ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☑ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   0
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☑ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "REVIEW",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   0
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☑ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "REVIEW",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   0
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☑ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☑ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "REVIEW",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   0
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☑ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "REVIEW",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   0
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☑ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "REVIEW",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   0
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☑ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "REVIEW",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   0
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☑ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☑ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☑ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "REVIEW",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   0
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☑ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "REVIEW",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   0
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☑ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☑ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   0
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☑ Cần -> ☑ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   0
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☑ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "REVIEW"
+   },
+   0
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☑ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   0
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☑ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   0
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☑ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☑ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☑ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☑ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☑ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☑ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☑ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☑ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☑ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☑ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☑ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☑ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☑ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "REVIEW",
+    "G9-HUMAN-11": "PASS"
+   },
+   0
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☒ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "REVIEW",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   0
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    [ ] Chưa nộp  [x] Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   0
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    [x] Chưa ký  [ ] Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "REVIEW",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   0
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☑ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   0
+  ],
+  [
+   "## ",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   0
+  ],
+  [
+   "## PHẦN 3\n### ☑ Lựa chọn A — Chia sẻ theo yêu cầu\n### ☐ Lựa chọn C — Không thể chia sẻ\n## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   0
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☑ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "REVIEW",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   1
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☑ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "REVIEW",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   1
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☑ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "REVIEW",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   1
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☑ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "REVIEW",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   1
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☑ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "REVIEW",
+    "G9-HUMAN-11": "PASS"
+   },
+   1
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☑ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☑ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☑ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "REVIEW",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   1
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☑ Chưa ký  ☑ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   1
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☑ Chưa nộp  ☑ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   1
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☑ Chưa ký  ☑ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   1
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☑ Chưa duyệt  ☑ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   1
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☑ Chưa chọn  ☑ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   1
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☑ Còn [CẦN]  ☑ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   1
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☑ Chưa kiểm  ☑ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   1
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☑ Chưa chạy  ☑ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   1
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☑ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☑ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "REVIEW",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   1
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☑ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☑ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☑ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "REVIEW",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   1
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    [ ] Chưa nộp  [x] Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "REVIEW",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   1
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☒ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "REVIEW",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   1
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    [x] Chưa ký  [X] Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   1
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☑ Không cần  ☑ Cần -> ☑ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   1
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☑ Không cần  ☑ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   1
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☐ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☑ Không có tài trợ  ☑ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   1
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☑ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☑ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☑ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☑ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ☑ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☑ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☑ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☑ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☑ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☑ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☑ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☑ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☑ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "REVIEW",
+    "G9-HUMAN-05": "PASS",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   1
+  ],
+  [
+   "## PHẦN 8 — TIÊU CHÍ QUA CỔNG G9 (HARD GATE — CẦN KÝ)\n\n```\nNHÓM A — LIÊM CHÍNH TÁC GIẢ\n\nA1. ICMJE 4 tiêu chí tác giả: Tất cả 5 tác giả đủ tiêu chí\n    ☐ Chưa ký  ☐ Đã ký đầy đủ -> 12/12/2026\n\nA2. Final COI: Tất cả 5 tác giả khai báo xung đột lợi ích\n    ☐ Chưa nộp  ☐ Đã nộp đủ form ICMJE gốc\n\nA3. Tuyên bố Liêm chính: PI ký xác nhận 5 điểm (Phần 5)\n    ☐ Chưa ký  ☐ PI đã ký  Ngày: 12/12/2026\n\nA4. Khai báo AI đầy đủ (Phần 4) — không thiếu công cụ nào\n    ☐ Chưa duyệt  ☐ Đã duyệt và xác nhận\n\nA5. Data Availability Statement đã chọn (Phần 3)\n    ☐ Chưa chọn  ✔ Đã chọn Option A / B / C (ghi rõ)\n\nA7. Quyền xem dữ liệu đã xác nhận\n    ☐ Mọi tác giả rà được dữ liệu làm căn cứ cho kết quả\n    ☐ Ít nhất một tác giả đã truy cập dữ liệu gốc và tham gia phân tích\n    ☐ Hợp đồng tài trợ không hạn chế truy cập dữ liệu (nếu áp dụng)\n\nC1. Bản thảo IMRAD (G7) đã có kết quả THẬT (không còn [CẦN KẾT QUẢ THẬT])\n    ☐ Còn [CẦN]  ☐ Đã hoàn chỉnh\n\nC2. Tất cả PMID/DOI đã kiểm chứng toàn văn\n    ☐ Chưa kiểm  ☐ Đã kiểm chứng đầy đủ\n\nC3. Similarity/plagiarism đã rà theo chính sách tạp chí/cơ sở\n    ☐ Chưa chạy  ☐ Đã rà từng nguồn và có kết luận của người chịu trách nhiệm\n\nC4. Checklist báo cáo (STROBE) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã điền và đính kèm\n\nC5. Thư gửi tạp chí (Phần 6) và mẫu phản biện (Phần 7) hoàn chỉnh\n    ☐ Chưa điền  ☐ Đã hoàn chỉnh\n\nD1. Trưởng đơn vị xác nhận cho phép nộp bài\n    ☐ Không cần  ☐ Cần -> ☐ Đã ký  Ngày: 1/12/2026\n\nD2. Hội đồng xét duyệt bài trước khi nộp\n    ☐ Không cần  ☐ Đã qua xét duyệt  Ngày: 1/12\n\nD3. Nhà tài trợ duyệt nội dung\n    ☐ Không có tài trợ  ☐ Đã được nhà tài trợ duyệt\n\n```\n",
+   {
+    "G9-HUMAN-01": "PASS",
+    "G9-HUMAN-03": "PASS",
+    "G9-HUMAN-06": "PASS",
+    "G9-HUMAN-04": "PASS",
+    "G9-HUMAN-05": "REVIEW",
+    "G9-HUMAN-05A": "PASS",
+    "G9-AUTO-05": "PASS",
+    "G9-AUTO-04": "PASS",
+    "G9-HUMAN-11": "PASS"
+   },
+   1
+  ]
+ ]
+}
