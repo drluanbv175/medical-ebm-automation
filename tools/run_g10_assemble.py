@@ -1410,6 +1410,12 @@ def sec_tltk(cps, meta) -> str:
         lines.append("")
     elif RS.is_present(tv_khong):
         lines.append(f"> Tài liệu tham khảo tiếng Việt: không áp dụng — {_text(tv_khong)}\n")
+        if out_dir_g10:
+            import do_tong_quan_de_cuong as DTQ  # noqa: PLC0415
+
+            lech = DTQ.lech_khai_trong_nuoc(Path(out_dir_g10), Path(out_dir_g10).name, tv_khong)
+            if lech:
+                lines.append(f"> Cần xem lại lời khai trên: {lech}.\n")
     else:
         lines.append(
             f"> {TAG_BS}: Tài liệu tham khảo TIẾNG VIỆT (luận văn/tạp chí trong nước) "
@@ -1611,7 +1617,10 @@ def build_protocol_coverage(evaluation: dict) -> str:
     lines.append(
         f"\n**Tổng hợp:** {evaluation['protocol_complete_items']}/"
         f"{evaluation['protocol_total_items']} thành phần đủ dữ liệu dự thảo; "
-        f"trạng thái `{evaluation['readiness_level']}`.\n"
+        f"trạng thái `{evaluation['readiness_level']}`.\n\n"
+        "**Nội dung đặt vấn đề và tổng quan:** "
+        f"{(evaluation.get('literature_review') or {}).get('trang_thai') or 'CHƯA ĐO'}. Số thành phần ở trên chỉ "
+        "đếm ô có dữ liệu, không nói phần tổng quan đã viết đủ.\n"
     )
     return "\n".join(lines)
 
@@ -1639,6 +1648,8 @@ def build_semantic_audit(evaluation: dict) -> str:
             if evaluation["scientific_content_complete"]
             else "CHƯA ĐỦ — xem Gói quyết định và Danh sách thông tin còn thiếu."
         )
+        + "\n\n**Nội dung đặt vấn đề và tổng quan:** "
+        + ((evaluation.get("literature_review") or {}).get("trang_thai") or "CHƯA ĐO") + "."
         + "\n"
     )
     return "\n".join(lines)

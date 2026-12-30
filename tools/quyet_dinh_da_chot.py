@@ -748,9 +748,11 @@ def rut(out_dir: Path, study: str, meta: Mapping[str, Any]) -> Dict[str, Tuple[A
         if luu or co_noi_dung(ret):
             dg["retention"] = "; ".join(luu) if luu else str(ret)
         if acc.get("least_privilege_confirmed"):
-            dg["access"] = "Phân quyền tối thiểu theo vai trò, đã rà soát (hồ sơ vận hành G5)"
+            dg["access"] = "Phân quyền tối thiểu theo vai trò, có rà soát quyền truy cập (hồ sơ vận hành G5)"
         if bak.get("restore_verified"):
-            dg["storage"] = "Lưu có sao lưu, đã thử phục hồi và kiểm checksum (hồ sơ vận hành G5)"
+            # đề cương là kế hoạch: nêu việc phải làm, không kể như đã làm xong
+            dg["storage"] = ("Lưu có sao lưu; thử phục hồi bản sao lưu và kiểm checksum trước khi khoá dữ liệu (hồ sơ "
+                             "vận hành G5)")
         if dg:
             dg["plan"] = f"Kế hoạch quản lý dữ liệu G5 (G5_A6_DATA_MGMT_{study}.md)"
             dat("data_governance", dg, "G5 (hồ sơ vận hành + quy trình dữ liệu)")

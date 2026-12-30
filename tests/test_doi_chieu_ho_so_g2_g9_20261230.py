@@ -383,10 +383,10 @@ def test_o_tich_trai_trang_thai():
 
 # ───── qua đúng cổng và bộ sinh thật
 @pytest.mark.parametrize("khai,co,khong", [
-    ([], "- Kết cục phụ: thay đổi huyết áp tâm thu tại tháng 6; nhập viện.", "bỏ khỏi phân tích"),
-    (["Nhập viện"], "- Kết cục phụ: thay đổi huyết áp tâm thu tại tháng 6.\n- Kết cục phụ bỏ khỏi phân tích của đề tài "
-                    "này, kèm lý do: nhập viện (phiếu không ghi).", "tháng 6; nhập viện"),
-    (["Nhập viện", "Thay đổi huyết áp tâm thu tại tháng 6"], "đề tài chỉ phân tích kết cục chính",
+    ([], "- Kết cục phụ: thay đổi huyết áp tâm thu tại tháng 6; nhập viện.", "không đưa vào kế hoạch"),
+    (["Nhập viện"], "- Kết cục phụ: thay đổi huyết áp tâm thu tại tháng 6.\n- Kết cục phụ nêu lúc thiết kế nhưng "
+                    "không đưa vào kế hoạch phân tích, kèm lý do: nhập viện (phiếu không ghi).", "tháng 6; nhập viện"),
+    (["Nhập viện", "Thay đổi huyết áp tâm thu tại tháng 6"], "đề tài chỉ lập kế hoạch phân tích kết cục chính",
      "- Kết cục phụ: thay")])
 def test_de_cuong_nop_khong_hua_ket_cuc_bo_phan_tich(tmp_path, khai, co, khong):
     import sinh_de_cuong_nop_hoi_dong as SDC

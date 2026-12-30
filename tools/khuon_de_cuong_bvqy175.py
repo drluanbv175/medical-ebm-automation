@@ -81,10 +81,14 @@ _CO_QUAN_RE = re.compile(r"^(Bộ|Bệnh viện|Tổ chức|Viện|Trung tâm|S�
                          r"Uỷ ban)\b")
 _TRICH_RE = re.compile(r"\[(\d+(?:\s*[–-]\s*\d+)?(?:\s*,\s*\d+(?:\s*[–-]\s*\d+)?)*)\]")
 _THAM_CHIEU_BB_RE = re.compile(r"\b(Bảng|Hình|Biểu đồ|Sơ đồ)\s+(\d+\.\d+)(?:(\s*[–-]\s*)(\d+\.\d+))?(?![\d])")
+# Số đi liền một chữ cái («mục 4b» của phiếu đồng ý) là số mục của chính phiếu ấy ⇒ không đổi (30/12/2026: người bệnh
+# từng đọc «nguồn tài trợ: Chương 2b», «phân nhóm ngẫu nhiên (phần mục tiêu nghiên cứub)»).
 # «mục 2.5.1, 4.9», «mục 4.2 và 4.7» — danh sách số mục sau MỘT chữ «mục» (đo BTM 21/11: chỉ số đầu được đổi). Một lượt
 # thay duy nhất: số đã đổi không bị đổi lần hai.
-_DS_MUC_RE = re.compile(r"\b([Mm]ục)\s+(\d+(?:\.\d+)*(?:\s*(?:,|và|hoặc|–|-)\s*\d+(?:\.\d+)*)*)(?![\d.]?\d)")
-_THAM_CHIEU_MUC_RE = re.compile(r"\b([Mm]ục)\s+(\d+(?:\.\d+)*)(?:(\s*[–-]\s*)(\d+(?:\.\d+)*))?(?![\d.]?\d)")
+_DS_MUC_RE = re.compile(r"\b([Mm]ục)\s+(\d+(?:\.\d+)*(?:\s*(?:,|và|hoặc|–|-)\s*\d+(?:\.\d+)*)*)"
+                        rf"(?![\d.]?\d|[a-z{_CHU_VIET}])")
+_THAM_CHIEU_MUC_RE = re.compile(r"\b([Mm]ục)\s+(\d+(?:\.\d+)*)(?:(\s*[–-]\s*)(\d+(?:\.\d+)*))?"
+                                rf"(?![\d.]?\d|[a-z{_CHU_VIET}])")
 _CHU_THICH_MOI_RE = re.compile(r"^\*\*(Bảng|Hình|Biểu đồ|Sơ đồ)\s+([0-9A-Z]+\.\d+)\.\s+(.+?)\*\*\s*$")
 _CHU_THICH_RE = re.compile(r"^\*\*(Bảng|Hình|Biểu đồ|Sơ đồ)\s+(\d+\.\d+)\.\s+(.+?)\*\*\s*$")
 # «chương 5» của bản cấu trúc cũ (22/11/2026 — tham-dinh-dau-ra trên đề cương C1a bắt «| Khung bảng kết quả | Theo
@@ -92,6 +96,7 @@ _CHU_THICH_RE = re.compile(r"^\*\*(Bảng|Hình|Biểu đồ|Sơ đồ)\s+(\d+\.
 # số «mục», «Bảng» nhưng bỏ sót «chương» ⇒ văn bản trỏ tới một chương không có — khuôn chỉ có Chương 1–3).
 _THAM_CHIEU_CHUONG_RE = re.compile(r"(?<!\w)(?i:chương)\s+(\d+)(?![\d.]?\d)")
 _KHUNG_BANG_RE = re.compile(r"(?i)khung bảng|bảng kết quả|dự kiến kết quả")
+_PHU_LUC_PHIEU_RE = re.compile(r"(?i)phiếu\s+(?:đồng ý|tình nguyện|chấp thuận)")
 _DE_MUC_CHUONG_RE = re.compile(r"^#\s+CHƯƠNG\s+(\d+)\.\s*(.*)$")
 
 # Khối ký bìa phụ (22/11/2026). Hướng dẫn chung in khối thứ ba «VIỆN TRƯỞNG — (Họ tên và chữ ký — nếu Khoa trực thuộc
@@ -762,8 +767,9 @@ def chuyen(md: str, nam: Optional[int] = None, don_vi: str = "") -> KetQua:
         loai, _, nhan = goc.partition(":")
         return f"Chương {nhan}" if loai == "chuong" else f"Phụ lục {nhan}"
 
-    def _thay(van: str, chuong: bool = True) -> str:
-        """`chuong=False` cho đề mục cấp 1 do khuôn dựng («CHƯƠNG 1. …», «PHỤ LỤC A. …») — đã mang số MỚI."""
+    def _thay(van: str, chuong: bool = True, muc: bool = True) -> str:
+        """`chuong=False` cho đề mục cấp 1 do khuôn dựng («CHƯƠNG 1. …», «PHỤ LỤC A. …») — đã mang số MỚI. `muc=False`
+        cho phiếu đồng ý: «mục 5» trong phiếu là mục của phiếu, không phải của đề cương."""
         def _tc(m: re.Match) -> str:
             so = [ban_do_tl.get(n, n) for n in _mo_rong(m.group(1))]
             return f"[{_gon_so(so)}]"
@@ -808,13 +814,16 @@ def chuyen(md: str, nam: Optional[int] = None, don_vi: str = "") -> KetQua:
         van = _THAM_CHIEU_BB_RE.sub(_bb, van)
         if chuong:  # TRƯỚC lượt «mục»: chữ «Chương n» do lượt «mục» sinh ra đã mang số mới, không được đổi lần hai
             van = _THAM_CHIEU_CHUONG_RE.sub(_ch, van)
-        return _DS_MUC_RE.sub(_ds, van)
+        return _DS_MUC_RE.sub(_ds, van) if muc else van
 
     def _ra(muc: Sequence[Muc_]) -> List[str]:
         out: List[str] = []
+        phieu = False
         for x in muc:
+            if x.cap == 1:
+                phieu = bool(_PHU_LUC_PHIEU_RE.search(x.van))
             if x.cap == 0:
-                out.append(_thay(x.van))
+                out.append(_thay(x.van, muc=not phieu))
             elif x.cap == 1:
                 out += ["---", "", f"# {_thay(x.van, chuong=False)}", ""]
             else:
@@ -861,9 +870,6 @@ def chuyen(md: str, nam: Optional[int] = None, don_vi: str = "") -> KetQua:
     kq.bao_cao += b_ky
     kq.canh_bao += c_ky
     nam_bia = nam or datetime.now().year
-    m_nam = re.search(r"20\d{2}", mh.thoi_gian or "")
-    if nam is None and m_nam:
-        nam_bia = int(m_nam.group(0)) if int(m_nam.group(0)) <= datetime.now().year + 1 else nam_bia
     chu_nhiem = re.split(r"\s+[–-]\s+", mh.chu_nhiem)[0] if mh.chu_nhiem else CHAM
     # Dòng «Phiên bản đề cương: …, ngày …» của bìa cũ — Hội đồng đòi trên mọi tài liệu nộp (trục de_cuong_nop DC-01 của
     # nhat_quan_xuyen_cong). Bìa cũ đặt dòng này SAU đề mục đầu nên lần chuyển đầu làm rơi mất (đo C1a/BTM 21/11) ⇒ chép
@@ -875,6 +881,11 @@ def chuyen(md: str, nam: Optional[int] = None, don_vi: str = "") -> KetQua:
     if not phien_ban:
         kq.canh_bao.append("đề cương cũ không ghi «Phiên bản đề cương: …, ngày …» — Hội đồng đòi trên bìa; chủ nhiệm "
                            "bổ sung")
+    # 30/12/2026: năm trên bìa là năm của PHIÊN BẢN đề cương. Bản cũ lấy năm đầu tiên của thời gian nghiên cứu, nên đề
+    # tài hồi cứu dữ liệu từ 2020 in bìa «2020» cạnh dòng phiên bản 2026.
+    m_nam = re.search(r"(?<!\d)20\d{2}(?!\d)", re.sub(r"^[^:]*:", "", phien_ban))
+    if nam is None and m_nam:
+        nam_bia = int(m_nam.group(0))
     dong_pb = [phien_ban, ""] if phien_ban else []
     bia = co_quan + ["", "**ĐỀ CƯƠNG NGHIÊN CỨU**", "", "**ĐỀ TÀI KHOA HỌC VÀ CÔNG NGHỆ CẤP BỆNH VIỆN**", "",
                      f"**{viet_hoa(ten_de_tai)}**", ""]

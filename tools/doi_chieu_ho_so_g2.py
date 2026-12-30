@@ -58,10 +58,15 @@ _NGAY = {"gio": 1 / 24, "ngay": 1.0, "tuan": 7.0, "thang": 30.0}
 
 
 def dinh_nghia_an_toan_g2(out_dir: Path, study: str) -> str:
-    """Nội dung mục 1 của `G2_SAFETY_PLAN_<mã>.md` gộp một dòng; «» khi chưa có tệp, còn trống, còn ô [CẦN], hoặc mục
-    viết bằng bảng hay chia mục con: gộp một dòng sẽ rơi mất phần chính, để người chép."""
+    return muc_an_toan_g2(out_dir, study, 1)
+
+
+def muc_an_toan_g2(out_dir: Path, study: str, so: int) -> str:
+    """Nội dung mục `so` (1 định nghĩa · 2 mốc và quy trình báo cáo · 5 biểu mẫu…) của `G2_SAFETY_PLAN_<mã>.md` gộp một
+    dòng; «» khi chưa có tệp, còn trống, còn ô [CẦN], hoặc mục viết bằng bảng hay chia mục con: gộp một dòng sẽ rơi mất
+    phần chính, để người chép."""
     van = _doc(Path(out_dir) / f"G2_SAFETY_PLAN_{study}.md")
-    m = re.search(r"^##\s+1\.[^\n]*\n(.*?)(?=^#{1,2}\s|\Z)", van, re.M | re.S)
+    m = re.search(rf"^##\s+{int(so)}\.[^\n]*\n(.*?)(?=^#{{1,2}}\s|\Z)", van, re.M | re.S)
     if not m or PC.co_o_trong(m[1]) or re.search(r"^\s*(?:\||#{3,})", m[1], re.M):
         return ""
     dong = [re.sub(r"^(?:[-*•]|\d+[.)])\s+", "", d.strip()) for d in m[1].splitlines()

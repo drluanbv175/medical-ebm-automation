@@ -694,6 +694,11 @@ def build_protocol_core(
         )
     else:
         estimand_dong = "- Estimand (ICH E9(R1)) bắt buộc: N/A — không phải RCT."
+        # 30/12/2026: đề tài quan sát đã khai cách xử lý biến cố xen ngang (vd tử vong trước kết cục) mà đề cương
+        # chỉ in «N/A» ⇒ lời khai mất ngay ở G1
+        xen = str(estimand.get("intercurrent_events_strategy") or "").strip()
+        if xen and not re.match(r"(?:không áp dụng|n/?a)\b", xen, re.I):
+            estimand_dong += f"\n- Biến cố xen ngang và cách xử lý đã khai: {_text(xen)}"
 
     return f"""
 ## PHẦN 0 — ĐỀ CƯƠNG LÕI
