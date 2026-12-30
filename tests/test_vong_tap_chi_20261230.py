@@ -811,8 +811,8 @@ def test_sua_tay_so_thi_neu_dung_dong_va_khong_tu_mat(out: Path, lam: object, do
     assert not any("ngoài công cụ" in x for x in khau(out)["chi_tiet"])
     _doi_so(out, lam)
     assert dong in khau(out)["chi_tiet"][0] and "ngoài công cụ" in khau(out)["chi_tiet"][0]
-    chay(out, {**SUA, "ngay": "2027-04-02", "bang_chung": "thư sau"})
-    assert "ngoài công cụ" in khau(out)["chi_tiet"][0]  # ghi tiếp không được rửa mất dấu
+    # chưa đối chiếu thì chưa ghi gì lên trên, nên không rửa được dấu
+    assert dong in VT.ghi(MA, out, {**SUA, "ngay": "2027-04-02", "bang_chung": "thư sau"}, NAY)[0]
     so = int(dong[1:])
     chay(out, {"loai": "sua_so", "so_thu_tu": so, "o": "xac_nhan", "ly_do_chu": "đã đối chiếu thư gốc",
                "ngay": "2027-06-01", "nguoi": "BS B"})
@@ -822,6 +822,7 @@ def test_sua_tay_so_thi_neu_dung_dong_va_khong_tu_mat(out: Path, lam: object, do
 def test_so_khong_co_dau_thi_noi_la_khong_biet(out: Path) -> None:
     chay(out, NOP)
     _doi_so(out, lambda d: d.pop("bam_cuoi"))
+    VT._tep_sao(out, MA).unlink()
     assert "không mang dấu băm" in khau(out)["chi_tiet"][0]
 
 
@@ -1027,11 +1028,9 @@ def test_di_ngau_nhien_khong_pha_bat_bien() -> None:
         r = random.Random(hat)
         so: list = []
         ngay = dt.date(2026, 1, 1)
+        con, tt = [], "chua"
         for _ in range(40):
-            _, tt, loi = VT._tinh_chuoi(so, NAY)
-            assert loi == []
             da_qua_tt.add(tt)
-            con = VT._tinh_chuoi(so, NAY)[0]
             dang = con[-1]["_tc"] if con else ""
             x = _su_kien_ngau_nhien(r, ngay, dang)
             sau, tt2, loi2 = VT._tinh_chuoi([*so, x], NAY)
@@ -1045,6 +1044,7 @@ def test_di_ngau_nhien_khong_pha_bat_bien() -> None:
             mo = [y["loai"] for y in sau if y["loai"] in ("nop", "rut", "dang", "quyet_dinh")]
             assert not any(a == b == "nop" for a, b in zip(mo, mo[1:])), so
             so.append(x)
+            con, tt = sau, tt2
             da_ghi.add(x["loai"])
             ngay += dt.timedelta(days=r.randint(0, 9))
     assert da_qua_tt == set(VT.TEN_TT) and da_ghi == set(VT.SU_KIEN) - {"kiem_the_le", "xet_dau"}
@@ -2076,8 +2076,9 @@ def test_sua_tay_giu_so_dong_thi_chan_nop_va_lay_lai_duoc(out: Path) -> None:
     _doi_so(out, lambda d: d["su_kien"][2].update(loai="bai_hoc", cong="G1", noi_dung="đo sớm hơn"))
     b = {**NOP, "tap_chi": "BMJ Open", "ngay": "2027-04-01"}
     assert "dòng #3" in VT.ghi(MA, out, b, NAY)[0]
-    chay(out, {"loai": "chon_dich", "tap_chi": "BMJ Open", "ngay": "2027-04-01", "nguoi": "BS B"})
-    # ghi tiếp trên sổ sửa tay không được đè mất bản sao còn đúng
+    bh = {"loai": "bai_hoc", "cong": "G1", "noi_dung": "đo sớm hơn", "ngay": "2027-04-01", "nguoi": "BS B"}
+    assert "--khoi-phuc-so" in VT.ghi(MA, out, bh, NAY)[1]
+    # sổ sửa tay không được đè mất bản sao còn đúng
     assert VT._tep_sao(out, MA).read_bytes() == dung and "dòng #3" in VT.ghi(MA, out, b, NAY)[0]
     VT.tep_so(out, MA).write_bytes(dung)
     VT._tep_sao(out, MA).write_bytes(dung)
@@ -2179,6 +2180,62 @@ def test_hong_mot_tep_bat_ky_thi_khong_nop_duoc_hai_noi_va_lay_lai_du(out: Path,
     assert VT.doc_so(out, MA, NAY)[1] == tt, (hat, tep.name, kp)
     that = [x["loai"] for x in VT.doc_so(out, MA, NAY)[0] if x["loai"] != "chon_dich"]
     assert that == [x["loai"] for x in chuoi], (hat, tep.name)
+
+
+def test_sua_mot_chu_roi_co_thu_moi_thi_khong_mat_thu(out: Path) -> None:
+    """Sổ bị sửa một chữ: thư mới chưa ghi được cho tới khi xử xong, nên lấy lại từ bản sao không bao giờ mất thư."""
+    chay(out, NOP, TU_CHOI)
+    kn = {"loai": "khieu_nai", "ly_do_chu": "phản biện sai số liệu", "ngay": "2027-03-10", **BC}
+    _doi_so(out, lambda d: d["su_kien"][0].update(bang_chung="khác một chữ"))
+    assert "dòng #1" in VT.ghi(MA, out, kn, NAY)[0]
+    assert VT.khoi_phuc(MA, out)[0] == []
+    chay(out, kn)
+    assert "không ghi được" in VT.ghi(MA, out, {**NOP, "tap_chi": "BMJ Open", "ngay": "2027-04-01"}, NAY)[0]
+
+
+def test_nhan_nham_roi_huy_thi_dong_do_lai_phai_doi_chieu(out: Path) -> None:
+    chay(out, NOP, TU_CHOI)
+    _doi_so(out, lambda d: d["su_kien"][1].update(bang_chung="khác"))
+    s = {"loai": "sua_so", "so_thu_tu": 2, "o": "xac_nhan", "ly_do_chu": "đã đối chiếu", "ngay": "2027-04-01",
+         "nguoi": "BS B"}
+    chay(out, s, {**s, "so_thu_tu": 3, "o": "huy", "ly_do_chu": "nhận nhầm"})
+    assert "dòng #2" in VT.ghi(MA, out, {**NOP, "tap_chi": "BMJ Open", "ngay": "2027-04-01"}, NAY)[0]
+    chay(out, s, {**NOP, "tap_chi": "BMJ Open", "ngay": "2027-04-01"})
+
+
+def test_mat_het_bam_ma_ban_sao_con_thi_khong_tin(out: Path) -> None:
+    chay(out, NOP)
+    dung = VT.tep_so(out, MA).read_bytes()
+    _doi_so(out, lambda d: (d.pop("bam_cuoi"), d["su_kien"].append({**TU_CHOI})))
+    assert "mất hết dấu băm" in VT.ghi(MA, out, {**NOP, "tap_chi": "BMJ Open", "ngay": "2027-04-01"}, NAY)[0]
+    assert VT.khoi_phuc(MA, out)[0] == [] and VT.tep_so(out, MA).read_bytes() == dung
+    sao = json.loads(dung)
+    sao.pop("bam_cuoi")
+    sao["su_kien"].append({**RUT, "ngay": "2027-03-01"})
+    VT._tep_sao(out, MA).write_text(json.dumps(sao), encoding="utf-8", newline="\n")
+    loi, nhac = VT.khoi_phuc(MA, out)
+    assert loi == [] and "đã cất riêng" in nhac[0] and VT.tep_so(out, MA).read_bytes() == dung
+
+
+@pytest.mark.parametrize("pha", [lambda d: d.update(dau_cu=5), lambda d: d["su_kien"][1].update(gia_tri=["x"]),
+                                 lambda d: d["su_kien"][1].update(so_thu_tu=["x"])])
+def test_o_sai_kieu_khong_lam_van(out: Path, pha: object) -> None:
+    chay(out, NOP, {"loai": "sua_so", "so_thu_tu": 1, "o": "xac_nhan", "ly_do_chu": "đã đối chiếu",
+                    "ngay": "2027-04-01", "nguoi": "BS B"})
+    dung = VT.tep_so(out, MA).read_bytes()
+    _doi_so(out, pha)
+    khau(out)
+    assert VT.khoi_phuc(MA, out)[0] == [] and VT.tep_so(out, MA).read_bytes() == dung
+
+
+@pytest.mark.parametrize("duoi", ["-MacBook-Air", " (1)", "-DESKTOP-7Q"])
+def test_ban_chup_trung_cua_onedrive_khong_bao_oan(out: Path, duoi: str) -> None:
+    chay(out, NOP)
+    (p,) = (out / "BAI_DA_NOP").iterdir()
+    p.with_name(p.stem + duoi + p.suffix).write_bytes(p.read_bytes())
+    assert VT.doc_so(out, MA, NAY)[1] == "cho"
+    p.with_name("01_abcdefabcdef__bmj-open.md").write_bytes(b"x")
+    assert VT.doc_so(out, MA, NAY)[1] == "hong"
 
 
 def test_may_kia_da_ghi_nop_thi_lay_theo_ban_co_dau_nop(out: Path) -> None:
