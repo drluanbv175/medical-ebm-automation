@@ -1,0 +1,149 @@
+{
+ "ghi_chu": "Sửa các nguyên nhân làm 19/63 kịch bản diễn tập G0–G10 trượt (30/12/2026), trục «điều đã trình Hội đồng» khi đã lập hợp đồng SAP, và lời nhắc oan của K23 ô TQ-4 (31/12/2026).",
+ "dot_bien": [
+  {
+   "ma": "SDT31-01",
+   "chot": "[G4→G6] câu «không làm phân tích nguy cơ cạnh tranh» không phải phân tích bắt buộc",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "if khong_lam and not _HUA_CANH_TRANH.search(con_lai):",
+   "moi": "if False and not _HUA_CANH_TRANH.search(con_lai):",
+   "test": "tests/test_sua_dien_tap_20261231.py"
+  },
+  {
+   "ma": "SDT31-02",
+   "chot": "[G4→G6] câu «không làm» còn hứa việc khác thì vẫn bắt buộc",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "if khong_lam and not _HUA_CANH_TRANH.search(con_lai):",
+   "moi": "if khong_lam:",
+   "test": "tests/test_sua_dien_tap_20261231.py"
+  },
+  {
+   "ma": "SDT31-03",
+   "chot": "[G4→G6] chưa nói «không làm» thì vẫn bắt buộc",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "if khong_lam and not _HUA_CANH_TRANH.search(con_lai):",
+   "moi": "if not _HUA_CANH_TRANH.search(con_lai):",
+   "test": "tests/test_sua_dien_tap_20261231.py"
+  },
+  {
+   "ma": "SDT31-04",
+   "chot": "[G4→G6] chỉ dòng biến cố cạnh tranh được xét, dòng phân tích khác giữ nguyên",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "if nhan and _NHAN_CANH_TRANH.search(nhan.group(1)):",
+   "moi": "if nhan:",
+   "test": "tests/test_sua_dien_tap_20261231.py"
+  },
+  {
+   "ma": "SDT31-05",
+   "chot": "[G4→G6] vế «mà thêm phân tích …» sau «không làm» vẫn là lời hứa",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "(?=[;.,]|\\b(?:mà|nhưng|chỉ)\\b|$)",
+   "moi": "(?=[;.,]|$)",
+   "test": "tests/test_sua_dien_tap_20261231.py"
+  },
+  {
+   "ma": "SDT31-06",
+   "chot": "[Đề cương] chữ tắt SD trong ngoặc công thức đổi cùng ĐLC",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "(r\"(?<=\\()SD(?=\\s*/)\", \"ĐLC\"),",
+   "moi": "(r\"(?<=\\()SD(?=\\s*/@)\", \"ĐLC\"),",
+   "test": "tests/test_sua_dien_tap_20261231.py"
+  },
+  {
+   "ma": "SDT31-07",
+   "chot": "[Đề cương] chỗ giải nghĩa «(SD)» giữ nguyên",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "(r\"(?<=\\()SD(?=\\s*/)\", \"ĐLC\"),",
+   "moi": "(r\"(?<=\\()SD\", \"ĐLC\"),",
+   "test": "tests/test_sua_dien_tap_20261231.py"
+  },
+  {
+   "ma": "SDT31-08",
+   "chot": "[Đề cương] RECORD 6.2 đọc lời khai kiểm định mã của chủ nhiệm",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    if _co(khai):\n        return [f\"- Đối chiếu cách xác định bằng mã với hồ sơ gốc: {_thuong(khai)}.\"]\n",
+   "moi": "    if False:\n        return [f\"- Đối chiếu cách xác định bằng mã với hồ sơ gốc: {_thuong(khai)}.\"]\n",
+   "test": "tests/test_sua_dien_tap_20261231.py"
+  },
+  {
+   "ma": "SDT31-09",
+   "chot": "[Đề cương] lời khai ở `design_specific` cũng được đọc",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "n.meta.get(\"routine_code_validation\") or rieng.get(\"routine_code_validation\")",
+   "moi": "n.meta.get(\"routine_code_validation\")",
+   "test": "tests/test_sua_dien_tap_20261231.py"
+  },
+  {
+   "ma": "SDT31-10",
+   "chot": "[Bản thảo] câu tuân thủ gọi tên nhóm khi mã ghi «0.0»",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "{_ha_chu_dau(ten.get(_ma_nhom(m)) or m)}",
+   "moi": "{_ha_chu_dau(ten.get(m) or m)}",
+   "test": "tests/test_sua_dien_tap_20261231.py"
+  },
+  {
+   "ma": "SDT31-11",
+   "chot": "[Nhất quán] trục Hội đồng đọc tệp SAP khi đã lập hợp đồng",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "chu_sap = sap_text if isinstance(sap_text, str) else _doc_text(out_dir / f\"G4_A5_SAP_FINAL_{study}.md\")",
+   "moi": "chu_sap = sap_text if isinstance(sap_text, str) else \"\"",
+   "test": "tests/test_sua_dien_tap_20261231.py"
+  },
+  {
+   "ma": "SDT31-12",
+   "chot": "[K23] nguồn của câu định nghĩa không bị đòi cỡ mẫu",
+   "tep": "tools/do_tong_quan_de_cuong.py",
+   "cu": "if _KHAI_NIEM.search(rieng) and not any(",
+   "moi": "if False and not any(",
+   "test": "tests/test_sua_dien_tap_20261231.py"
+  },
+  {
+   "ma": "SDT31-13",
+   "chot": "[K23] câu kể nghiên cứu vẫn bị nhắc dù có chữ «phân loại»",
+   "tep": "tools/do_tong_quan_de_cuong.py",
+   "cu": "(_KET_QUA, _CO_MAU, _THIET_KE, _KE_NGHIEN_CUU)",
+   "moi": "(_KET_QUA, _CO_MAU, _THIET_KE)",
+   "test": "tests/test_sua_dien_tap_20261231.py"
+  },
+  {
+   "ma": "SDT31-14",
+   "chot": "[K23] câu có kết quả bằng số thì không được coi là khái niệm",
+   "tep": "tools/do_tong_quan_de_cuong.py",
+   "cu": "(_KET_QUA, _CO_MAU, _THIET_KE, _KE_NGHIEN_CUU)",
+   "moi": "(_CO_MAU, _THIET_KE, _KE_NGHIEN_CUU)",
+   "test": "tests/test_sua_dien_tap_20261231.py"
+  },
+  {
+   "ma": "SDT31-15",
+   "chot": "[K23] câu có thiết kế thì không được coi là khái niệm",
+   "tep": "tools/do_tong_quan_de_cuong.py",
+   "cu": "(_KET_QUA, _CO_MAU, _THIET_KE, _KE_NGHIEN_CUU)",
+   "moi": "(_KET_QUA, _CO_MAU, _KE_NGHIEN_CUU)",
+   "test": "tests/test_sua_dien_tap_20261231.py"
+  },
+  {
+   "ma": "SDT31-16",
+   "chot": "[K23] tách câu ở chữ hoa tiếng Việt",
+   "tep": "tools/do_tong_quan_de_cuong.py",
+   "cu": "if ke.isupper() or ke in (\"*\", \"«\"):",
+   "moi": "if \"A\" <= ke <= \"Z\" or ke in (\"*\", \"«\"):",
+   "test": "tests/test_sua_dien_tap_20261231.py"
+  },
+  {
+   "ma": "SDT31-17",
+   "chot": "[K23] tổng quan đếm bằng bộ công cụ, mô hình, bài",
+   "tep": "tools/do_tong_quan_de_cuong.py",
+   "cu": "|(?:bộ )?công cụ|mô hình|bài\\b)",
+   "moi": "|bài\\b)",
+   "test": "tests/test_sua_dien_tap_20261231.py"
+  },
+  {
+   "ma": "SDT31-18",
+   "chot": "[K23] «7 trong 10» là kết quả bằng số",
+   "tep": "tools/do_tong_quan_de_cuong.py",
+   "cu": "|\\b\\d+ trong (?:số )?\\d+\\b\"",
+   "moi": "\"",
+   "test": "tests/test_sua_dien_tap_20261231.py"
+  }
+ ]
+}

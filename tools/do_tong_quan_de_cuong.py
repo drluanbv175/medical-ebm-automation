@@ -49,10 +49,19 @@ _THIET_KE = re.compile(
     r"hồi cứu|tiến cứu|theo dõi dọc|định tính|khảo sát|ước tính toàn cầu|can thiệp trước[\s–-]sau", re.I)
 _CO_MAU = re.compile(
     r"(?<![\d.,])\d[\d.]*\s*(?:người|bệnh nhân|ca\b|trường hợp|hồ sơ|đối tượng|nghiên cứu|thử nghiệm|triệu|nghìn|"
-    r"phụ nữ|nam giới|trẻ)|\bn\s*=\s*\d", re.I)
+    r"phụ nữ|nam giới|trẻ|(?:bộ )?công cụ|mô hình|bài\b)|\bn\s*=\s*\d", re.I)  # tổng quan đếm bằng bài, công cụ
 _KET_QUA = re.compile(
     r"\d(?:[.,]\d+)?\s*%|\b(?:OR|RR|HR|aOR|aHR|aRR|MD|SMD|PR|IRR|AUC)\b[^.;\n]{0,12}\d|khoảng tin cậy|\bKTC\b|"
-    r"\d(?:[.,]\d+)?\s*mm\s?Hg|(?:cao|thấp) hơn[^.;\n]{0,30}\d", re.I)
+    r"\d(?:[.,]\d+)?\s*mm\s?Hg|(?:cao|thấp) hơn[^.;\n]{0,30}\d|\b\d+ trong (?:số )?\d+\b", re.I)
+#: câu nêu khái niệm, định nghĩa hay lời hướng dẫn: nguồn đứng ở đó không có cỡ mẫu để nêu
+_KHAI_NIEM = re.compile(
+    r"hướng dẫn|khuyến cáo|tuyên bố|báo cáo theo|định nghĩa|được hiểu là|"
+    r"là (?:thể bệnh|tình trạng|hội chứng|khái niệm)|phân biệt|tiêu chuẩn chẩn đoán|"
+    r"phân (?:loại|độ|giai đoạn|tầng)|công thức|phương trình", re.I)
+#: câu kể một nghiên cứu cụ thể, dù chưa ghi thiết kế hay cỡ mẫu
+_KE_NGHIEN_CUU = re.compile(
+    r"nghiên cứu (?:của|tại|ở|trên|này|cho|đo|mô tả)|\bmột nghiên cứu|khảo sát|tác giả|cộng sự|cho thấy|ghi nhận|"
+    r"báo cáo rằng", re.I)
 _HUONG_DAN_TRONG_NUOC = re.compile(
     r"bộ y tế|quyết định số \d+[^.\n]{0,20}/qđ-byt|\d+/qđ-byt|hội [^.;\n]{2,40}? việt nam|phân hội [^.;\n]{2,40}? "
     r"việt nam", re.I)
@@ -130,17 +139,37 @@ def _cum_trich(s: str) -> List[str]:
     return so
 
 
+def _tach_cau(doan: str) -> List[str]:
+    """Tách câu ở dấu chấm có chữ hoa đứng sau (chữ hoa tiếng Việt như «Đ», «Ở» nằm ngoài khoảng A–Z)."""
+    ra, dau = [], 0
+    for m in re.finditer(r"[.!?]\s+", doan):
+        ke = doan[m.end():m.end() + 1]
+        if ke.isupper() or ke in ("*", "«"):
+            ra.append(doan[dau:m.start() + 1])
+            dau = m.end()
+    return ra + [doan[dau:]]
+
+
 def _nghien_cuu_neu_thieu(tq: str) -> Tuple[int, List[Tuple[str, List[str]]]]:
     """(số nguồn được dẫn trong văn xuôi tổng quan, [(số trích dẫn, điều còn thiếu)]). Đọc cả ĐOẠN chứa trích dẫn: câu
-    sau thường nói tiếp kết quả của nghiên cứu ở câu trước. Nguồn chỉ là hướng dẫn thì không đòi cỡ mẫu."""
+    sau thường nói tiếp kết quả của nghiên cứu ở câu trước. Nguồn chỉ là hướng dẫn thì không đòi cỡ mẫu. 31/12/2026:
+    nguồn của câu định nghĩa cũng vậy; đoạn ấy có số liệu của nghiên cứu KHÁC nên lời nhắc từng đổ lên hướng dẫn, vì thế
+    xét riêng những CÂU chứa chính trích dẫn đó."""
     o: Dict[str, List[str]] = {}
+    cau_rieng: Dict[str, List[str]] = {}
     for doan in _van_xuoi(tq):
         for so in _cum_trich(doan):
             o.setdefault(so, []).append(doan)
+        for cau in _tach_cau(doan):
+            for so in _cum_trich(cau):
+                cau_rieng.setdefault(so, []).append(cau)
     ra = []
     for so, cac in o.items():
-        van = " ".join(cac)
+        van, rieng = " ".join(cac), " ".join(cau_rieng.get(so) or cac)
         if re.search(r"hướng dẫn|khuyến cáo|tuyên bố|báo cáo theo", van, re.I) and not _KET_QUA.search(van):
+            continue
+        if _KHAI_NIEM.search(rieng) and not any(
+                m.search(rieng) for m in (_KET_QUA, _CO_MAU, _THIET_KE, _KE_NGHIEN_CUU)):
             continue
         thieu = [ten for ten, mau in (("thiết kế", _THIET_KE), ("cỡ mẫu", _CO_MAU), ("kết quả bằng số", _KET_QUA))
                  if not mau.search(van)]

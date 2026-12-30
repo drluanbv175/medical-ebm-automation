@@ -2444,7 +2444,9 @@ def _truc_dieu_da_trinh(out_dir: Path, study: str, meta: Dict[str, Any], sap_tex
 
     nguon: List[Dict[str, Any]] = []
     xem, chua, da_so = [], [], []  # type: List[str], List[str], List[str]
-    g2_ton, sap_ton = DHS.dinh_nghia_an_toan_g2(out_dir, study), DHS.dinh_nghia_ton_hai_sap(sap_text)
+    # đề tài đã lập hợp đồng SAP: `sap_text` là nội dung hợp đồng (dict), nên đọc thẳng tệp SAP
+    chu_sap = sap_text if isinstance(sap_text, str) else _doc_text(out_dir / f"G4_A5_SAP_FINAL_{study}.md")
+    g2_ton, sap_ton = DHS.dinh_nghia_an_toan_g2(out_dir, study), DHS.dinh_nghia_ton_hai_sap(chu_sap)
     if sap_ton and (g2_ton or (out_dir / f"G2_SAFETY_PLAN_{study}.md").is_file()):
         nguon += [{"cong": "G2", "noi": "kế hoạch an toàn mục 1", "gia_tri": g2_ton[:200]},
                   {"cong": "G4", "noi": "SAP §15 định nghĩa tổn hại", "gia_tri": sap_ton[:200]}]

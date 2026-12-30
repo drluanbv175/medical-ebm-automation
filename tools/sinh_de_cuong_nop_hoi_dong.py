@@ -144,6 +144,9 @@ _THAY = [(re.compile(a, re.IGNORECASE), b) for a, b in (
     (r"\s*\b[\w-]+\.(?:py|sps|json)\b", ""),
     # một nghĩa một chữ viết tắt (bảng khung dùng ĐLC, KTPV)
     (r"(?<![\w(])SD(?![\w)])", "ĐLC"), (r"(?<![\w(])IQR(?![\w)])", "KTPV"),
+    # 31/12/2026: công thức «n = 2 × (SD/MD)² … ĐLC = 20,00» từng lẫn hai chữ tắt vì luật trên chừa chữ đứng sau ngoặc
+    # mở (ngoặc «(SD)» là chỗ giải nghĩa chữ tắt, giữ nguyên)
+    (r"(?<=\()SD(?=\s*/)", "ĐLC"),
     (r"\bhigher_better\b", "(giá trị cao hơn là tốt hơn)"),
     (r"\blower_better\b", "(giá trị thấp hơn là tốt hơn)"),
     (r"\bvnd\b", "đồng"),
@@ -2097,14 +2100,19 @@ def kiem_dinh_ma(n: "Nguon", van: str) -> List[str]:
     """RECORD 6.2: đề tài dùng dữ liệu thường quy và xác định quần thể/biến bằng mã (ICD…) — đo trên TOÀN văn bằng CHÍNH
     điều kiện của K17 (21/11/2026: giả lập thuần tập sống còn có sổ sai lệch «sai lệch thông tin do mã chẩn đoán» nên
     K17 đòi mục này, còn bộ sinh chỉ tìm mã ở quần thể/cách đo kết cục) ⇒ nêu bước đối chiếu mã với hồ sơ gốc mà PI đã
-    chốt (G1 critical_to_quality / monitoring_plan / biện pháp trong sổ sai lệch có «kiểm/đối chiếu … hồ sơ/phim/xét
-    nghiệm»). Không có ⇒ ô trống."""
+    chốt: khoá `routine_code_validation` trả lời đúng câu này (bản thảo G7 cũng đọc nó; 31/12/2026: đã khai mà đề cương
+    vẫn để ô trống), rồi tới G1 critical_to_quality / monitoring_plan / biện pháp trong sổ sai lệch có «kiểm/đối chiếu …
+    hồ sơ/phim/xét nghiệm». Không có ⇒ ô trống."""
     import kiem_chuan_de_cuong_theo_muc as KCM  # noqa: PLC0415
 
     van = van.replace(DAU_DOI_CHIEU_MA, "").replace(DAU_THUONG_QUY, "")
     if n.thiet_ke in ("sr_ma", "qualitative") or not du_lieu_thuong_quy(n, van) or not KCM.co_dieu_kien(
             KCM.dieu_kien_muc("RECORD 2015", "6.2"), van):
         return []
+    rieng = n.meta.get("design_specific") if isinstance(n.meta.get("design_specific"), dict) else {}
+    khai = lam_sach(n.meta.get("routine_code_validation") or rieng.get("routine_code_validation")).rstrip(" .")
+    if _co(khai):
+        return [f"- Đối chiếu cách xác định bằng mã với hồ sơ gốc: {_thuong(khai)}."]
     cum_ds = [c for k in ("critical_to_quality", "monitoring_plan") for c in _danh_sach(n.g1.get(k))]
     cum_ds += [c for x in (n.g1.get("bias_controls") or []) if isinstance(x, dict)
                for c in _danh_sach(x.get("bien_phap"))]

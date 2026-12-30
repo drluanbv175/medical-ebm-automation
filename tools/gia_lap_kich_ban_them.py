@@ -683,8 +683,11 @@ def kich_ban_them(vi: Callable[[str], str], tien_to: str, hom_nay: str = "<HOM_N
                 # 21/11/2026 — K15: kịch bản không có nguồn dịch tễ ⇒ phát biểu VẤN ĐỀ, không khẳng định không nguồn
                 "background_problem": vi("Cần ước lượng gộp tác dụng của thuốc ức chế SGLT2 lên nhập viện vì suy tim "
                                          "riêng ở người ĐTĐ típ 2 chưa có suy tim lúc đầu"),
-                "evidence_summary": vi("Các thử nghiệm kết cục tim mạch lớn báo giảm nhập viện vì suy tim với thuốc ức "
-                                       "chế SGLT2"),
+                # 31/12/2026 (PRISMA 2020 mục 3): lời khai không ghi nguồn thì phần Giới thiệu của bài không dẫn bài
+                # nào. Mệnh đề chép đúng tóm tắt PubMed của Zelniker 2019, Lancet
+                "evidence_summary": vi("Phân tích gộp 3 thử nghiệm kết cục tim mạch với 34.322 người ĐTĐ típ 2 "
+                                       "(Zelniker 2019, PMID 30424892) báo thuốc ức chế SGLT2 giảm tử vong tim mạch "
+                                       "hoặc nhập viện vì suy tim với HR 0,77 (KTC 95% 0,71–0,84)"),
                 "knowledge_gap": vi("Ước lượng riêng cho người không có suy tim lúc đầu chưa được cập nhật"),
                 "benefit_risk_rationale": vi("Không có người tham gia trực tiếp"),
                 "study_schema_timeline": ("Đăng ký PROSPERO → tìm kiếm → sàng lọc → trích xuất → đánh giá RoB 2 → "

@@ -10483,7 +10483,9 @@ def _tuan_thu_theo_nhom_g7(out_dir: Path, study: str) -> list:
     if any(0 < min(tu, mau - tu) < k for _, tu, mau in so):
         return []
     ma = (nhan_bien_g7(out_dir, study).get(str((g6["tom_tat"].get("dac_ta_phan_tich") or {}).get("group"))) or {}).get("ma") or {}
-    phan = [f"{tu}/{mau} người ở nhóm {_ha_chu_dau(str(ma.get(m) or m))}" for m, tu, mau in so]
+    # 31/12/2026: cột nhóm có ô trống thì G6 ghi mã «0.0», «1.0»; từ điển ghi «0», «1» ⇒ bài in «72/77 người ở nhóm 0.0»
+    ten = {_ma_nhom(k): str(v) for k, v in ma.items()}
+    phan = [f"{tu}/{mau} người ở nhóm {_ha_chu_dau(ten.get(_ma_nhom(m)) or m)}" for m, tu, mau in so]
     return [f"*Tuân thủ đề cương:* {_noi_va(phan)} đạt mức tuân thủ định trước (điều kiện của phân tích theo đề cương).  "]
 
 
