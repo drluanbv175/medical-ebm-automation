@@ -370,8 +370,10 @@ def _ap_sua(ds: Sequence[Any]) -> Tuple[List[Tuple[int, Any]], List[str]]:
     for i, x in dong.items():
         so = x.get("so_thu_tu")
         dich = ra.get(so) if isinstance(so, int) else None
-        if not isinstance(dich, dict) or so >= i or (so in dong and x.get("o") != "huy"):
+        if not isinstance(dich, dict) or so >= i or (so in dong and x.get("o") not in ("huy", "xac_nhan")):
             loi.append(f"sự kiện {i}: không có sự kiện số {so} để sửa")
+        elif so in dong and x.get("o") == "huy" and dong[so].get("o") == "xac_nhan":
+            loi.append(f"sự kiện {i}: lời nhận ở #{so} không huỷ được; dòng đã nhận mà sai thì sửa, huỷ dòng đó")
         elif i in bo or so in dong:
             continue
         elif x.get("o") == "xac_nhan":
@@ -439,10 +441,8 @@ def _bam(x: Any) -> str:
 
 def _nhan(d: Mapping[str, Any]) -> set:
     """Các dòng người đã đối chiếu với thư gốc và nhận là đúng: (số dòng, băm của dòng lúc nhận)."""
-    sua = [(i, x) for i, x in enumerate(d["su_kien"], 1) if isinstance(x, dict) and x.get("loai") == "sua_so"]
-    huy = [x.get("so_thu_tu") for _, x in sua if x.get("o") == "huy"]
-    return {(str(x.get("so_thu_tu")), str(x.get("gia_tri"))) for i, x in sua
-            if x.get("o") == "xac_nhan" and i not in huy}
+    return {(str(x.get("so_thu_tu")), str(x.get("gia_tri"))) for x in d["su_kien"]
+            if isinstance(x, dict) and x.get("loai") == "sua_so" and x.get("o") == "xac_nhan"}
 
 
 def _co_bam(d: Mapping[str, Any]) -> bool:
@@ -541,11 +541,14 @@ def _doc_sao(out: Path, study: str) -> List[Dict[str, Any]]:
     return d["su_kien"]
 
 
+SO_MAT_BAM = "sổ mất hết dấu băm mà bản sao thì còn: sổ đã bị sửa ngoài công cụ, chỉ lấy lại được từ bản sao"
+
+
 def _so_ban(out: Path, study: str, d: Mapping[str, Any]) -> List[str]:
     """Lý do chưa tin được sổ: dòng bị sửa tay, khác bản sao, hay sổ mất băm. [] là sổ sạch."""
     sao = _doc_sao(out, study)
     if sao and not _co_bam(d) and _co_bam(_doc_so_tai(_tep_sao(out, study), study) or {"su_kien": []}):
-        return ["sổ mất hết dấu băm mà bản sao thì còn: sổ đã bị sửa ngoài công cụ"]
+        return [SO_MAT_BAM]
     return _sua_tay(d) if _dong_sua(d) else _lech_sao(d, sao)
 
 
@@ -560,7 +563,7 @@ def _con_ban_sao(out: Path, study: str) -> List[Dict[str, Any]]:
 def _sao_chua_du(out: Path, study: str, d: Mapping[str, Any]) -> List[str]:
     n, k = len(d["su_kien"]), len(_doc_sao(out, study))
     return [f"bản sao của sổ mới có {k}/{n} dòng: chạy --khoi-phuc-so để máy ghi lại bản sao, phòng khi mất sổ"] \
-        if k < n else []
+        if k < n and not _so_ban(out, study, d) else []
 
 
 def _loi_khoi_phuc(out: Path, study: str) -> str:
@@ -845,7 +848,9 @@ def _ghi(study: str, out: Path, x: Mapping[str, Any], nay: dt.date, tep_da_nop: 
     # sổ chưa tin được thì không ghi gì lên trên: ghi tiếp rồi mới lấy lại từ bản sao là mất các dòng vừa ghi
     tho = d["su_kien"]
     cu, tt_cu, loi_cu = _tinh_chuoi(tho, nay)
-    khac = [] if x.get("loai") == "sua_so" and (loi_cu or x.get("o") == "xac_nhan") else _so_ban(out, study, d)
+    khac = _so_ban(out, study, d)
+    if x.get("loai") == "sua_so" and (loi_cu or x.get("o") == "xac_nhan") and khac[:1] != [SO_MAT_BAM]:
+        khac = []
     if khac:
         return [khac[0], *(["sổ bị sửa nhầm thì chạy --khoi-phuc-so"] if _con_ban_sao(out, study) else [])]
     x = {k: v for k, v in x.items() if v not in (None, "")}
@@ -885,6 +890,8 @@ def _ghi(study: str, out: Path, x: Mapping[str, Any], nay: dt.date, tep_da_nop: 
         sai = _ten_moi_sai(out, ten_x, cu, xac_nhan_ten)
         if sai:
             return [sai]
+    if loai == "nop" and _ban_sao_so(out, study):  # bản kia có thể giữ một lần nộp hay lá thư mà sổ này không có
+        return _ban_sao_so(out, study)
     con = _dau_con_lai(d)
     if loai in ("nop", "nop_lai", "xet_dau") and x.get("dau") and x["dau"] not in con:
         return ["không có dấu nào tên này đang chờ ghi lại; tên dấu nằm trong lời nhắc «sổ này được lập lại»"]

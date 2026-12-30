@@ -813,7 +813,7 @@
    "ma": "VTC-109",
    "chot": "[vòng tạp chí] bản sao thiếu dòng thì nhắc",
    "tep": "tools/vong_tap_chi.py",
-   "cu": "        if k < n else []",
+   "cu": "        if k < n and not _so_ban(out, study, d) else []",
    "moi": "        if False else []",
    "test": "tests/test_vong_tap_chi_20261230.py"
   },
@@ -930,14 +930,6 @@
    "test": "tests/test_vong_tap_chi_20261230.py"
   },
   {
-   "ma": "VTC-130",
-   "chot": "[vòng tạp chí] nhận nhầm rồi huỷ thì phải đối chiếu lại",
-   "tep": "tools/vong_tap_chi.py",
-   "cu": "            if x.get(\"o\") == \"xac_nhan\" and i not in huy}",
-   "moi": "            if x.get(\"o\") == \"xac_nhan\"}",
-   "test": "tests/test_vong_tap_chi_20261230.py"
-  },
-  {
    "ma": "VTC-131",
    "chot": "[vòng tạp chí] bản chụp trùng của OneDrive không báo oan",
    "tep": "tools/vong_tap_chi.py",
@@ -949,8 +941,8 @@
    "ma": "VTC-132",
    "chot": "[vòng tạp chí] sổ hỏng khuôn thì vẫn sửa từng chỗ được",
    "tep": "tools/vong_tap_chi.py",
-   "cu": "x.get(\"loai\") == \"sua_so\" and (loi_cu or x.get(\"o\") == \"xac_nhan\") else",
-   "moi": "x.get(\"loai\") == \"sua_so\" and x.get(\"o\") == \"xac_nhan\" else",
+   "cu": "(loi_cu or x.get(\"o\") == \"xac_nhan\") and khac",
+   "moi": "(x.get(\"o\") == \"xac_nhan\") and khac",
    "test": "tests/test_vong_tap_chi_20261230.py"
   },
   {
@@ -959,6 +951,46 @@
    "tep": "tools/vong_tap_chi.py",
    "cu": "                if khac:\n",
    "moi": "                if False:\n",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-134",
+   "chot": "[vòng tạp chí] lời nhận không huỷ được",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "x.get(\"o\") == \"huy\" and dong[so].get(\"o\") == \"xac_nhan\":",
+   "moi": "False:",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-135",
+   "chot": "[vòng tạp chí] dòng sửa cũng nhận được",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "(so in dong and x.get(\"o\") not in (\"huy\", \"xac_nhan\"))",
+   "moi": "(so in dong and x.get(\"o\") != \"huy\")",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-136",
+   "chot": "[vòng tạp chí] nhận một dòng không cứu cả sổ mất băm",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": " and khac[:1] != [SO_MAT_BAM]:",
+   "moi": ":",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-137",
+   "chot": "[vòng tạp chí] sổ chưa tin thì không giục ghi lại bản sao",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "        if k < n and not _so_ban(out, study, d) else []",
+   "moi": "        if k < n else []",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-138",
+   "chot": "[vòng tạp chí] có sổ thứ hai thì chưa nộp nơi khác",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "    if loai == \"nop\" and _ban_sao_so(out, study):",
+   "moi": "    if False:",
    "test": "tests/test_vong_tap_chi_20261230.py"
   }
  ]

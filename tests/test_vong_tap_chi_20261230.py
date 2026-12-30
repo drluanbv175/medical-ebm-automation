@@ -2193,21 +2193,57 @@ def test_sua_mot_chu_roi_co_thu_moi_thi_khong_mat_thu(out: Path) -> None:
     assert "không ghi được" in VT.ghi(MA, out, {**NOP, "tap_chi": "BMJ Open", "ngay": "2027-04-01"}, NAY)[0]
 
 
-def test_nhan_nham_roi_huy_thi_dong_do_lai_phai_doi_chieu(out: Path) -> None:
+def test_loi_nhan_khong_huy_duoc_thi_sua_chinh_dong_do(out: Path) -> None:
     chay(out, NOP, TU_CHOI)
     _doi_so(out, lambda d: d["su_kien"][1].update(bang_chung="khác"))
     s = {"loai": "sua_so", "so_thu_tu": 2, "o": "xac_nhan", "ly_do_chu": "đã đối chiếu", "ngay": "2027-04-01",
          "nguoi": "BS B"}
-    chay(out, s, {**s, "so_thu_tu": 3, "o": "huy", "ly_do_chu": "nhận nhầm"})
-    assert "dòng #2" in VT.ghi(MA, out, {**NOP, "tap_chi": "BMJ Open", "ngay": "2027-04-01"}, NAY)[0]
-    chay(out, s, {**NOP, "tap_chi": "BMJ Open", "ngay": "2027-04-01"})
+    chay(out, s)
+    assert "không huỷ được" in VT.ghi(MA, out, {**s, "so_thu_tu": 3, "o": "huy", "ly_do_chu": "nhận nhầm"}, NAY)[0]
+    chay(out, {**s, "o": "huy", "ly_do_chu": "không có thư này"})
+    assert VT.doc_so(out, MA, NAY)[1] == "cho"
+
+
+def test_dong_sua_so_khac_ban_sao_thi_van_nhan_duoc(out: Path) -> None:
+    chay(out, NOP, TU_CHOI)
+    goc = VT.tep_so(out, MA).read_bytes()
+    s = {"loai": "sua_so", "so_thu_tu": 1, "o": "bang_chung", "gia_tri": "mã A", "ly_do_chu": "gõ nhầm",
+         "ngay": "2027-04-01", "nguoi": "BS B"}
+    chay(out, s)
+    kia = VT._tep_sao(out, MA).read_bytes()
+    VT.tep_so(out, MA).write_bytes(goc)
+    VT._tep_sao(out, MA).write_bytes(goc)
+    chay(out, {**s, "gia_tri": "mã B"})
+    VT._tep_sao(out, MA).write_bytes(kia)
+    b = {**NOP, "tap_chi": "BMJ Open", "ngay": "2027-04-02"}
+    assert "dòng #3" in VT.ghi(MA, out, b, NAY)[0]
+    chay(out, {**s, "so_thu_tu": 3, "o": "xac_nhan"}, b)
+
+
+def test_so_chua_tin_thi_khong_giuc_ghi_lai_ban_sao(out: Path) -> None:
+    chay(out, NOP, TU_CHOI)
+    _doi_so(out, lambda d: d["su_kien"].append({"loai": "khieu_nai", "ngay": "2027-03-10", "ly_do_chu": "sai dữ kiện"}))
+    assert not any("ghi lại bản sao" in x for x in khau(out)["chi_tiet"])
+
+
+def test_co_so_thu_hai_thi_chua_nop_noi_khac(out: Path) -> None:
+    chay(out, NOP, TU_CHOI)
+    kia = out / f"VONG_TAP_CHI_{MA}-MacBook.json"
+    kia.write_bytes(VT.tep_so(out, MA).read_bytes())
+    b = {**NOP, "tap_chi": "BMJ Open", "ngay": "2027-04-02"}
+    assert "bản sổ thứ hai" in VT.ghi(MA, out, b, NAY)[0]
+    kia.unlink()
+    chay(out, b)
 
 
 def test_mat_het_bam_ma_ban_sao_con_thi_khong_tin(out: Path) -> None:
     chay(out, NOP)
     dung = VT.tep_so(out, MA).read_bytes()
     _doi_so(out, lambda d: (d.pop("bam_cuoi"), d["su_kien"].append({**TU_CHOI})))
-    assert "mất hết dấu băm" in VT.ghi(MA, out, {**NOP, "tap_chi": "BMJ Open", "ngay": "2027-04-01"}, NAY)[0]
+    nhan = {"loai": "sua_so", "so_thu_tu": 1, "o": "xac_nhan", "ly_do_chu": "đã đối chiếu", "ngay": "2027-04-01",
+            "nguoi": "BS B"}
+    for x in ({**NOP, "tap_chi": "BMJ Open", "ngay": "2027-04-01"}, nhan):  # nhận một dòng không cứu được cả sổ
+        assert "mất hết dấu băm" in VT.ghi(MA, out, x, NAY)[0]
     assert VT.khoi_phuc(MA, out)[0] == [] and VT.tep_so(out, MA).read_bytes() == dung
     sao = json.loads(dung)
     sao.pop("bam_cuoi")
