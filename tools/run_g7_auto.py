@@ -7603,6 +7603,19 @@ def chen_nnt_g7(s3: Any, tt: Any, design_code: str) -> Any:
                                 f"(95% CI {_ci_g6(ci)})") + f" {NHAN_DOI_CHIEU_G6}  ", *s3[i:]]
 
 
+def nhac_loi_ban_theo_doi_g7(tt: Any, loi: Any) -> list:
+    """Lời nhắc cho người viết khi lời bàn đã duyệt quy ra số người cần dùng thuốc hoặc gọi tỷ lệ là nguy cơ tới mốc, mà
+    phần lớn người tham gia chưa được theo dõi tới mốc ấy. Chỉ nhắc: đây là đọc câu chữ, và lời bàn là của người viết."""
+    td = theo_doi_chua_toi_moc_g7(tt)
+    if not td:
+        return []
+    thay = dict.fromkeys(" ".join(m[0].split()) for m in re.finditer(
+        rf"\bNN[TH]\b|số người cần (?:dùng|điều trị|can thiệp)|nguy cơ[^.;\n]{{0,60}}(?:trong )?{re.escape(_moc_chu_g7(td))}",
+        str(loi or ""), re.IGNORECASE))
+    return [f"> Lời bàn cần đọc lại (không in vào bài): {_cau_chua_toi_moc(td)}, mà lời bàn còn viết «{'», «'.join(thay)}»; "
+            "bỏ số người cần dùng và gọi là tỷ lệ trong thời gian theo dõi.  "] if thay else []
+
+
 def _dong_ty_suat_g7(tt: dict) -> list[str]:
     """Sau kết cục chính: tỷ lệ in ra là gì, và tỷ suất theo thời gian–người (STROBE 2007 mục 14c, 15) khi G6 đã tính."""
     td = theo_doi_chua_toi_moc_g7(tt)
@@ -13113,6 +13126,7 @@ def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_va
         g6_hl = doc_tom_tat_g6_hop_le(Path(out_dir))
         ra["ban_luan_han_che"] += han_che_theo_doi_ngan_g7(
             g6_hl["tom_tat"] if g6_hl.get("hop_le") else None, g1, nhan_bien_g7(out_dir, study), da_viet)
+        ra["goi_y_tieu_de"] += nhac_loi_ban_theo_doi_g7(g6_hl["tom_tat"] if g6_hl.get("hop_le") else None, da_viet)
         bc = bien_co_canh_tranh_chua_xu_ly_g7(out_dir, g6_hl["tom_tat"] if g6_hl.get("hop_le") else None)
         if bc and "cạnh tranh" not in da_viet:
             ra["ban_luan_han_che"].append(f"{CTB.hoa_dau(bc)} không được xử lý như biến cố cạnh tranh, nên chưa biết biến cố này "

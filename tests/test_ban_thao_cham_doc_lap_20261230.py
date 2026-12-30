@@ -53,6 +53,14 @@ def test_ho_so_cu_hoac_theo_doi_du_thi_khong_noi_gi(td):
     assert G7.theo_doi_chua_toi_moc_g7(tt) == {} and G7._dong_ty_suat_g7(tt) == []
 
 
+def test_loi_ban_quy_ra_so_nguoi_can_dung_thi_nhac():
+    tt = {"theo_doi_toi_moc": THEO_DOI}
+    ra = G7.nhac_loi_ban_theo_doi_g7(tt, "Hiệu số nguy cơ tuyệt đối 2,6 điểm phần trăm trong 3 năm, NNH 39.")
+    assert len(ra) == 1 and ra[0].startswith("> ") and "NNH" in ra[0] and "[CẦN" not in ra[0]
+    assert G7.nhac_loi_ban_theo_doi_g7(tt, "Liên quan có ý nghĩa thống kê.") == []
+    assert G7.nhac_loi_ban_theo_doi_g7({}, "NNH 39") == []
+
+
 # ── 2, 3, 4: khai điều kế hoạch hứa mà chưa làm ───────────────────────────────────────────────────────────────────
 def _ho_so_lech(tmp_path, monkeypatch, tt, chi_muc, gia_dinh="kiểm VIF, dạng tuyến tính của tuổi", cheo="Stata"):
     import hop_dong_sap as HD
