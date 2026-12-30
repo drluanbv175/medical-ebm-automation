@@ -48,8 +48,8 @@ Kết quả nào cũng có chỗ ghi (`vong_tap_chi.py --mau`, có ví dụ từ
 
 ### Rút bài
 - Rút vì lý do thiện chí, mọi tác giả đồng ý (cách làm của hệ, trang ICMJE này không nêu), một thư ngắn gửi toà soạn: mã bài, tên bài, xin rút, lý do trung thực, ngày. Thư đã gửi thì ICMJE (mục II.C.2, trách nhiệm trong nộp bài và phản biện) cho tác giả **coi như bài đã rút dù tạp chí không xác nhận**: nộp nơi khác được ngay, không đặt thêm thời gian chờ.
-- Giữ bản sao thư và bằng chứng đã gửi. Thư gửi nơi mới ghi bài hiện không được xét ở nơi nào khác, và kể ngắn lần rút; nơi cũ là tạp chí săn mồi hoặc đã đăng bài thì phải chủ động kể. Báo bác sĩ rồi `--ghi rut` (bằng chứng là thư mình đã gửi).
-- Chưa gửi thư rút thì chưa được nộp nơi khác, kể cả khi tạp chí chậm. Gọi điện, nói miệng, nhắn tin không tính là đã rút, máy không nhận. Một bản thảo theo dõi bằng hai mã đề tài vẫn là một bài: không nộp hai nơi.
+- Giữ bản sao thư và bằng chứng đã gửi. Thư gửi nơi mới ghi bài hiện không được xét ở nơi nào khác, và kể ngắn lần rút; nơi cũ là tạp chí săn mồi hoặc đã đăng bài thì phải chủ động kể. Báo bác sĩ rồi `--ghi rut --cach-rut thu` (bằng chứng là thư mình đã gửi); bấm rút trên trang nộp bài thì `he_thong`, toà soạn báo rút bằng văn bản thì `toa_soan`.
+- Chưa gửi thư rút thì chưa được nộp nơi khác, kể cả khi tạp chí chậm. Gọi điện, nói miệng, thư còn đang soạn không tính là đã rút: đừng khai `--cach-rut thu` khi thư chưa gửi. Một bản thảo theo dõi bằng hai mã đề tài vẫn là một bài: không nộp hai nơi.
 - Đã rút mà họ vẫn đăng: ghi `--ghi dang`, gửi thư yêu cầu gỡ, giữ bằng chứng; chưa nộp nơi khác tới khi gỡ xong (`--ghi rut`), hoặc toà soạn mới đã biết việc này và đồng ý (`--ghi nop` kèm `--ly-do-chu` nêu ai đồng ý, ngày nào). Không khai «đã gỡ» khi chưa gỡ. Nơi cũ đăng sau khi đã nộp nơi mới: `--ghi noi_cu_dang`, báo ngay cho toà soạn đang giữ bài.
 
 ### Trước khi nói «được» hay «không được»
