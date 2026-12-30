@@ -1,0 +1,20 @@
+{
+ "ma": "TD-20261230-v3-57",
+ "phien_ban": 3,
+ "luc": "2026-12-30T13:26:19Z",
+ "ly_do": "Tệp mẫu Poisson sinh lại bằng G6 hiện hành trên máy có SPSS và R: có thêm số giữ đủ chữ số, bảng thiếu dữ liệu thôi đếm lặp biến giả; so từng số thì không số cũ nào đổi",
+ "tep": [
+  "tests/fixtures/spss_oxml/poisson/tom_tat_python.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "205db327a3d47a76e854f89dec3a2821bc2b2c2d"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
