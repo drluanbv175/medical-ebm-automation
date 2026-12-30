@@ -373,8 +373,8 @@
    "ma": "VTC-47",
    "chot": "[vòng tạp chí] mất sổ không phải là chưa nộp",
    "tep": "tools/vong_tap_chi.py",
-   "cu": "    if not tep_so(out, study).is_file() and _mat_so(out, study):",
-   "moi": "    if False:",
+   "cu": "        if mat:\n            return [], \"hong\", [mat,",
+   "moi": "        if False:\n            return [], \"hong\", [mat,",
    "test": "tests/test_vong_tap_chi_20261230.py"
   },
   {
@@ -757,7 +757,7 @@
    "ma": "VTC-97",
    "chot": "[vòng tạp chí] ghi sổ xong thì ghi bản sao",
    "tep": "tools/vong_tap_chi.py",
-   "cu": "            os.replace(_ghi_tep(_tep_sao(out, study), noi_so), _tep_sao(out, study))",
+   "cu": "            os.replace(_ghi_tep(sao, noi_so), sao)",
    "moi": "            pass",
    "test": "tests/test_vong_tap_chi_20261230.py"
   },
@@ -805,16 +805,16 @@
    "ma": "VTC-103",
    "chot": "[vòng tạp chí] bản sao cũ hơn thì không đè lên sổ đúng",
    "tep": "tools/vong_tap_chi.py",
-   "cu": "and (not d or len(d[\"su_kien\"]) < len(sao[\"su_kien\"])) else []",
-   "moi": "else []",
+   "cu": "    return sao if not d or len(d[\"su_kien\"]) < len(sao) else []",
+   "moi": "    return sao",
    "test": "tests/test_vong_tap_chi_20261230.py"
   },
   {
    "ma": "VTC-104",
    "chot": "[vòng tạp chí] khôi phục thì cất sổ cũ, không xoá",
    "tep": "tools/vong_tap_chi.py",
-   "cu": "                os.replace(_ghi_tep(cat, p.read_bytes()), cat)\n",
-   "moi": "                pass\n",
+   "cu": "                os.replace(p, cat)\n",
+   "moi": "                p.unlink()\n",
    "test": "tests/test_vong_tap_chi_20261230.py"
   },
   {
@@ -831,6 +831,54 @@
    "tep": "tools/vong_tap_chi.py",
    "cu": "\"--khoi-phuc-so\"] if _con_ban_sao(out, study) \\\n",
    "moi": "\"--khoi-phuc-so\"] if False \\\n",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-107",
+   "chot": "[vòng tạp chí] sổ bị sửa tay thì chưa cho nộp nơi khác",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "    if loai == \"nop\" and _sua_tay(d) and tho",
+   "moi": "    if False and tho",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-108",
+   "chot": "[vòng tạp chí] sổ từng sửa tay thì giữ bản sao cũ",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "            if sao_cu != tho[:len(sao_cu)]:",
+   "moi": "            if False:",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-109",
+   "chot": "[vòng tạp chí] bản sao thiếu dòng thì nhắc",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "        if k < n else []",
+   "moi": "        if False else []",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-110",
+   "chot": "[vòng tạp chí] hai bản khác nhau thì không đoán",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "                if len(rieng_sao) < len(d[\"su_kien\"]) or not _sua_tay(d):",
+   "moi": "                if False:",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-111",
+   "chot": "[vòng tạp chí] bản sao hỏng thì coi như không có",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "    return ds if all(isinstance(x, dict) for x in ds) else []",
+   "moi": "    return ds",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-112",
+   "chot": "[vòng tạp chí] bản sao thiếu thì ghi lại được từ sổ đúng",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "                    os.replace(_ghi_tep(sao, p.read_bytes()), sao)\n",
+   "moi": "                    pass\n",
    "test": "tests/test_vong_tap_chi_20261230.py"
   }
  ]

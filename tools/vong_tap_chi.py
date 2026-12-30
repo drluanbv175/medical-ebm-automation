@@ -480,7 +480,7 @@ def _mat_so(out: Path, study: str, d: Optional[Mapping[str, Any]] = None) -> str
     if not p.is_file():
         return "mất sổ: thư mục đề tài còn dấu bài đã nộp hoặc bản sao của sổ, mà không có tệp sổ" \
             if dau or os.path.lexists(sao) or os.path.lexists(p) else ""
-    so_dong = len((_doc_so_tai(sao, study) or {"su_kien": []})["su_kien"])
+    so_dong = len(_doc_sao(out, study))
 
     def thieu(y: Mapping[str, Any]) -> str:
         la = [t for t in dau if t not in _dau_trong_so(y)]
@@ -494,16 +494,28 @@ def _mat_so(out: Path, study: str, d: Optional[Mapping[str, Any]] = None) -> str
     return thieu(d) and thieu(_doc_ca(out, study) or d) if d else ""
 
 
-def _con_ban_sao(out: Path, study: str) -> List[Any]:
-    """Các dòng của bản sao khi nó khôi phục được sổ: sổ mất, hỏng, hoặc ngắn hơn bản sao."""
-    sao, d = _doc_so_tai(_tep_sao(out, study), study), _doc_ca(out, study)
-    return sao["su_kien"] if sao and sao["su_kien"] and (not d or len(d["su_kien"]) < len(sao["su_kien"])) else []
+def _doc_sao(out: Path, study: str) -> List[Dict[str, Any]]:
+    """Các dòng của bản sao; bản sao hỏng thì coi như không có."""
+    ds = (_doc_so_tai(_tep_sao(out, study), study) or {"su_kien": []})["su_kien"]
+    return ds if all(isinstance(x, dict) for x in ds) else []
+
+
+def _con_ban_sao(out: Path, study: str) -> List[Dict[str, Any]]:
+    """Các dòng của bản sao khi phải lấy lại sổ từ nó: sổ mất, hỏng, hoặc ngắn hơn bản sao."""
+    sao, d = _doc_sao(out, study), _doc_ca(out, study)
+    return sao if not d or len(d["su_kien"]) < len(sao) else []
+
+
+def _sao_chua_du(out: Path, study: str, d: Mapping[str, Any]) -> List[str]:
+    n, k = len(d["su_kien"]), len(_doc_sao(out, study))
+    return [f"bản sao của sổ mới có {k}/{n} dòng: chạy --khoi-phuc-so để máy ghi lại bản sao, phòng khi mất sổ"] \
+        if k < n else []
 
 
 def _loi_khoi_phuc(out: Path, study: str) -> str:
     ds = _con_ban_sao(out, study)
     return KHOI_PHUC if not ds else (
-        f"máy còn bản sao đủ {len(ds)} dòng, dòng cuối ghi ngày {_gon(_chu(dict(ds[-1]).get('ngay')))}: chạy "
+        f"máy còn bản sao đủ {len(ds)} dòng, dòng cuối ghi ngày {_gon(_chu(ds[-1].get('ngay')))}: chạy "
         "--khoi-phuc-so, rồi đối chiếu dòng cuối với thư mới nhất của tạp chí")
 
 
@@ -514,20 +526,32 @@ def khoi_phuc(study: str, out: Path) -> Tuple[List[str], List[str]]:
         return ["không có thư mục đề tài này, hoặc thư mục là liên kết trỏ đi nơi khác"], []
     try:
         with _khoa(out):
-            ds, p = _con_ban_sao(out, study), tep_so(out, study)
+            ds, p, sao = _con_ban_sao(out, study), tep_so(out, study), _tep_sao(out, study)
+            d = _doc_ca(out, study)
+            if not ds and d and not _mat_so(out, study, d):
+                rieng_sao = _doc_sao(out, study)
+                if rieng_sao == d["su_kien"][:len(rieng_sao)]:
+                    if len(rieng_sao) == len(d["su_kien"]):
+                        return ["không có gì để khôi phục: sổ đọc được, bản sao đủ dòng"], []
+                    os.replace(_ghi_tep(sao, p.read_bytes()), sao)
+                    return [], [f"sổ vẫn đúng, máy chỉ ghi lại bản sao cho đủ {len(d['su_kien'])} dòng"]
+                if len(rieng_sao) < len(d["su_kien"]) or not _sua_tay(d):
+                    return ["sổ và bản sao khác nhau mà máy không biết bản nào đúng: đối chiếu từng dòng với thư của "
+                            f"tạp chí, bản sao ở {sao.name}"], []
+                ds = rieng_sao  # sổ bị sửa ngoài công cụ, bản sao thì chưa
             if not ds:
-                return ["không có gì để khôi phục: sổ hiện đọc được và đủ dòng, hoặc máy không còn bản sao"], []
-            cu, nhac = (_doc_ca(out, study) or {"su_kien": []})["su_kien"], []
-            if p.is_file():
-                cat = p.with_name(p.name + f".cu-{dt.datetime.now(GIO_VN):%Y%m%d%H%M%S}")
-                os.replace(_ghi_tep(cat, p.read_bytes()), cat)
+                return ["máy không còn bản sao dùng được: " + KHOI_PHUC], []
+            cu, nhac = (d or {"su_kien": []})["su_kien"], []
+            if os.path.lexists(p):  # đổi tên chứ không chép: tệp không đọc được vẫn cất được
+                cat = p.with_name(p.name + f".cu-{dt.datetime.now(GIO_VN):%Y%m%d%H%M%S%f}")
+                os.replace(p, cat)
                 nhac.append(f"sổ cũ cất ở {cat.name}")
             co = {_bam(x) for x in ds}
             rieng = [i for i, x in enumerate(cu, 1) if _bam(x) not in co]
             if rieng:
                 nhac.append("sổ cũ có dòng mà bản sao không có, đối chiếu rồi ghi lại nếu đúng: "
                             + ", ".join(f"#{i}" for i in rieng[:8]))
-            os.replace(_ghi_tep(p, _tep_sao(out, study).read_bytes()), p)
+            os.replace(_ghi_tep(p, sao.read_bytes()), p)
             _don_tep_tam(out, study)
             return [], nhac
     except (OSError, TimeoutError) as exc:
@@ -577,10 +601,12 @@ KHOI_PHUC = ("khôi phục tệp sổ từ lịch sử phiên bản của OneDri
 
 def doc_so(out: Path, study: str, nay: Optional[dt.date] = None) -> Tuple[List[Dict[str, Any]], str, List[str]]:
     """(sự kiện, trạng thái, lỗi của sổ). Sổ hỏng hoặc mất thì nêu lỗi, không bao giờ coi như chưa nộp."""
-    if not tep_so(out, study).is_file() and _mat_so(out, study):
-        return [], "hong", [_mat_so(out, study), _loi_khoi_phuc(out, study)]
     if not tep_so(out, study).is_file():
-        return [], "chua", []
+        mat = _mat_so(out, study)
+        if mat:
+            return [], "hong", [mat, _loi_khoi_phuc(out, study)]
+        if not tep_so(out, study).is_file():
+            return [], "chua", []  # có tệp nghĩa là lệnh khác vừa ghi xong lần đầu: đọc như thường
     d = _doc_ca(out, study)
     if d is None:
         return [], "hong", ["không đọc được sổ, hoặc sổ không phải của đề tài này", _loi_khoi_phuc(out, study)]
@@ -794,6 +820,8 @@ def _ghi(study: str, out: Path, x: Mapping[str, Any], nay: dt.date, tep_da_nop: 
         sai = _ten_moi_sai(out, ten_x, cu, xac_nhan_ten)
         if sai:
             return [sai]
+    if loai == "nop" and _sua_tay(d) and tho and d.get("bam_cuoi"):
+        return [_sua_tay(d)[0] + ", rồi mới ghi nộp nơi khác; hoặc --khoi-phuc-so để lấy lại bản chưa bị sửa"]
     con = _dau_con_lai(d)
     if loai in ("nop", "nop_lai", "xet_dau") and x.get("dau") and x["dau"] not in con:
         return ["không có dấu nào tên này đang chờ ghi lại; tên dấu nằm trong lời nhắc «sổ này được lập lại»"]
@@ -861,7 +889,11 @@ def _ghi(study: str, out: Path, x: Mapping[str, Any], nay: dt.date, tep_da_nop: 
             with contextlib.suppress(OSError):
                 os.replace(giu, out / "BAI_DA_NOP" / chup[1])
         with contextlib.suppress(OSError):
-            os.replace(_ghi_tep(_tep_sao(out, study), noi_so), _tep_sao(out, study))
+            sao = _tep_sao(out, study)
+            sao_cu = _doc_sao(out, study)
+            if sao_cu != tho[:len(sao_cu)]:  # sổ từng bị sửa tay: giữ bản sao cũ để đối chiếu
+                os.replace(sao, sao.with_name(sao.name + f".cu-{dt.datetime.now(GIO_VN):%Y%m%d%H%M%S%f}"))
+            os.replace(_ghi_tep(sao, noi_so), sao)
     finally:
         for t in (tam, tam_chup):
             if t:
@@ -1283,7 +1315,7 @@ def tinh(study: str, out: Path, nay: Optional[dt.date] = None,
     d = _doc_ca(out, study)
     tot = d is not None and tt != "hong"
     canh_bao = [*(_noi_cu_con(sk, tt) if tot else []), *_ban_sao_so(out, study)[:2],
-                *(_con_dau_cu(d) + _sua_tay(d)[:3] if d and tot else [])]
+                *(_con_dau_cu(d) + _sua_tay(d)[:3] + _sao_chua_du(out, study, d) if d and tot else [])]
     nen: Dict[str, Any] = {"study": study, "tap_chi": _da_dung(sk)[-1] if sk and _da_dung(sk) else "", "chi_tiet": [],
                            "lenh": None, "lenh_theo": [],
                            "so_lan_nop": sum(x.get("loai") == "nop" for x in sk), "khep_kin": False,

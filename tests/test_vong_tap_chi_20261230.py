@@ -2069,6 +2069,44 @@ def test_mat_mot_dong_thu_cung_lay_lai_duoc_dung_tung_dong(out: Path, cuoi: dict
     assert "không có gì để khôi phục" in VT.khoi_phuc(MA, out)[0][0]
 
 
+def test_sua_tay_giu_so_dong_thi_chan_nop_va_lay_lai_duoc(out: Path) -> None:
+    chay(out, NOP, TU_CHOI, {"loai": "khieu_nai", "ly_do_chu": "phản biện sai số liệu", "ngay": "2027-03-10", **BC})
+    dung = VT.tep_so(out, MA).read_bytes()
+    _doi_so(out, lambda d: d["su_kien"][2].update(loai="bai_hoc", cong="G1", noi_dung="đo sớm hơn"))
+    b = {**NOP, "tap_chi": "BMJ Open", "ngay": "2027-04-01"}
+    assert "dòng #3" in VT.ghi(MA, out, b, NAY)[0]
+    chay(out, {"loai": "chon_dich", "tap_chi": "BMJ Open", "ngay": "2027-04-01", "nguoi": "BS B"})
+    (cu,) = out.glob("*.ban-sao.cu-*")  # ghi tiếp trên sổ sửa tay không được đè mất bản sao còn đúng
+    assert cu.read_bytes() == dung and "dòng #3" in VT.ghi(MA, out, b, NAY)[0]
+    VT.tep_so(out, MA).write_bytes(dung)
+    VT._tep_sao(out, MA).write_bytes(dung)
+    _doi_so(out, lambda d: d["su_kien"][2].update(loai="bai_hoc", cong="G1", noi_dung="đo sớm hơn"))
+    assert VT.khoi_phuc(MA, out)[0] == [] and VT.tep_so(out, MA).read_bytes() == dung
+
+
+def test_so_khong_doc_duoc_van_khoi_phuc_duoc(out: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    chay(out, NOP)
+    dung, p, that = VT.tep_so(out, MA).read_bytes(), VT.tep_so(out, MA), VT.LT.doc_json
+    ino = p.stat().st_ino
+    monkeypatch.setattr(VT.LT, "doc_json",
+                        lambda q: {} if q == p and p.exists() and p.stat().st_ino == ino else that(q))
+    assert VT.doc_so(out, MA, NAY)[1] == "hong" and VT.khoi_phuc(MA, out)[0] == []
+    assert p.read_bytes() == dung and VT.doc_so(out, MA, NAY)[1] == "cho"
+
+
+def test_so_va_ban_sao_khac_nhau_thi_khong_doan(out: Path) -> None:
+    chay(out, NOP, SUA)
+    sao = VT._tep_sao(out, MA)
+    d = json.loads(sao.read_text(encoding="utf-8"))
+    d["su_kien"][1]["bang_chung"] = "khác"
+    sao.write_text(json.dumps(d), encoding="utf-8", newline="\n")
+    assert "không biết bản nào đúng" in VT.khoi_phuc(MA, out)[0][0]
+    d["su_kien"].append(None)
+    d["su_kien"].append(None)
+    sao.write_text(json.dumps(d), encoding="utf-8", newline="\n")
+    assert VT.doc_so(out, MA, NAY)[1] == "sua"
+
+
 def test_khoi_phuc_neu_dong_chi_so_cu_co(out: Path) -> None:
     chay(out, NOP, SUA)
     _doi_so(out, lambda d: (d["su_kien"].pop(), d["su_kien"][0].update(bang_chung="mã khác")))
@@ -2082,7 +2120,10 @@ def test_ban_sao_hong_hoac_cu_thi_khong_lam_so_dung_thanh_hong(out: Path) -> Non
     chay(out, SUA)
     for x in (cu, b"{h", b""):
         VT._tep_sao(out, MA).write_bytes(x)
-        assert VT.doc_so(out, MA, NAY)[1] == "sua" and VT.khoi_phuc(MA, out)[0]
+        assert VT.doc_so(out, MA, NAY)[1] == "sua" and "bản sao của sổ mới có" in " ".join(khau(out)["chi_tiet"])
+        so = VT.tep_so(out, MA).read_bytes()
+        assert VT.khoi_phuc(MA, out)[0] == []
+        assert VT._tep_sao(out, MA).read_bytes() == so == VT.tep_so(out, MA).read_bytes()
     chay(out, {"loai": "nop_lai", "ngay": "2027-04-01", **BC})
     assert VT._tep_sao(out, MA).read_bytes() == VT.tep_so(out, MA).read_bytes()
 
