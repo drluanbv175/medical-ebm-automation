@@ -125,7 +125,8 @@ def _tong_hop(tmp_path, **kw):
     n = _nguon(tmp_path, "cohort")
     th = {"cach_doc": "Sàng lọc theo tiêu đề", "tong_hop": "",
           "sang_loc": [{"pmid": "11111111", "lien_quan": "truc_tiep"}], **kw}
-    (n.out / f"G0_TONG_HOP_BANG_CHUNG_{MA}.json").write_text(json.dumps(th, ensure_ascii=False), encoding="utf-8")
+    (n.out / f"G0_TONG_HOP_BANG_CHUNG_{MA}.json").write_text(
+        json.dumps(th, ensure_ascii=False), encoding="utf-8", newline="\n")
     return "\n".join(SDC.cau_bang_chung_g0(SDC.Nguon(n.out, MA)))
 
 
@@ -195,11 +196,11 @@ Biến cố nghiêm trọng: báo chủ nhiệm trong 24 giờ.
 def test_19_de_cuong_neu_moc_bao_cao_va_bieu_mau_cua_ke_hoach_an_toan(tmp_path):
     n = _nguon(tmp_path, "rct")
     p = n.out / f"G2_SAFETY_PLAN_{MA}.md"
-    p.write_text(KE_HOACH.format(o5="Phiếu biến cố bất lợi của nghiên cứu."), encoding="utf-8")
+    p.write_text(KE_HOACH.format(o5="Phiếu biến cố bất lợi của nghiên cứu."), encoding="utf-8", newline="\n")
     van = "\n".join(SDC.dao_duc(n))
     assert "- Báo cáo an toàn: Biến cố nghiêm trọng: báo chủ nhiệm trong 24 giờ." in van
     assert "- Biểu mẫu ghi nhận biến cố bất lợi: Phiếu biến cố" in van
-    p.write_text(KE_HOACH.format(o5="[CẦN — biểu mẫu]"), encoding="utf-8")
+    p.write_text(KE_HOACH.format(o5="[CẦN — biểu mẫu]"), encoding="utf-8", newline="\n")
     assert DHS.muc_an_toan_g2(n.out, MA, 5) == "" and "Biểu mẫu ghi nhận" not in "\n".join(SDC.dao_duc(n))
 
 
@@ -246,7 +247,8 @@ def test_9_mo_hinh_gan_co_hiep_bien_va_bien_phan_nhom():
 def test_9_gioi_co_trong_bo_bien_thi_vao_mo_hinh_gan(tmp_path):
     assert G4A._bien_gioi(tmp_path) == ""
     (tmp_path / "_bo-bien-rieng.csv").write_text(
-        "Variable / Field Name,Field Label\nso_gioi_thieu,Giới thiệu từ khoa khác\ngioi,Giới\n", encoding="utf-8")
+        "Variable / Field Name,Field Label\nso_gioi_thieu,Giới thiệu từ khoa khác\ngioi,Giới\n",
+        encoding="utf-8", newline="\n")
     assert G4A._bien_gioi(tmp_path) == "gioi"
     assert G4A._bien_gan({"ket_cuc": "kq"}, ["nhom"], {}, "gioi") == ["kq", "nhom", "gioi"]
     assert G4A._bien_gan({"ket_cuc": "kq"}, ["gioi"], {}, "gioi") == ["kq", "gioi"]
@@ -431,8 +433,8 @@ def test_k23_goi_quyet_dinh_khong_ghi_nhu_da_du(tmp_path, monkeypatch):
         for x in range(len(RS.S.PROTOCOL_CORE_ITEMS))])
     assert _danh_gia(tmp_path)["readiness_level"] == "DATA_FIELDS_COMPLETE_LITERATURE_REVIEW_OPEN"  # chưa đo
     (tmp_path / "G0_pubmed_raw.json").write_text(json.dumps({"observational": [
-        {"pmid": "40751466", "title": VN["40751466"]["ten"]}]}), encoding="utf-8")
-    (tmp_path / "DE_CUONG_NOP_HOI_DONG_X.md").write_text(_md("Ngắn.", "Ngắn."), encoding="utf-8")
+        {"pmid": "40751466", "title": VN["40751466"]["ten"]}]}), encoding="utf-8", newline="\n")
+    (tmp_path / "DE_CUONG_NOP_HOI_DONG_X.md").write_text(_md("Ngắn.", "Ngắn."), encoding="utf-8", newline="\n")
     dg = _danh_gia(tmp_path)
     assert dg["readiness_level"] == "DATA_FIELDS_COMPLETE_LITERATURE_REVIEW_OPEN"
     assert dg["scientific_content_complete"] is True  # chỉ đổi nhãn: cổng G10 không bị phép đọc câu chữ giữ
@@ -446,9 +448,9 @@ def test_k23_goi_quyet_dinh_khong_ghi_nhu_da_du(tmp_path, monkeypatch):
 
 def test_15_loi_khai_khong_co_tai_lieu_trong_nuoc_trai_voi_g0(tmp_path):
     (tmp_path / "G0_pubmed_raw.json").write_text(json.dumps({"rct": [
-        {"pmid": "40751466", "title": VN["40751466"]["ten"]}]}), encoding="utf-8")
+        {"pmid": "40751466", "title": VN["40751466"]["ten"]}]}), encoding="utf-8", newline="\n")
     khai = "PubMed không có nghiên cứu trong nước cùng câu hỏi"
     assert "40751466" in DTQ.lech_khai_trong_nuoc(tmp_path, "X", khai)
     assert DTQ.lech_khai_trong_nuoc(tmp_path, "X", None) == ""
-    (tmp_path / "G0_pubmed_raw.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "G0_pubmed_raw.json").write_text("{}", encoding="utf-8", newline="\n")
     assert DTQ.lech_khai_trong_nuoc(tmp_path, "X", khai) == ""

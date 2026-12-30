@@ -211,7 +211,7 @@ def test_doi_chieu_so_ban_thao_doc_ca_so_tron_va_so_day_du(tmp_path):
     import khop_so_ban_thao as KS
     (tmp_path / "G6_analysis_summary.json").write_text(json.dumps({"poisson_pr": {"results": [{
         "variable": "g", "PR_adj": 1.2345, "CI_95": [1.085, 1.4005], "p": 0.01,
-        "day_du": {"PR_adj": 1.23446, "CI_95": [1.08496, 1.40049], "p": 0.0101}}]}}), encoding="utf-8")
+        "day_du": {"PR_adj": 1.23446, "CI_95": [1.08496, 1.40049], "p": 0.0101}}]}}), encoding="utf-8", newline="\n")
     khoang = {c for b in KS.ban_ghi_g6(tmp_path) for c in b.khoang}
     assert {(1.085, 1.4005), (1.08496, 1.40049)} <= khoang
 
@@ -309,7 +309,7 @@ def test_so_do_luong_khong_noi_itt_khi_da_loai_nguoi():
 def test_nhan_dien_sap_hua_duong_cong(tmp_path, nd, mong):
     if nd is not None:
         (tmp_path / "G4_SAP_CONTRACT_A.json").write_text(json.dumps({"noi_dung": {"muc": {"4": {"dong": [nd]}}}}),
-                                                         encoding="utf-8")
+                                                         encoding="utf-8", newline="\n")
     assert HG._sap_hua_duong_cong(tmp_path) is mong
 
 
@@ -317,7 +317,7 @@ def test_nhan_dien_sap_hua_duong_cong(tmp_path, nd, mong):
 def test_bo_hinh_trung_giu_hinh_phan_tich_chinh(tmp_path):
     for t, b in (("a", b"1"), ("b", b"1"), ("c", b"1")):
         (tmp_path / f"{t}.png").write_bytes(b)
-        (tmp_path / f"{t}.json").write_text("{}", encoding="utf-8")
+        (tmp_path / f"{t}.json").write_text("{}", encoding="utf-8", newline="\n")
     ket = [{"id": "DN", "vai": "do_nhay", "trang_thai": "DA_VE", "tep": "a.png", "mo_ta": "x"},
            {"id": "MT1", "vai": "chinh", "trang_thai": "DA_VE", "tep": "b.png"},
            {"id": "NC", "vai": "nhom_con", "trang_thai": "DA_VE", "tep": "c.png"}]

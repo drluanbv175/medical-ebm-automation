@@ -35,7 +35,7 @@ THEO_DOI = {"moc": {"so": 3, "don_vi": "năm"}, "cot": "thoi_gian", "don_vi": "t
 
 def _ghi(p: Path, d) -> None:
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(d if isinstance(d, str) else json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    p.write_text(d if isinstance(d, str) else json.dumps(d, ensure_ascii=False), encoding="utf-8", newline="\n")
 
 
 # ── 1: theo dõi chưa tới mốc ──────────────────────────────────────────────────────────────────────────────────────

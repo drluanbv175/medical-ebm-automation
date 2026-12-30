@@ -188,7 +188,7 @@ def test_so_cua_ma_kia_mat_hay_hong_thi_noi_lay_lai_truoc(out: Path, hong: str) 
     kia = _de_tai_kia(out)
     chay(out, NOP)
     p = VT.tep_so(out, MA)
-    p.unlink() if hong == "mat" else p.write_text("{hỏng", encoding="utf-8")
+    p.unlink() if hong == "mat" else p.write_text("{hỏng", encoding="utf-8", newline="\n")
     loi = " ".join(VT.ghi("DT-KIA", kia, B_OPEN, NAY))
     assert MA in loi and "--khoi-phuc-so" in loi
     (kia / "G7_A8_MANUSCRIPT_EN_DT-KIA.md").write_text(MOI, encoding="utf-8", newline="\n")  # bài khác
@@ -207,7 +207,7 @@ def test_de_tai_thu_ban_chep_va_lien_ket_khong_chan_de_tai_that(out: Path) -> No
     import shutil
 
     thu = _de_tai_kia(out, "TEST-A")
-    (thu / "study_meta.json").write_text('{"study_kind": "synthetic_test"}', encoding="utf-8")
+    (thu / "study_meta.json").write_text('{"study_kind": "synthetic_test"}', encoding="utf-8", newline="\n")
     pytest_thu = _de_tai_kia(out, "PYTEST-B")
     assert VT.ghi("TEST-A", thu, NOP, NAY) == VT.ghi("PYTEST-B", pytest_thu, NOP, NAY) == []
     chay(out, NOP, {"loai": "tra_lai_ky_thuat", "ly_do_chu": "sai mẫu", "ngay": "2027-02-01", **BC})
@@ -274,15 +274,15 @@ def test_ban_chup_bi_sua_hay_mat_thi_bao_ngay_khi_dang_cho(out: Path, lam: str) 
     chay(out, NOP)
     assert not any("bản chụp" in x for x in khau(out)["chi_tiet"])
     p = out / VT.doc_so(out, MA, NAY)[0][0]["ban_chup"]
-    p.write_text("khác", encoding="utf-8") if lam == "sua" else p.unlink()
+    p.write_text("khác", encoding="utf-8", newline="\n") if lam == "sua" else p.unlink()
     assert any("bản chụp" in x and "--tep-da-nop" in x for x in khau(out)["chi_tiet"])
 
 
 def test_lien_ket_khong_dan_ra_ngoai_thu_muc(out: Path, tmp_path: Path) -> None:
     ngoai = tmp_path / "ngoai"
     ngoai.mkdir()
-    (ngoai / ".quantrong.tam").write_text("giữ", encoding="utf-8")
-    (ngoai / "mat.md").write_text("BÍ MẬT", encoding="utf-8")
+    (ngoai / ".quantrong.tam").write_text("giữ", encoding="utf-8", newline="\n")
+    (ngoai / "mat.md").write_text("BÍ MẬT", encoding="utf-8", newline="\n")
     bai = out / f"G7_A8_MANUSCRIPT_EN_{MA}.md"
     noi = bai.read_bytes()
     bai.unlink()
@@ -294,7 +294,7 @@ def test_lien_ket_khong_dan_ra_ngoai_thu_muc(out: Path, tmp_path: Path) -> None:
     bai.unlink()
     bai.write_bytes(noi)
     chay(out, NOP, SUA)
-    (ngoai / "p.json").write_text(json.dumps({"nhan_xet": [N1]}), encoding="utf-8")
+    (ngoai / "p.json").write_text(json.dumps({"nhan_xet": [N1]}), encoding="utf-8", newline="\n")
     VT.tep_phan_hoi(out, MA, 1).symlink_to(ngoai / "p.json")
     assert "liên kết" in VT.kiem_phan_hoi(out, MA, VT.doc_so(out, MA, NAY)[0])["loi"][0]
     (out / "BAI_DA_NOP").rename(tmp_path / "cu")
@@ -640,7 +640,7 @@ def test_so_cua_minh_hong_thi_khong_do_cho_so_mang_ma_khac(out: Path) -> None:
     chay(out, NOP)
     khac = VT.tep_so(out, "DT-KHAC")
     khac.write_bytes(VT.tep_so(out, MA).read_bytes().replace(MA.encode(), b"DT-KHAC"))
-    VT.tep_so(out, MA).write_text("{hỏng", encoding="utf-8")
+    VT.tep_so(out, MA).write_text("{hỏng", encoding="utf-8", newline="\n")
     assert VT._ma_la(out, MA) == ""
     VT._tep_sao(out, MA).unlink()
     assert VT._ma_la(out, MA) == ""
@@ -694,28 +694,28 @@ def test_mot_bai_luu_dang_khac_hay_sua_it_van_la_mot_bai(out: Path, tmp_path: Pa
 def test_hai_bai_chung_mot_nua_so_chu_thi_khong_can(out: Path) -> None:
     """Hai bài của cùng một nhóm hay chép nhau phần phương pháp: chung tới nửa bài vẫn là hai bài."""
     chung = _bai_dai(7, 1500)
-    (out / f"G7_A8_MANUSCRIPT_EN_{MA}.md").write_text(_bai_dai(1) + chung, encoding="utf-8")
+    (out / f"G7_A8_MANUSCRIPT_EN_{MA}.md").write_text(_bai_dai(1) + chung, encoding="utf-8", newline="\n")
     chay(out, NOP)
     kia = _de_tai_kia(out)
     b = kia / "G7_A8_MANUSCRIPT_EN_DT-KIA.md"
-    b.write_text(_bai_dai(2) + chung, encoding="utf-8")
+    b.write_text(_bai_dai(2) + chung, encoding="utf-8", newline="\n")
     assert 0.25 < VT._giong(VT._net(b), VT._net(out / f"G7_A8_MANUSCRIPT_EN_{MA}.md")) < 0.4
     assert VT.ghi("DT-KIA", kia, B_OPEN, NAY) == []
 
 
 def test_nhan_ra_ca_bai_chi_dai_tram_tu(out: Path) -> None:
     dai = _bai_dai(3, 110)
-    (out / f"G7_A8_MANUSCRIPT_EN_{MA}.md").write_text(dai, encoding="utf-8")
+    (out / f"G7_A8_MANUSCRIPT_EN_{MA}.md").write_text(dai, encoding="utf-8", newline="\n")
     chay(out, NOP)
     kia = _de_tai_kia(out)
-    (kia / "G7_A8_MANUSCRIPT_EN_DT-KIA.md").write_text(dai + "Xin cảm ơn.\n", encoding="utf-8")
+    (kia / "G7_A8_MANUSCRIPT_EN_DT-KIA.md").write_text(dai + "Xin cảm ơn.\n", encoding="utf-8", newline="\n")
     assert "bài này giống" in " ".join(VT.ghi("DT-KIA", kia, B_OPEN, NAY))
 
 
 def test_bai_ngan_chia_theo_so_cum_co_that(tmp_path: Path) -> None:
     a, b = tmp_path / "a.md", tmp_path / "b.md"
-    a.write_text(_bai_dai(3, 60), encoding="utf-8")
-    b.write_text(_bai_dai(3, 60) + "Xin cảm ơn.\n", encoding="utf-8")
+    a.write_text(_bai_dai(3, 60), encoding="utf-8", newline="\n")
+    b.write_text(_bai_dai(3, 60) + "Xin cảm ơn.\n", encoding="utf-8", newline="\n")
     assert VT._giong(VT._net(a), VT._net(b)) > 0.9
 
 
@@ -723,7 +723,7 @@ def test_duoi_docx_viet_hoa_o_de_tai_dang_ghi(out: Path, tmp_path: Path) -> None
     import zipfile
 
     dai = _bai_dai(5)
-    (out / f"G7_A8_MANUSCRIPT_EN_{MA}.md").write_text(dai, encoding="utf-8")
+    (out / f"G7_A8_MANUSCRIPT_EN_{MA}.md").write_text(dai, encoding="utf-8", newline="\n")
     chay(out, NOP)
     t = tmp_path / "BAI GUI.DOCX"
     with zipfile.ZipFile(t, "w") as z:
@@ -758,10 +758,10 @@ def test_khau_bon_noi_chua_so_truoc_khi_bac_si_bam_nop(out: Path, monkeypatch) -
 
 
 def test_neu_ly_do_san_thi_van_ghi_lai_loi_nhac_giong(out: Path) -> None:
-    (out / f"G7_A8_MANUSCRIPT_EN_{MA}.md").write_text(_bai_dai(1), encoding="utf-8")
+    (out / f"G7_A8_MANUSCRIPT_EN_{MA}.md").write_text(_bai_dai(1), encoding="utf-8", newline="\n")
     chay(out, NOP)
     kia = _de_tai_kia(out)
-    (kia / "G7_A8_MANUSCRIPT_EN_DT-KIA.md").write_text(_bai_dai(1) + "Khác.\n", encoding="utf-8")
+    (kia / "G7_A8_MANUSCRIPT_EN_DT-KIA.md").write_text(_bai_dai(1) + "Khác.\n", encoding="utf-8", newline="\n")
     assert VT.ghi("DT-KIA", kia, {**B_OPEN, "ly_do_chu": "nộp lần đầu"}, NAY) == []
     assert "máy vẫn thấy bài này giống" in VT._doc_ca(kia, "DT-KIA")["su_kien"][-1]["ghi_chu_may"]
 
@@ -797,16 +797,16 @@ def test_ghi_bu_thu_bi_sot_thi_may_chi_loi(out: Path) -> None:
 def test_ghi_lai_lan_nop_da_huy_thi_giu_dung_ban_da_gui(out: Path, tmp_path: Path) -> None:
     """Chấm 30/12/2026: sửa tên tạp chí theo lời máy xong, bài đang sửa dở bị chụp thành bản đã nộp hôm trước."""
     bai = out / f"G7_A8_MANUSCRIPT_EN_{MA}.md"
-    bai.write_text(CU, encoding="utf-8")
+    bai.write_text(CU, encoding="utf-8", newline="\n")
     chay(out, NOP, SUA)
-    bai.write_text(MOI, encoding="utf-8")
+    bai.write_text(MOI, encoding="utf-8", newline="\n")
     chay(out, *({**SUA_SO, "so_thu_tu": i, "o": "huy"} for i in (2, 1)), {**NOP, "tap_chi": "BMJ Open"})
     x = VT._doc_ca(out, MA)["su_kien"][-1]
     assert (out / x["ban_chup"]).read_text(encoding="utf-8") == CU and "bản bài đã chụp ở #1" in x["ghi_chu_may"]
     assert (x["ngon_ngu"], x["nguoi_dua_tep"]) == ("en", False)
     # đưa thẳng tệp thì theo tệp đó; khác ngày là lần nộp khác, lấy bài đang có
     khac = tmp_path / "gui.md"
-    khac.write_text("bản tôi đã gửi thật\n", encoding="utf-8")
+    khac.write_text("bản tôi đã gửi thật\n", encoding="utf-8", newline="\n")
     chay(out, {**SUA_SO, "so_thu_tu": 5, "o": "huy"})
     assert VT.ghi(MA, out, NOP, NAY, tep_da_nop=khac) == []
     y = VT._doc_ca(out, MA)["su_kien"][-1]
@@ -856,23 +856,23 @@ def test_nop_tep_doc_duoc_thi_khong_noi_chua_so(out: Path) -> None:
 def test_phan_tram_giong_tinh_theo_ban_dang_o_tap_chi(out: Path) -> None:
     """Bản cũ đã bị từ chối giống hệt thì không được lấy làm con số nói về bản đang xét."""
     bai, cu = out / f"G7_A8_MANUSCRIPT_EN_{MA}.md", _bai_dai(1)
-    bai.write_text(cu, encoding="utf-8")
+    bai.write_text(cu, encoding="utf-8", newline="\n")
     chay(out, {**NOP, "tap_chi": "Global Health"}, TU_CHOI)
     moi = " ".join("khác" if k % 12 == 0 else t for k, t in enumerate(cu.split(" ")))
-    bai.write_text(moi, encoding="utf-8")
+    bai.write_text(moi, encoding="utf-8", newline="\n")
     chay(out, {**NOP, "ngay": "2027-03-05"})
     kia = _de_tai_kia(out)
-    (kia / "G7_A8_MANUSCRIPT_EN_DT-KIA.md").write_text(cu + "\n", encoding="utf-8")
+    (kia / "G7_A8_MANUSCRIPT_EN_DT-KIA.md").write_text(cu + "\n", encoding="utf-8", newline="\n")
     loi = " ".join(VT.ghi("DT-KIA", kia, B_OPEN, NAY))
     assert "«Global Heart»" in loi and "giống 100%" not in loi
 
 
 def test_da_noi_ro_hai_bai_khac_nhau_thi_sua_so_khong_vao_ngo_cut(out: Path) -> None:
     """Chấm 30/12/2026: huỷ một dòng ghi nhầm cũng bị đòi nêu lý do mãi, dù lý do đã nêu."""
-    (out / f"G7_A8_MANUSCRIPT_EN_{MA}.md").write_text(_bai_dai(1), encoding="utf-8")
+    (out / f"G7_A8_MANUSCRIPT_EN_{MA}.md").write_text(_bai_dai(1), encoding="utf-8", newline="\n")
     chay(out, NOP)
     kia = _de_tai_kia(out)
-    (kia / "G7_A8_MANUSCRIPT_EN_DT-KIA.md").write_text(_bai_dai(1) + "Khác.\n", encoding="utf-8")
+    (kia / "G7_A8_MANUSCRIPT_EN_DT-KIA.md").write_text(_bai_dai(1) + "Khác.\n", encoding="utf-8", newline="\n")
     for x in ({**NOP, "tap_chi": "BMJ Open", "ly_do_chu": "bài này về muối ăn"}, TU_CHOI):
         assert VT.ghi("DT-KIA", kia, x, NAY) == []
     huy = {"loai": "sua_so", "so_thu_tu": 2, "o": "huy", "ly_do_chu": "ghi nhầm thư", "ngay": "2027-03-02",
@@ -883,7 +883,7 @@ def test_da_noi_ro_hai_bai_khac_nhau_thi_sua_so_khong_vao_ngo_cut(out: Path) -> 
 
 def test_net_cua_bai_ngan_va_tep_khong_doc_duoc_la_rong(tmp_path: Path) -> None:
     for ten, noi in (("a.md", "một hai ba bốn năm sáu"), ("b.md", "ab " * 500), ("c.pdf", _bai_dai(1)), ("d.md", "")):
-        (tmp_path / ten).write_text(noi, encoding="utf-8")
+        (tmp_path / ten).write_text(noi, encoding="utf-8", newline="\n")
         assert VT._net(tmp_path / ten) == frozenset(), ten
     assert VT._giong(frozenset(), frozenset()) == 0.0
 
@@ -894,7 +894,7 @@ def test_hinh_va_so_mu_khong_doi_net_cua_bai(tmp_path: Path) -> None:
            "so": dai.replace(" ", " 12 ", 90), "chu_thich": dai.replace("\n\n", "\n\n<!-- còn sửa đoạn này -->\n\n")}
     net = {}
     for k, v in noi.items():
-        (tmp_path / f"{k}.md").write_text(v, encoding="utf-8")
+        (tmp_path / f"{k}.md").write_text(v, encoding="utf-8", newline="\n")
         net[k] = VT._net(tmp_path / f"{k}.md")
     assert net["goc"] and net["goc"] == net["hinh"] == net["so"] == net["chu_thich"]
 
@@ -914,9 +914,9 @@ def test_thu_muc_cha_la_lien_ket_ra_ngoai_thi_khong_doc(out: Path, tmp_path: Pat
 
 def test_sua_tep_xong_thi_net_tinh_lai(tmp_path: Path) -> None:
     p = tmp_path / "a.md"
-    p.write_text(_bai_dai(1), encoding="utf-8")
+    p.write_text(_bai_dai(1), encoding="utf-8", newline="\n")
     a = VT._net(p)
-    p.write_text(_bai_dai(2), encoding="utf-8")
+    p.write_text(_bai_dai(2), encoding="utf-8", newline="\n")
     os.utime(p, ns=(1, 1))
     assert VT._giong(a, VT._net(p)) < 0.1
 
@@ -986,7 +986,7 @@ def test_chi_duong_toi_so_o_thu_muc_long_va_khong_chi_nham_de_tai(out: Path) -> 
 
     chay(out, NOP)
     khac = _de_tai_kia(out, "AAA")
-    (khac / "G7_A8_MANUSCRIPT_EN_AAA.md").write_text(MOI, encoding="utf-8")
+    (khac / "G7_A8_MANUSCRIPT_EN_AAA.md").write_text(MOI, encoding="utf-8", newline="\n")
     assert VT.ghi("AAA", khac, NOP, NAY) == []
     shutil.copytree(out, out.parent / "sao-luu" / MA)
     _mat_het_so(out)

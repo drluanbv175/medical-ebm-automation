@@ -105,11 +105,11 @@ def test_huy_dong_ghi_trung_thi_khong_doi_ghi_lai(out: Path) -> None:
 def test_ghi_lai_lan_kiem_the_le_thi_giu_ban_bai_hom_do(out: Path) -> None:
     bai = out / f"G7_A8_MANUSCRIPT_EN_{MA}.md"
     kiem = {"loai": "kiem_the_le", "ngay": "2027-01-08", "tap_chi": "Global Heart", **BC}
-    bai.write_text("bài hôm kiểm\n", encoding="utf-8")
+    bai.write_text("bài hôm kiểm\n", encoding="utf-8", newline="\n")
     os.utime(bai, (1.79e9, 1.79e9))
     chay(out, kiem)
     bam = _cuoi(out)["bam_bai"]
-    bai.write_text("bài đã sửa về sau\n", encoding="utf-8")
+    bai.write_text("bài đã sửa về sau\n", encoding="utf-8", newline="\n")
     os.utime(bai, (1.802e9, 1.802e9))  # 07/02/2027, sau ngày kiểm
     assert "kiểm lại bản hiện tại" in " ".join(VT.ghi(MA, out, {**kiem, "tap_chi": "BMJ Open"}, NAY))
     chay(out, *_huy(1), kiem)
@@ -125,11 +125,11 @@ def _hai_lan(out: Path) -> tuple:
     a, b = {**LAI, "bang_chung": "thư số A"}, {**LAI, "bang_chung": "thư số B"}
     kt = {"loai": "tra_lai_ky_thuat", "ngay": LAI["ngay"], "ly_do_chu": "thiếu bảng kiểm", **BC}
     chay(out, NOP, SUA)
-    bai.write_text("bản A\n", encoding="utf-8")
+    bai.write_text("bản A\n", encoding="utf-8", newline="\n")
     chay(out, a, kt)
-    bai.write_text("bản B\n", encoding="utf-8")
+    bai.write_text("bản B\n", encoding="utf-8", newline="\n")
     chay(out, b)
-    bai.write_text("bản đang sửa\n", encoding="utf-8")
+    bai.write_text("bản đang sửa\n", encoding="utf-8", newline="\n")
     chay(out, *_huy(5, 4, 3))
     return a, kt, b
 
@@ -201,10 +201,10 @@ def test_nhan_dong_dung_roi_moi_huy_thi_van_con_no(out: Path) -> None:
 
 
 def test_ban_chup_bi_sua_thi_lay_lai_khong_thanh_chac(out: Path) -> None:
-    (out / f"G7_A8_MANUSCRIPT_EN_{MA}.md").write_text("bản đã gửi\n", encoding="utf-8")
+    (out / f"G7_A8_MANUSCRIPT_EN_{MA}.md").write_text("bản đã gửi\n", encoding="utf-8", newline="\n")
     chay(out, NOP)
     ban = out / _cuoi(out)["ban_chup"]
-    ban.write_text("bị ai đó sửa\n", encoding="utf-8")
+    ban.write_text("bị ai đó sửa\n", encoding="utf-8", newline="\n")
     chay(out, *_huy(1), NOP)
     assert _cuoi(out)["ban_khong_chac"] is True and "chưa chắc" in _cuoi(out)["ghi_chu_may"]
     chay(out, *_huy(3), NOP)  # lần ghi lại nữa không rửa được dấu không chắc
@@ -250,7 +250,7 @@ def test_nhac_dung_so_dong_va_goi_ten_theo_tap_chi(out: Path) -> None:
     bai = out / f"G7_A8_MANUSCRIPT_EN_{MA}.md"
     khac = {**NOP, "tap_chi": "BMJ Open", "bang_chung": "thư B"}
     for x, chu in ((NOP, "bản GH\n"), (khac, "bản BMJ\n")):
-        bai.write_text(chu, encoding="utf-8")
+        bai.write_text(chu, encoding="utf-8", newline="\n")
         chay(out, x, *_huy(len(VT._doc_ca(out, MA)["su_kien"]) + 1 if VT.tep_so(out, MA).is_file() else 1))
     chay(out, {**NOP, "bang_chung": "thư chép lại"})
     assert _bai(out) == "bản GH\n" and _cuoi(out)["ghi_lai_dong"] == 1

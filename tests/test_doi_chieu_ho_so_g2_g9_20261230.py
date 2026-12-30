@@ -38,9 +38,9 @@ CAU_G2 = "Mọi biến cố bất lợi trong 30 ngày sau liều cuối. Phân 
 def test_doc_dinh_nghia_an_toan_g2(tmp_path):
     assert D.dinh_nghia_an_toan_g2(tmp_path, "X") == ""
     p = tmp_path / "G2_SAFETY_PLAN_X.md"
-    p.write_text(KE_HOACH, encoding="utf-8")
+    p.write_text(KE_HOACH, encoding="utf-8", newline="\n")
     assert D.dinh_nghia_an_toan_g2(tmp_path, "X").split("Phân độ")[0].rstrip(" .;") == CAU_G2.split(".")[0]
-    p.write_text(G2Q.khung_ke_hoach_an_toan("X"), encoding="utf-8")
+    p.write_text(G2Q.khung_ke_hoach_an_toan("X"), encoding="utf-8", newline="\n")
     assert D.dinh_nghia_an_toan_g2(tmp_path, "X") == ""
 
 
@@ -77,7 +77,8 @@ def test_g2_da_hep_thi_sap_hep_cung_chieu_khong_bao():
 
 def test_ke_hoach_viet_bang_bang_hoac_muc_con_thi_nguoi_chep(tmp_path):
     for than in ("| AE | Mọi biến cố |", "### 1.1. AE\n\nMọi biến cố"):
-        (tmp_path / "G2_SAFETY_PLAN_X.md").write_text(f"## 1. Định nghĩa\n\n{than}\n\n## 2. Mốc\n", encoding="utf-8")
+        (tmp_path / "G2_SAFETY_PLAN_X.md").write_text(
+            f"## 1. Định nghĩa\n\n{than}\n\n## 2. Mốc\n", encoding="utf-8", newline="\n")
         assert D.dinh_nghia_an_toan_g2(tmp_path, "X") == ""
 
 
@@ -88,10 +89,10 @@ def test_sap_chep_dinh_nghia_g2_va_doc_lai_duoc(tmp_path):
     assert "[CẦN" not in ra and D.dinh_nghia_ton_hai_sap(ra) == CAU_G2
     assert G4._dien_khung(o, {"dinh_nghia_ton_hai_g2": ""}, "rct") == o
     assert D.dinh_nghia_ton_hai_sap(o) == ""
-    (tmp_path / "G2_SAFETY_PLAN_X.md").write_text(KE_HOACH, encoding="utf-8")
+    (tmp_path / "G2_SAFETY_PLAN_X.md").write_text(KE_HOACH, encoding="utf-8", newline="\n")
     ra_dir = tmp_path / "X"
     ra_dir.mkdir()
-    (ra_dir / "G2_SAFETY_PLAN_X.md").write_text(KE_HOACH, encoding="utf-8")
+    (ra_dir / "G2_SAFETY_PLAN_X.md").write_text(KE_HOACH, encoding="utf-8", newline="\n")
     assert G4._khung_sap(ra_dir, {})["dinh_nghia_ton_hai_g2"].startswith("Mọi biến cố")
 
 
@@ -104,7 +105,7 @@ def _goi(tmp_path, them="", duyet="125/HĐĐĐ", ngay="2026-05-10"):
     if duyet:
         van = G2Q.append_attestation(van, {"approval_number": duyet, "approval_date": ngay,
                                            "ethics_committee_ref": "HĐĐĐ-175"})
-    (tmp_path / "G2_A3_ETHICS_PACKAGE_X.md").write_text(van, encoding="utf-8")
+    (tmp_path / "G2_A3_ETHICS_PACKAGE_X.md").write_text(van, encoding="utf-8", newline="\n")
 
 
 def _truc(tmp_path, g1=None, sap="", g2=None, hom_nay=date(2026, 12, 30)):
@@ -128,7 +129,7 @@ K_, X_, C_ = NQ.MUC_KHOP, NQ.MUC_CAN_XEM, NQ.MUC_CHUA_DU
 @pytest.mark.parametrize("tep", ["DE_CUONG_NOP_HOI_DONG_X.md", "G5_A6_DATA_MGMT_X.md", "G7_A8_MANUSCRIPT_X.md"])
 def test_so_phe_duyet_moi_noi_in(tmp_path, tep, dong, muc):
     _goi(tmp_path)
-    (tmp_path / tep).write_text(f"# Đề cương\n\n{dong}\n", encoding="utf-8")
+    (tmp_path / tep).write_text(f"# Đề cương\n\n{dong}\n", encoding="utf-8", newline="\n")
     k = _truc(tmp_path)
     assert k["muc"] == muc, k["ghi_chu"]
     assert (f"{tep} dòng 3" in k["ghi_chu"]) is (muc == X_)
@@ -182,18 +183,18 @@ def test_da_bat_dau_ma_chua_phe_duyet(tmp_path):
 def test_da_khai_ngay_tuyen_dau_thi_khong_hoi_lai(tmp_path):
     van = G2Q.append_attestation(f"# Gói\n{IN_DUNG}\n", {"approval_number": "125/HĐĐĐ", "approval_date": "2026-05-10",
                                              "first_enrolment_date": "2026-06-15"})
-    (tmp_path / "G2_A3_ETHICS_PACKAGE_X.md").write_text(van, encoding="utf-8")
+    (tmp_path / "G2_A3_ETHICS_PACKAGE_X.md").write_text(van, encoding="utf-8", newline="\n")
     assert _truc(tmp_path, {"study_period": "01/2026–12/2026"})["muc"] == NQ.MUC_KHOP
 
 
 def test_truc_ton_hai_hai_muc(tmp_path):
-    (tmp_path / "G2_SAFETY_PLAN_X.md").write_text(KE_HOACH, encoding="utf-8")
+    (tmp_path / "G2_SAFETY_PLAN_X.md").write_text(KE_HOACH, encoding="utf-8", newline="\n")
     sap = "- **Định nghĩa tổn hại (harms):** {}  \n"
     assert _truc(tmp_path, sap=sap.format(D.dinh_nghia_an_toan_g2(tmp_path, "X")))["muc"] == NQ.MUC_KHOP
     hep = "biến cố liên quan tới thuốc trong 14 ngày sau liều cuối"
     assert _truc(tmp_path, sap=sap.format(hep))["muc"] == NQ.MUC_CAN_XEM
     assert _truc(tmp_path, sap=sap.format("triệu chứng không mong muốn trong 30 ngày"))["muc"] == NQ.MUC_CAN_XEM
-    (tmp_path / "G2_SAFETY_PLAN_X.md").write_text("## 1. Định nghĩa\n\n| AE | Mọi |\n", encoding="utf-8")
+    (tmp_path / "G2_SAFETY_PLAN_X.md").write_text("## 1. Định nghĩa\n\n| AE | Mọi |\n", encoding="utf-8", newline="\n")
     k = _truc(tmp_path, sap=sap.format("Chỉ ghi SAE"))
     assert k["muc"] == NQ.MUC_CHUA_DU and "đọc hai nơi" in k["ghi_chu"]
     assert NQ.TRUC_THEO_CONG["dieu_da_trinh_hoi_dong"] == ("G2", "G4", "G10")
@@ -292,7 +293,7 @@ def _quy_trinh(tmp_path, luu, g5=None):
         for m, v in gt.items():
             w.writerow({"muc": m, "gia_tri": v, "nguon": "PI", "neo_de_cuong": "", "neo_g2": "x", "ghi_chu": ""})
     if g5 is not None:
-        (tmp_path / "G5_OPERATIONAL_READINESS.json").write_text(json.dumps(g5), encoding="utf-8")
+        (tmp_path / "G5_OPERATIONAL_READINESS.json").write_text(json.dumps(g5), encoding="utf-8", newline="\n")
     return [x["noi_dung"] for x in QT.kiem(tmp_path, "X")["mau_thuan"]]
 
 
@@ -398,7 +399,7 @@ def test_de_cuong_nop_khong_hua_ket_cuc_bo_phan_tich(tmp_path, khai, co, khong):
     m["gate_params"]["G1"]["secondary_outcomes"] = ["Thay đổi huyết áp tâm thu tại tháng 6", "Nhập viện"]
     m["gate_params"]["G3"]["ket_cuc_phu_khai"] = [{"ket_cuc": x, "ly_do_khong_phan_tich": "phiếu không ghi"}
                                                   for x in khai]
-    (d / "study_meta.json").write_text(json.dumps(m, ensure_ascii=False), encoding="utf-8")
+    (d / "study_meta.json").write_text(json.dumps(m, ensure_ascii=False), encoding="utf-8", newline="\n")
     SDC.sinh(d, T.MA, ghi=True)
     van = (d / f"DE_CUONG_NOP_HOI_DONG_{T.MA}.md").read_text(encoding="utf-8")
     assert co in van and khong not in van
@@ -424,24 +425,25 @@ def test_cong_g9_doc_ban_thao_phu_luc_va_o_tich(tmp_path, monkeypatch):
     assert "LỆCH" not in hang("G9-HUMAN-04")["evidence"] and "LỆCH" not in hang("G9-HUMAN-05")["evidence"]
     rs = json.loads(json.dumps(goc_rs))
     rs["ai_disclosure"].update(ai_used=True, tools=["Claude"], purposes=["sửa ngôn ngữ"])
-    p.write_text(json.dumps(rs, ensure_ascii=False), encoding="utf-8")
-    bai.write_text(bai_goc + "\n\nCác tác giả dùng Claude để hỗ trợ phân tích số liệu.\n", encoding="utf-8")
+    p.write_text(json.dumps(rs, ensure_ascii=False), encoding="utf-8", newline="\n")
+    bai.write_text(bai_goc + "\n\nCác tác giả dùng Claude để hỗ trợ phân tích số liệu.\n",
+                   encoding="utf-8", newline="\n")
     r = hang("G9-HUMAN-04")
     assert r["status"] == "PASS" and "ĐỌC LẠI TRƯỚC KHI KÝ" in r["evidence"]  # đọc câu chữ thì chỉ nhắc, không giữ
     assert "bản thảo kể phân tích số liệu" in r["evidence"] and "bản thảo viết «" in r["evidence"]
-    bai.write_text(bai_goc, encoding="utf-8")
+    bai.write_text(bai_goc, encoding="utf-8", newline="\n")
     rs = json.loads(json.dumps(goc_rs))
     rs["data_availability"]["decision"] = "NOT_SHARED_WITH_JUSTIFICATION"
-    p.write_text(json.dumps(rs, ensure_ascii=False), encoding="utf-8")
-    a10.write_text(a10_goc.replace("☑ Lựa chọn", "☐ Lựa chọn"), encoding="utf-8")
+    p.write_text(json.dumps(rs, ensure_ascii=False), encoding="utf-8", newline="\n")
+    a10.write_text(a10_goc.replace("☑ Lựa chọn", "☐ Lựa chọn"), encoding="utf-8", newline="\n")
     r = hang("G9-HUMAN-05")
     assert "tuyên bố ở G7 có vẻ nói" in r["evidence"] and "bản thảo có vẻ nói" in r["evidence"]
     assert "LỆCH" not in r["evidence"]
-    a10.write_text(a10_goc + "\n### ☑ Lựa chọn B — Mở\n", encoding="utf-8")
+    a10.write_text(a10_goc + "\n### ☑ Lựa chọn B — Mở\n", encoding="utf-8", newline="\n")
     r = hang("G9-HUMAN-05")
     assert r["status"] == "REVIEW" and "LỆCH chia sẻ dữ liệu" in r["evidence"] and "Lựa chọn B" in r["evidence"]
     # ô tích trên TỜ THẬT, kể cả chân trang nhắc lại «Phần 8»
-    a10.write_text(a10_goc.replace("☐", "☑"), encoding="utf-8")
+    a10.write_text(a10_goc.replace("☐", "☑"), encoding="utf-8", newline="\n")
     assert "tích cả hai ô trái nhau" in hang("G9-AUTO-08")["evidence"]
 
 
@@ -466,7 +468,7 @@ def _luu(a, b):
     ("TICH", 0, 1, lambda a10, tt: bool(K.muc_tich_lech(a10, tt, G9A.PHAN8_ANH_XA)))])
 def test_kho_cau(tmp_path, loai, oan_cho_phep, sot, bao):
     def so(dung, dong):
-        (tmp_path / "DE_CUONG_NOP_HOI_DONG_X.md").write_text(dong, encoding="utf-8")
+        (tmp_path / "DE_CUONG_NOP_HOI_DONG_X.md").write_text(dong, encoding="utf-8", newline="\n")
         return bool(D.so_phe_duyet_in(tmp_path, "X", {"approval_number": dung}, lambda v: v)[1])
 
     bao = bao or so
