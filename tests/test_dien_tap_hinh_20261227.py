@@ -112,7 +112,8 @@ def test_do_nhay_chi_bo_duong_cong_khi_trung_dung_hinh_da_ve(df, tmp_path, ts, v
 
 def test_phan_tich_chinh_luon_co_hinh_du_dung_sau_do_nhay(df, tmp_path):
     kq = HG.sinh("x", tmp_path, [{**_pt("do_nhay"), "id": "DN"}, _pt()], None, "cross_sectional", nap=_nap(df))
-    assert [(h["id"], h["trang_thai"]) for h in kq["hinh"] if h.get("loai") == "spline"] == [("DN", "DA_VE"),
+    # 30/12/2026: hai tệp giống nhau từng byte thì chỉ giữ hình của phân tích chính
+    assert [(h["id"], h["trang_thai"]) for h in kq["hinh"] if h.get("loai") == "spline"] == [("DN", "KHONG_CAN"),
                                                                                             ("MT", "DA_VE")]
 
 
@@ -171,7 +172,8 @@ def test_hinh_rung_noi_phoi_nhiem_o_ten_hinh_hoac_o_tung_dong(df, tmp_path, monk
     kq = HG.sinh("x", tmp_path, pt, cm, "cross_sectional", nap=_nap(df))
     ten = next(h["mo_ta"] for h in kq["hinh"] if h["loai"] == "forest-uoc-luong")
     assert ("của tuổi lúc khám, mỗi 10 năm" in ten) is chung
-    assert goi[0][0]["bien"] == "Mô hình MT" + ("" if chung else " (tuổi lúc khám, mỗi 10 năm)")
+    assert goi[0][0]["bien"] == "Phân tích phụ"  # 30/12/2026: vai là tiêu đề, tên phân tích là hàng
+    assert goi[0][0]["muc"] == "Mô hình MT" + ("" if chung else " (tuổi lúc khám, mỗi 10 năm)")
 
 
 @pytest.mark.parametrize("nhan, gon", [

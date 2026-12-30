@@ -1045,6 +1045,9 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None, xet_neo: bool
             "cach_phan_nhom_sap": SPN.cach_sap7(hd) if hd is not None else None,
             # 05/12/2026 (G6-AUTO-15): ô «Giả định» §5 + phương pháp biến cố hiếm §5 của hợp đồng — cách xử lý
             # SAP định trước khi giả định bị vi phạm
+            "ket_cuc_phu_sap": [{"noi_dung": re.sub(r"[*`]", "", d).lstrip("- ").strip(), "bien": b}
+                                for d in HD.dong_ket_cuc_phu(hd) if (b := HD.ket_cuc_phu_bien(d))]
+            if hd is not None else [],
             "gia_dinh_sap": GD.sap_tu_hop_dong(hd) if hd is not None else None,
             "alpha_sap": (((hd or {}).get("noi_dung") or {}).get("gia_thuyet") or {}).get("alpha")
             if hd is not None else None}
@@ -2476,6 +2479,20 @@ def _uu_tien_gan_da_tri(ra: dict, tom: dict, ts: dict | None, nhom: str | None) 
                     "ca_day_du": {k: v for k, v in cu.items() if k != "variable"}}
 
 
+def _ty_so_tho(tom: dict, ra: dict) -> dict | None:
+    """30/12/2026 — RR hoặc PR THÔ của biến nhóm (Poisson vững một biến, khối `poisson_pr.tho`) để hình rừng và bảng đặt
+    cạnh số hiệu chỉnh cùng thước đo; trước đó chỉ mục chỉ có OR thô. Mô hình chính vốn chỉ có biến nhóm ⇒ None. Tóm tắt
+    của lượt chạy cũ (chưa có `day_du`) ⇒ None: chỉ mục cũ tính lại vẫn ra đúng khối đã ghi."""
+    hc = ra.get("poisson_pr")
+    if not isinstance(hc, dict) or hc.get("loi") or hc.get("chi_bien_nhom"):
+        return None
+    r = next((x for x in (tom.get("poisson_pr") or {}).get("tho") or [] if x.get("variable") == hc.get("variable")), {})
+    if r.get("PR") is None or not r.get("CI_95") or "day_du" not in r:
+        return None
+    return {"ten": ten_ty_so(tom["poisson_pr"]), "uoc_luong": r["PR"], "CI_95": r["CI_95"], "p": r.get("p"),
+            "nguon": "Poisson sai số vững, chỉ biến nhóm"}
+
+
 def _chi_co_bien_nhom(tom: dict, mh: dict, nhom: str | None) -> bool:
     """Mô hình của lượt chỉ có biến nhóm ⇒ ước lượng CHƯA hiệu chỉnh. Mô hình Poisson ghi danh sách biến; mô hình khác
     đọc danh sách hiệp biến của lượt chạy (đã trừ hiệp biến hằng sau lọc). Tóm tắt không khai danh sách ⇒ False.
@@ -2623,7 +2640,16 @@ def _tom_tat_uoc_luong(tom: dict, ts: dict | None = None) -> dict:
                 if _chi_co_bien_nhom(tom, mv, nhom):
                     ra[nhan]["chi_bien_nhom"] = True
                 break
+    tho = _ty_so_tho(tom, ra)
     _uu_tien_gan_da_tri(ra, tom, ts, nhom)
+    if tho:
+        if ra["poisson_pr"].get("gan_da_tri"):  # số chính gộp từ các bộ gán ⇒ số thô cũng trên các bộ gán, nếu có
+            r = next((x for x in (tom.get("multiple_imputation") or {}).get("tho") or []
+                      if x.get("variable") == ra["poisson_pr"].get("variable") and x.get("PR") is not None), None)
+            if r and r.get("CI_95"):
+                tho |= {"uoc_luong": r["PR"], "CI_95": r["CI_95"], "p": r.get("p"),
+                        "nguon": tho["nguon"] + ", gộp trên các bộ gán"}
+        ra["ty_so_tho"] = tho
     _uoc_luong_bien_co_hiem(ra, tom, nhom)
     if nc := _nhom_cap(tom, ts):
         ra["nhom_cap"] = nc
@@ -2966,6 +2992,34 @@ def doc_kiem_cheo_trong_luot(p: Path, bat_dau: float) -> dict:
     except OSError:
         return {}
     return _doc_json(p)
+
+
+def ket_cuc_phu_o_bang1(hua: list, phan_tich: list, bang1: object) -> list:
+    """30/12/2026 — kết cục phụ SAP §2 chỉ được MÔ TẢ (không phân tích nào lấy nó làm kết cục hay tỷ lệ) nằm lẫn trong
+    Bảng 1, người đọc chỉ mục không thấy lời hứa đã được thực hiện ở đâu. Trả các dòng Bảng 1 của những biến đó."""
+    da = {str(v) for p in phan_tich for k, x in (p.get("tham_so") or {}).items() if k in ("outcome", "event", "ty_le")
+          for v in (x if isinstance(x, list) else [x])}
+    hang = {r.get("variable"): r for r in (bang1.get("rows") if isinstance(bang1, dict) else None) or []}
+    return [{"bien": b, "sap": h["noi_dung"][:300], "gia_tri": hang[b].get("gia_tri") or {},
+             **({"trung_vi": hang[b]["trung_vi"]} if hang[b].get("trung_vi") else {})}
+            for h in hua for b in h["bien"] if b not in da and b in hang]
+
+
+def tom_kiem_cheo(yeu_cau: bool, ket: list) -> dict:
+    """30/12/2026 — kiểm chéo SPSS/R có ĐO ĐƯỢC không, để đầu trang và bản thảo không nói «có» khi mọi dòng đều
+    KHONG_DO_DUOC (máy thiếu R hoặc SPSS). Chỉ KHOP và LECH là đã đo."""
+    dong = [x for x in ket if x.get("trang_thai") == "DA_CHAY" or x.get("kiem_cheo")] if yeu_cau else []
+    da = sum(1 for x in dong if x.get("kiem_cheo") in ("KHOP", "LECH"))
+    return {"yeu_cau": bool(yeu_cau), "so_dong": len(dong), "da_do": da, "chua_do": len(dong) - da,
+            "trang_thai": "khong_yeu_cau" if not yeu_cau else "chua_do_duoc" if not da
+            else "da_do" if da == len(dong) else "mot_phan"}
+
+
+def _chu_kiem_cheo(cm: dict) -> str:
+    t = tom_kiem_cheo(bool(cm.get("kiem_cheo")), cm.get("phan_tich") or [])
+    return {"khong_yeu_cau": "không", "da_do": f"có, đo được cả {t['so_dong']} phân tích",
+            "mot_phan": f"đo được {t['da_do']}/{t['so_dong']} phân tích, còn lại CHƯA ĐO ĐƯỢC",
+            "chua_do_duoc": f"đã yêu cầu nhưng CHƯA ĐO ĐƯỢC phân tích nào ({t['so_dong']} phân tích)"}[t["trang_thai"]]
 
 
 def lech_kiem_cheo(kc: dict, toi_da: int = 5) -> list:
@@ -3419,6 +3473,7 @@ def lenh_chay(args) -> int:
         "du_lieu_khoa": {"tep": str(csv_khoa.relative_to(d)) if csv_khoa.is_relative_to(d) else csv_khoa.name,
                          "sha256": sha256_tep(csv_khoa)},  # fmt: skip
         "kiem_cheo": bool(args.kiem_cheo),
+        "kiem_cheo_tom": tom_kiem_cheo(bool(args.kiem_cheo), ket),
         # 05/12/2026 (G6-AUTO-17): dấu mã nguồn bộ máy lúc chạy — tái chạy so dấu này để phán lệch do mã đổi hay không
         "dau_ma_nguon": dau_ma_nguon(),
         "phan_mem": phan_mem_da_dung(),
@@ -3438,6 +3493,11 @@ def lenh_chay(args) -> int:
     # xử lý SAP §5 định trước — cổng tính lại bằng ĐÚNG GD.khoi_tu_sap từ cùng tệp tóm tắt + hợp đồng rồi so
     chi_muc["gia_dinh"] = GD.khoi_tu_sap(_doc_json(d / TEP_TOM_TAT_CHINH) or None, k.get("gia_dinh_sap"),
                                          dinh_tinh=GD.chinh_dinh_tinh(ket))
+    if kcp := ket_cuc_phu_o_bang1(k.get("ket_cuc_phu_sap") or [], k["phan_tich"],
+                                  _doc_json(d / TEP_TOM_TAT_CHINH).get("table1")):
+        chi_muc["ket_cuc_phu_bang1"] = kcp
+    if tdm := _doc_json(d / TEP_TOM_TAT_CHINH).get("theo_doi_toi_moc"):  # 30/12/2026: theo dõi chưa tới mốc kết cục
+        chi_muc["theo_doi_toi_moc"] = tdm
     md_hinh = ""
     if not getattr(args, "khong_ve", False):  # 21/11/2026: tự sinh biểu đồ kết quả theo thiết kế (hinh_g6)
         try:
@@ -4051,7 +4111,9 @@ def md_chi_muc(cm: dict, hinh: str | None = None, nhan: dict | None = None) -> s
     dong = [f"# Chỉ mục kết quả SAP G6 — {cm['study']}", "",
             f"Lúc {cm['luc']} · đặc tả `{cm['dac_ta']['tep']}` dấu `{cm['dac_ta']['dau']}` ({cm['dac_ta']['duyet']}) · "
             f"dữ liệu khoá SHA-256 `{cm['du_lieu_khoa']['sha256'][:16]}…` · kiểm chéo SPSS/R: "
-            f"{'có' if cm['kiem_cheo'] else 'không'}", "",
+            f"{_chu_kiem_cheo(cm)}", "",
+            *([f"⚠ **Theo dõi chưa tới mốc của kết cục.** {cm['theo_doi_toi_moc']['canh_bao']}.", ""]
+              if isinstance(cm.get("theo_doi_toi_moc"), dict) and cm["theo_doi_toi_moc"].get("canh_bao") else []),
             "| id | vai | SAP | trạng thái | nội dung | ước lượng chính | kiểm chéo |",
             "|---|---|---|---|---|---|---|"]  # fmt: skip
     dss = cm.get("da_so_sanh") if isinstance(cm.get("da_so_sanh"), dict) else {}
@@ -4094,6 +4156,11 @@ def md_chi_muc(cm: dict, hinh: str | None = None, nhan: dict | None = None) -> s
     dong += md_quy_tac_cum(cm["phan_tich"])
     dong += md_so_voi_goc(cm["phan_tich"])
     dong += SPN.md_khoi(cm.get("phan_nhom"), _so, _ktc, _p)
+    if cm.get("ket_cuc_phu_bang1"):
+        dong += ["", "## Kết cục phụ mô tả ở Bảng 1 (SAP §2)", "", "| Biến | Nhóm | Phân bố | Trung vị [tứ phân vị] |",
+                 "|---|---|---|---|"]
+        dong += [f"| {x['bien']} | {g} | {v} | {str((x.get('trung_vi') or {}).get(g, '—')).replace('.', ',')} |"
+                 for x in cm["ket_cuc_phu_bang1"] for g, v in x["gia_tri"].items()]
     dong += md_da_so_sanh(dss)
     dong += GD.md_gia_dinh(cm.get("gia_dinh"))
     cho = [x for x in cm["phan_tich"] if x["trang_thai"] == "CHUA_TU_DONG"]

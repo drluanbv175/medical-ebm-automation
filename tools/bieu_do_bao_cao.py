@@ -164,13 +164,45 @@ def _kich_thuoc(chu: str, w_min: float = 2.2) -> tuple:
     return max(w_min, _INCH_KY_TU * max(len(d) for d in dong) + 0.3), 0.16 + 0.15 * len(dong)
 
 
+_NHAN_CAN_THIEP = re.compile(r"^(?P<khong>không )?nhận can thiệp", re.I)
+
+
+def gop_hop_phan_bo(ds: Sequence[Dict[str, Any]], ngon_ngu: str = "vi") -> List[Dict[str, Any]]:
+    """30/12/2026 — hộp của MỘT nhánh khi vẽ: số nhận và không nhận can thiệp nằm TRONG hộp phân bổ như mẫu CONSORT
+    (bản cũ vẽ thành hai hộp nối tiếp 109 → 3 → 106 → 109, đọc như 3 người biến mất rồi trở lại). Chỉ gộp hộp «ghi
+    nhận» (không trừ khỏi số phân tích). Phân tích đủ số đã phân bổ dù có người không nhận ⇒ hộp cuối nói rõ điều đó."""
+    ra = [dict(b) for b in ds]
+    if not ra or ra[0]["loai"] != "chinh":
+        return ra
+    kem: List[Dict[str, Any]] = []
+    while len(ra) > 1 and ra[1]["loai"] == "ghi_nhan" and _NHAN_CAN_THIEP.match(ra[1]["buoc"]):
+        kem.append(ra.pop(1))
+    if not kem:
+        return ra
+    kem.sort(key=lambda b: bool(_NHAN_CAN_THIEP.match(b["buoc"])["khong"]))  # type: ignore[index]
+    trong_do = "trong đó" if ngon_ngu == "vi" else "of whom"
+    ra[0]["ly_do"] = [x for b in kem for x in (
+        {**{k: v for k, v in b.items() if k not in ("buoc", "loai", "ly_do")}, "ly_do": b["buoc"]},
+        *({**d, "ly_do": f"{trong_do}: {d['ly_do'][:1].lower()}{d['ly_do'][1:]}"} for d in b["ly_do"] or []
+          if d.get("n") != 0 and b.get("n") != 0))]
+    ra[0]["gop"] = True
+    khong = sum(b["n"] or 0 for b in kem if _NHAN_CAN_THIEP.match(b["buoc"])["khong"])  # type: ignore[index]
+    if khong and len(ra) > 1 and ra[-1]["loai"] == "chinh" and ra[-1]["n"] == ra[0]["n"] is not None:
+        ra[-1]["ly_do"] = [*(ra[-1].get("ly_do") or []), {"n": None, "ly_do": (
+            "theo nhóm được phân bổ, kể cả người không nhận can thiệp" if ngon_ngu == "vi" else
+            "by allocated group, including those who did not receive the intervention")}]
+        ra[-1]["gop"] = True
+    return ra
+
+
 def dan_trang_luong(k: Dict[str, Any], ngon_ngu: str = "vi") -> Dict[str, Any]:
     """Lượt 1: toạ độ (inch) mọi hộp và mũi tên. Trục chung: hộp chính dọc giữa, hộp loại trừ bên phải nằm trong
     khoảng giữa hai hộp chính; nhánh: mọi hộp xếp dọc nối tiếp (kiểu CONSORT), mũi tên nối đáy hộp trước – đỉnh hộp
     sau (không xuyên qua hộp)."""
+    k = {**k, "nhanh": {t: gop_hop_phan_bo(ds, ngon_ngu) if t else ds for t, ds in k["nhanh"].items()}}
     chung = k["nhanh"].get("", [])
     nhanh = [t for t in k["nhanh"] if t]
-    hop, ten_nhanh, mui = [], [], []
+    hop, ten_nhanh, mui, noi = [], [], [], []
 
     def _rong_hop(ds: Sequence[Dict[str, Any]], san: float, tran: float = 0.0) -> float:
         return max([_kich_thuoc(_chu_hop(b, ngon_ngu, tran))[0] for b in ds] + [san])
@@ -221,18 +253,27 @@ def dan_trang_luong(k: Dict[str, Any], ngon_ngu: str = "vi") -> Dict[str, Any]:
     y_nhanh = y - 0.35
     for j, t in enumerate(nhanh):
         xj = rong * (j + 0.5) / len(nhanh)
-        ten_nhanh.append({"x": xj, "y": y_nhanh + 0.25, "chu": t, "mau": j})
+        # 30/12/2026: trục rẽ nhánh vuông góc; mũi tên chéo của bản cũ gạch ngang tên nhánh. Tên đứng trên vạch rẽ, dời
+        # ra ngoài khi chạm trục dọc
+        nua, x_ten = 0.045 * len(t) + 0.08, xj
+        if day_truoc is not None and abs(xj - xc) < nua and len(nhanh) > 1:
+            x_ten = xc - nua if xj < xc or (xj == xc and j < len(nhanh) / 2) else xc + nua
+        ten_nhanh.append({"x": x_ten, "y": y_nhanh + (0.3 if day_truoc is not None else 0.12), "chu": t, "mau": j})
         yy, day = y_nhanh, day_truoc
         for n_, b in enumerate(k["nhanh"][t]):
             w, h = w_nhanh, _kich_thuoc(_chu_hop(b, ngon_ngu, tran_n))[1]
-            if day is not None:
-                mui.append(((xc if n_ == 0 else xj, day), (xj, yy)))
+            if day is not None and n_ == 0:
+                vach = y_nhanh + 0.22
+                noi += [((xc, day), (xc, vach)), ((xc, vach), (xj, vach))]
+                mui.append(((xj, vach), (xj, yy)))
+            elif day is not None:
+                mui.append(((xj, day), (xj, yy)))
             hop.append({"x": xj, "y": yy, "w": w, "h": h, "chu": _chu_hop(b, ngon_ngu, tran_n),
-                        "trai": b["loai"] != "chinh"})
+                        "trai": b["loai"] != "chinh" or bool(b.get("gop"))})
             day = yy - h
             yy = day - 0.35
         y = min(y, yy)
-    return {"hop": hop, "mui": mui, "ten_nhanh": ten_nhanh, "rong": rong, "cao": -y + 0.6}
+    return {"hop": hop, "mui": mui, "noi": noi, "ten_nhanh": ten_nhanh, "rong": rong, "cao": -y + 0.6}
 
 
 def ve_so_do_luong(dong, dich: Path, chuan: str = "", ngon_ngu: str = "vi", bo_kiem_so: bool = False,
@@ -259,6 +300,8 @@ def ve_so_do_luong(dong, dich: Path, chuan: str = "", ngon_ngu: str = "vi", bo_k
                                   lw=0.8))
         ax.text(h["x"] - h["w"] / 2 + 0.12 if h["trai"] else h["x"], h["y"] - h["h"] / 2, h["chu"],
                 ha="left" if h["trai"] else "center", va="center", fontsize=7.6)
+    for (x0, y0), (x1, y1) in dt["noi"]:
+        ax.plot([x0, x1], [y0, y1], color="#222222", lw=0.8, solid_capstyle="butt")
     for (x0, y0), (x1, y1) in dt["mui"]:
         ax.annotate("", xy=(x1, y1), xytext=(x0, y0), arrowprops={"arrowstyle": "-|>", "lw": 0.8, "color": "#222222",
                                                                   "shrinkA": 0, "shrinkB": 0})

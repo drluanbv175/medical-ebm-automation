@@ -189,7 +189,7 @@ def test_hinh_noi_uoc_luong_tinh_tren_moi_bao_nhieu_don_vi(tmp_path, monkeypatch
     import bieu_do_hoi_quy as HQ
 
     ve = []
-    monkeypatch.setattr(HQ, "ve_forest_uoc_luong", lambda bang, *a, **k: ve.extend(d["bien"] for d in bang))
+    monkeypatch.setattr(HQ, "ve_forest_uoc_luong", lambda bang, *a, **k: ve.extend(d["muc"] for d in bang))
     u = CS6._tom_tat_uoc_luong(_lien_tuc(don_vi_phoi_nhiem_ap={"don_vi": 6.91516}))
     H6.sinh("S", tmp_path, [], {"phan_tich": [
         {"id": "A", "vai": "chinh", "mo_ta": "Có hay không", "uoc_luong": CS6._tom_tat_uoc_luong(_tom("firth"))},

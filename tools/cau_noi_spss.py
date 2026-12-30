@@ -3627,7 +3627,8 @@ def doi_chieu(tom: dict, kq: dict) -> list[dict]:
         dong.append(
             so_mot(
                 "Kết cục chính — OR thô (nhóm sau so nhóm trước)",
-                {"uoc_luong": pc.get("or_crude"), "ci": list(pc.get("ci_95") or []) or None, "p": pc.get("p_value")},
+                {"uoc_luong": pc.get("or_crude"), "ci": list(pc.get("ci_95") or []) or None,
+                 "p": pc.get("p_chi2_yates", pc.get("p_value"))},
                 {"uoc_luong": sc.get("or"), "ci": sc.get("ci"), "p": sc.get("p_yates")},
                 ty_so=True,
                 lam_tron=LAM_TRON["ty_so"],
