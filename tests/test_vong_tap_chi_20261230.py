@@ -240,6 +240,7 @@ def test_chua_co_bai_thi_khong_goi_y_chay_g7(out: Path) -> None:
     ("điều phối G9", False), ("dieu-phoi-g9", False), ("ma\u0301y", False), ("AI", False), ("", False),
     ("BS Nguyen Thi Ai", True), ("BS. Trần Văn B", True), ("BS Máy", False),
     ("GPT5", False), ("ChatGPT-5", False), ("nhóm AI", False), ("Cursor", False), ("Claude4", False),
+    ("C l a u d e", False), ("N V B", True),
     ("Máy tính", False), ("BS. Phạm Văn Máy", True), ("BS NGUYEN THI AI", True), ("BS. Ái", True)])
 def test_ten_may_khong_dung_ten_nguoi_bao(ten: str, duoc: bool) -> None:
     assert VT.la_nguoi(ten) is duoc
@@ -1269,7 +1270,7 @@ def test_ma_nhan_xet_thieu_trung_va_dong_nao(out: Path) -> None:
     chay(out, NOP, {**SUA, "so_nhan_xet": 2})
     (out / f"G7_A8_MANUSCRIPT_EN_{MA}.md").write_text(MOI, encoding="utf-8", newline="\n")
     khong = {k: v for k, v in N1.items() if k != "ma"}
-    assert "dòng 2: thiếu mã hoặc mã trùng" in tra_loi(out, N1, khong)["loi"]
+    assert "dòng 2: thiếu mã hoặc mã trùng" in " ".join(tra_loi(out, N1, khong)["loi"])
     assert "R1C1: thiếu mã hoặc mã trùng" in tra_loi(out, N1, N1)["loi"]
 
 

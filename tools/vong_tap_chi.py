@@ -256,7 +256,7 @@ def _ten_agent(goc: Path) -> frozenset:
 
 def la_nguoi(ten: Any) -> bool:
     """Chặn tên máy, tên agent. Không chặn được agent gõ tên một người thật: chỗ đó giữ bằng sổ tay và lời bác sĩ."""
-    t = unicodedata.normalize("NFKC", _chu(ten)).strip()
+    t = re.sub(r"(?<!\w)(\w) (?=\w(?!\w))", r"\1", unicodedata.normalize("NFKC", _chu(ten)).strip())  # «C l a u d e»
     if t.isupper() and len(t.split()) > 2:  # «NGUYEN THI AI» là tên người gõ chữ hoa
         t = t.title()
     # «Phạm Văn Máy» là tên người, «BS Máy» thì không
@@ -307,7 +307,8 @@ def kiem_su_kien(x: Any, truoc: str, moc: Optional[dt.date], nay: dt.date, dang:
                                         and "[CẦN" not in _chu(x.get(k))))]
     loi += [f"{k} có ký tự điều khiển" for k, v in x.items() if isinstance(v, str) and _DIEU_KHIEN.search(v)]
     if not la_nguoi(x.get("nguoi")):
-        loi.append("người báo phải là người (nguoi), máy và agent không tự báo sự kiện")
+        loi.append("người báo phải là người (nguoi), máy và agent không tự báo sự kiện: ghi tên bác sĩ "
+                   "hoặc cộng sự đã làm hay đã thấy việc này")
     n = LT.ngay(x.get("ngay"))
     if n is None or not re.fullmatch(r"\d{4}-\d\d-\d\d", x["ngay"]):
         n = None
@@ -378,7 +379,7 @@ def _ap_sua(ds: Sequence[Any]) -> Tuple[List[Tuple[int, Any]], List[str]]:
         so = x.get("so_thu_tu")
         dich = ra.get(so) if isinstance(so, int) else None
         if not isinstance(dich, dict) or so >= i or (so in dong and x.get("o") not in ("huy", "xac_nhan")):
-            loi.append(f"sự kiện {i}: không có sự kiện số {so} để sửa")
+            loi.append(f"sự kiện {i}: không có sự kiện số {so} để sửa; lấy số sau dấu # ở Lịch sử")
         elif so in dong and x.get("o") == "huy" and dong[so].get("o") == "xac_nhan":
             loi.append(f"sự kiện {i}: lời nhận ở #{so} không huỷ được; dòng đã nhận mà sai thì sửa, huỷ dòng đó")
         elif i in bo or so in dong:
@@ -805,7 +806,7 @@ def ghi(study: str, out: Path, x: Mapping[str, Any], nay: Optional[dt.date] = No
     """Thêm một sự kiện do người báo. Trả về danh sách lỗi; [] là đã ghi. Nộp và nộp lại thì chụp bài đã gửi.
     `kem`: việc phải xong thì mới ghi sổ (ghi tạp chí đích vào hồ sơ)."""
     if not Path(out).is_dir():
-        return ["không có thư mục đề tài này"]
+        return ["không có thư mục đề tài này: soát lại mã đề tài"]
     if Path(out).is_symlink() or (Path(out) / "BAI_DA_NOP").is_symlink():
         return ["thư mục đề tài hoặc BAI_DA_NOP là liên kết trỏ đi nơi khác: không ghi ra ngoài"]
     try:
@@ -885,7 +886,7 @@ def _ghi(study: str, out: Path, x: Mapping[str, Any], nay: dt.date, tep_da_nop: 
     if loai == "sua_so" and x.get("o") == "xac_nhan":
         so = x.get("so_thu_tu")
         if not isinstance(so, int) or not 0 < so <= len(tho):
-            return ["không có dòng đó để xác nhận"]
+            return ["không có dòng đó để xác nhận; lấy số sau dấu # ở Lịch sử"]
         x["gia_tri"] = _bam(tho[so - 1])
     _, tt_moi, loi = _tinh_chuoi([*tho, x], nay)
     so = f"sự kiện {len(tho) + 1}: "
@@ -1038,7 +1039,7 @@ def dat_dich(study: str, out: Path, ten: str, nguoi: str, nay: Optional[dt.date]
     nay = nay or hom_nay()
     p = Path(out) / "study_meta.json"
     if not isinstance(LT.doc_json(p).get("gate_params", {}), dict) or not LT.doc_json(p):
-        return ["không đọc được study_meta.json, hoặc gate_params sai khuôn"]
+        return ["không đọc được study_meta.json, hoặc gate_params sai khuôn: soát dấu phẩy, ngoặc, nháy của tệp"]
 
     def ghim() -> None:
         meta = LT.doc_json(p)  # đọc lại lúc đã giữ khoá: trong lúc đợi, hồ sơ có thể đã đổi
@@ -1146,7 +1147,8 @@ def kiem_phan_hoi(out: Path, study: str, su_kien: Sequence[Mapping[str, Any]], b
         return ket
     ket["so"] = len(nx)
     if len(nx) != ket["can"]:
-        loi.append(f"thư của tạp chí có {ket['can']} nhận xét, tệp trả lời có {len(nx)}")
+        loi.append(f"thư của tạp chí có {ket['can']} nhận xét, tệp trả lời có {len(nx)}: trả lời "
+                   "đủ từng nhận xét; đếm nhầm thì sửa so_nhan_xet bằng sua_so")
     bai = bai_gui or bai_cho(out, study, (_da_dung(su_kien) or [""])[-1])
     if not bai.is_file():
         loi.append(f"không có {bai.name} để đối chiếu")
@@ -1161,7 +1163,7 @@ def kiem_phan_hoi(out: Path, study: str, su_kien: Sequence[Mapping[str, Any]], b
     for i, x in enumerate(nx, 1):
         ma = _chu(x.get("ma")) or f"dòng {i}"
         if not LT.co_ma(x.get("ma")) or ma in da_gap:
-            loi.append(f"{ma}: thiếu mã hoặc mã trùng")
+            loi.append(f"{ma}: thiếu mã hoặc mã trùng, mỗi nhận xét một mã riêng như R1.1")
         da_gap.add(ma)
         loi += [f"{ma}: thiếu {k}" for k in ("nguyen_van", "tra_loi") if not co_loi(x.get(k))]
         cong = NOI_SUA.get(_chu(x.get("loai")))
@@ -1198,7 +1200,7 @@ def kiem_phan_hoi(out: Path, study: str, su_kien: Sequence[Mapping[str, Any]], b
         them, bo = (_phang(x[k]) if co_loi(x.get(k)) else "" for k in ("cau_moi", "cau_da_bo"))
         tep_sua = _chu(x.get("tep_sua")).strip() if LT.co(x.get("tep_sua")) else ""
         if tep_sua and not ((out / tep_sua).is_file() and (out / tep_sua).resolve().is_relative_to(out.resolve())):
-            loi.append(f"{ma}: không có tệp {tep_sua} trong thư mục đề tài")
+            loi.append(f"{ma}: không có tệp {tep_sua} trong thư mục đề tài: để tệp vào đó hoặc sửa tên")
         elif tep_sua and re.match(r"(?i)study_meta|VONG_TAP_CHI|PHAN_HOI|approval_ledger|G\d+_checkpoint",
                                   Path(tep_sua).name):
             loi.append(f"{ma}: {tep_sua} là tệp quản lý của hệ, không phải phụ lục, hình hay bảng gửi tạp chí")
@@ -1212,12 +1214,12 @@ def kiem_phan_hoi(out: Path, study: str, su_kien: Sequence[Mapping[str, Any]], b
             loi.append(f"{ma}: câu chép quá ngắn, chép cả câu hoặc cả dòng của bảng")
             continue
         if them and them not in moi:
-            loi.append(f"{ma}: câu mới không tìm thấy trong bài hiện tại")
+            loi.append(f"{ma}: câu mới không tìm thấy trong bài hiện tại: sửa bài trước, rồi chép đúng câu trong bài")
         elif them and cu is not None and them in cu:
             (ket["nhac"] if cung_ngay else loi).append(f"{ma}: câu ghi là mới đã có sẵn trong bản đã nộp" + (
                 " (nộp và sửa cùng ngày nên bản chụp không chắc)" if cung_ngay else ""))
         if bo and bo in moi:
-            loi.append(f"{ma}: câu ghi là đã bỏ vẫn còn trong bài")
+            loi.append(f"{ma}: câu ghi là đã bỏ vẫn còn trong bài: bỏ câu đó khỏi bài, hoặc sửa lời trả lời")
         elif bo and cu is not None and bo not in cu:
             (ket["nhac"] if cung_ngay else loi).append(f"{ma}: câu ghi là đã bỏ không có trong bản đã nộp")
         mat = [t for t in re.findall(r"[\w.-]+\.(?:csv|md|docx|json|xlsx|sav|pdf|txt|html|png|spv|sps)\b",
