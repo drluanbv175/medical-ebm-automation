@@ -2772,7 +2772,7 @@
   "tests/test_viet_tat_ban_nop_20261226.py::test_ten_thuoc_do_tren_hinh_dung_ten_o_loi_van": 1.8,
   "tests/test_viet_tat_ban_nop_20261226.py::test_tom_tat_va_than_bai_giai_nghia_rieng_va_tinh_vao_so_tu": 2.6,
   "tests/test_viet_tat_ban_nop_20261226.py::test_trich_dan_day_du_giua_cau_con_so_tham_khao": 2.0,
-  "tests/test_vong_tap_chi_20261230.py": 2.8,
+  "tests/test_vong_tap_chi_20261230.py": 14.5,
   "tests/test_xuat_docx_chuan_20260902.py": 1.2,
   "tests/test_y_van_kinh_phi_rut_bai_g10_20261222.py": 1.5,
   "tests/test_yeu_cau_hoan_thien_20261207.py": 1.2,

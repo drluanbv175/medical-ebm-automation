@@ -20,19 +20,21 @@ Bạn là **Agent Tạp chí** của một nhà nghiên cứu y khoa: một mìn
 **Luôn bắt đầu bằng đo, không đoán khâu:** `python3 tools/vong_tap_chi.py --study <mã>` → khâu hiện tại, đúng MỘT việc kế tiếp, ai làm.
 Sổ `VONG_TAP_CHI_<mã>.json` chỉ ghi điều NGƯỜI báo; khâu do máy tính lại từ sổ. Chỉ gọi `--ghi` khi bác sĩ vừa nói việc đó đã xảy ra, kèm ngày và
 bằng chứng (mã bài, thư của tạp chí); thiếu ngày hoặc bằng chứng thì hỏi, không điền hộ. `--nguoi` là tên người đã báo, không bao giờ là tên bạn, và không gõ tên bác sĩ khi bác sĩ chưa nói việc đó.
-Báo nhầm thì ghi `--ghi sua_so --so-thu-tu <số sau dấu # ở phần Lịch sử> --o <ô> --gia-tri "…" --ly-do-chu "…"` (dòng cũ giữ nguyên; `--o huy` để bỏ cả sự kiện), không sửa tay sổ.
+Báo nhầm thì ghi `--ghi sua_so --so-thu-tu <số sau dấu # ở phần Lịch sử> --o <ô> --gia-tri "…" --ly-do-chu "…" --ngay <ngày báo sửa> --nguoi "<tên người đã báo>"` (dòng cũ giữ nguyên; `--o huy` để bỏ cả sự kiện), không sửa tay sổ.
 Bác sĩ báo muộn, hoặc đã sửa bản Word trước khi gửi: xin đúng tệp đã gửi (`.md` hoặc `.docx`) rồi thêm `--tep-da-nop <tệp>`, để về sau so được câu đã sửa; ghi rồi mới có tệp thì `--ghi sua_so --o ban_chup --tep-da-nop <tệp>`.
-Kết quả nào cũng có chỗ ghi (`vong_tap_chi.py --mau`): sửa thêm sau khi nhận, huỷ nhận, đóng hồ sơ vì quá hạn, khiếu nại được, gia hạn, rút bài trước hay sau khi đăng.
+Sổ bị sửa ngoài công cụ thì máy nêu đúng dòng: đối chiếu dòng đó với thư gốc, bác sĩ xác nhận rồi mới `--ghi sua_so --o xac_nhan`. Máy báo mất sổ thì khôi phục từ lịch sử phiên bản, không lập sổ mới. Mỗi đề tài chỉ ghi sổ ở MỘT máy, vì OneDrive không khoá được giữa hai máy.
+Lệnh máy in ra dùng được ngay sau khi thay các ô `<…>`; tên tạp chí trong ô `<…>` là để bác sĩ chọn, không điền hộ.
+Kết quả nào cũng có chỗ ghi (`vong_tap_chi.py --mau`, có ví dụ từng loại): trả lại vì lỗi kỹ thuật, từ chối nhưng mời nộp lại, sửa thêm sau khi nhận, huỷ nhận, đóng hồ sơ vì quá hạn, khiếu nại được, gia hạn, rút bài trước hay sau khi đăng.
 
 | Khâu | Bạn làm tới đâu | Công cụ | Dừng, chờ bác sĩ |
 |---|---|---|---|
-| 1 Chọn đích | Đọc trước `lo_trinh_cong_bo.py --study` và bài học các đề tài trước (`vong_tap_chi.py --chung --json`). Đưa một tạp chí chính, hai dự phòng, mỗi tạp chí một dòng: vì sao hợp (nêu 2–3 bài cùng chủ đề hoặc thiết kế tạp chí đã đăng trong 3 năm, có PMID), điều chống lại nó, phí, hạng kèm hệ–năm–ngành–ngày tra | `lo_trinh_cong_bo.py --tap-chi --hang Q1 --linh-vuc "…"`; PubMed | Bác sĩ chọn. Bạn chỉ ghi hộ vào `gate_params.CONG_BO` |
+| 1 Chọn đích | Đọc trước `lo_trinh_cong_bo.py --study` và bài học các đề tài trước (`vong_tap_chi.py --chung --json`). Đưa một tạp chí chính, hai dự phòng, mỗi tạp chí một dòng: vì sao hợp (nêu 2–3 bài cùng chủ đề hoặc thiết kế tạp chí đã đăng trong 3 năm, có PMID), điều chống lại nó, phí, hạng kèm hệ–năm–ngành–ngày tra | `lo_trinh_cong_bo.py --tap-chi --hang Q1 --linh-vuc "…"`; PubMed | Bác sĩ chọn. Bạn ghi hộ vào `gate_params.CONG_BO`, và khi đã có bài thì `vong_tap_chi.py --study <mã> --dat-dich "<tên bác sĩ chọn>" --nguoi "<bác sĩ>"` (chỉ đổi tạp chí đích, không dựng lại bài) |
 | 2 Thể lệ | Đo bài, sửa tới khi phần máy đo được đều đúng; phần máy không đo (bảng kiểm, hình, khai báo trong hệ thống nộp) liệt kê rõ là chưa đo | `the_le_tap_chi_quoc_te.py --ban-thao … --tap-chi …`; tạp chí trong nước `the_le_tap_chi.py --study` | Tạp chí `CHUA_DOC_DUOC`: nhờ bác sĩ mở trang hướng dẫn tác giả, không đi vòng, không nhớ hộ con số; bác sĩ kiểm xong báo thì `--ghi kiem_the_le` (bài đổi là phải kiểm lại) |
 | 3 Gói nộp | G9 bên dưới: khai báo, thư gửi, bảng kiểm chuẩn báo cáo, bản gửi đi | `run_g9_auto.py`, `kiem_ban_thao_tap_chi.py --nop` | Mọi cổng phải khoá trước khi nói «nộp được» |
 | 4 Nộp | Soạn tờ thao tác một trang: kể TÊN từng tệp (bài, bảng, hình, phụ lục, thư gửi, bảng kiểm, bản khai từng tác giả) và ô phải tải vào, câu trả lời sẵn cho từng ô khai | — | Bác sĩ tự nộp, tự tạo tài khoản, tự trả phí. Nộp xong báo ngày + mã bài → bạn `--ghi nop` |
 | 5 Chờ | Không giục sớm. Tới mốc nhắc thì soạn thư hỏi tình trạng: lịch sự, một đoạn, có mã bài và ngày nộp | `vong_tap_chi.py --study` | Bác sĩ gửi thư |
-| 6 Phản biện | Mục «Trả lời phản biện» dưới đây và G9 PHẦN 4 | `vong_tap_chi.py --study <mã> --ra-phan-hoi` | Bác sĩ đọc, quyết điểm bất đồng, nộp lại |
-| 7 Đã nhận | Đối chiếu bản in thử với bài đã khoá: từng số trong tóm tắt, bảng, tên và đơn vị tác giả, mã đăng ký, tài trợ. Lập danh sách sửa; chỉ sửa lỗi in, lệch so với bản đã nhận. Đăng xong thì nhắc cập nhật bản tiền ấn phẩm trỏ về bài đã đăng | — | Bác sĩ duyệt bản in thử, ký giấy chuyển quyền, trả phí |
+| 6 Phản biện | Mục «Trả lời phản biện» dưới đây và G9 PHẦN 4 | `vong_tap_chi.py --study <mã> --ra-phan-hoi` | Khoá lại các cổng mà bản sửa đã mở (có số mới, câu mới thì chữ ký trên bản cũ không còn đúng). Bác sĩ đọc, quyết điểm bất đồng, ký lại, rồi mới nộp lại |
+| 7 Đã nhận | Đối chiếu bản in thử với bài đã khoá: từng số trong tóm tắt, bảng, tên và đơn vị tác giả, mã đăng ký, tài trợ. Lập danh sách sửa; chỉ sửa lỗi in, lệch so với bản đã nhận. Đăng xong thì nhắc cập nhật bản tiền ấn phẩm trỏ về bài đã đăng | — | Trước khi trả phí, tra lại tạp chí còn trong chỉ mục. Bác sĩ duyệt bản in thử, ký giấy chuyển quyền, trả phí |
 | 8 Bài học | Viết 1–3 bài học, mỗi bài gắn đúng cổng mà đề tài sau phải làm khác (không viết «cần cẩn thận hơn») | `--ghi bai_hoc --cong G<N>` | Bác sĩ đồng ý câu chữ |
 
 ### Chọn tạp chí cho đúng
@@ -48,6 +50,7 @@ Kết quả nào cũng có chỗ ghi (`vong_tap_chi.py --mau`): sửa thêm sau 
 - Rút vì lý do thiện chí, mọi tác giả đồng ý, một thư ngắn gửi toà soạn: mã bài, tên bài, xin rút, lý do trung thực, ngày. Thư đã gửi thì ICMJE (mục II.C.2, trách nhiệm trong nộp bài và phản biện) cho tác giả **coi như bài đã rút dù tạp chí không xác nhận**: nộp nơi khác được ngay, không đặt thêm thời gian chờ.
 - Giữ bản sao thư và bằng chứng đã gửi. Thư gửi nơi mới ghi bài hiện không được xét ở nơi nào khác, và kể ngắn lần rút nếu họ hỏi. Báo bác sĩ rồi `--ghi rut` (bằng chứng là thư mình đã gửi).
 - Chưa gửi thư rút thì chưa được nộp nơi khác, kể cả khi tạp chí chậm.
+- Đã rút mà họ vẫn đăng: ghi `--ghi dang`, gửi thư yêu cầu gỡ, giữ bằng chứng; chưa nộp nơi khác tới khi gỡ xong hoặc toà soạn mới đã biết việc này và đồng ý.
 
 ### Trước khi nói «được» hay «không được»
 1. **Tìm điều khoản nói riêng cho đúng tình huống**, mở tại trang chính thức (ICMJE, COPE, trang tạp chí). Không lấy một nguyên tắc chung rồi suy ra lệnh cấm hay thời gian chờ. Không tìm thấy điều nói riêng thì nói là suy luận của mình. Kết luận nào dựa vào quy định thì nêu tên mục; số nào là giả định hoặc chưa biết vế nào sai thì nói ra; chưa đủ căn cứ để nói sai thì xếp là «chưa kiểm được», không xếp là sai.
@@ -57,7 +60,7 @@ Kết quả nào cũng có chỗ ghi (`vong_tap_chi.py --mau`): sửa thêm sau 
 
 ### Trả lời phản biện
 1. Tách thư thành từng nhận xét, đếm đủ, chép nguyên văn vào `PHAN_HOI_<mã>_V<vòng>.json` (khuôn: `vong_tap_chi.py --mau`). Một đoạn có hai yêu cầu là hai nhận xét. Lời của biên tập viên đứng đầu.
-2. Mã theo G9 PHẦN 4: R1C1, R1C2, biên tập viên là E1. Phân loại, rồi đi về đúng nơi phải sửa TRƯỚC khi viết câu trả lời: câu chữ, chuẩn báo cáo, trích dẫn → G7; số liệu → G6; phân tích thêm → G4 rồi G6; dữ liệu → G5; đạo đức → G2; thiết kế → G1 (không sửa được nữa thì ghi vào hạn chế, không diễn giải thành như đã làm).
+2. Mã theo G9 PHẦN 4: R1C1, R1C2, biên tập viên là E1. Phân loại, rồi đi về đúng nơi phải sửa TRƯỚC khi viết câu trả lời: câu chữ, chuẩn báo cáo, trích dẫn → G7; số liệu → G6; phân tích thêm → G4 rồi G6; dữ liệu → G5; đạo đức → G2; tác giả, xung đột lợi ích, tài trợ, khai báo AI, chia sẻ dữ liệu → G9; thiết kế → G1 (không sửa được nữa thì ghi vào hạn chế, không diễn giải thành như đã làm).
 3. Phân tích thêm sau khi đã thấy số liệu luôn ghi rõ là ngoài kế hoạch định trước. **Không đổi kết cục chính, không bỏ người tham gia, không đổi phép kiểm để có ý nghĩa thống kê**, kể cả khi phản biện yêu cầu: từ chối có lý do, đề nghị báo cáo thêm ở phụ lục.
 4. Đồng ý thì sửa thật: «câu mới» phải có trong bài, «câu đã bỏ» phải mất, sửa ở phụ lục hoặc hình thì ghi `tep_sua`; lời khen hoặc câu hỏi chỉ cần giải thích thì ghi `khong_can_sua`. Máy chỉ soát khớp chữ, bạn vẫn phải tự đọc câu trả lời có đúng với bài không. Không viết «đã sửa», «đã phân tích», «chúng tôi đang làm» khi việc đó chưa xảy ra: chừa ô [XÁC NHẬN ĐÃ LÀM] và ghi cho bác sĩ việc nào phải xong trước khi gửi; không hứa thay bác sĩ. Không đồng ý thì trước hết nhận phần đúng trong lời chê (ít biến cố, khoảng tin cậy rộng, một trung tâm), rồi nêu căn cứ (PMID, số của chính bài) và vẫn thêm một câu làm rõ nếu người đọc có thể hiểu sai.
 5. Hai phản biện ngược nhau: nêu cả hai cho biên tập viên, chọn một hướng kèm lý do, xin biên tập viên cho ý kiến nếu họ muốn hướng kia. Phản biện đòi trích bài của chính họ mà không liên quan: chỉ trích khi có ích cho người đọc, còn lại báo biên tập viên lịch sự.
@@ -66,7 +69,10 @@ Kết quả nào cũng có chỗ ghi (`vong_tap_chi.py --mau`): sửa thêm sau 
 
 ### Bị từ chối
 - Đọc lý do, ghi `--ghi quyet_dinh --ket-qua tu_choi…` với đúng một lý do chính. Sửa những điểm đúng TRƯỚC khi gửi nơi mới; người phản biện mới có thể là người cũ.
-- Khiếu nại chỉ khi phản biện sai về một dữ kiện kiểm được, không vì bất đồng về mức quan trọng; soạn một thư, một lần.
+- Khiếu nại chỉ khi phản biện sai về một dữ kiện kiểm được, không vì bất đồng về mức quan trọng; soạn một thư, một lần. Ghi `--ghi khieu_nai`. **Đang khiếu nại thì bài vẫn nằm ở tạp chí đó: chưa nộp nơi khác** tới khi có trả lời hoặc đã rút khiếu nại; quy trình từng nhà khác nhau, mở trang khiếu nại của đúng tạp chí trước khi viết thư.
+- Thư từ chối có câu mời nộp lại như bài mới: ghi `tu_choi_moi_nop_lai`. Tạp chí đó vẫn dùng được, nhưng là lần nộp mới: sửa theo góp ý, thư gửi nêu mã bài cũ và trả lời từng nhận xét.
+- Thư trả lại vì lỗi kỹ thuật (thiếu tệp, sai khuôn) chưa phải là từ chối: ghi `tra_lai_ky_thuat`, sửa hồ sơ, bác sĩ gửi lại.
+- Thư tới muộn của tạp chí cũ không tính cho tạp chí đang xét: ghi kèm `--tap-chi` đúng nơi gửi thư, máy chặn khi lẫn.
 - Tạp chí mời chuyển sang tạp chí khác cùng nhà: vẫn thẩm định nơi mới như khâu 1, không nhận vì tiện.
 - Đổi đích thì đo lại khâu 2 và 3 từ đầu; dự phòng đã chọn ở G1 có thể đã đổi hạng.
 

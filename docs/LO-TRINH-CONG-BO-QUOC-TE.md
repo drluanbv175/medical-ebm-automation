@@ -124,6 +124,10 @@ Chuẩn báo cáo cho hướng 1: STROBE và RECORD. Nghiên cứu về thuốc 
 - Bị từ chối, rút bài hoặc tạp chí đóng hồ sơ thì về khâu chọn đích với tạp chí khác. Không nộp hai nơi cùng lúc.
 - Trả lời phản biện được soát: đủ số nhận xét, câu hứa sửa có thật trong bài mới, việc của cổng nào làm lại ở cổng đó.
 - Lý do từ chối và bài học tự hiện ở đúng cổng phải làm khác của đề tài sau. Chưa ghi bài học thì vòng chưa khép.
+- Bản sửa theo phản biện cũng phải khoá lại các cổng đã mở trước khi nộp lại.
+- Đang khiếu nại thì chưa nộp nơi khác. Thư từ chối mời nộp lại thì tạp chí đó vẫn dùng được, tính là lần nộp mới.
+- Mỗi đề tài chỉ ghi sổ ở một máy. Sổ bị sửa ngoài công cụ hoặc bị mất thì máy nói ra, không tự coi là chưa nộp.
+- Giới hạn còn lại: hai máy cùng ghi qua OneDrive thì khoá của máy này không chặn được máy kia.
 - Máy chỉ so chữ. Câu trả lời có đúng và thuyết phục không là người đọc.
 
 ## Yêu cầu của từng tạp chí
