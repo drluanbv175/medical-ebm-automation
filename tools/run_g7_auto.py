@@ -10880,6 +10880,22 @@ _TEN_BANG_KINH_TE = "phân tích chi phí–hiệu quả — giá trị, bất �
 _DAU_CAU_KINH_TE = "Phân tích chi phí–hiệu quả đi kèm thử nghiệm"
 
 
+def ket_cuc_phu_bang1_g7(out_dir: Path) -> list:
+    """Kết cục phụ mà kế hoạch phân tích chỉ mô tả ở Bảng 1 (`ket_cuc_phu_bang1` của chỉ mục G6): trung vị, khoảng tứ phân
+    vị và chỗ đọc phân bố. 30/12/2026: SAP hứa «trung vị (tứ phân vị) và phân bố số thuốc hạ áp», bài chỉ có hàng phân bố
+    còn mục Kết cục phụ là ô chờ. Hồ sơ cũ không có trường này ⇒ []."""
+    ra = []
+    for x in _doc_json_g7(Path(out_dir) / TEP_SAP_KET_QUA_G6).get("ket_cuc_phu_bang1") or []:
+        if not isinstance(x, dict) or not x.get("bien"):
+            continue
+        tv = {str(k): str(v) for k, v in (x.get("trung_vi") or {}).items() if re.fullmatch(
+            r"-?[\d.]+ \[-?[\d.]+–-?[\d.]+\]", str(v))} if isinstance(x.get("trung_vi"), dict) else {}
+        so = "; ".join(v if k == "Toàn bộ" else f"nhóm `{k}`: {v}" for k, v in tv.items())
+        ra.append(f"`{_mot_dong(x['bien'])}`: " + (f"trung vị [khoảng tứ phân vị] {so}; phân bố ở Bảng 1 {NHAN_DOI_CHIEU_G6}  "
+                                                   if so else "kết quả ở Bảng 1  "))
+    return hien_so_g6(ra)
+
+
 def _ghi_tien_te_g7(dong: list, out_dir: Path, study: str) -> list:
     """Bảng và câu tóm tắt kinh tế nêu đơn vị tiền tệ kèm năm giá (CHEERS 2022 mục 15). 24/12/2026: tóm tắt in «ΔC
     649.953», người đọc không biết là đồng hay đô la, giá năm nào. Ghi SAU khi mọi số đã đối chiếu với tóm tắt G6 vì
@@ -15067,8 +15083,9 @@ def main() -> None:
                                     dac_ta_chinh=_dac_ta_chinh_g6(out_dir), sap=_sap_tom_tat(out_dir, study))
     if ket_qua_g6.get("da_dung"):
         # kết cục phụ của chay_sap_g6 (giả lập lần 3) và (22/11/2026) tác hại theo nhóm SAP §15 — tên nhóm gắn SAU tự kiểm
-        ket_qua_g6["s4"] = _ghi_tien_te_g7(gan_ten_nhom(dung_ket_cuc_phu_g6(out_dir), ket_qua_g6.get("nhan_nhom")) or [],
-                                           out_dir, study) or None
+        ket_qua_g6["s4"] = _ghi_tien_te_g7(
+            [*(gan_ten_nhom(ket_cuc_phu_bang1_g7(out_dir), ket_qua_g6.get("nhan_nhom")) or []),
+             *(gan_ten_nhom(dung_ket_cuc_phu_g6(out_dir), ket_qua_g6.get("nhan_nhom")) or [])], out_dir, study) or None
         if ket_qua_g6.get("s3"):
             ket_qua_g6["s3"] = _ghi_tien_te_g7(neu_ten_ket_cuc_g7(ket_qua_g6["s3"], ket_qua_g6.get("tom_tat_g6"),
                                                                   nhan_bien_g7(out_dir, study)), out_dir, study)

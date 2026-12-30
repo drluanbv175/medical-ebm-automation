@@ -324,3 +324,13 @@ def test_g9_khong_tich_canh_o_ngay_hay_ty_le_con_trong():
     assert "☐ PI đã ký" in ra  # hồ sơ không có ngày chủ nhiệm ký ⇒ để trống
     del rd["publication_integrity"]["similarity_percent"]
     assert "☐ Đã rà" in G9.tich_phan_8(G9.dien_ngay_ho_so(TO_G9, rd), tt, rd)
+
+
+# ── 17: kết cục phụ chỉ mô tả ở Bảng 1 ───────────────────────────────────────────────────────────────────────────
+def test_ket_cuc_phu_bang_1_co_trung_vi(tmp_path):
+    _ghi(tmp_path / G7.TEP_SAP_KET_QUA_G6, {"ket_cuc_phu_bang1": [
+        {"bien": "so_thuoc", "trung_vi": {"Toàn bộ": "3.00 [2.00–3.00]"}}, {"bien": "loai_thuoc"}]})
+    ra = G7.ket_cuc_phu_bang1_g7(tmp_path)
+    assert len(ra) == 2 and "trung vị [khoảng tứ phân vị] 3,00 [2,00–3,00]" in ra[0] and "Bảng 1" in ra[1]
+    _ghi(tmp_path / G7.TEP_SAP_KET_QUA_G6, {"phan_tich": []})
+    assert G7.ket_cuc_phu_bang1_g7(tmp_path) == []
