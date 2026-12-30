@@ -5,7 +5,7 @@
       "ma": "DLC-SAI-SO",
       "chot": "[Độ lớn viết bằng chữ 24/12] sai số nới tới 0,1 thì «một phần ba» lọt với RR 0,75",
       "tep": "tools/dien_giai_ket_qua.py",
-      "cu": "SAI_SO_DO_LON_CHU = 0.05",
+      "cu": "SAI_SO_DO_LON_CHU = 0.04",
       "moi": "SAI_SO_DO_LON_CHU = 0.10",
       "test": "tests/test_do_lon_viet_bang_chu_20261224.py::test_sai_do_lon_hoac_sai_chieu_bi_bat"
     },

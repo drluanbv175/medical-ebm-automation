@@ -173,8 +173,8 @@
    "ma": "PL-IN-KEM",
    "chot": "[đề cương nộp] CLI in cảnh báo pháp lý",
    "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
-   "cu": "            + canh_bao_phap_ly(out_dir, a.study))",
-   "moi": "            + [])",
+   "cu": "+ canh_bao_phap_ly(out_dir, a.study))",
+   "moi": "+ [])",
    "test": "tests/test_strobe_epic_luat54_nd330_20261222.py"
   },
   {

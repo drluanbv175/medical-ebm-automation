@@ -2733,7 +2733,7 @@
    "ma": "KC-ITS-TD-NHIEU-PMID",
    "chot": "[đề cương nộp·TrichDan] PMID sau «;» trong cùng ngoặc được đánh số, không bỏ",
    "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
-   "cu": "                them = [x for x in (self.so(p) for p in re.findall(r\"PMID:?\\s*(\\d{5,9})\", duoi)) if x]",
+   "cu": "                them = [x for x in (self.so(p) for p in re.findall(\n                    r\"(?<!\\d)(\\d{7,8}|(?<=PMID )\\d{5,6}|(?<=PMID: )\\d{5,6})(?!\\d)\", duoi)) if x]",
    "moi": "                them = []",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
@@ -5565,8 +5565,8 @@
    "ma": "TH-KHUNG-TRUNG",
    "chot": "[tách biến tổn hại khỏi Bảng 1] bảng tác hại lặp hàng mặc định trùng tên biến",
    "tep": "tools/khung_bieu_bang.py",
-   "cu": "             if t.casefold() not in da_co]",
-   "moi": "             if True]",
+   "cu": "    dong += [[t, f\"{X} ({X})\", f\"{X} ({X})\"] for t in _hang_ton_hai_mac_dinh(nc) if t.casefold() not in da_co]",
+   "moi": "    dong += [[t, f\"{X} ({X})\", f\"{X} ({X})\"] for t in _hang_ton_hai_mac_dinh(nc)]",
    "test": "tests/test_tach_bien_ton_hai_20261205.py"
   },
   {

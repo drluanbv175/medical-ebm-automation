@@ -1845,16 +1845,16 @@
    "ma": "VTC-246",
    "chot": "[vòng tạp chí] khác ngày là lần nộp khác",
    "tep": "tools/vong_tap_chi.py",
-   "cu": "for k in (\"loai\", \"ngay\")):\n            p = out",
-   "moi": "for k in (\"loai\",)):\n            p = out",
+   "cu": "for k in (\"loai\", \"ngay\"))]\n    for o in",
+   "moi": "for k in (\"loai\",))]\n    for o in",
    "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
   },
   {
    "ma": "VTC-247",
    "chot": "[vòng tạp chí] ghi bù việc sót có lối",
    "tep": "tools/vong_tap_chi.py",
-   "cu": "bù việc bị sót thì huỷ các dòng sau ngày đó từ dưới lên",
-   "moi": "lại",
+   "cu": "ghi bù việc bị sót thì huỷ các dòng từ ngày đó trở đi, từ dưới lên (sua_so --o huy), rồi",
+   "moi": "ghi lại rồi",
    "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
   },
   {

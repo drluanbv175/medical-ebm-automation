@@ -109,8 +109,8 @@
       "ma": "COXCUM-SCRIPT-R-RIENG",
       "chot": "[Cox theo cụm 24/12] script R tái lập giữ người thiếu mã khi kế hoạch cho họ thành cụm riêng",
       "tep": "tools/run_stats_analysis.py",
-      "cu": "cum_rieng=bool(summary[\"dac_ta_phan_tich\"].get(\"cum_thieu_ma\")))",
-      "moi": "cum_rieng=False)",
+      "cu": "cum_rieng=bool(summary[\"dac_ta_phan_tich\"].get(\"cum_thieu_ma\")),",
+      "moi": "cum_rieng=False,",
       "test": "tests/test_cox_theo_cum_20261224.py::test_cli_script_r_giu_nguoi_thieu_ma_khi_ke_hoach_cho_ho_thanh_cum_rieng"
     },
     {
