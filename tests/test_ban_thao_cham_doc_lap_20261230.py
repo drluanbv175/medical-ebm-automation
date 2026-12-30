@@ -197,6 +197,22 @@ def test_mot_phan_ba_khong_khop_tang_29_phan_tram():
     assert not DG.do_lon_viet_sai("Tăng nguy cơ tương đối khoảng một phần ba", [1.33])
 
 
+@pytest.mark.parametrize("du_moc", [None, True, False])
+def test_dien_giai_khong_doi_nnh_khi_theo_doi_chua_toi_moc(tmp_path, du_moc):
+    """Bộ kiểm từng đòi NNH ở mọi bài có khoảng tin cậy không chứa 0, kể cả khi 89% người chưa được theo dõi đủ."""
+    tom = {"primary_outcome": {"outcome_type": "binary", "risk_diff_ci_95": [0.007, 0.044], "nnt": 39}}
+    if du_moc is not None:
+        tom["theo_doi_toi_moc"] = {"du_moc": du_moc}
+    _ghi(tmp_path / "G6_analysis_summary.json", tom)
+    _ghi(tmp_path / "study_meta.json", {"study_design_code": "cohort", "design_code": "cohort"})
+
+    def loi(van):
+        return [x for x in DG.kiem_y_nghia_lam_sang(tmp_path, van, None, "cohort") if "NNT/NNH" in x]
+
+    co, khong = loi("Số người phơi nhiễm để thêm một ca (NNH) 39."), loi("Dùng tỷ suất.")
+    assert (len(co), len(khong)) == ((1, 0) if du_moc is False else (0, 1))
+
+
 def test_loi_ho_so_thuan_tap_khong_quy_ra_nguy_co_ba_nam():
     van = json.dumps([GLT._DIEN_GIAI_THUAN_TAP["muc_2"], [d["y_nghia"] for d in GLT._DIEN_GIAI_THUAN_TAP["bang"]],
                       GLT._TRA_LOI_G7_THUAN_TAP], ensure_ascii=False)

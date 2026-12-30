@@ -290,6 +290,16 @@ def phan_loai_mcid(diem: float, duoi: float, tren: float, nguong: float, ty_so: 
     return "chong_lan"
 
 
+def _theo_doi_chua_toi_moc(out_dir: Path) -> bool:
+    """True khi G6 ghi `theo_doi_toi_moc.du_moc` là false ở phân tích chính; hồ sơ cũ không có trường này ⇒ False."""
+    try:
+        tom = json.loads((Path(out_dir) / "G6_analysis_summary.json").read_text(encoding="utf-8"))
+        td = tom.get("theo_doi_toi_moc")
+    except (OSError, ValueError, AttributeError):
+        return False
+    return isinstance(td, dict) and td.get("du_moc") is False
+
+
 def _tom_tat_chinh(out_dir: Path) -> dict:
     """`primary_outcome` của G6_analysis_summary.json ở gốc đề tài (vắng/hỏng ⇒ {} — G6-AUTO-13 báo phần đó)."""
     try:
@@ -367,7 +377,10 @@ def kiem_y_nghia_lam_sang(out_dir: Path, van: str, bang: Optional[List[List[str]
                    for m in _NHAC_NNT.finditer(van)]
         # NNT/NNH ĐIỂM (không phải cận «NNTB x → ∞ → NNTH y» của Altman 1998 — dạng báo KTC hợp lệ cả khi chứa 0)
         nnt_diem = [x for x, m in zip(nnt_ghi, _NHAC_NNT.finditer(van)) if m.group(1) in ("NNT", "NNH")]
-        if po.get("nnt") is not None:
+        # 30/12/2026: phần lớn người chưa được theo dõi tới mốc của kết cục thì tỷ lệ thô không phải nguy cơ tới mốc ⇒
+        # không đòi, và cũng không nhận, số người cần dùng thuốc tính từ nó
+        chua_toi_moc = _theo_doi_chua_toi_moc(out_dir)
+        if po.get("nnt") is not None and not chua_toi_moc:
             if not nnt_ghi:
                 ra.append(f"ý nghĩa lâm sàng: KTC 95% hiệu số nguy cơ không chứa 0 — phải báo NNT/NNH (= {po['nnt']}, "
                           "1/|hiệu số| làm tròn lên; Altman 1998, PMID 9804726)")
@@ -379,6 +392,10 @@ def kiem_y_nghia_lam_sang(out_dir: Path, van: str, bang: Optional[List[List[str]
                 if not dung:
                     ra.append(f"ý nghĩa lâm sàng: «{doan[:40]}» khác NNT trong tệp kết quả ({po['nnt']}; chính xác "
                               f"{po.get('nnt_chinh_xac')}) — chép đúng số engine tính")
+        elif chua_toi_moc and nnt_diem:
+            ra.append(f"ý nghĩa lâm sàng: bản diễn giải báo «{nnt_diem[0][0][:40]}» trong khi phần lớn người tham gia "
+                      "chưa được theo dõi tới mốc của kết cục nên kết quả không tính NNT/NNH — bỏ số này, dùng tỷ "
+                      "suất")
         elif po.get("nnt_ghi_chu") and nnt_diem:
             ra.append("ý nghĩa lâm sàng: KTC 95% hiệu số nguy cơ chứa 0 nhưng bản diễn giải báo NNT/NNH điểm "
                       f"(«{nnt_diem[0][0][:40]}») — {po['nnt_ghi_chu']}; muốn báo KTC thì dùng dạng «NNTB … → vô cực → "
