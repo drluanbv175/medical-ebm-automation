@@ -155,7 +155,7 @@ _TEST_TYPES = {
 # Kết luận FINER PHỦ ĐỊNH (G0-03): chỉ cụm phủ định MẠNH, nói thẳng tiêu chí không đạt. KHÔNG bắt «chưa/không» đứng đầu
 # câu nói chung — «Chưa có dữ liệu Việt Nam» chính là lý do tính MỚI (đã thử: bắt nhầm). Chiều mơ hồ để bác sĩ đọc.
 _FINER_AM = re.compile(
-    r"\bkhông\s+(?:khả\s+thi|đạt|phù\s+hợp|đảm\s+bảo\s+đạo\s+đức)\b|\bvi\s+phạm\s+đạo\s+đức\b"
+    r"\bkhông\s+(?:khả\s+thi|đạt|phù\s+hợp|đảm\s+bảo\s+đạo\s+đức)\b|(?<!không )(?<!chưa )\bvi\s+phạm\s+đạo\s+đức\b"
     r"|\bnot\s+(?:feasible|ethical|novel|relevant|interesting)\b|\binfeasible\b|\bunethical\b",
     re.IGNORECASE,
 )
@@ -163,18 +163,23 @@ _FINER_AM = re.compile(
 # «không còn khoảng trống» mà vẫn qua. Câu có vế giải thích («nhưng cần lặp lại ở Việt Nam») là quyết định của người.
 _CHU_KET_LUAN = frozenset("""ok oke okay đạt có co yes y được tốt rất khá đủ điều kiện khả thi hoàn toàn đảm bảo bảo
     tính mới thiết thực thực tiễn ý nghĩa đạo đức y đức thú vị hấp dẫn quan trọng cao hợp lý phù đúng yêu cầu vấn đề rồi
-    hay cần x true good fine new novel feasible relevant ethical interesting pass và""".split())
+    hay cần dễ làm chắc chắn đáp ứng tiêu chí giá trị rõ ràng khó khăn không gì x
+    true good fine new novel feasible relevant ethical interesting pass và""".split())
 _KHONG_MOI = re.compile(
     r"\b(?:không|chẳng|k|ko|hết)\s+(?:còn\s+|có\s+|thấy\s+)?(?:\S+\s+){0,2}khoảng\s+trống"
     r"|\b(?:không|chưa|chẳng|k|ko)\s+(?:có\s+|hề\s+|phải\s+|còn\s+)?(?:gì\s+|tính\s+|điểm\s+|là\s+){0,2}mới\b"
     r"(?!\s+(?:bệnh|người))"
-    r"|\bđã\s+(?:được\s+)?(?:trả\s+lời|nghiên\s+cứu|làm)\s+(?:đầy\s+đủ|triệt\s+để|nhiều|rồi)|\bđề\s+tài\s+cũ\b"
+    r"|\bđã\s+(?:được\s+)?(?:trả\s+lời|nghiên\s+cứu|làm)\s+(?:đầy\s+đủ|triệt\s+để|nhiều|rồi)|\bđề\s+tài\s+(?:này\s+)?cũ\b"
+    r"|\bngười\s+làm\s+rồi\b|\bai\s+cũng\s+biết\b|\btính\s+mới\s*(?::\s*không|(?:là\s+)?không\s+(?:cao|nhiều|có))\b"
+    r"|\bkhông\s+có\s+gì\s+(?:đặc\s+biệt|khác)|^\s*lặp\s+lại\s+nghiên\s+cứu\s+(?:trước|cũ)\W*$"
     r"|\bno\s+(?:\S+\s+)?(?:gap|novelty)\b(?!\s+has)|\blacks?\s+(?:of\s+)?novelty\b|\bnot\s+(?:new|novel)\b",
     re.IGNORECASE)
 #: Vế nói vì sao vẫn làm: phần còn chưa ai làm, hoặc sau chữ nối có ít nhất hai chữ ngoài lời đưa đẩy.
 _CON_CHUA = re.compile(
     r"\bchưa\s+(?:ai|ở|từng|đủ|rõ|thống|có(?!\s+(?:gì|điểm|tính)\b))"
-    r"|\bcòn\s+(?:ít|hiếm|thiếu|mâu|tranh|hạn)"
+    r"|\bcòn\s+(?:ít|hiếm|thiếu|mâu|tranh|hạn|trống)"
+    r"|\b(?:đang|rất|lại)\s+thiếu\b|\bđầu\s+tiên\b|\b(?:điểm|cái)\s+mới\s+(?:là|ở|nằm)|\bkhoảng\s+trống\s+(?:là|ở|nằm)"
+    r"|\b(?:chỉ|mới)\s+có\s+(?:\d|một|vài|ít)|\bhầu\s+như\s+không\b|\bthì\s+mới\b|\blặp\s+lại\s.*chủ\s+(?:đích|định)"
     r"|[,;.]\s*(?:\S+\s+){0,6}chưa\s+được|\b(?:phải|hẳn)\s+(?:là\s+)?không\s+mới"
     r"|\bnot\s+(?:yet|been)\b", re.IGNORECASE)
 _NOI_VI_SAO = re.compile(
@@ -427,8 +432,10 @@ def _finer_ket_luan(value: Any, khoa: str = "") -> str:
     if not _present(value):
         return "thieu"
     chu = unicodedata.normalize("NFC", str(value))
-    if _FINER_AM.search(chu) or khoa == "finer_novel" and khong_moi(chu):
+    if _FINER_AM.search(chu):
         return "khong_dat"
+    if khoa == "finer_novel" and khong_moi(chu):
+        return "can_ly_do"  # người đọc quyết: câu này có thể đã nêu lý do bằng lối máy không nhận ra
     # còn dưới hai chữ ngoài lời kết luận thì chưa phải là lý do
     trong = _nhu_nguoi_go(chu, _CHU_KET_LUAN)[0]
     return "dat" if sum(c not in trong for c in re.findall(r"\w+", chu.casefold())) >= 2 else "can_ly_do"
@@ -1254,7 +1261,9 @@ def evaluate_g0_quality(
         phan_finer.append(f"thiếu: {_ten(finer_missing)}"
                           + (f" (còn ô trống/nhãn nháp: {_ten(finer_residue)})" if finer_residue else ""))
     if finer_tron:
-        phan_finer.append(f"chỉ có cờ đúng/số hoặc lời kết luận, chưa có lý do: {_ten(finer_tron)}")
+        phan_finer.append(f"chỉ có cờ đúng/số hoặc lời kết luận, chưa có lý do: {_ten(finer_tron)}"
+                          + ("; ô tính mới tự nói là không mới: nêu phần chưa ai làm, hoặc «nhưng…» vì sao vẫn làm"
+                             if khong_moi(g0.get("finer_novel")) else ""))
     human.append(_criterion(
         "G0-HUMAN-05", "FINER đánh giá đủ từng tiêu chí (5/5), kết luận ĐẠT và có lý do",
         "PASS" if not phan_finer else "REVIEW",
@@ -1266,13 +1275,14 @@ def evaluate_g0_quality(
     evidence_reviewed = g0.get("evidence_reviewed_confirmed") is True
     novelty = g0.get("novelty_justification")
     tu_noi_khong_moi = khong_moi(novelty)
-    novelty_ok = _present(novelty) and (chot_cu or not tu_noi_khong_moi)
+    novelty_ok = _present(novelty) and (chot_cu or _finer_ket_luan(novelty, "finer_novel") == "dat")
     human.append(_criterion(
         "G0-HUMAN-06", "Đã đọc lại bằng chứng G0 và biện minh tính mới",
         "PASS" if (evidence_reviewed and novelty_ok) else "REVIEW",
         f"evidence_reviewed_confirmed={evidence_reviewed}; "
         f"novelty_justification={_mo_ta(novelty)}"
-        + (", nhưng câu này tự nói là không mới" if tu_noi_khong_moi else ""),
+        + (", nhưng câu này tự nói là không mới" if tu_noi_khong_moi else
+           "" if novelty_ok or not _present(novelty) else ", mới là lời kết luận, chưa nêu mới ở điểm nào"),
         "Đọc danh sách PMID ở §3 của A1, rồi đặt evidence_reviewed_confirmed=true "
         "và viết novelty_justification. Không mới mà vẫn làm (lặp lại, kiểm ở Việt Nam…) thì nêu rõ vì sao."
         + (_HANH_DONG_GO_O_TRONG if _con_o_trong(novelty) else ""),

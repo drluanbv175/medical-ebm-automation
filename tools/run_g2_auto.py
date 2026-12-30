@@ -1234,40 +1234,50 @@ def icf_chia_se_du_lieu(meta: Optional[dict]) -> tuple:
     """(câu tiếng Việt, câu tiếng Anh) hỏi riêng việc dùng lại dữ liệu đã khử nhận dạng; rỗng khi chủ nhiệm chưa chọn in.
 
     30/12/2026: nhiều tạp chí đòi tuyên bố chia sẻ dữ liệu, mà phiếu không hỏi trước thì về sau không chia sẻ được. Chỉ
-    in khi `gate_params.CONG_BO.hoi_chia_se_trong_phieu` = true: phiếu đã duyệt không tự đổi. Câu chữ do Hội đồng duyệt."""
-    cb = ((meta or {}).get("gate_params") or {}).get("CONG_BO") if isinstance(meta, dict) else None
-    if not isinstance(cb, dict) or cb.get("hoi_chia_se_trong_phieu") is not True:
+    in khi `gate_params.G2.chia_se_du_lieu.hoi_trong_phieu` = true: phiếu đã duyệt không tự đổi. Khai ở G2 chứ không ở
+    CONG_BO, vì lời hứa với người tham gia đổi thì dấu của hồ sơ G2 phải đổi theo. Câu chữ do Hội đồng duyệt."""
+    g2 = ((meta or {}).get("gate_params") or {}).get("G2") if isinstance(meta, dict) else None
+    cs = g2.get("chia_se_du_lieu") if isinstance(g2, dict) else None
+    if not isinstance(cs, dict) or cs.get("hoi_trong_phieu") is not True:
         return "", ""
+
+    def o(k: str, nhan: str, mau: str) -> str:
+        return (str(cs.get(k) or "").strip().rstrip(".") or f"[{nhan} — {mau}]")
     # ba ô này là lời hứa với người tham gia: chủ nhiệm chưa khai thì để ô chờ điền, máy không hứa thay
-    vi = {k: str(cb.get(k) or "").strip() or f"[CẦN BỔ SUNG — {mau}]" for k, mau in (
-        ("chia_se_cho_ai", "ai được dùng, theo điều kiện nào; ví dụ: nghiên cứu đã được Hội đồng Đạo đức chấp thuận"),
-        ("chia_se_luu_o_dau", "kho lưu và người quản lý"), ("chia_se_bao_lau", "thời gian lưu"))}
-    en = {k: str(cb.get(k + "_en") or "").strip() or f"[TO BE COMPLETED — {mau}]" for k, mau in (
-        ("chia_se_cho_ai", "who may use the data and under what conditions"),
-        ("chia_se_luu_o_dau", "repository and data custodian"), ("chia_se_bao_lau", "retention period"))}
+    vi = {k: o(k, "CẦN BỔ SUNG", mau) for k, mau in (
+        ("cho_ai", "ai được dùng, theo điều kiện nào; ví dụ: nghiên cứu đã được Hội đồng Đạo đức chấp thuận"),
+        ("luu_o_dau", "kho lưu và người quản lý"), ("bao_lau", "thời gian lưu"))}
+    en = {k: o(k + "_en", "TO BE COMPLETED", mau) for k, mau in (
+        ("cho_ai", "who may use the data and under what conditions"),
+        ("luu_o_dau", "repository and data custodian"), ("bao_lau", "retention period"))}
+    dg = meta.get("data_governance")  # type: ignore[union-attr]
+    lech = isinstance(dg, dict) and dg.get("sharing_choice") == "khong"
+    vi["lech"] = "\n   [CẦN SỬA — Tài liệu 6 đang chọn «không chia sẻ», trái với câu hỏi này]" if lech else ""
+    en["lech"] = "\n   [TO BE CORRECTED — Document 6 currently says data will not be shared]" if lech else ""
     return (f"""
 
-   DÙNG LẠI DỮ LIỆU ĐÃ BỎ THÔNG TIN NHẬN DẠNG
+   DÙNG LẠI DỮ LIỆU ĐÃ BỎ THÔNG TIN NHẬN DẠNG{vi['lech']}
    Đây là câu hỏi riêng: anh/chị không đồng ý thì vẫn tham gia nghiên cứu này
    như thường. Sau nghiên cứu, dữ liệu đã bỏ thông tin nhận dạng có thể được
    chia sẻ cho nghiên cứu khác.
-   - Ai được dùng: {vi['chia_se_cho_ai']}.
-   - Lưu ở đâu: {vi['chia_se_luu_o_dau']}.
-   - Lưu bao lâu: {vi['chia_se_bao_lau']}.
+   - Ai được dùng: {vi['cho_ai']}.
+   - Lưu ở đâu: {vi['luu_o_dau']}.
+   - Lưu bao lâu: {vi['bao_lau']}.
    - Dù đã bỏ thông tin nhận dạng, vẫn còn một khả năng nhỏ nhận ra anh/chị.
-   - Anh/chị đổi ý được cho tới khi dữ liệu được bỏ thông tin nhận dạng hoặc
-     đã chia sẻ; sau đó không lấy lại được nữa, kể cả khi anh/chị rút lui.
+   - Anh/chị đổi ý được chừng nào dữ liệu chưa chia sẻ và chúng tôi còn tìm
+     lại được phần của anh/chị. Phần đã chia sẻ thì không lấy lại được, kể cả
+     khi anh/chị rút lui khỏi nghiên cứu.
    ☐ Tôi đồng ý      ☐ Tôi không đồng ý""", f"""
 
-   REUSE OF DE-IDENTIFIED DATA
+   REUSE OF DE-IDENTIFIED DATA{en['lech']}
    This is a separate question: if you do not agree, you can still take part in this study.
    After the study, de-identified data may be shared for other research.
-   - Who may use the data: {en['chia_se_cho_ai']}.
-   - Where the data are kept: {en['chia_se_luu_o_dau']}.
-   - How long the data are kept: {en['chia_se_bao_lau']}.
+   - Who may use the data: {en['cho_ai']}.
+   - Where the data are kept: {en['luu_o_dau']}.
+   - How long the data are kept: {en['bao_lau']}.
    - Although identifying information is removed, a small chance of re-identification remains.
-   - You may change your mind until the data are de-identified or shared; after that the data
-     cannot be taken back, even if you withdraw from the study.
+   - You may change your mind as long as the data have not been shared and we can still find
+     your part. Data already shared cannot be taken back, even if you withdraw from the study.
    ☐ I agree      ☐ I do not agree""")
 
 

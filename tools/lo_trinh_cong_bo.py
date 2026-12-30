@@ -69,9 +69,8 @@ MAU: Dict[str, Any] = {"CONG_BO": {
     "tap_chi": [{"vai": v, "ten": "[CẦN]", "he_xep_hang": "SCImago", "nam": "2025", "hang": "[CẦN]", "nganh": "[CẦN]",
                  "ngay_tra": "[CẦN — YYYY-MM-DD]", "nguon": "[CẦN]"} for v in ("chinh", "du_phong", "du_phong")],
     "nhieu_chinh": [{"ten": "[CẦN]", "ti_le_ghi_pct": None}],
+    # muốn máy in câu hỏi riêng vào phiếu thì khai gate_params.G2.chia_se_du_lieu (docs/LO-TRINH-CONG-BO-QUOC-TE.md)
     "cau_chia_se_du_lieu": "[CẦN — câu trong phiếu đồng ý hoặc quyết định miễn đồng ý]",
-    # true: run_g2_auto in câu hỏi riêng vào phiếu đồng ý, hai thứ tiếng; sáu ô chia_se_* điền vào câu đó
-    "hoi_chia_se_trong_phieu": None,
     "van_ban_don_vi": {k: "[CẦN — số, ngày văn bản]" for k in VAN_BAN},
     "ly_do_khong_dang_ky": "", "nguoi_thong_ke_doc_lap": None}}
 
@@ -141,16 +140,20 @@ def _khai(ma: str, cong: str, viec: str, gia_tri: Any) -> Dict[str, str]:
     return _muc(ma, cong, viec, *((DAT, "đã khai") if co(gia_tri) else (CHUA_DAT, "chưa khai")))
 
 
-def _chia_se(cb: Mapping[str, Any], goi_g2: Path, mien_phieu: bool = False) -> Dict[str, str]:
+def _chia_se(cb: Mapping[str, Any], g2: Mapping[str, Any], goi_g2: Path) -> Dict[str, str]:
     viec = "Câu cho chia sẻ dữ liệu đã khử nhận dạng"
-    if cb.get("hoi_chia_se_trong_phieu") is not True or mien_phieu:  # xin miễn phiếu thì không có phiếu để in
+    cs = g2.get("chia_se_du_lieu") if isinstance(g2.get("chia_se_du_lieu"), dict) else {}
+    # xin miễn phiếu đồng ý thì không có phiếu để in câu hỏi: căn cứ là quyết định miễn
+    if cs.get("hoi_trong_phieu") is not True or g2.get("icf_waiver_requested") is True:
         return _khai("CB-08", "G2", viec, cb.get("cau_chia_se_du_lieu"))
     # đã chọn in mà phiếu chưa có câu đó thì chưa phải là đã hỏi người tham gia
-    co_cau = goi_g2.is_file() and "DÙNG LẠI DỮ LIỆU ĐÃ BỎ THÔNG TIN NHẬN DẠNG" in goi_g2.read_text(
-        encoding="utf-8", errors="replace")
-    return _muc("CB-08", "G2", viec, *((DAT, "phiếu đồng ý đã có câu hỏi riêng") if co_cau else (
-        CHUA_DAT, "đã chọn in câu hỏi vào phiếu, hồ sơ G2 hiện chưa có: chạy lại run_g2_auto; phiếu đã duyệt thì phải "
-                  "xin Hội đồng duyệt sửa đổi")))
+    chu = goi_g2.read_text(encoding="utf-8", errors="replace") if goi_g2.is_file() else ""
+    cau = re.search(r"DÙNG LẠI DỮ LIỆU ĐÃ BỎ THÔNG TIN NHẬN DẠNG(.*?)☐ Tôi đồng ý", chu, re.DOTALL)
+    if not cau:
+        return _muc("CB-08", "G2", viec, CHUA_DAT, "đã chọn in câu hỏi vào phiếu, hồ sơ G2 hiện chưa có: chạy lại "
+                    "run_g2_auto; phiếu đã duyệt thì phải xin Hội đồng duyệt sửa đổi")
+    return _muc("CB-08", "G2", viec, *((CHUA_DAT, "câu hỏi trong phiếu còn ô chờ điền hoặc cần sửa") if "[CẦN" in cau[1]
+                                       else (DAT, "phiếu đồng ý đã có câu hỏi riêng")))
 
 
 def _muc_moi(out_dir: Path, study: str) -> Dict[str, str]:
@@ -347,8 +350,7 @@ def kiem(study: str, out_dir: Path, cong: str = "G4", hom_nay: Optional[dt.date]
     muc = [_khai("CB-01", "G0", "Một câu nêu bài này thêm gì", cb.get("dong_gop_moi")), _muc_moi(out_dir, study),
            _khai("CB-03", "G0", "Nhật ký dùng AI từ ngày đầu", cb.get("nhat_ky_ai")),
            *_kiem_tap_chi(cb, dich, danh_muc, cong, nay), _nhieu(cb, ghi),
-           _chia_se(cb, Path(out_dir) / f"G2_A3_ETHICS_PACKAGE_{study}.md",
-                    _khoi(meta, "G2").get("icf_waiver_requested") is True),
+           _chia_se(cb, _khoi(meta, "G2"), Path(out_dir) / f"G2_A3_ETHICS_PACKAGE_{study}.md"),
            _muc("CB-09", "G2", "Văn bản của đơn vị", CHUA_DAT if thieu_vb else DAT,
                 "thiếu văn bản cho: " + ", ".join(thieu_vb) if thieu_vb else "đã khai đủ ba việc"),
            _dang_ky(cb, _khoi(meta, "G2"), SS.ma_thiet_ke_chuoi(ghi) if ghi else None),

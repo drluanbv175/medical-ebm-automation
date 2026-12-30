@@ -509,14 +509,17 @@ def _sha256_text(text: str) -> str:
 
 
 #: Nơi đăng ký nhận ra được → (cách gọi, dạng mã). Nơi khác thì máy không biết dạng mã, chỉ nói vậy.
-_URL = r"(?:https?://)?(?:www\.)?"
+def _tren(mien: str) -> str:
+    """Phần đầu đường dẫn của trang đăng ký, có hay không đều nhận: chép cả địa chỉ hay chỉ chép mã đều được."""
+    return rf"(?:(?:https?://)?(?:[\w-]+\.)*{mien}/(?:\S*[/=])?)?"
+
+
 _DANG_MA_DANG_KY = (
     ("OSF", r"\bosf\b|open science",
-     rf"(?:{_URL}osf\.io/(?:registries/)?|(?:{_URL}doi\.org/|doi:\s*)?10\.17605/osf\.io/)?[a-z0-9]{{5}}(?:/overview)?/?"),
-    ("ClinicalTrials.gov", r"clinicaltrials\.?\s?gov|\bNCT\b",
-     rf"(?:{_URL}clinicaltrials\.gov/(?:ct2/show|study)/)?NCT\s?\d{{8}}/?"),
-    ("PROSPERO", r"prospero", r"(?:PROSPERO\s*:?\s*)?CRD\s?42\d{9,10}"),
-    ("ISRCTN", r"isrctn", rf"(?:{_URL}(?:isrctn\.com/|doi\.org/10\.1186/)|10\.1186/)?ISRCTN\s?\d{{8}}"),
+     rf"(?:{_tren('osf[.]io')}|(?:https?://doi\.org/|doi:\s*)?10\.17605/osf\.io/)[a-z0-9]{{5}}(?:/overview)?/?"),
+    ("ClinicalTrials.gov", r"\bclinicaltrials\b|\bNCT\b", _tren("clinicaltrials[.]gov") + r"NCT\s?\d{8}/?"),
+    ("PROSPERO", r"prospero", _tren("york[.]ac[.]uk") + r"(?:PROSPERO\s*:?\s*)?CRD\s?42\d{9,10}/?"),
+    ("ISRCTN", r"isrctn", rf"(?:{_tren('isrctn[.]com')}|(?:https?://doi\.org/)?10\.1186/)ISRCTN\s?\d{{8}}"),
 )
 #: G2 đã được Hội đồng duyệt trước mốc này thì mã đăng ký tự nguyện lệch chỉ được nêu ra, không hạ cấp.
 MOC_DANG_KY_TU_NGUYEN = "2026-12-31"

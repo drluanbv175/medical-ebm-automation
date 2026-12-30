@@ -13653,7 +13653,7 @@
    "ma": "G0M-FINER-AM-CHU",
    "chot": "[khoá hệ G0] FINER chữ phủ định ⇒ không đạt",
    "tep": "tools/g0_quality_gate.py",
-   "cu": "    if _FINER_AM.search(chu) or khoa == \"finer_novel\" and khong_moi(chu):\n        return \"khong_dat\"",
+   "cu": "    if _FINER_AM.search(chu):\n        return \"khong_dat\"",
    "moi": "    if False:\n        return \"khong_dat\"",
    "test": "tests/test_g0_hoan_thien_20261004.py"
   },
