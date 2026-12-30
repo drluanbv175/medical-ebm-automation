@@ -1149,6 +1149,28 @@ def do_gia_dinh(out_dir) -> tuple:
     return True, "Da do: " + "; ".join(str(x.get("ten")) for x in kiem if x.get("ket_qua") != "khong_ap_dung")
 
 
+def do_ngoai_ke_hoach(out_dir, study: str) -> tuple:
+    """(đạt hay không, lời ghi): mọi phân tích trong chỉ mục G6 có mục SAP; phân tích thêm của máy thì bài phải ghi là
+    ngoài kế hoạch. 30/12/2026: ô này từng tích chỉ vì tệp kế hoạch có mặt."""
+    try:
+        cm = json.loads((Path(out_dir) / "G6_SAP_ket_qua.json").read_text(encoding="utf-8"))
+        pt = [x for x in cm["phan_tich"] if isinstance(x, dict)]
+    except (OSError, ValueError, KeyError, TypeError):
+        return False, "[CAN] chua do: chua co chi muc phan tich G6"
+    ngoai = [str(x.get("id")) for x in pt if not str(x.get("sap_muc") or "").strip()]
+    if ngoai or not pt:
+        return False, f"[CAN] khong co muc SAP: {', '.join(ngoai)}" if ngoai else "[CAN] chua do"
+    if ((cm.get("theo_doi_toi_moc") or {}).get("do_vung") or {}).get("nhan"):
+        try:
+            bai = (Path(out_dir) / f"G7_A8_MANUSCRIPT_{study}.md").read_text(encoding="utf-8")
+        except OSError:
+            bai = ""
+        if "ngoài kế hoạch" not in bai:
+            return False, "[CAN] co phan tich them, bai chua ghi la ngoai ke hoach"
+        return True, f"Da do: {len(pt)} phan tich deu co muc SAP; 1 phan tich them, bai ghi ro la ngoai ke hoach"
+    return True, f"Da do: {len(pt)} phan tich deu co muc SAP"
+
+
 def build_presubmission_checklist(pipeline: dict, reporting: dict,
                                    stat_check: dict, gates: dict,
                                    journal_suggestions: list,
@@ -1248,9 +1270,8 @@ def build_presubmission_checklist(pipeline: dict, reporting: dict,
          note="Tu kiem tra thong ke G8")
     _add("KHOA HOC", "Missing data da co chien luoc xu ly (SAP Section 6)",
          g4.get("_file_exists", False))
-    _add("KHOA HOC", "Khong co phan tich post-hoc ngoai SAP",
-         g4.get("_file_exists", False),
-         note="Can bac si xac nhan sau khi co ket qua")
+    hk_dat, hk_ghi = do_ngoai_ke_hoach(out_dir, study) if out_dir is not None else (False, "[CAN] chua do")
+    _add("KHOA HOC", "Phan tich ngoai SAP: khong co, hoac bai ghi ro la ngoai ke hoach", hk_dat, note=hk_ghi)
     gd_dat, gd_ghi = do_gia_dinh(out_dir) if out_dir is not None else (False, "[CAN] chua do")
     _add("KHOA HOC", "Gia dinh cua mo hinh chinh da kiem theo ke hoach", gd_dat, note=gd_ghi)
 

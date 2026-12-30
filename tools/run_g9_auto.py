@@ -825,7 +825,7 @@ def dien_ngay_ho_so(van_ban: str, readiness: Optional[dict]) -> str:
         van_ban = re.sub(r"(Tỷ lệ thực tế: )\[CẦN[^\]]*\]%", lambda m: m[1] + so, van_ban)
     chuan, phieu = (str(lc.get(k) or "").strip() for k in ("journal_or_institution_criterion", "plagiarism_report_ref"))
     if chuan and phieu:
-        van_ban = re.sub(r"(Tiêu chí của tạp chí/cơ sở và kết luận rà soát con người: )\[CẦN\]",
+        van_ban = re.sub(r"(rà soát con người: )\[CẦN\]",
                          lambda m: m[1] + f"{chuan}; phiếu rà {phieu}", van_ban)
     return van_ban
 
@@ -1573,22 +1573,22 @@ def main():
         "",
         "| # | Việc cần làm | Phần | Bắt buộc |",
         "|---|-------------|------|---------|",
-        f"| 1 | Điền họ tên + CRediT roles cho tất cả {n_authors} tác giả | Phần 1 | Có |",
-        "| 2 | Mỗi tác giả ký xác nhận 4 tiêu chí ICMJE | Phần 1 | Có |",
-        "| 3 | Mỗi tác giả điền và ký form COI ICMJE gốc | Phần 2 | Có |",
-        "| 4 | Chọn Data Availability Option A/B/C | Phần 3 | Có |",
-        "| 5 | Duyệt và bổ sung AI Use Disclosure | Phần 4 | Có |",
-        "| 6 | PI ký Tuyên bố Liêm chính 5 điểm | Phần 5 | Có |",
-        "| 7 | Đọc thư gửi tạp chí và bảng kiểm chuẩn báo cáo (dựng từ bản gửi đi), điền ô còn chờ | Phần 6 | Có |",
-        "| 8 | Rà trùng lặp theo chính sách của tạp chí, ghi tỷ lệ vào hồ sơ công bố (`similarity_percent`) | Phần 5 | Có |",
+        f"| 1 | Điền họ tên + CRediT roles cho tất cả {n_authors} tác giả | Phần 1 | ✅ Có |",
+        "| 2 | Mỗi tác giả ký xác nhận 4 tiêu chí ICMJE | Phần 1 | ✅ Có |",
+        "| 3 | Mỗi tác giả điền và ký form COI ICMJE gốc | Phần 2 | ✅ Có |",
+        "| 4 | Chọn Data Availability Option A/B/C | Phần 3 | ✅ Có |",
+        "| 5 | Duyệt và bổ sung AI Use Disclosure | Phần 4 | ✅ Có |",
+        "| 6 | PI ký Tuyên bố Liêm chính 5 điểm | Phần 5 | ✅ Có |",
+        "| 7 | Đọc thư gửi tạp chí và bảng kiểm chuẩn báo cáo (dựng từ bản gửi đi), điền ô còn chờ | Phần 6 | ✅ Có |",
+        "| 8 | Rà trùng lặp theo chính sách của tạp chí, ghi tỷ lệ vào hồ sơ công bố (`similarity_percent`) | Phần 5 | ✅ Có |",
         f"| 9 | Điền Response-to-Reviewers khi nhận peer review (`G9_RESPONSE_TEMPLATE_{study}.md`) | Phần 7 "
         "| Khi cần |",
-        "| 10 | Ký checklist G9 (Phần 8) khi tất cả xong | Phần 8 | Có |",
+        "| 10 | Ký checklist G9 (Phần 8) khi tất cả xong | Phần 8 | ✅ Có |",
         "",
         "---",
         "",
         f"*[BẢN NHÁP TỰ ĐỘNG — DRAFT] · Cần bác sĩ kiểm chứng. · {run_date}*",
-    ])
+    ]).replace("| ✅ Có |", "| Có |")  # cột «Bắt buộc»: dấu ✅ từng bị đọc thành việc đã làm (30/12/2026)
 
     # Ghép toàn bộ artifact — Phần 6 chỉ TRỎ tới tệp cover letter (một nguồn, 16/11/2026)
     artifact = "\n".join([

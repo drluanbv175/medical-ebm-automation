@@ -633,7 +633,7 @@ _GHI_DE: Dict[tuple, dict] = {
                                _y("phần kết luận", NHAN_KL, nhan=True),
                                _y("số liệu kết quả chính", SO_KQ, so_lieu=True))),
     ("STROBE 2007", "2"): _g(("gioi_thieu",), "Nêu cơ sở khoa học có trích dẫn và lý do thực hiện (khoảng trống).",
-                             (_y("trích dẫn nguồn", TC.TRICH_DAN),
+                             (_y("trích dẫn nguồn", TRICH_DAN),
                               _y("lý do/khoảng trống", r"khoảng trống|chưa (có|thấy|được|tìm thấy|rõ|biết)|"
                                                        r"còn (ít|hạn chế|thiếu)|ít (nghiên cứu|dữ liệu|số liệu)|"
                                                        + _THIEU_KT + r"|cần (thiết|có)|gap"))),
@@ -1211,6 +1211,8 @@ _GHI_DE: Dict[tuple, dict] = {
                               cung_doan=True),
 }
 
+# 30/12/2026: bản làm việc dẫn nguồn bằng PMID hoặc DOI, tới bản gửi mới đánh số ⇒ cả ba cách đều là có dẫn nguồn
+_MAU_THAY[TC.TRICH_DAN] = TRICH_DAN
 _MAU_THAY.update({TC.TIEU_CHUAN_CHON: TIEU_CHUAN_CHON_BT, TC.TIEU_CHUAN_LOAI: TIEU_CHUAN_LOAI_BT,
                    TC.KINH_PHI: NGUON_KINH_PHI_BT, TC.VAI_TRO_TAI_TRO: VAI_TRO_TAI_TRO_BT})
 
@@ -1656,7 +1658,7 @@ _CONSORT: Dict[str, tuple] = {
     "5b": (("cuoi",), "Khai xung đột lợi ích tài chính và khác của các tác giả.",
            (_y("xung đột lợi ích", TC.XUNG_DOT + r"|competing interests?|conflicts? of interest"),)),
     "6": (("gioi_thieu",), "Nêu cơ sở khoa học và lý do thực hiện thử nghiệm.",
-          (_y("trích dẫn nguồn", TC.TRICH_DAN),
+          (_y("trích dẫn nguồn", TRICH_DAN),
            _y("lý do/khoảng trống", r"khoảng trống|chưa (có|thấy|được|tìm thấy|rõ|biết)|còn (ít|hạn chế|thiếu)|"
                                     + _THIEU_KT + r"|cần (thiết|có)|uncertain"))),
     "7": (("gioi_thieu", "tom_tat"), "Nêu mục tiêu cụ thể về cả lợi ích và tác hại.",
@@ -2175,7 +2177,7 @@ _PRISMA_2020: Dict[str, tuple] = {
            _y("cơ quan và số đăng ký (A12)", r"(PROSPERO|INPLASY|\bOSF\b)[^.\n]{0,60}(CRD\d{6,}|INPLASY\d+|osf\.io)|"
                                              r"(CRD\d{6,}|INPLASY\d+)[^.\n]{0,40}(PROSPERO|INPLASY)"))),
     "3": (("gioi_thieu",), "Nêu lý do thực hiện tổng quan trong bối cảnh hiểu biết hiện có.",
-          (_y("trích dẫn nguồn", TC.TRICH_DAN),
+          (_y("trích dẫn nguồn", TRICH_DAN),
            _y("lý do/khoảng trống", r"khoảng trống|chưa (có|thấy|được|tìm thấy|rõ|biết)|còn (ít|hạn chế|thiếu)|"
                                     + _THIEU_KT + r"|cần (thiết|có)|cập nhật|uncertain|gap"))),
     "4": (("gioi_thieu", "tom_tat"), "Nêu rõ mục tiêu hoặc câu hỏi của tổng quan (quần thể, can thiệp/phơi nhiễm, kết "

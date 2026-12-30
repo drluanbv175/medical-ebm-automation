@@ -302,6 +302,17 @@ def test_g8_gia_dinh_do_tu_ket_qua(tmp_path, monkeypatch, kiem, dat):
     assert G8.do_gia_dinh(tmp_path)[0] is False
 
 
+def test_g8_phan_tich_ngoai_ke_hoach_do_tren_chi_muc(tmp_path):
+    p = tmp_path / "G6_SAP_ket_qua.json"
+    assert G8.do_ngoai_ke_hoach(tmp_path, "S")[0] is False  # chưa có kết quả thì chưa đo
+    _ghi(p, {"phan_tich": [{"id": "A", "sap_muc": "§4"}, {"id": "B"}]})
+    assert G8.do_ngoai_ke_hoach(tmp_path, "S") == (False, "[CAN] khong co muc SAP: B")
+    _ghi(p, {"phan_tich": [{"id": "A", "sap_muc": "§4"}], "theo_doi_toi_moc": {"do_vung": {"nhan": "phân tích thêm"}}})
+    assert G8.do_ngoai_ke_hoach(tmp_path, "S")[0] is False
+    _ghi(tmp_path / "G7_A8_MANUSCRIPT_S.md", "Phân tích thêm, ngoài kế hoạch: …")
+    assert G8.do_ngoai_ke_hoach(tmp_path, "S")[0] is True
+
+
 @pytest.mark.parametrize("g3,co,khong", [
     ({"hypothesis_type": "descriptive_precision", "precision": 0.05}, "d=0.05", "power="),
     ({"hypothesis_type": "superiority"}, "power=80%", "do chinh xac")])
@@ -342,3 +353,12 @@ def test_ket_cuc_phu_bang_1_co_trung_vi(tmp_path):
     assert len(ra) == 2 and "trung vị 3,00 (khoảng tứ phân vị 2,00–3,00)" in ra[0] and "Bảng 1" in ra[1]
     _ghi(tmp_path / G7.TEP_SAP_KET_QUA_G6, {"phan_tich": []})
     assert G7.ket_cuc_phu_bang1_g7(tmp_path) == []
+
+
+@pytest.mark.parametrize("cau,tt", [("Bệnh thường gặp (PMID 40583484), chưa có số liệu trong nước.", "dat"),
+                                    ("Bệnh thường gặp [1], chưa có số liệu trong nước.", "dat"),
+                                    ("Bệnh thường gặp, chưa có số liệu trong nước.", "thieu")])
+def test_gioi_thieu_dan_bang_pmid_cung_la_co_nguon(cau, tt):
+    bai = _bai("Phương pháp.", "Kết quả 10/20 (50%).").replace("\nMở.\n", f"\n{cau}\n")
+    r = TB.doi_chieu_ban_thao(bai, "cohort", co_so_lieu=True)
+    assert next(x for x in r["ket_qua"] if x.ma == "2" and x.chuan == "STROBE 2007").trang_thai == tt

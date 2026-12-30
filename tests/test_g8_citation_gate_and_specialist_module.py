@@ -21,6 +21,7 @@ g8_g9_remaining_depth, 2 phát hiện HIGH + 1 MEDIUM):
 """
 from __future__ import annotations
 
+import json
 import shutil
 import sys
 import time
@@ -294,6 +295,10 @@ class TestPresubmissionCoiCoverLetterUseRealGateParams:
             # Khóa ký TEST (vá 2026-08-17) — cùng lý do với TestCitationCheckUsesRealA12Gate.
             _configure_test_signing_key(tmp_path, monkeypatch)
             _write_clean_citation_artifact(d, study)  # A12 sạch -> 2 mục PMID/DOI+định dạng PASS
+            # 30/12/2026: hai ô giả định và phân tích ngoài kế hoạch đo trên chỉ mục G6, không còn tích theo tệp có mặt
+            (d / "G6_SAP_ket_qua.json").write_text(json.dumps({
+                "phan_tich": [{"id": "MT1_chinh", "sap_muc": "§4"}],
+                "gia_dinh": {"kiem": [{"ten": "đa cộng tuyến", "ket_qua": "dat"}]}}), encoding="utf-8")
             result = G8.build_presubmission_checklist(
                 full_pipeline, full_reporting, full_stat_check, full_gates, [],
                 study=study, out_dir=d,
