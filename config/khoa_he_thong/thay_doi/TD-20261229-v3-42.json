@@ -1,0 +1,59 @@
+{
+ "ma": "TD-20261229-v3-42",
+ "phien_ban": 3,
+ "luc": "2026-12-29T13:29:24Z",
+ "ly_do": "Cổng G7 so từng cụm số của bản thảo cuối, bản gửi đi, bản tiếng Anh với kết quả G6: số lệch thì dừng ở G7-AUTO-06; câu «làm tăng, làm giảm nguy cơ» ở nghiên cứu không ngẫu nhiên hoá dừng ở G7-AUTO-10. Máy soạn bản gửi đi thôi làm tròn hai lần. Trước đó bản thảo sửa sai số sau khi máy dựng vẫn đạt G7. Bác sĩ duyệt việc sửa ngày 29/12/2026: «Sửa cổng G7»; việc gộp hỏi riêng",
+ "tep": [
+  ".claude/agents/dieu-phoi-g7.md",
+  ".claude/agents/hieu-dinh-song-ngu.md",
+  ".claude/agents/viet-ban-thao.md",
+  "config/dot_bien/g7-khop-so-20261229.json",
+  "config/dot_bien/khoa-he-g7-20261208.json",
+  "config/dot_bien/so-va-ten-nhom-ban-nop-20261224.json",
+  "tests/test_g7_hoan_thien_20261004.py",
+  "tests/test_g7_khop_so_ket_qua_20261229.py",
+  "tests/test_g7_quality_gate_20260728.py",
+  "tools/ban_nop_g7.py",
+  "tools/g7_quality_gate.py",
+  "tools/khop_so_ban_thao.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "3b609295e3522222ce528ed03a5de411ddac3aa4"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "e4d3a0d61664ea8ee970afbf523d7625551804a5"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "47bdfeeb5d87930ab39255c853ad6baf9c1f71ec"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "8319c372b74f041820adc45c6d951d7a43b75859"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "5558cf59db03ce4bedece3f984279183d389e651"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "fb8e12c6b74a082f46e5267e298f70db5e58c1c4"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "be02ed597faa9e8c4cb53fbf014eae7b66d6169f"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "5c8da64da0d148f83c0aa06f58207344511d1e06"
+  }
+ ],
+ "capa": "CAPA-20261228-01",
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

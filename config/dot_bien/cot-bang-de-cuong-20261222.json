@@ -109,16 +109,16 @@
    "ma": "CBD-KHOI-KY",
    "chot": "[Cột bảng đề cương 22/12] khối ký bị tách sang trang sau",
    "tep": "tools/md2docx_vn.py",
-   "cu": "len(rows) <= 6 and r < len(rows) - 1",
-   "moi": "len(rows) <= 0 and r < len(rows) - 1",
+   "cu": "len(rows) <= 6) and r < len(rows) - 1",
+   "moi": "len(rows) <= 0) and r < len(rows) - 1",
    "test": "tests/test_cot_bang_de_cuong_20261222.py"
   },
   {
    "ma": "CBD-BANG-DAI",
    "chot": "[Cột bảng đề cương 22/12] bảng dài bị ép dính một trang",
    "tep": "tools/md2docx_vn.py",
-   "cu": "len(rows) <= 6 and r < len(rows) - 1",
-   "moi": "len(rows) <= 99 and r < len(rows) - 1",
+   "cu": "len(rows) <= 6) and r < len(rows) - 1",
+   "moi": "len(rows) <= 99) and r < len(rows) - 1",
    "test": "tests/test_cot_bang_de_cuong_20261222.py"
   }
  ]

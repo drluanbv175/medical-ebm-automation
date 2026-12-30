@@ -45,8 +45,8 @@
    "ma": "DLH-PAGE",
    "chot": "[dựng lại hồ sơ 22/12] chữ «PAGE 1» của mẫu còn in giữa trang",
    "tep": "tools/ho_so_hdd_bvqy175.py",
-   "cu": "    bo_vet_so_trang(doc)\n    CTB",
-   "moi": "    CTB",
+   "cu": "    bo_vet_so_trang(doc)\n    dat_kho_a4(doc)\n    CTB",
+   "moi": "    dat_kho_a4(doc)\n    CTB",
    "test": "tests/test_ho_so_hdd_dung_lai_khong_lech_20261222.py"
   },
   {

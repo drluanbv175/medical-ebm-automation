@@ -503,6 +503,8 @@ trung_vi_lifelines <- function(thoi_gian, n_nguy_co, n_bien_co) {
 }
 # Luật Rubin (22/11/2026, Bảng 5): Q = ma trận hệ số (m × p), U = danh sách ma trận hiệp phương sai trong bộ.
 # Q̄ = trung bình; T = Ū + (1 + 1/m)·B; KTC/p theo t(df_t) (cụm: G − 1) hoặc z (df_t = Inf) — như Python _gop_rubin.
+# ps_trong, sd_ps_trong (29/12/2026): trung bình và độ lệch chuẩn, qua các bộ, của phương sai TRONG từng bộ — như Python
+# _ps_trong_bo, cho dung sai của sai số chuẩn và phép kiểm lại công thức gộp ở cau_noi_r.doi_chieu.
 gop_rubin <- function(Q, U, df_t = Inf) {
   m <- nrow(Q)
   qbar <- colMeans(Q)
@@ -511,7 +513,9 @@ gop_rubin <- function(Q, U, df_t = Inf) {
   se <- sqrt(diag(Tt))
   q <- if (is.finite(df_t)) stats::qt(0.975, df_t) else stats::qnorm(0.975)
   p <- if (is.finite(df_t)) 2 * stats::pt(-abs(qbar / se), df_t) else 2 * stats::pnorm(-abs(qbar / se))
+  u <- matrix(vapply(U, diag, numeric(length(qbar))), nrow = length(qbar), dimnames = list(names(qbar), NULL))
   list(b = qbar, se = se, lo = qbar - q * se, hi = qbar + q * se, p = p, mcse = sqrt(diag(B) / m),
+       ps_trong = rowMeans(u), sd_ps_trong = apply(u, 1, stats::sd),
        suy_luan = if (is.finite(df_t)) "t(G-1)" else "z")
 }
 # <<< ham-kiem-thu
@@ -1320,7 +1324,8 @@ if (MI_CO && (co(KET_CUC) || MI_LOAI == "cox") && co(NHOM)) {
       for (vk in names(ten)) {
         ci <- c(g$lo[[vk]], g$hi[[vk]])
         he[[ten[[vk]]]] <- list(uoc_luong = if (mu) exp(g$b[[vk]]) else g$b[[vk]], ci = if (mu) exp(ci) else ci,
-                                p = g$p[[vk]], b = g$b[[vk]], se = g$se[[vk]], mcse = g$mcse[[vk]])
+                                p = g$p[[vk]], b = g$b[[vk]], se = g$se[[vk]], mcse = g$mcse[[vk]],
+                                ps_trong = g$ps_trong[[vk]], sd_ps_trong = g$sd_ps_trong[[vk]])
       }
       list(he = he, m = nrow(Q), suy_luan = g$suy_luan)
     }
@@ -3307,40 +3312,93 @@ def _kaplan_meier(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
 # Wood, Stat Med 2011, PMID 21225900); B ước lượng với m − 1 bậc tự do (B̂ ~ B·χ²(m−1)/(m−1)) nên dao động rộng ⇒ lấy B
 # LỚN hơn của hai phía và lượng tử t(m−1).
 #   • ước lượng gộp b (thang mô hình: log PR/OR, β):  |b_R − b_Py| ≤ c·√(B*/m_Py + B*/m_R),  c = t(1 − α/2; m − 1)
-#   • sai số chuẩn gộp:  |SE_R/SE_Py − 1| ≤ c·√2·½·λ*·√(2/(m − 1)) + MI_SAN_SE  (λ* = (1 + 1/m)·B*/SE² — phần SE do B;
-#     MI_SAN_SE cho biến thiên của Ū giữa hai lượt gán)
+#   • sai số chuẩn gộp:  |SE_R/SE_Py − 1| ≤ c·√(D_B² + D_U²)  — chú thích `dung_sai_se_mi`
+#   • phương sai trong bộ:  |Ū_R/Ū_Py − 1| ≤ c·√2·s/(√m·Ū)  — `dung_sai_ps_trong_mi`
+#   • phép gộp: SE² của mỗi phía phải bằng Ū + (1 + 1/m)·B của chính phía đó, chỉ chừa phần làm tròn — `phep_gop_mi`
 #   • KTC: mỗi cận ≤ dung sai b + q·dung sai SE (q: lượng tử suy luận của chính phép); cách suy luận (t(G−1) / z) và số
 #     ca phải trùng.
 # Hiệu chỉnh trên mô phỏng Poisson theo cụm (72 phép so Python ↔ R, m = 20): |Δb|/√(2B*/m) độ lệch chuẩn 1,11, lớn nhất
-# 2,9; lệch SE/σ lớn nhất 2,66; hệ số FMI thấp lệch SE ≤ 0,98 % — dưới ngưỡng c ≈ 4,9 (α = 10⁻⁴, m = 20).
+# 2,9; lệch SE/σ lớn nhất 2,66 — dưới ngưỡng c ≈ 4,9 (α = 10⁻⁴, m = 20).
 # Kiểm lại 24/11/2026 với bộ gán mới hai phía (BoGanPMM ↔ mice "pmmboot"): 2.000 phép so (500 lần lặp × 2 kịch bản cụm
 # — dự báo rời rạc / liên tục, MAR — × 2 hệ số, cùng dữ liệu, dãy ngẫu nhiên độc lập): |Δb|/√(2B*/m) SD 0,91–1,03, lớn
 # nhất 3,35; 0 phép vượt dung sai b hoặc SE (lớn nhất 68 % và 79 % dung sai).
+# Kiểm lại 29/12/2026 dung sai SE hai nguồn, dữ liệu mô phỏng, hai lượt gán cùng dữ liệu khác hạt giống (6, 12, 30 cụm
+# và không cụm; m = 20, 50; hai cách gán; Poisson, logistic): 111.904 phép so, 0 dòng vượt dung sai SE (lớn nhất 94 %),
+# 4 dòng vượt dung sai Ū. Bản trước chừa cố định 1 % báo lệch oan 585 dòng, đều ở mô hình theo cụm (4,3 % số dòng khi
+# có 6 cụm, 1 % khi có 12 cụm). Một phía bỏ sai số theo cụm: bắt được 49–70 % số dòng, bản trước 42–62 %. Một phía gộp
+# sai công thức: bắt được ở mọi bảng, bản trước không thấy. So với R thật (mice; 12 và 30 cụm, m = 20, hai cách gán):
+# 288 bảng, 7.488 dòng, 0 dòng lệch; bản trước báo lệch 38 dòng ở 35 bảng.
 # m < MI_M_TOI_THIEU ⇒ B không chặn được ⇒ «không so được».
 MI_M_TOI_THIEU = 10
 MI_ALPHA = 1e-4
-MI_SAN_SE = 0.01
+MI_LAM_TRON_SE = 0.5e-6  # nửa đơn vị làm tròn của `se`, `mcse` mà run_stats_analysis.py ghi (sáu chữ số lẻ)
+MI_SAN_SO_HOC = 1e-4  # sai khác tương đối của SE do hai bộ tối ưu dừng ở hai chỗ (đo với Poisson, Cox: dưới 1e-7)
+MI_KHOA = ("b", "se", "mcse", "ps_trong", "sd_ps_trong")  # như run_stats_analysis.KHOA_THANG_MO_HINH
 # Nửa đơn vị làm tròn của KTC mà run_stats_analysis.py ghi ở Bảng 5: HR, OR ba chữ số lẻ; PR, β bốn chữ số. Thiếu
 # phần này thì hai phần mềm ra CÙNG số vẫn bị báo «lệch» (26/12/2026: HR [0,984; 1,022] so với R [0,98410; 1,02160]).
 MI_LAM_TRON = {"PR_adj": 0.00005, "OR_adj": 0.0005, "HR": 0.0005, "beta": 0.00005, "PR": 0.00005}
 
 
-def dung_sai_mi(py: dict, r: dict, m_py: int, m_r: int) -> dict:
-    """Dung sai đối chiếu MỘT hệ số của Bảng 5 (xem chú thích trên). py/r: {b, se, mcse} trên thang mô hình."""
+def _dung_sai_b_mi(py: dict, r: dict, m_py: int, m_r: int) -> dict:
+    """Lượng tử c, bậc tự do, B lớn hơn của hai phía và dung sai của ước lượng gộp b."""
     from scipy import stats as st  # noqa: PLC0415
 
     df = max(min(m_py, m_r) - 1, 1)
     c = float(st.t.ppf(1 - MI_ALPHA / 2, df))
     b_lon = max(m_py * float(py["mcse"]) ** 2, m_r * float(r["mcse"]) ** 2)
-    tol_b = c * (b_lon / m_py + b_lon / m_r) ** 0.5 + 1e-6
-    lam = min(1.0, max((1 + 1 / m_py) * b_lon / float(py["se"]) ** 2, (1 + 1 / m_r) * b_lon / float(r["se"]) ** 2))
-    tol_se = c * 2 ** 0.5 * 0.5 * lam * (2 / df) ** 0.5 + MI_SAN_SE
-    return {"c": round(c, 3), "df": df, "B_lon": b_lon, "tol_b": tol_b, "tol_se_tuong_doi": tol_se}
+    return {"c": c, "df": df, "B_lon": b_lon, "tol_b": c * (b_lon / m_py + b_lon / m_r) ** 0.5 + 1e-6}
+
+
+def dung_sai_se_mi(py: dict, r: dict, m_py: int, m_r: int, c: float, df: int, b_lon: float) -> float:
+    """Dung sai tương đối của sai số chuẩn gộp: c lần độ lệch chuẩn của hiệu hai phía, tính từ HAI nguồn dao động.
+
+    SE² = Ū + (1 + 1/m)·B, nên SE của một phía dao động vì:
+      • B, phần chênh giữa các bộ gán, ước lượng với m − 1 bậc tự do: D_B = √2·½·λ*·√(2/(m − 1)), λ* = (1 + 1/m)·B*/SE²;
+      • Ū, trung bình phương sai TRONG từng bộ: D_U = √2·½·s/(√m·SE²), s là độ lệch chuẩn đo được của phương sai trong
+        từng bộ, lấy phía có tỷ số lớn hơn như với B.
+    29/12/2026: bản trước chừa cố định 1 % cho phần thứ hai. Đo trên dữ liệu mô phỏng: sai số tính theo 12 cụm thì
+    phương sai trong bộ chênh 7–38 % giữa các bộ, riêng phần này làm SE xê dịch khoảng 2 %, có hệ số hơn 4 %; không theo
+    cụm thì chênh khoảng 4 %, SE xê dịch 0,4 %. Vì vậy ít cụm thì hai phần mềm cùng cách tính vẫn bị báo lệch. Hai nguồn
+    không đi cùng nhau (tương quan đo được quanh 0) ⇒ cộng theo căn tổng bình phương."""
+    hai_phia = [(float(x["se"]), float(x["sd_ps_trong"]), m) for x, m in ((py, m_py), (r, m_r))]
+    lam = min(1.0, max((1 + 1 / m) * b_lon / se ** 2 for se, _s, m in hai_phia))
+    d_b = 2 ** 0.5 * 0.5 * lam * (2 / df) ** 0.5
+    d_u = 2 ** 0.5 * 0.5 * max(s / (m ** 0.5 * se ** 2) for se, s, m in hai_phia)
+    return c * (d_b ** 2 + d_u ** 2) ** 0.5 + MI_SAN_SO_HOC + MI_LAM_TRON_SE * sum(1 / se for se, _s, _m in hai_phia)
+
+
+def dung_sai_ps_trong_mi(py: dict, r: dict, m_py: int, m_r: int, c: float) -> float:
+    """Dung sai tương đối của Ū, trung bình phương sai TRONG từng bộ: c·√2·s/(√m·Ū), lấy phía có tỷ số lớn hơn.
+
+    29/12/2026: SE gộp còn mang phần chênh giữa các bộ, dao động rất rộng khi ít bộ gán, nên một phía tính sai phương
+    sai của mô hình (bỏ sai số theo cụm) dễ lọt trong dung sai của SE. So thẳng Ū không lẫn phần ấy."""
+    ty_so = max(float(x["sd_ps_trong"]) / (m ** 0.5 * float(x["ps_trong"])) for x, m in ((py, m_py), (r, m_r)))
+    return c * 2 ** 0.5 * ty_so + MI_SAN_SO_HOC
+
+
+def dung_sai_mi(py: dict, r: dict, m_py: int, m_r: int) -> dict:
+    """Dung sai đối chiếu MỘT hệ số của Bảng 5 (xem chú thích trên). py/r: `MI_KHOA` trên thang mô hình."""
+    d = _dung_sai_b_mi(py, r, m_py, m_r)
+    tol_se = dung_sai_se_mi(py, r, m_py, m_r, d["c"], d["df"], d["B_lon"])
+    return {**d, "c": round(d["c"], 3), "tol_se_tuong_doi": tol_se,
+            "tol_ps_trong_tuong_doi": dung_sai_ps_trong_mi(py, r, m_py, m_r, d["c"])}
 
 
 def dung_sai_mi_diem(py: dict, r: dict, m_py: int, m_r: int) -> float:
     """Dung sai của riêng ước lượng gộp b khi SAP không cho báo sai số chuẩn (phần `tol_b` của `dung_sai_mi`)."""
-    return dung_sai_mi(dict(py, se=1.0), dict(r, se=1.0), m_py, m_r)["tol_b"]
+    return _dung_sai_b_mi(py, r, m_py, m_r)["tol_b"]
+
+
+def phep_gop_mi(x: dict, m: int) -> tuple[bool, float]:
+    """(SE của MỘT phía có đúng luật Rubin không, SE tính lại): SE² = Ū + (1 + 1/m)·B với Ū và B do chính phía đó ghi
+    (B = m·mcse²). Không có phần ngẫu nhiên nào nên chỉ chừa phần làm tròn.
+
+    29/12/2026: so SE giữa hai phía không thấy được phép gộp sai. Quên B thì SE hụt khoảng λ/2, còn dung sai của phần B
+    đã là 0,6·λ (m = 50) tới 1,1·λ (m = 20)."""
+    se, mc, u = float(x["se"]), float(x["mcse"]), float(x["ps_trong"])
+    dung = u + (m + 1) * mc ** 2
+    h = MI_LAM_TRON_SE
+    return abs(se ** 2 - dung) <= 2 * h * (se + (m + 1) * mc) + (m + 2) * h ** 2 + 1e-7 * u, dung ** 0.5
 
 
 def _lech_can(r: float, py: float, mu: bool, tol: float, tron: float) -> tuple[float, float]:
@@ -3401,8 +3459,7 @@ def so_gan_lai(mi: dict, lai: dict) -> dict:
     for khoa, them in (("results", ""), ("tho", ", mô hình thô")):
         if mi.get(khoa) or lai.get(khoa):
             chinh = {x["variable"]: {"uoc_luong": next((x[k] for k in MI_LAM_TRON if k in x), None),
-                                     "ci": x.get("CI_95"), "p": x.get("p"), "b": x["b"], "se": x.get("se"),
-                                     "mcse": x["mcse"]}
+                                     "ci": x.get("CI_95"), "p": x.get("p"), **{k: x.get(k) for k in MI_KHOA}}
                      for x in mi.get(khoa) or [] if x.get("b") is not None}
             dong += _mi_he_so(ten + them, mi, lai.get(khoa) or [], rr, chinh, m, m)
     return {"dong": dong}
@@ -3440,26 +3497,34 @@ def _mi_he_so(ten_mh: str, mi: dict, ds_py: list, rr: dict, he_so_r: dict | None
                        "ghi_chu": f"|Δb| {db:.4f} ≤ {tol:.4f} · chỉ ước lượng điểm: {x['khong_ktc']}",
                        "n": {"python": mi.get("n_total"), "r": rr.get("n")}})
             continue
-        if uoc is None or any(x.get(k) is None for k in ("b", "se", "mcse")):
+        if uoc is None or any(y.get(k) is None for y in (x, hr) for k in MI_KHOA):
             ly = ("Python: mô hình không hội tụ — đã gỡ số" if uoc is None
-                  else "Python không ghi b/se/mcse (tóm tắt G6 cũ — chạy lại run_stats_analysis.py)")
+                  else f"Python không ghi đủ {'/'.join(MI_KHOA)} (tóm tắt G6 cũ — chạy lại run_stats_analysis.py)"
+                  if any(x.get(k) is None for k in MI_KHOA)
+                  else f"R không ghi đủ {'/'.join(MI_KHOA)} (script R cũ — sinh lại)")
             ra.append(_khong_so(f"{ten_mh} — {v}", ly, py=py, r=_r(hr)))
             continue
         ds = dung_sai_mi(x, hr, m_py, m_r)
         db = abs(float(hr["b"]) - float(x["b"]))
-        dse = abs(float(hr["se"]) / float(x["se"]) - 1)
+        dse, dps = (abs(float(hr[k]) / float(x[k]) - 1) for k in ("se", "ps_trong"))
         q = max((math.log(x["CI_95"][1]) if mu else x["CI_95"][1]) - float(x["b"]), 0) / float(x["se"]) \
             if x.get("CI_95") else 1.96
         tol_ci = ds["tol_b"] + q * ds["tol_se_tuong_doi"] * float(x["se"])
         can = ([_lech_can(float(a), float(b), mu, tol_ci, MI_LAM_TRON[khoa]) for a, b in zip(hr["ci"], x["CI_95"])]
                if _co_ci(hr.get("ci")) and _co_ci(x.get("CI_95")) else [])
         dci, tol_ci = max(can, key=lambda c: c[0] / c[1]) if can else (None, tol_ci)
+        gop = {phia: (*phep_gop_mi(y, m), float(y["se"])) for phia, y, m in (("Python", x, m_py), ("R", hr, m_r))}
         kiem = {"b": db <= ds["tol_b"], "se": dse <= ds["tol_se_tuong_doi"],
-                "ci": None if dci is None else dci <= tol_ci + 1e-9, "suy_luan": rr.get("suy_luan") == suy_py}
+                "ps_trong": dps <= ds["tol_ps_trong_tuong_doi"],
+                "ci": None if dci is None else dci <= tol_ci + 1e-9, "suy_luan": rr.get("suy_luan") == suy_py,
+                "gop": all(dung for dung, _lai, _se in gop.values())}
         ghi = (f"|Δb| {db:.4f} ≤ {ds['tol_b']:.4f} · |SE_R/SE_Py − 1| {dse:.3f} ≤ {ds['tol_se_tuong_doi']:.3f}"
+               f" · |Ū_R/Ū_Py − 1| {dps:.3f} ≤ {ds['tol_ps_trong_tuong_doi']:.3f}"
                + (f" · |ΔKTC| {dci:.4f} ≤ {tol_ci:.4f}" if dci is not None else "")
                + f" (c = t(1 − α/2; {ds['df']}) = {ds['c']}, α = {MI_ALPHA:g}; dung sai theo sai số Monte Carlo"
                + " và làm tròn)")
+        ghi += "".join(f" · PHÉP GỘP SAI ở {phia}: ghi SE {se:.6g}, tính lại từ Ū và B ra {lai:.6g}"
+                       for phia, (dung, lai, se) in gop.items() if not dung)
         if not kiem["suy_luan"]:
             ghi += f" · SUY LUẬN KHÁC: Python {suy_py}, R {rr.get('suy_luan')}"
         tt = "khop" if all(v_ is not False for v_ in kiem.values()) else "lech"
@@ -3637,8 +3702,10 @@ def lenh_doi_chieu(args) -> int:
             "p_tuyet_doi": S.TOL_P,
             "p_tuong_doi": NGUONG_P_TUONG_DOI,
             "p_san_tuyet_doi": SAN_P_TUYET_DOI,
-            "mi": {"alpha": MI_ALPHA, "m_toi_thieu": MI_M_TOI_THIEU, "san_se": MI_SAN_SE,
-                   "can_cu": "sai số Monte Carlo √(B/m), B lớn hơn của hai phía, lượng tử t(m − 1)"},
+            "mi": {"alpha": MI_ALPHA, "m_toi_thieu": MI_M_TOI_THIEU,
+                   "can_cu": "sai số Monte Carlo √(B/m), B lớn hơn của hai phía, lượng tử t(m − 1); sai số chuẩn cộng "
+                             "thêm dao động đo được của phương sai trong từng bộ gán (Ū), Ū so riêng; phép gộp kiểm "
+                             "lại từ Ū và B của từng phía"},
         },
         "r_phien_ban": kq.get("r_phien_ban"),
         "goi_phien_ban": kq.get("goi_phien_ban"),
@@ -3661,7 +3728,8 @@ def lenh_doi_chieu(args) -> int:
         f"ngưỡng: ước lượng ±{S.TOL_UOC:.1%}, KTC ±{S.TOL_CI:.1%}, p lệch ≤ {S.TOL_P} VÀ ≤ max({SAN_P_TUYET_DOI:g}; "
         f"{NGUONG_P_TUONG_DOI:.0%} của p lớn hơn); số ca phải bằng nhau; không có miễn trừ «khác phương pháp». "
         f"Bảng 5 (gán đa trị): dung sai theo sai số Monte Carlo √(B/m), B lớn hơn của hai phía, t(m − 1), "
-        f"α = {MI_ALPHA:g}, m ≥ {MI_M_TOI_THIEU} (chi tiết ở từng dòng).",
+        f"α = {MI_ALPHA:g}, m ≥ {MI_M_TOI_THIEU}; sai số chuẩn cộng thêm dao động đo được của phương sai trong từng bộ "
+        "gán (Ū), Ū so riêng; mỗi phía phải gộp đúng luật Rubin (chi tiết ở từng dòng).",
         "",
         f"Tổng: {dem['khop']} khớp · {dem['lech']} lệch · {dem['khong_so_duoc']} không so được"
         + (" — CHƯA đối chiếu trọn: có mục chỉ một phía ra số (mã 2)." if dem["khong_so_duoc"] else "."),

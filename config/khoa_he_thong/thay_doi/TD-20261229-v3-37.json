@@ -1,0 +1,21 @@
+{
+ "ma": "TD-20261229-v3-37",
+ "phien_ban": 3,
+ "luc": "2026-12-29T12:33:25Z",
+ "ly_do": "Tệp trình chiếu của gói bảo vệ đề cương: mục danh sách dài in trọn làm chữ đè chân trang và tràn khỏi trang mà phép tự kiểm vẫn báo đạt; nhãn phụ nằm một mình cuối trang; trang biến số thiếu kết cục chính; chân trang in tên tệp và số dòng của máy. Nay mục dài chỉ đưa các câu đầu nguyên văn kèm lời trỏ phần còn lại ở ghi chú, nhãn đi cùng nội dung, kết cục chính luôn có mặt, chân trang chỉ nêu mục đề cương, và phép kiểm so khung chữ với chân trang",
+ "tep": [
+  "tools/goi_bao_ve_hoi_dong.py",
+  "tests/test_trinh_chieu_hoi_dong_xem_20261229.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "620233848a44373d62854e7cf7c8f3337d9a1a5b"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

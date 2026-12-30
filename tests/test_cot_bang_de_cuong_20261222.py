@@ -83,7 +83,8 @@ def test_word_dat_ca_luoi_cot_va_o(tmp_path):
     o = [int(c._tc.tcPr.find(qn("w:tcW")).get(qn("w:w"))) for c in t.rows[1].cells]
     assert luoi == o and luoi[0] < 1000 and sum(luoi) == TONG
     assert all(h._tr.trPr.find(qn("w:cantSplit")) is not None for h in t.rows)  # hàng không bị cắt đôi giữa hai trang
-    assert not any(h.cells[0].paragraphs[0].paragraph_format.keep_with_next for h in t.rows)  # bảng dài vẫn sang trang
+    giu = [bool(h.cells[0].paragraphs[0].paragraph_format.keep_with_next) for h in t.rows]
+    assert giu == [True] + [False] * 8  # bảng dài vẫn sang trang; riêng hàng tiêu đề đi cùng hàng dữ liệu đầu
     assert t.rows[1].cells[1].paragraphs[0].alignment == A.JUSTIFY
     assert t.rows[1].cells[0].paragraphs[0].alignment == A.LEFT  # cột hẹp căn trái, chữ không bị giãn
 

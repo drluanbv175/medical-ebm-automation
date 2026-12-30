@@ -16,12 +16,14 @@
    "v5": "297279f7f9320d4a4d07f4ecbcbdec0dbd011ce0f8cdf14750fbf98ec6bbe1fb",
    "v6": "73e872dd51037d2587f54ce8f50f6593980b3b6df08546a472bf564a6a327865",
    "v7": "013fe2132ff40644acac43112c011b2c6aebc2e4dd4487e1eb66d7ede9111191",
-   "v8": "6e0cb61e36b103d8a72b86c5fc3ce5e4e41ae43aaecdbd746bc95819bda9c989"
+   "v8": "6e0cb61e36b103d8a72b86c5fc3ce5e4e41ae43aaecdbd746bc95819bda9c989",
+   "v9": "413bc18ab9403cea89c69e7025f2e86579e7775d942fe78eba28a5a7e330a22c"
   },
   "G3": {
    "v1": "98f6c859423dc7c243bb2bcbdb93053934a1b32902dfe6e0f2b2703e441c8df4",
    "v2": "b2d5e571ac3588897df913248d2e9003049a08c39c66d02adde7f376924a2095",
-   "v3": "6f896f84b12572132efcbe3c4198ac764731cfd028bf561ef7ca7d0995686db1"
+   "v3": "6f896f84b12572132efcbe3c4198ac764731cfd028bf561ef7ca7d0995686db1",
+   "v4": "9ffa6cf535dc635b74df1d95583092a49cf2a461f43a05b04cc8119a86d02a2b"
   }
  },
  "schema": "neo_bam/v1",
@@ -46,17 +48,19 @@
    "5": "75852fe2d8d140d2",
    "6": "a98140d90ffc0389",
    "7": "9c1a9c93ecca4195",
-   "8": "a46154c9cf854a7e"
+   "8": "a46154c9cf854a7e",
+   "9": "8b86dd250e76c6a7"
   },
   "G3": {
    "1": "5197d24ea530be82",
    "2": "9c6924f79dfc013d",
-   "3": "b73c13783accfbd9"
+   "3": "b73c13783accfbd9",
+   "4": "75c226454edc9eb8"
   }
  },
  "study": "btm-dtd2-ngoai-tru-BVQY175",
  "vet": {
-  "bam": "509f6c0655b1098e25ea203f94c01d4018521e81c5022935b82cfacf4c0703a0",
-  "n": 200
+  "bam": "f8c8de610f11616abc65df3af5d22de0cdd8917bf56710dd38377aa1db65d3ba",
+  "n": 206
  }
 }

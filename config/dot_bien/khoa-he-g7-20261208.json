@@ -573,7 +573,7 @@
    "ma": "G7M-AUTO06-CLAIM",
    "chot": "[khoá hệ G7] AUTO-06 khẳng định trần ⇒ BLOCK",
    "tep": "tools/g7_quality_gate.py",
-   "cu": "        \"BLOCK\" if claims else \"PASS\",",
+   "cu": "        \"BLOCK\" if claims else \"REVIEW\" if can_ra else \"PASS\",",
    "moi": "        \"PASS\",",
    "test": "tests/test_g7_khoa_he_dot_bien_20261208.py"
   },

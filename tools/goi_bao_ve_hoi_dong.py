@@ -35,7 +35,9 @@ Luật:
       quyết định và căn cứ; phần «Mới» thay vào đề cương nộp được đối chiếu với bản hiện hành (không còn ⇒ cảnh báo).
   S3  Tệp trình chiếu: mỗi trang là slide của dàn (câu nguyên văn, chân trang + ghi chú trỏ mục/dòng), bảng nguồn thành
       bảng thật, hình `bieu-bang/` nhúng đúng tệp; chữ thân ≥ 18 pt; khung chữ đo bằng phông thật, không vừa thì sang
-      trang «(tiếp)»; `kiem_pptx` mở lại tệp và kiểm số trang, nguồn, ảnh, nguyên văn, tràn khung.
+      trang «(tiếp)»; `kiem_pptx` mở lại tệp và kiểm số trang, nguồn, ảnh, nguyên văn, tràn khung, tràn chân trang.
+  S4  Trang chiếu cho Hội đồng xem: mục danh sách dài chỉ đưa các câu ĐẦU (ghi chú trỏ phần còn lại), nhãn phụ không
+      đứng một mình cuối trang, chân trang không mang tên tệp hay số dòng (hai thứ đó nằm ở ghi chú người trình bày).
   P1  Quét mẫu định danh (SĐT · CCCD · email — cùng bộ mẫu biên bản hội đồng dùng) trên cả hai đầu ra; có ⇒ KHÔNG ghi.
 
 Ranh giới: TƯ VẤN cho chủ nhiệm — không sửa đề cương/biên bản/sổ cái, không ký, không mở/chặn cổng. Nội dung chuyên
@@ -59,7 +61,7 @@ import re
 import subprocess
 import sys
 import unicodedata
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
@@ -180,6 +182,7 @@ class Cau:
     phu: str = ""
     # tiêu đề NGUYÊN VĂN của hai cột bảng nguồn (ô đầu, cột «biện pháp») — tệp trình chiếu dựng lại bảng thật
     cot: Tuple[str, str] = ("", "")
+    rut: bool = False  # mục dài chỉ lấy các câu đầu (`gon_muc_dai`)
 
 
 def tach_cau(van: str) -> List[str]:
@@ -285,8 +288,9 @@ KHUON_SLIDE: Tuple[Tuple[str, str, float, Tuple[Tuple[Optional[str], str, str, i
         ("Tiêu chuẩn loại trừ", r"^tiêu chuẩn loại trừ$", "danh_sach", 3, None))),
     ("co_mau", "Cỡ mẫu", 1.5, ((None, r"^cỡ mẫu$", "co_so", 5, None),)),
     ("chon_mau", "Phương pháp chọn mẫu", 0.5, ((None, r"^phương pháp chọn mẫu$", "dau", 3, None),)),
-    ("bien_so", "Biến số và công cụ thu thập", 1.0, (("Biến số", r"^biến số", "dau", 2, None),
-                                                     ("Công cụ", r"^công cụ.*thu thập", "dau", 2, None))),
+    ("bien_so", "Biến số và công cụ thu thập", 1.0, (
+        ("Biến số", r"^biến số", "dau", 3, r"^\**\s*(?:biến )?kết cục chính"),
+        ("Công cụ", r"^công cụ.*thu thập", "dau", 2, None))),
     ("phan_tich", "Xử lý và phân tích số liệu", 1.5, ((None, r"^xử lý và phân tích", "dau", 4, None),)),
     ("sai_so", "Sai số và hạn chế", 1.0, (("Sai số và biện pháp khống chế", r"^sai số", "bang", 4, None),
                                           ("Hạn chế", r"^hạn chế", "dau", 2, None))),
@@ -304,11 +308,28 @@ KHOI_TUY_CHON = {"Dự kiến bàn luận"}
 DAI_UU_TIEN = 350  # câu dài hơn vẫn giữ NGUYÊN (không cắt) nhưng chỉ lấy khi thiếu câu ngắn hơn
 
 
+# câu mở đầu bằng lời nối vào câu trước («Các nghiên cứu còn lại…», «Tuy nhiên…»): thiếu câu trước thì cụt ý
+_NOI_CAU_TRUOC_RE = re.compile(r"^(?:(?:các|những|hai|ba|bốn|năm) .{0,40}?(?:còn lại|này|đó)\b|tuy nhiên|ngoài ra"
+                               r"|vì vậy|do đó|điều (?:này|đó)|trong (?:khi|số) đó|bên cạnh đó|ngược lại)")
+
+
 def _de_dung(c: Cau) -> bool:
     """Câu dùng tốt trên slide: không quá dài, không treo ở dấu hai chấm (câu dẫn vào bảng/công thức), không chỉ là
     nhãn in đậm đứng một mình («**Quần thể phân tích.**»)."""
     v = c.van.strip()
     return len(v) <= DAI_UU_TIEN and not v.endswith(":") and not re.fullmatch(r"\*\*[^*]+\*\*", v)
+
+
+def gon_muc_dai(c: Cau) -> Cau:
+    """Mục danh sách nhiều câu mà dài quá `DAI_UU_TIEN` ⇒ chỉ giữ các câu ĐẦU vừa mức đó (ít nhất một câu), nguyên văn,
+    không cắt giữa câu. Đo 29/12/2026: một mục «Địa điểm» chín câu làm trang chiếu tràn khỏi chân trang."""
+    cac = tach_cau(c.van) if c.la_muc_ds and len(c.van) > DAI_UU_TIEN else []
+    giu = cac[:1]
+    for x in cac[1:]:
+        if len(" ".join([*giu, x])) > DAI_UU_TIEN:
+            break
+        giu.append(x)
+    return replace(c, van=" ".join(giu), rut=True) if len(giu) < len(cac) else c
 
 
 def chon_cau(cac_cau: Sequence[Cau], cach: str, so: int, uu_tien: Optional[str] = None) -> List[Cau]:
@@ -330,10 +351,15 @@ def chon_cau(cac_cau: Sequence[Cau], cach: str, so: int, uu_tien: Optional[str] 
         bt = re.compile(uu_tien)
         khop = [c for c in cac_cau if bt.search(_chuan(c.van))]
         doan = {c.dong for c in khop}  # chỗ còn trống lấp bằng câu CÙNG ĐOẠN với câu ưu tiên trước câu nơi khác
-        cung_doan = [c for c in ung if c.dong in doan and c not in khop]
+        # câu đứng TRƯỚC câu ưu tiên mà mở đầu bằng lời nối («Các nghiên cứu còn lại…») chỉ lấy khi hết câu khác: câu nó
+        # nối vào không có trên slide (đo 29/12/2026)
+        vi_tri = {c.dong: k for k, c in reversed(list(enumerate(cac_cau))) if c in khop}
+        cut = [c for c in ung if c.dong in doan and c not in khop and cac_cau.index(c) < vi_tri[c.dong]
+               and _NOI_CAU_TRUOC_RE.match(_chuan(c.van))]
+        cung_doan = [c for c in ung if c.dong in doan and c not in khop and c not in cut]
         dau = ([c for c in khop if _de_dung(c)] + [c for c in khop if not _de_dung(c)]
                + [c for c in cung_doan if _de_dung(c)])
-        ung = [c for c in ung if c not in dau]
+        ung = [c for c in ung if c not in dau and c not in cut] + cut
     thu_tu = dau + [c for c in ung if _de_dung(c)] + [c for c in ung if not _de_dung(c)]
     return sorted(thu_tu[:so], key=lambda c: (c.dong, cac_cau.index(c)))
 
@@ -381,6 +407,8 @@ def dung_slide(dong: Sequence[str], out_dir: Path) -> Tuple[List[Slide], str]:
                 # câu chừa dòng chấm «………» cho chủ nhiệm điền (vd «Các ý bàn luận chính do chủ nhiệm bổ sung: ………»)
                 # chưa phải nội dung — không đưa lên slide
                 cac_cau = [c for c in cau_cua_muc(dong, muc) if "………" not in c.van]
+                if khoa != "co_mau":  # mục cỡ mẫu giữ trọn: câu mang N đã chốt có thể nằm cuối mục
+                    cac_cau = [gon_muc_dai(c) for c in cac_cau]
                 if khoa == "dat_van_de":
                     # khuôn hướng dẫn chung: mục tiêu là mục con ở cuối đặt vấn đề — slide đặt vấn đề chỉ lấy phần thân
                     # trước mục con, bỏ câu chuyển ý mang tên đề tài («…tiến hành đề tài “**…**” với các mục tiêu sau:»)
@@ -400,6 +428,9 @@ def dung_slide(dong: Sequence[str], out_dir: Path) -> Tuple[List[Slide], str]:
             dong_chon = ", ".join(dict.fromkeys(str(c.dong) for c in chon)) or "—"
             sl.nguon.append(f"{muc.nhan}, dòng {muc.dong}–{muc.het}; "
                             + ("hàng bảng" if hang else "câu chọn") + f" ở dòng {dong_chon}")
+            rut = ", ".join(str(c.dong) for c in chon if c.rut)
+            if rut:
+                sl.nguon.append(f"mục dài ở dòng {rut} chỉ đưa các câu đầu, phần còn lại đọc tại dòng đó")
         ra.append(sl)
     return ra, ten
 
@@ -1335,8 +1366,11 @@ def _muc_ngan(nguon: Sequence[str]) -> str:
     """Chân trang: các mục đề cương của slide («mục 2.5.2 «Phương pháp chọn mẫu»» ⇒ «mục 2.5.2»)."""
     ra = []
     for x in nguon:
+        if x.startswith("mục dài ở dòng "):  # lời dặn người trình bày, chỉ nằm ở ghi chú
+            continue
         m = re.match(r"^mục (\S.*?) «", x)
         t = f"mục {m.group(1)}" if m else re.split(r", dòng | ở dòng ", x)[0]
+        t = re.sub(r"^mục (CHƯƠNG|PHỤ LỤC)\b", lambda k: k.group(1).capitalize(), t)
         if t not in ra:
             ra.append(t)
     return "; ".join(ra)
@@ -1386,6 +1420,21 @@ def _cao_hang_bang(hang: Tuple[str, str], co: float, rong: float, dam: bool = Fa
         * co * GIAN_DONG / 72.0 + 2 * LE_TRONG[1] + 0.02
 
 
+def _la_nhan(doan: Tuple[str, bool, bool]) -> bool:
+    """Đoạn là nhãn phụ in đậm không gạch đầu dòng («Địa điểm và thời gian»)."""
+    return bool(doan[1] and not doan[2])
+
+
+def _go_nhan_treo(trang: List[Tuple[str, Any]]) -> List[Tuple[str, Any]]:
+    """Gỡ nhãn phụ đứng cuối trang ra khỏi `trang`, trả khối để mang sang trang sau (rỗng = không có nhãn treo)."""
+    if not (trang and trang[-1][0] == "chu" and _la_nhan(trang[-1][1][-1])):
+        return []
+    chu = trang.pop()[1]
+    if chu[:-1]:
+        trang.append(("chu", chu[:-1]))
+    return [("chu", chu[-1:])]
+
+
 def _chia_trang(khoi: List[Tuple[str, Any]], co: float, cao_toi_da: float, rong: float) -> List[List[Tuple[str, Any]]]:
     """Chia các khối vào trang ở cỡ `co`: không cắt câu; khối chữ chia theo đoạn, bảng chia theo hàng (lặp tiêu đề)."""
     trang: List[List[Tuple[str, Any]]] = [[]]
@@ -1396,8 +1445,7 @@ def _chia_trang(khoi: List[Tuple[str, Any]], co: float, cao_toi_da: float, rong:
         for m in manh:
             h = _cao_khoi(m, co, rong)
             if trang[-1] and cao + h > cao_toi_da:
-                trang.append([])
-                cao = 0.0
+                trang.append(_go_nhan_treo(trang[-1]))  # trang chỉ có nhãn thì rỗng, bị bỏ ở dòng trả về
             cuoi = trang[-1][-1] if trang[-1] else None
             if cuoi and cuoi[0] == m[0] == "chu":
                 trang[-1][-1] = ("chu", cuoi[1] + m[1])
@@ -1426,7 +1474,8 @@ def dung_trang_pptx(slides: Sequence[Slide], ten_de_tai: str, dong: Sequence[str
         ghi = ("Ghi chú người trình bày — nguồn: " + ("; ".join(s.nguon) if s.nguon else "không có") + ".")
         ghi += "".join(f"\n⚠ {c}." for c in s.canh_bao)
         if s.khoa == "ten_de_tai":
-            ra.append(TrangPptx("ten_de_tai", ten_de_tai or "Tên đề tài", f"Đề cương nộp: {ten_dc}", ghi,
+            ghi += f" Tệp đề cương: {ten_dc}."
+            ra.append(TrangPptx("ten_de_tai", ten_de_tai or "Tên đề tài", "Đề cương nộp Hội đồng", ghi,
                                 [("chu", [("Chủ nhiệm đề tài: ……………………… (điền tay)", False, False),
                                           ("Đơn vị: ……………………… (điền tay)", False, False)])], 24, nguon=s.nguon))
         else:
@@ -1442,7 +1491,7 @@ def dung_trang_pptx(slides: Sequence[Slide], ten_de_tai: str, dong: Sequence[str
             g = (f"Ghi chú người trình bày — nguồn: {h['rel']}, {h['so']} ở dòng {h['dong']} của đề cương nộp.")
             if h["ghi_chu"]:
                 g += f"\nGhi chú của hình (nguyên văn): {h['ghi_chu']}"
-            ra.append(TrangPptx("hinh", f"{h['so']}. {h['ten']}", f"Đề cương nộp: {h['so']} (dòng {h['dong']})", g,
+            ra.append(TrangPptx("hinh", f"{h['so']}. {h['ten']}", f"Đề cương nộp: {h['so']}", g,
                                 hinh=h, nguon=[f"{h['so']} ở dòng {h['dong']}"]))
     return ra, canh_bao
 
@@ -1619,6 +1668,7 @@ def kiem_pptx(p: Path, trang: Sequence[TrangPptx], dong: Sequence[str]) -> List[
             elif anh[0].top + anh[0].height > int(KHUNG_CHAN[1] * in_) or anh[0].left + anh[0].width > \
                     int((KHO_SLIDE[0] - LE + 0.01) * in_):
                 loi.append(f"trang {so}: ảnh {t.hinh['rel']} tràn khung")
+        khoi_than = [x.shape_id for x in s.shapes if x.name in ("Than", "Bang")]
         for sh in s.shapes:
             if sh.has_text_frame:
                 doan = [("".join(r.text for r in pp.runs), (pp.runs[0].font.size or Emu(0)).pt if pp.runs else 0,
@@ -1629,6 +1679,11 @@ def kiem_pptx(p: Path, trang: Sequence[TrangPptx], dong: Sequence[str]) -> List[
                 if cao > sh.height / in_ + 1e-6:
                     loi.append(f"trang {so}: khung «{sh.name}» tràn chữ ({cao:.2f} > {sh.height / in_:.2f} inch)")
                 if sh.name == "Than":
+                    # khung cao theo đúng chữ, nên ngoài so chữ với khung còn phải so khung với chân trang
+                    if (sh.top + sh.height) / in_ > KHUNG_CHAN[1] + 1e-6:
+                        loi.append(f"trang {so}: chữ thân tràn xuống chân trang")
+                    if t.loai == "noi_dung" and sh.shape_id == khoi_than[-1] and doan[-1][2] and not doan[-1][3]:
+                        loi.append(f"trang {so}: nhãn phụ «{doan[-1][0][:40]}» đứng một mình cuối trang")
                     for v, co, dam, lui in doan:
                         if co and co < 18:
                             loi.append(f"trang {so}: cỡ chữ thân {co:g} pt < 18 pt")

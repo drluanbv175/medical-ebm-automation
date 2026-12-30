@@ -1,0 +1,23 @@
+{
+ "ma": "TD-20261229-v3-39",
+ "phien_ban": 3,
+ "luc": "2026-12-29T13:06:01Z",
+ "ly_do": "Bộ sinh hồ sơ nộp Hội đồng: đề cương hứa nộp bản khai quan hệ của từng người mà bộ nộp không có tờ nào; số nhóm nghìn viết có dấu chấm bị in thành số thập phân; thuyết minh ghi tên đơn vị khác tên đã ghim ở hồ sơ đề tài; năm mẫu ra khổ Letter và bìa hồ sơ đăng ký tràn sang trang hai. Nay bộ sinh dựng tờ khai theo đúng danh sách cán bộ, giữ nhóm nghìn, dùng một tên đơn vị, mọi tờ khổ A4 và bìa một trang. Mục này thay TD-20261229-v3-38, mục đó ghi nhầm commit làm căn cứ và chưa vào git",
+ "tep": [
+  "tools/chuan_trinh_bay.py",
+  "tools/ho_so_dtcs_bvqy175.py",
+  "tools/ho_so_hdd_bvqy175.py",
+  "tests/test_ban_khai_va_nhom_nghin_20261229.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "4755c48aab587abcd7968272e7e216a9f3451b69"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

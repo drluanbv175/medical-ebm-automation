@@ -77,8 +77,8 @@
    "ma": "WMD-KY-LE-TRANG",
    "chot": "[Word mở được 22/12] khối ký nằm lẻ một trang",
    "tep": "tools/ho_so_hdd_bvqy175.py",
-   "cu": "    con = 2\n",
-   "moi": "    con = 0\n    ps = ps[:0]\n",
+   "cu": "    con = 2\n    for q in reversed(ps[:vi_tri]):",
+   "moi": "    con = 0\n    ps = ps[:0]\n    for q in reversed(ps[:vi_tri]):",
    "test": "tests/test_ho_so_word_mo_duoc_20261222.py"
   },
   {

@@ -1,0 +1,24 @@
+{
+ "ma": "TD-20261229-v3-41",
+ "phien_ban": 3,
+ "luc": "2026-12-29T13:27:04Z",
+ "ly_do": "Mẫu của Hội đồng Đạo đức: dòng trống mẫu chừa để viết tay đẻ ra trang trắng khi ô đã điền bằng máy; đoạn căn đều có ngắt dòng tay bị Word kéo giãn từng chữ. Nay bớt dòng trống ở phần đã điền, giữ chỗ ký; cửa ra Word chung bật cờ không giãn dòng ngắt tay; bảng giờ cân mảnh có đủ phép thử mới",
+ "tep": [
+  "tools/ho_so_hdd_bvqy175.py",
+  "tools/chuan_trinh_bay.py",
+  "tests/test_ban_khai_va_nhom_nghin_20261229.py",
+  "config/dot_bien/ban-khai-nhom-nghin-20261229.json",
+  "config/dot_bien_thoi_gian.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "84e50f4f7b8f0afc13c9974757364fce2f894c24"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

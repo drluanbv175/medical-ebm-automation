@@ -1,0 +1,34 @@
+{
+ "ma": "TD-20261229-v3-49",
+ "phien_ban": 3,
+ "luc": "2026-12-29T21:59:31Z",
+ "ly_do": "Lệnh chạy chuỗi in phần nhắc chọn tạp chí và lộ trình công bố dưới việc kế tiếp ở mọi cổng; chỉ thêm chữ, việc kế tiếp, mã thoát và cổng giữ nguyên. Bác sĩ 30/12/2026: «Nối vào các cổng»",
+ "tep": [
+  ".claude/agents/nop-bai-phan-hoi.md",
+  "CHANGELOG.md",
+  "config/dot_bien/lo-trinh-cong-bo-20261229.json",
+  "config/phan_cong_cong_cu.json",
+  "docs/LO-TRINH-CONG-BO-QUOC-TE.md",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_chay_xuyen_suot_20261222.py",
+  "tests/test_lo_trinh_cong_bo_20261229.py",
+  "tests/test_the_le_tap_chi_quoc_te_20261229.py",
+  "tools/chay_xuyen_suot.py",
+  "tools/de_xuat_g0_g1.py",
+  "tools/gate_contract.py",
+  "tools/ho_so_nguon_chung.py",
+  "tools/lo_trinh_cong_bo.py",
+  "tools/the_le_tap_chi_quoc_te.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "632a98d6aac52f5c24f0ac3053169b4bfe5009a7"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

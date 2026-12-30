@@ -1,0 +1,32 @@
+{
+ "ma": "TD-20261229-v3-50",
+ "phien_ban": 3,
+ "luc": "2026-12-29T23:02:35Z",
+ "ly_do": "Agent nop-bai-phan-hoi thành agent tạp chí lo trọn vòng tám khâu; công cụ vong_tap_chi.py tính khâu từ sổ do người báo; chuỗi cổng in thêm bài học và khâu tạp chí, không đổi việc kế tiếp, mã thoát hay cổng. Bác sĩ 30/12/2026: «Hoàn thiện một Agent và một bàn về vấn đề tạp chí», «Phải đảm bảo một vòng khép kín»",
+ "tep": [
+  ".claude/agents/README.md",
+  ".claude/agents/nop-bai-phan-hoi.md",
+  "config/dot_bien/lo-trinh-cong-bo-20261229.json",
+  "config/dot_bien/vong-tap-chi-20261230.json",
+  "config/dot_bien_thoi_gian.json",
+  "config/phan_cong_cong_cu.json",
+  "docs/LO-TRINH-CONG-BO-QUOC-TE.md",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_chay_xuyen_suot_20261222.py",
+  "tests/test_vong_tap_chi_20261230.py",
+  "tools/chay_xuyen_suot.py",
+  "tools/lo_trinh_cong_bo.py",
+  "tools/vong_tap_chi.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "d634efa7c2d0ea7eb95d2825e8a1fb14634b03ad"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
