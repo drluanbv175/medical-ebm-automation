@@ -926,16 +926,20 @@ def _so_hien_co(out: Path, study: str, lap_lai: bool) -> Tuple[Optional[Dict[str
     return {**d, "dau_cu": [*moi, *(d.get("dau_cu") or [])]}, []
 
 
-def _dong_con_dua(x: Mapping[str, Any], loi: Sequence[str]) -> List[str]:
-    """Lối đi khi sửa một dòng mà dòng khác vì thế thành sai: huỷ dòng sau, sửa, rồi ghi lại."""
-    dich = x.get("so_thu_tu")
+def _dong_con_dua(x: Mapping[str, Any], loi: Sequence[str], cu: Sequence[Mapping[str, Any]]) -> List[str]:
+    """Lối đi khi sửa một dòng mà dòng khác vì thế thành sai: huỷ mọi dòng từ dòng hỏng trở đi, sửa, rồi ghi lại theo
+    thứ tự (sổ không nhận sự kiện có ngày trước sự kiện liền trước). Lỗi của chính dòng sửa đang ghi thì im."""
+    dich, con = x.get("so_thu_tu"), {y["_so"] for y in cu}
     if x.get("loai") != "sua_so" or not isinstance(dich, int):
         return []
-    sau = sorted({int(m[1]) for m in (re.match(r"sự kiện (\d+): ", y) for y in loi) if m and int(m[1]) > dich})
+    hong = {int(m[1]) for m in (re.match(r"sự kiện (\d+): ", y) for y in loi) if m} & con
+    dau = min((h for h in hong if h > dich), default=float("inf"))
+    sau = sorted((i for i in con if i >= dau), reverse=True)
     if sau:
-        cac = ", ".join(f"#{i}" for i in reversed(sau))
-        return [f"dòng sau còn dựa vào #{dich}: huỷ {cac} trước (sua_so --o huy), sửa #{dich}, rồi ghi lại dòng đã huỷ"]
-    if x.get("o") == "tap_chi" and any("không ghi lẫn" in y for y in loi):
+        cac = ", ".join(f"#{i}" for i in sau)
+        return [f"dòng sau còn dựa vào #{dich}: huỷ {cac} trước, lần lượt từng dòng (sua_so --o huy), sửa #{dich}, "
+                "rồi ghi lại các dòng đã huỷ theo thứ tự ngày"]
+    if dich in hong and x.get("o") == "tap_chi" and any("không ghi lẫn" in y for y in loi):
         return [f"tên sai từ lúc ghi nộp thì huỷ #{dich}, sửa tên ở dòng nộp, rồi ghi lại #{dich}"]
     return []
 
@@ -983,7 +987,7 @@ def _ghi(study: str, out: Path, x: Mapping[str, Any], nay: dt.date, tep_da_nop: 
     so = f"sự kiện {len(tho) + 1}: "
     # sổ có nhiều chỗ sai thì sửa từng chỗ: nhận dòng sửa nào làm bớt lỗi mà bản thân nó không sai
     if loi and not (loai == "sua_so" and len(loi) < len(loi_cu) and not any(y.startswith(so) for y in loi)):
-        return [y[len(so):] if y.startswith(so) else y for y in loi] + _dong_con_dua(x, loi)
+        return [y[len(so):] if y.startswith(so) else y for y in loi] + _dong_con_dua(x, loi, cu)
     nhac: List[str] = []
     ve_noi_cu = tt_moi in TRONG_TAY_TAP_CHI and tt_cu not in TRONG_TAY_TAP_CHI and loai in (
         "sua_so", "khieu_nai", "quyet_dinh")
@@ -1067,11 +1071,7 @@ def _ghi(study: str, out: Path, x: Mapping[str, Any], nay: dt.date, tep_da_nop: 
             if loai == "nop":
                 van = _bai_o_de_tai_khac(out, bai if chup[0] else None, nay) if da_xin else ""
                 nhac += [f"đã ghi theo lý do người báo nêu, máy vẫn thấy {van}"] if van else []
-                chua = _chua_so_duoc(out, nay)
-                if chua:
-                    nhac.append("chưa so được với bài đang ở tạp chí của đề tài " + ", ".join(chua[:3])
-                                + (f" và {len(chua) - 3} đề tài nữa" if chua[3:] else "")
-                                + ": đề tài đó không giữ bản bài máy đọc được chữ")
+                nhac += _cau_chua_so(out, nay)
             if chup[0] and not _chu_cua(bai.name, chup[2]).strip():
                 nhac.append(f"máy không đọc được chữ trong tệp {bai.suffix or 'này'}, nên chưa so được bài có trùng "
                             "với bài của đề tài khác không: người tự kiểm")
@@ -1172,6 +1172,13 @@ def _chua_so_duoc(out: Path, nay: Optional[dt.date]) -> List[str]:
             if not nop.is_file() or not _chu_cua(nop.name, nop.read_bytes()).strip():
                 ra.append(_gon(d.name))
     return ra
+
+
+def _cau_chua_so(out: Path, nay: Optional[dt.date]) -> List[str]:
+    chua = _chua_so_duoc(out, nay)
+    return ["chưa so được với bài đang ở tạp chí của đề tài " + ", ".join(chua[:3])
+            + (f" và {len(chua) - 3} đề tài nữa" if chua[3:] else "")
+            + ": đề tài đó không giữ bản bài máy đọc được chữ"] if chua else []
 
 
 def _bai_o_de_tai_khac(out: Path, bai: Optional[Path], nay: Optional[dt.date], da_xin: bool = False,
@@ -1682,7 +1689,7 @@ def _truoc_khi_nop(study: str, out: Path, su_kien: Sequence[Mapping[str, Any]], 
                             "bài cũ"] if da_go else
                            [f"«{ten}» đã mời nộp lại như bài mới: nêu mã bài cũ và thư trả lời góp ý"] if moi else []),
                          *(["nên sửa theo góp ý trước: người phản biện mới có thể là người cũ"] if nguyen else []),
-                         *chua_kiem,
+                         *chua_kiem, *_cau_chua_so(out, nay),
                          "agent không nộp thay, không tạo tài khoản, không trả phí", "chỉ nộp một nơi mỗi lần"],
             "lenh": lenh_ghi(study, "nop", tap_chi=ten)}
 

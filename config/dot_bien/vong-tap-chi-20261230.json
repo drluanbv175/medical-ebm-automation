@@ -1773,7 +1773,7 @@
    "ma": "VTC-236",
    "chot": "[vòng tạp chí] chỉ lối khi tên sai từ lúc nộp",
    "tep": "tools/vong_tap_chi.py",
-   "cu": "if x.get(\"o\") == \"tap_chi\" and any(\"không ghi lẫn\" in y for y in loi):",
+   "cu": "if dich in hong and x.get(\"o\") == \"tap_chi\" and any(\"không ghi lẫn\" in y for y in loi):",
    "moi": "if False:",
    "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
   },
@@ -1789,8 +1789,8 @@
    "ma": "VTC-238",
    "chot": "[vòng tạp chí] nói chưa so với đề tài kia",
    "tep": "tools/vong_tap_chi.py",
-   "cu": "                if chua:\n",
-   "moi": "                if False:\n",
+   "cu": "                nhac += _cau_chua_so(out, nay)\n",
+   "moi": "                pass\n",
    "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
   },
   {
@@ -1807,6 +1807,38 @@
    "tep": "tools/vong_tap_chi.py",
    "cu": "nay) if da_xin else \"\"",
    "moi": "nay) if False else \"\"",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-241",
+   "chot": "[vòng tạp chí] lỗi của dòng đang ghi không phải là dòng sau",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "for y in loi) if m} & con",
+   "moi": "for y in loi) if m}",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-242",
+   "chot": "[vòng tạp chí] huỷ từ dòng cuối lên",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "if i >= dau), reverse=True)",
+   "moi": "if i >= dau))",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-243",
+   "chot": "[vòng tạp chí] kể đủ mọi dòng từ dòng hỏng",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "(i for i in con if i >= dau)",
+   "moi": "(i for i in con if i == dau)",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-244",
+   "chot": "[vòng tạp chí] nói chưa so ngay ở khâu nộp",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "*chua_kiem, *_cau_chua_so(out, nay),",
+   "moi": "*chua_kiem,",
    "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
   }
  ]

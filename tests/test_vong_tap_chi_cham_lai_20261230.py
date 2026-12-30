@@ -737,12 +737,24 @@ def test_de_tai_kia_nop_tep_khong_doc_duoc_thi_noi_chua_so(out: Path, tmp_path: 
     assert VT.ghi(MA, out, NOP, NAY, tep_da_nop=t) == []
     kia = _de_tai_kia(out)
     assert VT.ghi("DT-KIA", kia, B_OPEN, NAY) == []
+    assert f"của đề tài {MA}" in " ".join(VT._cau_chua_so(kia, NAY))
     ghi_chu = VT._doc_ca(kia, "DT-KIA")["su_kien"][-1]["ghi_chu_may"]
     assert f"chưa so được với bài đang ở tạp chí của đề tài {MA}" in ghi_chu
     ba = _de_tai_kia(out, "DT-BA")  # bài kia đã bị từ chối thì không còn gì phải so
     assert VT.ghi(MA, out, TU_CHOI, NAY) == [] and VT.ghi("DT-KIA", kia, {**TU_CHOI, "ngay": "2027-05-27"}, NAY) == []
     assert VT.ghi("DT-BA", ba, {**B_OPEN, "ngay": "2027-05-28"}, NAY) == []
     assert "chưa so được" not in str(VT._doc_ca(ba, "DT-BA")["su_kien"][-1].get("ghi_chu_may"))
+
+
+def test_khau_bon_noi_chua_so_truoc_khi_bac_si_bam_nop(out: Path, monkeypatch) -> None:
+    """Đề tài kia không giữ tệp bài nào: phải nói ở khâu nộp, không đợi tới lúc ghi."""
+    kia = _de_tai_kia(out)
+    (kia / "G7_A8_MANUSCRIPT_EN_DT-KIA.md").unlink()
+    assert VT.ghi("DT-KIA", kia, B_OPEN, NAY) == []
+    _san_sang(out, monkeypatch)
+    monkeypatch.setattr(VT.LT, "do_ban_en", lambda *_: {"dat": True, "loi": [], "ly_do": ""})
+    r = khau(out, **MO)
+    assert r["khau"] == 4 and "chưa so được với bài đang ở tạp chí của đề tài DT-KIA" in " ".join(r["chi_tiet"])
 
 
 def test_neu_ly_do_san_thi_van_ghi_lai_loi_nhac_giong(out: Path) -> None:
@@ -766,12 +778,32 @@ def test_sua_nhan_thanh_sua_nho_thi_loi_may_dan_duoc_toi_noi(out: Path) -> None:
     assert VT.doc_so(out, MA, NAY)[1] == "sua"
 
 
+@pytest.mark.parametrize("sai", [{"ngay": ""}, {"ngay": "25/5/2027"}, {"ngay": "2099-01-01"}, {"ly_do_chu": ""},
+                                 {"nguoi": ""}, {"nguoi": "Claude"}, {"o": "ly_doo"}, {"gia_tri": ""}])
+def test_sua_so_go_thieu_mot_o_thi_khong_bao_huy_dong_nao(out: Path, sai: dict) -> None:
+    """Chấm 30/12/2026: quên --ngay mà máy bảo huỷ #3, dòng không có trong sổ."""
+    chay(out, NOP, TU_CHOI)
+    loi = VT.ghi(MA, out, {**SUA_SO, "so_thu_tu": 2, "o": "ly_do", "gia_tri": "ngoai_pham_vi", **sai}, NAY)
+    assert loi and "huỷ #" not in " ".join(loi)
+
+
+def test_huy_du_moi_dong_sau_thi_ghi_lai_duoc(out: Path) -> None:
+    """Hai dòng sau: chỉ huỷ dòng hỏng đầu tiên thì không ghi lại được vì ngày trước sự kiện liền trước."""
+    lai, nhan = {"loai": "nop_lai", "ngay": "2027-04-01", **GOC.BC}, NHAN
+    chay(out, NOP, SUA, lai, nhan, {**SUA_SO, "so_thu_tu": 2, "o": "ly_do", "gia_tri": "thong_ke"})
+    sua = {**SUA_SO, "so_thu_tu": 2, "o": "ket_qua", "gia_tri": "tu_choi"}
+    loi = " ".join(VT.ghi(MA, out, sua, NAY))
+    assert "huỷ #4, #3 trước" in loi and "#5" not in loi
+    chay(out, *({**SUA_SO, "so_thu_tu": i, "o": "huy"} for i in (4, 3)), sua)
+    assert VT.doc_so(out, MA, NAY)[1] == "het"
+
+
 def test_sua_dong_co_dong_sau_dua_vao_thi_chi_thu_tu(out: Path) -> None:
     """Ghi nhầm tên tạp chí từ lúc nộp: huỷ dòng thư, sửa tên, ghi lại thư."""
     chay(out, {**NOP, "tap_chi": "BMJ Open"}, {**TU_CHOI, "tap_chi": "BMJ Open"})
     ten = {**SUA_SO, "o": "tap_chi", "gia_tri": "Global Heart"}
     loi = " ".join(VT.ghi(MA, out, {**ten, "so_thu_tu": 1}, NAY))
-    assert "huỷ #2 trước (sua_so --o huy), sửa #1, rồi ghi lại" in loi
+    assert "huỷ #2 trước, lần lượt từng dòng (sua_so --o huy), sửa #1, rồi ghi lại" in loi
     assert "huỷ #2, sửa tên ở dòng nộp, rồi ghi lại #2" in " ".join(VT.ghi(MA, out, {**ten, "so_thu_tu": 2}, NAY))
     chay(out, {**SUA_SO, "so_thu_tu": 2, "o": "huy"}, {**ten, "so_thu_tu": 1}, {**TU_CHOI, "tap_chi": "Global Heart"})
     assert VT.doc_so(out, MA, NAY)[1] == "het"
