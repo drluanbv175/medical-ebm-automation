@@ -127,7 +127,8 @@ Chuẩn báo cáo cho hướng 1: STROBE và RECORD. Nghiên cứu về thuốc 
 - Bản sửa theo phản biện cũng phải khoá lại các cổng đã mở trước khi nộp lại.
 - Đích phải là một trong các tạp chí đã chọn và có khai Q1, Q2 hoặc không nhắm; ngoài danh sách, hoặc đã bị loại khi lập danh mục, thì máy dừng ở khâu chọn đích.
 - Đang khiếu nại thì chưa nộp nơi khác. Thư từ chối mời nộp lại thì tạp chí đó vẫn dùng được, tính là lần nộp mới.
-- Mỗi đề tài chỉ ghi sổ ở một máy. Sổ bị mất, hỏng, hay bị thay bằng bản cũ dù chỉ thiếu một thư thì máy nói ra, chặn nộp nơi khác, và lấy lại đúng từng dòng từ bản sao cạnh sổ (`--khoi-phuc-so`). Mất cả hai thì mới phải ghi lại theo thư của tạp chí. Bản sao nằm cùng thư mục, nên mất cả thư mục thì chỉ còn lịch sử phiên bản của OneDrive.
+- Mỗi đề tài chỉ ghi sổ ở một máy. Sổ bị mất, hỏng, hay bị thay bằng bản cũ dù chỉ thiếu một thư thì máy nói ra, chặn nộp nơi khác, và lấy lại đúng từng dòng từ bản sao cạnh sổ (`--khoi-phuc-so`). Mất cả hai thì mới phải ghi lại theo thư của tạp chí. Bản sao nằm cùng thư mục: mất cả thư mục thì chỉ còn lịch sử phiên bản của OneDrive; cả thư mục bị trả về bản cũ thì máy KHÔNG biết được, nên khôi phục cả thư mục xong phải đối chiếu dòng cuối của sổ với thư mới nhất.
+- Rút bài chỉ tính khi đã gửi thư. Đúng tệp bài đang ở một tạp chí theo mã đề tài khác thì máy không cho ghi nộp; bài đã sửa vài chữ thì máy không nhận ra.
 - Bài đã đăng mà phát hiện lỗi thì báo tạp chí ngay; đính chính hay rút là do tạp chí quyết.
 - Bản dịch theo lối xuất bản lần hai theo dõi bằng một mã đề tài riêng; hai sổ không tự nối nhau, ghi mã của nhau ở phần bằng chứng.
 - Giới hạn còn lại: hai máy cùng ghi qua OneDrive thì khoá của máy này không chặn được máy kia.

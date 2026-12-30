@@ -992,6 +992,70 @@
    "cu": "    if loai == \"nop\" and _ban_sao_so(out, study):",
    "moi": "    if False:",
    "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-139",
+   "chot": "[vòng tạp chí] lời nói miệng không phải là đã rút bài",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "_rut_mieng(_chu(x.get(\"bang_chung\"))):",
+   "moi": "False:",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-140",
+   "chot": "[vòng tạp chí] một bài theo hai mã đề tài không nộp hai nơi",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "            if trung_bai:\n",
+   "moi": "            if False:\n",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-141",
+   "chot": "[vòng tạp chí] tệp khoá là liên kết thì không mở",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "    if (Path(out) / \".VONG_TAP_CHI.khoa\").is_symlink():\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-142",
+   "chot": "[vòng tạp chí] thể lệ trong nước quá 90 ngày thì người xem lại",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "        if luc is None or not 0 <= (nay - luc).days <= LT.HAN_NGAY:\n",
+   "moi": "        if luc is None:\n",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-143",
+   "chot": "[vòng tạp chí] ngày không lùi so với dòng ngay trước",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "            moc = LT.ngay(x.get(\"ngay\")) or moc\n",
+   "moi": "            moc = moc or LT.ngay(x.get(\"ngay\"))\n",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-144",
+   "chot": "[vòng tạp chí] gỡ ở một nơi không xoá nơi kia",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "                con_dang.pop(goc(x.get(\"tap_chi\")), None)\n",
+   "moi": "                con_dang.clear()\n",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-145",
+   "chot": "[vòng tạp chí] rút khiếu nại không phải là rút bài",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "\"het\" if truoc == \"khieu_nai\" else \"da_rut\"",
+   "moi": "\"da_rut\"",
+   "test": "tests/test_vong_tap_chi_20261230.py"
+  },
+  {
+   "ma": "VTC-146",
+   "chot": "[vòng tạp chí] đẩy xuống đĩa trước khi đổi tên",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "os.fsync(f.fileno())",
+   "moi": "pass",
+   "test": "tests/test_vong_tap_chi_20261230.py"
   }
  ]
 }
