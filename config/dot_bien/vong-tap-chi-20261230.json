@@ -37,8 +37,8 @@
    "ma": "VTC-05",
    "chot": "[vòng tạp chí] tên agent không đứng tên người báo",
    "tep": "tools/vong_tap_chi.py",
-   "cu": "or \"-\".join(chu) in _ten_agent(LT.BASE):",
-   "moi": "or False:",
+   "cu": " or \"-\".join(chu) in _ten_agent(LT.BASE) or",
+   "moi": " or",
    "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
   },
   {
@@ -47,7 +47,7 @@
    "tep": "tools/vong_tap_chi.py",
    "cu": "unicodedata.normalize(\"NFKC\", _chu(ten)).strip()",
    "moi": "_chu(ten).strip()",
-   "test": "tests/test_vong_tap_chi_20261230.py"
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
   },
   {
    "ma": "VTC-07",
@@ -711,7 +711,7 @@
    "tep": "tools/vong_tap_chi.py",
    "cu": "{0,3}\\s*$\"",
    "moi": "{0,99}\\s*$\"",
-   "test": "tests/test_vong_tap_chi_20261230.py"
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
   },
   {
    "ma": "VTC-93",
@@ -831,7 +831,7 @@
    "tep": "tools/vong_tap_chi.py",
    "cu": "    if _so_ban(out, study, d):\n        return\n",
    "moi": "    if False:\n        return\n",
-   "test": "tests/test_vong_tap_chi_20261230.py"
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
   },
   {
    "ma": "VTC-115",
@@ -927,7 +927,7 @@
    "tep": "tools/vong_tap_chi.py",
    "cu": "    return d if all(isinstance(x, dict) for x in ds) else None",
    "moi": "    return d",
-   "test": "tests/test_vong_tap_chi_20261230.py"
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
   },
   {
    "ma": "VTC-131",
@@ -983,7 +983,7 @@
    "tep": "tools/vong_tap_chi.py",
    "cu": "        if k < n and not _so_ban(out, study, d) else []",
    "moi": "        if k < n else []",
-   "test": "tests/test_vong_tap_chi_20261230.py"
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
   },
   {
    "ma": "VTC-138",
@@ -1037,40 +1037,40 @@
    "ma": "VTC-144",
    "chot": "[vòng tạp chí] sổ mã kia mất thì đòi lấy lại trước",
    "tep": "tools/vong_tap_chi.py",
-   "cu": "        if tt == \"hong\" and any(",
-   "moi": "        if False and any(",
+   "cu": "        if tt == \"hong\":\n            return (f\"đề tài {ten}",
+   "moi": "        if False:\n            return (f\"đề tài {ten}",
    "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
   },
   {
    "ma": "VTC-145",
    "chot": "[vòng tạp chí] bản chép của chính đề tài không chặn nó",
    "tep": "tools/vong_tap_chi.py",
-   "cu": " or _de_tai_thu(d) or tep_so(d, out.name).exists():",
-   "moi": " or _de_tai_thu(d):",
+   "cu": "(ma == out.name or (goc / ma).is_dir()):",
+   "moi": "(goc / \"x\" / ma).is_dir():",
    "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
   },
   {
    "ma": "VTC-146",
    "chot": "[vòng tạp chí] đề tài thử không chặn đề tài thật",
    "tep": "tools/vong_tap_chi.py",
-   "cu": "        if d.is_symlink() or _de_tai_thu(d) or tep_so",
-   "moi": "        if d.is_symlink() or tep_so",
+   "cu": "        if d.is_symlink() or _de_tai_thu(d) or ma != d.name and (ma == out.name or (goc / ma).is_dir()):",
+   "moi": "        if d.is_symlink() or ma != d.name and (ma == out.name or (goc / ma).is_dir()):",
    "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
   },
   {
    "ma": "VTC-147",
-   "chot": "[vòng tạp chí] liên kết tới chính đề tài không chặn nó",
+   "chot": "[vòng tạp chí] đề tài là liên kết ra ngoài thì không đọc",
    "tep": "tools/vong_tap_chi.py",
-   "cu": "        if d.is_symlink() or _de_tai_thu(d) or tep_so(d, out.name).exists():",
-   "moi": "        if _de_tai_thu(d) or tep_so(d.resolve(), \"x\").exists():",
+   "cu": "        if d.is_symlink() or _de_tai_thu(d) or ma != d.name and (ma == out.name or (goc / ma).is_dir()):",
+   "moi": "        if _de_tai_thu(d) or ma != d.name and (ma == out.name or (goc / ma).is_dir()):",
    "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
   },
   {
    "ma": "VTC-148",
    "chot": "[vòng tạp chí] huỷ dòng rút khi bài đã ở nơi khác",
    "tep": "tools/vong_tap_chi.py",
-   "cu": "    if loai == \"sua_so\" and tt_moi in TRONG_TAY_TAP_CHI and tt_cu not in TRONG_TAY_TAP_CHI:\n",
-   "moi": "    if False:\n",
+   "cu": "    if ve_noi_cu or loai == \"sua_so\" and x.get(\"o\") == \"ban_chup\":\n",
+   "moi": "    if loai == \"sua_so\" and x.get(\"o\") == \"ban_chup\":\n",
    "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
   },
   {
@@ -1119,7 +1119,7 @@
    "tep": "tools/vong_tap_chi.py",
    "cu": "        if TL.qua_han(ten, nay):\n",
    "moi": "        if False:\n",
-   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+   "test": "tests/test_vong_tap_chi_20261230.py"
   },
   {
    "ma": "VTC-155",
@@ -1271,6 +1271,86 @@
    "tep": "tools/vong_tap_chi.py",
    "cu": "\\bthư(?! ký)|mail",
    "moi": "\\bthư|mail",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-174",
+   "chot": "[vòng tạp chí] bản chép để dành không chặn đề tài khác",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "(ma == out.name or (goc / ma).is_dir()):",
+   "moi": "ma == out.name:",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-175",
+   "chot": "[vòng tạp chí] thư mục đổi tên vẫn được soát",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "    return next((ma for ma in khac if _doc_so_tai(tep_so(d, ma), ma)), d.name)\n",
+   "moi": "    return d.name\n",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-176",
+   "chot": "[vòng tạp chí] báo trùng bài trước khi bác sĩ nộp",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "    if trung:  # nói trước",
+   "moi": "    if False:  # nói trước",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-177",
+   "chot": "[vòng tạp chí] nơi cũ của mã kia còn đăng thì phải xin phép",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "        if sk and sk[-1][\"_con_dang\"] and not da_xin:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-178",
+   "chot": "[vòng tạp chí] đã nhận đăng là đang nằm ở tạp chí",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "TRONG_TAY_TAP_CHI = (\"cho\", \"sua\", \"nhan\", ",
+   "moi": "TRONG_TAY_TAP_CHI = (\"cho\", \"sua\", ",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-179",
+   "chot": "[vòng tạp chí] đang khiếu nại là đang nằm ở tạp chí",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "\"ky_thuat\", \"khieu_nai\", \"dang_trai_y\")\n#",
+   "moi": "\"ky_thuat\", \"dang_trai_y\")\n#",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-180",
+   "chot": "[vòng tạp chí] vẫn bị đăng là đang nằm ở tạp chí",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "\"khieu_nai\", \"dang_trai_y\")\n#",
+   "moi": "\"khieu_nai\")\n#",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-181",
+   "chot": "[vòng tạp chí] đang chờ thì chưa có gì để nộp lại",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "    \"nop_lai\": ((\"bang_chung\",), (\"sua\", \"ky_thuat\")),",
+   "moi": "    \"nop_lai\": ((\"bang_chung\",), (\"sua\", \"ky_thuat\", \"cho\")),",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-182",
+   "chot": "[vòng tạp chí] sổ cũ không còn bản sao thì không báo đã khôi phục",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "                if d is None or _mat_so(out, study, d):\n                    return [\"máy",
+   "moi": "                if d is None:\n                    return [\"máy",
+   "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
+  },
+  {
+   "ma": "VTC-183",
+   "chot": "[vòng tạp chí] bài về lại nơi cũ thì báo người biết",
+   "tep": "tools/vong_tap_chi.py",
+   "cu": "            nhac.append(trung_bai)\n",
+   "moi": "            pass\n",
    "test": "tests/test_vong_tap_chi_cham_lai_20261230.py"
   }
  ]

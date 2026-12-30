@@ -1938,7 +1938,8 @@ def test_xac_nhan_chi_co_gia_tri_voi_dung_noi_dung_da_xem(out: Path) -> None:
 
 
 def test_sai_duong_tep_da_nop_thi_khong_lang_le_dung_tep_khac(out: Path) -> None:
-    assert VT.ghi(MA, out, NOP, NAY, tep_da_nop=out / "khong_co.docx") == ["không có tệp khong_co.docx"]
+    assert VT.ghi(MA, out, NOP, NAY, tep_da_nop=out / "khong_co.docx") == [
+        "không có tệp khong_co.docx: soát lại đường dẫn sau --tep-da-nop"]
     assert not VT.tep_so(out, MA).exists()
     chay(out, NOP)
     assert "chỉ dùng khi ghi nop" in VT.ghi(MA, out, TU_CHOI, NAY, tep_da_nop=out / "x")[0]
