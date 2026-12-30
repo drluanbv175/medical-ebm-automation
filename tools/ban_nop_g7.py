@@ -506,7 +506,7 @@ _THUAT_NGU = (
 #: chốt, đứng cạnh RR làm người đọc nhầm (RR thô đã có ở bảng riêng)
 _OR_THO = re.compile(r"^Ước lượng thô(?:[^:(]*)\([^)]*\): OR = ")
 #: hàng đầu của bảng RR hoặc PR: phân tích này lấy tỷ số nguy cơ (tỷ số tỷ lệ hiện mắc) làm thước đo
-_BANG_RR = re.compile(r"^\|[^|]*\| (?:RR|PR) hiệu chỉnh \|")
+_BANG_RR = re.compile(r"^\|[^|]*\|(?: (?:RR|PR) thô [^|]*\|)? (?:RR|PR) hiệu chỉnh \|")
 _MD_THO = re.compile(r"^(Hiệu số trung bình thô([^:]*): MD = -?[\d.]+(?:,\d+)?(?: \((?:95% CI|KTC 95%) [^()]*\))?)\s*$")
 _PHEP_KIEM = re.compile(r"^Ước lượng của phép kiểm \([^:]*ngược chiều MD thô ở trên\): (.*?)\s*$", re.I)
 _MD_KTC = re.compile(r"^MD\s*=\s*(-?[\d.]+(?:,\d+)?) \((?:95% ?CI|KTC 95%) (-?[\d.]+(?:,\d+)?)\s*(?:–|đến)\s*"
