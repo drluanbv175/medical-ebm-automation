@@ -1,0 +1,20 @@
+{
+ "ma": "TD-20261231-v3-60",
+ "phien_ban": 3,
+ "luc": "2026-12-31T06:22:52Z",
+ "ly_do": "Nâng pyarrow 24.0.0 lên 26.0.1 (Dependabot) để đóng cảnh báo bảo mật 177 mức nghiêm trọng, CVE-2026-111497: ghi ngoài vùng đệm trong bộ giải nén Brotli, vá từ 26.0.1. Mã kho không gọi pyarrow trực tiếp; nó vào theo streamlit 1.66.1, bản này nhận pyarrow từ 10.0.1 tới dưới 27, trừ 25.0.0.",
+ "tep": [
+  "requirements.lock.txt"
+ ],
+ "can_cu": [
+  {
+   "loai": "pr",
+   "gia_tri": "824"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
