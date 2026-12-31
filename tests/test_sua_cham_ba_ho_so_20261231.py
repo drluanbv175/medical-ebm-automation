@@ -16,7 +16,7 @@ import pandas as pd
 import pytest
 
 GOC = Path(__file__).resolve().parents[1]
-for _p in (str(GOC / "tools"), str(GOC)):
+for _p in (str(GOC / "tests"), str(GOC / "tools"), str(GOC)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
