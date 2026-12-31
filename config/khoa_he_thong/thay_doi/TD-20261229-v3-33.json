@@ -1,0 +1,22 @@
+{
+ "ma": "TD-20261229-v3-33",
+ "phien_ban": 3,
+ "luc": "2026-12-29T11:33:00Z",
+ "ly_do": "Sửa sổ cùng lúc sửa chốt: ba đột biến ma trận mảnh (DB-MANH-TG-SO-MANH-WORKFLOW, DB-6-MANH-MA-TRAN, DB-7-MANH-MA-TRAN) khớp lại dòng tám mảnh; mục bảy mảnh nay đột biến về bảy mảnh",
+ "tep": [
+  "config/dot_bien/can-manh-thoi-gian-20261210.json",
+  "config/dot_bien/dot-bien-6-manh-20261211.json",
+  "config/dot_bien/dot-bien-7-manh-20261221.json"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "d2204825b149a76b0fdb4ab9b1d6701d35f6d03b"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "agent",
+  "ma": "dieu-phoi-nghien-cuu"
+ }
+}

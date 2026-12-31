@@ -1,0 +1,32 @@
+{
+ "ma": "TD-20261229-v3-32",
+ "phien_ban": 3,
+ "luc": "2026-12-29T11:22:10Z",
+ "ly_do": "Tỷ số chênh theo ngưỡng (rà thống kê C1a 29/12/2026): quá 5% lần lặp bootstrap hỏng chỉ bỏ khoảng tin cậy, giữ ước lượng điểm và Wald như câu SAP; bản R cùng luật; test + hai đột biến; câu mẫu che phần còn lại viết lại cho khỏi trùng hồ sơ đề tài thật; mảnh đột biến thứ tám vì mảnh nặng nhất vượt 60% trần",
+ "tep": [
+  "tools/mo_hinh_po_tung_phan.py",
+  "tools/run_g7_auto.py",
+  "tools/cau_noi_r.py",
+  "tests/test_or_tung_nguong_20261226.py",
+  "tests/test_che_phan_con_lai_20261226.py",
+  "config/dot_bien/ppo-ktc-lap-hong-20261229.json",
+  "config/dot_bien_thoi_gian.json",
+  ".github/workflows/dot-bien-dinh-ky.yml",
+  "docs/CHAY-SAP-G6.md"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "9b0bd729bc7d5158c2f6d14a2c495ca90f2313fd"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "55002fa1086286e05a8eb56d7f5e549dbb4c0d36"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "agent",
+  "ma": "dieu-phoi-nghien-cuu"
+ }
+}
