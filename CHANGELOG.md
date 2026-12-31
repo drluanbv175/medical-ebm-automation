@@ -5,6 +5,17 @@ Theo khuôn [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/). Mục mớ
 ## [Chưa phát hành]
 
 ### Sửa
+- 31/12/2026 — **Sửa theo người chấm đọc ba bộ hồ sơ giả lập và 19 kịch bản diễn tập trượt** (bác sĩ: «Hoàn thiện luôn
+  giúp tôi»). Không đổi luật cổng nào, không đổi hồ sơ BTM và C1a.
+  - Kế hoạch phân tích hứa đường cong bậc ba khi dạng tuyến tính không đạt: bộ máy nay chạy thật và bài nêu kết quả;
+    chưa chạy được thì khai là khác kế hoạch. Ngày ký kế hoạch phân tích in theo giờ Việt Nam.
+  - Hồ sơ đạo đức: đơn xin miễn phiếu đồng ý chỉ có khi đề tài xin miễn hoặc không gặp người tham gia; bảng rủi ro
+    riêng cho đề tài chỉ dùng hồ sơ có sẵn; phiếu tiếng Anh không còn câu tiếng Việt; bỏ chữ điều khiển của phần mềm.
+    Hai khoá mới, không bắt buộc: `gate_params.G2.ho_tro_nguoi_tham_gia`, `gate_params.G2.du_lieu_khi_rut_lui`.
+  - Đề cương nộp: tiến độ viết bằng mũi tên không còn bị thay bằng dấu chấm; bảng nguồn ghi cả số bài đã sàng.
+  - Test: `tests/test_sua_dien_tap_20261231.py`, `tests/test_sua_cham_ba_ho_so_20261231.py`; sổ đột biến
+    `config/dot_bien/sua-dien-tap-20261231.json`, `config/dot_bien/sua-cham-ba-ho-so-20261231.json`. Gỡ bỏ: hoàn tác
+    các commit từ `498f4edc` tới mục TD v3-58.
 - 29/12/2026 — **Ba chỗ hở ở G1 và G3** (bác sĩ: «Sửa ba chỗ hở trước»). Hồ sơ lệch từng qua cổng nay CHỜ NGƯỜI RÀ
   (REVIEW), không chặn cứng; không thêm mã tiêu chí mới.
   - G3-HUMAN-04: loại kết cục chính phải hợp thước đo của cỡ mẫu (điểm số tính bằng RR, OR…; có/không tính bằng MD).
