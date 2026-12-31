@@ -2399,6 +2399,8 @@
   "tests/test_study_readiness_chu_ky_cu_20261221.py::test_ban_ghi_moi_nhat_la_thu_hoi_hoac_bat_thuong_thi_khong_bao_chu_ky_cu": 11.5,
   "tests/test_study_readiness_chu_ky_cu_20261221.py::test_chu_ky_gan_ban_da_thay_hien_dong_ho_cat_khong_phai_chua_ai_ky": 12.9,
   "tests/test_study_readiness_chu_ky_cu_20261221.py::test_tep_sao_luu_mang_byte_ky_khong_tinh_la_da_ky_va_duoc_neu_ten": 12.0,
+  "tests/test_sua_cham_ba_ho_so_20261231.py": 6.8,
+  "tests/test_sua_dien_tap_20261231.py": 3.4,
   "tests/test_tach_bien_ton_hai_20261205.py": 1.4,
   "tests/test_tach_doi_bien_nhan_20261216.py": 1.0,
   "tests/test_tach_trong_cum_g6_20261223.py::test_ban_thao_noi_ro_phan_trong_cum": 1.5,
