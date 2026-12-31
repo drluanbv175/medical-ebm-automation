@@ -200,6 +200,38 @@
    "cu": "if loai and khong_loc == [k] else \"\"",
    "moi": "if loai else \"\"",
    "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-26",
+   "chot": "[đề cương] tiến độ viết bằng mũi tên nêu tháng/năm được giữ",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "return bool(re.search(r\"(?<!\\d)(?:0?[1-9]|1[0-2])/20\\d{2}(?!\\d)\", s)) or \\",
+   "moi": "return False or \\",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-27",
+   "chot": "[đề cương] tiến độ nêu từ hai chặng của đề tài được giữ",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "for m in _CHANG_DE_TAI) >= 2",
+   "moi": "for m in _CHANG_DE_TAI) >= 9",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-28",
+   "chot": "[đề cương] sơ đồ của một người tham gia không thành tiến độ",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "or (\"→\" in chuoi and not _la_tien_do_de_tai(s)):",
+   "moi": ":",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-29",
+   "chot": "[đề cương] bảng tiến độ không mang mũi tên vào tên giai đoạn",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "re.findall(r\"([^;:→]+?)",
+   "moi": "re.findall(r\"([^;:]+?)",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
   }
  ]
 }

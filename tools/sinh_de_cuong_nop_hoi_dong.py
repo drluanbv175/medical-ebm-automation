@@ -3666,12 +3666,26 @@ def ap_dung_mo_hinh(n: "Nguon") -> List[str]:
             + _dong_khai(n, "Bước nghiên cứu tiếp theo", _khai(n, "model_next_steps"), True))
 
 
+# Chặng của cả đề tài; lịch của MỘT người tham gia (sàng lọc → ngẫu nhiên hoá → can thiệp → đo) không có các chặng này.
+_CHANG_DE_TAI = (r"hội đồng|phê duyệt|đạo đức", r"thu thập|trích (?:hồ sơ|số liệu|dữ liệu)",
+                 r"kh(?:oá|óa) (?:dữ liệu|số liệu|sổ)", r"phân tích", r"bản thảo|viết bài", r"nghiệm thu|công bố|nộp ")
+
+
+def _la_tien_do_de_tai(s: str) -> bool:
+    """Chuỗi mũi tên có phải tiến độ của đề tài không: nêu tháng/năm dương lịch, hoặc từ hai chặng của đề tài trở lên
+    (31/12/2026: tiến độ BTM và C1a viết bằng mũi tên, luật «có → là sơ đồ» thay cả đoạn bằng dấu chấm)."""
+    return bool(re.search(r"(?<!\d)(?:0?[1-9]|1[0-2])/20\d{2}(?!\d)", s)) or \
+        sum(bool(re.search(m, s, re.IGNORECASE)) for m in _CHANG_DE_TAI) >= 2
+
+
 def _tien_do(chuoi: str) -> List[str]:
     s = lam_sach(chuoi)
-    phan = re.findall(r"([^;:]+?)\s+(\d+)\s*tháng", s.split(":", 1)[-1])
+    # sơ đồ các bước của một người tham gia không phải tiến độ ⇒ để trống cho chủ nhiệm lập lịch
+    if not re.search(r"[0-9]", s) or ("→" in chuoi and not _la_tien_do_de_tai(s)):
+        return [f"- Tiến độ: {CHAM}"]
+    phan = re.findall(r"([^;:→]+?)\s+(\d+)\s*tháng", s.split(":", 1)[-1])
     if len(phan) < 2:
-        # sơ đồ các bước («Sàng lọc → ngẫu nhiên hoá → …») không phải tiến độ ⇒ để trống cho chủ nhiệm lập lịch
-        return [f"- Tiến độ: {_cau(s) if re.search(r'[0-9]', s) and '→' not in chuoi else CHAM}"]
+        return [f"- Tiến độ: {_cau(s)}"]
     dong = ["| Giai đoạn | Thời gian | Tháng thực hiện |", "|---|---|---|"]
     bat_dau = 1
     for ten, so in phan:

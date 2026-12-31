@@ -357,3 +357,25 @@ def test_nguon_bo_sung_khac_khong_nhan_so_bai_loai_cua_nhanh_khong_loc(tmp_path)
     _, _, bai = _tong_hop_g0(tmp_path / "a")
     _, bang, _ = _tong_hop_g0(tmp_path / "b", nguon_bo_sung=bai(3, 8, "gian_tiep", cach_tim="Europe PMC: (a) AND (b)"))
     assert "5 bài được giữ lại" in bang and "sàng lọc thêm" not in bang
+
+
+# ───────────────────────── tiến độ viết bằng mũi tên của đề tài thật không bị thay bằng dấu chấm
+@pytest.mark.parametrize("chuoi", [
+    "T0 = ngày Hội đồng đồng ý. Các bước: chọn địa điểm (03/2031) → tập huấn (đến 20/06/2031) → viết bài (09/2031)",
+    "Mốc T0 = ngày khởi động: phê duyệt đạo đức (T0) → thu thập đợt chính n = 64 → khoá dữ liệu → phân tích"])
+def test_tien_do_viet_bang_mui_ten_duoc_giu(chuoi):
+    assert SDC._tien_do(chuoi) == [f"- Tiến độ: {SDC._cau(SDC.lam_sach(chuoi))}"]
+
+
+@pytest.mark.parametrize("chuoi", [
+    "Sàng lọc → ngẫu nhiên hoá → can thiệp 6 tháng → theo dõi 12 tháng", "T0 (ban đầu) → T1 (tuần 12) → phân tích ITT",
+    "Chuẩn bị, thu thập rồi phân tích"])
+def test_so_do_mot_nguoi_tham_gia_va_loi_khong_co_so_thi_de_trong(chuoi):
+    assert SDC._tien_do(chuoi) == [f"- Tiến độ: {SDC.CHAM}"]
+
+
+def test_tien_do_mui_ten_co_so_thang_van_len_bang():
+    bang = SDC._tien_do("Chuẩn bị và đạo đức 3 tháng → thu thập 6 tháng → phân tích 2 tháng")
+    assert [d.split("|")[1:4] for d in bang[2:]] == [
+        [" Chuẩn bị và đạo đức ", " 3 tháng ", " 1–3 "], [" Thu thập ", " 6 tháng ", " 4–9 "],
+        [" Phân tích ", " 2 tháng ", " 10–11 "]]
