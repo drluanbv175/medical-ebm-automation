@@ -2501,6 +2501,7 @@ def tom_tat_g7(hd: Optional[Dict[str, Any]]) -> Dict[str, Any]:
         ra["do_nhay"] = "; ".join(_ha_chu_dau(x) for x in nhay)
     for khoa, so, ten in (("phan_mem", 10, "Phần mềm"), ("du_lieu_thieu", 6, "Chiến lược"),
                           ("bao_hoa", 6, "Tiêu chí bão hòa"), ("gia_dinh_mo_hinh", 5, "Giả định"),
+                          ("phi_tuyen", 5, "Khi giả định tuyến tính không đạt"),
                           ("giua_ky", 13, "Có phân tích giữa kỳ"), ("danh_gia_ton_hai", 15, "Cách đánh giá"),
                           ("phan_tich_ton_hai", 15, "Cách phân tích tổn hại"),
                           ("tuan_thu", 15, "Chiến lược cải thiện và theo dõi tuân thủ"),

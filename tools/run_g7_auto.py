@@ -50,7 +50,7 @@ import sys
 # Windows: stdout mặc định cp1252 giết print() tiếng Việt — ép UTF-8 (chốt BH55/R4)
 import sys as _sys_r4
 import unicodedata
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Any, Callable, Iterable, Optional
@@ -7366,7 +7366,16 @@ _HUA_TUYEN_TINH = re.compile(r"dạng (?:hàm )?tuyến tính|tuyến tính (?:c
 _HUA_PHAN_TAN = re.compile(r"quá phân tán|phân tán quá|overdispersion|Pearson\s*(?:χ²|chi)", re.IGNORECASE)
 
 
-def _ve_tuyen_tinh_phan_tan_g7(tt: dict, chinh: Optional[str], hua: str, da_co: bool = False) -> list[str]:
+#: SAP §5 định trước phân tích độ nhạy bằng đường cong bậc ba khi dạng tuyến tính không đạt (khuôn G4 từ 30/12/2026)
+_HUA_DUONG_CONG = re.compile(r"đường cong bậc ba|restricted cubic|\bspline\b", re.IGNORECASE)
+
+
+def _hua_duong_cong_g7(sap: Optional[dict]) -> bool:
+    return bool(_HUA_DUONG_CONG.search(str((sap or {}).get("phi_tuyen") or "")))
+
+
+def _ve_tuyen_tinh_phan_tan_g7(tt: dict, chinh: Optional[str], hua: str, da_co: bool = False,
+                               hua_cong: bool = False) -> list[str]:
     """Vế về dạng tuyến tính của biến liên tục và độ phân tán, khi kế hoạch hứa kiểm. 30/12/2026 (người chấm độc lập): kế
     hoạch hứa ba phép (phân tán, tuyến tính của tuổi, VIF), bài chỉ báo VIF và không nói hai phép kia. G6 đo rồi thì chép;
     chưa đo thì câu khai thay đổi so với đề cương nói là chưa (`cac_lech_ke_hoach_g7`)."""
@@ -7383,7 +7392,14 @@ def _ve_tuyen_tinh_phan_tan_g7(tt: dict, chinh: Optional[str], hua: str, da_co: 
             ve.append(f"có dấu hiệu quan hệ không hoàn toàn tuyến tính ({ten})" if b.get("ket_qua") == "lech" else
                       f"chưa thấy sai dạng tuyến tính ({ten})")
         dv = tl.get("do_vung") if isinstance(tl.get("do_vung"), dict) else {}
-        if ve and any(b.get("ket_qua") == "lech" for b in tl["bien"] if isinstance(b, dict)) and _la_so(dv.get("uoc_luong")):
+        lech = bool(ve) and any(b.get("ket_qua") == "lech" for b in tl["bien"] if isinstance(b, dict))
+        dc = tl.get("duong_cong") if isinstance(tl.get("duong_cong"), dict) else {}
+        if lech and hua_cong and _la_so(dc.get("uoc_luong")):  # 31/12/2026: báo đúng phân tích SAP định trước
+            cong = ", ".join(f"`{_mot_dong(x)}`" for x in dc.get("bien_cong") or [])
+            ve[-1] += (f", và ở phân tích độ nhạy định trước đưa {cong} vào mô hình bằng đường cong bậc ba hạn chế "
+                       f"({dc.get('so_nut')} nút), ước lượng của `{_mot_dong(dc.get('bien'))}` là {_so_g6(dc['uoc_luong'])} "
+                       f"(95% CI {_ci_g6(dc.get('CI_95'))})")
+        elif lech and _la_so(dv.get("uoc_luong")):
             ve[-1] += (f", và khi thêm số hạng bình phương, ước lượng của `{_mot_dong(dv.get('bien'))}` là "
                        f"{_so_g6(dv['uoc_luong'])} (95% CI {_ci_g6(dv.get('CI_95'))})")
     if _HUA_PHAN_TAN.search(hua) and _la_so(khoi.get("phan_tan_pearson")):
@@ -7428,7 +7444,8 @@ def _dong_kiem_gia_dinh_g7(tt: dict, chinh: Optional[str], sap: Optional[dict]) 
         ten = f"hệ số phóng đại phương sai lớn nhất là {_so_g6(vif['vif'])} (`{_mot_dong(vif.get('bien'))}`)"
         ve.append(f"{ten}, dưới ngưỡng định trước" if vif["vif"] < nguong else
                   f"{ten}, từ ngưỡng định trước trở lên, nên hệ số riêng của các biến liên quan nhau cần đọc thận trọng")
-    ve += _ve_tuyen_tinh_phan_tan_g7(tt, chinh, str((sap or {}).get("gia_dinh_mo_hinh") or ""), da_co=dt is not None)
+    ve += _ve_tuyen_tinh_phan_tan_g7(tt, chinh, str((sap or {}).get("gia_dinh_mo_hinh") or ""), da_co=dt is not None,
+                                     hua_cong=_hua_duong_cong_g7(sap))
     ca_du = " trên ca đủ dữ liệu" if chinh == "mi" else ""
     return ["", f"Kiểm giả định của mô hình chính{ca_du}: {'; '.join(ve)} {NHAN_DOI_CHIEU_G6}  ", ""] if ve else []
 
@@ -8689,8 +8706,8 @@ def lap_o_da_chot_g7(van: str, out_dir: Path, study: str) -> tuple[str, list[str
     da: list[str] = []
     nguon = list(dict.fromkeys(a for a, _ in _MA_BAI.findall(ds(g1.get("evidence_summary"))) if a))
     if nguon:  # 30/12/2026: lời bối cảnh không có nguồn (STROBE 2, CONSORT 6) trong khi bằng chứng đã khai có PMID
-        cap = [(t, o, f"{v}. Bằng chứng đã công bố mà nghiên cứu dựa vào được đặt cạnh kết quả ở phần Bàn luận (PMID "
-                      f"{', '.join(nguon)})" if t == "boi_canh" and v and not _MA_BAI.search(v) else v) for t, o, v in cap]
+        cap = [(t, o, f"{v}. Các nghiên cứu đã công bố về vấn đề này (PMID {', '.join(nguon)}) được so với "
+                      "kết quả ở phần Bàn luận" if t == "boi_canh" and v and not _MA_BAI.search(v) else v) for t, o, v in cap]
     for ten, o, gia_tri in cap:
         if gia_tri and o in van:
             van = van.replace(o, gia_tri)
@@ -10309,6 +10326,9 @@ def cac_lech_ke_hoach_g7(out_dir: Path, study: str) -> list[str]:
         if isinstance(khoi, dict) and isinstance(khoi.get("tuyen_tinh"), dict) else []
     if isinstance(khoi, dict) and _HUA_TUYEN_TINH.search(str(sap.get("gia_dinh_mo_hinh") or "")) and not (da or gd):
         ra.append("chưa kiểm dạng tuyến tính của biến liên tục trong mô hình chính")
+    if any(b.get("ket_qua") == "lech" for b in da) and _hua_duong_cong_g7(sap) \
+            and not _la_so(((khoi.get("tuyen_tinh") or {}).get("duong_cong") or {}).get("uoc_luong")):
+        ra.append("dạng tuyến tính không đạt mà phân tích độ nhạy bằng đường cong bậc ba đã định trước chưa chạy được")
     return ra
 
 
@@ -15028,6 +15048,22 @@ def write_checkpoint(
 # 9. MAIN
 # ════════════════════════════════════════════════════════════════════════════
 
+#: đề tài làm ở Việt Nam: ngày trong bài là ngày theo giờ Việt Nam, không theo giờ của máy chạy
+_GIO_VIET_NAM = timezone(timedelta(hours=7))
+
+
+def _ngay_viet_nam(v: Any) -> str:
+    """Ngày (YYYY-MM-DD) theo giờ Việt Nam của một dấu thời gian; dấu không có múi giờ hoặc chỉ có ngày thì giữ nguyên.
+    31/12/2026 (người chấm độc lập): sổ phê duyệt ghi giờ quốc tế, SAP ký 06:51 ngày 31/12 in thành «ký ngày 30/12», trước
+    cả ngày soạn ghi trong chính SAP."""
+    s = str(v or "").strip()
+    try:
+        luc = datetime.fromisoformat(s.replace("Z", "+00:00"))
+    except ValueError:
+        return s[:10]
+    return (luc.astimezone(_GIO_VIET_NAM) if luc.tzinfo else luc).date().isoformat()
+
+
 def _ngay_khoa_sap(study: str, g4: dict) -> Optional[str]:
     """Ngày ký SAP (YYYY-MM-DD) cho câu «SAP đã khoá, ký ngày …» — CHỈ gọi khi G4 đã khoá THẬT.
 
@@ -15042,7 +15078,7 @@ def _ngay_khoa_sap(study: str, g4: dict) -> Optional[str]:
         except (OSError, UnicodeDecodeError, ValueError):
             ban_ghi = None
         ngay = str((ban_ghi or {}).get("timestamp_utc") or "")
-    return ngay[:10] or None
+    return _ngay_viet_nam(ngay) or None
 
 
 def main() -> None:

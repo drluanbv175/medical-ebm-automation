@@ -188,7 +188,7 @@ def _noi_dung(ma: str, design_code: str, study: str, meta: Optional[Mapping[str,
         return (f"kế hoạch quản lý dữ liệu (DMP) trong hồ sơ G2 và bộ khoá dữ liệu G5 của đề tài, lưu tại "
                 f"`exports/{study}/`")
     if ma == "32c":
-        return f"`exports/{study}/` — sổ cái phê duyệt có niêm phong và sản phẩm của từng cổng G0–G10"
+        return f"quyết định phê duyệt, sổ phê duyệt và sản phẩm từng bước của đề tài, lưu tại `exports/{study}/`"
     if ma == "32d":
         return ("[CẦN quy trình thao tác chuẩn (SOP) thống kê/quản lý dữ liệu của đơn vị, hoặc khai «không có SOP "
                 "riêng»]")

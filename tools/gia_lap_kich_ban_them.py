@@ -57,7 +57,7 @@ SAI_LECH_PI: Dict[str, List[Dict[str, str]]] = {
          "bien_phap": "Đối chiếu mã chẩn đoán với phim X-quang trong hồ sơ",
          "chieu": "Ghi mã thiếu như nhau ở hai nhóm làm nguy cơ tương đối được ước lượng thấp hơn thực tế"},
         {"sai_lech": "Sai lệch do mất theo dõi khi người bệnh chuyển nơi khám",
-         "bien_phap": "Không loại ai theo thời gian theo dõi; gán đa trị kết cục thiếu; phân tích độ nhạy loại "
+         "bien_phap": "Không loại ai theo thời gian theo dõi; phân tích độ nhạy loại "
                       "người theo dõi dưới 12 tháng",
          "chieu": ("Chiều lệch không xác định trước; nếu người mất theo dõi có nguy cơ gãy xương cao hơn, ước "
                    "lượng thấp hơn thực tế")},

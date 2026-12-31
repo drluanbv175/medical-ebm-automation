@@ -1,0 +1,205 @@
+{
+ "ghi_chu": "Sửa theo người chấm đọc ba bộ hồ sơ giả lập (31/12/2026): đường cong bậc ba đã hứa ở SAP §5, hồ sơ đạo đức và phiếu đồng ý nói đúng cách đề tài gặp người tham gia, nối dòng của đề cương nộp giữ dấu câu.",
+ "dot_bien": [
+  {
+   "ma": "SCH31-01",
+   "chot": "[G4→G6] dạng tuyến tính không đạt thì chạy đường cong bậc ba đã định trước",
+   "tep": "tools/kiem_them_g6.py",
+   "cu": "ra[\"duong_cong\"] = _duong_cong(khop, X, [k[4:] for k in vuong], nhom[0])",
+   "moi": "pass",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-02",
+   "chot": "[G6] đường cong bốn nút có đủ hai cột phi tuyến",
+   "tep": "tools/kiem_them_g6.py",
+   "cu": "enumerate(co_so_spline(z, nut).T, 1)",
+   "moi": "enumerate(co_so_spline(z, nut).T[:1], 1)",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-03",
+   "chot": "[G6] không đặt được nút thì ghi lý do",
+   "tep": "tools/kiem_them_g6.py",
+   "cu": "if min(np.diff(nut)) <= 0:",
+   "moi": "if False:",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-04",
+   "chot": "[G6] bảng giả định nói rõ khi đường cong chưa chạy được",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "elif c.get(\"ly_do\"):",
+   "moi": "elif False:",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-05",
+   "chot": "[G7] chỉ gọi là định trước khi kế hoạch có hứa",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if lech and hua_cong and _la_so(dc.get(\"uoc_luong\")):",
+   "moi": "if lech and _la_so(dc.get(\"uoc_luong\")):",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-06",
+   "chot": "[G7] kế hoạch hứa đường cong mà chưa chạy thì bài khai",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if any(b.get(\"ket_qua\") == \"lech\" for b in da) and _hua_duong_cong_g7(sap) \\",
+   "moi": "if False and _hua_duong_cong_g7(sap) \\",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-07",
+   "chot": "[G7] đã chạy đường cong thì không khai là chưa",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "and not _la_so(((khoi.get(\"tuyen_tinh\") or {}).get(\"duong_cong\") or {}).get(\"uoc_luong\")):",
+   "moi": "and True:",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-08",
+   "chot": "[G4→G7] hợp đồng SAP đọc dòng «Khi giả định tuyến tính không đạt»",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "(\"phi_tuyen\", 5, \"Khi giả định tuyến tính không đạt\"),",
+   "moi": "",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-09",
+   "chot": "[G4] khuôn SAP nêu sẵn số nút và phân vị",
+   "tep": "tools/run_g4_auto.py",
+   "cu": ", bốn nút ở phân vị 5, 35, 65 và 95)",
+   "moi": ")",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-10",
+   "chot": "[G2] đơn xin miễn chỉ in khi xin hoặc không gặp người tham gia",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "if risk[\"icf_waiver_eligible\"] and _can_don_mien_icf(meta):",
+   "moi": "if risk[\"icf_waiver_eligible\"]:",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-11",
+   "chot": "[G2] phỏng vấn, đo, khám là có gặp người tham gia",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "or _S.nguon_du_lieu(cach)[\"thu_moi\"] or _GAP_NGUOI_THAM_GIA.search(cach))",
+   "moi": "or _S.nguon_du_lieu(cach)[\"thu_moi\"])",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-12",
+   "chot": "[G2] mọi thiết kế quan sát chỉ dùng hồ sơ có bảng rủi ro riêng",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "if design_code not in (\"cross_sectional\", \"cohort\", \"case_control\", \"prediction\") or not",
+   "moi": "if design_code != \"cross_sectional\" or not",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-13",
+   "chot": "[G2] phiếu tiếng Anh dùng bản tiếng Anh của dòng rủi ro",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "r = _rui_ro_en(r) or r",
+   "moi": "pass",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-14",
+   "chot": "[G2] phiếu thử nghiệm chỉ có một quy tắc xoá dữ liệu",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "    if co_muc_6g:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-15",
+   "chot": "[G2] dữ liệu khi rút lui đã quyết thì in một câu",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "if _gtr(\"du_lieu_khi_rut_lui\") else",
+   "moi": "if False else",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-16",
+   "chot": "[G2] khoản hỗ trợ đã quyết thì in một câu",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "if _gtr(\"ho_tro_nguoi_tham_gia\"):",
+   "moi": "if False:",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-17",
+   "chot": "[G2] tài liệu nộp không mang chữ điều khiển phần mềm",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "∎ Lưu quyết định phê duyệt (số, ngày, hiệu lực, phiên bản được duyệt) vào hồ sơ đề tài",
+   "moi": "∎ Cung cấp số IRB + ngày phê duyệt để hệ thống ghi G2_STATUS: LOCKED",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-18",
+   "chot": "[đề cương nộp] nối dòng của đoạn không mất dấu phẩy",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "        doan.append(t)\n        dong_truoc = sach\n",
+   "moi": "        doan.append(sach)\n        dong_truoc = sach\n",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-19",
+   "chot": "[đề cương nộp] nối dòng của gạch đầu dòng không mất dấu chấm phẩy",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "if ra[-1].startswith(\"- ☐\") else \"- \" + lam_sach(y_tho)",
+   "moi": "if ra[-1].startswith(\"- ☐\") else \"- \" + lam_sach(ra[-1][2:] + \" \" + t)",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-20",
+   "chot": "[diễn tập] phiếu thu thập không trùng mã câu",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "or f\"H{i}\"",
+   "moi": "or f\"C{i}\"",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-21",
+   "chot": "[diễn tập] hiệu số nguy cơ lấy từ số đủ chữ số",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "dd.get(\"risk_diff\", pc.get(\"risk_diff\"))",
+   "moi": "pc.get(\"risk_diff\")",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-22",
+   "chot": "[G7] ngày ký SAP theo giờ Việt Nam, không theo giờ quốc tế",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "luc.astimezone(_GIO_VIET_NAM) if luc.tzinfo else luc",
+   "moi": "luc",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-23",
+   "chot": "[đề cương] hàng tra bổ sung ghi cả số bài đã sàng, không chỉ số giữ lại",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "{_n(so + len(loai))} bài được sàng lọc thêm, ",
+   "moi": "{_n(so)} bài được sàng lọc thêm, ",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-24",
+   "chot": "[đề cương] câu tổng nêu số bài của từng lần tìm",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "if 0 < lan_dau < len(muc) else \"\")",
+   "moi": "if False else \"\")",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-25",
+   "chot": "[đề cương] số bài loại chỉ gắn vào nhánh không lọc của chiến lược chính",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "if loai and khong_loc == [k] else \"\"",
+   "moi": "if loai else \"\"",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  }
+ ]
+}

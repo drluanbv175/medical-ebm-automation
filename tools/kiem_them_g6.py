@@ -7,7 +7,8 @@
    mô hình độ vững có số hạng bù thời gian theo dõi, DÁN NHÃN ngoài kế hoạch. Mô hình chính của SAP giữ nguyên.
 2. `tuyen_tinh` — dạng tuyến tính của biến liên tục trong mô hình log hoặc logit: thêm số hạng bình phương, Wald. SAP
    hứa phép kiểm này ở §5 mà bộ máy chưa từng chạy. Lệch thì không đổi mô hình đã khoá: báo ước lượng của biến chính
-   khi có thêm số hạng bình phương, dán nhãn ngoài kế hoạch.
+   khi có thêm số hạng bình phương, dán nhãn ngoài kế hoạch; và chạy phân tích độ nhạy bằng đường cong bậc ba hạn chế mà
+   khuôn SAP §5 định trước cho trường hợp này (31/12/2026: SAP hứa, bộ máy chưa chạy, bài vẫn khai «không có thay đổi»).
 
 Không đo được thì ghi lý do, không bao giờ coi là đạt. Cần bác sĩ kiểm chứng.
 """
@@ -179,6 +180,32 @@ def _mo_hinh_bu(df: pd.DataFrame, outcome: str, group: str, covariates: Sequence
         return {**nen, "error": str(e)[:200]}
 
 
+def _duong_cong(khop: Any, X: pd.DataFrame, bien: Sequence[str], nhom: str) -> Dict[str, Any]:
+    """Đưa từng biến trong `bien` vào mô hình bằng đường cong bậc ba hạn chế bốn nút (phân vị 5, 35, 65, 95) thay dạng
+    đường thẳng, trả ước lượng của biến chính `nhom`. Không đặt được nút hoặc không khớp được ⇒ ghi lý do, không bịa
+    số."""
+    from phan_tich_thiet_ke_dac_thu import PHAN_VI_NUT, co_so_spline  # noqa: PLC0415
+
+    ra: Dict[str, Any] = {"bien": nhom, "bien_cong": list(bien), "so_nut": len(PHAN_VI_NUT),
+                          "phan_vi_nut": [round(100 * v) for v in PHAN_VI_NUT]}
+    them: Dict[str, pd.Series] = {}
+    for c in bien:
+        z = ((X[c] - X[c].mean()) / X[c].std()).to_numpy()  # thang độ lệch chuẩn: cùng không gian cột, ổn định số hơn
+        nut = [float(v) for v in np.quantile(z, PHAN_VI_NUT)]
+        if min(np.diff(nut)) <= 0:
+            return {**ra, "ly_do": f"{c} có quá ít giá trị khác nhau để đặt {len(PHAN_VI_NUT)} nút"}
+        them.update({f"_dc{j}_{c}": pd.Series(cot, index=X.index) for j, cot in enumerate(co_so_spline(z, nut).T, 1)})
+    try:
+        m = khop(them)
+    except Exception as e:  # noqa: BLE001 — phân tích thêm hỏng thì ghi lý do, không đụng tới phân tích chính
+        return {**ra, "ly_do": str(e)[:160]}
+    if m is None:
+        return {**ra, "ly_do": "mô hình có đường cong bậc ba không hội tụ"}
+    lo, hi = m.conf_int().loc[nhom]
+    return {**ra, "uoc_luong": round(float(np.exp(m.params[nhom])), 4),
+            "CI_95": [round(float(np.exp(lo)), 4), round(float(np.exp(hi)), 4)], "p": round(float(m.pvalues[nhom]), 4)}
+
+
 def tuyen_tinh(df: pd.DataFrame, outcome: str, nhom: Sequence[str], covariates: Sequence[str], ho: str,
                cum: Optional[str] = None) -> Optional[Dict[str, Any]]:
     """Kiểm dạng tuyến tính của từng biến liên tục (biến nhóm liên tục cũng xét) trong mô hình `ho` = "poisson" (log,
@@ -237,6 +264,7 @@ def tuyen_tinh(df: pd.DataFrame, outcome: str, nhom: Sequence[str], covariates: 
                              "uoc_luong": round(float(np.exp(m.params[nhom[0]])), 4),
                              "CI_95": [round(float(np.exp(lo)), 4), round(float(np.exp(hi)), 4)],
                              "p": round(float(m.pvalues[nhom[0]]), 4)}
+        ra["duong_cong"] = _duong_cong(khop, X, [k[4:] for k in vuong], nhom[0])
     return ra
 
 

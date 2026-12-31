@@ -711,7 +711,7 @@ def _dong_phi_tuyen(khung, design_code) -> list:
         return []
     return ["- **Khi giả định tuyến tính không đạt:** kết quả chính vẫn lấy từ mô hình định trước; thêm một phân tích độ nhạy "
             f"đưa {', '.join(f'`{b}`' for b in lt)} vào mô hình bằng đường cong bậc ba hạn chế (restricted cubic "
-            "spline) thay cho dạng đường thẳng, trình bày cạnh kết quả chính; không đổi mô hình chính theo dữ liệu "
+            "spline, bốn nút ở phân vị 5, 35, 65 và 95) thay cho dạng đường thẳng, trình bày cạnh kết quả chính; không đổi mô hình chính theo dữ liệu "
             "*(thống kê viên xác nhận)*  "]
 
 
@@ -1368,8 +1368,8 @@ def generate(study, topic, design_code, design_primary, reporting_std,
         "",
         f"- **Quần thể chính:** {pop}  ",
         # THÊM 06/09/2026: RCT trỏ NGƯỢC sang đề cương §6.2 (TIDieR) thay vì chép lại.
-        *(["- **Mô tả can thiệp/đối chứng (TIDieR):** xem đề cương thống nhất "
-           "§6.2 Can thiệp và đối chứng — không lặp lại ở đây để tránh hai nơi "
+        *(["- **Mô tả can thiệp/đối chứng (TIDieR):** xem mục «Can thiệp và đối chứng» của "
+           "đề cương (§6.2 ở bản đề cương thống nhất) — không lặp lại ở đây để tránh hai nơi "
            "cùng một sự thật dễ lệch nhau.  "] if design_code == "rct" else []),
         dong_co_mau_1,
         *dong_n_toi_thieu,

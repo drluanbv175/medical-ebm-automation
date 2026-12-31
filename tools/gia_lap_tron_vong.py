@@ -2212,11 +2212,51 @@ class TronVong:
             raise ValueError(f"{self.ma}: G2 đòi kế hoạch an toàn nhưng hồ sơ trọn vòng chưa khai mục {', '.join(con)} "
                              "— thêm ho_so_tron_vong.ke_hoach_an_toan đủ 5 mục")
 
+    def _mot_lan_gap(self, meta: Dict[str, Any]) -> bool:
+        """Người tham gia chỉ gặp nghiên cứu một lần (phiếu đồng ý ghi «1 lần»)."""
+        import run_g2_auto as G2A  # noqa: PLC0415
+
+        return str(G2A._icf_tu_g1(meta, self.thiet_ke).get("so_lan_den") or "").startswith("1 lần")
+
+    def _quyet_dinh_phieu_dong_y(self, meta: Dict[str, Any]) -> None:
+        """31/12/2026 (người chấm độc lập): chủ nhiệm giả lập trả lời theo cách ĐỀ TÀI gặp người tham gia — khảo sát một
+        lần không hứa trả tiền đi lại mỗi lần tái khám, đơn xin miễn phiếu đồng ý phải có lập luận cho từng điều
+        kiện."""
+        g2, g1 = meta["gate_params"]["G2"], _gp(meta, "G1")
+        if g2.get("icf_waiver_requested") is True:
+            if "hồ sơ" in str(g1.get("data_collection_method") or "").lower():
+                g2.setdefault("mien_icf_lap_luan", dict(LAP_LUAN_MIEN_HO_SO))
+            return
+        mot_lan = self._mot_lan_gap(meta)
+        g2.setdefault("ho_tro_nguoi_tham_gia",
+                      "Không có khoản hỗ trợ nào; việc hỏi và đo làm ngay trong buổi khám đã hẹn nên anh/chị không "
+                      "phải đi lại thêm." if mot_lan else
+                      "Hỗ trợ chi phí đi lại cho mỗi lần tái khám theo định mức của đơn vị chủ trì.")
+        g2.setdefault("du_lieu_khi_rut_lui", "được giữ ở dạng đã khử định danh, trừ khi anh/chị yêu cầu xóa")
+
+    def _tra_loi_g2_theo_de_tai(self, hs: Dict[str, Any]) -> List[Tuple[str, str]]:
+        """Câu trả lời G2 phụ thuộc đề tài — đứng TRƯỚC `TRA_LOI_G2_CHUNG` (31/12/2026: hai đề tài khác nhau từng mang
+        cùng một số phê duyệt, khác số trong quyết định của chính nó)."""
+        import run_g2_auto as G2A  # noqa: PLC0415
+
+        meta = self._meta()
+        so = (hs.get("ky_G2") or {}).get("--g2-approval-number")
+        ra = [(r"se co so irb", f"Số phê duyệt của Hội đồng: {self._ngay(so)}")] if isinstance(so, str) else []
+        truc_tiep = r"loi ich truc tiep|truc tiep voi ntg|xac dinh xem co loi ich truc tiep"
+        if G2A._chi_dung_ho_so_co_san(meta):
+            ra.append((truc_tiep, "Không có: nghiên cứu chỉ dùng hồ sơ có sẵn, không gặp người bệnh"))
+        elif self._mot_lan_gap(meta):
+            ra += [(truc_tiep, "Không có lợi ích điều trị nào được bảo đảm; người tham gia được báo kết quả đo ngay "
+                               "tại buổi khảo sát"),
+                   (r"^tong thoi gian tham gia|vi du: 12 thang", "khoảng 20 phút, ngay trong buổi khám đã hẹn")]
+        return ra
+
     def g2(self) -> None:
         hs = self.kb.get("ho_so_tron_vong") or {}
         self._ghi_quy_trinh_du_lieu()
         meta = self._meta()
         meta.setdefault("gate_params", {}).setdefault("G2", {}).update(hs.get("G2", {}))
+        self._quyet_dinh_phieu_dong_y(meta)
         for k, v in HANH_CHINH.items():  # hành chính PI khai MỘT lần — không ghi đè giá trị đã có
             meta.setdefault("administrative", {}).setdefault(k, v)
         if self.ma == "tong_quan_gop" or self.kb.get("goc") == "tong_quan_gop":  # tổng quan: không có phiếu đồng ý
@@ -2231,7 +2271,8 @@ class TronVong:
         self.chay("G2 sinh hồ sơ đạo đức", "run_g2_auto.py", "--study", self.study)
         self._dien_ke_hoach_an_toan(hs.get("ke_hoach_an_toan"))
         da_hoi: Dict[str, str] = {}
-        tra = list(hs.get("tra_loi_G2", [])) + list(TRA_LOI_G2_CHUNG) + list(TRA_LOI_CHUNG)
+        tra = (list(hs.get("tra_loi_G2", [])) + self._tra_loi_g2_theo_de_tai(hs) + list(TRA_LOI_G2_CHUNG)
+               + list(TRA_LOI_CHUNG))
         for tep in sorted(self.out.glob(f"G2_*{self.study}*.md")):
             self.hoan_thien_tep("G2", tep, tra, da_hoi)
         self.cong["G2_truoc_ky"] = {"trang_thai": self.cham("G2")}
@@ -2256,6 +2297,21 @@ class TronVong:
                 break
         self.cong["G3_lam_tuoi"] = {"trang_thai": self.cham("G3")}
 
+    def _tra_loi_khung_sap(self, hs: Dict[str, Any]) -> List[Tuple[str, str]]:
+        """Khung quản trị của SAP (§19): thống kê viên giả lập trả lời điều đề tài đã có (31/12/2026: mười mục từng để
+        «chưa có thông tin» trong khi số đăng ký, người soạn, ngưỡng tuân thủ nằm ở chỗ khác của chính hồ sơ)."""
+        import run_g2_auto as G2A  # noqa: PLC0415
+
+        ho_so = G2A._chi_dung_ho_so_co_san(self._meta())
+        so = (hs.get("ky_G2") or {}).get("--g2-registration-id")
+        return ([(r"so dang ky \(clinicaltrials", str(self._ngay(so)))] if isinstance(so, str) else []) + [
+            (r"moc ket thuc thu du lieu|nguoi tham gia cuoi cung hoan tat",
+             "khi trích xong hồ sơ cuối cùng của khoảng thời gian đã định" if ho_so else
+             "khi người tham gia cuối cùng hoàn tất lần đánh giá cuối"),
+            (r"co ghi so nguoi duoc sang loc", "có: số hồ sơ được xem xét và số không đủ tiêu chuẩn, kèm lý do"
+             if ho_so else "có: số người được xem xét, đủ tiêu chuẩn, được mời và đồng ý, kèm lý do không tham gia"),
+            *TRA_LOI_G4_KHUNG]
+
     # ── G4
     def g4(self) -> None:
         hs = self.kb.get("ho_so_tron_vong") or {}
@@ -2270,7 +2326,7 @@ class TronVong:
                               if r[2] in ("hiep_bien", "mo_ta", "yeu_to"))
         tl = list(hs.get("tra_loi_G4", [])) + ([(r"them bien", them_bien)] if them_bien else [])
         rct = list(TRA_LOI_G4_RCT) if self.thiet_ke == "rct" else []
-        self.hoan_thien_tep("G4", sap, tl + rct + list(TRA_LOI_CHUNG), da_hoi)
+        self.hoan_thien_tep("G4", sap, tl + rct + self._tra_loi_khung_sap(hs) + list(TRA_LOI_CHUNG), da_hoi)
         self._bo_sung_epv(sap)
         self._ghi_doi_chieu_sai_lech_sap()
         # 23/11/2026 (hợp đồng SAP máy đọc): thống kê viên lập G4_SAP_CONTRACT_<mã>.json + ghi băm vào chứng chỉ khoá
@@ -2861,7 +2917,7 @@ class TronVong:
         # 17/11/2026 (kịch bản chân thực): có `meta_bien` ⇒ phiếu chia PHẦN theo tiêu đề phần của từ điển, câu có
         # nhánh ghi «chỉ hỏi khi …», câu chọn nhiều ghi «chọn mọi ý đúng», trường calc ghi «máy tự tính».
         meta = bs.get("meta_bien") or {}
-        so_cau = {d[0]: (meta.get(d[0]) or {}).get("ma_cau") or ma_cau.get(d[0]) or f"C{i}"
+        so_cau = {d[0]: (meta.get(d[0]) or {}).get("ma_cau") or ma_cau.get(d[0]) or f"H{i}"
                   for i, d in enumerate(bs.get("bo_bien", ()), 1)}
 
         def doc_nhanh(bt: str) -> str:
@@ -3857,7 +3913,9 @@ class TronVong:
             if cu.get("risk_diff_ci_95_cum"):  # 23/12/2026: có cụm ⇒ chép KTC đã tính cụm, không phải KTC hẹp giả
                 return kq(cu.get("risk_diff_cum"), cu["risk_diff_ci_95_cum"], cu.get("p_rd_cum"),
                           f"{gate}_table2_main_outcome.txt", 3)
-            return kq(pc.get("risk_diff"), pc.get("risk_diff_ci_95"), pc.get("p_value"),
+            dd = pc.get("day_du") if isinstance(pc.get("day_du"), dict) else {}
+            return kq(dd.get("risk_diff", pc.get("risk_diff")), dd.get("risk_diff_ci_95") or pc.get("risk_diff_ci_95"),
+                      pc.get("p_value"),
                       f"{gate}_table2_main_outcome.txt", 3)
         if lay.startswith("ty_le:"):
             # 04/12/2026: tỷ lệ MỘT cột (tác hại theo từng điều kiện của RCT bắt chéo) — %, KTC Wilson, không có p; số
@@ -4205,7 +4263,7 @@ class TronVong:
         bang_dg = list(dg["bang"])
         if self.thiet_ke == "rct":  # 22/11/2026: tổn hại theo nhóm vào bảng chính — số được G6.5 đối chiếu với tệp G6
             bang_dg += [{"ket_cuc": f"Tác hại: {mo}", "thuoc_do": "Hiệu số nguy cơ thô (can thiệp − chứng)",
-                         "lay": "hieu_so_nguy_co", "gate": f"G6_{pid}",
+                         "lay": "hieu_so_nguy_co", "gate": f"G6_{pid}", "mo_ta": True,
                          "y_nghia": (f"{self._so_vn(g1.get('pct', 0), 1)}% so với {self._so_vn(g0.get('pct', 0), 1)}%"
                                      " — cân nhắc cùng lợi ích")} for pid, mo, g0, g1 in self._ton_hai_g6()]
             # 04/12/2026: tác hại dạng tỷ lệ theo TỪNG điều kiện (RCT bắt chéo) — mỗi điều kiện một dòng
@@ -4228,7 +4286,7 @@ class TronVong:
                 doi = "nay chứa" if SPN._phia(x["do_nhay"]) == 0 else "không còn chứa"
                 r = {**r, "y_nghia": f"Khoảng tin cậy {doi} giá trị không khác biệt, khác với phân tích chính: kết quả "
                                      "chính chưa vững ở điểm này"}
-            p = u["p"]
+            p = None if r.get("mo_ta") else u["p"]  # SAP §15: tổn hại chỉ mô tả, hiệu số kèm KTC
             p_txt = "—" if p is None else ("< 0,001" if p < 0.001 else self._so_vn(p, 3))
             # 16/12/2026 (báo cáo ca): thước đo mô tả không có KTC ⇒ ô «—» (bản diễn giải chỉ nhận «—» ở biến thể
             # báo cáo ca — `dien_giai_ket_qua._kiem_bang_chinh`)
@@ -6035,7 +6093,11 @@ ICF_EN_CHUNG = {
     "extra_step": "No blood samples or extra examinations are taken beyond routine care.",
     "location": "Outpatient clinic of the sponsoring hospital",
 }
-_SMS = {"title": "Effect of text-message reminders versus usual care on blood pressure control at 6 months in "
+_SMS = {"extra_step": "If you are in the intervention group, you receive one automated text message each day for 6 "
+                      "months reminding you to take your blood-pressure medicine, plus usual care; if you are in the "
+                      "control group, you receive usual care without messages. We store your phone number for this "
+                      "purpose and protect it as identifying information (section 5).",
+        "title": "Effect of text-message reminders versus usual care on blood pressure control at 6 months in "
                  "outpatients with hypertension: a randomised controlled trial",
         "purpose": "find out whether daily text-message reminders to take blood-pressure medicines, added to usual "
                    "care, improve blood pressure control compared with usual care alone.",
@@ -6050,7 +6112,11 @@ ICF_EN_CHU_DE = {
                       "intervention": "monthly telephone follow-up for 6 months",
                       "comparator": "monthly in-person follow-up at the clinic",
                       "alternative": "monthly in-person follow-up at the clinic"},
-    "cat_ngang_mo_ta": {"title": "Blood pressure control among outpatients treated for hypertension: a "
+    "cat_ngang_mo_ta": {"reimbursement": "There is no payment; the interview and measurement take place during your "
+                                         "scheduled visit, so no extra travel is needed",
+                        "benefits": "No treatment benefit is guaranteed. You will be told your blood pressure result "
+                                    "at the visit. The results may help improve care for other patients.",
+                        "title": "Blood pressure control among outpatients treated for hypertension: a "
                                  "cross-sectional study",
                         "purpose": "estimate how many people treated for high blood pressure at the clinic have their "
                                    "blood pressure under control."},
@@ -6130,6 +6196,32 @@ TRA_LOI_G2_CHUNG: Tuple[Tuple[str, str], ...] = (
 # Thống kê viên trả lời §13–§15 của SAP thử nghiệm (giữa kỳ, hội đồng theo dõi dữ liệu, tổn hại/tuân thủ) — chung cho
 # các thử nghiệm can thiệp hành vi nguy cơ tối thiểu của bộ giả lập (16/11/2026: trước đó ba mục này còn nguyên
 # «(GIẢ LẬP — hồ sơ chưa có)» trong SAP đã khoá của mọi kịch bản RCT).
+#: Lập luận từng điều kiện miễn phiếu đồng ý của đề tài trích hồ sơ có sẵn (CIOMS 2016 Hướng dẫn 10; khoá ở
+#: `can_cu_dao_duc`)
+LAP_LUAN_MIEN_HO_SO = {
+    "i_khong_kha_thi": "Hồ sơ trải nhiều năm, nhiều người đã chuyển nơi khám hoặc đổi số liên lạc; liên hệ lại từng "
+                       "người để xin đồng ý không làm được và khiến mẫu lệch về người còn tái khám.",
+    "ii_gia_tri_xa_hoi": "Câu trả lời giúp người kê đơn và người bệnh cân nhắc lợi ích, nguy cơ trong khám ngoại trú, "
+                         "điều chưa có số liệu tại cơ sở.",
+    "iii_nguy_co_toi_thieu": "Không tiếp xúc người bệnh, không thêm thủ thuật; phiếu trích chỉ mang mã nghiên cứu và "
+                             "kết quả chỉ công bố ở dạng tổng hợp.",
+    "doi_chieu_tt43": "Đề tài chỉ dùng hồ sơ bệnh án đã có, được ghi cho mục đích khám chữa bệnh.",
+}
+
+#: Khung quản trị của SAP (§19) — phần chung mọi đề tài giả lập
+TRA_LOI_G4_KHUNG: Tuple[Tuple[str, str], ...] = (
+    (r"ho ten, don vi, vai tro", "ThS. Trần Thị B (thống kê viên, Khoa Khám bệnh) rà và chịu trách nhiệm nội dung; "
+                                 f"{TEN_CHU_NHIEM} (chủ nhiệm) góp ý; bản nháp do EBM Copilot sinh từ hồ sơ G1–G3"),
+    (r"boi canh va ly do", "xem mục Đặt vấn đề của đề cương phiên bản 1.0"),
+    (r"dinh nghia tuan thu", "nhận can thiệp theo nhánh từ 80% số lần trở lên; báo số và tỷ lệ người đạt ở từng nhóm"),
+    (r"dinh nghia sai lech quan trong", "vào nghiên cứu khi không đủ tiêu chuẩn, hoặc thiếu kết cục chính"),
+    (r"phan biet ngung can thiep|^muc rut", "ngừng can thiệp, ngừng theo dõi và rút đồng ý được ghi riêng"),
+    (r"cong thuc tinh bien phai sinh", "kết cục tính theo định nghĩa ở §2, không có biến phái sinh nào khác"),
+    (r"bien co bat loi co duoc thu thap", "không thu thập biến cố bất lợi vì nghiên cứu không can thiệp"),
+    (r"moi phuong phap khong chuan", "không có"),
+    (r"quy trinh thao tac chuan", "không có SOP riêng"),
+)
+
 TRA_LOI_G4_RCT: Tuple[Tuple[str, str], ...] = (
     (r"^co phan tich giua ky", "Không"),
     (r"quy tac dung", "Không dừng sớm vì hiệu quả; chỉ dừng khi Hội đồng Đạo đức yêu cầu vì lý do an toàn"),

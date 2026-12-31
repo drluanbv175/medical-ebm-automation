@@ -168,6 +168,12 @@ def _dang_tuyen_tinh(ho: str, k: Any) -> List[Dict[str, Any]]:
     if _p(v.get("uoc_luong")) is not None and isinstance(v.get("CI_95"), list) and len(v["CI_95"]) == 2:
         ghi += (f"; ước lượng của {v.get('bien')} khi thêm {', '.join(v.get('them') or [])}: {v['uoc_luong']} "
                 f"({v['CI_95'][0]}–{v['CI_95'][1]}) — {v.get('nhan')}")
+    c = k.get("duong_cong") if isinstance(k.get("duong_cong"), dict) else {}
+    if _p(c.get("uoc_luong")) is not None and isinstance(c.get("CI_95"), list) and len(c["CI_95"]) == 2:
+        ghi += (f"; ước lượng của {c.get('bien')} khi đưa {', '.join(c.get('bien_cong') or [])} vào bằng đường cong "
+                f"bậc ba hạn chế {c.get('so_nut')} nút: {c['uoc_luong']} ({c['CI_95'][0]}–{c['CI_95'][1]})")
+    elif c.get("ly_do"):
+        ghi += f"; đường cong bậc ba hạn chế CHƯA CHẠY được: {c['ly_do']}"
     return [_kiem(ho, "tuyen_tinh", ten, "thong_tin", gt, ghi_chu=ghi + (f"; {thieu}" if thieu else ""))]
 
 

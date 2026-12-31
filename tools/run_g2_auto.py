@@ -120,9 +120,9 @@ _RUI_RO_RCT_THEO_LOAI = {
     ],
     "behavioral": [
         ("Nội dung tin nhắn/cuộc gọi bị người khác đọc (điện thoại dùng chung)", "Thấp", "Nhẹ",
-         "Nội dung không ghi tên bệnh/chẩn đoán; NTG chọn số nhận và khung giờ; ngừng nhận được bất cứ lúc nào"),
+         "Nội dung không ghi tên bệnh/chẩn đoán; ngừng nhận được bất cứ lúc nào"),
         ("Phiền hà, áp lực tâm lý do nhắc nhở/tư vấn lặp lại", "Thấp", "Không đáng kể–Nhẹ",
-         "Tần suất hợp lý; NTG giảm/ngừng nhận được; có đầu mối liên hệ khi thấy phiền"),
+         "Ngừng nhận được bất cứ lúc nào; có đầu mối liên hệ khi thấy phiền"),
         ("Hiểu nhầm can thiệp thay cho chăm sóc thường quy", "Thấp", "Nhẹ–Trung bình",
          "ICF nói rõ NTG vẫn được khám, điều trị, tái khám theo chuẩn; không tự ý đổi hay ngừng thuốc đang dùng"),
     ],
@@ -432,7 +432,7 @@ GHI_CHU_HO_SO_THU_NGHIEM = (
     "Thiết kế là thử nghiệm can thiệp KHÔNG ngẫu nhiên ({ma}) — theo định nghĩa ICMJE vẫn là thử nghiệm lâm sàng "
     "(«with or without concurrent comparison or control groups») ⇒ dùng hồ sơ nguy cơ chung của thử nghiệm: đăng ký "
     "TRƯỚC khi tuyển người đầu tiên, phiếu đồng ý đủ mục can thiệp, kế hoạch an toàn AE/SAE. Hội đồng quyết định lộ "
-    "trình cuối; can thiệp nguy cơ tối thiểu (PI chốt `gate_params.G2.intervention_type`) có thể được xét rút gọn."
+    "trình cuối; can thiệp nguy cơ tối thiểu (theo loại can thiệp chủ nhiệm đã chốt) có thể được xét rút gọn."
 )
 
 
@@ -487,15 +487,14 @@ def ap_quyet_dinh_dang_ky(risk: dict, meta: Optional[dict]) -> dict:
     ra = dict(risk)
     noi = str(g2.get("registration_registry") or "").strip()
     if noi and not noi.upper().startswith("[CẦN"):
-        ra["register_where"] = f"{noi} (PI đã chốt — gate_params.G2.registration_registry)"
+        ra["register_where"] = f"{noi} (chủ nhiệm đã chốt)"
     che_do = str(g2.get("recruitment_mode") or "").strip().upper()
     if che_do == "PROSPECTIVE_NEW_PARTICIPANTS" or g2.get("registration_required") is True:
-        nguon = "recruitment_mode" if che_do == "PROSPECTIVE_NEW_PARTICIPANTS" else "registration_required"
         ra["registration"] = ("BẮT BUỘC — tiến cứu, tuyển người tham gia mới: đăng ký TRƯỚC người tham gia đầu tiên "
-                              f"(Helsinki §35) (PI đã chốt — gate_params.G2.{nguon})")
+                              "(Helsinki §35) (chủ nhiệm đã chốt)")
     elif che_do == "RETROSPECTIVE_SECONDARY_DATA":
         ra["registration"] = ("TÙY CHỌN — hồi cứu dữ liệu thứ cấp, không tuyển người tham gia mới "
-                              "(PI đã chốt — gate_params.G2.recruitment_mode)")
+                              "(chủ nhiệm đã chốt)")
         tu_nguyen = _dang_ky_tu_nguyen(g2)
         if tu_nguyen:
             ra["register_where"] = tu_nguyen["noi_dang_ky"]
@@ -573,7 +572,7 @@ def phan_loai_can_thiep(meta: Optional[dict], topic: str = "") -> dict:
     if gia_tri:
         ma = [_BI_DANH_LOAI_CAN_THIEP.get(str(x).strip().casefold()) for x in gia_tri]
         if all(ma):
-            return {"loai": sorted(set(ma)), "nguon": "PI đã chốt — gate_params.G2.intervention_type",
+            return {"loai": sorted(set(ma)), "nguon": "chủ nhiệm đã chốt",
                     "da_chot": True, "ung_vien": sorted(set(ma)), "canh_bao": ""}
         canh_bao = (f"gate_params.G2.intervention_type={ghim!r} có giá trị không nhận ra — dùng "
                     f"{'/'.join(LOAI_CAN_THIEP_RCT)}; tạm bỏ qua bản ghim, máy suy từ PICO I")
@@ -662,9 +661,19 @@ def _icf_du_lieu_nhan_dang(quy_trinh: Optional[list]) -> str:
     return "\n".join(dong)
 
 
-def _icf_quyen_du_lieu(quy_trinh: Optional[list]) -> str:
+def _icf_quyen_du_lieu(quy_trinh: Optional[list], co_muc_6g: bool = False) -> str:
     """Quyền xem, sửa, xoá dữ liệu trong phiếu đồng ý. 30/12/2026: đề tài CÓ bảng nối mã với danh tính thì còn bảng là
-    còn tìm lại được phiếu; câu «không thể tìm lại phiếu của từng người» từng in cho mọi đề tài làm mất quyền ấy."""
+    còn tìm lại được phiếu; câu «không thể tìm lại phiếu của từng người» từng in cho mọi đề tài làm mất quyền ấy.
+    31/12/2026: phiếu của thử nghiệm có mục 6g (`co_muc_6g`) nói dữ liệu đã thu thập được xử lý thế nào khi rút; hứa «xóa»
+    ở đây rồi nói «giữ lại» ở 6g là hai quy tắc trái nhau ⇒ việc xoá chỉ theo mục 6g."""
+    if co_muc_6g:
+        if _gia_tri_qt(quy_trinh, "huy_bang_noi"):
+            return ("   Khi bảng nối mã số với tên chưa bị huỷ, anh/chị có quyền yêu cầu xem\n"
+                    "   hoặc sửa dữ liệu của mình; yêu cầu xóa dữ liệu được giải quyết như nêu\n"
+                    "   ở mục 6g. Sau khi bảng nối bị huỷ, chúng tôi không còn tìm lại được\n"
+                    "   phiếu của từng người.")
+        return ("   Với dữ liệu còn liên kết được với anh/chị, anh/chị có quyền yêu cầu xem\n"
+                "   hoặc sửa; yêu cầu xóa dữ liệu được giải quyết như nêu ở mục 6g.")
     if _gia_tri_qt(quy_trinh, "huy_bang_noi"):
         return ("   Khi bảng nối mã số với tên chưa bị huỷ, anh/chị có quyền yêu cầu xem,\n"
                 "   sửa hoặc xóa dữ liệu của mình. Sau khi bảng nối bị huỷ, chúng tôi không\n"
@@ -727,14 +736,10 @@ def ap_nguon_du_lieu(risk: dict, design_code: str, meta: Optional[dict]) -> dict
 
     Khuôn cắt ngang mặc định giả định khảo sát bằng phiếu («Rò rỉ thông tin từ bộ câu hỏi», «Gánh nặng thời gian —
     bộ câu hỏi ngắn») — sai với đề tài chỉ trích hồ sơ (BTM). Nguồn dữ liệu đọc từ G1 `data_collection_method`.
+    31/12/2026 (người chấm độc lập): áp cho cả thuần tập, bệnh chứng, dự báo — thuần tập hồi cứu từng khai rủi ro «lấy mẫu
+    máu», «gánh nặng bộ câu hỏi» của một nghiên cứu khác.
     """
-    if design_code != "cross_sectional" or not isinstance(meta, dict):
-        return risk
-    g1 = ((meta.get("gate_params") or {}).get("G1") or {}) if isinstance(meta.get("gate_params"), dict) else {}
-    import skill_standards as _S  # noqa: PLC0415
-
-    nguon = _S.nguon_du_lieu(g1.get("data_collection_method"))
-    if not (nguon["thuong_quy"] and not nguon["thu_moi"]):
+    if design_code not in ("cross_sectional", "cohort", "case_control", "prediction") or not _chi_dung_ho_so_co_san(meta):
         return risk
     ra = dict(risk)
     ra["risks"] = [
@@ -780,6 +785,35 @@ def _pi_xin_mien_icf(design_code: str, meta: Optional[dict]) -> bool:
     return g2.get("icf_waiver_requested") is True
 
 
+def _chi_dung_ho_so_co_san(meta: Optional[dict]) -> bool:
+    """Đề tài chỉ dùng hồ sơ, dữ liệu có sẵn: cách thu thập ở G1 nói vậy, hoặc chủ nhiệm khai hồi cứu ở G2."""
+    gp = (meta.get("gate_params") or {}) if isinstance(meta, dict) and isinstance(meta.get("gate_params"), dict) else {}
+    if str((gp.get("G2") or {}).get("recruitment_mode") or "").strip().upper() == "RETROSPECTIVE_SECONDARY_DATA":
+        return True
+    import skill_standards as _S  # noqa: PLC0415
+
+    nguon = _S.nguon_du_lieu((gp.get("G1") or {}).get("data_collection_method"))
+    return bool(nguon["thuong_quy"] and not nguon["thu_moi"])
+
+
+#: cách thu thập có gặp người tham gia: hỏi, phát phiếu, đo, khám, lấy mẫu
+_GAP_NGUOI_THAM_GIA = re.compile(r"phỏng vấn|khảo sát|bộ câu hỏi|phát phiếu|tự điền|\bđo\b|\bkhám\b|lấy mẫu", re.IGNORECASE)
+
+
+def _can_don_mien_icf(meta: Optional[dict]) -> bool:
+    """Có in ĐỀ NGHỊ MIỄN ICF không: chủ nhiệm xin miễn thì in; chưa xin thì chỉ in (kèm ô hỏi) khi đề tài không gặp
+    người tham gia. 31/12/2026 (người chấm độc lập): đề tài phỏng vấn, đo huyết áp và lấy chữ ký từng người
+    vẫn nhận đơn xin miễn với lý do «không tiếp xúc người bệnh», trái ngay hồ sơ của nó."""
+    gp = (meta.get("gate_params") or {}) if isinstance(meta, dict) and isinstance(meta.get("gate_params"), dict) else {}
+    if (gp.get("G2") or {}).get("icf_waiver_requested") is True or _chi_dung_ho_so_co_san(meta):
+        return True
+    import skill_standards as _S  # noqa: PLC0415
+
+    cach = str((gp.get("G1") or {}).get("data_collection_method") or "")
+    return not (str((gp.get("G2") or {}).get("recruitment_mode") or "").strip().upper() == "PROSPECTIVE_NEW_PARTICIPANTS"
+                or _S.nguon_du_lieu(cach)["thu_moi"] or _GAP_NGUOI_THAM_GIA.search(cach))
+
+
 def ap_xin_mien_icf(risk: dict, design_code: str, meta: Optional[dict]) -> dict:
     """PI xin miễn ICF ⇒ đề tài có TÀI LIỆU 9 dù hồ sơ nguy cơ TĨNH của thiết kế không gắn cờ (15/11/2026).
 
@@ -817,9 +851,8 @@ def thu_gon_icf_khi_xin_mien(text: str, design_code: str, meta: Optional[dict]) 
         return text
     m5 = re.search(r"## TÀI LIỆU 5\b[^\n]*", m.group(2))
     tieu_de_5 = m5.group(0) if m5 else "## TÀI LIỆU 5 — ICF TIẾNG ANH"
-    thay = (f"{m.group(1)}\n{GHI_CHU_MIEN_ICF} (`gate_params.G2.icf_waiver_requested` = "
-            "true; đơn xin miễn ở TÀI LIỆU 9). Nếu Hội đồng Đạo đức KHÔNG chấp thuận miễn: đặt "
-            "`icf_waiver_requested` = false rồi chạy lại `run_g2_auto.py` để sinh phiếu đồng ý đầy đủ.\n\n---\n\n"
+    thay = (f"{m.group(1)}\n{GHI_CHU_MIEN_ICF} (đơn xin miễn ở TÀI LIỆU 9). Nếu Hội đồng Đạo đức KHÔNG chấp thuận "
+            "miễn, nhóm nghiên cứu soạn phiếu đồng ý đầy đủ và trình lại trước khi thu thập dữ liệu.\n\n---\n\n"
             f"{tieu_de_5}\n\nNOT APPLICABLE — informed consent waiver requested (see Document 9).\n\n---\n\n")
     return text[:m.start()] + thay + text[m.end():]
 
@@ -1201,13 +1234,105 @@ def rui_ro_cho_nguoi_tham_gia(risks: list) -> list:
             for r in risks if not _RUI_RO_CUA_NGHIEN_CUU.match(str(r[0]))]
 
 
+#: Bản tiếng Anh của tên rủi ro và biện pháp KHUÔN (31/12/2026: phiếu tiếng Anh từng in «Rò rỉ thông tin cá nhân (Rất thấp
+#: probability / Trung bình severity)»). Khoá là lời đã đổi cho người tham gia (`rui_ro_cho_nguoi_tham_gia`); dòng do đề tài
+#: tự viết không có ở đây thì giữ nguyên chữ của đề tài, máy không dịch câu tự do.
+_RUI_RO_EN = {
+    "Rò rỉ thông tin cá nhân": "Disclosure of personal information",
+    "Gánh nặng thời gian": "Time burden",
+    "Lấy mẫu máu / bổ sung ngoài chăm sóc thường quy": "Blood sampling or extra tests beyond routine care",
+    "Gánh nặng bộ câu hỏi / phỏng vấn": "Burden of questionnaires or interviews",
+    "Phát hiện bệnh không mong đợi trong theo dõi": "Unexpected findings during follow-up",
+    "Lo lắng tâm lý từ việc hỏi bệnh sử nhạy cảm": "Distress from sensitive questions about medical history",
+    "Rò rỉ thông tin từ bộ câu hỏi": "Disclosure of questionnaire data",
+    "Xét nghiệm tham chiếu (reference standard) có thể xâm lấn": "The reference test may be invasive",
+    "Rò rỉ kết quả xét nghiệm": "Disclosure of test results",
+    "Trải nghiệm không thoải mái từ index test": "Discomfort from the test being evaluated",
+    "Rò rỉ thông tin cá nhân từ dữ liệu quan sát/hồ sơ bệnh án": "Disclosure of personal information from medical records",
+    "Rò rỉ thông tin cá nhân từ dữ liệu trích hồ sơ": "Disclosure of personal information extracted from records",
+    "Gánh nặng cho người bệnh": "Burden on patients",
+    "Rò rỉ thông tin từ bản ghi âm/bản gỡ băng phỏng vấn": "Disclosure of interview recordings or transcripts",
+    "Khó chịu/lo lắng tâm lý khi thảo luận chủ đề nhạy cảm (bệnh tật, tuân thủ điều trị...)":
+        "Discomfort or distress when discussing sensitive topics",
+    "Gánh nặng thời gian phỏng vấn/nhóm tiêu điểm": "Time needed for interviews or focus groups",
+    "Tác dụng phụ của thuốc/sản phẩm thử nghiệm": "Side effects of the study drug or product",
+    "Biến chứng của thủ thuật/phẫu thuật (đau, chảy máu, nhiễm trùng)":
+        "Complications of the procedure (pain, bleeding, infection)",
+    "Trục trặc/hỏng thiết bị hoặc kết quả đo sai": "Device failure or wrong readings",
+    "Khó chịu/kích ứng khi đeo hoặc dùng thiết bị": "Discomfort or irritation from wearing or using the device",
+    "Nội dung tin nhắn/cuộc gọi bị người khác đọc (điện thoại dùng chung)":
+        "Messages or calls seen by someone else (shared phone)",
+    "Phiền hà, áp lực tâm lý do nhắc nhở/tư vấn lặp lại": "Annoyance or pressure from repeated reminders or advice",
+    "Hiểu nhầm can thiệp thay cho chăm sóc thường quy": "Mistaking the intervention for usual care",
+}
+_BIEN_PHAP_EN = {
+    "Phiếu nghiên cứu chỉ mang mã số; danh sách nối mã số với tên được giữ riêng, có khoá; nếu thông tin bị lộ, anh/chị sẽ "
+    "được báo": "study forms carry only a code number; the list linking codes to names is kept separately and locked; you "
+                "will be told if your information is disclosed",
+    "Các lần hẹn được xếp trùng lần tái khám thường quy khi có thể; anh/chị dừng được bất cứ lúc nào":
+        "study visits are combined with routine visits where possible; you may stop at any time",
+    "Nhân viên được đào tạo; lấy cùng lịch xét nghiệm thường quy nếu có thể":
+        "trained staff; samples are taken with routine tests where possible",
+    "Bộ câu hỏi ngắn ≤ 20 phút; trả lời tự nguyện từng mục": "short questionnaire (20 minutes or less); you may skip any item",
+    "Quy trình thông báo kết quả bất thường và chuyển điều trị phù hợp":
+        "you will be told about abnormal results and referred for suitable care",
+    "Nhân viên được đào tạo hỏi nhạy cảm; anh/chị có thể bỏ qua câu hỏi": "trained interviewers; you may skip any question",
+    "Phiếu không ghi thông tin định danh; liên kết dữ liệu (nếu có) chỉ qua mã nghiên cứu":
+        "the form carries no identifying information; any data linkage uses the study code only",
+    "Bộ câu hỏi ngắn, trả lời một lần; dừng được bất cứ lúc nào": "short questionnaire answered once; you may stop at any time",
+    "Đánh giá nguy cơ từng xét nghiệm; chỉ làm khi chỉ định lâm sàng độc lập":
+        "the risk of each test is assessed; it is done only when clinically indicated",
+    "Kết quả lưu mã hóa; chỉ bác sĩ điều trị biết kết quả thật":
+        "results are stored in coded form; only the treating doctor knows the actual result",
+    "Mô tả quy trình đầy đủ trong ICF; anh/chị có thể rút lui": "the procedure is fully described in this form; you may withdraw",
+    "Khử định danh trước phân tích; bảng liên kết ID lưu riêng, khóa mật khẩu mạnh":
+        "data are de-identified before analysis; the linking list is kept separately with a strong password",
+    "Phiếu trích chỉ mang mã nghiên cứu, không ghi trường định danh; bảng nối mã lưu riêng, chỉ người được giao giữ bảng mở "
+    "được": "extraction forms carry only the study code; the linking list is kept separately and opened only by its keeper",
+    "Không tiếp xúc người bệnh; chỉ trích hồ sơ có sẵn": "no contact with patients; existing records only",
+    "Khử định danh bản gỡ băng; xóa file âm thanh gốc sau khi gỡ băng theo lịch đã khai; lưu mã hóa":
+        "transcripts are de-identified; audio files are deleted after transcription as scheduled; storage is encrypted",
+    "Người phỏng vấn được đào tạo; anh/chị có thể dừng/bỏ qua câu hỏi/rút lui bất kỳ lúc nào":
+        "trained interviewers; you may pause, skip questions or withdraw at any time",
+    "Thời lượng hợp lý (thường ≤ 60–90 phút); lịch hẹn linh hoạt theo anh/chị":
+        "reasonable length (usually 60 to 90 minutes or less); appointments fit your schedule",
+    "Giám sát chặt AE/SAE; dừng nghiên cứu nếu xuất hiện SAE nghiêm trọng; DSMB/DMC giám sát":
+        "adverse events are closely monitored; the study stops if serious safety problems appear; an independent data "
+        "monitoring committee oversees safety",
+    "Người thực hiện đủ năng lực; quy trình vô khuẩn; theo dõi sau thủ thuật; báo cáo AE/SAE":
+        "qualified operators; sterile technique; monitoring after the procedure; adverse events are reported",
+    "Thiết bị đã được cấp phép/kiểm định; hướng dẫn sử dụng; kênh báo sự cố thiết bị":
+        "the device is licensed and calibrated; you will be shown how to use it and how to report a fault",
+    "Hướng dẫn cách dùng; anh/chị được ngừng dùng bất cứ lúc nào; kiểm tra ở lần tái khám":
+        "you will be shown how to use it; you may stop using it at any time; it is checked at follow-up visits",
+    "Nội dung không ghi tên bệnh/chẩn đoán; ngừng nhận được bất cứ lúc nào":
+        "messages do not name your illness or diagnosis; you may stop receiving them at any time",
+    "Ngừng nhận được bất cứ lúc nào; có đầu mối liên hệ khi thấy phiền":
+        "you may stop receiving them at any time; a contact person is available",
+    "Phiếu này nói rõ anh/chị vẫn được khám, điều trị, tái khám theo chuẩn; không tự ý đổi hay ngừng thuốc đang dùng":
+        "you will still receive standard examinations, treatment and follow-up; do not change or stop your medicines on your "
+        "own",
+}
+_MUC_EN = {"Rất thấp": "very low", "Thấp": "low", "Trung bình": "moderate", "Cao": "high", "Nhẹ": "mild", "Nặng": "severe",
+           "Không đáng kể": "negligible", "Không có": "none"}
+
+
+def _rui_ro_en(r: tuple) -> Optional[tuple]:
+    """(tên, xác suất, mức độ, biện pháp) bằng tiếng Anh của một dòng khuôn; thiếu bất kỳ phần nào ⇒ None."""
+    muc = ["–".join(_MUC_EN.get(x, "") for x in str(v).split("–")) for v in r[1:3]]
+    ten, bp = _RUI_RO_EN.get(str(r[0])), _BIEN_PHAP_EN.get(str(r[3]))
+    return (ten, *muc, bp) if ten and bp and all(m and not re.search(r"^–|–$|––", m) for m in muc) else None
+
+
 def _dong_rui_ro(risks: list, en: bool = False) -> str:
     """Dòng rủi ro của phiếu đồng ý — ngắt dòng theo TỪ (trước đây cắt cứng 80 ký tự ⇒ «quy trình vi» giữa chữ)."""
     import textwrap  # noqa: PLC0415
 
     ra = []
     for r in risks:
-        dau = (f"• {r[0]} ({r[1]} probability / {r[2]} severity): " if en else f"• {r[0]}: {r[2]} → ")
+        if en:
+            r = _rui_ro_en(r) or r
+        dau = (f"• {r[0]} ({r[1]} probability, {r[2]} severity): " if en else f"• {r[0]}: {r[2]} → ")
         dong = dau + str(r[3])
         if "[" in dong:  # ô [CẦN …] phải nằm trọn một dòng — bộ đếm ô trống G2 đọc theo dòng
             ra.append(dong)
@@ -1446,8 +1571,10 @@ def generate_g2_full_package(
     _quy_trinh_g1 = "" if "[CẦN" in _quy_trinh_g1.upper() else _quy_trinh_g1
     # 30/12/2026: thử nghiệm có mục 6g trả lời riêng việc này ⇒ mục 6 trỏ tới đó, không hỏi lại bằng hai ô trái nhau
     _rut_lui = ("   ✅ Nếu rút lui, dữ liệu đã thu thập được xử lý như nêu ở mục 6g" if la_thu_nghiem_g2(design_code, meta)
-                else "   ✅ Nếu rút lui, dữ liệu đã thu thập: ☐ sẽ bị xóa ☐ vẫn được dùng ở dạng đã ẩn danh\n"
-                     "      [CẦN XÁC NHẬN]")
+                else f"   ✅ Nếu rút lui, dữ liệu đã thu thập {_nv(_gtr('du_lieu_khi_rut_lui'))}"
+                if _gtr("du_lieu_khi_rut_lui") else
+                "   ✅ Nếu rút lui, dữ liệu đã thu thập: ☐ sẽ bị xóa ☐ vẫn được dùng ở dạng đã ẩn danh\n"
+                "      [CẦN XÁC NHẬN]")
     _rui_ro_vi, _rui_ro_en = _dong_rui_ro(_risks_icf), _dong_rui_ro(_risks_icf, en=True)
     ghi_chu_can_thiep = f"\n\n{risk['_ghi_chu_can_thiep']}" if risk.get("_ghi_chu_can_thiep") else ""
     ct_table_str   = _ct_table(registry)
@@ -1601,6 +1728,9 @@ def generate_g2_full_package(
    ☐ Không có hỗ trợ/bồi dưỡng nào ngoài chăm sóc y tế thường quy.
    ☐ Có hỗ trợ: [CẦN — mô tả cụ thể, vd hỗ trợ chi phí đi lại/thời gian;
      PHẢI ở mức hợp lý, không mang tính ép buộc/dụ dỗ tham gia]."""
+    if _gtr("ho_tro_nguoi_tham_gia"):  # 31/12/2026: phiếu in hai ô trống nên người ký không biết có được hỗ trợ không
+        icf_4bc = re.sub(r"   ☐ Không có hỗ trợ/bồi dưỡng nào.*\Z", lambda _m: XDLI.boc(
+            _nv(_gtr("ho_tro_nguoi_tham_gia")), dau="   ", thut="   ", rong=100), icf_4bc, count=1, flags=re.S)
     if _coi["icf"]:  # 22/11/2026: câu mục 4b đã soạn cho người tham gia (gate_params.G2.icf_coi_statement)
         icf_4bc = re.sub(r"(4b\. NGUỒN TÀI TRỢ VÀ XUNG ĐỘT LỢI ÍCH\n).*?(?=\n\n4c\.)",
                          lambda _m: _m.group(1) + XDLI.boc(_coi["icf"], dau="   ", thut="   ", rong=100),
@@ -1702,7 +1832,7 @@ def generate_g2_full_package(
    [CẦN CHỦ NHIỆM XÁC NHẬN]: Nếu anh/chị ngừng can thiệp hoặc rút khỏi
    nghiên cứu, chúng tôi [CẦN — sẽ/sẽ không] liên hệ theo dõi tình trạng
    sức khỏe vì an toàn của anh/chị, và dữ liệu đã thu thập sẽ được [CẦN —
-   xử lý thế nào].
+   xử lý thế nào, kể cả khi anh/chị yêu cầu xóa].
 
 6h. CÁC TRƯỜNG HỢP CHẤM DỨT SỰ THAM GIA
    Sự tham gia của anh/chị có thể bị dừng mà không cần anh/chị đồng ý khi:
@@ -1784,6 +1914,7 @@ def generate_g2_full_package(
                         ("termination", "e.g. safety reasons, no longer\n   eligible, study stopped by the Ethics "
                                         "Committee/sponsor/regulator")):
         if _e.get(_khoa):
+            _e[_khoa] = str(_e[_khoa]).strip().rstrip(".")  # khuôn đã có dấu chấm sau ô
             _mau_re = re.escape("[TO BE COMPLETED — " + _mau.replace("\\n", "\n") + "]").replace("\\\n", "\\s+")
             en_1b, en_4bc, en_6c, en_2b, en_5b, en_6b, en_6d, en_6fgh = (
                 re.sub(_mau_re, lambda _m: _e[_khoa], x)
@@ -1821,7 +1952,7 @@ def generate_g2_full_package(
     # nội dung mẫu đơn diễn giải theo ĐÚNG bản chất từng thiết kế thay vì luôn
     # giả định "dữ liệu đã công bố" (chỉ đúng cho SR/MA).
     waiver_section = ""
-    if risk["icf_waiver_eligible"]:
+    if risk["icf_waiver_eligible"] and _can_don_mien_icf(meta):
         if design_code == "sr_ma":
             activation_note = "Kích hoạt vì thiết kế SR/MA không tiếp xúc người tham gia trực tiếp."
             waiver_criteria = (
@@ -1849,7 +1980,7 @@ def generate_g2_full_package(
                 waiver_criteria, data_type_line = _dk
         _g2m = (((meta or {}).get("gate_params") or {}).get("G2") or {}) if isinstance(meta, dict) else {}
         xac_nhan_mien_line = (
-            "PI đã chọn xin miễn ICF (`gate_params.G2.icf_waiver_requested` = true) — Hội đồng Đạo đức quyết định."
+            "PI đã chọn xin miễn ICF — Hội đồng Đạo đức quyết định."
             if _g2m.get("icf_waiver_requested") is True else
             "`[CẦN BÁC SĨ XÁC NHẬN: nghiên cứu của tôi đủ điều kiện miễn ICF không?]`")
         # SỬA 19/11/2026 (hồ sơ Hội đồng Đạo đức BVQY175, đối chiếu nguồn chính thức): căn cứ cũ ghi cứng «TT43/2024
@@ -1952,13 +2083,14 @@ Chữ ký chủ nhiệm: [CẦN KÝ]   |   Ngày: ___/___/{year}
                              if isinstance(x, str) and x.strip())
     _tl2_van_de = _khoi("tl2_van_de", f"   {topic}")
     _tl2_bang_chung = _khoi("tl2_bang_chung",
-                            f"   Bằng chứng hiện có (từ PubMed): {n_sr} SR/MA · {n_rct} RCT (mức: {evidence_level}).\n"
+                            f"   Bằng chứng hiện có (từ PubMed): {n_sr} SR/MA · {n_rct} RCT (số bài tìm được,\n   chưa sàng lọc; không phải mức chứng cứ).\n"
                             f"   Lý do cần nghiên cứu tại bối cảnh Việt Nam: {_gap_vn}")
     # mục tiêu G1 in NGUYÊN VĂN (bộ chuẩn hoá văn phong không được đổi «—» trong mục tiêu đã chốt)
     _khoi_muc_tieu_in = bv.sinh(_khoi_muc_tieu) if _muc_tieu_ds else _khoi_muc_tieu
     _tl2_quy_trinh = _khoi("tl2_quy_trinh", f"   Quy trình: {_quy_trinh_g1 or '[CẦN MÔ TẢ ngắn gọn theo PICO]'}")
     _tl2_bao_mat = _khoi("tl2_bao_mat", "   Dữ liệu mã hóa, khử định danh theo Luật 91/2025/QH15.\n"
-                                        "   Không lưu PII; bảng liên kết lưu riêng có mật khẩu.")
+                                        "   Phiếu nghiên cứu chỉ mang mã số; thông tin nhận dạng (tên, số điện thoại nếu có)\n"
+                                        "   chỉ nằm ở bảng liên kết lưu riêng, có mật khẩu.")
     _tl2_tap_chi = (f"   Tạp chí mục tiêu: {bv.nguyen_van(_tap_chi)}" if _tap_chi
                     else "   [CẦN BỔ SUNG tạp chí/hội nghị mục tiêu]")
     _bang_rui_ro = _khoi("tl3_bang_rui_ro", f"{risk_table_str}{ghi_chu_can_thiep}")
@@ -2190,7 +2322,8 @@ PHẦN THÔNG TIN CHO NGƯỜI THAM GIA
    Lợi ích cộng đồng: {risk["benefits"]}
 
    Chúng tôi KHÔNG đảm bảo lợi ích cá nhân từ việc tham gia.
-   Anh/chị sẽ nhận được tóm tắt kết quả nghiên cứu khi hoàn tất.
+   Khi nghiên cứu hoàn tất, anh/chị muốn biết kết quả chung thì hỏi chủ nhiệm đề tài
+   (số điện thoại bên dưới).
 {icf_4bc}
 
 5. BẢO MẬT THÔNG TIN CÁ NHÂN
@@ -2205,7 +2338,7 @@ PHẦN THÔNG TIN CHO NGƯỜI THAM GIA
    ✅ Trong trường hợp rò rỉ, anh/chị sẽ được thông báo NGAY KHI XÁC NHẬN
       (cơ quan chuyên trách được báo chậm nhất 72 giờ theo Luật 91/2025/QH15)
 
-{_icf_quyen_du_lieu(quy_trinh)}{icf_chia_se}
+{_icf_quyen_du_lieu(quy_trinh, bool(icf_6fgh))}{icf_chia_se}
 {icf_5b}
 
 6. QUYỀN TỰ NGUYỆN VÀ RÚT LUI
@@ -2326,7 +2459,8 @@ KẾ HOẠCH QUẢN LÝ DỮ LIỆU — Cấp IRB
 ─────────────────────────────────────────────────────────────
 
 1. LOẠI DỮ LIỆU THU THẬP:
-   ☐ Nhân khẩu học (tuổi, giới, dân tộc) — KHÔNG lưu tên/CMND
+   ☐ Nhân khẩu học (tuổi, giới, dân tộc) — phiếu nghiên cứu KHÔNG ghi tên/CMND
+   ☐ Thông tin liên lạc (số điện thoại, địa chỉ) nếu cần để can thiệp, hẹn khám — chỉ ở bảng liên kết
    ☐ Lâm sàng (bệnh sử, kết quả khám) — mã hóa theo ID
    ☐ Cận lâm sàng (xét nghiệm, hình ảnh) — mã hóa
    ☐ Kết quả điều tra/khảo sát — ẩn danh hoặc giả danh
@@ -2396,8 +2530,8 @@ LỘ TRÌNH XÉT DUYỆT DỰ KIẾN: {risk["irb_route"]}
 
 SAU KHI NHẬN SỐ PHÊ DUYỆT:
   ∎ Cập nhật số IRB vào ICF (ICF sẽ có phiên bản 1.0 chính thức)
-  ∎ Cung cấp số IRB + ngày phê duyệt để hệ thống ghi G2_STATUS: LOCKED
-  ∎ Chỉ sau khi G2 LOCKED mới được bắt đầu thu thập dữ liệu thật
+  ∎ Lưu quyết định phê duyệt (số, ngày, hiệu lực, phiên bản được duyệt) vào hồ sơ đề tài
+  ∎ Chỉ bắt đầu thu thập dữ liệu thật sau khi có quyết định phê duyệt
 ─────────────────────────────────────────────────────────────
 ```
 
@@ -2576,15 +2710,6 @@ tính độc lập của Hội đồng; phải đối chiếu quyết định g�
 
 ## YÊU CẦU ÁP DỤNG KHI QUA CỔNG G2
 
-<!-- SỬA 2026-07-31 (audit tautology vòng 2): khối này TRƯỚC ĐÂY dùng dấu ☑
-("đã kiểm") cho 12 dòng đầu và tự xưng "AI side — tự kiểm" — nhưng
-generate_g2_full_package() sinh khối này TĨNH, không nội suy biến nào cả,
-và guardrail_check_g2() (kiểm THẬT) chỉ chạy Ở BƯỚC 5, SAU KHI hàm này đã
-trả về chuỗi hoàn chỉnh — nên dù guardrail thật BLOCK (vd PII bị chèn, số
-IRB bịa), khối ☑ tĩnh này vẫn hiển thị y hệt cho Hội đồng đọc, ngụ ý sai là
-"đã xác nhận". Đổi ☑ thành gạch đầu dòng trung tính, bỏ chữ "tự kiểm" khỏi
-tiêu đề — kết quả kiểm THẬT của lần chạy này nằm ở G2_QUALITY_REPORT.md. -->
-
 ```
 • 8 tài liệu IRB đã soạn đầy đủ (Tài liệu 1–8)
 • ICF tiếng Việt đủ 7 mục của mẫu (nội dung theo Helsinki 2024 §26)
@@ -2593,7 +2718,7 @@ tiêu đề — kết quả kiểm THẬT của lần chạy này nằm ở G2_Q
 • DMP theo Luật 91/2025/QH15 (7 mục)
 • Khai báo COI + AI đầy đủ
 • 24 mục WHO Trial Registration Data Set 1.3.1 soạn sẵn
-• ClinicalTrials.gov search: prior art thật
+• Thử nghiệm đã đăng ký cùng chủ đề: kết quả tra ở phần ĐĂNG KÝ NGHIÊN CỨU
 • Không PII trong bất kỳ tài liệu nào
 • Không bịa số phê duyệt/mã đăng ký
 • Mọi tài liệu đánh dấu "DRAFT — chờ phê duyệt"

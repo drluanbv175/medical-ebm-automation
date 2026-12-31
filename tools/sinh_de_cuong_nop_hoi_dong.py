@@ -798,13 +798,17 @@ def phieu_dong_y(n: Nguon) -> List[str]:
     if not tho:
         return [f"Bản thông tin và phiếu đồng ý tham gia: {CHAM}"]
     ra: List[str] = []
+    # dòng THÔ: làm sạch từng dòng rồi mới nối thì mất dấu phẩy, dấu chấm phẩy ở chỗ ngắt (31/12/2026); chỗ xuống đoạn
+    # vẫn quyết theo dòng đã làm sạch (`dong_truoc`) nên bố cục đoạn không đổi
     doan: List[str] = []
+    dong_truoc = ""
+    y_tho = ""  # lời thô của gạch đầu dòng cuối, cùng lẽ
     buoc = 0
     bo_muc = bo_ngoac = False
 
     def _xa() -> None:
         if doan:
-            ra.extend([" ".join(doan), ""])
+            ra.extend([lam_sach(" ".join(doan)), ""])
             doan.clear()
 
     for ln in tho.splitlines():
@@ -838,7 +842,8 @@ def phieu_dong_y(n: Nguon) -> List[str]:
                 if du.startswith("(") and ")" not in du:
                     bo_ngoac = True
                 elif du and not du.startswith("("):
-                    doan.append(lam_sach(du))
+                    doan.append(du)
+                    dong_truoc = lam_sach(du)
                 continue
         if re.fullmatch(r"PHẦN [A-ZÀ-ỸĐ ,]+(?:\(.*\))?", t) or t.startswith("PHIẾU ĐỒNG Ý THAM GIA"):
             _xa()
@@ -862,7 +867,8 @@ def phieu_dong_y(n: Nguon) -> List[str]:
         if mb:
             _xa()
             buoc += 1
-            ra.append(f"- Bước {buoc}: {lam_sach(mb.group(1))}")
+            y_tho = f"Bước {buoc}: {mb.group(1)}"
+            ra.append("- " + lam_sach(y_tho))
             continue
         if t.startswith("☐"):
             _xa()
@@ -870,11 +876,13 @@ def phieu_dong_y(n: Nguon) -> List[str]:
             continue
         if ra and ra[-1].startswith("- ") and not doan and t[:1].islower():
             # dòng ngắt cứng của một gạch đầu dòng (rủi ro dài) — nối lại rồi làm sạch cả dòng
-            ra[-1] = ra[-1] + " " + t if ra[-1].startswith("- ☐") else "- " + lam_sach(ra[-1][2:] + " " + t)
+            y_tho += " " + t
+            ra[-1] = ra[-1] + " " + t if ra[-1].startswith("- ☐") else "- " + lam_sach(y_tho)
             continue
         if re.match(r"^[•✅∎]\s*", t):
             _xa()
-            ra.append("- " + lam_sach(re.sub(r"^[•✅∎]\s*", "", t)))
+            y_tho = re.sub(r"^[•✅∎]\s*", "", t)
+            ra.append("- " + lam_sach(y_tho))
             continue
         if re.match(r"^(?:Họ tên|Ký tên|Ngày)\b", t):
             _xa()
@@ -883,11 +891,12 @@ def phieu_dong_y(n: Nguon) -> List[str]:
         sach = lam_sach(t)
         tu_dau = sach.split(" ", 1)[0]
         nhan_manh = len(tu_dau) > 1 and tu_dau == tu_dau.upper() and tu_dau != tu_dau.lower()
-        if doan and (sach[:1].isupper() or sach[:1].isdigit()) and doan[-1][-1:] in ".:;)" + "…":
+        if doan and (sach[:1].isupper() or sach[:1].isdigit()) and dong_truoc[-1:] in ".:;)" + "…":
             _xa()  # câu/ý mới
-        elif doan and sach[:1].isupper() and not nhan_manh and not _TU_NOI_CUOI.search(doan[-1]):
+        elif doan and sach[:1].isupper() and not nhan_manh and not _TU_NOI_CUOI.search(dong_truoc):
             _xa()  # ý mới của khuôn (gạch đầu dòng đã mất ký hiệu) — trừ dòng nối sau từ nối / chữ in hoa nhấn mạnh
-        doan.append(sach)
+        doan.append(t)
+        dong_truoc = sach
     _xa()
     gon, truoc = [], ""
     for d in ra:
@@ -1353,10 +1362,17 @@ def hang_tim_kiem(n: Nguon) -> List[str]:
         if isinstance(x, dict) and _co(x.get("cach_tim")):
             k = _o_bang(x["cach_tim"])
             cach[k] = cach.get(k, 0) + 1
+    # 31/12/2026 (người chấm mới, điểm 40): bài đã sàng mà loại của nhánh không lọc nằm ở khoá riêng ⇒ bảng chỉ in số
+    # giữ lại (82) trong khi câu tổng ghi 280 bài được sàng lọc. In cả hai số thì người đọc cộng khớp được.
+    loai = {str(x.get("pmid") or "").strip() for x in ((th or {}).get("sang_loc_khong_loc") or [])
+            if isinstance(x, dict)} - {""} if isinstance(th, dict) else set()
+    khong_loc = [k for k in cach if re.search(r"không lọc thiết kế", k, re.I)]
     for k, so in cach.items():
         ngay = re.search(r"(?:19|20)\d{2}-\d{2}-\d{2}", k)
         nguon, cau = _cach_tim_nguon(k)
-        ra.append(f"| {nguon} | {cau} | {_ngay_vn(ngay.group(0)) if ngay else CHAM} | {_n(so)} bài được giữ lại |")
+        da_sang = f"{_n(so + len(loai))} bài được sàng lọc thêm, " if loai and khong_loc == [k] else ""
+        ra.append(f"| {nguon} | {cau} | {_ngay_vn(ngay.group(0)) if ngay else CHAM} | "
+                  f"{da_sang}{_n(so)} bài được giữ lại |")
     rc = (n.cps.get("G0") or {}).get("registry_check") or {}
     if rc.get("checked") and isinstance(rc.get("n_trials"), int):
         import trial_registry as TR  # noqa: PLC0415 — sổ đăng ký nhận câu đã bỏ thẻ trường của PubMed (PRISMA-S 8)
@@ -1390,16 +1406,21 @@ def cau_bang_chung_g0(n: Nguon) -> List[str]:
         return []
     ra: List[str] = []
     muc: Dict[str, str] = {}
+    lan_dau = 0  # số bài của lần tìm chính; phần còn lại thuộc các lần tra bổ sung ghi ở bảng nguồn
     for khoa in ("sang_loc", "nguon_bo_sung", "sang_loc_khong_loc"):
         for x in th.get(khoa) or []:
             if isinstance(x, dict) and x.get("lien_quan") in GTH.LIEN_QUAN and str(x.get("pmid") or "").strip():
                 muc.setdefault(str(x["pmid"]).strip(), x["lien_quan"])
+        if khoa == "sang_loc":
+            lan_dau = len(muc)
     tt, gt = (sum(1 for v in muc.values() if v == k) for k in ("truc_tiep", "gian_tiep"))
     if tt or gt:
         cach = str(th.get("cach_doc") or "").lower()  # in đúng cách đã đọc, không khai đã đọc tóm tắt khi chưa
         theo = (" theo tiêu đề và tóm tắt" if "tiêu đề và tóm tắt" in cach or "toàn văn" in cach else
                 " theo tiêu đề, chưa đọc tóm tắt," if "tiêu đề" in cach else "")
-        ra += [f"Trong {_n(len(muc))} bài được sàng lọc{theo} ở bước xác định câu hỏi nghiên cứu, "
+        gom = (f" ({_n(lan_dau)} bài từ lần tìm chính, {_n(len(muc) - lan_dau)} bài từ lần tra bổ sung)"
+               if 0 < lan_dau < len(muc) else "")
+        ra += [f"Trong {_n(len(muc))} bài được sàng lọc{gom}{theo} ở bước xác định câu hỏi nghiên cứu, "
                f"{_n(tt)} bài liên quan trực tiếp và {_n(gt)} bài chỉ liên quan gián tiếp (khác quần thể, bối cảnh "
                "hoặc kết cục) với câu hỏi của đề tài; bằng chứng gián tiếp chỉ dùng để đối chiếu, không thay cho số "
                "liệu tại chỗ.", ""]
