@@ -62,7 +62,7 @@
    "chot": "[G4→G7] hợp đồng SAP đọc dòng «Khi giả định tuyến tính không đạt»",
    "tep": "tools/hop_dong_sap.py",
    "cu": "(\"phi_tuyen\", 5, \"Khi giả định tuyến tính không đạt\"),",
-   "moi": "",
+   "moi": "*(),",
    "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
   },
   {
