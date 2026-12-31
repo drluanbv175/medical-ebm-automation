@@ -380,3 +380,23 @@ def test_tien_do_mui_ten_co_so_thang_van_len_bang():
     assert [d.split("|")[1:4] for d in bang[2:]] == [
         [" Chuẩn bị và đạo đức ", " 3 tháng ", " 1–3 "], [" Thu thập ", " 6 tháng ", " 4–9 "],
         [" Phân tích ", " 2 tháng ", " 10–11 "]]
+
+
+# ───────────────────────── Word của hồ sơ đạo đức không kèm chỉ dẫn mở cổng
+def test_word_ho_so_dao_duc_khong_kem_phan_noi_bo(tmp_path):
+    from docx import Document
+
+    van = _goi("rct", {"data_collection_method": KHAO_SAT})
+    assert "## CƠ CHẾ MỞ KHÓA G2" in van and "G2_STATUS" in van, "tệp .md vẫn giữ phần nội bộ cho bộ chấm"
+    d = Document(G2.export_docx_g2(van, "S", tmp_path))
+    chu = "\n".join([p.text for p in d.paragraphs] + [o.text for b in d.tables for h in b.rows for o in h.cells])
+    assert not re.search(r"G2_STATUS|G2_QUALITY_REPORT|HMAC|approval ledger|CƠ CHẾ MỞ KHÓA", chu)
+    assert "TÀI LIỆU 8" in chu and "WHO TRIAL REGISTRATION DATA SET" in chu
+
+
+def test_van_ban_khong_co_phan_noi_bo_thi_giu_nguyen():
+    import xuat_docx_chuan as XDC
+
+    van = "# SAP\n\n## PHẦN 6 — TIÊU CHÍ QUA CỔNG G4 + CƠ CHẾ MỞ KHÓA\nNội dung.\n\n---\n"
+    assert XDC.phan_trinh_nop(van) == van
+    assert XDC.phan_trinh_nop("# A\nx\n\n---\n\n## CƠ CHẾ MỞ KHÓA G2\n\ny\n") == "# A\nx\n"

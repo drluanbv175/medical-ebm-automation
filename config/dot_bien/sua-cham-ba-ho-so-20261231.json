@@ -232,6 +232,22 @@
    "cu": "re.findall(r\"([^;:→]+?)",
    "moi": "re.findall(r\"([^;:]+?)",
    "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-30",
+   "chot": "[G2] bản Word của hồ sơ đạo đức không kèm phần chỉ dẫn mở cổng",
+   "tep": "tools/xuat_docx_chuan.py",
+   "cu": "docx_path, md_text = Path(docx_path), phan_trinh_nop(md_text)",
+   "moi": "docx_path = Path(docx_path)",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
+  },
+  {
+   "ma": "SCH31-31",
+   "chot": "[Word] chỉ cắt ở đúng đề mục của G2, không cắt phần mở khoá của kế hoạch phân tích",
+   "tep": "tools/xuat_docx_chuan.py",
+   "cu": "r\"^## CƠ CHẾ MỞ KH(?:ÓA|OÁ) G2[ \\t]*$\"",
+   "moi": "r\"^## .*CƠ CHẾ MỞ KH(?:ÓA|OÁ)\"",
+   "test": "tests/test_sua_cham_ba_ho_so_20261231.py"
   }
  ]
 }
