@@ -32,9 +32,13 @@ _VIET = re.compile(r"[ăâđêôơưàảãáạằẳẵắặầẩẫấậè
 
 # ───────────────────────── 1. đường cong bậc ba mà SAP §5 định trước
 def _cong(n: int = 1500) -> pd.DataFrame:
+    """Tuổi liên quan theo đường cong KHÔNG đối xứng với cả nhóm lẫn kết cục: bỏ một trong hai cột phi tuyến là ước
+    lượng của nhóm đổi hẳn (1,12 thành 1,38), nên phép so với bản tính lại mới bắt được."""
     r = np.random.default_rng(7)
-    g, x = r.integers(0, 2, n), r.normal(0, 1, n)
-    y = (r.random(n) < np.clip(0.25 * np.exp(0.2 * g + 0.35 * (x ** 2 - 1)), 0, 1)).astype(int)
+    x = r.normal(0, 1, n)
+    luon = np.sin(2.2 * x)
+    g = (r.random(n) < 1 / (1 + np.exp(-1.2 * luon))).astype(int)
+    y = (r.random(n) < np.clip(0.2 * np.exp(0.2 * g + 0.3 * (x ** 2 - 1) + 0.6 * luon), 0, 1)).astype(int)
     return pd.DataFrame({"y": y, "g": g, "x": 50 + 10 * x})
 
 
