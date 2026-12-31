@@ -1,0 +1,28 @@
+{
+ "ma": "TD-20261231-v3-59",
+ "phien_ban": 3,
+ "luc": "2026-12-31T03:58:11Z",
+ "ly_do": "Bản Word của hồ sơ đạo đức A3 không còn kèm phần chỉ dẫn mở cổng dành cho nhóm nghiên cứu (điểm nặng số 1 của người chấm ba bộ hồ sơ giả lập); đối chiếu lại bốn câu quy định đổi chữ và ghi giờ chạy hai tệp thử mới",
+ "tep": [
+  "config/doi_chieu_cau_quy_dinh.json",
+  "config/dot_bien/sua-cham-ba-ho-so-20261231.json",
+  "config/dot_bien_thoi_gian.json",
+  "tests/test_sua_cham_ba_ho_so_20261231.py",
+  "tools/xuat_docx_chuan.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "38af180fb201bb30ec8e46f4c2b45333944f41ec"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "ce6b4d3ccfdcb99225a27c0accedc58bdb646c74"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
