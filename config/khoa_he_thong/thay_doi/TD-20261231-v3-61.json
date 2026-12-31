@@ -1,0 +1,26 @@
+{
+ "ma": "TD-20261231-v3-61",
+ "phien_ban": 3,
+ "luc": "2026-12-31T06:59:12Z",
+ "ly_do": "Phép thử theo kịp mã sau lượt CI đầu của PR 827: bắt lại hai lỗi cài DT-DIEM-MANH-1CA và KC-ITS-G7-CHAM-CUOI-BL khi câu cỡ mẫu ở Điểm mạnh có hai nhánh theo ngày chốt cỡ mẫu; hai phép thử dời sổ nộp bài dùng replace để chạy được trên Windows. Mã chạy thật không đổi.",
+ "tep": [
+  "tests/test_doc_bai_dac_thu_20261224.py",
+  "tests/test_its_gia_lap_20261204.py",
+  "tests/test_vong_tap_chi_cham_lai_20261230.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "4a160f9900df546380f4508e014508bd71085b53"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "5abed5f1bc14654add4dd54fd109fc8bee4fe0e9"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}
