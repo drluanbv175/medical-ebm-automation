@@ -37,8 +37,10 @@ def test_chua_ghim_giu_goi_y_mac_dinh():
 def test_ghim_registry_va_tien_cuu():
     ra = G2.ap_quyet_dinh_dang_ky(GOC, _meta(registration_registry="OSF Registries",
                                              recruitment_mode="PROSPECTIVE_NEW_PARTICIPANTS"))
-    assert ra["register_where"] == "OSF Registries (PI đã chốt — gate_params.G2.registration_registry)"
-    assert ra["registration"].startswith("BẮT BUỘC — tiến cứu") and "recruitment_mode" in ra["registration"]
+    assert ra["register_where"] == "OSF Registries (chủ nhiệm đã chốt)"
+    assert ra["registration"].startswith("BẮT BUỘC — tiến cứu") and "chủ nhiệm đã chốt" in ra["registration"]
+    # 31/12/2026: hai dòng này in thẳng vào hồ sơ trình Hội đồng ⇒ không mang tên khoá của hệ
+    assert "gate_params" not in ra["registration"] + ra["register_where"]
     assert "[CẦN" not in ra["registration"]
     assert GOC["register_where"].startswith("ClinicalTrials.gov"), "không sửa hồ sơ gốc dùng chung"
 
@@ -61,7 +63,7 @@ def test_ban_nhap_dang_ky_dung_noi_da_ghim(tmp_path):
                                      design_primary="Cắt ngang mô tả", risk=risk, n_target=1000, out_dir=tmp_path,
                                      generated_at="2026-10-17T12:00:00", meta=meta)
     d = json.loads(Path(p).read_text(encoding="utf-8"))
-    assert d["suggested_registry"].startswith("OSF Registries (PI đã chốt")
+    assert d["suggested_registry"].startswith("OSF Registries (chủ nhiệm đã chốt")
     assert d["registration_requirement"].startswith("BẮT BUỘC")
 
 
@@ -90,7 +92,7 @@ def test_dau_cuoi_run_g2_auto_dung_registry_da_ghim():
         assert r.returncode == 0, r.stdout[-1500:] + r.stderr[-800:]
         dk = json.loads((d / f"G2_REGISTRATION_DRAFT_{study}.json").read_text(encoding="utf-8"))
         cp = json.loads((d / "G2_checkpoint.json").read_text(encoding="utf-8"))
-        assert dk["suggested_registry"].startswith("OSF Registries (PI đã chốt")
+        assert dk["suggested_registry"].startswith("OSF Registries (chủ nhiệm đã chốt")
         assert cp["register_where"] == dk["suggested_registry"] and cp["registration_required"].startswith("BẮT BUỘC")
     finally:
         shutil.rmtree(d, ignore_errors=True)

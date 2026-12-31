@@ -1067,6 +1067,13 @@ def nhac_khai_nguong(study: str, out_dir: Path) -> str:
         '{"ty_le_toi_da": <tỷ lệ ô sai tối đa, 0 < x ≤ 0.05>, "khai_luc": "<thời điểm ISO>", "can_cu": "<mục DMP>"}')
 
 
+def _ty_le_truoc(ds: list) -> Optional[float]:
+    """Tỷ lệ ô lệch của lần so nhập kép ngay trước lần mới nhất; không có hoặc bằng 0 thì None."""
+    tom = ds[-2][2] if len(ds) > 1 else {}
+    so_o, lech = tom.get("so_o_so_sanh") or 0, tom.get("so_o_lech")
+    return lech / so_o if so_o and isinstance(lech, int) and lech else None
+
+
 def so_do_sai_nhap_lieu(out_dir: Path, sdv: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
     """Số đo sai nhập liệu: tóm tắt nhập kép MỚI NHẤT (theo mốc trong tên tệp), không có thì kiểm mẫu đã khai
     (so_o_kiem, so_o_sai, kiem_luc). Trả None khi chưa có số đo nào. «dau_tien» = mốc số đo SỚM NHẤT (để kiểm ngưỡng
@@ -1090,6 +1097,8 @@ def so_do_sai_nhap_lieu(out_dir: Path, sdv: Mapping[str, Any]) -> Optional[Dict[
         return {"nguon": f"nhập kép — nhap_lieu/{ten}", "so_o": so_o, "so_sai": so_lech,
                 "ty_le": (so_lech / so_o) if so_o and isinstance(so_lech, int) else None,
                 "chua_giai_quyet": tom.get("trang_thai") == "CON_LECH_CHUA_GIAI_QUYET",
+                "lan_truoc": _ty_le_truoc(ds) if so_lech == 0 else None,
+                "chua_thay_sua": tom.get("trang_thai") == "CO_LECH" and bool(so_lech),
                 "dau_tien": ds[0][0], "so_lan": len(ds)}
     try:
         so_o, so_sai = int(sdv.get("so_o_kiem")), int(sdv.get("so_o_sai"))
@@ -1104,8 +1113,9 @@ def so_do_sai_nhap_lieu(out_dir: Path, sdv: Mapping[str, Any]) -> Optional[Dict[
 def tieu_chi_sai_nhap_lieu(out_dir: Path, meta: Mapping[str, Any], sdv: Mapping[str, Any],
                            co_du_lieu_khoa: bool) -> Dict[str, str]:
     """G5-AUTO-14. Đo được mà vượt ngưỡng / ngưỡng khai sau khi thấy số / còn ô lệch chưa giải quyết ⇒ BLOCK. Chưa có
-    số đo ⇒ REVIEW («chưa đo được» — không bao giờ PASS). Khai «không áp dụng» kèm lý do (vd người tham gia tự nhập
-    điện tử, không có bước chép) ⇒ PASS có ghi rõ."""
+    số đo ⇒ REVIEW («chưa đo được» — không bao giờ PASS). Trong ngưỡng mà còn ô lệch ⇒ PASS, nêu rõ số ô phải sửa.
+    Khai «không áp dụng» kèm lý do (vd
+    người tham gia tự nhập điện tử, không có bước chép) ⇒ PASS có ghi rõ."""
     nhan = "Sai số nhập liệu được đo (nhập kép/kiểm mẫu) và nằm trong ngưỡng chấp nhận khai trước"
     hanh = ("Khai gate_params.G5.nguong_sai_nhap_lieu {ty_le_toi_da, khai_luc} TRƯỚC khi nhập; đo bằng "
             "nhap_lieu_excel.py so-sanh hoặc nhap_lieu_cuc_bo.py bao-cao-lech (hoặc kiểm mẫu: "
@@ -1138,7 +1148,12 @@ def tieu_chi_sai_nhap_lieu(out_dir: Path, meta: Mapping[str, Any], sdv: Mapping[
         loi.append("còn ô lệch chưa giải quyết theo phiếu gốc")
     if loi:
         return _criterion("G5-AUTO-14", nhan, "BLOCK", f"{so}; " + "; ".join(loi), hanh)
-    return _criterion("G5-AUTO-14", nhan, "PASS", f"{so} ≤ ngưỡng {ng['ty_le']:.4%} khai trước", hanh)
+    # số đo giữ nguyên của lần so thật; so lại hai bản đã sửa thì ra 0 và che mất sai số, nên máy nói cả hai điều
+    them = (f"; {do['so_sai']} ô lệch phải sửa theo phiếu gốc trước khi khoá, máy không kiểm được đã sửa chưa"
+            if do.get("chua_thay_sua") else "")
+    if do.get("lan_truoc"):
+        them += f"; lần so trước đó lệch {do['lan_truoc']:.4%}, đó mới là sai số nhập thật nếu lần này so bản đã sửa"
+    return _criterion("G5-AUTO-14", nhan, "PASS", f"{so} ≤ ngưỡng {ng['ty_le']:.4%} khai trước{them}", hanh)
 
 
 def _muc_ops(payload: Mapping[str, Any], ten: str) -> Mapping[str, Any]:

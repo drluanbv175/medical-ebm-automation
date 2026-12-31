@@ -1,0 +1,28 @@
+{
+ "ma": "TD-20261230-v3-56",
+ "phien_ban": 3,
+ "luc": "2026-12-30T12:33:08Z",
+ "ly_do": "72 lời ghi tệp ở chín tệp thử của nhánh Cloud thiếu newline nên chốt bất biến newline chặn mọi commit và CI; chỉ thêm tham số newline và ngắt năm dòng dài, không đổi phép so nào",
+ "tep": [
+  "tests/test_ban_thao_cham_doc_lap_20261230.py",
+  "tests/test_de_cuong_cham_doc_lap_20261230.py",
+  "tests/test_doi_chieu_ho_so_g2_g9_20261230.py",
+  "tests/test_g8_citation_gate_and_specialist_module.py",
+  "tests/test_g8_hoan_thien_20261004.py",
+  "tests/test_hoan_thien_g0_g2_20261230.py",
+  "tests/test_phan_tich_cham_doc_lap_20261230.py",
+  "tests/test_vong_tap_chi_cham_lai_20261230.py",
+  "tests/test_vong_tap_chi_cung_ngay_20261230.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "887e6ee5fbd5bad36f99438ebc180cb3ddd4beb6"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

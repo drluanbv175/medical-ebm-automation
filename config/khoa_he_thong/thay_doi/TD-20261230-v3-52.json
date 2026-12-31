@@ -1,0 +1,103 @@
+{
+ "ma": "TD-20261230-v3-52",
+ "phien_ban": 3,
+ "luc": "2026-12-30T12:33:07Z",
+ "ly_do": "Sửa khâu đề cương, đạo đức, cỡ mẫu và kế hoạch phân tích theo điểm người chấm độc lập nêu: G0 không nhận lời kết luận trơn, G2 đối chiếu ô kế hoạch với hồ sơ và kiểm mã đăng ký, phiếu đồng ý nói đúng mốc đổi ý, thêm phép đo K23 cho đặt vấn đề và tổng quan, biến giới vào mô hình gán đa trị",
+ "tep": [
+  ".claude/agents/dao-duc-dang-ky.md",
+  ".claude/agents/dieu-phoi-g1.md",
+  ".claude/agents/dieu-phoi-g2.md",
+  ".claude/agents/dieu-phoi-g3.md",
+  ".claude/agents/dieu-phoi-g4.md",
+  ".claude/agents/tong-quan-y-van.md",
+  "config/doi_chieu_cau_quy_dinh.json",
+  "tests/fixtures/cau_doi_chieu_g2_g9_20261230.json",
+  "tests/test_bien_the_giai_thua_20261217.py",
+  "tests/test_de_cuong_cham_doc_lap_20261230.py",
+  "tests/test_doi_chieu_ho_so_g2_g9_20261230.py",
+  "tests/test_g2_coi_quan_tri_du_lieu_20261122.py",
+  "tests/test_g5_sai_so_nhap_lieu_20261130.py",
+  "tests/test_hoan_thien_g0_g2_20261230.py",
+  "tests/test_hop_ly_g1_g3_20261229.py",
+  "tests/test_ma_tran_8nt_hop_le_tin_cay_20261201.py",
+  "tests/test_may_soan_cau_quy_dinh_20261229.py",
+  "tests/test_sinh_de_cuong_dat_k17_20261121.py",
+  "tests/test_tach_bien_ton_hai_20261205.py",
+  "tools/do_tong_quan_de_cuong.py",
+  "tools/doi_chieu_ho_so_g2.py",
+  "tools/g0_quality_gate.py",
+  "tools/g1_quality_gate.py",
+  "tools/g2_quality_gate.py",
+  "tools/g5_quality_gate.py",
+  "tools/khung_bieu_bang.py",
+  "tools/khuon_de_cuong_bvqy175.py",
+  "tools/kiem_de_cuong_nop_hoi_dong.py",
+  "tools/ma_tran_muc_tieu_bien.py",
+  "tools/nhat_quan_xuyen_cong.py",
+  "tools/phan_tich_sap_bo_sung.py",
+  "tools/quy_trinh_du_lieu.py",
+  "tools/quyet_dinh_da_chot.py",
+  "tools/research_study_spec.py",
+  "tools/run_g10_assemble.py",
+  "tools/run_g2_auto.py",
+  "tools/run_g3_auto.py",
+  "tools/run_g4_auto.py",
+  "tools/run_pipeline_integrated.py",
+  "tools/sinh_de_cuong_nop_hoi_dong.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "790bd877542fc3c18194a34579846c829116b93d"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "e09fb7a631e1766972a172ef43bf23460acc62c5"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "3bd3679c71ac8b7e47d3a2d2c8e4158d81982c30"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "4cb129934fd29417b790ce07ab40569f1c2b786e"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "6767d384c76bb59896fc187bd1db9f447ebb0718"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "c96e4f87113ac0f6ced22f1af4af38aebe732a29"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "3a1539bbd27777a6d610c3447a710b6bb008a1c3"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "4178661203ad7c991ca6c2e5fce68829865410df"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "e9e22233045cac528c882e7f594b92aa7128774d"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "a8194ff16667d5fd5a9401923cc89c1d16cd2075"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "a25706456756e52f762937596742ed4d1879123a"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "4e1666893a2a1d59359854fa7e52931047797e3e"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

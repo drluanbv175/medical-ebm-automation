@@ -430,8 +430,9 @@ _TRUC_SPLINE = {"MD": ("Hiệu số so với tham chiếu", "Difference vs refer
 
 def ve_spline(x, y, dich: Path, ten_x: str, kem=None, so_nut: int = 4, tham_chieu: Optional[float] = None,
               tuyen_tinh: bool = False, ngon_ngu: str = "vi", don_vi: str = "", ten_kem: Sequence[str] = (),
-              chu_kem: str = "", thuoc_do: str = "", cum=None) -> Dict:
+              chu_kem: str = "", thuoc_do: str = "", cum=None, dong_dau: str = "") -> Dict:
     """`chu_kem`: chữ thay danh sách hiệp biến trong hình khi danh sách dài (danh sách đầy đủ để ở chú thích).
+    `dong_dau`: dòng in đầu tiên trên khung (nhãn «thăm dò» khi kế hoạch phân tích không hứa đường cong này).
     `thuoc_do`: OR (mặc định) · PR · RR — PR và RR khớp bằng Poisson sai số vững; `cum`: mã cụm của từng người."""
     BC.kiem_ngon_ngu(ngon_ngu)
     plt = BC.plt_chuan()
@@ -465,7 +466,8 @@ def ve_spline(x, y, dich: Path, ten_x: str, kem=None, so_nut: int = 4, tham_chie
     ax.tick_params(labelbottom=False)
     ax.set_ylabel(_TRUC_SPLINE[thuoc_do][0 if vi else 1])
     ten_giua = [BC.nhan_giua_cau(t) for t in ten_kem] if vi else ten_kem
-    chu = [f"{'Tham chiếu' if vi else 'Reference'}: {ten_x} = {BC.so_gon(s['tham_chieu'], 1, ngon_ngu)}",
+    chu = [*([dong_dau] if dong_dau else []),
+           f"{'Tham chiếu' if vi else 'Reference'}: {ten_x} = {BC.so_gon(s['tham_chieu'], 1, ngon_ngu)}",
            f"{'Phi tuyến' if vi else 'Non-linearity'}: χ² = {so(s['phi_tuyen']['chi2'], 2, ngon_ngu)} "
            f"(df = {s['phi_tuyen']['df']}), {BC.p_chu(s['phi_tuyen']['p'], ngon_ngu)}",
            f"{len(s['nut'])} {'nút (|)' if vi else 'knots (|)'}" + (

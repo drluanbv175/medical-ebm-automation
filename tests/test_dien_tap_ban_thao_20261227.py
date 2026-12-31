@@ -655,6 +655,8 @@ def test_cau_mo_ta_so_do_cung_so_chu_so_le_voi_bang_1():
     dong = "Mô tả tuổi: trung vị 47,00 (khoảng tứ phân vị 37,00–57,00; n = 30)"
     assert BN._tron_so(["## III. KẾT QUẢ", dong, "## IV. BÀN LUẬN", dong])[1::2] == [
         "Mô tả tuổi: trung vị 47 (khoảng tứ phân vị 37–57; n = 30)", dong]  # Bàn luận có thể trích số của bài khác
+    dong = "Mô tả huyết áp: 134,90 ± 12,30 (n = 30)"  # câu «Mô tả …» không có trung vị cũng đi theo Bảng 1
+    assert BN._tron_so(["## III. KẾT QUẢ", dong])[1] == "Mô tả huyết áp: 134,9 ± 12,3 (n = 30)"
     tb = G7._dong_mo_ta_bien_g6(_tt_mo_ta("134.90 ± 12.30"))[0]
     assert "134.90 ± 12.30 (trung bình ± độ lệch chuẩn; n = 30" in tb
 
@@ -840,15 +842,12 @@ def test_moi_nguon_sai_lech_la_mot_cau():
                                             "nhớ lại — ước lượng thấp hơn thực tế")
 
 
-@pytest.mark.parametrize("khoang_trong, so_nguon, ra", [
-    ("Khoảng trống ở trẻ dưới 5 tuổi (chưa có bài nào) và về liều", 3,
-     "Mặc dù đã có nghiên cứu trên thế giới[2], vẫn còn khoảng trống ở trẻ dưới 5 tuổi (chưa có bài nào) và về liều"),
-    ("Khoảng trống ở trẻ dưới 5 tuổi (chưa có bài nào) và về liều", 0,
+@pytest.mark.parametrize("khoang_trong, ra", [
+    ("Khoảng trống ở trẻ dưới 5 tuổi (chưa có bài nào) và về liều",
      "Vẫn còn khoảng trống ở trẻ dưới 5 tuổi (chưa có bài nào) và về liều"),
-    ("Khoảng trống ở Việt Nam là thiếu số liệu", 3,
-     "Mặc dù đã có nghiên cứu trên thế giới[2], khoảng trống ở Việt Nam là thiếu số liệu")])
-def test_khoang_trong_khai_bang_cum_danh_tu_thi_viet_thanh_cau(khoang_trong, so_nguon, ra):
-    assert G7.cau_khoang_trong_g7(khoang_trong, so_nguon, "[2]") == ra
+    ("Khoảng trống ở Việt Nam là thiếu số liệu", "Khoảng trống ở Việt Nam là thiếu số liệu")])
+def test_khoang_trong_khai_bang_cum_danh_tu_thi_viet_thanh_cau(khoang_trong, ra):
+    assert G7.cau_khoang_trong_g7(khoang_trong) == ra
 
 
 # ───────────────────────── Tóm tắt và câu chữ của bản nộp ─────────────────────────

@@ -6984,16 +6984,19 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
         # 05/12/2026 (Đ6, CI giả lập khối 4): kết cục nhị phân chính của thuần tập phải có dòng hiệu số nguy cơ + KTC
         # và NNH của ENGINE — bảng thay thế của biến thể MI từng bỏ dòng này (bảng thuần tập gốc có). Chỉ hiệp biến
         # thiếu (gán đa trị); phơi nhiễm và kết cục đủ ⇒ hiệu số thô tính trên toàn bộ người tham gia.
+        # 31/12/2026: phần lớn người chưa được theo dõi đủ 3 năm nên engine không quy hiệu số thô ra NNH (như thuần tập
+        # gốc)
         _dong("Gãy xương mọi vị trí trong 3 năm", "Hiệu số nguy cơ thô", "hieu_so_nguy_co", "G6",
-              "Độ lớn tuyệt đối: thêm khoảng {rd_phan_tram} ca gãy xương trên 100 người trong 3 năm (NNH {nnh})"),
+              "Chênh lệch thô trong thời gian theo dõi, chưa tính thời gian theo dõi khác nhau giữa người"),
         _dong("Nhóm nhỏ: nữ", "RR hiệu chỉnh", "pr_hieu_chinh", "G6_NC_nu", "Thăm dò"),
         _dong("Nhóm nhỏ: nam", "RR hiệu chỉnh", "pr_hieu_chinh", "G6_NC_nam", "Thăm dò")]
     hs["dien_giai"]["muc_2"] = (
         "Sau gán đa trị 20 bộ dữ liệu cho hiệp biến thiếu ({pct_thieu}% số dòng thiếu ít nhất một biến), dùng PPI kéo "
         "dài đi kèm nguy cơ gãy xương cao hơn: RR hiệu chỉnh {pr_mi} (KTC 95% {pr_mi_duoi}–{pr_mi_tren}); phân "
         "tích ca đầy đủ cho RR {pr_hieu_chinh} ({pr_hieu_chinh_duoi}–{pr_hieu_chinh_tren}). Về ý nghĩa lâm sàng, "
-        "hiệu số nguy cơ khoảng {rd_phan_tram} điểm % trong 3 năm ({pct1}% so với {pct0}%), tức NNH {nnh}. Hai trục "
-        "được báo tách riêng.")
+        "hiệu số nguy cơ thô khoảng {rd_phan_tram} điểm phần trăm trong thời gian theo dõi ({pct1}% so với {pct0}%). "
+        "Nhiều người theo dõi chưa đủ 3 năm nên hai tỷ lệ này không phải nguy cơ 3 năm và không quy ra số người cần "
+        "dùng PPI để thêm một ca gãy xương. Hai trục được báo tách riêng.")
     hs["dien_giai"]["muc_4"] = (
         "Điểm mạnh: kế hoạch gán đa trị định trước (SAP §6), báo song song ca đầy đủ, cỡ mẫu {n} người. Hạn chế: gán "
         "đa trị đúng khi thiếu ngẫu nhiên có điều kiện (MAR) — không kiểm chứng được từ dữ liệu; nếu thiếu phụ thuộc "
@@ -9171,8 +9174,9 @@ def _tong_quan_pham_vi(tq: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str
                                                    "ứng"},
         "background_problem": vi("Các nghiên cứu về thuốc ức chế SGLT2 dùng nhiều cách định nghĩa nhập viện vì suy "
                                  "tim, làm khó so sánh và gộp kết quả"),
-        "evidence_summary": vi("Các thử nghiệm kết cục tim mạch lớn báo nhập viện vì suy tim, thường trong kết cục "
-                               "gộp với tử vong tim mạch"),
+        # 31/12/2026: nêu bài dùng kết cục gộp (Zelniker 2019, Lancet) thay cho lời chung không nguồn
+        "evidence_summary": vi("Phân tích gộp 3 thử nghiệm kết cục tim mạch (Zelniker 2019, PMID 30424892) báo nhập "
+                               "viện vì suy tim trong kết cục gộp với tử vong tim mạch"),
         "knowledge_gap": vi("Chưa có bản đồ các cách định nghĩa nhập viện vì suy tim theo loại nguồn ở người không có "
                             "suy tim lúc đầu"),
         "study_schema_timeline": ("Đăng ký OSF → tìm kiếm → sàng lọc → thử biểu mẫu lập bản đồ → lập bản đồ dữ liệu → "
@@ -9518,8 +9522,10 @@ def _gop_mang_luoi(tq: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, An
                                                     "chung)")},
         "background_problem": vi("Bác sĩ cần chọn giữa ba nhóm thuốc hạ đường huyết có dữ liệu tim mạch nhưng thử "
                                  "nghiệm so sánh trực tiếp giữa các nhóm còn ít"),
-        "evidence_summary": vi("Các thử nghiệm kết cục tim mạch so từng nhóm thuốc với giả dược; một số thử nghiệm "
-                               "so sánh trực tiếp hai nhóm thuốc"),
+        # 31/12/2026 (PRISMA 2020 mục 3): mệnh đề chép đúng tóm tắt PubMed của Palmer 2021, BMJ
+        "evidence_summary": vi("Phân tích gộp mạng lưới 764 thử nghiệm với 421.346 người ĐTĐ típ 2 (Palmer 2021, PMID "
+                               "33441402) báo thuốc ức chế SGLT2 giảm nhập viện vì suy tim nhiều hơn đồng vận thụ thể "
+                               "GLP-1"),
         "knowledge_gap": vi("Chưa có ước lượng đồng thời ba nhóm thuốc cho riêng người không có suy tim lúc đầu dùng "
                             "cả chứng cứ trực tiếp và gián tiếp"),
         # mỗi bước là một câu đầy đủ (bộ sinh đề cương đánh số từng bước tách bằng «→»; lượt 3 in «Tìm kiếm.»)
@@ -10932,6 +10938,8 @@ def _sinh_thai(cn: Dict[str, Any], coh: Dict[str, Any], vi: Callable[[str], str]
                   "he_so_hiep_bien": {"pt_corticoid": (5, 0.08, 2, 0.2), "pt_ho_ngheo": (8, 0.15, 4, 0.5)},
                   "he_so_ket_cuc": {"pt_corticoid": 0.02, "pt_ho_ngheo": 0.01}}})
     kb["xac_nhan"] = copy.deepcopy(coh.get("xac_nhan") or kb.get("xac_nhan"))
+    # 31/12/2026 (RECORD 2015 mục 7.1): danh mục mã đứng ở cách đo kết cục và ma trận, không chỉ ở lời khai của biến thể
+    ma_gx = "ICD-10 S22, S32, S42, S52, S62, S72, S82, M48.4, M80"
     kb["bien_so"] = {
         "bo_bien": [
             ("record_id", "text", "Mã khu vực (mỗi dòng một xã/phường — mã nghiên cứu, không dùng mã hành chính)", "",
@@ -10950,7 +10958,8 @@ def _sinh_thai(cn: Dict[str, Any], coh: Dict[str, Any], vi: Callable[[str], str]
         "ma_tran": [
             ("1", "tỷ suất gãy xương của khu vực (số ca gãy xương mới ở người từ 60 tuổi)", "ket_cuc_chinh",
              "so_ca_gay_xuong", "dem", "KC1",
-             "Hồ sơ khám chữa bệnh: chẩn đoán gãy xương mới có phim X-quang, theo xã/phường cư trú", "SAP §4"),
+             f"Hồ sơ khám chữa bệnh: chẩn đoán gãy xương mới (mã {ma_gx}) có phim X-quang, theo xã/phường cư trú",
+             "SAP §4"),
             ("1", "số ca gãy xương kỳ vọng chuẩn hoá gián tiếp theo tuổi–giới", "thoi_gian", "so_ca_ky_vong",
              "lien_tuc", "TG1", "Dân số khu vực theo nhóm tuổi–giới × tỷ suất chuẩn của toàn địa bàn",
              "SAP §4 offset log số ca kỳ vọng"),
@@ -10967,8 +10976,8 @@ def _sinh_thai(cn: Dict[str, Any], coh: Dict[str, Any], vi: Callable[[str], str]
     pi["G0"] = copy.deepcopy(coh["pi"]["G0"])
     g0, g1, g3 = pi["G0"], pi["G1"], pi["G3"]
     ket_cuc = "Tỷ suất gãy xương ở người từ 60 tuổi theo khu vực"
-    do_kc = ("Số ca gãy xương mới (chẩn đoán gãy xương có phim X-quang trong hồ sơ, theo xã/phường cư trú) ở người từ "
-             "60 tuổi của khu vực, so với số ca kỳ vọng chuẩn hoá gián tiếp theo tuổi–giới")
+    do_kc = (f"Số ca gãy xương mới (chẩn đoán gãy xương, mã {ma_gx}, có phim X-quang trong hồ sơ, theo xã/phường cư "
+             "trú) ở người từ 60 tuổi của khu vực, so với số ca kỳ vọng chuẩn hoá gián tiếp theo tuổi–giới")
     moc = "Cộng dồn 3 năm 2023–2025"
     quan_the = ("Các xã/phường của địa bàn nghiên cứu — số liệu gộp về người từ 60 tuổi cư trú tại mỗi khu vực, không "
                 "có dữ liệu cá thể")
@@ -11009,7 +11018,7 @@ def _sinh_thai(cn: Dict[str, Any], coh: Dict[str, Any], vi: Callable[[str], str]
             "thuốc) trong 2022, chia dân số từ 60 tuổi — đo trước giai đoạn kết cục 2023–2025 (độ trễ 1 năm); tỷ số "
             "tỷ suất trình bày cho mỗi Δ = 10 điểm phần trăm"),
         "ket_cuc_ky_vong": (
-            "Ca gãy xương mới: chẩn đoán gãy xương (ICD-10 S22, S32, S42, S52, S62, S72, S82, M48.4, M80) có phim "
+            f"Ca gãy xương mới: chẩn đoán gãy xương ({ma_gx}) có phim "
             "X-quang trong hồ sơ, đếm theo xã/phường cư trú. Số ca kỳ vọng chuẩn hoá gián tiếp: dân số khu vực theo 8 "
             "nhóm tuổi–giới × tỷ suất gãy xương chuẩn của toàn địa bàn cùng nhóm, cộng 3 năm; dân số chuẩn là toàn địa "
             "bàn nghiên cứu, tỷ suất chuẩn tính trên chính số liệu 2023–2025 (Dufault & Klar 2011)"),
@@ -11074,8 +11083,11 @@ def _sinh_thai(cn: Dict[str, Any], coh: Dict[str, Any], vi: Callable[[str], str]
                                   "thức âm theo khu vực"),
         "intervention_dose_adherence": "N/A — không có can thiệp, không có người tham gia",
         "stopping_rescue_rules": "N/A — không có người tham gia, không can thiệp",
+        # RECORD 2015 mục 6.2: bước đối chiếu mã chốt ở thiết kế, trước khi nộp Hội đồng (lời khai đầy đủ ở
+        # `dac_ta_G10`)
         "critical_to_quality": vi("Cùng định nghĩa ca gãy xương và phơi nhiễm cho mọi khu vực; dân số chuẩn và tỷ suất "
-                                  "chuẩn khai trước khi trích số liệu"),
+                                  "chuẩn khai trước khi trích số liệu; đối chiếu mã ICD-10 gãy xương với phim X-quang "
+                                  "trong hồ sơ trên mẫu hồ sơ của đợt thử phiếu"),
         "monitoring_plan": vi("Hai người kiểm độc lập bảng số liệu khu vực trước khi khoá dữ liệu"),
         "data_collection_method": ("Trích số liệu gộp theo xã/phường từ thống kê dân số (dân số theo tuổi–giới), cơ sở "
                                    "dữ liệu kê đơn (tỷ lệ dùng PPI và corticoid kéo dài) và hồ sơ khám chữa bệnh (số "

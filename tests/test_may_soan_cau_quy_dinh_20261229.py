@@ -231,6 +231,20 @@ def test_bang_do_nhay_noi_ro_o_nao_da_hieu_chinh_lien_tuc():
         assert (f"lực {round(p * 100)}% ở cột × {m}: {n}" in cau) is c
 
 
+def test_bang_do_nhay_cho_so_cung_mot_cach_tinh():
+    """Hồ sơ thi 30/12/2026: lực 80% đã hiệu chỉnh, lực 90% thì chưa, nên đọc thẳng bảng sẽ thấy lực 90% rẻ hơn thật."""
+    o, cung = [], []
+    G3.sensitivity_table("rct", 0, 20, "ARR%", 0.05, p0=0.5, o_hieu_chinh=o, o_cung_cach=cung)
+    assert [(p, m) for p, m, _ in cung] == [(p, m) for p, m, _, c in o if not c]
+    for p, m, n in cung:
+        assert n == 2 * G3.n_two_proportion(0.5, 0.5 - 0.2 * m, 0.05, p, continuity_correction=True)
+    cau = G3.cau_o_hieu_chinh(o, cung)
+    assert all(f"lực {round(p * 100)}% ở cột × {m}: {n}" in cau for p, m, n in cung) and "dùng những số này" in cau
+    lech = []
+    G3.sensitivity_table("mean_diff", 0, 5, "MD", 0.05, sd=10, o_hieu_chinh=[], o_cung_cach=lech)
+    assert lech == []  # không phải nhánh hai tỷ lệ thì không có gì để hiệu chỉnh
+
+
 def test_bang_do_nhay_ca_bang_hoac_khong_o_nao():
     _, het = _do_nhay(0.08, 5)  # tỷ lệ dưới 10% ⇒ mọi ô đều hiệu chỉnh
     assert all(c for *_, c in het) and G3.cau_o_hieu_chinh(het).startswith("Mọi ô của bảng đã áp hiệu chỉnh")
@@ -254,6 +268,7 @@ def test_phieu_co_mau_in_chu_thich_va_bo_cham_van_doc_dung_bang(tmp_path, monkey
     a4 = (out / "G3_A4_SAMPLE_SIZE_S-HC.md").read_text(encoding="utf-8")
     cp = json.loads((out / "G3_checkpoint.json").read_text(encoding="utf-8"))
     assert "> *Ô đã áp hiệu chỉnh liên tục Fleiss" in a4 and f"lực 80% ở cột × 1.0: {cp['n_total']}" in a4
+    assert "Nếu cũng hiệu chỉnh các ô còn lại thì N là: " in a4
     assert G3Q.sensitivity_base_cell(G3Q.parse_sensitivity_table(a4), cp["power"]) == cp["n_total"]
     a9 = next(c for c in cp["quality_gate"]["automatic_criteria"] if c["id"] == "G3-AUTO-09")
     assert a9["status"] == "PASS", a9

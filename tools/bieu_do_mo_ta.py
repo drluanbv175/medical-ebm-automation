@@ -133,9 +133,10 @@ def _nhom(dong, cot_nhom: Optional[str]) -> List[str]:
 def ve_cot_ktc(dong, bien: str, dich: Path, muc: Optional[str] = None, cot_nhom: Optional[str] = None,
                trung_binh: bool = False, ktc: str = "clopper-pearson", ngon_ngu: str = "vi", don_vi: str = "",
                nhan_bien: str = "", nhan_nhom: Optional[Dict[str, str]] = None, nhan_muc: str = "",
-               nhom_san: Optional[Dict[str, Dict[str, Any]]] = None) -> Dict[str, Any]:
-    """Cột tỷ lệ (hoặc trung bình) kèm KTC 95%. `nhom_san`: {nhóm: {"k", "n", "ty_le", "duoi", "tren"}} đã tính ở nơi
-    khác (tỷ lệ 0–1) ⇒ vẽ đúng các số đó, không đếm lại từ `dong`."""
+               nhom_san: Optional[Dict[str, Dict[str, Any]]] = None, truc_x: str = "") -> Dict[str, Any]:
+    """Cột tỷ lệ (hoặc trung bình) kèm KTC 95%. `truc_x`: tên biến chia nhóm in dưới trục ngang (30/12/2026: hình chỉ
+    in «Không», «Có» mà không nói có hay không cái gì). `nhom_san`: {nhóm: {"k", "n", "ty_le", "duoi", "tren"}} đã tính
+    ở nơi khác (tỷ lệ 0–1) ⇒ vẽ đúng các số đó, không đếm lại từ `dong`."""
     BC.kiem_ngon_ngu(ngon_ngu)
     plt = BC.plt_chuan()
     vi = ngon_ngu == "vi"
@@ -188,6 +189,13 @@ def ve_cot_ktc(dong, bien: str, dich: Path, muc: Optional[str] = None, cot_nhom:
     BC.dinh_dang_truc(ax, ngon_ngu, "y")
     ax.yaxis.grid(True, color="#e5e5e5", lw=0.6)
     ax.set_axisbelow(True)
+    # 30/12/2026: hình phải tự nói thanh dọc là gì (đọc nhầm thành độ lệch chuẩn hay sai số chuẩn là lỗi hay gặp)
+    cach = "t" if trung_binh else {"clopper-pearson": "Clopper–Pearson", "wilson": "Wilson"}.get(ktc, ktc)
+    kq["thanh_sai_so"] = (f"Thanh dọc: khoảng tin cậy 95% ({'phân phối t' if trung_binh else cach})" if vi else
+                          f"Error bars: 95% confidence interval ({cach}{' distribution' if trung_binh else ''})")
+    rong = int(fig.get_figwidth() / 0.075)
+    ax.set_xlabel("\n".join(x for x in (BC.xuong_dong(BC.thay_ten_cot(truc_x), rong) if truc_x else "",
+                                        BC.xuong_dong(kq["thanh_sai_so"], rong)) if x), fontsize=8)
     kq["ghi_chu"] = (("KTC 95% theo t." if trung_binh else f"KTC 95% {ktc}.") + " Cần bác sĩ kiểm chứng.")
     BC.luu(fig, dich, so_lieu=kq)
     return kq

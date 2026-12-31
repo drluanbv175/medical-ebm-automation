@@ -341,7 +341,8 @@ def test_doan_co_mau_neu_n_mot_lan_kem_don_vi():
         effect_type="OR", effect_val=1.84, nguon_effect="PMID: 23137151 (Castellsague 2012, Drug Saf)",
         formula_used="so sánh hai tỷ lệ (OR = 1,84; tỷ lệ phơi nhiễm 0,25 và 0,15)", don_vi_co_mau="người bệnh"))
     doan = m.split("**§5 Cỡ mẫu:**")[1].split("**§6")[0]
-    assert "N = 1000 người bệnh (bao gồm bù thất lạc" in doan and doan.count("1000") == 1
+    # 30/12/2026: đồ gá là thiết kế cắt ngang, không theo dõi ai nên không có «thất lạc»
+    assert "N = 1000 người bệnh (đã cộng 15% bù phiếu không dùng được)" in doan and doan.count("1000") == 1
     assert "với giá trị OR lấy theo PMID: 23137151." in doan and "Castellsague" not in doan
     # điểm thời gian: đơn vị đã nằm trong lời khai «không bù bỏ cuộc», không thêm lần nữa
     its = G7.chi_tiet_co_mau_g7(48, None, "α = 0,05", 0.8, True, don_vi="điểm thời gian")

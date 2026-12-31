@@ -1115,6 +1115,17 @@ def _render_title_page(doc, tp: Dict):
     _page_break(doc)
 
 
+def loi_can_xac_minh(profile: Optional[Dict]) -> str:
+    """Lời nhắc hồ sơ tạp chí còn thông số chưa xác minh; hồ sơ đã xác minh đủ hoặc không có hồ sơ ⇒ chuỗi rỗng."""
+    if not _needs_verification_warning(profile):
+        return ""
+    return (
+        "[CẦN XÁC MINH TRƯỚC KHI NỘP] — Một số thông số định dạng của hồ sơ tạp chí "
+        f"'{profile.get('label') or profile.get('key') or '?'}' là ví dụ tham khảo, CHƯA được xác minh riêng với hướng "
+        "dẫn tác giả chính thức của tạp chí này. Vui lòng đối chiếu lại trước khi nộp bản thảo."
+    )
+
+
 def _insert_journal_verification_warning(doc, profile: Dict) -> None:
     """Chèn đoạn cảnh báo đỏ + đậm NGAY TRONG NỘI DUNG .docx (không chỉ log/
     metadata) khi hồ sơ tạp chí đang áp có trường ví dụ/chưa xác minh riêng —
@@ -1122,15 +1133,9 @@ def _insert_journal_verification_warning(doc, profile: Dict) -> None:
     nhãn [CẦN KẾT QUẢ THẬT...] để nhất quán mức khẩn cấp cao nhất."""
     from docx.enum.text import WD_ALIGN_PARAGRAPH as A
 
-    label = profile.get("label") or profile.get("key") or "?"
-    msg = (
-        "[CẦN XÁC MINH TRƯỚC KHI NỘP] — Một số thông số định dạng của hồ sơ tạp chí "
-        f"'{label}' là ví dụ tham khảo, CHƯA được xác minh riêng với hướng dẫn tác giả "
-        "chính thức của tạp chí này. Vui lòng đối chiếu lại trước khi nộp bản thảo."
-    )
     p = doc.add_paragraph()
     _spacing(p, before=0, after=14, line=1.3, align=A.JUSTIFY)
-    _add_text(p, msg, bold=True, italic=True, color=_FLAG_COLOR_URGENT)
+    _add_text(p, loi_can_xac_minh(profile), bold=True, italic=True, color=_FLAG_COLOR_URGENT)
 
 
 def _init_document(title_page: Optional[Dict], profile: Optional[Dict] = None):
@@ -1234,7 +1239,7 @@ def luu_on_dinh(doc, out_path) -> bool:
 
 
 def markdown_to_docx(md_text: str, out_path, title_page: Optional[Dict] = None,
-                     journal_profile: Optional[Dict] = None, khuon_bvqy175: bool = False):
+                     journal_profile: Optional[Dict] = None, khuon_bvqy175: bool = False, ban_gui: bool = False):
     """Chuyển chuỗi Markdown -> .docx. Trả về Path đã lưu.
 
     md_text: nội dung markdown (KHÔNG gồm trang bìa — trang bìa qua title_page).
@@ -1247,6 +1252,8 @@ def markdown_to_docx(md_text: str, out_path, title_page: Optional[Dict] = None,
         ví dụ/chưa xác minh riêng với hướng dẫn tác giả — xem
         _needs_verification_warning()), tài liệu xuất ra sẽ có thêm 1 đoạn cảnh
         báo đỏ/đậm "[CẦN XÁC MINH TRƯỚC KHI NỘP]" ngay đầu nội dung.
+    ban_gui: tệp này gửi thẳng cho tạp chí (30/12/2026) — không chèn đoạn cảnh báo của hệ vào bài; nơi gọi ghi cảnh báo
+        ra tệp riêng bằng `loi_can_xac_minh`.
     """
     _glyph_canh_bao.clear()
     _glyph_da_lam_sach.clear()
@@ -1256,7 +1263,7 @@ def markdown_to_docx(md_text: str, out_path, title_page: Optional[Dict] = None,
 
     out_path = Path(out_path)
     doc = _init_document(title_page, profile=HO_SO_KHUON_BVQY175 if khuon_bvqy175 else journal_profile)
-    if not khuon_bvqy175 and _needs_verification_warning(journal_profile):
+    if not khuon_bvqy175 and not ban_gui and _needs_verification_warning(journal_profile):
         _insert_journal_verification_warning(doc, journal_profile)
     if khuon_bvqy175:  # khuôn BVQY175: trang bìa không số trang (số trang bắt đầu ở phần sau bìa)
         for q in doc.sections[0].footer.paragraphs:

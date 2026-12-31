@@ -1448,6 +1448,16 @@ def doc_phien_ban_r(sap10: str) -> Optional[str]:
 
 # ─────────────────────────── phân tích SAP mà đặc tả G6 phải phủ ───────────────────────────
 _NHAN_PHAN_TICH = re.compile(r"phân tích|đặc tính đo lường|đáp ứng|nhóm nhỏ tiền định", re.I)
+#: 31/12/2026: SAP §1 hỏi «Cách đưa biến cố cạnh tranh vào phân tích» và thống kê viên trả lời «không làm phân tích
+#: nguy cơ cạnh tranh; nêu ở hạn chế». Câu đó không hứa phân tích nào. Bỏ vế «không làm …» ra mà phần còn lại vẫn hứa
+#: (thêm Fine–Gray, báo số người gặp biến cố theo nhóm) thì vẫn là mục bắt buộc
+_NHAN_CANH_TRANH = re.compile(r"biến cố cạnh tranh", re.I)
+_KHONG_LAM_PHAN_TICH = re.compile(
+    r"\bkhông\s+(?:làm|chạy|thực hiện|tiến hành|thêm)\s+(?:thêm\s+)?(?:phân tích|mô hình|hồi quy|fine)[^;.,]*?"
+    r"(?=[;.,]|\b(?:mà|nhưng|chỉ)\b|$)", re.I)
+_HUA_CANH_TRANH = re.compile(
+    r"\bphân tích\b|\bbáo (?:cáo )?(?:riêng )?số|\bsố (?:người|ca|biến cố) gặp|fine\s*[-–—]?\s*gray|"
+    r"theo nguyên nhân|aalen", re.I)
 _BIEN_BANG_RE = re.compile(r"`([A-Za-z_][A-Za-z0-9_]*)`\s*={1,2}\s*'?([A-Za-z0-9_.-]+)'?")
 
 
@@ -1470,6 +1480,10 @@ def muc_sap_bat_buoc(sap_text: str) -> List[Tuple[str, str]]:
             elif so in ("1", "3", "5", "7"):
                 nhan = re.match(r"- \*\*(.+?)\*\*", dong)
                 gia_tri = dong[nhan.end():].lstrip(" :").upper() if nhan else ""
+                if nhan and _NHAN_CANH_TRANH.search(nhan.group(1)):
+                    con_lai, khong_lam = _KHONG_LAM_PHAN_TICH.subn(" ", dong[nhan.end():].strip())
+                    if khong_lam and not _HUA_CANH_TRANH.search(con_lai):
+                        continue
                 if nhan and _NHAN_PHAN_TICH.search(nhan.group(1)) and "KHÔNG CÓ" not in dong.upper() \
                         and not gia_tri.startswith("KHÔNG ÁP DỤNG"):
                     ra.append((f"§{so}", dong.strip()))
@@ -2487,6 +2501,7 @@ def tom_tat_g7(hd: Optional[Dict[str, Any]]) -> Dict[str, Any]:
         ra["do_nhay"] = "; ".join(_ha_chu_dau(x) for x in nhay)
     for khoa, so, ten in (("phan_mem", 10, "Phần mềm"), ("du_lieu_thieu", 6, "Chiến lược"),
                           ("bao_hoa", 6, "Tiêu chí bão hòa"), ("gia_dinh_mo_hinh", 5, "Giả định"),
+                          ("phi_tuyen", 5, "Khi giả định tuyến tính không đạt"),
                           ("giua_ky", 13, "Có phân tích giữa kỳ"), ("danh_gia_ton_hai", 15, "Cách đánh giá"),
                           ("phan_tich_ton_hai", 15, "Cách phân tích tổn hại"),
                           ("tuan_thu", 15, "Chiến lược cải thiện và theo dõi tuân thủ"),

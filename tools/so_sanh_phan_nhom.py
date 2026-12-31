@@ -259,11 +259,15 @@ def _hang(x: Dict[str, Any]) -> List[Dict[str, Any]]:
 
     ma = str(x.get("id"))
     ra = []
+    ul = x.get("uoc_luong") or {}
+    # 30/12/2026: thử nghiệm và thuần tập báo RR; mục so sánh phân nhóm vẫn in «PR» vì đọc tên bảng của hình
+    ten_pr = str((ul.get("poisson_pr") or {}).get("ten_ty_so") or "PR") if isinstance(ul.get("poisson_pr"), dict) \
+        else "PR"
     for do, dong in HG._bang_tho_hieu_chinh({"phan_tich": [{**x, "mo_ta": ma}]}).items():
         for r in dong:
             if "tương tác" in r["bien"]:
                 continue  # giai thừa: tương tác A × B của chính phân nhóm, không phải hiệu quả cần so
-            ra.append({"thuoc_do": do, "co_p": bool(r["p"]),
+            ra.append({"thuoc_do": ten_pr if do == "PR" else do, "co_p": bool(r["p"]),
                        "mo_hinh": r["mo_hinh"].replace(" (gán đa trị)", "").replace(", gán đa trị", ""),
                        "cap": r["bien"][len(ma):].strip(" :—"), "uoc_luong": float(r["uoc_luong"]),
                        "ci_95": [float(r["duoi"]), float(r["tren"])]})
@@ -517,7 +521,11 @@ def cham(hd: Optional[Dict[str, Any]], ds: List[Any], chi_muc: Dict[str, Any]) -
     if not isinstance(ghi, dict):
         return False, ("SAP §7 định trước so sánh ước lượng giữa các phân nhóm nhưng chỉ mục chưa có khối so sánh — "
                        "chạy lại `python3 tools/chay_sap_g6.py chay --study <mã>`")
-    if not _bang(json.loads(json.dumps(can)), ghi):
+    can_so = json.loads(json.dumps(can))
+    for a, b in zip(can_so["so_sanh"], ghi.get("so_sanh") or []):  # chỉ mục trước 30/12/2026 gọi RR là PR: chỉ khác tên
+        if isinstance(b, dict) and (a["thuoc_do"], b.get("thuoc_do")) == ("RR", "PR"):
+            a["thuoc_do"] = "PR"
+    if not _bang(can_so, ghi):
         return False, "khối so sánh phân nhóm trong chỉ mục khác kết quả tính lại từ ước lượng của chính chỉ mục"
     hong = [x for x in can["khong_so"] if x["do"] != "du_lieu"]
     if hong:

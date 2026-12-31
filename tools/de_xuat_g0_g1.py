@@ -143,7 +143,8 @@ def dau_de_xuat(out: Path, study: str) -> str:
     """Dấu của ĐÚNG bộ nội dung bác sĩ đọc trên phiếu; `chot` so lại dấu này trước khi ghi."""
     h = hashlib.sha256()
     for p in tep_nen(out, study):
-        h.update(p.name.encode() + b"\0" + (p.read_bytes() if p.is_file() else b"-") + b"\0")
+        nd = b"-" if not p.is_file() else GC.bam_ho_so(p) if p.name == "study_meta.json" else p.read_bytes()
+        h.update(p.name.encode() + b"\0" + nd + b"\0")
     return h.hexdigest()[:16]
 
 

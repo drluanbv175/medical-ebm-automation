@@ -1,0 +1,725 @@
+{
+ "ghi_chu": "29/12/2026 — lộ trình công bố Q1, Q2 và thể lệ tạp chí quốc tế. Mỗi đột biến phải làm đỏ đúng test của nó.",
+ "dot_bien": [
+  {
+   "ma": "LTCB-CHUA-CO",
+   "chot": "[lộ trình công bố] câu «chưa có» không phải lời khai",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": " or PC.chi_khai_thieu(x):",
+   "moi": ":",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-TRONG",
+   "chot": "[lộ trình công bố] trả lời một chữ không phải nội dung",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "    return gon not in TRA_LOI_TRONG and",
+   "moi": "    return",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-NFC",
+   "chot": "[lộ trình công bố] tên so theo NFC và «&» là «and»",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": ".casefold().replace(\"&\", \" and \")",
+   "moi": ".casefold()",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-DE-QUY",
+   "chot": "[lộ trình công bố] JSON lồng sâu không làm hỏng công cụ",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "    except (OSError, ValueError, RecursionError):",
+   "moi": "    except (OSError, ValueError):",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-MOI-THAP",
+   "chot": "[lộ trình công bố] điểm mới thấp không đạt",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "    elif muc in MUC_MOI_THAP:",
+   "moi": "    elif False:",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-MOI-LA",
+   "chot": "[lộ trình công bố] mức điểm mới lạ là chưa đo",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "    if muc not in MUC_MOI:",
+   "moi": "    if not muc:",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-HANG",
+   "chot": "[lộ trình công bố] hạng khai ngoài đích không đạt",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "    if hang not in HANG_NHAN[dich]:",
+   "moi": "    if not hang:",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-LOAI",
+   "chot": "[lộ trình công bố] danh mục nói ngược thì không nhận lời khai",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "    if biet.get(\"hang\") not in HANG_NHAN[dich]:",
+   "moi": "    if False:",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-THIEU",
+   "chot": "[lộ trình công bố] thiếu hệ, ngành, nguồn thì không đạt",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "    if thieu:\n        return CHUA_DAT, \"thiếu \"",
+   "moi": "    if False:\n        return CHUA_DAT, \"thiếu \"",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-NAM",
+   "chot": "[lộ trình công bố] năm xếp hạng phải còn dùng được",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "    if not nay.year - 2 <= so <= nay.year:",
+   "moi": "    if not so:",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-DM-HONG",
+   "chot": "[lộ trình công bố] không đọc được danh mục là chưa đo",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "    elif not ds_dict(danh_muc.get(\"tap_chi\")):",
+   "moi": "    elif False:",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-MOT-CHINH",
+   "chot": "[lộ trình công bố] chỉ một đích chính",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "vai.count(\"chinh\") == 1",
+   "moi": "vai.count(\"chinh\") >= 1",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-HAI-DP",
+   "chot": "[lộ trình công bố] cần hai dự phòng",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "vai.count(\"du_phong\") >= 2 and",
+   "moi": "vai.count(\"du_phong\") >= 1 and",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-TRUNG",
+   "chot": "[lộ trình công bố] tên trùng không tính hai lần",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": " and len(set(goc)) == len(goc) and not hong",
+   "moi": " and not hong",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-HAN",
+   "chot": "[lộ trình công bố] hạng quá hạn phải báo",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "        elif tuoi > han:",
+   "moi": "        elif False:",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-HAN-NOP",
+   "chot": "[lộ trình công bố] trước khi nộp hạn là 30 ngày",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "    han = HAN_NOP_NGAY if CONG.index(cong) >= 9 else HAN_NGAY",
+   "moi": "    han = HAN_NGAY",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-HAN-G10",
+   "chot": "[lộ trình công bố] hạn 30 ngày áp cả ở G10",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "CONG.index(cong) >= 9 else",
+   "moi": "CONG.index(cong) == 9 else",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-TK-LA",
+   "chot": "[lộ trình công bố] thiết kế lạ là chưa đo",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "    if ma is None:\n        return _muc(\"CB-07\"",
+   "moi": "    if False:\n        return _muc(\"CB-07\"",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-TK-CC",
+   "chot": "[lộ trình công bố] bệnh chứng và cắt ngang cũng phải kê gây nhiễu",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "QUAN_SAT = (\"cohort\", \"case_control\", \"cross_sectional\")",
+   "moi": "QUAN_SAT = (\"cohort\",)",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-GN-TEN",
+   "chot": "[lộ trình công bố] dòng gây nhiễu không tên phải báo",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "    if [x for x in ds if not co(x.get(\"ten\"))] or",
+   "moi": "    if",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-GN-KHONG",
+   "chot": "[lộ trình công bố] yếu tố không hồ sơ nào ghi thì không đạt",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "    if khong:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-GN-BOOL",
+   "chot": "[lộ trình công bố] True không phải tỷ lệ",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "isinstance(x.get(\"ti_le_ghi_pct\"), bool)\n            or not",
+   "moi": "False\n            or not",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-GN-KHOANG",
+   "chot": "[lộ trình công bố] tỷ lệ phải trong 0 đến 100",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "not 0 <= x[\"ti_le_ghi_pct\"] <= 100",
+   "moi": "False",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-DK-HC",
+   "chot": "[lộ trình công bố] chỉ nghiên cứu hồi cứu được ghi lý do",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "    tu_do = hoi_cuu and",
+   "moi": "    tu_do = True and",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-DK-SR",
+   "chot": "[lộ trình công bố] tổng quan và thử nghiệm phải có mã",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": " and ma not in (\"rct\", \"sr_ma\")",
+   "moi": " and True",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-DK-BB",
+   "chot": "[lộ trình công bố] khai bắt buộc thì phải có mã",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "g2.get(\"registration_required\") is False and",
+   "moi": "g2.get(\"registration_required\") is not True and",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-DK-TD",
+   "chot": "[lộ trình công bố] đăng ký tự nguyện phải có thời điểm",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "co(tn.get(\"noi_dang_ky\")) and co(tn.get(\"thoi_diem\"))",
+   "moi": "co(tn.get(\"noi_dang_ky\"))",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-G7",
+   "chot": "[lộ trình công bố] tạp chí của bài phải nằm trong lựa chọn ở G1",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "if vai in (\"chinh\", \"du_phong\") else",
+   "moi": "if True else",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-G9",
+   "chot": "[lộ trình công bố] khâu sau đứng trước",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "for g in (\"G9\", \"G7\", \"G8\")",
+   "moi": "for g in (\"G7\", \"G8\", \"G9\")",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-THE-LE",
+   "chot": "[lộ trình công bố] thể lệ chưa đọc là chưa đo",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "    if not ho_so or ho_so.get(\"trang_thai\") != \"DA_DOC\":",
+   "moi": "    if not ho_so:",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-DICH",
+   "chot": "[lộ trình công bố] muc_tieu lạ là chưa đo",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "    if dich not in HANG_NHAN:",
+   "moi": "    if not dich:",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-TKE",
+   "chot": "[lộ trình công bố] người thống kê phải khai đúng True",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "cb.get(\"nguoi_thong_ke_doc_lap\") is True",
+   "moi": "cb.get(\"nguoi_thong_ke_doc_lap\")",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-KET",
+   "chot": "[lộ trình công bố] chưa đo thì kết luận không phải đạt",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "CHUA_DO if CHUA_DO in tt else DAT}",
+   "moi": "DAT}",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-DUONG-DAN",
+   "chot": "[lộ trình công bố] mã đề tài không được là đường dẫn",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "not re.fullmatch(r\"[^/\\\\]+\", a.study) or a.study in (\".\", \"..\") or ",
+   "moi": "not a.study or ",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-MA-THOAT",
+   "chot": "[lộ trình công bố] chưa đo thoát mã 2",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "CHUA_DAT: 1, CHUA_DO: 2}[kq",
+   "moi": "CHUA_DAT: 1, CHUA_DO: 0}[kq",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "TLQT-CHUA-DOC",
+   "chot": "[thể lệ quốc tế] thể lệ chưa đọc không bao giờ đạt",
+   "tep": "tools/the_le_tap_chi_quoc_te.py",
+   "cu": "    if ho_so.get(\"trang_thai\") not in (\"DA_DOC\", \"DOC_MOT_PHAN\"):",
+   "moi": "    if False:",
+   "test": "tests/test_the_le_tap_chi_quoc_te_20261229.py"
+  },
+  {
+   "ma": "TLQT-QUA-HAN",
+   "chot": "[thể lệ quốc tế] thể lệ quá hạn là chưa đo",
+   "tep": "tools/the_le_tap_chi_quoc_te.py",
+   "cu": "    if n is None or not 0 <= ((hom_nay",
+   "moi": "    if False and not 0 <= ((hom_nay",
+   "test": "tests/test_the_le_tap_chi_quoc_te_20261229.py"
+  },
+  {
+   "ma": "TLQT-MOT-PHAN",
+   "chot": "[thể lệ quốc tế] thể lệ đọc dở là chưa đo",
+   "tep": "tools/the_le_tap_chi_quoc_te.py",
+   "cu": "    if ho_so[\"trang_thai\"] == \"DOC_MOT_PHAN\" or not any(",
+   "moi": "    if not any(",
+   "test": "tests/test_the_le_tap_chi_quoc_te_20261229.py"
+  },
+  {
+   "ma": "TLQT-KHONG-SO",
+   "chot": "[thể lệ quốc tế] không có số nào thì chưa đo",
+   "tep": "tools/the_le_tap_chi_quoc_te.py",
+   "cu": "or not any(gh.get(k) for k in (\"so_tu\", \"tom_tat\", \"tltk\", \"bang_hinh\")):",
+   "moi": ":",
+   "test": "tests/test_the_le_tap_chi_quoc_te_20261229.py"
+  },
+  {
+   "ma": "TLQT-TRAN",
+   "chot": "[thể lệ quốc tế] vượt trần phải báo",
+   "tep": "tools/the_le_tap_chi_quoc_te.py",
+   "cu": "        if co > tran:",
+   "moi": "        if False:",
+   "test": "tests/test_the_le_tap_chi_quoc_te_20261229.py"
+  },
+  {
+   "ma": "TLQT-VANG",
+   "chot": "[thể lệ quốc tế] mục không thấy trong bài phải báo",
+   "tep": "tools/the_le_tap_chi_quoc_te.py",
+   "cu": "        if co is None:",
+   "moi": "        if co is None and False:",
+   "test": "tests/test_the_le_tap_chi_quoc_te_20261229.py"
+  },
+  {
+   "ma": "TLQT-DE-MUC",
+   "chot": "[thể lệ quốc tế] thiếu đề mục phải báo",
+   "tep": "tools/the_le_tap_chi_quoc_te.py",
+   "cu": "        if thieu:\n            (nhac if k in mem",
+   "moi": "        if False:\n            (nhac if k in mem",
+   "test": "tests/test_the_le_tap_chi_quoc_te_20261229.py"
+  },
+  {
+   "ma": "TLQT-O-CAN",
+   "chot": "[thể lệ quốc tế] ô chờ điền phải báo",
+   "tep": "tools/the_le_tap_chi_quoc_te.py",
+   "cu": "    if so[\"o_trong\"]:",
+   "moi": "    if False:",
+   "test": "tests/test_the_le_tap_chi_quoc_te_20261229.py"
+  },
+  {
+   "ma": "TLQT-LA",
+   "chot": "[thể lệ quốc tế] đề mục lạ vẫn thuộc thân bài",
+   "tep": "tools/the_le_tap_chi_quoc_te.py",
+   "cu": " or (trong and not _CUOI.match(t2))",
+   "moi": " and True",
+   "test": "tests/test_the_le_tap_chi_quoc_te_20261229.py"
+  },
+  {
+   "ma": "TLQT-CUOI",
+   "chot": "[thể lệ quốc tế] phần sau bài không thuộc thân bài",
+   "tep": "tools/the_le_tap_chi_quoc_te.py",
+   "cu": "(trong and not _CUOI.match(t2))",
+   "moi": "trong",
+   "test": "tests/test_the_le_tap_chi_quoc_te_20261229.py"
+  },
+  {
+   "ma": "TLQT-BANG",
+   "chot": "[thể lệ quốc tế] bảng không chú thích vẫn đếm",
+   "tep": "tools/the_le_tap_chi_quoc_te.py",
+   "cu": "max(dem[\"bang\"], len(_KE_BANG.findall(chinh)))",
+   "moi": "dem[\"bang\"]",
+   "test": "tests/test_the_le_tap_chi_quoc_te_20261229.py"
+  },
+  {
+   "ma": "TLQT-TQ",
+   "chot": "[thể lệ quốc tế] tổng quan không mượn số của bài gốc",
+   "tep": "tools/the_le_tap_chi_quoc_te.py",
+   "cu": "if ho_so.get(\"tong_quan_theo_goc\") else rieng",
+   "moi": "if True else rieng",
+   "test": "tests/test_the_le_tap_chi_quoc_te_20261229.py"
+  },
+  {
+   "ma": "TLQT-CA-TLTK",
+   "chot": "[thể lệ quốc tế] thể lệ tính cả tài liệu thì cộng vào",
+   "tep": "tools/the_le_tap_chi_quoc_te.py",
+   "cu": "        cong = so[\"tltk_tu\"] if",
+   "moi": "        cong = 0 if",
+   "test": "tests/test_the_le_tap_chi_quoc_te_20261229.py"
+  },
+  {
+   "ma": "TLQT-KW-MIN",
+   "chot": "[thể lệ quốc tế] ít hơn mức tối thiểu phải báo",
+   "tep": "tools/the_le_tap_chi_quoc_te.py",
+   "cu": "(co_min or 0) < gh[k]:",
+   "moi": "False:",
+   "test": "tests/test_the_le_tap_chi_quoc_te_20261229.py"
+  },
+  {
+   "ma": "LTCB-CON-DO",
+   "chot": "[lộ trình công bố] việc còn dở không phải lời khai",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": " and not _CON_DO.match(gon)",
+   "moi": " and True",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-CHU",
+   "chot": "[lộ trình công bố] ô chữ phải có chữ",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": " and bool(re.search(r\"[^\\W\\d_]\", gon))",
+   "moi": " and True",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-MA",
+   "chot": "[lộ trình công bố] số văn bản và mã đăng ký phải có số",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "    return co(x) and bool(re.search(r\"\\d|/\", x))",
+   "moi": "    return co(x)",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-HE",
+   "chot": "[lộ trình công bố] hệ xếp hạng khác danh mục là chưa đo",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "    if not re.search(r\"scimago|sjr\", ten_gon(x.get(\"he_xep_hang\"))):",
+   "moi": "    if False:",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-NGANH",
+   "chot": "[lộ trình công bố] ngành khác danh mục là chưa đo",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "    if not _cung_nganh(x[\"nganh\"], biet.get(\"nganh\")):",
+   "moi": "    if False:",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-DONG-TC",
+   "chot": "[lộ trình công bố] dòng tạp chí sai khuôn phải báo",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": " and len(set(goc)) == len(goc) and not hong",
+   "moi": " and len(set(goc)) == len(goc)",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "LTCB-GN-KHUON",
+   "chot": "[lộ trình công bố] dòng gây nhiễu sai khuôn phải báo",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": " or len(ds) != len(cb[\"nhieu_chinh\"]):",
+   "moi": ":",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "TLQT-ANH",
+   "chot": "[thể lệ quốc tế] ảnh không chú thích vẫn đếm",
+   "tep": "tools/the_le_tap_chi_quoc_te.py",
+   "cu": "max(dem[\"hinh\"], len(_ANH.findall(chinh)))",
+   "moi": "dem[\"hinh\"]",
+   "test": "tests/test_the_le_tap_chi_quoc_te_20261229.py"
+  },
+  {
+   "ma": "TLQT-PHU",
+   "chot": "[thể lệ quốc tế] bảng bổ sung không tính vào phần chính",
+   "tep": "tools/the_le_tap_chi_quoc_te.py",
+   "cu": "    chinh = md[:phu]",
+   "moi": "    chinh = md",
+   "test": "tests/test_the_le_tap_chi_quoc_te_20261229.py"
+  },
+  {
+   "ma": "TLQT-NGO",
+   "chot": "[thể lệ quốc tế] số không đo chắc thì không đạt",
+   "tep": "tools/the_le_tap_chi_quoc_te.py",
+   "cu": "    if ngo:",
+   "moi": "    if False:",
+   "test": "tests/test_the_le_tap_chi_quoc_te_20261229.py"
+  },
+  {
+   "ma": "TLQT-TREN",
+   "chot": "[thể lệ quốc tế] mức có thể vượt trần phải ghi",
+   "tep": "tools/the_le_tap_chi_quoc_te.py",
+   "cu": "        elif tren > tran:",
+   "moi": "        elif False:",
+   "test": "tests/test_the_le_tap_chi_quoc_te_20261229.py"
+  },
+  {
+   "ma": "TLQT-TT-0",
+   "chot": "[thể lệ quốc tế] tóm tắt không thấy chữ là chưa đo",
+   "tep": "tools/the_le_tap_chi_quoc_te.py",
+   "cu": "    if so_tom == 0:",
+   "moi": "    if False:",
+   "test": "tests/test_the_le_tap_chi_quoc_te_20261229.py"
+  },
+  {
+   "ma": "TLQT-CHUONG",
+   "chot": "[thể lệ quốc tế] không nhận ra chương thì thân bài không đo chắc",
+   "tep": "tools/the_le_tap_chi_quoc_te.py",
+   "cu": "    if len(loi_chuong) < 3:",
+   "moi": "    if False:",
+   "test": "tests/test_the_le_tap_chi_quoc_te_20261229.py"
+  },
+  {
+   "ma": "TLQT-TLTK-UOC",
+   "chot": "[thể lệ quốc tế] tài liệu không đánh số phải ước theo dòng",
+   "tep": "tools/the_le_tap_chi_quoc_te.py",
+   "cu": "else max(so, gach, len(dong))",
+   "moi": "else so",
+   "test": "tests/test_the_le_tap_chi_quoc_te_20261229.py"
+  },
+  {
+   "ma": "NCB-HET-G4",
+   "chot": "[nhắc công bố] chưa chọn đích chỉ hỏi tới G4",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "som = CONG.index(cong) <= CONG.index(\"G4\") and not",
+   "moi": "som = not",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "NCB-DA-CHON",
+   "chot": "[nhắc công bố] đã chọn tạp chí cho bài thì không hỏi",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": " and not _tap_chi_cua_bai(meta)\n",
+   "moi": "\n",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "NCB-KHONG",
+   "chot": "[nhắc công bố] khai KHONG thì thôi nhắc",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "KHONG_NHAM = (\"KHONG\", \"KHÔNG\")",
+   "moi": "KHONG_NHAM = (\"KHONG\",)",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "NCB-CHUA-DO",
+   "chot": "[nhắc công bố] việc chưa đo được cũng phải nêu",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "if m[\"trang_thai\"] in (CHUA_DAT, CHUA_DO) and m[\"ly_do\"] != chua_chon",
+   "moi": "if m[\"trang_thai\"] in (CHUA_DAT,) and m[\"ly_do\"] != chua_chon",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "NCB-THU-TU",
+   "chot": "[nhắc công bố] việc của cổng đang mở đứng đầu",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "con.sort(key=lambda m: -CONG.index(m[\"cong\"]))",
+   "moi": "con.sort(key=lambda m: CONG.index(m[\"cong\"]))",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "NCB-CON-LAI",
+   "chot": "[nhắc công bố] cắt bớt thì nói còn bao nhiêu",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "f\"và {len(con) - TRAN_NHAC} việc nữa; \"",
+   "moi": "\"và việc nữa; \"",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "NCB-KHAI-HONG",
+   "chot": "[nhắc công bố] khai hỏng phải nói chưa đo được",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "        return [f\"Lộ trình công bố chưa đo được: {kq.get('ly_do')}\"]\n",
+   "moi": "        return []\n",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "NCB-BAN-EN",
+   "chot": "[nhắc công bố] từ G7 đo bản tiếng Anh",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "    if CONG.index(cong) < 7:\n        return ra\n",
+   "moi": "    if CONG.index(cong) < 11:\n        return ra\n",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "NCB-BAN-EN-SOM",
+   "chot": "[nhắc công bố] trước G7 chưa đo bản tiếng Anh",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "    if CONG.index(cong) < 7:\n        return ra\n",
+   "moi": "    if CONG.index(cong) < 0:\n        return ra\n",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "NCB-LOAI-BAI",
+   "chot": "[nhắc công bố] loại bài chưa có số đo thì nói chưa đo",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "    if loai not in TQ.LOAI:",
+   "moi": "    if False:",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "NCB-NOI",
+   "chot": "[nhắc công bố] chuỗi phải gọi phần nhắc",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    nhac_cong_bo(ctx, b)\n",
+   "moi": "    pass\n",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "NCB-IN",
+   "chot": "[nhắc công bố] phần nhắc phải in ra",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if b.nhac:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "NCB-HONG",
+   "chot": "[nhắc công bố] phần nhắc hỏng không làm chết chuỗi",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "            ra += phan()\n        except Exception as exc:",
+   "moi": "            ra += phan()\n        except KeyError as exc:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "NCB-MAY",
+   "chot": "[nhắc công bố] bước máy và lỗi không kèm nhắc",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if b.loai in (MAY, LOI) or not m:",
+   "moi": "    if not m:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "NCB-JSON",
+   "chot": "[nhắc công bố] bản JSON có phần nhắc",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "\"chi_tiet\": self.chi_tiet, \"nhac\": self.nhac}",
+   "moi": "\"chi_tiet\": self.chi_tiet, \"nhac\": []}",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "NCB-NGUOI",
+   "chot": "[nhắc công bố] chỗ dừng chờ người phải kèm nhắc",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if b.loai in (MAY, LOI) or not m:",
+   "moi": "    if b.loai in (MAY, LOI, NGUOI) or not m:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "NCB-CHI-PHI",
+   "chot": "[nhắc công bố] chỗ dừng xin duyệt chi phải kèm nhắc",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "    if b.loai in (MAY, LOI) or not m:",
+   "moi": "    if b.loai in (MAY, LOI, CHI_PHI) or not m:",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "NCB-PHIEU-G1",
+   "chot": "[nhắc công bố] phiếu chốt cả G0 lẫn G1 phải nêu việc của G1",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "cong, ra = \"G1\" if chung else m[0], []",
+   "moi": "cong, ra = m[0], []",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "NCB-CHU-LA",
+   "chot": "[nhắc công bố] chữ lạ trong hồ sơ không làm hỏng lệnh in",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "\" \".join(re.sub(r\"[\\x00-\\x1f\\x7f-\\x9f]\", \" \", x.encode(\"utf-8\", \"replace\").decode(\"utf-8\")).split())",
+   "moi": "x",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "NCB-DAU-GOI-KY",
+   "chot": "[nhắc công bố] trả lời lời nhắc không làm cũ gói ký",
+   "tep": "tools/chay_xuyen_suot.py",
+   "cu": "        if Path(p).name == \"study_meta.json\":\n            import gate_contract",
+   "moi": "        if False:\n            import gate_contract",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "NCB-DAU-PHIEU",
+   "chot": "[nhắc công bố] trả lời lời nhắc không làm cũ phiếu chốt",
+   "tep": "tools/de_xuat_g0_g1.py",
+   "cu": "GC.bam_ho_so(p) if p.name == \"study_meta.json\" else p.read_bytes()",
+   "moi": "p.read_bytes()",
+   "test": "tests/test_chay_xuyen_suot_20261222.py"
+  },
+  {
+   "ma": "NCB-DAU-KHAC",
+   "chot": "[nhắc công bố] đổi điều khác trong hồ sơ thì dấu phải đổi",
+   "tep": "tools/gate_contract.py",
+   "cu": "    del gp[\"CONG_BO\"]\n",
+   "moi": "    gp.clear()\n",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "NCB-KHUON",
+   "chot": "[nhắc công bố] khuôn không chọn đích thay bác sĩ",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "\"muc_tieu\": \"[CẦN — Q1, Q2 hoặc KHONG, theo lời bác sĩ]\"",
+   "moi": "\"muc_tieu\": \"Q1\"",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "NCB-BAN-EN-HONG",
+   "chot": "[nhắc công bố] bản tiếng Anh hỏng không làm mất phần nhắc khác",
+   "tep": "tools/lo_trinh_cong_bo.py",
+   "cu": "    except (OSError, ValueError) as exc:\n        return [*ra",
+   "moi": "    except KeyError as exc:\n        return [*ra",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "NCB-DONG-TRONG",
+   "chot": "[nhắc công bố] nhiều dòng trống không làm treo phép đo",
+   "tep": "tools/the_le_tap_chi_quoc_te.py",
+   "cu": "_KE_BANG = re.compile(r\"(?mi)^[^\\S\\n]*\\|?[^\\S\\n]*:?",
+   "moi": "_KE_BANG = re.compile(r\"(?mi)^\\s*\\|?\\s*:?",
+   "test": "tests/test_the_le_tap_chi_quoc_te_20261229.py"
+  },
+  {
+   "ma": "NCB-DAU-DON-VI",
+   "chot": "[nhắc công bố] trả lời lời nhắc không làm cũ hồ sơ đơn vị",
+   "tep": "tools/ho_so_nguon_chung.py",
+   "cu": "GC.bam_ho_so(p) if ten == \"study_meta.json\" else p.read_bytes()",
+   "moi": "p.read_bytes()",
+   "test": "tests/test_lo_trinh_cong_bo_20261229.py"
+  },
+  {
+   "ma": "NCB-TRANG-CUNG",
+   "chot": "[nhắc công bố] khoảng trắng cứng của Word không làm mất bảng",
+   "tep": "tools/the_le_tap_chi_quoc_te.py",
+   "cu": "_KE_BANG = re.compile(r\"(?mi)^[^\\S\\n]*\\|?[^\\S\\n]*:?",
+   "moi": "_KE_BANG = re.compile(r\"(?mi)^[ \\t]*\\|?[ \\t]*:?",
+   "test": "tests/test_the_le_tap_chi_quoc_te_20261229.py"
+  }
+ ]
+}

@@ -184,7 +184,8 @@ def test_loi_ich_cat_ngang_theo_muc_tieu():
     mo_ta = {"gate_params": {"G1": {"objectives": ["MT1: Mô tả tỷ lệ được xét nghiệm đủ UACR"]}}}
     phan_tich = {"gate_params": {"G1": {"objectives": ["MT2: Phân tích một số yếu tố liên quan"]}}}
     doc_mt, doc_pt = _gen(meta=mo_ta), _gen(meta=phan_tich)
-    assert "yếu tố liên quan tại địa phương" not in doc_mt and "tỷ lệ hiện mắc tại địa phương" in doc_mt
+    assert "yếu tố liên quan tại địa phương" not in doc_mt and "Cung cấp số liệu tại cơ sở" in doc_mt
+    assert "tỷ lệ hiện mắc tại địa phương" not in doc_mt  # 30/12/2026: đề tài mô tả này không đo hiện mắc
     assert "tỷ lệ các yếu tố liên quan tại địa phương" in doc_pt
     goc = RISK_PROFILES["cross_sectional"]["benefits"]
     ap_loi_ich_theo_muc_tieu(RISK_PROFILES["cross_sectional"], "cross_sectional", mo_ta)

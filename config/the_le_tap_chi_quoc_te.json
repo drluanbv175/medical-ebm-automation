@@ -1,0 +1,1245 @@
+{
+ "schema": "the_le_tap_chi_quoc_te/v1",
+ "mo_ta": "Yêu cầu với tác giả của các tạp chí trong danh_muc_tap_chi_quoc_te.json, đọc ở trang chính thức. Khoá số cùng tên với GIOI_HAN của tools/the_le_tap_chi.py. ngay_doc là ngày của bản trang đã đọc, kể cả khi công cụ đọc dùng bản lưu. Khoá vắng mặt nghĩa là trang không nêu. CHUA_DOC_DUOC nghĩa là chưa biết, không phải không có giới hạn. Đọc bằng tools/the_le_tap_chi_quoc_te.py.",
+ "trang_thai": "DỰ THẢO, chờ bác sĩ duyệt",
+ "han_kiem_lai_ngay": 90,
+ "tap_chi": [
+  {
+   "ten": "Age and Ageing",
+   "trang_thai": "DA_DOC",
+   "nguon": "https://academic.oup.com/ageing/pages/General_Instructions",
+   "ngay_doc": "2026-12-23",
+   "ngay_trang": "",
+   "nghien_cuu_goc": {
+    "so_tu": 3000,
+    "tom_tat": 250,
+    "tu_khoa": 5,
+    "tu_khoa_min": 3,
+    "bang_hinh": 5,
+    "tltk": 50,
+    "tom_tat_phan": [
+     "Background",
+     "Objective",
+     "Design",
+     "Setting",
+     "Subjects",
+     "Methods",
+     "Results",
+     "Conclusions"
+    ],
+    "de_muc": [
+     "Introduction",
+     "Methods",
+     "Results",
+     "Discussion",
+     "Conclusion"
+    ]
+   },
+   "tong_quan": {
+    "so_tu": 5000,
+    "de_muc": [
+     "Search strategy and selection criteria"
+    ],
+    "tom_tat": 250,
+    "bang_hinh": 5,
+    "tltk": 50
+   },
+   "khuyen_nghi": [
+    "tltk",
+    "tom_tat_phan",
+    "de_muc"
+   ],
+   "khong_gioi_han": [
+    "tltk"
+   ],
+   "tuyen_bo": [
+    "Declaration of Sources of Funding"
+   ],
+   "nguoi_kiem": [
+    "50 tài liệu tham khảo là KHUYẾN NGHỊ, không phải giới hạn cứng: trang ghi 'No limit but we recommend no more than 50'.",
+    "Tóm tắt không bắt buộc có cấu trúc; các tiêu đề ghi ở tom_tat_phan chỉ là gợi ý.",
+    "Đề mục bài không bắt buộc; danh sách gợi ý in trên trang là 'Introduction, Methods, Results, Discussion, Analysis, Discussion, Conclusion' (lặp, có vẻ lỗi in).",
+    "Phải cung cấp 3–5 Key Points; nếu được, một ý nêu ứng dụng lâm sàng.",
+    "Phản biện ẩn danh hai chiều: xóa mọi thông tin tác giả khỏi bản thảo, không dùng trang tiêu đề.",
+    "Xóa số dòng và số trang khỏi bản thảo.",
+    "Bản thảo có tóm lược xung đột lợi ích, không có thì ghi 'none declared'; mỗi tác giả nộp một mẫu khai. Trang không ấn định tiêu đề mục này.",
+    "Nguồn tài trợ ghi ở cuối Methods dưới 'Declaration of Sources of Funding', nêu cả vai trò của nhà tài trợ.",
+    "Đóng góp của tác giả ghi trong phần lời cảm ơn.",
+    "Methods phải nêu phê duyệt đạo đức hoặc lý do không cần.",
+    "Số đăng ký thử nghiệm ghi ở cuối tóm tắt; phải đăng ký trước khi nhận người tham gia đầu tiên.",
+    "Theo CONSORT, PRISMA (nộp bảng kiểm làm dữ liệu bổ sung), COREQ; trang không nhắc STROBE.",
+    "Tổng quan hệ thống phải có mục 'Search strategy and selection criteria'.",
+    "AI: khai cả trong thư ngỏ và trong Methods hoặc Acknowledgements; dùng AI để dịch cũng phải khai.",
+    "Dữ liệu và mã nguồn: khuyến khích mạnh công khai, không bắt buộc.",
+    "Không nhận đề xuất người phản biện từ tác giả.",
+    "ORCID được khuyến khích.",
+    "Tài liệu tham khảo kiểu SCIMED, số trong ngoặc vuông; trên 6 tác giả thì ghi 3 người đầu rồi et al.",
+    "Tệp Word hoặc tương tự, chính tả Anh-Anh; bảng/hình vượt giới hạn chuyển sang Supplementary Data."
+   ],
+   "trich": {
+    "so_tu": "Maximum 3,000 words (excluding the abstract), 250-word abstract, 5 tables/figures, recommend no more than 50 references.",
+    "tom_tat": "Maximum 3,000 words (excluding the abstract), 250-word abstract, 5 tables/figures, recommend no more than 50 references.",
+    "bang_hinh": "Maximum 3,000 words (excluding the abstract), 250-word abstract, 5 tables/figures, recommend no more than 50 references.",
+    "tltk": "No limit but we recommend no more than 50",
+    "tu_khoa": "provide 3-5 Keywords and 3-5 Key Points",
+    "tu_khoa_min": "provide 3-5 Keywords and 3-5 Key Points",
+    "tong_quan.so_tu": "Maximum 5,000 words (excluding the abstract), 5 tables/figures, recommend no more than 50 references. 250-word abstract.",
+    "tong_quan.tom_tat": "Maximum 5,000 words (excluding the abstract), 5 tables/figures, recommend no more than 50 references. 250-word abstract.",
+    "tong_quan.bang_hinh": "Maximum 5,000 words (excluding the abstract), 5 tables/figures, recommend no more than 50 references. 250-word abstract.",
+    "tong_quan.tltk": "Maximum 5,000 words (excluding the abstract), 5 tables/figures, recommend no more than 50 references. 250-word abstract."
+   },
+   "ghi_chu": "Đọc bản do công cụ đọc lưu ngày 23/12/2026."
+  },
+  {
+   "ten": "Antimicrobial Resistance & Infection Control",
+   "trang_thai": "CHUA_DOC_DUOC",
+   "nguon": "https://link.springer.com/journal/13756/submission-guidelines",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "ly_do": "Trang Springer Nature báo lỗi 503 suốt ngày 29/12/2026, thử cả trên Chrome của bác sĩ."
+  },
+  {
+   "ten": "BMC Cardiovascular Disorders",
+   "trang_thai": "CHUA_DOC_DUOC",
+   "nguon": "https://link.springer.com/journal/12872/submission-guidelines/research-article",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "ly_do": "Trang Springer Nature báo lỗi 503 suốt ngày 29/12/2026, thử cả trên Chrome của bác sĩ."
+  },
+  {
+   "ten": "BMC Endocrine Disorders",
+   "trang_thai": "CHUA_DOC_DUOC",
+   "nguon": "https://bmcendocrdisord.biomedcentral.com/submission-guidelines/preparing-your-manuscript/research-article",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "ly_do": "Trang Springer Nature báo lỗi 503 suốt ngày 29/12/2026, thử cả trên Chrome của bác sĩ."
+  },
+  {
+   "ten": "BMC Geriatrics",
+   "trang_thai": "CHUA_DOC_DUOC",
+   "nguon": "https://link.springer.com/journal/12877/submission-guidelines/systematic-review",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "ly_do": "Trang Springer Nature báo lỗi 503 suốt ngày 29/12/2026, thử cả trên Chrome của bác sĩ."
+  },
+  {
+   "ten": "BMC Health Services Research",
+   "trang_thai": "CHUA_DOC_DUOC",
+   "nguon": "https://link.springer.com/journal/12913/submission-guidelines/research-article",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "ly_do": "Trang Springer Nature báo lỗi 503 suốt ngày 29/12/2026, thử cả trên Chrome của bác sĩ."
+  },
+  {
+   "ten": "BMC Infectious Diseases",
+   "trang_thai": "CHUA_DOC_DUOC",
+   "nguon": "https://link.springer.com/journal/12879/submission-guidelines",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "ly_do": "Trang Springer Nature báo lỗi 503 suốt ngày 29/12/2026, thử cả trên Chrome của bác sĩ."
+  },
+  {
+   "ten": "BMC Primary Care",
+   "trang_thai": "CHUA_DOC_DUOC",
+   "nguon": "https://link.springer.com/journal/12875/submission-guidelines/research-article",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "ly_do": "Trang Springer Nature báo lỗi 503 suốt ngày 29/12/2026, thử cả trên Chrome của bác sĩ."
+  },
+  {
+   "ten": "BMC Pulmonary Medicine",
+   "trang_thai": "CHUA_DOC_DUOC",
+   "nguon": "https://bmcpulmmed.biomedcentral.com/submission-guidelines/fees-and-funding",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "ly_do": "Trang Springer Nature báo lỗi 503 suốt ngày 29/12/2026, thử cả trên Chrome của bác sĩ."
+  },
+  {
+   "ten": "BMJ Open",
+   "trang_thai": "DA_DOC",
+   "nguon": "https://bmjopen.bmj.com/pages/authors",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "nghien_cuu_goc": {
+    "bang_hinh": 8,
+    "tom_tat_phan": [
+     "Objectives",
+     "Design",
+     "Setting",
+     "Participants",
+     "Primary and secondary outcome measures",
+     "Results",
+     "Conclusions"
+    ],
+    "de_muc": [
+     "Strengths and limitations of this study"
+    ]
+   },
+   "tong_quan": {},
+   "tong_quan_theo_goc": true,
+   "khuyen_nghi": [
+    "tom_tat_phan"
+   ],
+   "khong_gioi_han": [],
+   "tuyen_bo": [],
+   "nguoi_kiem": [
+    "Tên bài nêu câu hỏi và thiết kế nghiên cứu, không nêu kết quả.",
+    "Mục 'Strengths and limitations of this study' đặt sau tóm tắt, tối đa 5 gạch đầu dòng, chỉ nói về phương pháp.",
+    "Mục 'Patient and public involvement' trong phần phương pháp là bắt buộc; thiếu sẽ bị đòi bổ sung.",
+    "Nộp kèm đề cương gốc làm tệp bổ sung.",
+    "Kết quả trong tóm tắt kèm khoảng tin cậy 95%; ưu tiên nguy cơ tuyệt đối. Không ghi tên cụ thể của cơ sở trong phần Setting.",
+    "Tuyên bố tài trợ, xung đột lợi ích, đóng góp của từng tác giả, chia sẻ dữ liệu.",
+    "Bảng kiểm báo cáo đã điền (STROBE, CONSORT, PRISMA, STARD, TRIPOD, SRQR/COREQ, CHEERS) và sơ đồ dòng.",
+    "Hình nộp thành tệp riêng.",
+    "Tác giả nộp bài phải có ORCID iD.",
+    "Phản biện công khai; các bản thảo trước và nhận xét được đăng kèm.",
+    "Không nhận nghiên cứu do công nghiệp thuốc lá tài trợ.",
+    "Nghiên cứu thí điểm vẫn phải giải trình cỡ mẫu.",
+    "Đề cương: không nhận khi đã thu xong số liệu; cần có phê duyệt đạo đức."
+   ],
+   "trich": {
+    "bang_hinh": "we ask that your article does not exceed up to eight figures and tables.",
+    "tom_tat_phan": "A structured abstract including all the following where appropriate",
+    "de_muc": "Please include a ‘Strengths and limitations of this study’ section after the abstract."
+   },
+   "ghi_chu": "Đọc trọn trang tác giả qua trình duyệt của bác sĩ ngày 29/12/2026. Trang không ghi số từ của bài, số từ tóm tắt hay số tài liệu tham khảo."
+  },
+  {
+   "ten": "BMJ Open Diabetes Research & Care",
+   "trang_thai": "DOC_MOT_PHAN",
+   "nguon": "https://drc.bmj.com/pages/authors",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "nghien_cuu_goc": {
+    "so_tu": 4000,
+    "tom_tat": 300,
+    "bang_hinh": 5,
+    "tltk": 50,
+    "tom_tat_phan": [
+     "Introduction",
+     "Research design and methods",
+     "Results",
+     "Conclusions"
+    ]
+   },
+   "tong_quan": {},
+   "khuyen_nghi": [],
+   "khong_gioi_han": [],
+   "tuyen_bo": [],
+   "nguoi_kiem": [
+    "Hộp thông điệp chính 3 phần sau tóm tắt, tối đa 3–5 câu; phần đầu là 'What is already known on this topic'.",
+    "Bài nghiên cứu phải có Data Availability Statement.",
+    "Phải có tuyên bố phê duyệt đạo đức (hoặc lý do không cần) và đồng thuận của người tham gia.",
+    "Đếm từ không tính trang tiêu đề, tóm tắt, bảng, lời cảm ơn, đóng góp và tài liệu tham khảo.",
+    "Trang có loại bài khác giới hạn 5.000 từ, tóm tắt 250 từ không cấu trúc, 4 bảng hoặc hình, 65 tài liệu; chưa xác nhận đó là loại bài nào."
+   ],
+   "trich": {
+    "so_tu": "Word Count: up to 4,000 words",
+    "tom_tat": "Abstract: up to 300 words and structured including the headings Introduction, Research design and methods, Results and Conclusions",
+    "bang_hinh": "Tables/Illustrations: up to five tables and/or figures",
+    "tltk": "References: up to 50",
+    "tom_tat_phan": "structured including the headings Introduction, Research design and methods, Results and Conclusions"
+   },
+   "ghi_chu": "Đọc qua trình duyệt của bác sĩ ngày 29/12/2026, lọc các dòng nêu giới hạn, chưa đọc trọn trang."
+  },
+  {
+   "ten": "BMJ Open Quality",
+   "trang_thai": "DOC_MOT_PHAN",
+   "nguon": "https://bmjopenquality.bmj.com/pages/authors",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "nghien_cuu_goc": {
+    "so_tu": 4000,
+    "tom_tat": 300,
+    "bang_hinh": 5
+   },
+   "tong_quan": {
+    "so_tu": 4000,
+    "tom_tat": 300,
+    "bang_hinh": 5
+   },
+   "khuyen_nghi": [],
+   "khong_gioi_han": [],
+   "tuyen_bo": [],
+   "nguoi_kiem": [
+    "Hộp thông điệp chính 3 phần sau tóm tắt, tối đa 3–5 câu; phần đầu là 'What is already known on this topic'.",
+    "Mục 'Patient and public involvement' trong phần phương pháp là bắt buộc; thiếu sẽ bị đòi bổ sung.",
+    "Bài nghiên cứu phải có Data Availability Statement.",
+    "Phải có tuyên bố phê duyệt đạo đức (hoặc lý do không cần) và đồng thuận của người tham gia.",
+    "Đếm từ không tính trang tiêu đề, tóm tắt, bảng, lời cảm ơn, đóng góp và tài liệu tham khảo.",
+    "Thân bài 3.000 đến 4.000 từ.",
+    "Báo cáo cải tiến chất lượng (Quality improvement report): tối đa 4.000 từ, tóm tắt 300, 3 bảng hoặc hình."
+   ],
+   "trich": {
+    "so_tu": "Word count: 3000-4000 words",
+    "tom_tat": "Abstract: up to 300 words",
+    "bang_hinh": "Tables/Illustrations: up to 5 tables or illustrations",
+    "tong_quan.so_tu": "Word count: 3000-4000 words",
+    "tong_quan.tom_tat": "Abstract: structured, up to 300 words",
+    "tong_quan.bang_hinh": "Tables/Illustrations: up to 5 tables or illustrations"
+   },
+   "ghi_chu": "Đọc qua trình duyệt của bác sĩ ngày 29/12/2026, lọc các dòng nêu giới hạn, chưa đọc trọn trang."
+  },
+  {
+   "ten": "BMJ Open Respiratory Research",
+   "trang_thai": "DOC_MOT_PHAN",
+   "nguon": "https://bmjopenrespres.bmj.com/pages/authors",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "nghien_cuu_goc": {
+    "so_tu": 4000,
+    "tom_tat": 300,
+    "bang_hinh": 5,
+    "tltk": 100
+   },
+   "tong_quan": {},
+   "khuyen_nghi": [],
+   "khong_gioi_han": [],
+   "tuyen_bo": [],
+   "nguoi_kiem": [
+    "Hộp thông điệp chính 3 phần sau tóm tắt, tối đa 3–5 câu; phần đầu là 'What is already known on this topic'.",
+    "Mục 'Patient and public involvement' trong phần phương pháp là bắt buộc; thiếu sẽ bị đòi bổ sung.",
+    "Bài nghiên cứu phải có Data Availability Statement.",
+    "Phải có tuyên bố phê duyệt đạo đức (hoặc lý do không cần) và đồng thuận của người tham gia.",
+    "Đếm từ không tính trang tiêu đề, tóm tắt, bảng, lời cảm ơn, đóng góp và tài liệu tham khảo.",
+    "Bảng kiểm báo cáo đã điền và sơ đồ dòng nộp kèm."
+   ],
+   "trich": {
+    "so_tu": "Word count: up to 4,000",
+    "tom_tat": "Structured abstract: up to 300",
+    "bang_hinh": "Tables/illustrations: up to 5",
+    "tltk": "References: up to 100"
+   },
+   "ghi_chu": "Đọc qua trình duyệt của bác sĩ ngày 29/12/2026, lọc các dòng nêu giới hạn, chưa đọc trọn trang."
+  },
+  {
+   "ten": "Chronic Obstructive Pulmonary Diseases",
+   "trang_thai": "DA_DOC",
+   "nguon": "https://journal.copdfoundation.org/jcopdf/id/1030/Instructions-for-Authors",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "nghien_cuu_goc": {
+    "tom_tat": 250,
+    "de_muc": [
+     "Introduction",
+     "Methods",
+     "Results",
+     "Discussion"
+    ]
+   },
+   "tong_quan": {},
+   "khong_gioi_han": [],
+   "tuyen_bo": [
+    "Conflict of interest",
+    "Funding support",
+    "Acknowledgments"
+   ],
+   "nguoi_kiem": [
+    "Chỉ nhận bài liên quan COPD.",
+    "Tiêu đề chạy đầu trang tối đa 50 ký tự, tính cả dấu cách.",
+    "Phải có danh sách từ khoá; trang không nêu số lượng.",
+    "Mỗi tác giả nộp mẫu khai xung đột lợi ích ICMJE trước khi bình duyệt.",
+    "Trong bài phải nêu hội đồng đạo đức đã phê duyệt.",
+    "Thử nghiệm lâm sàng phải đăng ký công khai và theo CONSORT; trang không nhắc STROBE hay PRISMA.",
+    "Bảng đặt trang riêng ở cuối bản thảo; hình từ 300 dpi.",
+    "Tài liệu tham khảo đánh số theo thứ tự xuất hiện; trên 6 tác giả thì ghi 3 người đầu rồi et al.",
+    "Phí 800 USD khi bài được nhận."
+   ],
+   "trich": {
+    "tom_tat": "A concise abstract of no more than 250 words is required.",
+    "de_muc": "The body of the article should include an introduction and methods, results and discussion sections.",
+    "phi": "Authors will be billed an $800.00 publication fee at the time an article is accepted for publication."
+   },
+   "ghi_chu": "Trang không nêu giới hạn số từ, bảng hình, tài liệu tham khảo; không có mục riêng cho tổng quan hệ thống; không nhắc khai báo AI."
+  },
+  {
+   "ten": "Clinical Kidney Journal",
+   "trang_thai": "DA_DOC",
+   "nguon": "https://academic.oup.com/ckj/pages/author-guidelines",
+   "ngay_doc": "2026-12-25",
+   "ngay_trang": "",
+   "nghien_cuu_goc": {
+    "so_tu": 3000,
+    "tom_tat": 250,
+    "tu_khoa": 5,
+    "tltk": 50,
+    "tom_tat_phan": [
+     "Background",
+     "Methods",
+     "Results",
+     "Conclusions"
+    ],
+    "de_muc": [
+     "Introduction",
+     "Materials and Methods",
+     "Results",
+     "Discussion"
+    ]
+   },
+   "tong_quan": {},
+   "khong_gioi_han": [
+    "bang",
+    "hinh",
+    "bang_hinh"
+   ],
+   "tuyen_bo": [
+    "Acknowledgements",
+    "Study funding",
+    "authors' contributions",
+    "Data availability statement"
+   ],
+   "nguoi_kiem": [
+    "3000 từ không tính tóm tắt, tài liệu tham khảo, bảng và hình.",
+    "Phải có hộp 'key learning points' gồm 3 phần: What was known; This study adds; Potential impact. Mỗi phần tối đa 3 ý, mỗi ý không quá 50 từ.",
+    "Tiêu đề chạy đầu trang (running head) tối đa 50 ký tự tính cả dấu cách; trang không nêu giới hạn cho tiêu đề chính.",
+    "Từ khóa xếp theo thứ tự chữ cái.",
+    "Số đăng ký thử nghiệm ghi ở cuối tóm tắt.",
+    "Số phê duyệt đạo đức ghi trong Methods; người tham gia phải đồng ý bằng văn bản.",
+    "Bản thảo phải có tóm lược xung đột lợi ích; trang không ấn định nguyên văn tiêu đề mục này.",
+    "Bắt buộc có tuyên bố về dữ liệu (data availability statement).",
+    "AI: khai cả trong thư ngỏ và trong Methods hoặc Acknowledgements.",
+    "Thư ngỏ nêu đóng góp của từng đồng tác giả và các bài/bản tiền ấn phẩm liên quan.",
+    "Tuân theo CONSORT (thử nghiệm ngẫu nhiên), STROBE (dịch tễ); tổng quan hệ thống trang ghi 'PROSPERO statement', không nhắc PRISMA.",
+    "Tổng quan hệ thống không có dòng giới hạn riêng; 'CKJ Review' (4000 từ) thường do tổng biên tập mời, nên hỏi tòa soạn trước.",
+    "Tác giả nộp bài phải có ORCID iD.",
+    "Có thể đề xuất người phản biện (không bắt buộc).",
+    "Tài liệu tham khảo đánh số theo thứ tự xuất hiện; trên 6 tác giả thì ghi 3 người đầu rồi et al.",
+    "Hình có văn bản thay thế (Alt text) đặt ngay dưới chú thích; các trang đánh số liên tục.",
+    "Tóm tắt đồ họa được khuyến khích, theo mẫu PowerPoint của tạp chí."
+   ],
+   "trich": {
+    "so_tu": "Word count: maximum 3000, excluding abstract (up to 250 words) and references, tables and figures",
+    "tom_tat": "Word count: maximum 3000, excluding abstract (up to 250 words) and references, tables and figures",
+    "tu_khoa": "Keywords: not more than 5, in alphabetical order",
+    "tltk": "References: maximum 50",
+    "bang_hinh": "Figures or tables: no limit"
+   },
+   "ghi_chu": "Đọc bản do công cụ đọc lưu ngày 25/12/2026."
+  },
+  {
+   "ten": "Diabetes Research and Clinical Practice",
+   "trang_thai": "CHUA_DOC_DUOC",
+   "nguon": "https://www.sciencedirect.com/journal/diabetes-research-and-clinical-practice/publish/guide-for-authors",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "ly_do": "Trang chính thức chặn máy đọc tự động ngày 29/12/2026."
+  },
+  {
+   "ten": "Diabetic Medicine",
+   "trang_thai": "CHUA_DOC_DUOC",
+   "nguon": "https://onlinelibrary.wiley.com/page/journal/14645491/homepage/forauthors.html",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "ly_do": "Trang chính thức chặn máy đọc tự động ngày 29/12/2026."
+  },
+  {
+   "ten": "ERJ Open Research",
+   "trang_thai": "DA_DOC",
+   "nguon": "https://publications.ersnet.org/authors/erjor/instructions",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "12 March 2026",
+   "nghien_cuu_goc": {
+    "so_tu": 3000,
+    "tom_tat": 250,
+    "tieu_de_ky_tu": 90,
+    "bang_hinh": 8,
+    "tltk": 40,
+    "de_muc": [
+     "Introduction",
+     "Material and methods",
+     "Results",
+     "Discussion"
+    ]
+   },
+   "tong_quan": {
+    "so_tu": 5000,
+    "bang_hinh": 5,
+    "tltk": 200,
+    "tom_tat": 250
+   },
+   "khong_gioi_han": [],
+   "tuyen_bo": [
+    "Acknowledgements",
+    "Support statement",
+    "Conflicts of interest"
+   ],
+   "nguoi_kiem": [
+    "Quy định chung nằm ở trang https://publications.ersnet.org/authors/manuscript-preparation (cập nhật 15 December 2026).",
+    "Tóm tắt gồm 4 đoạn riêng: câu hỏi nghiên cứu; đối tượng và phương pháp; kết quả; câu trả lời. Trang không ấn định tên tiêu đề đoạn.",
+    "3000 từ không tính tóm tắt, tài liệu tham khảo, bảng và chú thích hình; nếu vượt phải ghi số từ và lý do trong thư ngỏ.",
+    "Phải có câu 'take home' message 256 ký tự (tính cả dấu cách) ở trang tiêu đề.",
+    "Mỗi hình tối đa 4 ô (a–d); hình nộp thành tệp riêng, bảng đặt trong bản thảo, trước tài liệu tham khảo.",
+    "Bản thảo viết bằng tiếng Anh-Anh, tệp .rtf, .doc hoặc .docx.",
+    "Tài liệu tham khảo kiểu Vancouver, số trong ngoặc vuông; liệt kê 3 tác giả đầu rồi et al.",
+    "Nộp kèm bảng kiểm đã điền: CONSORT, STROBE, STARD, SPIRIT, ARRIVE, PRISMA hoặc MOOSE tùy thiết kế.",
+    "Tổng quan hệ thống phải đăng ký trước khi trích xuất dữ liệu (PROSPERO hoặc OSF). Bảng loại bài không nêu dòng riêng cho tổng quan hệ thống; số ở tong_quan là của 'Review articles'.",
+    "Thử nghiệm lâm sàng phải đăng ký trước khi bệnh nhân đầu tiên đồng ý tham gia và phải có tuyên bố chia sẻ dữ liệu.",
+    "Dữ liệu: khuyến khích chia sẻ, không bắt buộc với thiết kế khác thử nghiệm lâm sàng.",
+    "Phải nêu phê duyệt (hoặc miễn) của hội đồng đạo đức và chấp thuận tham gia bằng văn bản.",
+    "Nguồn tài trợ ghi ở 'support statement' riêng; trang không ấn định nguyên văn tiêu đề mục này.",
+    "Mọi tác giả phải có tuyên bố xung đột lợi ích trong bản thảo; không nộp mẫu ICMJE gốc.",
+    "AI: khai khi nộp bài; trong bản thảo khai ở Acknowledgements (soạn/dựng cấu trúc), Methods (phân tích, mã), Introduction hoặc Methods (lập kế hoạch), chú thích hình (sơ đồ).",
+    "Thư ngỏ phải nêu bài chưa công bố và không gửi nơi khác.",
+    "Không nhận tác giả có liên hệ với công nghiệp thuốc lá từ sau 1/1/2000, hoặc với thuốc lá điện tử/nung nóng từ sau 1/1/2020.",
+    "ORCID được hỗ trợ, không bắt buộc; phải liên kết trước khi bài được nhận."
+   ],
+   "trich": {
+    "so_tu": "Original articles should not exceed 3000 words (you do not need to include the abstract, references, tables and figure captions in this word count).",
+    "tom_tat": "Please provide an abstract of 250 words or fewer",
+    "tieu_de_ky_tu": "Provide a concise and informative title, limited to 90 characters (including spaces).",
+    "bang_hinh": "The total number of figures and/or tables should be limited to no more than eight.",
+    "tltk": "Original research articles 3000 8 40 Accepted Yes, 250 words",
+    "tong_quan.so_tu": "Review articles 5000 5 200 Accepted Yes, 250 words",
+    "tong_quan.bang_hinh": "Review articles 5000 5 200 Accepted Yes, 250 words",
+    "tong_quan.tltk": "Review articles 5000 5 200 Accepted Yes, 250 words",
+    "tong_quan.tom_tat": "Review articles 5000 5 200 Accepted Yes, 250 words"
+   }
+  },
+  {
+   "ten": "European Geriatric Medicine",
+   "trang_thai": "CHUA_DOC_DUOC",
+   "nguon": "https://link.springer.com/journal/41999/submission-guidelines",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "ly_do": "Trang Springer Nature báo lỗi 503 suốt ngày 29/12/2026, thử cả trên Chrome của bác sĩ."
+  },
+  {
+   "ten": "Geriatrics and Gerontology International",
+   "trang_thai": "CHUA_DOC_DUOC",
+   "nguon": "https://onlinelibrary.wiley.com/page/journal/14470594/homepage/ForAuthors.html",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "ly_do": "Trang chính thức chặn máy đọc tự động ngày 29/12/2026."
+  },
+  {
+   "ten": "Global Heart",
+   "trang_thai": "DA_DOC",
+   "nguon": "https://globalheartjournal.com/about/submissions",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "nghien_cuu_goc": {
+    "so_tu": 5000,
+    "tom_tat": 300,
+    "tu_khoa": 6,
+    "tom_tat_phan": [
+     "Background",
+     "Objective(s)",
+     "Methods",
+     "Conclusions"
+    ],
+    "de_muc": [
+     "Introduction",
+     "Methods",
+     "Results",
+     "Discussion",
+     "Conclusion"
+    ]
+   },
+   "tong_quan": {
+    "so_tu": 7500
+   },
+   "so_tu_ca_tltk": true,
+   "tong_quan_theo_goc": true,
+   "khong_gioi_han": [],
+   "tuyen_bo": [
+    "Data Accessibility",
+    "Ethics and consent (if applicable)",
+    "Funding Information (if applicable)",
+    "Competing interests",
+    "Authors' contributions"
+   ],
+   "nguoi_kiem": [
+    "Giới hạn số từ tính cả trích dẫn và tài liệu tham khảo.",
+    "Danh sách đề mục tóm tắt trên trang không có Results (trang ghi đúng như vậy).",
+    "Từ khóa là tùy chọn, tối đa sáu.",
+    "Bắt buộc có Lay Summary ngay sau tóm tắt: 3-5 gạch đầu dòng, không quá 250 từ.",
+    "Bắt buộc có Graphical Abstract, là hình đầu tiên, tự vẽ, có tiêu đề và chú thích.",
+    "Tối đa ba cấp đề mục; mỗi đề mục dưới 75 ký tự.",
+    "Data Accessibility: nêu kho lưu và DOI; nếu không chia sẻ dữ liệu phải nói rõ và nêu lý do.",
+    "Dùng kho dữ liệu lớn: phải giải thích lý do, điểm mới và xác nhận đã làm đủ bước xin phép.",
+    "Tuyên bố đạo đức: tên hội đồng, số phê duyệt, đồng thuận tham gia; nếu được miễn thì có xác nhận của cơ quan liên quan.",
+    "Khai báo AI tạo sinh trong Acknowledgements nếu dùng quá mức sửa ngôn ngữ cơ bản.",
+    "Competing interests đặt trước tài liệu tham khảo; không có thì ghi: The author(s) has/have no competing interests to declare.",
+    "Tài liệu tham khảo kiểu Vancouver, số trong ngoặc đơn, không viết chỉ số trên; thêm URL hoặc DOI khi có.",
+    "Hình nộp tệp riêng JPG, TIFF, GIF, PNG hoặc EPS, mỗi tệp không quá 20MB; hướng dẫn ghi tối thiểu 300dpi, checklist ghi tối thiểu 150dpi.",
+    "Bảng tạo bằng chức năng bảng, tiêu đề đặt dưới bảng, không đường kẻ dọc; checklist yêu cầu đặt bảng cuối tệp văn bản.",
+    "Dùng công cụ hoặc thang đo có sẵn: ghi xác nhận được phép trong Materials and Methods.",
+    "Tác giả liên hệ phải nộp ORCID; đồng tác giả được khuyến khích.",
+    "Tên tác giả ghi đủ họ và tên, không chỉ chữ cái đầu.",
+    "Tổng quan hệ thống nộp ở loại Original Research, không nộp loại Review.",
+    "Tổng quan tường thuật (Review): tối đa 7500 từ gồm tóm tắt không cấu trúc 150 từ, nên liên hệ tòa soạn trước.",
+    "Xin miễn giảm phí phải làm ngay lúc nộp, ở ô Comments to the Editor."
+   ],
+   "trich": {
+    "so_tu": "Research articles should be no more than 5,000 words in length.",
+    "tom_tat": "must have the main text prefaced by an abstract of no more than 300 words",
+    "tom_tat_phan": "structured with the headings Background, Objective(s), Methods, and Conclusions",
+    "tu_khoa": "A list of up to six key words may be placed below the abstract (optional).",
+    "tong_quan.so_tu": "submissions of systematic reviews may include up to 7,500 words."
+   }
+  },
+  {
+   "ten": "Health Expectations",
+   "trang_thai": "CHUA_DOC_DUOC",
+   "nguon": "https://onlinelibrary.wiley.com/page/journal/13697625/homepage/forauthors.html",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "ly_do": "Trang chính thức chặn máy đọc tự động ngày 29/12/2026."
+  },
+  {
+   "ten": "IJID Regions",
+   "trang_thai": "CHUA_DOC_DUOC",
+   "nguon": "https://www.sciencedirect.com/journal/ijid-regions/publish/guide-for-authors",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "ly_do": "Trang chính thức chặn máy đọc tự động ngày 29/12/2026."
+  },
+  {
+   "ten": "Implementation Science Communications",
+   "trang_thai": "CHUA_DOC_DUOC",
+   "nguon": "https://link.springer.com/journal/43058/submission-guidelines/research",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "ly_do": "Trang Springer Nature báo lỗi 503 suốt ngày 29/12/2026, thử cả trên Chrome của bác sĩ."
+  },
+  {
+   "ten": "Infection and Drug Resistance",
+   "trang_thai": "DOC_MOT_PHAN",
+   "nguon": "https://www.dovepress.com/author-guidelines/manuscript-structure",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "nghien_cuu_goc": {
+    "tom_tat": 300,
+    "tu_khoa": 6,
+    "tu_khoa_min": 3,
+    "de_muc": [
+     "Introduction",
+     "Material and Methods",
+     "Results",
+     "Discussion",
+     "Conclusions"
+    ]
+   },
+   "tong_quan": {},
+   "khong_gioi_han": [
+    "so_tu"
+   ],
+   "tuyen_bo": [
+    "Ethics approval and informed consent",
+    "Consent for publication",
+    "Data availability",
+    "Funding",
+    "Competing interests",
+    "Authors' contributions",
+    "Acknowledgments"
+   ],
+   "nguoi_kiem": [
+    "Bài gốc phải có tóm tắt cấu trúc; trang không ấn định tên đề mục.",
+    "Plain Language Summary là tuỳ chọn, không quá 250 từ, đặt sau tóm tắt và trước Introduction.",
+    "Tuyên bố đạo đức và đồng thuận là bắt buộc với nghiên cứu trên người.",
+    "Tổng quan hệ thống và phân tích gộp thuộc loại Review; không phải tạp chí nào của Dove cũng nhận phân tích gộp, cần xem phạm vi tạp chí."
+   ],
+   "trich": {
+    "tom_tat": "Both types of abstracts should be no more than 300 words.",
+    "tu_khoa": "3–6 keywords",
+    "tu_khoa_min": "3–6 keywords",
+    "so_tu": "Word counts are not specified."
+   },
+   "ghi_chu": "Đây là hướng dẫn chung của Dove cho mọi tạp chí (trang cập nhật 15/04/2026), không phải trang riêng của tạp chí. Câu về số từ lấy từ trang chuẩn bị bản thảo cập nhật 28/09/2021 (author_guidelines.php?content_id=3503). Chưa đọc các trang con về hình bảng, tài liệu tham khảo, chuẩn báo cáo và AI."
+  },
+  {
+   "ten": "International Journal for Quality in Health Care",
+   "trang_thai": "DA_DOC",
+   "nguon": "https://academic.oup.com/intqhc/pages/instructions_to_authors",
+   "ngay_doc": "2026-12-26",
+   "ngay_trang": "",
+   "nghien_cuu_goc": {
+    "so_tu": 3000,
+    "tom_tat": 400,
+    "tu_khoa": 6,
+    "tieu_de_ky_tu": 150,
+    "bang_hinh": 5,
+    "tltk": 30,
+    "tom_tat_phan": [
+     "Background",
+     "Methods",
+     "Results",
+     "Conclusion"
+    ],
+    "de_muc": [
+     "Introduction",
+     "Methods",
+     "Results",
+     "Discussion"
+    ]
+   },
+   "tong_quan": {
+    "so_tu": 3000
+   },
+   "tong_quan_theo_goc": true,
+   "khong_gioi_han": [
+    "tong_quan.tltk"
+   ],
+   "tuyen_bo": [
+    "Contributorship",
+    "Ethics and other permissions",
+    "Funding",
+    "Conflict of interests",
+    "Acknowledgments",
+    "Data availability"
+   ],
+   "nguoi_kiem": [
+    "3.000 từ không tính tóm tắt, tài liệu tham khảo, bảng và hình; áp dụng cả cho tổng quan hệ thống.",
+    "Tổng quan hệ thống có thể vượt 30 tài liệu tham khảo.",
+    "Tiêu đề nên ở dạng khẳng định; tiêu đề chạy đầu trang tối đa 30 ký tự.",
+    "Tóm tắt không dùng viết tắt.",
+    "Discussion có các tiểu mục: Statement of principal findings; Strengths and limitations; Interpretation within the context of the wider literature; Implications for policy, practice and research; Conclusions.",
+    "Phần End-matter nộp thành tệp riêng.",
+    "Bài nghiên cứu phải nộp bảng kiểm chuẩn báo cáo phù hợp làm tài liệu bổ sung.",
+    "AI: khai cả trong thư ngỏ và trong Methods hoặc Acknowledgements.",
+    "Không có loại bài riêng cho báo cáo cải tiến chất lượng; gần nhất là Frontiers of improvement (tối đa 800 từ)."
+   ],
+   "trich": {
+    "so_tu": "The maximum length of papers is 3000 words, excluding abstract, references, tables and figures.",
+    "tom_tat": "the abstract of up to 400 words",
+    "tu_khoa": "Up to six keywords or concise key phrases should be given for indexing purposes.",
+    "tieu_de_ky_tu": "Manuscript title (150 characters maximum)",
+    "bang_hinh": "There should be no more than a total of 5 tables or figures.",
+    "tltk": "The number of references should be limited to 30 (although more may be allowed for systematic reviews).",
+    "tong_quan.so_tu": "The maximum length of papers is 3000 words, excluding abstract, references, tables and figures."
+   },
+   "ghi_chu": "Đọc qua bản lưu 26/12/2026; trang không ghi ngày cập nhật."
+  },
+  {
+   "ten": "International Journal of Health Planning and Management",
+   "trang_thai": "CHUA_DOC_DUOC",
+   "nguon": "https://onlinelibrary.wiley.com/page/journal/10991751/homepage/guide.htm",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "ly_do": "Trang chính thức chặn máy đọc tự động ngày 29/12/2026."
+  },
+  {
+   "ten": "International Urology and Nephrology",
+   "trang_thai": "CHUA_DOC_DUOC",
+   "nguon": "https://link.springer.com/journal/11255",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "ly_do": "Trang Springer Nature báo lỗi 503 suốt ngày 29/12/2026, thử cả trên Chrome của bác sĩ."
+  },
+  {
+   "ten": "JAC-Antimicrobial Resistance",
+   "trang_thai": "DA_DOC",
+   "nguon": "https://academic.oup.com/jacamr/pages/General_Instructions",
+   "ngay_doc": "2026-12-19",
+   "ngay_trang": "",
+   "nghien_cuu_goc": {
+    "so_tu": 3500,
+    "tom_tat": 250,
+    "tom_tat_phan": [
+     "Background",
+     "Objectives",
+     "Methods",
+     "Results",
+     "Conclusions"
+    ],
+    "de_muc": [
+     "Introduction",
+     "Materials and methods",
+     "Results",
+     "Discussion"
+    ]
+   },
+   "tong_quan": {},
+   "khong_gioi_han": [
+    "tong_quan.so_tu"
+   ],
+   "tuyen_bo": [
+    "Ethics",
+    "Acknowledgements",
+    "Funding",
+    "Transparency declarations"
+   ],
+   "nguoi_kiem": [
+    "3500 từ tính từ Introduction đến hết Discussion.",
+    "Tóm tắt gọi là 'Synopsis'; Background là tùy chọn, 'Methods' có thể thay bằng 'Patients and methods'.",
+    "Mục phương pháp có thể đặt tên 'Patients and methods'; được gộp Results và Discussion.",
+    "Tổng quan hệ thống: không giới hạn độ dài, phải gửi câu hỏi trước cho tòa soạn, có synopsis cấu trúc, theo PRISMA kèm bảng kiểm và sơ đồ.",
+    "'Ethics' phải là phần đầu tiên của Methods với nghiên cứu trên người hoặc động vật.",
+    "Transparency declarations: nếu không có thì ghi 'None to declare'.",
+    "Thử nghiệm lâm sàng: ghi tên cơ sở đăng ký và số đăng ký cả trong tóm tắt và trong bài.",
+    "Nộp kèm bảng kiểm đã điền: CONSORT, STROBE, PRISMA hoặc ARRIVE tùy thiết kế.",
+    "AI: ghi trong thư ngỏ và trong Methods, Acknowledgements hoặc mục phù hợp khác.",
+    "Thư ngỏ nêu công bố trước đó, bài liên quan đang gửi, và lần nộp bị từ chối trước đây (mã bài, trả lời từng điểm).",
+    "Dữ liệu và mã nguồn: khuyến khích mạnh công khai; bộ dữ liệu công khai phải có trong tài liệu tham khảo.",
+    "Đánh số dòng liên tục, giãn dòng đôi, KHÔNG chèn số trang.",
+    "Tài liệu tham khảo đánh số, chỉ số trên đặt sau dấu câu; trên 3 tác giả thì rút gọn et al.",
+    "Trang tiêu đề phải có tiêu đề chạy ngắn; trang không nêu số ký tự.",
+    "MIC ghi bằng mg/L; bảng tạo bằng chức năng Table của Word.",
+    "Trang không nhắc đến từ khóa, ORCID hay đề xuất người phản biện."
+   ],
+   "trich": {
+    "so_tu": "There is a limit of 3500 words in the main text of the article",
+    "tom_tat": "Synopsis (250 words maximum), Introduction, Materials (or Patients) and methods, Results, Discussion",
+    "tong_quan.so_tu": "There is no length limit for this format."
+   },
+   "ghi_chu": "Đọc bản do công cụ đọc lưu ngày 19/12/2026.",
+   "tuy_chon": [
+    "Background"
+   ]
+  },
+  {
+   "ten": "Journal of Clinical Hypertension",
+   "trang_thai": "CHUA_DOC_DUOC",
+   "nguon": "https://onlinelibrary.wiley.com/page/journal/17517176/homepage/forauthors.html",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "ly_do": "Trang chính thức chặn máy đọc tự động ngày 29/12/2026."
+  },
+  {
+   "ten": "Journal of Diabetes and its Complications",
+   "trang_thai": "CHUA_DOC_DUOC",
+   "nguon": "https://www.sciencedirect.com/journal/journal-of-diabetes-and-its-complications/publish/guide-for-authors",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "ly_do": "Trang chính thức chặn máy đọc tự động ngày 29/12/2026."
+  },
+  {
+   "ten": "Journal of Global Antimicrobial Resistance",
+   "trang_thai": "CHUA_DOC_DUOC",
+   "nguon": "https://www.sciencedirect.com/journal/journal-of-global-antimicrobial-resistance/publish/guide-for-authors",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "ly_do": "Trang chính thức chặn máy đọc tự động ngày 29/12/2026."
+  },
+  {
+   "ten": "Journal of Nephrology",
+   "trang_thai": "DA_DOC",
+   "nguon": "https://academic.oup.com/JONEPH/pages/author-guidelines",
+   "ngay_doc": "2026-12-24",
+   "ngay_trang": "",
+   "nghien_cuu_goc": {
+    "so_tu": 3000,
+    "tom_tat": 250,
+    "tu_khoa": 4,
+    "tieu_de_ky_tu": 85,
+    "bang_hinh": 4,
+    "tltk": 30,
+    "tom_tat_phan": [
+     "Background",
+     "Methods",
+     "Results",
+     "Conclusions"
+    ],
+    "de_muc": [
+     "Introduction",
+     "Methods",
+     "Results",
+     "Discussion",
+     "Ethical disclosure"
+    ],
+    "tom_tat_min": 150
+   },
+   "tong_quan": {
+    "tom_tat": 250,
+    "tu_khoa": 4,
+    "bang_hinh": 4,
+    "tom_tat_min": 150
+   },
+   "khong_gioi_han": [
+    "tong_quan.tltk"
+   ],
+   "tuyen_bo": [
+    "Acknowledgements",
+    "Author contributions",
+    "Conflicts of interest",
+    "Funding",
+    "Data availability"
+   ],
+   "nguoi_kiem": [
+    "Tóm tắt 150 đến 250 từ, không có trích dẫn hay viết tắt.",
+    "Bắt buộc có tóm tắt đồ hoạ (graphical abstract).",
+    "Đóng góp tác giả khai theo CRediT.",
+    "AI: khai cả trong thư ngỏ và trong Methods hoặc Acknowledgements.",
+    "Thử nghiệm ngẫu nhiên phải đăng ký và theo CONSORT.",
+    "Tổng quan hệ thống: theo PRISMA hoặc MOOSE, đăng ký trước (PROSPERO hoặc SRDR+); không giới hạn tài liệu tham khảo; trang không nêu số từ.",
+    "ORCID khuyến khích, không bắt buộc.",
+    "Thư ngỏ phải khai và gửi kèm các bản tiền ấn phẩm liên quan."
+   ],
+   "trich": {
+    "so_tu": "Original Article—maximum word count: 3000 words",
+    "tom_tat": "Structured abstract—maximum word count: 150 to 250",
+    "tom_tat_phan": "Abstract headers: Background, Methods, Results, Conclusions",
+    "tu_khoa": "Keywords—maximum of 4",
+    "tieu_de_ky_tu": "The title of the paper avoiding abbreviations, maximum of 85 characters",
+    "bang_hinh": "May include tables and figures—maximum of 4 figures or tables",
+    "tltk": "References—maximum of 30",
+    "tong_quan.tom_tat": "Structured abstract—maximum word count: 150 to 250",
+    "tong_quan.tu_khoa": "Keywords—maximum of 4",
+    "tong_quan.bang_hinh": "May include tables and figures—maximum of 4figures and  tables",
+    "tong_quan.tltk": "References—no limit",
+    "phi": "The standard licence makes your paper available only to Journal subscribers and there is no licence charge.",
+    "tom_tat_min": "Structured abstract—maximum word count: 150 to 250",
+    "tong_quan.tom_tat_min": "Structured abstract—maximum word count: 150 to 250"
+   },
+   "ghi_chu": "Đọc qua bản lưu 24/12/2026; trang không ghi ngày cập nhật."
+  },
+  {
+   "ten": "Journal of the American Heart Association",
+   "trang_thai": "CHUA_DOC_DUOC",
+   "nguon": "https://www.ahajournals.org/jaha/article-types",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "ly_do": "Trang chính thức chặn máy đọc tự động ngày 29/12/2026."
+  },
+  {
+   "ten": "Kidney and Blood Pressure Research",
+   "trang_thai": "DA_DOC",
+   "nguon": "https://academic.oup.com/kbr/pages/author-guidelines",
+   "ngay_doc": "2026-12-28",
+   "ngay_trang": "",
+   "nghien_cuu_goc": {},
+   "tong_quan": {},
+   "khong_gioi_han": [],
+   "tuyen_bo": [
+    "Statement of ethics",
+    "Conflict of interest",
+    "Data availability statement",
+    "Funding"
+   ],
+   "nguoi_kiem": [
+    "Bài gốc thường khoảng 5.000 từ với 4 đến 8 bảng và hình; đây là mức thường gặp, không phải giới hạn.",
+    "Nếu có tóm tắt đại chúng (lay summary): không quá 250 từ, không trích dẫn hay viết tắt.",
+    "Từ khoá không nên lặp từ trong tiêu đề; trang không nêu số lượng.",
+    "Nghiên cứu quan sát bắt buộc nộp bảng kiểm STROBE đã điền; thử nghiệm ngẫu nhiên nộp CONSORT; tổng quan hệ thống nộp PRISMA. Thiếu thì bài bị trả lại.",
+    "Tổng quan hệ thống trình bày theo Introduction, Methods, Results, Discussion; Methods nêu rõ chiến lược tìm.",
+    "Tài liệu tham khảo kiểu Vancouver.",
+    "Bảng đặt ở cuối phần chính.",
+    "AI: khai cả trong thư ngỏ và trong Methods hoặc Acknowledgements.",
+    "ORCID khuyến khích, không bắt buộc."
+   ],
+   "trich": {
+    "so_tu_thuong_gap": "a Research Article is typically 5,000 words in length with 4 to 8 Tables and Figures",
+    "lay_summary": "It should be no longer than 250 words and must not contain reference citations or abbreviations.",
+    "strobe": "Authors are required to submit a completed appropriate STROBE checklist.",
+    "prisma": "We require that authors provide a completed PRISMA checklist when submitting a Systematic Review."
+   },
+   "ghi_chu": "Đọc qua bản lưu 28/12/2026. karger.com tự chuyển sang trang này của OUP. Trang không nêu giới hạn cứng nào cho bài gốc."
+  },
+  {
+   "ten": "Kidney International Reports",
+   "trang_thai": "DOC_MOT_PHAN",
+   "nguon": "https://legacyfileshare.elsevier.com/promis_misc/EKIR_Manuscript_Submission_Style_Checklist.pdf",
+   "ngay_doc": "2026-12-01",
+   "ngay_trang": "",
+   "nghien_cuu_goc": {
+    "tieu_de_tu": 10,
+    "tom_tat_phan": [
+     "Introduction",
+     "Methods",
+     "Results",
+     "Conclusion"
+    ]
+   },
+   "tong_quan": {},
+   "khong_gioi_han": [],
+   "tuyen_bo": [
+    "Disclosures"
+   ],
+   "nguoi_kiem": [
+    "Tiêu đề nên không có dấu hai chấm.",
+    "Dưới tiêu đề ghi tên, e-mail và địa chỉ bưu chính đầy đủ của tác giả liên hệ.",
+    "Mục Methods phải đứng trước Results.",
+    "Mục \"Disclosures\" đặt sau Discussion và trước tài liệu tham khảo; không có xung đột thì ghi \"nothing to disclose\".",
+    "Mục \"Supplementary Material\" đặt trước tài liệu tham khảo, kèm danh sách từng tài liệu bổ sung.",
+    "Nộp bảng kiểm báo cáo trong PDF bổ sung: STROBE/CONSORT cho nghiên cứu lâm sàng, PRISMA cho tổng quan hệ thống.",
+    "Gộp toàn bộ tài liệu bổ sung (kể cả bảng kiểm) vào một tệp PDF duy nhất.",
+    "Trích dẫn từng tài liệu bổ sung trong bài với tiền tố S (ví dụ Supplementary Table S1).",
+    "Hình nộp tệp riêng 300 DPI, dạng PPT, EPS, JPG, TIFF hoặc PDF; không nhận PNG.",
+    "Chú thích hình đặt sau tài liệu tham khảo; không chèn hình vào tệp bản thảo.",
+    "Bảng tạo bằng MS Word, đặt trong tệp bản thảo sau tài liệu tham khảo.",
+    "Mọi bảng và hình phải được nhắc đến trong bài theo số thứ tự.",
+    "Khi nộp bản sửa: gửi một bản sạch và một bản có đánh dấu thay đổi, kèm trả lời từng điểm cho phản biện.",
+    "Khi nộp bản sửa: có mẫu khai tài chính ICMJE của tất cả tác giả."
+   ],
+   "trich": {
+    "tieu_de_tu": "Title: 10 words or less, preferably without a colon",
+    "tom_tat_phan": "Make abstract structured, with introduction, methods, results and conclusion subheads.",
+    "tuyen_bo": "Include the subhead \"Disclosures\" in the manuscript after the discussion but before the references."
+   },
+   "ghi_chu": "Chỉ đọc được bảng kiểm trình bày chính thức, KHÔNG ghi ngày, qua bản lưu ngày 2026-12-01; có thể cũ hơn hướng dẫn hiện hành. Bảng kiểm không nêu số từ, số từ tóm tắt, từ khoá, bảng/hình, tài liệu tham khảo cho bài nghiên cứu gốc: null nghĩa là chưa biết. Hướng dẫn tác giả đầy đủ bị từ chối: https://www.kireports.org/content/authorinfo; https://www.sciencedirect.com/journal/kidney-international-reports/publish/guide-for-authors"
+  },
+  {
+   "ten": "Kidney Medicine",
+   "trang_thai": "CHUA_DOC_DUOC",
+   "nguon": "https://www.kidneymedicinejournal.org/content/authorinfo",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "ly_do": "Trang chính thức chặn máy đọc tự động ngày 29/12/2026."
+  },
+  {
+   "ten": "npj Primary Care Respiratory Medicine",
+   "trang_thai": "CHUA_DOC_DUOC",
+   "nguon": "https://www.nature.com/npjpcrm/content-types",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "ly_do": "Trang Springer Nature báo lỗi 503 suốt ngày 29/12/2026, thử cả trên Chrome của bác sĩ."
+  },
+  {
+   "ten": "Open Heart",
+   "trang_thai": "DOC_MOT_PHAN",
+   "nguon": "https://openheart.bmj.com/pages/authors",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "nghien_cuu_goc": {
+    "so_tu": 4000,
+    "tom_tat": 300,
+    "bang_hinh": 5
+   },
+   "tong_quan": {},
+   "khuyen_nghi": [
+    "so_tu",
+    "bang_hinh"
+   ],
+   "khong_gioi_han": [],
+   "tuyen_bo": [],
+   "nguoi_kiem": [
+    "Hộp thông điệp chính 3 phần sau tóm tắt, tối đa 3–5 câu; phần đầu là 'What is already known on this topic'.",
+    "Bài nghiên cứu phải có Data Availability Statement.",
+    "Phải có tuyên bố phê duyệt đạo đức (hoặc lý do không cần) và đồng thuận của người tham gia.",
+    "Đếm từ không tính trang tiêu đề, tóm tắt, bảng, lời cảm ơn, đóng góp và tài liệu tham khảo."
+   ],
+   "trich": {
+    "so_tu": "We recommend your article does not exceed 4000 words (excluding references), with up to five figures and tables. This is flexible",
+    "tom_tat": "The abstract should be structured and not exceed 300 words.",
+    "bang_hinh": "with up to five figures and tables. This is flexible"
+   },
+   "ghi_chu": "Đọc qua trình duyệt của bác sĩ ngày 29/12/2026, lọc các dòng nêu giới hạn, chưa đọc trọn trang."
+  },
+  {
+   "ten": "Patient Preference and Adherence",
+   "trang_thai": "DOC_MOT_PHAN",
+   "nguon": "https://www.dovepress.com/author-guidelines/manuscript-structure",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "nghien_cuu_goc": {
+    "tom_tat": 300,
+    "tu_khoa": 6,
+    "tu_khoa_min": 3,
+    "de_muc": [
+     "Introduction",
+     "Material and Methods",
+     "Results",
+     "Discussion",
+     "Conclusions"
+    ]
+   },
+   "tong_quan": {},
+   "khong_gioi_han": [
+    "so_tu"
+   ],
+   "tuyen_bo": [
+    "Ethics approval and informed consent",
+    "Consent for publication",
+    "Data availability",
+    "Funding",
+    "Competing interests",
+    "Authors' contributions",
+    "Acknowledgments"
+   ],
+   "nguoi_kiem": [
+    "Bài gốc phải có tóm tắt cấu trúc; trang không ấn định tên đề mục.",
+    "Plain Language Summary là tuỳ chọn, không quá 250 từ, đặt sau tóm tắt và trước Introduction.",
+    "Tuyên bố đạo đức và đồng thuận là bắt buộc với nghiên cứu trên người.",
+    "Tổng quan hệ thống và phân tích gộp thuộc loại Review; không phải tạp chí nào của Dove cũng nhận phân tích gộp, cần xem phạm vi tạp chí."
+   ],
+   "trich": {
+    "tom_tat": "Both types of abstracts should be no more than 300 words.",
+    "tu_khoa": "3–6 keywords",
+    "tu_khoa_min": "3–6 keywords",
+    "so_tu": "Word counts are not specified."
+   },
+   "ghi_chu": "Đây là hướng dẫn chung của Dove cho mọi tạp chí (trang cập nhật 15/04/2026), không phải trang riêng của tạp chí. Câu về số từ lấy từ trang chuẩn bị bản thảo cập nhật 28/09/2021 (author_guidelines.php?content_id=3503). Chưa đọc các trang con về hình bảng, tài liệu tham khảo, chuẩn báo cáo và AI."
+  },
+  {
+   "ten": "PLOS ONE",
+   "trang_thai": "DA_DOC",
+   "nguon": "https://journals.plos.org/plosone/s/submission-guidelines",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "nghien_cuu_goc": {
+    "tom_tat": 300,
+    "tieu_de_ky_tu": 250,
+    "de_muc": [
+     "Introduction",
+     "Materials and Methods",
+     "Results",
+     "Discussion",
+     "Conclusions"
+    ]
+   },
+   "tong_quan": {},
+   "tong_quan_theo_goc": true,
+   "khong_gioi_han": [
+    "so_tu",
+    "hinh"
+   ],
+   "tuyen_bo": [],
+   "nguoi_kiem": [
+    "Tiêu đề ngắn (short title) tối đa 100 ký tự, nộp kèm tiêu đề đầy đủ.",
+    "Tiêu đề viết kiểu câu thường (sentence case); thử nghiệm lâm sàng, tổng quan hệ thống, phân tích gộp phải nêu thiết kế ở phụ đề.",
+    "Trang này không quy định đề mục cho tóm tắt; tóm tắt không có trích dẫn, tránh viết tắt.",
+    "Mục Conclusions là tùy chọn; các mục giữa bài được đổi tên và đổi thứ tự; sau đó là Acknowledgments, References, chú thích tệp bổ sung.",
+    "Tối đa 3 cấp đề mục; không dùng chú thích cuối trang (footnotes).",
+    "Tệp bản thảo DOC, DOCX hoặc RTF (LaTeX nộp PDF); giãn dòng đôi, một cột.",
+    "Có số trang và số dòng liên tục, không đánh lại từng trang.",
+    "Tài liệu tham khảo kiểu Vancouver (ICMJE), số trong ngoặc vuông, sáu tác giả đầu rồi et al.",
+    "Hình nộp thành tệp riêng; chú thích hình và bảng đặt ngay sau đoạn trích dẫn đầu tiên.",
+    "Thư ngỏ (cover letter) là tệp riêng, tối đa 1 trang: đóng góp, liên hệ nghiên cứu trước, loại bài, trao đổi trước với PLOS, đề xuất Academic Editor, người phản biện muốn tránh.",
+    "Không xin giảm hoặc miễn phí đăng bài trong thư ngỏ.",
+    "Tác giả liên hệ bắt buộc có ORCID iD lúc nộp.",
+    "Đóng góp tác giả khai theo CRediT trong hệ thống nộp bài, ít nhất một vai trò mỗi người.",
+    "Tài trợ chỉ khai trong hệ thống nộp bài, không ghi trong bản thảo, kể cả Acknowledgments.",
+    "Xung đột lợi ích khai trong hệ thống nộp bài, không ghi trong bản thảo.",
+    "Dữ liệu nền phải gửi kho công khai, trừ khi đã có trong bài; số truy cập hoặc DOI ghi ở Data Availability Statement.",
+    "Phần Methods phải có tuyên bố đạo đức: tên hội đồng phê duyệt và đồng thuận bằng văn bản hay bằng lời.",
+    "Bảng kiểm: STROBE cho quan sát, STARD cho chẩn đoán, CONSORT cho RCT, TREND cho thử nghiệm không ngẫu nhiên, COREQ hoặc SRQR cho định tính.",
+    "Thử nghiệm lâm sàng: tên cơ quan đăng ký và số đăng ký phải có trong tóm tắt; nộp đề cương, CONSORT checklist và sơ đồ CONSORT làm Fig 1.",
+    "Tổng quan hệ thống: nộp dạng Research Article, nêu rõ trong thư ngỏ, sơ đồ PRISMA làm Fig 1, PRISMA checklist làm tệp bổ sung.",
+    "Tổng quan hệ thống: Methods phải nêu có đề cương hay không; nếu có thì nộp bản sao và ghi số đăng ký trong tóm tắt.",
+    "Thống kê: nêu phần mềm và phiên bản, ngưỡng alpha, trị p chính xác khi p từ 0,001 trở lên; kết quả hồi quy đầy đủ nộp tệp bổ sung.",
+    "Khai báo dùng AI trong thân bài (mục riêng của Methods, Acknowledgements hoặc chú thích hình): tên công cụ, cách dùng, cách kiểm chứng; chỉ sửa ngôn ngữ thì không phải khai (nguồn: https://journals.plos.org/plosone/s/ethical-publishing-practice).",
+    "Mỗi tệp bổ sung phải nhỏ hơn 20 MB.",
+    "Tài trợ, xung đột lợi ích, đóng góp tác giả và tuyên bố dữ liệu khai trong hệ thống nộp bài, không đặt đề mục trong bài."
+   ],
+   "trich": {
+    "tom_tat": "Not exceed 300 words",
+    "tieu_de_ky_tu": "Full title 250 characters",
+    "so_tu": "There are no restrictions on word count, number of figures, or amount of supporting information.",
+    "hinh": "There are no restrictions on word count, number of figures, or amount of supporting information."
+   },
+   "tuy_chon": [
+    "Conclusions"
+   ],
+   "khuyen_nghi": [
+    "de_muc"
+   ]
+  },
+  {
+   "ten": "Postgraduate Medical Journal",
+   "trang_thai": "DA_DOC",
+   "nguon": "https://academic.oup.com/pmj/pages/general-instructions",
+   "ngay_doc": "2026-12-25",
+   "ngay_trang": "",
+   "nghien_cuu_goc": {
+    "so_tu": 3000,
+    "tom_tat": 250,
+    "bang_hinh": 6,
+    "tltk": 30
+   },
+   "tong_quan": {
+    "so_tu": 5000,
+    "tom_tat": 150,
+    "bang": 5,
+    "hinh": 3,
+    "tltk": 100
+   },
+   "khong_gioi_han": [],
+   "tuyen_bo": [
+    "Competing interests",
+    "Funding",
+    "Data availability"
+   ],
+   "nguoi_kiem": [
+    "Tóm tắt có cấu trúc; với nghiên cứu quan sát gồm mục đích, thiết kế, kết quả, kết luận.",
+    "Sau tóm tắt phải có key messages với 3 đề mục: What is already known on this topic; What this study adds; How this study might affect research, practice or policy. Tổng cộng không quá 3-5 câu.",
+    "Tiêu đề chạy đầu trang tối đa 50 ký tự.",
+    "Phải có tuyên bố phê duyệt của hội đồng đạo đức.",
+    "Người nộp bài bắt buộc có ORCID iD.",
+    "AI: khai cả trong thư ngỏ và trong Methods hoặc Acknowledgements.",
+    "Số ở tong_quan là của loại Review; trang không có loại riêng cho tổng quan hệ thống và không nhắc PRISMA hay STROBE, nên hỏi toà soạn trước."
+   ],
+   "trich": {
+    "so_tu": "Original research—Maximum Word Count: [3,000]",
+    "tom_tat": "abstract—maximum word count: [250], structured.",
+    "bang_hinh": "tables and figures—maximum of [6] figures and tables",
+    "tltk": "references—maximum references: [30]",
+    "tong_quan.so_tu": "Review—Maximum Word Count: [5,000]",
+    "tong_quan.tom_tat": "abstract—maximum word count: [150]",
+    "tong_quan.bang": "tables and figures—maximum of [3] figures and [5] tables",
+    "tong_quan.hinh": "tables and figures—maximum of [3] figures and [5] tables",
+    "tong_quan.tltk": "references—maximum references: [100]",
+    "phi": "The standard licence makes your paper available only to Journal subscribers and there is no licence charge."
+   },
+   "ghi_chu": "Đọc qua bản lưu 25/12/2026; trang không ghi ngày cập nhật."
+  },
+  {
+   "ten": "SAGE Open Medicine",
+   "trang_thai": "DA_DOC",
+   "nguon": "https://journals.sagepub.com/author-instructions/smo",
+   "ngay_doc": "2026-12-25",
+   "ngay_trang": "",
+   "nghien_cuu_goc": {
+    "so_tu": 8000,
+    "tom_tat": 300,
+    "tu_khoa_min": 4,
+    "tltk": 100,
+    "de_muc": [
+     "Introduction",
+     "Methods",
+     "Results",
+     "Discussion/Conclusion"
+    ]
+   },
+   "tong_quan": {
+    "so_tu": 6000,
+    "tom_tat": 300,
+    "tltk": 100
+   },
+   "khuyen_nghi": [
+    "so_tu",
+    "tltk"
+   ],
+   "khong_gioi_han": [
+    "bang_hinh"
+   ],
+   "tuyen_bo": [
+    "Ethical considerations",
+    "Consent to participate",
+    "Consent for publication",
+    "Declaration of conflicting interest",
+    "Funding statement",
+    "Data availability"
+   ],
+   "nguoi_kiem": [
+    "Số từ là khoảng: bài gốc 5.000-8.000, tổng quan hệ thống 5.000-6.000; trang ghi có thể linh hoạt.",
+    "Tài liệu tham khảo khoảng 100, không phải giới hạn cứng.",
+    "Mục Statements and Declarations bắt buộc đủ các tiểu mục; không áp dụng thì ghi Not applicable.",
+    "Phải nộp bảng kiểm EQUATOR phù hợp.",
+    "Bài có phân tích gộp nộp ở loại tổng quan hệ thống.",
+    "Phải khai việc dùng AI theo chính sách của SAGE.",
+    "Người nộp bài bắt buộc có ORCID.",
+    "Thư ngỏ nêu lý do bài phù hợp và danh sách công bố gần đây có liên kết PubMed."
+   ],
+   "trich": {
+    "so_tu": "Word limit: 5000-8000 (excluding tables, figure legends and references, this can be flexible",
+    "tom_tat": "Abstract: Structured, maximum 300 words.",
+    "tu_khoa_min": "Please include a minimum of 4 keywords, listed after the abstract.",
+    "tltk": "Reference limit: Approx. 100 (or number as appropriate based on literature search).",
+    "bang_hinh": "Table/Figure: No limit.",
+    "tong_quan.so_tu": "Word limit: 5000-6000 (excluding tables, figure legends and references, this can be flexible",
+    "tong_quan.tom_tat": "Abstract: Structured, maximum 300 words.",
+    "tong_quan.tltk": "Reference limit: Approx. 100 (or number as appropriate based on literature search).",
+    "phi": "The article processing charge (APC) is $2400 USD."
+   },
+   "ghi_chu": "Đọc qua bản lưu 25/12/2026; trang không ghi ngày cập nhật."
+  },
+  {
+   "ten": "Systematic Reviews",
+   "trang_thai": "CHUA_DOC_DUOC",
+   "nguon": "https://link.springer.com/journal/13643/submission-guidelines/research",
+   "ngay_doc": "2026-12-29",
+   "ngay_trang": "",
+   "ly_do": "Trang Springer Nature báo lỗi 503 suốt ngày 29/12/2026, thử cả trên Chrome của bác sĩ."
+  }
+ ]
+}

@@ -51,7 +51,10 @@ def test_rui_ro_cat_ngang_chi_trich_ho_so():
     bang_noi = [r[3] for r in moi["risks"] if "bảng nối mã" in r[3]]
     assert bang_noi and all("chỉ người được giao giữ bảng" in x and "nhóm nghiên cứu" not in x for x in bang_noi)
     assert G2.ap_nguon_du_lieu(goc, "cross_sectional", META_KHAO_SAT) is goc
-    assert G2.ap_nguon_du_lieu(goc, "cohort", META_HOI_CUU) is goc
+    # 31/12/2026: thuần tập chỉ trích hồ sơ cũng không khai rủi ro lấy máu, bộ câu hỏi; thử nghiệm thì giữ nguyên
+    thuan_tap = G2.ap_nguon_du_lieu(G2.get_risk_profile("cohort"), "cohort", META_HOI_CUU)
+    assert thuan_tap["risks"] == moi["risks"]
+    assert G2.ap_nguon_du_lieu(goc, "rct", META_HOI_CUU) is goc
 
 
 def test_ho_so_g2_tron_goi_khong_con_cau_viet_cung():

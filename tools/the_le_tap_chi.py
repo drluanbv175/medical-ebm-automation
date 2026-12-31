@@ -23,6 +23,7 @@ Mã thoát: 0 bản gửi đi đúng thể lệ đo được · 1 còn chỗ ph�
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import re
 import sys
@@ -69,6 +70,7 @@ GIOI_HAN: Dict[str, Dict[str, Any]] = {
         },
     },
 }
+HAN_THE_LE = 90  # ngày; quá hạn thì người mở lại trang thể lệ trước khi nộp
 #: trần Tóm tắt khi chưa đọc thể lệ của tạp chí đích — mức chung của hệ, không phải số của tạp chí nào
 TOM_TAT_CHUNG = 350
 TEN_LOAI = {"nghien_cuu_goc": "nghiên cứu gốc", "ca_lam_sang": "ca lâm sàng", "tong_quan": "tổng quan"}
@@ -137,6 +139,18 @@ def gioi_han(tap_chi: str, loai: str = "nghien_cuu_goc") -> Optional[Dict[str, A
     if goc is None:
         return None
     return {**{k: v for k, v in goc.items() if k != "loai_bai"}, **goc.get("loai_bai", {}).get(loai, {}), "loai": loai}
+
+
+def ngay_doc(tap_chi: str) -> Optional[dt.date]:
+    """Ngày hệ đọc thể lệ của tạp chí, chép trong `nguon`."""
+    m = re.search(r"đọc (\d\d?)/(\d\d?)/(\d{4})", str((gioi_han(tap_chi) or {}).get("nguon")))
+    return dt.date(int(m[3]), int(m[2]), int(m[1])) if m else None
+
+
+def qua_han(tap_chi: str, nay: Optional[dt.date] = None) -> bool:
+    """Thể lệ đọc đã quá lâu, hoặc không rõ ngày đọc: số đo vẫn dùng để sửa bài, nhưng chưa được coi là đạt."""
+    luc = ngay_doc(tap_chi)
+    return luc is None or not 0 <= ((nay or dt.date.today()) - luc).days <= HAN_THE_LE
 
 
 def cua_de_tai(out_dir: Path, tap_chi: str = "") -> Optional[Dict[str, Any]]:
@@ -1044,7 +1058,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print(f"  ⚪ Chữ viết tắt chưa thấy giải nghĩa: {', '.join(la[:20])} (khai ở {KHOA_BAN_NOP}.viet_tat).")
     if any(x.startswith(("chưa điền", "chữ viết tắt")) for x in loi):
         print(f"  Khuôn để điền: python3 tools/the_le_tap_chi.py --study {a.study} --mau")
-    print("Còn chỗ phải sửa." if loi else "Đạt mọi giới hạn máy đo được; số trang đo bằng Word trước khi nộp.")
+    cu = bool(gh) and qua_han(tap_chi)
+    print("Còn chỗ phải sửa." if loi else
+          f"Khớp bản thể lệ hệ đã đọc, nhưng bản đó đã quá {HAN_THE_LE} ngày: mở trang thể lệ xem có đổi không."
+          if cu else "Đạt mọi giới hạn máy đo được; số trang đo bằng Word trước khi nộp.")
     print("Cần bác sĩ kiểm chứng.")
     return 1 if loi else 0
 

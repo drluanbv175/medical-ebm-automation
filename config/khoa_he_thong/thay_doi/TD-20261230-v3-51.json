@@ -1,0 +1,163 @@
+{
+ "ma": "TD-20261230-v3-51",
+ "phien_ban": 3,
+ "luc": "2026-12-30T12:33:07Z",
+ "ly_do": "Bước chọn tạp chí đi cùng các cổng G0–G10 và vòng tạp chí khép kín tám khâu: chỉ nhắc và ghi sổ, không giữ cổng, không nộp thay. Sửa qua nhiều lượt chấm độc lập: mất hay sửa tay sổ thì chưa cho nộp nơi khác, một bài không nộp hai nơi, rút bài phải có thư. Kèm sổ công cụ, bảng kê agent và lịch đột biến của cả nhánh. Thay hai số v3-49, v3-50 đã cấp cho nhánh trên máy Mac dừng ngày 30/12/2026",
+ "tep": [
+  ".claude/agents/README.md",
+  ".claude/agents/nop-bai-phan-hoi.md",
+  "CHANGELOG.md",
+  "config/danh_muc_tap_chi_quoc_te.json",
+  "config/dot_bien/lo-trinh-cong-bo-20261229.json",
+  "config/dot_bien/vong-tap-chi-20261230.json",
+  "config/dot_bien_thoi_gian.json",
+  "config/phan_cong_cong_cu.json",
+  "docs/LO-TRINH-CONG-BO-QUOC-TE.md",
+  "runtime/manifests/agent_source_manifest.csv",
+  "tests/test_chay_xuyen_suot_20261222.py",
+  "tests/test_lo_trinh_cong_bo_20261229.py",
+  "tests/test_the_le_tap_chi_quoc_te_20261229.py",
+  "tests/test_vong_tap_chi_20261230.py",
+  "tests/test_vong_tap_chi_cham_lai_20261230.py",
+  "tests/test_vong_tap_chi_cung_ngay_20261230.py",
+  "tools/chay_xuyen_suot.py",
+  "tools/de_xuat_g0_g1.py",
+  "tools/gate_contract.py",
+  "tools/ho_so_nguon_chung.py",
+  "tools/lo_trinh_cong_bo.py",
+  "tools/the_le_tap_chi.py",
+  "tools/the_le_tap_chi_quoc_te.py",
+  "tools/vong_tap_chi.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "632a98d6aac52f5c24f0ac3053169b4bfe5009a7"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "d634efa7c2d0ea7eb95d2825e8a1fb14634b03ad"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "1a0b5edd3963b6941bf9e81e21a37a817b4fed69"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "46076b2389b298ffc964dddee3046715b8c45c23"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "64e6c0d2fc5bd0e8d6f6877bc35e4a3e7c8e4368"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "ee682f5bc8f1ee04b5fcae4a8a5f1ce21d798b15"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "5f6dff79f3dce82dd61e8ddd659dbf000d46aef9"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "b757f24a16320ee3138ed8316bf483fe209f92c9"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "81034bf7b3e361ab5f1769d8c2d33fb108c3fa0a"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "099d64a4de9918f6a27d759f2e58ccdf0cccc069"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "4010896e5df108fae2135fe18d3ee6b20fcbb929"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "1dddb09726bb9fdc977cbd92c6c25d46a3e0bcb1"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "8460947610cc2b8c166102e9ac0c37462c770fad"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "a8b9e1d582267b5d2d8cb64814b320ede63035b5"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "6605c7a566be36394b8a7a192f26dcd4b3c80432"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "d2e2b91499692d57e9bebc4bf74781ff39d18bbb"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "f53fc2ebde88668197a2bd8947226fbc8c77b3fc"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "468e705d81aa1ec703cfc331d1bd79f64cb2a339"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "eb9dc7ea178da16a8542165bd28a10f5639aeacb"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "790bd877542fc3c18194a34579846c829116b93d"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "a9ba32454a030ca48617303f564953181c8f2cc8"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "e09fb7a631e1766972a172ef43bf23460acc62c5"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "3bd3679c71ac8b7e47d3a2d2c8e4158d81982c30"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "4cb129934fd29417b790ce07ab40569f1c2b786e"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "93f6b0db10ad0ff3cd55fb9b770bed97c3baeeab"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "524cb152bfc56d8d55f791b4519fa2f1979fe6c7"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "c96e4f87113ac0f6ced22f1af4af38aebe732a29"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "b7565ec293beb655d3cb230562427af68e0185f4"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "e9e22233045cac528c882e7f594b92aa7128774d"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "a8194ff16667d5fd5a9401923cc89c1d16cd2075"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "d24c2971f3a2527a99c1c109dec689c6f744d44d"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

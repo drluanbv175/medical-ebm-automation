@@ -125,7 +125,7 @@
    "ma": "SOAN-G3-CHU-THICH",
    "chot": "[bảng độ nhạy 29/12] phiếu cỡ mẫu không in chú thích hiệu chỉnh",
    "tep": "tools/run_g3_auto.py",
-   "cu": "ghi_chu_do_nhay=cau_o_hieu_chinh(o_hieu_chinh),",
+   "cu": "ghi_chu_do_nhay=cau_o_hieu_chinh(o_hieu_chinh, o_cung_cach),",
    "moi": "ghi_chu_do_nhay=None,",
    "test": "tests/test_may_soan_cau_quy_dinh_20261229.py::test_phieu_co_mau_in_chu_thich_va_bo_cham_van_doc_dung_bang"
   },
@@ -133,8 +133,8 @@
    "ma": "SOAN-BANG1-KY-VONG",
    "chot": "[Bảng 1, 29/12] chọn Fisher theo số người quan sát, không theo tần số kỳ vọng",
    "tep": "tools/run_stats_analysis.py",
-   "cu": "        if (ky_vong < 5).any():",
-   "moi": "        if ct.values.min() < 5:",
+   "cu": "        _, p, _, ky_vong = sp_stats.chi2_contingency(ct)\n        if (ky_vong < 5).any():",
+   "moi": "        _, p, _, ky_vong = sp_stats.chi2_contingency(ct)\n        if ct.values.min() < 5:",
    "test": "tests/test_may_soan_cau_quy_dinh_20261229.py::test_chon_phep_kiem_theo_tan_so_ky_vong"
   },
   {

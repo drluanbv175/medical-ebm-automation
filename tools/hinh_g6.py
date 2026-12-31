@@ -30,6 +30,7 @@ khác và không đổi kết quả thống kê. Cần bác sĩ kiểm chứng.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -339,6 +340,21 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
     with BC.dung_nhan_bien(nhan_tren_hinh(study, Path(thu_muc).parent, pt.get("tham_so") or {}, ngon_ngu)):
         return [{**h, "mo_ta": BC.thay_ten_cot(h["mo_ta"])} if h.get("mo_ta") else h
                 for h in _ve_phan_tich(study, pt, thu_muc, nap, ngon_ngu, thiet_ke, tu_doi_chung)]
+
+
+_CHU_LIEU_DAP_UNG = re.compile(r"spline|phi tuyến|đáp ứng[ –-]+liều|liều[ –-]+đáp ứng|dose.?response", re.I)
+
+
+def _sap_hua_duong_cong(d: Path) -> Optional[bool]:
+    """Kế hoạch phân tích đã khoá có hứa đường cong liều–đáp ứng không; chưa có hợp đồng SAP ⇒ None (không biết)."""
+    tep = sorted(Path(d).glob("G4_SAP_CONTRACT_*.json"))
+    if not tep:
+        return None
+    try:
+        return bool(_CHU_LIEU_DAP_UNG.search(json.dumps(json.loads(tep[0].read_text(encoding="utf-8")).get("noi_dung")
+                                                        or {}, ensure_ascii=False)))
+    except (OSError, ValueError, AttributeError):
+        return None
 
 
 def _dau_vao_duong_cong(ts: Dict[str, Any]) -> str:
@@ -1161,11 +1177,12 @@ def _ve_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Callable, 
                     {"0": "Control periods", "1": "Hazard period"}
                 noi = f"{ca} và {chung}"
             MT.ve_cot_ktc(_dong(df), g, _them("cot-ktc", f"Tỷ lệ {g_giua} ở {noi}"),
-                          muc=muc_pn, cot_nhom=yt, ngon_ngu=ngon_ngu, nhan_bien=_ten(g),
+                          muc=muc_pn, cot_nhom=yt, ktc="wilson", ngon_ngu=ngon_ngu, nhan_bien=_ten(g),
                           nhan_nhom=nhan_cc, nhan_muc=_ma(g).get(muc_pn, ""))
             return ra
         MT.ve_cot_ktc(_dong(df), yt, _them("cot-ktc", f"Tỷ lệ {y_giua} theo {g_giua}"), muc="1", cot_nhom=g,
-                      ngon_ngu=ngon_ngu, nhan_bien=_ten(yt), nhan_nhom=_ma(g), nhan_muc=_ma(yt).get("1", ""))
+                      ktc="wilson", ngon_ngu=ngon_ngu, nhan_bien=_ten(yt), nhan_nhom=_ma(g),
+                      nhan_muc=_ma(yt).get("1", ""), truc_x=_ten(g))
     elif ly in ("nhi_phan", "lien_tuc") and lg == "lien_tuc":
         import bieu_do_hoi_quy as HQ  # noqa: PLC0415
 
@@ -1180,10 +1197,16 @@ def _ve_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Callable, 
             ma_cum = [f"_{i}" if v != v or v is None else v for i, v in enumerate(goc.tolist())]
         thieu = len(df_goc) - len(df)
         chu_n = f" ({len(df)} người đủ dữ liệu trên {len(df_goc)} người)" if thieu else ""
-        HQ.ve_spline(df[g].astype(float).to_numpy(), y if ly == "lien_tuc" else y.astype(int),
-                     _them("spline", f"Đáp ứng liều {g_giua} → {y_giua}{chu_n}{chu_thich}"), _ten(g), kem,
+        # 30/12/2026: SAP không hứa đường cong ⇒ hình và chú thích nói rõ đây là phân tích thăm dò
+        ngoai = _sap_hua_duong_cong(thu_muc.parent) is False
+        dich = _them("spline", f"Đáp ứng liều {g_giua} → {y_giua}{chu_n}{chu_thich}"
+                     + ("; hình thăm dò, ngoài kế hoạch phân tích" if ngoai else ""))
+        if ngoai:
+            ra[-1]["tham_do"] = True
+        HQ.ve_spline(df[g].astype(float).to_numpy(), y if ly == "lien_tuc" else y.astype(int), dich, _ten(g), kem,
                      4 if len(df) >= 100 else 3, None, ly == "lien_tuc", ngon_ngu, ten_kem=nhan_kem, chu_kem=chu_kem,
-                     thuoc_do=do, cum=ma_cum)
+                     thuoc_do=do, cum=ma_cum, dong_dau="" if not ngoai else "Hình thăm dò, ngoài kế hoạch phân tích"
+                     if ngon_ngu == "vi" else "Exploratory, not prespecified in the analysis plan")
     elif ly == "thu_tu" and lg == "lien_tuc":
         import bieu_do_hoi_quy as HQ  # noqa: PLC0415
 
@@ -1292,6 +1315,22 @@ def _chu_thich_uoc_luong(do: str, bang: List[Dict[str, str]], phoi_nhiem: str = 
     return f"{TEN_THUOC_DO.get(do, do)}{' ' + ' và '.join(kieu) if kieu else ''}{cua}, khoảng tin cậy 95%: {chu}"
 
 
+_DAU_VAI = {"Nhóm nhỏ": re.compile(r"^(?:nhóm nhỏ|phân nhóm)(?: (?:định trước|tiền định))?\s*[:—–-]\s*", re.I),
+            "Độ nhạy": re.compile(r"^(?:phân tích )?độ nhạy\s*[:—–-]\s*", re.I)}
+
+
+def _xep_theo_vai(bang: List[Dict[str, str]]) -> List[Dict[str, str]]:
+    """30/12/2026 — hình rừng: vai (chính, nhóm nhỏ, độ nhạy) làm tiêu đề một lần, mỗi phân tích một hàng. Bản cũ in tên
+    phân tích in đậm rồi lặp vai ở hàng dưới («Nhóm nhỏ tiền định: nam» / «Nhóm nhỏ»), nửa số hàng không có số."""
+    ra = []
+    for vai in dict.fromkeys(d["muc"] for d in bang):
+        for d in (x for x in bang if x["muc"] == vai):
+            ten = _DAU_VAI[vai].sub("", d["bien"]) if vai in _DAU_VAI else d["bien"]
+            ra.append({**d, "bien": vai or "Phân tích", "muc": ten[:1].upper() + ten[1:] or d["bien"]})
+    khoa = [(d["bien"], d["muc"], d["mo_hinh"]) for d in ra]
+    return ra if len(set(khoa)) == len(khoa) else list(bang)  # tên trùng sau khi bỏ tiền tố ⇒ giữ cách xếp cũ
+
+
 def _hieu_so_tac_hai(d: Path, x: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     """Hiệu số nguy cơ kèm KTC 95% của một phân tích tác hại (SAP §15) không có hiệp biến, lấy ở bảng kết quả G6; phân
     tích khác, có hiệp biến, hoặc chưa có số ⇒ None.
@@ -1349,6 +1388,8 @@ def _bang_tho_hieu_chinh(chi_muc: Dict[str, Any]) -> Dict[str, List[Dict[str, st
             dong["OR"].append({"bien": ten, "muc": x.get("vai") or "", "uoc_luong": str(tho["uoc_luong"]),
                                "duoi": str(ci_t[0]),
                          "tren": str(ci_t[1]), "p": "" if tho.get("p") is None else str(tho["p"]), "mo_hinh": "Thô"})
+        tt = u.get("ty_so_tho") or {}  # 30/12/2026: RR/PR thô cùng trục với số hiệu chỉnh
+        _them("PR", ten, x.get("vai") or "", tt.get("uoc_luong"), tt.get("CI_95"), tt.get("p"), "Thô")
         # 22/12/2026 (L15): SAP lấy số gán đa trị làm chính ⇒ hai cột riêng, không trộn với số ca đầy đủ
         cdd = hc.get("ca_day_du") or {}
         for h, mh in ((hc, f"{kieu_mh} (gán đa trị)" if hc.get("gan_da_tri") else kieu_mh),
@@ -1700,6 +1741,29 @@ def _hinh_hoc_con_loi(tep: Path) -> List[str]:
         return []
 
 
+def _bo_hinh_trung(d: Path, ket: List[Dict[str, Any]]) -> None:
+    """30/12/2026 — hai phân tích cùng người, cùng biến cho hai tệp ảnh giống nhau từng byte (ca đầy đủ và phân tích
+    chính khi không ai thiếu số liệu, so sánh thô và so sánh hiệu chỉnh): giữ hình của phân tích chính, không có thì
+    hình đầu tiên; hình kia xoá và ghi lý do. Nhóm nhỏ luôn giữ hình. Bảng số của từng phân tích không đổi."""
+    theo: Dict[str, List[Dict[str, Any]]] = {}
+    for h in ket:
+        p = Path(d) / str(h.get("tep") or "")
+        if h.get("trang_thai") == "DA_VE" and h.get("tep") and h.get("vai") != "nhom_con" and p.is_file():
+            theo.setdefault(hashlib.sha256(p.read_bytes()).hexdigest(), []).append(h)
+    for nhom in theo.values():
+        giu = next((h for h in nhom if h.get("vai") == "chinh"), nhom[0])
+        for h in nhom:
+            if h is giu or h["tep"] == giu["tep"]:
+                continue
+            goc = (Path(d) / h.pop("tep")).with_suffix("")
+            for duoi in (".png", ".pdf", ".svg", ".json"):
+                goc.with_name(goc.name + duoi).unlink(missing_ok=True)
+            h.pop("mo_ta", None)
+            h |= {"trang_thai": "KHONG_CAN", "trung_voi": giu["id"],
+                  "ly_do": f"hình giống hệt hình của phân tích «{giu['id']}»: cùng người, cùng kết cục, cùng cách chia "
+                           "nhóm"}
+
+
 def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Optional[Dict[str, Any]] = None,
          thiet_ke: Optional[str] = None, nap: Optional[Callable] = None, ngon_ngu: str = "vi") -> Dict[str, Any]:
     import bien_the_thiet_ke as BT  # noqa: PLC0415
@@ -1736,6 +1800,7 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
         except Exception as e:  # noqa: BLE001 — một hình lỗi không làm hỏng các hình khác
             ket.append({"id": pt["id"], "vai": pt.get("vai"), "trang_thai": "LOI",
                         "ly_do": f"{type(e).__name__}: {str(e)[:300]}"})
+    _bo_hinh_trung(Path(d), ket)
     nhan_bien = _nhan_de_tai(Path(d), study)
     nhom_cua = {str(p.get("id")): str((p.get("tham_so") or {}).get("group") or "") for p in phan_tich}
     ds_ul = [{**x, "ten_gon": _ten_phan_tich(x.get("mo_ta") or x.get("id") or "", nhan_bien),
@@ -1761,7 +1826,7 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
 
             # 23/12/2026: thử nghiệm và thuần tập đo nguy cơ tích luỹ ⇒ Poisson vững cho RR, không phải PR
             do = "RR" if do == "PR" and thiet_ke in THIET_KE_HIEU_SO_NGUY_CO else do
-            HQ.ve_forest_uoc_luong(bang, do, thu_muc / ten, ngon_ngu,
+            HQ.ve_forest_uoc_luong(_xep_theo_vai(bang), do, thu_muc / ten, ngon_ngu,
                                    ten_cot="Phân tích" if ngon_ngu == "vi" else "Analysis")
             ket.append({"id": "G6", "loai": "forest-uoc-luong", "tep": f"{THU_MUC}/{ten}.png", "trang_thai": "DA_VE",
                         "mo_ta": _chu_thich_uoc_luong(do, bang, chung)})

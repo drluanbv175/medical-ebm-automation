@@ -1,0 +1,47 @@
+{
+ "ma": "TD-20261230-v3-53",
+ "phien_ban": 3,
+ "luc": "2026-12-30T12:33:07Z",
+ "ly_do": "G6 và diễn giải kết quả: đếm người theo dõi chưa tới mốc, kiểm dạng tuyến tính của biến liên tục, giữ số đầy đủ khi chuyển sang R và SPSS, sửa hình và tên tỷ số nguy cơ, không đòi và không nhận số người cần điều trị khi theo dõi chưa tới mốc của kết cục",
+ "tep": [
+  ".claude/agents/dieu-phoi-g6.md",
+  ".claude/agents/phan-tich-thong-ke.md",
+  "tests/test_dien_tap_hinh_20261227.py",
+  "tests/test_golden.py",
+  "tests/test_its_gia_lap_20261204.py",
+  "tests/test_phan_tich_cham_doc_lap_20261230.py",
+  "tests/test_sager_2016_20261226.py",
+  "tests/test_uoc_luong_bien_co_hiem_20261224.py",
+  "tools/bieu_do_bao_cao.py",
+  "tools/bieu_do_hoi_quy.py",
+  "tools/bieu_do_mo_ta.py",
+  "tools/cau_noi_r.py",
+  "tools/cau_noi_spss.py",
+  "tools/chay_sap_g6.py",
+  "tools/dien_giai_ket_qua.py",
+  "tools/gia_dinh_mo_hinh.py",
+  "tools/hinh_g6.py",
+  "tools/kiem_them_g6.py",
+  "tools/run_stats_analysis.py",
+  "tools/so_sanh_phan_nhom.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "5b88e4018612219fb225e2b08b871e0cbf547ff5"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "b7565ec293beb655d3cb230562427af68e0185f4"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "211f96ad5e1d4f30b44378bdcd3418e53026af00"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

@@ -70,13 +70,10 @@ def test_cau_dem_chi_dan_bai_dung_nhom(dem, dem_nguon, the_gioi, quan_sat):
     assert G7.trich_dan_gioi_thieu_g7(PMIDS, NHOM, dem, quan_sat=True) == (dem_nguon, quan_sat)
 
 
-@pytest.mark.parametrize("so_nguon, dau", [
-    (97, "Mặc dù có bằng chứng đáng kể trên thế giới[2][3], chưa có"),
-    (9, "Mặc dù đã có nghiên cứu trên thế giới[2][3], chưa có"),
-    (0, "Chưa có số liệu trong nước")])
-def test_cau_khoang_trong_noi_dung_luong_bang_chung_dem_duoc(so_nguon, dau):
-    """25/12/2026: câu «bằng chứng đáng kể trên thế giới» từng viết sẵn cả ở đề tài chỉ tìm được một tổng quan."""
-    assert G7.cau_khoang_trong_g7("Chưa có số liệu trong nước", so_nguon, "[2][3]").startswith(dau)
+def test_cau_khoang_trong_chi_la_loi_da_chot():
+    """30/12/2026: vế «Mặc dù có bằng chứng đáng kể trên thế giới» suy từ số bản ghi khớp từ khoá, không ai đọc bài nào
+    ⇒ bỏ hẳn; câu mở là lời khoảng trống đã chốt."""
+    assert G7.cau_khoang_trong_g7("chưa có số liệu trong nước") == "Chưa có số liệu trong nước"
 
 
 def test_het_bai_thi_dan_lai_khong_co_bai_thi_o_cho_khong_biet_nhom_thi_nhu_cu():
@@ -93,12 +90,11 @@ def _phan(van: str, dau: str) -> str:
 def test_ban_thao_dan_dung_loai_o_gioi_thieu_va_khong_dan_o_tom_tat():
     van = _sinh(pmids=PMIDS, nhom_bai=NHOM, n_sr=27, n_rct=70, n_guideline=0, topic="nhắn tin nhắc thuốc")
     tom, gioi = _phan(van, "## TÓM TẮT"), _phan(van, "## I. GIỚI THIỆU")
-    assert "27 tổng quan hệ thống" in tom and not re.search(r"\[\d+\]", tom)
-    assert re.search(r"70 thử nghiệm ngẫu nhiên[^\n]*\[2\]\[3\]\[4\]\.", gioi)
-    assert "trên thế giới[1]," in gioi  # đề tài thuần tập: thêm được nghiên cứu quan sát
-    thu = _phan(_sinh(pmids=PMIDS, nhom_bai=NHOM, n_sr=27, n_rct=70, n_guideline=0, topic="nhắn tin nhắc thuốc",
-                      design_code="rct"), "## I. GIỚI THIỆU")
-    assert "trên thế giới[2][3]," in thu
+    # 30/12/2026: câu đếm số bản ghi không vào bài; nó và các tài liệu nên đọc chỉ nằm ở lời gợi ý cho người viết
+    assert "27 tổng quan" not in tom + gioi and "trên thế giới" not in tom + gioi and not re.search(r"\[\d+\]", tom)
+    goi_y = "\n".join(d for d in van.splitlines() if d.startswith("> Gợi ý cho người viết"))
+    assert "27 tổng quan hệ thống" in goi_y, goi_y
+    assert re.search(r"70 thử nghiệm ngẫu nhiên[^\n]*\[2\]\[3\]\[4\]", goi_y), goi_y
 
 
 def test_main_dua_nhom_bai_cua_luot_tim_g0_vao_ban_thao(tmp_path, monkeypatch):

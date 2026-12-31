@@ -1382,6 +1382,13 @@ def canh_bao_k20_k21(out_dir: Path, study: str) -> List[str]:
     return TNT.canh_bao_k20(out_dir, study) + SDD.canh_bao_k21(out_dir, study)
 
 
+def canh_bao_k23(out_dir: Path, study: str) -> List[str]:
+    """K23 — phần Đặt vấn đề và Tổng quan đã đủ chưa (`do_tong_quan_de_cuong`): chỉ NHẮC, không giữ cổng."""
+    import do_tong_quan_de_cuong as DTQ  # noqa: PLC0415
+
+    return DTQ.canh_bao(DTQ.do_de_tai(Path(out_dir), study))
+
+
 def loi_k22(md: str) -> List[str]:
     """K22 — điền sai kiểu (chốt chung `quet_dien_sai_kieu.quet`, dùng cho đề cương nộp lẫn bản thảo tạp chí)."""
     import quet_dien_sai_kieu as QDSK  # noqa: PLC0415
@@ -1545,7 +1552,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 0
     loi = kiem(out_dir, a.study)
     canh = (canh_bao_k20_k21(out_dir, a.study) + canh_bao_k17(out_dir, a.study)
-            + canh_bao_phap_ly(out_dir, a.study))
+            + canh_bao_k23(out_dir, a.study) + canh_bao_phap_ly(out_dir, a.study))
     qd_k14 = cho_qua_muc_tieu(out_dir, a.study)
     if qd_k14 and not any(d.startswith("K14 có ") for d in loi):
         canh.append(f"K14 số mục tiêu: bác sĩ cho qua (TQ-03) lúc {qd_k14.get('luc')} — «{qd_k14.get('ly_do')}»")

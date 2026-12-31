@@ -1,0 +1,58 @@
+{
+ "ma": "TD-20261230-v3-55",
+ "phien_ban": 3,
+ "luc": "2026-12-30T12:33:08Z",
+ "ly_do": "Sổ lỗi cài và bộ thi năng lực agent đi theo mã mới: 22 mục lỗi cài tìm đúng câu mã đã đổi, thêm bộ đề E và điểm 12 vai, nói rõ khi thiếu nhật ký lệnh",
+ "tep": [
+  "config/dot_bien/chu-noi-bo-ban-nop-20261224.json",
+  "config/dot_bien/co-mau-hai-nhom-lech-20261226.json",
+  "config/dot_bien/cox-theo-cum-20261224.json",
+  "config/dot_bien/dien-tap-tinh-toan-ban-thao-20261227.json",
+  "config/dot_bien/do-lon-viet-bang-chu-20261224.json",
+  "config/dot_bien/doc-bai-dac-thu-20261224.json",
+  "config/dot_bien/gan-theo-loai-bien-20261229.json",
+  "config/dot_bien/hoan-thien-g0-g2-20261230.json",
+  "config/dot_bien/loi-khai-trich-dan-20261225.json",
+  "config/dot_bien/may-soan-cau-quy-dinh-20261229.json",
+  "config/dot_bien/sager-2016-20261226.json",
+  "config/dot_bien/so-sanh-phan-nhom-20261223.json",
+  "config/dot_bien/strobe-epic-luat54-nd330-20261222.json",
+  "config/dot_bien/tom-tat-cau-dem-nguon-20261224.json",
+  "config/dot_bien_dinh_ky.json",
+  "config/thi_nang_luc/bo_e_rct.json",
+  "config/thi_nang_luc/ket_qua.json",
+  "tests/test_thi_nang_luc_agent_20261228.py",
+  "tools/thi_nang_luc_agent.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "790bd877542fc3c18194a34579846c829116b93d"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "e09fb7a631e1766972a172ef43bf23460acc62c5"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "3bd3679c71ac8b7e47d3a2d2c8e4158d81982c30"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "4cb129934fd29417b790ce07ab40569f1c2b786e"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "6767d384c76bb59896fc187bd1db9f447ebb0718"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "d24c2971f3a2527a99c1c109dec689c6f744d44d"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

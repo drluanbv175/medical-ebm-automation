@@ -88,6 +88,7 @@ import g5_quality_gate as G5Q  # noqa: E402
 import g6_quality_gate as G6Q  # noqa: E402
 import gan_theo_loai_bien as GTL  # noqa: E402 — gán dữ liệu thiếu theo loại biến (29/12/2026)
 import gate_contract as GC  # noqa: E402
+import kiem_them_g6 as KTG  # noqa: E402 — theo dõi tới mốc, dạng tuyến tính (30/12/2026)
 import nhom_nhieu_muc as NM  # noqa: E402 — biến nhóm/hiệp biến mã số nhiều mức (23/12/2026)
 from bieu_do_chung import p_lien_dong, p_trong_bang  # noqa: E402 — chữ của trị số p
 
@@ -393,10 +394,10 @@ def _compare_continuous(a: pd.Series, b: pd.Series) -> dict:
     return r
 
 
-def kc_hieu_trung_binh_welch(a: pd.Series, b: pd.Series) -> tuple | None:
+def kc_hieu_trung_binh_welch(a: pd.Series, b: pd.Series, tron: bool = True) -> tuple | None:
     """KTC 95% Welch của hiệu số trung bình a − b (24/12/2026). Khi phép kiểm là Mann–Whitney, kết quả chỉ có hiệu
     số trung bình trần: bài báo in một ước lượng không kèm độ chính xác (SAMPL, CONSORT 26). None khi không tính được
-    (nhóm < 2 người, hai nhóm không dao động, thiếu scipy)."""
+    (nhóm < 2 người, hai nhóm không dao động, thiếu scipy). `tron=False` ⇒ hai cận chưa làm tròn."""
     if not HAS_SCIPY or len(a) < 2 or len(b) < 2:
         return None
     v1, v2 = a.std() ** 2 / len(a), b.std() ** 2 / len(b)
@@ -404,7 +405,8 @@ def kc_hieu_trung_binh_welch(a: pd.Series, b: pd.Series) -> tuple | None:
         return None
     df_ws = (v1 + v2) ** 2 / (v1 ** 2 / (len(a) - 1) + v2 ** 2 / (len(b) - 1))
     md, rong = a.mean() - b.mean(), sp_stats.t.ppf(0.975, df_ws) * np.sqrt(v1 + v2)
-    return round(float(md - rong), 3), round(float(md + rong), 3)
+    lo, hi = float(md - rong), float(md + rong)
+    return (round(lo, 3), round(hi, 3)) if tron else (lo, hi)
 
 
 def _compare_categorical(col: pd.Series, grp: pd.Series) -> dict:
@@ -464,8 +466,12 @@ def _so_nhom_co_du_lieu(grp_data: dict) -> int:
 def table1_descriptive(df: pd.DataFrame, group_col: str, vars_: list, kiem_dinh_nen: bool = True,
                        nguong_do_lech: float | None = None, nhieu_muc: Iterable[str] = (),
                        cot_tong: str | None = None, thu_tu: Iterable[str] = (),
-                       ly_do_khong_kiem: str = KHONG_KIEM_DINH_NEN_RCT) -> dict:
+                       ly_do_khong_kiem: str = KHONG_KIEM_DINH_NEN_RCT, bien_dem: Iterable[str] = ()) -> dict:
     """Tạo Bảng 1 đặc điểm mẫu theo nhóm.
+
+    `bien_dem`: biến ghi bằng SỐ thật ở phiếu (không phải mã lựa chọn). Ít mức nên bảng in phân bố từng mức như biến
+    phân loại, kèm trung vị và tứ phân vị ở khoá `trung_vi` (30/12/2026: SAP §2 hứa «trung vị (tứ phân vị) và phân bố số
+    thuốc», G6 chỉ in phân bố mà bản thảo vẫn ghi «theo kế hoạch phân tích»).
 
     `nhieu_muc`: biến mà phiếu có từ ba lựa chọn; mẫu chỉ gặp hai thì vẫn kể đủ các mức có người kèm số của từng mức
     (25/12/2026: bảng từng in «Nơi phỏng vấn | 5 (25,0%)», không nói đếm nơi nào và người còn lại ở đâu).
@@ -565,6 +571,9 @@ def table1_descriptive(df: pd.DataFrame, group_col: str, vars_: list, kiem_dinh_
                     # người ở một nhóm biến mất khỏi ô ⇒ mọi nhóm cùng đủ mức, cùng thứ tự của mức
                     counts = s.value_counts().reindex(_thu_tu_muc(df[var]), fill_value=0)
                     row[f"grp_{g}"] = "; ".join(f"{k}: {v}({v/len(s)*100:.0f}%)" for k, v in counts.items())
+                    if var in bien_dem and pd.api.types.is_numeric_dtype(s):
+                        row.setdefault("trung_vi", {})[str(g)] = (
+                            f"{s.median():.2f} [{s.quantile(.25):.2f}–{s.quantile(.75):.2f}]")
             if not kiem_dinh_nen:
                 row["test"] = ly_do_khong_kiem
             elif len(so_sanh) == 2 and _so_nhom_co_du_lieu(so_sanh) < 2:
@@ -608,10 +617,11 @@ def bo_hieu_so_benh_chung(res: dict) -> dict:
     if not isinstance(res, dict) or res.get("error") or res.get("outcome_type") != "binary":
         return res
     ra = {k: v for k, v in res.items()
-          if k not in ("risk_diff", "risk_diff_ci_95", "risk_diff_ci_method", "risk_diff_ci_ten")}
+          if k not in ("risk_diff", "risk_diff_ci_95", "risk_diff_ci_method", "risk_diff_ci_ten", "day_du",
+                       "risk_diff_it_bien_co")}
     if isinstance(ra.get("cum"), dict):
         ra["cum"] = {k: v for k, v in ra["cum"].items()
-                     if k not in ("risk_diff_cum", "risk_diff_ci_95_cum", "p_rd_cum")}
+                     if k not in ("risk_diff_cum", "risk_diff_ci_95_cum", "p_rd_cum", "day_du_rd")}
     ra["hieu_so_khong_ap_dung"] = HIEU_SO_KHONG_AP_DUNG_BENH_CHUNG
     return ra
 
@@ -712,6 +722,8 @@ def them_nnt(res: dict) -> dict:
         rd, kc, nguon = res["risk_diff"], res["risk_diff_ci_95"], "tho"
     else:
         return res
+    if nguon == "tho" and (dd := res.get("day_du") or {}).get("risk_diff_ci_95"):
+        rd, kc = dd["risk_diff"], dd["risk_diff_ci_95"]  # 30/12/2026: cận NNT từng lấy nghịch đảo của số đã làm tròn
     lo, hi = float(kc[0]), float(kc[1])
     ra = dict(res)
     if lo <= 0 <= hi or not rd:
@@ -1435,6 +1447,8 @@ def compare_primary_outcome(df: pd.DataFrame, outcome_col: str,
                   round(np.exp(np.log(or_crude) + _Z_975 * se_log), 3))
             result["or_crude"] = round(or_crude, 3)
             result["ci_95"] = ci
+            result["day_du_or"] = _day_du(or_crude=or_crude, ci_95=[
+                np.exp(np.log(or_crude) + dau * _Z_975 * se_log) for dau in (-1, 1)])["day_du"]
         # THÊM 2026-07-24 (vòng lặp kiểm tra-hoàn thiện vòng 16, phát hiện
         # HIGH): risk difference (RD) + CI 95% Wald — vòng 15 vừa thêm
         # --hypothesis-type non_inferiority/equivalence vào run_g3_auto.py
@@ -1448,13 +1462,24 @@ def compare_primary_outcome(df: pd.DataFrame, outcome_col: str,
         lo_rd, hi_rd = kc_hieu_so(e1, n1, e0, n0, kc_hieu_so_pp)
         result["risk_diff"] = round(rd, 4)
         result["risk_diff_ci_95"] = (round(lo_rd, 4), round(hi_rd, 4))
+        result |= _day_du(risk_diff=rd, risk_diff_ci_95=(lo_rd, hi_rd))
         result["risk_diff_ci_method"] = kc_hieu_so_pp
         result["risk_diff_ci_ten"] = KC_HIEU_SO[kc_hieu_so_pp]
         if HAS_SCIPY:
             ct = pd.crosstab(df[outcome_col], df[group_col])
-            _, p, _, _ = sp_stats.chi2_contingency(ct)
+            _, p, _, ky_vong = sp_stats.chi2_contingency(ct)
             result["p_value"] = round(float(p), 4)
             result["test"] = "Chi-square"
+            if (ky_vong < 5).any():  # 30/12/2026: cùng quy tắc với Bảng 1; hai và một ca từng dùng χ² ở đây
+                result["p_chi2_yates"] = result["p_value"]  # cầu nối R/SPSS so đúng phép kiểm này
+                result["p_value"] = round(float(sp_stats.fisher_exact(ct.values)[1]), 4)
+                result["test"] = "Fisher exact"
+                if kc_hieu_so_pp == "wald":
+                    lo_nc, hi_nc = kc_hieu_so_newcombe(e1, n1, e0, n0)
+                    result["risk_diff_it_bien_co"] = {
+                        "ghi_chu": "ít biến cố (tần số kỳ vọng dưới 5): khoảng Wald của hiệu số nguy cơ kém chính xác, "
+                                   "đọc kèm khoảng Newcombe",
+                        "newcombe_ci_95": [round(lo_nc, 4), round(hi_nc, 4)]}
     else:
         # SỬA 2026-09-03 (Workflow đối kháng đa-agent vòng 2, phát hiện HIGH): lọc
         # Inf/-Inf TRƯỚC khi tính mean/sd trực tiếp ở đây — trước đây chỉ
@@ -1463,12 +1488,14 @@ def compare_primary_outcome(df: pd.DataFrame, outcome_col: str,
         s0f, n_inf0 = _finite_only(s0)
         s1f, n_inf1 = _finite_only(s1)
         comp = _compare_continuous(s0, s1)
-        result["group_0"] = {"n": len(s0f), "mean": round(s0f.mean(), 3), "sd": round(s0f.std(), 3)}
-        result["group_1"] = {"n": len(s1f), "mean": round(s1f.mean(), 3), "sd": round(s1f.std(), 3)}
+        for ten, x in (("group_0", s0f), ("group_1", s1f)):
+            result[ten] = {"n": len(x), "mean": round(x.mean(), 3), "sd": round(x.std(), 3),
+                           **_day_du(mean=x.mean(), sd=x.std())}
         result["md_crude"] = round(s1f.mean() - s0f.mean(), 3)
-        kc_md = kc_hieu_trung_binh_welch(s1f, s0f)
+        kc_md = kc_hieu_trung_binh_welch(s1f, s0f, tron=False)
         if kc_md:
-            result["md_crude_ci_95"] = kc_md
+            result["md_crude_ci_95"] = (round(kc_md[0], 3), round(kc_md[1], 3))
+        result |= _day_du(md_crude=s1f.mean() - s0f.mean(), **({"md_crude_ci_95": kc_md} if kc_md else {}))
         result["effect"] = comp["effect"]
         result["p_value"] = comp["p"]
         result["test"] = comp["test"]
@@ -1559,10 +1586,14 @@ def _so_sanh_hai_nhom_cum(df: pd.DataFrame, outcome_col: str, group_col: str, ou
             fit_rd = sm.OLS(y, x).fit(**fit_kw)
             b, lo, hi, pv = _dong(fit_rd)
             out.update(risk_diff_cum=round(b, 4), risk_diff_ci_95_cum=_kc(lo, hi, 4), p_rd_cum=pv)
+            if lo is not None:
+                out["day_du_rd"] = _day_du(risk_diff_cum=b, risk_diff_ci_95_cum=(lo, hi)).get("day_du", {})
         else:
             fit = sm.OLS(y, x).fit(**fit_kw)
             b, lo, hi, pv = _dong(fit)
             out.update(md_cum=round(b, 3), md_ci_95_cum=_kc(lo, hi, 3), p_cum=pv)
+            if lo is not None:
+                out |= _day_du(md_cum=b, md_ci_95_cum=(lo, hi))
     except (ValueError, np.linalg.LinAlgError) as exc:
         out["error"] = f"Không ước lượng được theo cụm: {exc}"
     return out
@@ -1725,13 +1756,26 @@ def _ly_do_tu_uoc_luong(ten: str, coef, se, ci_lo_log, ci_hi_log,
     return ly_do
 
 
+def _day_du(**so: Any) -> dict:
+    """{"day_du": {…}}: chính các số vừa làm tròn, giữ nguyên độ chính xác. 30/12/2026 (người chấm độc lập): tóm tắt chỉ
+    lưu số đã làm tròn bốn chữ số lẻ nên bản thảo làm tròn lần hai, 0,18349 ⇒ 0,1835 ⇒ «0,184», đúng ra là 0,183. Nơi in
+    ít chữ số hơn thì làm tròn một lần từ đây. Giữ 10 chữ số có nghĩa: chữ số sau đó khác nhau giữa các máy. Số không
+    hữu hạn ⇒ bỏ khoá đó."""
+    ra = {}
+    for k, v in so.items():
+        x = [float(f"{float(i):.10g}") for i in v] if isinstance(v, (list, tuple)) else float(f"{float(v):.10g}")
+        if all(math.isfinite(i) for i in (x if isinstance(x, list) else [x])):
+            ra[k] = x
+    return {"day_du": ra} if ra else {}
+
+
 def _gan_co_khong_hoi_tu(entry: dict, ly_do: list, keys: tuple) -> dict:
     """Có lý do ⇒ gỡ con số khỏi khoá chính (HR/OR/CI/p), giữ số thô dưới khoá
     tên rõ là không tin cậy, gắn cờ khong_hoi_tu. Không có lý do ⇒ trả nguyên
     (không thêm khoá nào — giữ hợp đồng golden cho mô hình hội tụ)."""
     if not ly_do:
         return entry
-    out = {k: v for k, v in entry.items() if k not in keys}
+    out = {k: v for k, v in entry.items() if k not in keys and k != "day_du"}
     out["so_tho_khong_tin_cay"] = {k: entry[k] for k in keys if k in entry}
     out["khong_hoi_tu"] = True
     out["ly_do"] = list(ly_do)
@@ -1899,9 +1943,11 @@ def multivariate_model(df: pd.DataFrame, outcome_col: str, group_col: str,
                     or_adj = round(float(np.exp(coefs[var])), 3)
                     ci_low = round(float(np.exp(conf.loc[var, 0])), 3)
                     ci_up = round(float(np.exp(conf.loc[var, 1])), 3)
+                    goc = _day_du(OR_adj=np.exp(coefs[var]), CI_95=np.exp(conf.loc[var].astype(float)).tolist(),
+                                  p=model.pvalues[var])
                 p = round(float(model.pvalues[var]), 4)
                 results.append(_gan_co_khong_hoi_tu(
-                    {"variable": var, "OR_adj": or_adj, "CI_95": [ci_low, ci_up], "p": p},
+                    {"variable": var, "OR_adj": or_adj, "CI_95": [ci_low, ci_up], "p": p, **goc},
                     ly_do_mo_hinh, ("OR_adj", "CI_95", "p")))
             out = {"model": "logistic", "n": len(data), "aic": round(model.aic, 2),
                    "results": results, "convergence": converged,
@@ -1926,7 +1972,8 @@ def multivariate_model(df: pd.DataFrame, outcome_col: str, group_col: str,
                 beta = round(float(coefs[var]), 4)
                 ci = [round(float(conf.loc[var, 0]), 4), round(float(conf.loc[var, 1]), 4)]
                 p = round(float(model.pvalues[var]), 4)
-                results.append({"variable": var, "beta": beta, "CI_95": ci, "p": p})
+                results.append({"variable": var, "beta": beta, "CI_95": ci, "p": p,
+                                **_day_du(beta=coefs[var], CI_95=conf.loc[var].tolist(), p=model.pvalues[var])})
             out = {"model": "linear", "n": len(data), "r_squared": round(model.rsquared, 4),
                    "results": results, "gia_dinh": gia_dinh}
             if nhom_gia:
@@ -1954,7 +2001,9 @@ def _dong_or_clogit(model, var: str, ly_do_mo_hinh: list) -> dict:
     with np.errstate(over="ignore", under="ignore"):
         r = {"variable": var, "OR_adj": round(float(np.exp(model.params[var])), 3),
              "CI_95": [round(float(np.exp(conf.loc[var, 0])), 3), round(float(np.exp(conf.loc[var, 1])), 3)],
-             "p": round(float(model.pvalues[var]), 4)}
+             "p": round(float(model.pvalues[var]), 4),
+             **_day_du(OR_adj=np.exp(model.params[var]), CI_95=np.exp(conf.loc[var].astype(float)).tolist(),
+                       p=model.pvalues[var])}
     return _gan_co_khong_hoi_tu(r, ly_do_mo_hinh, ("OR_adj", "CI_95", "p"))
 
 
@@ -2184,7 +2233,9 @@ def poisson_pr_model(df: pd.DataFrame, outcome_col: str, group_col: str, covaria
                     e |= {"CI_95": [None, None], "p": None, "khong_ktc": khong_ktc}
                 else:
                     e |= {"CI_95": [round(float(np.exp(conf.loc[v, 0])), 4), round(float(np.exp(conf.loc[v, 1])), 4)],
-                          "p": round(float(pv[v]), 4)}
+                          "p": round(float(pv[v]), 4),
+                          **_day_du(**{khoa: np.exp(m.params[v])}, p=pv[v],
+                                    CI_95=np.exp(conf.loc[v].astype(float)).tolist())}
             ra.append(_gan_co_khong_hoi_tu(e, ly_do, (khoa, "CI_95", "p")))
         return ra
 
@@ -2872,6 +2923,7 @@ def _mi_tu_lap(df: pd.DataFrame, outcome_col: str, predictors: list, outcome_typ
         lo, hi = float(est) - _Z_975 * float(s_i), float(est) + _Z_975 * float(s_i)
         return {"HR": round(float(np.exp(est)), 3), "CI_95": [round(float(np.exp(lo)), 3), round(float(np.exp(hi)), 3)],
                 "p": round(float(2 * sp_stats.norm.sf(abs(est / s_i))), 4),
+                **_day_du(HR=np.exp(est), CI_95=(np.exp(lo), np.exp(hi)), p=2 * sp_stats.norm.sf(abs(est / s_i))),
                 **thang_mo_hinh(est, s_i, lam_i, u_i, len(cac_bo))}
 
     # SAP: dưới 2 cụm có mã ⇒ chỉ ước lượng điểm, không ghi đại lượng nào về phương sai theo cụm
@@ -2892,17 +2944,20 @@ def _mi_tu_lap(df: pd.DataFrame, outcome_col: str, predictors: list, outcome_typ
                                                 ("HR", "CI_95", "p", *KHOA_THANG_MO_HINH)))
         elif poisson:
             e = {"variable": ten_goc(t), "PR_adj": round(float(np.exp(est)), 4),
-                 "CI_95": [round(float(np.exp(lo)), 4), round(float(np.exp(hi)), 4)], "p": p, **mc}
+                 "CI_95": [round(float(np.exp(lo)), 4), round(float(np.exp(hi)), 4)], "p": p, **mc,
+                 **_day_du(PR_adj=np.exp(est), CI_95=(np.exp(lo), np.exp(hi)), p=pvals[i])}
             if khong_ktc:
                 e |= bo_ktc
+                e.pop("day_du", None)
             results.append(_gan_co_khong_hoi_tu(e, ly_do, ("PR_adj", "CI_95", "p", *KHOA_THANG_MO_HINH)))
         elif outcome_type == "binary":
             e = {"variable": ten_goc(t), "OR_adj": round(float(np.exp(est)), 3),
-                 "CI_95": [round(float(np.exp(lo)), 3), round(float(np.exp(hi)), 3)], "p": p, **mc}
+                 "CI_95": [round(float(np.exp(lo)), 3), round(float(np.exp(hi)), 3)], "p": p, **mc,
+                 **_day_du(OR_adj=np.exp(est), CI_95=(np.exp(lo), np.exp(hi)), p=pvals[i])}
             results.append(_gan_co_khong_hoi_tu(e, ly_do, ("OR_adj", "CI_95", "p", *KHOA_THANG_MO_HINH)))
         else:
             results.append({"variable": ten_goc(t), "beta": round(est, 4), "CI_95": [round(lo, 4), round(hi, 4)],
-                            "p": p, **mc})
+                            "p": p, **mc, **_day_du(beta=est, CI_95=(lo, hi), p=pvals[i])})
     # bộ dựng công thức đưa biến phân loại lên trước ⇒ xếp lại theo thứ tự khai: biến nhóm đứng đầu bảng mô hình
     cot_thu = {f"v{i + 1}": i for i in range(len(predictors))}  # `cot_at`: v0 là kết cục, v1… theo thứ tự `predictors`
     vi_tri = {ten_goc(t): cot_thu[re.search(r"v\d+", t)[0]] for t in ten_tham_so if t != "Intercept"}
@@ -3295,7 +3350,7 @@ def survival_model(df: pd.DataFrame, time_col: str, event_col: str,
         return _gan_co_khong_hoi_tu({
             "HR": round(hr, 3), "CI_95": [round(ci_low, 3), round(ci_up, 3)],
             "p": round(p, 4), "concordance": round(float(c_index), 4),
-            "schoenfeld": _schoenfeld(cph, cols),
+            "schoenfeld": _schoenfeld(cph, cols), **_day_du(HR=hr, CI_95=(ci_low, ci_up), p=p),
         }, ly_do, ("HR", "CI_95", "p", "concordance"))
 
     try:
@@ -3356,7 +3411,8 @@ def _cox_cach_tinh_sap(result: dict, data: pd.DataFrame, time_col: str, event_co
     def _hr(b: float, se: float, p: float) -> dict:
         return {"HR": round(float(np.exp(b)), 3),
                 "CI_95": [round(float(np.exp(b - _Z_975 * se)), 3), round(float(np.exp(b + _Z_975 * se)), 3)],
-                "p": round(p, 4)}
+                "p": round(p, 4),
+                **_day_du(HR=np.exp(b), CI_95=(np.exp(b - _Z_975 * se), np.exp(b + _Z_975 * se)), p=p)}
 
     def _schoenfeld(kq: dict, hiep_bien: list) -> dict:
         try:
@@ -4526,6 +4582,7 @@ def bang1_cho_tom_tat(t1: dict) -> dict:
         rows.append({"variable": str(r.get("variable")), "type": r.get("type"),
                      "gia_tri": {g: str(r.get(f"grp_{g}", "N/A")) for g in groups},
                      "p": p_val, "test": r.get("test"),
+                     **({"trung_vi": dict(r["trung_vi"])} if r.get("trung_vi") else {}),
                      **({"n_thieu": int(r["n_thieu"])} if r.get("n_thieu") is not None else {}),
                      **({"muc_dem": _ma_gon(r["muc_dem"])} if r.get("muc_dem") is not None else {})})
     return {"n_per_group": n, "groups": groups, "rows": rows,
@@ -4554,6 +4611,9 @@ def format_table1_text(t1: dict) -> str:
         p = p_trong_bang(row["p"]) if row.get("p") is not None else ""
         test = row.get("test", "")
         lines.append(f"{var:<30}{grp_vals}{p:>10}  {test}")
+        if row.get("trung_vi"):
+            o_tv = "".join(f"{str(row['trung_vi'].get(g, 'N/A')):<{rong[g]}}" for g in groups)
+            lines.append(f"{'  trung vị [tứ phân vị]':<30}{o_tv}")
     if t1.get("bo_ngoai"):  # 25/12/2026: bỏ cột nào thì nói tên và lý do, thống kê viên thấy được để khai lại
         lines += ["", "Không đưa vào Bảng 1 (không phải đặc điểm lúc vào nghiên cứu; cần thì khai `vars` ở đặc tả):",
                   *(f"  {c}: {ly_do}" for c, ly_do in t1["bo_ngoai"].items())]
@@ -5017,7 +5077,7 @@ def _generate_r_script_survival(study: str, gate: str, time_col: str, event_col:
                                  group_col: str, covariates: list, trung_thoi_diem: str = "efron",
                                  cox_nhieu_nhanh: str | None = None, phan_loai: list | None = None,
                                  gan_da_tri: dict | None = None, cot_cum: str | None = None,
-                                 cap_nguoi: bool = False, cum_rieng: bool = False) -> str:
+                                 cap_nguoi: bool = False, cum_rieng: bool = False, hat_giong: int = 42) -> str:
     """Script R tái lặp cho thiết kế sống còn (coxph, package `survival`) — KHÔNG
     comment sẵn như bản Cox trong run_g6_auto.py's template (nơi Cox bị # vì chờ
     dữ liệu thật/G4 SAP locked); script NÀY mô tả một phân tích ĐÃ CHẠY THẬT trên
@@ -5064,7 +5124,7 @@ def _generate_r_script_survival(study: str, gate: str, time_col: str, event_col:
             f"pred_mi[, \"{time_col}\"] <- 0\n"
             + ("pred_mi[, \"cum_pt\"] <- 0  # mã cụm không phải biến dự báo\n" if cot_cum else "") +
             f"imp_mi <- mice(d_mi, m = {int(gan_da_tri['n_imputations'])}, {cach_mice}, "
-            "predictorMatrix = pred_mi, seed = 42, printFlag = FALSE)\n"
+            f"predictorMatrix = pred_mi, seed = {int(hat_giong)}, printFlag = FALSE)\n"
             f"fit_mi <- with(imp_mi, coxph(Surv({time_col}, {event_col}) ~ {formula}{ties}))\n"
             "print(summary(pool(fit_mi), conf.int = TRUE, exponentiate = TRUE))\n\n")
     run_date = datetime.now().strftime("%Y-%m-%d %H:%M")
@@ -5074,7 +5134,7 @@ def _generate_r_script_survival(study: str, gate: str, time_col: str, event_col:
         f"# Tạo tự động bởi run_stats_analysis.py\n"
         f"# Ngày: {run_date}\n"
         f"# ══════════════════════════════════════════════\n"
-        "set.seed(42)  # CỐ ĐỊNH SEED\n\n"
+        f"set.seed({int(hat_giong)})  # CỐ ĐỊNH SEED (hạt giống của lượt G6)\n\n"
         "library(survival); library(survminer); library(tableone); library(dplyr)\n\n"
         "# 1. Đọc dữ liệu (thay đường dẫn)\n"
         'data <- read.csv("data.csv")  # hoặc read.xlsx\n\n'
@@ -5109,7 +5169,7 @@ def _generate_r_script_survival(study: str, gate: str, time_col: str, event_col:
 
 
 def _r_khoi_mi(outcome_col: str, bien: list, family: str, cluster_col: str | None, phan_loai=(),
-               mi: dict | None = None) -> str:
+               mi: dict | None = None, hat_giong: int = 42) -> str:
     """Khối R «3d» tái lặp Bảng 5 (MI) của Python — thêm 29/09/2026.
 
     Trước đây script R không có MI nên Bảng 5 không tái lặp độc lập được. Chỉ chạy khi các biến phân tích CÓ thiếu
@@ -5134,7 +5194,7 @@ def _r_khoi_mi(outcome_col: str, bien: list, family: str, cluster_col: str | Non
         return dau + (
             "if (anyNA(data[, vars_mi])) {\n"
             + (f"  d_mi <- data[, vars_mi]\n{_thut(doi_kieu)}" if theo_loai else "") +
-            f"  imp <- mice({khung}, m = {m}, {cach_mice}, seed = 42, printFlag = FALSE)\n"
+            f"  imp <- mice({khung}, m = {m}, {cach_mice}, seed = {int(hat_giong)}, printFlag = FALSE)\n"
             f"  fit_mi <- with(imp, glm({cong_thuc}, family = {family}))\n"
             "  print(summary(pool(fit_mi), conf.int = TRUE))\n"
             "}\n\n"
@@ -5146,7 +5206,8 @@ def _r_khoi_mi(outcome_col: str, bien: list, family: str, cluster_col: str | Non
         + _thut(doi_kieu) +
         "  pred <- make.predictorMatrix(d_mi)\n"
         f"  pred[, \"{cluster_col}\"] <- 0  # mã cụm không phải biến dự báo\n"
-        f"  imp <- mice(d_mi, m = {m}, {cach_mice}, predictorMatrix = pred, seed = 42, printFlag = FALSE)\n"
+        f"  imp <- mice(d_mi, m = {m}, {cach_mice}, predictorMatrix = pred, seed = {int(hat_giong)}, "
+        "printFlag = FALSE)\n"
         "  fits <- lapply(seq_len(imp$m), function(i) {\n"
         "    d_i <- complete(imp, i)\n"
         f"    m_i <- glm({cong_thuc}, data = d_i, family = {family})\n"
@@ -5173,7 +5234,7 @@ def _thut(khoi: str) -> str:
 
 def generate_r_script(study: str, gate: str, outcome_col: str, group_col: str,
                        covariates: list, outcome_type: str, cluster_col: str | None = None,
-                       phan_loai: list | None = None, mi: dict | None = None) -> str:
+                       phan_loai: list | None = None, mi: dict | None = None, hat_giong: int = 42) -> str:
     """Script R tái lặp kết quả (để audit/tái lặp độc lập). Có cụm ⇒ thêm KTC sandwich theo cụm (vcovCL).
     F2: hiệp biến phân loại ⇒ factor(); poisson_pr ⇒ glm Poisson log + KTC sandwich HC0 (PR)."""
     pl = set(phan_loai or [])
@@ -5237,7 +5298,7 @@ def generate_r_script(study: str, gate: str, outcome_col: str, group_col: str,
         )
     else:
         cluster_block = ""
-    mi_block = _r_khoi_mi(outcome_col, [group_col] + covariates, family, cluster_col, pl, mi)
+    mi_block = _r_khoi_mi(outcome_col, [group_col] + covariates, family, cluster_col, pl, mi, hat_giong)
     run_date = datetime.now().strftime("%Y-%m-%d %H:%M")
     return (
         f"# ══════════════════════════════════════════════\n"
@@ -5245,7 +5306,7 @@ def generate_r_script(study: str, gate: str, outcome_col: str, group_col: str,
         f"# Tạo tự động bởi run_stats_analysis.py\n"
         f"# Ngày: {run_date}\n"
         f"# ══════════════════════════════════════════════\n"
-        "set.seed(42)  # CỐ ĐỊNH SEED\n\n"
+        f"set.seed({int(hat_giong)})  # CỐ ĐỊNH SEED (hạt giống của lượt G6)\n\n"
         "library(tableone); library(dplyr)\n\n"
         "# 1. Đọc dữ liệu (thay đường dẫn)\n"
         'data <- read.csv("data.csv")  # hoặc read.xlsx\n\n'
@@ -5390,6 +5451,22 @@ def _require_locked_analysis_dataset(study: str, data_arg: str) -> dict:
 
     print(f"✓ DATA LOCK: dùng dataset đã khóa ({locked_rel}); checksum khớp.")
     return manifest
+
+
+def _gan_tuyen_tinh(mv: dict, df: pd.DataFrame, args: Any, nhom_gia: dict | None, covariates: list,
+                    bien_gia: set, ho: str, cum: str | None) -> None:
+    """Ghi khối `tuyen_tinh` vào kết quả mô hình đã khớp được (30/12/2026: SAP §5 hứa kiểm dạng tuyến tính của tuổi, bản
+    thảo nhắc phép kiểm ở Phương pháp mà bộ máy chưa từng chạy). Lỗi ⇒ ghi lý do, không đụng tới mô hình chính."""
+    if mv.get("error") or mv.get("khong_hoi_tu") or not mv.get("results"):
+        return
+    try:
+        k = KTG.tuyen_tinh(df, args.outcome, _cot_nhom(args.group, nhom_gia),
+                           [c for c in covariates if c not in bien_gia] + [c for c in covariates if c in bien_gia],
+                           ho, cum)
+    except Exception as e:  # noqa: BLE001 — phép kiểm thêm hỏng không được làm mất kết quả chính
+        k = {"phep_kiem": "thêm số hạng bình phương", "bien": [{"bien": "?", "ly_do": f"chưa đo: {str(e)[:160]}"}]}
+    if k:
+        mv["tuyen_tinh"] = k
 
 
 def main():
@@ -6081,6 +6158,7 @@ def main():
         print(f"✓ Phân tích dữ liệu thiếu: {miss['pct_complete']}% hoàn chỉnh")
     (prefix.parent / f"{args.gate}_missing_data_summary.txt").write_text(miss_txt, encoding="utf-8", newline="\n")
 
+    bien_dem = KTG.bien_so_dem(out_dir, args.study)
     # 4. Bảng 1 — phơi nhiễm liên tục (nhiều giá trị, vd thời gian chờ) không làm biến phân nhóm được
     bo_ngoai: dict = {}
     if not args.vars.strip():
@@ -6113,7 +6191,7 @@ def main():
             if bo_t1:
                 print(f"ℹ️  Bảng 1: bỏ {len(bo_t1)} cột định danh/ngày/văn bản tự do/rỗng: {', '.join(bo_t1[:8])}")
             la_rct = design_code == "rct"
-            t1 = table1_descriptive(df, args.group, bien_t1, nguong_do_lech=args.nguong_do_lech,
+            t1 = table1_descriptive(df, args.group, bien_t1, nguong_do_lech=args.nguong_do_lech, bien_dem=bien_dem,
                                     kiem_dinh_nen=not la_rct and sap_dinh_kiem_nen(args.study),
                                     ly_do_khong_kiem=KHONG_KIEM_DINH_NEN_RCT if la_rct else KHONG_KIEM_DINH_NEN_SAP)
             t1["bo_ngoai"] = bo_ngoai
@@ -6140,7 +6218,7 @@ def main():
             df_t1 = df if nhom_t1 else df.assign(_nhom_bang1=NHOM_TOAN_BO)
             bien_t1 = bien_bang1_mo_ta(df, vars_for_t1, (args.outcome, nhom_t1, *ma_bang1))
             t1 = table1_descriptive(df_t1, nhom_t1 or "_nhom_bang1", bien_t1, kiem_dinh_nen=not nhom_t1,
-                                    nguong_do_lech=args.nguong_do_lech)
+                                    nguong_do_lech=args.nguong_do_lech, bien_dem=bien_dem)
             t1["bo_ngoai"], t1["bien_nhom"] = bo_ngoai, nhom_t1
             t1["tu_khai"] = bool(args.vars)  # 25/12/2026: biến do đặc tả khai là kết quả đã hứa, bản thảo phải in
             t1_txt = format_table1_text(t1)
@@ -6258,6 +6336,15 @@ def main():
     # 5. Kết cục chính
     if args.outcome_type != "ordinal" and args.outcome and args.group and args.outcome in df.columns:
         so_nhom = int(df[args.group].dropna().nunique()) if args.group in df.columns else 0
+        # 30/12/2026: kết cục «trong 3 năm» mà người không có biến cố chưa được theo dõi tới mốc ⇒ nêu số, không NNT
+        theo_doi_moc = None
+        if design_code in THIET_KE_NGUY_CO_TICH_LUY and not args.time:
+            theo_doi_moc = KTG.theo_doi_toi_moc(df, args.outcome, args.group, covariates_mh,
+                                                KTG.nhan_bien(out_dir, args.study), cot_cum)
+        if theo_doi_moc:
+            summary["theo_doi_toi_moc"] = theo_doi_moc
+            if theo_doi_moc.get("canh_bao"):
+                print(f"⚠ {theo_doi_moc['canh_bao']}.")
         try:
             if so_nhom != 2:
                 # F3 (14/11/2026): phơi nhiễm LIÊN TỤC/nhiều mức — so sánh thô HAI nhóm không có nghĩa; bỏ CÓ CHỦ ĐÍCH
@@ -6279,6 +6366,7 @@ def main():
                     # trội. Không kém hơn/tương đương: độ lớn lâm sàng so với BIÊN đã khoá ở G3
                     # (interpret_hypothesis_type), NNT không phải thước đo của khung đó.
                     res = them_nnt(res)
+                    res = KTG.bo_nnt(res, theo_doi_moc)
                 if bo_ghep and not res.get("error"):
                     res["ghep_ca_the"] = GHI_CHU_OR_THO_GHEP_CA_THE
                     if tu_doi_chung:
@@ -6292,6 +6380,16 @@ def main():
             res_txt = res_txt.rstrip("\n") + f"\n  Hiệu số nguy cơ: không báo — {res['hieu_so_khong_ap_dung']}\n"
         if dong_nnt(res):
             res_txt = res_txt.rstrip("\n") + "\n" + dong_nnt(res)
+        if res.get("risk_diff_it_bien_co"):
+            x = res["risk_diff_it_bien_co"]
+            res_txt = res_txt.rstrip("\n") + (f"\n  ⚠ {x['ghi_chu']}: {x['newcombe_ci_95'][0]}–"
+                                              f"{x['newcombe_ci_95'][1]}\n")
+        if nhom_ten := KTG.nhan_nhom(out_dir, args.study, args.group):
+            summary["nhan_nhom"] = nhom_ten
+            res_txt = res_txt.rstrip("\n") + (f"\n  Mã nhóm ({nhom_ten['nhan']}): "
+                                              + "; ".join(f"{k} = {v}" for k, v in nhom_ten["muc"].items()) + "\n")
+        if dong_td := KTG.dong_theo_doi(theo_doi_moc):
+            res_txt = "\n".join([res_txt.rstrip("\n"), *dong_td]) + "\n"
         if res.get("ghep_ca_the"):
             res_txt = res_txt.rstrip("\n") + f"\n  Ghép cặp cá thể: {res['ghep_ca_the']}\n"
         (prefix.parent / f"{args.gate}_table2_main_outcome.txt").write_text(res_txt, encoding="utf-8", newline="\n")
@@ -6319,6 +6417,7 @@ def main():
             mv = poisson_pr_model(df, args.outcome, args.group, covariates, bien_gia_mh, cot_cum,
                                   dem_cum_co_ma=dem_co_ma)
             mv["ten_ty_so"] = ten_ty_so_poisson(design_code)
+            _gan_tuyen_tinh(mv, df, args, nhom_gia, covariates_mh, ten_bien_gia, "poisson", cot_cum)
             if dem_co_ma:
                 PSB.danh_dau_chi_mo_ta(summary["quy_tac_cum"], mv)
             (prefix.parent / f"{args.gate}_table4_poisson_pr.txt").write_text(
@@ -6334,6 +6433,8 @@ def main():
             else:
                 mv = multivariate_model(df, args.outcome, args.group, covariates_mh, args.outcome_type, cot_cum,
                                         nhom_gia=nhom_gia)
+                if mv.get("model") == "logistic":
+                    _gan_tuyen_tinh(mv, df, args, nhom_gia, covariates_mh, ten_bien_gia, "logistic", cot_cum)
             mv_txt = format_multivariate_text(mv)
             (prefix.parent / f"{args.gate}_table4_multivariate.txt").write_text(mv_txt, encoding="utf-8",
                                                                                  newline="\n")
@@ -6410,7 +6511,8 @@ def main():
 
         # 7. Script R tái lặp
         r_script = generate_r_script(args.study, args.gate, args.outcome,
-                                      args.group, covariates, args.outcome_type, cot_cum, list(bien_gia_mh), mi)
+                                      args.group, covariates, args.outcome_type, cot_cum, list(bien_gia_mh), mi,
+                                      hat_giong=args.hat_giong)
         (prefix.parent / f"{args.gate}_analysis_syntax.R").write_text(r_script, encoding="utf-8", newline="\n")
         print("✓ Script R tái lặp đã tạo")
 
@@ -6486,7 +6588,7 @@ def main():
             args.study, args.gate, args.time, args.event, args.group, covariates, args.trung_thoi_diem,
             args.cox_nhieu_nhanh, list(bien_gia_mh), summary.get("multiple_imputation"), cot_cum=cot_cum_khai
             if cot_cum else None, cap_nguoi=vung_ca_nhan_cox,
-            cum_rieng=bool(summary["dac_ta_phan_tich"].get("cum_thieu_ma")))
+            cum_rieng=bool(summary["dac_ta_phan_tich"].get("cum_thieu_ma")), hat_giong=args.hat_giong)
         (prefix.parent / f"{args.gate}_survival_syntax.R").write_text(r_script_surv, encoding="utf-8", newline="\n")
         print("✓ Script R (sống còn) tái lặp đã tạo")
 

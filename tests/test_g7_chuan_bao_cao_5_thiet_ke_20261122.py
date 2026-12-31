@@ -140,10 +140,10 @@ def test_record_du_6_muc_tu_ho_so(tmp_path):
     tt = _tt(md, "cohort", "RECORD 2015")
     assert {m: tt[m] for m in MUC_RECORD} == {m: "dat" for m in MUC_RECORD}, tt
     assert "**Data source:** Trích hồ sơ bệnh án điện tử theo phiếu trích." in md
-    assert ("*Làm sạch dữ liệu:* Bộ dữ liệu 120 dòng × 3 biến được làm sạch theo kế hoạch làm sạch đã lưu, đối chiếu "
-            "từ điển dữ liệu; kiểm tra đủ 3 biến bắt buộc; chuẩn hoá mã giá trị thiếu; không xoá dòng khi đề cương "
-            "chưa quy định; truy vấn dữ liệu còn mở khi khoá: 0; quét thông tin định danh đạt; kiểm chứng chất lượng "
-            "thu thập: đối chiếu hai lượt nhập.") in md
+    # 30/12/2026: câu cũ chép mười mục của nhật ký máy («quét thông tin định danh đạt»); bài báo cần cách làm sạch
+    assert ("*Làm sạch dữ liệu:* Bộ dữ liệu 120 dòng × 3 biến được làm sạch theo kế hoạch lập trước và đối chiếu với "
+            "từ điển dữ liệu. Bước này chỉ chuẩn hoá mã giá trị thiếu, không xoá dòng. Không còn truy vấn nào mở khi "
+            "khoá dữ liệu. Chất lượng thu thập được kiểm chứng bằng cách đối chiếu hai lượt nhập.") in md
 
 
 def test_record_vang_dac_ta_thi_o_can_va_thieu(tmp_path):
@@ -176,7 +176,11 @@ _G6_CHAN_DOAN = {"hop_le": True, "nguon": "G6_analysis_summary.json", "tom_tat":
 
 def test_stard_muc_3_11_12a_12b_21a_dat_21b_trung_thuc_thieu(tmp_path, monkeypatch):
     monkeypatch.setattr(G7, "doc_tom_tat_g6_hop_le", lambda out_dir: _G6_CHAN_DOAN)
-    d = _meta(tmp_path, {"G1": {"reference_standard": "Đo độ đàn hồi gan ≥ 10 kPa"}, "G7": TAC_GIA}, **_PI_CHAN_DOAN)
+    # 30/12/2026: Giới thiệu chỉ dẫn nguồn chủ nhiệm đã khai, không còn dẫn theo số bản ghi đếm được
+    d = _meta(tmp_path, {"G1": {"reference_standard": "Đo độ đàn hồi gan ≥ 10 kPa",
+                                "background_problem": "Xơ gan thường phát hiện muộn",
+                                "evidence_summary": "Đo độ đàn hồi gan phân biệt được xơ gan (PMID 11111111)"},
+                         "G7": TAC_GIA}, **_PI_CHAN_DOAN)
     md = _ban_thao(d, "diagnostic", "Nghiên cứu Độ chính xác Chẩn đoán", "STARD 2015",
                    redcap_vars=[{"variable": "lsm_kpa", "label": "Độ đàn hồi gan (kPa)"}],
                    khoi_chan_doan_du_bao=G7._khoi_chan_doan_du_bao_g7(d, "diagnostic"))

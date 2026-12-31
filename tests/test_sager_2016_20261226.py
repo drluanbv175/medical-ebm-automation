@@ -1073,6 +1073,7 @@ KHOI_G6 = {
 KHONG_NEU = {
     **dict.fromkeys(("loc", "quy_tac_cum", "n_nguoi", "don_vi_phoi_nhiem", "cach_tinh", "mi_khong_chay"),
                     "bối cảnh của phân tích, không phải ước lượng"),
+    "ty_so_tho": "số thô đi kèm `poisson_pr` cho hình rừng; câu theo giới nêu số hiệu chỉnh",
     "du_bao": "một mô hình, hiệu năng ở nam và nữ đọc từ `hieu_nang_theo_nhom`",
     "gop_mang_luoi": "nhiều phép so trong một mạng lưới, đọc ở bảng riêng",
     **dict.fromkeys(("kinh_te", "nhan_to"), "chỉ mục không ghi khoảng tin cậy"),

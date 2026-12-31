@@ -543,13 +543,6 @@
   },
   {
    "tep": "run_g2_auto.py",
-   "cau": "Bộ câu hỏi ngắn ≤ 20 phút; trả lời tự nguyện từng mục",
-   "loai": "quy_uoc",
-   "ghi_chu": "giới hạn thời lượng do mẫu gợi ý",
-   "bam": "bd178047c99e9"
-  },
-  {
-   "tep": "run_g2_auto.py",
    "cau": "BẮT BUỘC nếu TUYỂN ca/chứng mới (Helsinki §35, trước NTG đầu tiên) — TÙY CHỌN chỉ khi dùng hồ sơ/dữ liệu đã có sẵn, không tuyển mới ai — loại hình thu thập [CẦN BỔ SUNG]",
    "loai": "khop",
    "chuan": "Tuyên bố Helsinki 2024 (WMA)",
@@ -645,19 +638,21 @@
   },
   {
    "tep": "run_g2_auto.py",
-   "cau": "Thiết kế là thử nghiệm can thiệp KHÔNG ngẫu nhiên ({ma}) — theo định nghĩa ICMJE vẫn là thử nghiệm lâm sàng («with or without concurrent comparison or control groups») ⇒ dùng hồ sơ nguy cơ chung của thử nghiệm: đăng ký TRƯỚC khi tuyển người đầu tiên, phiếu đồng ý đủ mục can thiệp, kế hoạch an toàn AE/SAE. Hội đồng quyết định lộ trình cuối; can thiệp nguy cơ tối thiểu (PI chốt `gate_params.G2.intervention_type`) có thể được xét rút gọn.",
+   "cau": "Thiết kế là thử nghiệm can thiệp KHÔNG ngẫu nhiên ({ma}) — theo định nghĩa ICMJE vẫn là thử nghiệm lâm sàng («with or without concurrent comparison or control groups») ⇒ dùng hồ sơ nguy cơ chung của thử nghiệm: đăng ký TRƯỚC khi tuyển người đầu tiên, phiếu đồng ý đủ mục can thiệp, kế hoạch an toàn AE/SAE. Hội đồng quyết định lộ trình cuối; can thiệp nguy cơ tối thiểu (theo loại can thiệp chủ nhiệm đã chốt) có thể được xét rút gọn.",
    "loai": "khop",
    "chuan": "Khuyến nghị ICMJE, bản 1/2026",
    "vi_tri": "mục III.L.1 (định nghĩa thử nghiệm lâm sàng)",
-   "bam": "bee5f5c17ca36"
+   "ghi_chu": "31/12/2026: chỉ bỏ tên khoá của hệ trong ngoặc; mở lại trang ICMJE, định nghĩa vẫn đúng",
+   "bam": "b8f41a4e0fcd8"
   },
   {
    "tep": "run_g2_auto.py",
-   "cau": "BẮT BUỘC — tiến cứu, tuyển người tham gia mới: đăng ký TRƯỚC người tham gia đầu tiên (Helsinki §35) (PI đã chốt — gate_params.G2.{…})",
+   "cau": "BẮT BUỘC — tiến cứu, tuyển người tham gia mới: đăng ký TRƯỚC người tham gia đầu tiên (Helsinki §35) (chủ nhiệm đã chốt)",
    "loai": "khop",
    "chuan": "Tuyên bố Helsinki 2024 (WMA)",
    "vi_tri": "đoạn 35",
-   "bam": "bf7fd64db942e"
+   "ghi_chu": "31/12/2026: chỉ bỏ tên khoá của hệ trong ngoặc; mở lại trang WMA, câu đăng ký vẫn đúng",
+   "bam": "b2aad81245eb4"
   },
   {
    "tep": "run_g2_auto.py",
@@ -692,6 +687,20 @@
    "loai": "quy_uoc",
    "ghi_chu": "mức nguy cơ gợi ý của mẫu; Hội đồng quyết định",
    "bam": "bc04748cf6604"
+  },
+  {
+   "tep": "run_g2_auto.py",
+   "cau": "Bộ câu hỏi ngắn ≤ 20 phút; trả lời tự nguyện từng mục",
+   "loai": "quy_uoc",
+   "ghi_chu": "giới hạn thời lượng do mẫu gợi ý",
+   "bam": "bd178047c99e9"
+  },
+  {
+   "tep": "run_g2_auto.py",
+   "cau": "Thời lượng hợp lý (thường ≤ 60–90 phút); lịch hẹn linh hoạt theo anh/chị",
+   "loai": "quy_uoc",
+   "ghi_chu": "giới hạn thời lượng do mẫu gợi ý; bản viết cho người tham gia của câu trong bảng rủi ro",
+   "bam": "ba54115c7af78"
   },
   {
    "tep": "run_g2_auto.py",
@@ -771,11 +780,12 @@
   },
   {
    "tep": "run_g2_auto.py",
-   "cau": "(cơ quan chuyên trách được báo chậm nhất 72 giờ theo Luật 91/2025/QH15 —",
+   "cau": "(cơ quan chuyên trách được báo chậm nhất 72 giờ theo Luật 91/2025/QH15)",
    "loai": "khop",
    "chuan": "Luật 91/2025/QH15",
    "vi_tri": "Điều 23 khoản 1",
-   "bam": "b96f102571f8e"
+   "ghi_chu": "30/12/2026: chỉ bỏ ghi chú nội bộ ở cuối câu, nội dung quy định không đổi so với câu đã đối chiếu",
+   "bam": "b68a7383a3e94"
   },
   {
    "tep": "run_g2_auto.py",
@@ -1436,9 +1446,10 @@
   },
   {
    "tep": "run_g4_auto.py",
-   "cau": "- **Mô tả can thiệp/đối chứng (TIDieR):** xem đề cương thống nhất §6.2 Can thiệp và đối chứng — không lặp lại ở đây để tránh hai nơi cùng một sự thật dễ lệch nhau.",
+   "cau": "- **Mô tả can thiệp/đối chứng (TIDieR):** xem mục «Can thiệp và đối chứng» của đề cương (§6.2 ở bản đề cương thống nhất) — không lặp lại ở đây để tránh hai nơi cùng một sự thật dễ lệch nhau.",
    "loai": "ten_chuan",
-   "bam": "ba797333d6e00"
+   "ghi_chu": "chỉ trỏ tới mục của đề cương",
+   "bam": "bb3218441a7a1"
   },
   {
    "tep": "run_g4_auto.py",
@@ -3202,9 +3213,9 @@
   },
   {
    "tep": "sinh_de_cuong_nop_hoi_dong.py",
-   "cau": "Dự trù {…} mất theo dõi hoặc phiếu không dùng được, cỡ mẫu tối thiểu là {…} người.",
+   "cau": "Dự trù {…} {…}, cỡ mẫu tối thiểu là {…} người.",
    "loai": "khong_quy_dinh",
-   "bam": "b869e7a0766c7"
+   "bam": "b47327da76a1a"
   },
   {
    "tep": "sinh_de_cuong_nop_hoi_dong.py",
@@ -3233,6 +3244,15 @@
    "cau_cu": "mức chắc chắn của bằng chứng theo GRADE quyết định mức độ áp dụng vào thực hành",
    "lech": "mức chắc chắn chỉ là một trong các yếu tố, cùng cân bằng lợi ích và tác hại, giá trị của người bệnh, nguồn lực",
    "bam": "bac0139663087"
+  },
+  {
+   "tep": "sinh_de_cuong_nop_hoi_dong.py",
+   "cau": "cùng phần mở rộng RECORD cho dữ liệu thu thập thường quy{…}",
+   "loai": "khop",
+   "chuan": "RECORD 2015 (PMID 26440803)",
+   "vi_tri": "tên và phạm vi",
+   "ghi_chu": "30/12/2026: tóm tắt PubMed: phần mở rộng của STROBE cho nghiên cứu dùng dữ liệu sức khoẻ thu thập thường quy",
+   "bam": "b38d03be4fafb"
   },
   {
    "tep": "sinh_de_cuong_nop_hoi_dong.py",

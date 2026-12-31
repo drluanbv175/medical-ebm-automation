@@ -404,14 +404,20 @@ def test_g8_06_muc_ket_qua_cua_checklist_doi_phan_ket_qua_va_g7_song(g7_song, ke
     assert G8A._item_auto_check("Setting", gates, "cohort", van_ban) == "☑"
 
 
-def test_g8_06_thang_tu_kiem_trinh_bay_theo_g7_song():
+def test_g8_06_thang_tu_kiem_trinh_bay_theo_g7_song(tmp_path):
+    # 30/12/2026: ba ô này đo trên bài thật; G7 chưa đạt thì có đo được cũng chưa tích
+    (tmp_path / "G7_A8_MANUSCRIPT_S.md").write_text(
+        "## TIÊU ĐỀ\n\nTuân thủ thuốc: nghiên cứu cắt ngang\n\n## TÁC GIẢ\n\nBS. A · ThS. B\n0000-0001-2345-6789; "
+        "0000-0002-2345-6789\n\n## TÓM TẮT\n\n" + "từ " * 200 + "\n\n## I. GIỚI THIỆU\n",
+        encoding="utf-8", newline="\n")
+
     def _tk(g7_song: bool) -> dict:
         gates = {f"G{i}": {"_file_exists": True} for i in range(8)}
         gates["G7"]["_g7_song_pass"] = g7_song
         bao = G8A.build_presubmission_checklist(
             {"n_pass": 8, "n_total": 8},
             {"standard_name": "STROBE 2007", "score_pct": 80, "checked": 18, "total": 22},
-            {"passed_count": 4}, gates, [])
+            {"passed_count": 4}, gates, [], study="S", out_dir=tmp_path)
         return {it["description"]: it["passed"] for it in bao["items"] if it["category"] == "TRINH BAY"}
     co, khong = _tk(True), _tk(False)
     for muc in ("Tieu de bai <= 120 ky tu, chua thiet ke nghien cuu", "Tom tat co cau truc <= 250 tu",

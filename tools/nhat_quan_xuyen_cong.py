@@ -923,7 +923,7 @@ TRUC_CHUOI = ("bien_de_cuong", "cong_cu_tu_dien", "muc_tieu_phan_tich", "chon_ma
               "tong_quan_khoang_trong", "co_mau_tinh_lai", "ky_thuat_chon_mau", "tai_lieu_nop_co_mau", "ten_de_tai",
               "cau_hoi_gia_thuyet", "trich_dan_tong_quan", "ma_tran_muc_tieu", "chuan_bao_cao", "mo_ta_thiet_ke",
               "kiem_soat_sai_lech", "quy_trinh_du_lieu", "cong_cu_do_luong", "de_cuong_nop",
-              "dac_ta_phan_tich", "muc_tieu_ho_so_g2", "phan_bo_ngau_nhien")
+              "dac_ta_phan_tich", "muc_tieu_ho_so_g2", "phan_bo_ngau_nhien", "dieu_da_trinh_hoi_dong")
 # Trục nào là trách nhiệm của cổng nào (hoi_dong_cong.trach_nhiem dùng — «hoàn thiện» của cổng phải qua trục của nó).
 TRUC_THEO_CONG = {
     "co_mau": ("G3", "G4", "G10"), "alpha": ("G3", "G4", "G10"), "power": ("G3", "G4", "G10"),
@@ -945,6 +945,7 @@ TRUC_THEO_CONG = {
     "de_cuong_nop": ("G2", "G4", "G10"), "dac_ta_phan_tich": ("G4", "G6", "G10"),
     "muc_tieu_ho_so_g2": ("G1", "G2", "G10"),
     "phan_bo_ngau_nhien": ("G1", "G6", "G10"),
+    "dieu_da_trinh_hoi_dong": ("G2", "G4", "G10"),
 }
 
 
@@ -1844,7 +1845,8 @@ def _truc_trich_dan(out_dir: Path, study: str, meta: Dict[str, Any]) -> Optional
 #: Khâu GIỮ từng cảnh báo của ma trận mục tiêu – biến (27/12/2026): loại dữ liệu kết cục chính chốt ở G1; bảng bộ biến
 #: và ghép kết cục phụ ↔ biến ở G3; tên biến trong SAP ở G4; duyệt công thức biến phái sinh ở G6 (cùng luật với
 #: governor `_MT_KHAU` và `nguyen_tac_duyet` của repo gốc). Mã lạ ⇒ không khai, người đọc xem ngay.
-CONG_CANH_BAO_MA_TRAN = {"MT-05": "G1", "MT-08": "G6", "MT-09": "G4", "MT-12": "G3", "MT-15": "G3"}
+CONG_CANH_BAO_MA_TRAN = {"MT-05": "G1", "MT-08": "G6", "MT-09": "G4", "MT-12": "G3", "MT-15": "G3",
+                         "MT-17": "G3"}
 
 
 def _truc_ma_tran_muc_tieu(out_dir: Path, study: str, meta: Dict[str, Any]) -> Optional[Dict[str, Any]]:
@@ -2355,6 +2357,8 @@ def _truc_dac_ta_phan_tich(out_dir: Path, study: str, sap_text: str) -> Optional
                 f"{len(k['phan_tich'])} phân tích đều neo vào SAP hiện tại, phủ đủ, đã duyệt")
 
 
+#: thiết kế không tuyển người tham gia: khoảng thời gian ở G1 là khoảng tra cứu hoặc khoảng của hồ sơ
+_KHONG_TUYEN_NGUOI = frozenset({"sr_ma", "systematic_review", "case_report"})
 #: thử nghiệm mà nhánh của sổ sàng lọc không phải nhóm phân bổ từng người (cụm chuyển theo bậc, chu kỳ của một người)
 _PHAN_BO_KHONG_THEO_NGUOI = frozenset({"stepped_wedge", "n_of_1"})
 
@@ -2428,6 +2432,62 @@ def _truc_phan_bo_ngau_nhien(out_dir: Path, study: str, meta: Dict[str, Any]) ->
                 "ghi mấy tầng; có người bị xếp sai nhóm hoặc danh sách không được theo đúng thì nói rõ trong bản thảo")
 
 
+def _truc_dieu_da_trinh(out_dir: Path, study: str, meta: Dict[str, Any], sap_text: str,
+                        hom_nay: Optional[date] = None) -> Optional[Dict[str, Any]]:
+    """Điều Hội đồng Đạo đức đã nhận ↔ các cổng sau (30/12/2026, `doi_chieu_ho_so_g2`): HD-01 định nghĩa tổn hại ở SAP
+    §15 và ở kế hoạch an toàn G2; HD-02 số phê duyệt in ở hồ sơ và ở phụ lục phê duyệt; HD-03 (chỉ nghiên cứu có tuyển
+    người) thời gian nghiên cứu và ngày phê duyệt. Cả ba đọc câu chữ nên cao nhất là CẦN XEM; có chỗ không đọc được thì
+    CHƯA ĐỦ và nói rõ chỗ nào, không bao giờ gộp thành khớp. Chưa có gì để so ⇒ None."""
+    import doi_chieu_ho_so_g2 as DHS  # noqa: PLC0415
+    import g2_quality_gate as G2Q  # noqa: PLC0415
+    import ve_bieu_do as VBD  # noqa: PLC0415
+
+    nguon: List[Dict[str, Any]] = []
+    xem, chua, da_so = [], [], []  # type: List[str], List[str], List[str]
+    # đề tài đã lập hợp đồng SAP: `sap_text` là nội dung hợp đồng (dict), nên đọc thẳng tệp SAP
+    chu_sap = sap_text if isinstance(sap_text, str) else _doc_text(out_dir / f"G4_A5_SAP_FINAL_{study}.md")
+    g2_ton, sap_ton = DHS.dinh_nghia_an_toan_g2(out_dir, study), DHS.dinh_nghia_ton_hai_sap(chu_sap)
+    if sap_ton and (g2_ton or (out_dir / f"G2_SAFETY_PLAN_{study}.md").is_file()):
+        nguon += [{"cong": "G2", "noi": "kế hoạch an toàn mục 1", "gia_tri": g2_ton[:200]},
+                  {"cong": "G4", "noi": "SAP §15 định nghĩa tổn hại", "gia_tri": sap_ton[:200]}]
+        kq, ly_do = DHS.so_dinh_nghia_ton_hai(g2_ton, sap_ton) if g2_ton else ("khong_doc", "")
+        if kq == "khop":
+            da_so.append("định nghĩa tổn hại")
+        elif kq == "khong_doc":
+            chua.append("định nghĩa tổn hại (mục 1 kế hoạch an toàn còn trống, hoặc viết bằng bảng hay mục con): đọc "
+                        "hai nơi cạnh nhau")
+        else:
+            xem.append(f"định nghĩa tổn hại: {ly_do}. SAP hẹp hơn điều Hội đồng đã nhận thì sửa SAP hoặc trình sửa "
+                       "đổi; cùng nghĩa thì chép nguyên câu của G2 vào SAP")
+    ct = G2Q.extract_attestation(_doc_text(out_dir / f"G2_A3_ETHICS_PACKAGE_{study}.md"))
+    if _co_that(ct.get("approval_number")):
+        khop, lech = DHS.so_phe_duyet_in(out_dir, study, ct, G2Q.strip_attestation)
+        nguon.append({"cong": "G2", "noi": "phụ lục phê duyệt approval_number", "gia_tri": ct["approval_number"]})
+        if lech:
+            xem.append("số phê duyệt in khác phụ lục phê duyệt: " + "; ".join(lech[:4])
+                       + ". Mở quyết định gốc, nơi nào chép sai thì sửa nơi đó, kể cả phụ lục")
+        elif khop:
+            da_so.append(f"số phê duyệt ({khop} chỗ in)")
+        else:
+            chua.append("số phê duyệt: chưa thấy tệp nào in số của Hội đồng để so")
+    ky = _gp(meta, "G1").get("study_period")
+    lay_ho_so = VBD.la_hoi_cuu(meta) or re.search(
+        r"hồ sơ|bệnh án|cơ sở dữ liệu|trích xuất", str(_gp(meta, "G1").get("data_collection_method") or ""), re.I)
+    if _co_that(ky) and not lay_ho_so and _thiet_ke_dang_dung(out_dir, meta) not in _KHONG_TUYEN_NGUOI:
+        ngay = DHS.ngay_iso(_gp(meta, "G2").get("ngay_chap_thuan_lan_dau")) or DHS.ngay_iso(ct.get("approval_date"))
+        kq, ly_do = DHS.tinh_trang_bat_dau(ky, ngay, hom_nay or date.today(),
+                                           DHS.ngay_iso(ct.get("first_enrolment_date")))
+        if ngay or kq in ("truoc_duyet", "da_qua"):
+            nguon.append({"cong": "G1", "noi": "study_period", "gia_tri": ky})
+            {"ok": da_so, "khong_doc": chua}.get(kq, xem).append(ly_do or "ngày bắt đầu")
+    if not nguon:
+        return None
+    ghi = [*xem, *([f"chưa so được: {'; '.join(chua)}"] if chua else []),
+           *([f"đã so và khớp: {', '.join(da_so)}"] if da_so else [])]
+    return _ket("dieu_da_trinh_hoi_dong", "Điều đã trình Hội đồng Đạo đức ↔ SAP, phiếu đồng ý, bản đăng ký", nguon,
+                MUC_CAN_XEM if xem else MUC_CHUA_DU if chua else MUC_KHOP, ". ".join(ghi))
+
+
 def truc_chuoi(out_dir: Path, study: str, meta: Dict[str, Any], sap_text: str) -> List[Dict[str, Any]]:
     """Các trục chuỗi đầy đủ, cùng thứ tự `TRUC_CHUOI` (mỗi trục tự bắt lỗi của mình — một trục hỏng không làm mất các
     trục khác). Trục hỏng giữ nguyên MÃ (27/12/2026): trước đây nó mang mã chung «chuoi_loi», không thuộc cổng nào trong
@@ -2452,7 +2512,8 @@ def truc_chuoi(out_dir: Path, study: str, meta: Dict[str, Any], sap_text: str) -
                 lambda: _truc_de_cuong_nop(out_dir, study, meta, sap_text),
                 lambda: _truc_dac_ta_phan_tich(out_dir, study, sap_text),
                 lambda: _truc_muc_tieu_ho_so_g2(out_dir, study, meta),
-                lambda: _truc_phan_bo_ngau_nhien(out_dir, study, meta))):
+                lambda: _truc_phan_bo_ngau_nhien(out_dir, study, meta),
+                lambda: _truc_dieu_da_trinh(out_dir, study, meta, sap_text))):
         try:
             k = ham()
         except Exception as e:  # noqa: BLE001

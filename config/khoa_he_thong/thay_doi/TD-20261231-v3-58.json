@@ -1,0 +1,66 @@
+{
+ "ma": "TD-20261231-v3-58",
+ "phien_ban": 3,
+ "luc": "2026-12-31T01:04:51Z",
+ "ly_do": "Hoàn thiện nhánh nhận từ Cloud: sửa các nguyên nhân làm 19/63 kịch bản diễn tập trượt và các lỗi khuôn mà người chấm đọc ba bộ hồ sơ giả lập nêu (đường cong bậc ba đã hứa ở SAP được chạy và báo, ngày ký theo giờ Việt Nam, hồ sơ đạo đức và phiếu đồng ý đúng cách đề tài gặp người tham gia, số bài sàng lọc cộng khớp, tiến độ viết bằng mũi tên được giữ); kèm phép thử và lỗi cài",
+ "tep": [
+  "config/dot_bien/sua-cham-ba-ho-so-20261231.json",
+  "config/dot_bien/sua-dien-tap-20261231.json",
+  "tests/test_g2_ghim_dang_ky_20261017.py",
+  "tests/test_g2_quy_trinh_du_lieu_20261115.py",
+  "tests/test_sua_cham_ba_ho_so_20261231.py",
+  "tests/test_sua_dien_tap_20261231.py",
+  "tools/do_tong_quan_de_cuong.py",
+  "tools/g4_khung_gamble.py",
+  "tools/gia_dinh_mo_hinh.py",
+  "tools/gia_lap_bien_the_kho.py",
+  "tools/gia_lap_kich_ban_them.py",
+  "tools/gia_lap_tron_vong.py",
+  "tools/hop_dong_sap.py",
+  "tools/kiem_them_g6.py",
+  "tools/nhat_quan_xuyen_cong.py",
+  "tools/run_g2_auto.py",
+  "tools/run_g4_auto.py",
+  "tools/run_g7_auto.py",
+  "tools/sinh_de_cuong_nop_hoi_dong.py"
+ ],
+ "can_cu": [
+  {
+   "loai": "commit",
+   "gia_tri": "498f4edcf8ccb0ac6b554e8df8f1e1abfb592bae"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "0f0c2f3b9deabc250a3992b6c27ad32bb325884b"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "821bbe969ef38acead874986b1b8a6f42e69eb14"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "ce31917b6b6977928bdd8d174de3f6780f8c5c5e"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "0896eb74672de808e955d2651ab3a42d2617d696"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "c2408234c634e764ea4c99ff24f556f0322c7ca0"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "094d185de4cd1f4f81fcf894caddc15ea3f3348d"
+  },
+  {
+   "loai": "commit",
+   "gia_tri": "4d991444be7b4014b3dafb03c637795078e9879b"
+  }
+ ],
+ "capa": null,
+ "tac_nhan": {
+  "vai": "he_thong",
+  "ma": "khoa_he_thong"
+ }
+}

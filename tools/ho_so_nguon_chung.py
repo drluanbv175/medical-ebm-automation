@@ -508,10 +508,12 @@ class NguonDeTai:
 
     def dau_nguon(self) -> str:
         """Dấu băm 16 ký tự của nguồn đã chốt (đề cương nộp + study_meta + checkpoint G3) — đổi ⇒ phải trích lại."""
+        import gate_contract as GC  # noqa: PLC0415
+
         h = hashlib.sha256()
         for ten in (f"DE_CUONG_NOP_HOI_DONG_{self.study}.md", "study_meta.json", "G3_checkpoint.json"):
             p = self.thu_muc / ten
-            h.update(p.read_bytes() if p.is_file() else b"-")
+            h.update(b"-" if not p.is_file() else GC.bam_ho_so(p) if ten == "study_meta.json" else p.read_bytes())
         return h.hexdigest()[:16]
 
     # --- khối study_meta

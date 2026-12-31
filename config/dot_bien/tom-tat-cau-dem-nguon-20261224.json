@@ -45,8 +45,8 @@
       "ma": "TLD-TOM-TAT-NHAP",
       "chot": "[G7 Tóm tắt nháp] câu đếm số nguồn ở Tóm tắt không kèm trích dẫn",
       "tep": "tools/run_g7_auto.py",
-      "cu": "f\"{cau_so_nguon_g7(n_sr, n_rct, chu_de=_chu_de_lam_sang_g7(topic), design_code=design_code)}. \"",
-      "moi": "f\"{cau_so_nguon_g7(n_sr, n_rct, chu_de=_chu_de_lam_sang_g7(topic), design_code=design_code)}{cite_intro_1}. \"",
+      "cu": "\"> Gợi ý cho người viết (không in vào bài): \"",
+      "moi": "\"\"",
       "test": "tests/test_trich_dan_gioi_thieu_tom_tat_20261224.py::test_ban_thao_dan_dung_loai_o_gioi_thieu_va_khong_dan_o_tom_tat"
     },
     {

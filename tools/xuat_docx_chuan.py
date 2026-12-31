@@ -48,6 +48,17 @@ from kiem_trinh_bay_nghien_cuu import _BAN_SAO_LUU_RE as BAN_SAO_LUU_RE  # noqa:
 MAU_ARTIFACT = re.compile(r"^G\d{1,2}_A\d{1,2}[a-z]?_.+\.md$")
 
 
+# Phần cuối hồ sơ đạo đức A3 (cách mở cổng, việc phải làm khi qua cổng, phụ lục kiểm toán) viết cho nhóm nghiên cứu.
+_PHAN_NOI_BO_RE = re.compile(r"^## CƠ CHẾ MỞ KH(?:ÓA|OÁ) G2[ \t]*$", re.M)
+
+
+def phan_trinh_nop(md_text: str) -> str:
+    """Bỏ phần chỉ dẫn nội bộ ở cuối hồ sơ A3: Word là bản đem trình Hội đồng, tệp .md vẫn giữ đủ cho bộ chấm
+    (31/12/2026: người chấm ba bộ hồ sơ giả lập thấy Hội đồng nhận cả lệnh, khoá trạng thái và nhật ký sửa của hệ)."""
+    m = _PHAN_NOI_BO_RE.search(md_text)
+    return md_text if m is None else re.sub(r"\n-{3,}$", "", md_text[:m.start()].rstrip()).rstrip() + "\n"
+
+
 def xuat_word(md_text: str, docx_path) -> Path:
     """CỬA RA WORD DUY NHẤT của artifact cổng: Markdown → Word chuẩn trình bày (md2docx_vn + chuan_trinh_bay).
 
@@ -55,7 +66,7 @@ def xuat_word(md_text: str, docx_path) -> Path:
     «[x]», bảng Markdown thành chữ, đề mục không mang cấp ⇒ Word artifact chưa đạt chuẩn trình bày, và mỗi lần chạy lại
     cổng lại sinh ra bản chưa chuẩn). Đề cương theo khuôn hướng dẫn chung BVQY175 (có «# CHƯƠNG 1.») giữ trình bày của
     khuôn (21/11/2026: 14pt, giãn 1,5, ba phần đánh số trang)."""
-    docx_path = Path(docx_path)
+    docx_path, md_text = Path(docx_path), phan_trinh_nop(md_text)
     khuon = re.search(r"^# CHƯƠNG 1\.", md_text, re.M) is not None
     M2D.markdown_to_docx(md_text, docx_path, khuon_bvqy175=khuon)
     return docx_path

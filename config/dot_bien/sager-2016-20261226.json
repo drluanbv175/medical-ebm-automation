@@ -925,7 +925,7 @@
    "ma": "SG-SDC-DAO-DUC",
    "chot": "[SAGER 26/12] đề cương nộp nêu vấn đề đạo đức riêng",
    "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
-   "cu": " + _dong_gioi(n, \"dao_duc\", \"Vấn đề riêng theo giới tính\")",
+   "cu": " + _dong_gioi(\n        n, \"dao_duc\", \"Vấn đề riêng theo giới tính\")",
    "moi": " + []",
    "test": "tests/test_sager_2016_20261226.py::test_de_cuong_co_phan_nhom_va_loi_khai_thi_du_muc"
   },

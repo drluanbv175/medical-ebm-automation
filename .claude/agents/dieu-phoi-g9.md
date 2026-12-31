@@ -77,6 +77,7 @@ phần thuộc cổng khác thì tra theo tiêu đề; (2) làm bằng công c�
   - `tools/tai_retraction_watch.py` — tải danh mục Retraction Watch ngoại tuyến (tầng 1 chuỗi rút bài)
 - **Dùng chung cho cả cổng G9:**
   - `tools/g9_quality_gate.py` — bộ chấm cổng G9: tiêu chí AUTO/HUMAN của cổng, sổ tay `dieu-phoi-g9`
+  - `tools/khop_khai_bao_g9.py` — so lời khai dùng AI, chia sẻ dữ liệu và ô tích Phần 8 giữa phiếu G9, phụ lục liêm chính, G7, G8, bản thảo; ô so với ô…, sổ tay `dieu-phoi-g9`
   - `tools/lan_quyet_dinh.py` — chốt LAN QUYẾT ĐỊNH (LH-03, 20/12/2026): quét nội dung khoá mọi khâu (tệp GN_* + gate_params.GN) tìm câu trái quyết…, sổ tay `dieu-phoi-nghien-cuu`
   - `tools/nguon_goc_phan_bien.py` — kiểm nguồn gốc bản nhận xét phản biện Claude API (băm bản thảo/bản nhận xét, ref G8, khai AI ở G9), sổ tay `dieu-phoi-g8`
   - `tools/xung_dot_loi_ich.py` — xung đột lợi ích, tài trợ, quản trị dữ liệu của hồ sơ đạo đức, sổ tay `dao-duc-dang-ky`

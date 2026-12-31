@@ -33,6 +33,7 @@ from typing import Any, Dict, Mapping, Optional, Tuple
 
 import cong_song as CS
 import gate_contract as GC
+import khop_khai_bao_g9 as KKB
 import nguon_goc_phan_bien as NGPB
 import pipeline_freshness as PF
 import placeholder_contract as PC
@@ -960,6 +961,13 @@ def quet_lien_he(path: Path) -> Tuple[Optional[bool], str]:
     return True, f"{path.name}: {'; '.join(vi_tri[:5])}{them}"
 
 
+def _doc_md(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return ""
+
+
 def _readiness_has_contact_pii(readiness_path: Path) -> bool:
     """Giữ cho người gọi cũ: True khi có PII HOẶC không đo được (fail-closed)."""
     return quet_lien_he(readiness_path)[0] is not False
@@ -1250,6 +1258,11 @@ def evaluate_study(
         if van_de_pb:
             ai_ok = False
             ai_evidence = f"{van_de_pb} — {ai_evidence}"
+    # 30/12/2026: cùng khai «có dùng AI» mà bản thảo, G8 và phiếu G9 kể việc khác nhau vẫn từng qua
+    ban_thao_g7 = _doc_md(out_dir / f"G7_A8_MANUSCRIPT_{study}.md")
+    if lech_ai := KKB.viec_ai_lech(g8_gp, ai_block, ban_thao_g7):
+        ai_evidence = (f"ĐỌC LẠI TRƯỚC KHI KÝ: {'; '.join(lech_ai)}. Nơi nào kể sai thì sửa nơi đó, kể cả G8; lời khai "
+                       f"phải đúng việc đã làm, không sửa cho khớp — {ai_evidence}")
     rows.append(
         _criterion(
             "G9-HUMAN-04",
@@ -1291,6 +1304,16 @@ def evaluate_study(
             g8_ipd is True and quyet_dinh == "NOT_SHARED_WITH_JUSTIFICATION"):
         data_ok = False
         data_evidence = f"LỆCH chia sẻ dữ liệu: G8 ipd_sharing={g8_ipd} ≠ G9 decision={quyet_dinh} — {data_evidence}"
+    # 30/12/2026: phụ lục hay tuyên bố gõ tay trái với quyết định thì tạp chí nhận hai câu trái nhau
+    g7_gp = (meta.get("gate_params") or {}).get("G7") if isinstance(meta.get("gate_params"), Mapping) else None
+    a10_text = _doc_md(out_dir / f"G9_A10_AUTHOR_INTEGRITY_{study}.md")
+    if lech_cs := KKB.chia_se_lech(quyet_dinh, {
+            "tuyên bố ở G7": (g7_gp or {}).get("data_sharing_statement") if isinstance(g7_gp, Mapping) else "",
+            "tuyên bố ở G8": g8_gp.get("data_sharing_statement"), "bản thảo": KKB.muc_chia_se(ban_thao_g7)}):
+        data_evidence = f"ĐỌC LẠI TRƯỚC KHI KÝ: {'; '.join(lech_cs)} — {data_evidence}"
+    if lech_lc := KKB.lua_chon_lech(quyet_dinh, a10_text):
+        data_ok = False
+        data_evidence = f"LỆCH chia sẻ dữ liệu: {lech_lc} — {data_evidence}"
     rows.append(
         _criterion(
             "G9-HUMAN-05",
@@ -1525,6 +1548,9 @@ def evaluate_study(
     part8_status, part8_evidence = _part8_consistency(
         part8_found, part8_ticked, part8_unticked, pre_rows_pending, g9_approved
     )
+    import run_g9_auto as G9A  # noqa: PLC0415 — bảng ánh xạ mục Phần 8 nằm ở bộ sinh; import lười tránh vòng
+    if lech_tich := KKB.muc_tich_lech(a10_text, {r["id"]: r["status"] for r in rows}, G9A.PHAN8_ANH_XA):
+        part8_status, part8_evidence = "REVIEW", f"{'; '.join(lech_tich)} — {part8_evidence}"
     rows.append(
         _criterion(
             "G9-AUTO-08",

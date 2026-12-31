@@ -19,6 +19,8 @@ Luật theo họ mô hình (họ do `g6_quality_gate.ho_mo_hinh_tom_tat` nhận 
     phải định trước sai số vững. Có hiệu chỉnh cụm ⇒ sai số sandwich vốn vững. Chuẩn phần dư: chỉ ghi thông tin.
   • Poisson vững — sai số sandwich không dựa giả định phương sai = trung bình (Zou 2004, PMID 15033648); phân tán
     Pearson ghi thông tin; mô hình không hội tụ ⇒ vi phạm không có cách xử lý.
+  • logistic và Poisson (30/12/2026) — dạng tuyến tính của biến liên tục: số hạng bình phương, Wald; lệch ⇒ thông tin
+    nêu rõ biến lệch và ước lượng khi thêm số hạng bình phương (ngoài kế hoạch); không đo được ⇒ nói chưa đo.
   • thứ bậc — Brant (tỷ lệ odds); vi phạm ⇒ SAP định trước tỷ lệ odds từng phần. Từ 07/12/2026 bộ máy CHẠY ĐƯỢC
     (`mo_hinh_po_tung_phan`, cờ `--xu-ly-gia-dinh partial_po`; biến thả = Brant riêng p < 0,05): tóm tắt có khối
     `ordinal.po_tung_phan` hợp lệ ⇒ đã xử lý; khối lỗi/vắng ⇒ chặn. Từ 26/12/2026 SAP có thể định trước cách khác: giữ
@@ -141,7 +143,38 @@ def _logistic(ho: str, mv: dict, tom: dict) -> List[Dict[str, Any]]:
                         _bien_co_hiem_da_chay(tom), "không hội tụ/tách biệt ⇒ ước lượng không tin cậy"))
     else:
         ra.append(_kiem(ho, "hoi_tu", "Mô hình hội tụ, không tách biệt", "dat", "hội tụ"))
-    return ra
+    return ra + _dang_tuyen_tinh(ho, mv.get("tuyen_tinh"))
+
+
+def _dang_tuyen_tinh(ho: str, k: Any) -> List[Dict[str, Any]]:
+    """30/12/2026 — dạng tuyến tính của biến liên tục trong mô hình log/logit (`kiem_them_g6.tuyen_tinh`: số hạng bình
+    phương). Tóm tắt không có khối (lượt cũ, không có biến liên tục) ⇒ không thêm dòng. Lệch ⇒ THÔNG TIN chứ không «vi
+    phạm»: SAP khuôn không định trước cách xử lý, mô hình đã khoá giữ nguyên, nhưng dòng nêu rõ biến lệch và ước lượng
+    khi thêm số hạng bình phương để bản thảo khai. Mọi biến đều chưa đo được ⇒ «CHƯA ĐO», không bao giờ đạt."""
+    bien = [b for b in (k.get("bien") if isinstance(k, dict) else None) or [] if isinstance(b, dict)]
+    if not bien:
+        return []
+    ten = "Dạng tuyến tính của biến liên tục (thêm số hạng bình phương, Wald)"
+    do = [b for b in bien if _p(b.get("p")) is not None]
+    lech = [b for b in do if b.get("ket_qua") == "lech"]
+    thieu = "; ".join(f"{b.get('bien')}: {b.get('ly_do')}" for b in bien if b not in do)
+    gt = "; ".join(f"{b['bien']}: {_chu_p(_p(b['p']))}" for b in do)
+    if not do:
+        return [_kiem(ho, "tuyen_tinh", ten, "thong_tin", "CHƯA ĐO được biến nào", ghi_chu=thieu)]
+    if not lech:
+        return [_kiem(ho, "tuyen_tinh", ten, "dat" if not thieu else "thong_tin", gt, ghi_chu=thieu)]
+    v = k.get("do_vung") if isinstance(k.get("do_vung"), dict) else {}
+    ghi = f"LỆCH ở {', '.join(str(b['bien']) for b in lech)}; mô hình đã định trước giữ nguyên dạng tuyến tính"
+    if _p(v.get("uoc_luong")) is not None and isinstance(v.get("CI_95"), list) and len(v["CI_95"]) == 2:
+        ghi += (f"; ước lượng của {v.get('bien')} khi thêm {', '.join(v.get('them') or [])}: {v['uoc_luong']} "
+                f"({v['CI_95'][0]}–{v['CI_95'][1]}) — {v.get('nhan')}")
+    c = k.get("duong_cong") if isinstance(k.get("duong_cong"), dict) else {}
+    if _p(c.get("uoc_luong")) is not None and isinstance(c.get("CI_95"), list) and len(c["CI_95"]) == 2:
+        ghi += (f"; ước lượng của {c.get('bien')} khi đưa {', '.join(c.get('bien_cong') or [])} vào bằng đường cong "
+                f"bậc ba hạn chế {c.get('so_nut')} nút: {c['uoc_luong']} ({c['CI_95'][0]}–{c['CI_95'][1]})")
+    elif c.get("ly_do"):
+        ghi += f"; đường cong bậc ba hạn chế CHƯA CHẠY được: {c['ly_do']}"
+    return [_kiem(ho, "tuyen_tinh", ten, "thong_tin", gt, ghi_chu=ghi + (f"; {thieu}" if thieu else ""))]
 
 
 def _cum(ho: str, k: dict) -> List[Dict[str, Any]]:
@@ -208,7 +241,7 @@ def _poisson(pr: dict) -> List[Dict[str, Any]]:
     if _p(pr.get("phan_tan_pearson")) is not None:
         ra.append(_kiem("poisson", "phan_tan", "Phân tán Pearson (χ²/bậc tự do)", "thong_tin",
                         _so(_p(pr.get("phan_tan_pearson")), 3), ghi_chu="thông tin — không ảnh hưởng sai số vững"))
-    return ra + _cum("poisson", pr)
+    return ra + _dang_tuyen_tinh("poisson", pr.get("tuyen_tinh")) + _cum("poisson", pr)
 
 
 def _thu_bac(od: dict) -> List[Dict[str, Any]]:
@@ -1215,6 +1248,8 @@ def tom_tat(kiem: List[Dict[str, Any]], dat: Optional[bool], loi: List[str]) -> 
     dem = {kq: sum(1 for k in kiem if k["ket_qua"] == kq) for kq in KET_QUA}
     dau = (f"{dem['dat']} đạt · {dem['vi_pham']} vi phạm · {dem['khong_ap_dung']} không áp dụng · "
            f"{dem['chua_do']} chưa đo")
+    dau += "".join(f" · dạng tuyến tính: {k['ghi_chu'] if 'LỆCH' in k['ghi_chu'] else k['gia_tri']}"
+                   for k in kiem if k["kiem"] == "tuyen_tinh" and k["ket_qua"] == "thong_tin")
     if dat is False:
         return f"{dau} — " + "; ".join(loi)
     if dat is None:

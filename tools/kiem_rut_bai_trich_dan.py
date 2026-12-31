@@ -46,12 +46,23 @@ def thu_thap(out_dir: Path, study: str) -> List[Dict[str, Any]]:
     da: set = set()
 
     def _them(nguon: str, khoa: set) -> None:
-        if not khoa or khoa & da:
-            return
+        pmid = sorted(k.split(":", 1)[1] for k in khoa if k.startswith("pmid:"))
+        doi = sorted(k.split(":", 1)[1] for k in khoa if k.startswith("doi:"))
+        if len(pmid) <= 1 and len(doi) <= 1:  # một bài: PMID và DOI đi cùng nhau
+            if khoa & da:
+                # PMID đã gặp ở nơi khác, DOI thì chưa ⇒ kiểm DOI riêng. Không ghép DOI vào PMID đó: cặp gõ tay trong
+                # danh mục có thể sai, ghép lại thì DOI đã rút không bao giờ được hỏi tới.
+                if doi and f"doi:{doi[0]}" not in da:
+                    da.add(f"doi:{doi[0]}")
+                    ra.append({"nguon": nguon, "pmid": None, "doi": doi[0]})
+                return
+            cac = [(pmid[0] if pmid else None, doi[0] if doi else None)] if khoa else []
+        else:
+            # 29/12/2026: dòng có hai mã («PMID A; đính chính PMID B») từng chỉ ghi MỘT mã, chọn ngẫu nhiên theo thứ tự
+            # tập hợp, mã kia không bao giờ được kiểm. Không biết mã nào đi với mã nào ⇒ kiểm riêng từng mã.
+            cac = [(p, None) for p in pmid if f"pmid:{p}" not in da] + [(None, d) for d in doi if f"doi:{d}" not in da]
         da.update(khoa)
-        pmid = next((k.split(":", 1)[1] for k in khoa if k.startswith("pmid:")), None)
-        doi = next((k.split(":", 1)[1] for k in sorted(khoa) if k.startswith("doi:")), None)
-        ra.append({"nguon": nguon, "pmid": pmid, "doi": doi})
+        ra.extend({"nguon": nguon, "pmid": p, "doi": d} for p, d in cac)
 
     p = Path(out_dir) / f"DE_CUONG_NOP_HOI_DONG_{study}.md"
     tach = DMT.tach_tltk(p.read_text(encoding="utf-8")) if p.is_file() else None
