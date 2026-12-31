@@ -542,7 +542,9 @@ def test_bao_cao_ca_khong_luc_khong_alpha_khong_bang_mot(tmp_path):
     assert "Không tính cỡ mẫu: báo cáo một người bệnh" in m and "Cỡ mẫu kế hoạch" not in m
     assert "Ngưỡng ý nghĩa thống kê" not in m and "Không kiểm định giả thuyết, không tính khoảng tin cậy" in m
     assert "phần Trình bày ca" in m and "Bảng nền rỗng" not in m and "Đặc điểm nền người tham gia" not in m
-    assert "cỡ mẫu được tính trước" not in m.lower()
+    # điểm mạnh không kể cỡ mẫu, viết theo lối nào cũng vậy; bài có tính cỡ mẫu thì vẫn kể (30/12/2026 câu này đổi chữ
+    # khi không rõ ngày tính, nên phép thử chỉ tìm chữ cũ thôi bắt được lỗi)
+    assert "*(2)* Cỡ mẫu" not in m and "*(2)* Cỡ mẫu" in _ban_thao(ket_qua_g6=kq)
     # cùng bản thảo, G6 có bảng đặc điểm thật ⇒ vẫn in bảng
     assert "Bảng nền rỗng" in _ban_thao(ket_qua_g6={**kq, "bien_bang1": ["tuoi"]}, **cau)
     assert "Ngưỡng ý nghĩa thống kê" in _ban_thao(ket_qua_g6=kq)
