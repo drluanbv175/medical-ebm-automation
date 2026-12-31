@@ -362,6 +362,7 @@ def test_nguon_bo_sung_khac_khong_nhan_so_bai_loai_cua_nhanh_khong_loc(tmp_path)
 # ───────────────────────── tiến độ viết bằng mũi tên của đề tài thật không bị thay bằng dấu chấm
 @pytest.mark.parametrize("chuoi", [
     "T0 = ngày Hội đồng đồng ý. Các bước: chọn địa điểm (03/2031) → tập huấn (đến 20/06/2031) → viết bài (09/2031)",
+    "Chuẩn bị (03/2031) → lấy mẫu (06/2031) → báo cáo (09/2031)",
     "Mốc T0 = ngày khởi động: phê duyệt đạo đức (T0) → thu thập đợt chính n = 64 → khoá dữ liệu → phân tích"])
 def test_tien_do_viet_bang_mui_ten_duoc_giu(chuoi):
     assert SDC._tien_do(chuoi) == [f"- Tiến độ: {SDC._cau(SDC.lam_sach(chuoi))}"]
