@@ -805,9 +805,11 @@ def test_bo_cham_cuoi_g7_mot_dau_cham():
 def test_co_mau_g7_khong_noi_dau_cham_voi_dau_phay():
     m = G7.generate_manuscript(**_kw_ban_thao(don_vi_diem=True, formula_used=_CONG_THUC_CAU))
     assert "thiết kế này, N = 40 điểm thời gian" in m and "này., " not in m, m[m.find("§5"):m.find("§5") + 600]
-    hai = G7.diem_manh_tu_du_kien_g7(n_adjusted=40, formula_used=_CONG_THUC_CAU, sample_size_detail="N = 40",
-                                     effect_text="MD = 10", g3_n_chot=None, design_code="cohort", bias_controls=None,
-                                     tom_tat_g6=None, sap_tom_tat=None)
-    van = " ".join(hai)
-    # 23/12/2026: Bàn luận không chép lại công thức cỡ mẫu đã nêu ở Phương pháp, chỉ dẫn về mục đó
-    assert "(N = 40, mục Cỡ mẫu)" in van and "này.:" not in van, van
+    kw = dict(n_adjusted=40, formula_used=_CONG_THUC_CAU, sample_size_detail="N = 40", effect_text="MD = 10",
+              g3_n_chot=None, design_code="cohort", bias_controls=None, tom_tat_g6=None, sap_tom_tat=None)
+    # 23/12/2026: Bàn luận không chép lại công thức cỡ mẫu đã nêu ở Phương pháp, chỉ dẫn về mục đó.
+    # 31/12/2026: câu có hai nhánh theo ngày chốt cỡ mẫu; nhánh nào cũng chỉ dẫn, không chép công thức.
+    for ngay, dan in ((None, "(N = 40, mục Cỡ mẫu)"),
+                      ({"co_mau_truoc": True}, "(N = 40, cách tính ở mục Cỡ mẫu)")):
+        van = " ".join(G7.diem_manh_tu_du_kien_g7(**kw, thu_tu_ngay=ngay))
+        assert dan in van and "bộ tính của biến thể" not in van and "này.:" not in van, van

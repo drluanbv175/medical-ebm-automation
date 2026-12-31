@@ -938,7 +938,7 @@ def test_ban_doi_ten_khi_ma_cu_da_dung_lai_thi_bao_dua_so_ve(out: Path) -> None:
     loi = VT.tinh(cu.name, cu, NAY)["chi_tiet"][0]
     assert "đây mới là sổ thật, đừng bỏ" in loi and f"về thư mục {MA}" in loi
     for p in [cu / "BAI_DA_NOP", *cu.glob("VONG_TAP_CHI*"), *cu.glob(".VONG_TAP_CHI*")]:  # làm đúng lời máy
-        p.rename(out / p.name)
+        p.replace(out / p.name)
     assert VT.doc_so(out, MA, NAY)[1] == "cho" and VT.ghi(MA, out, B_OPEN, NAY)
 
 
@@ -952,7 +952,7 @@ def test_mat_so_ma_ban_chep_con_thi_chi_toi_ban_chep(out: Path) -> None:
     import shutil
     shutil.rmtree(out / "BAI_DA_NOP")
     for p in [sao / "BAI_DA_NOP", *sao.glob("VONG_TAP_CHI*"), *sao.glob(".VONG_TAP_CHI*")]:
-        p.rename(out / p.name)
+        p.replace(out / p.name)  # tệp khoá đã có ở đích: `rename` đè được trên Mac, Linux nhưng lỗi trên Windows
     assert VT.doc_so(out, MA, NAY)[1] == "cho"
 
 
